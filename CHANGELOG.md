@@ -5,6 +5,18 @@ Every release of Calibra Fácil, newest first. Entries are written by
 [Conventional Commits](https://www.conventionalcommits.org/) merged to `main`; see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#updating) before updating an instance.
 
+## [0.5.2](https://github.com/CalibraFacil/calibrafacil/compare/v0.5.1...v0.5.2) (2026-12-09)
+
+
+### Bug fixes
+
+* **deps:** move tar to 8 with node-gyp 13.2 ([#420](https://github.com/CalibraFacil/calibrafacil/issues/420)) ([b11bbd9](https://github.com/CalibraFacil/calibrafacil/commit/b11bbd92a05e54c086c29cc10c6f2ef6a8aa4e86))
+
+
+### Documentation
+
+* **deps:** give the full reason glob 7 stays in the tree ([#421](https://github.com/CalibraFacil/calibrafacil/issues/421)) ([13e8b0d](https://github.com/CalibraFacil/calibrafacil/commit/13e8b0db82aea7b44b0f1612df5ac7bc483f43b1))
+
 ## [0.5.1](https://github.com/CalibraFacil/calibrafacil/compare/v0.5.0...v0.5.1) (2026-12-09)
 
 
