@@ -235,15 +235,15 @@ overrides:
   # Six advisories against tar, including GHSA-23hp-3jrh-7fpw (critical, path
   # traversal on crafted archives) — 7.5.21 is the first release clearing all
   # of them. Transitive via the electron-builder chain in apps/desktop.
-  # Then twelve more against 7.x (nine high: symlink and linkpath escapes from
-  # the extraction root, PAX header forgery and record dropping, crashes and
-  # deadlocks on crafted archives). Only GHSA-ph3c-p786-j4rp has a 7.x fix;
-  # the rest are fixed only in 8.0.0. Its consumers are app-builder-lib
-  # (electron-builder, which even at 26.18.0 declares ^7.5.7) and node-gyp 12
-  # (13 already moved to ^8). Crossing the major is safe for both: tar 8 keeps
-  # the CommonJS build and the extract()/create() calls they make, and its
-  # engines floor (node >=22) is under ours (>=24).
-  "tar@<8.0.0": ^8.0.0
+  # GHSA-ph3c-p786-j4rp (high, non-finite PAX size) moves the floor to 7.5.24,
+  # the newest 7.x. About twenty more advisories against 7.x are fixed only in
+  # 8.x and stay open on purpose (desktop packaging only, a devDependency, so
+  # outside the prod audit gate; the inputs are the official Electron
+  # downloads and Node header tarballs). tar 8 cannot be forced yet: node-gyp
+  # 12, which @electron/rebuild requires, pipes into tar.extract() without a
+  # file, and tar 8 rejects that ("extract needs input or file"). The only
+  # node-gyp on tar 8 is 13.2.0. Move to tar ^8 with node-gyp >=13.2.
+  "tar@<7.5.24": ^7.5.24
   # GHSA-ph9p-34f9-6g65: tmp <0.2.6 symlink-following lets a local attacker
   # write outside the temp dir. Transitive via electron-builder.
   "tmp@<0.2.6": ^0.2.6
