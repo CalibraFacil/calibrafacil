@@ -320,9 +320,14 @@ auditConfig:
     # GHSA-c6wh-w8c3-cv3g (moderate): glob <=14.0.5 silently skips an absolute
     # `ignore` pattern when the root/cwd path contains braces. The 9.x-14.x
     # line is overridden to ^14.0.6 above; what remains is glob 7.2.3, pulled
-    # only by @electron/asar 3.4.1 (the newest 3.x, required by app-builder-lib
-    # and electron-winstaller even at their latest releases). asar promisifies
-    # glob 7's callback API, so it cannot be moved to 14, and it globs the
-    # desktop's own build output at packaging time with no `ignore` option of
-    # ours. Remove this entry when electron-builder moves to @electron/asar 4.
+    # by two electron-builder paths: @electron/asar 3.4.1 (the newest 3.x,
+    # required by app-builder-lib and electron-winstaller even at their latest
+    # releases) and electron-winstaller > temp 0.9.4 > rimraf 2.6. Both call
+    # glob 7's callback API (temp calls rimraf(path, opts, cb), which only
+    # rimraf <=3 accepts, and rimraf 3 is still on glob 7), so neither can be
+    # moved to glob 14 by an override. They glob the desktop's own build output
+    # at packaging time, with no `ignore` option of ours. Dependabot alert #122
+    # is dismissed as tolerable risk with the same reason. Remove this entry
+    # when electron-builder moves to @electron/asar 4 and electron-winstaller
+    # drops temp.
     - GHSA-c6wh-w8c3-cv3g
