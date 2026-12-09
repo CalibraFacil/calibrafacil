@@ -85,8 +85,9 @@ overrides:
   # options): undici <7.29.1. Transitive via jsdom (test tooling). Supersedes
   # the earlier ^7.29.0 bump for GHSA-vmh5-mc38-953g / GHSA-cq9c-5vqp-fhqr.
   # Raised to 7.30.1 for the DoS via an unhandled error on excessive
-  # content-encodings (undici >=7.18.0 <7.30.1).
-  undici: ^7.30.1
+  # content-encodings (undici >=7.18.0 <7.30.1). Scoped to the 7.x line so
+  # node-gyp 13 (below) keeps the undici 8 it declares.
+  "undici@<7.30.1": ^7.30.1
   # serialize-javascript <7.1.3 (low advisory). Transitive build tooling.
   "serialize-javascript@<7.1.3": ^7.1.3
   # GHSA-96hv-2xvq-fx4p: ws >=8.0.0 <8.21.0 memory-exhaustion DoS from many tiny
@@ -235,7 +236,21 @@ overrides:
   # Six advisories against tar, including GHSA-23hp-3jrh-7fpw (critical, path
   # traversal on crafted archives) — 7.5.21 is the first release clearing all
   # of them. Transitive via the electron-builder chain in apps/desktop.
-  "tar@<7.5.21": ^7.5.21
+  # Then over twenty more against 7.x (symlink and linkpath escapes from the
+  # extraction root, PAX header forgery, decompression and path-reservation
+  # DoS), fixed only in 8.x; GHSA-7c32-79xj-j3jp needs 8.0.2. Consumers:
+  # app-builder-lib (declares ^7.5.7, but only calls extract({ file }) and
+  # create(), which tar 8 keeps in its CommonJS build) and node-gyp, moved to
+  # 13.2.0 below because node-gyp 12 pipes into extract() without a file,
+  # which tar 8 rejects.
+  "tar@<8.0.2": ^8.0.2
+  # node-gyp 13.2.0 is the first release on tar 8 ("read the whole download
+  # after tar is done extracting"). @electron/rebuild declares ^12; 13.0.0's
+  # only breaking change is the Node engine range (^22.22.2 || ^24.15.0 ||
+  # >=26), which ours (>=24, CI on 24.22) meets. Pinned exactly: it is the
+  # security fix in minimumReleaseAgeExclude below. Turn the pin into
+  # ^13.2.0 once the exclusion is removed.
+  node-gyp: 13.2.0
   # GHSA-ph9p-34f9-6g65: tmp <0.2.6 symlink-following lets a local attacker
   # write outside the temp dir. Transitive via electron-builder.
   "tmp@<0.2.6": ^0.2.6
@@ -305,7 +320,10 @@ allowBuilds:
 # and comes out once it is three days old.
 minimumReleaseAge: 4320
 
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # Released 2026-12-09; the tar 8 fix above (Dependabot #100-#125) depends on
+  # it. Remove this entry on 2026-12-12, when it is three days old.
+  - node-gyp@13.2.0
 
 auditConfig:
   ignoreGhsas:
