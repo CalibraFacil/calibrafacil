@@ -2,7 +2,7 @@
 
 Thanks for your interest! Calibra Fácil is maintained by volunteers in their spare time.
 Contributions of every size are welcome — bug reports, fixes, calibration methods,
-documentation and translations of the docs.
+documentation, and translations of the UI and the docs.
 
 ## Expectations
 
@@ -11,7 +11,10 @@ documentation and translations of the docs.
 - **Questions go to [Discussions](https://github.com/CalibraFacil/calibrafacil/discussions)**,
   not issues. Issues are for reproducible bugs and concrete proposals.
 - **Security problems** must be reported privately — see [`SECURITY.md`](./SECURITY.md).
-- **Language.** The product UI is in Brazilian Portuguese. Code, comments, commit messages and
+- **Language.** The product UI is moving to multiple languages, in phases
+  ([discussion #416](https://github.com/CalibraFacil/calibrafacil/discussions/416)).
+  Brazilian Portuguese stays the default, the source language and the fallback: write new UI
+  strings in pt-BR, and translations follow from them. Code, comments, commit messages and
   technical docs are in English. Issues and discussions may be written in Portuguese or
   English.
 
