@@ -5,6 +5,18 @@ Every release of Calibra Fácil, newest first. Entries are written by
 [Conventional Commits](https://www.conventionalcommits.org/) merged to `main`; see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#updating) before updating an instance.
 
+## [0.5.1](https://github.com/CalibraFacil/calibrafacil/compare/v0.5.0...v0.5.1) (2026-12-09)
+
+
+### Bug fixes
+
+* **deps:** clear the open non-tar Dependabot and audit advisories ([#419](https://github.com/CalibraFacil/calibrafacil/issues/419)) ([573f461](https://github.com/CalibraFacil/calibrafacil/commit/573f461f5230b51c11b20c1be67a0e0635be3f5d))
+
+
+### Documentation
+
+* **contributing:** accept multi-language UI with pt-BR as source ([#417](https://github.com/CalibraFacil/calibrafacil/issues/417)) ([bc768a9](https://github.com/CalibraFacil/calibrafacil/commit/bc768a9ce1717c19c7c0792065447b8693f396cf))
+
 ## [0.5.0](https://github.com/CalibraFacil/calibrafacil/compare/v0.4.3...v0.5.0) (2026-11-18)
 
 
