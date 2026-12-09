@@ -26,8 +26,9 @@ overrides:
   next: 16.4.6
   # GHSA-474x-hrwr-fgx4 (low): fast-xml-parser <=5.11.2 takes quadratic time
   # scanning an unterminated stop-node tag. Reached through @aws-sdk/xml-builder
-  # and @better-auth/sso.
-  fast-xml-parser: ^5.12.0
+  # and @better-auth/sso. GHSA-7cfw-w2rf-f3jc (moderate, quadratic XMLValidator
+  # attribute scan with default options) moves the floor to 5.12.1.
+  fast-xml-parser: ^5.12.1
   fast-xml-builder: ^1.3.1
   # CVE-2025-68121 (critical, Go crypto/tls certificate validation): the
   # esbuild 0.25.x binaries are built with Go 1.23.12, and the release image
@@ -49,7 +50,11 @@ overrides:
   # GHSA-j8rw-jp99-435v, -w4xr-hqv8-ch44 (TLS client crashes), -6cv4-p8m7-4r25
   # (ReDoS in forge.http), all moderate, and GHSA-6889-vf6x-f3g5 (low, Ed25519
   # small-order public keys): node-forge <=1.4.2, fixed in 1.4.3.
-  node-forge: ^1.4.3
+  # GHSA-w73w-hhm4-q25p (low): multi-prime RSA private keys are read as
+  # two-prime keys and their signatures leak a factor of the modulus;
+  # node-forge <=1.4.3, fixed in 1.4.4. Direct in packages/signing and
+  # apps/worker (PAdES signing), and via @signpdf/signer-p12.
+  node-forge: ^1.4.4
   # GHSA-2v37-7h3g-55p8: nanoid <3.3.18 loops indefinitely when a custom
   # generator is called with size zero. Pulled transitively through postcss
   # under vite (48 paths, all build tooling). postcss declares nanoid ^3.3.17,
@@ -63,8 +68,13 @@ overrides:
   # engine-only majors that keep the CJS build. minimatch 3.x/5.x stay:
   # @electron/asar, glob 7 and filelist call the module as a function, and
   # neither line has the optimisation pass.
-  "glob@>=9.0.0 <14.0.2": ^14.0.2
-  "minimatch@>=9.0.0 <11.0.1": ^11.0.1
+  # GHSA-qxr8-q827-836c (glob `ignore` patterns skip the braceExpandMax limit,
+  # <=14.0.5), GHSA-cf2h-pxjq-68xw (minimatch 11.0.0-11.0.6 quadratic compile
+  # of long wildcard patterns) and GHSA-hqmv-qgp3-jx75 (minimatch's global
+  # pattern cache keeps large expansions, <=11.0.7) raise the floors to 14.0.6
+  # and 11.0.8, on the same majors.
+  "glob@>=9.0.0 <14.0.6": ^14.0.6
+  "minimatch@>=9.0.0 <11.0.8": ^11.0.8
   # GHSA-68fv-2mgg-jv7q: source-map-js <1.2.2 event-loop DoS on crafted
   # indexed source maps. Build tooling only (postcss).
   "source-map-js@<1.2.2": ^1.2.2
@@ -82,7 +92,9 @@ overrides:
   # GHSA-96hv-2xvq-fx4p: ws >=8.0.0 <8.21.0 memory-exhaustion DoS from many tiny
   # fragments. Pulled transitively via Payload (apps/cms). Patch-bump the 8.x
   # line to 8.21.0 (already resolved elsewhere in the tree).
-  "ws@>=8.0.0 <8.21.0": ^8.21.0
+  # GHSA-37g9-w4hg-h9qr: ws >=8.0.0 <8.23.0 memory exhaustion from unbounded
+  # automatic pong responses, via react-email's socket.io (packages/email).
+  "ws@>=8.0.0 <8.23.0": ^8.23.0
   "vite@>=6.0.0 <=6.4.1": ^6.4.2
   # GHSA-fx2h-pf6j-xcff: vite <=7.3.4 server.fs.deny bypass via Windows alternate
   # data-stream paths. Only reachable through the dev server (apps/docs build
@@ -153,6 +165,16 @@ overrides:
   "immutable@>=4.0.0 <4.3.9": ^4.3.9
   # builder-util-runtime <9.7.0, transitive via electron-builder (desktop only).
   "builder-util-runtime@<9.7.0": ^9.7.0
+  # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f
+  # (high): cross-spawn 7.0.x command and argument injection on Windows
+  # (batch files, backslashes before a quote, non-plain command names).
+  # Transitive via electron-builder (builder-util, @malept/cross-spawn-promise),
+  # which runs on the Windows desktop release job. 7.1.1 clears all three, on
+  # the same major.
+  "cross-spawn@>=7.0.0 <7.1.1": ^7.1.1
+  # GHSA-6jpm-p5cq-9q44: terser >=5.0.0 <5.51.3 copies an input source map's
+  # sourcesContent into the output. Build tooling only (vite, workbox-build).
+  "terser@>=5.0.0 <5.51.3": ^5.51.3
   # GHSA-6g55-p6wh-862q + GHSA-r28c-9q8g-f849: postcss <=8.5.17 arbitrary .map
   # file disclosure via attacker-controlled sourceMappingURL. Build-time only,
   # but the prod audit gate counts it.
@@ -226,7 +248,9 @@ overrides:
   "@modelcontextprotocol/sdk@>=1.12.0 <1.31.0": ^1.31.0
   # GHSA-2gc4-cqfq-p2gv: engine.io >=6.6.0 <6.6.10 protocol-revision DoS.
   # Transitive via react-email's preview server (packages/email).
-  "engine.io@>=6.6.0 <6.6.10": ^6.6.10
+  # GHSA-v775-f652-7rv6 (DoS via an unhandled upgrade error, <6.6.12) and
+  # GHSA-c8pq-854x-25q2 (memory-exhaustion DoS, <6.6.13) raise it to 6.6.13.
+  "engine.io@>=6.6.0 <6.6.13": ^6.6.13
   # GHSA-6hxq-p678-4hr2: @simplewebauthn/server <=13.3.1 doesn't check that
   # attestation certificates chain to a trusted root. packages/auth declares
   # 13.3.2; @better-auth/passkey pins 13.3.1 exactly.
@@ -293,3 +317,12 @@ auditConfig:
     # configuration, never from a request. Remove this entry and override
     # picomatch to the patched release once it is published.
     - GHSA-fc5q-39xc-vjpf
+    # GHSA-c6wh-w8c3-cv3g (moderate): glob <=14.0.5 silently skips an absolute
+    # `ignore` pattern when the root/cwd path contains braces. The 9.x-14.x
+    # line is overridden to ^14.0.6 above; what remains is glob 7.2.3, pulled
+    # only by @electron/asar 3.4.1 (the newest 3.x, required by app-builder-lib
+    # and electron-winstaller even at their latest releases). asar promisifies
+    # glob 7's callback API, so it cannot be moved to 14, and it globs the
+    # desktop's own build output at packaging time with no `ignore` option of
+    # ours. Remove this entry when electron-builder moves to @electron/asar 4.
+    - GHSA-c6wh-w8c3-cv3g
