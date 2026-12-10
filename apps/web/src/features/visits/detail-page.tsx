@@ -192,7 +192,7 @@ function buildVisitTimeline(visit: VisitDetail): EventTimelineItem[] {
   ]
   return items
     .filter((item) => item.timestamp)
-    .toSorted((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
+    .sort((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
 }
 
 function VisitDetailContent({ visit }: { visit: VisitDetail }) {
