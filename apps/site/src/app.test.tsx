@@ -67,25 +67,19 @@ function count(html: string, pattern: RegExp): number {
 }
 
 /**
- * The visible text of a markup fragment: comments (React's <!-- --> markers
- * included) and tags dropped. The stripping repeats until nothing changes, so
- * a fragment that reassembles into a tag once an inner one is removed cannot
- * survive a single pass.
+ * The visible text of a markup fragment: everything from a "<" to the next ">"
+ * (tags and React's <!-- --> markers alike) is skipped by a character scan, not
+ * a regex. React escapes a visible "<" or ">" as an entity, so neither is text.
  */
 function text(markup: string): string {
-  let stripped = markup;
-  let previous: string;
-  do {
-    previous = stripped;
-    stripped = stripped.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, "");
-  } while (stripped !== previous);
-  // Whatever "<" is left opens no tag (an unterminated "<!--", say): React's
-  // markup writes a visible "<" as "&lt;", so a raw one is never text.
-  return stripped
-    .replace(/</g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  let visible = "";
+  let insideTag = false;
+  for (const character of markup) {
+    if (character === "<") insideTag = true;
+    else if (character === ">") insideTag = false;
+    else if (!insideTag) visible += character;
+  }
+  return visible.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 }
 
 /**
