@@ -14,7 +14,6 @@ import {
   CommandSeparator,
 } from '@calibra-facil/ui/command'
 import { Button } from '@calibra-facil/ui/button'
-import { Kbd, KbdGroup } from '@calibra-facil/ui/kbd'
 import { OrganizationGroup } from './groups/organization-group'
 
 export function CommandPalette() {
@@ -113,25 +112,7 @@ export function CommandPalette() {
               >
                 Voltar
               </Button>
-            ) : (
-              <span className="flex items-center gap-3 max-sm:hidden">
-                <span className="inline-flex items-center gap-1.5">
-                  <KbdGroup>
-                    <Kbd>↑</Kbd>
-                    <Kbd>↓</Kbd>
-                  </KbdGroup>
-                  navegar
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Kbd>↵</Kbd>
-                  abrir
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Kbd>esc</Kbd>
-                  fechar
-                </span>
-              </span>
-            )}
+            ) : null}
             <Button
               variant="ghost"
               size="sm"

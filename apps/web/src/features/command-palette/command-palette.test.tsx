@@ -92,7 +92,7 @@ it('removes action shortcuts and placeholder context actions', async () => {
   await screen.findByRole('dialog', { name: 'Paleta de comandos' })
   // No per-action shortcut hints in the list (the footer's navigation keys
   // are not action shortcuts).
-  expect(screen.getByRole('listbox').querySelector('kbd')).toBeNull()
+  expect(screen.getByRole('dialog').querySelector('kbd')).toBeNull()
   expect(screen.queryByText('Aprovar Ordem de Serviço')).toBeNull()
   fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
   fireEvent.keyDown(document, { key: 'g' })

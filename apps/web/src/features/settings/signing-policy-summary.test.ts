@@ -90,9 +90,7 @@ describe('describeSigning', () => {
   })
 
   it('the no-default hint follows the outcome', () => {
-    expect(noDefaultHint('unsigned')).toBe(
-      'Sem padrão: saem sem assinatura',
-    )
+    expect(noDefaultHint('unsigned')).toBe('Sem padrão: saem sem assinatura')
     expect(noDefaultHint('blocked_required')).toBe(
       'Sem padrão, a emissão é bloqueada',
     )
