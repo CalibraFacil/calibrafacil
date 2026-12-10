@@ -66,14 +66,20 @@ function count(html: string, pattern: RegExp): number {
   return [...html.matchAll(pattern)].length;
 }
 
-/** The visible text of a markup fragment: tags and React's <!-- --> dropped. */
+/**
+ * The visible text of a markup fragment: comments (React's <!-- --> markers
+ * included) and tags dropped. The stripping repeats until nothing changes, so
+ * a fragment that reassembles into a tag once an inner one is removed cannot
+ * survive a single pass.
+ */
 function text(markup: string): string {
-  return markup
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  let stripped = markup;
+  let previous: string;
+  do {
+    previous = stripped;
+    stripped = stripped.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, "");
+  } while (stripped !== previous);
+  return stripped.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 }
 
 /**
