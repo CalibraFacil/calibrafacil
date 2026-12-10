@@ -199,6 +199,45 @@ describe("AssetDetailPage", () => {
     expect(putCalls.length).toBe(0);
   });
 
+  it("labels the history row date as the issue date", async () => {
+    stubFetch(assetPayload(), driftingInsight());
+
+    renderPage();
+
+    expect(await screen.findByText(/^Emitido em /)).toBeTruthy();
+  });
+
+  it("an instrument in the lab without certificates says the certificate will appear, not to request a calibration", async () => {
+    stubFetch(
+      assetPayload({ inLab: true, certificates: [], certificateCount: 0 }),
+      driftingInsight(),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        "O certificado aparece aqui quando a calibração for aprovada.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(/Solicite uma calibração para enviar/),
+    ).toBeNull();
+  });
+
+  it("an instrument at the customer without certificates still invites a request", async () => {
+    stubFetch(
+      assetPayload({ inLab: false, certificates: [], certificateCount: 0 }),
+      driftingInsight(),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(/Solicite uma calibração para enviar/),
+    ).toBeTruthy();
+  });
+
   it("does not render the attention strip for a stable instrument", async () => {
     stubFetch(assetPayload(), {
       ...driftingInsight(),

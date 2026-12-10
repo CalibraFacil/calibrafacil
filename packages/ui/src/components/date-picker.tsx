@@ -17,6 +17,9 @@ interface DatePickerPreset {
 
 interface DatePickerProps {
   id?: string;
+  /** Set by a labelled `Field` while it shows an error for this control. */
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
   name?: string;
   value?: Date;
   onChange?: (date: Date | undefined) => void;
@@ -36,6 +39,8 @@ interface DatePickerProps {
 
 function DatePicker({
   id,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
   name,
   value,
   onChange,
@@ -74,24 +79,30 @@ function DatePicker({
             <Button
               id={id}
               name={name}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               variant="outline"
               disabled={disabled}
               data-empty={!value}
               className={cn(
-                "w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+                "w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground/72 aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/16",
                 className,
               )}
             />
           }
         >
-          <HugeiconsIcon icon={Calendar01Icon} className="mr-2 size-4" />
+          <HugeiconsIcon
+            icon={Calendar01Icon}
+            strokeWidth={2}
+            className="-ms-0.5 opacity-80"
+          />
           {value ? formatDate(value) : <span>{placeholder}</span>}
         </PopoverTrigger>
       </div>
       <PopoverContent className="w-auto p-0" align="start">
         <div className={cn("flex", hasPresets && "max-sm:flex-col")}>
           {hasPresets ? (
-            <div className="flex flex-col gap-1 p-2 max-sm:order-1 max-sm:border-t sm:border-e">
+            <div className="flex flex-col gap-0.5 p-2 max-sm:order-1 max-sm:border-t sm:border-e">
               {presets?.map((preset) => (
                 <Button
                   key={preset.label}

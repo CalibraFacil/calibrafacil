@@ -8,7 +8,6 @@ import {
 } from '@/runtime/sync-conflict-return'
 import {
   buildEnvironmentWarnings,
-  canSubmitExecution,
   defaultCalibrationPhases,
   DEFAULT_PHASE_MODE,
   getAssetIndicatorPosition,
@@ -19,6 +18,7 @@ import {
   type JobData,
   type ReferenceStandard,
 } from '@/features/jobs/execution'
+import { validateCalibrationLocationForSubmit } from '@calibra-facil/schemas'
 import { parseExecutionPerformedAt } from '@/features/jobs/forms'
 import { standardWarningItems } from '@/features/jobs/standard-warnings'
 import {
@@ -36,7 +36,8 @@ import {
   ExecutionNavigationGuard,
 } from '@/features/jobs/components/execution-unsaved-guard'
 import { type UnsavedChangesGate } from '@/lib/unsaved-changes-gate'
-import { ExecuteHeader } from './execute-header'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ExecuteActionBar, ExecuteHeader } from './execute-header'
 import { ExecuteCalibrationDateCard } from './execute-calibration-date-card'
 import { ExecuteStaleStandardsAlert } from './execute-stale-standards-alert'
 import { ExecuteStandardsCard } from './execute-standards-card'
@@ -60,6 +61,8 @@ import {
   formatDateForInput,
   getEnvironmentStatus,
   summarizeRequiredFields,
+  executionSubmitGate,
+  isEnvironmentStepComplete,
 } from '../execute-page-helpers'
 import { useAssetUnitConversion } from '../use-asset-unit-conversion'
 import { useExecutionFieldModel } from '../use-execution-field-model'
@@ -377,37 +380,26 @@ export function ExecuteJobForm({
   const isPerformedDateValid = performedAtState.field !== 'performedAt'
   const isBackdateReasonSatisfied = performedAtState.field !== 'backdateReason'
 
-  const meetsExecutionRequirements = useMemo(
-    () =>
-      canSubmitExecution({
-        manualFields,
-        formData,
-        calibrationPhases,
-        missingAssetSpecFields,
-        calibrationLocation,
-        missingNotPerformedPhaseReasons,
-      }),
-    [
-      manualFields,
-      formData,
-      calibrationPhases,
-      missingAssetSpecFields,
-      calibrationLocation,
-      missingNotPerformedPhaseReasons,
-    ],
-  )
-  const canSubmit =
-    meetsExecutionRequirements &&
-    isPerformedDateValid &&
-    isBackdateReasonSatisfied
+  // One source for the submit button, the reason next to it and the bar's
+  // counter (date + location + required readings).
+  const submitGate = executionSubmitGate({
+    manualFields,
+    formData,
+    calibrationPhases,
+    missingAssetSpecFields,
+    calibrationLocation,
+    missingNotPerformedPhaseReasons,
+    performedAt,
+    performedAtField: performedAtState.field,
+  })
+  const { canSubmit } = submitGate
 
   const isEditable = isExecutionEditable(job.status)
-  const {
-    requiredFields,
-    completedRequiredFields,
-    requiredCompletionPercent,
-    requiredComplete,
-  } = summarizeRequiredFields(manualFields, formData)
+  const { requiredFields, requiredComplete } = summarizeRequiredFields(
+    manualFields,
+    formData,
+    calibrationPhases,
+  )
   const totalIssueCount = countExecutionIssues({
     formulaResults,
     validationResults,
@@ -417,6 +409,7 @@ export function ExecuteJobForm({
   const environmentStatus = getEnvironmentStatus(
     envWarnings.length,
     environment,
+    envLimits,
   )
   const assetSpecSummaryItems = buildAssetSpecSummaryItems({
     displayAssetSpecFields,
@@ -438,7 +431,7 @@ export function ExecuteJobForm({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-6 pb-10">
+    <PageContainer width="wide">
       <ExecutionDraftSync
         key={`${draftKey}:${draftOffer !== null}`}
         scope={scope}
@@ -470,27 +463,22 @@ export function ExecuteJobForm({
       <SyncConflictReturnNotice search={conflictReturn} />
       <ExecuteHeader
         job={job}
-        selectedStandardIds={selectedStandardIds}
-        environmentStatus={environmentStatus}
-        totalIssueCount={totalIssueCount}
-        requiredFields={requiredFields}
-        completedRequiredFields={completedRequiredFields}
-        requiredCompletionPercent={requiredCompletionPercent}
-        requiredComplete={requiredComplete}
+        jobId={jobId}
         assetSpecSummaryItems={assetSpecSummaryItems}
         missingAssetSpecFields={missingAssetSpecFields}
-        isEditable={isEditable}
-        canSubmit={canSubmit}
-        isSubmitting={submitMutation.isPending}
-        onSave={() => saveMutation.mutateAsync(currentValues)}
-        onSubmit={() => submitMutation.mutate(currentValues)}
       />
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
-        {/* Left Column: Data Entry */}
-        <div className="min-w-0 space-y-5">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+        {/* Left column: the bench, one numbered step per card */}
+        <div className="flex min-w-0 flex-col gap-4">
           {/* Calibration date */}
           <ExecuteCalibrationDateCard
+            step={1}
+            complete={
+              performedAt !== '' &&
+              isPerformedDateValid &&
+              isBackdateReasonSatisfied
+            }
             performedAt={performedAt}
             requiresBackdateReason={requiresBackdateReason}
             backdateDays={backdateDays}
@@ -513,6 +501,8 @@ export function ExecuteJobForm({
 
           {/* Reference Standards */}
           <ExecuteStandardsCard
+            step={2}
+            complete={selectedStandardIds.length > 0}
             open={sectionsOpen.standards}
             onOpenChange={setSectionOpen('standards')}
             hasMassCompositionColumns={hasMassCompositionColumns}
@@ -528,6 +518,10 @@ export function ExecuteJobForm({
 
           {/* Calibration Location */}
           <ExecuteLocationCard
+            step={3}
+            complete={
+              validateCalibrationLocationForSubmit(calibrationLocation) === null
+            }
             open={sectionsOpen.location}
             onOpenChange={setSectionOpen('location')}
             job={job}
@@ -537,6 +531,12 @@ export function ExecuteJobForm({
 
           {/* Environmental Conditions */}
           <ExecuteEnvironmentCard
+            step={4}
+            complete={isEnvironmentStepComplete({
+              environment,
+              envLimits,
+              envWarningCount: envWarnings.length,
+            })}
             open={sectionsOpen.environment}
             onOpenChange={setSectionOpen('environment')}
             envWarnings={envWarnings}
@@ -548,6 +548,8 @@ export function ExecuteJobForm({
 
           {/* Data Entry Form */}
           <ExecuteMeasurementCard
+            step={5}
+            complete={requiredFields.length > 0 && requiredComplete}
             open={sectionsOpen.data}
             onOpenChange={setSectionOpen('data')}
             job={job}
@@ -563,7 +565,7 @@ export function ExecuteJobForm({
         </div>
 
         {/* Right Column: Results & Validations */}
-        <div className="min-w-0 space-y-5 xl:sticky xl:top-4 xl:self-start">
+        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4">
           {/* Formula Results: what the technician checks first */}
           <ExecuteResultsCard
             open={sectionsOpen.results}
@@ -597,6 +599,22 @@ export function ExecuteJobForm({
           />
         </div>
       </div>
-    </div>
+
+      <ExecuteActionBar
+        selectedStandardCount={selectedStandardIds.length}
+        environmentStatus={environmentStatus}
+        totalIssueCount={totalIssueCount}
+        checklist={{ done: submitGate.done, total: submitGate.total }}
+        missingAssetSpecFields={missingAssetSpecFields}
+        isDirty={isDirty}
+        isEditable={isEditable}
+        canSubmit={canSubmit}
+        submitBlockedReason={submitGate.blockedReason}
+        isSaving={saveMutation.isPending}
+        isSubmitting={submitMutation.isPending}
+        onSave={() => saveMutation.mutate(currentValues)}
+        onSubmit={() => submitMutation.mutate(currentValues)}
+      />
+    </PageContainer>
   )
 }

@@ -13,6 +13,8 @@ import { Checkbox } from '@calibra-facil/ui/checkbox'
 import { Label } from '@calibra-facil/ui/label'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Spinner } from '@calibra-facil/ui/spinner'
+import type { OperationAvailability } from '@calibra-facil/client-runtime'
+import { OperationUnavailableNotice } from '@/components/availability/action-availability-gate'
 import type { Dispatch, SetStateAction } from 'react'
 
 export function AmendCertificateDialog({
@@ -22,6 +24,7 @@ export function AmendCertificateDialog({
   setAmendmentReason,
   isAmending,
   handleAmendCertificate,
+  availability,
 }: {
   isAmendDialogOpen: boolean
   setIsAmendDialogOpen: Dispatch<SetStateAction<boolean>>
@@ -29,17 +32,19 @@ export function AmendCertificateDialog({
   setAmendmentReason: Dispatch<SetStateAction<string>>
   isAmending: boolean
   handleAmendCertificate: () => void
+  /**
+   * Whether amending can run right now (connectivity, outbox). The "…" menu
+   * item cannot carry a tooltip, so the dialog says why and holds the action.
+   */
+  availability: OperationAvailability
 }) {
   return (
     <Dialog open={isAmendDialogOpen} onOpenChange={setIsAmendDialogOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <HugeiconsIcon
-              icon={Alert02Icon}
-              className="h-5 w-5 text-amber-500"
-            />
-            Retificar Certificado
+            <HugeiconsIcon icon={Alert02Icon} className="size-5 text-warning" />
+            Retificar certificado
           </DialogTitle>
           <DialogDescription>
             Esta ação criará um rascunho de retificação com todo o registro
@@ -50,8 +55,9 @@ export function AmendCertificateDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <p className="text-sm text-amber-800">
+          <OperationUnavailableNotice availability={availability} />
+          <div className="rounded-lg border border-warning/32 bg-warning/4 p-3">
+            <p className="text-sm">
               Quando um certificado emitido precisar ser alterado, cada
               alteração deve ser identificada e conter referência ao original.
             </p>
@@ -62,7 +68,7 @@ export function AmendCertificateDialog({
             </Label>
             <Textarea
               id="amendment-reason"
-              placeholder="Descreva o motivo da retificação (mínimo 10 caracteres)..."
+              placeholder="Descreva o motivo da retificação (mínimo 10 caracteres)…"
               value={amendmentReason}
               onChange={(e) => setAmendmentReason(e.target.value)}
               rows={4}
@@ -72,7 +78,7 @@ export function AmendCertificateDialog({
             </p>
           </div>
         </div>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={() => {
@@ -86,7 +92,11 @@ export function AmendCertificateDialog({
           <Button
             variant="default"
             onClick={handleAmendCertificate}
-            disabled={isAmending || amendmentReason.length < 10}
+            disabled={
+              isAmending ||
+              amendmentReason.length < 10 ||
+              !availability.available
+            }
           >
             {isAmending ? (
               <>
@@ -110,6 +120,7 @@ export function WithdrawCertificateDialog({
   setWithdrawalReason,
   isWithdrawing,
   handleWithdrawCertificate,
+  availability,
 }: {
   isWithdrawDialogOpen: boolean
   setIsWithdrawDialogOpen: Dispatch<SetStateAction<boolean>>
@@ -117,6 +128,8 @@ export function WithdrawCertificateDialog({
   setWithdrawalReason: Dispatch<SetStateAction<string>>
   isWithdrawing: boolean
   handleWithdrawCertificate: () => void
+  /** As for the amendment: the dialog says why it cannot run right now. */
+  availability: OperationAvailability
 }) {
   return (
     <Dialog open={isWithdrawDialogOpen} onOpenChange={setIsWithdrawDialogOpen}>
@@ -127,7 +140,7 @@ export function WithdrawCertificateDialog({
               icon={Alert02Icon}
               className="h-5 w-5 text-destructive"
             />
-            Retirar Certificado
+            Retirar certificado
           </DialogTitle>
           <DialogDescription>
             O certificado deixa de valer: a página pública de verificação e o
@@ -137,12 +150,16 @@ export function WithdrawCertificateDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2 py-4">
+          <OperationUnavailableNotice
+            availability={availability}
+            className="mb-4"
+          />
           <Label htmlFor="withdrawal-reason">
             Motivo da retirada <span className="text-destructive">*</span>
           </Label>
           <Textarea
             id="withdrawal-reason"
-            placeholder="Descreva o motivo da retirada (mínimo 10 caracteres)..."
+            placeholder="Descreva o motivo da retirada (mínimo 10 caracteres)…"
             value={withdrawalReason}
             onChange={(e) => setWithdrawalReason(e.target.value)}
             rows={4}
@@ -151,7 +168,7 @@ export function WithdrawCertificateDialog({
             {withdrawalReason.trim().length}/10 caracteres mínimos
           </p>
         </div>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={() => {
@@ -165,7 +182,11 @@ export function WithdrawCertificateDialog({
           <Button
             variant="destructive"
             onClick={handleWithdrawCertificate}
-            disabled={isWithdrawing || withdrawalReason.trim().length < 10}
+            disabled={
+              isWithdrawing ||
+              withdrawalReason.trim().length < 10 ||
+              !availability.available
+            }
           >
             {isWithdrawing ? (
               <>
@@ -173,7 +194,7 @@ export function WithdrawCertificateDialog({
                 Retirando...
               </>
             ) : (
-              'Retirar Certificado'
+              'Retirar certificado'
             )}
           </Button>
         </DialogFooter>
@@ -227,7 +248,7 @@ export function OutOfToleranceDialog({
             <Label htmlFor="oot-description">Descrição (opcional)</Label>
             <Textarea
               id="oot-description"
-              placeholder="Deixe em branco para gerar uma descrição padrão com os dados do job..."
+              placeholder="Deixe em branco para gerar uma descrição padrão com os dados da calibração…"
               value={ootDescription}
               onChange={(e) => setOotDescription(e.target.value)}
               rows={3}
@@ -239,7 +260,7 @@ export function OutOfToleranceDialog({
             </Label>
             <Textarea
               id="oot-affected-scope"
-              placeholder="Ex.: medições realizadas com o instrumento desde a última calibração..."
+              placeholder="Ex.: medições realizadas com o instrumento desde a última calibração…"
               value={ootAffectedScope}
               onChange={(e) => setOotAffectedScope(e.target.value)}
               rows={3}
@@ -261,7 +282,7 @@ export function OutOfToleranceDialog({
             </Label>
           </div>
         </div>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={() => setIsOotDialogOpen(false)}

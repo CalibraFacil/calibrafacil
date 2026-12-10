@@ -1,7 +1,7 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { InformationCircleIcon } from '@hugeicons/core-free-icons'
 import type { CreateJobInput } from '@calibra-facil/schemas'
@@ -9,7 +9,9 @@ import type { CreateJobInput } from '@calibra-facil/schemas'
 import { calibraApi } from '@/utils/api'
 import { Button } from '@calibra-facil/ui/button'
 import { Badge } from '@calibra-facil/ui/badge'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
+import { Panel } from '@calibra-facil/ui/instrument-panel'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import { DatePicker } from '@calibra-facil/ui/date-picker'
 import {
   Field,
@@ -213,18 +215,14 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
   ]
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Nova calibração
-        </h1>
-        <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-          Monte a ordem a partir do cliente, do instrumento e do serviço
-          publicado. O prazo e a equipe podem ser definidos agora ou depois.
-        </p>
-      </div>
+    <PageContainer>
+      <PageHeader
+        back={{ label: 'Calibrações', render: <Link to="/dashboard/jobs" /> }}
+        title="Nova calibração"
+        description="Cliente, instrumento e serviço publicado. Prazo e técnico podem ficar para depois."
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <form id="job-registration-form" onSubmit={handleSubmit}>
           <Panel className="space-y-6 p-5 sm:p-6">
             <FormSection
@@ -431,9 +429,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
               {selectedService && (
                 <dl className="mt-5 grid gap-4 border-t pt-5 text-sm md:grid-cols-3">
                   <div className="space-y-1">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Preço
-                    </dt>
+                    <dt className="text-muted-foreground text-xs">Preço</dt>
                     <dd className="tabular-nums">
                       {formatPrice(
                         selectedService.price,
@@ -442,9 +438,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </dd>
                   </div>
                   <div className="space-y-1">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Prazo
-                    </dt>
+                    <dt className="text-muted-foreground text-xs">Prazo</dt>
                     <dd className="tabular-nums">
                       {selectedService.tat
                         ? `${selectedService.tat} dias`
@@ -452,9 +446,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </dd>
                   </div>
                   <div className="space-y-1">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Método
-                    </dt>
+                    <dt className="text-muted-foreground text-xs">Método</dt>
                     <dd className="truncate">
                       {selectedService.methodName || 'Não vinculado'}
                     </dd>
@@ -538,7 +530,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
 
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <Panel className="p-5">
-            <h2 className="mt-0.5 text-base font-semibold">Resumo</h2>
+            <h2 className="font-semibold text-[0.9375rem]">Resumo</h2>
 
             <dl className="mt-4 space-y-2.5">
               {orderSummary.map((item) => (
@@ -546,7 +538,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   key={item.label}
                   className="flex items-baseline justify-between gap-3"
                 >
-                  <dt className="flex shrink-0 items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <dt className="flex shrink-0 items-center gap-2 text-muted-foreground text-sm">
                     <span
                       className={`size-1.5 rounded-full ${
                         item.complete ? 'bg-primary' : 'bg-muted-foreground/35'
@@ -570,9 +562,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
             {selectedService && (
               <div className="mt-4 grid grid-cols-2 gap-3 border-t pt-4">
                 <div className="space-y-1">
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Preço
-                  </dt>
+                  <dt className="text-muted-foreground text-xs">Preço</dt>
                   <dd className="font-mono text-sm tabular-nums">
                     {formatPrice(
                       selectedService.price,
@@ -581,8 +571,8 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   </dd>
                 </div>
                 <div className="space-y-1">
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    TAT
+                  <dt className="text-muted-foreground text-xs">
+                    Prazo de entrega
                   </dt>
                   <dd className="font-mono text-sm tabular-nums">
                     {selectedService.tat ? `${selectedService.tat} dias` : '—'}
@@ -590,9 +580,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                 </div>
                 {selectedService.methodName && (
                   <div className="col-span-2 space-y-1">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Método
-                    </dt>
+                    <dt className="text-muted-foreground text-xs">Método</dt>
                     <dd className="truncate text-sm">
                       {selectedService.methodName}
                     </dd>
@@ -605,21 +593,21 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
               <Button
                 form="job-registration-form"
                 type="submit"
-                className={`${ACTION_BUTTON_CLASS} w-full`}
+                className="w-full"
+                loading={createMutation.isPending}
                 disabled={
-                  createMutation.isPending ||
                   selectedCustomerIsSuspended ||
                   !formData.customerId ||
                   !formData.assetId ||
                   !formData.serviceId
                 }
               >
-                {createMutation.isPending ? 'Criando...' : 'Criar ordem'}
+                Criar calibração
               </Button>
               <Button
                 type="button"
-                variant="outline"
-                className={`${ACTION_BUTTON_CLASS} w-full`}
+                variant="ghost"
+                className="w-full"
                 onClick={() => navigate({ to: '/dashboard/jobs' })}
                 disabled={createMutation.isPending}
               >
@@ -628,13 +616,13 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
             </div>
 
             <p className="mt-4 text-pretty text-xs leading-5 text-muted-foreground">
-              A ordem será criada em rascunho para execução, revisão e emissão
-              do certificado.
+              A calibração nasce em rascunho e segue para execução, revisão e
+              emissão do certificado.
             </p>
           </Panel>
         </aside>
       </div>
-    </div>
+    </PageContainer>
   )
 }
 

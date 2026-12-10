@@ -1,4 +1,3 @@
-import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Alert02Icon,
@@ -7,64 +6,23 @@ import {
   Loading03Icon,
   MultiplicationSignCircleIcon,
 } from '@hugeicons/core-free-icons'
-import { Toaster } from '@calibra-facil/ui/sonner'
+import { ToastProvider, type ToastIcons } from '@calibra-facil/ui/toast'
 import type { ComponentProps } from 'react'
 
-type ToasterProps = ComponentProps<typeof Toaster>
-
-function toToasterTheme(theme: string): ToasterProps['theme'] {
-  switch (theme) {
-    case 'light':
-    case 'dark':
-    case 'system':
-      return theme
-    default:
-      return 'system'
-  }
-}
-
-const ICONS: ToasterProps['icons'] = {
-  success: (
-    <HugeiconsIcon
-      icon={CheckmarkCircle02Icon}
-      strokeWidth={2}
-      className="size-4"
-    />
-  ),
-  info: (
-    <HugeiconsIcon
-      icon={InformationCircleIcon}
-      strokeWidth={2}
-      className="size-4"
-    />
-  ),
-  warning: (
-    <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="size-4" />
-  ),
-  error: (
-    <HugeiconsIcon
-      icon={MultiplicationSignCircleIcon}
-      strokeWidth={2}
-      className="size-4"
-    />
-  ),
-  loading: (
-    <HugeiconsIcon
-      icon={Loading03Icon}
-      strokeWidth={2}
-      className="size-4 animate-spin"
-    />
-  ),
+const ICONS: ToastIcons = {
+  success: <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />,
+  info: <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />,
+  warning: <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />,
+  error: <HugeiconsIcon icon={MultiplicationSignCircleIcon} strokeWidth={2} />,
+  loading: <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} />,
 }
 
 /**
- * The shared toaster, following the lab app's light/dark switch and wearing
- * its icon set. The package toaster takes `theme` and `icons` as props (the
- * portal has no theme switcher and must keep the icon runtime out of its
- * initial bundle), so next-themes and the toast icons stay in this app.
+ * The lab app's toast stack: the package `ToastProvider` wearing the app's
+ * Hugeicons set. The package keeps inline SVG defaults because the portal
+ * mounts its provider at the root and must keep the icon runtime out of its
+ * initial bundle. Light/dark follows the theme tokens, so no theme prop.
  */
-export function ThemedToaster(props: ToasterProps) {
-  const { theme = 'system' } = useTheme()
-
-  return <Toaster theme={toToasterTheme(theme)} icons={ICONS} {...props} />
+export function ThemedToaster(props: ComponentProps<typeof ToastProvider>) {
+  return <ToastProvider icons={ICONS} {...props} />
 }

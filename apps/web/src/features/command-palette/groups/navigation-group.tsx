@@ -8,13 +8,16 @@ import {
   Building02Icon,
   Logout01Icon,
   UserIcon,
-  Wrench01Icon,
-  RulerIcon,
-  ClipboardIcon,
   TaskAdd01Icon,
-  CropIcon,
 } from '@hugeicons/core-free-icons'
-import { toast } from 'sonner'
+import {
+  CalibrationIcon,
+  CalibrationMethodIcon,
+  MeasuringInstrumentIcon,
+  ReferenceStandardIcon,
+  ServiceOrderIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { signOut } from '@calibra-facil/auth/client'
 import { CommandGroup, CommandItem } from '@calibra-facil/ui/command'
@@ -42,7 +45,7 @@ export function NavigationGroup() {
 
   const navItems = [
     {
-      label: 'Painel de Controle',
+      label: 'Painel',
       icon: Home01Icon,
       to: '/dashboard' as const,
     },
@@ -53,17 +56,17 @@ export function NavigationGroup() {
     },
     {
       label: 'Ativos',
-      icon: Wrench01Icon,
+      icon: MeasuringInstrumentIcon,
       to: '/dashboard/assets' as const,
     },
     {
-      label: 'Padrões de Referência',
-      icon: RulerIcon,
+      label: 'Padrões de referência',
+      icon: ReferenceStandardIcon,
       to: '/dashboard/standards' as const,
     },
     {
-      label: 'Métodos de Calibração',
-      icon: CropIcon,
+      label: 'Métodos de calibração',
+      icon: CalibrationMethodIcon,
       to: '/dashboard/methods' as const,
     },
     {
@@ -73,12 +76,12 @@ export function NavigationGroup() {
     },
     {
       label: 'Calibrações',
-      icon: ClipboardIcon,
+      icon: CalibrationIcon,
       to: '/dashboard/jobs' as const,
     },
     {
-      label: 'Ordens de Serviço',
-      icon: ClipboardIcon,
+      label: 'Ordens de serviço',
+      icon: ServiceOrderIcon,
       to: '/dashboard/service-orders' as const,
     },
     {
@@ -89,7 +92,7 @@ export function NavigationGroup() {
   ]
 
   return (
-    <CommandGroup heading="Navegação">
+    <CommandGroup heading="Ir para">
       {navItems.map((item) => (
         <CommandItem
           key={item.to}
@@ -110,11 +113,11 @@ export function NavigationGroup() {
         }}
       >
         <HugeiconsIcon icon={Building02Icon} />
-        <span>Trocar Organização</span>
+        <span>Trocar de laboratório</span>
       </CommandItem>
 
       <CommandItem onSelect={handleLogout}>
-        <HugeiconsIcon icon={Logout01Icon} className="text-red-500" />
+        <HugeiconsIcon icon={Logout01Icon} />
         <span>Sair</span>
       </CommandItem>
     </CommandGroup>

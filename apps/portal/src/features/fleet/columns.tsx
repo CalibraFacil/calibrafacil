@@ -7,6 +7,7 @@ import { Button } from "@calibra-facil/ui/button";
 import { DataTableColumnHeader } from "@calibra-facil/ui/data-table-column-header";
 import { StatusPill } from "@/components/status-pill";
 import { getInstrumentStatus } from "@/lib/calibration-status";
+import { assetFamilyIcon } from "@/lib/asset-family-icon";
 import type { FleetAsset } from "./types";
 import {
   formatCalendarDate,
@@ -22,12 +23,21 @@ export const fleetColumns: ColumnDef<FleetAsset>[] = [
   {
     accessorKey: "tag",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Tag" />
+      <DataTableColumnHeader column={column} title="Tag / série" />
     ),
+    // Both identifiers in one column: the table has to fit beside an open
+    // sidebar at 1024px without sideways scrolling, so serial number and tag
+    // share a cell instead of taking two.
     cell: ({ row }) => (
-      <span className="font-mono text-xs font-medium tabular-nums">
-        {row.original.tag}
-      </span>
+      <div className="font-mono text-xs">
+        <p className="font-medium whitespace-nowrap">{row.original.tag}</p>
+        <p
+          className="text-muted-foreground max-w-32 truncate"
+          title={`Nº de série ${row.original.serialNumber}`}
+        >
+          {row.original.serialNumber}
+        </p>
+      </div>
     ),
   },
   {
@@ -36,40 +46,26 @@ export const fleetColumns: ColumnDef<FleetAsset>[] = [
       <DataTableColumnHeader column={column} title="Instrumento" />
     ),
     cell: ({ row }) => (
-      <div className="min-w-0">
-        <p className="truncate font-medium">{row.original.name}</p>
-        <p className="text-muted-foreground truncate text-xs">
-          {row.original.assetTypeName}
-          {row.original.manufacturer ? ` · ${row.original.manufacturer}` : ""}
-        </p>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <HugeiconsIcon
+            icon={assetFamilyIcon(row.original.assetTypeSlug)}
+            aria-hidden
+            className="size-4.5"
+          />
+        </span>
+        <div className="min-w-0">
+          {/* Wrapping, not truncating: a nowrap line sets the column's
+              minimum width to the whole name and pushes the table wider than
+              the page column at 1024px. */}
+          <p className="line-clamp-2 font-medium">{row.original.name}</p>
+          <p className="text-muted-foreground line-clamp-2 text-xs">
+            {row.original.assetTypeName}
+            {row.original.manufacturer ? ` · ${row.original.manufacturer}` : ""}
+          </p>
+        </div>
       </div>
     ),
-  },
-  {
-    accessorKey: "serialNumber",
-    header: "N. Série",
-    enableSorting: false,
-    cell: ({ row }) => (
-      <span className="font-mono text-xs tabular-nums">
-        {row.original.serialNumber}
-      </span>
-    ),
-  },
-  {
-    id: "calibrationStatus",
-    header: "Status",
-    cell: ({ row }) => {
-      const status = getInstrumentStatus(row.original);
-      return (
-        <StatusPill
-          tone={status.tone}
-          size="sm"
-          pulse={status.tone === "critical"}
-        >
-          {status.label}
-        </StatusPill>
-      );
-    },
   },
   {
     // Sorting by the last calibration date orders the fleet by how recently
@@ -88,8 +84,7 @@ export const fleetColumns: ColumnDef<FleetAsset>[] = [
           <Link
             to="/certificates/$id"
             params={{ id: certificate.jobId }}
-            className="font-mono tabular-nums hover:underline"
-            onClick={(event) => event.stopPropagation()}
+            className="font-mono whitespace-nowrap hover:underline"
           >
             {certificate.jobId}
           </Link>
@@ -109,9 +104,14 @@ export const fleetColumns: ColumnDef<FleetAsset>[] = [
       const status = getInstrumentStatus({
         nextCalibrationDate: row.original.nextCalibrationDate,
       });
+      // The instrument's overall status (it can be "no laboratório") leads;
+      // the date and its distance follow, so the old Status column is not
+      // needed to fit the table beside an open sidebar.
+      const overall = getInstrumentStatus(row.original);
       return (
-        <div className="text-sm">
-          <span className="font-mono tabular-nums">
+        <div className="flex flex-col items-start gap-1 text-sm">
+          <StatusPill tone={overall.tone}>{overall.label}</StatusPill>
+          <span className="whitespace-nowrap tabular-nums">
             {formatCalendarDate(
               row.original.nextCalibrationDate,
               "date-medium",
@@ -135,14 +135,10 @@ export const fleetColumns: ColumnDef<FleetAsset>[] = [
         size="icon-xs"
         aria-label={`Solicitar calibração de ${row.original.name}`}
         render={
-          <Link
-            to="/requests/new"
-            search={{ assetIds: [row.original.id] }}
-            onClick={(event) => event.stopPropagation()}
-          />
+          <Link to="/requests/new" search={{ assetIds: [row.original.id] }} />
         }
       >
-        <HugeiconsIcon icon={RepeatIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={RepeatIcon} />
       </Button>
     ),
   },

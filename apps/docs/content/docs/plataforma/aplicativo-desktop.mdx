@@ -1,0 +1,54 @@
+---
+title: Aplicativo desktop e modo offline
+description: O que o aplicativo desktop do CalibraFácil faz sem internet (execução de calibração em campo, entrada de ordens e consulta), o que exige a nuvem, a sincronização e o instalador para Windows.
+---
+
+O **aplicativo desktop** é a mesma interface do laboratório dentro de um aplicativo instalável, com um pequeno servidor local e um banco no próprio computador. Serve para trabalhar **sem internet**, por exemplo em uma calibração em campo, e enviar o que foi feito quando a conexão volta.
+
+O modo offline é **propositalmente estreito**. Só funciona sem internet o que cabe em três usos; todo o resto continua exigindo a nuvem.
+
+## O que funciona offline
+
+| Uso                   | O que dá para fazer                                                                                                                                                                                                                                                                 |
+| :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Execução em campo** | Executar uma [calibração](/calibracao/ordens-de-calibracao/execucao) já atribuída, a partir de um pacote somente leitura com o método e os padrões. O que o técnico registra fica salvo como rascunho no computador e é enviado ao sincronizar; a nuvem confere o envio nessa hora. |
+| **Entrada**           | Criar uma [ordem de serviço](/operacao-comercial/ordens-de-servico) e cadastrar um ativo mínimo (um registro provisório, a completar depois).                                                                                                                                       |
+| **Consulta**          | Ver clientes, ativos, tipos de ativo, padrões, métodos, limites ambientais e as ordens de serviço que já estão no computador.                                                                                                                                                       |
+
+As telas que mostram isso são as de clientes, ativos, padrões, métodos, ordens de serviço e calibrações, mais a execução da calibração e a tela de **Conflitos de sincronização**.
+
+## O que exige a nuvem
+
+Fora dessas três coisas, o aplicativo precisa de conexão. Entre elas estão a **aprovação** de calibrações, a emissão e a **assinatura** de certificados, o financeiro, as configurações, a **criação e edição de métodos**, a edição de clientes, não conformidades e CAPA, relatórios e a gestão do portal. As [visitas](/operacao-comercial/visitas) também ficam indisponíveis sem internet.
+
+Uma tela assim, aberta sem conexão, avisa: _"Esta tela depende da API da nuvem e não está disponível offline"_. Uma tela nova nasce exigindo a nuvem no desktop; só entra no modo offline depois de ser revisada para isso.
+
+## Sincronização e conflitos
+
+Cada alteração feita offline entra numa **fila de envio** (_outbox_) guardada no computador, na conta de quem a fez. Com conexão, o aplicativo envia a fila para a nuvem, e o indicador de status do aplicativo mostra o estado (por exemplo **Pendente**, **Sincronizando**, **Cache offline** ou **Conflitos**).
+
+Quando a nuvem tem uma versão diferente da que o computador alterou, o item vira um **conflito**. Em **Conflitos de sincronização** (`/dashboard/sync/conflicts`) as duas versões aparecem lado a lado, **Local** e **Nuvem**, e é preciso escolher:
+
+- **Tentar novamente com local**: reenvia a alteração local;
+- **Descartar minha alteração**: mantém a versão da nuvem e tira a alteração local da fila; ela não é reenviada. O descarte fica registrado com seu nome e a data. Quando a alteração são **leituras de calibração**, o motivo é obrigatório; nos demais casos, opcional.
+
+Ao sair da conta com alterações ainda não enviadas, o aplicativo avisa quantas são. Elas continuam salvas no computador, na conta de quem as fez, e só são enviadas quando essa pessoa entrar de novo com conexão; ninguém mais que use o computador as vê.
+
+No navegador não há fila nem conflitos: tudo vai direto para a nuvem.
+
+## Instalação
+
+Cada [versão do CalibraFácil](https://github.com/CalibraFacil/calibrafacil/releases) publica o **instalador para Windows**. Para Linux (AppImage e deb) e macOS (dmg) o instalador é gerado a partir do código-fonte.
+
+Para atualizar, instale o instalador de uma versão mais nova: o aplicativo não procura atualizações sozinho. Quando a nuvem passa a exigir uma versão mais recente, a sincronização para e o indicador diz qual versão instalar; as alterações pendentes ficam guardadas e são enviadas depois da atualização.
+
+<Aside type="caution">
+  O instalador publicado neste repositório **não está ligado a nenhuma
+  instância**: sem configuração, ele aponta para um servidor local de
+  desenvolvimento (`localhost`) e não consegue entrar. Quem [hospeda o próprio
+  CalibraFácil](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md)
+  gera o instalador já apontando para a sua instância (variáveis
+  `VITE_DESKTOP_AUTH_API_URL` e `VITE_DESKTOP_AUTH_ORIGIN` na compilação) ou
+  aponta um instalador existente para ela ao abrir o aplicativo, com
+  `CALIBRA_DESKTOP_AUTH_API_URL` e `CALIBRA_DESKTOP_AUTH_ORIGIN`.
+</Aside>

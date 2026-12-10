@@ -13,59 +13,47 @@ import {
   Edit02Icon,
   MoreHorizontalIcon,
   RefreshIcon,
+  SentIcon,
   ViewIcon,
 } from '@hugeicons/core-free-icons'
 
-import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Button } from '@calibra-facil/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
+  Menu,
+  MenuPopup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
 import type {
   StandardListItem,
   StandardStatus,
 } from '@/features/standards/types'
 import { formatStandardDate } from '@/features/standards/dates'
+import { formatCertifiedNumber } from '@/features/standards/uncertainty'
+import { pluralize } from '@/features/standards/plural'
+import { describeStandardValidity } from '@/features/standards/validity'
 import { cn } from '@calibra-facil/ui/utils'
 
 export type ReferenceStandard = StandardListItem
 
 export interface StandardsTableMeta {
-  onStatusChange?: (id: number, status: StandardStatus) => void
-  onDelete?: (id: number) => void
+  onStatusChange?: (standard: ReferenceStandard, status: StandardStatus) => void
+  onDelete?: (standard: ReferenceStandard) => void
 }
 
-function getCalibrationBadge(daysUntilExpiry: number, isExpired: boolean) {
-  if (isExpired) {
-    return { variant: 'destructive' as const, label: 'Vencido' }
-  } else if (daysUntilExpiry <= 30) {
-    return {
-      variant: 'outline' as const,
-      label: `${daysUntilExpiry} dias`,
-      className: 'border-orange-500 text-orange-600',
-    }
-  } else {
-    return {
-      variant: 'outline' as const,
-      label: 'Válido',
-      className: 'border-green-500 text-green-600',
-    }
-  }
-}
-
-function formatUncertainty(standard: ReferenceStandard): string {
+/** What a standard certifies, in one short phrase ("19 valores", "2 canais"). */
+function formatStandardMetrology(standard: ReferenceStandard): string {
   const massCount = standard.metrologyData?.massValues.length ?? 0
   const channelCount = standard.metrologyData?.channels.length ?? 0
 
   if (massCount > 0 || channelCount > 0) {
     const parts = []
-    if (massCount > 0) parts.push(`${massCount} valores`)
-    if (channelCount > 0) parts.push(`${channelCount} canais`)
+    if (massCount > 0) parts.push(pluralize(massCount, 'valor', 'valores'))
+    if (channelCount > 0) {
+      parts.push(channelCount === 1 ? '1 canal' : `${channelCount} canais`)
+    }
     return parts.join(' + ')
   }
 
@@ -77,21 +65,193 @@ function formatUncertainty(standard: ReferenceStandard): string {
     ).length
 
     if (certifiedCount > 0) {
-      return `${certifiedCount} valores`
+      return pluralize(certifiedCount, 'valor', 'valores')
     }
   }
   if (standard.uncertainty != null && standard.uncertaintyUnit) {
-    return `${standard.uncertainty} ${standard.uncertaintyUnit}`
+    return `U = ${formatCertifiedNumber(standard.uncertainty)} ${standard.uncertaintyUnit}`
   }
-  return '-'
+  return '—'
+}
+
+/**
+ * Due date with the validity verdict under it: plain muted text while the
+ * certificate is comfortably valid, a tinted pill once it is inside the
+ * 30-day window or expired.
+ */
+export function StandardDueDate({
+  standard,
+  inline = false,
+  className,
+}: {
+  standard: ReferenceStandard
+  /** One wrapping line ("Vence 13/08/2027 · pill") instead of a stack. */
+  inline?: boolean
+  className?: string
+}) {
+  const validity = describeStandardValidity(
+    standard.daysUntilExpiry,
+    standard.isExpired,
+  )
+  if (inline) {
+    return (
+      <span
+        className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}
+      >
+        <span className="text-muted-foreground text-xs tabular-nums">
+          Próxima {formatStandardDate(standard.nextCalibrationDate)}
+        </span>
+        {validity.needsAttention ? (
+          <StatusBadge tone={validity.tone}>{validity.label}</StatusBadge>
+        ) : null}
+      </span>
+    )
+  }
+  return (
+    <div className={cn('flex flex-col items-start gap-1', className)}>
+      <span className="tabular-nums">
+        {formatStandardDate(standard.nextCalibrationDate)}
+      </span>
+      {validity.needsAttention ? (
+        <StatusBadge tone={validity.tone}>{validity.label}</StatusBadge>
+      ) : (
+        <span className="text-muted-foreground text-xs tabular-nums">
+          {validity.label}
+        </span>
+      )}
+    </div>
+  )
+}
+
+export function StandardStatusBadge({ status }: { status: StandardStatus }) {
+  return (
+    <StatusBadge tone={REFERENCE_STANDARD_STATUS.tone(status)}>
+      {REFERENCE_STANDARD_STATUS.label(status)}
+    </StatusBadge>
+  )
+}
+
+/** The "…" menu of a standard (table row and phone row share it). */
+export function StandardRowActions({
+  standard,
+  meta,
+}: {
+  standard: ReferenceStandard
+  meta?: StandardsTableMeta
+}) {
+  const id = standardRouteId(standard)
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Mais ações para ${standard.name}`}
+          />
+        }
+      >
+        <HugeiconsIcon icon={MoreHorizontalIcon} className="size-4" />
+      </MenuTrigger>
+      <MenuPopup align="end">
+        <MenuItem
+          render={(props) => (
+            <Link
+              {...props}
+              to="/dashboard/standards/$id"
+              params={{ id }}
+              className={cn(props.className, 'flex w-full items-center')}
+            >
+              <HugeiconsIcon icon={ViewIcon} className="mr-2 size-4" />
+              Ver detalhes
+            </Link>
+          )}
+        />
+        <MenuItem
+          render={(props) => (
+            <Link
+              {...props}
+              to="/dashboard/standards/$id/edit"
+              params={{ id }}
+              className={cn(props.className, 'flex w-full items-center')}
+            >
+              <HugeiconsIcon icon={Edit02Icon} className="mr-2 size-4" />
+              Editar
+            </Link>
+          )}
+        />
+        <MenuItem
+          render={(props) => (
+            <Link
+              {...props}
+              to="/dashboard/standards/$id/edit"
+              params={{ id }}
+              search={{ renew: true }}
+              className={cn(props.className, 'flex w-full items-center')}
+            >
+              <HugeiconsIcon icon={RefreshIcon} className="mr-2 size-4" />
+              Renovar certificado
+            </Link>
+          )}
+        />
+        <MenuSeparator />
+        {standard.status === 'ACTIVE' && (
+          <>
+            <MenuItem
+              onClick={() =>
+                meta?.onStatusChange?.(standard, 'SENT_FOR_CALIBRATION')
+              }
+            >
+              <HugeiconsIcon icon={SentIcon} className="mr-2 size-4" />
+              Enviar para calibração
+            </MenuItem>
+            <MenuItem
+              onClick={() =>
+                meta?.onStatusChange?.(standard, 'OUT_OF_TOLERANCE')
+              }
+            >
+              <HugeiconsIcon icon={AlertCircleIcon} className="mr-2 size-4" />
+              Marcar fora de tolerância
+            </MenuItem>
+          </>
+        )}
+        {/* Out of tolerance or sent for calibration: back to use only by
+            renewing the certificate (the menu item above), never here. */}
+        {REFERENCE_STANDARD_MACHINE.canTransition(
+          standard.status,
+          'set_status',
+          'ACTIVE',
+        ) &&
+          standard.status !== 'INACTIVE' && (
+            <MenuItem
+              onClick={() => meta?.onStatusChange?.(standard, 'ACTIVE')}
+            >
+              <HugeiconsIcon
+                icon={CheckmarkCircle02Icon}
+                className="mr-2 size-4"
+              />
+              Reativar
+            </MenuItem>
+          )}
+        <MenuSeparator />
+        <MenuItem
+          onClick={() => meta?.onDelete?.(standard)}
+          className="text-destructive-foreground"
+        >
+          <HugeiconsIcon icon={Cancel01Icon} className="mr-2 size-4" />
+          Remover
+        </MenuItem>
+      </MenuPopup>
+    </Menu>
+  )
 }
 
 export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   {
     accessorKey: 'name',
-    header: 'Nome',
+    header: 'Padrão',
     cell: ({ row }) => (
-      <div>
+      <div className="min-w-0">
         <Link
           to="/dashboard/standards/$id"
           params={{ id: standardRouteId(row.original) }}
@@ -100,28 +260,30 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
           {row.original.name}
         </Link>
         {row.original.type && (
-          <p className="text-sm text-muted-foreground">{row.original.type}</p>
+          <p className="text-muted-foreground text-xs">{row.original.type}</p>
         )}
       </div>
     ),
   },
   {
     accessorKey: 'serialNumber',
-    header: 'N Série',
+    header: 'Nº de série',
     cell: ({ row }) => (
-      <span className="font-mono text-sm">{row.original.serialNumber}</span>
+      <span className="font-mono text-[0.8125rem] whitespace-nowrap">
+        {row.original.serialNumber}
+      </span>
     ),
   },
   {
     accessorKey: 'certificateNumber',
     header: 'Certificado',
     cell: ({ row }) => (
-      <div>
-        <span className="font-mono text-sm">
+      <div className="min-w-0">
+        <span className="font-mono text-[0.8125rem] whitespace-nowrap">
           {row.original.certificateNumber}
         </span>
         {row.original.calibratedBy && (
-          <p className="text-xs text-muted-foreground">
+          <p className="max-w-56 truncate text-muted-foreground text-xs">
             {row.original.calibratedBy}
           </p>
         )}
@@ -129,164 +291,30 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
     ),
   },
   {
-    id: 'uncertainty',
-    header: 'Incerteza (U)',
+    id: 'metrology',
+    header: 'Metrologia',
     cell: ({ row }) => (
-      <span className="font-mono text-sm">
-        {formatUncertainty(row.original)}
+      <span className="text-sm tabular-nums whitespace-nowrap">
+        {formatStandardMetrology(row.original)}
       </span>
     ),
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: 'Próxima Calibração',
-    cell: ({ row }) => {
-      const calBadge = getCalibrationBadge(
-        row.original.daysUntilExpiry,
-        row.original.isExpired,
-      )
-      return (
-        <div className="flex items-center gap-2">
-          <span className="text-sm">
-            {formatStandardDate(row.original.nextCalibrationDate)}
-          </span>
-          <Badge
-            variant={calBadge.variant}
-            className={'className' in calBadge ? calBadge.className : undefined}
-          >
-            {calBadge.label}
-          </Badge>
-        </div>
-      )
-    },
+    header: 'Próxima calibração',
+    cell: ({ row }) => <StandardDueDate standard={row.original} />,
   },
   {
     accessorKey: 'status',
     header: 'Status',
-    cell: ({ row }) => {
-      const status = row.original.status
-      return (
-        <StatusBadge tone={REFERENCE_STANDARD_STATUS.tone(status)}>
-          {REFERENCE_STANDARD_STATUS.label(status)}
-        </StatusBadge>
-      )
-    },
+    cell: ({ row }) => <StandardStatusBadge status={row.original.status} />,
   },
   {
     id: 'actions',
     cell: ({ row, table }) => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack table meta is supplied by this table instance.
       const meta = table.options.meta as StandardsTableMeta | undefined
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon" aria-label="Mais ações" />
-            }
-          >
-            <HugeiconsIcon icon={MoreHorizontalIcon} className="h-4 w-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              render={(props) => (
-                <Link
-                  {...props}
-                  to="/dashboard/standards/$id"
-                  params={{ id: standardRouteId(row.original) }}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon icon={ViewIcon} className="mr-2 h-4 w-4" />
-                  Visualizar
-                </Link>
-              )}
-            />
-            <DropdownMenuItem
-              render={(props) => (
-                <Link
-                  {...props}
-                  to="/dashboard/standards/$id/edit"
-                  params={{ id: standardRouteId(row.original) }}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon icon={Edit02Icon} className="mr-2 h-4 w-4" />
-                  Editar
-                </Link>
-              )}
-            />
-            <DropdownMenuItem
-              render={(props) => (
-                <Link
-                  {...props}
-                  to="/dashboard/standards/$id/edit"
-                  params={{ id: standardRouteId(row.original) }}
-                  search={{ renew: true }}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon icon={RefreshIcon} className="mr-2 h-4 w-4" />
-                  Renovar Certificado
-                </Link>
-              )}
-            />
-            <DropdownMenuSeparator />
-            {row.original.status === 'ACTIVE' && (
-              <>
-                <DropdownMenuItem
-                  onClick={() =>
-                    meta?.onStatusChange?.(
-                      row.original.id,
-                      'SENT_FOR_CALIBRATION',
-                    )
-                  }
-                >
-                  <HugeiconsIcon icon={RefreshIcon} className="mr-2 h-4 w-4" />
-                  Enviar para Calibração
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() =>
-                    meta?.onStatusChange?.(row.original.id, 'OUT_OF_TOLERANCE')
-                  }
-                  className="text-orange-600"
-                >
-                  <HugeiconsIcon
-                    icon={AlertCircleIcon}
-                    className="mr-2 h-4 w-4"
-                  />
-                  Marcar Fora de Tolerância
-                </DropdownMenuItem>
-              </>
-            )}
-            {/* Out of tolerance or sent for calibration: back to use only by
-                renewing the certificate (the menu item above), never here. */}
-            {REFERENCE_STANDARD_MACHINE.canTransition(
-              row.original.status,
-              'set_status',
-              'ACTIVE',
-            ) &&
-              row.original.status !== 'INACTIVE' && (
-                <DropdownMenuItem
-                  onClick={() =>
-                    meta?.onStatusChange?.(row.original.id, 'ACTIVE')
-                  }
-                >
-                  <HugeiconsIcon
-                    icon={CheckmarkCircle02Icon}
-                    className="mr-2 h-4 w-4"
-                  />
-                  Reativar
-                </DropdownMenuItem>
-              )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => meta?.onDelete?.(row.original.id)}
-              className="text-destructive"
-            >
-              <HugeiconsIcon icon={Cancel01Icon} className="mr-2 h-4 w-4" />
-              Remover
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
+      return <StandardRowActions standard={row.original} meta={meta} />
     },
   },
 ]

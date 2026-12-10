@@ -1,36 +1,82 @@
-import { HTMLAttributes, forwardRef } from "react";
+import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
+import type { ReactElement } from "react";
 import { cn } from "../lib/utils";
 
-interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
-  value?: number;
-  max?: number;
+export function Progress({
+  className,
+  children,
+  ...props
+}: ProgressPrimitive.Root.Props): ReactElement {
+  return (
+    <ProgressPrimitive.Root
+      className={cn("flex w-full flex-col gap-2", className)}
+      data-slot="progress"
+      {...props}
+    >
+      {children ? (
+        children
+      ) : (
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      )}
+    </ProgressPrimitive.Root>
+  );
 }
 
-const Progress = forwardRef<HTMLDivElement, ProgressProps>(
-  ({ className, value = 0, max = 100, ...props }, ref) => {
-    const percentage = Math.min(100, Math.max(0, (value / max) * 100));
+export function ProgressLabel({
+  className,
+  ...props
+}: ProgressPrimitive.Label.Props): ReactElement {
+  return (
+    <ProgressPrimitive.Label
+      className={cn("font-medium text-sm", className)}
+      data-slot="progress-label"
+      {...props}
+    />
+  );
+}
 
-    return (
-      <div
-        ref={ref}
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={value}
-        className={cn(
-          "relative h-4 w-full overflow-hidden rounded-full bg-secondary",
-          className,
-        )}
-        {...props}
-      >
-        <div
-          className="h-full bg-primary transition-all duration-300 ease-in-out"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
-    );
-  },
-);
-Progress.displayName = "Progress";
+export function ProgressTrack({
+  className,
+  ...props
+}: ProgressPrimitive.Track.Props): ReactElement {
+  return (
+    <ProgressPrimitive.Track
+      className={cn(
+        "block h-1.5 w-full overflow-hidden rounded-full bg-input",
+        className,
+      )}
+      data-slot="progress-track"
+      {...props}
+    />
+  );
+}
 
-export { Progress };
+export function ProgressIndicator({
+  className,
+  ...props
+}: ProgressPrimitive.Indicator.Props): ReactElement {
+  return (
+    <ProgressPrimitive.Indicator
+      className={cn("bg-primary transition-all duration-500", className)}
+      data-slot="progress-indicator"
+      {...props}
+    />
+  );
+}
+
+export function ProgressValue({
+  className,
+  ...props
+}: ProgressPrimitive.Value.Props): ReactElement {
+  return (
+    <ProgressPrimitive.Value
+      className={cn("text-sm tabular-nums", className)}
+      data-slot="progress-value"
+      {...props}
+    />
+  );
+}
+
+export { ProgressPrimitive };

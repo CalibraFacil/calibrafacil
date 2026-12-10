@@ -24,7 +24,7 @@ import {
   organization,
   user,
 } from "@calibra-facil/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { customerGroupsRouter } from "./customer-groups";
 import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -127,6 +127,38 @@ describe("customer-groups endpoints: real responses honor the definitions' respo
       customerGroupEndpoints.get.response,
     );
     expect(detail.branches).toEqual([]);
+  });
+
+  it("list counts the units linked to each group", async () => {
+    const { org, groupId, customerId } = await seedLab();
+    const secondId = await seedCustomer({
+      labOrganizationId: org.orgId,
+      authOrganizationId: "client-groups-contract-branch-2",
+      name: "Filial Dois",
+    });
+    await seedClientOrg("client-group-empty");
+    const [emptyGroup] = await db
+      .insert(customerGroup)
+      .values({
+        name: "Rede Vazia",
+        authOrganizationId: "client-group-empty",
+        labOrganizationId: org.orgId,
+      })
+      .returning({ id: customerGroup.id });
+    if (!emptyGroup) throw new Error("empty group insert failed");
+    await db
+      .update(customer)
+      .set({ groupId })
+      .where(inArray(customer.id, [customerId, secondId]));
+
+    const list = await parsedBody(
+      await customerGroupsRouter.request("/"),
+      customerGroupEndpoints.list.response,
+    );
+    const counts = Object.fromEntries(
+      list.data.map((row) => [row.name, row.branchCount]),
+    );
+    expect(counts).toEqual({ "Rede Contrato": 2, "Rede Vazia": 0 });
   });
 
   it("addBranch and removeBranch answer success and move the customer in and out of the group", async () => {

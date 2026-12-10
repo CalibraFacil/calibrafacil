@@ -165,10 +165,18 @@ describe('job execution feature model', () => {
   it('maps preview formula errors to operator-facing messages', () => {
     expect(
       previewFormulaErrorMessage({
-        errorCode: 'UNKNOWN_IDENTIFIER',
-        error: 'missing x',
+        errorCode: 'AWAITING_INPUT',
+        error: 'Formula input is missing a required variable.',
       }),
     ).toBe('Aguardando entrada ou resultado dependente.')
+    // A missing-variable failure that was not classified as waiting is an
+    // alert with its own message, not muted by its English wording.
+    expect(
+      previewFormulaErrorMessage({
+        errorCode: 'ERR_MISSING_INPUT',
+        error: 'Formula input is missing a required variable.',
+      }),
+    ).toBe('Formula input is missing a required variable.')
     expect(
       previewFormulaErrorMessage({
         error: 'allowed function whitelist rejected foo',

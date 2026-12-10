@@ -18,7 +18,7 @@ import type { FleetTrendBucket } from "./types";
 import { formatPercentPoints } from "@calibra-facil/shared/format";
 
 /**
- * Trend bar chart — recharts via the shared shadcn ChartContainer. Kept in its
+ * Trend bar chart — recharts via the shared ChartContainer. Kept in its
  * own module so recharts/d3 load only when a chart is actually drawn (the page
  * lazy-imports this file).
  */

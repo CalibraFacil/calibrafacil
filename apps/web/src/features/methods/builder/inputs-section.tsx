@@ -10,7 +10,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
+  SelectGroupLabel,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
 import { Textarea } from '@calibra-facil/ui/textarea'
@@ -156,7 +156,7 @@ function QuantityKindField({
         <SelectContent>
           <SelectItem value="none">Não definido (valor absoluto)</SelectItem>
           <SelectGroup>
-            <SelectLabel>Valores absolutos</SelectLabel>
+            <SelectGroupLabel>Valores absolutos</SelectGroupLabel>
             {absoluteQuantityKinds.map((kind) => (
               <SelectItem key={kind} value={kind}>
                 {quantityKindLabels[kind]}
@@ -164,7 +164,7 @@ function QuantityKindField({
             ))}
           </SelectGroup>
           <SelectGroup>
-            <SelectLabel>Deltas (convertem sem offset)</SelectLabel>
+            <SelectGroupLabel>Deltas (convertem sem offset)</SelectGroupLabel>
             {deltaQuantityKinds.map((kind) => (
               <SelectItem key={kind} value={kind}>
                 {quantityKindLabels[kind]}
@@ -190,7 +190,7 @@ function InputEditor({
 }) {
   return (
     <div className="rounded-md border p-3">
-      <div className="grid gap-3 md:grid-cols-[1fr_1fr_120px_100px_auto]">
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,8rem)_minmax(0,6rem)_auto]">
         <Field label="Chave">
           <Input
             value={input.key}
@@ -577,7 +577,7 @@ function TableColumnsEditor({
       </div>
       {columns.map((column, index) => (
         <div key={index} className="space-y-2 rounded-md border p-2">
-          <div className="grid gap-2 md:grid-cols-[1fr_1fr_110px_100px_180px_auto]">
+          <div className="grid gap-2 grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,7rem)_minmax(0,6rem)_minmax(0,10rem)_auto]">
             <Input
               value={column.key}
               onChange={(event) =>

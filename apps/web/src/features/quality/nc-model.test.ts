@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  getDispositionLabel,
-  getTypeLabel,
-  ncAvailableActions,
-} from './nc-model'
+import { ncAvailableActions } from './nc-model'
 
 describe('ncAvailableActions', () => {
   it('requires a disposition before resolution (ISO/IEC 17025 §7.10 ordering)', () => {
@@ -53,16 +49,5 @@ describe('ncAvailableActions', () => {
       capaId: 7,
     })
     expect(actions).toEqual(['resolve'])
-  })
-})
-
-describe('presentation maps', () => {
-  it('maps dispositions with a pending fallback', () => {
-    expect(getDispositionLabel(null)).toBe('Pendente')
-    expect(getDispositionLabel('use_as_is')).toBe('Uso como esta')
-  })
-
-  it('maps NC types and OOT notification statuses', () => {
-    expect(getTypeLabel('out_of_tolerance')).toBe('Fora de tolerância')
   })
 })

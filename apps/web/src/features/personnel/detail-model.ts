@@ -4,7 +4,9 @@ import type {
   TrainingType,
 } from './types'
 import { COMPETENCE_MACHINE } from '@calibra-facil/schemas/machines'
+import { dateOnlyDaysBetween } from '@calibra-facil/shared/calendar-date'
 import { formatInstant } from '@calibra-facil/shared/format'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export const COMPETENCE_WORKFLOW_STEPS: CompetenceStatus[] = [
   'REQUESTED',
@@ -17,8 +19,8 @@ export const COMPETENCE_WORKFLOW_STEPS: CompetenceStatus[] = [
 export const TRAINING_TYPE_LABELS: Record<TrainingType, string> = {
   internal: 'Interno',
   external: 'Externo',
-  ojt: 'Em Serviço',
-  proficiency_test: 'Teste de Proficiência',
+  ojt: 'Em serviço',
+  proficiency_test: 'Teste de proficiência',
 }
 
 const TRAINING_TYPE_SET = new Set<string>(Object.keys(TRAINING_TYPE_LABELS))
@@ -149,4 +151,42 @@ export function createCompetenceEvaluationPayload({
     expiresAt:
       passed && expiresAt ? toISOStringFromDateInput(expiresAt) : undefined,
   }
+}
+
+/** The dashboard's "competências a vencer" window: active ones expiring within it. */
+export const COMPETENCE_EXPIRY_WARNING_DAYS = 30
+
+export type CompetenceExpiry = {
+  tone: SignalTone
+  /** "Expira em 12 dias", "Vencida há 3 dias"; absent when there is nothing to say. */
+  label: string
+  days: number
+}
+
+/**
+ * Where an active competence stands against its expiry date: expired but not
+ * yet swept (critical), expiring within the dashboard window (warning), or
+ * comfortably valid (neutral). Only an active competence has a deadline to
+ * watch: every other status, and an active one without an expiry, has none.
+ */
+function plural(n: number) {
+  return `${n} ${n === 1 ? 'dia' : 'dias'}`
+}
+
+export function competenceExpiry(
+  status: CompetenceStatus,
+  expiresAt: string | null | undefined,
+  today = new Date(),
+): CompetenceExpiry | null {
+  if (status !== 'ACTIVE' || !expiresAt) return null
+  // An expiry is a date field: it names its own day.
+  const days = dateOnlyDaysBetween(today, new Date(expiresAt))
+  if (days < 0) {
+    return { tone: 'critical', days, label: `Vencida há ${plural(-days)}` }
+  }
+  if (days === 0) return { tone: 'warning', days, label: 'Expira hoje' }
+  if (days <= COMPETENCE_EXPIRY_WARNING_DAYS) {
+    return { tone: 'warning', days, label: `Expira em ${plural(days)}` }
+  }
+  return { tone: 'neutral', days, label: `Expira em ${plural(days)}` }
 }

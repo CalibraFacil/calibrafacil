@@ -45,7 +45,7 @@ vi.mock('../queries', () => ({
     isPending: state.addPending,
   }),
 }))
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { success: state.toastSuccess, error: state.toastError },
 }))
 

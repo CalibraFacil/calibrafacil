@@ -22,12 +22,16 @@ const DriftChart = lazy(() =>
 export function DriftChartPanel({ assetId }: { assetId: number }) {
   const query = useDriftSeries(assetId);
   const data = query.data;
+  const showsChart =
+    !query.isError && !!data && data.coverage.cyclesWithMargins >= 3;
 
   return (
     <Panel className="p-5">
       <PanelHeader
         title="Deriva do instrumento"
-        description="Margem de conformidade 'como recebido' de cada ponto medido ao longo do tempo — margem 0 é o limite de tolerância."
+        description={`Quanto cada ponto medido estava dentro da tolerância quando o instrumento chegou ao laboratório, calibração após calibração.${
+          showsChart ? " Abaixo de 0, fora de tolerância." : ""
+        }`}
       />
       <div className="mt-4 space-y-3">
         {query.isPending ? (
@@ -48,9 +52,9 @@ export function DriftChartPanel({ assetId }: { assetId: number }) {
           </div>
         ) : data.coverage.cyclesWithMargins < 3 ? (
           <p className="text-muted-foreground text-sm text-pretty">
-            Sem histórico “como recebido” suficiente para análise de deriva (
-            {data.coverage.cyclesWithMargins} de {data.coverage.totalCycles}{" "}
-            calibrações com sinal).
+            Ainda não há calibrações suficientes para mostrar a deriva: são
+            precisas 3 com medições na chegada, e este instrumento tem{" "}
+            {data.coverage.cyclesWithMargins} de {data.coverage.totalCycles}.
           </p>
         ) : (
           <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>

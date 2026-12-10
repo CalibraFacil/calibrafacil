@@ -1,5 +1,5 @@
 ---
-title: Portal do Cliente
+title: Portal do cliente
 description: Portal de acesso para clientes do laboratório acompanharem ativos, calibrações e certificados de forma autônoma.
 ---
 
@@ -23,7 +23,7 @@ O portal utiliza autenticação independente do painel do laboratório.
 
 ## Domínio Personalizado
 
-Laboratórios podem operar o portal em domínio próprio (`portal.seu-laboratorio.com.br`) configurando-o em **Configurações → Portal Domain** (`/dashboard/settings/portal-domain`).
+Laboratórios podem operar o portal em domínio próprio (`portal.seu-laboratorio.com.br`) configurando-o em **Configurações → Domínio do portal** (`/dashboard/settings/portal-domain`).
 
 O ciclo de vida do domínio segue estas etapas:
 
@@ -47,16 +47,16 @@ O portal é o **cockpit do programa de metrologia do cliente**: toda a frota de 
     Visão mensal dos vencimentos da frota, com cada dia colorido pela situação mais crítica. Clicar em um dia lista os instrumentos que vencem ali e permite solicitar a recalibração de todos de uma vez.
   </Card>
   <Card title="Solicitações de Calibração" icon="add-document">
-    Submissão de novas solicitações pelo próprio cliente — incluindo forma de entrega e nota fiscal de remessa para conserto quando o envio é por transportadora — com acompanhamento de status até a aprovação pelo laboratório.
+    Submissão de novas solicitações pelo próprio cliente — incluindo forma de entrega e nota fiscal de remessa para conserto quando o envio é por transportadora — com acompanhamento de status até a conversão em calibrações pelo laboratório.
   </Card>
   <Card title="Ordens de Serviço" icon="document">
-    Acompanhamento das ordens de serviço derivadas das solicitações: diagnóstico, peças e serviços executados, lacres, garantia e linha do tempo de eventos, com aprovação eletrônica de orçamento e visibilidade do prazo.
+    Acompanhamento das ordens de serviço do cliente: diagnóstico, peças e serviços executados, lacres, garantia e linha do tempo de eventos, com aprovação eletrônica de orçamento e visibilidade do prazo.
   </Card>
   <Card title="Certificados" icon="document">
     Acesso direto aos certificados de calibração aprovados, com filtro por instrumento (arquivo por equipamento), download do PDF com um clique e link de verificação pública.
   </Card>
   <Card title="Configurações" icon="pencil">
-    Preferências de aparência (tema claro/escuro) e do **resumo de calibrações por email** (desativado, diário ou semanal).
+    Preferências de aparência (tema claro/escuro) e do **Resumo de vencimentos** por email (desativado, diário ou semanal).
   </Card>
 </CardGrid>
 
@@ -112,12 +112,13 @@ Em todos os casos a tela de nova solicitação abre com os instrumentos pré-mar
 | Acompanhar a frota por situação, calendário e arquivo por instrumento | Sim |
 | **Solicitar recalibração com um clique** | **Sim** — a partir do instrumento, da frota ou do calendário |
 | **Submeter solicitações de calibração** | **Sim** — veja [Solicitações](/operacao-comercial/solicitacoes) |
-| **Acompanhar ordens de serviço derivadas** | **Sim** — veja [Ordens de Serviço](/operacao-comercial/ordens-de-servico) |
+| **Acompanhar ordens de serviço** | **Sim** — veja [Ordens de Serviço](/operacao-comercial/ordens-de-servico) |
 | **Aprovar ou rejeitar orçamentos** | **Sim** — eletronicamente, com carimbo de tempo e identidade |
+| **Confirmar presença e pedir reagendamento de visitas no local** | **Sim** — veja [Visitas](/operacao-comercial/visitas) |
 | Visualizar status de calibrações | Sim |
 | Fazer download de certificados | Sim |
 | Editar dados de ativos | Não — o cadastro de ativos é mantido pelo laboratório |
-| Criar ordens de serviço diretamente | Não — passam pela solicitação, que o atendimento converte em OS |
+| Criar ordens de serviço diretamente | Não — o cliente envia uma solicitação, que o atendimento converte em calibrações; a ordem de serviço é aberta pelo laboratório |
 | Acessar dados de outros clientes | Não — isolamento total por organização |
 
 O portal **não é somente leitura**: o cliente participa ativamente do ciclo comercial (submeter solicitações, aprovar orçamentos) sem tocar nos registros técnicos (ativos, calibrações, certificados) — esses ficam sob controle do laboratório.
@@ -131,9 +132,9 @@ Usuários do portal recebem notificações por email nos seguintes eventos:
 | **Certificado disponível** | Certificado de calibração pronto para download |
 | **Certificado retificado** | Uma nova versão do certificado foi emitida em substituição |
 
-### Resumo de Calibrações (opt-in)
+### Resumo de vencimentos (opcional)
 
-Em **Configurações → Notificações**, o usuário pode ativar um **resumo periódico por email** dos instrumentos vencidos ou que vencem nos próximos 30 dias:
+Em **Configurações → Notificações**, o usuário pode ativar o **Resumo de vencimentos**, um resumo periódico por email dos instrumentos vencidos ou que vencem nos próximos 30 dias:
 
 | Frequência | Quando é enviado |
 | :--- | :--- |

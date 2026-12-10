@@ -1,161 +1,140 @@
 import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar03Icon } from '@hugeicons/core-free-icons'
 import {
-  CheckmarkCircle02Icon,
-  CheckmarkBadge02Icon,
-  Target02Icon,
-  RulerIcon,
-  FunctionIcon,
-  Calendar03Icon,
-} from '@hugeicons/core-free-icons'
-import { Badge } from '@calibra-facil/ui/badge'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import {
-  CERTIFICATE_LIFECYCLE_STATUS,
-  type CertificateLifecycleStatus,
-} from '@calibra-facil/schemas'
+  CalibrationCertificateIcon,
+  ExpandedUncertaintyIcon,
+  InToleranceIcon,
+  OutOfToleranceIcon,
+  TraceabilityChainIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 import {
   formatDate,
   type ApprovedJobRecordData,
 } from '@/features/jobs/detail-model'
-import {
-  BlueprintOverlay,
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
 import { CertificateReleaseControl } from '@/features/finance/certificate-release'
 
+/**
+ * The approved record's hero: what was issued (and whether it still stands)
+ * on the left, the evidence that backs it on the right. Read-only by design:
+ * an issued certificate changes only through an amendment.
+ */
 export function ApprovedRecordHero({
   job,
   isSuperseded,
   isWithdrawn,
-  isOutOfToleranceAsFound,
   pointsTotal,
   pointsWithin,
   standardsCount,
   expandedUncertainty,
+  coverageFactor,
 }: {
   job: ApprovedJobRecordData
   isSuperseded: boolean
   isWithdrawn: boolean
-  isOutOfToleranceAsFound: boolean
+  isOutOfToleranceAsFound?: boolean
   pointsTotal: number
   pointsWithin: number
   standardsCount: number
   expandedUncertainty: string | null | undefined
+  /** "k = 2,00" when the results carry it. */
+  coverageFactor?: string | null
 }) {
-  const { methodSnapshot } = job
-  const lifecycle: CertificateLifecycleStatus = isWithdrawn
-    ? 'WITHDRAWN'
+  const tone = isWithdrawn ? 'critical' : isSuperseded ? 'warning' : 'ok'
+  const headline = isWithdrawn
+    ? 'Certificado retirado'
     : isSuperseded
-      ? 'SUPERSEDED'
-      : 'ISSUED'
+      ? 'Substituído por retificação'
+      : 'Certificado emitido'
+  const description = isWithdrawn
+    ? 'Não vale mais como evidência de calibração; o registro continua para auditoria.'
+    : isSuperseded
+      ? 'Uma retificação emitiu um novo certificado; este fica como registro histórico.'
+      : 'Registro da qualidade imutável: correções só por retificação.'
+  const pointsOut = pointsTotal - pointsWithin
 
   return (
-    <Panel className="relative overflow-hidden">
-      <BlueprintOverlay />
-      <div className="relative flex flex-col gap-5 p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <span
+    <section
+      aria-label="Certificado"
+      className="grid min-w-0 overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs/5 not-dark:bg-clip-padding lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]"
+    >
+      <div
+        className={cn(
+          'flex flex-col gap-3 border-b p-4 sm:p-5 lg:border-e lg:border-b-0',
+          STATUS_TONE[tone].tile,
+        )}
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className={cn(
+              'flex size-10 shrink-0 items-center justify-center rounded-xl',
+              STATUS_TONE[tone].surface,
+            )}
+          >
+            <HugeiconsIcon
+              icon={CalibrationCertificateIcon}
+              className="size-5"
+            />
+          </span>
+          <div className="min-w-0">
+            <p
               className={cn(
-                'relative flex size-16 shrink-0 items-center justify-center rounded-full',
-                isSuperseded
-                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400'
-                  : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400',
+                'text-balance font-semibold text-lg leading-snug',
+                STATUS_TONE[tone].text,
               )}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  'absolute inset-1 rounded-full border border-dashed',
-                  isSuperseded
-                    ? 'border-amber-500/40'
-                    : 'border-emerald-500/40',
-                )}
-              />
-              <HugeiconsIcon icon={CheckmarkBadge02Icon} className="size-8" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-balance font-mono text-2xl font-semibold tracking-tight">
-                {job.jobId}
-              </h1>
-              <p className="mt-0.5 text-pretty text-sm text-muted-foreground">
-                {job.serviceName}
-                {methodSnapshot.methodName && (
-                  <span className="ml-2 text-xs">
-                    ({methodSnapshot.methodName} v{methodSnapshot.methodVersion}
-                    )
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-            <StatusBadge tone={CERTIFICATE_LIFECYCLE_STATUS.tone(lifecycle)}>
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                className="mr-1 h-3 w-3"
-              />
-              {CERTIFICATE_LIFECYCLE_STATUS.label(lifecycle)}
-            </StatusBadge>
-            {isOutOfToleranceAsFound && (
-              <Badge variant="destructive">
-                Fora de tolerância (como encontrado)
-              </Badge>
-            )}
-            <CertificateReleaseControl
-              calibrationJobId={job.id}
-              jobStatus={job.status}
-            />
+              {headline}
+            </p>
+            <p className="mt-1 text-pretty text-muted-foreground text-sm">
+              {description}
+            </p>
           </div>
         </div>
-
-        <StaggerGroup className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(160px,1fr))]">
-          {pointsTotal > 0 && (
-            <StaggerItem>
-              <SignalTile
-                icon={Target02Icon}
-                label="Pontos na tolerância"
-                value={`${pointsWithin}/${pointsTotal}`}
-                hint="pontos"
-                tone={pointsWithin === pointsTotal ? 'ok' : 'warning'}
-              />
-            </StaggerItem>
-          )}
-          <StaggerItem>
-            <SignalTile
-              icon={RulerIcon}
-              label="Rastreabilidade"
-              value={String(standardsCount)}
-              hint="padrões"
-              tone={standardsCount > 0 ? 'info' : 'neutral'}
-            />
-          </StaggerItem>
-          {expandedUncertainty && (
-            <StaggerItem>
-              <SignalTile
-                icon={FunctionIcon}
-                label="Incerteza U (máx.)"
-                value={expandedUncertainty}
-                hint="expandida"
-                tone="neutral"
-              />
-            </StaggerItem>
-          )}
-          <StaggerItem>
-            <SignalTile
-              icon={Calendar03Icon}
-              label="Aprovado em"
-              value={formatDate(job.approvedAt)}
-              hint={job.approverName ?? undefined}
-              tone="neutral"
-            />
-          </StaggerItem>
-        </StaggerGroup>
+        <CertificateReleaseControl
+          calibrationJobId={job.id}
+          jobStatus={job.status}
+        />
       </div>
-    </Panel>
+      <StatStrip
+        columns={4}
+        aria-label="Evidência do certificado"
+        className="rounded-none border-0 shadow-none *:data-[slot=stat-strip-grid]:h-full"
+      >
+        {pointsTotal > 0 ? (
+          <SignalTile
+            icon={pointsOut > 0 ? OutOfToleranceIcon : InToleranceIcon}
+            label="Pontos na tolerância"
+            value={`${pointsWithin}/${pointsTotal}`}
+            hint={pointsOut > 0 ? `${pointsOut} fora` : 'todos dentro'}
+            tone={pointsOut > 0 ? 'warning' : 'ok'}
+          />
+        ) : null}
+        <SignalTile
+          icon={TraceabilityChainIcon}
+          label="Rastreabilidade"
+          value={String(standardsCount)}
+          hint={standardsCount === 1 ? 'padrão' : 'padrões'}
+          tone={standardsCount > 0 ? 'neutral' : 'warning'}
+        />
+        {expandedUncertainty ? (
+          <SignalTile
+            icon={ExpandedUncertaintyIcon}
+            label="Incerteza U (máx.)"
+            value={expandedUncertainty}
+            hint={
+              coverageFactor ? `expandida · ${coverageFactor}` : 'expandida'
+            }
+          />
+        ) : null}
+        <SignalTile
+          icon={Calendar03Icon}
+          label="Aprovado em"
+          value={formatDate(job.approvedAt)}
+          hint={job.approverName ?? undefined}
+        />
+      </StatStrip>
+    </section>
   )
 }

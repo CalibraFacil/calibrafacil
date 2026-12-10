@@ -108,7 +108,7 @@ export function MetrologyRegimeFields({
     isSecondaryRegulationProvenance(selectedRegulation)
 
   return (
-    <div className="mt-4 space-y-4">
+    <div className="space-y-5">
       <Field>
         <FieldLabel id="metrologyRegime-label">Regime metrológico</FieldLabel>
         <SegmentedControl
@@ -251,7 +251,7 @@ export function MetrologyRegimeFields({
             />
             {showSecondaryCaveat ? (
               <FieldDescription>
-                <span className="text-amber-600">
+                <span className="text-warning-foreground">
                   {REGULATION_CATALOG_SECONDARY_CAVEAT}
                 </span>{' '}
                 — confirme o artigo da Portaria no Diário Oficial da União antes

@@ -96,14 +96,14 @@ export function ApprovedRecordMain({
           <BlueprintField label="Serviço">
             {job.serviceName || '-'}
           </BlueprintField>
-          <BlueprintField label="Método" mono>
+          <BlueprintField label="Método">
             {methodSnapshot.methodName} v{methodSnapshot.methodVersion}
           </BlueprintField>
         </BlueprintGrid>
 
         {equipmentSpecItems.length > 0 && (
           <div className="mt-5">
-            <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="mb-2 font-medium text-muted-foreground text-xs">
               Especificações do equipamento
             </p>
             <BlueprintGrid className="sm:grid-cols-2">
@@ -123,7 +123,7 @@ export function ApprovedRecordMain({
 
         {supportContextItems.length > 0 && (
           <div className="mt-5">
-            <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="mb-2 font-medium text-muted-foreground text-xs">
               Dados complementares
             </p>
             <div className="grid gap-2">
@@ -175,7 +175,7 @@ export function ApprovedRecordMain({
             <AccordionTrigger className="min-h-10 py-0 hover:no-underline">
               <div className="min-w-0">
                 <h2 className="text-balance text-base font-semibold">
-                  Resultados Calculados
+                  Resultados calculados
                 </h2>
                 <p className="text-pretty text-sm font-normal text-muted-foreground">
                   Valores armazenados no momento da aprovação.

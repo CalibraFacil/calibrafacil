@@ -181,6 +181,52 @@ describe("calendar-day comparisons (REQ-CAL-003)", () => {
       expect(stats.dueNextSevenDays).toBe(3);
     });
 
+    it("REQ-CAL-003: a job that left the bench is neither overdue nor due soon", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(LAST_EVENING);
+      const fixture = await seedFixture();
+      await seedJobs(fixture);
+      // The same due days, but approved / cancelled: no deadline left to meet.
+      await withStatusRepair((tx) =>
+        tx.insert(calibrationJob).values([
+          {
+            organizationId: fixture.orgId,
+            unitId: fixture.unitId,
+            customerId: fixture.customerId,
+            assetId: fixture.assetId,
+            serviceId: fixture.serviceId,
+            createdBy: fixture.userId,
+            methodSnapshot: METHOD_SNAPSHOT,
+            jobId: "DONE-D-NOON",
+            certificateName: "e",
+            status: "APPROVED",
+            dueDate: new Date("2026-10-15T15:00:00.000Z"),
+          },
+          {
+            organizationId: fixture.orgId,
+            unitId: fixture.unitId,
+            customerId: fixture.customerId,
+            assetId: fixture.assetId,
+            serviceId: fixture.serviceId,
+            createdBy: fixture.userId,
+            methodSnapshot: METHOD_SNAPSHOT,
+            jobId: "DONE-D-MINUS-1",
+            certificateName: "f",
+            status: "CANCELED",
+            dueDate: new Date("2026-10-14T15:00:00.000Z"),
+          },
+        ]),
+      );
+      loginAs({ userId: fixture.userId, organizationId: fixture.orgId });
+
+      expect(await listJobIds("overdue=true")).toEqual(["DUE-D-MINUS-1"]);
+      expect(await listJobIds("dueSoon=true")).toEqual([
+        "DUE-D-EVENING",
+        "DUE-D-MIDNIGHT",
+        "DUE-D-NOON",
+      ]);
+    });
+
     it("REQ-CAL-003: at 00:10 the next day, every job due the day before is overdue", async () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(NEXT_MORNING);

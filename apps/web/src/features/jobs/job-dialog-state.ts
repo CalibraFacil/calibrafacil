@@ -1,4 +1,6 @@
-import { useReducer, type SetStateAction } from 'react'
+import { useReducer, useRef, useState, type SetStateAction } from 'react'
+
+import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 
 // The job page's action dialogs as ONE state: which dialog is open and the
 // fields that belong to it. It replaces four independent `open` flags and five
@@ -122,10 +124,29 @@ function resolve<T extends string | boolean>(
  */
 export function useJobDialogs() {
   const [state, dispatch] = useReducer(jobDialogReducer, CLOSED_JOB_DIALOG)
+  // While a dialog animates out the state is already closed: it keeps showing
+  // what it held when it was open (the scope block, the typed reason), so its
+  // body does not collapse mid-animation.
+  const [lastOpen, setLastOpen] = useState<JobDialogState>(state)
+  if (state.kind !== 'closed' && state !== lastOpen) setLastOpen(state)
+  const shown = state.kind === 'closed' ? lastOpen : state
+  // The control that opened the dialog, for focus to return to. Approving or
+  // rejecting changes the status and unmounts it (the menu item of "Cancelar"
+  // is gone with its menu): then focus goes to the page header instead.
+  const returnTarget = useRef<Element | null>(null)
+  const finalFocus = (): HTMLElement | true => {
+    const target = returnTarget.current
+    return target instanceof HTMLElement && target.isConnected
+      ? target
+      : pageHeaderFocusTarget()
+  }
 
   const openSetter =
     (dialog: JobDialogKind) => (value: SetStateAction<boolean>) => {
       const open = resolve(value, state.kind === dialog)
+      if (open && state.kind === 'closed') {
+        returnTarget.current = document.activeElement
+      }
       dispatch(open ? { type: 'open', dialog } : { type: 'close' })
     }
   const textSetter =
@@ -135,18 +156,19 @@ export function useJobDialogs() {
     }
 
   const envJustification =
-    state.kind === 'approve' ? state.envJustification : ''
+    shown.kind === 'approve' ? shown.envJustification : ''
   const scopeViolationBlocked =
-    state.kind === 'approve' && state.scopeViolationBlocked
+    shown.kind === 'approve' && shown.scopeViolationBlocked
   const scopeOverrideJustification =
-    state.kind === 'approve' ? state.scopeOverrideJustification : ''
-  const rejectReason = state.kind === 'reject' ? state.reason : ''
-  const cancelReason = state.kind === 'cancel' ? state.reason : ''
-  const selectedTechnician = state.kind === 'assign' ? state.technicianId : ''
+    shown.kind === 'approve' ? shown.scopeOverrideJustification : ''
+  const rejectReason = shown.kind === 'reject' ? shown.reason : ''
+  const cancelReason = shown.kind === 'cancel' ? shown.reason : ''
+  const selectedTechnician = shown.kind === 'assign' ? shown.technicianId : ''
 
   return {
     state,
     dispatch,
+    finalFocus,
     approveDialogOpen: state.kind === 'approve',
     setApproveDialogOpen: openSetter('approve'),
     rejectDialogOpen: state.kind === 'reject',

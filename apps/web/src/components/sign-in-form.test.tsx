@@ -191,9 +191,63 @@ describe('SignInForm workflow', () => {
     })
     expect(
       await screen.findByText(
-        'Se o email tiver acesso LAB, enviaremos o link em instantes.',
+        'Se o email tiver acesso ao laboratório, enviaremos o link em instantes.',
       ),
     ).toBeTruthy()
+  })
+
+  it('holds the access-link button on the same cooldown as the code after a request', async () => {
+    authMocks.signInMagicLink.mockResolvedValue({ error: null })
+
+    render(<SignInForm redirect="/dashboard/jobs" />)
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'tecnico@lab.test' },
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Receber link de acesso' }),
+    )
+
+    const resend = await screen.findByRole('button', {
+      name: /Reenviar link em \d+s/,
+    })
+    expect(resend.hasAttribute('disabled')).toBe(true)
+    fireEvent.click(resend)
+    expect(authMocks.signInMagicLink).toHaveBeenCalledTimes(1)
+  })
+
+  it('validates the email on the field for the link path, like the code path', async () => {
+    render(<SignInForm redirect="/dashboard/jobs" />)
+
+    const input = screen.getByLabelText('Email')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Receber link de acesso' }),
+    )
+
+    const required = await screen.findByRole('alert')
+    expect(required.textContent).toBe(
+      'Informe seu email para receber o acesso.',
+    )
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-describedby')).toBe(required.id)
+    expect(document.activeElement).toBe(input)
+
+    fireEvent.change(input, { target: { value: 'tecnico' } })
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Receber link de acesso' }),
+    )
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Informe um email válido, como voce@laboratorio.com.br.',
+    )
+    expect(authMocks.signInMagicLink).not.toHaveBeenCalled()
+
+    // The code path (Enter in the field) gives the same message.
+    fireEvent.submit(input)
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Informe um email válido, como voce@laboratorio.com.br.',
+    )
+    expect(authMocks.sendVerificationOtp).not.toHaveBeenCalled()
   })
 
   it('requests a code and signs in as soon as the last digit lands', async () => {

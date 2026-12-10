@@ -48,7 +48,7 @@ vi.mock('@/utils/api', () => ({
   getApiBaseURL: () => '',
 }))
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { error: mocks.toastError, success: mocks.toastSuccess },
 }))
 
@@ -164,9 +164,9 @@ describe('AssetCreateForm', () => {
       'Instrumento',
       'Identificação',
       'Regime metrológico',
-      'Mais detalhes',
+      'Calibração e situação',
     ]) {
-      expect(screen.getByRole('heading', { name: title })).toBeTruthy()
+      expect(screen.getByRole('group', { name: title })).toBeTruthy()
     }
     // No wizard: nothing counts steps and the specs section waits for a type.
     expect(screen.queryByText(/Passo \d+ de \d+/)).toBeNull()
@@ -184,7 +184,7 @@ describe('AssetCreateForm', () => {
     fireEvent.change(selectContaining('Manômetro'), { target: { value: '2' } })
 
     expect(
-      screen.getByRole('heading', { name: 'Especificações técnicas' }),
+      screen.getByRole('group', { name: 'Especificações técnicas' }),
     ).toBeTruthy()
     expect(screen.getByLabelText('Faixa *')).toBeTruthy()
     expect(screen.getByLabelText('Classe')).toBeTruthy()

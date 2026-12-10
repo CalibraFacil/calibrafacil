@@ -77,7 +77,7 @@ export function ContaAzulOverviewTab({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-3">
         <MetricTile
           label="Token expira"
           value={formatIntegrationDateTime(config.accessTokenExpiresAt)}
@@ -108,7 +108,7 @@ export function ContaAzulOverviewTab({
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 @3xl:grid-cols-2">
         <section className="space-y-1">
           <SectionTitle
             title="Prontidão"
@@ -226,7 +226,7 @@ export function AutomaticSyncPanel({
       {scheduleState.isLoading ? (
         <ul
           aria-label="Sincronização automática"
-          className="grid gap-2 md:grid-cols-2"
+          className="grid gap-2 @2xl:grid-cols-2"
         >
           {contaAzulScheduleRows.map((row) => (
             <li
@@ -242,7 +242,7 @@ export function AutomaticSyncPanel({
       ) : scheduleData ? (
         <ul
           aria-label="Sincronização automática"
-          className="grid gap-2 md:grid-cols-2"
+          className="grid gap-2 @2xl:grid-cols-2"
         >
           {contaAzulScheduleRows.map((row) => (
             <AutomaticSyncRow
@@ -323,7 +323,7 @@ function AutomaticSyncRow({
         </p>
         {schedule.lastErrorMessage ? (
           <p
-            className="truncate text-destructive"
+            className="truncate text-destructive-foreground"
             title={schedule.lastErrorMessage}
           >
             {schedule.lastErrorMessage}
@@ -364,7 +364,7 @@ const automaticSyncStateMeta = {
     ariaLabel: 'última execução falhou',
     icon: Alert02Icon,
     label: 'Falhou',
-    variant: 'destructive',
+    variant: 'error',
   },
   stuck: {
     ariaLabel: 'execução automática atrasada',
@@ -378,7 +378,7 @@ const automaticSyncStateMeta = {
     ariaLabel: string
     icon: IconSvgElement
     label: string
-    variant: 'secondary' | 'outline' | 'destructive'
+    variant: 'secondary' | 'outline' | 'error'
   }
 >
 
@@ -481,7 +481,7 @@ export function ContaAzulSyncTab({
                   </span>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-2 @lg:grid-cols-2 @5xl:grid-cols-3">
                     {group.domains.map((domain) => (
                       <DomainSwitchRow
                         key={domain.key}
@@ -528,7 +528,7 @@ export function ContaAzulDefaultsTab({
           title="Comportamento de exportação"
           description="Como vendas, orçamentos, fiscal e protocolos são tratados."
         />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <ContaAzulOptionSelect
             label="Modo de exportação"
             value={config.exportMode}
@@ -572,7 +572,7 @@ export function ContaAzulDefaultsTab({
           title="Referências padrão"
           description="Valores aplicados quando um registro não traz a referência própria."
         />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <CatalogField
             label="Conta financeira"
             query={catalogs.accounts}
@@ -683,7 +683,7 @@ export function ContaAzulDefaultsTab({
           title="Taxonomia fiscal padrão"
           description="Aplicada a produtos sem classificação fiscal própria."
         />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <CatalogField
             label="NCM"
             query={catalogs.productNcm}

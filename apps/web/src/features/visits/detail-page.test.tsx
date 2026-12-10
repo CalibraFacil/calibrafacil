@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { VisitRescheduleRequestBanner } from './detail-page'
@@ -98,5 +104,46 @@ describe('VisitRescheduleRequestBanner (#739)', () => {
     const decline = screen.getByText('Recusar').closest('button')
     expect(accept?.disabled).toBe(true)
     expect(decline?.disabled).toBe(true)
+  })
+
+  describe('declining the request', () => {
+    function renderBanner(onDecline: (note: string) => Promise<unknown>) {
+      render(
+        <VisitRescheduleRequestBanner
+          request={REQUEST}
+          currentScheduledAt="2026-08-01T12:00:00.000Z"
+          busy={false}
+          onAccept={vi.fn()}
+          onDecline={onDecline}
+        />,
+      )
+      fireEvent.click(screen.getByText('Recusar'))
+      fireEvent.change(screen.getByLabelText('Motivo da recusa'), {
+        target: { value: 'Sem técnico livre nesta semana' },
+      })
+      fireEvent.click(screen.getByText('Recusar reagendamento'))
+    }
+
+    it('closes the dialog only after the request succeeded', async () => {
+      const onDecline = vi.fn().mockResolvedValue(undefined)
+      renderBanner(onDecline)
+
+      expect(onDecline).toHaveBeenCalledWith('Sem técnico livre nesta semana')
+      await waitFor(() =>
+        expect(screen.queryByText('Recusar reagendamento?')).toBeNull(),
+      )
+    })
+
+    it('stays open with the note typed when the request fails', async () => {
+      const onDecline = vi.fn().mockRejectedValue(new Error('falhou'))
+      renderBanner(onDecline)
+
+      await waitFor(() => expect(onDecline).toHaveBeenCalledOnce())
+      expect(screen.getByText('Recusar reagendamento?')).toBeTruthy()
+      expect(screen.getByLabelText('Motivo da recusa')).toHaveProperty(
+        'value',
+        'Sem técnico livre nesta semana',
+      )
+    })
   })
 })

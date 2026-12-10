@@ -69,6 +69,7 @@ export function createPortalKeys(key: PortalQueryKeyBuilder) {
     requestDetail: (id: string) => key("portal-request-detail", id),
     requestPreselect: (preselectKey: unknown) =>
       key("portal-request-preselect", preselectKey),
+    requestAssetsScope: key("portal-request-assets"),
     requestAssets: (page: number, limit: number, search: string) =>
       key("portal-request-assets", page, limit, search),
 

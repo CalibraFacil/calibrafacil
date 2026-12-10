@@ -3,11 +3,7 @@ import { Add01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { Button } from '@calibra-facil/ui/button'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-} from '@calibra-facil/ui/instrument-panel'
+import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
 
 export function SectionCard({
   id,
@@ -16,6 +12,7 @@ export function SectionCard({
   actionLabel,
   onAction,
   count,
+  emptyText,
   children,
 }: {
   id?: string
@@ -24,34 +21,40 @@ export function SectionCard({
   actionLabel: string
   onAction: () => void
   count?: number
+  /** Shown instead of the body while `count` is 0. */
+  emptyText?: string
   children: ReactNode
 }) {
   return (
     <Panel id={id} className="scroll-mt-16 p-4 sm:p-5">
       <PanelHeader
-        title={title}
-        description={description}
-        action={
-          <>
+        title={
+          <span className="flex items-baseline gap-2">
+            {title}
             {count !== undefined ? (
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+              <span className="font-mono font-normal text-muted-foreground text-xs tabular-nums">
                 {count}
               </span>
             ) : null}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onAction}
-              className={ACTION_BUTTON_CLASS}
-            >
-              <HugeiconsIcon icon={Add01Icon} className="mr-2 size-4" />
-              {actionLabel}
-            </Button>
-          </>
+          </span>
+        }
+        description={description}
+        action={
+          <Button type="button" variant="outline" size="sm" onClick={onAction}>
+            <HugeiconsIcon icon={Add01Icon} />
+            {actionLabel}
+          </Button>
         }
       />
-      <div className="mt-4 space-y-3">{children}</div>
+      <div className="mt-4 space-y-3">
+        {count === 0 && emptyText ? (
+          <p className="rounded-lg border border-dashed px-4 py-5 text-center text-muted-foreground text-sm">
+            {emptyText}
+          </p>
+        ) : (
+          children
+        )}
+      </div>
     </Panel>
   )
 }

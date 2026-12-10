@@ -74,8 +74,8 @@ const getTypeConfig = (type: CalibrationRequestEmailType) => {
       };
     case "converted":
       return {
-        title: "Solicitação convertida em OS",
-        previewText: "Sua solicitação foi convertida em ordens de serviço",
+        title: "Solicitação convertida em calibrações",
+        previewText: "Sua solicitação foi convertida em calibrações",
         label: "Convertida",
         variant: "success" as const,
         actionLabel: "Acompanhar solicitação",
@@ -115,7 +115,7 @@ export function CalibrationRequestEmail({
           {type === "submitted"
             ? `${customerName} enviou uma solicitação de calibração para análise.`
             : type === "converted"
-              ? "A solicitação de calibração foi convertida em ordem de serviço."
+              ? "A solicitação de calibração foi convertida em calibrações."
               : `A solicitação de calibração #${requestId} foi atualizada.`}
         </Paragraph>
 
@@ -139,7 +139,7 @@ export function CalibrationRequestEmail({
           )}
           {actorName && <DetailRow label="Atualizado por" value={actorName} />}
           {jobCodes && jobCodes.length > 0 && (
-            <DetailRow label="Ordens de serviço" value={jobCodes.join(", ")} />
+            <DetailRow label="Calibrações" value={jobCodes.join(", ")} />
           )}
           {reason && <DetailRow label="Motivo" value={reason} />}
         </DetailBox>

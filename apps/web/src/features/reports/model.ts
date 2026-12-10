@@ -3,7 +3,8 @@ import type {
   ReportPeriod,
   ReportUnitOption,
 } from './types'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export type ComparisonSortKey =
   | 'unitName'
@@ -33,9 +34,18 @@ export const REPORT_PERIOD_OPTIONS: ReportPeriod[] = [
 export function getHealthBadgeVariant(
   status: ComparisonResponse['rows'][number]['healthStatus'],
 ) {
-  if (status === 'critical') return 'destructive' as const
+  if (status === 'critical') return 'error' as const
   if (status === 'attention') return 'secondary' as const
   return 'outline' as const
+}
+
+/** The status vocabulary tone of a unit's health (critical / attention / healthy). */
+export function getHealthTone(
+  status: ComparisonResponse['rows'][number]['healthStatus'],
+): SignalTone {
+  if (status === 'critical') return 'critical'
+  if (status === 'attention') return 'warning'
+  return 'ok'
 }
 
 export function getHealthLabel(
@@ -140,4 +150,49 @@ export function formatReportRange(
     range.startDate,
     'date-medium-natural',
   )} até ${formatInstant(range.endDate, 'date-medium-natural')}`
+}
+
+/** "1 calibração" / "3 calibrações": a count with its noun in the right number. */
+export function pluralize(count: number, one: string, many: string) {
+  return `${formatNumber(count)} ${count === 1 ? one : many}`
+}
+
+export type TrendPoint = { date: string; approved: number; rejected: number }
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})/
+
+function dayNumber(date: string): number | null {
+  const match = CALENDAR_DAY.exec(date)
+  if (!match) return null
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
+/**
+ * The API sends only the days that had a decision. A column chart on those
+ * alone spaces a quiet week like a busy one: this adds the missing calendar
+ * days between the first and the last with zeros, so the axis is even.
+ */
+export function fillTrendDays(points: ReadonlyArray<TrendPoint>): TrendPoint[] {
+  const byDay = new Map<number, TrendPoint>()
+  for (const point of points) {
+    const day = dayNumber(point.date)
+    if (day === null) return [...points]
+    byDay.set(day, point)
+  }
+  if (byDay.size === 0) return []
+  const days = [...byDay.keys()]
+  const first = Math.min(...days)
+  const last = Math.max(...days)
+  const filled: TrendPoint[] = []
+  for (let day = first; day <= last; day += DAY_MS) {
+    filled.push(
+      byDay.get(day) ?? {
+        date: new Date(day).toISOString().slice(0, 10),
+        approved: 0,
+        rejected: 0,
+      },
+    )
+  }
+  return filled
 }

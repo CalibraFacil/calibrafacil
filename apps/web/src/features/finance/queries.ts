@@ -1,4 +1,5 @@
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
+import type { RevenueLeakageEnvelope } from '@calibra-facil/contracts'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -14,15 +15,13 @@ import type {
 } from './types'
 import { financeKeys } from '@/features/finance/keys'
 
-function searchFromUrl(url?: URL) {
-  return url?.searchParams.get('query') ?? ''
-}
-
-export function financeSearchInputFromUrl(url?: URL) {
-  return {
-    search: searchFromUrl(url),
-  } satisfies FinanceSearchQueryInput
-}
+/**
+ * The document and contract lists filter on the client (the pages read the
+ * unfiltered list), so the loaders and prewarm load the same key the pages
+ * read: `search: ''`. A server-filtered key here would be a wasted request and a
+ * second fetch on a cold load.
+ */
+const UNFILTERED_SEARCH = { search: '' } satisfies FinanceSearchQueryInput
 
 export function financeOverviewQueryOptions() {
   return queryOptions({
@@ -89,6 +88,13 @@ function financeBillingReadinessQueryOptions(input: { status?: string } = {}) {
   })
 }
 
+export function financeRevenueLeakageQueryOptions() {
+  return queryOptions<RevenueLeakageEnvelope>({
+    queryKey: financeKeys.revenueLeakage,
+    queryFn: () => calibraApi.finance.getRevenueLeakage(),
+  })
+}
+
 export function financeEligibleJobsQueryOptions({
   mode,
   search,
@@ -138,8 +144,8 @@ const financeOverviewRouteData = routeData(() => [
 export const loadFinanceOverviewData = financeOverviewRouteData.load
 export const prewarmFinanceOverview = financeOverviewRouteData.prewarm
 
-const financeDocumentsRouteData = routeData((url?: URL) => [
-  financeDocumentsQueryOptions(financeSearchInputFromUrl(url)),
+const financeDocumentsRouteData = routeData(() => [
+  financeDocumentsQueryOptions(UNFILTERED_SEARCH),
 ])
 export const loadFinanceDocumentsData = financeDocumentsRouteData.load
 export const prewarmFinanceDocuments = financeDocumentsRouteData.prewarm
@@ -153,8 +159,8 @@ export async function prewarmFinanceDocumentDetail(
   ])
 }
 
-const financeContractsRouteData = routeData((url?: URL) => [
-  financeContractsQueryOptions(financeSearchInputFromUrl(url)),
+const financeContractsRouteData = routeData(() => [
+  financeContractsQueryOptions(UNFILTERED_SEARCH),
 ])
 export const loadFinanceContractsData = financeContractsRouteData.load
 export const prewarmFinanceContracts = financeContractsRouteData.prewarm
@@ -229,6 +235,10 @@ export function useFinanceBillingReadinessData(
   input: { status?: string } = {},
 ) {
   return useQuery(financeBillingReadinessQueryOptions(input))
+}
+
+export function useFinanceRevenueLeakageData() {
+  return useQuery(financeRevenueLeakageQueryOptions())
 }
 
 export function useFinanceEligibleJobsData({

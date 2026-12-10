@@ -8,6 +8,11 @@ import {
 } from '@calibra-facil/schemas'
 
 import {
+  ambiguousNumberMessage,
+  parsePtBrMeasurement,
+  type PtBrMeasurementParse,
+} from '@calibra-facil/shared/calibration-format'
+import {
   zodFormError,
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
@@ -40,11 +45,15 @@ export type SpcReadingFormData = {
 export type SpcReadingFormField = keyof SpcReadingFormData
 
 function chartParamsPayload(data: {
+  chartType: SpcChartType
   baselineWindow: string
   subgroupSize: string
 }) {
   const baselineWindow = data.baselineWindow.trim()
-  const subgroupSize = data.subgroupSize.trim()
+  // The subgroup size only counts for the chart type that has one: a value typed
+  // before the type changed is neither refused nor sent.
+  const subgroupSize =
+    data.chartType === 'xbar_r' ? data.subgroupSize.trim() : ''
   if (!baselineWindow && !subgroupSize) return undefined
 
   return {
@@ -53,14 +62,88 @@ function chartParamsPayload(data: {
   }
 }
 
+/** A whole number within a range, or why not (pt-BR, for the field's own line). */
+function wholeNumberProblem(
+  text: string,
+  min: number,
+  max: number,
+): string | undefined {
+  const trimmed = text.trim()
+  if (trimmed === '') return undefined
+  const value = Number(trimmed)
+  if (!Number.isInteger(value)) return 'Informe um número inteiro'
+  if (value < min || value > max) return `Use um valor de ${min} a ${max}`
+  return undefined
+}
+
+/**
+ * THE rule for the window and subgroup size of a chart, shared by the new-chart
+ * dialog and the configuration dialog. The schema's own refusals are English
+ * range messages: name the field and its range here.
+ */
+function chartParamsProblems(data: {
+  chartType: SpcChartType
+  baselineWindow: string
+  subgroupSize: string
+}): {
+  fieldErrors: Array<{
+    field: 'baselineWindow' | 'subgroupSize'
+    message: string
+  }>
+  message: string
+} {
+  const fieldErrors: Array<{
+    field: 'baselineWindow' | 'subgroupSize'
+    message: string
+  }> = []
+  const windowProblem = wholeNumberProblem(data.baselineWindow, 4, 200)
+  if (windowProblem) {
+    fieldErrors.push({ field: 'baselineWindow', message: windowProblem })
+  }
+  const subgroupProblem =
+    data.chartType === 'xbar_r'
+      ? wholeNumberProblem(data.subgroupSize, 2, 10)
+      : undefined
+  if (subgroupProblem) {
+    fieldErrors.push({ field: 'subgroupSize', message: subgroupProblem })
+  }
+  const first = fieldErrors[0]
+  return {
+    fieldErrors,
+    message: first
+      ? `${first.field === 'baselineWindow' ? 'Janela base' : 'Tamanho do subgrupo'}: ${first.message.toLowerCase()}`
+      : '',
+  }
+}
+
 export function parseControlChartForm(
   data: ControlChartFormData,
 ): FeatureFormValidationResult<CreateControlChartInput, ControlChartFormField> {
+  const fieldErrors: Array<{ field: ControlChartFormField; message: string }> =
+    []
   if (!data.standardId) {
+    fieldErrors.push({
+      field: 'standardId',
+      message: 'Selecione o padrão de referência',
+    })
+  }
+  if (data.parameter.trim() === '') {
+    fieldErrors.push({
+      field: 'parameter',
+      message: 'Informe o parâmetro ou ponto de medição',
+    })
+  }
+  const params = chartParamsProblems(data)
+  fieldErrors.push(...params.fieldErrors)
+  if (fieldErrors.length > 0) {
+    const first = fieldErrors[0]
     return {
       success: false,
-      message: 'Selecione o padrão de referência',
-      fieldErrors: [],
+      message:
+        first?.field === 'baselineWindow' || first?.field === 'subgroupSize'
+          ? params.message
+          : (first?.message ?? 'Dados inválidos'),
+      fieldErrors,
     }
   }
 
@@ -86,6 +169,15 @@ export function parseControlChartForm(
 export function parseChartConfigForm(
   data: ChartConfigFormData,
 ): FeatureFormValidationResult<UpdateControlChartInput, ChartConfigFormField> {
+  const problems = chartParamsProblems(data)
+  if (problems.fieldErrors.length > 0) {
+    return {
+      success: false,
+      message: problems.message,
+      fieldErrors: problems.fieldErrors,
+    }
+  }
+
   const payload = {
     chartType: data.chartType,
     params: chartParamsPayload(data),
@@ -97,6 +189,28 @@ export function parseChartConfigForm(
   }
 
   return { success: true, data: parsed.data }
+}
+
+function numberFailure(
+  field: SpcReadingFormField,
+  label: string,
+  text: string,
+  failure: Extract<PtBrMeasurementParse, { ok: false }>,
+): FeatureFormValidationResult<never, SpcReadingFormField> {
+  if (failure.reason === 'ambiguous') {
+    const reading = ambiguousNumberMessage(text, failure.suggestions)
+    return {
+      success: false,
+      message: `${label} ${reading}`,
+      // The line under the input offers both readings, as the result fields do.
+      fieldErrors: [{ field, message: reading }],
+    }
+  }
+  return {
+    success: false,
+    message: `${label} “${text.trim()}” não é um número`,
+    fieldErrors: [{ field, message: 'Informe um número' }],
+  }
 }
 
 export function parseReadingForm(
@@ -115,11 +229,32 @@ export function parseReadingForm(
     }
   }
 
+  // The pt-BR number is read as the app shows it ("1.000,5"): the schema's own
+  // coercion would turn "100,003" into NaN, and a plain point parse would read
+  // "100.003" as 100003 (here it is refused as ambiguous).
+  const value = parsePtBrMeasurement(data.value)
+  if (!value.ok) {
+    return numberFailure('value', 'Valor medido', data.value, value)
+  }
+  let uncertainty: number | undefined
+  if (data.uncertainty.trim() !== '') {
+    const parsedUncertainty = parsePtBrMeasurement(data.uncertainty)
+    if (!parsedUncertainty.ok) {
+      return numberFailure(
+        'uncertainty',
+        'Incerteza',
+        data.uncertainty,
+        parsedUncertainty,
+      )
+    }
+    uncertainty = parsedUncertainty.value
+  }
+
   const payload = {
     standardId,
     parameter,
-    value: data.value,
-    uncertainty: data.uncertainty.trim() === '' ? undefined : data.uncertainty,
+    value: value.value,
+    uncertainty,
     measuredAt: data.measuredAt,
   }
 

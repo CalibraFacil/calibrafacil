@@ -7,6 +7,7 @@ import {
 } from '@calibra-facil/shared'
 
 import { formatFinanceMoney } from '@/lib/finance-formatters'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 
 // — Tone map. The finance statuses with a vocabulary (document, installment, export,
@@ -45,19 +46,12 @@ export function exportStatusToneOf(status: string): SignalTone {
   return known ? BILLING_DOCUMENT_EXPORT_STATUS.tone(known) : 'neutral'
 }
 
-const MONEY_TONE_CLASS: Record<SignalTone, string> = {
-  ok: 'text-emerald-700 dark:text-emerald-400',
-  critical: 'text-destructive',
-  warning: 'text-amber-700 dark:text-amber-400',
-  info: 'text-primary',
-  neutral: '',
-}
-
 /**
- * Canonical money rendering: mono + tabular-nums so columns of values align and
- * a digit never jumps as it changes. `tone` tints the value for at-a-glance
- * reads (e.g. overdue balances in destructive red). `muted` dims zero/empty
- * values so a wall of "R$ 0,00" recedes.
+ * Canonical money rendering: tabular-nums so columns of values align and a
+ * digit never jumps as it changes (pt-BR: "R$ 1.234,56"). `tone` tints the
+ * value for at-a-glance reads (e.g. overdue balances); neutral keeps the text
+ * colour. `muted` dims zero/empty values so a wall of "R$ 0,00" recedes.
+ * Right-align it in a table cell (`text-end`).
  */
 export function Money({
   cents,
@@ -75,8 +69,8 @@ export function Money({
   return (
     <span
       className={cn(
-        'font-mono tabular-nums',
-        MONEY_TONE_CLASS[tone],
+        'whitespace-nowrap tabular-nums',
+        tone !== 'neutral' && STATUS_TONE[tone].text,
         muted && 'text-muted-foreground',
         className,
       )}

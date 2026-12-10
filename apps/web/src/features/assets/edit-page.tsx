@@ -1,10 +1,14 @@
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Alert02Icon } from '@hugeicons/core-free-icons'
 
 import { useAssetDetailData } from '@/features/assets/queries'
 import { AssetEditForm } from '@/features/assets/components/asset-edit-form'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Panel } from '@calibra-facil/ui/instrument-panel'
 import {
   shouldReturnToSyncConflicts,
   SyncConflictReturnNotice,
@@ -23,44 +27,45 @@ export function EditAssetPage({
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        {Array.from({ length: 2 }).map((_section, sectionIndex) => (
-          <Panel key={sectionIndex} className="space-y-4 p-4 sm:p-5">
-            <Skeleton className="h-5 w-40" />
-            {Array.from({ length: 3 }).map((_field, fieldIndex) => (
-              <div key={fieldIndex} className="space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ))}
-          </Panel>
+      <PageContainer aria-busy="true">
+        <PageHeader title="Editar ativo" />
+        {Array.from({ length: 3 }).map((_section, sectionIndex) => (
+          <Skeleton key={sectionIndex} className="h-40 rounded-xl" />
         ))}
-      </div>
+      </PageContainer>
     )
   }
 
   if (fetchError || !asset) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar ativo. Tente novamente.
-        </p>
-      </Panel>
+      <PageContainer>
+        <PageHeader
+          back={{ label: 'Ativos', render: <Link to="/dashboard/assets" /> }}
+          title="Editar ativo"
+        />
+        <Alert variant="error">
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>Não foi possível carregar o ativo.</AlertTitle>
+          {fetchError ? (
+            <AlertDescription>{fetchError.message}</AlertDescription>
+          ) : null}
+        </Alert>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <PageContainer>
       <SyncConflictReturnNotice search={conflictReturn} />
 
-      <div>
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Editar ativo
-        </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Tag <span className="font-mono tabular-nums">{asset.tag}</span>
-        </p>
-      </div>
+      <PageHeader
+        back={{
+          label: asset.name,
+          render: <Link to="/dashboard/assets/$id" params={{ id }} />,
+        }}
+        title="Editar ativo"
+        meta={[{ label: <span className="font-mono">{asset.tag}</span> }]}
+      />
 
       <AssetEditForm
         key={asset.id}
@@ -80,6 +85,6 @@ export function EditAssetPage({
           navigate({ to: '/dashboard/assets/$id', params: { id } })
         }
       />
-    </div>
+    </PageContainer>
   )
 }

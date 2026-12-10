@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { OperationsToCashEnvelope } from '@calibra-facil/contracts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { AlertCircleIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import type { ColumnDef } from '@tanstack/react-table'
+import { Invoice02Icon } from '@hugeicons/core-free-icons'
+import { formatNumber } from '@calibra-facil/shared/format'
 
 import {
   OPERATIONS_TO_CASH_STAGES,
@@ -10,19 +12,26 @@ import {
 
 import { calibraApi } from '@/utils/api'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
+import { Money } from '@/features/finance/finance-display'
 import {
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
-import { Badge } from '@calibra-facil/ui/badge'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
+  AnalyticsError,
+  AnalyticsPageShell,
+  AnalyticsSkeleton,
+} from '@/features/finance/components/analytics-shell'
+import {
+  FinanceDataTable,
+  SortHeader,
+} from '@/features/finance/components/finance-data-table'
+import { Panel } from '@calibra-facil/ui/instrument-panel'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { financeKeys } from '@/features/finance/keys'
 
 type Stage = OperationsToCashStage
+type Item = OperationsToCashEnvelope['items'][number]
 
 const STAGE_ORDER = OPERATIONS_TO_CASH_STAGES
 
@@ -42,6 +51,67 @@ const STAGE_TONE: Record<Stage, SignalTone> = {
   COLLECTED: 'ok',
 }
 
+const STAGE_OPTIONS = STAGE_ORDER.map((value) => ({
+  value,
+  label: STAGE_LABEL[value],
+}))
+
+function isStage(value: string): value is Stage {
+  return STAGE_ORDER.some((stage) => stage === value)
+}
+
+const itemColumns: ColumnDef<Item, unknown>[] = [
+  {
+    id: 'order',
+    accessorFn: (row) => `${row.serviceOrderNumber} ${row.customer.name}`,
+    header: ({ column }) => <SortHeader column={column} title="Ordem" />,
+    enableHiding: false,
+    cell: ({ row }) => (
+      <div className="flex flex-col">
+        <span className="font-medium">{row.original.customer.name}</span>
+        <span className="text-muted-foreground text-xs">
+          <span className="font-mono">{row.original.serviceOrderNumber}</span> ·{' '}
+          {row.original.unit.name}
+        </span>
+      </div>
+    ),
+  },
+  {
+    id: 'stage',
+    accessorFn: (row) => row.stage,
+    header: 'Etapa',
+    filterFn: 'arrIncludesSome',
+    meta: { label: 'Etapa' },
+    cell: ({ row }) => (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusBadge tone={STAGE_TONE[row.original.stage]}>
+          {STAGE_LABEL[row.original.stage]}
+        </StatusBadge>
+        {row.original.isOverdue ? (
+          <StatusBadge tone="critical">Atrasada</StatusBadge>
+        ) : null}
+        {row.original.isBlocked ? (
+          <StatusBadge tone="critical">Bloqueada</StatusBadge>
+        ) : null}
+      </div>
+    ),
+  },
+  {
+    id: 'amount',
+    accessorFn: (row) => row.amountCents,
+    header: ({ column }) => (
+      <SortHeader column={column} title="Valor" numeric />
+    ),
+    meta: { label: 'Valor', numeric: true },
+    cell: ({ row }) => (
+      <Money
+        cents={row.original.amountCents}
+        currency={row.original.currency}
+      />
+    ),
+  },
+]
+
 function operationsToCashQueryOptions() {
   return queryOptions<OperationsToCashEnvelope>({
     queryKey: financeKeys.operationsToCash,
@@ -49,25 +119,23 @@ function operationsToCashQueryOptions() {
   })
 }
 
-export function OperationsToCashPage() {
-  const { data, isLoading, error } = useQuery(operationsToCashQueryOptions())
+export function OperationsToCashContent() {
+  const { data, isPending, error, refetch, isFetching } = useQuery(
+    operationsToCashQueryOptions(),
+  )
+  const [stage, setStage] = useState<string>('all')
+  const [query, setQuery] = useState('')
 
-  if (isLoading) {
-    return (
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {STAGE_ORDER.map((stage) => (
-          <Skeleton key={stage} className="h-24 w-full rounded-xl" />
-        ))}
-      </div>
-    )
-  }
+  if (isPending) return <AnalyticsSkeleton tiles={5} />
 
   if (error || !data) {
     return (
-      <Panel className="flex items-center gap-3 p-5 text-sm text-destructive">
-        <HugeiconsIcon icon={AlertCircleIcon} className="size-5" />
-        Não foi possível carregar o painel.
-      </Panel>
+      <AnalyticsError
+        title="Não foi possível carregar o painel."
+        message={error?.message}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
+      />
     )
   }
 
@@ -75,78 +143,136 @@ export function OperationsToCashPage() {
   const showAttention = attention.overdueCount > 0 || attention.blockedCount > 0
 
   return (
-    <StaggerGroup className="space-y-6">
-      <StaggerItem>
-        <div
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
-          data-testid="operations-to-cash-stages"
-        >
-          {STAGE_ORDER.map((stage) => {
-            const bucket = data.summary.stages[stage]
-            return (
-              <div
-                key={stage}
-                data-testid={`stage-card-${stage}`}
-                data-stage={stage}
-              >
-                <SignalTile
-                  tone={bucket.count > 0 ? STAGE_TONE[stage] : 'neutral'}
-                  label={STAGE_LABEL[stage]}
-                  value={bucket.count}
-                  hint={formatFinanceMoney(bucket.totalCents)}
+    <div className="flex flex-col gap-6">
+      <StatStrip columns={5} aria-label="Ordens por etapa até o caixa">
+        {STAGE_ORDER.map((entry) => {
+          const bucket = data.summary.stages[entry]
+          const pressed = stage === entry
+          return (
+            <SignalTile
+              key={entry}
+              data-testid={`stage-card-${entry}`}
+              data-stage={entry}
+              tone={bucket.count > 0 ? STAGE_TONE[entry] : 'neutral'}
+              label={STAGE_LABEL[entry]}
+              value={formatNumber(bucket.count)}
+              hint={formatFinanceMoney(bucket.totalCents)}
+              aria-pressed={pressed}
+              className={cn(pressed && 'bg-accent/60')}
+              render={
+                <button
+                  type="button"
+                  className="text-start"
+                  onClick={() => setStage(pressed ? 'all' : entry)}
                 />
-              </div>
-            )
-          })}
-        </div>
-      </StaggerItem>
+              }
+            />
+          )
+        })}
+      </StatStrip>
 
       {showAttention ? (
-        <StaggerItem>
-          <Panel
-            className="p-5 sm:p-6"
-            data-testid="operations-to-cash-attention"
-          >
-            <PanelHeader
-              title="Requer atenção"
-              description="Ordens que travam a conversão em caixa."
-            />
-            <div className="mt-4 space-y-2">
-              {attention.overdueCount > 0 ? (
-                <div className="flex items-center justify-between rounded-lg bg-destructive/10 px-3 py-2 text-sm shadow-[inset_0_0_0_1px_rgba(239,68,68,0.18)]">
-                  <Badge
-                    variant="outline"
-                    className="border-destructive/40 text-destructive"
-                  >
-                    Vencidas
-                  </Badge>
-                  <span className="font-mono tabular-nums">
-                    {attention.overdueCount} OS ·{' '}
-                    {formatFinanceMoney(attention.overdueCents)}
-                  </span>
-                </div>
-              ) : null}
-              {attention.blockedCount > 0 ? (
-                <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)]">
-                  <Badge variant="outline">Bloqueadas</Badge>
-                  <span className="font-mono tabular-nums">
-                    {attention.blockedCount} OS ·{' '}
-                    {formatFinanceMoney(attention.blockedCents)}
-                  </span>
-                </div>
-              ) : null}
-            </div>
-          </Panel>
-        </StaggerItem>
+        <Panel
+          className="flex flex-col gap-3 p-4 sm:p-5"
+          data-testid="operations-to-cash-attention"
+        >
+          <div className="flex flex-col gap-0.5">
+            <h2 className="font-semibold text-sm">Requer atenção</h2>
+            <p className="text-muted-foreground text-xs">
+              Ordens que travam a conversão em caixa.
+            </p>
+          </div>
+          <ul className="flex flex-col gap-2 text-sm">
+            {attention.overdueCount > 0 ? (
+              <li
+                className={cn(
+                  'flex items-center justify-between gap-3 rounded-lg border px-3 py-2',
+                  STATUS_TONE.critical.alert,
+                )}
+              >
+                <span className="font-medium">Vencidas</span>
+                <span className="tabular-nums">
+                  {attention.overdueCount} OS ·{' '}
+                  {formatFinanceMoney(attention.overdueCents)}
+                </span>
+              </li>
+            ) : null}
+            {attention.blockedCount > 0 ? (
+              <li
+                className={cn(
+                  'flex items-center justify-between gap-3 rounded-lg border px-3 py-2',
+                  STATUS_TONE.warning.alert,
+                )}
+              >
+                <span className="font-medium">Bloqueadas</span>
+                <span className="tabular-nums">
+                  {attention.blockedCount} OS ·{' '}
+                  {formatFinanceMoney(attention.blockedCents)}
+                </span>
+              </li>
+            ) : null}
+          </ul>
+        </Panel>
       ) : null}
 
-      {data.items.length === 0 ? (
-        <StaggerItem>
-          <Panel className="p-5 text-sm text-muted-foreground">
-            Sem OS faturáveis no momento.
-          </Panel>
-        </StaggerItem>
-      ) : null}
-    </StaggerGroup>
+      <FinanceDataTable
+        columns={itemColumns}
+        data={data.items}
+        getRowId={(row) => String(row.serviceOrderId)}
+        searchPlaceholder="Buscar por OS ou cliente…"
+        search={query}
+        onSearchChange={setQuery}
+        primaryFilter={{
+          columnId: 'stage',
+          options: STAGE_OPTIONS,
+          ariaLabel: 'Filtrar por etapa',
+          value: isStage(stage) ? stage : 'all',
+          onValueChange: setStage,
+          showTabs: false,
+        }}
+        initialSorting={[{ id: 'amount', desc: true }]}
+        itemNoun={['ordem', 'ordens']}
+        mobileLabel="Ordens"
+        emptyIcon={Invoice02Icon}
+        emptyState="Sem OS faturáveis no momento."
+        emptyDescription="As ordens concluídas aparecem aqui conforme avançam até o recebimento."
+        renderMobileRow={(item) => (
+          <li className="flex flex-col gap-1.5 px-3.5 py-3">
+            <div className="flex items-start justify-between gap-2">
+              <span className="min-w-0 font-medium text-sm">
+                {item.customer.name}
+              </span>
+              <Money cents={item.amountCents} currency={item.currency} />
+            </div>
+            <span className="text-muted-foreground text-xs">
+              <span className="font-mono">{item.serviceOrderNumber}</span> ·{' '}
+              {item.unit.name}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              <StatusBadge tone={STAGE_TONE[item.stage]}>
+                {STAGE_LABEL[item.stage]}
+              </StatusBadge>
+              {item.isOverdue ? (
+                <StatusBadge tone="critical">Atrasada</StatusBadge>
+              ) : null}
+              {item.isBlocked ? (
+                <StatusBadge tone="critical">Bloqueada</StatusBadge>
+              ) : null}
+            </div>
+          </li>
+        )}
+      />
+    </div>
+  )
+}
+
+export function OperationsToCashPage() {
+  return (
+    <AnalyticsPageShell
+      title="Operação ao caixa"
+      description="Onde cada ordem concluída está entre o faturamento e o recebimento."
+    >
+      <OperationsToCashContent />
+    </AnalyticsPageShell>
   )
 }

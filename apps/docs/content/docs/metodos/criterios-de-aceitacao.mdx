@@ -1,8 +1,7 @@
 ---
-title: Critérios de Aceitação e Incerteza
-description: Como configurar critérios de aprovação/reprovação e componentes de incerteza Tipo B no Construtor de Métodos.
+title: Critérios de aceitação e incerteza
+description: Como configurar critérios de aprovação/reprovação, a regra de decisão (aceitação simples, banda de guarda, ILAC-G8) e componentes de incerteza Tipo B no Construtor de Métodos.
 ---
-
 
 ## Critérios de Aceitação
 
@@ -10,33 +9,33 @@ Os **critérios de aceitação** definem regras de aprovação ou reprovação p
 
 ### Configuração
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Expressão | Sim | Expressão booleana que retorna verdadeiro (aprovado) ou falso (reprovado) |
-| Mensagem | Sim | Texto exibido quando o critério **falha** |
-| Severidade | Sim | `Erro (Reprova)` ou `Aviso (Apenas alerta)` |
+| Propriedade | Obrigatório | Descrição                                                                 |
+| :---------- | :---------- | :------------------------------------------------------------------------ |
+| Expressão   | Sim         | Expressão booleana que retorna verdadeiro (aprovado) ou falso (reprovado) |
+| Mensagem    | Sim         | Texto exibido quando o critério **falha**                                 |
+| Severidade  | Sim         | `Erro (Reprova)` ou `Aviso (Apenas alerta)`                               |
 
 ### Severidade
 
-| Nível | Efeito |
-| :--- | :--- |
-| **Erro** | Impede a aprovação da calibração. O instrumento é considerado **reprovado**. |
-| **Aviso** | Exibe um alerta ao técnico, mas **não impede** a aprovação. |
+| Nível     | Efeito                                                                       |
+| :-------- | :--------------------------------------------------------------------------- |
+| **Erro**  | Impede a aprovação da calibração. O instrumento é considerado **reprovado**. |
+| **Aviso** | Exibe um alerta ao técnico, mas **não impede** a aprovação.                  |
 
 ### Expressões Booleanas
 
 As expressões de critério usam os mesmos operadores e funções das fórmulas, acrescidos dos operadores de comparação:
 
-| Operador | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| `<` | Menor que | `erro < 0.01` |
-| `>` | Maior que | `erro > 0` |
-| `<=` | Menor ou igual | `abs(erro) <= tolerancia` |
-| `>=` | Maior ou igual | `media >= limite_inferior` |
-| `==` | Igual | `resultado == esperado` |
-| `!=` | Diferente | `desvio != 0` |
-| `&&` | E lógico | `erro >= -0.01 && erro <= 0.01` |
-| `\|\|` | Ou lógico | `aprovado_range1 \|\| aprovado_range2` |
+| Operador | Descrição      | Exemplo                                |
+| :------- | :------------- | :------------------------------------- |
+| `<`      | Menor que      | `erro < 0.01`                          |
+| `>`      | Maior que      | `erro > 0`                             |
+| `<=`     | Menor ou igual | `abs(erro) <= tolerancia`              |
+| `>=`     | Maior ou igual | `media >= limite_inferior`             |
+| `==`     | Igual          | `resultado == esperado`                |
+| `!=`     | Diferente      | `desvio != 0`                          |
+| `&&`     | E lógico       | `erro >= -0.01 && erro <= 0.01`        |
+| `\|\|`   | Ou lógico      | `aprovado_range1 \|\| aprovado_range2` |
 
 ### Variáveis Disponíveis
 
@@ -47,34 +46,109 @@ As expressões de critério podem referenciar:
 - **Variáveis de tabela** — com a mesma sintaxe das fórmulas (ex: `leituras_valor_count`)
 
 <Aside type="tip">
-  Ao adicionar um critério, o sistema exibe botões com todas as variáveis disponíveis. Clique em uma variável para inseri-la automaticamente na expressão.
+  Ao adicionar um critério, o sistema exibe botões com todas as variáveis
+  disponíveis. Clique em uma variável para inseri-la automaticamente na
+  expressão.
 </Aside>
 
 ### Exemplos Comuns
 
 **Erro dentro da tolerância:**
+
 ```
 abs(erro) <= tolerancia
 ```
+
 Mensagem: "Erro excede a tolerância permitida"
 
 **Número mínimo de leituras:**
+
 ```
 leituras_valor_count >= 5
 ```
+
 Mensagem: "Mínimo de 5 leituras é necessário"
 
 **Faixa de aceitação:**
+
 ```
 media >= limite_inferior && media <= limite_superior
 ```
+
 Mensagem: "Valor médio fora da faixa de aceitação"
 
 **Desvio padrão máximo:**
+
 ```
 desvio <= 0.001
 ```
+
 Mensagem: "Repetitividade insuficiente — desvio padrão acima do limite"
+
+---
+
+## Regra de decisão
+
+Os critérios acima dizem se o resultado de **um cálculo** passa ou falha. A **regra de decisão** é outra coisa: é a regra do laboratório para declarar se um instrumento **está em conformidade** com a tolerância quando a incerteza de medição entra na conta (ISO/IEC 17025, item 7.8.6, e ILAC-G8; o item 7.1.3 pede que a regra seja combinada com o cliente). Ela é declarada **por método** e vale para o veredito **como encontrado** (antes de qualquer ajuste).
+
+### Onde configurar
+
+No [Construtor de Métodos](/metodos/visao-geral), no painel **Certificado**, o campo **Regra de decisão** tem quatro valores:
+
+| Valor no campo                                                                                                          | O que significa                                                                                                |
+| :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| **Não declarada** (padrão)                                                                                              | O laboratório não declarou regra. O veredito usa a aceitação simples e registra que a regra não foi declarada. |
+| **Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)**                                                              | Conforme quando o resultado está dentro da tolerância, sem considerar a incerteza.                             |
+| **Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)**                                                        | Conforme só quando o resultado está dentro da tolerância **com folga de pelo menos a incerteza expandida**.    |
+| **Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)** | Quatro resultados em vez de dois: a faixa da incerteza em torno do limite fica como condicional.               |
+
+A regra é gravada no método e acompanha a versão dele: uma calibração é julgada pela regra do método que foi congelado nela.
+
+### O que o sistema compara
+
+Para cada ponto de medição, o veredito como encontrado lê duas saídas das fórmulas do método:
+
+- a **margem de conformidade** como encontrado, `margem_conformidade_antes`: a tolerância menos o erro absoluto ($m = T - |E|$). Margem zero ou positiva significa dentro da tolerância;
+- a **incerteza expandida** como encontrado, `incerteza_expandida_antes` ($U$), usada como **banda de guarda** ($w = U$) nas regras que têm banda.
+
+A banda de guarda é, portanto, a incerteza expandida **de cada ponto**, calculada pelo próprio método: não é um percentual nem um valor digitado na regra. Se o método não produz a margem como encontrado, o veredito fica **indeterminado** e a calibração não entra na análise de confiabilidade.
+
+### Resultado de cada ponto
+
+| Margem $m$     | Aceitação simples | Banda de guarda (binária) | Não binária                  |
+| :------------- | :---------------- | :------------------------ | :--------------------------- |
+| $m \ge U$      | Conforme          | Conforme                  | Conforme                     |
+| $0 \le m < U$  | Conforme          | **Não conforme**          | **Conforme condicional**     |
+| $-U \le m < 0$ | Não conforme      | Não conforme              | **Não conforme condicional** |
+| $m < -U$       | Não conforme      | Não conforme              | Não conforme                 |
+
+Na aceitação simples a incerteza não entra na decisão. Nas duas regras com banda, **um ponto sem incerteza expandida fica indeterminado**: a incerteza só vale quando a lista de incertezas tem um valor para cada margem, na mesma ordem.
+
+### Resultado da calibração
+
+O sistema reúne os pontos assim:
+
+1. Se **algum** ponto é **Não conforme** ou **Não conforme condicional**, a calibração como encontrada é **Não conforme**.
+2. Senão, se algum ponto ficou indeterminado, ou se não há nenhuma margem, o resultado é **Indeterminado**.
+3. Senão, é **Conforme**. Um ponto **Conforme condicional** não reprova a calibração: ele só deixa de ser um "conforme" pleno no nível do ponto.
+
+<Aside type="note">
+  A regra **não binária** diferencia os pontos, mas o resultado da calibração
+  continua tendo três valores: Conforme, Não conforme e Indeterminado.
+</Aside>
+
+### O que muda para o cliente
+
+- **Não conforme como encontrado**: ao aprovar a calibração, o sistema registra o **evento de fora de tolerância** do instrumento e avisa o cliente. No [Portal do Cliente](/plataforma/portal-do-cliente), o aviso aparece como **Resultado fora de tolerância** e pede que o cliente confirme o recebimento e avalie o impacto nas medições feitas com o instrumento. O registro guarda a regra usada.
+- **Confiabilidade**: o veredito como encontrado alimenta a análise de intervalos de calibração. Calibrações **Indeterminadas** ficam de fora do cálculo.
+- **Certificado e portal**: o selo **Conforme** ou **Não conforme** do certificado no portal é outro cálculo: usa a margem **após o ajuste** ponto a ponto, sem banda de guarda, e não muda com a regra de decisão. O certificado em PDF **ainda não imprime** a declaração de conformidade nem a regra aplicada.
+
+<Aside type="caution">
+  Declare a regra antes de depender do aviso de fora de tolerância: sem ela, a
+  conformidade como encontrado é julgada por aceitação simples. Escolher entre
+  elas é uma decisão metrológica do laboratório, e o sistema não escolhe por
+  você.
+</Aside>
 
 ---
 
@@ -83,30 +157,31 @@ Mensagem: "Repetitividade insuficiente — desvio padrão acima do limite"
 Os **componentes de incerteza Tipo B** representam contribuições de incerteza obtidas por meios não estatísticos — como certificados de calibração de padrões, especificações do fabricante ou resolução do instrumento.
 
 <Aside type="note">
-  A incerteza **Tipo A** (desvio padrão da média) é calculada automaticamente a partir das leituras. A Tipo B deve ser configurada manualmente no método.
+  A incerteza **Tipo A** (desvio padrão da média) é calculada automaticamente a
+  partir das leituras. A Tipo B deve ser configurada manualmente no método.
 </Aside>
 
 ### Configuração
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Nome | Sim | Descrição do componente (ex: "Incerteza do padrão") |
-| Valor | Sim | Valor numérico da incerteza |
-| Distribuição | Sim | Tipo de distribuição de probabilidade |
-| Fator de abrangência | Não | Fator $k$ informado no certificado (para distribuição normal) |
-| Divisor | Não | Divisor personalizado (sobrescreve o padrão da distribuição) |
-| Graus de liberdade | Não | $\nu$ para Welch-Satterthwaite (padrão: $\infty$) |
+| Propriedade          | Obrigatório | Descrição                                                     |
+| :------------------- | :---------- | :------------------------------------------------------------ |
+| Nome                 | Sim         | Descrição do componente (ex: "Incerteza do padrão")           |
+| Valor                | Sim         | Valor numérico da incerteza                                   |
+| Distribuição         | Sim         | Tipo de distribuição de probabilidade                         |
+| Fator de abrangência | Não         | Fator $k$ informado no certificado (para distribuição normal) |
+| Divisor              | Não         | Divisor personalizado (sobrescreve o padrão da distribuição)  |
+| Graus de liberdade   | Não         | $\nu$ para Welch-Satterthwaite (padrão: $\infty$)             |
 
 ### Distribuições de Probabilidade
 
 A escolha da distribuição determina o **divisor** aplicado ao valor informado para obter a incerteza padrão:
 
-| Distribuição | Divisor | Quando usar |
-| :--- | :--- | :--- |
-| **Normal** | $k$ (fator de abrangência) | Certificados de calibração que informam incerteza expandida com fator $k$ |
-| **Retangular** | $\sqrt{3} \approx 1{,}732$ | Especificações do fabricante, tolerâncias, resolução |
-| **Triangular** | $\sqrt{6} \approx 2{,}449$ | Quando há maior probabilidade no valor central |
-| **U-shaped** | $\sqrt{2} \approx 1{,}414$ | Fenômenos oscilatórios (raro em calibração) |
+| Distribuição   | Divisor                    | Quando usar                                                               |
+| :------------- | :------------------------- | :------------------------------------------------------------------------ |
+| **Normal**     | $k$ (fator de abrangência) | Certificados de calibração que informam incerteza expandida com fator $k$ |
+| **Retangular** | $\sqrt{3} \approx 1{,}732$ | Especificações do fabricante, tolerâncias, resolução                      |
+| **Triangular** | $\sqrt{6} \approx 2{,}449$ | Quando há maior probabilidade no valor central                            |
+| **U-shaped**   | $\sqrt{2} \approx 1{,}414$ | Fenômenos oscilatórios (raro em calibração)                               |
 
 A incerteza padrão do componente é calculada como:
 
@@ -139,17 +214,20 @@ Para mais detalhes sobre a metodologia, consulte [Cálculos de Incerteza](/incer
 ### Exemplos Comuns de Tipo B
 
 **Incerteza do padrão de referência:**
+
 - Valor: 0,05 mm (incerteza expandida do certificado)
 - Distribuição: Normal
 - Fator de abrangência: 2 (conforme certificado)
 - → $u_B = 0{,}05 / 2 = 0{,}025$ mm
 
 **Resolução do instrumento:**
+
 - Valor: 0,001 mm (metade da menor divisão)
 - Distribuição: Retangular
 - → $u_B = 0{,}001 / \sqrt{3} \approx 0{,}000577$ mm
 
 **Especificação do fabricante:**
+
 - Valor: 0,02 °C (tolerância máxima)
 - Distribuição: Retangular
 - → $u_B = 0{,}02 / \sqrt{3} \approx 0{,}01155$ °C

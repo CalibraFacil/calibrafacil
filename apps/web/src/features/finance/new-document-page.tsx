@@ -1,49 +1,48 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Alert02Icon, Invoice02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { formatNumber } from '@calibra-facil/shared/format'
 
 import {
   FINANCE_CURRENCY,
   formatFinanceDate,
   formatFinanceMoney,
-  getBillingModeLabel,
 } from '@/lib/finance-formatters'
-import {
-  Panel,
-  PanelHeader,
-  SignalTile,
-} from '@calibra-facil/ui/instrument-panel'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import { CurrencyInput } from '@/components/ui/currency-input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@calibra-facil/ui/dialog'
-import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { Field } from '@calibra-facil/ui/field'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormRow, FormSection } from '@calibra-facil/ui/form-section'
 import { Input } from '@calibra-facil/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@calibra-facil/ui/select'
+import { ListSearch } from '@calibra-facil/ui/list-frame'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Textarea } from '@calibra-facil/ui/textarea'
+import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { calibraApi } from '@/utils/api'
 import { useFinanceEligibleJobsData } from '@/features/finance/queries'
 import type { FinanceBillingMode } from '@/features/finance/types'
 import { financeKeys } from '@/features/finance/keys'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+
+/** The most the eligible-jobs endpoint returns for one request. */
+const ELIGIBLE_JOBS_LIMIT = 100
 
 function asBillingMode(value: string): FinanceBillingMode {
   return value === 'consolidated' ? 'consolidated' : 'single'
 }
+
+type EligibleJob = NonNullable<
+  ReturnType<typeof useFinanceEligibleJobsData>['data']
+>['data'][number]
 
 export function NewFinanceDocumentPage() {
   const navigate = useNavigate()
@@ -53,23 +52,32 @@ export function NewFinanceDocumentPage() {
     null,
   )
   const [eligibleQuery, setEligibleQuery] = useState('')
-  const [selectedJobIds, setSelectedJobIds] = useState<number[]>([])
+  // The selected jobs themselves, not their ids: a search changes the list on
+  // screen, and the total must keep counting what was picked before it.
+  const [selectedJobs, setSelectedJobs] = useState<EligibleJob[]>([])
   const [dueDate, setDueDate] = useState('')
   const [discountCents, setDiscountCents] = useState(0)
   const [discountValid, setDiscountValid] = useState(true)
   const [notes, setNotes] = useState('')
 
+  // The box follows the keys; the eligible-jobs request follows the committed value.
+  const searchBox = useDebouncedSearch({
+    committed: eligibleQuery,
+    onCommit: setEligibleQuery,
+  })
+
   const eligibleJobsQuery = useFinanceEligibleJobsData({
     mode,
     search: eligibleQuery,
   })
+  const eligibleJobs = useMemo(
+    () => eligibleJobsQuery.data?.data ?? [],
+    [eligibleJobsQuery.data],
+  )
 
-  const selectedJobs = useMemo(
-    () =>
-      (eligibleJobsQuery.data?.data ?? []).filter((job) =>
-        selectedJobIds.includes(job.id),
-      ),
-    [eligibleJobsQuery.data, selectedJobIds],
+  const selectedJobIds = useMemo(
+    () => selectedJobs.map((job) => job.id),
+    [selectedJobs],
   )
 
   const createMutation = useMutation({
@@ -88,7 +96,7 @@ export function NewFinanceDocumentPage() {
       })
     },
     onSuccess: (result) => {
-      toast.success('Documento financeiro criado')
+      toast.success('Rascunho de cobrança criado')
       queryClient.invalidateQueries({
         queryKey: financeKeys.documents,
         refetchType: 'active',
@@ -111,8 +119,7 @@ export function NewFinanceDocumentPage() {
   )
   const documentTotal = Math.max(selectedTotal - discountCents, 0)
 
-  function requestModeChange(value: string | null) {
-    if (value === null) return
+  function requestModeChange(value: string) {
     const next = asBillingMode(value)
     if (next === mode) return
     if (selectedJobIds.length > 0) {
@@ -122,259 +129,273 @@ export function NewFinanceDocumentPage() {
     setMode(next)
   }
 
+  const count = selectedJobIds.length
+  const summary =
+    count === 0
+      ? 'Selecione ao menos uma OS'
+      : `${formatNumber(count)} OS · total ${formatFinanceMoney(documentTotal, FINANCE_CURRENCY)}`
+
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate({ to: '/dashboard/finance/receivables' })}
-          className="w-fit"
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Recebíveis',
+          render: <Link to="/dashboard/finance/receivables" />,
+        }}
+        title="Nova cobrança"
+        description="Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
+      />
+
+      <form
+        noValidate
+        className="flex flex-col"
+        // A financial document is only created by the button, never by Enter
+        // in the search or a date field.
+        onKeyDown={(event) => {
+          if (
+            event.key === 'Enter' &&
+            event.target instanceof HTMLInputElement
+          ) {
+            event.preventDefault()
+          }
+        }}
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!createMutation.isPending) createMutation.mutate()
+        }}
+      >
+        <FormSection
+          title="Tipo de cobrança"
+          description="Uma cobrança por OS, ou várias OS consolidadas em um só documento."
         >
-          <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 size-4" />
-          Voltar para recebíveis
-        </Button>
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Nova cobrança
-          </h2>
-          <p className="max-w-2xl text-muted-foreground">
-            Selecione OS elegíveis e materialize os itens do documento a partir
-            do snapshot comercial congelado.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <div className="space-y-6">
-          <Panel className="p-5">
-            <PanelHeader
-              title="Parâmetros da cobrança"
-              description="Defina o tipo, vencimento e desconto antes de selecionar as OS."
+          <Field>
+            <span id="billing-mode-label" className="font-medium text-sm">
+              Modo
+            </span>
+            <SegmentedControl
+              name="billing-mode"
+              aria-labelledby="billing-mode-label"
+              value={mode}
+              onValueChange={requestModeChange}
+              options={[
+                { value: 'single', label: 'Por OS' },
+                { value: 'consolidated', label: 'Consolidada' },
+              ]}
             />
-            <FieldGroup className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-1">
-              <Field>
-                <FieldLabel>Modo</FieldLabel>
-                <Select value={mode} onValueChange={requestModeChange}>
-                  <SelectTrigger className="w-full">
-                    <span>{getBillingModeLabel(mode)}</span>
-                  </SelectTrigger>
-                  <SelectContent align="start">
-                    <SelectItem value="single">Por OS</SelectItem>
-                    <SelectItem value="consolidated">Consolidada</SelectItem>
-                  </SelectContent>
-                </Select>
-              </Field>
+          </Field>
+        </FormSection>
 
-              <Field>
-                <FieldLabel>Pesquisar OS</FieldLabel>
-                <Input
-                  value={eligibleQuery}
-                  onChange={(event) => setEligibleQuery(event.target.value)}
-                  placeholder="Ex: JOB-2026-001"
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel>Vencimento manual</FieldLabel>
-                <Input
-                  type="date"
-                  value={dueDate}
-                  onChange={(event) => setDueDate(event.target.value)}
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel>Desconto</FieldLabel>
-                <CurrencyInput
-                  valueCents={discountCents}
-                  onValueChange={setDiscountCents}
-                  onValidityChange={setDiscountValid}
-                  currency={FINANCE_CURRENCY}
-                />
-              </Field>
-            </FieldGroup>
-
-            <Field className="mt-4">
-              <FieldLabel>Observações</FieldLabel>
-              <Textarea
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                className="min-h-28"
-                placeholder="Observações internas da cobrança…"
-              />
-            </Field>
-          </Panel>
-
-          <Panel className="p-5">
-            <PanelHeader
-              title="Total da cobrança"
-              description="Recalculado conforme as OS selecionadas e o desconto."
-            />
-            <div className="mt-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-              <SignalTile
-                label="Subtotal"
-                value={formatFinanceMoney(selectedTotal, FINANCE_CURRENCY)}
-                hint={`${selectedJobs.length} OS`}
-                tone="neutral"
-              />
-              <SignalTile
-                label="Desconto"
-                value={formatFinanceMoney(discountCents, FINANCE_CURRENCY)}
-                tone={discountCents > 0 ? 'info' : 'neutral'}
-              />
-              <SignalTile
-                label="Total do documento"
-                value={formatFinanceMoney(documentTotal, FINANCE_CURRENCY)}
-                tone="ok"
-              />
-            </div>
-          </Panel>
-        </div>
-
-        <Panel className="flex flex-col p-5">
-          <PanelHeader
-            title="OS elegíveis"
-            description="Apenas jobs aprovados ou retificados sem documento ativo."
+        <FormSection
+          title="OS elegíveis"
+          description="Calibrações aprovadas ou retificadas, sem documento ativo."
+        >
+          <ListSearch
+            value={searchBox.value}
+            onValueChange={searchBox.onChange}
+            placeholder="Buscar pelo número da OS…"
+            className="sm:w-full"
           />
 
-          <div className="mt-4 flex min-h-0 flex-1 flex-col">
-            {eligibleJobsQuery.isError ? (
-              <p className="text-sm text-destructive">
+          {eligibleJobsQuery.isError ? (
+            <Alert variant="error">
+              <HugeiconsIcon icon={Alert02Icon} />
+              <AlertTitle>
                 Não foi possível carregar as OS elegíveis.
-              </p>
-            ) : (eligibleJobsQuery.data?.data ?? []).length === 0 ? (
-              <div className="flex min-h-80 flex-1 items-center justify-center rounded-2xl border border-dashed bg-background/70 p-8 text-center">
-                <div className="max-w-md space-y-2">
-                  <h4 className="font-medium">Nenhuma OS elegível</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {eligibleQuery
-                      ? 'Nenhum resultado para a busca atual. Ajuste o termo pesquisado.'
-                      : 'Assim que houver ordens aprovadas ou retificadas sem documento ativo, elas aparecerão aqui.'}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {(eligibleJobsQuery.data?.data ?? []).map((job) => {
+              </AlertTitle>
+              <AlertDescription>
+                {eligibleJobsQuery.error.message}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  loading={eligibleJobsQuery.isFetching}
+                  onClick={() => void eligibleJobsQuery.refetch()}
+                >
+                  Tentar novamente
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : eligibleJobsQuery.isPending ? (
+            <div className="flex flex-col gap-2" aria-busy="true">
+              {[0, 1, 2].map((key) => (
+                <Skeleton key={key} className="h-16 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : eligibleJobs.length === 0 ? (
+            <div className="rounded-xl border bg-card">
+              <EmptyState
+                size="sm"
+                icon={Invoice02Icon}
+                title={
+                  eligibleQuery ? 'Nenhum resultado' : 'Nenhuma OS elegível'
+                }
+                description={
+                  eligibleQuery
+                    ? 'Nenhuma OS elegível corresponde à busca.'
+                    : 'Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui.'
+                }
+                actions={
+                  eligibleQuery ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        searchBox.reset()
+                        setEligibleQuery('')
+                      }}
+                    >
+                      Limpar busca
+                    </Button>
+                  ) : null
+                }
+              />
+            </div>
+          ) : (
+            <>
+              <ul
+                aria-label="OS elegíveis"
+                tabIndex={0}
+                className="flex max-h-[26rem] flex-col divide-y overflow-y-auto rounded-xl border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {eligibleJobs.map((job) => {
                   const checked = selectedJobIds.includes(job.id)
                   return (
-                    <label
-                      key={job.id}
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border bg-background p-4 transition-colors hover:bg-muted/30"
-                    >
-                      <Checkbox
-                        checked={checked}
-                        onCheckedChange={(nextChecked) => {
-                          setSelectedJobIds((current) => {
-                            const next = nextChecked === true
-                            if (mode === 'single') {
-                              return next ? [job.id] : []
-                            }
-                            return next
-                              ? [...new Set([...current, job.id])]
-                              : current.filter((entry) => entry !== job.id)
-                          })
-                        }}
-                      />
-                      <div className="grid min-w-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_140px] xl:items-start">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium">{job.jobId}</span>
-                            <span className="text-sm text-muted-foreground">
+                    <li key={job.id}>
+                      <label className="flex cursor-pointer items-start gap-3 px-3.5 py-3 transition-colors hover:bg-accent/40 has-[:focus-visible]:bg-accent/60">
+                        <Checkbox
+                          className="mt-0.5"
+                          checked={checked}
+                          onCheckedChange={(nextChecked) => {
+                            setSelectedJobs((current) => {
+                              const next = nextChecked === true
+                              if (mode === 'single') {
+                                return next ? [job] : []
+                              }
+                              if (!next) {
+                                return current.filter(
+                                  (entry) => entry.id !== job.id,
+                                )
+                              }
+                              return current.some(
+                                (entry) => entry.id === job.id,
+                              )
+                                ? current
+                                : [...current, job]
+                            })
+                          }}
+                        />
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="flex flex-wrap items-baseline gap-x-2">
+                            <span className="font-medium font-mono text-[0.8125rem]">
+                              {job.jobId}
+                            </span>
+                            <span className="text-muted-foreground text-sm">
                               {job.customerName}
                             </span>
-                          </div>
-                          <div className="mt-1 text-sm text-muted-foreground">
-                            aprovado em{' '}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {job.serviceName} · {job.unitName} ·{' '}
                             {job.approvedAt
-                              ? formatFinanceDate(job.approvedAt)
+                              ? `aprovada em ${formatFinanceDate(job.approvedAt)}`
                               : 'processamento concluído'}
-                          </div>
-                        </div>
-                        <div className="min-w-0 text-sm text-muted-foreground">
-                          <div className="font-medium text-foreground">
-                            {job.serviceName}
-                          </div>
-                          <div className="mt-1">{job.unitName}</div>
-                        </div>
-                        <div className="text-left text-sm xl:text-right">
-                          <div className="font-mono font-medium tabular-nums">
+                          </span>
+                        </span>
+                        <span className="flex shrink-0 flex-col items-end">
+                          <span className="font-medium text-sm tabular-nums">
                             {formatFinanceMoney(job.priceCents, job.currency)}
-                          </div>
-                          <div className="text-muted-foreground">
+                          </span>
+                          <span className="text-muted-foreground text-xs">
                             prazo {job.paymentTermDays} dias
-                          </div>
-                        </div>
-                      </div>
-                    </label>
+                          </span>
+                        </span>
+                      </label>
+                    </li>
                   )
                 })}
-              </div>
-            )}
-          </div>
-        </Panel>
-      </div>
+              </ul>
+              {eligibleJobs.length >= ELIGIBLE_JOBS_LIMIT ? (
+                <p className="text-muted-foreground text-xs">
+                  Mostrando as {ELIGIBLE_JOBS_LIMIT} primeiras OS: busque pelo
+                  número para encontrar outras.
+                </p>
+              ) : null}
+            </>
+          )}
+        </FormSection>
 
-      <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => navigate({ to: '/dashboard/finance/receivables' })}
+        <FormSection
+          title="Condições"
+          description="Vencimento, desconto e observações do documento."
         >
-          Cancelar
-        </Button>
-        <Button
-          type="button"
-          onClick={() => createMutation.mutate()}
-          disabled={
-            createMutation.isPending ||
-            selectedJobIds.length === 0 ||
-            !discountValid
+          <FormRow>
+            <Field
+              label="Vencimento"
+              description="Vazio usa o prazo do contrato ou do serviço."
+            >
+              <Input
+                type="date"
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+              />
+            </Field>
+            <Field label="Desconto" description="Abatido do total da cobrança.">
+              <CurrencyInput
+                valueCents={discountCents}
+                onValueChange={setDiscountCents}
+                onValidityChange={setDiscountValid}
+                currency={FINANCE_CURRENCY}
+              />
+            </Field>
+          </FormRow>
+          <Field label="Observações">
+            <Textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              className="min-h-24"
+              placeholder="Observações internas da cobrança…"
+            />
+          </Field>
+        </FormSection>
+
+        <FormActions
+          status={
+            <span className="tabular-nums" aria-live="polite">
+              {summary}
+              {count > 0 && discountCents > 0
+                ? ` (desconto de ${formatFinanceMoney(discountCents, FINANCE_CURRENCY)})`
+                : null}
+            </span>
           }
-        >
-          {createMutation.isPending ? 'Criando…' : 'Criar documento'}
-        </Button>
-      </div>
+          onCancel={() =>
+            void navigate({ to: '/dashboard/finance/receivables' })
+          }
+          submitLabel="Criar rascunho"
+          pending={createMutation.isPending}
+          submitDisabled={count === 0 || !discountValid}
+        />
+      </form>
 
-      <Dialog
+      <ConfirmActionDialog
         open={pendingMode !== null}
         onOpenChange={(open) => {
           if (!open) setPendingMode(null)
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Trocar o modo da cobrança?</DialogTitle>
-            <DialogDescription>
-              Alternar entre cobrança por OS e consolidada limpará as{' '}
-              {selectedJobIds.length} OS já selecionadas.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPendingMode(null)}
-            >
-              Manter seleção
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                if (pendingMode) {
-                  setMode(pendingMode)
-                  setSelectedJobIds([])
-                  setPendingMode(null)
-                }
-              }}
-            >
-              Trocar e limpar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+        title="Trocar o modo da cobrança?"
+        description={`Alternar entre cobrança por OS e consolidada limpa ${
+          selectedJobIds.length === 1
+            ? 'a OS já selecionada'
+            : `as ${formatNumber(selectedJobIds.length)} OS já selecionadas`
+        }. Você escolhe de novo depois da troca.`}
+        confirmLabel="Trocar e limpar seleção"
+        onConfirm={() => {
+          if (pendingMode) {
+            setMode(pendingMode)
+            setSelectedJobs([])
+            setPendingMode(null)
+          }
+        }}
+      />
+    </PageContainer>
   )
 }

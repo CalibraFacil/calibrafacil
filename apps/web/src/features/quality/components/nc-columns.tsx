@@ -1,55 +1,57 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { MoreHorizontalIcon, ViewIcon } from '@hugeicons/core-free-icons'
+import { Clock01Icon } from '@hugeicons/core-free-icons'
 
 import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { Button } from '@calibra-facil/ui/button'
+import type { NonConformanceRow } from '@/features/quality/types'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
-import { cn } from '@calibra-facil/ui/utils'
-import type {
-  NonConformanceDisposition,
-  NonConformanceRow,
-  NonConformanceType,
-} from '@/features/quality/types'
+  formatAgeDays,
+  labelOf,
+  NC_DISPOSITION_LABELS,
+  NC_TYPE_LABELS,
+} from '@/features/quality/labels'
 import { formatInstant } from '@calibra-facil/shared/format'
 
-function getTypeBadge(type: NonConformanceType) {
-  switch (type) {
-    case 'work':
-      return { variant: 'outline' as const, label: 'Trabalho' }
-    case 'equipment':
-      return { variant: 'outline' as const, label: 'Equipamento' }
-    case 'documentation':
-      return { variant: 'outline' as const, label: 'Documentação' }
-    case 'out_of_tolerance':
-      return { variant: 'destructive' as const, label: 'Fora de tolerância' }
-    default:
-      return { variant: 'secondary' as const, label: type }
-  }
+/**
+ * An NC still without a disposition for longer than this (days since it was
+ * detected) reads as ageing (§8.7 follow-up). It is the API's own definition of
+ * `ageBrackets.moreThan30Days`, so the header count and the flagged rows agree.
+ */
+export const NC_AGEING_DAYS = 30
+
+/**
+ * What `open` means for the lab: no disposition decided yet. The list's tab, the
+ * header count and the sidebar badge say the same, so the row badge does too.
+ */
+export const NC_OPEN_LABEL = 'Sem disposição'
+
+export function NcTypeBadge({ type }: { type: string }) {
+  return (
+    <Badge variant={type === 'out_of_tolerance' ? 'error' : 'outline'}>
+      {labelOf(NC_TYPE_LABELS, type)}
+    </Badge>
+  )
 }
 
-function getDispositionLabel(disposition: NonConformanceDisposition): string {
-  if (!disposition) return '-'
-  switch (disposition) {
-    case 'rework':
-      return 'Retrabalho'
-    case 'scrap':
-      return 'Sucata'
-    case 'use_as_is':
-      return 'Uso como está'
-    case 'concession':
-      return 'Concessão'
-    default:
-      return disposition
-  }
+export function NcStatusBadge({
+  nc,
+}: {
+  nc: Pick<NonConformanceRow, 'status'>
+}) {
+  return (
+    <StatusBadge tone={NON_CONFORMANCE_STATUS.tone(nc.status)}>
+      {nc.status === 'open'
+        ? NC_OPEN_LABEL
+        : NON_CONFORMANCE_STATUS.label(nc.status)}
+    </StatusBadge>
+  )
+}
+
+export function isAgeingNc(nc: Pick<NonConformanceRow, 'ageDays' | 'status'>) {
+  return nc.ageDays > NC_AGEING_DAYS && nc.status === 'open'
 }
 
 export const ncColumns: ColumnDef<NonConformanceRow>[] = [
@@ -60,65 +62,84 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
       <Link
         to="/dashboard/nc/$id"
         params={{ id: String(row.original.id) }}
-        className="font-mono font-medium hover:underline"
+        className="whitespace-nowrap font-medium font-mono hover:underline"
       >
         {row.original.ncNumber}
       </Link>
     ),
   },
   {
-    accessorKey: 'type',
-    header: 'Tipo',
-    cell: ({ row }) => {
-      const badge = getTypeBadge(row.original.type)
-      return <Badge variant={badge.variant}>{badge.label}</Badge>
-    },
-  },
-  {
     accessorKey: 'description',
     header: 'Descrição',
     cell: ({ row }) => (
-      <span className="max-w-[300px] truncate block text-sm">
-        {row.original.description}
-      </span>
+      <div className="flex min-w-0 max-w-[18rem] flex-col gap-0.5">
+        <span className="truncate" title={row.original.description}>
+          {row.original.description}
+        </span>
+        {row.original.detectedByName ? (
+          <span className="truncate text-muted-foreground text-xs">
+            Detectada por {row.original.detectedByName}
+          </span>
+        ) : null}
+      </div>
     ),
+  },
+  {
+    accessorKey: 'type',
+    header: 'Tipo',
+    cell: ({ row }) => <NcTypeBadge type={row.original.type} />,
+  },
+  {
+    accessorKey: 'disposition',
+    header: 'Disposição',
+    cell: ({ row }) =>
+      row.original.disposition ? (
+        <span className="whitespace-nowrap">
+          {labelOf(NC_DISPOSITION_LABELS, row.original.disposition)}
+        </span>
+      ) : row.original.status === 'resolved' ? (
+        <span className="text-muted-foreground">—</span>
+      ) : (
+        <span className="whitespace-nowrap text-muted-foreground">
+          Aguardando
+        </span>
+      ),
   },
   {
     accessorKey: 'detectedAt',
     header: 'Detectada em',
     cell: ({ row }) => (
-      <div>
-        <span className="text-sm">
-          {formatInstant(row.original.detectedAt, 'date')}
-        </span>
-        {row.original.detectedByName && (
-          <p className="text-xs text-muted-foreground">
-            por {row.original.detectedByName}
-          </p>
-        )}
-      </div>
-    ),
-  },
-  {
-    accessorKey: 'disposition',
-    header: 'Disposição',
-    cell: ({ row }) => (
-      <span className="text-sm">
-        {getDispositionLabel(row.original.disposition)}
+      <span className="whitespace-nowrap tabular-nums">
+        {formatInstant(row.original.detectedAt, 'date')}
       </span>
     ),
   },
   {
     accessorKey: 'ageDays',
-    header: 'Idade',
+    header: () => <span className="block text-end">Idade</span>,
     cell: ({ row }) => {
-      const days = row.original.ageDays
-      const isOld = days > 30 && row.original.status !== 'resolved'
+      const ageing = isAgeingNc(row.original)
       return (
         <span
-          className={cn('text-sm', isOld && 'text-destructive font-medium')}
+          title={
+            ageing
+              ? `Detectada há mais de ${NC_AGEING_DAYS} dias, sem disposição`
+              : undefined
+          }
+          className={
+            ageing
+              ? 'flex items-center justify-end gap-1 whitespace-nowrap font-medium text-destructive-foreground tabular-nums'
+              : 'block whitespace-nowrap text-end tabular-nums'
+          }
         >
-          {days}d
+          {ageing ? (
+            <HugeiconsIcon
+              icon={Clock01Icon}
+              aria-hidden
+              className="size-3.5"
+            />
+          ) : null}
+          {formatAgeDays(row.original.ageDays)}
         </span>
       )
     },
@@ -126,49 +147,11 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
   {
     accessorKey: 'status',
     header: 'Status',
-    cell: ({ row }) => {
-      const status = row.original.status
-      return (
-        <div className="flex items-center gap-2">
-          <StatusBadge tone={NON_CONFORMANCE_STATUS.tone(status)}>
-            {NON_CONFORMANCE_STATUS.label(status)}
-          </StatusBadge>
-          {row.original.capaId && (
-            <Badge variant="outline" className="border-blue-500 text-blue-600">
-              CAPA
-            </Badge>
-          )}
-        </div>
-      )
-    },
-  },
-  {
-    id: 'actions',
     cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="ghost" size="icon" aria-label="Mais ações" />
-          }
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            render={(props) => (
-              <Link
-                {...props}
-                to="/dashboard/nc/$id"
-                params={{ id: String(row.original.id) }}
-                className={cn(props.className, 'w-full flex items-center')}
-              >
-                <HugeiconsIcon icon={ViewIcon} className="mr-2 h-4 w-4" />
-                Visualizar
-              </Link>
-            )}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex items-center gap-1.5 whitespace-nowrap">
+        <NcStatusBadge nc={row.original} />
+        {row.original.capaId ? <Badge variant="outline">CAPA</Badge> : null}
+      </div>
     ),
   },
 ]

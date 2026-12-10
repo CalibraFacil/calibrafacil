@@ -1,12 +1,14 @@
 import { Button } from '@calibra-facil/ui/button'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import { Spinner } from '@calibra-facil/ui/spinner'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import {
   Dialog,
-  DialogContent,
+  DialogClose,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
 import {
@@ -16,13 +18,73 @@ import {
   SelectTrigger,
 } from '@calibra-facil/ui/select'
 import { Field, FieldLabel } from '@calibra-facil/ui/field'
+import type { OperationAvailability } from '@calibra-facil/client-runtime'
+import { OperationUnavailableNotice } from '@/components/availability/action-availability-gate'
 import { isJobApprovalBlockedByEnvironment } from '@/features/jobs/approval-model'
-import type { Dispatch, SetStateAction } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { useJobTechniciansData } from '@/features/jobs/queries'
 import type { JobDetailData } from '../job-detail-types'
 
 type MutationHandle = { isPending: boolean; mutate: () => void }
 type StateSetter<T> = Dispatch<SetStateAction<T>>
+type FinalFocus = () => HTMLElement | true
+
+/**
+ * The frame of the job's command dialogs, with the guarantees of the shared
+ * `ConfirmActionDialog` (which has no way to hold its action until a reason is
+ * typed): while the command runs, Esc, an outside click, the X and "Cancelar"
+ * do not close it; the caller closes it on success only, so a failed request
+ * keeps what was typed; the content stays put while it animates out (the
+ * dialog state keeps the last open subject, `useJobDialogs`); focus returns to
+ * a control that still exists.
+ */
+function JobCommandDialog({
+  open,
+  onOpenChange,
+  pending,
+  finalFocus,
+  title,
+  description,
+  children,
+  cancelLabel = 'Cancelar',
+  action,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  pending: boolean
+  finalFocus: FinalFocus
+  title: ReactNode
+  description: ReactNode
+  children?: ReactNode
+  cancelLabel?: string
+  action: ReactNode
+}) {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && pending) return
+        onOpenChange(next)
+      }}
+    >
+      <DialogPopup finalFocus={finalFocus} closeProps={{ disabled: pending }}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        {children ? (
+          <DialogPanel className="flex flex-col gap-4">{children}</DialogPanel>
+        ) : null}
+        <DialogFooter>
+          <DialogClose disabled={pending} render={<Button variant="ghost" />}>
+            {cancelLabel}
+          </DialogClose>
+          {action}
+        </DialogFooter>
+      </DialogPopup>
+    </Dialog>
+  )
+}
 
 export function ApproveJobDialog({
   job,
@@ -34,6 +96,7 @@ export function ApproveJobDialog({
   scopeOverrideJustification,
   setScopeOverrideJustification,
   approveMutation,
+  finalFocus,
 }: {
   job: JobDetailData
   approveDialogOpen: boolean
@@ -44,32 +107,43 @@ export function ApproveJobDialog({
   scopeOverrideJustification: string
   setScopeOverrideJustification: StateSetter<string>
   approveMutation: MutationHandle
+  finalFocus: FinalFocus
 }) {
+  const environmentOut =
+    job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
   return (
-    <Dialog
+    <JobCommandDialog
       open={approveDialogOpen}
       // Closing (the X, Esc, or "Cancelar") forgets the dialog's fields and any
       // scope block: the next opening starts fresh (job-dialog-state.ts).
       onOpenChange={setApproveDialogOpen}
+      pending={approveMutation.isPending}
+      finalFocus={finalFocus}
+      title={`Aprovar ${job.jobId} e emitir o certificado?`}
+      description="As leituras, os resultados, os padrões e as condições ambientais ficam congelados e o certificado é gerado. Depois disso, qualquer correção só por retificação, que emite um novo certificado."
+      action={
+        <Button
+          loading={approveMutation.isPending}
+          onClick={() => approveMutation.mutate()}
+          disabled={
+            approveMutation.isPending ||
+            isJobApprovalBlockedByEnvironment(job, envJustification) ||
+            (scopeViolationBlocked &&
+              scopeOverrideJustification.trim().length === 0)
+          }
+        >
+          {scopeViolationBlocked ? 'Aprovar sem selo' : 'Aprovar e emitir'}
+        </Button>
+      }
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Aprovar Job</DialogTitle>
-          <DialogDescription>
-            Tem certeza que deseja aprovar este job? Esta ação não pode ser
-            desfeita.
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Environmental out-of-limits warning */}
-        {job?.environmentalSnapshot &&
-          !job.environmentalSnapshot.withinLimits && (
-            <div className="space-y-3">
-              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-                <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-                  Condições ambientais fora dos limites
-                </p>
-                <div className="mt-1 text-xs text-amber-700 dark:text-amber-300 space-y-0.5">
+      {environmentOut || scopeViolationBlocked ? (
+        <>
+          {/* Environmental out-of-limits warning */}
+          {environmentOut && job.environmentalSnapshot ? (
+            <div className="flex flex-col gap-3">
+              <Alert variant="warning">
+                <AlertTitle>Condições ambientais fora dos limites</AlertTitle>
+                <AlertDescription className="tabular-nums">
                   {job.environmentalSnapshot.temperature != null &&
                     job.environmentalSnapshot.limits?.temperature && (
                       <p>
@@ -95,71 +169,49 @@ export function ApproveJobDialog({
                         –{job.environmentalSnapshot.limits.pressure.max} hPa)
                       </p>
                     )}
-                </div>
-              </div>
+                </AlertDescription>
+              </Alert>
               <Field>
                 <FieldLabel>Justificativa (obrigatória)</FieldLabel>
                 <Textarea
-                  placeholder="Justifique a aprovação com condições fora dos limites..."
+                  placeholder="Por que o resultado continua válido com essas condições…"
                   value={envJustification}
                   onChange={(e) => setEnvJustification(e.target.value)}
                   rows={3}
                 />
               </Field>
             </div>
-          )}
+          ) : null}
 
-        {/* #427 Phase 1: scope-violation override (only after the server
+          {/* #427 Phase 1: scope-violation override (only after the server
               blocked with scope_violation). Approving here issues WITHOUT
               the accreditation seal. */}
-        {scopeViolationBlocked && (
-          <div className="space-y-3">
-            <div className="rounded-md border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
-              <p className="text-sm font-medium text-red-800 dark:text-red-200">
-                Violação do escopo acreditado (CMC)
-              </p>
-              <p className="mt-1 text-xs text-red-700 dark:text-red-300">
-                O resultado viola o escopo acreditado do laboratório. Para
-                aprovar mesmo assim, justifique. O certificado será emitido sem
-                o selo de acreditação.
-              </p>
+          {scopeViolationBlocked ? (
+            <div className="flex flex-col gap-3">
+              <Alert variant="error">
+                <AlertTitle>Fora do escopo acreditado (CMC)</AlertTitle>
+                <AlertDescription>
+                  O resultado viola o escopo acreditado do laboratório. Para
+                  aprovar mesmo assim, justifique: o certificado será emitido
+                  sem o selo de acreditação.
+                </AlertDescription>
+              </Alert>
+              <Field>
+                <FieldLabel>Justificativa (obrigatória)</FieldLabel>
+                <Textarea
+                  placeholder="Justifique a emissão sem o selo de acreditação…"
+                  value={scopeOverrideJustification}
+                  onChange={(e) =>
+                    setScopeOverrideJustification(e.target.value)
+                  }
+                  rows={3}
+                />
+              </Field>
             </div>
-            <Field>
-              <FieldLabel>Justificativa (obrigatória)</FieldLabel>
-              <Textarea
-                placeholder="Justifique a emissão sem o selo de acreditação..."
-                value={scopeOverrideJustification}
-                onChange={(e) => setScopeOverrideJustification(e.target.value)}
-                rows={3}
-              />
-            </Field>
-          </div>
-        )}
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setApproveDialogOpen(false)}>
-            Cancelar
-          </Button>
-          <Button
-            className="bg-green-600 hover:bg-green-700"
-            onClick={() => approveMutation.mutate()}
-            disabled={
-              approveMutation.isPending ||
-              isJobApprovalBlockedByEnvironment(job, envJustification) ||
-              (scopeViolationBlocked &&
-                scopeOverrideJustification.trim().length === 0)
-            }
-          >
-            {approveMutation.isPending && <Spinner className="mr-2" />}
-            {approveMutation.isPending
-              ? 'Aprovando...'
-              : scopeViolationBlocked
-                ? 'Aprovar sem selo'
-                : 'Aprovar'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          ) : null}
+        </>
+      ) : null}
+    </JobCommandDialog>
   )
 }
 
@@ -169,45 +221,44 @@ export function RejectJobDialog({
   rejectReason,
   setRejectReason,
   rejectMutation,
+  finalFocus,
 }: {
   rejectDialogOpen: boolean
   setRejectDialogOpen: StateSetter<boolean>
   rejectReason: string
   setRejectReason: StateSetter<string>
   rejectMutation: MutationHandle
+  finalFocus: FinalFocus
 }) {
   return (
-    <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Rejeitar Job</DialogTitle>
-          <DialogDescription>
-            Informe o motivo da rejeição. O técnico poderá corrigir e reenviar.
-          </DialogDescription>
-        </DialogHeader>
-        <Field>
-          <FieldLabel>Motivo da Rejeição *</FieldLabel>
-          <Textarea
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            placeholder="Descreva o motivo da rejeição..."
-            rows={4}
-          />
-        </Field>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
-            Cancelar
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={() => rejectMutation.mutate()}
-            disabled={rejectMutation.isPending || !rejectReason.trim()}
-          >
-            {rejectMutation.isPending ? 'Rejeitando...' : 'Rejeitar'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <JobCommandDialog
+      open={rejectDialogOpen}
+      onOpenChange={setRejectDialogOpen}
+      pending={rejectMutation.isPending}
+      finalFocus={finalFocus}
+      title="Devolver para correção?"
+      description="A calibração volta ao técnico com o motivo abaixo, que fica no histórico. O técnico corrige as leituras e envia de novo para revisão."
+      action={
+        <Button
+          variant="destructive"
+          loading={rejectMutation.isPending}
+          onClick={() => rejectMutation.mutate()}
+          disabled={!rejectReason.trim()}
+        >
+          Rejeitar e devolver
+        </Button>
+      }
+    >
+      <Field>
+        <FieldLabel>Motivo da rejeição</FieldLabel>
+        <Textarea
+          value={rejectReason}
+          onChange={(e) => setRejectReason(e.target.value)}
+          placeholder="O que precisa ser corrigido…"
+          rows={4}
+        />
+      </Field>
+    </JobCommandDialog>
   )
 }
 
@@ -217,48 +268,52 @@ export function CancelJobDialog({
   cancelReason,
   setCancelReason,
   cancelMutation,
+  availability,
+  finalFocus,
 }: {
   cancelDialogOpen: boolean
   setCancelDialogOpen: StateSetter<boolean>
   cancelReason: string
   setCancelReason: StateSetter<string>
   cancelMutation: MutationHandle
+  /**
+   * Whether cancelling can run right now (connectivity, outbox). The "…" menu
+   * item cannot carry a tooltip, so the dialog says why and offers the sync.
+   */
+  availability: OperationAvailability
+  finalFocus: FinalFocus
 }) {
   return (
-    <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Cancelar Calibração</DialogTitle>
-          <DialogDescription>
-            Tem certeza que deseja cancelar esta calibração? Esta ação não pode
-            ser desfeita.
-          </DialogDescription>
-        </DialogHeader>
-        <Field>
-          <FieldLabel>Motivo do Cancelamento *</FieldLabel>
-          <Textarea
-            value={cancelReason}
-            onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="Descreva o motivo do cancelamento..."
-            rows={4}
-          />
-        </Field>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setCancelDialogOpen(false)}>
-            Voltar
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={() => cancelMutation.mutate()}
-            disabled={cancelMutation.isPending || !cancelReason.trim()}
-          >
-            {cancelMutation.isPending
-              ? 'Cancelando...'
-              : 'Confirmar Cancelamento'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <JobCommandDialog
+      open={cancelDialogOpen}
+      onOpenChange={setCancelDialogOpen}
+      pending={cancelMutation.isPending}
+      finalFocus={finalFocus}
+      title="Cancelar esta calibração?"
+      description="A calibração sai da fila e não pode ser reaberta: leituras registradas não viram certificado. O motivo fica no histórico."
+      cancelLabel="Manter calibração"
+      action={
+        <Button
+          variant="destructive"
+          loading={cancelMutation.isPending}
+          onClick={() => cancelMutation.mutate()}
+          disabled={!cancelReason.trim() || !availability.available}
+        >
+          Cancelar calibração
+        </Button>
+      }
+    >
+      <OperationUnavailableNotice availability={availability} />
+      <Field>
+        <FieldLabel>Motivo do cancelamento</FieldLabel>
+        <Textarea
+          value={cancelReason}
+          onChange={(e) => setCancelReason(e.target.value)}
+          placeholder="Por que a calibração não será feita…"
+          rows={4}
+        />
+      </Field>
+    </JobCommandDialog>
   )
 }
 
@@ -269,6 +324,7 @@ export function AssignTechnicianDialog({
   setSelectedTechnician,
   techniciansData,
   assignMutation,
+  finalFocus,
 }: {
   assignDialogOpen: boolean
   setAssignDialogOpen: StateSetter<boolean>
@@ -276,52 +332,49 @@ export function AssignTechnicianDialog({
   setSelectedTechnician: StateSetter<string>
   techniciansData: ReturnType<typeof useJobTechniciansData>['data']
   assignMutation: MutationHandle
+  finalFocus: FinalFocus
 }) {
   return (
-    <Dialog open={assignDialogOpen} onOpenChange={setAssignDialogOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Atribuir Técnico</DialogTitle>
-          <DialogDescription>
-            Selecione o técnico responsável pela execução deste job.
-          </DialogDescription>
-        </DialogHeader>
-        <Field>
-          <FieldLabel>Técnico</FieldLabel>
-          <Select
-            value={selectedTechnician}
-            onValueChange={(value) => setSelectedTechnician(value ?? '')}
-          >
-            <SelectTrigger>
-              <span>
-                {selectedTechnician
-                  ? techniciansData?.data.find(
-                      (t) => t.id === selectedTechnician,
-                    )?.name
-                  : 'Selecione um técnico...'}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              {techniciansData?.data.map((tech) => (
-                <SelectItem key={tech.id} value={tech.id}>
-                  {tech.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setAssignDialogOpen(false)}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={() => assignMutation.mutate()}
-            disabled={assignMutation.isPending || !selectedTechnician}
-          >
-            {assignMutation.isPending ? 'Atribuindo...' : 'Atribuir'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <JobCommandDialog
+      open={assignDialogOpen}
+      onOpenChange={setAssignDialogOpen}
+      pending={assignMutation.isPending}
+      finalFocus={finalFocus}
+      title="Atribuir técnico"
+      description="Quem executa esta calibração. A troca fica registrada no histórico."
+      action={
+        <Button
+          loading={assignMutation.isPending}
+          onClick={() => assignMutation.mutate()}
+          disabled={!selectedTechnician}
+        >
+          Atribuir
+        </Button>
+      }
+    >
+      <Field>
+        <FieldLabel>Técnico</FieldLabel>
+        <Select
+          value={selectedTechnician}
+          onValueChange={(value) => setSelectedTechnician(value ?? '')}
+        >
+          <SelectTrigger>
+            <span>
+              {selectedTechnician
+                ? techniciansData?.data.find((t) => t.id === selectedTechnician)
+                    ?.name
+                : 'Selecione um técnico…'}
+            </span>
+          </SelectTrigger>
+          <SelectContent>
+            {techniciansData?.data.map((tech) => (
+              <SelectItem key={tech.id} value={tech.id}>
+                {tech.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+    </JobCommandDialog>
   )
 }

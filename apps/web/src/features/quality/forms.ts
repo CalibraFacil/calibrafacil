@@ -8,9 +8,22 @@ import {
 } from '@calibra-facil/schemas/quality'
 
 import {
+  ambiguousNumberMessage,
+  parsePtBrMeasurement,
+} from '@calibra-facil/shared/calibration-format'
+import {
   zodFormError,
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
+
+/** The per-field issues of a refused payload (`zodFormError`'s `fieldErrors`). */
+function zodFormErrors<TField extends string>(
+  issues: Array<{ path: Array<PropertyKey>; message: string }>,
+  fields: readonly TField[],
+): Array<{ field: TField; message: string }> {
+  const failure = zodFormError(issues, fields)
+  return failure.success ? [] : failure.fieldErrors
+}
 
 export type NonConformanceFormData = {
   type: CreateNonConformanceInput['type']
@@ -52,7 +65,8 @@ export type ImpactAssessmentFormData = {
 }
 
 export type NonConformanceFormField = keyof NonConformanceFormData
-export type CapaFormField = keyof CapaFormData
+/** The form's inputs: its fields plus the two day pickers kept beside it. */
+export type CapaFormField = keyof CapaFormData | 'detectionDate' | 'dueDate'
 export type ImpactAssessmentFormField = keyof ImpactAssessmentFormData
 
 export function parseNonConformanceForm(
@@ -91,70 +105,159 @@ export function parseCapaForm(
   detectionDate: Date | undefined,
   dueDate: Date | undefined,
 ): FeatureFormValidationResult<CreateCapaInput, CapaFormField> {
-  if (!detectionDate) {
-    return {
-      success: false,
-      message: 'Data de detecção é obrigatória',
-      fieldErrors: [],
-    }
-  }
-
-  if (!dueDate) {
-    return {
-      success: false,
-      message: 'Data alvo é obrigatória',
-      fieldErrors: [],
-    }
-  }
-
   const payload = {
     title: data.title,
     description: data.description,
     source: data.source,
     sourceReference: data.sourceReference || undefined,
-    detectionDate: detectionDate.toISOString(),
+    detectionDate: detectionDate?.toISOString(),
     type: data.type,
     severity: data.severity,
     category: data.category,
     actionPlan: data.actionPlan,
     responsibleId: data.responsibleId,
-    dueDate: dueDate.toISOString(),
+    dueDate: dueDate?.toISOString(),
     rootCauseAnalysis: data.rootCauseAnalysis || undefined,
     rootCauseAnalysisMethod: data.rootCauseAnalysisMethod || undefined,
     preventiveMeasures: data.preventiveMeasures || undefined,
   }
 
   const parsed = CreateCapaSchema.safeParse(payload)
-  if (!parsed.success) {
-    return zodFormError(parsed.error.issues, [
-      'title',
-      'description',
-      'source',
-      'sourceReference',
-      'type',
-      'severity',
-      'category',
-      'actionPlan',
-      'responsibleId',
-      'rootCauseAnalysis',
-      'rootCauseAnalysisMethod',
-      'preventiveMeasures',
-    ])
+  const schemaErrors = parsed.success
+    ? []
+    : zodFormErrors(parsed.error.issues, [
+        'title',
+        'description',
+        'source',
+        'sourceReference',
+        'type',
+        'severity',
+        'category',
+        'actionPlan',
+        'responsibleId',
+        'rootCauseAnalysis',
+        'rootCauseAnalysisMethod',
+        'preventiveMeasures',
+      ])
+  // The two days are not form inputs: name each missing one on its picker
+  // (the schema's own wording for a missing date is English).
+  const dayErrors: Array<{ field: CapaFormField; message: string }> = []
+  if (!detectionDate) {
+    dayErrors.push({
+      field: 'detectionDate',
+      message: 'Informe a data de detecção',
+    })
+  }
+  if (!dueDate) {
+    dayErrors.push({ field: 'dueDate', message: 'Informe o prazo' })
+  }
+
+  const fieldErrors = [...dayErrors, ...schemaErrors]
+  if (!parsed.success || fieldErrors.length > 0) {
+    return {
+      success: false,
+      message:
+        fieldErrors[0]?.message ??
+        (parsed.success
+          ? 'Dados inválidos'
+          : parsed.error.issues[0]?.message) ??
+        'Dados inválidos',
+      fieldErrors,
+    }
   }
 
   return { success: true, data: parsed.data }
 }
 
+/**
+ * A day field's "2026-05-20" as the picker's local-midnight Date (not the UTC
+ * midnight `new Date("2026-05-20")` gives, a day early in Brazil).
+ */
+export function dayStringToDate(day: string): Date | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day)
+  if (!match) return undefined
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  )
+  return Number.isNaN(date.getTime()) ? undefined : date
+}
+
+/** The picker's Date as the "2026-05-20" the API takes (local calendar day). */
+export function dateToDayString(date: Date | undefined): string {
+  if (!date) return ''
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+/** An item row's refusal: which row, and what is wrong with it. */
+export type ImpactAssessmentItemError = { index: number; message: string }
+
+export type ImpactAssessmentParseResult =
+  | { success: true; data: SaveOotImpactAssessmentInput }
+  | {
+      success: false
+      message: string
+      fieldErrors: Array<{ field: ImpactAssessmentFormField; message: string }>
+      /** The rows of `items` the schema refused, by position. */
+      itemErrors: ImpactAssessmentItemError[]
+    }
+
+type Measurement =
+  | { ok: true; value: number | undefined }
+  | { ok: false; message: string }
+
+/**
+ * A deviation or tolerance as the lab types it ("0,02", pt-BR), read by the one
+ * pt-BR rule. Blank is allowed (both are optional); zero and negatives are not
+ * (the schema wants a positive value).
+ */
+function optionalPositiveMeasurement(text: string): Measurement {
+  if (text.trim() === '') return { ok: true, value: undefined }
+  const parsed = parsePtBrMeasurement(text)
+  if (!parsed.ok) {
+    return {
+      ok: false,
+      message:
+        parsed.reason === 'ambiguous'
+          ? ambiguousNumberMessage(text, parsed.suggestions)
+          : `“${text.trim()}” não é um número`,
+    }
+  }
+  if (parsed.value <= 0) {
+    return { ok: false, message: 'Informe um valor maior que zero' }
+  }
+  return { ok: true, value: parsed.value }
+}
+
 export function parseImpactAssessmentForm(
   data: ImpactAssessmentFormData,
-): FeatureFormValidationResult<
-  SaveOotImpactAssessmentInput,
-  ImpactAssessmentFormField
-> {
+): ImpactAssessmentParseResult {
+  const magnitude = optionalPositiveMeasurement(data.deviationMagnitude)
+  const tolerance = optionalPositiveMeasurement(data.customerTolerance)
+  const numberErrors: Array<{
+    field: ImpactAssessmentFormField
+    message: string
+  }> = []
+  if (!magnitude.ok) {
+    numberErrors.push({
+      field: 'deviationMagnitude',
+      message: magnitude.message,
+    })
+  }
+  if (!tolerance.ok) {
+    numberErrors.push({
+      field: 'customerTolerance',
+      message: tolerance.message,
+    })
+  }
+
   const payload = {
     deviationSummary: data.deviationSummary,
-    deviationMagnitude: data.deviationMagnitude.trim() || undefined,
-    customerTolerance: data.customerTolerance.trim() || undefined,
+    deviationMagnitude: magnitude.ok ? magnitude.value : undefined,
+    customerTolerance: tolerance.ok ? tolerance.value : undefined,
     toleranceUnit: data.toleranceUnit.trim() || undefined,
     affectedFrom: data.affectedFrom || undefined,
     affectedTo: data.affectedTo || undefined,
@@ -168,11 +271,10 @@ export function parseImpactAssessmentForm(
   }
 
   const parsed = SaveOotImpactAssessmentSchema.safeParse(payload)
-  if (!parsed.success) {
-    return zodFormError(parsed.error.issues, [
+  if (!parsed.success || numberErrors.length > 0) {
+    const issues = parsed.success ? [] : parsed.error.issues
+    const failure = zodFormError(issues, [
       'deviationSummary',
-      'deviationMagnitude',
-      'customerTolerance',
       'toleranceUnit',
       'affectedFrom',
       'affectedTo',
@@ -180,6 +282,19 @@ export function parseImpactAssessmentForm(
       'conclusion',
       'correctiveActionNote',
     ])
+    const schemaErrors = failure.success ? [] : failure.fieldErrors
+    const itemErrors = issues.flatMap((issue) =>
+      issue.path[0] === 'items' && typeof issue.path[1] === 'number'
+        ? [{ index: issue.path[1], message: issue.message }]
+        : [],
+    )
+    return {
+      success: false,
+      message:
+        numberErrors[0]?.message ?? issues[0]?.message ?? 'Dados inválidos',
+      fieldErrors: [...schemaErrors, ...numberErrors],
+      itemErrors,
+    }
   }
 
   return { success: true, data: parsed.data }

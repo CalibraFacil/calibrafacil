@@ -32,9 +32,15 @@ describe("Alert", () => {
     }
   });
 
-  it("REQ-UI-1: keeps the destructive variant the lab app already used", () => {
-    render(<Alert variant="destructive">Falhou</Alert>);
+  it("REQ-UI-1: keeps the destructive variant the lab app already used, as an alias of error", () => {
+    const { unmount } = render(<Alert variant="destructive">Falhou</Alert>);
+    const destructive = screen.getByRole("alert").className;
+    unmount();
 
-    expect(screen.getByRole("alert").className).toContain("text-destructive");
+    render(<Alert variant="error">Falhou</Alert>);
+    const error = screen.getByRole("alert").className;
+
+    expect(destructive).toContain("[&>svg]:text-destructive");
+    expect(destructive).toBe(error);
   });
 });

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import { Building02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -13,15 +13,15 @@ import {
 } from "@calibra-facil/auth/client";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from "@calibra-facil/ui/dropdown-menu";
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuGroupLabel,
+  MenuSeparator,
+  MenuShortcut,
+  MenuTrigger,
+} from "@calibra-facil/ui/menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -102,8 +102,8 @@ export function PortalOrgSwitcher() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
+        <Menu>
+          <MenuTrigger
             render={
               <SidebarMenuButton
                 size="lg"
@@ -126,20 +126,20 @@ export function PortalOrgSwitcher() {
               </SidebarMenuButton>
             }
           />
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+          <MenuPopup
+            className="w-(--anchor-width) min-w-56 rounded-lg"
             align="start"
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
           >
             {/* Client Organizations Section */}
             {clientOrgs.length > 0 && (
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-muted-foreground text-xs">
+              <MenuGroup>
+                <MenuGroupLabel className="text-muted-foreground text-xs">
                   Portal do Cliente
-                </DropdownMenuLabel>
+                </MenuGroupLabel>
                 {clientOrgs.map((org, index) => (
-                  <DropdownMenuItem
+                  <MenuItem
                     key={org.id}
                     onClick={() => handleSetActiveOrganization(org.id)}
                     className="gap-2 p-2"
@@ -152,28 +152,26 @@ export function PortalOrgSwitcher() {
                     </div>
                     {org.name}
                     {index < 9 && (
-                      <DropdownMenuShortcut>
+                      <MenuShortcut>
                         {shortcutLabel(String(index + 1))}
-                      </DropdownMenuShortcut>
+                      </MenuShortcut>
                     )}
-                  </DropdownMenuItem>
+                  </MenuItem>
                 ))}
-              </DropdownMenuGroup>
+              </MenuGroup>
             )}
 
             {/* Separator between sections */}
-            {clientOrgs.length > 0 && labOrgs.length > 0 && (
-              <DropdownMenuSeparator />
-            )}
+            {clientOrgs.length > 0 && labOrgs.length > 0 && <MenuSeparator />}
 
             {/* Lab Organizations Section */}
             {labOrgs.length > 0 && (
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-muted-foreground text-xs">
+              <MenuGroup>
+                <MenuGroupLabel className="text-muted-foreground text-xs">
                   Laboratório
-                </DropdownMenuLabel>
+                </MenuGroupLabel>
                 {labOrgs.map((org) => (
-                  <DropdownMenuItem
+                  <MenuItem
                     key={org.id}
                     onClick={() => handleGoToLab(org.id)}
                     className="gap-2 p-2"
@@ -188,9 +186,9 @@ export function PortalOrgSwitcher() {
                     <span className="ml-auto text-xs text-muted-foreground">
                       →
                     </span>
-                  </DropdownMenuItem>
+                  </MenuItem>
                 ))}
-              </DropdownMenuGroup>
+              </MenuGroup>
             )}
 
             {/* Empty state */}
@@ -199,8 +197,8 @@ export function PortalOrgSwitcher() {
                 Nenhuma organização encontrada
               </div>
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </MenuPopup>
+        </Menu>
       </SidebarMenuItem>
     </SidebarMenu>
   );

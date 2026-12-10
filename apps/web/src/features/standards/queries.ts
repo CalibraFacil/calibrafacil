@@ -1,6 +1,7 @@
 import {
   queryOptions,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
   type QueryClient,
@@ -24,18 +25,37 @@ import {
   type StandardDetail,
   type StandardRecallData,
   type StandardsListData,
+  type StandardsListFilter,
   type StandardsListQueryInput,
   type StandardStatus,
 } from './types'
 import { standardKeys } from '@/features/standards/keys'
+import { STANDARD_EXPIRING_DAYS } from '@/features/standards/validity'
 
 export const STANDARDS_LIST_LIMIT = 20
 
-function statusFromUrl(url?: URL): StandardStatus | '' {
-  return optionFromUrl(
-    REFERENCE_STANDARD_STATUS.states,
-    url?.searchParams.get('status'),
-  )
+export const STANDARDS_LIST_FILTERS = [
+  ...REFERENCE_STANDARD_STATUS.states,
+  'EXPIRING',
+] as const satisfies readonly StandardsListFilter[]
+
+function statusFromUrl(url?: URL): StandardsListFilter {
+  return optionFromUrl(STANDARDS_LIST_FILTERS, url?.searchParams.get('status'))
+}
+
+/**
+ * The API's filter arguments for one list filter. "Vencem em 30 dias" means
+ * active standards inside the window, the same definition as the sidebar and
+ * dashboard counts (a standard already sent for calibration is not "expiring").
+ */
+export function filterQuery(filter: StandardsListFilter): {
+  status?: StandardStatus
+  expiringWithinDays?: number
+} {
+  if (filter === 'EXPIRING') {
+    return { status: 'ACTIVE', expiringWithinDays: STANDARD_EXPIRING_DAYS }
+  }
+  return filter ? { status: filter } : {}
 }
 
 export function standardsListQueryInputFromUrl(
@@ -54,18 +74,102 @@ export function standardsListQueryInputFromUrl(
 export function standardsListQueryOptions(input: StandardsListQueryInput) {
   return queryOptions({
     queryKey: standardKeys.list(input),
-    queryFn: (): Promise<StandardsListData> =>
-      calibraApi.standards.list({
-        query: {
-          page: input.page,
-          limit: input.limit,
-          query: input.search || undefined,
-          status: input.statusFilter || undefined,
-        },
-      }),
+    queryFn: async (): Promise<StandardsListData> => {
+      const fetchPage = (page: number) =>
+        calibraApi.standards.list({
+          query: {
+            page,
+            limit: input.limit,
+            query: input.search || undefined,
+            ...filterQuery(input.statusFilter),
+          },
+        })
+      const result = await fetchPage(input.page)
+      // A stale `?page=9` (a filter or a delete shrank the list) lands past the
+      // end: answer with the last page instead of an empty one. The pager
+      // clamps what it shows the same way.
+      const pageCount = Math.max(
+        1,
+        Math.ceil(result.pagination.total / input.limit),
+      )
+      if (
+        result.data.length === 0 &&
+        result.pagination.total > 0 &&
+        input.page > pageCount
+      ) {
+        return fetchPage(pageCount)
+      }
+      return result
+    },
     placeholderData: keepPreviousDataInScope(
       standardKeys.listScope(input.organizationId),
     ),
+  })
+}
+
+function standardsFilterCountQueryOptions(
+  organizationId: string,
+  search: string,
+  filter: StandardsListFilter,
+) {
+  return queryOptions({
+    queryKey: standardKeys.filterCount(organizationId, search, filter),
+    queryFn: async (): Promise<number> => {
+      const result = await calibraApi.standards.list({
+        query: {
+          page: 1,
+          limit: 1,
+          query: search || undefined,
+          ...filterQuery(filter),
+        },
+      })
+      return result.pagination.total
+    },
+    placeholderData: keepPreviousDataInScope(
+      standardKeys.filterCountScope(organizationId),
+    ),
+    staleTime: 30_000,
+  })
+}
+
+/**
+ * How many standards each toolbar filter would show for the current search
+ * ("Todos 24 · Vencem em 30 dias 3 · …"). One-row requests, so the totals
+ * come from the pagination envelope; `undefined` until the first answer.
+ */
+export function useStandardsFilterCounts({
+  activeOrganizationId,
+  enabled,
+  search,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  search: string
+}): Record<StandardsListFilter, number | undefined> {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const filters: readonly StandardsListFilter[] = [
+    '',
+    ...STANDARDS_LIST_FILTERS,
+  ]
+  return useQueries({
+    queries: filters.map((filter) => ({
+      ...standardsFilterCountQueryOptions(organizationId, search, filter),
+      enabled: Boolean(activeOrganizationId) && enabled,
+    })),
+    combine: (results) => {
+      const counts: Record<StandardsListFilter, number | undefined> = {
+        '': undefined,
+        ACTIVE: undefined,
+        INACTIVE: undefined,
+        OUT_OF_TOLERANCE: undefined,
+        SENT_FOR_CALIBRATION: undefined,
+        EXPIRING: undefined,
+      }
+      filters.forEach((filter, index) => {
+        counts[filter] = results[index]?.data
+      })
+      return counts
+    },
   })
 }
 
@@ -179,7 +283,7 @@ export function useStandardsListData({
   page: number
   limit: number
   search: string
-  statusFilter: StandardStatus | ''
+  statusFilter: StandardsListFilter
 }) {
   return useQuery({
     ...standardsListQueryOptions({

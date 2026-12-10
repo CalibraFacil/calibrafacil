@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 
 import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
 import { calibraApi } from '@/utils/api'
+import { shouldRetryDetailQuery } from '@/shared/query-retry'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import {
   getStableDashboardOrganizationIdForRouteData,
@@ -50,6 +51,24 @@ export function competencesListQueryOptions(input: CompetencesListQueryInput) {
   })
 }
 
+function competenceCountQueryOptions(
+  organizationId: string,
+  status: CompetenceStatus | '',
+) {
+  return queryOptions({
+    queryKey: competenceKeys.count(organizationId, status),
+    queryFn: async () => {
+      const result = await calibraApi.competences.list({
+        query: { page: 1, limit: 1, status: status || undefined },
+      })
+      return result.pagination.total
+    },
+    staleTime: 30_000,
+    // A tab's count keeps its last value while it refetches (no blink).
+    placeholderData: (previous: number | undefined) => previous,
+  })
+}
+
 export function competencesMatrixQueryOptions(organizationId: string) {
   return queryOptions({
     queryKey: competenceKeys.matrix(organizationId),
@@ -68,6 +87,7 @@ export function competenceDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: competenceKeys.detail(id),
     queryFn: () => calibraApi.competences.get({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -75,6 +95,7 @@ export function competenceAuditLogQueryOptions(id: string) {
   return queryOptions({
     queryKey: competenceKeys.audit(id),
     queryFn: () => calibraApi.competences.auditLog({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -108,14 +129,17 @@ export const prewarmPersonnelIndex = personnelIndexRouteData.prewarm
 const competenceDetailRouteData = routeData((id: string) => [
   competenceDetailQueryOptions(id),
 ])
-export const loadCompetenceDetailData = competenceDetailRouteData.load
+// The loaders wait for the record but never throw for it: an unknown id (404)
+// must reach the page's own in-page "not found" state, as the sibling detail
+// pages do, instead of the router's generic error screen.
+export const loadCompetenceDetailData = competenceDetailRouteData.prewarm
 export const prewarmCompetenceDetail = competenceDetailRouteData.prewarm
 
 const competenceAuditRouteData = routeData((id: string) => [
   competenceDetailQueryOptions(id),
   competenceAuditLogQueryOptions(id),
 ])
-export const loadCompetenceAuditData = competenceAuditRouteData.load
+export const loadCompetenceAuditData = competenceAuditRouteData.prewarm
 export const prewarmCompetenceAudit = competenceAuditRouteData.prewarm
 
 const newCompetenceRouteData = routeData(() => [
@@ -146,6 +170,36 @@ export function useCompetencesListData({
     }),
     enabled: Boolean(activeOrganizationId) && enabled,
   })
+}
+
+/**
+ * Totals for the status tabs: `''` is every competence. A filter in
+ * `skip` is not requested: the list's own total already answers it.
+ */
+export function useCompetenceStatusCounts({
+  activeOrganizationId,
+  enabled,
+  filters,
+  skip,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  filters: ReadonlyArray<CompetenceStatus | ''>
+  skip: CompetenceStatus | ''
+}) {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const results = useQueries({
+    queries: filters.map((filter) => ({
+      ...competenceCountQueryOptions(organizationId, filter),
+      enabled: Boolean(activeOrganizationId) && enabled && filter !== skip,
+    })),
+  })
+  const counts: Partial<Record<CompetenceStatus | 'all', number>> = {}
+  filters.forEach((filter, index) => {
+    const total = results[index]?.data
+    if (total !== undefined) counts[filter || 'all'] = total
+  })
+  return counts
 }
 
 export function useCompetencesMatrixData({

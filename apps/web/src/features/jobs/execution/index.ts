@@ -1,3 +1,4 @@
+export { isAwaitingInputResult } from './awaiting-input'
 export {
   formatLabAddress,
   phaseModeLabel,

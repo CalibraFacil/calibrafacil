@@ -15,36 +15,40 @@ import {
 } from "date-fns";
 import {
   Add01Icon,
-  AlertCircleIcon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
-  Calendar03Icon,
-  FlaskConicalIcon,
 } from "@hugeicons/core-free-icons";
+import { CalibrationIntervalIcon } from "@calibra-facil/ui/metrology-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { Button } from "@calibra-facil/ui/button";
-import { PageHeader } from "@/components/page-header";
 import {
-  ACTION_BUTTON_CLASS,
   Panel,
   PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
   type SignalTone,
 } from "@calibra-facil/ui/instrument-panel";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@calibra-facil/ui/native-select";
+import { PageHeader } from "@calibra-facil/ui/page-header";
+import { PortalPage } from "@/components/portal-page";
+import {
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { getInstrumentStatus } from "@/lib/calibration-status";
-import { formatLocalDay } from "@calibra-facil/shared/format";
+import { formatLocalDay, pluralize } from "@calibra-facil/shared/format";
 import { cn } from "@calibra-facil/ui/utils";
 import { useCalendarDues, type CalendarDueAsset } from "./queries";
 import { usePortalUnits } from "@/features/fleet/queries";
 import { PortalVisitsPanel } from "@/features/visits/visits-panel";
 import { dayKey, groupDuesByDay, parseMonthParam, toMonthParam } from "./lib";
 
-const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 const TONE_RANK: Record<SignalTone, number> = {
   critical: 4,
@@ -87,7 +91,7 @@ export function CalendarPage({
   // between the stored timestamp and the local bucket never drop an entry.
   const from = format(addDays(gridStart, -1), "yyyy-MM-dd");
   const to = format(addDays(gridEnd, 1), "yyyy-MM-dd");
-  const { data, isLoading, error } = useCalendarDues(
+  const { data, error, refetch, isFetching } = useCalendarDues(
     from,
     to,
     unitId ?? undefined,
@@ -129,112 +133,130 @@ export function CalendarPage({
   const monthTitle = formatLocalDay(monthStart, "month-year");
 
   return (
-    <div className="portal-shell space-y-6">
+    <PortalPage>
       <PageHeader
-        title="Calendário de calibrações"
-        description="Vencimentos dos seus instrumentos no mês — planeje as próximas calibrações."
-        actions={
+        title="Calendário"
+        media={<RecordIconTile icon={CalibrationIntervalIcon} />}
+        meta={
+          // Counts only once the data is here: while it loads or after a
+          // failed load, "Nenhum vencimento" would be a claim about data we
+          // do not have.
+          !data
+            ? undefined
+            : [
+                {
+                  id: "month",
+                  label:
+                    monthDues.length === 0
+                      ? `Nenhum vencimento em ${monthTitle}`
+                      : `${pluralize(monthDues.length, "vencimento", "vencimentos")} em ${monthTitle}`,
+                },
+                ...(monthOverdue > 0
+                  ? [
+                      {
+                        id: "overdue",
+                        tone: "critical" as const,
+                        label: pluralize(monthOverdue, "vencido", "vencidos"),
+                      },
+                    ]
+                  : []),
+                ...(monthInLab > 0
+                  ? [
+                      {
+                        id: "lab",
+                        tone: "info" as const,
+                        label: `${monthInLab} no laboratório`,
+                      },
+                    ]
+                  : []),
+              ]
+        }
+        description={
+          !data
+            ? "Os vencimentos de calibração dos seus instrumentos, dia a dia."
+            : undefined
+        }
+        primaryAction={
           <Button render={<Link to="/requests/new" />}>
-            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+            <HugeiconsIcon icon={Add01Icon} />
             Solicitar calibração
           </Button>
         }
       />
 
-      <StaggerGroup className="grid gap-3 sm:grid-cols-3">
-        <StaggerItem>
-          <SignalTile
-            icon={Calendar03Icon}
-            label="Vencimentos no mês"
-            value={isLoading ? "—" : monthDues.length}
-            hint={monthTitle}
-            tone={monthDues.length > 0 ? "info" : "neutral"}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <SignalTile
-            icon={AlertCircleIcon}
-            label="Vencidas"
-            value={isLoading ? "—" : monthOverdue}
-            hint="neste mês"
-            tone={monthOverdue > 0 ? "critical" : "ok"}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <SignalTile
-            icon={FlaskConicalIcon}
-            label="No laboratório"
-            value={isLoading ? "—" : monthInLab}
-            hint="em atendimento"
-            tone={monthInLab > 0 ? "info" : "neutral"}
-          />
-        </StaggerItem>
-      </StaggerGroup>
-
       {showUnitFilter ? (
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-sm">Unidade:</span>
-          <select
+          <NativeSelect
             aria-label="Filtrar por unidade"
-            value={unitId ?? ""}
+            value={unitId === null ? "" : String(unitId)}
             onChange={(event) =>
               setUnitId(event.target.value ? Number(event.target.value) : null)
             }
-            className="border-border bg-background h-9 rounded-md border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="w-56"
           >
-            <option value="">Todas as unidades</option>
+            <NativeSelectOption value="">Todas as unidades</NativeSelectOption>
             {units.map((unit) => (
-              <option key={unit.id} value={unit.id}>
+              <NativeSelectOption key={unit.id} value={String(unit.id)}>
                 {unit.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <Panel className="p-5">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <Panel className="p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold capitalize tracking-tight">
+            <h2 className="text-base font-semibold tracking-tight first-letter:uppercase">
               {monthTitle}
             </h2>
             <div className="flex items-center gap-1">
               <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => goToMonth(addMonths(monthStart, -1))}
-                aria-label="Mês anterior"
-                className={ACTION_BUTTON_CLASS}
-              >
-                <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
-              </Button>
-              <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => goToMonth(new Date())}
-                className={ACTION_BUTTON_CLASS}
               >
                 Hoje
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
+                size="icon-sm"
+                onClick={() => goToMonth(addMonths(monthStart, -1))}
+                aria-label="Mês anterior"
+              >
+                <HugeiconsIcon icon={ArrowLeft01Icon} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => goToMonth(addMonths(monthStart, 1))}
                 aria-label="Próximo mês"
-                className={ACTION_BUTTON_CLASS}
               >
-                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
+                <HugeiconsIcon icon={ArrowRight01Icon} />
               </Button>
             </div>
           </div>
 
-          {error ? (
-            <div className="text-destructive py-8 text-center text-sm">
-              Erro ao carregar o calendário. Tente novamente.
+          {error && data ? (
+            <div className="mt-4">
+              <RefetchErrorAlert
+                onRetry={() => void refetch()}
+                retrying={isFetching}
+              />
+            </div>
+          ) : null}
+
+          {error && !data ? (
+            <div className="mt-4">
+              <QueryErrorAlert
+                title="Não foi possível carregar o calendário"
+                onRetry={() => void refetch()}
+                retrying={isFetching}
+              />
             </div>
           ) : (
             <>
-              <div className="text-muted-foreground mt-4 grid grid-cols-7 gap-1 text-center font-mono text-[11px] uppercase tracking-[0.16em]">
+              <div className="mt-4 grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted-foreground">
                 {WEEKDAYS.map((weekday) => (
                   <div key={weekday}>{weekday}</div>
                 ))}
@@ -259,17 +281,22 @@ export function CalendarPage({
                           : ""
                       }`}
                       className={cn(
-                        "flex min-h-16 flex-col items-start gap-1 rounded-lg border border-transparent p-1.5 text-left transition-[background-color,border-color,box-shadow] hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                        !inMonth && "opacity-40",
-                        selected && "border-border bg-muted/60",
+                        "flex min-h-14 flex-col items-start gap-1 rounded-lg border border-transparent p-1.5 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring sm:min-h-18",
+                        // Out-of-month days read quieter by their number,
+                        // not by fading the cell: their dues stay at full
+                        // strength and the number keeps a readable contrast.
+                        !inMonth && !selected && "bg-muted/32",
+                        selected && "border-border bg-accent",
                       )}
                     >
                       <span
                         className={cn(
-                          "font-mono text-xs tabular-nums",
+                          "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
                           isToday(day)
-                            ? "bg-primary text-primary-foreground inline-flex size-5 items-center justify-center rounded-full"
-                            : "text-muted-foreground",
+                            ? "bg-primary font-semibold text-primary-foreground"
+                            : inMonth
+                              ? "font-medium text-foreground"
+                              : "text-muted-foreground",
                         )}
                       >
                         {day.getDate()}
@@ -277,7 +304,7 @@ export function CalendarPage({
                       {dues.length > 0 && tone ? (
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium",
+                            "inline-flex items-center gap-1 rounded-md px-1.5 text-xs leading-5 font-medium tabular-nums",
                             STATUS_TONE[tone].surface,
                           )}
                         >
@@ -298,20 +325,32 @@ export function CalendarPage({
           )}
         </Panel>
 
-        <Panel className="p-5">
-          <PanelHeader
-            title={
-              selectedDate
-                ? formatLocalDay(selectedDate, "date-long")
-                : "Selecione um dia"
-            }
-            description={
-              selectedDate
-                ? `${selectedDues.length} vencimento${selectedDues.length === 1 ? "" : "s"} neste dia.`
-                : "Clique em um dia do calendário para ver os instrumentos."
-            }
-          />
-          <div className="mt-4 space-y-1">
+        <Panel className="overflow-hidden lg:sticky lg:top-20">
+          <div className="px-5 pt-4 pb-3">
+            <PanelHeader
+              title={
+                selectedDate
+                  ? formatLocalDay(selectedDate, "date-long")
+                  : "Escolha um dia"
+              }
+              description={
+                selectedDate
+                  ? !data
+                    ? error
+                      ? "Não foi possível carregar os vencimentos."
+                      : "Carregando vencimentos…"
+                    : selectedDues.length === 0
+                      ? "Nenhum vencimento neste dia."
+                      : pluralize(
+                          selectedDues.length,
+                          "vencimento neste dia",
+                          "vencimentos neste dia",
+                        )
+                  : "Toque em um dia do calendário para ver os instrumentos."
+              }
+            />
+          </div>
+          <div className="flex flex-col border-t empty:hidden">
             {selectedDues.map((due) => {
               const status = getInstrumentStatus(due);
               return (
@@ -319,49 +358,42 @@ export function CalendarPage({
                   key={due.id}
                   to="/assets/$id"
                   params={{ id: due.publicId }}
-                  className="hover:bg-muted/60 flex items-center justify-between gap-3 rounded-lg p-2 transition-colors"
+                  className="flex items-center justify-between gap-3 border-b px-5 py-2.5 outline-none transition-colors last:border-b-0 hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{due.name}</p>
-                    <p className="text-muted-foreground truncate font-mono text-xs tabular-nums">
-                      {due.tag} · {due.assetTypeName}
+                    <p className="truncate text-xs text-muted-foreground">
+                      <span className="font-mono">{due.tag}</span> ·{" "}
+                      {due.assetTypeName}
                     </p>
                   </div>
-                  <StatusPill
-                    tone={status.tone}
-                    size="sm"
-                    pulse={status.tone === "critical"}
-                  >
-                    {status.label}
-                  </StatusPill>
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
                 </Link>
               );
             })}
-            {selectedDate && selectedDues.length === 0 ? (
-              <div className="bg-muted/45 text-muted-foreground rounded-xl p-4 text-sm shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-                Nenhum vencimento neste dia.
-              </div>
-            ) : null}
           </div>
           {/* One-click recall for everything due on the selected day */}
           {selectedDues.length > 0 ? (
-            <Button
-              className={cn("mt-4 w-full", ACTION_BUTTON_CLASS)}
-              render={
-                <Link
-                  to="/requests/new"
-                  search={{ assetIds: selectedDues.map((due) => due.id) }}
-                />
-              }
-            >
-              <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-              Solicitar calibração ({selectedDues.length})
-            </Button>
+            <div className="border-t p-3">
+              <Button
+                variant="outline"
+                className="w-full"
+                render={
+                  <Link
+                    to="/requests/new"
+                    search={{ assetIds: selectedDues.map((due) => due.id) }}
+                  />
+                }
+              >
+                <HugeiconsIcon icon={Add01Icon} />
+                Solicitar calibração destes ({selectedDues.length})
+              </Button>
+            </div>
           ) : null}
         </Panel>
       </div>
 
       <PortalVisitsPanel />
-    </div>
+    </PortalPage>
   );
 }

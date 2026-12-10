@@ -1,0 +1,70 @@
+---
+title: Visitas
+description: A viagem do técnico ao cliente na calibração no local, como nasce de uma solicitação, como avança e quem é avisado.
+---
+
+Uma **visita** é uma viagem do técnico ao local do cliente para calibrar instrumentos que não saem de lá (a calibração **no local**, ou _in loco_). Uma visita reúne vários instrumentos: cada um é uma [ordem de calibração](/calibracao/ordens-de-calibracao/visao-geral) ligada à mesma viagem.
+
+Acesse em **Painel → Visitas** (`/dashboard/visits`). A lista mostra as visitas da unidade ou só as atribuídas a você, com filtro por status, e destaca as que aguardam confirmação e as com pedido de reagendamento. As visitas exigem conexão: no aplicativo desktop sem internet elas ficam indisponíveis.
+
+## Como uma visita é criada
+
+A visita nasce quando o laboratório **converte** uma [solicitação](/operacao-comercial/solicitacoes) cuja forma de envio é **No local**. Na tela da solicitação aprovada, o bloco **Visita no cliente** pede:
+
+- **Data da visita**;
+- **Técnico da visita**.
+
+A visita reúne todos os instrumentos da solicitação: cada calibração criada já fica ligada a ela, com o local de calibração preenchido com o endereço da visita pedido pelo cliente.
+
+- Com **data e técnico** informados, a visita já nasce **Confirmada**.
+- Sem um dos dois, ela nasce **Proposta**, para ser agendada depois na própria visita.
+
+Enquanto a visita está **Proposta**, o laboratório ainda pode **Adicionar instrumento** (do mesmo cliente, escolhendo o serviço, o que cria a calibração já ligada à visita) e remover um instrumento cuja calibração ainda esteja em rascunho; remover cancela essa calibração. Depois de confirmada, a lista de instrumentos da visita não muda.
+
+## Status
+
+| Status           | Significado                                                                                                                                                                                                            |
+| :--------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Proposta**     | A visita existe, mas ainda não tem data e técnico confirmados.                                                                                                                                                         |
+| **Confirmada**   | Data e técnico definidos. É o status em que o cliente é avisado.                                                                                                                                                       |
+| **Em andamento** | Pelo menos uma calibração da visita saiu de rascunho. O sistema muda o status sozinho.                                                                                                                                 |
+| **Concluída**    | A viagem terminou: pelo botão **Concluir visita** (a partir de Confirmada ou Em andamento) ou, sozinha, quando todas as calibrações da visita estão aprovadas, substituídas ou canceladas e ao menos uma foi aprovada. |
+| **Cancelada**    | A visita foi cancelada, com um motivo. As calibrações já criadas **não** são removidas.                                                                                                                                |
+
+O caminho usual, com o cancelamento possível a qualquer momento enquanto a visita está aberta:
+
+```text title="Diagrama: ciclo da visita"
+Proposta ──► Confirmada ──► Em andamento ──► Concluída
+    │            │               │
+    └────────────┴───────────────┴──► Cancelada
+```
+
+Quando as calibrações avançam, o sistema também move a visita por dois atalhos que o diagrama não mostra: uma calibração que sai de rascunho põe em **Em andamento** até uma visita ainda **Proposta** (sem passar por Confirmada), e uma visita **Proposta** vai direto a **Concluída** quando todas as calibrações estão aprovadas, substituídas ou canceladas e ao menos uma foi aprovada. Esses saltos são automáticos; o botão **Concluir visita**, manual, só vale a partir de Confirmada ou Em andamento.
+
+Enquanto a visita está aberta (Proposta, Confirmada ou Em andamento), o laboratório pode **reagendar** a data e **reatribuir o técnico**. **Confirmar visita** exige data e técnico. Concluída e Cancelada encerram as edições.
+
+## O que o cliente faz no portal
+
+No [Portal do Cliente](/plataforma/portal-do-cliente), o cliente vê as visitas e pode:
+
+- **Confirmar presença**: avisa que estará pronto para receber o técnico. A visita passa a mostrar **Cliente confirmou** para a equipe, que só precisa cobrar quem ainda não confirmou.
+- **Solicitar reagendamento**: pede outra data. O pedido fica pendente até o laboratório responder; a visita mostra **Cliente solicitou reagendamento** com as ações **Aceitar** (com a nova data) e **Recusar** (com um motivo opcional). Aceitar muda a data da visita; recusar mantém a data original. Só há um pedido pendente por visita.
+
+## Quem pode fazer o quê
+
+Visitas seguem a permissão das [solicitações](/plataforma/permissoes): Operador, Técnico, Administrador e Proprietário agendam, confirmam, reagendam, cancelam e concluem; o Membro só consulta.
+
+## Quem é avisado
+
+| Evento                          | Quem recebe                                                                                       | Canais                                     |
+| :------------------------------ | :------------------------------------------------------------------------------------------------ | :----------------------------------------- |
+| Visita no local agendada        | O técnico atribuído, na conversão e quando a visita é atribuída                                   | No sistema                                 |
+| Visita no local confirmada      | O cliente que enviou a solicitação                                                                | No app e Email                             |
+| Visita no local reagendada      | O técnico e o cliente, exceto quem fez a mudança                                                  | No app (técnico); No app e Email (cliente) |
+| Visita no local cancelada       | O técnico e o cliente, exceto quem cancelou; o motivo vai junto                                   | No app (técnico); No app e Email (cliente) |
+| Lembrete de visita no local     | O técnico e o cliente, uma vez por janela de 3 dias, quando a visita confirmada está a até 3 dias | No app (técnico); No app e Email (cliente) |
+| Cliente confirmou presença      | Proprietário, Administrador e Operador                                                            | No sistema                                 |
+| Cliente solicitou reagendamento | Proprietário, Administrador e Operador                                                            | No sistema                                 |
+| Reagendamento não foi possível  | O cliente que pediu o reagendamento                                                               | No app e Email                             |
+
+Cada pessoa liga ou desliga os avisos que recebe: a equipe do laboratório em [Notificações](/plataforma/notificacoes), e o cliente nas preferências do portal. **Reagendamento não foi possível** só tem chave no portal (lá se chama **Reagendamento não atendido**): a configuração do laboratório não tem essa opção.

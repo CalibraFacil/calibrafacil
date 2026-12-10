@@ -1,11 +1,7 @@
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 
-import {
-  DollarCircleIcon,
-  Invoice01Icon,
-  UserAccountIcon,
-} from '@hugeicons/core-free-icons'
+import { DollarCircleIcon, Invoice01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { formatMoney } from '@calibra-facil/shared'
 import type {
@@ -22,6 +18,7 @@ import {
   customerFinancialTimelineRow,
   customerTimelineFreshnessLabel,
 } from '@/features/customers/financial-timeline-model'
+import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import {
@@ -54,9 +51,9 @@ export function ClientInfoTab({
 
   if (!customer) {
     return (
-      <div className="rounded-2xl bg-card px-6 py-10 text-center text-sm text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_18px_45px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 dark:shadow-none">
-        Cliente não encontrado
-      </div>
+      <Alert variant="error">
+        <AlertTitle>Cliente não encontrado</AlertTitle>
+      </Alert>
     )
   }
 
@@ -157,7 +154,9 @@ export function CustomerFinancialTimelineBlock({
                       <p className="text-xs text-muted-foreground">Vencido</p>
                       <p
                         className={`mt-1 text-sm font-medium tabular-nums ${
-                          summary.overdueCents > 0 ? 'text-destructive' : ''
+                          summary.overdueCents > 0
+                            ? 'text-destructive-foreground'
+                            : ''
                         }`}
                       >
                         {formatMoney(summary.overdueCents)}
@@ -262,35 +261,34 @@ function ClientInfoForm({
     <div className="space-y-6">
       <SyncConflictReturnNotice search={conflictReturn} />
       <ClientPanel
-        title="Informações do Cliente"
+        title="Informações do cliente"
         description="Dados cadastrais, contato principal e endereço usados no atendimento, nas ordens de serviço e nos documentos financeiros."
-        icon={<HugeiconsIcon icon={UserAccountIcon} className="size-5" />}
       >
         <ClientMetricStrip>
           <ClientMetric
-            icon={<HugeiconsIcon icon={Invoice01Icon} className="size-4" />}
-            label="Documentos em Aberto"
+            icon={Invoice01Icon}
+            label="Documentos em aberto"
             value={String(financialSummary?.openDocumentsCount ?? 0)}
           />
           <ClientMetric
-            icon={<HugeiconsIcon icon={Invoice01Icon} className="size-4" />}
-            label="Documentos Vencidos"
+            icon={Invoice01Icon}
+            label="Documentos vencidos"
             tone={
               (financialSummary?.overdueDocumentsCount ?? 0) > 0
-                ? 'danger'
-                : 'default'
+                ? 'critical'
+                : 'neutral'
             }
             value={String(financialSummary?.overdueDocumentsCount ?? 0)}
           />
           <ClientMetric
-            icon={<HugeiconsIcon icon={DollarCircleIcon} className="size-4" />}
-            label="Saldo em Aberto"
+            icon={DollarCircleIcon}
+            label="Saldo em aberto"
             value={formatMoney(financialSummary?.openBalanceCents ?? 0)}
           />
           <ClientMetric
-            icon={<HugeiconsIcon icon={DollarCircleIcon} className="size-4" />}
-            label="Saldo Vencido"
-            tone={financialSummary?.overdueBalanceFlag ? 'danger' : 'default'}
+            icon={DollarCircleIcon}
+            label="Saldo vencido"
+            tone={financialSummary?.overdueBalanceFlag ? 'critical' : 'neutral'}
             value={formatMoney(financialSummary?.overdueBalanceCents ?? 0)}
           />
         </ClientMetricStrip>
@@ -336,43 +334,20 @@ function ClientInfoForm({
 
 function InfoSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_rgba(0,0,0,0.05),0_18px_45px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 dark:shadow-none">
-      <div className="border-b border-border/70 px-5 py-5 sm:px-6">
-        <div className="flex items-start gap-3">
-          <Skeleton className="size-11 rounded-xl" />
-          <div className="space-y-2">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-6 w-56" />
-            <Skeleton className="h-4 w-80 max-w-full" />
-          </div>
-        </div>
-      </div>
-      <div className="grid divide-y divide-border/70 border-b border-border/70 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="px-5 py-4 sm:px-6">
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="mt-3 h-6 w-20" />
-          </div>
-        ))}
-      </div>
-      <div className="space-y-8 px-5 py-6 sm:px-6 sm:py-7">
-        <SkeletonFormSection />
-        <SkeletonFormSection />
-        <Skeleton className="h-28 rounded-xl" />
-      </div>
+    <div aria-busy="true" className="flex flex-col gap-6">
+      <Skeleton className="h-24 rounded-xl" />
+      <SkeletonFormSection />
+      <SkeletonFormSection />
     </div>
   )
 }
 
 function SkeletonFormSection() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <div className="flex gap-3">
-        <Skeleton className="size-9 rounded-lg" />
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-40" />
-        </div>
+    <div className="grid gap-4 border-t pt-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-40" />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">

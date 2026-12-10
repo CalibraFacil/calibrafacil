@@ -11,7 +11,10 @@ import {
   countExecutionIssues,
   formatContextValue,
   formatDateForInput,
+  executionSubmitGate,
   getEnvironmentStatus,
+  isEnvironmentStepComplete,
+  limitedEnvironmentQuantities,
   PERFORMED_AT_PRESETS,
   summarizeRequiredFields,
   toAssetSpecificationFieldDefinition,
@@ -261,6 +264,14 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
             ok: { value: 1 },
             bad: { error: 'division by zero' },
             worse: { error: 'unknown variable' },
+            // Waiting for a reading: an empty worksheet, not an issue.
+            waiting: { error: 'x', errorCode: 'AWAITING_INPUT' },
+            // A missing name nobody classified as waiting is an alert, even
+            // with the engine's "missing variable" wording.
+            unknown: {
+              error: 'Formula input is missing a required variable.',
+              errorCode: 'ERR_MISSING_INPUT',
+            },
           },
           validationResults: [
             validation({ error: 'could not evaluate' }),
@@ -274,7 +285,7 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
           envWarningCount: 3,
           missingNotPerformedPhaseReasonCount: 1,
         }),
-      ).toBe(2 + 2 + 3 + 1)
+      ).toBe(3 + 2 + 3 + 1)
     })
   })
 
@@ -287,14 +298,206 @@ describe('REQ-SPLIT-2 execute-page helpers moved out of the page', () => {
       )
     })
 
-    it('REQ-SPLIT-2 any recorded value counts as registered, none as pending', () => {
-      expect(getEnvironmentStatus(0, { ...empty, pressure: 1013 })).toBe(
+    it('without limits, any recorded condition is registered', () => {
+      expect(getEnvironmentStatus(0, { ...empty, temperature: 21 })).toBe(
         'Registrado',
       )
       expect(getEnvironmentStatus(0, { ...empty, humidity: 0 })).toBe(
         'Registrado',
       )
       expect(getEnvironmentStatus(0, empty)).toBe('Pendente')
+    })
+
+    it('with limits, registered only once every limited condition is recorded', () => {
+      const limits = {
+        temperatureMin: 18,
+        temperatureMax: 25,
+        humidityMin: 30,
+        humidityMax: 70,
+        pressureMin: null,
+        pressureMax: null,
+      }
+      expect(
+        getEnvironmentStatus(0, { ...empty, temperature: 21 }, limits),
+      ).toBe('Incompleto')
+      expect(
+        getEnvironmentStatus(
+          0,
+          { ...empty, temperature: 21, humidity: 50 },
+          limits,
+        ),
+      ).toBe('Registrado')
+    })
+  })
+
+  describe('environment step (step 4)', () => {
+    const empty = { temperature: null, humidity: null, pressure: null }
+    const noLimits = {
+      temperatureMin: null,
+      temperatureMax: null,
+      humidityMin: null,
+      humidityMax: null,
+      pressureMin: null,
+      pressureMax: null,
+    }
+
+    const tempAndPressureLimits = {
+      ...noLimits,
+      temperatureMin: 18,
+      temperatureMax: 25,
+      pressureMin: 900,
+      pressureMax: 1100,
+    }
+
+    it('expects exactly the quantities a limit is configured for', () => {
+      expect(limitedEnvironmentQuantities(null)).toEqual([])
+      expect(limitedEnvironmentQuantities(noLimits)).toEqual([])
+      expect(limitedEnvironmentQuantities(tempAndPressureLimits)).toEqual([
+        'temperature',
+        'pressure',
+      ])
+    })
+
+    it('without limits, one recorded quantity checks the step off', () => {
+      // A lab that records only temperature is not "Incompleto" forever.
+      for (const envLimits of [null, noLimits]) {
+        expect(
+          isEnvironmentStepComplete({
+            environment: { ...empty, temperature: 21 },
+            envLimits,
+            envWarningCount: 0,
+          }),
+        ).toBe(true)
+        expect(
+          isEnvironmentStepComplete({
+            environment: empty,
+            envLimits,
+            envWarningCount: 0,
+          }),
+        ).toBe(false)
+      }
+    })
+
+    it('with limits, a single measurement does not check the step off', () => {
+      expect(
+        isEnvironmentStepComplete({
+          environment: { ...empty, temperature: 21 },
+          envLimits: tempAndPressureLimits,
+          envWarningCount: 0,
+        }),
+      ).toBe(false)
+      expect(
+        isEnvironmentStepComplete({
+          environment: { ...empty, temperature: 21, pressure: 1013 },
+          envLimits: tempAndPressureLimits,
+          envWarningCount: 0,
+        }),
+      ).toBe(true)
+    })
+
+    it('an out-of-limit condition keeps the step open', () => {
+      expect(
+        isEnvironmentStepComplete({
+          environment: { temperature: 30, humidity: 50, pressure: null },
+          envLimits: null,
+          envWarningCount: 1,
+        }),
+      ).toBe(false)
+    })
+  })
+
+  describe('executionSubmitGate', () => {
+    const location = { type: 'lab' as const, addressText: 'Rua do Lab, 1' }
+    const base = {
+      manualFields: [field('a', { required: true }), field('b')],
+      formData: { a: 1 },
+      calibrationPhases: { blocks: {} },
+      missingAssetSpecFields: [],
+      calibrationLocation: location,
+      missingNotPerformedPhaseReasons: [],
+      performedAt: '2026-12-01',
+      performedAtField: null,
+    }
+
+    it('can submit when the date, the location and every required reading are there', () => {
+      expect(executionSubmitGate(base)).toEqual({
+        canSubmit: true,
+        blockedReason: null,
+        done: 3,
+        total: 3,
+      })
+    })
+
+    it('counts the date in the checklist: readings complete is not "ready" without it', () => {
+      const gate = executionSubmitGate({ ...base, performedAt: '' })
+      expect(gate.canSubmit).toBe(false)
+      expect(gate.blockedReason).toBe('informe a data da calibração.')
+      expect(gate).toMatchObject({ done: 2, total: 3 })
+    })
+
+    it('counts the location and names it as the blocker', () => {
+      const gate = executionSubmitGate({
+        ...base,
+        calibrationLocation: { type: 'lab', addressText: '  ' },
+      })
+      expect(gate.canSubmit).toBe(false)
+      expect(gate.blockedReason).toBe('informe o local da calibração.')
+      expect(gate).toMatchObject({ done: 2, total: 3 })
+    })
+
+    it('names a rejected date or a missing backdate reason', () => {
+      expect(
+        executionSubmitGate({ ...base, performedAtField: 'performedAt' })
+          .blockedReason,
+      ).toBe('corrija a data da calibração.')
+      const backdated = executionSubmitGate({
+        ...base,
+        performedAtField: 'backdateReason',
+      })
+      expect(backdated.canSubmit).toBe(false)
+      expect(backdated.blockedReason).toBe('explique o registro retroativo.')
+    })
+
+    it('says how many readings are missing', () => {
+      const gate = executionSubmitGate({
+        ...base,
+        manualFields: [
+          field('a', { required: true }),
+          field('b', { required: true }),
+          field('c', { required: true }),
+        ],
+        formData: { a: 1 },
+      })
+      expect(gate.blockedReason).toBe(
+        'preencha as 2 leituras obrigatórias que faltam.',
+      )
+      expect(gate).toMatchObject({ done: 3, total: 5, canSubmit: false })
+    })
+
+    it('blocks on instrument specs even when every item is filled', () => {
+      const gate = executionSubmitGate({
+        ...base,
+        missingAssetSpecFields: [field('capacity')],
+      })
+      expect(gate.canSubmit).toBe(false)
+      expect(gate.blockedReason).toBe(
+        'complete as especificações do instrumento.',
+      )
+      expect(gate).toMatchObject({ done: 3, total: 3 })
+    })
+
+    it('does not count readings of a phase marked "not performed"', () => {
+      const gate = executionSubmitGate({
+        ...base,
+        manualFields: [
+          field('a', { required: true }),
+          field('after', { required: true, phaseBlockKey: 'apos' }),
+        ],
+        calibrationPhases: {
+          blocks: { apos: { mode: 'not_performed', reason: 'sem ajuste' } },
+        },
+      })
+      expect(gate).toMatchObject({ canSubmit: true, done: 3, total: 3 })
     })
   })
 

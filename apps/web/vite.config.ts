@@ -126,7 +126,10 @@ export default defineConfig({
               priority: 50,
             },
             { name: 'vendor-tanstack', test: /\/@tanstack\//, priority: 40 },
-            { name: 'vendor-base-ui', test: /\/@base-ui\//, priority: 40 },
+            // No Base UI group: coss/ui uses many more Base UI parts than the
+            // shell needs, and one vendor chunk put all of them (~306 KiB) in
+            // the initial graph. Left ungrouped, each route chunk pulls only
+            // the parts it renders.
             { name: 'vendor-motion', test: /\/motion\//, priority: 40 },
             {
               name: 'vendor-math-engine',

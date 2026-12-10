@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
+
 import { describe, expect, it } from 'vitest'
 
 import { INTERFACE_TOUR } from './interface-tour'
 import { ACTIVATION_STEPS } from './steps'
-import { stepsOnScreen, tourSelector } from './tour'
+import { findOnScreen, stepsOnScreen, tourSelector } from './tour'
 
 describe('stepsOnScreen', () => {
   it('keeps centred steps and the ones whose element is on screen', () => {
@@ -14,7 +16,7 @@ describe('stepsOnScreen', () => {
         { target: 'shown', title: 'Shown', description: 'a' },
         { target: 'hidden', title: 'Hidden', description: 'b' },
       ],
-      (selector) => onScreen.has(selector),
+      (selector) => (onScreen.has(selector) ? selector : null),
     )
 
     expect(steps).toEqual([
@@ -24,6 +26,23 @@ describe('stepsOnScreen', () => {
         popover: { title: 'Shown', description: 'a' },
       },
     ])
+  })
+})
+
+// jsdom has no layout: say which copy takes space (the field is hidden below
+// md, so on a phone only the icon button does).
+const isRendered = (element: Element) => element.id === 'icon'
+
+describe('findOnScreen', () => {
+  it('picks the visible copy of a target rendered twice', () => {
+    document.body.innerHTML = `
+      <button data-tour="search" id="field">Buscar…</button>
+      <button data-tour="search" id="icon">Buscar</button>`
+
+    expect(findOnScreen(tourSelector('search'), isRendered)).toBe(
+      document.getElementById('icon'),
+    )
+    expect(findOnScreen(tourSelector('missing'), isRendered)).toBeNull()
   })
 })
 

@@ -21,7 +21,7 @@ type AuthStatusMessageProps = {
 }
 
 const toneClassName: Record<AuthStatusTone, string> = {
-  error: 'border-destructive/30 bg-destructive/10 text-destructive',
+  error: 'border-destructive/30 bg-destructive/10 text-destructive-foreground',
   info: 'border-sky-500/25 bg-sky-500/10 text-sky-800 dark:text-sky-200',
   success:
     'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',

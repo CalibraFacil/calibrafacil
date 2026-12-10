@@ -1,5 +1,5 @@
 import { calibraApi } from '@/utils/api'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { useCallback, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { jobEventQueryKeys } from './query-effects'

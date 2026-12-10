@@ -72,6 +72,8 @@ export type CapaListQueryInput = {
   statusFilter: CapaStatus | ''
   severityFilter: CapaSeverity | ''
   categoryFilter: CapaCategory | ''
+  /** Only open CAPAs past their target date (`overdue=true`). */
+  overdueFilter: boolean
 }
 
 export type CapaResponsibleMembersData = {

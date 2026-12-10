@@ -5,6 +5,8 @@ import { loadStandardDetailData } from '@/features/standards/queries'
 import { routeHead } from '@/app/router/route-registry'
 
 export const Route = createFileRoute('/dashboard/standards/$id/edit')({
+  validateSearch: (search: Record<string, unknown>): { renew?: boolean } =>
+    search.renew === true || search.renew === 'true' ? { renew: true } : {},
   head: () => routeHead('/dashboard/standards/$id/edit'),
   loader: ({ context, params }) =>
     loadStandardDetailData(context.queryClient, params.id),
@@ -13,6 +15,7 @@ export const Route = createFileRoute('/dashboard/standards/$id/edit')({
 
 function EditStandardRoute() {
   const { id } = Route.useParams()
+  const { renew } = Route.useSearch()
 
-  return <EditStandardPage id={id} />
+  return <EditStandardPage id={id} startRenewing={renew === true} />
 }

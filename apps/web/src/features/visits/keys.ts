@@ -21,5 +21,20 @@ export const visitKeys = {
       Boolean(input.rescheduleRequested),
     ] as const,
   listScope: (organizationId: string) => ['visits', organizationId] as const,
+  /** Row totals behind the status tabs; under `listScope`, so list invalidation refreshes them. */
+  count: (
+    organizationId: string,
+    status: string,
+    mine: boolean,
+    rescheduleRequested: boolean,
+  ) =>
+    [
+      'visits',
+      organizationId,
+      'count',
+      status,
+      mine,
+      rescheduleRequested,
+    ] as const,
   detail: (id: string | number) => ['visit', id] as const,
 }

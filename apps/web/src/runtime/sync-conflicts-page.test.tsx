@@ -11,7 +11,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { SyncConflictsPage } from '@/routes/dashboard/sync/conflicts'
+import { SyncConflictsPage } from '@/features/sync/conflicts-page'
 
 const mocks = vi.hoisted(() => ({
   refreshSyncStatus: vi.fn(async () => undefined),
@@ -49,7 +49,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),

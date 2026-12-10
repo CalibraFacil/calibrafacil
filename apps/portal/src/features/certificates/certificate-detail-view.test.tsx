@@ -12,10 +12,21 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
     className,
+    to,
+    params,
   }: {
     children?: ReactNode;
     className?: string;
-  }) => <a className={className}>{children}</a>,
+    to?: string;
+    params?: { id?: string };
+  }) => (
+    <a
+      className={className}
+      href={params?.id && to ? to.replace("$id", params.id) : to}
+    >
+      {children}
+    </a>
+  ),
 }));
 
 // The signature strip fetches the public verdict; keep it inert here.
@@ -105,6 +116,86 @@ describe("CertificateDetailView — withdrawn certificate (§7.10)", () => {
     expect(screen.getByText("Retirado")).toBeTruthy();
   });
 
+  it("a withdrawn certificate offers its PDF only as a labelled secondary, with no next calibration or scheduling", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate({
+          certificateStatus: "WITHDRAWN",
+          withdrawnAt: "2026-07-03T12:00:00.000Z",
+          dueDate: "2027-06-01",
+        })}
+        nextCalibration={{ state: "ready", date: "2027-06-01" }}
+      />,
+    );
+
+    const download = screen.getByRole("button", {
+      name: "Baixar PDF (retirado)",
+    });
+    // Not the filled primary.
+    expect(download.className).not.toContain("bg-primary");
+    expect(screen.queryByRole("button", { name: "Baixar PDF" })).toBeNull();
+    expect(screen.queryByText("Próxima calibração")).toBeNull();
+    expect(screen.queryByText("Agendar próxima calibração")).toBeNull();
+  });
+
+  it("an issued certificate leads with the download and shows the INSTRUMENT's next calibration", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate()}
+        nextCalibration={{ state: "ready", date: "2027-12-04" }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Baixar PDF" })).toBeDefined();
+    expect(screen.getByText("Próxima calibração")).toBeDefined();
+    expect(screen.getByText("04/12/2027")).toBeDefined();
+    expect(screen.getByText("Agendar próxima calibração")).toBeDefined();
+  });
+
+  it("never reads the lab's job deadline (certificate.dueDate) as the next calibration", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate({ dueDate: "2020-01-01" })}
+      />,
+    );
+
+    expect(screen.queryByText("Próxima calibração")).toBeNull();
+    expect(screen.queryByText("vencido")).toBeNull();
+    expect(screen.queryByText("01/01/2020")).toBeNull();
+  });
+
+  it("keeps a place for the tile while the instrument loads", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate()}
+        nextCalibration={{ state: "loading" }}
+      />,
+    );
+
+    expect(screen.getByText("Próxima calibração")).toBeDefined();
+  });
+});
+
+describe("CertificateDetailView — conformity statement", () => {
+  it("never reads 'Aprovado' when the certificate states no conformity", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate({
+          verdict: {
+            conformity: "UNKNOWN",
+            pointsTotal: 0,
+            pointsWithin: 0,
+            expandedUncertainty: null,
+          },
+        })}
+      />,
+    );
+
+    expect(screen.queryByText(/Aprovado/)).toBeNull();
+    expect(screen.getByText("Sem declaração de conformidade")).toBeDefined();
+    expect(screen.getByText("Sem declaração")).toBeDefined();
+  });
+
   it("REQ-B3-V3: an issued certificate, even with an amendment in progress, shows no withdrawal", () => {
     render(<CertificateDetailView certificate={certificate()} />);
 
@@ -126,6 +217,7 @@ describe("CertificateDetailView — amendment chain (§7.8.8)", () => {
       <CertificateDetailView
         certificate={certificate({
           status: "SUPERSEDED",
+          dueDate: "2027-06-01",
           amendment: amendmentInfo({
             isSuperseded: true,
             amendmentReason: "Erro de digitação no valor de incerteza",
@@ -147,7 +239,18 @@ describe("CertificateDetailView — amendment chain (§7.8.8)", () => {
     expect(
       screen.getByText(/Erro de digitação no valor de incerteza/),
     ).toBeDefined();
-    expect(screen.getByText("Ver versão vigente")).toBeDefined();
+    // The version in force is the primary action; the download steps down
+    // and says what it is, and nothing invites scheduling from this one.
+    expect(
+      screen
+        .getByRole("link", { name: /Ver versão vigente/ })
+        .getAttribute("href"),
+    ).toBe("/certificates/CAL-2026-0456");
+    expect(
+      screen.getByRole("button", { name: "Baixar PDF (substituído)" }),
+    ).toBeDefined();
+    expect(screen.queryByText("Agendar próxima calibração")).toBeNull();
+    expect(screen.queryByText("Próxima calibração")).toBeNull();
     // Header chip.
     expect(screen.getByText("Substituído")).toBeDefined();
   });

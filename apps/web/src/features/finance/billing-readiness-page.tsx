@@ -1,109 +1,115 @@
-import { useMemo } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
-import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
+import { useNavigate } from '@tanstack/react-router'
+import {
+  Alert02Icon,
+  Invoice02Icon,
+  PlugSocketIcon,
+  SentIcon,
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { ColumnDef, Row } from '@tanstack/react-table'
 import {
   BILLING_READINESS_STATUSES,
   type BillingReadinessItem,
   type BillingReadinessStatus,
-  type BillingReadinessSummary,
   getBillingBlockerOwnerLabel,
   getBillingReadinessStatusLabel,
 } from '@calibra-facil/shared'
+import { formatNumber } from '@calibra-facil/shared/format'
 
-import { formatFinanceDate } from '@/lib/finance-formatters'
+import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money, billingReadinessTone } from '@/features/finance/finance-display'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
-import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
-import { DataTableColumnHeader } from '@calibra-facil/ui/data-table-column-header'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
   FinanceDataTable,
-  type FacetConfig,
+  SortHeader,
+  type BulkSelection,
 } from '@/features/finance/components/finance-data-table'
-import { calibraApi } from '@/utils/api'
 import { useFinanceBillingReadinessData } from '@/features/finance/queries'
-import { financeKeys } from '@/features/finance/keys'
+import { useSendBillingReadinessMutation } from '@/features/finance/mutations'
+import {
+  ConfirmActionDialog,
+  focusListSearch,
+} from '@/shared/confirm-action-dialog'
 
-const STATUS_VARIANT: Record<
-  BillingReadinessStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  READY: 'default',
-  BLOCKED: 'destructive',
-  BILLED: 'secondary',
-  SENT: 'outline',
-}
+/** The API reads the 200 most recently updated orders (`MAX_QUEUE_ROWS`). */
+const BILLING_QUEUE_LIMIT = 200
+
+const READINESS_OPTIONS = BILLING_READINESS_STATUSES.map((value) => ({
+  value,
+  label: getBillingReadinessStatusLabel(value),
+}))
 
 function ReadinessStatusBadge({ status }: { status: BillingReadinessStatus }) {
   return (
-    <Badge variant={STATUS_VARIANT[status]}>
+    <StatusBadge tone={billingReadinessTone(status)}>
       {getBillingReadinessStatusLabel(status)}
-    </Badge>
+    </StatusBadge>
   )
 }
 
-const READINESS_STATUSES = BILLING_READINESS_STATUSES
+/** What stops an order from being billed, who clears it and how. */
+function Blockers({ item }: { item: BillingReadinessItem }) {
+  if (item.blockers.length === 0) return null
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {item.blockers.map((blocker) => (
+        <li key={blocker.code} className="text-xs leading-snug">
+          <span className="font-medium text-destructive-foreground">
+            {blocker.label}
+          </span>
+          <span className="text-muted-foreground">
+            {' '}
+            · {getBillingBlockerOwnerLabel(blocker.owner)}: {blocker.fixAction}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
-const READINESS_FACETS: FacetConfig[] = [
-  {
-    columnId: 'status',
-    title: 'Situação',
-    options: READINESS_STATUSES.map((value) => ({
-      value,
-      label: getBillingReadinessStatusLabel(value),
-    })),
-  },
-]
-
-const SUMMARY_TILES: Array<{
-  key: keyof BillingReadinessSummary
-  status: BillingReadinessStatus
+type SendRequest = {
+  ids: number[]
   label: string
-  tone: SignalTone
-}> = [
-  {
-    key: 'ready',
-    status: 'READY',
-    label: 'Prontas para faturar',
-    tone: 'info',
-  },
-  { key: 'blocked', status: 'BLOCKED', label: 'Bloqueadas', tone: 'critical' },
-  { key: 'billed', status: 'BILLED', label: 'Faturadas', tone: 'neutral' },
-  { key: 'sent', status: 'SENT', label: 'Enviadas', tone: 'ok' },
-]
+  /** Set for a request over the table selection: the refused stay selected. */
+  selection?: BulkSelection
+}
+
+/** What the dialog names: the one order, or the count with a real plural. */
+function sendLabel(items: ReadonlyArray<BillingReadinessItem>) {
+  const [only] = items
+  if (items.length === 1 && only) {
+    return `${only.serviceOrderNumber} · ${only.customer.name}`
+  }
+  return `${formatNumber(items.length)} ordens`
+}
 
 function makeReadinessColumns({
   onSend,
-  sending,
+  canSend,
 }: {
-  onSend: (id: number) => void
-  sending: boolean
+  onSend: (item: BillingReadinessItem) => void
+  canSend: boolean
 }): ColumnDef<BillingReadinessItem, unknown>[] {
   return [
     {
       id: 'customer',
       accessorFn: (row) => `${row.customer.name} ${row.serviceOrderNumber}`,
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Cliente / OS" />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Ordem" />,
       enableHiding: false,
       cell: ({ row }) => (
-        <div>
-          <div className="font-medium">{row.original.customer.name}</div>
-          <div className="text-xs text-muted-foreground">
-            OS {row.original.serviceOrderNumber} · {row.original.unit.name}
-          </div>
+        <div className="flex flex-col">
+          <span className="font-medium">{row.original.customer.name}</span>
+          <span className="text-muted-foreground text-xs">
+            <span className="font-mono">{row.original.serviceOrderNumber}</span>{' '}
+            · {row.original.unit.name}
+          </span>
         </div>
       ),
     },
@@ -114,34 +120,19 @@ function makeReadinessColumns({
       filterFn: 'arrIncludesSome',
       meta: { label: 'Situação' },
       cell: ({ row }) => (
-        <div className="space-y-1.5">
+        <div className="flex max-w-md flex-col items-start gap-1.5">
           <ReadinessStatusBadge status={row.original.readinessStatus} />
-          {row.original.blockers.map((blocker) => (
-            <div
-              key={blocker.code}
-              className="rounded-lg bg-destructive/10 px-2.5 py-1.5 text-xs leading-tight shadow-[inset_0_0_0_1px_rgba(239,68,68,0.18)]"
-            >
-              <span className="font-medium text-destructive">
-                {blocker.label}
-              </span>
-              <div className="mt-0.5 text-muted-foreground">
-                {getBillingBlockerOwnerLabel(blocker.owner)} —{' '}
-                {blocker.fixAction}
-              </div>
-            </div>
-          ))}
+          <Blockers item={row.original} />
         </div>
       ),
     },
     {
       id: 'completedAt',
       accessorFn: (row) => row.completedAt ?? '',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Concluída" />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Concluída" />,
       meta: { label: 'Concluída' },
       cell: ({ row }) => (
-        <span className="text-xs text-muted-foreground">
+        <span className="whitespace-nowrap tabular-nums text-muted-foreground">
           {formatFinanceDate(row.original.completedAt)}
         </span>
       ),
@@ -150,17 +141,14 @@ function makeReadinessColumns({
       id: 'amount',
       accessorFn: (row) => row.amountCents,
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Valor" />
+        <SortHeader column={column} title="Valor" numeric />
       ),
-      meta: { label: 'Valor' },
+      meta: { label: 'Valor', numeric: true },
       cell: ({ row }) => (
-        <div className="text-right">
-          <Money
-            cents={row.original.amountCents}
-            currency={row.original.currency}
-            tone={billingReadinessTone(row.original.readinessStatus)}
-          />
-        </div>
+        <Money
+          cents={row.original.amountCents}
+          currency={row.original.currency}
+        />
       ),
     },
     {
@@ -169,13 +157,12 @@ function makeReadinessColumns({
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) =>
-        row.original.readinessStatus === 'READY' ? (
-          <div className="text-right">
+        row.original.readinessStatus === 'READY' && canSend ? (
+          <div className="text-end">
             <Button
               variant="outline"
               size="sm"
-              disabled={sending}
-              onClick={() => onSend(row.original.serviceOrderId)}
+              onClick={() => onSend(row.original)}
             >
               Enviar
             </Button>
@@ -190,117 +177,268 @@ export function FinanceBillingReadinessPage({
 }: {
   statusFilter?: string
 }) {
-  const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const queueQuery = useFinanceBillingReadinessData()
+  const sendMutation = useSendBillingReadinessMutation()
+  const [request, setRequest] = useState<SendRequest | null>(null)
+  const [query, setQuery] = useState('')
 
   const data = queueQuery.data
-  const items = data?.data ?? []
-  const connected = data?.billing.integrationState === 'connected'
-  const canSend = connected
+  const items = useMemo(() => data?.data ?? [], [data])
+  const canSend = data?.billing.integrationState === 'connected'
 
-  const sendMutation = useMutation({
-    mutationFn: async (serviceOrderIds: number[]) =>
-      calibraApi.finance.sendBillingReadiness({ body: { serviceOrderIds } }),
-    onSuccess: () => {
-      toast.success('Ordens enviadas para o financeiro')
-      for (const key of [
-        financeKeys.billingReadiness,
-        financeKeys.documents,
-        financeKeys.erp,
-        financeKeys.overview,
-      ]) {
-        queryClient.invalidateQueries({ queryKey: key, refetchType: 'active' })
-      }
-    },
-    onError: (error) => toast.error(error.message),
-  })
+  function setStatus(value: string) {
+    void navigate({
+      to: '/dashboard/finance/billing-readiness',
+      search: { status: value === 'all' ? undefined : value },
+      replace: true,
+    })
+  }
+
+  function confirmSend() {
+    if (!request) return
+    sendMutation.mutate(request.ids, {
+      onSuccess: ({ outcome }) => {
+        // A total failure keeps the dialog and the selection for a retry. A
+        // partial one closes it and leaves only the refused orders selected.
+        if (outcome.ok === 0) return
+        request.selection?.keepOnly(outcome.failedIds.map(String))
+        setRequest(null)
+      },
+    })
+  }
+
+  // A stable reference: a new function each render would rebuild the table's
+  // column model.
+  const canSelectRow = useCallback(
+    (row: Row<BillingReadinessItem>) =>
+      canSend && row.original.readinessStatus === 'READY',
+    [canSend],
+  )
 
   const columns = useMemo(
     () =>
       makeReadinessColumns({
-        sending: sendMutation.isPending,
-        onSend: (id) => sendMutation.mutate([id]),
+        canSend,
+        onSend: (item) =>
+          setRequest({
+            ids: [item.serviceOrderId],
+            label: `${item.serviceOrderNumber} · ${item.customer.name}`,
+          }),
       }),
-    [sendMutation],
+    [canSend],
   )
 
-  const initialFilters: ColumnFiltersState = statusFilter
-    ? [{ id: 'status', value: [statusFilter] }]
-    : []
+  const totals = useMemo(() => {
+    const by = (status: BillingReadinessStatus) => {
+      const rows = items.filter((item) => item.readinessStatus === status)
+      return {
+        count: rows.length,
+        cents: rows.reduce((sum, item) => sum + item.amountCents, 0),
+      }
+    }
+    return { ready: by('READY'), blocked: by('BLOCKED'), sent: by('SENT') }
+  }, [items])
+
+  const activeFilter =
+    statusFilter && BILLING_READINESS_STATUSES.some((s) => s === statusFilter)
+      ? statusFilter
+      : 'all'
 
   return (
-    <StaggerGroup className="space-y-6">
-      <StaggerItem>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {SUMMARY_TILES.map((tile) => {
-            const count = data?.summary[tile.key] ?? 0
-            return (
-              <Link
-                key={tile.key}
-                to="/dashboard/finance/billing-readiness"
-                search={{ status: tile.status }}
-                className="group block rounded-xl transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                <SignalTile
-                  label={tile.label}
-                  value={count}
-                  tone={count > 0 ? tile.tone : 'neutral'}
-                />
-              </Link>
-            )
-          })}
-        </div>
-      </StaggerItem>
+    <PageContainer>
+      <PageHeader
+        title="Pronto para faturar"
+        description="Trabalho concluído aguardando faturamento: resolva os bloqueios e envie as ordens prontas."
+      />
 
       {data && !canSend ? (
-        <Alert>
+        <Alert variant="warning">
+          <HugeiconsIcon icon={PlugSocketIcon} />
           <AlertTitle>Envio ao financeiro indisponível</AlertTitle>
           <AlertDescription>
             Conecte uma integração financeira para enviar as ordens prontas.
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              render={<Link to="/dashboard/settings/integrations" />}
+            >
+              Abrir integrações
+            </Button>
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title="Pronto para faturar"
-            description="Trabalho concluído aguardando faturamento. Resolva os bloqueios e envie as ordens prontas."
+      {queueQuery.isError ? (
+        <Alert variant="error">
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>
+            Não foi possível carregar a fila de faturamento.
+          </AlertTitle>
+          <AlertDescription>
+            {queueQuery.error.message}
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              loading={queueQuery.isFetching}
+              onClick={() => void queueQuery.refetch()}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <>
+          {data ? (
+            <StatStrip columns={3} aria-label="Resumo da fila de faturamento">
+              <SignalTile
+                label="Prontas para faturar"
+                tone={totals.ready.count > 0 ? 'info' : 'neutral'}
+                value={formatFinanceMoney(totals.ready.cents)}
+                hint={`${formatNumber(totals.ready.count)} ${totals.ready.count === 1 ? 'ordem' : 'ordens'}`}
+                render={
+                  <Link
+                    to="/dashboard/finance/billing-readiness"
+                    search={{ status: 'READY' }}
+                  />
+                }
+              />
+              <SignalTile
+                label="Bloqueadas"
+                tone={totals.blocked.count > 0 ? 'critical' : 'neutral'}
+                value={formatFinanceMoney(totals.blocked.cents)}
+                hint={
+                  totals.blocked.count > 0
+                    ? `${formatNumber(totals.blocked.count)} ${totals.blocked.count === 1 ? 'ordem' : 'ordens'} aguardando correção`
+                    : 'nenhuma ordem bloqueada'
+                }
+                render={
+                  <Link
+                    to="/dashboard/finance/billing-readiness"
+                    search={{ status: 'BLOCKED' }}
+                  />
+                }
+              />
+              <SignalTile
+                label="Enviadas ao financeiro"
+                tone={totals.sent.count > 0 ? 'ok' : 'neutral'}
+                value={formatFinanceMoney(totals.sent.cents)}
+                hint={`${formatNumber(totals.sent.count)} ${totals.sent.count === 1 ? 'ordem' : 'ordens'}`}
+                render={
+                  <Link
+                    to="/dashboard/finance/billing-readiness"
+                    search={{ status: 'SENT' }}
+                  />
+                }
+              />
+            </StatStrip>
+          ) : null}
+
+          {data ? (
+            <p className="-mt-3 text-muted-foreground text-xs">
+              Os valores somam as ordens carregadas: as {BILLING_QUEUE_LIMIT}{' '}
+              atualizadas mais recentemente.
+            </p>
+          ) : null}
+
+          <FinanceDataTable
+            columns={columns}
+            data={items}
+            isLoading={queueQuery.isPending}
+            getRowId={(row) => String(row.serviceOrderId)}
+            searchPlaceholder="Buscar por cliente ou OS…"
+            search={query}
+            onSearchChange={setQuery}
+            primaryFilter={{
+              columnId: 'status',
+              options: READINESS_OPTIONS,
+              ariaLabel: 'Filtrar por situação',
+              value: activeFilter,
+              onValueChange: setStatus,
+            }}
+            initialSorting={[{ id: 'completedAt', desc: true }]}
+            enableRowSelection={canSelectRow}
+            itemNoun={['ordem', 'ordens']}
+            mobileLabel="Ordens"
+            emptyIcon={Invoice02Icon}
+            emptyState="Nenhuma ordem aguardando faturamento"
+            emptyDescription="Quando uma calibração for aprovada e a ordem concluída, ela aparece aqui para ser faturada."
+            renderMobileRow={(item) => (
+              <li className="flex flex-col gap-1.5 px-3.5 py-3">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="min-w-0 font-medium text-sm">
+                    {item.customer.name}
+                  </span>
+                  <ReadinessStatusBadge status={item.readinessStatus} />
+                </div>
+                <span className="text-muted-foreground text-xs">
+                  <span className="font-mono">{item.serviceOrderNumber}</span> ·{' '}
+                  {item.unit.name} · concluída{' '}
+                  {formatFinanceDate(item.completedAt)}
+                </span>
+                <Blockers item={item} />
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <Money
+                    cents={item.amountCents}
+                    currency={item.currency}
+                    className="font-medium"
+                  />
+                  {item.readinessStatus === 'READY' && canSend ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setRequest({
+                          ids: [item.serviceOrderId],
+                          label: `${item.serviceOrderNumber} · ${item.customer.name}`,
+                        })
+                      }
+                    >
+                      Enviar
+                    </Button>
+                  ) : null}
+                </div>
+              </li>
+            )}
+            bulkActions={(selected, selection) => (
+              <Button
+                size="sm"
+                onClick={() =>
+                  setRequest({
+                    ids: selected.map((item) => item.serviceOrderId),
+                    label: sendLabel(selected),
+                    selection,
+                  })
+                }
+              >
+                <HugeiconsIcon icon={SentIcon} />
+                Enviar ao financeiro ({formatNumber(selected.length)})
+              </Button>
+            )}
           />
-          <div className="mt-4">
-            <FinanceDataTable
-              key={`readiness:${statusFilter ?? ''}`}
-              columns={columns}
-              data={items}
-              isLoading={queueQuery.isPending}
-              getRowId={(row) => String(row.serviceOrderId)}
-              searchPlaceholder="Buscar por cliente ou OS"
-              facets={READINESS_FACETS}
-              initialColumnFilters={initialFilters}
-              initialSorting={[{ id: 'completedAt', desc: true }]}
-              enableRowSelection={(row) =>
-                canSend && row.original.readinessStatus === 'READY'
-              }
-              emptyState="Nenhuma ordem concluída aguardando faturamento."
-              bulkActions={(selected, clear) => (
-                <Button
-                  size="sm"
-                  className={ACTION_BUTTON_CLASS}
-                  disabled={sendMutation.isPending}
-                  onClick={() =>
-                    sendMutation.mutate(
-                      selected.map((item) => item.serviceOrderId),
-                      { onSuccess: clear },
-                    )
-                  }
-                >
-                  Enviar para o financeiro ({selected.length})
-                </Button>
-              )}
-            />
-          </div>
-        </Panel>
-      </StaggerItem>
-    </StaggerGroup>
+        </>
+      )}
+
+      <ConfirmActionDialog
+        open={request !== null}
+        onOpenChange={(open) => {
+          if (!open) setRequest(null)
+        }}
+        title={`Enviar ${request?.label ?? 'a ordem'} ao financeiro?`}
+        description={
+          request && request.ids.length > 1
+            ? 'As ordens saem da fila de prontas, ganham um documento de cobrança e seguem para a integração financeira. Uma ordem que falhar continua na fila, selecionada, e o motivo aparece no aviso.'
+            : 'A ordem sai da fila de prontas, ganha um documento de cobrança e segue para a integração financeira. Se falhar, continua na fila e o motivo aparece no aviso.'
+        }
+        confirmLabel={
+          request && request.ids.length > 1 ? 'Enviar ordens' : 'Enviar ordem'
+        }
+        pending={sendMutation.isPending}
+        onConfirm={confirmSend}
+        finalFocus={() => focusListSearch() ?? true}
+      />
+    </PageContainer>
   )
 }

@@ -5,20 +5,36 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Alert02Icon,
   ArrowDown01Icon,
+  ArrowRight01Icon,
   ArrowUp01Icon,
-  ArrowRight02Icon,
   Building02Icon,
-  Calendar03Icon,
-  CheckmarkCircle02Icon,
-  Clock01Icon,
-  MultiplicationSignIcon,
-  Target02Icon,
+  ChartBarLineIcon,
+  ShieldKeyIcon,
 } from '@hugeicons/core-free-icons'
+import { formatNumber, formatPercentPoints } from '@calibra-facil/shared/format'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
-import { ChartCalibrations } from '@/features/dashboard/components/chart-calibrations'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { Frame } from '@calibra-facil/ui/frame'
+import { Panel } from '@calibra-facil/ui/instrument-panel'
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
   Table,
   TableBody,
@@ -27,18 +43,6 @@ import {
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
-import { Badge } from '@calibra-facil/ui/badge'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
-import {
-  ACTION_BUTTON_CLASS,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
 import { cn } from '@calibra-facil/ui/utils'
 import {
   CloudOnlyOfflineState,
@@ -58,16 +62,27 @@ import type {
 import {
   formatReportRange,
   getEffectiveSelectedUnitIds,
-  getHealthBadgeVariant,
   getHealthLabel,
+  getHealthTone,
   getNextComparisonSort,
   getNextSelectedUnitIds,
+  pluralize,
   REPORT_PERIOD_LABELS,
   REPORT_PERIOD_OPTIONS,
   sortComparisonRows,
   type ComparisonSortKey,
   type SortDirection,
 } from '@/features/reports/model'
+import { CalibrationTrendChart } from '@/features/reports/trend-chart'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+
+function isReportPeriod(value: string): value is ReportPeriod {
+  return REPORT_PERIOD_OPTIONS.some((option) => option === value)
+}
 
 export function ConsolidatedReportsPage() {
   const navigate = useNavigate()
@@ -97,12 +112,10 @@ export function ConsolidatedReportsPage() {
     input: reportsInput,
     enabled: reportsEnabled,
   })
-
   const comparisonQuery = useComparisonReportData({
     input: reportsInput,
     enabled: reportsEnabled,
   })
-
   const trendQuery = useTrendReportData({
     input: reportsInput,
     enabled: reportsEnabled,
@@ -129,44 +142,42 @@ export function ConsolidatedReportsPage() {
 
   if (isContextSwitching) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          Carregando o contexto da organização ativa.
-        </p>
-      </Panel>
+      <PageContainer aria-busy="true">
+        <PageHeader
+          title="Relatórios"
+          description="Carregando o contexto da organização ativa…"
+        />
+        <Skeleton className="h-24 w-full rounded-xl" />
+      </PageContainer>
     )
   }
 
   if (!canAccessReports) {
     return (
-      <Panel className="p-6 sm:p-8">
-        <PanelHeader
-          title="Relatórios consolidados"
-          description="Disponíveis apenas para administradores globais da organização."
-        />
-      </Panel>
+      <PageContainer width="narrow">
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            titleAs="h2"
+            icon={ShieldKeyIcon}
+            title="Relatórios consolidados"
+            description="Disponíveis apenas para administradores globais da organização."
+          />
+        </div>
+      </PageContainer>
     )
   }
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="Relatórios indisponíveis offline" />
-  }
-
-  if (executiveQuery.error || comparisonQuery.error || trendQuery.error) {
-    const error =
-      executiveQuery.error ?? comparisonQuery.error ?? trendQuery.error ?? null
-
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm font-medium">Falha ao carregar relatórios</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {error instanceof Error
-            ? error.message
-            : 'Não foi possível carregar o consolidado multiunidade.'}
-        </p>
-      </Panel>
+      <PageContainer width="narrow">
+        <CloudOnlyOfflineState title="Relatórios indisponíveis offline" />
+      </PageContainer>
     )
   }
+
+  const failed = [executiveQuery, comparisonQuery, trendQuery].find(
+    (query) => query.error,
+  )
 
   const toggleUnit = (unitId: number) => {
     setSelectedUnitIds((current) =>
@@ -176,10 +187,6 @@ export function ConsolidatedReportsPage() {
         availableUnits,
       }),
     )
-  }
-
-  const clearUnitFilter = () => {
-    setSelectedUnitIds([])
   }
 
   const handleSort = (key: ComparisonSortKey) => {
@@ -202,273 +209,288 @@ export function ConsolidatedReportsPage() {
 
   const metrics = executiveQuery.data?.metrics
   const scope = executiveQuery.data?.scopeSummary
-
-  const metricTiles: Array<{
-    icon: Parameters<typeof HugeiconsIcon>[0]['icon']
-    label: string
-    value: string
-    hint?: string
-    tone: SignalTone
-  }> = [
-    {
-      icon: Clock01Icon,
-      label: 'Pendentes',
-      value: String(metrics?.pendingCalibrations ?? 0),
-      hint: 'agora',
-      tone: 'neutral',
-    },
-    {
-      icon: CheckmarkCircle02Icon,
-      label: 'Aprovadas',
-      value: String(metrics?.approvedInPeriod ?? 0),
-      hint: 'no período',
-      tone: 'neutral',
-    },
-    {
-      icon: MultiplicationSignIcon,
-      label: 'Rejeitadas',
-      value: String(metrics?.rejectedInPeriod ?? 0),
-      hint: 'no período',
-      tone: (metrics?.rejectedInPeriod ?? 0) > 0 ? 'critical' : 'neutral',
-    },
-    {
-      icon: Target02Icon,
-      label: 'Taxa de aprovação',
-      value: `${(metrics?.approvalRate ?? 0).toFixed(0)}%`,
-      hint: 'aprovação',
-      tone: 'ok',
-    },
-    {
-      icon: Alert02Icon,
-      label: 'Atrasadas',
-      value: String(metrics?.overdueJobs ?? 0),
-      hint: 'jobs',
-      tone: (metrics?.overdueJobs ?? 0) > 0 ? 'warning' : 'neutral',
-    },
-    {
-      icon: Calendar03Icon,
-      label: 'Padrões vencendo',
-      value: String(metrics?.expiringStandards ?? 0),
-      hint: 'em breve',
-      tone: (metrics?.expiringStandards ?? 0) > 0 ? 'warning' : 'neutral',
-    },
-    {
-      icon: Building02Icon,
-      label: 'Unidades em risco',
-      value: String(metrics?.atRiskUnitsCount ?? 0),
-      hint: `de ${metrics?.unitsIncluded ?? 0}`,
-      tone: (metrics?.atRiskUnitsCount ?? 0) > 0 ? 'critical' : 'neutral',
-    },
-  ]
+  const highlights = executiveQuery.data?.highlights
+  const multiUnit = availableUnits.length > 1
+  const unitsLabel =
+    selectedUnitIds.length === 0
+      ? 'Todas as unidades'
+      : `${effectiveSelectedUnitIds.length} de ${availableUnits.length} unidades`
 
   return (
-    <div className="space-y-6">
-      {/* Hero: scope, period, unit filter, and the canonical metrics (shown once) */}
-      <Panel className="relative overflow-hidden">
-        <BlueprintOverlay />
-        <div className="relative flex flex-col gap-5 p-5 sm:p-6">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <h1 className="text-balance text-2xl font-semibold tracking-tight">
-                Visão executiva multiunidade
-              </h1>
-              <p className="mt-0.5 text-pretty text-sm text-muted-foreground">
-                {scope?.label ?? 'Consolidado'} ·{' '}
-                {formatReportRange(executiveQuery.data?.range)}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {REPORT_PERIOD_OPTIONS.map((value) => (
-                <Button
-                  key={value}
-                  type="button"
-                  size="sm"
-                  variant={period === value ? 'default' : 'outline'}
-                  onClick={() => setPeriod(value)}
-                  className={ACTION_BUTTON_CLASS}
-                >
-                  {REPORT_PERIOD_LABELS[value]}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2 border-t border-foreground/10 pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                Unidades
-              </span>
-              {isLoading && availableUnits.length === 0
-                ? [1, 2, 3].map((item) => (
-                    <Skeleton key={item} className="h-8 w-24 rounded-lg" />
-                  ))
-                : availableUnits.map((unit) => {
-                    const isSelected = effectiveSelectedUnitIds.includes(
-                      unit.id,
-                    )
-                    return (
-                      <Button
-                        key={unit.id}
-                        type="button"
-                        size="sm"
-                        variant={isSelected ? 'default' : 'outline'}
-                        onClick={() => toggleUnit(unit.id)}
-                        className={ACTION_BUTTON_CLASS}
-                      >
-                        {unit.name}
-                      </Button>
-                    )
-                  })}
-              {selectedUnitIds.length > 0 ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={clearUnitFilter}
-                  className={ACTION_BUTTON_CLASS}
-                >
-                  Limpar
-                </Button>
-              ) : null}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {selectedUnitIds.length === 0
-                ? `Comparando todas as ${metrics?.unitsIncluded ?? availableUnits.length} unidade(s) ativas.`
-                : `Comparando ${effectiveSelectedUnitIds.length} unidade(s).`}
-            </p>
-          </div>
-
-          {isLoading ? (
-            <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-              {Array.from({ length: 7 }).map((_item, index) => (
-                <Skeleton key={index} className="h-[88px] rounded-xl" />
-              ))}
-            </div>
-          ) : (
-            <StaggerGroup className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-              {metricTiles.map((tile) => (
-                <StaggerItem key={tile.label}>
-                  <SignalTile
-                    icon={tile.icon}
-                    label={tile.label}
-                    value={tile.value}
-                    hint={tile.hint}
-                    tone={tile.tone}
-                  />
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-          )}
-        </div>
-      </Panel>
-
-      <div className="grid gap-6 xl:grid-cols-3">
-        <ExecutiveHighlightCard
-          title="Maior volume"
-          description="Unidade com maior carga de calibrações no período."
-          value={
-            executiveQuery.data?.highlights.highestVolumeUnit?.unitName ??
-            'Sem destaque'
-          }
-          supporting={
-            executiveQuery.data?.highlights.highestVolumeUnit
-              ? `${executiveQuery.data.highlights.highestVolumeUnit.jobsCreatedInPeriod} calibrações no período`
-              : 'Nenhuma unidade com volume registrado.'
-          }
-        />
-        <ExecutiveHighlightCard
-          title="Melhor taxa"
-          description="Maior taxa de aprovação dentro do recorte atual."
-          value={
-            executiveQuery.data?.highlights.bestApprovalUnit?.unitName ??
-            'Sem decisões'
-          }
-          supporting={
-            executiveQuery.data?.highlights.bestApprovalUnit
-              ? `${executiveQuery.data.highlights.bestApprovalUnit.approvalRate.toFixed(1)}% · ${executiveQuery.data.highlights.bestApprovalUnit.approvedInPeriod} aprovações`
-              : 'Nenhuma unidade com decisões suficientes.'
-          }
-          tone="positive"
-        />
-        <ExecutiveHighlightCard
-          title="Precisa de atenção"
-          description="Maior foco de risco executivo no consolidado."
-          value={
-            executiveQuery.data?.highlights.attentionUnit?.unitName ??
-            'Sem alertas'
-          }
-          supporting={
-            executiveQuery.data?.highlights.attentionUnit?.healthReason ??
-            'Nenhuma unidade em atenção neste período.'
-          }
-          tone={
-            executiveQuery.data?.highlights.attentionUnit?.healthStatus ===
-            'critical'
-              ? 'critical'
-              : executiveQuery.data?.highlights.attentionUnit?.healthStatus ===
-                  'attention'
-                ? 'warning'
-                : 'default'
-          }
-        />
-      </div>
-
-      <ChartCalibrations
-        data={trendQuery.data?.data ?? []}
-        isLoading={isLoading}
+    <PageContainer>
+      <PageHeader
+        title="Relatórios"
+        description={
+          executiveQuery.data
+            ? `${scope?.label ?? 'Consolidado'} · ${formatReportRange(executiveQuery.data.range)}`
+            : 'Visão executiva multiunidade.'
+        }
       />
 
-      <Panel className="p-4 sm:p-5">
-        <PanelHeader
-          title="Comparativo por unidade"
-          description="Estado de saúde por unidade no período, com drill-down direto."
+      <div className="flex flex-wrap items-center gap-3">
+        <span
+          id="report-period-label"
+          className="font-medium text-muted-foreground text-sm"
+        >
+          Período
+        </span>
+        <SegmentedControl
+          name="report-period"
+          size="sm"
+          aria-labelledby="report-period-label"
+          value={period}
+          onValueChange={(value) => {
+            if (isReportPeriod(value)) setPeriod(value)
+          }}
+          options={REPORT_PERIOD_OPTIONS.map((value) => ({
+            value,
+            label: REPORT_PERIOD_LABELS[value],
+          }))}
         />
-        <div className="mt-4">
-          <ComparisonTable
-            rows={sortedRows}
-            sortDirection={sortDirection}
-            sortKey={sortKey}
-            isLoading={isLoading}
-            onSort={handleSort}
-            onDrilldown={handleDrilldown}
-          />
-        </div>
-      </Panel>
-    </div>
+        {multiUnit ? (
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button variant="outline" size="sm" className="sm:ms-auto" />
+              }
+            >
+              <HugeiconsIcon icon={Building02Icon} />
+              {unitsLabel}
+            </MenuTrigger>
+            <MenuPopup align="end" className="min-w-56">
+              <MenuGroup>
+                <MenuGroupLabel>Unidades comparadas</MenuGroupLabel>
+                {availableUnits.map((unit) => (
+                  <MenuCheckboxItem
+                    key={unit.id}
+                    checked={effectiveSelectedUnitIds.includes(unit.id)}
+                    onCheckedChange={() => toggleUnit(unit.id)}
+                  >
+                    {unit.name}
+                  </MenuCheckboxItem>
+                ))}
+              </MenuGroup>
+              {selectedUnitIds.length > 0 ? (
+                <>
+                  <MenuSeparator />
+                  <div className="p-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full justify-start"
+                      onClick={() => setSelectedUnitIds([])}
+                    >
+                      Comparar todas
+                    </Button>
+                  </div>
+                </>
+              ) : null}
+            </MenuPopup>
+          </Menu>
+        ) : null}
+      </div>
+
+      {failed ? (
+        <Alert variant="error">
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>Falha ao carregar relatórios</AlertTitle>
+          <AlertDescription>
+            {failed.error instanceof Error
+              ? failed.error.message
+              : 'Não foi possível carregar o consolidado multiunidade.'}
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              onClick={() => {
+                void executiveQuery.refetch()
+                void comparisonQuery.refetch()
+                void trendQuery.refetch()
+              }}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <>
+          {isLoading ? (
+            <StatStrip columns={6} aria-busy="true" aria-label="Carregando">
+              {Array.from({ length: 6 }).map((_item, index) => (
+                <div key={index} className="flex flex-col gap-2.5 bg-card p-4">
+                  <Skeleton className="h-3.5 w-16" />
+                  <Skeleton className="h-7 w-12" />
+                  <Skeleton className="h-3.5 w-20" />
+                </div>
+              ))}
+            </StatStrip>
+          ) : (
+            <StatStrip columns={6} aria-label="Indicadores do período">
+              <SignalTile
+                label="Aprovadas"
+                value={formatNumber(metrics?.approvedInPeriod ?? 0)}
+                hint={`${formatPercentPoints(metrics?.approvalRate ?? 0, { maxDecimals: 1 })} de aprovação`}
+              />
+              <SignalTile
+                label="Rejeitadas"
+                tone={
+                  (metrics?.rejectedInPeriod ?? 0) > 0 ? 'critical' : 'neutral'
+                }
+                value={formatNumber(metrics?.rejectedInPeriod ?? 0)}
+                hint="no período"
+              />
+              <SignalTile
+                label="Pendentes"
+                value={formatNumber(metrics?.pendingCalibrations ?? 0)}
+                hint="agora"
+              />
+              <SignalTile
+                label="Atrasadas"
+                tone={(metrics?.overdueJobs ?? 0) > 0 ? 'critical' : 'neutral'}
+                value={formatNumber(metrics?.overdueJobs ?? 0)}
+                hint={
+                  (metrics?.overdueJobs ?? 0) === 1
+                    ? 'calibração'
+                    : 'calibrações'
+                }
+              />
+              <SignalTile
+                label="Padrões vencendo"
+                tone={
+                  (metrics?.expiringStandards ?? 0) > 0 ? 'warning' : 'neutral'
+                }
+                value={formatNumber(metrics?.expiringStandards ?? 0)}
+                hint="em breve"
+              />
+              <SignalTile
+                label="Unidades em risco"
+                tone={
+                  (metrics?.atRiskUnitsCount ?? 0) > 0 ? 'critical' : 'neutral'
+                }
+                value={formatNumber(metrics?.atRiskUnitsCount ?? 0)}
+                hint={`de ${formatNumber(metrics?.unitsIncluded ?? 0)}`}
+              />
+            </StatStrip>
+          )}
+
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <CalibrationTrendChart
+              data={trendQuery.data?.data ?? []}
+              isLoading={isLoading}
+              periodLabel={REPORT_PERIOD_LABELS[period]}
+            />
+            <Panel className="flex flex-col p-0">
+              <h2 className="px-4 pt-4 pb-2 font-semibold text-sm">
+                Destaques
+              </h2>
+              {isLoading ? (
+                <div className="flex flex-col gap-3 p-4 pt-2">
+                  {[0, 1, 2].map((key) => (
+                    <Skeleton key={key} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : (
+                <ul className="flex flex-col divide-y">
+                  <Highlight
+                    label="Maior volume"
+                    value={highlights?.highestVolumeUnit?.unitName}
+                    empty="Sem destaque"
+                    detail={
+                      highlights?.highestVolumeUnit
+                        ? `${pluralize(highlights.highestVolumeUnit.jobsCreatedInPeriod, 'calibração', 'calibrações')} no período`
+                        : 'Nenhuma unidade com volume registrado.'
+                    }
+                  />
+                  <Highlight
+                    label="Melhor taxa de aprovação"
+                    value={highlights?.bestApprovalUnit?.unitName}
+                    empty="Sem decisões"
+                    tone="ok"
+                    detail={
+                      highlights?.bestApprovalUnit
+                        ? `${formatPercentPoints(highlights.bestApprovalUnit.approvalRate, { maxDecimals: 1 })} · ${pluralize(highlights.bestApprovalUnit.approvedInPeriod, 'aprovação', 'aprovações')}`
+                        : 'Nenhuma unidade com decisões suficientes.'
+                    }
+                  />
+                  <Highlight
+                    label="Precisa de atenção"
+                    value={highlights?.attentionUnit?.unitName}
+                    empty="Sem alertas"
+                    tone={
+                      highlights?.attentionUnit?.healthStatus === 'critical'
+                        ? 'critical'
+                        : highlights?.attentionUnit?.healthStatus ===
+                            'attention'
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                    detail={
+                      highlights?.attentionUnit?.healthReason ??
+                      'Nenhuma unidade em atenção neste período.'
+                    }
+                  />
+                </ul>
+              )}
+            </Panel>
+          </div>
+
+          <section aria-labelledby="comparison" className="flex flex-col gap-2">
+            <div className="flex flex-col gap-0.5 px-0.5">
+              <h2
+                id="comparison"
+                className="font-medium text-muted-foreground text-sm"
+              >
+                Comparativo por unidade
+              </h2>
+              <p className="text-muted-foreground text-xs">
+                Saúde de cada unidade no período; “Abrir” leva ao painel da
+                unidade.
+              </p>
+            </div>
+            <ComparisonTable
+              rows={sortedRows}
+              sortDirection={sortDirection}
+              sortKey={sortKey}
+              isLoading={isLoading}
+              onSort={handleSort}
+              onDrilldown={handleDrilldown}
+            />
+          </section>
+        </>
+      )}
+    </PageContainer>
   )
 }
 
-function ExecutiveHighlightCard({
-  title,
+function Highlight({
+  label,
   value,
-  supporting,
-  tone = 'default',
+  empty,
+  detail,
+  tone = 'neutral',
 }: {
-  title: string
-  description?: string
-  value: string
-  supporting: string
-  tone?: 'default' | 'positive' | 'warning' | 'critical'
+  label: string
+  value: string | undefined
+  empty: string
+  detail: string
+  tone?: 'ok' | 'warning' | 'critical' | 'neutral'
 }) {
   return (
-    <Panel className="p-4 sm:p-5">
-      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-        {title}
-      </p>
-      <p
-        className={cn(
-          'mt-2 text-lg font-semibold',
-          tone === 'positive' && 'text-emerald-600 dark:text-emerald-400',
-          tone === 'warning' && 'text-amber-600 dark:text-amber-400',
-          tone === 'critical' && 'text-destructive',
+    <li className="flex flex-col gap-0.5 px-4 py-3">
+      <span className="text-muted-foreground text-xs">{label}</span>
+      <span className="flex items-center gap-2 font-medium text-sm">
+        {tone !== 'neutral' && value ? (
+          <StatusBadge tone={tone} className="px-1.5">
+            {value}
+          </StatusBadge>
+        ) : (
+          (value ?? <span className="text-muted-foreground">{empty}</span>)
         )}
-      >
-        {value}
-      </p>
-      <p className="mt-1 text-pretty text-sm text-muted-foreground">
-        {supporting}
-      </p>
-    </Panel>
+      </span>
+      <span className="text-pretty text-muted-foreground text-xs">
+        {detail}
+      </span>
+    </li>
   )
 }
 
@@ -489,152 +511,211 @@ function ComparisonTable({
 }) {
   if (isLoading) {
     return (
-      <div className="space-y-3">
-        {[1, 2, 3, 4].map((item) => (
-          <Skeleton key={item} className="h-14 w-full" />
-        ))}
-      </div>
+      <>
+        <div className="hidden md:block">
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+        <div className="md:hidden">
+          <StackedRowsSkeleton label="Carregando unidades" />
+        </div>
+      </>
     )
   }
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center text-muted-foreground">
-        Nenhuma unidade disponível para o comparativo selecionado.
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          size="sm"
+          icon={ChartBarLineIcon}
+          title="Nenhuma unidade para comparar"
+          description="Nenhuma unidade disponível para o comparativo selecionado."
+        />
       </div>
     )
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <SortableHead
-            label="Unidade"
-            column="unitName"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-          />
-          <TableHead>Saúde</TableHead>
-          <SortableHead
-            label="Volume"
-            column="jobsCreatedInPeriod"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-            align="right"
-          />
-          <SortableHead
-            label="Aprovadas"
-            column="approvedInPeriod"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-            align="right"
-          />
-          <SortableHead
-            label="Rejeitadas"
-            column="rejectedInPeriod"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-            align="right"
-          />
-          <SortableHead
-            label="Pendentes"
-            column="pendingNow"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-            align="right"
-          />
-          <SortableHead
-            label="Atrasadas"
-            column="overdueNow"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-            align="right"
-          />
-          <TableHead className="text-right">Padrões</TableHead>
-          <SortableHead
-            label="Taxa de aprovação"
-            column="approvalRate"
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-            onSort={onSort}
-            align="right"
-          />
-          <TableHead className="w-28 text-right">Drill-down</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.unitId}>
-            <TableCell>
-              <div className="space-y-1">
-                <p className="font-medium">{row.unitName}</p>
-                <p className="text-xs text-muted-foreground">{row.unitSlug}</p>
-              </div>
-            </TableCell>
-            <TableCell>
-              <div className="space-y-1">
-                <Badge variant={getHealthBadgeVariant(row.healthStatus)}>
-                  {getHealthLabel(row.healthStatus)}
-                </Badge>
-                <p className="text-xs text-muted-foreground">
-                  {row.healthReason}
-                </p>
-              </div>
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {row.jobsCreatedInPeriod}
-            </TableCell>
-            <TableCell className="text-right tabular-nums text-green-600 dark:text-green-500">
-              {row.approvedInPeriod}
-            </TableCell>
-            <TableCell className="text-right tabular-nums text-destructive">
-              {row.rejectedInPeriod}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {row.pendingNow}
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              <Badge variant={row.overdueNow > 0 ? 'destructive' : 'outline'}>
-                {row.overdueNow}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              <Badge
-                variant={
-                  row.expiringStandardsSoon > 0 ? 'secondary' : 'outline'
-                }
-              >
-                {row.expiringStandardsSoon}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right tabular-nums">
-              {row.approvalRate.toFixed(1)}%
-            </TableCell>
-            <TableCell className="text-right">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => onDrilldown(row.unitId)}
-              >
-                Abrir
-                <HugeiconsIcon
-                  icon={ArrowRight02Icon}
-                  className="ml-1 size-4"
+    <>
+      <div className="hidden md:block">
+        <Frame className="w-full **:data-[slot=table-head]:h-9 **:data-[slot=table-head]:text-xs">
+          <Table
+            variant="card"
+            scrollLabel="Comparativo por unidade"
+            className="min-w-[56rem] lg:min-w-0"
+          >
+            <TableHeader>
+              <TableRow>
+                <SortableHead
+                  label="Unidade"
+                  column="unitName"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
                 />
-              </Button>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+                <TableHead>Saúde</TableHead>
+                <SortableHead
+                  label="Volume"
+                  column="jobsCreatedInPeriod"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
+                  align="right"
+                />
+                <SortableHead
+                  label="Aprovadas"
+                  column="approvedInPeriod"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
+                  align="right"
+                />
+                <SortableHead
+                  label="Rejeitadas"
+                  column="rejectedInPeriod"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
+                  align="right"
+                />
+                <SortableHead
+                  label="Pendentes"
+                  column="pendingNow"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
+                  align="right"
+                />
+                <SortableHead
+                  label="Atrasadas"
+                  column="overdueNow"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
+                  align="right"
+                />
+                <TableHead className="text-end">Padrões</TableHead>
+                <SortableHead
+                  label="Aprovação"
+                  column="approvalRate"
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={onSort}
+                  align="right"
+                />
+                <TableHead>
+                  <span className="sr-only">Ações</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.unitId}>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{row.unitName}</span>
+                      <span className="font-mono text-muted-foreground text-xs">
+                        {row.unitSlug}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex max-w-60 flex-col items-start gap-1">
+                      <StatusBadge tone={getHealthTone(row.healthStatus)}>
+                        {getHealthLabel(row.healthStatus)}
+                      </StatusBadge>
+                      <span className="whitespace-normal text-muted-foreground text-xs">
+                        {row.healthReason}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatNumber(row.jobsCreatedInPeriod)}
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatNumber(row.approvedInPeriod)}
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      'text-end tabular-nums',
+                      row.rejectedInPeriod > 0 && 'text-destructive-foreground',
+                    )}
+                  >
+                    {formatNumber(row.rejectedInPeriod)}
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatNumber(row.pendingNow)}
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      'text-end tabular-nums',
+                      row.overdueNow > 0 &&
+                        'font-medium text-destructive-foreground',
+                    )}
+                  >
+                    {formatNumber(row.overdueNow)}
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      'text-end tabular-nums',
+                      row.expiringStandardsSoon > 0 &&
+                        'text-warning-foreground',
+                    )}
+                  >
+                    {formatNumber(row.expiringStandardsSoon)}
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatPercentPoints(row.approvalRate, { maxDecimals: 1 })}
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Abrir painel de ${row.unitName}`}
+                      onClick={() => onDrilldown(row.unitId)}
+                    >
+                      Abrir
+                      <HugeiconsIcon icon={ArrowRight01Icon} />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Frame>
+      </div>
+      <div className="md:hidden">
+        <StackedRows label="Unidades">
+          {rows.map((row) => (
+            <StackedRow
+              key={row.unitId}
+              link={(props) => (
+                <button
+                  type="button"
+                  onClick={() => onDrilldown(row.unitId)}
+                  {...props}
+                  className={`${props.className} w-full text-start`}
+                />
+              )}
+              icon={Building02Icon}
+              title={row.unitName}
+              subtitle={row.healthReason}
+              badge={
+                <StatusBadge tone={getHealthTone(row.healthStatus)}>
+                  {getHealthLabel(row.healthStatus)}
+                </StatusBadge>
+              }
+              facts={[
+                `${formatNumber(row.jobsCreatedInPeriod)} no período`,
+                pluralize(row.overdueNow, 'atrasada', 'atrasadas'),
+                `${formatPercentPoints(row.approvalRate, { maxDecimals: 1 })} aprovação`,
+              ]}
+            />
+          ))}
+        </StackedRows>
+      </div>
+    </>
   )
 }
 
@@ -656,12 +737,21 @@ function SortableHead({
   const isActive = sortKey === column
 
   return (
-    <TableHead className={align === 'right' ? 'text-right' : undefined}>
+    <TableHead
+      className={align === 'right' ? 'text-end' : undefined}
+      aria-sort={
+        isActive
+          ? sortDirection === 'asc'
+            ? 'ascending'
+            : 'descending'
+          : undefined
+      }
+    >
       <button
         type="button"
         className={cn(
-          'inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
-          align === 'right' && 'ml-auto',
+          'inline-flex items-center gap-1 rounded-sm text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+          align === 'right' && 'ms-auto',
           isActive && 'text-foreground',
         )}
         onClick={() => onSort(column)}

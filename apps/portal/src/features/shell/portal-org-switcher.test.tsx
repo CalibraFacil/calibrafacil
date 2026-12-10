@@ -55,21 +55,18 @@ vi.mock("@calibra-facil/auth/client", () => ({
 // runner running every package's tests at once, which is what repeatedly pushed
 // this file past the 5 s test timeout. A stand-in that renders the items inline
 // keeps what is under test: choosing an item runs the switcher's handler.
-vi.mock("@calibra-facil/ui/dropdown-menu", () => {
+vi.mock("@calibra-facil/ui/menu", () => {
   type Props = { children?: ReactNode; render?: ReactElement };
   const Passthrough = ({ children }: Props) => <>{children}</>;
   return {
-    DropdownMenu: Passthrough,
-    DropdownMenuContent: Passthrough,
-    DropdownMenuGroup: Passthrough,
-    DropdownMenuLabel: Passthrough,
-    DropdownMenuSeparator: () => null,
-    DropdownMenuShortcut: ({ children }: Props) => <span>{children}</span>,
-    DropdownMenuTrigger: ({ render }: Props) => render ?? null,
-    DropdownMenuItem: ({
-      children,
-      onClick,
-    }: Props & { onClick?: () => void }) => (
+    Menu: Passthrough,
+    MenuPopup: Passthrough,
+    MenuGroup: Passthrough,
+    MenuGroupLabel: Passthrough,
+    MenuSeparator: () => null,
+    MenuShortcut: ({ children }: Props) => <span>{children}</span>,
+    MenuTrigger: ({ render }: Props) => render ?? null,
+    MenuItem: ({ children, onClick }: Props & { onClick?: () => void }) => (
       <button type="button" data-menu-item onClick={onClick}>
         {children}
       </button>

@@ -1,14 +1,21 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { SERVICE_ORDER_EVENT_TYPES } from '@calibra-facil/shared'
+import {
+  isServiceOrderFinalStatus,
+  SERVICE_ORDER_EVENT_TYPES,
+  SERVICE_ORDER_STATUSES,
+  type ServiceOrderStatus,
+} from '@calibra-facil/shared'
 import type {
   ServiceOrderFinancialStatus,
   ServiceOrderQuoteStatus,
 } from '@calibra-facil/shared'
+import { SERVICE_ORDER_MACHINE } from '@calibra-facil/schemas/machines'
 import type { ServiceOrderDetail } from './types'
 import {
   buildServiceOrderDetailFormKey,
   buildServiceOrderIntakeHtml,
+  buildServiceOrderNextStep,
   buildServiceOrderStageAffordances,
   buildServiceOrderTimelineItems,
   buildServiceOrderWorkflowStages,
@@ -16,9 +23,12 @@ import {
   communicationEventLabel,
   communicationStatusBadgeVariant,
   createEmptyQuoteItem,
+  currentWorkflowStage,
+  evaluationRevisionNeedsReason,
   financialStatusBadgeVariant,
   formatCentsForMoneyInput,
   getPublicUrl,
+  initialWorkflowTab,
   isServiceOrderLifecycleError,
   materialToQuoteItemPatch,
   quoteDraftItemFromApiItem,
@@ -28,6 +38,7 @@ import {
   serviceOrderActionErrorMessage,
   serviceOrderEventLabel,
   serviceOrderFinancialStatusSummary,
+  stageStateLabel,
   toApiItems,
 } from './detail-model'
 
@@ -71,7 +82,7 @@ describe('service order communications (#343)', () => {
       expect(COMMUNICATION_STATUS_LABELS[status]).toBeTruthy()
       expect(communicationStatusBadgeVariant(status)).toBeTruthy()
     }
-    expect(communicationStatusBadgeVariant('failed')).toBe('destructive')
+    expect(communicationStatusBadgeVariant('failed')).toBe('error')
     expect(communicationStatusBadgeVariant('sent')).toBe('default')
   })
 })
@@ -494,7 +505,7 @@ describe('service order detail model', () => {
   })
 
   it('maps financial status to provider-neutral labels', () => {
-    expect(financialStatusBadgeVariant('OVERDUE')).toBe('destructive')
+    expect(financialStatusBadgeVariant('OVERDUE')).toBe('error')
     expect(financialStatusBadgeVariant('PAID')).toBe('default')
     expect(financialStatusBadgeVariant('STATUS_UNAVAILABLE')).toBe('outline')
 
@@ -630,7 +641,7 @@ describe('service order detail model', () => {
 
 type StagesInput = Pick<
   ServiceOrderDetail,
-  'evaluations' | 'quotes' | 'execution' | 'deliveredAt'
+  'evaluations' | 'quotes' | 'execution' | 'deliveredAt' | 'status'
 >
 
 function stagesInput(overrides: Partial<StagesInput> = {}): StagesInput {
@@ -639,6 +650,7 @@ function stagesInput(overrides: Partial<StagesInput> = {}): StagesInput {
     quotes: [],
     execution: null,
     deliveredAt: null,
+    status: 'opened',
     ...overrides,
   }
 }
@@ -703,6 +715,7 @@ describe('service order workflow stages', () => {
       stagesInput({
         evaluations: [evaluation()],
         quotes: [quote({ status: 'sent', version: 2 })],
+        status: 'awaiting_quote_approval',
       }),
     )
 
@@ -718,6 +731,7 @@ describe('service order workflow stages', () => {
         evaluations: [evaluation()],
         quotes: [quote({ status: 'approved', version: 3 })],
         execution: runningExecution('2026-05-21T15:00:00.000Z'),
+        status: 'ready_for_pickup',
       }),
     )
 
@@ -736,6 +750,7 @@ describe('service order workflow stages', () => {
         quotes: [quote({ status: 'approved' })],
         execution: runningExecution('2026-05-21T15:00:00.000Z'),
         deliveredAt: '2026-05-22T12:00:00.000Z',
+        status: 'delivered',
       }),
     )
 
@@ -748,10 +763,96 @@ describe('service order workflow stages', () => {
         evaluations: [evaluation()],
         quotes: [quote({ status: 'approved' })],
         execution: runningExecution(null),
+        status: 'repair_in_progress',
       }),
     )
 
     expect(stages[2]).toMatchObject({ state: 'current', hint: 'Em andamento' })
+  })
+
+  it('reads the quote of an order that needed none as skipped, not current', () => {
+    // The evaluation sent the order to the shelf: no quote exists and none is
+    // asked for, so the stepper must not stop on it.
+    const stages = buildServiceOrderWorkflowStages(
+      stagesInput({
+        evaluations: [evaluation()],
+        status: 'ready_for_pickup',
+      }),
+    )
+
+    expect(stages.map((stage) => stage.state)).toEqual([
+      'done',
+      'skipped',
+      'skipped',
+      'current',
+    ])
+    expect(stages[1].hint).toBe('Não necessário')
+    expect(stages[2].hint).toBe('Não necessário')
+    expect(stages.filter((stage) => stage.current)).toHaveLength(1)
+  })
+
+  it('reads the execution of an order past the bench without one as skipped', () => {
+    const evaluated = { evaluations: [evaluation()] }
+    const rows: Array<{
+      status: ServiceOrderStatus
+      records: Partial<StagesInput>
+      skipped: boolean
+    }> = [
+      // No repair on the way to the calibration, the final review or the shelf.
+      { status: 'awaiting_calibration', records: evaluated, skipped: true },
+      { status: 'calibration_in_progress', records: evaluated, skipped: true },
+      { status: 'awaiting_final_review', records: evaluated, skipped: true },
+      { status: 'ready_for_pickup', records: evaluated, skipped: true },
+      {
+        status: 'delivered',
+        records: { ...evaluated, deliveredAt: '2026-05-22T12:00:00.000Z' },
+        skipped: true,
+      },
+      { status: 'closed', records: evaluated, skipped: true },
+      // Still on its way to the bench, or repaired: not skipped.
+      { status: 'under_evaluation', records: evaluated, skipped: false },
+      {
+        status: 'quote_approved',
+        records: { ...evaluated, quotes: [quote({ status: 'approved' })] },
+        skipped: false,
+      },
+      {
+        status: 'repair_in_progress',
+        records: { ...evaluated, execution: runningExecution(null) },
+        skipped: false,
+      },
+      {
+        status: 'awaiting_calibration',
+        records: {
+          ...evaluated,
+          execution: runningExecution('2026-05-21T15:00:00.000Z'),
+        },
+        skipped: false,
+      },
+      { status: 'canceled', records: evaluated, skipped: false },
+    ]
+
+    for (const { status, records, skipped } of rows) {
+      const order = stagesInput({ status, ...records })
+      const stage = buildServiceOrderWorkflowStages(order)[2]
+      const affordance = buildServiceOrderStageAffordances(order).execution
+
+      if (skipped) {
+        expect(stage, status).toMatchObject({
+          state: 'skipped',
+          current: false,
+          hint: 'Não necessário',
+        })
+        // A record, never "bloqueada": there is nothing to unlock.
+        expect(affordance, status).toBe('record')
+        expect(stageStateLabel(stage.state, affordance), status).toBe(
+          'não necessária',
+        )
+      } else {
+        expect(stage.state, status).not.toBe('skipped')
+        expect(stage.hint, status).not.toBe('Não necessário')
+      }
+    }
   })
 })
 
@@ -817,6 +918,37 @@ describe('service order stage affordances', () => {
       }),
     )
     expect(sent.evaluation).toBe('record-revisable')
+  })
+
+  it('closes the evaluation as a revisable record once the order is past the evaluation stages', () => {
+    // Saving never runs `evaluate`: a live form there would let a "Reparo"
+    // recommendation sit on an order that stays on its way to the calibration.
+    for (const status of SERVICE_ORDER_STATUSES) {
+      if (isServiceOrderFinalStatus(status)) continue
+      const affordance = buildServiceOrderStageAffordances(
+        base({ evaluations: [evaluation()], status }),
+      ).evaluation
+      expect(affordance, status).toBe(
+        SERVICE_ORDER_MACHINE.canTransition(status, 'evaluate')
+          ? 'editable'
+          : 'record-revisable',
+      )
+    }
+    expect(
+      buildServiceOrderStageAffordances(
+        base({ evaluations: [evaluation()], status: 'awaiting_calibration' }),
+      ).evaluation,
+    ).toBe('record-revisable')
+  })
+
+  it('asks for a revision reason only once a quote has left the lab', () => {
+    // Revisable without a quote sent (resting past the evaluation): the reason
+    // is optional, as the API accepts the update without one.
+    expect(evaluationRevisionNeedsReason({ quotes: [] })).toBe(false)
+    expect(evaluationRevisionNeedsReason({ quotes: [quote()] })).toBe(false)
+    expect(
+      evaluationRevisionNeedsReason({ quotes: [quote({ status: 'sent' })] }),
+    ).toBe(true)
   })
 
   it('turns a decided quote into a revisable record', () => {
@@ -906,6 +1038,363 @@ describe('service order stage affordances', () => {
         delivery: 'record',
       })
     }
+  })
+})
+
+describe('stage state for screen readers', () => {
+  it('names done, current and pending stages, and calls a locked one blocked', () => {
+    expect(stageStateLabel('done', 'record')).toBe('concluída')
+    expect(stageStateLabel('current', 'editable')).toBe('atual')
+    expect(stageStateLabel('pending', 'editable')).toBe('pendente')
+    expect(stageStateLabel('pending', 'locked')).toBe('bloqueada')
+    expect(stageStateLabel('current', 'locked')).toBe('bloqueada')
+  })
+})
+
+describe('service order next step', () => {
+  const evaluated = { evaluations: [evaluation()] }
+  const approvedQuote = { quotes: [quote({ status: 'approved' })] }
+  const finished = { execution: runningExecution('2026-05-21T15:00:00.000Z') }
+
+  // One row per status, with the records an order in that status really has.
+  const table: Array<{
+    status: ServiceOrderStatus
+    records: Partial<AffordanceInput>
+    tone: 'action' | 'waiting' | 'done'
+    stage: 'evaluation' | 'quote' | 'execution' | 'delivery' | null
+    title: RegExp
+  }> = [
+    {
+      status: 'opened',
+      records: {},
+      tone: 'action',
+      stage: 'evaluation',
+      title: /avaliação técnica/,
+    },
+    {
+      status: 'awaiting_tech_evaluation',
+      records: {},
+      tone: 'action',
+      stage: 'evaluation',
+      title: /avaliação técnica/,
+    },
+    {
+      status: 'warranty_return',
+      records: {},
+      tone: 'action',
+      stage: 'evaluation',
+      title: /avaliação técnica/,
+    },
+    {
+      status: 'under_evaluation',
+      records: {},
+      tone: 'action',
+      stage: 'evaluation',
+      title: /avaliação técnica/,
+    },
+    {
+      status: 'under_evaluation',
+      records: evaluated,
+      tone: 'action',
+      stage: 'quote',
+      title: /Montar o orçamento/,
+    },
+    {
+      status: 'under_evaluation',
+      records: { ...evaluated, quotes: [quote({ version: 2 })] },
+      tone: 'action',
+      stage: 'quote',
+      title: /Emitir o orçamento v2/,
+    },
+    {
+      status: 'awaiting_quote_approval',
+      records: { ...evaluated, quotes: [quote({ status: 'sent' })] },
+      tone: 'waiting',
+      stage: 'quote',
+      title: /Aguardando o cliente/,
+    },
+    {
+      status: 'quote_approved',
+      records: { ...evaluated, ...approvedQuote },
+      tone: 'action',
+      stage: 'execution',
+      title: /Iniciar a execução/,
+    },
+    {
+      status: 'quote_rejected',
+      records: { ...evaluated, quotes: [quote({ status: 'rejected' })] },
+      tone: 'action',
+      stage: 'quote',
+      title: /recusou/,
+    },
+    {
+      status: 'repair_in_progress',
+      records: {
+        ...evaluated,
+        ...approvedQuote,
+        execution: runningExecution(null),
+      },
+      tone: 'action',
+      stage: 'execution',
+      title: /Finalizar a execução/,
+    },
+    {
+      status: 'awaiting_calibration',
+      records: { ...evaluated, ...approvedQuote, ...finished },
+      tone: 'waiting',
+      stage: null,
+      title: /calibração/,
+    },
+    {
+      status: 'calibration_in_progress',
+      records: { ...evaluated, ...approvedQuote, ...finished },
+      tone: 'waiting',
+      stage: null,
+      title: /Calibração em andamento/,
+    },
+    {
+      status: 'awaiting_final_review',
+      records: { ...evaluated, ...approvedQuote, ...finished },
+      tone: 'waiting',
+      stage: null,
+      title: /revisão final/,
+    },
+    {
+      // An evaluation that needs no quote: no quote exists, and none is asked for.
+      status: 'ready_for_pickup',
+      records: evaluated,
+      tone: 'action',
+      stage: 'delivery',
+      title: /Registrar a entrega/,
+    },
+    {
+      status: 'delivered',
+      records: {
+        ...evaluated,
+        ...approvedQuote,
+        ...finished,
+        deliveredAt: '2026-05-22T12:00:00.000Z',
+      },
+      tone: 'done',
+      stage: null,
+      title: /Entrega registrada/,
+    },
+    {
+      status: 'closed',
+      records: { ...evaluated, ...approvedQuote, ...finished },
+      tone: 'done',
+      stage: null,
+      title: /encerrada/,
+    },
+    {
+      status: 'canceled',
+      records: evaluated,
+      tone: 'done',
+      stage: null,
+      title: /cancelada/,
+    },
+  ]
+
+  it.each(table)(
+    '$status ($title): $tone → $stage',
+    ({ status, records, tone, stage, title }) => {
+      const step = buildServiceOrderNextStep(base({ status, ...records }))
+      expect(step).toMatchObject({ tone, stage })
+      expect(step.title).toMatch(title)
+      // An action label exists exactly when there is a stage to open.
+      expect(step.actionLabel === null).toBe(step.stage === null)
+    },
+  )
+
+  it('covers every status', () => {
+    expect(new Set(table.map((row) => row.status))).toEqual(
+      new Set(SERVICE_ORDER_STATUSES),
+    )
+  })
+
+  it('never points at a stage the stepper shows as locked', () => {
+    const recordSets: Array<Partial<AffordanceInput>> = [
+      {},
+      evaluated,
+      { ...evaluated, quotes: [quote()] },
+      { ...evaluated, quotes: [quote({ status: 'sent' })] },
+      { ...evaluated, ...approvedQuote },
+      { ...evaluated, ...approvedQuote, execution: runningExecution(null) },
+      { ...evaluated, ...approvedQuote, ...finished },
+      {
+        ...evaluated,
+        ...approvedQuote,
+        ...finished,
+        deliveredAt: '2026-05-22T12:00:00.000Z',
+      },
+    ]
+    for (const status of SERVICE_ORDER_STATUSES) {
+      for (const records of recordSets) {
+        const order = base({ status, ...records })
+        const affordances = buildServiceOrderStageAffordances(order)
+        const { stage } = buildServiceOrderNextStep(order)
+        if (stage) expect(affordances[stage]).not.toBe('locked')
+        expect(affordances[initialWorkflowTab(order)]).not.toBe('locked')
+      }
+    }
+  })
+
+  it('drops the action instead of opening a locked stage', () => {
+    // Delivery is locked until the order is ready for pickup.
+    const step = buildServiceOrderNextStep(
+      base({
+        status: 'awaiting_final_review',
+        ...evaluated,
+        ...approvedQuote,
+        ...finished,
+      }),
+    )
+    expect(step.stage).toBeNull()
+    expect(step.actionLabel).toBeNull()
+  })
+
+  it('opens on the next-step stage, or on the last stage done when it has none', () => {
+    expect(
+      initialWorkflowTab(base({ status: 'ready_for_pickup', ...evaluated })),
+    ).toBe('delivery')
+    expect(
+      initialWorkflowTab(
+        base({
+          status: 'awaiting_calibration',
+          ...evaluated,
+          ...approvedQuote,
+          ...finished,
+        }),
+      ),
+    ).toBe('execution')
+    expect(initialWorkflowTab(base({ status: 'canceled' }))).toBe('evaluation')
+  })
+})
+
+describe('the stepper follows the next step', () => {
+  const evaluated = { evaluations: [evaluation()] }
+  const approved = { quotes: [quote({ status: 'approved' })] }
+  const finished = { execution: runningExecution('2026-05-21T15:00:00.000Z') }
+  // The records an order in each status plausibly carries, including the ones
+  // that skip the quote (evaluation → bench / shelf) and the ones that did not.
+  const recordSets: Array<Partial<AffordanceInput>> = [
+    {},
+    evaluated,
+    { ...evaluated, quotes: [quote()] },
+    { ...evaluated, quotes: [quote({ status: 'sent' })] },
+    { ...evaluated, quotes: [quote({ status: 'rejected' })] },
+    { ...evaluated, ...approved },
+    { ...evaluated, ...approved, execution: runningExecution(null) },
+    { ...evaluated, ...approved, ...finished },
+    { ...evaluated, ...finished },
+    {
+      ...evaluated,
+      ...approved,
+      ...finished,
+      deliveredAt: '2026-05-22T12:00:00.000Z',
+    },
+  ]
+
+  it('marks exactly one stage as current, and never a skipped or unreachable one', () => {
+    for (const status of SERVICE_ORDER_STATUSES) {
+      for (const records of recordSets) {
+        const order = base({ status, ...records })
+        const stages = buildServiceOrderWorkflowStages(order)
+        const affordances = buildServiceOrderStageAffordances(order)
+        const current = stages.filter((stage) => stage.current)
+        expect(current, status).toHaveLength(1)
+        expect(current[0].state, status).not.toBe('skipped')
+        expect(affordances[current[0].value], status).not.toBe('locked')
+
+        // Nothing but the current stage is ever filled.
+        for (const candidate of stages) {
+          if (candidate.state === 'current') {
+            expect(candidate.value, status).toBe(current[0].value)
+          }
+        }
+      }
+    }
+  })
+
+  it('rests on the last stage done when the next step names none', () => {
+    const order = base({
+      status: 'awaiting_calibration',
+      ...evaluated,
+      ...approved,
+      ...finished,
+    })
+    expect(buildServiceOrderNextStep(order).stage).toBeNull()
+    expect(currentWorkflowStage(order)).toBe('execution')
+    const stages = buildServiceOrderWorkflowStages(order)
+    // Resting is where the order stands, not work left to do: stays "done".
+    expect(stages[2]).toMatchObject({ state: 'done', current: true })
+  })
+
+  it('never offers the quote for editing where sending would rewind the order', () => {
+    // Where sending a quote moves the order (the machine's send_quote rows)...
+    const sendQuoteMoves = SERVICE_ORDER_STATUSES.filter((status) =>
+      SERVICE_ORDER_MACHINE.targetsOf(status, 'send_quote').some(
+        (target) => target !== status,
+      ),
+    )
+    // ...minus the stages at or before the customer's decision, where that move
+    // is the forward step: the evaluation stages, the wait for the answer, and
+    // the statuses the answer itself lands on.
+    const decided = new Set<ServiceOrderStatus>(
+      SERVICE_ORDER_STATUSES.flatMap((status) => [
+        ...SERVICE_ORDER_MACHINE.targetsOf(status, 'approve_quote'),
+        ...SERVICE_ORDER_MACHINE.targetsOf(status, 'reject_quote'),
+      ]),
+    )
+    const rewinding = sendQuoteMoves.filter(
+      (status) =>
+        !SERVICE_ORDER_MACHINE.canTransition(status, 'evaluate') &&
+        !SERVICE_ORDER_MACHINE.canTransition(status, 'approve_quote') &&
+        !decided.has(status),
+    )
+    // The shelf and the delivery are the stages left: past the decision, yet
+    // send_quote would pull the order back to the customer.
+    expect(rewinding.length).toBeGreaterThan(0)
+
+    for (const status of rewinding) {
+      for (const records of recordSets) {
+        const affordance = buildServiceOrderStageAffordances(
+          base({ status, ...records }),
+        ).quote
+        expect(affordance, status).toBe('record')
+      }
+    }
+  })
+
+  it('makes the quote a record once the order is past the quote statuses without one', () => {
+    for (const status of [
+      'repair_in_progress',
+      'awaiting_calibration',
+      'calibration_in_progress',
+      'awaiting_final_review',
+      'ready_for_pickup',
+      'delivered',
+    ] as const) {
+      expect(
+        buildServiceOrderStageAffordances(base({ status, ...evaluated })).quote,
+        status,
+      ).toBe('record')
+    }
+    // A mid-job re-quote on the bench stays possible when a quote exists.
+    expect(
+      buildServiceOrderStageAffordances(
+        base({
+          status: 'awaiting_calibration',
+          ...evaluated,
+          ...approved,
+          ...finished,
+        }),
+      ).quote,
+    ).toBe('record-revisable')
+  })
+
+  it('names a skipped stage for a screen reader', () => {
+    expect(stageStateLabel('skipped', 'record')).toBe('não necessária')
   })
 })
 

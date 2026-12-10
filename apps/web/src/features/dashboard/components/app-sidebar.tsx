@@ -2,28 +2,36 @@ import { useIsLabManager } from '@/hooks/use-current-role'
 import { useFinanceModuleAvailable } from '@/hooks/use-finance-access'
 import {
   Analytics01Icon,
-  AlertCircleIcon,
+  ArrowUpRight01Icon,
   Book02Icon,
   BoxIcon,
   Building02Icon,
   ClipboardIcon,
   CreditCardIcon,
-  Location01Icon,
   File02Icon,
-  RepairIcon,
-  Files01Icon,
   Wallet03Icon,
   Home01Icon,
-  Notebook01Icon,
   RulerIcon,
   Settings05Icon,
-  TaskAdd02Icon,
-  DocumentValidationIcon,
+  CatalogueIcon,
   UserGroupIcon,
   UserIcon,
-  Wrench01Icon,
 } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import {
+  CalibrationIcon,
+  CalibrationMethodIcon,
+  CalibrationRequestIcon,
+  ControlChartIcon,
+  CorrectiveActionIcon,
+  MeasuringInstrumentIcon,
+  NonconformityIcon,
+  OnSiteVisitIcon,
+  ProficiencyTestIcon,
+  QualityAssuranceIcon,
+  ReferenceStandardIcon,
+  ServiceOrderIcon,
+} from '@calibra-facil/ui/metrology-icons'
 import { Link } from '@tanstack/react-router'
 
 import {
@@ -34,16 +42,13 @@ import {
   type DashboardNavItem,
 } from '@/app/router/route-meta'
 import { OrganizationSwitcher } from './organization-switcher'
-import { NavMain } from './nav-main'
-import { NavUser } from './nav-user'
-import { SidebarSearch } from './sidebar-search'
+import { NavMain, type NavMainItem } from './nav-main'
+import { useNavCounts, type NavCount } from './nav-counts'
 
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -51,41 +56,55 @@ import {
   SidebarRail,
 } from '@calibra-facil/ui/sidebar'
 
+// Generic concepts come from Hugeicons; the laboratory's own (the calibration
+// flow, instruments, standards, the quality system) from the metrology set.
 const dashboardIconMap = {
   analytics: Analytics01Icon,
-  assets: Wrench01Icon,
+  assets: MeasuringInstrumentIcon,
   building: Building02Icon,
+  capa: CorrectiveActionIcon,
   clipboard: ClipboardIcon,
+  controlChart: ControlChartIcon,
   creditCard: CreditCardIcon,
   customers: UserIcon,
   documentation: Book02Icon,
   file: File02Icon,
   home: Home01Icon,
-  jobs: RepairIcon,
+  jobs: CalibrationIcon,
   materials: BoxIcon,
-  methods: Notebook01Icon,
+  methods: CalibrationMethodIcon,
+  nonconformity: NonconformityIcon,
   personnel: UserGroupIcon,
-  quality: AlertCircleIcon,
-  requests: DocumentValidationIcon,
+  proficiency: ProficiencyTestIcon,
+  quality: QualityAssuranceIcon,
+  requests: CalibrationRequestIcon,
   ruler: RulerIcon,
-  services: TaskAdd02Icon,
-  serviceOrders: Files01Icon,
+  services: CatalogueIcon,
+  serviceOrders: ServiceOrderIcon,
   settings: Settings05Icon,
-  visits: Location01Icon,
+  standards: ReferenceStandardIcon,
+  visits: OnSiteVisitIcon,
   wallet: Wallet03Icon,
-} satisfies Record<DashboardIconId, typeof Home01Icon>
+} satisfies Record<DashboardIconId, IconSvgElement>
 
-function toNavMainItems(items: DashboardNavItem[]) {
+type NavCounts = Partial<Record<DashboardIconId, NavCount>>
+
+function toNavMainItems(
+  items: DashboardNavItem[],
+  counts: NavCounts,
+): NavMainItem[] {
   return items.map((item) => ({
     title: item.title,
     url: item.url,
     // What the guided tour points at (features/onboarding/interface-tour.ts).
     tourId: `nav-${item.icon}`,
     icon: <HugeiconsIcon icon={dashboardIconMap[item.icon]} />,
+    count: counts[item.icon],
     items: item.items?.map((subItem) => ({
       title: subItem.title,
       url: subItem.url,
       icon: <HugeiconsIcon icon={dashboardIconMap[subItem.icon]} />,
+      count: counts[subItem.icon],
     })),
   }))
 }
@@ -95,25 +114,29 @@ export function AppSidebar() {
   // Finance is a cloud-only module: listed whenever its calls can run.
   const financeAvailable = useFinanceModuleAvailable()
   const canAccessFinance = canAccessAdminOrOwner && financeAvailable
+  const counts = useNavCounts()
 
   const navAccess = { canAccessFinance, canAccessAdminOrOwner }
   const sections = dashboardNavSections
     .map((section) => ({
       label: section.label,
-      items: toNavMainItems(filterDashboardNavItems(section.items, navAccess)),
+      items: toNavMainItems(
+        filterDashboardNavItems(section.items, navAccess),
+        counts,
+      ),
     }))
     .filter((section) => section.items.length > 0)
   const secondaryItems = toNavMainItems(
     filterDashboardNavItems(dashboardSecondaryNavItems, navAccess),
+    counts,
   )
 
   return (
     <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="pb-1">
         <OrganizationSwitcher />
-        <SidebarSearch />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="gap-0">
         {sections.map((section) => (
           <NavMain
             key={section.label ?? 'home'}
@@ -121,39 +144,45 @@ export function AppSidebar() {
             label={section.label}
           />
         ))}
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {secondaryItems.map((item) => (
-                <SidebarMenuItem key={item.title} data-tour={item.tourId}>
-                  <SidebarMenuButton
-                    render={
-                      item.url.startsWith('http') ? (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        />
-                      ) : item.url.startsWith('#') ? (
-                        <a href={item.url} />
-                      ) : (
-                        <Link to={item.url} />
-                      )
-                    }
-                    size="sm"
-                  >
-                    {item.icon}
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarFooter>
-          <NavUser />
-        </SidebarFooter>
       </SidebarContent>
+      <SidebarFooter className="pt-1">
+        <SidebarMenu>
+          {secondaryItems.map((item) => (
+            <SidebarMenuItem key={item.title} data-tour={item.tourId}>
+              <SidebarMenuButton
+                tooltip={item.title}
+                className="text-sidebar-foreground [&>svg]:text-sidebar-foreground/80"
+                render={
+                  item.url.startsWith('http') ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  ) : item.url.startsWith('#') ? (
+                    <a href={item.url} />
+                  ) : (
+                    <Link to={item.url} />
+                  )
+                }
+              >
+                {item.icon}
+                <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                {item.url.startsWith('http') ? (
+                  <>
+                    <HugeiconsIcon
+                      icon={ArrowUpRight01Icon}
+                      aria-hidden
+                      className="size-3.5! opacity-80 group-data-[collapsible=icon]:hidden"
+                    />
+                    <span className="sr-only">(abre em nova aba)</span>
+                  </>
+                ) : null}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>

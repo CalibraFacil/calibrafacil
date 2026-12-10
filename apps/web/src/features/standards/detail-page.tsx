@@ -2,44 +2,66 @@ import { Link } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   AlertCircleIcon,
-  Calendar03Icon,
-  Clock01Icon,
   Edit02Icon,
   RefreshIcon,
-  RulerIcon,
-  Target02Icon,
 } from '@hugeicons/core-free-icons'
-import type { ReactNode } from 'react'
+import {
+  CalibrationIntervalIcon,
+  DriftIcon,
+  ExpandedUncertaintyIcon,
+  ReferenceStandardIcon,
+  TraceabilityChainIcon,
+} from '@calibra-facil/ui/metrology-icons'
 
 import {
   useStandardAuditLogData,
   useStandardDetailData,
+  useImpactedCertificatesData,
+  useStandardRecallData,
 } from '@/features/standards/queries'
-import { REFERENCE_STANDARD_STATUS } from '@calibra-facil/schemas/machines'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
   AuditTimeline,
   buildAuditTimelineEvents,
 } from '@/components/audit-timeline'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
 import {
-  ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@calibra-facil/ui/table'
 import { formatStandardDate } from '@/features/standards/dates'
 import { metrologyKindDefinition } from '@/features/standards/metrology-kinds'
 import { StandardCertificateDocumentPanel } from '@/features/standards/components/standard-certificate-document-panel'
+import {
+  StandardDueDate,
+  StandardStatusBadge,
+} from '@/features/standards/components/columns'
 import { StandardRecallPanel } from '@/features/standards/components/standard-recall-panel'
+import { useIsLabManager } from '@/hooks/use-current-role'
+import { useOperationAvailability } from '@/runtime/use-operation-availability'
+import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
+import { describeStandardValidity } from '@/features/standards/validity'
+import {
+  certifiedCoverageFactor,
+  certifiedUncertaintyRange,
+  formatCertifiedNumber,
+  formatCoverageFactor,
+  formatUncertaintyRange,
+} from '@/features/standards/uncertainty'
 import { StandardSpcPanel } from '@/features/spc/components/standard-spc-panel'
 
 interface CertifiedValue {
@@ -93,24 +115,28 @@ function formatDegreesOfFreedom(
   return point.degreesOfFreedom
 }
 
-function calibrationLabel(daysUntilExpiry: number, isExpired: boolean): string {
-  if (isExpired) return 'Vencido'
-  if (daysUntilExpiry <= 30) return `${daysUntilExpiry} dias restantes`
-  return 'Válido'
-}
-
-function calibrationTone(
-  daysUntilExpiry: number,
-  isExpired: boolean,
-): SignalTone {
-  if (isExpired) return 'critical'
-  if (daysUntilExpiry <= 30) return 'warning'
-  return 'ok'
-}
-
 export function StandardDetailPage({ id }: { id: string }) {
   const { data: standard, isLoading, error } = useStandardDetailData(id)
   const { data: auditLogData } = useStandardAuditLogData(id)
+  // Shared with the recall panel (same query key): tells whether a recall send
+  // is still waiting for approval, which then owns the page's one filled button.
+  const recallQuery = useStandardRecallData(id)
+  const isLabManager = useIsLabManager()
+  const recallImpactAvailability = useOperationAvailability(
+    'standards',
+    'getImpactedCertificates',
+  )
+  const recallSendAvailability = useOperationAvailability(
+    'standards',
+    'sendRecall',
+  )
+  // Same key as the recall panel's first load (no period chosen): shared cache.
+  const impactedQuery = useImpactedCertificatesData(id, {
+    enabled:
+      recallQuery.data?.data?.status !== undefined &&
+      recallQuery.data.data.status !== 'SENT' &&
+      recallImpactAvailability.available,
+  })
 
   if (isLoading) {
     return <StandardDetailSkeleton />
@@ -118,19 +144,37 @@ export function StandardDetailPage({ id }: { id: string }) {
 
   if (error || !standard) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          {error
-            ? `Erro ao carregar padrão: ${error.message}`
-            : 'Padrão de referência não encontrado.'}
-        </p>
-      </Panel>
+      <PageContainer>
+        <Alert variant="error">
+          <HugeiconsIcon icon={AlertCircleIcon} />
+          <AlertTitle>
+            {error
+              ? 'Não foi possível carregar o padrão'
+              : 'Padrão não encontrado'}
+          </AlertTitle>
+          <AlertDescription>
+            <p>
+              {error
+                ? error.message
+                : 'Ele pode ter sido removido ou o endereço está incorreto.'}
+            </p>
+            <div>
+              <Button
+                variant="outline"
+                size="sm"
+                render={<Link to="/dashboard/standards" />}
+              >
+                Voltar para os padrões
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      </PageContainer>
     )
   }
 
   const kindLabel = metrologyKindDefinition(standard.kind).label
-  const calTone = calibrationTone(standard.daysUntilExpiry, standard.isExpired)
-  const calLabel = calibrationLabel(
+  const validity = describeStandardValidity(
     standard.daysUntilExpiry,
     standard.isExpired,
   )
@@ -155,246 +199,307 @@ export function StandardDetailPage({ id }: { id: string }) {
       cv.buoyancy != null ||
       cv.coverageFactor != null,
   )
+  const distributionLabel =
+    standard.distribution === 'normal' ? 'Normal' : 'Retangular'
   const uncertaintyUnit = standard.uncertaintyUnit
     ? ` ${standard.uncertaintyUnit}`
     : ''
+  // The U tile shows an uncertainty, never the coverage factor: a single
+  // standard has one U; a multi-value or channel standard has a span, one U per
+  // nominal value or channel (k goes in the hint).
+  const uncertaintyEntries = [
+    ...certificateValues,
+    ...channels.flatMap((channel) => [channel, ...(channel.points ?? [])]),
+  ]
+  const uncertaintyRange = certifiedUncertaintyRange(uncertaintyEntries)
+  // A k the certified values carry themselves wins over the standard-level one.
+  const certifiedK = certifiedCoverageFactor(uncertaintyEntries)
+  const coverageHint =
+    certifiedK.kind === 'none'
+      ? `k = ${formatCertifiedNumber(standard.coverageFactor)}`
+      : formatCoverageFactor(certifiedK)
+  const perUnit = hasChannels ? 'por ponto' : 'por valor nominal'
+  const singleHint = `${coverageHint} · distribuição ${distributionLabel.toLowerCase()}`
+  const uncertaintyTile =
+    uncertaintyRange.kind === 'range'
+      ? {
+          value: formatUncertaintyRange(uncertaintyRange),
+          hint: `${perUnit} · ${coverageHint}`,
+        }
+      : uncertaintyRange.kind === 'mixed-units'
+        ? {
+            value: 'Varia por canal',
+            hint: `unidades diferentes · ${coverageHint}`,
+          }
+        : standard.uncertainty != null
+          ? {
+              value: `±${formatCertifiedNumber(standard.uncertainty)}${uncertaintyUnit}`,
+              hint: singleHint,
+            }
+          : { value: '—', hint: singleHint }
   const referenceValue = hasChannels
     ? String(channels.length)
     : hasCertifiedValues
       ? String(certificateValues.length)
-      : `${standard.referenceValue ?? '—'}${uncertaintyUnit}`
+      : `${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`
   const referenceHint = hasChannels
-    ? 'canais'
+    ? 'canais metrológicos'
     : hasCertifiedValues
       ? 'valores certificados'
-      : 'referência'
+      : 'valor de referência'
   const auditEvents = auditLogData?.data?.length
     ? buildAuditTimelineEvents(auditLogData.data)
     : []
+  const mra = standard.calibrationProviderMraRecognized
+  const isOutOfTolerance = standard.status === 'OUT_OF_TOLERANCE'
+  // The recall panel's "Aprovar e enviar" is the page's filled action only
+  // when this user can actually press it: a manager, the commands available,
+  // the recall not sent yet and at least one certificate left to notify.
+  // Otherwise "Renovar certificado" stays the primary.
+  const recallSendPending =
+    isOutOfTolerance &&
+    isLabManager &&
+    recallSendAvailability.available &&
+    recallImpactAvailability.available &&
+    recallQuery.isSuccess &&
+    recallQuery.data?.data?.status !== 'SENT' &&
+    !impactedQuery.isError &&
+    (impactedQuery.data === undefined ||
+      impactedQuery.data.data.some((row) => !row.alreadyNotified))
 
   return (
-    <div className="space-y-6">
-      {/* Identity + calibration-health hero */}
-      <Panel className="relative overflow-hidden">
-        <BlueprintOverlay />
-        <div className="relative flex flex-col gap-5 p-5 sm:p-6">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-balance text-2xl font-semibold tracking-tight">
-                  {standard.name}
-                </h1>
-                <StatusBadge
-                  tone={REFERENCE_STANDARD_STATUS.tone(standard.status)}
-                >
-                  {REFERENCE_STANDARD_STATUS.label(standard.status)}
-                </StatusBadge>
-                <Badge variant="outline">{kindLabel}</Badge>
-              </div>
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                {standard.type ? (
-                  <>
-                    <span>{standard.type}</span>
-                    <span aria-hidden className="text-foreground/20">
-                      ·
-                    </span>
-                  </>
-                ) : null}
-                <span className="font-mono tabular-nums">
-                  SN {standard.serialNumber}
-                </span>
-              </p>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                render={
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Padrões de referência',
+          render: <Link to="/dashboard/standards" />,
+        }}
+        title={standard.name}
+        titleAdornment={<StandardStatusBadge status={standard.status} />}
+        meta={[
+          { icon: ReferenceStandardIcon, label: kindLabel },
+          ...(standard.type ? [{ label: standard.type }] : []),
+          {
+            label: (
+              <span className="font-mono">SN {standard.serialNumber}</span>
+            ),
+          },
+          // Validity lives in the summary tile and the certificate rail; the
+          // header repeats it only when it needs attention.
+          ...(validity.needsAttention
+            ? [
+                {
+                  icon: CalibrationIntervalIcon,
+                  label: validity.label,
+                  tone: validity.tone,
+                },
+              ]
+            : []),
+        ]}
+        actions={[
+          isOutOfTolerance
+            ? {
+                label: 'Editar',
+                icon: Edit02Icon,
+                render: (
+                  <Link to="/dashboard/standards/$id/edit" params={{ id }} />
+                ),
+              }
+            : {
+                label: 'Renovar certificado',
+                icon: RefreshIcon,
+                render: (
                   <Link
                     to="/dashboard/standards/$id/edit"
                     params={{ id }}
                     search={{ renew: true }}
                   />
-                }
-                className={ACTION_BUTTON_CLASS}
-              >
-                <HugeiconsIcon icon={RefreshIcon} className="mr-2 size-4" />
-                Renovar
-              </Button>
-              <Button
-                render={
-                  <Link to="/dashboard/standards/$id/edit" params={{ id }} />
-                }
-                className={ACTION_BUTTON_CLASS}
-              >
-                <HugeiconsIcon icon={Edit02Icon} className="mr-2 size-4" />
-                Editar
-              </Button>
-            </div>
-          </div>
+                ),
+              },
+        ]}
+        primaryAction={
+          isOutOfTolerance ? (
+            // Out of tolerance, renewing the certificate is the way back to use
+            // and the page's one filled button — unless a recall send still
+            // waits for approval below, which is the more urgent decision.
+            <Button
+              variant={recallSendPending ? 'outline' : 'default'}
+              render={
+                <Link
+                  to="/dashboard/standards/$id/edit"
+                  params={{ id }}
+                  search={{ renew: true }}
+                />
+              }
+            >
+              <HugeiconsIcon icon={RefreshIcon} />
+              Renovar certificado
+            </Button>
+          ) : (
+            <Button
+              render={
+                <Link to="/dashboard/standards/$id/edit" params={{ id }} />
+              }
+            >
+              <HugeiconsIcon icon={Edit02Icon} />
+              Editar
+            </Button>
+          )
+        }
+      />
 
-          <StaggerGroup className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-            <StaggerItem>
-              <SignalTile
-                icon={Calendar03Icon}
-                label="Próxima calibração"
-                value={formatStandardDate(standard.nextCalibrationDate)}
-                hint={calLabel}
-                tone={calTone}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={Clock01Icon}
-                label="Validade restante"
-                value={String(Math.abs(standard.daysUntilExpiry))}
-                hint={standard.isExpired ? 'dias vencido' : 'dias'}
-                tone={calTone}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={Target02Icon}
-                label="Incerteza"
-                value={
-                  standard.uncertainty != null
-                    ? `±${standard.uncertainty}${uncertaintyUnit}`
-                    : `k=${standard.coverageFactor}`
-                }
-                hint={
-                  standard.distribution === 'normal' ? 'normal' : 'retangular'
-                }
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={RulerIcon}
-                label="Metrologia"
-                value={referenceValue}
-                hint={referenceHint}
-                tone="neutral"
-              />
-            </StaggerItem>
-          </StaggerGroup>
-        </div>
-      </Panel>
+      <StatStrip columns={3} aria-label="Resumo do padrão">
+        <SignalTile
+          icon={CalibrationIntervalIcon}
+          label="Próxima calibração"
+          value={formatStandardDate(standard.nextCalibrationDate)}
+          hint={validity.label}
+          tone={validity.needsAttention ? validity.tone : 'neutral'}
+        />
+        <SignalTile
+          icon={ExpandedUncertaintyIcon}
+          label="Incerteza (U)"
+          value={uncertaintyTile.value}
+          hint={uncertaintyTile.hint}
+        />
+        <SignalTile
+          icon={ReferenceStandardIcon}
+          label="Metrologia"
+          value={referenceValue}
+          hint={referenceHint}
+        />
+      </StatStrip>
 
-      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-6">
-          <Panel className="p-4 sm:p-5">
-            <PanelHeader
-              title="Dados do padrão"
-              description="Informações usadas para reconhecer o padrão no laboratório e nos certificados."
-            />
-            <BlueprintGrid className="mt-4 sm:grid-cols-2 lg:grid-cols-3">
-              <BlueprintField label="Nome">{standard.name}</BlueprintField>
-              <BlueprintField label="Grandeza">{kindLabel}</BlueprintField>
-              <BlueprintField label="Tipo">
-                {standard.type || '—'}
-              </BlueprintField>
-              <BlueprintField label="Número de série" mono>
-                {standard.serialNumber}
-              </BlueprintField>
-              <BlueprintField label="Fabricante">
-                {standard.manufacturer || '—'}
-              </BlueprintField>
-              <BlueprintField label="Modelo">
-                {standard.model || '—'}
-              </BlueprintField>
-            </BlueprintGrid>
-          </Panel>
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <StandardRecallPanel id={id} standardStatus={standard.status} />
 
           <Panel className="p-4 sm:p-5">
             <PanelHeader
-              title="Dados metrológicos"
-              description="Valores certificados, incerteza e parâmetros usados nos cálculos."
+              title="Valores certificados"
+              description="Valores, incerteza e parâmetros do certificado de calibração, usados nos cálculos de cada calibração."
             />
             <div className="mt-4 space-y-6">
               {hasChannels ? <ChannelsTable channels={channels} /> : null}
 
               {hasCertifiedValues ? (
                 <CertifiedValuesTable
-                  title="Valores do certificado"
+                  title={hasChannels ? 'Valores do certificado' : undefined}
                   values={certificateValues}
                   showAdvanced={hasAdvancedCertifiedValues}
                 />
-              ) : (
-                <BlueprintGrid className="sm:grid-cols-3">
-                  <BlueprintField label="Valor de referência" mono>
-                    {`${standard.referenceValue ?? '—'}${uncertaintyUnit}`}
-                  </BlueprintField>
-                  <BlueprintField label="Incerteza (U)" mono>
+              ) : !hasChannels ? (
+                <DetailsList>
+                  <DetailsItem label="Valor de referência" mono>
+                    {`${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`}
+                  </DetailsItem>
+                  <DetailsItem label="Incerteza (U)" mono>
                     {standard.uncertainty != null
-                      ? `±${standard.uncertainty}${uncertaintyUnit}`
-                      : '—'}
-                  </BlueprintField>
-                  <BlueprintField label="Fator de cobertura (k)" mono>
-                    {standard.coverageFactor}
-                  </BlueprintField>
-                </BlueprintGrid>
-              )}
-
-              <BlueprintGrid className="sm:grid-cols-3">
-                <BlueprintField label="Fator de cobertura (k)" mono>
-                  {standard.coverageFactor}
-                </BlueprintField>
-                <BlueprintField label="Distribuição">
-                  {standard.distribution === 'normal' ? 'Normal' : 'Retangular'}
-                </BlueprintField>
-                <BlueprintField label="Drift" mono>
-                  {standard.drift != null ? standard.drift : '—'}
-                </BlueprintField>
-              </BlueprintGrid>
+                      ? `±${formatCertifiedNumber(standard.uncertainty)}${uncertaintyUnit}`
+                      : null}
+                  </DetailsItem>
+                  <DetailsItem label="Fator de abrangência (k)" mono>
+                    {formatCertifiedNumber(standard.coverageFactor, '')}
+                  </DetailsItem>
+                </DetailsList>
+              ) : null}
             </div>
           </Panel>
 
           <StandardSpcPanel standardId={id} />
-
-          <StandardRecallPanel id={id} standardStatus={standard.status} />
         </div>
 
-        <aside className="min-w-0 space-y-6">
-          <Panel className="p-4 sm:p-5">
-            <PanelHeader title="Certificado" />
-            <div className="mt-4 space-y-4">
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection
+            title="Detalhes"
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                render={
+                  <Link to="/dashboard/standards/$id/edit" params={{ id }} />
+                }
+              >
+                Editar
+              </Button>
+            }
+          >
+            <DetailsList>
+              <DetailsItem label="Grandeza" icon={ReferenceStandardIcon}>
+                {kindLabel}
+              </DetailsItem>
+              <DetailsItem label="Tipo">{standard.type}</DetailsItem>
+              <DetailsItem label="Nº de série" mono>
+                {standard.serialNumber}
+              </DetailsItem>
+              <DetailsItem label="Fabricante">
+                {standard.manufacturer}
+              </DetailsItem>
+              <DetailsItem label="Modelo">{standard.model}</DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Certificado">
+            <div className="flex flex-col gap-3">
               <StandardCertificateDocumentPanel standard={standard} />
-              <BlueprintGrid>
-                <BlueprintField label="Número do certificado" mono>
+              <DetailsList>
+                <DetailsItem label="Número" mono>
                   {standard.certificateNumber}
-                </BlueprintField>
-                <BlueprintField label="Calibrado por">
-                  {standard.calibratedBy || '—'}
-                </BlueprintField>
-                <BlueprintField label="Data de calibração" mono>
+                </DetailsItem>
+                <DetailsItem label="Calibrado em" mono>
                   {formatStandardDate(standard.calibrationDate)}
-                </BlueprintField>
-                <BlueprintField label="Próxima calibração" mono>
-                  <span className="inline-flex items-center gap-2">
-                    {formatStandardDate(standard.nextCalibrationDate)}
-                    {standard.isExpired ? (
-                      <HugeiconsIcon
-                        icon={AlertCircleIcon}
-                        className="size-4 text-destructive"
-                      />
-                    ) : null}
-                  </span>
-                </BlueprintField>
-              </BlueprintGrid>
+                </DetailsItem>
+                <DetailsItem
+                  label="Vence em"
+                  icon={CalibrationIntervalIcon}
+                  className="items-start"
+                >
+                  <StandardDueDate standard={standard} />
+                </DetailsItem>
+              </DetailsList>
             </div>
-          </Panel>
+          </DetailsSection>
+
+          <DetailsSection title="Rastreabilidade">
+            <DetailsList>
+              <DetailsItem label="Calibrado por" icon={TraceabilityChainIcon}>
+                {standard.calibratedBy}
+              </DetailsItem>
+              <DetailsItem label="Acreditação" mono>
+                {standard.calibrationProviderAccreditationNumber}
+              </DetailsItem>
+              <DetailsItem label="Reconhecimento MRA">
+                {mra === undefined ? null : mra ? 'Reconhecido' : 'Não'}
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Incerteza e deriva">
+            <DetailsList>
+              <DetailsItem label="Fator de abrangência (k)" mono>
+                {formatCertifiedNumber(standard.coverageFactor, '')}
+              </DetailsItem>
+              <DetailsItem label="Distribuição">
+                {distributionLabel}
+              </DetailsItem>
+              <DetailsItem label="Deriva" icon={DriftIcon} mono>
+                {standard.drift != null
+                  ? formatCertifiedNumber(standard.drift)
+                  : null}
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
 
           {auditEvents.length > 0 ? (
-            <Panel className="p-4 sm:p-5">
-              <PanelHeader title="Histórico" />
-              <div className="mt-4">
+            <DetailsSection title="Histórico">
+              <div className="rounded-xl border bg-card p-3.5 shadow-xs/5">
                 <AuditTimeline events={auditEvents} showCard={false} />
               </div>
-            </Panel>
+            </DetailsSection>
           ) : null}
         </aside>
       </div>
-    </div>
+    </PageContainer>
   )
 }
 
@@ -402,109 +507,68 @@ function CertifiedValuesTable({
   title,
   values,
   showAdvanced,
-  profileTable = false,
 }: {
-  title: string
+  title?: string
   values: CertifiedValue[]
   showAdvanced: boolean
-  profileTable?: boolean
 }) {
-  if (values.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
-        Nenhum {profileTable ? 'perfil' : 'valor certificado'} cadastrado.
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-medium">{title}</h3>
-      <div className="overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-        <table className="w-full min-w-[44rem] text-sm">
-          <thead>
-            <tr className="border-b border-border/70 bg-muted/40">
-              <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                {profileTable ? 'Perfil' : 'Nominal'}
-              </th>
-              {profileTable && (
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                  Classe
-                </th>
-              )}
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Valor
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Incerteza (U)
-              </th>
-              <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                Unidade
-              </th>
-              {showAdvanced && (
+      {title ? <h3 className="font-medium text-sm">{title}</h3> : null}
+      <ValueTable
+        label={title ?? 'Valores certificados'}
+        scrollY={values.length > 12}
+        minWidth={showAdvanced ? 'min-w-[44rem]' : 'min-w-[28rem]'}
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nominal</TableHead>
+            <TableHead className="text-end">Valor</TableHead>
+            <TableHead className="text-end">Incerteza (U)</TableHead>
+            <TableHead>Unidade</TableHead>
+            {showAdvanced ? (
+              <>
+                <TableHead className="text-end">Erro máx.</TableHead>
+                <TableHead className="text-end">Deriva</TableHead>
+                <TableHead className="text-end">Empuxo</TableHead>
+                <TableHead className="text-end">k</TableHead>
+              </>
+            ) : null}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {values.map((cv, index) => (
+            <TableRow key={`${cv.nominal}-${index}`}>
+              <TableCell className="font-mono text-[0.8125rem] tabular-nums">
+                {cv.nominal}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(cv.value)}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                ±{formatCertifiedNumber(cv.uncertainty)}
+              </TableCell>
+              <TableCell className="text-muted-foreground">{cv.unit}</TableCell>
+              {showAdvanced ? (
                 <>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Erro máximo
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Deriva
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Empuxo
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    k
-                  </th>
+                  <TableCell className={NUMERIC_CELL}>
+                    {formatCertifiedNumber(cv.maxError)}
+                  </TableCell>
+                  <TableCell className={NUMERIC_CELL}>
+                    {formatCertifiedNumber(cv.drift)}
+                  </TableCell>
+                  <TableCell className={NUMERIC_CELL}>
+                    {formatCertifiedNumber(cv.buoyancy)}
+                  </TableCell>
+                  <TableCell className={NUMERIC_CELL}>
+                    {formatCertifiedNumber(cv.coverageFactor)}
+                  </TableCell>
                 </>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {values.map((cv, index) => (
-              <tr
-                key={`${cv.nominal}-${index}`}
-                className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-              >
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {profileTable ? (cv.profileKey ?? cv.nominal) : cv.nominal}
-                </td>
-                {profileTable && (
-                  <td className="px-3 py-2.5">
-                    {cv.profileClass ? (
-                      <Badge variant="secondary">{cv.profileClass}</Badge>
-                    ) : (
-                      '-'
-                    )}
-                  </td>
-                )}
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {cv.value}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  ±{cv.uncertainty}
-                </td>
-                <td className="px-3 py-2.5">{cv.unit}</td>
-                {showAdvanced && (
-                  <>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {cv.maxError ?? '-'}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {cv.drift ?? '-'}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {cv.buoyancy ?? '-'}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {cv.coverageFactor ?? '-'}
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              ) : null}
+            </TableRow>
+          ))}
+        </TableBody>
+      </ValueTable>
     </div>
   )
 }
@@ -516,65 +580,50 @@ function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
 
   return (
     <div className="space-y-5">
-      <h3 className="text-sm font-medium">Canais metrológicos</h3>
-      <div className="overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-        <table className="w-full min-w-[42rem] text-sm">
-          <thead>
-            <tr className="border-b border-border/70 bg-muted/40">
-              <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                Canal
-              </th>
-              <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                Chave
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Valor
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Correção
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Incerteza
-              </th>
-              <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                Unidade
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                k
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Pontos
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="space-y-2">
+        <h3 className="font-medium text-sm">Canais metrológicos</h3>
+        <ValueTable label="Canais metrológicos" minWidth="min-w-[42rem]">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Canal</TableHead>
+              <TableHead>Chave</TableHead>
+              <TableHead className="text-end">Valor</TableHead>
+              <TableHead className="text-end">Correção</TableHead>
+              <TableHead className="text-end">Incerteza</TableHead>
+              <TableHead>Unidade</TableHead>
+              <TableHead className="text-end">k</TableHead>
+              <TableHead className="text-end">Pontos</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {channels.map((channel) => (
-              <tr
-                key={channel.key}
-                className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-              >
-                <td className="px-3 py-2.5">{channel.label}</td>
-                <td className="px-3 py-2.5 font-mono text-xs">{channel.key}</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {channel.value ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {channel.correction ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {channel.uncertainty ?? '-'}
-                </td>
-                <td className="px-3 py-2.5">{channel.unit}</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {channel.coverageFactor ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+              <TableRow key={channel.key}>
+                <TableCell>{channel.label}</TableCell>
+                <TableCell className="font-mono text-muted-foreground text-xs">
+                  {channel.key}
+                </TableCell>
+                <TableCell className={NUMERIC_CELL}>
+                  {formatCertifiedNumber(channel.value)}
+                </TableCell>
+                <TableCell className={NUMERIC_CELL}>
+                  {formatCertifiedNumber(channel.correction)}
+                </TableCell>
+                <TableCell className={NUMERIC_CELL}>
+                  {formatCertifiedNumber(channel.uncertainty)}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {channel.unit}
+                </TableCell>
+                <TableCell className={NUMERIC_CELL}>
+                  {formatCertifiedNumber(channel.coverageFactor)}
+                </TableCell>
+                <TableCell className={NUMERIC_CELL}>
                   {channel.points?.length ?? 0}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </ValueTable>
       </div>
       {channels
         .filter((channel) => (channel.points?.length ?? 0) > 0)
@@ -591,98 +640,82 @@ function ChannelPointsTable({ channel }: { channel: MetrologyChannel }) {
 
   return (
     <div className="space-y-2">
-      <h4 className="text-sm font-medium">
-        {channel.label}: pontos calibrados
+      <h4 className="flex items-center gap-2 font-medium text-sm">
+        {channel.label}
+        <Badge variant="secondary">pontos calibrados</Badge>
       </h4>
-      <div className="overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-        <table className="w-full min-w-[44rem] text-sm">
-          <thead>
-            <tr className="border-b border-border/70 bg-muted/40">
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Referência
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Indicação
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Média
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Tendência
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                U
-              </th>
-              <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                Unidade
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                k
-              </th>
-              <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                Graus de liberdade
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((point, index) => (
-              <tr
-                key={`${channel.key}-${index}`}
-                className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-              >
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {point.reference ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {point.indication ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {point.meanReading ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {point.correction ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {point.uncertainty ?? '-'}
-                </td>
-                <td className="px-3 py-2.5">{point.unit}</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {point.coverageFactor ?? '-'}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                  {formatDegreesOfFreedom(point)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ValueTable
+        label={`${channel.label}: pontos calibrados`}
+        minWidth="min-w-[44rem]"
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead className="text-end">Referência</TableHead>
+            <TableHead className="text-end">Indicação</TableHead>
+            <TableHead className="text-end">Média</TableHead>
+            <TableHead className="text-end">Tendência</TableHead>
+            <TableHead className="text-end">U</TableHead>
+            <TableHead>Unidade</TableHead>
+            <TableHead className="text-end">k</TableHead>
+            <TableHead className="text-end">Graus de liberdade</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {points.map((point, index) => (
+            <TableRow key={`${channel.key}-${index}`}>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(point.reference)}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(point.indication)}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(point.meanReading)}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(point.correction)}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(point.uncertainty)}
+              </TableCell>
+              <TableCell className="text-muted-foreground">
+                {point.unit}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatCertifiedNumber(point.coverageFactor)}
+              </TableCell>
+              <TableCell className={NUMERIC_CELL}>
+                {formatDegreesOfFreedom(point)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </ValueTable>
     </div>
   )
 }
 
-function StandardDetailSkeleton(): ReactNode {
+function StandardDetailSkeleton() {
   return (
-    <div className="space-y-6">
-      <Panel className="p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3 w-44" />
-            <Skeleton className="h-7 w-72 max-w-full" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-          <Skeleton className="h-9 w-40 rounded-md" />
-        </div>
-        <div className="mt-5 grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-          {Array.from({ length: 4 }).map((_item, index) => (
-            <Skeleton key={index} className="h-[88px] rounded-xl" />
-          ))}
-        </div>
-      </Panel>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Skeleton className="h-96 rounded-2xl" />
-        <Skeleton className="h-64 rounded-2xl" />
+    <PageContainer aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-8 w-80 max-w-full" />
+        <Skeleton className="h-4 w-64 max-w-full" />
       </div>
-    </div>
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
+        {Array.from({ length: 3 }).map((_item, index) => (
+          <div key={index} className="flex flex-col gap-2.5 bg-card p-4">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-3.5 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-2xl" />
+      </div>
+    </PageContainer>
   )
 }

@@ -163,7 +163,7 @@ describe('integrations-model', () => {
   it('maps status values to labels and badge variants', () => {
     expect(integrationReadinessBadgeVariant('READY')).toBe('default')
     expect(integrationReadinessBadgeVariant('DEGRADED')).toBe('secondary')
-    expect(integrationReadinessBadgeVariant('NOT_READY')).toBe('destructive')
+    expect(integrationReadinessBadgeVariant('NOT_READY')).toBe('error')
     expect(integrationScheduleStatusLabel('running')).toBe('Executando')
     expect(integrationRunTriggerLabel('retry')).toBe('Reprocessado')
   })

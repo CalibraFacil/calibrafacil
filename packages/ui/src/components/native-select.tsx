@@ -18,7 +18,7 @@ function NativeSelect({
   return (
     <div
       className={cn(
-        "group/native-select relative w-fit has-[select:disabled]:opacity-50",
+        "group/native-select relative w-fit has-[select:disabled]:opacity-64",
         className,
       )}
       data-slot="native-select-wrapper"
@@ -28,13 +28,13 @@ function NativeSelect({
         id={id ?? fieldControlId}
         data-slot="native-select"
         data-size={size}
-        className="border-input placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-9 w-full min-w-0 appearance-none rounded-md border bg-transparent py-1 pr-8 pl-2.5 text-sm shadow-xs transition-[color,box-shadow] select-none focus-visible:ring-[3px] aria-invalid:ring-[3px] data-[size=sm]:h-8 outline-none disabled:pointer-events-none disabled:cursor-not-allowed"
+        className="h-9 w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-input bg-background not-dark:bg-clip-padding py-0 ps-[calc(--spacing(3)-1px)] pe-8 text-base text-foreground shadow-xs/5 outline-none ring-ring/24 transition-shadow select-none focus-visible:border-ring focus-visible:ring-[3px] aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/16 disabled:pointer-events-none disabled:cursor-not-allowed [:disabled,:focus-visible,[aria-invalid]]:shadow-none data-[size=sm]:h-8 data-[size=sm]:ps-[calc(--spacing(2.5)-1px)] sm:h-8 sm:text-sm sm:data-[size=sm]:h-7 dark:bg-input/32 dark:aria-invalid:ring-destructive/24 dark:hover:bg-input/48"
         {...props}
       />
       <HugeiconsIcon
         icon={UnfoldMoreIcon}
         strokeWidth={2}
-        className="text-muted-foreground top-1/2 right-2.5 size-4 -translate-y-1/2 pointer-events-none absolute select-none"
+        className="text-muted-foreground/80 top-1/2 right-2.5 size-4 -translate-y-1/2 pointer-events-none absolute select-none"
         aria-hidden="true"
         data-slot="native-select-icon"
       />

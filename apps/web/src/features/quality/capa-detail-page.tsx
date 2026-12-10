@@ -1,579 +1,636 @@
-import { Link } from '@tanstack/react-router'
-import { CORRECTIVE_ACTION_MACHINE } from '@calibra-facil/schemas/machines'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { Link } from '@tanstack/react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  Alert02Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  PlusSignIcon,
+  Tick02Icon,
+  UserIcon,
+  ViewIcon,
+} from '@hugeicons/core-free-icons'
 
-import { calibraApi } from '@/utils/api'
 import {
-  useCapaAuditLogData,
-  useCapaDetailData,
-} from '@/features/quality/queries'
-import { Button } from '@calibra-facil/ui/button'
+  CORRECTIVE_ACTION_MACHINE,
+  CORRECTIVE_ACTION_STATUS,
+  NON_CONFORMANCE_STATUS,
+} from '@calibra-facil/schemas/machines'
+import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
+import { Button } from '@calibra-facil/ui/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { BlueprintOverlay, Panel } from '@calibra-facil/ui/instrument-panel'
-import { Separator } from '@calibra-facil/ui/separator'
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
+import { CorrectiveActionIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import { Label } from '@calibra-facil/ui/label'
-import { Switch } from '@calibra-facil/ui/switch'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import {
+  EventTimeline,
+  type EventTimelineItem,
+} from '@/components/event-timeline'
+import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
-import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
+import { dashboardKeys } from '@/features/dashboard/keys'
+import {
+  CapaDueDate,
+  CapaSeverityBadge,
+} from '@/features/quality/components/capa-columns'
 import { CapaStatusBadge } from '@/features/quality/components/capa-status-badge'
-import { isIndependenceWaiverOffered } from '@/features/quality/capa-verification'
+import { VerifyDialog } from '@/features/quality/components/capa-verify-dialog'
 import { capaKeys } from '@/features/quality/keys'
+import {
+  CAPA_CATEGORY_LABELS,
+  CAPA_SEVERITY_LABELS,
+  CAPA_SEVERITY_TONES,
+  CAPA_SOURCE_LABELS,
+  CAPA_TYPE_LABELS,
+  formatAgeDays,
+  labelOf,
+  minTextDescription,
+  RCA_METHOD_LABELS,
+} from '@/features/quality/labels'
+import {
+  useCapaAuditLogData,
+  useCapaDetailData,
+} from '@/features/quality/queries'
+import { calibraApi } from '@/utils/api'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { IconTile } from '@/shared/icon-tile'
+import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
+import {
+  RecordActionDialog,
+  useResetWhenClosed,
+} from '@/shared/record-action-dialog'
+import { LifecycleStepper } from '@/shared/lifecycle-stepper'
+import { RecordSection, RecordText } from '@/shared/record-section'
 
-const severityLabels: Record<string, string> = {
-  minor: 'Menor',
-  major: 'Maior',
-  critical: 'Crítica',
+type CapaDialog = 'implement' | 'verify' | 'close'
+
+const AUDIT_ACTIONS: Record<
+  string,
+  { label: string; icon: EventTimelineItem['icon'] }
+> = {
+  create: { label: 'CAPA aberta', icon: PlusSignIcon },
+  update: { label: 'Registro atualizado', icon: ViewIcon },
+  implement: { label: 'Implementação registrada', icon: Tick02Icon },
+  verify: { label: 'Verificação de eficácia', icon: CheckmarkCircle02Icon },
+  close: { label: 'CAPA fechada', icon: CheckmarkCircle02Icon },
 }
 
-const sourceLabels: Record<string, string> = {
-  internal_audit: 'Auditoria Interna',
-  customer_complaint: 'Reclamação de Cliente',
-  nc_detection: 'Detecção de NC',
-  external_audit: 'Auditoria Externa',
-  management_review: 'Revisão Gerencial',
-}
-
-const categoryLabels: Record<string, string> = {
-  method: 'Método',
-  equipment: 'Equipamento',
-  personnel: 'Pessoal',
-  procedure: 'Procedimento',
-  environment: 'Ambiente',
-  other: 'Outro',
-}
-
-const rcaMethodLabels: Record<string, string> = {
-  '5_whys': '5 Porquês',
-  fishbone: 'Diagrama de Ishikawa',
-  pareto: 'Análise de Pareto',
-  other: 'Outro',
-}
+/** The lifecycle, in order, as the stepper shows it. */
+const CAPA_STAGES = CORRECTIVE_ACTION_STATUS.options
 
 export function CAPADetailPage({ id }: { id: string }) {
   const queryClient = useQueryClient()
+  const { activeOrganizationId, isContextSwitching } =
+    useDashboardContextState()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
+  const [dialog, setDialog] = useState<CapaDialog | null>(null)
+  const closeDialog = () => setDialog(null)
+  // Closing a dialog drops the failure it showed (and the single-verifier
+  // waiver an old error offered): reopening starts clean.
+  const setOpen = (target: CapaDialog) => (open: boolean) => {
+    if (!open) {
+      implementMutation.reset()
+      verifyMutation.reset()
+      closeMutation.reset()
+    }
+    setDialog(open ? target : null)
+  }
+  const enabled =
+    !cloudOnlyUnavailable &&
+    Boolean(activeOrganizationId) &&
+    !isContextSwitching
 
-  const [implementationEvidence, setImplementationEvidence] = useState('')
-  const [verificationNotes, setVerificationNotes] = useState('')
-  const [effectivenessConfirmed, setEffectivenessConfirmed] = useState(false)
-  const [independenceJustification, setIndependenceJustification] = useState('')
-  const [waiverOffered, setWaiverOffered] = useState(false)
-  const [closeReason, setCloseReason] = useState('')
+  const {
+    data: capa,
+    isLoading,
+    error: loadError,
+    refetch,
+  } = useCapaDetailData({ id, enabled })
+  const { data: auditLog } = useCapaAuditLogData({ id, enabled })
 
-  const { data: capa, isLoading } = useCapaDetailData({
-    id,
-    enabled: !cloudOnlyUnavailable,
-  })
-
-  const { data: auditLog } = useCapaAuditLogData({
-    id,
-    enabled: !cloudOnlyUnavailable,
-  })
-
+  // Every command changes what the sidebar's "CAPA atrasadas" badge counts.
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: capaKeys.detail(id) })
-    queryClient.invalidateQueries({ queryKey: capaKeys.auditLog(id) })
-    queryClient.invalidateQueries({ queryKey: capaKeys.all })
-    queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
+    void queryClient.invalidateQueries({ queryKey: capaKeys.detail(id) })
+    void queryClient.invalidateQueries({ queryKey: capaKeys.auditLog(id) })
+    void queryClient.invalidateQueries({ queryKey: capaKeys.all })
+    void queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
+    void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
   }
 
   const implementMutation = useMutation({
-    mutationFn: async () => {
-      return calibraApi.capas.implement({
+    mutationFn: (implementationEvidence: string) =>
+      calibraApi.capas.implement({
         params: { id },
         body: { implementationEvidence },
-      })
-    },
+      }),
     onSuccess: () => {
-      toast.success('CAPA marcada como implementada')
-      setImplementationEvidence('')
+      toast.success('Implementação registrada')
       invalidate()
+      closeDialog()
     },
-    onError: (e) => toast.error(e.message),
+    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   const verifyMutation = useMutation({
-    mutationFn: async () => {
-      return calibraApi.capas.verify({
-        params: { id },
-        body: {
-          effectivenessConfirmed,
-          verificationNotes,
-          ...(waiverOffered && independenceJustification.trim()
-            ? { independenceJustification: independenceJustification.trim() }
-            : {}),
-        },
-      })
-    },
-    onSuccess: () => {
-      toast.success('Verificação de eficácia registrada')
-      setVerificationNotes('')
-      setEffectivenessConfirmed(false)
-      setIndependenceJustification('')
-      setWaiverOffered(false)
+    mutationFn: (input: {
+      effectivenessConfirmed: boolean
+      verificationNotes: string
+      independenceJustification?: string
+    }) => calibraApi.capas.verify({ params: { id }, body: input }),
+    onSuccess: (_result, input) => {
+      toast.success(
+        input.effectivenessConfirmed
+          ? 'Verificação registrada: eficácia confirmada'
+          : 'Verificação registrada: a CAPA voltou para implementação',
+      )
       invalidate()
+      closeDialog()
     },
-    onError: (e) => {
-      // Sole eligible verifier: the API offers to verify with a justification.
-      if (isIndependenceWaiverOffered(e)) setWaiverOffered(true)
-      toast.error(e.message)
-    },
+    // The dialog shows the failure (and the independence waiver it may offer).
   })
 
   const closeMutation = useMutation({
-    mutationFn: async () => {
-      return calibraApi.capas.close({
+    mutationFn: (reason: string) =>
+      calibraApi.capas.close({
         params: { id },
-        body: { reason: closeReason || undefined },
-      })
-    },
+        body: { reason: reason || undefined },
+      }),
     onSuccess: () => {
-      toast.success('CAPA fechada com sucesso')
-      setCloseReason('')
+      toast.success('CAPA fechada')
       invalidate()
+      closeDialog()
     },
-    onError: (e) => toast.error(e.message),
+    // A failure shows inside the dialog (`error`), not as a second toast.
   })
 
   if (cloudOnlyUnavailable) {
     return <CloudOnlyOfflineState title="CAPA indisponível offline" />
   }
 
-  if (isLoading) {
+  if (isLoading || !enabled) return <DetailSkeleton />
+
+  if (loadError || !capa) {
     return (
-      <div className="py-10 text-center text-muted-foreground">
-        Carregando...
-      </div>
+      <PageContainer>
+        <PageHeader
+          title="Ação corretiva"
+          back={{
+            label: 'Ações corretivas',
+            render: <Link to="/dashboard/capa" />,
+          }}
+        />
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar a ação corretiva</AlertTitle>
+          <AlertDescription>
+            {loadError?.message ??
+              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+          </AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
-  if (!capa) {
-    return (
-      <div className="py-10 text-center text-muted-foreground">
-        CAPA não encontrada
-      </div>
-    )
-  }
-  const actionLabels: Record<string, string> = {
-    create: 'Criação',
-    update: 'Atualização',
-    implement: 'Implementação',
-    verify: 'Verificação',
-    close: 'Fechamento',
-  }
+  const status = CORRECTIVE_ACTION_STATUS.parse(capa.status)
+  const isEditable =
+    status !== null && CORRECTIVE_ACTION_MACHINE.canTransition(status, 'edit')
+  const canImplement =
+    isEditable &&
+    status !== null &&
+    CORRECTIVE_ACTION_MACHINE.canTransition(status, 'implement') &&
+    !capa.implementedAt
+  const canVerify =
+    isEditable &&
+    status !== null &&
+    CORRECTIVE_ACTION_MACHINE.canTransition(status, 'verify') &&
+    Boolean(capa.implementedAt)
+  const canClose =
+    status !== null && CORRECTIVE_ACTION_MACHINE.canTransition(status, 'close')
+
+  const meta: PageMetaItem[] = [
+    {
+      label: `Severidade ${labelOf(CAPA_SEVERITY_LABELS, capa.severity)?.toLowerCase()}`,
+      tone:
+        CAPA_SEVERITY_TONES[capa.severity] === 'critical'
+          ? 'critical'
+          : undefined,
+    },
+    ...(capa.responsibleName
+      ? [{ label: capa.responsibleName, icon: UserIcon }]
+      : []),
+    ...(capa.dueDate
+      ? [
+          {
+            // The header says "Atrasada" once (the badge) and the rail once
+            // (the date); the meta stays neutral.
+            label: `Prazo ${formatCalendarDate(capa.dueDate, 'date')}`,
+            icon: Calendar03Icon,
+          },
+        ]
+      : []),
+    {
+      label:
+        capa.status === 'CLOSED'
+          ? `Fechada em ${formatInstant(capa.closedAt, 'date')}`
+          : `Detectada há ${formatAgeDays(capa.ageDays)}`,
+    },
+  ]
+
+  const timeline: EventTimelineItem[] = (auditLog?.data ?? []).map((log) => {
+    const known = AUDIT_ACTIONS[log.action]
+    return {
+      id: String(log.id),
+      title: known?.label ?? log.action,
+      timestamp: log.performedAt,
+      description: log.reason,
+      actor: log.performedByName ?? log.performedBy,
+      icon: known?.icon ?? Alert02Icon,
+    }
+  })
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <Panel className="relative overflow-hidden p-6">
-        <BlueprintOverlay />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <div className="mt-0.5 flex flex-wrap items-center gap-3">
-              <h1 className="text-balance font-mono text-2xl font-semibold tracking-tight">
-                {capa.capaNumber}
-              </h1>
-              <CapaStatusBadge status={capa.status} />
-              {capa.isOverdue && <Badge variant="destructive">Atrasada</Badge>}
-            </div>
-            <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-              {capa.title}
+    <PageContainer width="wide">
+      <PageHeader
+        back={{
+          label: 'Ações corretivas',
+          render: <Link to="/dashboard/capa" />,
+        }}
+        media={<IconTile icon={CorrectiveActionIcon} />}
+        title={<span className="font-mono">{capa.capaNumber}</span>}
+        titleAdornment={
+          <>
+            <CapaStatusBadge status={capa.status} />
+            {capa.isOverdue ? (
+              <StatusBadge tone="critical">Atrasada</StatusBadge>
+            ) : null}
+          </>
+        }
+        description={capa.title}
+        meta={meta}
+        primaryAction={
+          canImplement ? (
+            <Button onClick={() => setDialog('implement')}>
+              Registrar implementação
+            </Button>
+          ) : canVerify ? (
+            <Button onClick={() => setDialog('verify')}>
+              Verificar eficácia
+            </Button>
+          ) : canClose ? (
+            <Button onClick={() => setDialog('close')}>Fechar CAPA</Button>
+          ) : undefined
+        }
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <LifecycleStepper
+            stages={CAPA_STAGES}
+            current={status}
+            complete={status === 'CLOSED'}
+            aria-label="Etapas da ação corretiva"
+          />
+
+          <RecordSection title="Descrição">
+            <p className="whitespace-pre-wrap text-pretty text-sm">
+              {capa.description}
             </p>
-          </div>
-        </div>
-      </Panel>
+          </RecordSection>
 
-      {/* Details Grid */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Description Card */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle>Descrição</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="whitespace-pre-wrap">{capa.description}</p>
-          </CardContent>
-        </Card>
+          {capa.rootCauseAnalysis ? (
+            <RecordSection
+              title="Análise de causa raiz"
+              description={
+                capa.rootCauseAnalysisMethod
+                  ? `Método: ${labelOf(RCA_METHOD_LABELS, capa.rootCauseAnalysisMethod)}`
+                  : undefined
+              }
+            >
+              <p className="whitespace-pre-wrap text-pretty text-sm">
+                {capa.rootCauseAnalysis}
+              </p>
+            </RecordSection>
+          ) : null}
 
-        {/* Classification */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Classificação</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Tipo</span>
-              <span>
-                {capa.type === 'corrective' ? 'Corretiva' : 'Preventiva'}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Severidade</span>
-              <Badge variant="outline">
-                {severityLabels[capa.severity] ?? capa.severity}
-              </Badge>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Categoria</span>
-              <span>{categoryLabels[capa.category] ?? capa.category}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Origem</span>
-              <span>{sourceLabels[capa.source] ?? capa.source}</span>
-            </div>
-            {capa.sourceReference && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Referência</span>
-                <span>{capa.sourceReference}</span>
+          {capa.actionPlan ? (
+            <RecordSection title="Plano de ação">
+              <div className="flex flex-col gap-4">
+                <p className="whitespace-pre-wrap text-pretty text-sm">
+                  {capa.actionPlan}
+                </p>
+                {capa.preventiveMeasures ? (
+                  <RecordText label="Medidas preventivas">
+                    {capa.preventiveMeasures}
+                  </RecordText>
+                ) : null}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </RecordSection>
+          ) : null}
 
-        {/* Dates & Responsibility */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Prazos e Responsabilidade</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Detecção</span>
-              <span>{formatInstant(capa.detectionDate, 'date')}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Data Alvo</span>
-              <span
-                className={capa.isOverdue ? 'text-red-600 font-medium' : ''}
-              >
-                {formatCalendarDate(capa.dueDate, 'date')}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Responsável</span>
-              <span>{capa.responsibleName ?? '-'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Idade</span>
-              <span>{capa.ageDays} dias</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Criado por</span>
-              <span>{capa.createdByName ?? '-'}</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Root Cause Analysis */}
-        {capa.rootCauseAnalysis && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Análise de Causa Raiz</CardTitle>
-              {capa.rootCauseAnalysisMethod && (
-                <CardDescription>
-                  Metodo:{' '}
-                  {rcaMethodLabels[capa.rootCauseAnalysisMethod] ??
-                    capa.rootCauseAnalysisMethod}
-                </CardDescription>
-              )}
-            </CardHeader>
-            <CardContent>
-              <p className="whitespace-pre-wrap">{capa.rootCauseAnalysis}</p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Action Plan */}
-        {capa.actionPlan && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Plano de Ação</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="whitespace-pre-wrap">{capa.actionPlan}</p>
-              {capa.preventiveMeasures && (
-                <>
-                  <Separator />
-                  <div>
-                    <h4 className="font-medium mb-2">Medidas Preventivas</h4>
-                    <p className="whitespace-pre-wrap">
-                      {capa.preventiveMeasures}
-                    </p>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Implementation Evidence */}
-        {capa.implementationEvidence && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Evidência de Implementação</CardTitle>
-              <CardDescription>
-                Implementado em {formatInstant(capa.implementedAt, 'date')}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="whitespace-pre-wrap">
+          {capa.implementationEvidence ? (
+            <RecordSection
+              title="Evidência de implementação"
+              description={`Registrada em ${formatInstant(capa.implementedAt, 'date')}`}
+            >
+              <p className="whitespace-pre-wrap text-pretty text-sm">
                 {capa.implementationEvidence}
               </p>
-            </CardContent>
-          </Card>
-        )}
+            </RecordSection>
+          ) : null}
 
-        {/* Verification */}
-        {capa.verifiedAt && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Verificação de Eficácia</CardTitle>
-              <CardDescription>
-                Verificado em {formatInstant(capa.verifiedAt, 'date')} por{' '}
-                {capa.verifiedByName ?? '-'}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">
-                  Eficacia confirmada:
-                </span>
-                <Badge
-                  variant="outline"
-                  className={
-                    capa.effectivenessConfirmed
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
-                  }
-                >
-                  {capa.effectivenessConfirmed ? 'Sim' : 'Não'}
-                </Badge>
-              </div>
-              {capa.verificationNotes && (
-                <p className="whitespace-pre-wrap">{capa.verificationNotes}</p>
-              )}
-              {capa.verificationIndependence === 'waived_single_verifier' && (
-                <div className="space-y-1">
-                  <Badge variant="outline">
-                    Verificação sem independência (único verificador)
-                  </Badge>
-                  {capa.verificationIndependenceJustification && (
-                    <p className="whitespace-pre-wrap">
-                      {capa.verificationIndependenceJustification}
-                    </p>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Linked NCs */}
-        {capa.linkedNCs && capa.linkedNCs.length > 0 && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle>Não Conformidades Vinculadas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {capa.linkedNCs.map((nc) => (
-                  <div
-                    key={nc.id}
-                    className="flex items-center justify-between rounded-lg border p-3"
+          {capa.verifiedAt ? (
+            <RecordSection
+              title="Verificação de eficácia"
+              description={`Em ${formatInstant(capa.verifiedAt, 'date')} por ${capa.verifiedByName ?? '—'}`}
+            >
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">
+                    Eficácia confirmada
+                  </span>
+                  <StatusBadge
+                    tone={capa.effectivenessConfirmed ? 'ok' : 'critical'}
                   >
-                    <div>
+                    {capa.effectivenessConfirmed ? 'Sim' : 'Não'}
+                  </StatusBadge>
+                </div>
+                {capa.verificationNotes ? (
+                  <RecordText label="Notas da verificação">
+                    {capa.verificationNotes}
+                  </RecordText>
+                ) : null}
+                {capa.verificationIndependence === 'waived_single_verifier' ? (
+                  <div className="flex flex-col gap-2">
+                    <Badge variant="outline" className="w-fit">
+                      Verificação sem independência (único verificador)
+                    </Badge>
+                    {capa.verificationIndependenceJustification ? (
+                      <RecordText label="Justificativa">
+                        {capa.verificationIndependenceJustification}
+                      </RecordText>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </RecordSection>
+          ) : null}
+
+          {capa.linkedNCs.length > 0 ? (
+            <RecordSection
+              title="Não conformidades vinculadas"
+              description="NCs escaladas para esta ação corretiva."
+            >
+              <ul className="-mx-1 flex flex-col divide-y">
+                {capa.linkedNCs.map((nc) => {
+                  const ncStatus = NON_CONFORMANCE_STATUS.parse(nc.status)
+                  return (
+                    <li key={nc.id}>
                       <Link
                         to="/dashboard/nc/$id"
                         params={{ id: String(nc.id) }}
-                        className="font-medium text-primary hover:underline"
+                        className="flex items-center gap-3 rounded-md px-1 py-2.5 outline-none hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {nc.ncNumber}
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="font-medium font-mono text-sm">
+                            {nc.ncNumber}
+                          </span>
+                          <span className="truncate text-muted-foreground text-xs">
+                            {nc.description}
+                          </span>
+                        </span>
+                        {ncStatus ? (
+                          <StatusBadge
+                            tone={NON_CONFORMANCE_STATUS.tone(ncStatus)}
+                          >
+                            {NON_CONFORMANCE_STATUS.label(ncStatus)}
+                          </StatusBadge>
+                        ) : (
+                          <Badge variant="outline">{nc.status}</Badge>
+                        )}
                       </Link>
-                      <p className="text-sm text-muted-foreground truncate max-w-md">
-                        {nc.description}
-                      </p>
-                    </div>
-                    <Badge variant="outline">{nc.status}</Badge>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </RecordSection>
+          ) : null}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Status">
+                <CapaStatusBadge status={capa.status} />
+              </DetailsItem>
+              <DetailsItem label="Tipo">
+                {labelOf(CAPA_TYPE_LABELS, capa.type)}
+              </DetailsItem>
+              <DetailsItem label="Severidade">
+                <CapaSeverityBadge severity={capa.severity} />
+              </DetailsItem>
+              <DetailsItem label="Categoria">
+                {labelOf(CAPA_CATEGORY_LABELS, capa.category)}
+              </DetailsItem>
+              <DetailsItem label="Origem">
+                {labelOf(CAPA_SOURCE_LABELS, capa.source)}
+              </DetailsItem>
+              {capa.sourceReference ? (
+                <DetailsItem label="Referência" mono>
+                  {capa.sourceReference}
+                </DetailsItem>
+              ) : null}
+              <DetailsItem label="Detecção">
+                <span className="tabular-nums">
+                  {formatInstant(capa.detectionDate, 'date')}
+                </span>
+              </DetailsItem>
+              <DetailsItem label="Prazo">
+                <CapaDueDate
+                  dueDate={capa.dueDate}
+                  isOverdue={capa.isOverdue}
+                />
+              </DetailsItem>
+              <DetailsItem label="Responsável">
+                {capa.responsibleName}
+              </DetailsItem>
+              <DetailsItem label="Criada por">{capa.createdByName}</DetailsItem>
+              {capa.status === 'CLOSED' ? (
+                <DetailsItem label="Fechada em">
+                  <span className="tabular-nums">
+                    {formatInstant(capa.closedAt, 'date')}
+                  </span>
+                </DetailsItem>
+              ) : (
+                <DetailsItem label="Idade">
+                  <span className="tabular-nums">
+                    {formatAgeDays(capa.ageDays)}
+                  </span>
+                </DetailsItem>
+              )}
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Histórico">
+            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
+              <EventTimeline
+                items={timeline}
+                compact
+                emptyMessage="Nenhum evento registrado"
+              />
+            </div>
+          </DetailsSection>
+        </aside>
       </div>
 
-      {/* Workflow Actions */}
-      {CORRECTIVE_ACTION_MACHINE.canTransition(capa.status, 'edit') && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Ações do Fluxo de Trabalho</CardTitle>
-            <CardDescription>
-              {capa.status === 'OPEN' || capa.status === 'INVESTIGATION'
-                ? 'Registre a evidência de implementação das ações corretivas'
-                : capa.status === 'IMPLEMENTATION'
-                  ? 'Verifique a eficácia das ações implementadas'
-                  : 'Feche a CAPA após verificação de eficácia'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Implement action */}
-            {CORRECTIVE_ACTION_MACHINE.canTransition(
-              capa.status,
-              'implement',
-            ) &&
-              !capa.implementedAt && (
-                <>
-                  <div className="space-y-2">
-                    <Label>Evidência de Implementação</Label>
-                    <Textarea
-                      value={implementationEvidence}
-                      onChange={(e) =>
-                        setImplementationEvidence(e.target.value)
-                      }
-                      placeholder="Descreva o que foi feito para implementar as ações corretivas, incluindo evidências..."
-                      rows={4}
-                    />
-                  </div>
-                  <Button
-                    onClick={() => implementMutation.mutate()}
-                    disabled={
-                      implementMutation.isPending ||
-                      implementationEvidence.length < 10
-                    }
-                  >
-                    {implementMutation.isPending
-                      ? 'Registrando...'
-                      : 'Registrar Implementação'}
-                  </Button>
-                </>
-              )}
+      <ImplementDialog
+        open={dialog === 'implement'}
+        onOpenChange={setOpen('implement')}
+        pending={implementMutation.isPending}
+        error={implementMutation.error?.message}
+        onSubmit={(evidence) => implementMutation.mutate(evidence)}
+      />
+      <VerifyDialog
+        open={dialog === 'verify'}
+        onOpenChange={setOpen('verify')}
+        pending={verifyMutation.isPending}
+        onSubmit={(input) => verifyMutation.mutate(input)}
+        lastError={verifyMutation.error}
+      />
+      <CloseDialog
+        open={dialog === 'close'}
+        onOpenChange={setOpen('close')}
+        pending={closeMutation.isPending}
+        error={closeMutation.error?.message}
+        onSubmit={(reason) => closeMutation.mutate(reason)}
+      />
+    </PageContainer>
+  )
+}
 
-            {/* Verify action */}
-            {CORRECTIVE_ACTION_MACHINE.canTransition(capa.status, 'verify') &&
-              capa.implementedAt && (
-                <>
-                  <Separator />
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <Switch
-                        checked={effectivenessConfirmed}
-                        onCheckedChange={setEffectivenessConfirmed}
-                      />
-                      <Label>Eficacia das acoes confirmada</Label>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Notas de Verificacao</Label>
-                      <Textarea
-                        value={verificationNotes}
-                        onChange={(e) => setVerificationNotes(e.target.value)}
-                        placeholder="Descreva como a eficácia foi verificada e os resultados observados..."
-                        rows={4}
-                      />
-                    </div>
-                    {waiverOffered && (
-                      <div className="space-y-2">
-                        <Label>
-                          Justificativa para verificar sem independência
-                        </Label>
-                        <Textarea
-                          value={independenceJustification}
-                          onChange={(e) =>
-                            setIndependenceJustification(e.target.value)
-                          }
-                          placeholder="Você é o único verificador habilitado do laboratório. Explique por que a verificação é feita sem independência (mínimo de 30 caracteres)..."
-                          rows={3}
-                        />
-                      </div>
-                    )}
-                    <Button
-                      onClick={() => verifyMutation.mutate()}
-                      disabled={
-                        verifyMutation.isPending ||
-                        verificationNotes.length < 10 ||
-                        (waiverOffered &&
-                          independenceJustification.trim().length < 30)
-                      }
-                      variant="secondary"
-                    >
-                      {verifyMutation.isPending
-                        ? 'Verificando...'
-                        : 'Registrar Verificação de Eficácia'}
-                    </Button>
-                  </div>
-                </>
-              )}
+function DetailSkeleton() {
+  return (
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-16 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-56 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </div>
+    </PageContainer>
+  )
+}
 
-            {/* Close action */}
-            {CORRECTIVE_ACTION_MACHINE.canTransition(capa.status, 'close') && (
-              <>
-                <Separator />
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Motivo do Fechamento (opcional)</Label>
-                    <Textarea
-                      value={closeReason}
-                      onChange={(e) => setCloseReason(e.target.value)}
-                      placeholder="Observações finais sobre o fechamento da CAPA..."
-                      rows={3}
-                    />
-                  </div>
-                  <Button
-                    onClick={() => closeMutation.mutate()}
-                    disabled={closeMutation.isPending}
-                    variant="default"
-                  >
-                    {closeMutation.isPending ? 'Fechando...' : 'Fechar CAPA'}
-                  </Button>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      )}
+// ============================================================================
+// Command dialogs. Each owns its fields, so what was typed survives a failed
+// request; the page closes the dialog from the mutation's `onSuccess`.
+// ============================================================================
 
-      {/* Audit Log */}
-      {auditLog && auditLog.data.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Histórico de alterações</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {auditLog.data.map((log) => (
-                <div
-                  key={log.id}
-                  className="flex items-start justify-between rounded-lg border p-3"
-                >
-                  <div>
-                    <span className="font-medium">
-                      {actionLabels[log.action] ?? log.action}
-                    </span>
-                    <p className="text-sm text-muted-foreground">
-                      por {log.performedByName ?? log.performedBy}
-                    </p>
-                    {log.reason && <p className="text-sm mt-1">{log.reason}</p>}
-                  </div>
-                  <span className="text-sm text-muted-foreground">
-                    {formatInstant(log.performedAt, 'date-time')}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+type DialogControl = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  pending: boolean
+  /** The last request's failure, shown inside the dialog. */
+  error?: string
+}
+
+// Each command moves the CAPA to the next stage and its trigger goes with it
+// (the primary action is replaced): focus goes to the page header.
+const focusHeaderAfterCommand = () => pageHeaderFocusTarget()
+
+function ImplementDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
+  onSubmit,
+}: DialogControl & { onSubmit: (evidence: string) => void }) {
+  const [evidence, setEvidence] = useState('')
+  useResetWhenClosed(open, () => setEvidence(''))
+  return (
+    <RecordActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Registrar implementação"
+      description="A CAPA passa para “Implementação” e a evidência entra no registro, com autor e data. O próximo passo é a verificação de eficácia."
+      submitLabel="Registrar implementação"
+      pending={pending}
+      error={error}
+      finalFocus={focusHeaderAfterCommand}
+      submitDisabled={evidence.trim().length < 10}
+      onSubmit={() => onSubmit(evidence.trim())}
+    >
+      <Field
+        label="Evidência de implementação"
+        description={minTextDescription(
+          evidence,
+          'O que foi feito e onde está a evidência.',
+        )}
+      >
+        <Textarea
+          value={evidence}
+          onChange={(event) => setEvidence(event.target.value)}
+          placeholder="Descreva o que foi feito para implementar as ações, com as evidências…"
+          rows={5}
+        />
+      </Field>
+    </RecordActionDialog>
+  )
+}
+
+function CloseDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
+  onSubmit,
+}: DialogControl & { onSubmit: (reason: string) => void }) {
+  const [reason, setReason] = useState('')
+  useResetWhenClosed(open, () => setReason(''))
+  return (
+    <ConfirmActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Fechar CAPA?"
+      description="A CAPA passa a “Fechada” e deixa de aceitar alterações: o ciclo, as evidências e a verificação ficam congelados no registro. Não é possível reabri-la."
+      confirmLabel="Fechar CAPA"
+      pending={pending}
+      error={error}
+      finalFocus={focusHeaderAfterCommand}
+      onConfirm={() => onSubmit(reason.trim())}
+    >
+      <Field label="Motivo do fechamento (opcional)">
+        <Textarea
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          placeholder="Observações finais sobre o fechamento"
+          rows={3}
+        />
+      </Field>
+    </ConfirmActionDialog>
   )
 }

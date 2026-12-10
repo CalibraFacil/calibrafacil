@@ -13,6 +13,7 @@ import {
   type EndpointTransport,
 } from "../transport/endpoint-client";
 import { appendNamedBlob } from "../transport/form-data";
+import { networkSafeFetch } from "../transport/errors";
 import { readJsonResponse } from "../transport/response";
 
 /**
@@ -47,7 +48,7 @@ export function createOrganizationMediaApi(
       const formData = new FormData();
       appendNamedBlob(formData, "logo", file, input?.fileName);
 
-      const response = await (options.fetch ?? fetch)(
+      const response = await networkSafeFetch(options.fetch ?? fetch)(
         new URL("/api/organization-media/logo", options.baseUrl),
         {
           method: "POST",

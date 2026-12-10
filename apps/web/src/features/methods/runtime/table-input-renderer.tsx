@@ -2,7 +2,7 @@ import { foldText } from '@calibra-facil/shared/text'
 import { type ClipboardEvent, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type { MethodInputField } from './types'
 

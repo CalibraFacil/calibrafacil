@@ -91,6 +91,20 @@ export type PortalCalendarResponse = z.infer<
   typeof portalCalendarResponseSchema
 >;
 
+/**
+ * One field of an instrument type's specification blueprint
+ * (`asset_type.definition`): the lab's label, the field type and its fixed
+ * unit. Lenient on purpose: it only labels and formats stored values.
+ */
+export const portalSpecFieldSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  type: z.string(),
+  unit: z.string().nullish(),
+  options: z.array(z.string()).nullish(),
+});
+export type PortalSpecField = z.infer<typeof portalSpecFieldSchema>;
+
 /** One instrument of the customer's fleet (GET /api/portal/assets). */
 export const portalFleetAssetSchema = z.object({
   id: z.number(),
@@ -101,12 +115,16 @@ export const portalFleetAssetSchema = z.object({
   assetTypeId: z.number(),
   assetTypeName: z.string(),
   assetTypeSlug: z.string(),
+  /** The type's specification blueprint: labels, field types and fixed units. */
+  assetTypeDefinition: z.array(portalSpecFieldSchema).nullish(),
   name: z.string(),
   manufacturer: nullableString,
   model: nullableString,
   serialNumber: z.string(),
   tag: z.string(),
   status: assetStatusSchema,
+  /** Unit the instrument's values of the base quantity are expressed in (a scale's `g`/`kg`). */
+  baseMeasurementUnit: nullableString.optional(),
   specifications: jsonRecordSchema.nullable(),
   lastCalibrationDate: nullableString,
   nextCalibrationDate: nullableString,

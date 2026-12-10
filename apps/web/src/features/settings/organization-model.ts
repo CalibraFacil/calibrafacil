@@ -137,6 +137,30 @@ export function getOrganizationRoleLabel(role: string) {
   return labels[role] || role
 }
 
+/**
+ * A change to or from the administrator role moves who can change the
+ * laboratory's settings, units and members, so it is confirmed before it is
+ * saved; the other roles are a routine reassignment and apply on select.
+ */
+export function roleChangeNeedsConfirmation(
+  from: string,
+  to: GlobalMemberRole,
+): boolean {
+  return from !== to && (from === 'admin' || to === 'admin')
+}
+
+/** What a confirmed role change means for the person, for the dialog. */
+export function describeRoleChange(
+  name: string,
+  from: string,
+  to: GlobalMemberRole,
+): string {
+  if (to === 'admin') {
+    return `${name} passa a ser ${getOrganizationRoleLabel(to)} e poderá alterar as configurações, as unidades e as funções de todo o laboratório.`
+  }
+  return `${name} deixa de ser ${getOrganizationRoleLabel(from)}: perde o acesso administrativo ao laboratório e passa a ${getOrganizationRoleLabel(to)}.`
+}
+
 export function getUnitAssignmentRoleLabel(role: EditableUnitAssignmentRole) {
   const labels: Record<EditableUnitAssignmentRole, string> = {
     none: 'Sem acesso',
@@ -397,7 +421,13 @@ export function getGovernanceActivityDescription(
       return 'As atribuições operacionais foram removidas neste escopo.'
     }
 
-    return `${after.length} atribuição(ões) ativas em ${scopedUnitIds.length || after.length} unidade(s).`
+    const unitCount = scopedUnitIds.length || after.length
+    const assignments =
+      after.length === 1
+        ? '1 atribuição ativa'
+        : `${after.length} atribuições ativas`
+    const units = unitCount === 1 ? '1 unidade' : `${unitCount} unidades`
+    return `${assignments} em ${units}.`
   }
 
   if (event.action === 'member.role.updated') {
@@ -487,6 +517,21 @@ export function hasAssignmentChanges(
   const draft = JSON.stringify(draftAssignments)
   const persisted = JSON.stringify(getPersistedAssignmentsForMember(member))
   return draft !== persisted
+}
+
+/**
+ * "2 convites pendentes", "1 pendente de 3 convites enviados", "Nenhum convite
+ * pendente (1 enviado)": real singular and plural for both numbers.
+ */
+export function describeInvitationCounts(pending: number, total: number) {
+  const sent = `${total} ${total === 1 ? 'convite enviado' : 'convites enviados'}`
+  if (pending === 0) {
+    return `Nenhum convite pendente (${total === 1 ? '1 enviado' : `${total} enviados`})`
+  }
+  if (pending === total) {
+    return `${pending} ${pending === 1 ? 'convite pendente' : 'convites pendentes'}`
+  }
+  return `${pending} ${pending === 1 ? 'pendente' : 'pendentes'} de ${sent}`
 }
 
 export function formatInvitationTimeRemaining(

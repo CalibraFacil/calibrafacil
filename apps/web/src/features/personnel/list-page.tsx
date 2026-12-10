@@ -1,219 +1,419 @@
-import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { PlusSignIcon, UserIcon } from '@hugeicons/core-free-icons'
+import { UserGroupIcon } from '@hugeicons/core-free-icons'
 
-import { Button } from '@calibra-facil/ui/button'
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
+  COMPETENCE_STATUS,
+  type CompetenceStatus,
+} from '@calibra-facil/schemas/machines'
+import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Button } from '@calibra-facil/ui/button'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import {
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListToolbar,
+  ListToolbarEnd,
+} from '@calibra-facil/ui/list-frame'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import {
+  PageHeader,
+  PageTabs,
+  type PageMetaItem,
+} from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@calibra-facil/ui/select'
-import { DataTable } from '@calibra-facil/ui/data-table'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@calibra-facil/ui/table'
+import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
+  CloudOnlyOfflineState,
+  useDesktopCloudOnlyUnavailable,
+} from '@/runtime/sync-status'
+import { IconTile } from '@/shared/icon-tile'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+import {
   COMPETENCES_LIST_LIMIT,
+  useCompetenceStatusCounts,
   useCompetencesListData,
   useCompetencesMatrixData,
 } from '@/features/personnel/queries'
-import { competenceColumns } from '@/features/personnel/components/columns'
+import {
+  competenceColumns,
+  CompetenceValidity,
+} from '@/features/personnel/components/columns'
 import { CompetenceStatusBadge } from '@/features/personnel/components/status-badges'
-import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
-import { type CompetencesMatrixData } from '@/features/personnel/types'
-type ViewMode = 'list' | 'matrix'
+import { useCompetencesAttention } from '@/features/personnel/use-competences-attention'
+import type {
+  CompetenceRow,
+  CompetencesMatrixData,
+} from '@/features/personnel/types'
+
+const VIEWS = ['list', 'matrix'] as const
+
+// The statuses a lab acts on get a tab; the rest sit behind "Outros status".
+const TAB_STATUSES: ReadonlyArray<CompetenceStatus | ''> = [
+  '',
+  'ACTIVE',
+  'PENDING_EVALUATION',
+  'EXPIRED',
+  'SUSPENDED',
+]
+const OTHER_STATUSES: ReadonlyArray<CompetenceStatus> = [
+  'REQUESTED',
+  'TRAINING_ASSIGNED',
+  'IN_TRAINING',
+  'CANCELLED',
+]
 
 export function PersonnelPage() {
+  const navigate = useNavigate()
+  const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
+  const [view, setView] = useQueryState(
+    'view',
+    parseAsStringLiteral(VIEWS).withDefault('list'),
+  )
+  const [urlPage, setPage] = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1),
+  )
   const [statusFilter, setStatusFilter] = useQueryState(
     'status',
     parseAsStringLiteral([...COMPETENCE_STATUS.states, '']).withDefault(''),
   )
-  const [viewMode, setViewMode] = useState<ViewMode>('list')
 
-  const { data, isLoading, error } = useCompetencesListData({
+  const canLoad =
+    !cloudOnlyUnavailable &&
+    Boolean(activeOrganizationId) &&
+    !isContextSwitching
+  const listView = view === 'list'
+
+  const { data, isPlaceholderData, error, refetch } = useCompetencesListData({
     activeOrganizationId,
-    enabled:
-      Boolean(activeOrganizationId) &&
-      !isContextSwitching &&
-      viewMode === 'list',
-    page,
+    enabled: canLoad && listView,
+    page: urlPage,
     limit: COMPETENCES_LIST_LIMIT,
     statusFilter,
   })
-
+  const counts = useCompetenceStatusCounts({
+    activeOrganizationId,
+    enabled: canLoad && listView,
+    filters: TAB_STATUSES,
+    skip: statusFilter,
+  })
+  const attention = useCompetencesAttention({ enabled: canLoad })
   const { data: matrixData, isLoading: matrixLoading } =
     useCompetencesMatrixData({
       activeOrganizationId,
-      enabled:
-        Boolean(activeOrganizationId) &&
-        !isContextSwitching &&
-        viewMode === 'matrix',
+      enabled: canLoad && !listView,
     })
 
-  if (error) {
+  const rows = data?.data ?? []
+  const clamped = useClampedPage({
+    page: urlPage,
+    pageSize: COMPETENCES_LIST_LIMIT,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: setPage,
+  })
+  const { page, urlSync } = clamped
+  const isLoading = !canLoad || clamped.isLoading
+
+  if (cloudOnlyUnavailable) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar competências: {error.message}
-        </p>
-      </Panel>
+      <CloudOnlyOfflineState title="Competências do pessoal indisponíveis offline" />
     )
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Competências do pessoal
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Gestão de qualificações e matriz de competências dos técnicos.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="flex rounded-md border">
-            <Button
-              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-            >
-              Lista
-            </Button>
-            <Button
-              variant={viewMode === 'matrix' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('matrix')}
-            >
-              Matriz
+  // The list's own total answers the count of the tab it is filtered by.
+  const tabCount = (status: CompetenceStatus | ''): number | undefined =>
+    status === statusFilter && data && !isPlaceholderData
+      ? data.pagination.total
+      : counts[status || 'all']
+
+  // "Todas" is the list's own total (that count is not requested while it is
+  // the filter), so the header's total reads from it there.
+  const totalCount =
+    statusFilter === ''
+      ? data && !isPlaceholderData
+        ? data.pagination.total
+        : counts.all
+      : counts.all
+
+  const meta: PageMetaItem[] | undefined = attention
+    ? [
+        attention.pendingEvaluation > 0
+          ? {
+              label: `${attention.pendingEvaluation} ${attention.pendingEvaluation === 1 ? 'aguarda avaliação' : 'aguardam avaliação'}`,
+              tone: 'warning',
+            }
+          : { label: 'Nenhuma avaliação pendente' },
+        attention.expiring > 0
+          ? {
+              label: `${attention.expiring} ${attention.expiring === 1 ? 'expira' : 'expiram'} em 30 dias`,
+              tone: 'warning',
+            }
+          : { label: 'Nenhuma expira em 30 dias' },
+        ...(totalCount !== undefined
+          ? [{ label: `${totalCount} no total` }]
+          : []),
+      ]
+    : undefined
+
+  const header = (
+    <PageHeader
+      title="Competências do pessoal"
+      media={<IconTile icon={UserGroupIcon} />}
+      description={
+        meta
+          ? undefined
+          : 'Qualificação dos técnicos por escopo (ISO/IEC 17025, 6.2): treinamento, avaliação e validade.'
+      }
+      meta={meta}
+      primaryAction={
+        <Button render={<Link to="/dashboard/personnel/new" />}>
+          Nova solicitação
+        </Button>
+      }
+      tabs={
+        <PageTabs
+          value={view}
+          onValueChange={(next) => {
+            const match = VIEWS.find((item) => item === next)
+            if (match) void setView(match)
+          }}
+          items={[
+            { value: 'list', label: 'Lista' },
+            { value: 'matrix', label: 'Matriz' },
+          ]}
+        />
+      }
+    />
+  )
+
+  if (listView && error) {
+    return (
+      <PageContainer>
+        {header}
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar as competências</AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
             </Button>
           </div>
-          <Button
-            render={<Link to="/dashboard/personnel/new" />}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-            Nova Solicitação
-          </Button>
-        </div>
-      </div>
+        </Alert>
+      </PageContainer>
+    )
+  }
 
-      <Panel className="min-w-0 p-4 sm:p-5">
-        <div className="min-w-0">
-          {viewMode === 'list' ? (
-            <>
-              {/* Filters */}
-              <div className="flex gap-4 mb-6">
-                <Select
-                  value={statusFilter}
-                  onValueChange={(v) => {
-                    setStatusFilter(COMPETENCE_STATUS.parse(v) ?? '')
-                    setPage(1)
-                  }}
-                >
-                  <SelectTrigger
-                    aria-label="Filtrar por status"
-                    className="w-56"
-                  >
-                    <span>
-                      {statusFilter
-                        ? COMPETENCE_STATUS.label(statusFilter)
-                        : 'Todos os Status'}
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Todos os Status</SelectItem>
-                    {COMPETENCE_STATUS.options.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {statusFilter && (
+  if (!listView) {
+    return (
+      <PageContainer>
+        {header}
+        <MatrixView data={matrixData} isLoading={matrixLoading} />
+      </PageContainer>
+    )
+  }
+
+  const filtered = statusFilter !== ''
+  const openCompetence = (competence: CompetenceRow) =>
+    navigate({
+      to: '/dashboard/personnel/$id',
+      params: { id: String(competence.id) },
+    })
+  const otherSelected = OTHER_STATUSES.find((s) => s === statusFilter)
+
+  return (
+    <PageContainer>
+      {header}
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListFilterTabs
+            value={statusFilter}
+            onValueChange={(value) => {
+              void setStatusFilter(value)
+              void setPage(1)
+            }}
+            items={TAB_STATUSES.map((status) => ({
+              value: status,
+              label: status ? COMPETENCE_STATUS.label(status) : 'Todas',
+              count: tabCount(status),
+            }))}
+          />
+          <ListToolbarEnd>
+            <Select
+              value={otherSelected ?? ''}
+              onValueChange={(value) => {
+                const next = OTHER_STATUSES.find((s) => s === value)
+                void setStatusFilter(next ?? '')
+                void setPage(1)
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label="Outros status"
+                className="w-48"
+              >
+                <SelectValue>
+                  {otherSelected
+                    ? COMPETENCE_STATUS.label(otherSelected)
+                    : 'Outros status'}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Outros status</SelectItem>
+                {OTHER_STATUSES.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {COMPETENCE_STATUS.label(status)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </ListToolbarEnd>
+        </ListToolbar>
+
+        {!isLoading && clamped.isEmpty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={UserGroupIcon}
+                title="Nenhum resultado"
+                description="Nenhuma competência está neste status."
+                actions={
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={() => {
-                      setStatusFilter('')
-                      setPage(1)
+                      void setStatusFilter('')
+                      void setPage(1)
                     }}
                   >
                     Limpar filtros
                   </Button>
-                )}
-              </div>
-
-              {/* Empty State */}
-              {!isLoading && data?.data.length === 0 ? (
-                <Empty className="border">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <HugeiconsIcon icon={UserIcon} />
-                    </EmptyMedia>
-                    <EmptyTitle>Nenhuma competência encontrada</EmptyTitle>
-                    <EmptyDescription>
-                      {statusFilter
-                        ? 'Nenhuma competência encontrada para o filtro aplicado.'
-                        : 'Nenhuma competência registrada. Crie a primeira solicitação de qualificação.'}
-                    </EmptyDescription>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    {!statusFilter && (
-                      <Button render={<Link to="/dashboard/personnel/new" />}>
-                        <HugeiconsIcon
-                          icon={PlusSignIcon}
-                          className="mr-2 size-4"
-                        />
-                        Nova Solicitação
-                      </Button>
-                    )}
-                    {statusFilter && (
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setStatusFilter('')
-                          setPage(1)
-                        }}
-                      >
-                        Limpar filtros
-                      </Button>
-                    )}
-                  </EmptyContent>
-                </Empty>
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={UserGroupIcon}
+                title="Nenhuma competência ainda"
+                description="Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui."
+                actions={
+                  <Button
+                    variant="outline"
+                    render={<Link to="/dashboard/personnel/new" />}
+                  >
+                    Nova solicitação
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                columns={competenceColumns}
+                data={rows}
+                isLoading={isLoading}
+                pagination={data?.pagination}
+                onPageChange={setPage}
+                onRowClick={openCompetence}
+                itemName="competências"
+              />
+            </div>
+            <div className="md:hidden">
+              {isLoading ? (
+                <StackedRowsSkeleton label="Carregando competências" />
               ) : (
-                <DataTable
-                  columns={competenceColumns}
-                  data={data?.data ?? []}
-                  isLoading={isLoading}
-                  pagination={data?.pagination}
-                  onPageChange={setPage}
-                />
+                <StackedRows label="Competências">
+                  {rows.map((competence) => (
+                    <StackedRow
+                      key={competence.id}
+                      link={(props) => (
+                        <Link
+                          to="/dashboard/personnel/$id"
+                          params={{ id: String(competence.id) }}
+                          {...props}
+                        />
+                      )}
+                      icon={UserGroupIcon}
+                      title={competence.userName}
+                      subtitle={competence.assetTypeName || 'Escopo geral'}
+                      badge={
+                        <CompetenceStatusBadge status={competence.status} />
+                      }
+                      facts={[
+                        competence.expiresAt ? (
+                          <span key="validity">
+                            Validade{' '}
+                            <CompetenceValidity
+                              status={competence.status}
+                              expiresAt={competence.expiresAt}
+                            />
+                          </span>
+                        ) : null,
+                        competence.qualifiedAt
+                          ? `Qualificada em ${formatCalendarDate(competence.qualifiedAt, 'date')}`
+                          : null,
+                      ]}
+                    />
+                  ))}
+                </StackedRows>
               )}
-            </>
-          ) : (
-            /* Matrix View */
-            <MatrixView data={matrixData} isLoading={matrixLoading} />
-          )}
-        </div>
-      </Panel>
-    </div>
+              {data ? (
+                <ListFooter>
+                  <ListPagination
+                    page={page}
+                    pageSize={COMPETENCES_LIST_LIMIT}
+                    total={data.pagination.total}
+                    onPageChange={setPage}
+                    itemLabel="competências"
+                    label="Paginação de competências"
+                  />
+                </ListFooter>
+              ) : null}
+            </div>
+          </>
+        )}
+      </ListFrame>
+      {urlSync}
+    </PageContainer>
   )
 }
 
+function statusName(status: string): string {
+  const known = COMPETENCE_STATUS.parse(status)
+  return known ? COMPETENCE_STATUS.label(known) : status
+}
+
+/** Technicians × instrument types: one status per cell, each a link to the record. */
 function MatrixView({
   data,
   isLoading,
@@ -223,103 +423,102 @@ function MatrixView({
 }) {
   if (isLoading) {
     return (
-      <p className="text-muted-foreground py-8 text-center">
-        Carregando matriz...
-      </p>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando a matriz de competências"
+        className="flex flex-col gap-2 rounded-xl border bg-card p-4"
+      >
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </div>
     )
   }
 
   if (!data || data.technicians.length === 0) {
     return (
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={UserIcon} />
-          </EmptyMedia>
-          <EmptyTitle>Nenhum técnico encontrado</EmptyTitle>
-          <EmptyDescription>
-            Adicione membros com papel de técnico para visualizar a matriz de
-            competências.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          size="sm"
+          icon={UserGroupIcon}
+          title="Nenhum técnico encontrado"
+          description="Adicione membros com papel de técnico para ver a matriz de competências."
+        />
+      </div>
     )
   }
 
   if (data.assetTypes.length === 0) {
     return (
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={UserIcon} />
-          </EmptyMedia>
-          <EmptyTitle>Nenhum tipo de instrumento cadastrado</EmptyTitle>
-          <EmptyDescription>
-            Cadastre tipos de instrumentos para visualizar a matriz de
-            competências.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          size="sm"
+          icon={UserGroupIcon}
+          title="Nenhum tipo de instrumento cadastrado"
+          description="Cadastre tipos de instrumento para ver a matriz de competências."
+        />
+      </div>
     )
   }
 
-  const getCell = (userId: string, assetTypeId: number) => {
-    return data.competences.find(
-      (c) => c.userId === userId && c.assetTypeId === assetTypeId,
-    )
-  }
+  const cells = new Map(
+    data.competences.map((c) => [`${c.userId}:${c.assetTypeId}`, c]),
+  )
+  const getCell = (userId: string, assetTypeId: number) =>
+    cells.get(`${userId}:${assetTypeId}`)
 
   return (
-    <div className="w-full min-w-0 max-w-full overflow-x-auto">
-      <table className="min-w-max text-sm">
-        <thead>
-          <tr className="border-b">
-            <th className="text-left py-3 px-2 font-medium sticky left-0 bg-background">
-              Técnico
-            </th>
-            {data.assetTypes.map((at) => (
-              <th
-                key={at.id}
-                className="text-center py-3 px-2 font-medium min-w-[120px]"
-              >
-                {at.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.technicians.map((tech) => (
-            <tr key={tech.userId} className="border-b last:border-b-0">
-              <td className="py-3 px-2 font-medium sticky left-0 bg-background">
-                {tech.userName}
-              </td>
-              {data.assetTypes.map((at) => {
-                const comp = getCell(tech.userId, at.id)
-                if (!comp) {
-                  return (
-                    <td key={at.id} className="text-center py-3 px-2">
-                      <span className="text-muted-foreground">-</span>
-                    </td>
-                  )
-                }
-                return (
-                  <td key={at.id} className="text-center py-3 px-2">
+    <Table variant="card" scrollLabel="Matriz de competências">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="sticky left-0 z-10 bg-card">Técnico</TableHead>
+          {data.assetTypes.map((assetType) => (
+            <TableHead key={assetType.id} className="min-w-36 text-center">
+              {assetType.name}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.technicians.map((technician) => (
+          <TableRow key={technician.userId}>
+            <TableCell className="sticky left-0 z-10 bg-card font-medium">
+              {technician.userName}
+            </TableCell>
+            {data.assetTypes.map((assetType) => {
+              const competence = getCell(technician.userId, assetType.id)
+              return (
+                <TableCell key={assetType.id} className="text-center">
+                  {competence ? (
                     <Link
                       to="/dashboard/personnel/$id"
-                      params={{ id: String(comp.id) }}
+                      params={{ id: String(competence.id) }}
+                      // The name starts with what the badge shows (label in
+                      // name), then says which cell it is.
+                      aria-label={`${statusName(competence.status)}: ${technician.userName}, ${assetType.name}`}
+                      className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <CompetenceStatusBadge
-                        status={comp.status}
-                        className="cursor-pointer"
-                      />
+                      <CompetenceStatusBadge status={competence.status} />
                     </Link>
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                  ) : (
+                    <>
+                      <span aria-hidden className="text-muted-foreground">
+                        —
+                      </span>
+                      <span className="sr-only">
+                        {technician.userName}, {assetType.name}: sem competência
+                        registrada
+                      </span>
+                    </>
+                  )}
+                </TableCell>
+              )
+            })}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }

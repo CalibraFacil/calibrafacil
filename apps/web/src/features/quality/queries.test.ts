@@ -41,6 +41,7 @@ describe('quality feature queries', () => {
       statusFilter: 'IMPLEMENTATION',
       severityFilter: 'major',
       categoryFilter: 'method',
+      overdueFilter: false,
     })
 
     expect(options.queryKey).toEqual([
@@ -51,6 +52,7 @@ describe('quality feature queries', () => {
       'IMPLEMENTATION',
       'major',
       'method',
+      false,
     ])
   })
 
@@ -105,7 +107,7 @@ describe('quality feature queries', () => {
       capaListInputFromUrl(
         'org-1',
         new URL(
-          'https://app.example.test/dashboard/capa?page=5&query=CAPA&status=CLOSED&severity=critical&category=procedure',
+          'https://app.example.test/dashboard/capa?page=5&query=CAPA&status=CLOSED&severity=critical&category=procedure&overdue=true',
         ),
       ),
     ).toEqual({
@@ -115,6 +117,7 @@ describe('quality feature queries', () => {
       statusFilter: 'CLOSED',
       severityFilter: 'critical',
       categoryFilter: 'procedure',
+      overdueFilter: true,
     })
   })
 
@@ -145,6 +148,7 @@ describe('quality feature queries', () => {
       statusFilter: '',
       severityFilter: '',
       categoryFilter: '',
+      overdueFilter: false,
     })
   })
 })

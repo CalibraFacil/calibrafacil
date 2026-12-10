@@ -1,61 +1,99 @@
-import { Badge } from '@calibra-facil/ui/badge'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+
 import { Label } from '@calibra-facil/ui/label'
 import { Textarea } from '@calibra-facil/ui/textarea'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@calibra-facil/ui/collapsible'
 import { Field } from '@calibra-facil/ui/field'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 
+import { describeDiagnostic } from './diagnostics'
 import type {
   MethodCompileResult,
   MethodDiagnostic,
   MethodPreviewResult,
 } from './types'
 
-const INSET =
-  'shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]'
+/** Target of the save bar's "Ver diagnósticos" jump. */
+export const COMPILE_PANEL_ID = 'mb-compilacao'
+
+const EYEBROW = 'font-medium text-muted-foreground text-xs'
+
+const SEVERITY: Record<string, { tone: SignalTone; label: string }> = {
+  error: { tone: 'critical', label: 'Erro' },
+  warning: { tone: 'warning', label: 'Aviso' },
+  info: { tone: 'info', label: 'Informação' },
+}
+
+function severityOf(severity: string): { tone: SignalTone; label: string } {
+  return SEVERITY[severity] ?? { tone: 'neutral', label: severity }
+}
 
 export function CompilePreviewPanel({
   compileResult,
+  compileFailed = false,
   diagnostics,
   previewResult,
   sampleDataText,
   onSampleDataTextChange,
 }: {
   compileResult: MethodCompileResult | null
+  /** The compile request itself failed: there is no fingerprint to wait for. */
+  compileFailed?: boolean
   diagnostics: Array<MethodDiagnostic>
   previewResult: MethodPreviewResult | null
   sampleDataText: string
   onSampleDataTextChange: (value: string) => void
 }) {
   return (
-    <aside className="min-h-0 space-y-4 overflow-auto xl:sticky xl:top-0">
-      <Panel className="p-4 sm:p-5">
+    <aside
+      id={COMPILE_PANEL_ID}
+      tabIndex={-1}
+      aria-label="Compilação e preview"
+      className="flex min-w-0 scroll-mt-16 flex-col gap-4 outline-none xl:sticky xl:top-4 xl:max-h-[calc(100svh-9rem)] xl:overflow-y-auto"
+    >
+      <Panel className="p-4">
         <PanelHeader
           title="Compilação"
           description="Fingerprint, fórmulas normalizadas e diagnósticos."
         />
         <div className="mt-4 space-y-4">
-          <ResultLine label="Fingerprint" value={compileResult?.fingerprint} />
+          <ResultLine
+            label="Fingerprint"
+            value={compileResult?.fingerprint}
+            emptyText={
+              compileResult === null
+                ? 'Aguardando compilação'
+                : compileFailed
+                  ? 'Não gerado: a compilação não foi concluída'
+                  : 'Não gerado: corrija os erros e compile de novo'
+            }
+          />
           <DiagnosticsList diagnostics={diagnostics} />
           <div className="space-y-2">
-            <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Fórmulas normalizadas
-            </Label>
+            <Label className={EYEBROW}>Fórmulas normalizadas</Label>
             {compileResult?.normalizedFormulas.length ? (
               <div className="space-y-2">
                 {compileResult.normalizedFormulas.map((formula) => (
                   <div
                     key={formula.outputKey}
-                    className={`rounded-xl bg-background p-3 font-mono text-xs ${INSET}`}
+                    className="rounded-lg border bg-muted/48 p-2.5 font-mono text-xs"
                   >
                     <div className="font-semibold">{formula.outputKey}</div>
-                    <div className="mt-0.5 text-muted-foreground">
+                    <div className="mt-0.5 break-words text-muted-foreground">
                       {formula.normalizedExpression}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Nenhuma fórmula normalizada ainda.
               </p>
             )}
@@ -63,7 +101,7 @@ export function CompilePreviewPanel({
         </div>
       </Panel>
 
-      <Panel className="p-4 sm:p-5">
+      <Panel className="p-4">
         <PanelHeader
           title="Preview"
           description="Dados de exemplo enviados ao endpoint de preview."
@@ -73,7 +111,7 @@ export function CompilePreviewPanel({
             <Textarea
               value={sampleDataText}
               onChange={(event) => onSampleDataTextChange(event.target.value)}
-              rows={10}
+              rows={8}
               className="font-mono text-xs"
             />
           </Field>
@@ -97,55 +135,76 @@ function DiagnosticsList({
 }) {
   if (diagnostics.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground text-sm">
         Nenhum diagnóstico retornado.
       </p>
     )
   }
 
   return (
-    <div className="space-y-2">
-      {diagnostics.map((diagnostic, index) => (
-        <div
-          key={`${diagnostic.message}-${index}`}
-          className={`rounded-xl bg-background p-3 ${INSET}`}
-        >
-          <div className="flex items-center gap-2">
-            <Badge
-              variant={
-                diagnostic.severity === 'error' ? 'destructive' : 'secondary'
-              }
-            >
-              {diagnostic.severity}
-            </Badge>
-            {diagnostic.code && (
-              <span className="font-mono text-xs text-muted-foreground">
-                {diagnostic.code}
-              </span>
+    <ul className="space-y-2" aria-label="Diagnósticos">
+      {diagnostics.map((diagnostic, index) => {
+        const { tone, label } = severityOf(diagnostic.severity)
+        const view = describeDiagnostic(diagnostic)
+        return (
+          <li
+            key={`${diagnostic.message}-${index}`}
+            className={cn(
+              'rounded-lg border p-3 text-sm',
+              STATUS_TONE[tone].alert,
             )}
-          </div>
-          <p className="mt-2 text-sm">{diagnostic.message}</p>
-          {diagnostic.path && (
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
-              {diagnostic.path}
-            </p>
-          )}
-        </div>
-      ))}
-    </div>
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge tone={tone}>{label}</StatusBadge>
+              {diagnostic.code && (
+                <span className="font-mono text-muted-foreground text-xs">
+                  {diagnostic.code}
+                </span>
+              )}
+            </div>
+            <p className="mt-2 text-pretty">{view.message}</p>
+            {view.detail ? (
+              <Collapsible className="mt-2">
+                <CollapsibleTrigger className="text-muted-foreground text-xs underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  Detalhe técnico
+                </CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-background/60 p-2 font-mono text-xs">
+                    {view.detail}
+                  </pre>
+                </CollapsiblePanel>
+              </Collapsible>
+            ) : null}
+            {diagnostic.path && diagnostic.path !== 'draft' && (
+              <p className="mt-1 break-all font-mono text-muted-foreground text-xs">
+                {diagnostic.path}
+              </p>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-function ResultLine({ label, value }: { label: string; value?: string }) {
+function ResultLine({
+  label,
+  value,
+  emptyText,
+}: {
+  label: string
+  value?: string
+  emptyText: string
+}) {
   return (
-    <div className="space-y-1">
-      <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </Label>
-      <div
-        className={`min-h-9 rounded-xl bg-background px-3 py-2 font-mono text-xs ${INSET}`}
-      >
-        {value || 'Aguardando compilação'}
+    <div className="space-y-1.5">
+      <Label className={EYEBROW}>{label}</Label>
+      <div className="min-h-9 break-all rounded-lg border bg-muted/48 px-3 py-2 font-mono text-xs">
+        {value || (
+          <span className="break-normal font-sans text-muted-foreground text-sm">
+            {emptyText}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -159,13 +218,9 @@ function JsonBlock({
   value?: Record<string, unknown>
 }) {
   return (
-    <div className="space-y-2">
-      <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </Label>
-      <pre
-        className={`max-h-60 overflow-auto rounded-xl bg-background p-3 text-xs ${INSET}`}
-      >
+    <div className="space-y-1.5">
+      <Label className={EYEBROW}>{label}</Label>
+      <pre className="max-h-60 overflow-auto rounded-lg border bg-muted/48 p-3 text-xs">
         {JSON.stringify(value ?? {}, null, 2)}
       </pre>
     </div>

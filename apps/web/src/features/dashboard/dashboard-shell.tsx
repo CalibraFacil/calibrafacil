@@ -12,6 +12,8 @@ import { CommandPaletteProvider } from '@/features/command-palette/command-conte
 import { DashboardHeader } from '@/features/dashboard/components/dashboard-header'
 import { SidebarMobileAutoClose } from '@/features/dashboard/components/sidebar-mobile-autoclose'
 import { SidebarInset, SidebarProvider } from '@calibra-facil/ui/sidebar'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { DashboardContextStateContext } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
@@ -37,7 +39,6 @@ import {
 } from '@/runtime/use-local-partition'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
-import { PasskeyNudgeBanner } from '@/features/passkeys/components/passkey-nudge-banner'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -140,29 +141,23 @@ export function DashboardLayout() {
           </a>
           <AppSidebar />
           <SidebarMobileAutoClose />
-          <SidebarInset>
+          <SidebarInset className="[--page-gutter:1rem] md:[--page-gutter:1.5rem] lg:[--page-gutter:2rem]">
             <DashboardHeader suspendEntityQueries={isContextSwitching} />
             <main
               id="conteudo"
               tabIndex={-1}
-              className="flex-1 space-y-4 p-4 outline-none"
+              className="flex-1 space-y-4 px-(--page-gutter) pt-6 pb-10 outline-none lg:pt-8"
             >
               {shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
-                <div className="space-y-4">
-                  <div className="h-10 w-56 rounded-md border bg-card/60 animate-pulse" />
-                  <div className="h-64 rounded-lg border bg-card/60 animate-pulse" />
-                </div>
+                <PageContainer aria-busy="true">
+                  <Skeleton className="h-8 w-64" />
+                  <Skeleton className="h-28 rounded-2xl" />
+                  <Skeleton className="h-72 rounded-2xl" />
+                </PageContainer>
               ) : shouldBlockCloudOnlyRoute ? (
                 <CloudOnlyOfflineState title="Disponível apenas online" />
               ) : (
-                <>
-                  {/* Only on the home page: the floating card would sit over
-                      forms and tables everywhere else. */}
-                  {pathname === '/dashboard' || pathname === '/dashboard/' ? (
-                    <PasskeyNudgeBanner />
-                  ) : null}
-                  <Outlet />
-                </>
+                <Outlet />
               )}
             </main>
           </SidebarInset>

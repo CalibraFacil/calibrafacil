@@ -12,8 +12,8 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(scriptDir, "..", "dist");
 
 // Budgets sit ~2-5% above the measured sizes. The initial graph (everything
-// index.html loads before any route code runs) measures 679 KiB raw / 207 KiB
-// gzip; what is in it: React + ReactDOM 185 KiB, the portal's contracts (Zod,
+// index.html loads before any route code runs) measures 649 KiB raw / 198 KiB
+// gzip since the coss/ui move (the toast provider loads lazily); what is in it: React + ReactDOM 185 KiB, the portal's contracts (Zod,
 // the portal response schemas and the request schemas of @calibra-facil/schemas)
 // 211 KiB, Better Auth's client 64 KiB, TanStack Router 48 KiB, TanStack Query's
 // core and React bindings, the app entry 35 KiB, clsx/tailwind-merge/cva 28 KiB, the rest small
@@ -23,15 +23,19 @@ const distDir = path.resolve(scriptDir, "..", "dist");
 // back into the initial graph fails here, and so does a bundle that grows
 // past these numbers: raise them in the PR that adds the dependency, naming it.
 const initialJsBudget = Number(
-  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 705_000,
+  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS ?? 680_000,
 );
 const initialJsGzipBudget = Number(
-  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 217_000,
+  process.env.PORTAL_BUNDLE_BUDGET_INITIAL_JS_GZIP ?? 207_000,
 );
 const entryJsBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_ENTRY_JS ?? 135_000,
 );
-const cssBudget = Number(process.env.PORTAL_BUNDLE_BUDGET_CSS ?? 130_000);
+// The coss/ui primitives style every state through data-attribute variants
+// (data-[open], data-[highlighted], data-[disabled], in/out transitions), so
+// the stylesheet grew from ~124 to ~215 KiB raw (~19 -> ~30 KiB gzip) with the
+// components the portal never renders excluded (styles.css). ~2.5% headroom.
+const cssBudget = Number(process.env.PORTAL_BUNDLE_BUDGET_CSS ?? 225_000);
 const jsChunkBudget = Number(
   process.env.PORTAL_BUNDLE_BUDGET_JS_CHUNK ?? 320_000,
 );

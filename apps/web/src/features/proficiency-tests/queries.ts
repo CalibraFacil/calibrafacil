@@ -12,6 +12,7 @@ import type {
 } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
+import { shouldRetryDetailQuery } from '@/shared/query-retry'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import {
   ensureRouteQueries,
@@ -26,7 +27,7 @@ import {
 } from './types'
 import { proficiencyTestKeys } from '@/features/proficiency-tests/keys'
 
-const PT_LIST_LIMIT = 20
+export const PT_LIST_LIMIT = 20
 
 function ptListInputFromUrl(organizationId: string, url?: URL) {
   return {
@@ -74,6 +75,7 @@ function ptDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: proficiencyTestKeys.detail(id),
     queryFn: () => calibraApi.proficiencyTests.get({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -81,6 +83,7 @@ function ptAuditLogQueryOptions(id: string) {
   return queryOptions({
     queryKey: proficiencyTestKeys.auditLog(id),
     queryFn: () => calibraApi.proficiencyTests.auditLog({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 

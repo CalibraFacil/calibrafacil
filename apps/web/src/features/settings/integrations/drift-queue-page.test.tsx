@@ -18,6 +18,12 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, to }: { children?: React.ReactNode; to?: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+
 import { IntegrationDriftQueuePage } from './drift-queue-page'
 
 function renderWithClient(ui: React.ReactNode) {

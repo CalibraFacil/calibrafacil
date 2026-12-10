@@ -1,76 +1,98 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  PlusSignIcon,
-  AlertCircleIcon,
-  Clock01Icon,
-  CalendarRemove01Icon,
-} from '@hugeicons/core-free-icons'
 
+import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
+import { formatInstant } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Input } from '@calibra-facil/ui/input'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { EmptyState } from '@calibra-facil/ui/empty'
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListSearch,
+  ListToolbar,
+  ListToolbarEnd,
+} from '@calibra-facil/ui/list-frame'
+import { NonconformityIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@calibra-facil/ui/select'
-import { DataTable } from '@calibra-facil/ui/data-table'
+import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
+import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
+import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
-import { useDashboardContextState } from '@/contexts/dashboard-context'
+import { IconTile } from '@/shared/icon-tile'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+import {
+  isAgeingNc,
+  NC_AGEING_DAYS,
+  NC_OPEN_LABEL,
+  NcStatusBadge,
+  ncColumns,
+} from '@/features/quality/components/nc-columns'
+import {
+  formatAgeDays,
+  labelOf,
+  NC_TYPE_LABELS,
+} from '@/features/quality/labels'
 import {
   useNonConformanceListData,
   useNonConformanceSummaryData,
 } from '@/features/quality/queries'
 import {
   NON_CONFORMANCE_TYPES,
-  type NonConformanceType,
+  type NonConformanceRow,
+  type NonConformanceStatus,
 } from '@/features/quality/types'
-import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
-import { ncColumns } from '@/features/quality/components/nc-columns'
 
-function parseNonConformanceType(
-  value: string | null,
-): NonConformanceType | '' {
-  switch (value) {
-    case 'work':
-    case 'equipment':
-    case 'documentation':
-      return value
-    default:
-      return ''
-  }
-}
+const NC_LIST_LIMIT = 20
+
+// "Sem disposição" is the `open` status: the first disposition moves an NC to
+// `under_review`, and only a disposition lets it be resolved. The sidebar badge
+// counts the same records (open, no disposition decided).
+const STATUS_TABS: ReadonlyArray<{
+  value: NonConformanceStatus | ''
+  label: string
+}> = [
+  { value: '', label: 'Todas' },
+  { value: 'open', label: NC_OPEN_LABEL },
+  {
+    value: 'under_review',
+    label: NON_CONFORMANCE_STATUS.label('under_review'),
+  },
+  { value: 'resolved', label: 'Resolvidas' },
+]
 
 export function NCListPage() {
+  const navigate = useNavigate()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
+  const [urlPage, setPage] = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1),
+  )
   const [search, setSearch] = useQueryState(
     'query',
     parseAsString.withDefault(''),
@@ -86,35 +108,48 @@ export function NCListPage() {
     parseAsStringLiteral([...NON_CONFORMANCE_TYPES, '']).withDefault(''),
   )
 
+  // The box follows the keys; the list follows the committed (URL) value.
+  const searchBox = useDebouncedSearch({
+    committed: search,
+    onCommit: (value) => {
+      void setSearch(value)
+      void setPage(1)
+    },
+  })
+  const committedSearch = search.trim()
+
   const organizationId = activeOrganizationId ?? 'no-org'
   const canLoad =
     !cloudOnlyUnavailable &&
     Boolean(activeOrganizationId) &&
     !isContextSwitching
 
-  const { data, isLoading, error } = useNonConformanceListData({
-    organizationId,
-    page,
-    search,
-    statusFilter,
-    typeFilter,
-    enabled: canLoad,
-  })
-
+  const { data, isPlaceholderData, error, refetch } = useNonConformanceListData(
+    {
+      organizationId,
+      page: urlPage,
+      search: committedSearch,
+      statusFilter,
+      typeFilter,
+      enabled: canLoad,
+    },
+  )
   const { data: summary } = useNonConformanceSummaryData({
     organizationId,
     enabled: canLoad,
   })
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    setPage(1)
-  }
-
-  const openCount =
-    summary?.byStatus.find((s) => s.status === 'open')?.count ?? 0
-  const reviewCount =
-    summary?.byStatus.find((s) => s.status === 'under_review')?.count ?? 0
+  const rows = data?.data ?? []
+  const clamped = useClampedPage({
+    page: urlPage,
+    pageSize: NC_LIST_LIMIT,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: setPage,
+  })
+  const { page, urlSync } = clamped
+  const isLoading = !canLoad || clamped.isLoading
 
   if (cloudOnlyUnavailable) {
     return (
@@ -122,196 +157,238 @@ export function NCListPage() {
     )
   }
 
-  if (isContextSwitching) {
-    return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          Carregando o contexto da organização ativa.
-        </p>
-      </Panel>
-    )
+  const countOf = (status: NonConformanceStatus) =>
+    summary?.byStatus.find((item) => item.status === status)?.count ?? 0
+  const openCount = countOf('open')
+  const reviewCount = countOf('under_review')
+  const resolvedCount = countOf('resolved')
+  const totalCount = openCount + reviewCount + resolvedCount
+  const ageing = summary?.ageBrackets.moreThan30Days ?? 0
+
+  // The segment counts are the laboratory's totals: they stay out of the way
+  // once a search or a type narrows the rows they would have to describe.
+  const narrowed = Boolean(committedSearch || typeFilter)
+  const tabCount = (status: NonConformanceStatus | ''): number | undefined => {
+    if (!summary || narrowed) return undefined
+    if (status === '') return totalCount
+    return countOf(status)
   }
+
+  const filtered = Boolean(committedSearch || statusFilter || typeFilter)
+  const clearFilters = () => {
+    searchBox.reset()
+    void setSearch('')
+    void setStatusFilter('')
+    void setTypeFilter('')
+    void setPage(1)
+  }
+
+  const meta: PageMetaItem[] | undefined = summary
+    ? [
+        openCount > 0
+          ? {
+              label: `${openCount} sem disposição`,
+              tone: 'critical',
+            }
+          : { label: 'Nenhuma sem disposição' },
+        ...(reviewCount > 0
+          ? [{ label: `${reviewCount} em análise`, tone: 'warning' as const }]
+          : []),
+        ...(ageing > 0
+          ? [
+              {
+                label: `${ageing} sem disposição há mais de ${NC_AGEING_DAYS} dias`,
+                tone: 'warning' as const,
+              },
+            ]
+          : []),
+        { label: `${totalCount} no total` },
+      ]
+    : undefined
+
+  const header = (
+    <PageHeader
+      title="Não conformidades"
+      media={<IconTile icon={NonconformityIcon} />}
+      description={
+        meta
+          ? undefined
+          : 'Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução.'
+      }
+      meta={meta}
+      primaryAction={
+        <Button render={<Link to="/dashboard/nc/new" />}>Registrar NC</Button>
+      }
+    />
+  )
 
   if (error) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar não conformidades: {error.message}
-        </p>
-      </Panel>
+      <PageContainer>
+        {header}
+        <Alert variant="error">
+          <AlertTitle>
+            Não foi possível carregar as não conformidades
+          </AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
+  const openNc = (nc: NonConformanceRow) =>
+    navigate({ to: '/dashboard/nc/$id', params: { id: String(nc.id) } })
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Não conformidades
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Controle de trabalhos não conformes: registro, disposição e
-            resolução.
-          </p>
-        </div>
-        <Button
-          render={<Link to="/dashboard/nc/new" />}
-          className={`${ACTION_BUTTON_CLASS} shrink-0`}
-        >
-          <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-          Registrar NC
-        </Button>
-      </div>
-
-      {summary && (
-        <StaggerGroup className="grid gap-3 sm:grid-cols-3">
-          <StaggerItem>
-            <SignalTile
-              icon={AlertCircleIcon}
-              label="Abertas"
-              value={openCount}
-              tone={openCount > 0 ? 'critical' : 'ok'}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SignalTile
-              icon={Clock01Icon}
-              label={NON_CONFORMANCE_STATUS.label('under_review')}
-              value={reviewCount}
-              tone={reviewCount > 0 ? 'warning' : 'neutral'}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SignalTile
-              icon={CalendarRemove01Icon}
-              label="Abertas > 30 dias"
-              value={summary.ageBrackets.moreThan30Days}
-              tone={
-                summary.ageBrackets.moreThan30Days > 0 ? 'critical' : 'neutral'
-              }
-            />
-          </StaggerItem>
-        </StaggerGroup>
-      )}
-
-      <Panel className="p-4 sm:p-5">
-        <div>
-          {/* Filters */}
-          <form onSubmit={handleSearch} className="flex gap-4 mb-6">
-            <Input
-              placeholder="Buscar por número ou descrição..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="max-w-sm"
-            />
+    <PageContainer>
+      {header}
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListSearch
+            value={searchBox.value}
+            onValueChange={searchBox.onChange}
+            placeholder="Buscar por número ou descrição…"
+          />
+          <ListFilterTabs
+            value={statusFilter}
+            onValueChange={(value) => {
+              void setStatusFilter(value)
+              void setPage(1)
+            }}
+            items={STATUS_TABS.map((tab) => ({
+              value: tab.value,
+              label: tab.label,
+              count: tabCount(tab.value),
+            }))}
+          />
+          <ListToolbarEnd>
             <Select
-              value={statusFilter}
-              onValueChange={(v) => {
-                setStatusFilter(NON_CONFORMANCE_STATUS.parse(v) ?? '')
-                setPage(1)
+              value={typeFilter}
+              onValueChange={(value) => {
+                const next = NON_CONFORMANCE_TYPES.find((t) => t === value)
+                void setTypeFilter(next ?? '')
+                void setPage(1)
               }}
             >
-              <SelectTrigger aria-label="Filtrar por status" className="w-48">
-                <span>
-                  {statusFilter
-                    ? NON_CONFORMANCE_STATUS.label(statusFilter)
-                    : 'Todos os Status'}
-                </span>
+              <SelectTrigger
+                size="sm"
+                aria-label="Filtrar por tipo"
+                className="w-44"
+              >
+                <SelectValue>
+                  {typeFilter
+                    ? labelOf(NC_TYPE_LABELS, typeFilter)
+                    : 'Todos os tipos'}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todos os Status</SelectItem>
-                {NON_CONFORMANCE_STATUS.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                <SelectItem value="">Todos os tipos</SelectItem>
+                {NON_CONFORMANCE_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {labelOf(NC_TYPE_LABELS, type)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Select
-              value={typeFilter}
-              onValueChange={(v) => {
-                setTypeFilter(parseNonConformanceType(v))
-                setPage(1)
-              }}
-            >
-              <SelectTrigger aria-label="Filtrar por tipo" className="w-48">
-                <span>
-                  {typeFilter === 'work'
-                    ? 'Trabalho'
-                    : typeFilter === 'equipment'
-                      ? 'Equipamento'
-                      : typeFilter === 'documentation'
-                        ? 'Documentação'
-                        : typeFilter === 'out_of_tolerance'
-                          ? 'Fora de tolerância'
-                          : 'Todos os Tipos'}
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Todos os Tipos</SelectItem>
-                <SelectItem value="work">Trabalho</SelectItem>
-                <SelectItem value="equipment">Equipamento</SelectItem>
-                <SelectItem value="documentation">Documentação</SelectItem>
-                <SelectItem value="out_of_tolerance">
-                  Fora de tolerância
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Button type="submit" variant="secondary">
-              Buscar
-            </Button>
-          </form>
+          </ListToolbarEnd>
+        </ListToolbar>
 
-          {/* Empty State */}
-          {!isLoading && data?.data.length === 0 ? (
-            <Empty className="border">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HugeiconsIcon icon={AlertCircleIcon} />
-                </EmptyMedia>
-                <EmptyTitle>Nenhuma não conformidade encontrada</EmptyTitle>
-                <EmptyDescription>
-                  {search || statusFilter || typeFilter
-                    ? 'Nenhuma NC encontrada para os filtros aplicados.'
-                    : 'Nenhuma não conformidade registrada ainda.'}
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                {!search && !statusFilter && !typeFilter && (
-                  <Button render={<Link to="/dashboard/nc/new" />}>
-                    <HugeiconsIcon
-                      icon={PlusSignIcon}
-                      className="mr-2 size-4"
-                    />
-                    Registrar NC
-                  </Button>
-                )}
-                {(search || statusFilter || typeFilter) && (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setSearch('')
-                      setStatusFilter('')
-                      setTypeFilter('')
-                      setPage(1)
-                    }}
-                  >
+        {!isLoading && clamped.isEmpty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={NonconformityIcon}
+                title="Nenhum resultado"
+                description="Nenhuma não conformidade combina com a busca e os filtros aplicados."
+                actions={
+                  <Button variant="outline" onClick={clearFilters}>
                     Limpar filtros
                   </Button>
-                )}
-              </EmptyContent>
-            </Empty>
-          ) : (
-            <DataTable
-              columns={ncColumns}
-              data={data?.data ?? []}
-              isLoading={isLoading}
-              pagination={data?.pagination}
-              onPageChange={setPage}
-            />
-          )}
-        </div>
-      </Panel>
-    </div>
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={NonconformityIcon}
+                title="Nenhuma não conformidade ainda"
+                description="Registre aqui o trabalho não conforme detectado no laboratório: da disposição à resolução, tudo fica no histórico."
+                actions={
+                  <Button
+                    variant="outline"
+                    render={<Link to="/dashboard/nc/new" />}
+                  >
+                    Registrar NC
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                columns={ncColumns}
+                data={rows}
+                isLoading={isLoading}
+                pagination={data?.pagination}
+                onPageChange={setPage}
+                onRowClick={openNc}
+                itemName="não conformidades"
+              />
+            </div>
+            <div className="md:hidden">
+              {isLoading ? (
+                <StackedRowsSkeleton label="Carregando não conformidades" />
+              ) : (
+                <StackedRows label="Não conformidades">
+                  {rows.map((nc) => (
+                    <StackedRow
+                      key={nc.id}
+                      link={(props) => (
+                        <Link
+                          to="/dashboard/nc/$id"
+                          params={{ id: String(nc.id) }}
+                          {...props}
+                        />
+                      )}
+                      icon={NonconformityIcon}
+                      title={<span className="font-mono">{nc.ncNumber}</span>}
+                      subtitle={nc.description}
+                      badge={<NcStatusBadge nc={nc} />}
+                      facts={[
+                        labelOf(NC_TYPE_LABELS, nc.type),
+                        `Detectada em ${formatInstant(nc.detectedAt, 'date')}`,
+                        isAgeingNc(nc)
+                          ? `Detectada há ${formatAgeDays(nc.ageDays)}`
+                          : null,
+                      ]}
+                    />
+                  ))}
+                </StackedRows>
+              )}
+              {data ? (
+                <ListFooter>
+                  <ListPagination
+                    page={page}
+                    pageSize={NC_LIST_LIMIT}
+                    total={data.pagination.total}
+                    onPageChange={setPage}
+                    itemLabel="não conformidades"
+                    label="Paginação de não conformidades"
+                  />
+                </ListFooter>
+              ) : null}
+            </div>
+          </>
+        )}
+      </ListFrame>
+      {urlSync}
+    </PageContainer>
   )
 }

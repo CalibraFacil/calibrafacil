@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  AlertCircleIcon,
   CheckmarkCircle02Icon,
   Delete02Icon,
   FloppyDiskIcon,
+  MoreHorizontalIcon,
   PlayIcon,
+  SentIcon,
 } from '@hugeicons/core-free-icons'
 
 import { Button } from '@calibra-facil/ui/button'
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@calibra-facil/ui/menu'
 import { MethodStatusBadge } from '@/features/methods/components/method-status-badge'
 import { Input } from '@calibra-facil/ui/input'
 import {
@@ -22,11 +26,12 @@ import { Switch } from '@calibra-facil/ui/switch'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { useAssetTypesData } from '@/features/assets/queries'
 import { Field } from '@calibra-facil/ui/field'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-} from '@calibra-facil/ui/instrument-panel'
+import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { cn } from '@calibra-facil/ui/utils'
 import {
   METHOD_VALIDATION_OPERATORS,
@@ -43,7 +48,7 @@ import {
   requestMethodApproval,
 } from './api'
 import { CertificateContentSection } from './certificate-content-section'
-import { CompilePreviewPanel } from './compile-preview-panel'
+import { COMPILE_PANEL_ID, CompilePreviewPanel } from './compile-preview-panel'
 import {
   addDraftCertificateSection,
   addDraftFormula,
@@ -109,13 +114,30 @@ const SECTION_NAV = [
 ]
 
 /** Inset surface for inline editor rows (validations, uncertainty). */
-const INSET_ROW =
-  'rounded-xl bg-background p-3 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]'
+const INSET_ROW = 'rounded-lg border bg-muted/32 p-3'
+
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth'
+}
 
 function jumpToSection(id: string) {
   document
     .getElementById(id)
-    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+}
+
+/**
+ * Below `xl` the compile panel sits under the form, out of sight of the save
+ * bar: after "Compilar" the bar offers a jump to it, and focus moves there so a
+ * keyboard or screen-reader user lands on the diagnostics, not back at the top.
+ */
+function jumpToDiagnostics() {
+  const target = document.getElementById(COMPILE_PANEL_ID)
+  if (!target) return
+  target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  target.focus({ preventScroll: true })
 }
 
 function parseValidationOperator(
@@ -150,20 +172,49 @@ export function MethodBuilder({
   )
   const [compileResult, setCompileResult] =
     useState<MethodCompileResult | null>(null)
+  // The compile request itself failed (network, server): `compileResult` then
+  // only carries a warning, and the bar must not read "Compilado sem erros".
+  const [compileFailed, setCompileFailed] = useState(false)
   const [previewResult, setPreviewResult] =
     useState<MethodPreviewResult | null>(null)
+
+  // Set by the phone menu's "Ver diagnósticos"; read when the menu has closed.
+  const jumpAfterMenu = useRef(false)
 
   const { data: assetTypesData } = useAssetTypesData()
 
   const compileMutation = useMutation({
     mutationFn: compileMethodDraft,
     onSuccess: (result) => {
+      setCompileFailed(false)
       setCompileResult(result)
       setPreviewResult(null)
-      toast.success('Compilação concluída')
+      // The request succeeded, the method may not have: only a compile without
+      // error diagnostics is a "concluída".
+      const errors = result.diagnostics.filter(
+        (diagnostic) => diagnostic.severity === 'error',
+      ).length
+      const warnings = result.diagnostics.filter(
+        (diagnostic) => diagnostic.severity === 'warning',
+      ).length
+      if (errors > 0) {
+        toast.error(
+          `Compilação com ${errors} ${errors === 1 ? 'erro' : 'erros'}`,
+          { description: 'Veja os diagnósticos e corrija antes de publicar.' },
+        )
+      } else if (warnings > 0) {
+        toast.warning(
+          `Compilação concluída com ${warnings} ${
+            warnings === 1 ? 'aviso' : 'avisos'
+          }`,
+        )
+      } else {
+        toast.success('Compilação concluída')
+      }
     },
     onError: (error) => {
       toast.error(error.message)
+      setCompileFailed(true)
       setCompileResult({
         diagnostics: [
           {
@@ -183,7 +234,30 @@ export function MethodBuilder({
     },
     onSuccess: (result) => {
       setPreviewResult(result)
-      toast.success('Preview calculado')
+      // As with the compile: the request succeeded, the preview may not have.
+      const errors = result.diagnostics.filter(
+        (diagnostic) => diagnostic.severity === 'error',
+      ).length
+      const warnings = result.diagnostics.filter(
+        (diagnostic) => diagnostic.severity === 'warning',
+      ).length
+      if (errors > 0) {
+        toast.error(
+          `Preview com ${errors} ${errors === 1 ? 'erro' : 'erros'}`,
+          {
+            description:
+              'Veja os diagnósticos antes de confiar nos resultados.',
+          },
+        )
+      } else if (warnings > 0) {
+        toast.warning(
+          `Preview calculado com ${warnings} ${
+            warnings === 1 ? 'aviso' : 'avisos'
+          }`,
+        )
+      } else {
+        toast.success('Preview calculado')
+      }
     },
     onError: (error) => {
       toast.error(error.message)
@@ -244,6 +318,7 @@ export function MethodBuilder({
 
   function replaceDraft(nextDraft: MethodDraft) {
     setCompileResult(null)
+    setCompileFailed(false)
     setPreviewResult(null)
     setDraft(nextDraft)
   }
@@ -336,80 +411,32 @@ export function MethodBuilder({
     onSave(draft)
   }
 
-  return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight">
-              {isNew ? 'Novo método' : 'Editar método'}
-            </h1>
-            {!isNew ? <MethodStatusBadge status={draft.status} /> : null}
-          </div>
-          <p className="mt-0.5 text-pretty text-sm text-muted-foreground">
-            Edite o rascunho, compile as fórmulas e valide o preview no
-            servidor.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="ghost"
-            onClick={onCancel}
-            className={ACTION_BUTTON_CLASS}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => compileMutation.mutate(draft)}
-            disabled={compileMutation.isPending}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon
-              icon={CheckmarkCircle02Icon}
-              className="mr-2 size-4"
-            />
-            Compilar
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => previewMutation.mutate()}
-            disabled={previewMutation.isPending}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon icon={PlayIcon} className="mr-2 size-4" />
-            Preview
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => publishMutation.mutate()}
-            disabled={
-              !draft.id || publishMutation.isPending || hasCompileErrors
-            }
-            className={ACTION_BUTTON_CLASS}
-          >
-            {draft.status === 'DRAFT' ? 'Enviar para revisão' : 'Publicar'}
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={isSaving}
-            className={cn(ACTION_BUTTON_CLASS, 'min-w-28')}
-          >
-            <HugeiconsIcon icon={FloppyDiskIcon} className="mr-2 size-4" />
-            Salvar
-          </Button>
-        </div>
-      </div>
+  const errorCount = diagnostics.filter(
+    (diagnostic) => diagnostic.severity === 'error',
+  ).length
 
-      <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.65fr)]">
-        <div className="min-h-0 overflow-auto pr-1">
-          <nav className="sticky top-0 z-10 -mx-1 mb-3 flex gap-1 overflow-x-auto bg-background/85 px-1 py-2 backdrop-blur">
+  return (
+    <PageContainer width="wide">
+      <PageHeader
+        title={isNew ? 'Novo método' : 'Editar método'}
+        titleAdornment={
+          !isNew ? <MethodStatusBadge status={draft.status} /> : null
+        }
+        description="Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão."
+      />
+
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <nav
+            aria-label="Seções do método"
+            className="sticky top-0 z-10 -mx-1 flex gap-1 overflow-x-auto bg-background/88 px-1 py-2 backdrop-blur"
+          >
             {SECTION_NAV.map((section) => (
               <button
                 key={section.id}
                 type="button"
                 onClick={() => jumpToSection(section.id)}
-                className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="shrink-0 rounded-lg px-2.5 py-1 font-medium text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {section.label}
               </button>
@@ -516,6 +543,7 @@ export function MethodBuilder({
               actionLabel="Adicionar variável"
               onAction={addVariable}
               count={draft.variables.length}
+              emptyText="Sem variáveis: as fórmulas usam os campos de entrada diretamente."
             >
               {draft.variables.map((variable, index) => (
                 <VariableEditor
@@ -541,6 +569,7 @@ export function MethodBuilder({
               actionLabel="Adicionar fórmula"
               onAction={addFormula}
               count={draft.formulas.length}
+              emptyText="Nenhuma fórmula ainda. Adicione a primeira para calcular o resultado."
             >
               {draft.formulas.map((formula, index) => (
                 <FormulaEditor
@@ -566,6 +595,7 @@ export function MethodBuilder({
               actionLabel="Adicionar validação"
               onAction={addValidation}
               count={draft.validations.length}
+              emptyText="Nenhum critério de aceitação. Adicione um para o servidor validar o resultado."
             >
               {draft.validations.map((validation, index) => (
                 <div key={index} className={INSET_ROW}>
@@ -662,6 +692,7 @@ export function MethodBuilder({
               actionLabel="Adicionar modelo"
               onAction={addMeasurementModel}
               count={draft.measurementModels.length}
+              emptyText="Sem modelo GUM. Adicione um para declarar mensurando, fontes de incerteza e orçamento."
             >
               {draft.measurementModels.map((model, index) => (
                 <MeasurementModelEditor
@@ -688,12 +719,16 @@ export function MethodBuilder({
               actionLabel="Adicionar componente"
               onAction={addUncertainty}
               count={draft.uncertainty.length}
+              emptyText="Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM."
             >
               {draft.uncertainty.length > 0 ? (
-                <div className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-800 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)] dark:text-amber-200">
-                  Componentes Type B legados exigem modelo GUM explícito antes
-                  da publicação regulada.
-                </div>
+                <Alert variant="warning">
+                  <HugeiconsIcon icon={AlertCircleIcon} />
+                  <AlertDescription>
+                    Componentes Type B legados exigem modelo GUM explícito antes
+                    da publicação regulada.
+                  </AlertDescription>
+                </Alert>
               ) : null}
               {draft.uncertainty.map((component, index) => (
                 <div
@@ -785,13 +820,153 @@ export function MethodBuilder({
 
         <CompilePreviewPanel
           compileResult={compileResult}
+          compileFailed={compileFailed}
           diagnostics={diagnostics}
           previewResult={previewResult}
           sampleDataText={sampleDataText}
           onSampleDataTextChange={setSampleDataText}
         />
       </div>
-    </div>
+
+      <FormActions
+        status={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {errorCount > 0 ? (
+              <StatusBadge tone="critical">
+                {errorCount} {errorCount === 1 ? 'erro' : 'erros'} na compilação
+              </StatusBadge>
+            ) : compileFailed ? (
+              <StatusBadge tone="warning">Compilação não concluída</StatusBadge>
+            ) : compileResult ? (
+              <StatusBadge tone="ok">Compilado sem erros</StatusBadge>
+            ) : (
+              <span className="max-sm:hidden">Ainda não compilado</span>
+            )}
+            {compileResult ? (
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                className="max-sm:hidden xl:hidden"
+                onClick={jumpToDiagnostics}
+              >
+                Ver diagnósticos
+              </Button>
+            ) : null}
+          </span>
+        }
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onCancel}
+          className="max-sm:hidden"
+        >
+          Cancelar
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => compileMutation.mutate(draft)}
+          loading={compileMutation.isPending}
+          className="max-sm:hidden"
+        >
+          <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+          Compilar
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => previewMutation.mutate()}
+          loading={previewMutation.isPending}
+          className="max-sm:hidden"
+        >
+          <HugeiconsIcon icon={PlayIcon} />
+          Preview
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => publishMutation.mutate()}
+          disabled={!draft.id || hasCompileErrors}
+          loading={publishMutation.isPending}
+          className="max-sm:hidden"
+        >
+          {draft.status === 'DRAFT' ? 'Enviar para revisão' : 'Publicar'}
+        </Button>
+        {/* Phone: the secondary actions fold into one menu so the bar stays a
+            single row with the status and Salvar. */}
+        <Menu
+          onOpenChangeComplete={(open) => {
+            // The closing menu gives focus back to its trigger; the jump runs
+            // after that, or focus would end on <body> (and the page would
+            // scroll back to the bar).
+            if (!open && jumpAfterMenu.current) {
+              jumpAfterMenu.current = false
+              jumpToDiagnostics()
+            }
+          }}
+        >
+          <MenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Mais ações do método"
+                className="sm:hidden"
+              />
+            }
+          >
+            <HugeiconsIcon icon={MoreHorizontalIcon} />
+          </MenuTrigger>
+          <MenuPopup align="end" side="top">
+            {compileResult ? (
+              <MenuItem
+                onClick={() => {
+                  jumpAfterMenu.current = true
+                }}
+                className="xl:hidden"
+              >
+                <HugeiconsIcon icon={AlertCircleIcon} className="mr-2 size-4" />
+                Ver diagnósticos
+              </MenuItem>
+            ) : null}
+            <MenuItem
+              onClick={() => compileMutation.mutate(draft)}
+              disabled={compileMutation.isPending}
+            >
+              <HugeiconsIcon
+                icon={CheckmarkCircle02Icon}
+                className="mr-2 size-4"
+              />
+              Compilar
+            </MenuItem>
+            <MenuItem
+              onClick={() => previewMutation.mutate()}
+              disabled={previewMutation.isPending}
+            >
+              <HugeiconsIcon icon={PlayIcon} className="mr-2 size-4" />
+              Preview
+            </MenuItem>
+            <MenuItem
+              onClick={() => publishMutation.mutate()}
+              disabled={
+                !draft.id || hasCompileErrors || publishMutation.isPending
+              }
+            >
+              <HugeiconsIcon icon={SentIcon} className="mr-2 size-4" />
+              {draft.status === 'DRAFT' ? 'Enviar para revisão' : 'Publicar'}
+            </MenuItem>
+            <MenuItem onClick={onCancel}>Cancelar</MenuItem>
+          </MenuPopup>
+        </Menu>
+        <Button type="button" onClick={handleSave} loading={isSaving}>
+          <HugeiconsIcon icon={FloppyDiskIcon} />
+          Salvar
+        </Button>
+      </FormActions>
+    </PageContainer>
   )
 }
 

@@ -14,7 +14,7 @@ import {
 describe('dashboard route registry', () => {
   describe('titles', () => {
     it('serves a crumb for a route id, index or not', () => {
-      expect(getDashboardRouteTitle('/dashboard/')).toBe('Painel de Controle')
+      expect(getDashboardRouteTitle('/dashboard/')).toBe('Painel')
       expect(getDashboardRouteTitle('/dashboard/jobs/')).toBe('Calibrações')
       expect(getDashboardRouteTitle('/dashboard/jobs/$id')).toBe('Calibração')
     })
@@ -38,7 +38,7 @@ describe('dashboard route registry', () => {
     it('lets a route word its tab differently from its crumb', () => {
       expect(getDashboardRouteTitle('/dashboard/assets/$id')).toBe('Ativo')
       expect(routeHead('/dashboard/assets/$id').meta[0]).toEqual({
-        title: 'Detalhes do Ativo | CalibraFácil',
+        title: 'Detalhes do ativo | CalibraFácil',
       })
     })
 

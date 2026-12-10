@@ -89,8 +89,10 @@ function openPalette() {
 
 it('removes action shortcuts and placeholder context actions', async () => {
   openPalette()
-  await screen.findByRole('dialog', { name: 'Paleta de Comandos' })
-  expect(document.querySelector('kbd')).toBeNull()
+  await screen.findByRole('dialog', { name: 'Paleta de comandos' })
+  // No per-action shortcut hints in the list (the footer's navigation keys
+  // are not action shortcuts).
+  expect(screen.getByRole('listbox').querySelector('kbd')).toBeNull()
   expect(screen.queryByText('Aprovar Ordem de Serviço')).toBeNull()
   fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
   fireEvent.keyDown(document, { key: 'g' })
@@ -100,7 +102,7 @@ it('removes action shortcuts and placeholder context actions', async () => {
 
 it('switches organization, persists selection and clears previous tenant data', async () => {
   const client = openPalette()
-  fireEvent.click(await screen.findByText('Trocar Organização'))
+  fireEvent.click(await screen.findByText('Trocar de laboratório'))
   expect(screen.queryByText('Cliente privado')).toBeNull()
   fireEvent.click(await screen.findByText('Outro laboratório'))
   await waitFor(() =>
@@ -114,7 +116,7 @@ it('switches organization, persists selection and clears previous tenant data', 
 it('keeps the picker open and preserves scope when switching fails', async () => {
   mocks.setActive.mockResolvedValue({ error: { message: 'Sem permissão' } })
   const client = openPalette()
-  fireEvent.click(await screen.findByText('Trocar Organização'))
+  fireEvent.click(await screen.findByText('Trocar de laboratório'))
   fireEvent.click(await screen.findByText('Outro laboratório'))
   await screen.findByText('Sem permissão')
   expect(mocks.navigate).not.toHaveBeenCalled()
@@ -125,7 +127,7 @@ it('keeps the picker open and preserves scope when switching fails', async () =>
 
 it('opens the selected standard and provides an initial search hint', async () => {
   openPalette()
-  fireEvent.click(await screen.findByText('Buscar Padrão...'))
+  fireEvent.click(await screen.findByText('Padrão de referência…'))
   expect(
     screen.getByText('Digite pelo menos 2 caracteres para buscar.'),
   ).toBeTruthy()
@@ -140,7 +142,7 @@ it('opens the selected standard and provides an initial search hint', async () =
 it('reports search failures instead of claiming there are no results', async () => {
   mocks.standards.isError = true
   openPalette()
-  fireEvent.click(await screen.findByText('Buscar Padrão...'))
+  fireEvent.click(await screen.findByText('Padrão de referência…'))
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pa' } })
   await screen.findByText('Não foi possível buscar. Tente novamente.')
   expect(screen.queryByText('Padrão')).toBeNull()
@@ -148,9 +150,33 @@ it('reports search failures instead of claiming there are no results', async () 
 
 it('returns with Back and closes with Escape from a nested page', async () => {
   openPalette()
-  fireEvent.click(await screen.findByText('Buscar Padrão...'))
+  fireEvent.click(await screen.findByText('Padrão de referência…'))
   fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
-  fireEvent.click(await screen.findByText('Buscar Cliente...'))
+  fireEvent.click(await screen.findByText('Cliente…'))
   fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+})
+
+it('does not open over another open modal dialog', () => {
+  const modal = document.createElement('div')
+  modal.setAttribute('data-slot', 'alert-dialog-popup')
+  document.body.append(modal)
+  try {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <CommandPaletteProvider>
+          <CommandPalette />
+        </CommandPaletteProvider>
+      </QueryClientProvider>,
+    )
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    expect(
+      screen.queryByRole('dialog', { name: 'Paleta de comandos' }),
+    ).toBeNull()
+  } finally {
+    modal.remove()
+  }
 })

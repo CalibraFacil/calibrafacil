@@ -1,8 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import type { EmailDomainResponse } from '@calibra-facil/client-runtime'
+import {
+  AlertCircleIcon,
+  Delete02Icon,
+  RefreshIcon,
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -10,52 +17,79 @@ import {
   suggestSendingSubdomain,
 } from '@/features/settings/email-domain-records'
 import { useEmailDomainData } from '@/features/settings/queries'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { Badge } from '@calibra-facil/ui/badge'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { formValuesEqual } from '@/shared/forms/form-equality'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
+import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@calibra-facil/ui/table'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { settingsKeys } from '@/features/settings/keys'
 
-function statusVariant(status: EmailDomainResponse['statusSummary']['status']) {
-  switch (status) {
-    case 'active':
-      return 'default' as const
-    case 'verified':
-      return 'secondary' as const
-    default:
-      return 'outline' as const
-  }
+import { DnsRecordList, SetupSteps, type SetupStep } from './domain-setup'
+import { settingsFocusTarget } from './focus'
+import {
+  SettingsLoadError,
+  SettingsPage,
+  SettingsSection,
+} from './settings-page'
+
+type Status = EmailDomainResponse['statusSummary']['status']
+
+const STATUS: Record<Status, { label: string; tone: SignalTone }> = {
+  not_configured: { label: 'Não configurado', tone: 'neutral' },
+  waiting_verification: { label: 'Aguardando verificação', tone: 'warning' },
+  verified: { label: 'Verificado, falta ativar', tone: 'info' },
+  active: { label: 'Ativo', tone: 'ok' },
 }
 
-function statusLabel(status: EmailDomainResponse['statusSummary']['status']) {
-  switch (status) {
-    case 'not_configured':
-      return 'Não configurado'
-    case 'waiting_verification':
-      return 'Aguardando verificação'
-    case 'verified':
-      return 'Verificado'
-    case 'active':
-      return 'Ativo'
+const PAGE_TITLE = 'Domínio de e-mail'
+const PAGE_DESCRIPTION =
+  'Envie os e-mails de OS, orçamentos e portal a partir do domínio do laboratório. Você publica alguns registros de DNS e pronto, sem criar conta em outro serviço. Sem configuração, tudo sai do remetente padrão da plataforma.'
+
+/**
+ * One step is current at a time: publishing the records and verifying them are
+ * one step ("Publicar e verificar"), since the page cannot tell the two apart
+ * (it only knows whether the provider has confirmed the records).
+ */
+export function setupSteps(status: Status): ReadonlyArray<SetupStep> {
+  const reached: Record<Status, number> = {
+    not_configured: 0,
+    waiting_verification: 1,
+    verified: 2,
+    active: 3,
   }
+  const state = (index: number): SetupStep['state'] =>
+    index < reached[status]
+      ? 'done'
+      : index === reached[status]
+        ? 'current'
+        : 'todo'
+  return [
+    {
+      id: 'domain',
+      title: 'Informe o domínio e o remetente',
+      description:
+        'Gere os registros de DNS para um subdomínio dedicado ao envio.',
+      state: state(0),
+    },
+    {
+      id: 'dns',
+      title: 'Publique os registros e verifique',
+      description:
+        'Publique-os no serviço onde você gerencia o DNS do laboratório (a propagação leva de alguns minutos a algumas horas) e selecione “Verificar novamente”.',
+      state: state(1),
+    },
+    {
+      id: 'activate',
+      title: 'Ative o envio',
+      description: 'Os e-mails passam a sair do seu domínio.',
+      state: state(2),
+    },
+  ]
 }
 
 export function EmailDomainSettingsPage() {
@@ -64,10 +98,12 @@ export function EmailDomainSettingsPage() {
 
   const [hostname, setHostname] = useState('')
   const [fromLocalPart, setFromLocalPart] = useState<string | null>(null)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [activateOpen, setActivateOpen] = useState(false)
   const savedDomain = domainQuery.data?.domain
   const sendingHostname = savedDomain?.hostname ?? hostname
-  const sendingLocalPart =
-    fromLocalPart ?? savedDomain?.fromAddress.split('@')[0] ?? 'contato'
+  const savedLocalPart = savedDomain?.fromAddress.split('@')[0] ?? 'contato'
+  const sendingLocalPart = fromLocalPart ?? savedLocalPart
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: settingsKeys.emailDomain })
@@ -87,6 +123,7 @@ export function EmailDomainSettingsPage() {
           ? 'Remetente salvo'
           : 'Registros gerados. Publique-os no seu DNS e verifique.',
       )
+      setFromLocalPart(null)
       await refresh()
     },
     onError: (error) => {
@@ -98,24 +135,26 @@ export function EmailDomainSettingsPage() {
 
   const verifyMutation = useMutation({
     mutationFn: async () => calibraApi.emailDomains.verify(),
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       if (result.statusSummary.status === 'waiting_verification') {
-        toast.info('O Resend ainda não confirmou os registros DNS.')
+        toast.info('O serviço de envio ainda não confirmou os registros DNS.')
       } else {
         toast.success('Verificação atualizada')
       }
-      await refresh()
     },
     onError: (error) => {
       toast.error(
         error instanceof Error ? error.message : 'Falha ao verificar domínio',
       )
     },
+    // Whatever the outcome, the per-record states and the last check time moved.
+    onSettled: refresh,
   })
 
   const activateMutation = useMutation({
     mutationFn: async () => calibraApi.emailDomains.activate(),
     onSuccess: async () => {
+      setActivateOpen(false)
       toast.success('Envio pelo seu domínio ativado')
       await refresh()
     },
@@ -131,6 +170,7 @@ export function EmailDomainSettingsPage() {
     onSuccess: async () => {
       setHostname('')
       setFromLocalPart(null)
+      setRemoveOpen(false)
       toast.success(
         'Configuração removida. Os e-mails voltam ao remetente padrão.',
       )
@@ -147,16 +187,14 @@ export function EmailDomainSettingsPage() {
 
   if (domainQuery.isError) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Domínio de e-mail</CardTitle>
-          <CardDescription>
-            {domainQuery.error instanceof Error
-              ? domainQuery.error.message
-              : 'Falha ao carregar domínio de e-mail'}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+        <SettingsLoadError
+          error={domainQuery.error}
+          what="o domínio de e-mail"
+          onRetry={() => void domainQuery.refetch()}
+          retrying={domainQuery.isRefetching}
+        />
+      </SettingsPage>
     )
   }
 
@@ -166,343 +204,310 @@ export function EmailDomainSettingsPage() {
   }
 
   const domain = payload.domain
+  const status = payload.statusSummary.status
   const keyHealth = payload.statusSummary.keyHealth
   const dnsRecords = normalizeEmailDnsRecords(domain?.dnsRecords)
   const subdomainSuggestion = domain ? null : suggestSendingSubdomain(hostname)
+  const senderDirty = domain
+    ? !formValuesEqual(sendingLocalPart, savedLocalPart)
+    : true
+  const canActivate = payload.statusSummary.canActivate
 
-  return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Domínio de e-mail</CardTitle>
-          <CardDescription>
-            Envie os e-mails de OS, orçamentos e portal a partir do domínio do
-            seu laboratório. Você publica alguns registros de DNS e pronto, sem
-            criar conta em outro serviço. Sem configuração, tudo continua saindo
-            do remetente padrão da plataforma.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={statusVariant(payload.statusSummary.status)}>
-              {statusLabel(payload.statusSummary.status)}
-            </Badge>
-            {keyHealth.status !== 'ok' && (
-              <Badge variant="destructive">
-                {keyHealth.status === 'invalid'
-                  ? 'Serviço de envio indisponível'
-                  : 'Limite de envio atingido'}
-              </Badge>
-            )}
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <StatusMetric
-              label="Remetente atual"
-              value={
-                payload.statusSummary.status === 'active' && domain
-                  ? domain.fromAddress
-                  : 'Remetente padrão da plataforma'
-              }
-            />
-            <StatusMetric
-              label="Respostas vão para"
-              value={payload.replyToEmail ?? 'Não configurado'}
-            />
-            <StatusMetric
-              label="Última verificação"
-              value={formatInstant(domain?.lastVerifiedAt ?? null, 'date-time')}
-            />
-            <StatusMetric
-              label="Ativação"
-              value={formatInstant(domain?.activatedAt ?? null, 'date-time')}
-            />
-          </div>
-
-          {!payload.replyToEmail && (
-            <Alert variant="destructive">
-              <AlertDescription>
-                Defina o e-mail de contato do laboratório em{' '}
-                <Link
-                  to="/dashboard/settings/organization"
-                  className="font-medium underline"
-                >
-                  identidade da organização
-                </Link>{' '}
-                para receber as respostas dos seus clientes.
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <p className="text-sm text-muted-foreground">
-            {payload.statusSummary.message}
-          </p>
-        </CardContent>
-      </Card>
-
-      {keyHealth.status !== 'ok' && domain && (
-        <Alert variant="destructive">
-          <AlertDescription className="space-y-1">
-            <span className="font-medium">
-              {keyHealth.status === 'invalid'
-                ? 'O acesso ao serviço de envio foi recusado. Contate o suporte.'
-                : 'O serviço de envio atingiu o limite de uso. Aguarde e tente novamente.'}
-            </span>
-            {keyHealth.lastError && (
-              <span className="block font-mono text-xs break-all">
-                {keyHealth.lastError}
-              </span>
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {domain ? 'Domínio configurado' : 'Configurar envio'}
-          </CardTitle>
-          <CardDescription>
-            Use um subdomínio dedicado, como certificados.seulaboratorio.com.br.
-            O CalibraFácil configura o serviço de envio e você publica os
-            registros DNS.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-            <li>
-              Informe o domínio e o endereço do remetente para gerar os
-              registros.
-            </li>
-            <li>
-              Publique os registros no serviço onde você gerencia o DNS do
-              laboratório.
-            </li>
-            <li>
-              Selecione Verificar novamente. Após a confirmação, selecione
-              Ativar envio.
-            </li>
-          </ol>
-          {domain && (
-            <p className="text-sm text-muted-foreground">
-              Para trocar de domínio, remova a configuração atual abaixo e
-              configure o novo domínio.
-              {domain.mode === 'byok' &&
-                ' Sua configuração anterior continua funcionando. A remoção não exclui o domínio da sua conta Resend.'}
-            </p>
-          )}
-
-          {domain?.mode !== 'byok' && (
-            <form
-              className="space-y-4 rounded-lg border p-4"
-              onSubmit={(event) => {
-                event.preventDefault()
-                createMutation.mutate()
-              }}
+  // While the provider has not confirmed the records, publishing them is what
+  // the person has to do next: the DNS records come before the sender form.
+  const dnsFirst = dnsRecords.length > 0 && status === 'waiting_verification'
+  const senderSection = (
+    <>
+      {domain?.mode !== 'byok' ? (
+        <SettingsSection
+          title="Remetente"
+          description="Use um subdomínio dedicado, como certificados.seulaboratorio.com.br. Para trocar de domínio, remova a configuração atual e crie outra."
+        >
+          <form
+            className="flex flex-col gap-5"
+            onSubmit={(event) => {
+              event.preventDefault()
+              createMutation.mutate()
+            }}
+          >
+            <Field
+              label="Domínio de envio"
+              description="Um subdomínio separa a reputação dos e-mails do sistema da do domínio que a sua equipe usa no dia a dia."
             >
-              <Field>
-                <FieldLabel htmlFor="email-domain-hostname">
-                  Domínio de envio
-                </FieldLabel>
+              <Input
+                className="font-mono"
+                value={sendingHostname}
+                onChange={(event) => setHostname(event.target.value)}
+                placeholder="certificados.seulaboratorio.com.br"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={Boolean(domain) || createMutation.isPending}
+              />
+            </Field>
+            {subdomainSuggestion ? (
+              <p className="-mt-3 text-sm text-warning-foreground">
+                Você digitou o domínio principal.{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2"
+                  onClick={() => setHostname(subdomainSuggestion)}
+                >
+                  Usar {subdomainSuggestion}
+                </button>
+              </p>
+            ) : null}
+
+            <Field
+              label="Endereço do remetente"
+              description="Os clientes veem este endereço e o nome do laboratório. As respostas vão para o e-mail de contato da organização."
+            >
+              <div className="flex items-center gap-2">
                 <Input
-                  id="email-domain-hostname"
-                  value={sendingHostname}
-                  onChange={(event) => setHostname(event.target.value)}
-                  placeholder="certificados.seulaboratorio.com.br"
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={Boolean(domain) || createMutation.isPending}
+                  value={sendingLocalPart}
+                  onChange={(event) => setFromLocalPart(event.target.value)}
+                  className="max-w-44 font-mono"
+                  disabled={createMutation.isPending}
                 />
-                <FieldDescription>
-                  Use um subdomínio dedicado ao envio. Assim a reputação dos
-                  e-mails do sistema fica separada da do domínio que a sua
-                  equipe já usa no dia a dia.
-                </FieldDescription>
-                {subdomainSuggestion && (
-                  <FieldDescription className="text-amber-700 dark:text-amber-400">
-                    Você digitou o domínio principal.{' '}
-                    <button
-                      type="button"
-                      className="underline underline-offset-2"
-                      onClick={() => setHostname(subdomainSuggestion)}
-                    >
-                      Usar {subdomainSuggestion}
-                    </button>
-                  </FieldDescription>
-                )}
-              </Field>
+                <span className="min-w-0 truncate font-mono text-muted-foreground text-sm">
+                  @{sendingHostname.trim() || 'seu-dominio'}
+                </span>
+              </div>
+            </Field>
 
-              <Field>
-                <FieldLabel htmlFor="email-domain-local-part">
-                  Endereço do remetente
-                </FieldLabel>
-                <div className="flex items-center gap-1">
-                  <Input
-                    id="email-domain-local-part"
-                    value={sendingLocalPart}
-                    onChange={(event) => setFromLocalPart(event.target.value)}
-                    className="max-w-40"
-                    disabled={createMutation.isPending}
-                  />
-                  <span className="text-sm text-muted-foreground">
-                    @{sendingHostname.trim() || 'seu-dominio'}
-                  </span>
-                </div>
-                <FieldDescription>
-                  Os clientes verão este endereço e o nome do laboratório como
-                  remetente. As respostas vão para o e-mail de contato da
-                  organização, exibido acima.
-                </FieldDescription>
-              </Field>
-
+            <div className="flex items-center gap-3">
               <Button
                 type="submit"
+                loading={createMutation.isPending}
                 disabled={
                   !sendingHostname.trim() ||
                   !sendingLocalPart.trim() ||
-                  createMutation.isPending
+                  !senderDirty
                 }
               >
-                {createMutation.isPending
-                  ? 'Salvando'
-                  : domain
-                    ? 'Salvar remetente'
-                    : 'Gerar registros DNS'}
+                {domain ? 'Salvar remetente' : 'Gerar registros DNS'}
               </Button>
-            </form>
-          )}
-
-          {dnsRecords.length > 0 && (
-            <div className="space-y-3 rounded-lg border p-4">
-              <div>
-                <p className="text-sm font-medium">
-                  Publique estes registros no seu DNS
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  São gerados pelo provedor de envio. Copie exatamente como
-                  estão, sem alterar nada. A propagação costuma levar de alguns
-                  minutos a algumas horas.
-                </p>
-              </div>
-
-              <div className="overflow-x-auto rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-24">Tipo</TableHead>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Valor</TableHead>
-                      <TableHead className="w-20">Prioridade</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {dnsRecords.map((record) => (
-                      <TableRow key={`${record.type}-${record.name}`}>
-                        <TableCell className="font-mono text-xs">
-                          {record.type}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs break-all">
-                          {record.name}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs break-all">
-                          {record.value}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {record.priority ?? '-'}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              <Alert>
-                <AlertDescription>
-                  Se o seu DNS recusar algum registro por conflito de nome,
-                  confira se já existe outro registro com o mesmo Nome. Um host
-                  não pode ter um CNAME junto de outros tipos de registro.
-                </AlertDescription>
-              </Alert>
+              {domain && senderDirty ? (
+                <span className="text-muted-foreground text-sm">
+                  Alterações não salvas
+                </span>
+              ) : null}
             </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {domain && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Configuração atual</CardTitle>
-            <CardDescription>
-              Confira a verificação do domínio e ative ou remova o envio.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <StatusMetric label="Domínio" value={domain.hostname} />
-              <StatusMetric label="Remetente" value={domain.fromAddress} />
-              {domain.mode === 'byok' && (
-                <StatusMetric
-                  label="Chave de API"
-                  value={domain.apiKeyMasked}
-                />
-              )}
-              <StatusMetric
-                label="Verificado em"
-                value={formatInstant(domain.verifiedAt, 'date-time')}
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => verifyMutation.mutate()}
-                disabled={verifyMutation.isPending}
-              >
-                Verificar novamente
-              </Button>
-              <Button
-                type="button"
-                onClick={() => activateMutation.mutate()}
-                disabled={
-                  !payload.statusSummary.canActivate ||
-                  activateMutation.isPending
-                }
-              >
-                Ativar envio
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => deleteMutation.mutate()}
-                disabled={deleteMutation.isPending}
-              >
-                Remover
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+          </form>
+        </SettingsSection>
+      ) : (
+        <SettingsSection
+          title="Remetente"
+          description="Esta configuração usa a sua própria conta do serviço de envio."
+        >
+          <p className="text-muted-foreground text-sm">
+            Sua configuração anterior continua funcionando. A remoção não exclui
+            o domínio da sua conta no serviço de envio.
+          </p>
+        </SettingsSection>
       )}
-    </div>
+    </>
   )
-}
 
-function StatusMetric({ label, value }: { label: string; value: string }) {
+  const dnsSection =
+    dnsRecords.length > 0 ? (
+      <SettingsSection
+        title="Registros DNS"
+        description="Gerados pelo serviço de envio. Copie exatamente como estão, sem alterar nada."
+      >
+        <DnsRecordList records={dnsRecords} />
+        <Alert>
+          <AlertDescription>
+            Se o seu DNS recusar algum registro por conflito de nome, confira se
+            já existe outro registro com o mesmo nome. Um host não pode ter um
+            CNAME junto de outros tipos de registro.
+          </AlertDescription>
+        </Alert>
+      </SettingsSection>
+    ) : null
+
   return (
-    <div className="rounded-lg border p-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-2 break-words text-sm font-medium">{value}</p>
-    </div>
+    <SettingsPage
+      title={PAGE_TITLE}
+      description={PAGE_DESCRIPTION}
+      titleAdornment={
+        <>
+          <StatusBadge tone={STATUS[status].tone}>
+            {STATUS[status].label}
+          </StatusBadge>
+          {keyHealth.status !== 'ok' ? (
+            <StatusBadge tone="critical">
+              {keyHealth.status === 'invalid'
+                ? 'Serviço de envio indisponível'
+                : 'Limite de envio atingido'}
+            </StatusBadge>
+          ) : null}
+        </>
+      }
+      primaryAction={
+        domain && canActivate && status !== 'active' ? (
+          <Button
+            onClick={() => setActivateOpen(true)}
+            loading={activateMutation.isPending}
+          >
+            Ativar envio
+          </Button>
+        ) : undefined
+      }
+      actions={
+        domain
+          ? [
+              {
+                label: 'Verificar novamente',
+                icon: RefreshIcon,
+                onClick: () => verifyMutation.mutate(),
+                disabled: verifyMutation.isPending,
+              },
+            ]
+          : undefined
+      }
+      menuActions={
+        domain
+          ? [
+              {
+                label: 'Remover configuração',
+                icon: Delete02Icon,
+                destructive: true,
+                onClick: () => setRemoveOpen(true),
+                disabled: deleteMutation.isPending,
+              },
+            ]
+          : undefined
+      }
+    >
+      {!payload.replyToEmail ? (
+        <Alert variant="warning">
+          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <AlertDescription>
+            Defina o e-mail de contato do laboratório em{' '}
+            <Link
+              to="/dashboard/settings/organization"
+              className="font-medium underline"
+            >
+              identidade da organização
+            </Link>{' '}
+            para receber as respostas dos seus clientes.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {keyHealth.status !== 'ok' && domain ? (
+        <Alert variant="error">
+          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <AlertTitle>
+            {keyHealth.status === 'invalid'
+              ? 'O acesso ao serviço de envio foi recusado. Contate o suporte.'
+              : 'O serviço de envio atingiu o limite de uso. Aguarde e tente novamente.'}
+          </AlertTitle>
+          {keyHealth.lastError ? (
+            <AlertDescription className="break-all font-mono text-xs">
+              {keyHealth.lastError}
+            </AlertDescription>
+          ) : null}
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-col">
+        <SettingsSection
+          title="Passo a passo"
+          description={payload.statusSummary.message}
+        >
+          <SetupSteps steps={setupSteps(status)} />
+        </SettingsSection>
+
+        {dnsFirst ? (
+          <>
+            {dnsSection}
+            {senderSection}
+          </>
+        ) : (
+          <>
+            {senderSection}
+            {dnsSection}
+          </>
+        )}
+
+        {domain ? (
+          <SettingsSection
+            title="Situação atual"
+            description="O que está configurado e quando foi verificado."
+          >
+            <DetailsList>
+              <DetailsItem label="Domínio" mono>
+                {domain.hostname}
+              </DetailsItem>
+              <DetailsItem label="Remetente atual">
+                {status === 'active'
+                  ? domain.fromAddress
+                  : 'Remetente padrão da plataforma'}
+              </DetailsItem>
+              <DetailsItem label="Remetente configurado" mono>
+                {domain.fromAddress}
+              </DetailsItem>
+              <DetailsItem label="Respostas vão para">
+                {payload.replyToEmail ?? 'Não configurado'}
+              </DetailsItem>
+              {domain.mode === 'byok' ? (
+                <DetailsItem label="Chave de API" mono>
+                  {domain.apiKeyMasked}
+                </DetailsItem>
+              ) : null}
+              <DetailsItem label="Última verificação">
+                {formatInstant(domain.lastVerifiedAt ?? null, 'date-time')}
+              </DetailsItem>
+              <DetailsItem label="Verificado em">
+                {formatInstant(domain.verifiedAt, 'date-time')}
+              </DetailsItem>
+              <DetailsItem label="Ativado em">
+                {formatInstant(domain.activatedAt ?? null, 'date-time')}
+              </DetailsItem>
+            </DetailsList>
+          </SettingsSection>
+        ) : null}
+      </div>
+
+      <ConfirmActionDialog
+        open={activateOpen}
+        onOpenChange={setActivateOpen}
+        pending={activateMutation.isPending}
+        title={`Ativar o envio por ${domain?.hostname ?? 'este domínio'}?`}
+        description={`A partir de agora os e-mails de OS, orçamentos e portal saem de ${domain?.fromAddress ?? 'este endereço'}, no lugar do remetente padrão da plataforma.`}
+        confirmLabel="Ativar envio"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => activateMutation.mutate()}
+      />
+
+      <ConfirmActionDialog
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
+        destructive
+        pending={deleteMutation.isPending}
+        title={`Remover ${domain?.hostname ?? 'a configuração'}?`}
+        description={`Os e-mails voltam a sair do remetente padrão da plataforma. Os registros DNS que você publicou continuam no seu DNS e podem ser apagados por lá.${
+          domain?.mode === 'byok'
+            ? ' A remoção não exclui o domínio da sua conta no serviço de envio.'
+            : ''
+        }`}
+        confirmLabel="Remover configuração"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => deleteMutation.mutate()}
+      />
+    </SettingsPage>
   )
 }
 
 function EmailDomainSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-[420px] w-full" />
-    </div>
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <div className="flex flex-col gap-4" aria-busy="true">
+        <Skeleton className="h-32 w-full max-w-2xl rounded-xl" />
+        <Skeleton className="h-10 w-full max-w-2xl" />
+        <Skeleton className="h-10 w-full max-w-2xl" />
+      </div>
+    </SettingsPage>
   )
 }

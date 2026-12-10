@@ -48,7 +48,7 @@ export function DataTableFacetedFilter<TData, TValue>({
           <Button variant="outline" size="sm" className="border-dashed" />
         }
       >
-        <HugeiconsIcon icon={PlusSignCircleIcon} className="mr-2 size-4" />
+        <HugeiconsIcon icon={PlusSignCircleIcon} className="size-4" />
         {title}
         {selected.size > 0 ? (
           <>

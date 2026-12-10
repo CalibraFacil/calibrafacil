@@ -32,10 +32,7 @@ export function useAcknowledgeOotNotification() {
 
   return useMutation({
     mutationFn: async (id: string): Promise<void> => {
-      await portalApi.ootNotifications.acknowledge(
-        { params: { token: id } },
-        { serverErrorMessage: true },
-      );
+      await portalApi.ootNotifications.acknowledge({ params: { token: id } });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({

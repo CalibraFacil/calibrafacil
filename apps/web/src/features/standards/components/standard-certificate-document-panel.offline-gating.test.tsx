@@ -16,7 +16,9 @@ import { StandardCertificateDocumentPanel } from './standard-certificate-documen
 // page itself stays readable offline; on a disconnected desktop these buttons
 // must be disabled instead of failing with a network error.
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
 
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => true }))
 

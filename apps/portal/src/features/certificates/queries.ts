@@ -4,6 +4,7 @@ import type { PortalCertificateDetail } from "@calibra-facil/contracts/portal-cl
 import { keepPreviousDataInScope } from "@calibra-facil/shared/query-scope";
 
 import { usePortalKeys } from "@/lib/portal-keys";
+import { retryUnlessClientError } from "@/lib/api-fetch";
 import { portalApi } from "@/lib/portal-api";
 
 export type CertificatesFilters = {
@@ -32,6 +33,7 @@ export function useCertificates(filters: CertificatesFilters) {
         },
       }),
     placeholderData: keepPreviousDataInScope(keys.certificates),
+    retry: retryUnlessClientError,
   });
 }
 
@@ -42,6 +44,7 @@ export function useCertificateDetail(id: string) {
     queryKey: keys.certificate(id),
     queryFn: (): Promise<PortalCertificateDetail> =>
       portalApi.certificates.get({ params: { id } }),
+    retry: retryUnlessClientError,
   });
 }
 

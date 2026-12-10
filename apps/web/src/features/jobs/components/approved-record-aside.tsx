@@ -1,25 +1,28 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   FileDownloadIcon,
-  PrinterIcon,
-  Mail01Icon,
   Edit02Icon,
-  CheckmarkCircle02Icon,
   Alert02Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@calibra-facil/ui/button'
-import { Separator } from '@calibra-facil/ui/separator'
-import { Label } from '@calibra-facil/ui/label'
 import {
   AuditTimeline,
   buildJobTimelineEvents,
 } from '@/components/audit-timeline'
 import { Spinner } from '@calibra-facil/ui/spinner'
 import {
-  REVIEW_ACTION_BUTTON_CLASS,
+  formatDateTime,
   type ApprovedJobRecordData,
 } from '@/features/jobs/detail-model'
-import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import {
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import {
+  CalibrationLabelIcon,
+  OutOfToleranceIcon,
+} from '@calibra-facil/ui/metrology-icons'
 import { PrintLabelButton } from '@/features/printing/print-label-button'
 import { ActionAvailabilityGate } from '@/components/availability/action-availability-gate'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
@@ -29,7 +32,6 @@ type Availability = ReturnType<typeof useOperationAvailability>
 export function ApprovedRecordAside({
   job,
   certificatePreviewUrl,
-  isDownloading,
   isGeneratingLabel,
   isDownloadingLabel,
   labelPending,
@@ -48,7 +50,6 @@ export function ApprovedRecordAside({
 }: {
   job: ApprovedJobRecordData
   certificatePreviewUrl: string | null | undefined
-  isDownloading: boolean
   isGeneratingLabel: boolean
   isDownloadingLabel: boolean
   labelPending: boolean
@@ -66,19 +67,16 @@ export function ApprovedRecordAside({
   setIsOotDialogOpen: (open: boolean) => void
 }) {
   return (
-    <aside className="min-w-0 space-y-6 xl:sticky xl:top-6">
-      <Panel className="overflow-hidden">
-        <div className="border-b border-foreground/10 p-4">
-          <PanelHeader title="Distribuir certificado" />
-        </div>
-        <div className="space-y-3 p-4">
+    <aside className="flex min-w-0 flex-col gap-6">
+      <DetailsSection title="Certificado">
+        <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-xs/5 not-dark:bg-clip-padding">
           {job.certificateUrl ? (
             <div className="space-y-3">
               <div
                 role="button"
                 tabIndex={0}
                 aria-label="Abrir certificado em nova aba"
-                className="aspect-[3/4] cursor-pointer overflow-hidden rounded-lg bg-muted shadow-[0_1px_2px_rgba(15,23,42,0.08),0_16px_40px_rgba(15,23,42,0.08)] outline outline-1 outline-black/10 transition-[opacity,transform] hover:opacity-95 active:scale-[0.96] dark:outline-white/10"
+                className="aspect-[3/4] cursor-pointer overflow-hidden rounded-lg border bg-muted outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={handleDownloadCertificate}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -122,48 +120,23 @@ export function ApprovedRecordAside({
           )}
           <div className="grid gap-2">
             <Button
-              className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start bg-primary`}
-              onClick={handleDownloadCertificate}
-              disabled={!job.certificateUrl || isDownloading}
-            >
-              {isDownloading ? (
-                <Spinner className="mr-2 h-4 w-4" />
-              ) : (
-                <HugeiconsIcon
-                  icon={FileDownloadIcon}
-                  className="mr-2 h-4 w-4"
-                />
-              )}
-              Baixar Certificado
-            </Button>
-            <Button
               variant="outline"
-              className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start`}
+              className="w-full justify-start"
               onClick={job.labelUrl ? handleDownloadLabel : handleGenerateLabel}
               disabled={isGeneratingLabel || isDownloadingLabel || labelPending}
             >
               {isGeneratingLabel || isDownloadingLabel || labelPending ? (
-                <Spinner className="mr-2 h-4 w-4" />
+                <Spinner />
               ) : (
-                <HugeiconsIcon icon={PrinterIcon} className="mr-2 h-4 w-4" />
+                <HugeiconsIcon icon={CalibrationLabelIcon} />
               )}
               {labelPending
-                ? 'Gerando etiqueta...'
+                ? 'Gerando etiqueta…'
                 : job.labelUrl
-                  ? 'Baixar Etiqueta QR'
-                  : 'Gerar Etiqueta QR'}
+                  ? 'Baixar etiqueta QR'
+                  : 'Gerar etiqueta QR'}
             </Button>
-            <PrintLabelButton
-              jobId={job.id}
-              className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start`}
-            />
-            <Button
-              variant="outline"
-              className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start`}
-            >
-              <HugeiconsIcon icon={Mail01Icon} className="mr-2 h-4 w-4" />
-              Enviar por Email
-            </Button>
+            <PrintLabelButton jobId={job.id} className="w-full justify-start" />
             {canAmend && (
               <ActionAvailabilityGate
                 availability={amendAvailability}
@@ -173,11 +146,11 @@ export function ApprovedRecordAside({
                   <Button
                     variant="ghost"
                     disabled={disabled}
-                    className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start text-muted-foreground`}
+                    className="w-full justify-start"
                     onClick={() => setIsAmendDialogOpen(true)}
                   >
-                    <HugeiconsIcon icon={Edit02Icon} className="mr-2 h-4 w-4" />
-                    Retificar Certificado
+                    <HugeiconsIcon icon={Edit02Icon} />
+                    Retificar certificado
                   </Button>
                 )}
               </ActionAvailabilityGate>
@@ -191,14 +164,11 @@ export function ApprovedRecordAside({
                   <Button
                     variant="ghost"
                     disabled={disabled}
-                    className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive`}
+                    className="w-full justify-start text-destructive-foreground hover:bg-destructive/8"
                     onClick={() => setIsWithdrawDialogOpen(true)}
                   >
-                    <HugeiconsIcon
-                      icon={Alert02Icon}
-                      className="mr-2 h-4 w-4"
-                    />
-                    Retirar Certificado
+                    <HugeiconsIcon icon={Alert02Icon} />
+                    Retirar certificado
                   </Button>
                 )}
               </ActionAvailabilityGate>
@@ -212,13 +182,10 @@ export function ApprovedRecordAside({
                   <Button
                     variant="outline"
                     disabled={disabled}
-                    className={`${REVIEW_ACTION_BUTTON_CLASS} w-full justify-start border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive`}
+                    className="w-full justify-start"
                     onClick={() => setIsOotDialogOpen(true)}
                   >
-                    <HugeiconsIcon
-                      icon={Alert02Icon}
-                      className="mr-2 h-4 w-4"
-                    />
+                    <HugeiconsIcon icon={OutOfToleranceIcon} />
                     Registrar NC 7.10
                   </Button>
                 )}
@@ -226,50 +193,30 @@ export function ApprovedRecordAside({
             )}
           </div>
         </div>
-      </Panel>
+      </DetailsSection>
 
-      <Panel className="p-4 sm:p-5">
-        <PanelHeader title="Responsáveis" />
-        <div className="mt-4 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-sm font-medium">
-              {job.technicianName?.charAt(0).toUpperCase() || '?'}
-            </div>
-            <div className="min-w-0">
-              <Label className="text-xs font-medium text-muted-foreground">
-                Técnico Executor
-              </Label>
-              <p className="truncate text-sm font-medium">
-                {job.technicianName || 'Não informado'}
-              </p>
-            </div>
-          </div>
-          <Separator />
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <Label className="text-xs font-medium text-muted-foreground">
-                Aprovador
-              </Label>
-              <p className="truncate text-sm font-medium">
-                {job.approverName || 'Sistema'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </Panel>
+      <DetailsSection title="Responsáveis">
+        <DetailsList>
+          <DetailsItem label="Técnico executor">
+            {job.technicianName}
+          </DetailsItem>
+          <DetailsItem label="Aprovador">
+            {job.approverName || 'Sistema'}
+          </DetailsItem>
+          <DetailsItem label="Aprovado em" mono>
+            {formatDateTime(job.approvedAt)}
+          </DetailsItem>
+        </DetailsList>
+      </DetailsSection>
 
-      <Panel className="p-4 sm:p-5">
-        <PanelHeader title="Histórico" />
-        <div className="mt-4">
+      <DetailsSection title="Histórico">
+        <div className="rounded-xl border bg-card p-4 shadow-xs/5 not-dark:bg-clip-padding">
           <AuditTimeline
             events={buildJobTimelineEvents(job)}
             showCard={false}
           />
         </div>
-      </Panel>
+      </DetailsSection>
     </aside>
   )
 }

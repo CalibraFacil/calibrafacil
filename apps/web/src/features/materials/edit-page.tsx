@@ -1,9 +1,9 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FloppyDiskIcon } from '@hugeicons/core-free-icons'
+import { Alert02Icon } from '@hugeicons/core-free-icons'
 import type { UpdateMaterialInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -15,11 +15,11 @@ import {
 } from '@/features/materials/forms'
 import type { MaterialDetail } from '@/features/materials/types'
 import { MaterialFormFields } from '@/features/materials/new-page'
-import { Button } from '@calibra-facil/ui/button'
-import { Spinner } from '@calibra-facil/ui/spinner'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
 import { materialKeys } from '@/features/materials/keys'
 
 export function EditMaterialPage({ id }: { id: string }) {
@@ -31,27 +31,37 @@ export function EditMaterialPage({ id }: { id: string }) {
 
   if (materialLoading) {
     return (
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-36" />
-          <Skeleton className="h-7 w-52" />
-        </div>
+      <PageContainer aria-busy="true">
+        <PageHeader title="Editar material" />
         {Array.from({ length: 2 }).map((_section, index) => (
-          <Skeleton key={index} className="h-40 rounded-2xl" />
+          <Skeleton key={index} className="h-40 rounded-xl" />
         ))}
-      </div>
+      </PageContainer>
     )
   }
 
   if (materialError || !materialData) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          {materialError
-            ? `Erro ao carregar material: ${materialError.message}`
-            : 'Material não encontrado.'}
-        </p>
-      </Panel>
+      <PageContainer>
+        <PageHeader
+          back={{
+            label: 'Peças e materiais',
+            render: <Link to="/dashboard/materials" />,
+          }}
+          title="Editar material"
+        />
+        <Alert variant="error">
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>
+            {materialError
+              ? 'Não foi possível carregar o material.'
+              : 'Material não encontrado.'}
+          </AlertTitle>
+          {materialError ? (
+            <AlertDescription>{materialError.message}</AlertDescription>
+          ) : null}
+        </Alert>
+      </PageContainer>
     )
   }
 
@@ -62,7 +72,7 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const [formData, setFormData] = useState<MaterialFormData>({
+  const [initial] = useState<MaterialFormData>(() => ({
     name: materialData.name,
     description: materialData.description || '',
     sku: materialData.sku || '',
@@ -77,7 +87,9 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
         : '',
     controlsStock: materialData.controlsStock,
     isActive: materialData.isActive,
-  })
+  }))
+  const [formData, setFormData] = useState<MaterialFormData>(initial)
+  const isDirty = JSON.stringify(formData) !== JSON.stringify(initial)
   const [errors, setErrors] = useState<
     Partial<Record<MaterialFormField, string>>
   >({})
@@ -131,14 +143,17 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Editar material
-        </h1>
-      </div>
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Peças e materiais',
+          render: <Link to="/dashboard/materials" />,
+        }}
+        title="Editar material"
+        description={materialData.name}
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="flex flex-col">
         <MaterialFormFields
           formData={formData}
           errors={errors}
@@ -146,45 +161,14 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
           updateField={updateField}
         />
 
-        <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-1">
-          <div className="flex flex-col gap-3 rounded-2xl bg-card/95 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_16px_40px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-            <p className="px-1 text-pretty text-xs text-muted-foreground">
-              As alterações substituem os dados atuais do material.
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: '/dashboard/materials' })}
-                disabled={isSaving}
-                className={ACTION_BUTTON_CLASS}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSaving}
-                className={cn(ACTION_BUTTON_CLASS, 'min-w-40')}
-              >
-                {isSaving ? (
-                  <>
-                    <Spinner className="mr-2 size-4" />
-                    Salvando…
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon
-                      icon={FloppyDiskIcon}
-                      className="mr-2 size-4"
-                    />
-                    Salvar alterações
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <FormActions
+          onCancel={() => navigate({ to: '/dashboard/materials' })}
+          submitLabel="Salvar alterações"
+          pending={isSaving}
+          submitDisabled={!isDirty}
+          status={isDirty ? 'Alterações não salvas' : undefined}
+        />
       </form>
-    </div>
+    </PageContainer>
   )
 }

@@ -7,7 +7,7 @@ import {
   useListOrganizations,
 } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
-import { BrandLockup } from '@/components/brand'
+import { AuthShell } from '@/components/auth-shell'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Card,
@@ -16,12 +16,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@calibra-facil/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from '@calibra-facil/ui/field'
+import { Alert02Icon, Building06Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Input } from '@calibra-facil/ui/input'
 import { MaskedInput } from '@/components/ui/masked-input'
 import { setStoredDashboardOrganizationId } from '@/lib/dashboard-scope-storage'
@@ -103,132 +102,119 @@ export function OrganizationOnboardingPage({
   }
 
   return (
-    <div className="min-h-svh bg-muted/30 px-6 py-10">
-      <div className="mx-auto flex max-w-5xl flex-col gap-8">
-        <div className="flex items-center gap-3">
-          <BrandLockup markClassName="size-8" />
-        </div>
+    <AuthShell>
+      <Card className="w-full max-w-lg">
+        <CardHeader>
+          <CardTitle role="heading" aria-level={1} className="text-lg">
+            Complete o laboratório
+          </CardTitle>
+          <CardDescription>
+            O laboratório já foi criado pela equipe CalibraFácil e vinculado à
+            sua conta. Confira os contatos para concluir.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isPending ? (
+            <div className="flex flex-col gap-4" aria-busy="true">
+              <Skeleton className="h-16 rounded-xl" />
+              <Skeleton className="h-9" />
+              <Skeleton className="h-9" />
+              <Skeleton className="h-9" />
+            </div>
+          ) : !labOrganization ? (
+            <div className="flex flex-col gap-4">
+              <Alert variant="warning">
+                <HugeiconsIcon icon={Alert02Icon} />
+                <AlertTitle>Conta ainda sem laboratório</AlertTitle>
+                <AlertDescription>
+                  Peça ao responsável pelo provisionamento para concluir a
+                  criação da organização e enviar o link de setup.
+                </AlertDescription>
+              </Alert>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate({ to: '/sign-in' })}
+              >
+                Voltar para login
+              </Button>
+            </div>
+          ) : (
+            <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+              <FieldGroup>
+                {error ? (
+                  <Alert variant="error">
+                    <HugeiconsIcon icon={Alert02Icon} />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                ) : null}
 
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <Card>
-            <CardHeader>
-              <CardTitle role="heading" aria-level={1}>
-                Complete o laboratório
-              </CardTitle>
-              <CardDescription>
-                Revise os dados iniciais da organização provisionada pela equipe
-                CalibraFácil.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isPending ? (
-                <div className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-                  Carregando laboratório...
-                </div>
-              ) : !labOrganization ? (
-                <div className="space-y-4">
-                  <div className="rounded-md border p-4 text-sm text-muted-foreground">
-                    Sua conta ainda não está vinculada a um laboratório LAB.
-                    Peça ao responsável pelo provisionamento para concluir a
-                    criação da organização e enviar o link de setup.
+                <div className="flex items-center gap-3 rounded-xl border bg-muted/30 px-3.5 py-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
+                    <HugeiconsIcon icon={Building06Icon} className="size-4.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {labOrganization.name}
+                    </p>
+                    <p className="truncate font-mono text-xs text-muted-foreground">
+                      {labOrganization.slug}
+                    </p>
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate({ to: '/sign-in' })}
-                  >
-                    Voltar para login
-                  </Button>
                 </div>
-              ) : (
-                <form className="space-y-6" onSubmit={handleSubmit}>
-                  <FieldGroup>
-                    {error ? (
-                      <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
-                        {error}
-                      </div>
-                    ) : null}
 
-                    <div className="rounded-md border p-4 text-sm">
-                      <p className="font-medium">{labOrganization.name}</p>
-                      <p className="text-muted-foreground">
-                        {labOrganization.slug}
-                      </p>
-                    </div>
+                <Field>
+                  <FieldLabel htmlFor="org-email">
+                    Email do laboratório
+                  </FieldLabel>
+                  <Input
+                    id="org-email"
+                    name="email"
+                    type="email"
+                    defaultValue={labOrganization.email ?? ''}
+                    placeholder="contato@laboratorio.com"
+                  />
+                </Field>
 
-                    <Field>
-                      <FieldLabel htmlFor="org-email">
-                        Email do laboratório
-                      </FieldLabel>
-                      <Input
-                        id="org-email"
-                        name="email"
-                        type="email"
-                        defaultValue={labOrganization.email ?? ''}
-                        placeholder="contato@laboratorio.com"
-                      />
-                    </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="org-phone">Telefone</FieldLabel>
+                    <MaskedInput
+                      id="org-phone"
+                      name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      maskOptions={brazilPhoneMask}
+                      defaultValue={labOrganization.phone ?? ''}
+                      placeholder="(11) 99999-9999"
+                    />
+                  </Field>
 
-                    <Field>
-                      <FieldLabel htmlFor="org-phone">Telefone</FieldLabel>
-                      <MaskedInput
-                        id="org-phone"
-                        name="phone"
-                        type="tel"
-                        inputMode="tel"
-                        maskOptions={brazilPhoneMask}
-                        defaultValue={labOrganization.phone ?? ''}
-                        placeholder="(11) 99999-9999"
-                      />
-                    </Field>
+                  <Field>
+                    <FieldLabel htmlFor="org-cnpj">CNPJ</FieldLabel>
+                    <MaskedInput
+                      id="org-cnpj"
+                      name="cnpj"
+                      maskOptions={cnpjMask}
+                      defaultValue={labOrganization.cnpj ?? ''}
+                      placeholder="00.000.000/0001-00"
+                    />
+                  </Field>
+                </div>
+                <p className="text-sm text-muted-foreground text-pretty">
+                  Endereço, acreditação e responsável técnico ficam em
+                  Configurações; o CNPJ preenche esses campos por lá.
+                </p>
 
-                    <Field>
-                      <FieldLabel htmlFor="org-cnpj">CNPJ</FieldLabel>
-                      <MaskedInput
-                        id="org-cnpj"
-                        name="cnpj"
-                        maskOptions={cnpjMask}
-                        defaultValue={labOrganization.cnpj ?? ''}
-                        placeholder="00.000.000/0001-00"
-                      />
-                      <FieldDescription>
-                        Dados de acreditação, endereço completo e responsável
-                        técnico continuam editáveis nas configurações.
-                      </FieldDescription>
-                    </Field>
-
-                    <Field>
-                      <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting
-                          ? 'Salvando laboratório...'
-                          : 'Concluir onboarding'}
-                      </Button>
-                    </Field>
-                  </FieldGroup>
-                </form>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="bg-background/80">
-            <CardHeader>
-              <CardTitle>O que acontece depois</CardTitle>
-              <CardDescription>
-                O laboratório já foi criado e vinculado ao seu usuário.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm text-muted-foreground">
-              <p>Este fluxo atualiza a organização existente.</p>
-              <p>Você poderá acessar o dashboard e convidar a equipe.</p>
-              <p>
-                Endereço, acreditação e responsável técnico ficam nas
-                configurações, e o CNPJ preenche esses campos por lá.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+                <Button type="submit" size="lg" loading={isSubmitting}>
+                  Concluir e abrir o painel
+                </Button>
+              </FieldGroup>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+    </AuthShell>
   )
 }
 

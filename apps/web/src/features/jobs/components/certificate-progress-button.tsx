@@ -176,14 +176,16 @@ function CertificateProgressButton({
             type="button"
             onClick={onApprove}
             disabled={disabled}
+            // The label animates one letter per span; name the button whole.
+            aria-label={idleLabel}
             initial={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
             transition={spring}
-            className="flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-600 px-4 text-white transition-[filter] outline-none hover:brightness-105 focus-visible:ring-[3px] focus-visible:ring-emerald-600/40 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-primary-foreground shadow-xs transition-[filter] outline-none hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-64"
           >
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-5" />
-            <AnimatedText text={idleLabel} className="text-sm font-semibold" />
+            <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4.5" />
+            <AnimatedText text={idleLabel} className="text-sm font-medium" />
           </motion.button>
         )}
 
@@ -209,7 +211,7 @@ function CertificateProgressButton({
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
             transition={spring}
-            className="flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-600 px-4 text-white"
+            className="flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-primary-foreground"
           >
             <HugeiconsIcon icon={CheckmarkBadge02Icon} className="size-5" />
             <AnimatedText text={doneLabel} className="text-sm font-semibold" />

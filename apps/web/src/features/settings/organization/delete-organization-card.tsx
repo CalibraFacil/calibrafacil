@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { Delete02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
@@ -20,15 +20,16 @@ import {
 } from '@calibra-facil/ui/alert-dialog'
 import { Button } from '@calibra-facil/ui/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@calibra-facil/ui/field'
+import { SOFT_DELETE_REASON_MIN_LENGTH } from '@calibra-facil/schemas'
 import { Input } from '@calibra-facil/ui/input'
 import { Textarea } from '@calibra-facil/ui/textarea'
+
+import { DangerRow } from '../danger-row'
 
 /**
  * Danger zone of the organization settings. Records retention:
@@ -88,20 +89,14 @@ export function DeleteOrganizationCard({
   }
 
   return (
-    <Card className="border-destructive/50">
-      <CardHeader>
-        <CardTitle className="text-destructive">Excluir organização</CardTitle>
-        <CardDescription>
-          A organização é bloqueada e deixa de aparecer para os membros. Os
-          registros regulados (calibrações, certificados e trilhas de auditoria)
-          são mantidos durante o período de retenção.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <DangerRow
+      title="Excluir organização"
+      description="A organização é bloqueada e deixa de aparecer para os membros. Só o proprietário pode excluir. Os registros regulados continuam guardados durante o período de retenção."
+      action={
         <AlertDialog open={open} onOpenChange={handleOpenChange}>
           <AlertDialogTrigger
             render={
-              <Button variant="destructive">
+              <Button variant="destructive-outline">
                 <HugeiconsIcon icon={Delete02Icon} />
                 Excluir organização
               </Button>
@@ -109,17 +104,47 @@ export function DeleteOrganizationCard({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Excluir esta organização?</AlertDialogTitle>
+              <AlertDialogTitle>Excluir {organizationName}?</AlertDialogTitle>
               <AlertDialogDescription>
                 Os registros regulados são mantidos durante o período de
-                retenção (no mínimo 10 anos, salvo configuração da organização)
-                e só podem ser removidos depois dele. A organização será
-                bloqueada: ninguém conseguirá entrar, as chaves de API serão
-                revogadas e esta sessão será encerrada. Os certificados já
-                emitidos continuam verificáveis.
+                retenção (10 anos por padrão, nunca menos de 5) e só podem ser
+                removidos depois dele. A organização será bloqueada e esta
+                sessão será encerrada.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <FieldGroup className="py-4">
+            {/* Every line below is what `softDeleteLabOrganization`
+                (apps/api/src/domains/org/records-retention.ts) and
+                docs/architecture/records-retention.md say happens:
+                - "Ninguém consegue entrar": the organization is SUSPENDED, so
+                  `requireOrganization` (middleware/permission.ts) answers 403
+                  to every member, and the sign-in lookups skip it.
+                - "chaves de API revogadas": the same transaction revokes every
+                  active key and writes the audit rows.
+                - kept: the evidence foreign keys are RESTRICT and the purge job
+                  only runs when an operator enables it; the public verification page ignores the
+                  organization's lifecycle.
+                Not claimed: the client portal. It checks the CLIENT
+                organization, which this does not touch. */}
+            <div className="grid gap-3 text-sm sm:grid-cols-2">
+              <div className="rounded-lg border border-destructive/32 bg-destructive/4 p-3">
+                <p className="font-medium">O que muda agora</p>
+                <ul className="mt-1.5 list-disc space-y-1 ps-4 text-muted-foreground">
+                  <li>Ninguém da equipe consegue entrar</li>
+                  <li>As chaves de API são revogadas</li>
+                </ul>
+              </div>
+              <div className="rounded-lg border bg-muted/32 p-3">
+                <p className="font-medium">O que é mantido</p>
+                <ul className="mt-1.5 list-disc space-y-1 ps-4 text-muted-foreground">
+                  <li>Calibrações, certificados e trilhas de auditoria</li>
+                  <li>
+                    Certificados emitidos continuam verificáveis na página
+                    pública de verificação
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <FieldGroup className="py-2">
               <Field>
                 <FieldLabel htmlFor="delete-reason">
                   Motivo da exclusão
@@ -130,7 +155,11 @@ export function DeleteOrganizationCard({
                   onChange={(event) => setReason(event.target.value)}
                   placeholder="Ex.: encerramento das atividades do laboratório"
                   disabled={isDeleting}
+                  aria-describedby="delete-reason-hint"
                 />
+                <FieldDescription id="delete-reason-hint">
+                  Mínimo de {SOFT_DELETE_REASON_MIN_LENGTH} caracteres.
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="delete-confirm-name">
@@ -159,7 +188,7 @@ export function DeleteOrganizationCard({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </CardContent>
-    </Card>
+      }
+    />
   )
 }

@@ -1,14 +1,9 @@
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArrowRight01Icon,
-  File01Icon,
-  Search01Icon,
-  Wrench01Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 
 import { cn } from "@calibra-facil/ui/utils";
@@ -16,7 +11,7 @@ import { usePortalKeys } from "@/lib/portal-keys";
 import { getCalibrationStatus } from "@/lib/calibration-status";
 import { PORTAL_ICONS } from "@/components/portal-icons";
 import { portalCommandRoutes } from "@/lib/route-registry";
-import { Dialog, DialogContent } from "@calibra-facil/ui/dialog";
+import { Dialog, DialogPopup } from "@calibra-facil/ui/dialog";
 import { StatusPill } from "@/components/status-pill";
 import { portalApi } from "@/lib/portal-api";
 
@@ -69,9 +64,12 @@ async function searchCertificates(
 export function CommandMenu({
   open,
   onOpenChange,
+  returnFocusRef,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Gets focus back on dismiss; a navigation lets the new page take it. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -93,7 +91,10 @@ export function CommandMenu({
     staleTime: 30_000,
   });
 
+  const navigatedRef = useRef(false);
+
   function run(action: () => void) {
+    navigatedRef.current = true;
     onOpenChange(false);
     setQuery("");
     action();
@@ -101,9 +102,19 @@ export function CommandMenu({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
+      <DialogPopup
+        data-command-menu=""
+        finalFocus={() => {
+          // A chosen command navigates and its page takes focus; Esc, an
+          // outside click or the shortcut again go back to where the user was.
+          const navigated = navigatedRef.current;
+          navigatedRef.current = false;
+          if (navigated) return false;
+          const target = returnFocusRef?.current;
+          return target?.isConnected ? target : true;
+        }}
         showCloseButton={false}
-        className="overflow-hidden p-0 sm:max-w-xl"
+        className="overflow-hidden sm:max-w-xl"
       >
         <Command
           shouldFilter={false}
@@ -114,7 +125,6 @@ export function CommandMenu({
             <HugeiconsIcon
               icon={Search01Icon}
               className="text-muted-foreground size-4 shrink-0"
-              strokeWidth={2}
             />
             <Command.Input
               autoFocus
@@ -169,7 +179,7 @@ export function CommandMenu({
                   return (
                     <Item
                       key={`asset-${asset.id}`}
-                      icon={Wrench01Icon}
+                      icon={PORTAL_ICONS.assets}
                       label={asset.name}
                       hint={`${asset.tag} · ${asset.serialNumber}`}
                       monoHint
@@ -197,7 +207,7 @@ export function CommandMenu({
                 {certificates.map((certificate) => (
                   <Item
                     key={`cert-${certificate.id}`}
-                    icon={File01Icon}
+                    icon={PORTAL_ICONS.certificates}
                     label={certificate.jobId}
                     monoLabel
                     hint={`${certificate.assetName} · ${certificate.assetTag}`}
@@ -215,7 +225,7 @@ export function CommandMenu({
             ) : null}
           </Command.List>
         </Command>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }
@@ -266,7 +276,7 @@ function Item({
       )}
     >
       <span className="bg-muted text-muted-foreground group-data-[selected=true]:bg-background flex size-8 shrink-0 items-center justify-center rounded-lg">
-        <HugeiconsIcon icon={icon} className="size-4" strokeWidth={2} />
+        <HugeiconsIcon icon={icon} className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
         <p

@@ -1,31 +1,28 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { Link } from '@tanstack/react-router'
+import {
+  Calendar03Icon,
+  File01Icon,
+  UserIcon,
+} from '@hugeicons/core-free-icons'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { CommercialAgreementStatusBadge } from '@/features/finance/components/finance-status-badges'
 import { formatFinanceDate } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
-import {
-  ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
-  BlueprintOverlay,
-  InfoHint,
-  Panel,
-  PanelHeader,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
 import { Button } from '@calibra-facil/ui/button'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@calibra-facil/ui/dialog'
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
+import { Panel } from '@calibra-facil/ui/instrument-panel'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -40,15 +37,21 @@ import {
   useActivateContractMutation,
   useCancelContractMutation,
 } from '@/features/finance/mutations'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
+import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-const QUALIFICATION_LABELS: Record<string, string> = {
-  qualified: 'Qualificado',
-  suspended: 'Suspenso',
-  expired: 'Expirado',
+const QUALIFICATION: Record<string, { label: string; tone: SignalTone }> = {
+  qualified: { label: 'Qualificado', tone: 'ok' },
+  suspended: { label: 'Suspenso', tone: 'warning' },
+  expired: { label: 'Expirado', tone: 'critical' },
 }
 
+type DialogKind = 'activate' | 'cancel'
+
 export function FinanceContractDetailsPage({ id }: { id: string }) {
-  const [cancelOpen, setCancelOpen] = useState(false)
+  const [dialog, setDialog] = useState<DialogKind | null>(null)
 
   const contractQuery = useFinanceContractDetailData(id)
   const serviceOptionsQuery = useFinanceContractServiceOptionsData()
@@ -59,16 +62,56 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
   const contract = contractQuery.data?.data
 
   if (!contract) {
+    if (contractQuery.isPending) {
+      return (
+        <PageContainer aria-busy="true">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-8 w-72" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <Skeleton className="h-64 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+          </div>
+        </PageContainer>
+      )
+    }
     return (
-      <Panel className="p-6">
-        <PanelHeader
-          title={
-            contractQuery.isPending
-              ? 'Carregando contrato…'
-              : 'Contrato não encontrado'
-          }
-        />
-      </Panel>
+      <PageContainer width="narrow">
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            titleAs="h2"
+            icon={File01Icon}
+            title={
+              contractQuery.isError
+                ? 'Não foi possível carregar o contrato'
+                : 'Contrato não encontrado'
+            }
+            description={
+              contractQuery.isError
+                ? contractQuery.error.message
+                : 'Ele pode ter sido removido ou o link está incorreto.'
+            }
+            actions={
+              <>
+                {contractQuery.isError ? (
+                  <Button
+                    variant="outline"
+                    loading={contractQuery.isFetching}
+                    onClick={() => void contractQuery.refetch()}
+                  >
+                    Tentar novamente
+                  </Button>
+                ) : null}
+                <Button render={<Link to="/dashboard/finance/contracts" />}>
+                  Voltar aos contratos
+                </Button>
+              </>
+            }
+          />
+        </div>
+      </PageContainer>
     )
   }
 
@@ -78,189 +121,240 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
 
   const compliance = contract.customerCompliance
   const qualification = compliance?.qualificationStatus
-    ? (QUALIFICATION_LABELS[compliance.qualificationStatus] ?? 'Pendente')
-    : 'Pendente'
+    ? (QUALIFICATION[compliance.qualificationStatus] ?? null)
+    : null
+
+  const meta: PageMetaItem[] = [
+    { icon: UserIcon, label: contract.customerName },
+    {
+      icon: Calendar03Icon,
+      label: contract.effectiveTo
+        ? `Vigência ${formatFinanceDate(contract.effectiveFrom)} – ${formatFinanceDate(contract.effectiveTo)}`
+        : `Vigência desde ${formatFinanceDate(contract.effectiveFrom)}`,
+    },
+    { label: contract.agreementCode || `Contrato #${contract.id}` },
+  ]
+
+  const pending =
+    dialog === 'activate'
+      ? activateMutation.isPending
+      : cancelMutation.isPending
+
+  function confirm() {
+    if (dialog === 'activate') {
+      activateMutation.mutate(id, {
+        onSuccess: () => {
+          toast.success('Contrato ativado')
+          setDialog(null)
+        },
+      })
+    } else if (dialog === 'cancel') {
+      cancelMutation.mutate(id, {
+        onSuccess: () => {
+          toast.success('Contrato encerrado')
+          setDialog(null)
+        },
+      })
+    }
+  }
 
   return (
-    <StaggerGroup className="space-y-6">
-      <StaggerItem>
-        <Panel className="relative overflow-hidden p-5 sm:p-6">
-          <BlueprintOverlay />
-          <div className="relative flex flex-col gap-5">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
-                    {contract.title}
-                  </h1>
-                  <CommercialAgreementStatusBadge status={contract.status} />
-                </div>
-                <p className="mt-0.5 text-pretty text-sm text-muted-foreground">
-                  {contract.customerName} ·{' '}
-                  {contract.agreementCode || `#${contract.id}`}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {contract.status === 'DRAFT' ? (
-                  <Button
-                    className={ACTION_BUTTON_CLASS}
-                    onClick={() =>
-                      activateMutation.mutate(id, {
-                        onSuccess: () => toast.success('Contrato ativado'),
-                      })
-                    }
-                    disabled={activateMutation.isPending}
-                  >
-                    {activateMutation.isPending
-                      ? 'Ativando…'
-                      : 'Ativar contrato'}
-                  </Button>
-                ) : null}
-                {contract.status === 'ACTIVE' ? (
-                  <Button
-                    variant="outline"
-                    className={ACTION_BUTTON_CLASS}
-                    onClick={() => setCancelOpen(true)}
-                  >
-                    Cancelar contrato
-                  </Button>
-                ) : null}
-              </div>
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Contratos comerciais',
+          render: <Link to="/dashboard/finance/contracts" />,
+        }}
+        title={contract.title}
+        titleAdornment={
+          <CommercialAgreementStatusBadge status={contract.status} />
+        }
+        meta={meta}
+        primaryAction={
+          contract.status === 'DRAFT' ? (
+            <Button onClick={() => setDialog('activate')}>
+              Ativar contrato
+            </Button>
+          ) : undefined
+        }
+        menuActions={
+          contract.status === 'ACTIVE'
+            ? [
+                {
+                  label: 'Cancelar contrato',
+                  destructive: true,
+                  onClick: () => setDialog('cancel'),
+                },
+              ]
+            : undefined
+        }
+      />
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="terms" className="flex flex-col gap-2">
+            <div className="flex min-h-7 flex-col justify-center px-0.5">
+              <h2
+                id="terms"
+                className="font-medium text-muted-foreground text-sm"
+              >
+                Preços por serviço
+              </h2>
             </div>
-
-            <BlueprintGrid className="grid-cols-2 xl:grid-cols-4">
-              <BlueprintField label="Moeda">
-                {contract.currency === 'BRL' ? 'R$ (BRL)' : contract.currency}
-              </BlueprintField>
-              <BlueprintField label="Vigência inicial">
-                {formatFinanceDate(contract.effectiveFrom)}
-              </BlueprintField>
-              <BlueprintField label="Vigência final">
-                {contract.effectiveTo
-                  ? formatFinanceDate(contract.effectiveTo)
-                  : 'Sem término'}
-              </BlueprintField>
-              <BlueprintField label="Prazo padrão" mono>
-                {contract.defaultPaymentTermDays} dias
-              </BlueprintField>
-            </BlueprintGrid>
-          </div>
-        </Panel>
-      </StaggerItem>
-
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title={
-              <span className="inline-flex items-center gap-1.5">
-                Compatibilidade com Compliance
-                <InfoHint>
-                  Um contrato ativo alimenta o cadastro de conformidade do
-                  cliente (qualificação, requisitos e datas de reconhecimento).
-                </InfoHint>
-              </span>
-            }
-            description="Reflete o estado de qualificação do cliente vinculado."
-          />
-          <BlueprintGrid className="mt-4 grid-cols-2 xl:grid-cols-4">
-            <BlueprintField label="Qualificação">
-              {qualification}
-            </BlueprintField>
-            <BlueprintField label="Requisitos reconhecidos">
-              {compliance?.qualityRequirementsAcknowledged ? 'Sim' : 'Não'}
-            </BlueprintField>
-            <BlueprintField label="Reconhecimento do cliente">
-              {compliance?.contractSignedAt
-                ? formatFinanceDate(compliance.contractSignedAt)
-                : 'Não registrado'}
-            </BlueprintField>
-            <BlueprintField label="Contrato sincronizado">
-              {compliance?.contractNumber || `Contrato #${contract.id}`}
-            </BlueprintField>
-          </BlueprintGrid>
-        </Panel>
-      </StaggerItem>
-
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title="Preços por serviço"
-            description="Estes valores alimentam o snapshot comercial dos jobs novos."
-          />
-          <div className="mt-4">
-            <Table>
+            <ValueTable label="Preços por serviço" minWidth="min-w-[30rem]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Serviço</TableHead>
                   <TableHead>Unidade</TableHead>
-                  <TableHead className="text-right">Preço</TableHead>
+                  <TableHead className="text-end">Prazo de entrega</TableHead>
+                  <TableHead className="text-end">Preço negociado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {contract.serviceTerms.map((term) => (
-                  <TableRow key={term.id}>
-                    <TableCell className="font-medium">
-                      {serviceName(term.serviceId)}
-                    </TableCell>
-                    <TableCell>
-                      {term.unitId ? `Unidade #${term.unitId}` : 'Todas'}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Money cents={term.priceCents} currency={term.currency} />
+                {contract.serviceTerms.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="h-20 text-center text-muted-foreground"
+                    >
+                      Nenhum preço negociado neste contrato.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  contract.serviceTerms.map((term) => (
+                    <TableRow key={term.id}>
+                      <TableCell className="whitespace-normal font-medium">
+                        {serviceName(term.serviceId)}
+                        {term.isActive ? null : (
+                          <StatusBadge tone="neutral" className="ms-2">
+                            Inativo
+                          </StatusBadge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {term.unitId ? `Unidade #${term.unitId}` : 'Todas'}
+                      </TableCell>
+                      <TableCell className={NUMERIC_CELL}>
+                        {term.tatDays === null ? '—' : `${term.tatDays} dias`}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        <Money
+                          cents={term.priceCents}
+                          currency={term.currency}
+                          className="font-medium"
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
-            </Table>
-          </div>
-        </Panel>
-      </StaggerItem>
+            </ValueTable>
+            <p className="px-0.5 text-muted-foreground text-xs">
+              Estes preços valem para as calibrações novas do cliente.
+            </p>
+          </section>
 
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader title="Observações" />
-          <p className="mt-3 text-pretty text-sm text-muted-foreground">
-            {contract.notes || 'Sem observações registradas.'}
-          </p>
-        </Panel>
-      </StaggerItem>
+          <section aria-labelledby="notes" className="flex flex-col gap-2">
+            <div className="flex min-h-7 flex-col justify-center px-0.5">
+              <h2
+                id="notes"
+                className="font-medium text-muted-foreground text-sm"
+              >
+                Observações
+              </h2>
+            </div>
+            <Panel className="p-4 text-pretty text-sm">
+              {contract.notes ? (
+                contract.notes
+              ) : (
+                <span className="text-muted-foreground">
+                  Sem observações registradas.
+                </span>
+              )}
+            </Panel>
+          </section>
+        </div>
 
-      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Cancelar contrato</DialogTitle>
-            <DialogDescription>
-              O cancelamento encerra o contrato e interrompe novos snapshots
-              comerciais a partir dele. Esta ação não pode ser desfeita.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCancelOpen(false)}
-            >
-              Voltar
-            </Button>
-            <Button
-              type="button"
-              disabled={cancelMutation.isPending}
-              onClick={() =>
-                cancelMutation.mutate(id, {
-                  onSuccess: () => {
-                    toast.success('Contrato cancelado')
-                    setCancelOpen(false)
-                  },
-                })
-              }
-            >
-              {cancelMutation.isPending
-                ? 'Cancelando…'
-                : 'Confirmar cancelamento'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </StaggerGroup>
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Cliente" icon={UserIcon}>
+                {contract.customerName}
+              </DetailsItem>
+              <DetailsItem label="Código" mono>
+                {contract.agreementCode}
+              </DetailsItem>
+              <DetailsItem label="Moeda">
+                {contract.currency === 'BRL' ? 'Real (BRL)' : contract.currency}
+              </DetailsItem>
+              <DetailsItem label="Início da vigência" icon={Calendar03Icon}>
+                {formatFinanceDate(contract.effectiveFrom)}
+              </DetailsItem>
+              <DetailsItem label="Fim da vigência" icon={Calendar03Icon}>
+                {contract.effectiveTo
+                  ? formatFinanceDate(contract.effectiveTo)
+                  : 'Sem término'}
+              </DetailsItem>
+              <DetailsItem label="Prazo de pagamento" mono>
+                {contract.defaultPaymentTermDays} dias
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Conformidade do cliente">
+            <DetailsList>
+              <DetailsItem label="Qualificação">
+                {qualification ? (
+                  <StatusBadge tone={qualification.tone}>
+                    {qualification.label}
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge tone="neutral">Pendente</StatusBadge>
+                )}
+              </DetailsItem>
+              <DetailsItem label="Requisitos reconhecidos">
+                {compliance?.qualityRequirementsAcknowledged ? 'Sim' : 'Não'}
+              </DetailsItem>
+              <DetailsItem label="Contrato assinado">
+                {compliance?.contractSignedAt
+                  ? formatFinanceDate(compliance.contractSignedAt)
+                  : 'Não registrado'}
+              </DetailsItem>
+              <DetailsItem label="Nº sincronizado" mono>
+                {compliance?.contractNumber || `Contrato #${contract.id}`}
+              </DetailsItem>
+            </DetailsList>
+            <p className="px-0.5 text-muted-foreground text-xs">
+              Um contrato ativo alimenta o cadastro de conformidade do cliente:
+              qualificação, requisitos e datas de reconhecimento.
+            </p>
+          </DetailsSection>
+        </aside>
+      </div>
+
+      <ConfirmActionDialog
+        open={dialog !== null}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null)
+        }}
+        title={
+          dialog === 'cancel'
+            ? `Cancelar “${contract.title}”?`
+            : `Ativar “${contract.title}”?`
+        }
+        description={
+          dialog === 'cancel'
+            ? 'O contrato passa a Cancelado e as novas calibrações do cliente deixam de usar os preços negociados. As cobranças já emitidas não mudam.'
+            : 'O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado.'
+        }
+        confirmLabel={
+          dialog === 'cancel' ? 'Cancelar contrato' : 'Ativar contrato'
+        }
+        destructive={dialog === 'cancel'}
+        pending={pending}
+        onConfirm={confirm}
+        finalFocus={() => pageHeaderFocusTarget()}
+      />
+    </PageContainer>
   )
 }

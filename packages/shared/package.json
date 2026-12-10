@@ -18,6 +18,8 @@
     "./public-urls": "./src/public-urls.ts",
     "./audit-pack": "./src/audit-pack.ts",
     "./status-vocabulary": "./src/status-vocabulary.ts",
+    "./signing-outcome": "./src/signing-outcome.ts",
+    "./signing-outcome-fixtures": "./src/signing-outcome.fixtures.ts",
     "./service-orders": "./src/service-orders.ts",
     "./record": "./src/record.ts",
     "./route-identifiers": "./src/route-identifiers.ts",

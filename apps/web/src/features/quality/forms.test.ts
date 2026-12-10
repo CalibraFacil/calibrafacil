@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   parseCapaForm,
+  dateToDayString,
+  dayStringToDate,
   parseImpactAssessmentForm,
   parseNonConformanceForm,
   type CapaFormData,
@@ -101,6 +103,37 @@ describe('quality feature forms', () => {
     })
   })
 
+  it('names each missing day on its own picker, alongside the other refused fields', () => {
+    const result = parseCapaForm(
+      { ...validCapaForm(), actionPlan: 'curto' },
+      undefined,
+      undefined,
+    )
+
+    expect(result).toEqual({
+      success: false,
+      message: 'Informe a data de detecção',
+      fieldErrors: [
+        { field: 'detectionDate', message: 'Informe a data de detecção' },
+        { field: 'dueDate', message: 'Informe o prazo' },
+        {
+          field: 'actionPlan',
+          message: 'Plano de ação deve ter pelo menos 10 caracteres',
+        },
+      ],
+    })
+    expect(
+      parseCapaForm(
+        validCapaForm(),
+        new Date('2026-05-20T00:00:00.000Z'),
+        undefined,
+      ),
+    ).toMatchObject({
+      success: false,
+      fieldErrors: [{ field: 'dueDate', message: 'Informe o prazo' }],
+    })
+  })
+
   it('maps CAPA schema issues to route form fields', () => {
     const result = parseCapaForm(
       {
@@ -193,6 +226,85 @@ describe('quality feature forms', () => {
       expect(result.data.conclusion).toBeUndefined()
       expect(result.data.items).toEqual([])
     }
+  })
+
+  it('reads the deviation and tolerance as pt-BR numbers and sends the same numbers', () => {
+    const result = parseImpactAssessmentForm({
+      ...emptyImpactAssessmentForm(),
+      deviationSummary: 'Desvio de +0,02 mm no ponto de 25 mm',
+      deviationMagnitude: '0,02',
+      customerTolerance: '1.000,5',
+    })
+    expect(result).toMatchObject({
+      success: true,
+      data: { deviationMagnitude: 0.02, customerTolerance: 1000.5 },
+    })
+  })
+
+  it('names the number that is not a number, ambiguous or not positive', () => {
+    const base = {
+      ...emptyImpactAssessmentForm(),
+      deviationSummary: 'Desvio de +0,02 mm no ponto de 25 mm',
+    }
+    expect(
+      parseImpactAssessmentForm({ ...base, deviationMagnitude: 'abc' }),
+    ).toMatchObject({
+      success: false,
+      fieldErrors: [
+        { field: 'deviationMagnitude', message: '“abc” não é um número' },
+      ],
+    })
+    const ambiguous = parseImpactAssessmentForm({
+      ...base,
+      customerTolerance: '1.000',
+    })
+    expect(ambiguous).toMatchObject({
+      success: false,
+      fieldErrors: [{ field: 'customerTolerance' }],
+    })
+    expect(!ambiguous.success && ambiguous.fieldErrors[0]?.message).toMatch(
+      /ambíguo/,
+    )
+    expect(
+      parseImpactAssessmentForm({ ...base, deviationMagnitude: '0' }),
+    ).toMatchObject({
+      success: false,
+      fieldErrors: [
+        {
+          field: 'deviationMagnitude',
+          message: 'Informe um valor maior que zero',
+        },
+      ],
+    })
+  })
+
+  it('points at the item row the schema refused', () => {
+    const result = parseImpactAssessmentForm({
+      ...emptyImpactAssessmentForm(),
+      deviationSummary: 'Desvio de +0,02 mm no ponto de 25 mm',
+      items: [
+        { description: 'Lote de blocos', disposition: 'recheck', note: '' },
+        { description: 'ab', disposition: 'no_impact', note: '' },
+      ],
+    })
+    expect(result).toMatchObject({
+      success: false,
+      itemErrors: [{ index: 1, message: 'Descreva o item/medição afetada' }],
+    })
+  })
+
+  it('converts a day field to the picker date and back without a timezone shift', () => {
+    const date = dayStringToDate('2026-01-05')
+    expect(date?.getFullYear()).toBe(2026)
+    expect(date?.getMonth()).toBe(0)
+    expect(date?.getDate()).toBe(5)
+    expect(dateToDayString(date)).toBe('2026-01-05')
+    // An ISO timestamp from the API keeps its calendar day.
+    expect(dateToDayString(dayStringToDate('2026-06-01T00:00:00.000Z'))).toBe(
+      '2026-06-01',
+    )
+    expect(dayStringToDate('')).toBeUndefined()
+    expect(dateToDayString(undefined)).toBe('')
   })
 
   it('maps impact assessment schema issues to form fields', () => {

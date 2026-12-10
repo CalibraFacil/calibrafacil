@@ -10,16 +10,17 @@ import type {
 } from '@/features/methods/runtime/types'
 import { type CalibrationPhaseMode, type JobData } from './types'
 import { resolvePointDisplayUnit } from './formulas'
+import { mutedPreviewKind } from './awaiting-input'
 
 export function previewFormulaErrorMessage(result: FormulaResult): string {
   if (!result.error) return ''
 
-  if (result.errorCode === 'UNKNOWN_IDENTIFIER') {
+  const muted = mutedPreviewKind(result)
+  if (muted === 'awaiting') {
     return 'Aguardando entrada ou resultado dependente.'
   }
-
-  if (/missing a required variable/i.test(result.error)) {
-    return 'Aguardando entrada ou resultado dependente.'
+  if (muted === 'preview') {
+    return 'Sem prévia nesta tela: calculado ao salvar as leituras.'
   }
 
   if (/allowed function whitelist/i.test(result.error)) {

@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import type { ComparisonResponse, ReportUnitOption } from './types'
 import {
+  fillTrendDays,
   formatReportRange,
   getEffectiveSelectedUnitIds,
   getHealthBadgeVariant,
   getHealthLabel,
+  getHealthTone,
   getNextComparisonSort,
   getNextSelectedUnitIds,
+  pluralize,
   REPORT_PERIOD_LABELS,
   sortComparisonRows,
 } from './model'
@@ -22,9 +25,12 @@ describe('reports model', () => {
   it('maps report period and health labels', () => {
     expect(REPORT_PERIOD_LABELS['30d']).toBe('30 dias')
     expect(getHealthLabel('critical')).toBe('Crítica')
-    expect(getHealthBadgeVariant('critical')).toBe('destructive')
+    expect(getHealthBadgeVariant('critical')).toBe('error')
     expect(getHealthLabel('attention')).toBe('Atenção')
     expect(getHealthBadgeVariant('healthy')).toBe('outline')
+    expect(getHealthTone('critical')).toBe('critical')
+    expect(getHealthTone('attention')).toBe('warning')
+    expect(getHealthTone('healthy')).toBe('ok')
   })
 
   it('derives effective and next selected unit filters', () => {
@@ -132,3 +138,36 @@ function comparisonRow(
     ...overrides,
   }
 }
+
+describe('trend helpers', () => {
+  it('fills the quiet days between the first and the last with zeros', () => {
+    expect(
+      fillTrendDays([
+        { date: '2026-03-30', approved: 2, rejected: 0 },
+        { date: '2026-04-02', approved: 1, rejected: 1 },
+      ]),
+    ).toEqual([
+      { date: '2026-03-30', approved: 2, rejected: 0 },
+      { date: '2026-03-31', approved: 0, rejected: 0 },
+      { date: '2026-04-01', approved: 0, rejected: 0 },
+      { date: '2026-04-02', approved: 1, rejected: 1 },
+    ])
+  })
+
+  it('handles no days, one day and an unreadable date', () => {
+    expect(fillTrendDays([])).toEqual([])
+    expect(
+      fillTrendDays([{ date: '2026-03-30', approved: 1, rejected: 0 }]),
+    ).toHaveLength(1)
+    const odd = [{ date: 'ontem', approved: 1, rejected: 0 }]
+    expect(fillTrendDays(odd)).toEqual(odd)
+  })
+
+  it('pluralizes by count', () => {
+    expect(pluralize(1, 'calibração', 'calibrações')).toBe('1 calibração')
+    expect(pluralize(0, 'calibração', 'calibrações')).toBe('0 calibrações')
+    expect(pluralize(1234, 'calibração', 'calibrações')).toBe(
+      '1.234 calibrações',
+    )
+  })
+})

@@ -1,47 +1,24 @@
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  useRouter,
-} from '@tanstack/react-router'
-import { motion } from 'motion/react'
-import {
-  Building03Icon,
-  DashboardSquare01Icon,
-  UserMultipleIcon,
-} from '@hugeicons/core-free-icons'
+import { Link, Outlet, useLocation } from '@tanstack/react-router'
+import { Building03Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { useCustomerGroupDetailData } from '@/features/customer-groups/queries'
+import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, PageTabs } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Badge } from '@calibra-facil/ui/badge'
-import { useIsMobile } from '@calibra-facil/ui/use-mobile'
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@calibra-facil/ui/native-select'
-import { Tabs, TabsList, TabsTrigger } from '@calibra-facil/ui/tabs'
+import { formatNumber } from '@calibra-facil/shared/format'
 
-const tabs = [
-  {
-    value: 'overview',
-    label: 'Visão geral',
-    href: (groupId: number) => `/dashboard/clients/groups/${groupId}/overview`,
-    icon: DashboardSquare01Icon,
-  },
-  {
-    value: 'unidades',
-    label: 'Unidades',
-    href: (groupId: number) => `/dashboard/clients/groups/${groupId}/unidades`,
-    icon: Building03Icon,
-  },
-  {
-    value: 'gestor',
-    label: 'Gestor',
-    href: (groupId: number) => `/dashboard/clients/groups/${groupId}/gestor`,
-    icon: UserMultipleIcon,
-  },
-]
+const TAB_VALUES = ['overview', 'unidades', 'gestor'] as const
+type TabValue = (typeof TAB_VALUES)[number]
+
+function activeTabFor(pathname: string, groupId: number): TabValue {
+  const base = `/dashboard/clients/groups/${groupId}/`
+  return (
+    TAB_VALUES.find((value) => pathname.startsWith(`${base}${value}`)) ??
+    'overview'
+  )
+}
 
 type CustomerGroupDetailLayoutProps = {
   groupId: number
@@ -51,106 +28,126 @@ export function CustomerGroupDetailLayout({
   groupId,
 }: CustomerGroupDetailLayoutProps) {
   const location = useLocation()
-  const navigate = useNavigate()
-  const router = useRouter()
-  const isMobile = useIsMobile()
-
   const { data: group, isLoading } = useCustomerGroupDetailData(groupId)
+  const activeTab = activeTabFor(location.pathname, groupId)
+  const params = { groupId: String(groupId) }
 
-  const activeTab =
-    tabs.find((t) => location.pathname.startsWith(t.href(groupId)))?.value ??
-    'overview'
+  const branches = group?.branches ?? []
+  const overdue = branches.reduce((sum, branch) => sum + branch.overdue, 0)
+  const dueSoon = branches.reduce((sum, branch) => sum + branch.dueSoon, 0)
 
-  const branchCount = group?.branches.length ?? 0
-
-  return (
-    <div className="space-y-6">
-      {isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-32" />
-          <Skeleton className="h-7 w-56" />
-        </div>
-      ) : group ? (
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <h1 className="text-balance text-2xl font-semibold tracking-tight">
-              {group.name}
-            </h1>
-            <Badge variant="secondary" className="font-mono tabular-nums">
-              {branchCount} {branchCount === 1 ? 'unidade' : 'unidades'}
-            </Badge>
+  if (isLoading) {
+    return (
+      <PageContainer aria-busy="true">
+        <div className="flex items-start gap-3">
+          <Skeleton className="size-10 rounded-xl" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-7 w-64" />
+            <Skeleton className="h-4 w-40" />
           </div>
         </div>
-      ) : (
-        <h1 className="text-2xl font-semibold tracking-tight text-destructive">
-          Grupo não encontrado
-        </h1>
-      )}
+        <Skeleton className="h-64 rounded-xl" />
+      </PageContainer>
+    )
+  }
 
-      {isMobile ? (
-        <NativeSelect
-          value={activeTab}
-          onChange={(e) => {
-            const tab = tabs.find((t) => t.value === e.target.value)
-            if (tab) navigate({ to: tab.href(groupId) })
+  if (!group) {
+    return (
+      <PageContainer>
+        <PageHeader
+          back={{
+            label: 'Grupos',
+            render: <Link to="/dashboard/clients/groups" />,
           }}
-          aria-label="Seção do grupo"
-        >
-          {tabs.map((tab) => (
-            <NativeSelectOption key={tab.value} value={tab.value}>
-              {tab.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      ) : (
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => {
-            const tab = tabs.find((t) => t.value === value)
-            if (tab) navigate({ to: tab.href(groupId) })
-          }}
-        >
-          <TabsList
-            variant="default"
-            className="h-10 max-w-full overflow-x-auto rounded-xl bg-muted/60 p-1 shadow-inner shadow-foreground/5 ring-1 ring-foreground/10"
-          >
-            {tabs.map((tab) => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                onMouseEnter={() => {
-                  void router
-                    .preloadRoute({ to: tab.href(groupId) })
-                    .catch(() => {})
-                }}
-                onFocus={() => {
-                  void router
-                    .preloadRoute({ to: tab.href(groupId) })
-                    .catch(() => {})
-                }}
-                className="rounded-lg px-3 text-muted-foreground transition-[background-color,color,box-shadow,transform] hover:text-foreground data-active:bg-background data-active:text-foreground data-active:shadow-sm active:scale-[0.97]"
-              >
-                <HugeiconsIcon
-                  icon={tab.icon}
-                  aria-hidden="true"
-                  className="size-4"
-                />
-                <span>{tab.label}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      )}
+          title="Grupo não encontrado"
+        />
+        <Alert variant="error">
+          <AlertTitle>Este grupo não existe ou foi removido.</AlertTitle>
+        </Alert>
+      </PageContainer>
+    )
+  }
 
-      <motion.div
-        key={activeTab}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="min-w-0"
-      >
+  return (
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Grupos de clientes',
+          render: <Link to="/dashboard/clients/groups" />,
+        }}
+        media={
+          <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-primary">
+            <HugeiconsIcon icon={Building03Icon} className="size-5" />
+          </span>
+        }
+        title={group.name}
+        meta={[
+          {
+            label: `${formatNumber(branches.length)} ${branches.length === 1 ? 'unidade' : 'unidades'}`,
+          },
+          ...(overdue > 0
+            ? [
+                {
+                  tone: 'critical' as const,
+                  label: `${formatNumber(overdue)} ${overdue === 1 ? 'instrumento vencido' : 'instrumentos vencidos'}`,
+                },
+              ]
+            : []),
+          ...(dueSoon > 0
+            ? [
+                {
+                  tone: 'warning' as const,
+                  label: `${formatNumber(dueSoon)} a vencer em 30 dias`,
+                },
+              ]
+            : []),
+        ]}
+        tabs={
+          <PageTabs
+            value={activeTab}
+            aria-label="Seções do grupo"
+            items={[
+              {
+                value: 'overview',
+                label: 'Visão geral',
+                render: (
+                  <Link
+                    to="/dashboard/clients/groups/$groupId/overview"
+                    params={params}
+                    preload="intent"
+                  />
+                ),
+              },
+              {
+                value: 'unidades',
+                label: 'Unidades',
+                count: branches.length,
+                render: (
+                  <Link
+                    to="/dashboard/clients/groups/$groupId/unidades"
+                    params={params}
+                    preload="intent"
+                  />
+                ),
+              },
+              {
+                value: 'gestor',
+                label: 'Gestor',
+                render: (
+                  <Link
+                    to="/dashboard/clients/groups/$groupId/gestor"
+                    params={params}
+                    preload="intent"
+                  />
+                ),
+              },
+            ]}
+          />
+        }
+      />
+      <div className="min-w-0">
         <Outlet />
-      </motion.div>
-    </div>
+      </div>
+    </PageContainer>
   )
 }

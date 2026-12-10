@@ -118,7 +118,7 @@ const portalRoutes = {
     afterSignIn: true,
   },
   "/service-orders": {
-    title: "Manutenção",
+    title: "Ordens de serviço",
     nav: { section: "services", icon: "serviceOrders", badge: "awaitingQuote" },
     command: { icon: "serviceOrders" },
     afterSignIn: true,

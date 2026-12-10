@@ -5,12 +5,12 @@ import {
 } from '@calibra-facil/shared/route-identifiers'
 import { useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { UserIcon } from '@hugeicons/core-free-icons'
 import {
-  ClipboardIcon,
-  RulerIcon,
-  UserIcon,
-  Wrench01Icon,
-} from '@hugeicons/core-free-icons'
+  CalibrationIcon,
+  MeasuringInstrumentIcon,
+  ReferenceStandardIcon,
+} from '@calibra-facil/ui/metrology-icons'
 
 import { useCommandPalette } from '../command-context'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
@@ -104,7 +104,7 @@ export function GlobalSearchGroup({
       results.length === 0
 
     return (
-      <CommandGroup heading="Resultados - Ativos">
+      <CommandGroup heading="Ativos">
         {showMinLengthHint && (
           <div
             role="status"
@@ -152,7 +152,7 @@ export function GlobalSearchGroup({
                 setOpen(false)
               }}
             >
-              <HugeiconsIcon icon={Wrench01Icon} />
+              <HugeiconsIcon icon={MeasuringInstrumentIcon} />
               <div className="flex flex-col">
                 <span>{asset.assetTypeName || asset.tag || 'Ativo'}</span>
                 <span className="text-xs text-muted-foreground">
@@ -184,7 +184,7 @@ export function GlobalSearchGroup({
       results.length === 0
 
     return (
-      <CommandGroup heading="Resultados - Clientes">
+      <CommandGroup heading="Clientes">
         {showMinLengthHint && (
           <div
             role="status"
@@ -263,7 +263,7 @@ export function GlobalSearchGroup({
       results.length === 0
 
     return (
-      <CommandGroup heading="Resultados - Padrões">
+      <CommandGroup heading="Padrões">
         {showMinLengthHint && (
           <div
             role="status"
@@ -311,7 +311,7 @@ export function GlobalSearchGroup({
                 setOpen(false)
               }}
             >
-              <HugeiconsIcon icon={RulerIcon} />
+              <HugeiconsIcon icon={ReferenceStandardIcon} />
               <div className="flex flex-col">
                 <span>{standard.name}</span>
                 <span className="text-xs text-muted-foreground">
@@ -343,7 +343,7 @@ export function GlobalSearchGroup({
       results.length === 0
 
     return (
-      <CommandGroup heading="Resultados - Calibrações">
+      <CommandGroup heading="Calibrações">
         {showMinLengthHint && (
           <div
             role="status"
@@ -391,7 +391,7 @@ export function GlobalSearchGroup({
                 setOpen(false)
               }}
             >
-              <HugeiconsIcon icon={ClipboardIcon} />
+              <HugeiconsIcon icon={CalibrationIcon} />
               <div className="flex flex-col">
                 <span>{job.jobId || `CAL-${job.id}`}</span>
                 <span className="text-xs text-muted-foreground">
@@ -406,15 +406,15 @@ export function GlobalSearchGroup({
 
   // Default: show search options
   return (
-    <CommandGroup heading="Busca Global">
+    <CommandGroup heading="Buscar">
       <CommandItem
         onSelect={() => {
           onSearchModeSelect?.()
           setPages((prev) => [...prev, 'search-assets'])
         }}
       >
-        <HugeiconsIcon icon={Wrench01Icon} />
-        <span>Buscar Ativo por ID/NS...</span>
+        <HugeiconsIcon icon={MeasuringInstrumentIcon} />
+        <span>Ativo por ID ou nº de série…</span>
       </CommandItem>
 
       <CommandItem
@@ -424,7 +424,7 @@ export function GlobalSearchGroup({
         }}
       >
         <HugeiconsIcon icon={UserIcon} />
-        <span>Buscar Cliente...</span>
+        <span>Cliente…</span>
       </CommandItem>
 
       <CommandItem
@@ -433,8 +433,8 @@ export function GlobalSearchGroup({
           setPages((prev) => [...prev, 'search-standards'])
         }}
       >
-        <HugeiconsIcon icon={RulerIcon} />
-        <span>Buscar Padrão...</span>
+        <HugeiconsIcon icon={ReferenceStandardIcon} />
+        <span>Padrão de referência…</span>
       </CommandItem>
 
       <CommandItem
@@ -443,8 +443,8 @@ export function GlobalSearchGroup({
           setPages((prev) => [...prev, 'search-jobs'])
         }}
       >
-        <HugeiconsIcon icon={ClipboardIcon} />
-        <span>Buscar Calibração...</span>
+        <HugeiconsIcon icon={CalibrationIcon} />
+        <span>Calibração…</span>
       </CommandItem>
     </CommandGroup>
   )
