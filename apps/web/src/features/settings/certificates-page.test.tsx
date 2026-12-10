@@ -120,7 +120,9 @@ describe('CertificatesSettingsPage signing strip', () => {
       within(strip).getByText('Sem padrão, a emissão é bloqueada'),
     ).toBeTruthy()
     expect(
-      within(strip).getByText('Sem certificado padrão válido, a emissão é bloqueada'),
+      within(strip).getByText(
+        'Sem certificado padrão válido, a emissão é bloqueada',
+      ),
     ).toBeTruthy()
     expect(within(strip).queryByText(/sai sem assinatura/)).toBeNull()
   })
@@ -135,9 +137,7 @@ describe('CertificatesSettingsPage signing strip', () => {
       within(strip).getByText('Sem certificado, a emissão sai sem assinatura'),
     ).toBeTruthy()
     expect(
-      within(strip).getByText(
-        'Sem padrão: saem sem assinatura',
-      ),
+      within(strip).getByText('Sem padrão: saem sem assinatura'),
     ).toBeTruthy()
   })
 
