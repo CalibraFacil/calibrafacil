@@ -43,7 +43,9 @@ test.describe('dashboard bootstrap', () => {
     await expectRequestPayload(setActiveRequests, {
       organizationId: 'lab-2',
     })
-    await expect(page.locator('main .animate-pulse').first()).toBeVisible()
+    await expect(
+      page.locator('main [data-slot="skeleton"]').first(),
+    ).toBeVisible()
     await expect(page).toHaveURL(/\/dashboard\/jobs/)
     await expect
       .poll(() =>
