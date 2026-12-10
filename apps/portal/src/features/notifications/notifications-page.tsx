@@ -1,21 +1,16 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { InboxIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Notification01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@calibra-facil/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@calibra-facil/ui/empty";
+import { EmptyState } from "@calibra-facil/ui/empty";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
-import { PageHeader } from "@/components/page-header";
+import { Panel } from "@calibra-facil/ui/instrument-panel";
+import { PageHeader } from "@calibra-facil/ui/page-header";
+import { PortalPage } from "@/components/portal-page";
 import {
-  Panel,
-  StaggerGroup,
-  StaggerItem,
-} from "@calibra-facil/ui/instrument-panel";
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { RecordIconTile } from "@/components/record-icon-tile";
 import { NotificationItem } from "./notification-item";
 import {
   useMarkAllNotificationsRead,
@@ -35,80 +30,101 @@ export function NotificationsPage() {
   const items = feed.data?.pages.flatMap((page) => page.data) ?? [];
 
   return (
-    <div className="portal-shell-sm space-y-6">
+    <PortalPage size="narrow">
       <PageHeader
         title="Notificações"
-        description="Atualizações do laboratório: certificados, solicitações, visitas e qualidade dos últimos 90 dias."
+        media={<RecordIconTile icon={Notification01Icon} />}
+        meta={
+          countQuery.data !== undefined
+            ? [
+                unreadCount > 0
+                  ? {
+                      id: "unread",
+                      tone: "info",
+                      label:
+                        unreadCount === 1
+                          ? "1 não lida"
+                          : `${unreadCount} não lidas`,
+                    }
+                  : { id: "unread", label: "Tudo lido" },
+                { id: "window", label: "últimos 90 dias" },
+              ]
+            : undefined
+        }
+        description={
+          countQuery.data === undefined
+            ? "Certificados liberados, solicitações, visitas e avisos de qualidade dos últimos 90 dias."
+            : undefined
+        }
         actions={
-          unreadCount > 0 ? (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={markAll.isPending}
-              onClick={() => markAll.mutate()}
-            >
-              <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
-              Marcar todas como lidas
-            </Button>
-          ) : null
+          unreadCount > 0
+            ? [
+                {
+                  label: "Marcar todas como lidas",
+                  icon: Tick02Icon,
+                  onClick: () => markAll.mutate(),
+                  disabled: markAll.isPending,
+                },
+              ]
+            : undefined
         }
       />
 
+      {feed.isError && feed.data ? (
+        <RefetchErrorAlert
+          onRetry={() => void feed.refetch()}
+          retrying={feed.isFetching}
+        />
+      ) : null}
+
       {feed.isLoading ? (
-        <Panel className="space-y-4 p-5">
+        <Panel aria-busy="true" className="flex flex-col gap-4 p-5">
           {[0, 1, 2, 3].map((index) => (
             <div key={index} className="flex items-start gap-3">
               <Skeleton className="size-8 rounded-lg" />
-              <div className="flex-1 space-y-2">
+              <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="h-3 w-full" />
               </div>
             </div>
           ))}
         </Panel>
-      ) : feed.isError ? (
-        <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border p-4 text-sm">
-          Erro ao carregar as notificações.
-        </div>
+      ) : feed.isError && !feed.data ? (
+        <QueryErrorAlert
+          title="Não foi possível carregar as notificações"
+          onRetry={() => void feed.refetch()}
+          retrying={feed.isFetching}
+        />
       ) : items.length === 0 ? (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <HugeiconsIcon icon={InboxIcon} />
-            </EmptyMedia>
-            <EmptyTitle>Nenhuma notificação.</EmptyTitle>
-            <EmptyDescription>
-              As atualizações do laboratório — certificados liberados,
-              solicitações e visitas — aparecerão aqui.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <div className="rounded-2xl border bg-card">
+          <EmptyState
+            icon={Notification01Icon}
+            title="Nenhuma notificação"
+            description="Quando o laboratório liberar um certificado, responder uma solicitação ou marcar uma visita, você é avisado aqui."
+          />
+        </div>
       ) : (
-        <StaggerGroup>
-          <StaggerItem>
-            <Panel className="p-0">
-              <div className="divide-foreground/10 divide-y">
-                {items.map((item) => (
-                  <NotificationItem key={item.id} notification={item} />
-                ))}
-              </div>
-              {feed.hasNextPage ? (
-                <div className="border-foreground/10 border-t p-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground w-full text-xs"
-                    disabled={feed.isFetchingNextPage}
-                    onClick={() => void feed.fetchNextPage()}
-                  >
-                    {feed.isFetchingNextPage ? "Carregando…" : "Carregar mais"}
-                  </Button>
-                </div>
-              ) : null}
-            </Panel>
-          </StaggerItem>
-        </StaggerGroup>
+        <Panel className="overflow-hidden p-0">
+          <div className="divide-y">
+            {items.map((item) => (
+              <NotificationItem key={item.id} notification={item} />
+            ))}
+          </div>
+          {feed.hasNextPage ? (
+            <div className="border-t p-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-muted-foreground"
+                loading={feed.isFetchingNextPage}
+                onClick={() => void feed.fetchNextPage()}
+              >
+                Carregar mais
+              </Button>
+            </div>
+          ) : null}
+        </Panel>
       )}
-    </div>
+    </PortalPage>
   );
 }

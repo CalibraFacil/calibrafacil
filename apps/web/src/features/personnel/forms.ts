@@ -38,12 +38,14 @@ export function parseCompetenceRequestForm(
       'scopeDescription',
     ])
     if (!schemaErrors.success) {
+      // ONE wording: the message is the first field's own line.
+      const fieldErrors = schemaErrors.fieldErrors.map((error) =>
+        mapCompetenceSchemaError(error),
+      )
       return {
         success: false,
-        message: schemaErrors.message,
-        fieldErrors: schemaErrors.fieldErrors.map((error) =>
-          mapCompetenceSchemaError(error),
-        ),
+        message: fieldErrors[0]?.message ?? schemaErrors.message,
+        fieldErrors,
       }
     }
 

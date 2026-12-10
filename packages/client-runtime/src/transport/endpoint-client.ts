@@ -15,6 +15,7 @@ import {
   createDesktopHeaders,
   type CreateDesktopApiClientOptions,
 } from "./desktop";
+import { fetchOrNetworkError } from "./errors";
 import { readJsonResponse } from "./response";
 
 /**
@@ -140,12 +141,14 @@ export function createCloudEndpointTransport(
     const { body, contentType } = jsonBodyInit(request.body);
     if (contentType) headers.set("Content-Type", contentType);
 
-    return fetchImpl(withQuery(`${baseUrl}${request.path}`, request.query), {
-      body: request.method === "GET" ? undefined : body,
-      method: request.method,
-      credentials: "include",
-      headers,
-    });
+    return fetchOrNetworkError(() =>
+      fetchImpl(withQuery(`${baseUrl}${request.path}`, request.query), {
+        body: request.method === "GET" ? undefined : body,
+        method: request.method,
+        credentials: "include",
+        headers,
+      }),
+    );
   };
 }
 

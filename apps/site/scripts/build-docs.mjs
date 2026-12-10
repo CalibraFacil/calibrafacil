@@ -58,7 +58,11 @@ if (!process.env.TURBO_HASH || !existsSync(exported)) {
       repoRoot,
     );
   }
-  run(process.execPath, [nextBin, "build"], docsDir);
+  // The docs' own build script: it generates and verifies the fumadocs
+  // `.source` index first and keeps the plugin from rewriting it mid-build
+  // (a bare `next build` failed one run in three with "Export docs doesn't
+  // exist in target module").
+  run(process.execPath, ["scripts/build.mjs"], docsDir);
 }
 
 rmSync(target, { recursive: true, force: true });

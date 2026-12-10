@@ -1,6 +1,6 @@
 ---
-title: Solicitações de Calibração
-description: Pedidos de calibração enviados pelos clientes através do Portal, da criação até a conversão em ordem de serviço.
+title: Solicitações de calibração
+description: Pedidos de calibração enviados pelos clientes através do Portal, da criação até a conversão em calibrações.
 ---
 
 As **solicitações** são o ponto de entrada do trabalho a partir do cliente. Em vez de o laboratório receber emails ou planilhas, o cliente — pelo [Portal do Cliente](/plataforma/portal-do-cliente) — cria uma solicitação estruturada que entra direto na fila operacional.
@@ -17,28 +17,30 @@ Se o trabalho começa no laboratório (não no cliente), pule a solicitação e 
 
 ## Ciclo de vida
 
-Uma solicitação segue um fluxo simples antes de virar trabalho efetivo:
+Uma solicitação segue um fluxo simples antes de virar trabalho efetivo. A análise é opcional: o laboratório pode aprovar direto uma solicitação **Pendente**, e pode recusar uma **Aprovada** enquanto ela não foi convertida.
 
-```
-Submetida (pelo cliente)
-   ↓
-Em análise (atendimento do laboratório)
-   ↓
-Aprovada → vira ordem de serviço
-   ↓
-Cancelada / Rejeitada (encerra o fluxo)
+```text title="Diagrama: ciclo de vida da solicitação"
+          ┌──────────────────────┐
+          │                      ▼
+Pendente ─┴──► Em análise ──► Aprovada ──► Convertida
+   │               │             │
+   └───────────────┴─────────────┴──► Recusada
 ```
 
-Cada transição é registrada na trilha de auditoria.
+**Pendente** é a solicitação enviada pelo cliente; **Em análise**, o atendimento do laboratório trabalhando nela; **Convertida** vira uma calibração por item. **Recusada** encerra o fluxo e só é possível antes da conversão.
+
+Cada transição é registrada na trilha de auditoria. Uma solicitação **Convertida** não volta atrás: as calibrações geradas seguem o próprio fluxo em [Ordens de Calibração](/calibracao/ordens-de-calibracao/visao-geral).
 
 ## O que o cliente envia
 
 No portal, o cliente preenche:
 
 - **Instrumentos** — escolha de itens já cadastrados ou descrição de itens novos a serem registrados pelo laboratório.
-- **Serviço solicitado** — vinculado ao [catálogo de serviços](/operacao-comercial/servicos).
-- **Forma de entrega** — entrega no laboratório ou envio por transportadora. No envio por transportadora, o cliente informa a **transportadora** e a **nota fiscal de remessa para conserto**, de modo que o instrumento já chega vinculado ao seu documento fiscal.
-- **Prazo desejado** — opcional; o laboratório define o prazo definitivo na ordem de serviço.
+- **Como vai enviar** — três opções:
+  - **Levar ao laboratório** — entrega no balcão;
+  - **Transportadora** — envio com nota fiscal: o cliente informa o **número da nota**, a **chave de acesso**, a **transportadora** e a **data de emissão** da nota fiscal de remessa para conserto, de modo que o instrumento já chega vinculado ao seu documento fiscal;
+  - **No local** — o técnico vai até o cliente: o cliente pode indicar uma **data preferida** (opcional, o laboratório confirma) e o **endereço da visita** (em branco, vale o endereço cadastrado).
+- **Prazo desejado** — opcional; o laboratório define o prazo definitivo de cada calibração ao converter a solicitação.
 - **Observações** — informações operacionais (uso típico do instrumento, restrições, etc.).
 
 ## O que o laboratório faz
@@ -46,28 +48,32 @@ No portal, o cliente preenche:
 Ao receber a solicitação, o atendimento:
 
 1. Revisa os instrumentos descritos. Se forem novos, cria os ativos correspondentes em [Ativos](/calibracao/ativos).
-2. Confirma o serviço aplicável.
-3. Aprova a solicitação, gerando a ordem de serviço associada.
-4. Se necessário, rejeita ou solicita ajustes ao cliente.
+2. Aprova a solicitação.
+3. **Converte** a solicitação em calibrações: para cada item, **escolhe o serviço** do [catálogo](/operacao-comercial/servicos) (o cliente não escolhe serviço no portal), o técnico e o prazo, e o sistema cria uma calibração (a tela da solicitação registra "Convertida em calibrações"). O técnico indicado é notificado da atribuição.
+4. Se necessário, recusa a solicitação, informando o motivo.
 
-A partir desse ponto, o fluxo segue em [Ordens de Serviço](/operacao-comercial/ordens-de-servico).
+Se a forma de envio é **No local**, a conversão também cria uma [visita](/operacao-comercial/visitas) que reúne todas as calibrações geradas; a tela de conversão pede a data e o técnico da visita.
+
+A partir desse ponto, o trabalho segue em [Ordens de calibração](/calibracao/ordens-de-calibracao/visao-geral). A conversão não cria uma [ordem de serviço](/operacao-comercial/ordens-de-servico): ela gera as calibrações (e, no envio **No local**, a visita). A ordem de serviço, com orçamento e logística, é aberta à parte pelo atendimento.
 
 ## Visibilidade para o cliente
 
 No portal, o cliente acompanha:
 
 - o status da solicitação;
-- as ordens de serviço derivadas;
+- o código da calibração gerada para cada item, depois da conversão;
 - eventuais notas do laboratório.
 
 A solicitação **não** dá acesso a medições ou certificados — esses ficam visíveis apenas após a calibração ser concluída.
 
 ## Notificações automáticas
 
-| Evento | Para quem |
-| :--- | :--- |
-| Solicitação submetida | Atendimento do laboratório |
-| Solicitação aprovada | Cliente (no portal e por email) |
-| Solicitação rejeitada | Cliente (no portal e por email) |
+| Evento                                | Para quem                       |
+| :------------------------------------ | :------------------------------ |
+| Solicitação submetida                 | Atendimento do laboratório      |
+| Solicitação em análise                | Cliente (no portal e por email) |
+| Solicitação aprovada                  | Cliente (no portal e por email) |
+| Solicitação recusada                  | Cliente (no portal e por email) |
+| Solicitação convertida em calibrações | Cliente (no portal e por email) |
 
-Personalize os canais em [Notificações](/plataforma/notificacoes).
+As visitas têm os próprios avisos (agendamento, confirmação, reagendamento, cancelamento e lembrete), descritos em [Visitas](/operacao-comercial/visitas#quem-é-avisado). Personalize os canais em [Notificações](/plataforma/notificacoes).

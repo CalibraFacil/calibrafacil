@@ -45,6 +45,7 @@ import {
   or,
 } from "drizzle-orm";
 import { getDashboardWindows } from "../dashboard-windows";
+import { capaOverdueCondition } from "../../../lib/capa-overdue";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";
@@ -376,15 +377,17 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             ),
           ),
 
-        // 16. Overdue CAPAs (open, target date in the past)
+        // 16. Overdue CAPAs: the same statuses and calendar-day rule as the CAPA
+        // list's `?overdue` filter and summary (`capaOverdueCondition`;
+        // VERIFICATION is not overdue: the effectiveness is confirmed, only the
+        // close is pending; a CAPA due today is not overdue until the day is over).
         o
           .select({ count: count() })
           .from(correctiveAction)
           .where(
             and(
               eq(correctiveAction.organizationId, memberData.organizationId),
-              ne(correctiveAction.status, "CLOSED"),
-              lte(correctiveAction.dueDate, now),
+              capaOverdueCondition(),
             ),
           ),
 

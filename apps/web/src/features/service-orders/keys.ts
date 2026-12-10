@@ -22,6 +22,9 @@ export const serviceOrderKeys = {
     ] as const,
   listScope: (organizationId: string) =>
     ['service-orders', organizationId] as const,
+  /** Row totals behind the status tabs; under `listScope`, so list invalidation refreshes them. */
+  count: (organizationId: string, search: string, statusFilter: string) =>
+    ['service-orders', organizationId, 'count', search, statusFilter] as const,
   label: (id: string | number) => ['service-orders', id, 'label'] as const,
   /** Keyed by the opaque publicId the dashboard routes with. */
   detail: (publicId: string) => ['service-order', publicId] as const,

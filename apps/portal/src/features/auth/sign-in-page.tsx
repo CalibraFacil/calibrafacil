@@ -5,7 +5,7 @@ import { BrandLockup } from "@/features/branding/brand";
 import { Button } from "@calibra-facil/ui/button";
 import { Input } from "@calibra-facil/ui/input";
 import { Label } from "@calibra-facil/ui/label";
-import { Spinner } from "@calibra-facil/ui/spinner";
+import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
 import { useIsLargeScreen } from "@/hooks/use-large-screen";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 
@@ -75,41 +75,58 @@ export function SignInPage({
         <div className="flex flex-1 items-center justify-center">
           <form
             onSubmit={handleSubmit}
-            className="flex w-full max-w-xs flex-col gap-6"
+            className="flex w-full max-w-sm flex-col gap-6"
           >
-            <div className="flex flex-col items-center gap-3 text-center">
-              <BrandLockup markClassName="h-16" textClassName="text-2xl" />
-              <h1 className="text-2xl font-bold">Portal do Cliente</h1>
-              <p className="text-muted-foreground text-sm text-balance">
-                Informe seu email para receber um link seguro de acesso.
-              </p>
+            <div className="flex flex-col items-center gap-4 text-center">
+              <BrandLockup markClassName="h-10" textClassName="text-xl" />
+              <div className="flex flex-col gap-1.5">
+                <h1 className="text-xl font-semibold tracking-tight">
+                  Portal do cliente
+                </h1>
+                <p className="text-sm text-muted-foreground text-pretty">
+                  Certificados, vencimentos e solicitações dos seus
+                  instrumentos. Entre com o e&#8209;mail cadastrado pelo
+                  laboratório.
+                </p>
+              </div>
             </div>
 
-            {magicLinkError && !error && (
-              <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
-                Link inválido ou expirado. Solicite um novo link de acesso.
-              </div>
-            )}
-
-            {error && (
-              <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
-                {error}
-              </div>
-            )}
-
-            {sentTo ? (
-              <div className="bg-primary/10 text-primary rounded-md p-4 text-sm">
-                Enviamos um link de acesso para <strong>{sentTo}</strong>. Ele
-                expira em poucos minutos.
-              </div>
+            {magicLinkError && !error ? (
+              <Alert variant="error">
+                <AlertDescription>
+                  Link inválido ou expirado. Peça um novo link de acesso.
+                </AlertDescription>
+              </Alert>
             ) : null}
 
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+            {error ? (
+              <Alert variant="error">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            {sentTo ? (
+              <Alert variant="success">
+                <AlertTitle>Confira seu e-mail</AlertTitle>
+                <AlertDescription>
+                  <p>
+                    Enviamos um link de acesso para{" "}
+                    <strong className="font-medium text-foreground">
+                      {sentTo}
+                    </strong>
+                    . Ele expira em poucos minutos.
+                  </p>
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">E-mail</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="seu@email.com"
+                autoComplete="email"
+                placeholder="voce@empresa.com.br"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -117,37 +134,28 @@ export function SignInPage({
               />
             </div>
 
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="active:scale-[0.96] transition-transform"
-            >
-              {isLoading ? (
-                <>
-                  <Spinner className="mr-2" />
-                  Enviando...
-                </>
-              ) : (
-                "Receber link de acesso"
-              )}
-            </Button>
-
-            {sentTo ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setSentTo(null);
-                  setError(null);
-                }}
-              >
-                Usar outro email
+            <div className="flex flex-col gap-2">
+              <Button type="submit" loading={isLoading}>
+                {sentTo ? "Enviar novo link" : "Receber link de acesso"}
               </Button>
-            ) : null}
+
+              {sentTo ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setSentTo(null);
+                    setError(null);
+                  }}
+                >
+                  Usar outro e-mail
+                </Button>
+              ) : null}
+            </div>
 
             <p className="text-center text-sm text-muted-foreground text-balance">
-              Não possui uma conta? Entre em contato com o laboratório para
-              receber um convite de acesso.
+              Ainda não tem acesso? Peça um convite ao laboratório que calibra
+              seus instrumentos.
             </p>
           </form>
         </div>

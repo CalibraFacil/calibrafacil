@@ -67,7 +67,7 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 

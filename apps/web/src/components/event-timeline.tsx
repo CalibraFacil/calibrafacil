@@ -24,13 +24,7 @@ import {
 } from '@/components/ui/timeline'
 import { formatInstant } from '@calibra-facil/shared/format'
 
-type BadgeVariant =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'ghost'
-  | 'link'
+type BadgeVariant = 'default' | 'secondary' | 'error' | 'outline'
 
 type EventTimelineBadge = {
   label: string

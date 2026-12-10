@@ -77,49 +77,49 @@ export function ServiceTermsEditor({
   }
 
   return (
-    <div className="space-y-3">
-      {value.map((term, index) => (
-        <div
-          key={term.id}
-          className="grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-[minmax(0,2fr)_220px_48px] md:items-end"
-        >
-          <Field>
-            <FieldLabel>Serviço</FieldLabel>
-            <Select
-              value={term.serviceId || undefined}
-              onValueChange={(serviceId) =>
-                selectService(index, serviceId ?? '')
-              }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecione um serviço" />
-              </SelectTrigger>
-              <SelectContent align="start">
-                {services.map((service) => (
-                  <SelectItem key={service.id} value={String(service.id)}>
-                    {service.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+    <div className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-4">
+        {value.map((term, index) => (
+          <li
+            key={term.id}
+            className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-end"
+          >
+            <Field>
+              <FieldLabel>Serviço</FieldLabel>
+              <Select
+                value={term.serviceId || undefined}
+                onValueChange={(serviceId) =>
+                  selectService(index, serviceId ?? '')
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecione um serviço" />
+                </SelectTrigger>
+                <SelectContent align="start">
+                  {services.map((service) => (
+                    <SelectItem key={service.id} value={String(service.id)}>
+                      {service.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
 
-          <Field>
-            <FieldLabel>Preço negociado</FieldLabel>
-            <CurrencyInput
-              valueCents={term.priceCents}
-              onValueChange={(priceCents) => updateAt(index, { priceCents })}
-              onValidityChange={(valid) => setTermValidity(term.id, valid)}
-              currency={FINANCE_CURRENCY}
-            />
-          </Field>
+            <Field>
+              <FieldLabel>Preço negociado</FieldLabel>
+              <CurrencyInput
+                valueCents={term.priceCents}
+                onValueChange={(priceCents) => updateAt(index, { priceCents })}
+                onValidityChange={(valid) => setTermValidity(term.id, valid)}
+                currency={FINANCE_CURRENCY}
+              />
+            </Field>
 
-          <div className="flex items-end md:justify-end">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Remover serviço"
+              aria-label={`Remover serviço ${index + 1}`}
               disabled={value.length === 1}
               onClick={() => {
                 if (value.length === 1) return
@@ -127,18 +127,20 @@ export function ServiceTermsEditor({
                 onChange(value.filter((_, entryIndex) => entryIndex !== index))
               }}
             >
-              <HugeiconsIcon icon={Delete02Icon} className="size-4" />
+              <HugeiconsIcon icon={Delete02Icon} />
             </Button>
-          </div>
-        </div>
-      ))}
+          </li>
+        ))}
+      </ul>
 
       <Button
         type="button"
         variant="outline"
+        size="sm"
+        className="w-fit"
         onClick={() => onChange([...value, createEmptyServiceTerm()])}
       >
-        <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+        <HugeiconsIcon icon={PlusSignIcon} />
         Adicionar serviço
       </Button>
     </div>

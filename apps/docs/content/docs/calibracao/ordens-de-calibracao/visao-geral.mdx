@@ -1,41 +1,45 @@
 ---
-title: Ordens de Serviço
-description: Fluxo completo das ordens de serviço — criação, atribuição, execução, aprovação e emissão de certificados de calibração.
+title: Visão geral das ordens de calibração
+description: Fluxo completo das ordens de calibração — criação, atribuição, execução, aprovação e emissão de certificados de calibração.
 ---
 
+A **ordem de calibração** é o registro técnico do CalibraFácil. Ela representa uma calibração individual — desde o recebimento do instrumento até a emissão do certificado — e vincula um cliente, um ativo (instrumento), um serviço e um técnico responsável. Na interface do produto ela aparece como **calibração**: é o nome do menu, da listagem e do botão **Nova calibração**.
 
-## Visão Geral
+Acesse em **Painel → Operação → Calibrações** (`/dashboard/jobs`).
 
-A **Ordem de Serviço (OS)** é o elemento central do CalibraFácil. Ela representa uma calibração individual — desde o recebimento do instrumento até a emissão do certificado. Cada OS vincula um cliente, um ativo (instrumento), um serviço e um técnico responsável.
+<Aside type="note">
+  A ordem de calibração não é a **ordem de serviço**. A calibração é o registro técnico, regulado pela ISO/IEC 17025 (medições, incerteza, certificado); a [ordem de serviço](/operacao-comercial/ordens-de-servico) é o envelope comercial (orçamento, prazo e entrega). Veja [Calibração vs. ordem de serviço](/conceitos/calibracao-vs-ordem-de-servico).
+</Aside>
 
-Acesse as ordens de serviço em **Painel → Ordens de Serviço** (`/dashboard/jobs`).
+## Fluxo de status
 
-## Fluxo de Status
-
-Toda OS segue este fluxo:
+Toda ordem de calibração segue este fluxo:
 
 ```
-RASCUNHO → EM EXECUÇÃO → EM REVISÃO → GERANDO PDF → APROVADO
+Rascunho → Em execução → Em revisão → Gerando PDF → Aprovado
                                 ↓
-                           REJEITADO → (correção) → EM REVISÃO
+                           Rejeitado → (correção) → Em revisão
 ```
 
 | Status | Descrição | Quem atua |
 | :--- | :--- | :--- |
-| **Rascunho** | OS criada, aguardando início | Operador, Técnico, Administrador |
-| **Em Execução** | Técnico executando a calibração | Técnico (ou Operador, transcrevendo) |
-| **Em Revisão** | Submetida para aprovação do responsável | Administrador, Proprietário |
+| **Rascunho** | Calibração criada, aguardando início | Operador, Técnico, Administrador |
+| **Em execução** | Técnico executando a calibração | Técnico (ou Operador, transcrevendo) |
+| **Em revisão** | Submetida para aprovação do responsável | Administrador, Proprietário |
 | **Gerando PDF** | Certificado sendo gerado automaticamente | Sistema |
+| **Falha na emissão** | A geração do certificado falhou; a aprovação é mantida | Administrador, Proprietário (tentam de novo ou rejeitam) |
 | **Aprovado** | Certificado pronto para download e assinatura | — |
 | **Rejeitado** | Devolvida para correção com motivo obrigatório | Técnico, Operador |
-| **Cancelado** | OS cancelada (com motivo) | Administrador, Proprietário |
-| **Retificado** | Substituída por uma emenda/retificação | Sistema |
+| **Cancelado** | Calibração cancelada (com motivo) antes da aprovação: em rascunho, em execução, em revisão ou rejeitada | Administrador, Proprietário, Técnico |
+| **Retificado** | Substituída por uma retificação | Sistema |
 
 <Aside type="caution">
-  **Separação de responsabilidades (ISO 17025):** O técnico que executa a calibração **não pode** aprovar a própria OS. Somente administradores ou proprietários podem aprovar ou rejeitar.
+  **Separação de responsabilidades (ISO 17025):** O técnico que executa a calibração **não pode** aprovar a própria ordem de calibração. Somente administradores ou proprietários podem aprovar ou rejeitar.
 </Aside>
 
-## Criação de uma Ordem de Serviço
+## Criação de uma ordem de calibração
+
+Clique em **Nova calibração** na listagem. Se a calibração decorre de uma [ordem de serviço](/operacao-comercial/ordens-de-servico), abra-a pela página da própria ordem de serviço (botão **Abrir calibração**): o cliente e o ativo já vêm preenchidos e a calibração fica vinculada à ordem de serviço.
 
 <Steps>
 
@@ -51,32 +55,32 @@ RASCUNHO → EM EXECUÇÃO → EM REVISÃO → GERANDO PDF → APROVADO
 
    A lista é filtrada pelo tipo de ativo. Mostra o nome do serviço, método vinculado, preço e prazo (TAT).
 
-4. **Detalhes (opcional)**
+4. **Planejamento (opcional)**
 
    - **Técnico:** Atribuir o responsável pela execução (pode ser feito depois)
-   - **Data de vencimento:** Sugerida automaticamente com base no TAT do serviço
+   - **Prazo:** Sugerido automaticamente com base no TAT do serviço
 
 </Steps>
 
 <Aside type="note">
-  Ao criar a OS, o sistema faz um **snapshot (congelamento)** do método de calibração. Alterações futuras no método não afetam ordens já criadas — garantindo reprodutibilidade conforme ISO/IEC 17025.
+  Ao criar a ordem de calibração, o sistema faz um **snapshot (congelamento)** do método de calibração. Alterações futuras no método não afetam calibrações já criadas — garantindo reprodutibilidade conforme ISO/IEC 17025.
 </Aside>
 
-## Atribuição de Técnico
+## Atribuição de técnico
 
-O técnico pode ser atribuído na criação da OS ou depois, via o botão **Atribuir Técnico** na página de detalhes. O técnico recebe uma notificação ao ser atribuído.
+O técnico pode ser atribuído na criação da calibração ou depois, pelo botão **Atribuir técnico** (**Trocar técnico**, se já houver um) na página de detalhes. O técnico recebe uma notificação ao ser atribuído.
 
-## Emendas e Retificações
+## Emendas e retificações
 
 Se um certificado aprovado precisar de correção (erro de digitação, dados incorretos), o sistema permite criar uma **emenda** conforme **ISO/IEC 17025:2017, cláusula 7.8.8** (Emendas a relatórios):
 
-1. Na página da OS aprovada, clique em **Criar Retificação**
+1. Na página da calibração aprovada, use **Retificar certificado**
 2. Informe o **motivo da retificação** (obrigatório)
-3. Uma nova OS é criada como cópia, vinculada à original
-4. A OS original recebe o status **Retificado**
-5. A nova OS segue o fluxo normal (execução → revisão → aprovação)
+3. Uma nova ordem de calibração é criada como cópia, em rascunho, vinculada à original
+4. A original continua aprovada e acessível; ela passa a **Retificado** quando o certificado da nova é emitido
+5. A nova ordem de calibração segue o fluxo normal (execução → revisão → aprovação)
 
-O certificado retificado exibe claramente o número da retificação e referência ao original.
+O certificado retificado exibe claramente o número da retificação e referência ao original. Detalhes em [Retificação de certificados](/certificados/retificacao).
 
 ## Subpáginas
 

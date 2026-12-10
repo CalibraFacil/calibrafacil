@@ -3,21 +3,30 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { portalAuthClient, usePortalSession } from "@calibra-facil/auth/client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@calibra-facil/ui/card";
+  Alert02Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  LinkSquare02Icon,
+  Mail01Icon,
+} from "@hugeicons/core-free-icons";
+import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
+import {
+  PublicShell,
+  PublicStatusCard,
+} from "@/features/branding/public-shell";
 import { Button } from "@calibra-facil/ui/button";
 import { Input } from "@calibra-facil/ui/input";
 import { Label } from "@calibra-facil/ui/label";
 import { Spinner } from "@calibra-facil/ui/spinner";
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 import { invitationLookupResponseSchema } from "@calibra-facil/contracts/portal-client";
-import { PortalApiError, fetchPortalJson } from "@/lib/api-fetch";
+import {
+  PortalApiError,
+  fetchPortalJson,
+  retryUnlessClientError,
+} from "@/lib/api-fetch";
 import { portalPublicKeys } from "@/lib/portal-keys";
 
 type InvitationData = {
@@ -47,19 +56,15 @@ function LoggedInInviteAcceptance({
 
   if (organizationsQuery.isPending) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Verificando convite...</CardTitle>
-            <CardDescription>
-              Aguarde enquanto validamos seu acesso.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center">
-            <Spinner className="size-8" />
-          </CardContent>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicStatusCard
+          icon={Mail01Icon}
+          title="Verificando o convite…"
+          description="Só um instante: estamos conferindo o seu acesso."
+        >
+          <Spinner className="mx-auto size-6" />
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
@@ -83,16 +88,14 @@ function InviteMemberRedirectOnMount() {
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Redirecionando...</CardTitle>
-          <CardDescription>
-            Você já faz parte desta organização.
-          </CardDescription>
-        </CardHeader>
-      </Card>
-    </div>
+    <PublicShell>
+      <PublicStatusCard
+        icon={CheckmarkCircle02Icon}
+        tone="ok"
+        title="Você já tem acesso"
+        description="Você já faz parte desta empresa no portal. Abrindo o painel…"
+      />
+    </PublicShell>
   );
 }
 
@@ -167,23 +170,36 @@ function InviteAutoAcceptOnMount({
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">
-            {error ? "Erro" : "Aceitando convite..."}
-          </CardTitle>
-          <CardDescription>
-            {error ?? "Por favor, aguarde enquanto processamos seu convite."}
-          </CardDescription>
-        </CardHeader>
-        {!error ? (
-          <CardContent className="flex justify-center">
-            <Spinner className="size-8" />
-          </CardContent>
-        ) : null}
-      </Card>
-    </div>
+    <PublicShell>
+      <PublicStatusCard
+        icon={error ? Alert02Icon : Mail01Icon}
+        tone={error ? "critical" : "neutral"}
+        title={
+          error ? "Não foi possível aceitar o convite" : "Aceitando o convite…"
+        }
+        description={error ?? "Só um instante: estamos liberando o seu acesso."}
+      >
+        {error ? (
+          <Button render={<a href="/sign-in" />}>Ir para a entrada</Button>
+        ) : (
+          <Spinner className="mx-auto size-6" />
+        )}
+      </PublicStatusCard>
+    </PublicShell>
+  );
+}
+
+/** The API says there is no such invitation. */
+function isInviteNotFound(failure: unknown): boolean {
+  return failure instanceof PortalApiError && failure.status === 404;
+}
+
+/** The API answered and refused (a 4xx other than 404): the link is bad or spent. */
+function isInviteRejected(failure: unknown): boolean {
+  return (
+    failure instanceof PortalApiError &&
+    failure.status >= 400 &&
+    failure.status < 500
   );
 }
 
@@ -194,21 +210,19 @@ export function AcceptInvitePage({ token }: { token?: string }) {
   const [linkSent, setLinkSent] = useState(false);
   const invitationQuery = useQuery({
     queryKey: portalPublicKeys.invitation(token),
+    // No token, nothing to ask: the page says so at once instead of
+    // retrying a request that was never made.
+    enabled: Boolean(token),
+    // A 4xx answer will not change; a server failure gets one more try, not
+    // seven seconds of spinner.
+    retry: (failureCount, failure) =>
+      retryUnlessClientError(failureCount, failure) && failureCount < 1,
     queryFn: async (): Promise<InvitationData> => {
-      if (!token) {
-        throw new Error("Token de convite não fornecido.");
-      }
-
       const data = await fetchPortalJson(
         `/api/invitations/${token}`,
         invitationLookupResponseSchema,
         { errorMessage: "Convite inválido ou expirado." },
-      ).catch((failure: unknown) => {
-        if (failure instanceof PortalApiError && failure.status === 404) {
-          throw new Error("Convite não encontrado.");
-        }
-        throw failure;
-      });
+      );
       return {
         id: data.id,
         email: data.email,
@@ -221,10 +235,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     },
   });
   const invitation = invitationQuery.data;
-  const error =
-    invitationQuery.error instanceof Error
-      ? invitationQuery.error.message
-      : null;
+  const lookupFailure = invitationQuery.error;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -271,69 +282,119 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     }
   };
 
-  if (invitationQuery.isPending || sessionLoading) {
+  if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Spinner className="size-8" />
-      </div>
+      <PublicShell>
+        <PublicStatusCard
+          icon={LinkSquare02Icon}
+          tone="critical"
+          title="Link de convite incompleto"
+          description="O link não traz o código do convite. Abra o link do e-mail inteiro ou peça um novo convite ao laboratório."
+        >
+          <Button variant="outline" render={<a href="/sign-in" />}>
+            Ir para a entrada
+          </Button>
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
-  if (error) {
+  if (invitationQuery.isPending || sessionLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl text-destructive">Erro</CardTitle>
-            <CardDescription>{error}</CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <PublicShell>
+        <Spinner className="size-6" aria-label="Carregando o convite" />
+      </PublicShell>
+    );
+  }
+
+  if (lookupFailure && isInviteNotFound(lookupFailure)) {
+    return (
+      <PublicShell>
+        <PublicStatusCard
+          icon={LinkSquare02Icon}
+          title="Convite não encontrado"
+          description="O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
+        />
+      </PublicShell>
+    );
+  }
+
+  // A server or network failure says nothing about the invitation: it is a
+  // retry, never "inválido ou expirado".
+  if (lookupFailure && !isInviteRejected(lookupFailure)) {
+    return (
+      <PublicShell>
+        <PublicStatusCard
+          icon={Alert02Icon}
+          tone="warning"
+          title="Não foi possível carregar o convite"
+          description="O serviço não respondeu. Isso não diz nada sobre o convite: tente de novo em instantes."
+        >
+          <Button
+            variant="outline"
+            loading={invitationQuery.isFetching}
+            onClick={() => void invitationQuery.refetch()}
+          >
+            Tentar novamente
+          </Button>
+        </PublicStatusCard>
+      </PublicShell>
+    );
+  }
+
+  if (lookupFailure) {
+    return (
+      <PublicShell>
+        <PublicStatusCard
+          icon={Alert02Icon}
+          tone="critical"
+          title="Convite indisponível"
+          description={lookupFailure.message}
+        >
+          <Button variant="outline" render={<a href="/sign-in" />}>
+            Ir para a entrada
+          </Button>
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
   if (!invitation) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Convite não encontrado</CardTitle>
-            <CardDescription>
-              O convite que você está tentando acessar não existe ou expirou.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicStatusCard
+          icon={LinkSquare02Icon}
+          title="Convite não encontrado"
+          description="O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
+        />
+      </PublicShell>
     );
   }
 
   if (invitation.status !== "pending") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Convite já utilizado</CardTitle>
-            <CardDescription>
-              Este convite já foi aceito ou cancelado.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicStatusCard
+          icon={CheckmarkCircle02Icon}
+          title="Convite já utilizado"
+          description="Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
+        >
+          <Button render={<a href="/sign-in" />}>Ir para a entrada</Button>
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
   if (new Date() > invitation.expiresAt) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Convite expirado</CardTitle>
-            <CardDescription>
-              Este convite expirou. Solicite um novo convite ao laboratório.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicStatusCard
+          icon={Clock01Icon}
+          tone="warning"
+          title="Convite expirado"
+          description="Este convite expirou. Peça um novo convite ao laboratório."
+        />
+      </PublicShell>
     );
   }
 
@@ -344,16 +405,14 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       invitation.email.trim().toLowerCase()
     ) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-background p-4">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-destructive">Erro</CardTitle>
-              <CardDescription>
-                {`Este convite foi enviado para ${invitation.email}. Você está logado como ${session.user.email}.`}
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
+        <PublicShell>
+          <PublicStatusCard
+            icon={Alert02Icon}
+            tone="warning"
+            title="Este convite é para outro e-mail"
+            description={`O convite foi enviado para ${invitation.email}, mas você entrou como ${session.user.email}. Saia e entre com o e-mail do convite.`}
+          />
+        </PublicShell>
       );
     }
 
@@ -362,52 +421,40 @@ export function AcceptInvitePage({ token }: { token?: string }) {
 
   // New users receive a magic link, then return here authenticated.
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Acessar convite</CardTitle>
-          <CardDescription>
-            Você foi convidado para acessar{" "}
-            <strong>{invitation.organizationName}</strong> no CalibraFácil.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
-              <Input
-                id="email"
-                type="email"
-                value={invitation.email}
-                disabled
-                className="bg-muted"
-              />
-            </div>
+    <PublicShell>
+      <section className="flex w-full flex-col gap-5 rounded-2xl border bg-card p-6 shadow-xs/5 sm:p-8">
+        <div className="flex flex-col gap-1.5 text-center">
+          <h1 className="text-lg font-semibold tracking-tight text-balance">
+            Você foi convidado para o portal
+          </h1>
+          <p className="text-sm text-muted-foreground text-pretty">
+            Acompanhe os instrumentos e certificados de{" "}
+            <strong className="font-medium text-foreground">
+              {invitation.organizationName}
+            </strong>
+            . Enviamos um link de acesso para o seu e-mail; não é preciso senha.
+          </p>
+        </div>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="email">E-mail</Label>
+            <Input id="email" type="email" value={invitation.email} disabled />
+          </div>
 
-            {linkSent ? (
-              <div className="bg-primary/10 text-primary rounded-md p-4 text-sm">
-                Enviamos um link seguro para este email. Abra o link para
-                finalizar o convite.
-              </div>
-            ) : null}
+          {linkSent ? (
+            <Alert variant="success">
+              <AlertTitle>Confira seu e-mail</AlertTitle>
+              <AlertDescription>
+                Abra o link que enviamos para concluir o convite.
+              </AlertDescription>
+            </Alert>
+          ) : null}
 
-            <Button
-              type="submit"
-              className="w-full active:scale-[0.96] transition-transform"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <Spinner className="mr-2" />
-                  Enviando link...
-                </>
-              ) : (
-                "Receber link de acesso"
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+          <Button type="submit" className="w-full" loading={submitting}>
+            {linkSent ? "Enviar novo link" : "Receber link de acesso"}
+          </Button>
+        </form>
+      </section>
+    </PublicShell>
   );
 }

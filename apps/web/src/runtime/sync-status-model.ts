@@ -29,13 +29,7 @@ export type DataSourceIndicatorSnapshot = DesktopSyncAvailabilitySnapshot & {
   conflictCount: number
 }
 
-type DataSourceIndicatorVariant =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'ghost'
-  | 'link'
+type DataSourceIndicatorVariant = 'default' | 'secondary' | 'error' | 'outline'
 
 export type DataSourceIndicatorModel = {
   label: string
@@ -75,7 +69,7 @@ export function getDataSourceIndicatorModel(
       label: 'Atualização necessária',
       title: 'Atualize o aplicativo para sincronizar',
       description: desktopUpdateRequiredMessage(sync.updateRequiredVersion),
-      variant: 'destructive',
+      variant: 'error',
       dotClassName: 'bg-destructive',
     }
   }
@@ -87,7 +81,7 @@ export function getDataSourceIndicatorModel(
       title: 'Sessão expirada',
       description:
         'A nuvem recusou a sessão deste computador. Entre novamente para voltar a sincronizar; as alterações locais continuam guardadas.',
-      variant: 'destructive',
+      variant: 'error',
       dotClassName: 'bg-destructive',
     }
   }
@@ -98,7 +92,7 @@ export function getDataSourceIndicatorModel(
       title: 'Conflitos de sincronização',
       description:
         'Há alterações locais que precisam de revisão antes de sincronizar com segurança.',
-      variant: 'destructive',
+      variant: 'error',
       dotClassName: 'bg-destructive',
     }
   }
@@ -121,7 +115,7 @@ export function getDataSourceIndicatorModel(
       label: 'Recusadas',
       title: 'Alterações recusadas pela nuvem',
       description: `${deadLabel} Revise-as em Conflitos de sincronização: descarte ou tente novamente.`,
-      variant: 'destructive',
+      variant: 'error',
       dotClassName: 'bg-destructive',
     }
   }
@@ -192,7 +186,7 @@ export function getDataSourceIndicatorModel(
       description: sync.lastSyncedAt
         ? 'A nuvem não está disponível; telas compatíveis usam dados sincronizados localmente.'
         : 'Conecte à internet e sincronize antes de depender do modo offline.',
-      variant: sync.lastSyncedAt ? 'outline' : 'destructive',
+      variant: sync.lastSyncedAt ? 'outline' : 'error',
       className: sync.lastSyncedAt
         ? 'text-amber-700 dark:text-amber-300'
         : undefined,
@@ -207,7 +201,7 @@ export function getDataSourceIndicatorModel(
       description: sync.lastSyncedAt
         ? 'Telas operacionais seguem usando o cache local mais recente; telas cloud-only podem exigir conexão.'
         : 'O cache local ainda não tem bootstrap completo para fallback offline.',
-      variant: 'destructive',
+      variant: 'error',
       dotClassName: 'bg-destructive',
     }
   }

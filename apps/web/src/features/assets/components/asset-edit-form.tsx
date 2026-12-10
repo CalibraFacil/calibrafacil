@@ -1,10 +1,10 @@
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FloppyDiskIcon, SquareLock02Icon } from '@hugeicons/core-free-icons'
+import { SquareLock02Icon } from '@hugeicons/core-free-icons'
 
 import { calibraApi } from '@/utils/api'
 import { dateOnlyToLocalDate } from '@calibra-facil/shared/calendar-date'
@@ -17,28 +17,21 @@ import {
   type AssetEditFormField,
 } from '@/features/assets/forms'
 import { MetrologyRegimeFields } from '@/features/assets/components/metrology-regime-fields'
-import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Field, FieldError, FieldLabel } from '@calibra-facil/ui/field'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormRow } from '@calibra-facil/ui/form-section'
+import { formValuesEqual } from '@/shared/forms/form-equality'
+import { VariantSection } from '@/shared/variant-section'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
-import { Spinner } from '@calibra-facil/ui/spinner'
 import { DatePicker } from '@calibra-facil/ui/date-picker'
 import { DynamicSpecsForm } from '@/components/dynamic-specs-form'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-} from '@calibra-facil/ui/instrument-panel'
-import {
-  FormSectionNav,
-  type FormNavSection,
-} from '@/features/assets/components/form-section-nav'
 import {
   ECCENTRICITY_INDICATOR_SPEC_KEY,
   EccentricityIndicator,
@@ -47,7 +40,6 @@ import {
 } from '@/components/eccentricity-indicator'
 import { isMassAssetTypeDefinition } from '@calibra-facil/shared'
 import type { UpdateAssetInput } from '@calibra-facil/schemas'
-import { cn } from '@calibra-facil/ui/utils'
 import { assetKeys } from '@/features/assets/keys'
 
 /** The asset record returned by `assets.update` (used to refresh selection). */
@@ -70,19 +62,18 @@ function LockedField({
   hint?: string
 }) {
   return (
-    <div className="rounded-xl bg-muted/40 p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
+    <div className="rounded-lg border bg-muted/40 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
-          {label}
-        </span>
+        <span className="text-muted-foreground text-xs">{label}</span>
         <HugeiconsIcon
           icon={SquareLock02Icon}
+          aria-hidden
           className="size-3.5 text-muted-foreground/60"
         />
       </div>
-      <p className="mt-1 text-sm font-medium">{value || '—'}</p>
+      <p className="mt-0.5 font-medium text-sm">{value || '—'}</p>
       {hint ? (
-        <p className="mt-1 text-pretty text-xs text-muted-foreground">{hint}</p>
+        <p className="mt-1 text-pretty text-muted-foreground text-xs">{hint}</p>
       ) : null}
     </div>
   )
@@ -99,6 +90,7 @@ export function AssetEditForm({
   assetId,
   onSaved,
   onCancel,
+  variant = 'page',
 }: {
   asset: AssetDetail
   assetId: string
@@ -108,7 +100,7 @@ export function AssetEditForm({
 }) {
   const queryClient = useQueryClient()
 
-  const [formData, setFormData] = useState<AssetEditFormData>({
+  const [initialFormData] = useState<AssetEditFormData>(() => ({
     name: asset.name,
     manufacturer: asset.manufacturer || '',
     model: asset.model || '',
@@ -121,7 +113,9 @@ export function AssetEditForm({
     comments: asset.comments || '',
     ...regulatedFormFieldsFromAsset(asset),
     specifications: asset.specifications || {},
-  })
+  }))
+  const [formData, setFormData] = useState<AssetEditFormData>(initialFormData)
+  const isDirty = !formValuesEqual(formData, initialFormData)
   const [errors, setErrors] = useState<
     Partial<Record<AssetEditFormField, string>>
   >({})
@@ -229,270 +223,225 @@ export function AssetEditForm({
 
   const isSaving = updateMutation.isPending
 
-  const navSections: FormNavSection[] = [
-    { id: 'sec-identificacao', label: 'Identificação' },
-    ...(hasSpecs || showEccentricityIndicator
-      ? [{ id: 'sec-especificacoes', label: 'Especificações' }]
-      : []),
-    { id: 'sec-calibracao', label: 'Calibração', optional: true },
-    { id: 'sec-observacoes', label: 'Observações', optional: true },
-  ]
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:items-start">
-        <FormSectionNav sections={navSections} />
-
-        <div className="min-w-0 space-y-6">
-          <Panel id="sec-identificacao" className="scroll-mt-6 p-4 sm:p-5">
-            <PanelHeader
-              title="Dados do instrumento"
-              description="Cliente, tipo e unidade base são fixados no cadastro para preservar a rastreabilidade."
+    <form onSubmit={handleSubmit} className="flex flex-col">
+      <VariantSection
+        variant={variant}
+        title="Instrumento"
+        description="Cliente, tipo e unidade base são fixados no cadastro para preservar a rastreabilidade."
+        disabled={isSaving}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <LockedField
+            label="Cliente"
+            value={asset.customerName ?? ''}
+            hint="Não pode ser alterado após o cadastro."
+          />
+          <LockedField
+            label="Tipo de instrumento"
+            value={asset.assetTypeName ?? ''}
+            hint="Não pode ser alterado após o cadastro."
+          />
+          {requiresMassBaseUnit ? (
+            <LockedField
+              label="Unidade base"
+              value={asset.baseMeasurementUnit ?? '—'}
+              hint="Alterável apenas via migração explícita."
             />
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <LockedField
-                label="Cliente"
-                value={asset.customerName ?? ''}
-                hint="Não pode ser alterado após o cadastro."
-              />
-              <LockedField
-                label="Tipo de instrumento"
-                value={asset.assetTypeName ?? ''}
-                hint="Não pode ser alterado após o cadastro."
-              />
-              {requiresMassBaseUnit ? (
-                <LockedField
-                  label="Unidade base"
-                  value={asset.baseMeasurementUnit ?? '—'}
-                  hint="Alterável apenas via migração explícita."
-                />
-              ) : null}
-            </div>
-
-            <div className="mt-5 grid gap-4 md:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="name">Nome do equipamento *</FieldLabel>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => updateField('name', e.target.value)}
-                  placeholder="Ex: Balança Analítica"
-                  disabled={isSaving}
-                />
-                {errors.name && <FieldError>{errors.name}</FieldError>}
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="tag">Tag / ID interno *</FieldLabel>
-                <Input
-                  id="tag"
-                  value={formData.tag}
-                  onChange={(e) => updateField('tag', e.target.value)}
-                  placeholder="Ex: BAL-001"
-                  className="font-mono"
-                  disabled={isSaving}
-                />
-                {errors.tag && <FieldError>{errors.tag}</FieldError>}
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="serialNumber">
-                  Número de série *
-                </FieldLabel>
-                <Input
-                  id="serialNumber"
-                  value={formData.serialNumber}
-                  onChange={(e) => updateField('serialNumber', e.target.value)}
-                  placeholder="Número de série do fabricante"
-                  className="font-mono"
-                  disabled={isSaving}
-                />
-                {errors.serialNumber && (
-                  <FieldError>{errors.serialNumber}</FieldError>
-                )}
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="manufacturer">Fabricante</FieldLabel>
-                <Input
-                  id="manufacturer"
-                  value={formData.manufacturer}
-                  onChange={(e) => updateField('manufacturer', e.target.value)}
-                  placeholder="Ex: Mettler Toledo"
-                  disabled={isSaving}
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="model">Modelo</FieldLabel>
-                <Input
-                  id="model"
-                  value={formData.model}
-                  onChange={(e) => updateField('model', e.target.value)}
-                  placeholder="Ex: XPE205"
-                  disabled={isSaving}
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="status">Status</FieldLabel>
-                <Select
-                  value={formData.status}
-                  onValueChange={(value) => {
-                    const status = ASSET_STATUS.parse(value)
-                    if (status) updateField('status', status)
-                  }}
-                  disabled={isSaving}
-                >
-                  <SelectTrigger>
-                    <span>{ASSET_STATUS.label(formData.status)}</span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ASSET_STATUS.options.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            </div>
-
-            <MetrologyRegimeFields
-              values={formData}
-              onChange={(patch) =>
-                setFormData((prev) => ({ ...prev, ...patch }))
-              }
-              disabled={isSaving}
-              errors={errors}
-              assetTypeSlug={asset.assetTypeSlug}
-            />
-          </Panel>
-
-          {hasSpecs || showEccentricityIndicator ? (
-            <Panel id="sec-especificacoes" className="scroll-mt-6 p-4 sm:p-5">
-              <PanelHeader
-                title="Especificações técnicas"
-                description="Parâmetros aplicados durante a calibração do instrumento."
-              />
-              {hasSpecs ? (
-                <div className="mt-4">
-                  <DynamicSpecsForm
-                    definition={visibleAssetTypeDefinition}
-                    value={formData.specifications}
-                    onChange={(specs) => updateField('specifications', specs)}
-                    disabled={isSaving}
-                    errors={specErrors}
-                    activeMassUnit={asset.baseMeasurementUnit ?? null}
-                  />
-                </div>
-              ) : null}
-              {showEccentricityIndicator ? (
-                <EccentricityIndicator
-                  value={selectedIndicatorPosition}
-                  onChange={updateIndicatorPosition}
-                  disabled={isSaving}
-                  className={hasSpecs ? 'mt-5' : 'mt-4 border-t-0 pt-0'}
-                />
-              ) : null}
-            </Panel>
           ) : null}
+        </div>
+      </VariantSection>
 
-          <Panel id="sec-calibracao" className="scroll-mt-6 p-4 sm:p-5">
-            <PanelHeader
-              title="Calibração"
-              description="Datas de referência usadas para acompanhar a validade do instrumento."
+      <VariantSection
+        variant={variant}
+        title="Identificação"
+        description="Como o instrumento aparece na OS, na etiqueta e no certificado."
+        disabled={isSaving}
+      >
+        <Field>
+          <FieldLabel htmlFor="name">Nome do equipamento *</FieldLabel>
+          <Input
+            id="name"
+            value={formData.name}
+            onChange={(e) => updateField('name', e.target.value)}
+            placeholder="Ex: Balança Analítica"
+            aria-invalid={errors.name ? true : undefined}
+          />
+          {errors.name && <FieldError>{errors.name}</FieldError>}
+        </Field>
+
+        <FormRow>
+          <Field>
+            <FieldLabel htmlFor="tag">Tag / ID interno *</FieldLabel>
+            <Input
+              id="tag"
+              value={formData.tag}
+              onChange={(e) => updateField('tag', e.target.value)}
+              placeholder="Ex: BAL-001"
+              className="font-mono"
+              aria-invalid={errors.tag ? true : undefined}
             />
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="lastCalibrationDate">
-                  Última calibração
-                </FieldLabel>
-                <DatePicker
-                  value={formData.lastCalibrationDate}
-                  onChange={(date) => updateField('lastCalibrationDate', date)}
-                  placeholder="Selecione a data"
-                  disabled={isSaving}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="installedAt">
-                  Data de instalação
-                </FieldLabel>
-                <DatePicker
-                  value={formData.installedAt}
-                  onChange={(date) => updateField('installedAt', date)}
-                  placeholder="Selecione a data"
-                  disabled={isSaving}
-                />
-              </Field>
-              {/* Próxima calibração (periodicidade) é definida pelo cliente no
-                  portal, não pelo laboratório (§7.8.4.3 + ILAC-G24). A data de
-                  instalação ancora a verificação legal (max_months_from_install). */}
-            </div>
-          </Panel>
+            {errors.tag && <FieldError>{errors.tag}</FieldError>}
+          </Field>
 
-          <Panel id="sec-observacoes" className="scroll-mt-6 p-4 sm:p-5">
-            <PanelHeader title="Observações" />
-            <div className="mt-4">
-              <Field>
-                <FieldLabel htmlFor="comments" className="sr-only">
-                  Observações
-                </FieldLabel>
-                <Textarea
-                  id="comments"
-                  value={formData.comments}
-                  onChange={(e) => updateField('comments', e.target.value)}
-                  placeholder="Observações adicionais sobre o equipamento..."
-                  disabled={isSaving}
-                  rows={3}
-                />
-              </Field>
-            </div>
-          </Panel>
-        </div>
-      </div>
+          <Field>
+            <FieldLabel htmlFor="serialNumber">Número de série *</FieldLabel>
+            <Input
+              id="serialNumber"
+              value={formData.serialNumber}
+              onChange={(e) => updateField('serialNumber', e.target.value)}
+              placeholder="Número de série do fabricante"
+              className="font-mono"
+              aria-invalid={errors.serialNumber ? true : undefined}
+            />
+            {errors.serialNumber && (
+              <FieldError>{errors.serialNumber}</FieldError>
+            )}
+          </Field>
+        </FormRow>
 
-      {/* Sticky save bar */}
-      <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-1">
-        <div className="flex flex-col gap-3 rounded-2xl bg-card/95 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_16px_40px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-          <p className="px-1 text-pretty text-xs text-muted-foreground">
-            As alterações são registradas no histórico de auditoria.
-          </p>
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              className={ACTION_BUTTON_CLASS}
+        <FormRow>
+          <Field>
+            <FieldLabel htmlFor="manufacturer">Fabricante</FieldLabel>
+            <Input
+              id="manufacturer"
+              value={formData.manufacturer}
+              onChange={(e) => updateField('manufacturer', e.target.value)}
+              placeholder="Ex: Mettler Toledo"
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="model">Modelo</FieldLabel>
+            <Input
+              id="model"
+              value={formData.model}
+              onChange={(e) => updateField('model', e.target.value)}
+              placeholder="Ex: XPE205"
+            />
+          </Field>
+        </FormRow>
+      </VariantSection>
+
+      {hasSpecs || showEccentricityIndicator ? (
+        <VariantSection
+          variant={variant}
+          title="Especificações técnicas"
+          description="Parâmetros aplicados durante a calibração do instrumento."
+          disabled={isSaving}
+        >
+          {hasSpecs ? (
+            <DynamicSpecsForm
+              definition={visibleAssetTypeDefinition}
+              value={formData.specifications}
+              onChange={(specs) => updateField('specifications', specs)}
               disabled={isSaving}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
+              errors={specErrors}
+              activeMassUnit={asset.baseMeasurementUnit ?? null}
+            />
+          ) : null}
+          {showEccentricityIndicator ? (
+            <EccentricityIndicator
+              value={selectedIndicatorPosition}
+              onChange={updateIndicatorPosition}
               disabled={isSaving}
-              className={cn(ACTION_BUTTON_CLASS, 'min-w-40')}
-            >
-              {isSaving ? (
-                <>
-                  <Spinner className="mr-2 size-4" />
-                  Salvando...
-                </>
-              ) : (
-                <>
-                  <HugeiconsIcon
-                    icon={FloppyDiskIcon}
-                    className="mr-2 size-4"
-                  />
-                  Salvar alterações
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-      </div>
+              className={hasSpecs ? undefined : 'border-t-0 pt-0'}
+            />
+          ) : null}
+        </VariantSection>
+      ) : null}
+
+      <VariantSection
+        variant={variant}
+        title="Regime metrológico"
+        description="Enquadramento legal do instrumento e, quando aplicável, a periodicidade de verificação fixada por regulamento."
+        disabled={isSaving}
+      >
+        <MetrologyRegimeFields
+          values={formData}
+          onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+          disabled={isSaving}
+          errors={errors}
+          assetTypeSlug={asset.assetTypeSlug}
+        />
+      </VariantSection>
+
+      <VariantSection
+        variant={variant}
+        title="Calibração e situação"
+        description="Datas de referência usadas para acompanhar a validade do instrumento, situação e observações."
+        disabled={isSaving}
+      >
+        <FormRow>
+          <Field>
+            <FieldLabel htmlFor="lastCalibrationDate">
+              Última calibração
+            </FieldLabel>
+            <DatePicker
+              value={formData.lastCalibrationDate}
+              onChange={(date) => updateField('lastCalibrationDate', date)}
+              placeholder="Selecione a data"
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="installedAt">Data de instalação</FieldLabel>
+            <DatePicker
+              value={formData.installedAt}
+              onChange={(date) => updateField('installedAt', date)}
+              placeholder="Selecione a data"
+            />
+          </Field>
+          {/* Próxima calibração (periodicidade) é definida pelo cliente no
+              portal, não pelo laboratório (§7.8.4.3 + ILAC-G24). A data de
+              instalação ancora a verificação legal (max_months_from_install). */}
+        </FormRow>
+
+        <Field>
+          <FieldLabel htmlFor="status">Status</FieldLabel>
+          <Select
+            value={formData.status}
+            onValueChange={(value) => {
+              const status = ASSET_STATUS.parse(value)
+              if (status) updateField('status', status)
+            }}
+          >
+            <SelectTrigger id="status">
+              <span>{ASSET_STATUS.label(formData.status)}</span>
+            </SelectTrigger>
+            <SelectContent>
+              {ASSET_STATUS.options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="comments">Observações</FieldLabel>
+          <Textarea
+            id="comments"
+            value={formData.comments}
+            onChange={(e) => updateField('comments', e.target.value)}
+            placeholder="Observações adicionais sobre o equipamento..."
+            rows={3}
+          />
+        </Field>
+      </VariantSection>
+
+      <FormActions
+        sticky={variant === 'page'}
+        onCancel={onCancel}
+        submitLabel="Salvar alterações"
+        pending={isSaving}
+        submitDisabled={!isDirty}
+        status={
+          isDirty
+            ? 'Alterações não salvas'
+            : 'As alterações ficam registradas no histórico de auditoria.'
+        }
+      />
     </form>
   )
 }

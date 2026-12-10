@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PortalFinancialSummary } from "@calibra-facil/contracts/portal-client";
 import { FinancialSummaryCard } from "./financial-summary-card";
@@ -109,7 +109,7 @@ describe("FinancialSummaryCard", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Pago" }).className).toContain(
-      "text-emerald-600",
+      "text-success-foreground",
     );
     expect(
       screen.getByText("Pagamento confirmado em 08 de junho de 2026"),
@@ -167,6 +167,29 @@ describe("FinancialSummaryCard", () => {
     expect(container.textContent).toContain("Vencido há 4 dias");
   });
 
+  it("says 'dia' in the singular for one overdue day", () => {
+    vi.setSystemTime(new Date("2026-06-11T12:00:00.000Z"));
+    const { container } = render(
+      <FinancialSummaryCard
+        summary={summary({
+          state: "OVERDUE",
+          dueDate: "2026-06-10T00:00:00.000Z",
+          openAmountCents: 17500,
+          overdueAmountCents: 10000,
+        })}
+      />,
+    );
+
+    expect(container.textContent).toContain("Vencido há 1 dia ·");
+    expect(container.textContent).not.toContain("1 dias");
+  });
+
+  it("marks a document without a link as available at the laboratory", () => {
+    render(<FinancialSummaryCard summary={summary()} />);
+
+    expect(screen.getByText(/disponível no laboratório/)).toBeTruthy();
+  });
+
   it("renders the stale freshness footer without provider wording", () => {
     const { container } = render(
       <FinancialSummaryCard summary={summary({ freshness: "stale" })} />,
@@ -219,10 +242,28 @@ describe("FinancialSummaryCard", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("shows the unavailable notice when the summary failed to load", () => {
-    expect(() =>
-      render(<FinancialSummaryCard isError summary={undefined} />),
-    ).not.toThrow();
-    expect(screen.getByText("Informações indisponíveis")).toBeTruthy();
+  it("renders nothing while the summary loads, so no card appears only to vanish", () => {
+    const { container } = render(<FinancialSummaryCard summary={undefined} />);
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  it("renders nothing when the summary has no state to show", () => {
+    const { container } = render(
+      <FinancialSummaryCard summary={summary({ state: null })} />,
+    );
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  it("says so and offers a retry when the summary failed to load", () => {
+    const onRetry = vi.fn();
+    render(
+      <FinancialSummaryCard isError summary={undefined} onRetry={onRetry} />,
+    );
+
+    expect(screen.getByText("Informações indisponíveis.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });

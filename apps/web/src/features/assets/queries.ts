@@ -1,4 +1,9 @@
-import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useQueries,
+  useQuery,
+  type QueryClient,
+} from '@tanstack/react-query'
 import type { AssetDetail as ContractAssetDetail } from '@calibra-facil/contracts'
 import { AssetTypeFieldSchema } from '@calibra-facil/schemas'
 import { REGULATED_INTERVAL_KINDS } from '@calibra-facil/shared'
@@ -42,6 +47,11 @@ function customerIdFromUrl(url?: URL) {
   return Number.isFinite(customerId) && customerId > 0 ? customerId : null
 }
 
+function assetTypeIdFromUrl(url?: URL) {
+  const assetTypeId = Number(url?.searchParams.get('assetTypeId') ?? NaN)
+  return Number.isFinite(assetTypeId) && assetTypeId > 0 ? assetTypeId : null
+}
+
 export function assetsListQueryInputFromUrl(organizationId: string, url?: URL) {
   return {
     organizationId,
@@ -50,6 +60,7 @@ export function assetsListQueryInputFromUrl(organizationId: string, url?: URL) {
     search: url?.searchParams.get('query') ?? '',
     statusFilter: statusFromUrl(url),
     customerId: customerIdFromUrl(url),
+    assetTypeId: assetTypeIdFromUrl(url),
   } satisfies AssetsListQueryInput
 }
 
@@ -64,6 +75,7 @@ export function assetsListQueryOptions(input: AssetsListQueryInput) {
           query: input.search || undefined,
           status: input.statusFilter || undefined,
           customerId: input.customerId ?? undefined,
+          assetTypeId: input.assetTypeId ?? undefined,
         },
       }),
     placeholderData: keepPreviousDataInScope(
@@ -232,6 +244,7 @@ export function useAssetsListData({
   search,
   statusFilter,
   customerId,
+  assetTypeId = null,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
@@ -240,6 +253,7 @@ export function useAssetsListData({
   search: string
   statusFilter: AssetStatus | ''
   customerId: number | null
+  assetTypeId?: number | null
 }) {
   return useQuery({
     ...assetsListQueryOptions({
@@ -249,9 +263,80 @@ export function useAssetsListData({
       search,
       statusFilter,
       customerId,
+      assetTypeId,
     }),
     enabled: Boolean(activeOrganizationId) && enabled,
   })
+}
+
+/**
+ * Row counts for the status filter tabs ("Todos 134 · Ativos 120 · …"): one
+ * `limit=1` request per status, reading only `pagination.total`. They follow
+ * the search, customer and type filters, so a tab never promises rows the list
+ * will not show.
+ */
+export function useAssetsStatusCounts({
+  activeOrganizationId,
+  enabled,
+  search,
+  customerId,
+  assetTypeId,
+  listStatus,
+  listTotal,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  search: string
+  customerId: number | null
+  assetTypeId: number | null
+  /** The status the list itself is filtered by ('' = all). */
+  listStatus: AssetStatus | ''
+  /**
+   * The list's own total for these filters, once it has really answered (not a
+   * placeholder). That tab reads it instead of firing a second request for the
+   * same number.
+   */
+  listTotal: number | undefined
+}) {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const statuses: ReadonlyArray<AssetStatus | ''> = ['', ...ASSET_STATUS.states]
+  const results = useQueries({
+    queries: statuses.map((status) => ({
+      queryKey: assetKeys.statusCount({
+        organizationId,
+        search,
+        status,
+        customerId,
+        assetTypeId,
+      }),
+      queryFn: async () => {
+        const result = await calibraApi.assets.list({
+          query: {
+            page: 1,
+            limit: 1,
+            query: search || undefined,
+            status: status || undefined,
+            customerId: customerId ?? undefined,
+            assetTypeId: assetTypeId ?? undefined,
+          },
+        })
+        return result.pagination.total
+      },
+      enabled:
+        Boolean(activeOrganizationId) && enabled && status !== listStatus,
+      staleTime: 30_000,
+      placeholderData: (previous: number | undefined) => previous,
+    })),
+  })
+  const byStatus: Partial<Record<AssetStatus | 'all', number>> = {}
+  statuses.forEach((status, index) => {
+    const total =
+      status === listStatus && listTotal !== undefined
+        ? listTotal
+        : results[index]?.data
+    if (total !== undefined) byStatus[status || 'all'] = total
+  })
+  return byStatus
 }
 
 export function useAssetDetailData(id: string) {

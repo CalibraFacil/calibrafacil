@@ -1,21 +1,25 @@
 import { standardRouteId } from '@calibra-facil/shared/route-identifiers'
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Alert02Icon,
-  ArrowRight02Icon,
-  CheckmarkCircle01Icon,
-  Notebook01Icon,
+  ArrowRight01Icon,
+  CheckmarkCircle02Icon,
   PlusSignIcon,
   RefreshIcon,
-  RulerIcon,
-  ShieldIcon,
   UserMultipleIcon,
-  ChartLineData01Icon,
 } from '@hugeicons/core-free-icons'
+import {
+  CalibrationIcon,
+  CalibrationRequestIcon,
+  ControlChartIcon,
+  CorrectiveActionIcon,
+  NonconformityIcon,
+  ReferenceStandardIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import type { IconSvgElement } from '@hugeicons/react'
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts'
 import { useIsLabManager } from '@/hooks/use-current-role'
 
@@ -26,18 +30,16 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@calibra-facil/ui/chart'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { Panel, type SignalTone } from '@calibra-facil/ui/instrument-panel'
 import { ActivationChecklist } from '@/features/onboarding/activation-checklist'
+import { PasskeyNudgeBanner } from '@/features/passkeys/components/passkey-nudge-banner'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { cn } from '@calibra-facil/ui/utils'
@@ -52,11 +54,14 @@ import {
   buildPipeline,
   buildTrendSeries,
   defaultQueueView,
+  dueTodayCount,
   formatDueDate,
   formatShortDate,
   formatStandardDue,
   jobTitle,
   QUEUE_VIEWS,
+  qualityDecisionsPending,
+  reviewCount,
   selectQueueJobs,
   sumTrend,
   type HealthSignal,
@@ -65,35 +70,48 @@ import {
   type QueueView,
   type TrendWindow,
 } from '@/features/dashboard/dashboard-model'
-import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
+import {
+  formatCalendarDate,
+  formatInstant,
+  formatPercentPoints,
+} from '@calibra-facil/shared/format'
 
 const DASHBOARD_INDEX_MOUNT_MARK = 'dashboard:index:mount'
 const DASHBOARD_INDEX_DATA_READY_MARK = 'dashboard:index:data:ready'
 const DASHBOARD_INDEX_FIRST_CONTENT_MARK = 'dashboard:index:first-content'
 
-type IconType = Parameters<typeof HugeiconsIcon>[0]['icon']
-
-const SECTION_LINK_CLASS =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary transition-[background-color,transform] hover:bg-primary/10 motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
-
 const FOCUS_RING_CLASS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
 
-const STAGE_BAR_TONE: Record<PipelineStage['status'], string> = {
-  DRAFT: 'bg-foreground/45',
-  IN_PROGRESS: 'bg-primary/55',
+/** A list row inside a panel: full-bleed hover, inset focus ring. */
+const PANEL_ROW_CLASS = cn(
+  'flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent/50 sm:px-5',
+  FOCUS_RING_CLASS,
+)
+
+const STAGE_TONE: Record<PipelineStage['status'], SignalTone> = {
+  DRAFT: 'neutral',
+  IN_PROGRESS: 'info',
+  REVIEW: 'info',
+  GENERATING_PDF: 'ok',
+  RENDER_FAILED: 'critical',
+}
+
+// Review is the brand colour so the two "info" stages stay apart in the bar.
+const STAGE_BAR_CLASS: Record<PipelineStage['status'], string> = {
+  DRAFT: 'bg-muted-foreground/40',
+  IN_PROGRESS: 'bg-info/60',
   REVIEW: 'bg-primary',
-  GENERATING_PDF: 'bg-emerald-500',
+  GENERATING_PDF: 'bg-success',
   RENDER_FAILED: 'bg-destructive',
 }
 
-const HEALTH_ICON: Record<HealthSignalKey, IconType> = {
-  nc: Alert02Icon,
-  capa: ShieldIcon,
-  standards: RulerIcon,
+const HEALTH_ICON: Record<HealthSignalKey, IconSvgElement> = {
+  nc: NonconformityIcon,
+  capa: CorrectiveActionIcon,
+  standards: ReferenceStandardIcon,
   competences: UserMultipleIcon,
-  validity: ChartLineData01Icon,
-  intake: Notebook01Icon,
+  validity: ControlChartIcon,
 }
 
 const TREND_WINDOWS: ReadonlyArray<{ value: '30' | '90'; label: string }> = [
@@ -106,9 +124,15 @@ const trendChartConfig: ChartConfig = {
   rejected: { label: 'Rejeitadas', color: 'var(--destructive)' },
 }
 
+const WORK_QUEUE_ID = 'fila-de-trabalho'
+
 const queueSkeletonKeys = ['q-1', 'q-2', 'q-3', 'q-4', 'q-5']
-const healthSkeletonKeys = ['h-1', 'h-2', 'h-3', 'h-4', 'h-5', 'h-6']
+const signalSkeletonKeys = ['h-1', 'h-2', 'h-3', 'h-4', 'h-5']
 const standardSkeletonKeys = ['s-1', 's-2', 's-3']
+
+function plural(count: number, singular: string, pluralForm: string) {
+  return `${count} ${count === 1 ? singular : pluralForm}`
+}
 
 function mark(name: string) {
   if (typeof window === 'undefined' || !window.performance) return
@@ -125,10 +149,16 @@ function measure(name: string, startMark: string, endMark: string) {
   }
 }
 
+/**
+ * The laboratory's home. Reads top-down as the questions a lab manager asks
+ * on arrival: what is late or due now (the strip), what do I work on next
+ * (the queue) and is the quality system healthy (signals), then how the
+ * month is going (pipeline, throughput).
+ */
 export function DashboardIndex() {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  const [updatedAt, setUpdatedAt] = useState('agora')
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [refreshMessage, setRefreshMessage] = useState('')
 
   const isManager = useIsLabManager()
@@ -140,6 +170,25 @@ export function DashboardIndex() {
 
   const isLoading = !data && (isPending || isFetching)
   const pipeline = buildPipeline(data?.statusBreakdown)
+  // Null until the user picks a view: the default follows the data (a manager
+  // with work in review opens on review) once it arrives.
+  const [pickedQueueView, setPickedQueueView] = useState<QueueView | null>(null)
+  const queueView = pickedQueueView ?? defaultQueueView(data, isManager)
+
+  /** The deadline tiles open the queue's "Prazo" view and bring it into view. */
+  function showDueQueue() {
+    setPickedQueueView('due')
+    const panel = document.getElementById(WORK_QUEUE_ID)
+    if (!panel) return
+    const reduceMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    panel.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
+    panel.focus({ preventScroll: true })
+  }
 
   async function refreshDashboard() {
     const result = await refetch()
@@ -151,7 +200,7 @@ export function DashboardIndex() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-4 pb-8">
+    <PageContainer width="wide">
       <DashboardIndexMountMarker />
       {!isLoading ? (
         <>
@@ -160,411 +209,356 @@ export function DashboardIndex() {
         </>
       ) : null}
 
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-[28px]">
-            Operação do laboratório
-          </h1>
-          {isLoading ? (
-            <Skeleton className="mt-2 h-5 w-72 rounded-md" />
-          ) : (
-            <StatusLine data={data} open={pipeline.open} />
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <PageHeader
+        title="Painel"
+        meta={
+          isLoading || !data
+            ? undefined
+            : buildHeaderMeta(data, pipeline.open, updatedAt)
+        }
+        actions={[
+          {
+            label: isRefetching ? 'Atualizando…' : 'Atualizar',
+            icon: RefreshIcon,
+            disabled: isRefetching,
+            onClick: () => void refreshDashboard(),
+          },
+        ]}
+        primaryAction={
           <Button
-            variant="outline"
-            onClick={() => void refreshDashboard()}
-            disabled={isRefetching}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon
-              icon={RefreshIcon}
-              className={cn('size-4', isRefetching && 'animate-spin')}
-            />
-            Atualizado {updatedAt}
-          </Button>
-          <Button
-            className={ACTION_BUTTON_CLASS}
             render={<Link to="/dashboard/jobs/new" />}
             data-tour="new-calibration"
           >
-            <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
+            <HugeiconsIcon icon={PlusSignIcon} />
             Nova calibração
           </Button>
+        }
+      />
+      {isLoading ? <Skeleton className="-mt-4 h-5 w-80" /> : null}
+      <p className="sr-only" role="status" aria-live="polite">
+        {refreshMessage}
+      </p>
+
+      <AttentionStrip
+        data={data}
+        isLoading={isLoading}
+        onShowDueQueue={showDueQueue}
+      />
+
+      {/*
+        Two independent columns so each side packs its own panels; a shared
+        row grid would stretch the shorter panel to the taller neighbour.
+        Below xl the columns dissolve (`contents`) and `order-*` interleaves
+        the panels by importance.
+      */}
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1.7fr)_minmax(20rem,1fr)] xl:items-start">
+        {/* Under the attention strip, never in front of it, so nothing that
+            loads later shifts the numbers the page opens on. On a phone it
+            follows the work queue, so the queue is not pushed down by setup
+            nudges; from xl it spans the top of the grid. The passkey nudge
+            appears only after its own check; the checklist shows what a
+            laboratory still setting up has left, and removes itself once the
+            first certificate is issued. Keyed by organization: the dismissal
+            is read once through a state initialiser. `empty:hidden` drops the
+            wrapper (and its flex gap) when neither renders. */}
+        <div className="contents xl:flex xl:flex-col xl:gap-4">
+          <div className="order-1 xl:order-none">
+            <WorkQueuePanel
+              data={data}
+              view={queueView}
+              onViewChange={setPickedQueueView}
+              isLoading={isLoading}
+            />
+          </div>
+          <div className="order-5 xl:order-none">
+            <ThroughputPanel data={data} isLoading={isLoading} />
+          </div>
         </div>
-        <p className="sr-only" role="status" aria-live="polite">
-          {refreshMessage}
-        </p>
-      </header>
-
-      {/* Above the instrument cluster and never in front of it: a laboratory
-          still setting up should see what is left, and one that is running
-          should not have to scroll past a checklist it finished. It removes
-          itself once the first certificate is issued. */}
-      {activeOrganizationId ? (
-        // Keyed by organization: the dismissal is read once through a state
-        // initialiser, so switching laboratories without leaving the route
-        // would otherwise carry one organization's "hide" over to the next.
-        <ActivationChecklist
-          key={activeOrganizationId}
-          organizationId={activeOrganizationId}
-        />
-      ) : null}
-
-      <StaggerGroup className="space-y-4">
-        <StaggerItem>
-          <PipelinePanel
-            stages={pipeline.stages}
-            open={pipeline.open}
-            data={data}
+        {/* After the queue in the DOM (screen readers and keyboard reach the
+            work first on a phone); `xl:order-first` lifts it above the grid. */}
+        <div className="order-2 flex flex-col gap-4 empty:hidden xl:order-first xl:col-span-full">
+          <PasskeyNudgeBanner />
+          {activeOrganizationId ? (
+            <ActivationChecklist
+              key={activeOrganizationId}
+              organizationId={activeOrganizationId}
+            />
+          ) : null}
+        </div>
+        <div className="contents xl:flex xl:flex-col xl:gap-4">
+          <div className="order-3 xl:order-none">
+            <QualitySignalsPanel data={data} isLoading={isLoading} />
+          </div>
+          <div className="order-4 xl:order-none">
+            <PipelinePanel
+              stages={pipeline.stages}
+              open={pipeline.open}
+              data={data}
+              isLoading={isLoading}
+            />
+          </div>
+        </div>
+        {/* Full width under both columns from xl: the two columns end close
+            together and no column is left with a dead zone beneath it. */}
+        <div className="order-6 xl:order-last xl:col-span-full">
+          <TraceabilityPanel
+            standards={data?.standardsWatchlist ?? []}
             isLoading={isLoading}
           />
-        </StaggerItem>
-
-        {/*
-          Two independent columns so each side packs its own panels; a shared
-          row grid would stretch the shorter panel to the taller neighbour and
-          leave dead space. Below xl the columns dissolve (`contents`) and the
-          `order-*` classes interleave the panels by importance.
-        */}
-        <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,0.8fr)] xl:items-start">
-          <div className="contents xl:flex xl:flex-col xl:gap-4">
-            <StaggerItem className="order-1 xl:order-none">
-              <WorkQueuePanel
-                key={data ? 'ready' : 'loading'}
-                data={data}
-                isManager={isManager}
-                isLoading={isLoading}
-              />
-            </StaggerItem>
-            <StaggerItem className="order-3 xl:order-none">
-              <ThroughputPanel data={data} isLoading={isLoading} />
-            </StaggerItem>
-          </div>
-          <div className="contents xl:flex xl:flex-col xl:gap-4">
-            <StaggerItem className="order-2 xl:order-none">
-              <HealthPanel data={data} isLoading={isLoading} />
-            </StaggerItem>
-            <StaggerItem className="order-4 xl:order-none">
-              <TraceabilityPanel
-                standards={data?.standardsWatchlist ?? []}
-                isLoading={isLoading}
-              />
-            </StaggerItem>
-          </div>
         </div>
-      </StaggerGroup>
+      </div>
+    </PageContainer>
+  )
+}
+
+function buildHeaderMeta(
+  data: DashboardStats,
+  open: number,
+  updatedAt: string | null,
+): PageMetaItem[] {
+  const attention = qualityDecisionsPending(data).total
+
+  const items: PageMetaItem[] = [
+    data.overdueJobs > 0
+      ? {
+          id: 'deadline',
+          tone: 'critical',
+          label: plural(
+            data.overdueJobs,
+            'calibração atrasada',
+            'calibrações atrasadas',
+          ),
+        }
+      : { id: 'deadline', tone: 'ok', label: 'Prazos em dia' },
+    {
+      id: 'open',
+      label: plural(open, 'calibração em aberto', 'calibrações em aberto'),
+    },
+  ]
+  if (attention > 0) {
+    items.push({
+      id: 'quality',
+      // Critical, like the Qualidade badge and the quality panel rows.
+      tone: 'critical',
+      label: plural(
+        attention,
+        'decisão de qualidade pendente',
+        'decisões de qualidade pendentes',
+      ),
+    })
+  }
+  if (updatedAt) {
+    items.push({ id: 'updated', label: `Atualizado às ${updatedAt}` })
+  }
+  return items
+}
+
+// — Attention strip: what is late or due now —
+
+function AttentionStrip({
+  data,
+  isLoading,
+  onShowDueQueue,
+}: {
+  data: DashboardStats | undefined
+  isLoading: boolean
+  /** Opens the work queue on its deadline view (there is no filtered list). */
+  onShowDueQueue: () => void
+}) {
+  if (isLoading || !data) {
+    return (
+      <StatStrip columns={4} aria-busy="true">
+        {[0, 1, 2, 3].map((key) => (
+          <div key={key} className="flex flex-col gap-2.5 bg-card p-4">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-6 w-10" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+        ))}
+      </StatStrip>
+    )
+  }
+
+  const overdue = data.overdueJobs
+  // The API's dueToday includes the overdue ones; the tile counts only today.
+  const dueToday = dueTodayCount(data)
+  const inReview = reviewCount(data)
+  const expiring = data.expiringStandards
+  const dueLater = Math.max(0, data.dueNextSevenDays - dueToday)
+
+  return (
+    <StatStrip columns={4} aria-label="O que precisa de atenção">
+      <SignalTile
+        label="Atrasadas"
+        value={overdue}
+        tone={overdue > 0 ? 'critical' : 'neutral'}
+        hint={overdue > 0 ? 'passaram do prazo' : 'nenhuma em atraso'}
+        render={
+          <button
+            type="button"
+            className="text-start"
+            aria-controls={WORK_QUEUE_ID}
+            onClick={onShowDueQueue}
+          />
+        }
+      />
+      <SignalTile
+        label="Vencem hoje"
+        value={dueToday}
+        tone={dueToday > 0 ? 'warning' : 'neutral'}
+        hint={
+          dueLater > 0
+            ? `+ ${dueLater} nos próximos 7 dias`
+            : 'nada mais nos próximos 7 dias'
+        }
+        render={
+          <button
+            type="button"
+            className="text-start"
+            aria-controls={WORK_QUEUE_ID}
+            onClick={onShowDueQueue}
+          />
+        }
+      />
+      <SignalTile
+        label="Em revisão"
+        value={inReview}
+        tone={inReview > 0 ? 'info' : 'neutral'}
+        hint={
+          inReview > 0 ? 'aguardam aprovação técnica' : 'fila de revisão vazia'
+        }
+        render={<Link to="/dashboard/jobs" search={{ status: 'REVIEW' }} />}
+      />
+      <SignalTile
+        label="Padrões a vencer"
+        value={expiring}
+        tone={expiring > 0 ? 'warning' : 'neutral'}
+        hint={
+          expiring > 0
+            ? 'calibração vence em 30 dias'
+            : 'rastreabilidade em dia'
+        }
+        render={<Link to="/dashboard/standards" />}
+      />
+    </StatStrip>
+  )
+}
+
+// — Panels —
+
+function PanelTitleRow({
+  title,
+  meta,
+  action,
+}: {
+  title: string
+  meta?: ReactNode
+  action?: ReactNode
+}) {
+  return (
+    <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex min-w-0 flex-col gap-x-2 gap-y-0.5 sm:flex-row sm:items-baseline">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {meta ? (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {meta}
+          </span>
+        ) : null}
+      </div>
+      {action}
     </div>
   )
 }
 
-function StatusLine({
-  data,
-  open,
+function PanelFooterLink({
+  children,
+  render,
 }: {
-  data: DashboardStats | undefined
-  open: number
-}) {
-  if (!data) return null
-
-  const overdue = data.overdueJobs
-  const attention =
-    data.nonConformancesAwaitingDisposition +
-    data.capasOverdue +
-    data.spcChartsWithSignals +
-    data.ptPlanOverdue
-
-  const tone: SignalTone = overdue > 0 || attention > 0 ? 'critical' : 'ok'
-  const summary =
-    overdue > 0
-      ? `${overdue} ${overdue === 1 ? 'calibração atrasada' : 'calibrações atrasadas'}`
-      : 'Prazos em dia'
-  const detail =
-    attention > 0
-      ? `${attention} ${attention === 1 ? 'sinal de qualidade' : 'sinais de qualidade'} aguardando decisão`
-      : `${open} ${open === 1 ? 'calibração em aberto' : 'calibrações em aberto'}`
-
-  return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <span className="inline-flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'size-2 rounded-full',
-            tone === 'critical' ? 'bg-destructive' : 'bg-emerald-500',
-          )}
-        />
-        <span
-          className={cn(
-            'font-medium',
-            tone === 'critical' ? 'text-destructive' : 'text-foreground',
-          )}
-        >
-          {summary}
-        </span>
-      </span>
-      <span aria-hidden="true">·</span>
-      <span>{detail}</span>
-    </p>
-  )
-}
-
-// — Row 1: pipeline —
-
-function PipelinePanel({
-  stages,
-  open,
-  data,
-  isLoading,
-}: {
-  stages: PipelineStage[]
-  open: number
-  data: DashboardStats | undefined
-  isLoading: boolean
+  children: ReactNode
+  /** The router link, e.g. `<Link to="/dashboard/jobs" />`. */
+  render: ReactElement
 }) {
   return (
-    <Panel className="p-5">
-      <PanelHeader
-        title="Calibrações em aberto"
-        action={
-          isLoading ? (
-            <Skeleton className="h-6 w-10 rounded-full" />
-          ) : (
-            <span
-              aria-label={`${open} em aberto`}
-              className="rounded-full bg-muted px-2.5 py-1 font-mono text-xs font-semibold tabular-nums"
-            >
-              {open}
-            </span>
-          )
-        }
-      />
-
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="min-w-0">
-          <div className="grid gap-px overflow-hidden rounded-xl bg-foreground/10 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)] sm:grid-cols-5">
-            {stages.map((stage) => (
-              <Link
-                key={stage.status}
-                to="/dashboard/jobs"
-                search={{ status: stage.status }}
-                className={cn(
-                  'group block bg-card px-3.5 py-3 transition-colors hover:bg-muted/50 focus-visible:z-10 focus-visible:ring-inset',
-                  FOCUS_RING_CLASS,
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'size-1.5 rounded-full',
-                      STAGE_BAR_TONE[stage.status],
-                    )}
-                  />
-                  <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                    {stage.label}
-                  </span>
-                </div>
-                {isLoading ? (
-                  <Skeleton className="mt-2 h-7 w-10 rounded-md" />
-                ) : (
-                  <div className="mt-1.5 flex items-baseline gap-2">
-                    <span
-                      className={cn(
-                        'font-mono text-2xl font-semibold leading-none tabular-nums',
-                        stage.count === 0 && 'text-muted-foreground',
-                      )}
-                    >
-                      {stage.count}
-                    </span>
-                    {stage.count > 0 && open > stage.count ? (
-                      <span className="text-xs tabular-nums text-muted-foreground">
-                        {Math.round(stage.share * 100)}%
-                      </span>
-                    ) : null}
-                  </div>
-                )}
-              </Link>
-            ))}
-          </div>
-
-          <div
-            className="mt-3 flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-foreground/10"
-            aria-hidden="true"
-          >
-            {!isLoading && open > 0
-              ? stages
-                  .filter((stage) => stage.count > 0)
-                  .map((stage) => (
-                    <span
-                      key={stage.status}
-                      className={cn(
-                        'h-full transition-[flex-basis] duration-500',
-                        STAGE_BAR_TONE[stage.status],
-                      )}
-                      style={{ flexBasis: `${stage.share * 100}%` }}
-                    />
-                  ))
-              : null}
-          </div>
-        </div>
-
-        <MonthSummary data={data} isLoading={isLoading} />
-      </div>
-    </Panel>
+    <div className="flex justify-end border-t px-2 py-1.5">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-muted-foreground hover:text-foreground"
+        render={render}
+      >
+        {children}
+        <HugeiconsIcon icon={ArrowRight01Icon} />
+      </Button>
+    </div>
   )
 }
-
-function MonthSummary({
-  data,
-  isLoading,
-}: {
-  data: DashboardStats | undefined
-  isLoading: boolean
-}) {
-  const approved = data?.approvedThisMonth ?? 0
-  const rejected = data?.rejectedThisMonth ?? 0
-  const decided = approved + rejected
-  const items = [
-    {
-      label: 'Aprovadas no mês',
-      value: approved,
-      tone:
-        approved > 0
-          ? 'text-emerald-700 dark:text-emerald-400'
-          : 'text-muted-foreground/60',
-    },
-    {
-      label: 'Rejeitadas',
-      value: rejected,
-      tone: rejected > 0 ? 'text-destructive' : 'text-muted-foreground/60',
-    },
-    {
-      label: 'Taxa de aprovação',
-      value: decided > 0 ? `${data?.approvalRate ?? 0}%` : '—',
-      tone: decided > 0 ? '' : 'text-muted-foreground/60',
-    },
-  ]
-
-  return (
-    <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-foreground/10 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)] lg:grid-cols-1">
-      {items.map((item) => (
-        <div
-          key={item.label}
-          className="flex items-center justify-between gap-3 bg-muted/35 px-3.5 py-2.5 max-lg:flex-col max-lg:items-start max-lg:gap-1"
-        >
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          {isLoading ? (
-            <Skeleton className="h-5 w-10 rounded-md" />
-          ) : (
-            <dd
-              className={cn(
-                'font-mono text-lg font-semibold leading-none tabular-nums',
-                item.tone,
-              )}
-            >
-              {item.value}
-            </dd>
-          )}
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-// — Row 2: work queue + health —
 
 function WorkQueuePanel({
   data,
-  isManager,
+  view,
+  onViewChange,
   isLoading,
 }: {
   data: DashboardStats | undefined
-  isManager: boolean
+  view: QueueView
+  onViewChange: (view: QueueView) => void
   isLoading: boolean
 }) {
-  const [view, setView] = useState<QueueView>(() =>
-    defaultQueueView(data, isManager),
-  )
   const jobs = selectQueueJobs(data, view)
 
-  const deadlineStats = [
-    {
-      label: 'atrasadas',
-      value: data?.overdueJobs ?? 0,
-      tone: (data?.overdueJobs ?? 0) > 0 ? 'text-destructive' : '',
-    },
-    {
-      label: 'até hoje',
-      value: data?.dueToday ?? 0,
-      tone:
-        (data?.dueToday ?? 0) > 0 ? 'text-amber-700 dark:text-amber-400' : '',
-    },
-    { label: 'em 7 dias', value: data?.dueNextSevenDays ?? 0, tone: '' },
-    {
-      label: 'em revisão',
-      value: data?.reviewQueue.length ?? 0,
-      tone: (data?.reviewQueue.length ?? 0) > 0 ? 'text-primary' : '',
-    },
-  ]
-
   return (
-    <Panel className="overflow-hidden">
-      <div className="px-5 pt-5">
-        <PanelHeader
+    <Panel
+      id={WORK_QUEUE_ID}
+      // Focus target of the deadline tiles; scroll-mt clears the page edge.
+      tabIndex={-1}
+      aria-label="Fila de trabalho"
+      className="scroll-mt-4 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="px-4 pt-4 pb-3 sm:px-5">
+        <PanelTitleRow
           title="Fila de trabalho"
+          meta={
+            data
+              ? `${plural(data.dueNextSevenDays, 'prazo', 'prazos')} em 7 dias`
+              : undefined
+          }
           action={
             <SegmentedControl
               name="dashboard-queue-view"
+              size="sm"
               value={view}
-              onValueChange={setView}
+              onValueChange={onViewChange}
               options={QUEUE_VIEWS}
             />
           }
         />
-
-        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-          {deadlineStats.map((stat) => (
-            <div key={stat.label} className="flex items-baseline gap-1.5">
-              {isLoading ? (
-                <Skeleton className="h-5 w-6 rounded-md" />
-              ) : (
-                <dd
-                  className={cn(
-                    'font-mono text-base font-semibold leading-none tabular-nums',
-                    stat.tone,
-                  )}
-                >
-                  {stat.value}
-                </dd>
-              )}
-              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-            </div>
-          ))}
-        </dl>
       </div>
 
-      <div className="mt-4 border-t border-border/70">
+      <div className="border-t">
         {isLoading ? (
-          <div className="divide-y divide-border/70">
+          <div className="divide-y">
             {queueSkeletonKeys.map((key) => (
-              <div key={key} className="px-5 py-3.5">
-                <Skeleton className="h-10 rounded-md" />
+              <div key={key} className="flex items-center gap-3 px-5 py-3">
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+                <Skeleton className="h-5 w-20" />
               </div>
             ))}
           </div>
         ) : jobs.length > 0 ? (
-          <ol className="divide-y divide-border/70">
-            {jobs.map((job, index) => (
+          <ol className="divide-y">
+            {jobs.map((job) => (
               <li key={job.id}>
-                <QueueRow job={job} index={index} view={view} />
+                <QueueRow job={job} view={view} />
               </li>
             ))}
           </ol>
         ) : (
           <EmptyState
-            icon={CheckmarkCircle01Icon}
+            size="sm"
+            icon={view === 'recent' ? CalibrationIcon : CheckmarkCircle02Icon}
             title={
               view === 'due'
                 ? 'Nenhum prazo próximo'
@@ -583,85 +577,88 @@ function WorkQueuePanel({
         )}
       </div>
 
-      <div className="flex justify-end border-t border-border/70 px-3 py-2">
+      {/* Intake is work to triage, not a quality signal: it sits with the
+          queue and shows only while something waits. */}
+      {data && data.pendingCalibrationRequests > 0 ? (
         <Link
-          to="/dashboard/jobs"
-          search={view === 'review' ? { status: 'REVIEW' } : {}}
-          className={SECTION_LINK_CLASS}
+          to="/dashboard/requests"
+          search={{ status: 'PENDING' }}
+          className={cn(PANEL_ROW_CLASS, 'border-t text-sm')}
         >
-          Abrir todas as calibrações
-          <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" />
+          <HugeiconsIcon
+            icon={CalibrationRequestIcon}
+            aria-hidden
+            className={cn('size-4 shrink-0', STATUS_TONE.info.icon)}
+          />
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-mono font-semibold tabular-nums">
+              {data.pendingCalibrationRequests}
+            </span>{' '}
+            {data.pendingCalibrationRequests === 1
+              ? 'solicitação aguarda triagem'
+              : 'solicitações aguardam triagem'}
+          </span>
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground/80"
+          />
         </Link>
-      </div>
+      ) : null}
+
+      <PanelFooterLink
+        render={
+          <Link
+            to="/dashboard/jobs"
+            search={view === 'review' ? { status: 'REVIEW' } : {}}
+          />
+        }
+      >
+        {view === 'review'
+          ? 'Abrir a fila de revisão'
+          : 'Abrir todas as calibrações'}
+      </PanelFooterLink>
     </Panel>
   )
 }
 
-function QueueRow({
-  job,
-  index,
-  view,
-}: {
-  job: DashboardJob
-  index: number
-  view: QueueView
-}) {
+function QueueRow({ job, view }: { job: DashboardJob; view: QueueView }) {
   const routeId = jobRouteId(job)
-  const isOverdue = Boolean(job.isOverdue)
+  const isOverdue = Boolean(job.isOverdue) && view !== 'recent'
   const trailing =
     view === 'recent'
       ? formatShortDate(job.createdAt)
       : formatDueDate(job.dueDate, job.isOverdue)
-  const trailingTone =
-    view !== 'recent' && isOverdue
-      ? 'text-destructive'
-      : view === 'due' && trailing === 'Hoje'
-        ? 'text-amber-700 dark:text-amber-400'
-        : 'text-muted-foreground'
-
-  const rowClass = cn(
-    'grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-5 py-3 transition-colors hover:bg-muted/40 sm:grid-cols-[1.5rem_minmax(0,1fr)_8rem_7.5rem]',
-    'focus-visible:outline-none focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-  )
+  const trailingTone: SignalTone = isOverdue
+    ? 'critical'
+    : view === 'due' && trailing === 'Hoje'
+      ? 'warning'
+      : 'neutral'
+  const statusTone = JOB_STATUS.tone(job.status)
 
   const content = (
     <>
-      <span className="flex items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'size-1.5 rounded-full',
-            isOverdue && view !== 'recent'
-              ? 'bg-destructive'
-              : STATUS_TONE[JOB_STATUS.tone(job.status)].dot,
-          )}
-        />
-        <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </span>
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="truncate text-sm font-medium">{jobTitle(job)}</span>
-          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground max-sm:hidden">
             {job.jobId}
           </span>
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
           {job.customerName ?? 'Cliente não informado'}
           {job.technicianName ? ` · ${job.technicianName}` : ''}
-          <span className="sm:hidden"> · {JOB_STATUS.label(job.status)}</span>
         </span>
       </span>
-      <span className="hidden sm:block">
-        <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
-          {JOB_STATUS.label(job.status)}
-        </span>
-      </span>
+      <StatusBadge tone={statusTone} className="max-sm:hidden">
+        {JOB_STATUS.label(job.status)}
+      </StatusBadge>
       <span
         className={cn(
-          'text-end text-xs font-medium tabular-nums',
-          trailingTone,
+          'w-24 shrink-0 text-end text-xs tabular-nums sm:w-28',
+          trailingTone === 'neutral'
+            ? 'text-muted-foreground'
+            : cn('font-medium', STATUS_TONE[trailingTone].text),
         )}
       >
         {trailing}
@@ -675,7 +672,7 @@ function QueueRow({
         to="/dashboard/jobs/$id/execute"
         params={{ id: routeId }}
         preload="intent"
-        className={rowClass}
+        className={PANEL_ROW_CLASS}
       >
         {content}
       </Link>
@@ -687,59 +684,104 @@ function QueueRow({
       to="/dashboard/jobs/$id"
       params={{ id: routeId }}
       preload="intent"
-      className={rowClass}
+      className={PANEL_ROW_CLASS}
     >
       {content}
     </Link>
   )
 }
 
-function HealthPanel({
+function QualitySignalsPanel({
   data,
   isLoading,
 }: {
   data: DashboardStats | undefined
   isLoading: boolean
 }) {
-  const signals = data ? buildHealthSignals(data) : []
+  // Standards are in the attention strip; the rest of the quality system here.
+  const signals = data
+    ? buildHealthSignals(data).filter((signal) => signal.key !== 'standards')
+    : []
+  // Same number as the page meta and the sidebar's Qualidade badge; rows that
+  // are only being followed (warning) are counted apart.
+  const decisions = data ? qualityDecisionsPending(data).total : 0
+  const followed = signals.filter((signal) => signal.tone === 'warning').length
 
   return (
-    <Panel className="p-5">
-      <PanelHeader title="Saúde do laboratório" />
-      {isLoading ? (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {healthSkeletonKeys.map((key) => (
-            <Skeleton key={key} className="h-[4.75rem] rounded-xl" />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {signals.map((signal) => (
-            <HealthLink key={signal.key} signal={signal}>
-              <SignalTile
-                icon={HEALTH_ICON[signal.key]}
-                label={signal.label}
-                value={signal.value}
-                hint={signal.hint}
-                tone={signal.tone}
-                className="h-full transition-[box-shadow] group-hover:shadow-[inset_0_0_0_1px_rgba(15,23,42,0.18)] dark:group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)]"
-              />
-            </HealthLink>
-          ))}
-        </div>
-      )}
+    <Panel className="overflow-hidden">
+      <div className="px-4 pt-4 pb-3 sm:px-5">
+        <PanelTitleRow
+          title="Sistema da qualidade"
+          meta={
+            data
+              ? decisions > 0
+                ? plural(decisions, 'decisão pendente', 'decisões pendentes')
+                : followed > 0
+                  ? plural(
+                      followed,
+                      'ponto em acompanhamento',
+                      'pontos em acompanhamento',
+                    )
+                  : 'tudo em ordem'
+              : undefined
+          }
+        />
+      </div>
+      <ul className="divide-y border-t">
+        {isLoading
+          ? signalSkeletonKeys.map((key) => (
+              <li key={key} className="flex items-center gap-3 px-5 py-3">
+                <Skeleton className="size-4 rounded" />
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-4 w-6" />
+              </li>
+            ))
+          : signals.map((signal) => (
+              <li key={signal.key}>
+                <SignalRow signal={signal} />
+              </li>
+            ))}
+      </ul>
     </Panel>
   )
 }
 
-function HealthLink({
-  signal,
-  children,
-}: {
-  signal: HealthSignal
-  children: ReactNode
-}) {
-  const className = cn('group block rounded-xl', FOCUS_RING_CLASS)
+function SignalRow({ signal }: { signal: HealthSignal }) {
+  const content = (
+    <>
+      <HugeiconsIcon
+        icon={HEALTH_ICON[signal.key]}
+        aria-hidden
+        className="size-4 shrink-0 text-muted-foreground"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">{signal.label}</span>
+        <span
+          className={cn(
+            'block truncate text-xs',
+            signal.tone === 'critical' || signal.tone === 'warning'
+              ? STATUS_TONE[signal.tone].text
+              : 'text-muted-foreground',
+          )}
+        >
+          {signal.hint}
+        </span>
+      </span>
+      <span
+        className={cn(
+          'font-mono text-base font-semibold tabular-nums',
+          signal.value === 0 ? 'text-muted-foreground' : 'text-foreground',
+        )}
+      >
+        {signal.value}
+      </span>
+      <HugeiconsIcon
+        icon={ArrowRight01Icon}
+        aria-hidden
+        className="size-4 shrink-0 text-muted-foreground/80"
+      />
+    </>
+  )
 
   switch (signal.key) {
     case 'nc':
@@ -747,9 +789,9 @@ function HealthLink({
         <Link
           to="/dashboard/nc"
           search={{ status: 'open' }}
-          className={className}
+          className={PANEL_ROW_CLASS}
         >
-          {children}
+          {content}
         </Link>
       )
     case 'capa':
@@ -757,43 +799,172 @@ function HealthLink({
         <Link
           to="/dashboard/capa"
           search={{ status: 'OPEN' }}
-          className={className}
+          className={PANEL_ROW_CLASS}
         >
-          {children}
+          {content}
         </Link>
       )
     case 'standards':
       return (
-        <Link to="/dashboard/standards" className={className}>
-          {children}
+        <Link to="/dashboard/standards" className={PANEL_ROW_CLASS}>
+          {content}
         </Link>
       )
     case 'competences':
       return (
-        <Link to="/dashboard/personnel" className={className}>
-          {children}
+        <Link to="/dashboard/personnel" className={PANEL_ROW_CLASS}>
+          {content}
         </Link>
       )
     case 'validity':
       return (
-        <Link to="/dashboard/spc" className={className}>
-          {children}
-        </Link>
-      )
-    case 'intake':
-      return (
-        <Link
-          to="/dashboard/requests"
-          search={{ status: 'PENDING' }}
-          className={className}
-        >
-          {children}
+        <Link to="/dashboard/spc" className={PANEL_ROW_CLASS}>
+          {content}
         </Link>
       )
   }
 }
 
-// — Row 3: throughput + traceability —
+function PipelinePanel({
+  stages,
+  open,
+  data,
+  isLoading,
+}: {
+  stages: PipelineStage[]
+  open: number
+  data: DashboardStats | undefined
+  isLoading: boolean
+}) {
+  const approved = data?.approvedThisMonth ?? 0
+  const rejected = data?.rejectedThisMonth ?? 0
+  const decided = approved + rejected
+
+  return (
+    <Panel className="p-4 sm:p-5">
+      <PanelTitleRow
+        title="Em andamento"
+        meta={isLoading ? undefined : plural(open, 'calibração', 'calibrações')}
+      />
+
+      <div
+        className="mt-3 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-muted"
+        aria-hidden="true"
+      >
+        {!isLoading && open > 0
+          ? stages
+              .filter((stage) => stage.count > 0)
+              .map((stage) => (
+                <span
+                  key={stage.status}
+                  className={cn('h-full', STAGE_BAR_CLASS[stage.status])}
+                  style={{ flexBasis: `${stage.share * 100}%` }}
+                />
+              ))
+          : null}
+      </div>
+
+      <ul className="mt-3 -mx-2 grid gap-0.5">
+        {stages.map((stage) => (
+          <li key={stage.status}>
+            <Link
+              to="/dashboard/jobs"
+              search={{ status: stage.status }}
+              className={cn(
+                'flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent/50',
+                FOCUS_RING_CLASS,
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'size-2 shrink-0 rounded-full',
+                  STAGE_BAR_CLASS[stage.status],
+                )}
+              />
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate',
+                  stage.status === 'RENDER_FAILED' &&
+                    stage.count > 0 &&
+                    STATUS_TONE[STAGE_TONE[stage.status]].text,
+                )}
+              >
+                {stage.label}
+              </span>
+              {isLoading ? (
+                <Skeleton className="h-4 w-6" />
+              ) : (
+                <span
+                  className={cn(
+                    'font-mono text-sm font-medium tabular-nums',
+                    stage.count === 0 && 'text-muted-foreground',
+                  )}
+                >
+                  {stage.count}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
+        Decisões de revisão no mês
+      </p>
+      <dl className="mt-2 grid grid-cols-3 gap-3">
+        <MonthFigure label="Aprovadas" value={approved} isLoading={isLoading} />
+        <MonthFigure
+          label="Rejeitadas"
+          value={rejected}
+          tone={rejected > 0 ? 'critical' : undefined}
+          isLoading={isLoading}
+        />
+        <MonthFigure
+          label="Aprovação"
+          value={
+            decided > 0
+              ? formatPercentPoints(data?.approvalRate ?? 0, { maxDecimals: 1 })
+              : '—'
+          }
+          isLoading={isLoading}
+        />
+      </dl>
+    </Panel>
+  )
+}
+
+function MonthFigure({
+  label,
+  value,
+  tone,
+  isLoading,
+}: {
+  label: string
+  value: ReactNode
+  tone?: SignalTone
+  isLoading: boolean
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1">
+        {isLoading ? (
+          <Skeleton className="h-5 w-10" />
+        ) : (
+          <span
+            className={cn(
+              'font-mono text-lg font-semibold tabular-nums',
+              tone && STATUS_TONE[tone].text,
+            )}
+          >
+            {value}
+          </span>
+        )}
+      </dd>
+    </div>
+  )
+}
 
 function ThroughputPanel({
   data,
@@ -808,12 +979,30 @@ function ThroughputPanel({
   const totals = sumTrend(series)
 
   return (
-    <Panel className="p-5">
-      <PanelHeader
-        title="Aprovações e rejeições por dia"
+    <Panel className="p-4 sm:p-5">
+      <PanelTitleRow
+        title="Decisões de revisão"
+        meta={
+          isLoading ? undefined : (
+            <span className="inline-flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden className="size-2 rounded-full bg-primary" />
+                {plural(totals.approved, 'aprovada', 'aprovadas')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="size-2 rounded-full bg-destructive"
+                />
+                {plural(totals.rejected, 'rejeitada', 'rejeitadas')}
+              </span>
+            </span>
+          )
+        }
         action={
           <SegmentedControl
             name="dashboard-trend-window"
+            size="sm"
             value={range}
             onValueChange={setRange}
             options={TREND_WINDOWS}
@@ -821,35 +1010,19 @@ function ThroughputPanel({
         }
       />
 
-      <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-        <TrendTotal
-          label="aprovadas"
-          value={totals.approved}
-          swatch="bg-primary"
-          isLoading={isLoading}
-        />
-        <TrendTotal
-          label="rejeitadas"
-          value={totals.rejected}
-          swatch="bg-destructive"
-          isLoading={isLoading}
-        />
-      </dl>
-
       {isLoading ? (
-        <Skeleton className="mt-4 h-40 rounded-xl" />
+        <Skeleton className="mt-4 h-44 rounded-xl" />
       ) : totals.approved + totals.rejected === 0 ? (
-        <div className="mt-4 flex h-40 flex-col items-center justify-center rounded-xl bg-muted/35 px-4 text-center shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-          <p className="text-sm font-medium">Nenhuma decisão no período</p>
-          <p className="mt-1 max-w-xs text-pretty text-xs text-muted-foreground">
-            O ritmo aparece aqui conforme calibrações forem aprovadas ou
-            rejeitadas na revisão técnica.
-          </p>
-        </div>
+        <EmptyState
+          size="sm"
+          className="mt-4 rounded-xl bg-muted/40"
+          title="Nenhuma decisão no período"
+          description="O ritmo aparece aqui conforme calibrações forem aprovadas ou rejeitadas na revisão técnica."
+        />
       ) : (
         <ChartContainer
           config={trendChartConfig}
-          className="mt-4 aspect-auto h-40 w-full"
+          className="mt-4 aspect-auto h-44 w-full"
         >
           <AreaChart
             data={series}
@@ -866,7 +1039,7 @@ function ThroughputPanel({
                 <stop
                   offset="0%"
                   stopColor="var(--color-approved)"
-                  stopOpacity={0.28}
+                  stopOpacity={0.24}
                 />
                 <stop
                   offset="100%"
@@ -884,7 +1057,7 @@ function ThroughputPanel({
                 <stop
                   offset="0%"
                   stopColor="var(--color-rejected)"
-                  stopOpacity={0.22}
+                  stopOpacity={0.2}
                 />
                 <stop
                   offset="100%"
@@ -938,35 +1111,6 @@ function ThroughputPanel({
   )
 }
 
-function TrendTotal({
-  label,
-  value,
-  swatch,
-  isLoading,
-}: {
-  label: string
-  value: number
-  swatch: string
-  isLoading: boolean
-}) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <span
-        aria-hidden="true"
-        className={cn('size-2 translate-y-[-1px] rounded-full', swatch)}
-      />
-      {isLoading ? (
-        <Skeleton className="h-5 w-6 rounded-md" />
-      ) : (
-        <dd className="font-mono text-base font-semibold leading-none tabular-nums">
-          {value}
-        </dd>
-      )}
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-    </div>
-  )
-}
-
 function TraceabilityPanel({
   standards,
   isLoading,
@@ -975,102 +1119,84 @@ function TraceabilityPanel({
   isLoading: boolean
 }) {
   return (
-    <Panel className="p-5">
-      <PanelHeader title="Padrões a vencer em 30 dias" />
-
-      {isLoading ? (
-        <div className="mt-4 space-y-2">
-          {standardSkeletonKeys.map((key) => (
-            <Skeleton key={key} className="h-12 rounded-lg" />
-          ))}
-        </div>
-      ) : standards.length > 0 ? (
-        <ol className="mt-3 divide-y divide-border/70">
-          {standards.map((standard) => {
-            const due = formatStandardDue(standard.nextCalibrationDate)
-            return (
-              <li key={standard.id}>
-                <Link
-                  to="/dashboard/standards/$id"
-                  params={{ id: standardRouteId(standard) }}
-                  preload="intent"
-                  className={cn(
-                    'flex items-center justify-between gap-3 rounded-lg px-1 py-2.5 transition-colors hover:bg-muted/40',
-                    FOCUS_RING_CLASS,
-                  )}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">
-                      {standard.name}
-                    </span>
-                    <span className="mt-0.5 block truncate font-mono text-[11px] tabular-nums text-muted-foreground">
-                      {standard.serialNumber} · cert.{' '}
-                      {standard.certificateNumber}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-end">
-                    <span className="block text-xs font-medium tabular-nums text-amber-700 dark:text-amber-400">
-                      {due}
-                    </span>
-                    <span className="block font-mono text-[11px] tabular-nums text-muted-foreground">
-                      {formatShortDate(standard.nextCalibrationDate)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
-      ) : (
-        <div className="mt-4 flex items-center gap-3 rounded-xl bg-emerald-500/10 p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-          <HugeiconsIcon
-            icon={CheckmarkCircle01Icon}
-            className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-            aria-hidden="true"
-          />
-          <p className="text-sm">
-            <span className="font-medium">
-              Cadeia de rastreabilidade em dia.
-            </span>{' '}
-            <span className="text-muted-foreground">
-              Nenhum padrão vence nos próximos 30 dias.
-            </span>
-          </p>
-        </div>
-      )}
-
-      <div className="mt-3 flex justify-end">
-        <Link to="/dashboard/standards" className={SECTION_LINK_CLASS}>
-          Ver todos os padrões
-          <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" />
-        </Link>
-      </div>
-    </Panel>
-  )
-}
-
-function EmptyState({
-  icon,
-  title,
-  description,
-}: {
-  icon: IconType
-  title: string
-  description: string
-}) {
-  return (
-    <div className="flex min-h-36 flex-col items-center justify-center px-4 text-center">
-      <span className="mb-2 grid size-8 place-items-center rounded-full bg-emerald-500/10">
-        <HugeiconsIcon
-          icon={icon}
-          className="size-4 text-emerald-600 dark:text-emerald-400"
+    <Panel className="overflow-hidden">
+      <div className="px-4 pt-4 pb-3 sm:px-5">
+        <PanelTitleRow
+          title="Padrões a vencer"
+          meta={isLoading ? undefined : 'próximos 30 dias'}
         />
-      </span>
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-sm text-pretty text-xs text-muted-foreground">
-        {description}
-      </p>
-    </div>
+      </div>
+
+      <div className="border-t">
+        {isLoading ? (
+          <div className="divide-y">
+            {standardSkeletonKeys.map((key) => (
+              <div key={key} className="px-5 py-3">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="mt-1.5 h-3 w-1/2" />
+              </div>
+            ))}
+          </div>
+        ) : standards.length > 0 ? (
+          <ol className="divide-y">
+            {standards.map((standard) => {
+              const due = formatStandardDue(standard.nextCalibrationDate)
+              return (
+                <li key={standard.id}>
+                  <Link
+                    to="/dashboard/standards/$id"
+                    params={{ id: standardRouteId(standard) }}
+                    preload="intent"
+                    className={PANEL_ROW_CLASS}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">
+                        {standard.name}
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-xs tabular-nums text-muted-foreground">
+                        {standard.serialNumber} · cert.{' '}
+                        {standard.certificateNumber}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-end">
+                      <span
+                        className={cn(
+                          'block text-xs font-medium tabular-nums',
+                          STATUS_TONE.warning.text,
+                        )}
+                      >
+                        {due}
+                      </span>
+                      <span className="block text-xs tabular-nums text-muted-foreground">
+                        {formatShortDate(standard.nextCalibrationDate)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <div className="flex items-center gap-3 px-5 py-4">
+            <HugeiconsIcon
+              icon={CheckmarkCircle02Icon}
+              className={cn('size-4 shrink-0', STATUS_TONE.ok.icon)}
+              aria-hidden="true"
+            />
+            <p className="text-sm">
+              <span className="font-medium">Rastreabilidade em dia.</span>{' '}
+              <span className="text-muted-foreground">
+                Nenhum padrão vence nos próximos 30 dias.
+              </span>
+            </p>
+          </div>
+        )}
+      </div>
+
+      <PanelFooterLink render={<Link to="/dashboard/standards" />}>
+        Ver todos os padrões
+      </PanelFooterLink>
+    </Panel>
   )
 }
 

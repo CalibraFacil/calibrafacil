@@ -17,7 +17,7 @@ import {
   type SyncState,
   type SyncStatusSnapshot,
 } from '@calibra-facil/contracts'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'

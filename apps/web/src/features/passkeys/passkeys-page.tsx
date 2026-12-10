@@ -1,27 +1,12 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
-import { FingerPrintIcon } from '@hugeicons/core-free-icons'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
+import { FingerPrintIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Badge } from '@calibra-facil/ui/badge'
-import { Spinner } from '@calibra-facil/ui/spinner'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
 import {
   Dialog,
   DialogContent,
@@ -30,20 +15,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@calibra-facil/ui/alert-dialog'
 import { Field, FieldError, FieldLabel } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { settingsFocusTarget } from '@/features/settings/focus'
+import {
+  RowList,
+  SettingsEmpty,
+  SettingsLoadError,
+  SettingsPage,
+} from '@/features/settings/settings-page'
 
 import {
   useAddPasskey,
@@ -62,9 +44,7 @@ function formatCreatedAt(value: string | null): string | null {
   return text || null
 }
 
-function messageOf(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback
-}
+const messageOf = authClientErrorMessage
 
 export function PasskeysSettingsPage() {
   const webAuthnSupported = isWebAuthnSupported()
@@ -76,6 +56,8 @@ export function PasskeysSettingsPage() {
   const [renameTarget, setRenameTarget] = useState<UserPasskey | null>(null)
   const [renameValue, setRenameValue] = useState('')
   const [renameError, setRenameError] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<UserPasskey | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const passkeys = passkeysQuery.data ?? []
 
@@ -119,6 +101,7 @@ export function PasskeysSettingsPage() {
   async function handleDelete(id: string) {
     try {
       await deletePasskey.mutateAsync(id)
+      setDeleteOpen(false)
       toast.success('Passkey removida.')
     } catch (error) {
       toast.error(messageOf(error, 'Não foi possível remover a passkey.'))
@@ -126,175 +109,128 @@ export function PasskeysSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <CardTitle>Passkeys</CardTitle>
-            <CardDescription>
-              Entre sem senha usando Face ID, Touch ID, Windows Hello ou seu
-              gerenciador de senhas. Suas passkeys ficam no seu dispositivo ou
-              no seu gerenciador — nunca em nossos servidores.
-            </CardDescription>
-          </div>
+    <SettingsPage
+      title="Passkeys"
+      description="Entre sem senha usando Face ID, Touch ID, Windows Hello ou o gerenciador de senhas. As passkeys ficam no seu dispositivo ou no seu gerenciador, nunca nos nossos servidores."
+      // The empty state carries its own call to action; one per screen.
+      primaryAction={
+        passkeys.length > 0 ? (
           <Button
             type="button"
             onClick={handleAdd}
-            disabled={!webAuthnSupported || addPasskey.isPending}
+            disabled={!webAuthnSupported}
+            loading={addPasskey.isPending}
           >
-            {addPasskey.isPending ? (
-              <>
-                <Spinner className="mr-2" />
-                Criando...
-              </>
-            ) : (
-              'Adicionar passkey'
-            )}
+            <HugeiconsIcon icon={PlusSignIcon} />
+            Adicionar passkey
           </Button>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!webAuthnSupported ? (
-            <Alert>
-              <AlertTitle>Passkeys indisponíveis neste navegador</AlertTitle>
-              <AlertDescription>
-                Abra o CalibraFácil em um navegador atualizado e em uma conexão
-                segura (HTTPS) para criar e usar passkeys.
-              </AlertDescription>
-            </Alert>
-          ) : null}
+        ) : undefined
+      }
+    >
+      <div className="space-y-4">
+        {!webAuthnSupported ? (
+          <Alert>
+            <AlertTitle>Passkeys indisponíveis neste navegador</AlertTitle>
+            <AlertDescription>
+              Abra o CalibraFácil em um navegador atualizado e em uma conexão
+              segura (HTTPS) para criar e usar passkeys.
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-          {passkeysQuery.isPending ? (
-            <div className="space-y-3">
-              <Skeleton className="h-16 w-full rounded-lg" />
-              <Skeleton className="h-16 w-full rounded-lg" />
-            </div>
-          ) : passkeysQuery.isError ? (
-            <Alert variant="destructive">
-              <AlertTitle>Falha ao carregar suas passkeys</AlertTitle>
-              <AlertDescription>
-                {messageOf(
-                  passkeysQuery.error,
-                  'Tente novamente em instantes.',
-                )}
-              </AlertDescription>
-            </Alert>
-          ) : passkeys.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HugeiconsIcon icon={FingerPrintIcon} />
-                </EmptyMedia>
-                <EmptyTitle>Nenhuma passkey ainda</EmptyTitle>
-                <EmptyDescription>
-                  Crie uma passkey para entrar mais rápido e com mais segurança,
-                  sem precisar de senha ou código por email.
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  type="button"
-                  onClick={handleAdd}
-                  disabled={!webAuthnSupported || addPasskey.isPending}
+        {passkeysQuery.isPending ? (
+          <div className="space-y-3">
+            <Skeleton className="h-16 w-full rounded-lg" />
+            <Skeleton className="h-16 w-full rounded-lg" />
+          </div>
+        ) : passkeysQuery.isError ? (
+          <SettingsLoadError
+            error={passkeysQuery.error}
+            what="suas passkeys"
+            onRetry={() => void passkeysQuery.refetch()}
+            retrying={passkeysQuery.isFetching}
+          />
+        ) : passkeys.length === 0 ? (
+          <SettingsEmpty
+            icon={FingerPrintIcon}
+            title="Nenhuma passkey ainda"
+            description="Crie uma passkey para entrar mais rápido e com mais segurança, sem precisar de senha ou código por email."
+            actions={
+              <Button
+                type="button"
+                onClick={handleAdd}
+                disabled={!webAuthnSupported}
+                loading={addPasskey.isPending}
+              >
+                Criar passkey
+              </Button>
+            }
+          />
+        ) : (
+          <RowList aria-label="Passkeys">
+            {passkeys.map((passkey) => {
+              const provider = passkeyProviderLabel(passkey.aaguid)
+              const displayName = passkey.name?.trim() || provider
+              const createdAt = formatCreatedAt(passkey.createdAt)
+              return (
+                <li
+                  key={passkey.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                 >
-                  {addPasskey.isPending ? (
-                    <>
-                      <Spinner className="mr-2" />
-                      Criando...
-                    </>
-                  ) : (
-                    'Criar passkey'
-                  )}
-                </Button>
-              </EmptyContent>
-            </Empty>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {passkeys.map((passkey) => {
-                const provider = passkeyProviderLabel(passkey.aaguid)
-                const displayName = passkey.name?.trim() || provider
-                const createdAt = formatCreatedAt(passkey.createdAt)
-                return (
-                  <li
-                    key={passkey.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                        <HugeiconsIcon
-                          icon={FingerPrintIcon}
-                          className="size-5"
-                        />
-                      </span>
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium leading-none">
-                          {displayName}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <Badge variant="secondary">{provider}</Badge>
-                          <Badge variant="outline">
-                            {passkey.backedUp
-                              ? 'Sincronizada'
-                              : 'Neste dispositivo'}
-                          </Badge>
-                          {createdAt ? (
-                            <span>Adicionada em {createdAt}</span>
-                          ) : null}
-                        </div>
+                  <div className="flex items-start gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
+                      <HugeiconsIcon
+                        icon={FingerPrintIcon}
+                        className="size-5"
+                      />
+                    </span>
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium leading-none">
+                        {displayName}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <Badge variant="secondary">{provider}</Badge>
+                        <Badge variant="outline">
+                          {passkey.backedUp
+                            ? 'Sincronizada'
+                            : 'Neste dispositivo'}
+                        </Badge>
+                        {createdAt ? (
+                          <span>Adicionada em {createdAt}</span>
+                        ) : null}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => openRename(passkey)}
-                      >
-                        Renomear
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger
-                          render={
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="text-destructive hover:text-destructive"
-                            >
-                              Remover
-                            </Button>
-                          }
-                        />
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Remover esta passkey?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Você não poderá mais entrar com “{displayName}”.
-                              Garanta que ainda tem outra forma de acesso antes
-                              de remover.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction
-                              variant="destructive"
-                              onClick={() => handleDelete(passkey.id)}
-                              disabled={deletePasskey.isPending}
-                            >
-                              Remover
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Renomear a passkey ${displayName}`}
+                      onClick={() => openRename(passkey)}
+                    >
+                      Renomear
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive-foreground hover:text-destructive-foreground"
+                      aria-label={`Remover a passkey ${displayName}`}
+                      onClick={() => {
+                        setDeleteTarget(passkey)
+                        setDeleteOpen(true)
+                      }}
+                    >
+                      Remover
+                    </Button>
+                  </div>
+                </li>
+              )
+            })}
+          </RowList>
+        )}
+      </div>
 
       <Dialog
         open={renameTarget !== null}
@@ -332,20 +268,32 @@ export function PasskeysSettingsPage() {
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={renamePasskey.isPending}>
-                {renamePasskey.isPending ? (
-                  <>
-                    <Spinner className="mr-2" />
-                    Salvando...
-                  </>
-                ) : (
-                  'Salvar'
-                )}
+              <Button type="submit" loading={renamePasskey.isPending}>
+                Salvar
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+
+      <ConfirmActionDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        destructive
+        pending={deletePasskey.isPending}
+        title="Remover esta passkey?"
+        description={`Você não poderá mais entrar com “${
+          deleteTarget
+            ? deleteTarget.name?.trim() ||
+              passkeyProviderLabel(deleteTarget.aaguid)
+            : 'esta passkey'
+        }”. Garanta que ainda tem outra forma de acesso antes de remover.`}
+        confirmLabel="Remover passkey"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => {
+          if (deleteTarget) void handleDelete(deleteTarget.id)
+        }}
+      />
+    </SettingsPage>
   )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   PORTAL_MANAGEABLE_MEMBER_ROLES,
@@ -174,7 +174,7 @@ export function ClientUsersTab({ id }: { id: string }) {
 
   return (
     <ClientPanel
-      title="Acesso do Cliente"
+      title="Acesso do cliente"
       description="Gerencie quem entra no portal, acompanhe convites enviados e mantenha o acesso do cliente enxuto."
       icon={<HugeiconsIcon icon={UserMultipleIcon} className="size-5" />}
       action={
@@ -185,11 +185,11 @@ export function ClientUsersTab({ id }: { id: string }) {
               className="mr-2 size-4"
               aria-hidden="true"
             />
-            Convidar Usuário
+            Convidar usuário
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Convidar Usuário</DialogTitle>
+              <DialogTitle>Convidar usuário</DialogTitle>
               <DialogDescription>
                 Envie um convite por email para um novo usuário do portal.
               </DialogDescription>
@@ -220,7 +220,7 @@ export function ClientUsersTab({ id }: { id: string }) {
                   Cancelar
                 </DialogClose>
                 <Button type="submit" disabled={inviteMutation.isPending}>
-                  {inviteMutation.isPending ? 'Enviando…' : 'Enviar Convite'}
+                  {inviteMutation.isPending ? 'Enviando…' : 'Enviar convite'}
                 </Button>
               </DialogFooter>
             </form>
@@ -228,20 +228,21 @@ export function ClientUsersTab({ id }: { id: string }) {
         </Dialog>
       }
     >
-      <ClientMetricStrip className="xl:grid-cols-3">
+      <ClientMetricStrip columns={3}>
         <ClientMetric
-          icon={<HugeiconsIcon icon={UserMultipleIcon} className="size-4" />}
-          label="Usuários Ativos"
+          icon={UserMultipleIcon}
+          label="Usuários ativos"
           value={String(visibleMembers.length)}
         />
         <ClientMetric
-          icon={<HugeiconsIcon icon={Mail01Icon} className="size-4" />}
-          label="Convites Enviados"
+          icon={Mail01Icon}
+          label="Convites enviados"
           value={String(invitations.length)}
         />
         <ClientMetric
-          icon={<HugeiconsIcon icon={SentIcon} className="size-4" />}
-          label="Convites Pendentes"
+          icon={SentIcon}
+          label="Convites pendentes"
+          tone={pendingInvitations.length > 0 ? 'info' : 'neutral'}
           value={String(pendingInvitations.length)}
         />
       </ClientMetricStrip>

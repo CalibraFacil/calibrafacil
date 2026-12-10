@@ -16,7 +16,11 @@ import {
   PRIORITY_REVIEW_FORMULA_KEYS,
 } from './display'
 import { buildAcceptanceItems, buildAdjustmentSummaryRows } from './adjustments'
-import { buildJobVerdictModel, formatExpandedUncertainty } from './verdict'
+import {
+  buildJobVerdictModel,
+  formatCoverageFactor,
+  formatExpandedUncertainty,
+} from './verdict'
 
 /**
  * Signer-facing warnings from the frozen accredited-scope (CMC) verdict.
@@ -246,6 +250,7 @@ export function buildJobReviewModel(
     standardsCount: reviewStandards.length,
     environmentWithinLimits: job?.environmentalSnapshot?.withinLimits ?? null,
     expandedUncertainty,
+    coverageFactor: formatCoverageFactor(displayReviewResults),
   })
 
   return {

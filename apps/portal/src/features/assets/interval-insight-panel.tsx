@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { CheckmarkCircle02Icon, File01Icon } from "@hugeicons/core-free-icons";
 
@@ -78,6 +78,7 @@ export function IntervalInsightPanel({
     if (!recommendation) return;
     applyMutation.mutate({
       intervalMonths: recommendation.proposedIntervalMonths,
+      // The rationale is the audit record of the change: the norms stay there.
       rationale: `Sugestão do motor de confiabilidade (ILAC-G24 / NCSL RP-1) aplicada — ${insight?.classification}, método ${recommendation.method}.`,
       source: "engine",
     });
@@ -87,7 +88,15 @@ export function IntervalInsightPanel({
     <Panel className="p-5">
       <PanelHeader
         title="Análise de periodicidade"
-        description="Sugestão baseada no histórico de calibração (ILAC-G24 / NCSL RP-1). Apenas indicativo — você decide."
+        description={
+          <>
+            Uma sugestão de intervalo a partir de como o instrumento chegou nas
+            últimas calibrações. Só indicativa: você decide.{" "}
+            <span className="whitespace-nowrap">
+              Método ILAC-G24 / NCSL RP-1.
+            </span>
+          </>
+        }
       />
       <div className="mt-4 space-y-4">
         {query.isPending ? (
@@ -178,17 +187,16 @@ function InsightBody({
                   onClick={() => onConfirmOpenChange(true)}
                   className={ACTION_BUTTON_CLASS}
                 >
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />
+                  <HugeiconsIcon icon={CheckmarkCircle02Icon} />
                   Aplicar sugestão
                 </Button>
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Aplicar a sugestão do motor?</DialogTitle>
                     <DialogDescription>
-                      A periodicidade de calibração deste instrumento será
-                      alterada e a mudança fica registrada no histórico com a
-                      justificativa do motor de confiabilidade (ILAC-G24 / NCSL
-                      RP-1).
+                      O intervalo entre calibrações deste instrumento muda para
+                      o proposto, e a mudança fica no histórico com o motivo: a
+                      sugestão calculada pelo histórico de calibrações.
                     </DialogDescription>
                   </DialogHeader>
                   <BlueprintGrid className="grid-cols-2">
@@ -259,7 +267,7 @@ function InsightBody({
           }
           className={ACTION_BUTTON_CLASS}
         >
-          <HugeiconsIcon icon={File01Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={File01Icon} />
           Baixar relatório
         </Button>
       </div>

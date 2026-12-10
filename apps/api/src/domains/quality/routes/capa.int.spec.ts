@@ -21,6 +21,10 @@
  *               person who implemented it cannot verify its effectiveness
  *               (403 self_approval_blocked); an independent admin can.
  *
+ * REQ-CAPA-010  One definition of overdue: the list's ?overdue filter, its
+ *               summary count, each row's isOverdue and the dashboard aggregate
+ *               agree (VERIFICATION and CLOSED are never overdue).
+ *
  * REQ-CAPA-008  Q50: anyone who was EVER the responsible person (audit history of
  *               responsibleId, not only the current owner) is not independent;
  *               reassign-then-verify is blocked.
@@ -46,6 +50,7 @@ import {
   member,
   user,
 } from "@calibra-facil/db/schema";
+import { addCalendarDays, labToday } from "@calibra-facil/shared";
 import { eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -95,6 +100,7 @@ async function seedCapa(params: {
   capaNumber: string;
   organizationId: string;
   createdBy: string;
+  dueDate?: Date;
   status?:
     | "OPEN"
     | "INVESTIGATION"
@@ -115,6 +121,7 @@ async function seedCapa(params: {
         severity: "minor",
         category: "procedure",
         status: params.status ?? "OPEN",
+        dueDate: params.dueDate ?? null,
         // Past OPEN/INVESTIGATION a CAPA has an implementation on record, as
         // the implement route leaves it.
         ...(params.status === "IMPLEMENTATION" ||
@@ -1230,5 +1237,123 @@ describe("capaRouter — one create schema (strict payload)", () => {
       .select({ id: correctiveAction.id })
       .from(correctiveAction);
     expect(rows).toHaveLength(0);
+  });
+});
+
+/**
+ * A calendar day as the date picker stores it: local midnight in Sao Paulo
+ * (03:00Z). A UTC browser stores the day's UTC midnight instead; both name the
+ * same calendar day.
+ */
+function localMidnight(day: Date): Date {
+  return new Date(day.getTime() + 3 * 60 * 60 * 1000);
+}
+
+describe("capaRouter — one definition of overdue", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  it("REQ-CAPA-010: the ?overdue filter, the summary and the row flag count the same CAPAs", async () => {
+    const lab = await seedOrg({ orgId: "org-overdue", role: "admin" });
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const seed = (
+      capaNumber: string,
+      status: "OPEN" | "IMPLEMENTATION" | "VERIFICATION" | "CLOSED",
+      dueDate: Date,
+    ) =>
+      seedCapa({
+        capaNumber,
+        organizationId: lab.orgId,
+        createdBy: lab.userId,
+        status,
+        dueDate,
+      });
+    await seed("CAPA-LATE-OPEN", "OPEN", yesterday);
+    await seed("CAPA-LATE-IMPL", "IMPLEMENTATION", yesterday);
+    // The effectiveness is already confirmed: only the close is pending.
+    await seed("CAPA-LATE-VERIF", "VERIFICATION", yesterday);
+    await seed("CAPA-LATE-CLOSED", "CLOSED", yesterday);
+    await seed("CAPA-ON-TIME", "OPEN", nextWeek);
+
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+
+    const overdueList = await capaRouter.request("/?overdue=true", {
+      headers: JSON_HEADERS,
+    });
+    expect(overdueList.status).toBe(200);
+    const overdueBody: {
+      data: Array<{ capaNumber: string; isOverdue: boolean }>;
+    } = await overdueList.json();
+    expect(overdueBody.data.map((row) => row.capaNumber).toSorted()).toEqual([
+      "CAPA-LATE-IMPL",
+      "CAPA-LATE-OPEN",
+    ]);
+
+    const all = await capaRouter.request("/", { headers: JSON_HEADERS });
+    const allBody: {
+      data: Array<{ capaNumber: string; isOverdue: boolean }>;
+    } = await all.json();
+    expect(
+      allBody.data
+        .filter((row) => row.isOverdue)
+        .map((row) => row.capaNumber)
+        .toSorted(),
+    ).toEqual(["CAPA-LATE-IMPL", "CAPA-LATE-OPEN"]);
+
+    const summary = await capaRouter.request("/summary", {
+      headers: JSON_HEADERS,
+    });
+    expect(summary.status).toBe(200);
+    const summaryBody: { overdue: number } = await summary.json();
+    expect(summaryBody.overdue).toBe(2);
+  });
+
+  it("REQ-CAPA-010: overdue is a calendar-day rule in the laboratory's zone: due today is not overdue, due yesterday is", async () => {
+    const lab = await seedOrg({ orgId: "org-overdue-day", role: "admin" });
+    const today = labToday();
+    const yesterday = addCalendarDays(today, -1);
+    const seed = (capaNumber: string, dueDate: Date) =>
+      seedCapa({
+        capaNumber,
+        organizationId: lab.orgId,
+        createdBy: lab.userId,
+        status: "OPEN",
+        dueDate,
+      });
+    await seed("CAPA-TODAY-LOCAL", localMidnight(today));
+    await seed("CAPA-TODAY-UTC", today);
+    await seed("CAPA-YESTERDAY-LOCAL", localMidnight(yesterday));
+    await seed("CAPA-YESTERDAY-UTC", yesterday);
+
+    loginAs({ userId: lab.userId, organizationId: lab.orgId });
+    const expected = ["CAPA-YESTERDAY-LOCAL", "CAPA-YESTERDAY-UTC"];
+
+    const overdueList = await capaRouter.request("/?overdue=true", {
+      headers: JSON_HEADERS,
+    });
+    const overdueBody: { data: Array<{ capaNumber: string }> } =
+      await overdueList.json();
+    expect(overdueBody.data.map((row) => row.capaNumber).toSorted()).toEqual(
+      expected,
+    );
+
+    const all = await capaRouter.request("/", { headers: JSON_HEADERS });
+    const allBody: {
+      data: Array<{ capaNumber: string; isOverdue: boolean }>;
+    } = await all.json();
+    expect(
+      allBody.data
+        .filter((row) => row.isOverdue)
+        .map((row) => row.capaNumber)
+        .toSorted(),
+    ).toEqual(expected);
+
+    const summary = await capaRouter.request("/summary", {
+      headers: JSON_HEADERS,
+    });
+    const summaryBody: { overdue: number } = await summary.json();
+    expect(summaryBody.overdue).toBe(2);
   });
 });

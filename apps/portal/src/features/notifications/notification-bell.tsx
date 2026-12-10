@@ -44,7 +44,7 @@ export function NotificationBell() {
 
   const trigger = (
     <>
-      <HugeiconsIcon icon={Notification03Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={Notification03Icon} />
       {count > 0 ? (
         <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold tabular-nums">
           {formatBadgeCount(count)}
@@ -134,7 +134,7 @@ function FeedActions({
           disabled={markAll.isPending}
           onClick={() => markAll.mutate()}
         >
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Tick02Icon} />
           Marcar todas
         </Button>
       ) : null}
@@ -145,7 +145,7 @@ function FeedActions({
         aria-label="Preferências de notificação"
         render={<Link to="/settings/notifications" onClick={onNavigate} />}
       >
-        <HugeiconsIcon icon={Settings01Icon} strokeWidth={2} />
+        <HugeiconsIcon icon={Settings01Icon} />
       </Button>
     </div>
   );

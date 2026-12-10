@@ -1,53 +1,68 @@
-import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
+import { useIsLabManager } from '@/hooks/use-current-role'
 import { Building06Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import {
   useOrganizationGovernanceMembersData,
   useOrganizationUnitsData,
 } from '@/features/settings/queries'
-import { canDeleteOrganization as canDeleteOrganizationForRole } from '@/features/settings/organization-model'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
 import { OrganizationProfileSection } from '@/features/settings/organization/profile-section'
 import { OrganizationUnitsSection } from '@/features/settings/organization/units-section'
 import { OrganizationMembersSection } from '@/features/settings/organization/members-section'
-import { Card, CardContent, CardHeader } from '@calibra-facil/ui/card'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
+  NoUnsavedChangesGate,
+  type UnsavedChangesGate,
+} from '@/lib/unsaved-changes-gate'
+
+import { SettingsPage, SettingsEmpty } from './settings-page'
 
 export type OrganizationSection = 'profile' | 'units' | 'members'
 
+const SECTION_HEADER: Record<
+  OrganizationSection,
+  { title: string; description: string }
+> = {
+  profile: {
+    title: 'Organização',
+    description:
+      'A identidade do laboratório nos certificados: nome, logotipo, acreditação e contato.',
+  },
+  units: {
+    title: 'Unidades e governança',
+    description: 'Unidades operacionais e quem governa cada uma.',
+  },
+  members: {
+    title: 'Membros e convites',
+    description:
+      'Quem acessa o laboratório, com qual papel, e convites pendentes.',
+  },
+}
+
 export function OrganizationSettingsRoute({
   section = 'profile',
+  UnsavedChangesGate = NoUnsavedChangesGate,
 }: {
   section?: OrganizationSection
+  /** Router-owned guard for the identity form (injected by the route). */
+  UnsavedChangesGate?: UnsavedChangesGate
 } = {}) {
   const { data: activeOrg, isPending: isLoadingOrg } = useActiveOrganization()
 
   if (isLoadingOrg) {
-    return <OrganizationSkeleton />
+    return <OrganizationSkeleton section={section} />
   }
 
   if (!activeOrg) {
     return (
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Building06Icon} />
-          </EmptyMedia>
-          <EmptyTitle>Nenhuma organização selecionada</EmptyTitle>
-          <EmptyDescription>
-            Selecione ou crie uma organização para gerenciar suas configurações.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <SettingsPage {...SECTION_HEADER[section]}>
+        <SettingsEmpty
+          icon={Building06Icon}
+          title="Nenhuma organização selecionada"
+          description="Selecione ou crie uma organização para gerenciar suas configurações."
+        />
+      </SettingsPage>
     )
   }
 
@@ -56,6 +71,7 @@ export function OrganizationSettingsRoute({
       key={activeOrg.id}
       activeOrg={activeOrg}
       section={section}
+      UnsavedChangesGate={UnsavedChangesGate}
     />
   )
 }
@@ -68,11 +84,12 @@ export function OrganizationSettingsRoute({
 function OrganizationSettingsPage({
   activeOrg,
   section,
+  UnsavedChangesGate,
 }: {
   activeOrg: ActiveOrganization
   section: OrganizationSection
+  UnsavedChangesGate: UnsavedChangesGate
 }) {
-  const currentOrgRole = useCurrentRole()
   const canManageOrganizationSettings = useIsLabManager()
 
   const unitsQuery = useOrganizationUnitsData({
@@ -94,25 +111,14 @@ function OrganizationSettingsPage({
     governanceViewer?.canManageGlobalRoles ?? canManageOrganizationSettings
   const canViewGovernance = governanceViewer?.canViewGovernance ?? false
 
-  const sectionDescription =
-    section === 'units'
-      ? 'Unidades operacionais e governança por unidade.'
-      : section === 'members'
-        ? 'Membros da organização e convites pendentes.'
-        : 'Identidade do laboratório: postura multiunidade, detalhes, logotipo e informações ISO 17025.'
-
   return (
-    <div className="space-y-6">
-      <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-        {sectionDescription}
-      </p>
-
+    <SettingsPage {...SECTION_HEADER[section]}>
       {section === 'profile' && (
         <OrganizationProfileSection
           activeOrg={activeOrg}
           canManageOrganizationSettings={canManageOrganizationSettings}
-          canDeleteOrganization={canDeleteOrganizationForRole(currentOrgRole)}
           governanceViewer={governanceViewer}
+          UnsavedChangesGate={UnsavedChangesGate}
         />
       )}
 
@@ -124,6 +130,8 @@ function OrganizationSettingsPage({
           canViewGovernance={canViewGovernance}
           units={unitsQuery.data?.data ?? []}
           unitsLoading={unitsQuery.isPending}
+          unitsError={unitsQuery.data ? null : unitsQuery.error}
+          onRetryUnits={() => void unitsQuery.refetch()}
           governanceMembers={governanceMembersQuery.data?.data ?? []}
           governanceMembersLoading={governanceMembersQuery.isPending}
         />
@@ -136,26 +144,18 @@ function OrganizationSettingsPage({
           canManageGlobalRoles={canManageGlobalRoles}
         />
       )}
-    </div>
+    </SettingsPage>
   )
 }
 
-function OrganizationSkeleton() {
+function OrganizationSkeleton({ section }: { section: OrganizationSection }) {
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-4 w-64 mt-2" />
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-9 w-full" />
-          <div className="flex justify-end">
-            <Skeleton className="h-9 w-32" />
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <SettingsPage {...SECTION_HEADER[section]}>
+      <div className="flex flex-col gap-4" aria-busy="true">
+        <Skeleton className="h-9 w-full max-w-2xl" />
+        <Skeleton className="h-9 w-full max-w-2xl" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    </SettingsPage>
   )
 }

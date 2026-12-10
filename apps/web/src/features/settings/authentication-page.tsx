@@ -1,49 +1,53 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import type { SsoVerificationRecord } from '@calibra-facil/client-runtime'
 import {
-  Cancel01Icon,
-  CheckmarkBadge01Icon,
-  LinkSquare02Icon,
-  SecurityCheckIcon,
-  Shield01Icon,
-  SmartPhone01Icon,
+  AlertCircleIcon,
+  ArrowRight01Icon,
+  Delete02Icon,
+  FingerPrintIcon,
+  Mail01Icon,
+  RefreshIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import { useSettings } from '@/contexts/settings-context'
 import { calibraApi, resolveCloudApiUrl } from '@/utils/api'
-import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { CopyButton } from '@/shared/copy-button'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from '@calibra-facil/ui/field'
+import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
-import { Separator } from '@calibra-facil/ui/separator'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@calibra-facil/ui/alert-dialog'
 import { useApiKeysData, useSsoSettingsData } from '@/features/settings/queries'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { settingsKeys } from '@/features/settings/keys'
 
+import { DnsRecordList, SetupSteps } from './domain-setup'
+import { settingsFocusTarget } from './focus'
+import {
+  SettingsFormRow,
+  RowList,
+  SettingsEmpty,
+  SettingsLoadError,
+  SettingsPage,
+  SettingsRow,
+  SettingsSection,
+} from './settings-page'
+
 type VerificationRecord = SsoVerificationRecord
+
+const PAGE_TITLE = 'Autenticação'
+const PAGE_DESCRIPTION =
+  'Como você acessa a conta e como a organização usa login corporativo e chaves de API.'
 
 export function AuthenticationSettingsPage() {
   const { user, isLoading } = useSettings()
@@ -59,60 +63,80 @@ export function AuthenticationSettingsPage() {
       : 'LAB'
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0">
-        <h2 className="text-balance text-lg font-semibold tracking-tight">
-          Autenticação
-        </h2>
-        <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-          Como você acessa sua conta e como a organização usa autenticação
-          corporativa e chaves de API.
-        </p>
-      </div>
-
-      <Panel className="p-5 sm:p-6">
-        <PanelHeader
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <div className="flex flex-col">
+        <SettingsSection
           title="Métodos de acesso"
-          description="Como você faz login na sua conta."
-        />
-        <div className="mt-4 space-y-3">
-          <AuthStatusRow
-            icon={user?.emailVerified ? CheckmarkBadge01Icon : Cancel01Icon}
-            title="Verificação de Email"
-            description={user?.email ?? 'Email não disponível'}
-            statusLabel={user?.emailVerified ? 'Verificado' : 'Pendente'}
-            statusVariant={user?.emailVerified ? 'default' : 'secondary'}
-            iconClassName={
-              user?.emailVerified ? 'text-green-600' : 'text-yellow-600'
-            }
-          />
-        </div>
-      </Panel>
+          description="Como você entra na sua conta."
+        >
+          <RowList aria-label="Métodos de acesso">
+            <SettingsRow
+              media={<RowIcon icon={Mail01Icon} />}
+              title="Email e código"
+              subtitle={user?.email ?? 'Email não disponível'}
+              badges={
+                <StatusBadge tone={user?.emailVerified ? 'ok' : 'warning'}>
+                  {user?.emailVerified ? 'Verificado' : 'Não verificado'}
+                </StatusBadge>
+              }
+            />
+            <SettingsRow
+              media={<RowIcon icon={FingerPrintIcon} />}
+              title="Passkeys"
+              subtitle="Entre sem senha com biometria ou o gerenciador de senhas."
+              actions={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  render={<Link to="/dashboard/settings/passkeys" />}
+                >
+                  Gerenciar
+                  <HugeiconsIcon icon={ArrowRight01Icon} />
+                </Button>
+              }
+            />
+          </RowList>
+        </SettingsSection>
 
-      {organizationType === 'LAB' ? (
-        <>
-          <SsoSettingsCard
-            key={activeOrg?.id ?? 'no-org'}
-            activeOrganizationKey={activeOrg?.id ?? null}
-          />
-          <ApiKeysCard />
-        </>
-      ) : (
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
+        {organizationType === 'LAB' ? (
+          <>
+            <SsoSettingsSection
+              key={activeOrg?.id ?? 'no-org'}
+              activeOrganizationKey={activeOrg?.id ?? null}
+            />
+            <ApiKeysSection />
+          </>
+        ) : (
+          <SettingsSection
             title="SSO corporativo"
-            description="O SSO está disponível apenas para organizações do tipo laboratório."
-          />
-        </Panel>
-      )}
-    </div>
+            description="O login corporativo está disponível só para organizações do tipo laboratório."
+          >
+            <p className="text-muted-foreground text-sm">
+              Esta organização não é um laboratório.
+            </p>
+          </SettingsSection>
+        )}
+      </div>
+    </SettingsPage>
   )
 }
 
-function ApiKeysCard() {
+function RowIcon({ icon }: { icon: typeof Mail01Icon }) {
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+      <HugeiconsIcon icon={icon} aria-hidden className="size-4.5" />
+    </span>
+  )
+}
+
+type KeyAction = { kind: 'rotate' | 'revoke'; id: string; name: string }
+
+function ApiKeysSection() {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [latestSecret, setLatestSecret] = useState<string | null>(null)
+  const [keyAction, setKeyAction] = useState<KeyAction | null>(null)
+  const [keyActionOpen, setKeyActionOpen] = useState(false)
   const apiReferenceUrl = resolveCloudApiUrl('/api/public/v2/reference')
 
   const apiKeysQuery = useApiKeysData()
@@ -137,6 +161,7 @@ function ApiKeysCard() {
       calibraApi.apiKeys.rotate({ params: { id: id } }),
     onSuccess: async (data) => {
       setLatestSecret(data.secret)
+      setKeyActionOpen(false)
       toast.success('API key rotacionada')
       await queryClient.invalidateQueries({ queryKey: settingsKeys.apiKeys })
     },
@@ -151,6 +176,7 @@ function ApiKeysCard() {
     mutationFn: (id: string) =>
       calibraApi.apiKeys.revoke({ params: { id: id } }),
     onSuccess: async () => {
+      setKeyActionOpen(false)
       toast.success('API key revogada')
       await queryClient.invalidateQueries({ queryKey: settingsKeys.apiKeys })
     },
@@ -162,179 +188,203 @@ function ApiKeysCard() {
   })
 
   const apiKeys = apiKeysQuery.data?.data ?? []
+  const actionPending = rotateMutation.isPending || revokeMutation.isPending
 
   return (
-    <Panel className="p-5 sm:p-6">
-      <PanelHeader
-        title="API keys"
-        description="Crie chaves para integrar sistemas externos à API pública do laboratório."
-      />
-      <div className="mt-4 space-y-6">
-        <div className="flex flex-col gap-3 rounded-lg border p-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <p className="font-medium">Referência da API</p>
-            <p className="text-sm text-muted-foreground">
-              A documentação técnica interativa da API fica disponível para quem
-              tem uma sessão válida no laboratório.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={
-              <a
-                href={apiReferenceUrl}
-                target="_blank"
-                rel="noreferrer nofollow"
-              />
-            }
-          >
-            Abrir referência
-          </Button>
-        </div>
-        {latestSecret && (
-          <div className="rounded-lg border p-4">
-            <p className="font-medium">Guarde esta chave agora</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Este segredo é exibido apenas uma vez.
-            </p>
-            <pre className="mt-3 overflow-x-auto rounded-md bg-muted p-3 text-xs">
-              {latestSecret}
-            </pre>
-          </div>
-        )}
-
-        <form
-          className="flex flex-col gap-3 rounded-lg border p-4 md:flex-row md:items-end"
-          onSubmit={(event) => {
-            event.preventDefault()
-            createMutation.mutate()
-          }}
-        >
-          <Field className="flex-1">
-            <FieldLabel htmlFor="apiKeyName">Nome da chave</FieldLabel>
-            <Input
-              id="apiKeyName"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="ERP principal"
-              disabled={createMutation.isPending}
+    <SettingsSection
+      title="API keys"
+      description="Chaves para integrar sistemas externos à API pública do laboratório. A chave nasce com escopos de leitura para clientes, ativos, ordens e certificados."
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
+        <p className="min-w-0 text-muted-foreground text-sm">
+          A referência técnica interativa da API fica disponível a quem tem uma
+          sessão válida no laboratório.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={
+            <a
+              href={apiReferenceUrl}
+              target="_blank"
+              rel="noreferrer nofollow"
             />
-            <FieldDescription>
-              A chave nasce com escopos de leitura para clientes, ativos, ordens
-              e certificados.
-            </FieldDescription>
-          </Field>
-          <Button
-            type="submit"
-            disabled={!name.trim() || createMutation.isPending}
-          >
-            Criar API key
-          </Button>
-        </form>
+          }
+        >
+          Abrir referência
+        </Button>
+      </div>
 
-        <div className="space-y-3">
-          {apiKeys.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-              Nenhuma API key criada até o momento.
+      {latestSecret ? (
+        <Alert variant="warning">
+          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <AlertTitle>Guarde esta chave agora</AlertTitle>
+          <AlertDescription className="space-y-2">
+            <p>
+              Este segredo é exibido só uma vez. Depois de fechar, não dá para
+              vê-lo de novo.
+            </p>
+            <div className="flex items-start gap-2 rounded-lg border bg-background px-3 py-2">
+              <code className="min-w-0 flex-1 break-all font-mono text-xs leading-5 select-all">
+                {latestSecret}
+              </code>
+              <CopyButton value={latestSecret} subject="a chave criada" />
             </div>
-          ) : (
-            apiKeys.map((key) => (
-              <div
-                key={key.id}
-                className="flex flex-col gap-4 rounded-lg border p-4 md:flex-row md:items-center md:justify-between"
-              >
-                <div className="space-y-1">
-                  <p className="font-medium">{key.name}</p>
-                  <p className="font-mono text-sm text-muted-foreground">
-                    {key.keyPrefix}...
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Escopos: {key.scopes.join(', ')}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLatestSecret(null)}
+            >
+              Já guardei
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <form
+        className="flex flex-col gap-3 @lg:flex-row @lg:items-end"
+        onSubmit={(event) => {
+          event.preventDefault()
+          createMutation.mutate()
+        }}
+      >
+        <Field label="Nome da chave" className="flex-1">
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Ex.: ERP principal"
+            disabled={createMutation.isPending}
+          />
+        </Field>
+        {/* Outline: the SSO form above owns the page's filled primary. */}
+        <Button
+          type="submit"
+          variant="outline"
+          loading={createMutation.isPending}
+          disabled={!name.trim()}
+        >
+          Criar API key
+        </Button>
+      </form>
+
+      {apiKeysQuery.isPending ? (
+        <Skeleton className="h-20 w-full rounded-xl" />
+      ) : apiKeysQuery.error && !apiKeysQuery.data ? (
+        <SettingsLoadError
+          error={apiKeysQuery.error}
+          what="as API keys"
+          onRetry={() => void apiKeysQuery.refetch()}
+          retrying={apiKeysQuery.isRefetching}
+        />
+      ) : apiKeys.length === 0 ? (
+        <SettingsEmpty
+          title="Nenhuma API key"
+          description="As chaves que você criar aparecem aqui, com o último uso e a validade."
+        />
+      ) : (
+        <RowList aria-label="API keys">
+          {apiKeys.map((key) => (
+            <SettingsRow
+              key={key.id}
+              title={key.name}
+              badges={
+                key.revokedAt ? (
+                  <StatusBadge tone="neutral">Revogada</StatusBadge>
+                ) : (
+                  <StatusBadge tone="ok">Ativa</StatusBadge>
+                )
+              }
+              subtitle={
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-mono">{key.keyPrefix}…</span>
+                  <span>Escopos: {key.scopes.join(', ')}</span>
+                  <span>
                     Último uso:{' '}
                     {key.lastUsedAt
                       ? formatInstant(key.lastUsedAt, 'date-time')
-                      : 'Nunca utilizada'}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Validade:{' '}
+                      : 'nunca utilizada'}
+                    {' · '}
                     {key.expiresAt
-                      ? `até ${formatInstant(key.expiresAt, 'date')}`
+                      ? `válida até ${formatInstant(key.expiresAt, 'date')}`
                       : 'sem validade (chave antiga: rotacione para definir uma)'}
-                  </p>
+                  </span>
                   {key.allowedIps && key.allowedIps.length > 0 ? (
-                    <p className="text-xs text-muted-foreground">
-                      Aceita apenas: {key.allowedIps.join(', ')}
-                    </p>
+                    <span>Aceita apenas: {key.allowedIps.join(', ')}</span>
                   ) : null}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {key.revokedAt ? (
-                    <Badge variant="secondary">Revogada</Badge>
-                  ) : (
-                    <>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => rotateMutation.mutate(key.id)}
-                        disabled={rotateMutation.isPending}
-                      >
-                        Rotacionar
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => revokeMutation.mutate(key.id)}
-                        disabled={revokeMutation.isPending}
-                      >
-                        Revogar
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-    </Panel>
+                </span>
+              }
+              actions={
+                key.revokedAt ? null : (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setKeyAction({
+                          kind: 'rotate',
+                          id: key.id,
+                          name: key.name,
+                        })
+                        setKeyActionOpen(true)
+                      }}
+                    >
+                      Rotacionar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setKeyAction({
+                          kind: 'revoke',
+                          id: key.id,
+                          name: key.name,
+                        })
+                        setKeyActionOpen(true)
+                      }}
+                    >
+                      Revogar
+                    </Button>
+                  </>
+                )
+              }
+            />
+          ))}
+        </RowList>
+      )}
+
+      <ConfirmActionDialog
+        open={keyActionOpen}
+        onOpenChange={setKeyActionOpen}
+        destructive
+        pending={actionPending}
+        title={
+          keyAction?.kind === 'rotate'
+            ? `Rotacionar “${keyAction.name}”?`
+            : `Revogar “${keyAction?.name ?? ''}”?`
+        }
+        description={
+          keyAction?.kind === 'rotate'
+            ? 'A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar.'
+            : 'A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API.'
+        }
+        confirmLabel={
+          keyAction?.kind === 'rotate' ? 'Rotacionar chave' : 'Revogar chave'
+        }
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => {
+          if (!keyAction) return
+          if (keyAction.kind === 'rotate') rotateMutation.mutate(keyAction.id)
+          else revokeMutation.mutate(keyAction.id)
+        }}
+      />
+    </SettingsSection>
   )
 }
 
-function AuthStatusRow({
-  icon,
-  title,
-  description,
-  statusLabel,
-  statusVariant,
-  iconClassName,
-}: {
-  icon: typeof CheckmarkBadge01Icon
-  title: string
-  description: string
-  statusLabel: string
-  statusVariant: 'default' | 'secondary'
-  iconClassName?: string
-}) {
-  return (
-    <div className="flex items-center justify-between rounded-lg border p-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-          <HugeiconsIcon icon={icon} className={iconClassName ?? 'h-5 w-5'} />
-        </div>
-        <div>
-          <p className="font-medium">{title}</p>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
-      </div>
-      <Badge variant={statusVariant}>{statusLabel}</Badge>
-    </div>
-  )
-}
-
-function SsoSettingsCard({
+function SsoSettingsSection({
   activeOrganizationKey,
 }: {
   activeOrganizationKey: string | null
@@ -348,6 +398,7 @@ function SsoSettingsCard({
   const [scopes, setScopes] = useState('openid, email, profile')
   const [verificationRecord, setVerificationRecord] =
     useState<VerificationRecord | null>(null)
+  const [removeOpen, setRemoveOpen] = useState(false)
 
   const ssoQuery = useSsoSettingsData({
     organizationKey: activeOrganizationKey,
@@ -433,6 +484,7 @@ function SsoSettingsCard({
       setDomain('')
       setClientId('')
       setClientSecret('')
+      setRemoveOpen(false)
       toast.success('Provedor SSO removido')
       await queryClient.invalidateQueries({
         queryKey: settingsKeys.ssoSettings(activeOrganizationKey),
@@ -449,12 +501,14 @@ function SsoSettingsCard({
 
   if (!activeOrganizationKey) {
     return (
-      <Panel className="p-5 sm:p-6">
-        <PanelHeader
-          title="SSO corporativo"
-          description="Selecione uma organização para configurar autenticação corporativa."
-        />
-      </Panel>
+      <SettingsSection
+        title="SSO corporativo"
+        description="Login corporativo via OIDC para o laboratório."
+      >
+        <p className="text-muted-foreground text-sm">
+          Selecione uma organização para configurar a autenticação corporativa.
+        </p>
+      </SettingsSection>
     )
   }
 
@@ -464,16 +518,17 @@ function SsoSettingsCard({
 
   if (ssoQuery.isError) {
     return (
-      <Panel className="p-5 sm:p-6">
-        <PanelHeader
-          title="SSO corporativo"
-          description={
-            ssoQuery.error instanceof Error
-              ? ssoQuery.error.message
-              : 'Falha ao carregar configuração SSO.'
-          }
+      <SettingsSection
+        title="SSO corporativo"
+        description="Login corporativo via OIDC para o laboratório."
+      >
+        <SettingsLoadError
+          error={ssoQuery.error}
+          what="a configuração do SSO"
+          onRetry={() => void ssoQuery.refetch()}
+          retrying={ssoQuery.isRefetching}
         />
-      </Panel>
+      </SettingsSection>
     )
   }
 
@@ -484,358 +539,291 @@ function SsoSettingsCard({
 
   const provider = data.provider
   const canManage = data.access.canManage
+  const verified = Boolean(provider?.domainVerified)
 
   return (
-    <Panel className="p-5 sm:p-6">
-      <PanelHeader
+    <>
+      <SettingsSection
         title="SSO corporativo"
-        description="Login corporativo via OIDC para o dashboard do laboratório."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={provider?.domainVerified ? 'default' : 'secondary'}>
-              {provider?.domainVerified ? 'Domínio verificado' : 'Pendente'}
+        description="Login corporativo via OIDC para o laboratório. Só o proprietário da organização cadastra, verifica ou remove o provedor."
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {provider ? (
+            <StatusBadge tone={verified ? 'ok' : 'warning'}>
+              {verified ? 'Domínio verificado' : 'Domínio pendente'}
+            </StatusBadge>
+          ) : (
+            <StatusBadge tone="neutral">Não configurado</StatusBadge>
+          )}
+          {provider ? (
+            <Badge variant="outline" className="font-mono">
+              {provider.domainHost}
             </Badge>
-          </div>
-        }
-      />
-      <div className="mt-4 space-y-6">
-        <div className="grid gap-4 md:grid-cols-2">
-          <StatusTile
-            icon={SecurityCheckIcon}
-            title="Relacionamento"
-            value={canManage ? 'Owner pode gerenciar' : 'Somente leitura'}
-            description={
-              canManage
-                ? 'Cadastro, verificação e remoção do provedor estão liberados.'
-                : 'Apenas o owner da organização pode alterar a configuração SSO.'
-            }
-          />
-          <StatusTile
-            icon={LinkSquare02Icon}
-            title="Callback"
-            value={provider?.redirectURI ?? 'Aguardando configuração'}
-            description="Use esta URL no provedor OIDC como redirect/callback URI."
-          />
+          ) : null}
         </div>
 
-        {!canManage && (
-          <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-            Você pode consultar o estado atual do SSO, mas somente o owner da
-            organização pode cadastrar, verificar ou remover o provedor.
+        {!canManage ? (
+          <Alert variant="info">
+            <AlertDescription>
+              Você pode consultar o estado do SSO, mas só o proprietário da
+              organização cadastra, verifica ou remove o provedor.
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
+        <div className="flex flex-col gap-1.5">
+          <p className="font-medium text-sm">URL de callback</p>
+          <div className="flex items-start gap-2 rounded-lg border bg-muted/32 px-3 py-2">
+            <span className="min-w-0 flex-1 break-all font-mono text-xs leading-5">
+              {provider?.redirectURI ??
+                'Aparece depois de cadastrar o provedor'}
+            </span>
+            {provider?.redirectURI ? (
+              <CopyButton
+                value={provider.redirectURI}
+                subject="a URL de callback"
+              />
+            ) : null}
           </div>
-        )}
+          <p className="text-muted-foreground text-xs">
+            Cadastre esta URL no provedor OIDC como redirect/callback URI.
+          </p>
+        </div>
 
         {provider ? (
-          <div className="space-y-4">
-            <div className="rounded-lg border p-4">
-              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div className="space-y-1">
-                  <p className="font-medium">{provider.providerId}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {provider.issuer}
-                  </p>
-                </div>
+          <>
+            <DetailsList>
+              <DetailsItem label="Provider ID" mono>
+                {provider.providerId}
+              </DetailsItem>
+              <DetailsItem label="Issuer" mono>
+                <span className="break-all">{provider.issuer}</span>
+              </DetailsItem>
+              <DetailsItem label="Client ID" mono>
+                {provider.oidcConfig?.clientIdLastFour
+                  ? `••••${provider.oidcConfig.clientIdLastFour}`
+                  : null}
+              </DetailsItem>
+              <DetailsItem label="Discovery endpoint" mono>
+                <span className="break-all">
+                  {provider.oidcConfig?.discoveryEndpoint ?? 'Não disponível'}
+                </span>
+              </DetailsItem>
+              <DetailsItem label="Scopes" mono>
+                {(provider.oidcConfig?.scopes ?? []).join(', ') ||
+                  'openid, email, profile'}
+              </DetailsItem>
+              <DetailsItem label="Autenticação do token" mono>
+                {provider.oidcConfig?.tokenEndpointAuthentication ??
+                  'client_secret_basic'}
+              </DetailsItem>
+            </DetailsList>
+
+            {!verified ? (
+              <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
+                <SetupSteps
+                  aria-label="Verificação do domínio"
+                  steps={[
+                    {
+                      id: 'registered',
+                      title: 'Provedor cadastrado',
+                      state: 'done',
+                    },
+                    {
+                      id: 'txt',
+                      title: 'Publique o registro TXT no DNS do domínio',
+                      description: verificationRecord
+                        ? 'Prove que o domínio é do laboratório com o registro abaixo.'
+                        : 'Gere um token DNS para ver o registro a publicar.',
+                      state: 'current',
+                    },
+                    {
+                      id: 'verify',
+                      title: 'Verifique o domínio',
+                      description:
+                        'Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível.',
+                      state: 'todo',
+                    },
+                  ]}
+                />
+                {verificationRecord ? (
+                  <DnsRecordList
+                    aria-label="Registro DNS de verificação do SSO"
+                    records={[
+                      {
+                        type: verificationRecord.type,
+                        name: verificationRecord.host,
+                        value: verificationRecord.value,
+                      },
+                    ]}
+                  />
+                ) : null}
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">{provider.domainHost}</Badge>
-                  <Badge variant="secondary">
-                    {provider.oidcConfig?.clientIdLastFour
-                      ? `Client ID ••••${provider.oidcConfig.clientIdLastFour}`
-                      : 'OIDC'}
-                  </Badge>
+                  <Button
+                    type="button"
+                    onClick={() =>
+                      verifyDomainMutation.mutate(provider.providerId)
+                    }
+                    loading={verifyDomainMutation.isPending}
+                    disabled={!canManage}
+                  >
+                    Verificar domínio
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      requestVerificationMutation.mutate(provider.providerId)
+                    }
+                    loading={requestVerificationMutation.isPending}
+                    disabled={!canManage}
+                  >
+                    <HugeiconsIcon icon={RefreshIcon} />
+                    {verificationRecord
+                      ? 'Reemitir token DNS'
+                      : 'Gerar token DNS'}
+                  </Button>
                 </div>
               </div>
+            ) : null}
 
-              <Separator className="my-4" />
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <ReadonlyField
-                  label="Redirect URI"
-                  value={provider.redirectURI}
-                />
-                <ReadonlyField
-                  label="Discovery endpoint"
-                  value={
-                    provider.oidcConfig?.discoveryEndpoint ?? 'Não disponível'
-                  }
-                />
-                <ReadonlyField
-                  label="Scopes"
-                  value={
-                    (provider.oidcConfig?.scopes ?? []).join(', ') ||
-                    'openid, email, profile'
-                  }
-                />
-                <ReadonlyField
-                  label="Token endpoint auth"
-                  value={
-                    provider.oidcConfig?.tokenEndpointAuthentication ??
-                    'client_secret_basic'
-                  }
-                />
-              </div>
+            <div>
+              <Button
+                type="button"
+                variant="destructive-outline"
+                disabled={
+                  !data.access.canDelete || deleteProviderMutation.isPending
+                }
+                onClick={() => setRemoveOpen(true)}
+              >
+                <HugeiconsIcon icon={Delete02Icon} />
+                Remover provedor
+              </Button>
             </div>
-
-            {verificationRecord && !provider.domainVerified && (
-              <DnsRecordCard verificationRecord={verificationRecord} />
-            )}
-
-            {!provider.domainVerified && (
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  onClick={() =>
-                    verifyDomainMutation.mutate(provider.providerId)
-                  }
-                  disabled={!canManage || verifyDomainMutation.isPending}
-                >
-                  Verificar domínio
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() =>
-                    requestVerificationMutation.mutate(provider.providerId)
-                  }
-                  disabled={!canManage || requestVerificationMutation.isPending}
-                >
-                  Reemitir token DNS
-                </Button>
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-3">
-              <AlertDialog>
-                <AlertDialogTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={
-                        !data.access.canDelete ||
-                        deleteProviderMutation.isPending
-                      }
-                    />
-                  }
-                >
-                  Remover provedor
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Remover provedor SSO?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Esta ação remove a configuração OIDC da organização. Novos
-                      logins via SSO serão bloqueados imediatamente.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() =>
-                        deleteProviderMutation.mutate(provider.providerId)
-                      }
-                    >
-                      Remover
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-          </div>
+          </>
         ) : (
           <form
-            className="space-y-6"
+            className="flex flex-col gap-5"
             onSubmit={(event) => {
               event.preventDefault()
               createProviderMutation.mutate()
             }}
           >
-            <FieldGroup className="grid gap-4 md:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="providerId">Provider ID</FieldLabel>
+            <SettingsFormRow>
+              <Field label="Provider ID">
                 <Input
-                  id="providerId"
                   value={providerId}
                   onChange={(event) => setProviderId(event.target.value)}
                   placeholder="laboratorio-oidc"
-                  disabled={!canManage}
+                  className="font-mono"
+                  disabled={!canManage || createProviderMutation.isPending}
                   required
                 />
               </Field>
-              <Field>
-                <FieldLabel htmlFor="domain">Domínio corporativo</FieldLabel>
+              <Field
+                label="Domínio corporativo"
+                description="Pode ser um domínio simples; o sistema normaliza para HTTPS."
+              >
                 <Input
-                  id="domain"
                   value={domain}
                   onChange={(event) => setDomain(event.target.value)}
                   placeholder="laboratorio.com.br"
-                  disabled={!canManage}
+                  className="font-mono"
+                  disabled={!canManage || createProviderMutation.isPending}
                   required
                 />
-                <FieldDescription>
-                  Pode ser informado como domínio simples. O sistema normaliza
-                  para HTTPS.
-                </FieldDescription>
               </Field>
-              <Field>
-                <FieldLabel htmlFor="issuer">Issuer OIDC</FieldLabel>
+            </SettingsFormRow>
+            <SettingsFormRow>
+              <Field label="Issuer OIDC">
                 <Input
-                  id="issuer"
                   value={issuer}
                   onChange={(event) => setIssuer(event.target.value)}
                   placeholder="https://idp.empresa.com/realms/lab"
-                  disabled={!canManage}
+                  className="font-mono"
+                  disabled={!canManage || createProviderMutation.isPending}
                   required
                 />
               </Field>
-              <Field>
-                <FieldLabel htmlFor="clientId">Client ID</FieldLabel>
+              <Field label="Client ID">
                 <Input
-                  id="clientId"
                   value={clientId}
                   onChange={(event) => setClientId(event.target.value)}
-                  disabled={!canManage}
+                  className="font-mono"
+                  disabled={!canManage || createProviderMutation.isPending}
                   required
                 />
               </Field>
-            </FieldGroup>
-
-            <FieldGroup className="grid gap-4">
-              <Field>
-                <FieldLabel htmlFor="clientSecret">Client Secret</FieldLabel>
-                <Input
-                  id="clientSecret"
-                  type="password"
-                  value={clientSecret}
-                  onChange={(event) => setClientSecret(event.target.value)}
-                  disabled={!canManage}
-                  required
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="scopes">Scopes OIDC</FieldLabel>
-                <Textarea
-                  id="scopes"
-                  value={scopes}
-                  onChange={(event) => setScopes(event.target.value)}
-                  disabled={!canManage}
-                  rows={3}
-                />
-                <FieldDescription>
-                  Informe os scopes separados por vírgula. O padrão é{' '}
-                  <code>openid, email, profile</code>.
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-
-            <div className="flex flex-wrap gap-3">
+            </SettingsFormRow>
+            <Field label="Client secret">
+              <Input
+                type="password"
+                autoComplete="off"
+                value={clientSecret}
+                onChange={(event) => setClientSecret(event.target.value)}
+                disabled={!canManage || createProviderMutation.isPending}
+                required
+              />
+            </Field>
+            <Field
+              label="Scopes OIDC"
+              description="Separe os scopes por vírgula. O padrão é openid, email, profile."
+            >
+              <Textarea
+                value={scopes}
+                onChange={(event) => setScopes(event.target.value)}
+                disabled={!canManage || createProviderMutation.isPending}
+                className="font-mono"
+                rows={2}
+              />
+            </Field>
+            <div>
               <Button
                 type="submit"
-                disabled={!canManage || createProviderMutation.isPending}
+                loading={createProviderMutation.isPending}
+                disabled={!canManage}
               >
                 Configurar SSO
               </Button>
             </div>
           </form>
         )}
-      </div>
-    </Panel>
-  )
-}
+      </SettingsSection>
 
-function StatusTile({
-  icon,
-  title,
-  value,
-  description,
-}: {
-  icon: typeof Shield01Icon
-  title: string
-  value: string
-  description: string
-}) {
-  return (
-    <div className="rounded-lg border p-4">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-        <HugeiconsIcon icon={icon} className="h-5 w-5" />
-      </div>
-      <p className="text-sm text-muted-foreground">{title}</p>
-      <p className="mt-1 break-all font-medium">{value}</p>
-      <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-    </div>
-  )
-}
-
-function ReadonlyField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="space-y-1">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="break-all font-mono text-sm">{value}</p>
-    </div>
-  )
-}
-
-function DnsRecordCard({
-  verificationRecord,
-}: {
-  verificationRecord: VerificationRecord
-}) {
-  return (
-    <div className="rounded-lg border border-dashed p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <HugeiconsIcon icon={SmartPhone01Icon} className="h-4 w-4" />
-        <p className="font-medium">Registro DNS para verificação</p>
-      </div>
-      <div className="space-y-3 text-sm">
-        <ReadonlyField label="Tipo" value={verificationRecord.type} />
-        <ReadonlyField label="Host" value={verificationRecord.host} />
-        <ReadonlyField label="Valor" value={verificationRecord.value} />
-      </div>
-    </div>
+      <ConfirmActionDialog
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
+        destructive
+        pending={deleteProviderMutation.isPending}
+        title="Remover o provedor SSO?"
+        description="A configuração OIDC da organização é removida e novos logins por SSO são bloqueados na hora. Os membros continuam entrando com email e código ou passkey. Para voltar ao SSO, será preciso cadastrar o provedor e verificar o domínio de novo."
+        confirmLabel="Remover provedor"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => {
+          if (provider) deleteProviderMutation.mutate(provider.providerId)
+        }}
+      />
+    </>
   )
 }
 
 function AuthenticationSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="h-10 w-56" />
-      <Panel className="space-y-4 p-5 sm:p-6">
-        <Skeleton className="h-5 w-44" />
-        {[1].map((item) => (
-          <div
-            key={item}
-            className="flex items-center justify-between rounded-lg border p-4"
-          >
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-10 w-10 rounded-lg" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3 w-40" />
-              </div>
-            </div>
-            <Skeleton className="h-5 w-20" />
-          </div>
-        ))}
-      </Panel>
-      <SsoSkeleton />
-    </div>
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <div className="flex flex-col gap-4" aria-busy="true">
+        <Skeleton className="h-28 w-full max-w-2xl rounded-xl" />
+        <SsoSkeleton />
+      </div>
+    </SettingsPage>
   )
 }
 
 function SsoSkeleton() {
   return (
-    <Panel className="space-y-4 p-5 sm:p-6">
+    <div className="space-y-3 py-8" aria-busy="true">
       <Skeleton className="h-5 w-40" />
-      <div className="grid gap-4 md:grid-cols-3">
-        {[1, 2, 3].map((item) => (
-          <div key={item} className="rounded-lg border p-4">
-            <Skeleton className="h-10 w-10 rounded-lg" />
-            <Skeleton className="mt-4 h-4 w-24" />
-            <Skeleton className="mt-2 h-4 w-full" />
-            <Skeleton className="mt-2 h-3 w-5/6" />
-          </div>
-        ))}
-      </div>
-      <Skeleton className="h-44 w-full rounded-lg" />
-    </Panel>
+      <Skeleton className="h-24 w-full max-w-2xl rounded-xl" />
+      <Skeleton className="h-44 w-full max-w-2xl rounded-xl" />
+    </div>
   )
 }

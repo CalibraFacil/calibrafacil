@@ -1,56 +1,76 @@
-import { Link } from '@tanstack/react-router'
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { type ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef } from '@tanstack/react-table'
+import { PlusSignIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  ClipboardIcon,
-  MoreHorizontalIcon,
-  PlusSignIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
 
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
-import { Input } from '@calibra-facil/ui/input'
-import { SyncStateBadge } from '@/components/sync-state-badge'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { EmptyState } from '@calibra-facil/ui/empty'
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListSearch,
+  ListToolbar,
+  ListToolbarEnd,
+} from '@calibra-facil/ui/list-frame'
+import { ServiceOrderIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
-import { DataTable } from '@calibra-facil/ui/data-table'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
-import { cn } from '@calibra-facil/ui/utils'
+import { SyncStateBadge } from '@/components/sync-state-badge'
 import { usePathPrewarmIntent } from '@/lib/use-route-prewarm-intent'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   SERVICE_ORDERS_LIST_LIMIT,
+  useServiceOrderStatusCounts,
   useServiceOrdersListData,
 } from '@/features/service-orders/queries'
 import type { ServiceOrderListItem } from '@/features/service-orders/types'
 import { ServiceOrderStatusBadge } from '@/features/service-orders/components/service-order-status-badge'
-import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared'
+import { RecordIconTile } from '@/shared/related-records'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
+import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
+import {
+  SERVICE_ORDER_STATUS,
+  type ServiceOrderStatus,
+} from '@calibra-facil/shared'
 import { formatInstant, formatMoneyBRL } from '@calibra-facil/shared/format'
+
+/** The queues a front desk works through; every other status is in the select. */
+const QUICK_FILTERS = [
+  { value: 'awaiting_tech_evaluation', label: 'Aguardando avaliação' },
+  { value: 'awaiting_quote_approval', label: 'Aguardando aprovação' },
+  { value: 'repair_in_progress', label: 'Em reparo' },
+  { value: 'ready_for_pickup', label: 'Para retirada' },
+] as const satisfies ReadonlyArray<{
+  value: ServiceOrderStatus
+  label: string
+}>
+
+function isQuickFilter(status: ServiceOrderStatus | '') {
+  return QUICK_FILTERS.some((filter) => filter.value === status)
+}
+
 function serviceOrderPath(order: ServiceOrderListItem) {
   // Must match the link the prewarm is for: the public id, the one the detail
   // route is keyed by (the numeric id would warm `by-public-id/<serial>`, a 404).
@@ -60,19 +80,16 @@ function serviceOrderPath(order: ServiceOrderListItem) {
 function ServiceOrderDetailLink({
   order,
   className,
-  linkProps,
   children,
 }: {
   order: ServiceOrderListItem
   className?: string
-  linkProps?: ComponentPropsWithoutRef<'a'>
-  children: ReactNode
+  children: React.ReactNode
 }) {
   const prewarmIntentHandlers = usePathPrewarmIntent(serviceOrderPath(order))
 
   return (
     <Link
-      {...linkProps}
       to="/dashboard/service-orders/$publicId"
       params={{ publicId: order.publicId }}
       className={className}
@@ -84,111 +101,131 @@ function ServiceOrderDetailLink({
   )
 }
 
+/** Urgent, warranty and contract orders say so next to their number. */
+function PriorityBadge({
+  priority,
+}: {
+  priority: ServiceOrderListItem['priority']
+}) {
+  if (priority === 'urgent') {
+    return <Badge variant="warning">Urgente</Badge>
+  }
+  if (priority === 'warranty') {
+    return <Badge variant="info">Garantia</Badge>
+  }
+  if (priority === 'contract') {
+    return <Badge variant="outline">Contrato</Badge>
+  }
+  return null
+}
+
+function orderStatus(order: ServiceOrderListItem): ServiceOrderStatus {
+  return SERVICE_ORDER_STATUS.parse(order.status) ?? 'opened'
+}
+
+function orderValue(order: ServiceOrderListItem) {
+  return order.totalApprovedCents || order.totalQuotedCents
+}
+
 const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
   {
     accessorKey: 'serviceOrderNumber',
     header: 'OS',
     cell: ({ row }) => (
-      <ServiceOrderDetailLink
-        order={row.original}
-        className="font-mono font-medium hover:underline"
-      >
-        {row.original.serviceOrderNumber}
-      </ServiceOrderDetailLink>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <ServiceOrderDetailLink
+          order={row.original}
+          className="font-medium font-mono whitespace-nowrap hover:underline"
+        >
+          {row.original.serviceOrderNumber}
+        </ServiceOrderDetailLink>
+        <PriorityBadge priority={row.original.priority} />
+        <span className="basis-full text-muted-foreground text-xs tabular-nums">
+          {formatInstant(row.original.openedAt, 'date')}
+        </span>
+      </div>
     ),
   },
   {
     accessorKey: 'customerName',
     header: 'Cliente',
-    cell: ({ row }) => row.original.customerName || '-',
+    cell: ({ row }) => (
+      <div className="flex min-w-0 flex-col">
+        <span className="max-w-56 truncate font-medium">
+          {row.original.customerName || '—'}
+        </span>
+        {row.original.unitName ? (
+          <span className="truncate text-muted-foreground text-xs">
+            {row.original.unitName}
+          </span>
+        ) : null}
+      </div>
+    ),
   },
   {
     accessorKey: 'assetName',
     header: 'Instrumento',
     cell: ({ row }) => (
-      <div>
-        <span className="font-medium">{row.original.assetName}</span>
-        {row.original.assetSerialNumber && (
-          <span className="block text-xs text-muted-foreground">
-            Série: {row.original.assetSerialNumber}
+      <div className="flex min-w-0 flex-col">
+        <span className="max-w-52 truncate">{row.original.assetName}</span>
+        {row.original.assetSerialNumber ? (
+          <span className="font-mono text-muted-foreground text-xs">
+            {row.original.assetSerialNumber}
           </span>
-        )}
+        ) : null}
       </div>
     ),
   },
   {
     accessorKey: 'responsibleTechnicianName',
     header: 'Técnico',
-    cell: ({ row }) =>
-      row.original.responsibleTechnicianName || (
-        <span className="text-muted-foreground italic">Não atribuído</span>
-      ),
-  },
-  {
-    accessorKey: 'openedAt',
-    header: 'Entrada',
-    cell: ({ row }) => formatInstant(row.original.openedAt, 'date'),
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap">
+        {row.original.responsibleTechnicianName || (
+          <span className="text-muted-foreground">Sem técnico</span>
+        )}
+      </span>
+    ),
   },
   {
     accessorKey: 'totalQuotedCents',
-    header: 'Valor',
-    cell: ({ row }) =>
-      formatMoneyBRL(
-        row.original.totalApprovedCents || row.original.totalQuotedCents,
-      ),
-  },
-  {
-    accessorKey: 'unitName',
-    header: 'Unidade',
-    cell: ({ row }) => row.original.unitName || '-',
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
+    header: () => <span className="block text-end">Valor</span>,
     cell: ({ row }) => {
-      const status = SERVICE_ORDER_STATUS.parse(row.original.status) ?? 'opened'
+      const value = orderValue(row.original)
       return (
-        <div className="flex flex-wrap items-center gap-2">
-          <ServiceOrderStatusBadge status={status} />
-          <SyncStateBadge syncState={row.original.syncState} />
-        </div>
+        <span className="block text-end whitespace-nowrap tabular-nums">
+          {value > 0 ? (
+            formatMoneyBRL(value)
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+        </span>
       )
     },
   },
   {
-    id: 'actions',
+    accessorKey: 'status',
+    header: 'Status',
     cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="ghost" size="icon" aria-label="Mais ações" />
-          }
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            render={(props) => (
-              <ServiceOrderDetailLink
-                order={row.original}
-                linkProps={props}
-                className={cn(props.className, 'w-full flex items-center')}
-              >
-                <HugeiconsIcon icon={ViewIcon} className="mr-2 h-4 w-4" />
-                Ver detalhes
-              </ServiceOrderDetailLink>
-            )}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ServiceOrderStatusBadge
+          status={orderStatus(row.original)}
+          className="whitespace-nowrap"
+        />
+        <SyncStateBadge syncState={row.original.syncState} />
+      </div>
     ),
   },
 ]
 
 export function ServiceOrdersPage() {
+  const navigate = useNavigate()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
+  const [urlPage, setPage] = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1),
+  )
   const [search, setSearch] = useQueryState(
     'query',
     parseAsString.withDefault(''),
@@ -197,131 +234,296 @@ export function ServiceOrdersPage() {
     'status',
     parseAsStringLiteral([...SERVICE_ORDER_STATUS.states, '']).withDefault(''),
   )
+  // The box follows the keys; the list and the tab counts follow the committed
+  // (URL) value, which trails the last key by the debounce.
+  const searchBox = useDebouncedSearch({
+    committed: search,
+    onCommit: (value) => {
+      void setSearch(value)
+      void setPage(1)
+    },
+  })
+  const committedSearch = search.trim()
+  const enabled = Boolean(activeOrganizationId) && !isContextSwitching
 
-  const { data, isLoading, error } = useServiceOrdersListData({
+  const { data, isPlaceholderData, error, refetch } = useServiceOrdersListData({
     activeOrganizationId,
-    enabled: Boolean(activeOrganizationId) && !isContextSwitching,
-    page,
+    enabled,
+    page: urlPage,
     limit: SERVICE_ORDERS_LIST_LIMIT,
-    search,
+    search: committedSearch,
     statusFilter,
   })
 
-  const handleSearch = (event: React.FormEvent) => {
-    event.preventDefault()
-    setPage(1)
+  // A status picked from the select that has no quick tab gets one of its own,
+  // so exactly one tab is always pressed.
+  const extraStatus =
+    statusFilter && !isQuickFilter(statusFilter) ? statusFilter : null
+  const counts = useServiceOrderStatusCounts({
+    activeOrganizationId,
+    enabled,
+    search: committedSearch,
+    statuses: [
+      '',
+      ...QUICK_FILTERS.map((filter) => filter.value),
+      ...(extraStatus ? [extraStatus] : []),
+    ],
+  })
+  // The header states facts about the laboratory's orders, not about the
+  // search: its numbers ignore the box.
+  const headerCounts = useServiceOrderStatusCounts({
+    activeOrganizationId,
+    enabled,
+    search: '',
+    statuses: ['', 'awaiting_quote_approval'],
+  })
+
+  const filtered = Boolean(committedSearch || statusFilter)
+  const rows = data?.data ?? []
+  const clamped = useClampedPage({
+    page: urlPage,
+    pageSize: SERVICE_ORDERS_LIST_LIMIT,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: setPage,
+  })
+  const { page, urlSync } = clamped
+  const isLoading = !enabled || clamped.isLoading
+  const total = headerCounts.get('')
+  const awaitingApproval = headerCounts.get('awaiting_quote_approval')
+  const clearFilters = () => {
+    searchBox.reset()
+    void setSearch('')
+    void setStatusFilter('')
+    void setPage(1)
   }
+  const openOrder = (order: ServiceOrderListItem) =>
+    navigate({
+      to: '/dashboard/service-orders/$publicId',
+      params: { publicId: order.publicId },
+    })
+
+  const header = (
+    <PageHeader
+      title="Ordens de serviço"
+      media={<RecordIconTile kind="service-order" />}
+      description={
+        total === undefined
+          ? 'Recebimento, avaliação, orçamento, execução e entrega de instrumentos.'
+          : undefined
+      }
+      meta={
+        total === undefined
+          ? undefined
+          : [
+              { label: `${total} ${total === 1 ? 'ordem' : 'ordens'}` },
+              ...(awaitingApproval
+                ? [
+                    {
+                      label: `${awaitingApproval} aguardando aprovação do orçamento`,
+                      tone: 'warning' as const,
+                    },
+                  ]
+                : []),
+            ]
+      }
+      primaryAction={
+        <Button render={<Link to="/dashboard/service-orders/new" />}>
+          <HugeiconsIcon icon={PlusSignIcon} />
+          Nova OS
+        </Button>
+      }
+    />
+  )
 
   if (error) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar ordens de serviço: {error.message}
-        </p>
-      </Panel>
+      <PageContainer>
+        {header}
+        <Alert variant="error">
+          <AlertTitle>
+            Não foi possível carregar as ordens de serviço
+          </AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Ordens de serviço
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Recebimento, avaliação, orçamento, execução e entrega de
-            instrumentos.
-          </p>
-        </div>
-        <Button
-          render={<Link to="/dashboard/service-orders/new" />}
-          className={`${ACTION_BUTTON_CLASS} shrink-0`}
-        >
-          <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-          Nova OS
-        </Button>
-      </div>
+  const empty = !isLoading && rows.length === 0
 
-      <Panel className="p-4 sm:p-5">
-        <form onSubmit={handleSearch} className="mb-6 flex gap-4">
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar por OS, cliente, instrumento ou série"
-            className="max-w-xs"
+  return (
+    <PageContainer width="wide">
+      {header}
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListSearch
+            value={searchBox.value}
+            onValueChange={searchBox.onChange}
+            placeholder="Buscar OS, cliente ou série…"
+            aria-label="Buscar por número da OS, cliente, instrumento ou série"
+            className="sm:w-60"
           />
-          <Select
+          <ListFilterTabs
             value={statusFilter}
             onValueChange={(value) => {
-              setStatusFilter(SERVICE_ORDER_STATUS.parse(value) ?? '')
-              setPage(1)
+              void setStatusFilter(value)
+              void setPage(1)
             }}
-          >
-            <SelectTrigger aria-label="Filtrar por status" className="w-56">
-              <span>
-                {statusFilter
-                  ? SERVICE_ORDER_STATUS.label(statusFilter)
-                  : 'Todos'}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">Todos</SelectItem>
-              {SERVICE_ORDER_STATUS.options.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button type="submit" variant="secondary">
-            Buscar
-          </Button>
-        </form>
-
-        {!isLoading && data?.data.length === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <HugeiconsIcon icon={ClipboardIcon} />
-              </EmptyMedia>
-              <EmptyTitle>Nenhuma ordem de serviço encontrada</EmptyTitle>
-              <EmptyDescription>
-                {search || statusFilter
-                  ? 'Nenhuma OS encontrada para os filtros aplicados.'
-                  : 'As ordens de serviço abertas no recebimento aparecerão aqui.'}
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              {search || statusFilter ? (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setSearch('')
-                    setStatusFilter('')
-                    setPage(1)
-                  }}
-                >
-                  Limpar filtros
-                </Button>
-              ) : (
-                <Button render={<Link to="/dashboard/service-orders/new" />}>
-                  <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-                  Nova OS
-                </Button>
-              )}
-            </EmptyContent>
-          </Empty>
-        ) : (
-          <DataTable
-            columns={serviceOrderColumns}
-            data={data?.data ?? []}
-            isLoading={isLoading}
-            pagination={data?.pagination}
-            onPageChange={setPage}
+            items={[
+              { value: '', label: 'Todas', count: counts.get('') },
+              ...QUICK_FILTERS.map((filter) => ({
+                value: filter.value,
+                label: filter.label,
+                count: counts.get(filter.value),
+              })),
+              ...(extraStatus
+                ? [
+                    {
+                      value: extraStatus,
+                      label: SERVICE_ORDER_STATUS.label(extraStatus),
+                      count: counts.get(extraStatus),
+                    },
+                  ]
+                : []),
+            ]}
           />
+          <ListToolbarEnd>
+            <Select
+              value={statusFilter}
+              onValueChange={(value) => {
+                void setStatusFilter(SERVICE_ORDER_STATUS.parse(value) ?? '')
+                void setPage(1)
+              }}
+            >
+              <SelectTrigger
+                aria-label="Filtrar por qualquer status"
+                size="sm"
+                className="w-36"
+              >
+                <span className="truncate">
+                  {statusFilter
+                    ? SERVICE_ORDER_STATUS.label(statusFilter)
+                    : 'Mais status'}
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Todos os status</SelectItem>
+                {SERVICE_ORDER_STATUS.options.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </ListToolbarEnd>
+        </ListToolbar>
+
+        {empty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={ServiceOrderIcon}
+                title="Nenhum resultado"
+                description="Nenhuma OS combina com a busca e o filtro aplicados."
+                actions={
+                  <Button variant="outline" onClick={clearFilters}>
+                    Limpar filtros
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={ServiceOrderIcon}
+                title="Nenhuma ordem de serviço ainda"
+                description="Abra uma OS no recebimento do instrumento para acompanhar avaliação, orçamento, execução e entrega."
+                actions={
+                  <Button render={<Link to="/dashboard/service-orders/new" />}>
+                    <HugeiconsIcon icon={PlusSignIcon} />
+                    Nova OS
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                columns={serviceOrderColumns}
+                data={rows}
+                isLoading={isLoading}
+                pagination={data?.pagination}
+                onPageChange={setPage}
+                onRowClick={openOrder}
+                itemName="ordens de serviço"
+              />
+            </div>
+            <div className="md:hidden">
+              {isLoading ? (
+                <StackedRowsSkeleton />
+              ) : (
+                <StackedRows label="Ordens de serviço">
+                  {rows.map((order) => {
+                    const value = orderValue(order)
+                    return (
+                      <StackedRow
+                        key={order.id}
+                        link={(props) => (
+                          <ServiceOrderDetailLink order={order} {...props} />
+                        )}
+                        icon={ServiceOrderIcon}
+                        title={
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="whitespace-nowrap font-mono">
+                              {order.serviceOrderNumber}
+                            </span>
+                            <PriorityBadge priority={order.priority} />
+                          </span>
+                        }
+                        subtitle={order.customerName}
+                        facts={[
+                          // The status label can be long ("Aguardando aprovação
+                          // do orçamento"): it gets a line of its own instead
+                          // of competing with the number for the title row.
+                          <ServiceOrderStatusBadge
+                            key="status"
+                            status={orderStatus(order)}
+                          />,
+                          order.assetName,
+                          formatInstant(order.openedAt, 'date'),
+                          value > 0 ? formatMoneyBRL(value) : null,
+                        ]}
+                      />
+                    )
+                  })}
+                </StackedRows>
+              )}
+              {data ? (
+                <ListFooter>
+                  <ListPagination
+                    page={page}
+                    pageSize={SERVICE_ORDERS_LIST_LIMIT}
+                    total={data.pagination.total}
+                    onPageChange={setPage}
+                    itemLabel="ordens de serviço"
+                    label="Paginação de ordens de serviço"
+                  />
+                </ListFooter>
+              ) : null}
+            </div>
+          </>
         )}
-      </Panel>
-    </div>
+      </ListFrame>
+      {urlSync}
+    </PageContainer>
   )
 }

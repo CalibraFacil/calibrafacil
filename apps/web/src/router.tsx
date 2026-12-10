@@ -4,7 +4,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { routeTree } from './routeTree.gen'
 import { isDesktopRuntime } from './runtime/desktop'
 import { routeBoundaryOptions } from './app/router/route-boundaries'

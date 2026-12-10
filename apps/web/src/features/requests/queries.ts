@@ -1,4 +1,9 @@
-import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useQueries,
+  useQuery,
+  type QueryClient,
+} from '@tanstack/react-query'
 
 import { calibraApi } from '@/utils/api'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
@@ -59,6 +64,67 @@ export function calibrationRequestsListQueryOptions(
       requestKeys.listScope(input.organizationId),
     ),
   })
+}
+
+/**
+ * The row total of one status filter (or of none), read off the list endpoint
+ * with a page of one: the status tabs show their counts without an endpoint of
+ * their own. Follows the search, so a tab never promises more rows than it opens.
+ */
+export function calibrationRequestCountQueryOptions(
+  organizationId: string,
+  search: string,
+  statusFilter: CalibrationRequestStatus | '',
+) {
+  return queryOptions({
+    queryKey: requestKeys.count(organizationId, search, statusFilter),
+    queryFn: async () => {
+      const result = await calibraApi.calibrationRequests.list({
+        query: {
+          page: 1,
+          limit: 1,
+          query: search || undefined,
+          status: statusFilter || undefined,
+        },
+      })
+      return result.pagination.total
+    },
+    staleTime: 30_000,
+    // A new search keeps the last number on screen until the fresh one lands,
+    // so the tabs do not blink.
+    placeholderData: keepPreviousDataInScope(
+      requestKeys.listScope(organizationId),
+    ),
+  })
+}
+
+/** Totals per status plus `all`, for the filter tabs. `undefined` while loading. */
+export function useCalibrationRequestStatusCounts({
+  activeOrganizationId,
+  enabled,
+  search,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  search: string
+}) {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const filters: Array<CalibrationRequestStatus | ''> = [
+    '',
+    ...CALIBRATION_REQUEST_STATUS.states,
+  ]
+  const results = useQueries({
+    queries: filters.map((filter) => ({
+      ...calibrationRequestCountQueryOptions(organizationId, search, filter),
+      enabled: Boolean(activeOrganizationId) && enabled,
+    })),
+  })
+  const counts: Partial<Record<CalibrationRequestStatus | 'all', number>> = {}
+  filters.forEach((filter, index) => {
+    const total = results[index]?.data
+    if (total !== undefined) counts[filter || 'all'] = total
+  })
+  return counts
 }
 
 export function calibrationRequestDetailQueryOptions(

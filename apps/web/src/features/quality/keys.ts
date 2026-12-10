@@ -14,6 +14,8 @@ export type CapaListKeyInput = {
   statusFilter: string
   severityFilter: string
   categoryFilter: string
+  /** Only open CAPAs past their target date (the API's `overdue` flag). */
+  overdueFilter?: boolean
 }
 
 export const nonConformanceKeys = {
@@ -56,6 +58,7 @@ export const capaKeys = {
       input.statusFilter,
       input.severityFilter,
       input.categoryFilter,
+      Boolean(input.overdueFilter),
     ] as const,
   listScope: (organizationId: string) => ['capas', organizationId] as const,
   summary: (organizationId: string) =>

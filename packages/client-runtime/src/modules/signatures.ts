@@ -13,6 +13,7 @@ import {
   type EndpointTransport,
 } from "../transport/endpoint-client";
 import { appendNamedBlob } from "../transport/form-data";
+import { networkSafeFetch } from "../transport/errors";
 import { readJsonResponse } from "../transport/response";
 
 /**
@@ -46,7 +47,7 @@ export function createSignaturesApi(
       const formData = new FormData();
       appendNamedBlob(formData, "signature", file, input?.fileName);
 
-      const response = await (options.fetch ?? fetch)(
+      const response = await networkSafeFetch(options.fetch ?? fetch)(
         new URL("/api/signatures/my-signature", options.baseUrl),
         {
           method: "POST",

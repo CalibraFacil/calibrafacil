@@ -1,12 +1,9 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useMemo, useState } from 'react'
-import { toast } from 'sonner'
+import { useMemo, useState } from 'react'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  FloppyDiskIcon,
-  InformationCircleIcon,
-} from '@hugeicons/core-free-icons'
+import { InformationCircleIcon } from '@hugeicons/core-free-icons'
 import type { CreateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -19,17 +16,25 @@ import {
   type ServiceFormData,
   type ServiceFormField,
 } from '@/features/services/forms'
-import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@calibra-facil/ui/input-group'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Switch } from '@calibra-facil/ui/switch'
-import { Spinner } from '@calibra-facil/ui/spinner'
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from '@calibra-facil/ui/field'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormRow, FormSection } from '@calibra-facil/ui/form-section'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   Combobox,
   ComboboxContent,
@@ -38,8 +43,6 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@calibra-facil/ui/combobox'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
 import { serviceKeys } from '@/features/services/keys'
 
 const initialFormData: ServiceFormData = {
@@ -142,18 +145,17 @@ export function NewServicePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Novo serviço
-        </h1>
-        <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-          Cadastre um item do catálogo, vincule a um método publicado e defina
-          as condições usadas em ordens de serviço.
-        </p>
-      </div>
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Catálogo de serviços',
+          render: <Link to="/dashboard/services" />,
+        }}
+        title="Novo serviço"
+        description="Cadastre um item do catálogo, vincule a um método publicado e defina as condições usadas em ordens de serviço."
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="flex flex-col">
         <ServiceFormFields
           formData={formData}
           errors={errors}
@@ -169,46 +171,14 @@ export function NewServicePage() {
           updateMethodId={updateMethodId}
         />
 
-        <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-1">
-          <div className="flex flex-col gap-3 rounded-2xl bg-card/95 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_16px_40px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-            <p className="px-1 text-pretty text-xs text-muted-foreground">
-              Serviços ativos ficam disponíveis para orçamentos e ordens.
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: '/dashboard/services' })}
-                disabled={isSaving}
-                className={ACTION_BUTTON_CLASS}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSaving}
-                className={cn(ACTION_BUTTON_CLASS, 'min-w-36')}
-              >
-                {isSaving ? (
-                  <>
-                    <Spinner className="mr-2 size-4" />
-                    Salvando…
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon
-                      icon={FloppyDiskIcon}
-                      className="mr-2 size-4"
-                    />
-                    Criar serviço
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <FormActions
+          onCancel={() => navigate({ to: '/dashboard/services' })}
+          submitLabel="Criar serviço"
+          pending={isSaving}
+          status="Serviços ativos ficam disponíveis para orçamentos e ordens."
+        />
       </form>
-    </div>
+    </PageContainer>
   )
 }
 
@@ -247,44 +217,41 @@ export function ServiceFormFields({
   updateMethodId: (methodId: number | null) => void
 }) {
   return (
-    <Panel className="divide-y divide-foreground/10">
-      <FormBlock title="Identificação">
-        <div className="space-y-5">
-          <Field>
-            <FieldLabel htmlFor="name">Nome do serviço *</FieldLabel>
-            <Input
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={(e) => updateField('name', e.target.value)}
-              placeholder="Ex.: Calibração de Balança Digital 0-220g"
-              disabled={disabled}
-              autoComplete="off"
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'name-error' : undefined}
-            />
-            {errors.name && (
-              <FieldError id="name-error">{errors.name}</FieldError>
-            )}
-          </Field>
+    <>
+      <FormSection
+        title="Identificação"
+        description="Como o serviço aparece no catálogo, nos orçamentos e nas ordens de serviço."
+        disabled={disabled}
+      >
+        <Field label="Nome do serviço *" error={errors.name}>
+          <Input
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={(e) => updateField('name', e.target.value)}
+            placeholder="Ex.: Calibração de balança digital 0-220 g"
+            autoComplete="off"
+          />
+        </Field>
 
-          <Field>
-            <FieldLabel htmlFor="description">Descrição</FieldLabel>
-            <Textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={(e) => updateField('description', e.target.value)}
-              placeholder="Escopo, observações comerciais ou condições técnicas…"
-              rows={3}
-              disabled={disabled}
-            />
-          </Field>
-        </div>
-      </FormBlock>
+        <Field label="Descrição">
+          <Textarea
+            id="description"
+            name="description"
+            value={formData.description}
+            onChange={(e) => updateField('description', e.target.value)}
+            placeholder="Escopo, observações comerciais ou condições técnicas…"
+            rows={3}
+          />
+        </Field>
+      </FormSection>
 
-      <FormBlock title="Método e instrumento">
-        <div className="grid gap-4 md:grid-cols-2">
+      <FormSection
+        title="Método e instrumento"
+        description="O método publicado define o cálculo e o certificado; o tipo de instrumento filtra o serviço ao abrir uma ordem."
+        disabled={disabled}
+      >
+        <FormRow>
           <Field>
             <FieldLabel htmlFor="method">Método de calibração</FieldLabel>
             <Combobox
@@ -373,7 +340,7 @@ export function ServiceFormFields({
               </ComboboxContent>
             </Combobox>
             {isAssetTypeLocked ? (
-              <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <HugeiconsIcon
                   icon={InformationCircleIcon}
                   className="size-3"
@@ -386,18 +353,22 @@ export function ServiceFormFields({
               </FieldDescription>
             )}
           </Field>
-        </div>
-      </FormBlock>
+        </FormRow>
+      </FormSection>
 
-      <FormBlock title="Condições comerciais">
-        <div className="grid gap-4 md:grid-cols-2">
+      <FormSection
+        title="Condições comerciais"
+        description="Valores de referência usados ao montar orçamentos e ordens de serviço."
+        disabled={disabled}
+      >
+        <FormRow>
           <Field>
             <FieldLabel htmlFor="price">Preço</FieldLabel>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                R$
-              </span>
-              <Input
+            <InputGroup>
+              <InputGroupAddon>
+                <InputGroupText>R$</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput
                 id="price"
                 name="price"
                 type="text"
@@ -405,14 +376,13 @@ export function ServiceFormFields({
                 value={formData.price}
                 onChange={(e) => updateField('price', e.target.value)}
                 placeholder="150,00"
-                className="pl-10 font-mono tabular-nums"
-                disabled={disabled}
-                aria-invalid={Boolean(errors.price)}
+                className="tabular-nums"
+                aria-invalid={errors.price ? true : undefined}
                 aria-describedby={
                   errors.price ? 'price-error' : 'price-description'
                 }
               />
-            </div>
+            </InputGroup>
             <FieldDescription id="price-description">
               Em branco = "Sob consulta".
             </FieldDescription>
@@ -423,8 +393,8 @@ export function ServiceFormFields({
 
           <Field>
             <FieldLabel htmlFor="tat">Prazo</FieldLabel>
-            <div className="relative">
-              <Input
+            <InputGroup>
+              <InputGroupInput
                 id="tat"
                 name="tat"
                 type="number"
@@ -432,57 +402,43 @@ export function ServiceFormFields({
                 value={formData.tat}
                 onChange={(e) => updateField('tat', e.target.value)}
                 placeholder="5"
-                className="pr-14 font-mono tabular-nums"
-                disabled={disabled}
-                aria-invalid={Boolean(errors.tat)}
+                className="tabular-nums"
+                aria-invalid={errors.tat ? true : undefined}
                 aria-describedby={errors.tat ? 'tat-error' : 'tat-description'}
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                dias
-              </span>
-            </div>
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>dias</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
             <FieldDescription id="tat-description">
               Tempo de execução estimado.
             </FieldDescription>
             {errors.tat && <FieldError id="tat-error">{errors.tat}</FieldError>}
           </Field>
-        </div>
-      </FormBlock>
+        </FormRow>
+      </FormSection>
 
-      <FormBlock title="Disponibilidade">
-        <div className="flex items-center justify-between gap-4 rounded-xl bg-muted/40 p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
+      <FormSection
+        title="Disponibilidade"
+        description="Controla se o serviço pode ser escolhido em novos orçamentos e ordens."
+        disabled={disabled}
+      >
+        <div className="flex items-center justify-between gap-4 rounded-lg border p-3.5">
           <div className="min-w-0 space-y-0.5">
             <FieldLabel htmlFor="isActive" className="text-sm">
               Serviço ativo
             </FieldLabel>
             <p className="text-xs text-muted-foreground">
-              Serviços inativos ficam ocultos para clientes.
+              Serviços inativos ficam fora do catálogo para novos itens.
             </p>
           </div>
           <Switch
             id="isActive"
             checked={formData.isActive}
             onCheckedChange={(checked) => updateField('isActive', checked)}
-            disabled={disabled}
           />
         </div>
-      </FormBlock>
-    </Panel>
-  )
-}
-
-/** A hairline-divided section inside the single service form card. */
-function FormBlock({
-  title,
-  children,
-}: {
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <section className="p-4 sm:p-5">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <div className="mt-4">{children}</div>
-    </section>
+      </FormSection>
+    </>
   )
 }

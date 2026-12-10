@@ -1,21 +1,18 @@
 import type { CashForecastEnvelope } from '@calibra-facil/contracts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { AlertCircleIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Link } from '@tanstack/react-router'
+import { formatNumber } from '@calibra-facil/shared/format'
 
 import { calibraApi } from '@/utils/api'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import {
-  BlueprintField,
-  BlueprintGrid,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
+  AnalyticsError,
+  AnalyticsPageShell,
+  AnalyticsSkeleton,
+} from '@/features/finance/components/analytics-shell'
+import { Panel } from '@calibra-facil/ui/instrument-panel'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { financeKeys } from '@/features/finance/keys'
 
 type Bucket =
@@ -48,90 +45,167 @@ function cashForecastQueryOptions() {
   })
 }
 
-export function CashForecastPage() {
-  const { data, isLoading, error } = useQuery(cashForecastQueryOptions())
+function installments(count: number) {
+  return `${formatNumber(count)} ${count === 1 ? 'parcela' : 'parcelas'}`
+}
 
-  if (isLoading) {
-    return (
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {BUCKET_ORDER.map((bucket) => (
-          <Skeleton key={bucket} className="h-24 w-full rounded-xl" />
-        ))}
-      </div>
-    )
-  }
+export function CashForecastContent() {
+  const { data, isPending, error, refetch, isFetching } = useQuery(
+    cashForecastQueryOptions(),
+  )
+
+  if (isPending) return <AnalyticsSkeleton />
 
   if (error || !data) {
     return (
-      <Panel className="flex items-center gap-3 p-5 text-sm text-destructive">
-        <HugeiconsIcon icon={AlertCircleIcon} className="size-5" />
-        Não foi possível carregar a previsão.
-      </Panel>
+      <AnalyticsError
+        title="Não foi possível carregar a previsão."
+        message={error?.message}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
+      />
     )
   }
 
-  return (
-    <StaggerGroup className="space-y-6">
-      {data.totals.overdueCents > 0 ? (
-        <StaggerItem>
-          <div data-testid="cash-forecast-overdue">
-            <SignalTile
-              icon={AlertCircleIcon}
-              tone="critical"
-              label="Vencidos"
-              value={formatFinanceMoney(data.totals.overdueCents)}
-              hint={`${data.buckets.OVERDUE.confirmedCount} parcelas`}
-            />
-          </div>
-        </StaggerItem>
-      ) : null}
+  const scale = Math.max(
+    1,
+    ...BUCKET_ORDER.map(
+      (bucket) =>
+        data.buckets[bucket].confirmedCents +
+        data.buckets[bucket].projectedCents,
+    ),
+  )
+  const hasOverdue = data.totals.overdueCents > 0
+  // `totals.confirmedCents` also counts the overdue bucket, which is not "in 90
+  // days" and which the bars leave out: the tile sums the same buckets as the bars.
+  const confirmed90Cents = BUCKET_ORDER.reduce(
+    (sum, bucket) => sum + data.buckets[bucket].confirmedCents,
+    0,
+  )
+  const projected90Cents = BUCKET_ORDER.reduce(
+    (sum, bucket) => sum + data.buckets[bucket].projectedCents,
+    0,
+  )
 
-      <StaggerItem>
+  return (
+    <div className="flex flex-col gap-6">
+      <StatStrip columns={hasOverdue ? 3 : 2} aria-label="Totais da previsão">
+        <SignalTile
+          label="Confirmado em 90 dias"
+          tone={confirmed90Cents > 0 ? 'info' : 'neutral'}
+          value={formatFinanceMoney(confirmed90Cents)}
+          data-testid="cash-forecast-confirmed"
+          hint="parcelas em aberto a vencer"
+        />
+        <SignalTile
+          label="Projetado"
+          value={formatFinanceMoney(projected90Cents)}
+          hint="contratos recorrentes ativos"
+        />
+        {hasOverdue ? (
+          <SignalTile
+            data-testid="cash-forecast-overdue"
+            label="Vencido"
+            tone="critical"
+            value={formatFinanceMoney(data.totals.overdueCents)}
+            hint={installments(data.buckets.OVERDUE.confirmedCount)}
+            render={
+              <Link
+                to="/dashboard/finance/receivables"
+                search={{ tab: 'recebimentos', parcela: 'OVERDUE' }}
+              />
+            }
+          />
+        ) : null}
+      </StatStrip>
+
+      <Panel className="flex flex-col gap-5 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-col gap-0.5">
+            <h2 className="font-semibold text-sm">Entradas por período</h2>
+            <p className="text-muted-foreground text-xs">
+              Parcelas em aberto e projeção, pela data de vencimento.
+            </p>
+          </div>
+          <div
+            className="flex items-center gap-4 text-muted-foreground text-xs"
+            aria-hidden
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-sm bg-primary" />
+              Confirmado
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-sm bg-[repeating-linear-gradient(135deg,var(--primary)_0_2px,transparent_2px_5px)] ring-1 ring-primary/60" />
+              Projetado
+            </span>
+          </div>
+        </div>
         <div
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="flex flex-col gap-4"
           data-testid="cash-forecast-buckets"
         >
           {BUCKET_ORDER.map((bucket) => {
             const summary = data.buckets[bucket]
+            const confirmedWidth = (summary.confirmedCents / scale) * 100
+            const projectedWidth = (summary.projectedCents / scale) * 100
             return (
               <div
                 key={bucket}
                 data-testid={`bucket-${bucket}`}
                 data-bucket={bucket}
+                className="grid gap-1.5 sm:grid-cols-[9.5rem_minmax(0,1fr)_9rem] sm:items-center sm:gap-4"
               >
-                <SignalTile
-                  tone={summary.confirmedCents > 0 ? 'info' : 'neutral'}
-                  label={BUCKET_LABEL[bucket]}
-                  value={formatFinanceMoney(summary.confirmedCents)}
-                  hint={`${summary.confirmedCount} parcelas`}
-                />
-                {summary.projectedCents > 0 ? (
-                  <p className="mt-1 px-1 text-xs tabular-nums text-muted-foreground">
-                    + {formatFinanceMoney(summary.projectedCents)} projetado
-                  </p>
-                ) : null}
+                <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-0">
+                  <span className="font-medium text-sm">
+                    {BUCKET_LABEL[bucket]}
+                  </span>
+                  <span className="text-muted-foreground text-xs">
+                    {installments(summary.confirmedCount)}
+                  </span>
+                </div>
+                <div
+                  className="flex h-2.5 overflow-hidden rounded-full bg-muted"
+                  role="img"
+                  aria-label={`${BUCKET_LABEL[bucket]}: ${formatFinanceMoney(summary.confirmedCents)} confirmado, ${formatFinanceMoney(summary.projectedCents)} projetado`}
+                >
+                  <div
+                    className="h-full bg-primary"
+                    style={{ width: `${confirmedWidth}%` }}
+                  />
+                  <div
+                    className="h-full bg-[repeating-linear-gradient(135deg,var(--primary)_0_2px,transparent_2px_5px)]"
+                    style={{ width: `${projectedWidth}%` }}
+                  />
+                </div>
+                <div className="flex flex-col sm:items-end">
+                  <Money
+                    cents={summary.confirmedCents}
+                    muted={summary.confirmedCents === 0}
+                    className="font-medium text-sm"
+                  />
+                  {summary.projectedCents > 0 ? (
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      + {formatFinanceMoney(summary.projectedCents)} projetado
+                    </span>
+                  ) : null}
+                </div>
               </div>
             )
           })}
         </div>
-      </StaggerItem>
+      </Panel>
+    </div>
+  )
+}
 
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title="Totais em 90 dias"
-            description="Parcelas confirmadas em aberto + projeção dos contratos recorrentes ativos."
-          />
-          <BlueprintGrid className="mt-4 grid-cols-1 sm:grid-cols-2">
-            <BlueprintField label="Confirmado (parcelas)" mono>
-              <Money cents={data.totals.confirmedCents} />
-            </BlueprintField>
-            <BlueprintField label="Projetado (recorrências)" mono>
-              <Money cents={data.totals.projectedCents} tone="info" />
-            </BlueprintField>
-          </BlueprintGrid>
-        </Panel>
-      </StaggerItem>
-    </StaggerGroup>
+export function CashForecastPage() {
+  return (
+    <AnalyticsPageShell
+      title="Previsão de caixa"
+      description="Quanto deve entrar nos próximos 90 dias, por período de vencimento."
+    >
+      <CashForecastContent />
+    </AnalyticsPageShell>
   )
 }

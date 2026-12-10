@@ -1,7 +1,7 @@
 import { isDesktopRuntime } from '@calibra-facil/client-runtime'
 import type { PrinterProfile } from '@calibra-facil/schemas'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { Button } from '@calibra-facil/ui/button'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'

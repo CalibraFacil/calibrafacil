@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 
 import { buildMaterialsListResponse } from '@calibra-facil/contracts/fixtures'
@@ -7,6 +8,7 @@ import {
   fetchServiceOrderMaterials,
   newServiceOrderAssetsQueryOptions,
   newServiceOrderCustomersQueryOptions,
+  serviceOrderCountQueryOptions,
   serviceOrderDetailQueryOptions,
   serviceOrderFinancialStatusQueryOptions,
   serviceOrderMaterialsQueryOptions,
@@ -16,11 +18,22 @@ import {
 
 vi.mock('@/utils/api', () => ({
   calibraApi: {
+    serviceOrders: {
+      list: vi.fn(),
+    },
     materials: {
       list: vi.fn(),
     },
   },
 }))
+
+function previousCountQuery(org: string) {
+  return new QueryClient()
+    .getQueryCache()
+    .build<number, Error, number, readonly unknown[]>(new QueryClient(), {
+      queryKey: ['service-orders', org, 'count', 'ba', ''],
+    })
+}
 
 describe('service orders feature queries', () => {
   it('keys service order lists by organization and filters', () => {
@@ -39,6 +52,48 @@ describe('service orders feature queries', () => {
       'OS-42',
       'awaiting_quote_approval',
     ])
+  })
+
+  describe('status tab counts', () => {
+    it('key on the committed search and the status filter', () => {
+      expect(
+        serviceOrderCountQueryOptions('org-1', 'OS-42', 'ready_for_pickup')
+          .queryKey,
+      ).toEqual([
+        'service-orders',
+        'org-1',
+        'count',
+        'OS-42',
+        'ready_for_pickup',
+      ])
+    })
+
+    it('ask the list endpoint for a page of one, with the search and status', async () => {
+      vi.mocked(calibraApi.serviceOrders.list).mockResolvedValue({
+        data: [],
+        pagination: { page: 1, limit: 1, total: 7, totalPages: 7 },
+      })
+      const options = serviceOrderCountQueryOptions('org-1', 'OS-42', 'closed')
+      const total = await new QueryClient().fetchQuery(options)
+
+      expect(total).toBe(7)
+      expect(calibraApi.serviceOrders.list).toHaveBeenCalledWith({
+        query: { page: 1, limit: 1, query: 'OS-42', status: 'closed' },
+      })
+    })
+
+    it('keep the last number while a new search loads, within one organization', () => {
+      const { placeholderData } = serviceOrderCountQueryOptions(
+        'org-1',
+        'b',
+        '',
+      )
+      if (typeof placeholderData !== 'function') {
+        throw new Error('count queries must define placeholderData')
+      }
+      expect(placeholderData(12, previousCountQuery('org-1'))).toBe(12)
+      expect(placeholderData(12, previousCountQuery('org-2'))).toBeUndefined()
+    })
   })
 
   it('keys service order details by id', () => {

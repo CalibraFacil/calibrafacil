@@ -1,11 +1,11 @@
 import {
-  CheckmarkBadge01Icon,
   Compass01Icon,
+  ComputerIcon,
   Logout01Icon,
   Moon01Icon,
   Notification02Icon,
   Sun01Icon,
-  UnfoldMoreIcon,
+  UserCircleIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useTheme } from 'next-themes'
@@ -17,21 +17,19 @@ import { useSyncStatus } from '@/runtime/sync-status'
 import { Link } from '@tanstack/react-router'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@calibra-facil/ui/avatar'
+import { Button } from '@calibra-facil/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from '@calibra-facil/ui/sidebar'
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuGroupLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
+import { useIsMobile } from '@calibra-facil/ui/use-mobile'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { startInterfaceTour } from '@/features/onboarding/interface-tour'
 import {
@@ -39,23 +37,25 @@ import {
   markDesktopSignedOut,
 } from '@/runtime/desktop-auth'
 
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+}
+
+/** The signed-in user's menu, at the right end of the app header. */
 export function NavUser() {
-  const { isMobile } = useSidebar()
-  const { resolvedTheme, setTheme } = useTheme()
+  const isMobile = useIsMobile()
+  const { theme, setTheme } = useTheme()
   const labSessionQuery = useSession()
   const session = labSessionQuery.data
   const sync = useSyncStatus()
   const queryClient = useQueryClient()
   const isPending = labSessionQuery.isPending
-
-  const getInitials = (name: string) =>
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join('')
-      .toUpperCase()
 
   const handleSignOut = async () => {
     // Unsent field work stays in this account's own local database — never
@@ -82,19 +82,7 @@ export function NavUser() {
   }
 
   if (isPending) {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton size="lg">
-            <Skeleton className="h-8 w-8 rounded-lg" />
-            <div className="grid flex-1 gap-1">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-3 w-32" />
-            </div>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    )
+    return <Skeleton className="size-8 rounded-full" />
   }
 
   if (!session?.user) {
@@ -104,87 +92,86 @@ export function NavUser() {
   const user = session.user
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-            <div className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground flex items-center gap-2">
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.image ?? ''} alt={user.name} />
-                <AvatarFallback className="rounded-lg">
-                  {getInitials(user.name)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
-              </div>
-              <HugeiconsIcon icon={UnfoldMoreIcon} className="ml-auto size-4" />
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-            side={isMobile ? 'bottom' : 'right'}
-            align="end"
-            sideOffset={4}
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Conta de ${user.name}`}
+            className="rounded-full"
+          />
+        }
+      >
+        <Avatar className="size-7">
+          <AvatarImage src={user.image ?? ''} alt="" />
+          <AvatarFallback className="text-[11px] font-medium">
+            {getInitials(user.name)}
+          </AvatarFallback>
+        </Avatar>
+      </MenuTrigger>
+      <MenuPopup className="min-w-60" align="end" sideOffset={6}>
+        <div className="flex items-center gap-2.5 px-2 py-2">
+          <Avatar className="size-8">
+            <AvatarImage src={user.image ?? ''} alt="" />
+            <AvatarFallback className="text-xs font-medium">
+              {getInitials(user.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="grid min-w-0 flex-1 leading-tight">
+            <span className="truncate text-sm font-medium">{user.name}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {user.email}
+            </span>
+          </div>
+        </div>
+        <MenuSeparator />
+        <MenuGroup>
+          <MenuItem render={<Link to="/dashboard/settings/profile" />}>
+            <HugeiconsIcon icon={UserCircleIcon} />
+            Meu perfil
+          </MenuItem>
+          <MenuItem render={<Link to="/dashboard/settings/notifications" />}>
+            <HugeiconsIcon icon={Notification02Icon} />
+            Preferências de notificação
+          </MenuItem>
+          {/* The tour points at the sidebar, which a phone keeps closed. */}
+          {!isMobile ? (
+            <MenuItem onClick={startInterfaceTour}>
+              <HugeiconsIcon icon={Compass01Icon} />
+              Conhecer o sistema
+            </MenuItem>
+          ) : null}
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuGroup>
+          <MenuGroupLabel>Tema</MenuGroupLabel>
+          <MenuRadioGroup
+            value={theme ?? 'system'}
+            onValueChange={(value) => {
+              if (typeof value === 'string') setTheme(value)
+            }}
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                  <Avatar className="h-8 w-8 rounded-lg">
-                    <AvatarImage src={user.image ?? ''} alt={user.name} />
-                    <AvatarFallback className="rounded-lg">
-                      {getInitials(user.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{user.name}</span>
-                    <span className="truncate text-xs">{user.email}</span>
-                  </div>
-                </div>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem
-                render={<Link to="/dashboard/settings/profile" />}
-              >
-                <HugeiconsIcon icon={CheckmarkBadge01Icon} />
-                Conta
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                render={<Link to="/dashboard/settings/notifications" />}
-              >
-                <HugeiconsIcon icon={Notification02Icon} />
-                Notificações
-              </DropdownMenuItem>
-              {/* The tour points at the sidebar, which a phone keeps closed. */}
-              {!isMobile ? (
-                <DropdownMenuItem onClick={startInterfaceTour}>
-                  <HugeiconsIcon icon={Compass01Icon} />
-                  Conhecer o sistema
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuItem
-                closeOnClick={false}
-                onClick={() =>
-                  setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-                }
-              >
-                <HugeiconsIcon
-                  icon={resolvedTheme === 'dark' ? Sun01Icon : Moon01Icon}
-                />
-                {resolvedTheme === 'dark' ? 'Tema claro' : 'Tema escuro'}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleSignOut}>
-              <HugeiconsIcon icon={Logout01Icon} />
-              Sair
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+            <MenuRadioItem value="light" closeOnClick={false}>
+              <HugeiconsIcon icon={Sun01Icon} />
+              Claro
+            </MenuRadioItem>
+            <MenuRadioItem value="dark" closeOnClick={false}>
+              <HugeiconsIcon icon={Moon01Icon} />
+              Escuro
+            </MenuRadioItem>
+            <MenuRadioItem value="system" closeOnClick={false}>
+              <HugeiconsIcon icon={ComputerIcon} />
+              Do sistema
+            </MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem onClick={handleSignOut}>
+          <HugeiconsIcon icon={Logout01Icon} />
+          Sair
+        </MenuItem>
+      </MenuPopup>
+    </Menu>
   )
 }

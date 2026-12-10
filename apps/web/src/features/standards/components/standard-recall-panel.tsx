@@ -1,9 +1,10 @@
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { PlusSignIcon } from '@hugeicons/core-free-icons'
+import { AlertCircleIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { OutOfToleranceIcon } from '@calibra-facil/ui/metrology-icons'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -19,15 +20,21 @@ import {
 import { Field, FieldLabel } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Spinner } from '@calibra-facil/ui/spinner'
 import {
-  BlueprintField,
-  BlueprintGrid,
-  Panel,
-  PanelHeader,
-  SignalTile,
-} from '@calibra-facil/ui/instrument-panel'
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@calibra-facil/ui/table'
+import { ValueTable } from '@/shared/value-table'
+import { Spinner } from '@calibra-facil/ui/spinner'
+import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { HideFromManager, ShowForManager } from '@/components/permission-gate'
+import { focusPageHeaderAfterRender } from '@/shared/page-header-focus'
 import { OperationUnavailableNotice } from '@/components/availability/action-availability-gate'
 import {
   formatStandardDate,
@@ -50,10 +57,7 @@ import type {
 import { formatInstant } from '@calibra-facil/shared/format'
 import { OOT_NOTIFICATION_STATUS } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-
-const TABLE_WRAPPER_CLASS =
-  'overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]'
-const TH_CLASS = 'px-3 py-2.5 text-left font-medium text-muted-foreground'
+import { pluralize } from '@/features/standards/plural'
 
 const ACKNOWLEDGED_VIA_LABELS: Record<StandardRecallAcknowledgedVia, string> = {
   email_link: 'link do e-mail',
@@ -93,8 +97,17 @@ export function StandardRecallPanel({
   return (
     <Panel className="p-4 sm:p-5">
       <PanelHeader
-        title="Recall de certificados"
-        description="Notificação de clientes sobre certificados emitidos com este padrão fora de tolerância."
+        title={
+          <span className="flex items-center gap-2">
+            <HugeiconsIcon
+              icon={OutOfToleranceIcon}
+              aria-hidden
+              className="size-4.5 shrink-0 text-destructive-foreground"
+            />
+            Recall e impacto
+          </span>
+        }
+        description="Certificados emitidos com este padrão e a notificação dos clientes afetados (ISO/IEC 17025 §7.10)."
       />
       <div className="mt-4">
         {recallQuery.isLoading ? (
@@ -156,7 +169,19 @@ function RecallDraftWizard({
   const [fromInput, setFromInput] = useState('')
   const [toInput, setToInput] = useState('')
   const [excludedJobIds, setExcludedJobIds] = useState<number[]>([])
-  const [confirmOpen, setConfirmOpen] = useState(false)
+  // What the confirmation names is frozen when it opens: once the send
+  // succeeds the rows refetch as notified, and the dialog must not flicker to
+  // "0 certificados" while it animates out.
+  // The jobs and window are frozen with it: the send goes out for exactly what
+  // the dialog names, even if the selection or the period changes behind it.
+  const [confirm, setConfirm] = useState<{
+    open: boolean
+    jobIds: number[]
+    certificates: number
+    customers: number
+    from: string | null
+    to: string | null
+  } | null>(null)
 
   const impactedQuery = useImpactedCertificatesData(id, {
     from: dateInputToIsoStart(fromInput),
@@ -192,18 +217,24 @@ function RecallDraftWizard({
   }
 
   const handleConfirmSend = () => {
+    if (!confirm || confirm.jobIds.length === 0) return
     sendMutation.mutate(
       {
-        jobIds: selectedJobIds,
-        from: impacted?.window.from,
-        to: impacted?.window.to,
+        jobIds: confirm.jobIds,
+        from: confirm.from ?? undefined,
+        to: confirm.to ?? undefined,
       },
       {
         onSuccess: (result) => {
-          setConfirmOpen(false)
+          setConfirm((current) =>
+            current ? { ...current, open: false } : null,
+          )
           setExcludedJobIds([])
+          // The recall turns SENT and this wizard (dialog and trigger with it)
+          // is replaced by the dashboard: hand focus to the page header.
+          focusPageHeaderAfterRender()
           toast.success(
-            `Recall aprovado: ${result.data.created} notificação(ões) criada(s), ${result.data.skipped} já notificada(s).`,
+            `Recall aprovado: ${pluralize(result.data.created, 'notificação criada', 'notificações criadas')}, ${pluralize(result.data.skipped, 'já notificada', 'já notificadas')}.`,
           )
         },
         onError: (error) => {
@@ -215,6 +246,17 @@ function RecallDraftWizard({
 
   return (
     <div className="space-y-4">
+      {hideNotified ? null : (
+        <Alert variant="warning">
+          <HugeiconsIcon icon={AlertCircleIcon} />
+          <AlertTitle>Revise o impacto antes de notificar</AlertTitle>
+          <AlertDescription>
+            Escolha o período, desmarque os certificados que não devem receber
+            aviso e aprove o envio. Quem aprova fica registrado na não
+            conformidade.
+          </AlertDescription>
+        </Alert>
+      )}
       {recall ? <NcReference recall={recall} /> : null}
 
       <div className="grid gap-4 sm:max-w-md sm:grid-cols-2">
@@ -243,15 +285,15 @@ function RecallDraftWizard({
       ) : impactedQuery.isLoading ? (
         <Skeleton className="h-40 w-full rounded-xl" />
       ) : impactedQuery.error ? (
-        <p className="text-sm text-destructive">
+        <p className="text-destructive-foreground text-sm">
           Erro ao carregar certificados afetados: {impactedQuery.error.message}
         </p>
       ) : rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Nenhum certificado{' '}
           {hideNotified ? 'pendente de notificação' : 'afetado'} no período
           selecionado.
-        </div>
+        </p>
       ) : (
         <>
           <ImpactedCertificatesTable
@@ -265,11 +307,14 @@ function RecallDraftWizard({
             <span className="font-mono font-medium tabular-nums text-foreground">
               {selectedJobIds.length}
             </span>{' '}
-            certificado(s) selecionado(s),{' '}
+            {selectedJobIds.length === 1
+              ? 'certificado selecionado'
+              : 'certificados selecionados'}
+            ,{' '}
             <span className="font-mono font-medium tabular-nums text-foreground">
               {selectedCustomers}
             </span>{' '}
-            cliente(s).
+            {selectedCustomers === 1 ? 'cliente' : 'clientes'}.
           </p>
         </>
       )}
@@ -281,7 +326,16 @@ function RecallDraftWizard({
       <div className="flex flex-wrap items-center gap-3">
         <ShowForManager>
           <Button
-            onClick={() => setConfirmOpen(true)}
+            onClick={() =>
+              setConfirm({
+                open: true,
+                jobIds: selectedJobIds,
+                certificates: selectedJobIds.length,
+                customers: selectedCustomers,
+                from: impacted?.window.from ?? null,
+                to: impacted?.window.to ?? null,
+              })
+            }
             disabled={
               blocked || selectedJobIds.length === 0 || sendMutation.isPending
             }
@@ -300,23 +354,38 @@ function RecallDraftWizard({
         </HideFromManager>
       </div>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <Dialog
+        open={confirm?.open === true}
+        onOpenChange={(open) => {
+          // Esc / outside click must not close it while the send is in flight.
+          if (!open && sendMutation.isPending) return
+          if (!open) {
+            setConfirm((current) =>
+              current ? { ...current, open: false } : null,
+            )
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Aprovar recall</DialogTitle>
             <DialogDescription>
               Serão enviadas notificações para{' '}
               <span className="font-medium text-foreground">
-                {selectedJobIds.length} certificado(s)
+                {pluralize(
+                  confirm?.certificates ?? 0,
+                  'certificado',
+                  'certificados',
+                )}
               </span>{' '}
               de{' '}
               <span className="font-medium text-foreground">
-                {selectedCustomers} cliente(s)
+                {pluralize(confirm?.customers ?? 0, 'cliente', 'clientes')}
               </span>
               , referentes ao período{' '}
               <span className="font-medium text-foreground">
-                {formatStandardDate(impacted?.window.from ?? null)} –{' '}
-                {formatStandardDate(impacted?.window.to ?? null)}
+                {formatStandardDate(confirm?.from ?? null)} –{' '}
+                {formatStandardDate(confirm?.to ?? null)}
               </span>
               . O envio registra você como aprovador do lote e fica documentado
               na não conformidade.
@@ -326,7 +395,11 @@ function RecallDraftWizard({
             <Button
               type="button"
               variant="outline"
-              onClick={() => setConfirmOpen(false)}
+              onClick={() =>
+                setConfirm((current) =>
+                  current ? { ...current, open: false } : null,
+                )
+              }
               disabled={sendMutation.isPending}
             >
               Cancelar
@@ -334,7 +407,9 @@ function RecallDraftWizard({
             <Button
               type="button"
               onClick={handleConfirmSend}
-              disabled={sendMutation.isPending || selectedJobIds.length === 0}
+              disabled={
+                sendMutation.isPending || (confirm?.jobIds.length ?? 0) === 0
+              }
             >
               {sendMutation.isPending ? (
                 <Spinner className="mr-2 size-4" />
@@ -358,9 +433,9 @@ function InFlightJobsTable({ rows }: { rows: InFlightRecallJob[] }) {
   return (
     <div className="space-y-2">
       <div>
-        <h4 className="text-sm font-medium">
+        <h3 className="text-sm font-medium">
           Calibrações em andamento com este padrão
-        </h4>
+        </h3>
         <p className="text-sm text-muted-foreground">
           Ainda sem certificado emitido. A aprovação é recusada enquanto o
           padrão estiver fora de tolerância; substitua o padrão na calibração e
@@ -368,41 +443,41 @@ function InFlightJobsTable({ rows }: { rows: InFlightRecallJob[] }) {
           aprovada antes do recall: avalie-a antes de liberar.
         </p>
       </div>
-      <div className={TABLE_WRAPPER_CLASS}>
-        <table className="w-full min-w-[36rem] text-sm">
-          <thead>
-            <tr className="border-b border-border/70 bg-muted/40">
-              <th className={TH_CLASS}>Calibração</th>
-              <th className={TH_CLASS}>Cliente</th>
-              <th className={TH_CLASS}>Executada em</th>
-              <th className={TH_CLASS}>Situação</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.jobId}
-                className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-              >
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {row.certificateNumber}
-                </td>
-                <td className="px-3 py-2.5">{row.customer.name}</td>
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {formatStandardDate(row.performedAt)}
-                </td>
-                <td className="px-3 py-2.5">
-                  <Badge variant="outline">
-                    {JOB_STATUS.is(row.status)
-                      ? JOB_STATUS.label(row.status)
-                      : row.status}
-                  </Badge>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ValueTable
+        label="Calibrações em andamento com este padrão"
+        minWidth="min-w-[36rem]"
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead>Calibração</TableHead>
+            <TableHead>Cliente</TableHead>
+            <TableHead>Executada em</TableHead>
+            <TableHead>Situação</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.jobId}>
+              <TableCell className="whitespace-nowrap font-mono tabular-nums">
+                {row.certificateNumber}
+              </TableCell>
+              <TableCell>{row.customer.name}</TableCell>
+              <TableCell className="font-mono tabular-nums">
+                {formatStandardDate(row.performedAt)}
+              </TableCell>
+              <TableCell>
+                {JOB_STATUS.is(row.status) ? (
+                  <StatusBadge tone={JOB_STATUS.tone(row.status)}>
+                    {JOB_STATUS.label(row.status)}
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge tone="neutral">{row.status}</StatusBadge>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </ValueTable>
     </div>
   )
 }
@@ -428,84 +503,87 @@ function ImpactedCertificatesTable({
     selectableRows.length > 0 && selectedCount === selectableRows.length
 
   return (
-    <div className={TABLE_WRAPPER_CLASS}>
-      <table className="w-full min-w-[44rem] text-sm">
-        <thead>
-          <tr className="border-b border-border/70 bg-muted/40">
-            <th className="w-10 px-3 py-2.5">
-              <Checkbox
-                aria-label="Selecionar todos os certificados"
-                checked={allSelected}
-                indeterminate={selectedCount > 0 && !allSelected}
-                onCheckedChange={(checked) => onToggleAll(checked === true)}
-                disabled={disabled || selectableRows.length === 0}
-              />
-            </th>
-            <th className={TH_CLASS}>Certificado</th>
-            <th className={TH_CLASS}>Cliente</th>
-            <th className={TH_CLASS}>E-mail</th>
-            <th className={TH_CLASS}>Aprovado em</th>
-            <th className={TH_CLASS}>Situação</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const selectable = !row.alreadyNotified
-            const checked = selectable && !excluded.has(row.jobId)
-            return (
-              <tr
-                key={row.jobId}
-                className={`border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35 ${
-                  row.alreadyNotified ? 'opacity-60' : ''
-                }`}
-              >
-                <td className="px-3 py-2.5">
-                  <Checkbox
-                    aria-label={`Selecionar certificado ${row.certificateNumber}`}
-                    checked={checked}
-                    onCheckedChange={(value) =>
-                      onToggleRow(row.jobId, value === true)
-                    }
-                    disabled={disabled || !selectable}
-                  />
-                </td>
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {row.certificateNumber}
-                </td>
-                <td className="px-3 py-2.5">{row.customer.name}</td>
-                <td className="px-3 py-2.5">
-                  {row.customer.email ?? (
-                    <span className="text-muted-foreground">— sem e-mail</span>
-                  )}
-                </td>
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {formatStandardDate(row.approvedAt)}
-                </td>
-                <td className="px-3 py-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {row.alreadyNotified ? (
-                      <Badge variant="secondary">já notificado</Badge>
-                    ) : null}
-                    {row.supersededByCertificateNumber ? (
-                      <span className="text-xs text-muted-foreground">
-                        retificado →{' '}
-                        <span className="font-mono">
-                          {row.supersededByCertificateNumber}
-                        </span>
+    <ValueTable
+      label="Certificados afetados pelo recall"
+      minWidth="min-w-[44rem]"
+      scrollY={rows.length > 10}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>
+            <Checkbox
+              aria-label="Selecionar todos os certificados"
+              checked={allSelected}
+              indeterminate={selectedCount > 0 && !allSelected}
+              onCheckedChange={(checked) => onToggleAll(checked === true)}
+              disabled={disabled || selectableRows.length === 0}
+            />
+          </TableHead>
+          <TableHead>Certificado</TableHead>
+          <TableHead>Cliente</TableHead>
+          <TableHead>E-mail</TableHead>
+          <TableHead>Aprovado em</TableHead>
+          <TableHead>Situação</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => {
+          const selectable = !row.alreadyNotified
+          const checked = selectable && !excluded.has(row.jobId)
+          return (
+            <TableRow
+              key={row.jobId}
+              // Already notified: quieter, but still fully legible.
+              className={
+                row.alreadyNotified ? 'text-muted-foreground' : undefined
+              }
+            >
+              <TableCell>
+                <Checkbox
+                  aria-label={`Selecionar certificado ${row.certificateNumber}`}
+                  checked={checked}
+                  onCheckedChange={(value) =>
+                    onToggleRow(row.jobId, value === true)
+                  }
+                  disabled={disabled || !selectable}
+                />
+              </TableCell>
+              <TableCell className="whitespace-nowrap font-mono tabular-nums">
+                {row.certificateNumber}
+              </TableCell>
+              <TableCell>{row.customer.name}</TableCell>
+              <TableCell>
+                {row.customer.email ?? (
+                  <span className="text-muted-foreground">— sem e-mail</span>
+                )}
+              </TableCell>
+              <TableCell className="font-mono tabular-nums">
+                {formatStandardDate(row.approvedAt)}
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {row.alreadyNotified ? (
+                    <Badge variant="secondary">já notificado</Badge>
+                  ) : null}
+                  {row.supersededByCertificateNumber ? (
+                    <span className="text-xs text-muted-foreground">
+                      retificado →{' '}
+                      <span className="font-mono">
+                        {row.supersededByCertificateNumber}
                       </span>
-                    ) : null}
-                    {!row.alreadyNotified &&
-                    !row.supersededByCertificateNumber ? (
-                      <span className="text-muted-foreground">—</span>
-                    ) : null}
-                  </div>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+                    </span>
+                  ) : null}
+                  {!row.alreadyNotified &&
+                  !row.supersededByCertificateNumber ? (
+                    <span className="text-muted-foreground">—</span>
+                  ) : null}
+                </div>
+              </TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </ValueTable>
   )
 }
 
@@ -530,20 +608,18 @@ function RecallSentDashboard({
     <div className="space-y-5">
       <NcReference recall={recall} />
 
-      <BlueprintGrid className="sm:grid-cols-3">
-        <BlueprintField label="Aprovado em" mono>
+      <DetailsList>
+        <DetailsItem label="Aprovado em" mono>
           {formatInstant(recall.approvedAt, 'date-time')}
-        </BlueprintField>
-        <BlueprintField label="Aprovado por" mono>
-          {recall.approvedBy ?? '—'}
-        </BlueprintField>
-        <BlueprintField label="Período notificado" mono>
+        </DetailsItem>
+        <DetailsItem label="Aprovado por">{recall.approvedBy}</DetailsItem>
+        <DetailsItem label="Período notificado" mono>
           {formatStandardDate(recall.fromDate)} –{' '}
           {formatStandardDate(recall.toDate)}
-        </BlueprintField>
-      </BlueprintGrid>
+        </DetailsItem>
+      </DetailsList>
 
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
+      <StatStrip columns={5} aria-label="Situação das notificações">
         <SignalTile
           label="Total"
           value={String(recall.counts.total)}
@@ -569,7 +645,7 @@ function RecallSentDashboard({
           value={String(recall.counts.missingEmail)}
           tone={recall.counts.missingEmail > 0 ? 'warning' : 'neutral'}
         />
-      </div>
+      </StatStrip>
 
       <RecallNotificationsTable notifications={recall.notifications} />
 
@@ -586,7 +662,7 @@ function RecallSentDashboard({
           availability={addCertificatesAvailability}
         />
         {showAdd && addCertificatesAvailability.available ? (
-          <div className="rounded-xl border border-border/70 p-4">
+          <div className="border-t pt-4">
             <p className="mb-3 text-sm text-muted-foreground">
               Certificados afetados ainda não notificados. O envio é idempotente
               por certificado — clientes já notificados não recebem duplicatas.
@@ -606,74 +682,66 @@ function RecallNotificationsTable({
 }) {
   if (notifications.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
+      <p className="text-muted-foreground text-sm">
         Nenhuma notificação registrada neste recall.
-      </div>
+      </p>
     )
   }
 
   return (
-    <div className={TABLE_WRAPPER_CLASS}>
-      <table className="w-full min-w-[52rem] text-sm">
-        <thead>
-          <tr className="border-b border-border/70 bg-muted/40">
-            <th className={TH_CLASS}>Certificado</th>
-            <th className={TH_CLASS}>Cliente</th>
-            <th className={TH_CLASS}>E-mail</th>
-            <th className={TH_CLASS}>Status</th>
-            <th className={TH_CLASS}>Enviada em</th>
-            <th className={TH_CLASS}>Confirmada em</th>
-          </tr>
-        </thead>
-        <tbody>
-          {notifications.map((notification) => {
-            return (
-              <tr
-                key={notification.id}
-                className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-              >
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {notification.certificateNumber}
-                </td>
-                <td className="px-3 py-2.5">
-                  {notification.recipientName ?? '—'}
-                </td>
-                <td className="px-3 py-2.5">
-                  {notification.recipientEmail ?? (
-                    <span className="text-muted-foreground">— sem e-mail</span>
-                  )}
-                </td>
-                <td className="px-3 py-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <StatusBadge
-                      tone={OOT_NOTIFICATION_STATUS.tone(notification.status)}
-                    >
-                      {OOT_NOTIFICATION_STATUS.label(notification.status)}
-                    </StatusBadge>
-                    {notification.bounced ? (
-                      <Badge variant="destructive">bounce</Badge>
-                    ) : null}
-                  </div>
-                </td>
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  {formatInstant(notification.sentAt, 'date-time')}
-                </td>
-                <td className="px-3 py-2.5">
-                  <span className="font-mono tabular-nums">
-                    {formatInstant(notification.acknowledgedAt, 'date-time')}
-                  </span>
-                  {notification.acknowledgedVia ? (
-                    <span className="ml-1.5 text-xs text-muted-foreground">
-                      via{' '}
-                      {ACKNOWLEDGED_VIA_LABELS[notification.acknowledgedVia]}
-                    </span>
+    <ValueTable label="Notificações do recall" minWidth="min-w-[52rem]">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Certificado</TableHead>
+          <TableHead>Cliente</TableHead>
+          <TableHead>E-mail</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>Enviada em</TableHead>
+          <TableHead>Confirmada em</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {notifications.map((notification) => {
+          return (
+            <TableRow key={notification.id}>
+              <TableCell className="whitespace-nowrap font-mono tabular-nums">
+                {notification.certificateNumber}
+              </TableCell>
+              <TableCell>{notification.recipientName ?? '—'}</TableCell>
+              <TableCell>
+                {notification.recipientEmail ?? (
+                  <span className="text-muted-foreground">— sem e-mail</span>
+                )}
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge
+                    tone={OOT_NOTIFICATION_STATUS.tone(notification.status)}
+                  >
+                    {OOT_NOTIFICATION_STATUS.label(notification.status)}
+                  </StatusBadge>
+                  {notification.bounced ? (
+                    <Badge variant="error">bounce</Badge>
                   ) : null}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+                </div>
+              </TableCell>
+              <TableCell className="font-mono tabular-nums">
+                {formatInstant(notification.sentAt, 'date-time')}
+              </TableCell>
+              <TableCell>
+                <span className="font-mono tabular-nums">
+                  {formatInstant(notification.acknowledgedAt, 'date-time')}
+                </span>
+                {notification.acknowledgedVia ? (
+                  <span className="ml-1.5 text-xs text-muted-foreground">
+                    via {ACKNOWLEDGED_VIA_LABELS[notification.acknowledgedVia]}
+                  </span>
+                ) : null}
+              </TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </ValueTable>
   )
 }

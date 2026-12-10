@@ -1,35 +1,38 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { FleetPage } from "@/features/fleet/fleet-page";
-import {
-  type CalibrationFilter,
-  isCalibrationFilter,
-} from "@/lib/calibration-status";
+import { FleetPage, type FleetSearch } from "@/features/fleet/fleet-page";
+import { isCalibrationFilter } from "@/lib/calibration-status";
 
-type AssetsSearch = {
-  dueStatus?: CalibrationFilter;
-};
+function positivePage(value: unknown): number | undefined {
+  const page = Number(value);
+  return Number.isInteger(page) && page > 1 ? page : undefined;
+}
 
 export const Route = createFileRoute("/_authenticated/assets/")({
-  validateSearch: (search: Record<string, unknown>): AssetsSearch => ({
+  validateSearch: (search: Record<string, unknown>): FleetSearch => ({
     dueStatus: isCalibrationFilter(search.dueStatus)
       ? search.dueStatus
       : undefined,
+    q:
+      typeof search.q === "string" && search.q.trim() !== ""
+        ? search.q
+        : undefined,
+    page: positivePage(search.page),
   }),
   component: AssetsRoute,
 });
 
 function AssetsRoute() {
-  const { dueStatus } = Route.useSearch();
+  const search = Route.useSearch();
   const navigate = useNavigate();
 
   return (
     <FleetPage
-      dueStatus={dueStatus}
-      onDueStatusChange={(value) => {
+      search={search}
+      onSearchChange={(next) => {
         void navigate({
-          to: "/assets",
-          search: { dueStatus: value },
+          from: Route.fullPath,
+          search: (previous) => ({ ...previous, ...next }),
           replace: true,
         });
       }}

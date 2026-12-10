@@ -1,82 +1,51 @@
+import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  useRouter,
-} from '@tanstack/react-router'
-import { motion } from 'motion/react'
-import {
-  Certificate01Icon,
-  CheckmarkBadge01Icon,
-  DashboardSquare01Icon,
-  InformationCircleIcon,
-  ToolsIcon,
-  UserMultipleIcon,
+  Building02Icon,
+  Edit02Icon,
+  PlusSignIcon,
+  UserBlock01Icon,
+  UserCheck01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
-import { useCustomerDetailData } from '@/features/customers/queries'
-import type { CustomerCompliance } from '@/features/customers/types'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Badge } from '@calibra-facil/ui/badge'
-import { useIsMobile } from '@calibra-facil/ui/use-mobile'
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@calibra-facil/ui/native-select'
-import { Tabs, TabsList, TabsTrigger } from '@calibra-facil/ui/tabs'
+  useCustomerAssetsData,
+  useCustomerDetailData,
+} from '@/features/customers/queries'
+import {
+  dueCountPhrase,
+  qualificationPresentation,
+  summarizeAssetDue,
+} from '@/features/customers/due-model'
+import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import {
+  PageHeader,
+  PageTabs,
+  type PageMetaItem,
+} from '@calibra-facil/ui/page-header'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { Button } from '@calibra-facil/ui/button'
+import { FLEET_DUE_SOON_DAYS } from '@calibra-facil/shared/fleet-due'
 
-const tabs = [
-  {
-    value: 'overview',
-    label: 'Visão geral',
-    href: (id: string) => `/dashboard/clients/${id}/overview`,
-    icon: DashboardSquare01Icon,
-  },
-  {
-    value: 'info',
-    label: 'Informações',
-    href: (id: string) => `/dashboard/clients/${id}/info`,
-    icon: InformationCircleIcon,
-  },
-  {
-    value: 'users',
-    label: 'Portal',
-    href: (id: string) => `/dashboard/clients/${id}/users`,
-    icon: UserMultipleIcon,
-  },
-  {
-    value: 'assets',
-    label: 'Ativos',
-    href: (id: string) => `/dashboard/clients/${id}/assets`,
-    icon: ToolsIcon,
-  },
-  {
-    value: 'calibrations',
-    label: 'Calibrações',
-    href: (id: string) => `/dashboard/clients/${id}/calibrations`,
-    icon: Certificate01Icon,
-  },
-  {
-    value: 'compliance',
-    label: 'Conformidade',
-    href: (id: string) => `/dashboard/clients/${id}/compliance`,
-    icon: CheckmarkBadge01Icon,
-  },
-]
+const TAB_VALUES = [
+  'overview',
+  'info',
+  'users',
+  'assets',
+  'calibrations',
+  'compliance',
+] as const
 
-type QualificationStatus = NonNullable<
-  CustomerCompliance['qualificationStatus']
->
+type TabValue = (typeof TAB_VALUES)[number]
 
-const QUALIFICATION: Record<
-  QualificationStatus,
-  { label: string; variant: 'default' | 'secondary' | 'destructive' }
-> = {
-  qualified: { label: 'Qualificado', variant: 'default' },
-  pending: { label: 'Pendente', variant: 'secondary' },
-  suspended: { label: 'Suspenso', variant: 'destructive' },
-  expired: { label: 'Expirado', variant: 'destructive' },
+function activeTabFor(pathname: string, id: string): TabValue {
+  const base = `/dashboard/clients/${id}/`
+  return (
+    TAB_VALUES.find((value) => pathname.startsWith(`${base}${value}`)) ??
+    'overview'
+  )
 }
 
 type ClientDetailLayoutProps = {
@@ -85,115 +54,209 @@ type ClientDetailLayoutProps = {
 
 export function ClientDetailLayout({ id }: ClientDetailLayoutProps) {
   const location = useLocation()
-  const navigate = useNavigate()
-  const router = useRouter()
-  const isMobile = useIsMobile()
-
   const { data: customer, isLoading } = useCustomerDetailData(id)
+  // Same query as the overview tab (one request, cached): the header keeps
+  // what is overdue visible on every tab.
+  const { data: assetsData } = useCustomerAssetsData({
+    customerId: customer?.id,
+    page: 1,
+    limit: 100,
+    search: '',
+  })
 
-  const activeTab =
-    tabs.find((t) => location.pathname.startsWith(t.href(id)))?.value ??
-    'overview'
+  const activeTab = activeTabFor(location.pathname, id)
+  const qualification = qualificationPresentation(
+    customer?.compliance?.qualificationStatus,
+  )
+  const due = summarizeAssetDue(
+    assetsData?.data ?? [],
+    new Date(),
+    assetsData?.pagination?.total,
+  )
 
-  const qualification = customer?.compliance?.qualificationStatus
-    ? QUALIFICATION[customer.compliance.qualificationStatus]
-    : null
+  const tabs = (
+    <PageTabs
+      value={activeTab}
+      aria-label="Seções do cliente"
+      items={[
+        {
+          value: 'overview',
+          label: 'Visão geral',
+          render: (
+            <Link
+              to="/dashboard/clients/$id/overview"
+              params={{ id }}
+              preload="intent"
+            />
+          ),
+        },
+        {
+          value: 'info',
+          label: 'Informações',
+          render: (
+            <Link
+              to="/dashboard/clients/$id/info"
+              params={{ id }}
+              preload="intent"
+            />
+          ),
+        },
+        {
+          value: 'users',
+          label: 'Portal',
+          render: (
+            <Link
+              to="/dashboard/clients/$id/users"
+              params={{ id }}
+              preload="intent"
+            />
+          ),
+        },
+        {
+          value: 'assets',
+          label: 'Ativos',
+          count: assetsData?.pagination?.total,
+          render: (
+            <Link
+              to="/dashboard/clients/$id/assets"
+              params={{ id }}
+              preload="intent"
+            />
+          ),
+        },
+        {
+          value: 'calibrations',
+          label: 'Calibrações',
+          render: (
+            <Link
+              to="/dashboard/clients/$id/calibrations"
+              params={{ id }}
+              preload="intent"
+            />
+          ),
+        },
+        {
+          value: 'compliance',
+          label: 'Conformidade',
+          render: (
+            <Link
+              to="/dashboard/clients/$id/compliance"
+              params={{ id }}
+              preload="intent"
+            />
+          ),
+        },
+      ]}
+    />
+  )
+
+  if (isLoading) {
+    return (
+      <PageContainer aria-busy="true">
+        <div className="flex items-start gap-3">
+          <Skeleton className="size-10 rounded-xl" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-7 w-64" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+        </div>
+        {tabs}
+        <Outlet />
+      </PageContainer>
+    )
+  }
+
+  if (!customer) {
+    return (
+      <PageContainer>
+        <PageHeader
+          back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
+          title="Cliente não encontrado"
+        />
+        <Alert variant="error">
+          <AlertTitle>
+            Este cliente não existe ou você não tem acesso a ele.
+          </AlertTitle>
+        </Alert>
+      </PageContainer>
+    )
+  }
+
+  const meta: PageMetaItem[] = []
+  if (customer.tradeName) meta.push({ label: customer.tradeName })
+  if (customer.taxId) {
+    meta.push({
+      label: <span className="font-mono tabular-nums">{customer.taxId}</span>,
+    })
+  }
+  if (customer.groupName) meta.push({ label: customer.groupName })
+  meta.push({
+    icon: customer.authOrganizationId ? UserCheck01Icon : UserBlock01Icon,
+    label: customer.authOrganizationId
+      ? 'Portal vinculado'
+      : 'Sem acesso ao portal',
+  })
+  if (due.overdue > 0) {
+    meta.push({
+      tone: 'critical',
+      label: dueCountPhrase(
+        due.overdue,
+        due,
+        'instrumento vencido',
+        'instrumentos vencidos',
+      ),
+    })
+  }
+  if (due.dueSoon > 0) {
+    meta.push({
+      tone: 'warning',
+      label: `${dueCountPhrase(due.dueSoon, due, 'a vencer', 'a vencer')} em ${FLEET_DUE_SOON_DAYS} dias`,
+    })
+  }
 
   return (
-    <div className="space-y-6">
-      {isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-32" />
-          <Skeleton className="h-7 w-56" />
-        </div>
-      ) : customer ? (
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <h1 className="text-balance text-2xl font-semibold tracking-tight">
-              {customer.name}
-            </h1>
-            {qualification && (
-              <Badge variant={qualification.variant}>
-                {qualification.label}
-              </Badge>
-            )}
-          </div>
-          {customer.tradeName || customer.taxId ? (
-            <p className="text-sm text-muted-foreground">
-              {customer.tradeName}
-              {customer.tradeName && customer.taxId ? ' · ' : ''}
-              {customer.taxId ? (
-                <span className="font-mono tabular-nums">{customer.taxId}</span>
-              ) : null}
-            </p>
-          ) : null}
-        </div>
-      ) : (
-        <h1 className="text-2xl font-semibold tracking-tight text-destructive">
-          Cliente não encontrado
-        </h1>
-      )}
-
-      {isMobile ? (
-        <NativeSelect
-          value={activeTab}
-          onChange={(e) => {
-            const tab = tabs.find((t) => t.value === e.target.value)
-            if (tab) navigate({ to: tab.href(id) })
-          }}
-          aria-label="Seção do cliente"
-        >
-          {tabs.map((tab) => (
-            <NativeSelectOption key={tab.value} value={tab.value}>
-              {tab.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      ) : (
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => {
-            const tab = tabs.find((t) => t.value === value)
-            if (tab) navigate({ to: tab.href(id) })
-          }}
-        >
-          <TabsList
-            variant="default"
-            className="h-10 max-w-full overflow-x-auto rounded-xl bg-muted/60 p-1 shadow-inner shadow-foreground/5 ring-1 ring-foreground/10"
+    <PageContainer>
+      <PageHeader
+        back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
+        media={
+          <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-primary">
+            <HugeiconsIcon icon={Building02Icon} className="size-5" />
+          </span>
+        }
+        title={customer.name}
+        titleAdornment={
+          qualification ? (
+            <StatusBadge tone={qualification.tone}>
+              {qualification.label}
+            </StatusBadge>
+          ) : null
+        }
+        meta={meta}
+        actions={[
+          {
+            label: 'Editar cliente',
+            icon: Edit02Icon,
+            render: <Link to="/dashboard/clients/$id/info" params={{ id }} />,
+          },
+        ]}
+        primaryAction={
+          <Button
+            render={
+              <Link
+                to="/dashboard/assets/new"
+                search={{ customerId: customer.id }}
+              />
+            }
           >
-            {tabs.map((tab) => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                onMouseEnter={() => {
-                  void router.preloadRoute({ to: tab.href(id) }).catch(() => {})
-                }}
-                onFocus={() => {
-                  void router.preloadRoute({ to: tab.href(id) }).catch(() => {})
-                }}
-                className="rounded-lg px-3 text-muted-foreground transition-[background-color,color,box-shadow,transform] hover:text-foreground data-active:bg-background data-active:text-foreground data-active:shadow-sm active:scale-[0.97]"
-              >
-                <HugeiconsIcon
-                  icon={tab.icon}
-                  aria-hidden="true"
-                  className="size-4"
-                />
-                <span>{tab.label}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      )}
-
-      <motion.div
-        key={activeTab}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="min-w-0"
-      >
+            <HugeiconsIcon icon={PlusSignIcon} />
+            Novo ativo
+          </Button>
+        }
+        tabs={tabs}
+      />
+      <div className="min-w-0">
         <Outlet />
-      </motion.div>
-    </div>
+      </div>
+    </PageContainer>
   )
 }

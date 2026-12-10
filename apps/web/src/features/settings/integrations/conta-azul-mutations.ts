@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type { ContaAzulConfigInput } from '@calibra-facil/contracts'
 import type { ContaAzulConnectionConfig } from '@calibra-facil/shared'

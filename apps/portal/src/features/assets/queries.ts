@@ -1,17 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { usePortalKeys } from "@/lib/portal-keys";
+import { retryUnlessClientError } from "@/lib/api-fetch";
 import type { AssetDetail, IntervalInsight } from "./types";
 import { portalApi } from "@/lib/portal-api";
 
-export function useAssetDetail(assetId: string) {
+export function useAssetDetail(
+  assetId: string,
+  options: { enabled?: boolean } = {},
+) {
   const keys = usePortalKeys();
   return useQuery({
+    enabled: options.enabled,
     queryKey: keys.asset(assetId),
     queryFn: async (): Promise<AssetDetail> => {
       const result = await portalApi.assets.get({ params: { id: assetId } });
       return result.data;
     },
+    retry: retryUnlessClientError,
   });
 }
 

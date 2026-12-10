@@ -1,43 +1,81 @@
 ---
-title: Painel e Dashboard
-description: Visão geral do painel de controle — indicadores, gráficos e ações rápidas para acompanhar a operação do laboratório.
+title: Painel inicial
+description: Visão geral do Painel — o que está atrasado ou vence hoje, a fila de trabalho, o andamento das calibrações, as decisões de revisão e o sistema da qualidade.
 ---
 
+## Visão geral
 
-## Visão Geral
+O **Painel** (`/dashboard`) é a página inicial após o login. Ele responde, de cima para baixo, às perguntas de quem gerencia o laboratório ao chegar: o que está atrasado ou vence hoje, em que trabalhar a seguir, como está o andamento das calibrações e se o sistema da qualidade está em ordem.
 
-O **Painel de Controle** (`/dashboard`) é a página inicial após o login. Ele apresenta os principais indicadores da operação do laboratório em tempo real.
+Abaixo do título, uma linha de resumo mostra **Prazos em dia** (ou o número de calibrações atrasadas), quantas calibrações estão em aberto, as decisões de qualidade pendentes, quando houver, e a hora da última atualização manual.
 
-## Cartões de Indicadores (KPIs)
+## O que precisa de atenção
+
+A faixa no topo tem quatro indicadores. Os dois primeiros, **Atrasadas** e **Vencem hoje**, abrem a **Fila de trabalho** na visão **Prazo**; os outros dois levam à lista correspondente.
 
 | Indicador | O que mostra | Interpretação |
 | :--- | :--- | :--- |
-| **Calibrações Pendentes** | Quantidade de OS em **Rascunho** ou **Em Execução** | Trabalho em andamento — alto volume pode indicar gargalo |
-| **Aprovadas no Mês** | OS aprovadas no mês corrente | Produtividade mensal do laboratório |
-| **Padrões a Vencer** | Padrões de referência próximos do vencimento | Ação necessária — renovar antes que expirem |
-| **Taxa de Aprovação** | Percentual de OS aprovadas vs. total avaliadas | Qualidade do trabalho — taxas baixas indicam necessidade de treinamento |
-| **Serviços Atrasados** | OS que ultrapassaram a data de vencimento | Atenção imediata necessária |
+| **Atrasadas** | Calibrações em aberto que passaram do prazo | Atenção imediata. Sem atrasos, o indicador mostra "nenhuma em atraso" |
+| **Vencem hoje** | Calibrações com prazo hoje, sem contar as que já estão atrasadas | A dica informa quantas vencem nos próximos 7 dias |
+| **Em revisão** | Calibrações aguardando aprovação técnica | Abre a lista de calibrações já filtrada por **Revisão** |
+| **Padrões a vencer** | Padrões de referência cuja calibração vence em 30 dias | Renove antes que expirem para manter a rastreabilidade. Abre a lista de [padrões](/calibracao/padroes) |
 
-## Gráfico de Tendência
+## Fila de trabalho
 
-O gráfico de linha mostra a evolução das calibrações ao longo do tempo, permitindo identificar sazonalidade e tendências de demanda.
+A **Fila de trabalho** lista as calibrações em que agir, com título, cliente, técnico, situação e prazo ("Hoje", "Amanhã", "Em 3 dias" ou "Atrasada há 2 dias"). Um seletor alterna entre três visões:
 
-## Tabela de Trabalhos Recentes
+- **Prazo** — as calibrações vencidas ou com prazo mais próximo. Quem está em execução abre direto na tela de execução.
+- **Revisão** — o que aguarda aprovação técnica.
+- **Recentes** — as últimas calibrações criadas, com a data de criação.
 
-Lista as OS mais recentes com:
-- Número da OS
-- Status atual (com badge colorido)
-- Cliente e instrumento
-- Técnico atribuído
-- Data de vencimento
+Quem aprova calibrações (administradores e proprietários) abre o Painel na visão **Revisão** quando há algo a revisar. Os demais papéis abrem em **Prazo**. Clique em uma linha para ir à calibração.
 
-Clique em qualquer linha para navegar diretamente à OS.
+Quando há [solicitações](/operacao-comercial/solicitacoes) pendentes, uma linha abaixo da lista avisa quantas aguardam triagem e leva à lista delas. Os links no rodapé abrem todas as calibrações ou, na visão **Revisão**, a fila de revisão.
 
-## Ações Rápidas
+## Em andamento
 
-- **Nova Ordem de Serviço** — Atalho para criar uma OS
-- **Atualizar** — Recarrega os dados do painel
+O painel **Em andamento** mostra quantas calibrações estão abertas e como se distribuem nas etapas do fluxo. Cada etapa leva à lista de calibrações filtrada por ela.
+
+| Etapa | O que significa |
+| :--- | :--- |
+| **Preparação** | Calibração criada, ainda em rascunho |
+| **Em execução** | Medições em andamento |
+| **Revisão** | Submetida e aguardando aprovação |
+| **Emitindo** | Aprovada, com o certificado em geração |
+| **Falha na emissão** | A geração do certificado falhou e precisa de atenção |
+
+Logo abaixo, **Decisões de revisão no mês** resume o mês corrente:
+
+- **Aprovadas** — calibrações aprovadas no mês;
+- **Rejeitadas** — calibrações rejeitadas no mês;
+- **Aprovação** — percentual de aprovadas entre as decididas. Sem decisões no mês, mostra "—".
+
+## Decisões de revisão
+
+O gráfico **Decisões de revisão** traz a tendência de calibrações aprovadas e rejeitadas por dia. O seletor alterna entre **30 dias** e **90 dias**, e o cabeçalho do painel soma as aprovadas e rejeitadas do período. Se não houve decisões, o painel avisa "Nenhuma decisão no período".
+
+## Sistema da qualidade
+
+O painel **Sistema da qualidade** reúne os sinais que pedem uma decisão, cada um com um link para a lista correspondente:
+
+| Sinal | O que mostra |
+| :--- | :--- |
+| **NC abertas** | Não conformidades abertas, destacando as sem disposição |
+| **CAPA abertas** | Ações corretivas e preventivas abertas, destacando as atrasadas |
+| **Competências** | Competências que expiram em 30 dias e avaliações pendentes |
+| **Proficiência · CEP** | Cartas de controle com sinal, plano de proficiência atrasado e rodadas pendentes |
+
+O resumo do painel indica as decisões pendentes, os pontos em acompanhamento ou "tudo em ordem". Veja [Não conformidades](/qualidade/nao-conformidades), [CAPA](/qualidade/capa) e [Competências](/qualidade/competencias).
+
+## Padrões a vencer
+
+A lista de **Padrões a vencer** traz os padrões cuja calibração vence nos próximos 30 dias, com número de série, número do certificado e a data. Sem nenhum, aparece "Rastreabilidade em dia". O link **Ver todos os padrões** abre o cadastro completo.
+
+## Ações no topo
+
+- **Nova calibração** — atalho para criar uma calibração.
+- **Atualizar** — recarrega os dados do painel imediatamente.
 
 <Aside type="note">
-  Os dados do painel são atualizados automaticamente a cada 60 segundos. Use o botão de atualizar para forçar um recarregamento imediato.
+  Os dados do Painel são atualizados automaticamente a cada 60 segundos. Use **Atualizar** para forçar um recarregamento imediato.
 </Aside>

@@ -33,7 +33,9 @@ vi.mock('@/features/jobs/queries', () => queryMocks)
 
 vi.mock('@/utils/api', () => ({ calibraApi: { jobs: {} } }))
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
 
 vi.mock('@/runtime/use-operation-availability', () => ({
   useOperationAvailability: () => ({
@@ -44,7 +46,8 @@ vi.mock('@/runtime/use-operation-availability', () => ({
 
 import { JobDetailPage } from './detail-page'
 
-const ASSIGN_ACTION = 'Atribuir técnico'
+// "Trocar técnico" once someone is assigned (the fixture has a technician).
+const ASSIGN_ACTION = /^(Atribuir|Trocar) técnico$/
 
 function renderDetail(status: JobStatus) {
   queryMocks.useJobDetailData.mockReturnValue({

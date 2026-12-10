@@ -1,7 +1,14 @@
 # Desktop auto-update (Electron + GitHub Releases)
 
-The desktop app (`apps/desktop`) updates itself with [`electron-updater`], reading the
+The desktop app (`apps/desktop`) is built to update itself with [`electron-updater`], reading the
 installers attached to this repository's **GitHub releases**.
+
+> **Status:** the updater (`updater.ts`) and its IPC bridge (`ipc/update-handlers.ts`,
+> exposed in the preload) are in place, but nothing calls them yet: the main process does
+> not check at start-up and no screen in `apps/web` uses the bridge. Until one does,
+> installed apps do not look for updates; people install the newer installer from the
+> release. When the cloud requires a newer version, sync stops and names the minimum
+> version (`packages/contracts/src/sync-protocol.ts`), keeping pending changes.
 
 ## How it works
 
@@ -44,8 +51,8 @@ Every project release attaches the Windows installer on its own: merging the rel
 request (see [`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)) tags `vX.Y.Z`, bumps
 `apps/desktop/package.json` to the same version, and runs the **Desktop Windows Release**
 workflow, which builds the installer, runs the artifact smoke test and uploads the
-installer, its `.blockmap` and `latest.yml` to the release. Installed apps pick it up on
-their next update check.
+installer, its `.blockmap` and `latest.yml` to the release (the feed an update check
+would read once the updater is wired up; see the status note above).
 
 To (re)build the installer for an existing release, run that workflow by hand with the
 release's tag.

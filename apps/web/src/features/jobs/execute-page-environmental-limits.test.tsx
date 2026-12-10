@@ -41,7 +41,9 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { jobs: { saveExecution: vi.fn(), submitExecution: vi.fn() } },
 }))
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
 
 import { ExecuteJobPage } from './execute-page'
 

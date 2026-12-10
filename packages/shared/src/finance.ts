@@ -159,6 +159,24 @@ export type CertificateReleasePolicyMode =
   (typeof CERTIFICATE_RELEASE_POLICY_MODES)[number];
 
 /**
+ * Whether a certificate under `mode` waits for billing or payment before the
+ * customer sees it. The settings copy reads this map; the API's
+ * `evaluateReleaseStatus` spec asserts the evaluator agrees (`manual_only` and
+ * `trusted_customer` return RELEASED unconditionally, every other mode can
+ * return a HELD_* status), so the two cannot drift apart silently.
+ */
+export const MODE_HOLDS_FOR_PAYMENT: Record<
+  CertificateReleasePolicyMode,
+  boolean
+> = {
+  release_after_invoice: true,
+  release_after_first_installment: true,
+  release_after_full_payment: true,
+  trusted_customer: false,
+  manual_only: false,
+};
+
+/**
  * Reason the release-state recompute / mutation happened. Audit-only.
  */
 export type CertificateReleaseAuditSource =
@@ -180,6 +198,26 @@ export const AUTOMATIC_SEND_MILESTONES = [
   "manual_only",
 ] as const;
 export type AutomaticSendMilestone = (typeof AUTOMATIC_SEND_MILESTONES)[number];
+
+/**
+ * Which milestones the engine actually raises today. Only the certificate
+ * approval calls `triggerAutomaticSendForMilestone` (apps/api jobs
+ * `approve-job.ts`); nothing fires `service_order_delivered` or
+ * `contract_anniversary`, so a rule on either never sends on its own, exactly
+ * like `manual_only`. The settings UI marks the non-firing ones and does not
+ * offer them as a default; the API's automatic-send spec asserts that
+ * `evaluateMilestone` agrees and that approve-job is the only call site.
+ * Flip an entry here only when a real call site is added.
+ */
+export const AUTOMATIC_SEND_MILESTONE_FIRES: Record<
+  AutomaticSendMilestone,
+  boolean
+> = {
+  certificate_approved: true,
+  service_order_delivered: false,
+  contract_anniversary: false,
+  manual_only: false,
+};
 
 export type AutomaticSendOutcome =
   | "sent"

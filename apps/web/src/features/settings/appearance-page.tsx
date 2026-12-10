@@ -6,16 +6,11 @@ import {
   Sun01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
 import { cn } from '@calibra-facil/ui/utils'
+
+import { SettingsPage, SettingsSection } from './settings-page'
 
 type ThemeValue = 'light' | 'dark' | 'system'
 
@@ -103,19 +98,18 @@ export function AppearanceSettingsPage() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Tema</CardTitle>
-        <CardDescription>
-          A interface muda na hora. O branding de certificados e o domínio do
-          portal ficam em superfícies dedicadas.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SettingsPage
+      title="Aparência"
+      description="Vale só para você, neste navegador. A marca dos certificados e o domínio do portal ficam em outras páginas."
+    >
+      <SettingsSection
+        title="Tema"
+        description="A interface muda na hora; não há nada para salvar."
+      >
         <div
           role="radiogroup"
           aria-label="Tema da interface"
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-3 @lg:grid-cols-3"
         >
           {themeOptions.map((option) => {
             const selected = theme === option.value
@@ -127,21 +121,26 @@ export function AppearanceSettingsPage() {
                 aria-checked={selected}
                 onClick={() => handleThemeChange(option.value)}
                 className={cn(
-                  'rounded-xl p-2 text-left transition-[background-color,box-shadow,transform] active:scale-[0.98]',
+                  'rounded-xl p-2 text-left outline-none transition-[background-color,box-shadow,transform] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none',
                   selected
-                    ? 'bg-primary/5 shadow-[0_0_0_1.5px_hsl(var(--primary))]'
+                    ? 'bg-primary/5 shadow-[0_0_0_1.5px_var(--primary)]'
                     : 'shadow-[inset_0_0_0_1px_rgba(15,23,42,0.1)] hover:bg-muted/40 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]',
                 )}
               >
                 <ThemeSwatch variant={option.value} />
                 <div className="mt-2.5 flex items-center justify-between gap-2 px-1 pb-1">
                   <span className="flex items-center gap-2 text-sm font-medium">
-                    <HugeiconsIcon icon={option.icon} className="size-4" />
+                    <HugeiconsIcon
+                      icon={option.icon}
+                      aria-hidden
+                      className="size-4"
+                    />
                     {option.label}
                   </span>
                   {selected && (
                     <HugeiconsIcon
                       icon={CheckmarkCircle02Icon}
+                      aria-hidden
                       className="size-4 text-primary"
                     />
                   )}
@@ -150,7 +149,7 @@ export function AppearanceSettingsPage() {
             )
           })}
         </div>
-      </CardContent>
-    </Card>
+      </SettingsSection>
+    </SettingsPage>
   )
 }

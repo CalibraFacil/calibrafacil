@@ -23,6 +23,7 @@ function verdict(overrides: Partial<JobVerdict> = {}): JobVerdict {
     hasData: false,
     hasResults: false,
     expandedUncertainty: null,
+    coverageFactor: null,
     ...overrides,
   }
 }
@@ -67,17 +68,17 @@ describe('REQ-SPLIT-2 verdict presentation', () => {
       'traceability',
     ])
     expect(tile(tiles, 'points')).toMatchObject({
-      value: '-',
+      value: '—',
       hint: 'sem pontos',
       tone: 'neutral',
     })
     expect(tile(tiles, 'criteria')).toMatchObject({
-      value: '-',
+      value: '—',
       hint: 'nenhum',
       tone: 'neutral',
     })
     expect(tile(tiles, 'environment')).toMatchObject({
-      value: '-',
+      value: '—',
       tone: 'neutral',
     })
     // No standards means no traceability chain: that is critical, not neutral.
@@ -128,7 +129,7 @@ describe('REQ-SPLIT-2 verdict presentation', () => {
     expect(environment('within')).toMatchObject({ value: 'Dentro', tone: 'ok' })
     expect(environment('out')).toMatchObject({ value: 'Fora', tone: 'warning' })
     expect(environment('unknown')).toMatchObject({
-      value: '-',
+      value: '—',
       tone: 'neutral',
     })
   })
@@ -150,5 +151,37 @@ describe('REQ-SPLIT-2 verdict presentation', () => {
       hint: 'expandida',
       tone: 'neutral',
     })
+
+    const withK = buildVerdictTiles(
+      verdict({ expandedUncertainty: '±0,12 g', coverageFactor: 'k = 2,00' }),
+    )
+    expect(withK.at(-1)).toMatchObject({ hint: 'expandida · k = 2,00' })
+  })
+
+  it('says what the tone of each tile means, for screen readers', () => {
+    const tiles = buildVerdictTiles(
+      verdict({
+        pointsTotal: 5,
+        pointsWithin: 3,
+        pointsOutOfTolerance: 2,
+        criteriaTotal: 2,
+        criteriaPassed: 1,
+        criteriaFailed: 1,
+        environment: 'out',
+        standardsCount: 0,
+      }),
+    )
+    expect(tile(tiles, 'points').statusText).toBe('2 fora da tolerância')
+    expect(tile(tiles, 'criteria').statusText).toBe('1 reprovado')
+    expect(tile(tiles, 'environment').statusText).toBe('fora dos limites')
+    expect(tile(tiles, 'traceability').statusText).toBe(
+      'nenhum padrão rastreável',
+    )
+
+    const ok = buildVerdictTiles(
+      verdict({ pointsTotal: 4, pointsWithin: 4, standardsCount: 1 }),
+    )
+    expect(tile(ok, 'points').statusText).toBe('dentro do esperado')
+    expect(tile(ok, 'traceability').statusText).toBe('')
   })
 })

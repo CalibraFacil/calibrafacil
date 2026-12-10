@@ -87,6 +87,7 @@ async function seedBillingDocument(params: {
   customerId: number;
   createdBy: string;
   status?: "DRAFT" | "ISSUED" | "PAID" | "OVERDUE";
+  exportStatus?: "NOT_EXPORTED" | "EXPORTED" | "FAILED";
   totalCents?: number;
 }): Promise<{ id: number; publicId: string }> {
   const [row] = await withStatusRepair((tx) =>
@@ -97,6 +98,7 @@ async function seedBillingDocument(params: {
         unitId: params.unitId,
         customerId: params.customerId,
         status: params.status ?? "DRAFT",
+        ...(params.exportStatus ? { exportStatus: params.exportStatus } : {}),
         dueDate: new Date("2026-12-31T00:00:00.000Z"),
         currency: "BRL",
         subtotalCents: params.totalCents ?? 100_00,
@@ -222,6 +224,54 @@ describe("financeOverviewRouter — real DB + real RBAC + feature gate", () => {
     // Other totals: no installments or receipts seeded, so all zero
     expect(body.totals.openCents).toBe(0);
     expect(body.totals.receivedCents).toBe(0);
+  });
+
+  // =========================================================================
+  // REQ-FINOVW-005: pendingExports is the ERP page's "A enviar" — issued
+  // documents not yet exported. A draft also defaults to NOT_EXPORTED but is
+  // not sendable, so it must not be counted.
+  // =========================================================================
+  it("REQ-FINOVW-005: pendingExports counts issued documents awaiting export, not drafts", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const cust = await seedCustomer({
+      labOrgId: org.orgId,
+      clientOrgId: "client-a1",
+    });
+    const base = {
+      orgId: org.orgId,
+      unitId: org.unitId,
+      customerId: cust,
+      createdBy: org.userId,
+    };
+
+    // Drafts: NOT_EXPORTED by default, never listed by the ERP page.
+    await seedBillingDocument({ ...base, status: "DRAFT" });
+    await seedBillingDocument({ ...base, status: "DRAFT" });
+    // Issued and waiting: the only ones the tile counts.
+    await seedBillingDocument({ ...base, status: "ISSUED" });
+    await seedBillingDocument({ ...base, status: "OVERDUE" });
+    await seedBillingDocument({ ...base, status: "PAID" });
+    // Already sent, or failed (counted as "Com falha", not "A enviar").
+    await seedBillingDocument({
+      ...base,
+      status: "ISSUED",
+      exportStatus: "EXPORTED",
+    });
+    await seedBillingDocument({
+      ...base,
+      status: "ISSUED",
+      exportStatus: "FAILED",
+    });
+
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const res = await financeOverviewRouter.request("/", {
+      headers: JSON_HEADERS,
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.counts.draftDocuments).toBe(2);
+    expect(body.pendingExports).toBe(3);
   });
 
   // =========================================================================

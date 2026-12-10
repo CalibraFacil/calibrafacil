@@ -1,18 +1,52 @@
 # @calibra-facil/site
 
-The project website: one static page about the open-source project, built with Vite and React
-and prerendered to HTML at build time.
+The project website, at `calibrafacil.com`: a home page about the open-source project, built
+with Vite and React and prerendered to HTML at build time, with the user documentation
+(`apps/docs`) published under `/docs`.
+
+The home page, in pt-BR, has five parts: the hero; a tour of the product (execution, the
+uncertainty budget, the signed certificate and its public verification, the client portal and
+the offline desktop), drawn as illustrations rather than screenshots; the catalog of method
+templates; why a lab can trust it (MIT licence, self-hosted, no third-party tracking, row-level
+security, state machines the database enforces, the ICP-Brasil signature, reproducible
+calculations); and how to install and run it. The numbers in the
+illustrations are one real calibration: `src/components/landing/calibration-example.ts` holds the
+weighing-instrument template's inputs and its results on the math engine, and a test recomputes
+them.
 
 ```bash
-pnpm --dir apps/site dev       # http://localhost:3002
-pnpm --dir apps/site build     # static site in apps/site/dist
+pnpm --dir apps/site dev       # http://localhost:3002, the home page only
+pnpm --dir apps/site build     # static site, documentation included, in apps/site/dist
 pnpm --dir apps/site preview   # serve the build locally
+pnpm --dir apps/site test      # Vitest
 ```
 
-`pnpm build` runs `vite build`, then `scripts/prerender.mjs` renders the page into
-`dist/index.html` and writes `dist/404.html`. The browser bundle hydrates that markup, so the page
-reads without JavaScript. The canonical URL, the Open Graph tags, `robots.txt` and `sitemap.xml`
-use `SITE_URL` (default `https://calibrafacil.com`); set it at build time to host a copy elsewhere.
+`pnpm build` runs three steps:
+
+1. `vite build` bundles the page and writes `robots.txt` and `sitemap.xml`.
+2. `scripts/prerender.mjs` renders the page into `dist/index.html` and writes `dist/404.html`.
+   The browser bundle hydrates that markup, so the page reads without JavaScript.
+3. `scripts/build-docs.mjs` copies the documentation's static export (`apps/docs/out`, built
+   with `basePath: /docs`) into `dist/docs`. Under Turborepo the docs are built first and this
+   step only copies them; run on its own, it installs the docs' dependencies when they are
+   missing and builds them, which takes a few minutes.
+
+The canonical URL, the Open Graph tags, `robots.txt` and `sitemap.xml` use `SITE_URL` (default
+`https://calibrafacil.com`); set it at build time to host a copy elsewhere.
+
+## Tests
+
+`pnpm --dir apps/site test` runs the Vitest suites in `src/`:
+
+- `app.test.tsx` renders the home page on the server and checks its structure (one `h1`,
+  landmarks, labelled sections and illustrations, in-page anchors that resolve, external links
+  that open safely), the numbers each illustration shows against the catalog template run on the
+  math engine, the method list against the template registry, the verification checks against
+  the portal's verification page, and the install commands against the root README, `.nvmrc`
+  and `package.json`.
+- `landing-nav.test.tsx` covers the mobile menu (inert while closed, Escape returns focus to the
+  button, a followed link closes it); `run-section.test.tsx` covers the copy buttons (a wrapped
+  command is copied as one line).
 
 ## Deploying
 

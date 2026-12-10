@@ -144,9 +144,7 @@ export function renderReviewResult(
         </span>
         {validation && hasValue && (
           <Badge
-            variant={
-              validation.severity === 'error' ? 'destructive' : 'outline'
-            }
+            variant={validation.severity === 'error' ? 'error' : 'outline'}
             className="shrink-0"
           >
             {validation.severity === 'error' ? 'Critério' : 'Aviso'}
@@ -169,7 +167,7 @@ export function renderMarginBadge(margin: number | null, unit?: string) {
         'inline-flex items-center rounded-md px-2 py-0.5 font-mono text-xs font-medium tabular-nums shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]',
         isInside
           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-destructive/10 text-destructive',
+          : 'bg-destructive/10 text-destructive-foreground',
       )}
     >
       {isInside ? '+' : ''}
@@ -187,7 +185,10 @@ export function renderAcceptanceBadge(
       label: 'OK',
       cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
     },
-    error: { label: 'Atenção', cls: 'bg-destructive/10 text-destructive' },
+    error: {
+      label: 'Atenção',
+      cls: 'bg-destructive/10 text-destructive-foreground',
+    },
     warning: {
       label: 'Aviso',
       cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',

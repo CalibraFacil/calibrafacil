@@ -18,6 +18,15 @@ export const requestKeys = {
     ] as const,
   listScope: (organizationId: string) =>
     ['calibration-requests', organizationId] as const,
+  /** Row totals behind the status filter tabs; under `listScope`, so any list invalidation refreshes them. */
+  count: (organizationId: string, search: string, statusFilter: string) =>
+    [
+      'calibration-requests',
+      organizationId,
+      'count',
+      search,
+      statusFilter,
+    ] as const,
   detail: (organizationId: string, id: string | number) =>
     ['calibration-request', organizationId, String(id)] as const,
 }

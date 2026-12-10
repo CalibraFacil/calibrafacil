@@ -24,11 +24,20 @@ export type Job = JobListItem
 
 export type JobsListData = JobsListResponse
 
+/**
+ * The due-date filter of the list, mapped onto the API's flags: `overdue`
+ * (due before today and still open) and `soon` (due within the next 7 days).
+ */
+export const JOBS_LIST_DUE_FILTERS = ['overdue', 'soon'] as const
+export type JobsListDue = (typeof JOBS_LIST_DUE_FILTERS)[number]
+
 export type JobsListQueryInput = {
   organizationId: string
   page: number
   search: string
   statusFilter: JobsListStatus | ''
+  /** Absent means any due date. */
+  due?: JobsListDue
 }
 
 export type JobTechniciansData = JobTechniciansResponse

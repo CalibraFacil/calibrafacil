@@ -1,12 +1,15 @@
 ---
-title: Cálculos de Incerteza
+title: Cálculos de incerteza
 description: Como o CalibraFácil calcula a incerteza de medição conforme o GUM (JCGM 100:2008) — Tipo A, Tipo B, combinação, graus de liberdade efetivos e fator de abrangência.
 ---
 
 O CalibraFácil realiza os cálculos de incerteza de medição seguindo o **GUM (JCGM 100:2008)** — o guia internacional para expressão de incerteza de medição. Esta página descreve a metodologia aplicada nos cálculos, permitindo que responsáveis técnicos e gerentes da qualidade compreendam e validem os resultados apresentados nos certificados.
 
 <Aside type="note">
-  A validação formal do motor matemático está publicada em [Validação do Motor Matemático](/incerteza/validacao), com método, escopo, evidências e referências normativas. O pacote em produção é `@calibra-facil/math-engine` versão `0.4.0`.
+  A validação formal do motor matemático está publicada em [Validação do Motor
+  Matemático](/incerteza/validacao), com método, escopo, evidências e
+  referências normativas. O pacote em produção é `@calibra-facil/math-engine`
+  versão <EngineVersion />. <EngineDossierLink>Dossiê de validação desta versão</EngineDossierLink>.
 </Aside>
 
 ---
@@ -53,14 +56,14 @@ $$
 
 Onde $a$ é o meio-intervalo informado e $d$ é o divisor da distribuição.
 
-| Distribuição | Divisor ($d$) | Quando usar |
-| :--- | :--- | :--- |
-| **Normal** | $k$ informado no certificado | Certificados que informam incerteza expandida $U$ com fator $k$ |
-| **Retangular** / **Uniforme** | $\sqrt{3} \approx 1{,}732$ | Resolução, especificações do fabricante, tolerâncias |
-| **Triangular** | $\sqrt{6} \approx 2{,}449$ | Quando valores centrais são mais prováveis que os extremos |
-| **Em U** (U-shaped) | $\sqrt{2} \approx 1{,}414$ | Histerese, variações cíclicas |
-| **Arcsen** | $\sqrt{2} \approx 1{,}414$ | Oscilações harmônicas amostradas em fase aleatória |
-| **Customizada** | divisor explícito | Casos não cobertos pelas distribuições padrão, com justificativa documentada |
+| Distribuição                  | Divisor ($d$)                | Quando usar                                                                  |
+| :---------------------------- | :--------------------------- | :--------------------------------------------------------------------------- |
+| **Normal**                    | $k$ informado no certificado | Certificados que informam incerteza expandida $U$ com fator $k$              |
+| **Retangular** / **Uniforme** | $\sqrt{3} \approx 1{,}732$   | Resolução, especificações do fabricante, tolerâncias                         |
+| **Triangular**                | $\sqrt{6} \approx 2{,}449$   | Quando valores centrais são mais prováveis que os extremos                   |
+| **Em U** (U-shaped)           | $\sqrt{2} \approx 1{,}414$   | Histerese, variações cíclicas                                                |
+| **Arcsen**                    | $\sqrt{2} \approx 1{,}414$   | Oscilações harmônicas amostradas em fase aleatória                           |
+| **Customizada**               | divisor explícito            | Casos não cobertos pelas distribuições padrão, com justificativa documentada |
 
 Quando o certificado do padrão informa incerteza expandida $U$ com fator $k$, o motor converte automaticamente: $u_B = U / k$.
 
@@ -100,12 +103,12 @@ O fator $k$ **não é fixo em 2,0**. O motor calcula $k$ a partir do **quantil d
 
 A probabilidade de cobertura é **arbitrária** — qualquer valor em $(0, 1)$ é aceito. As escolhas mais usadas em laboratórios de calibração:
 
-| Probabilidade | $k$ para $\nu \to \infty$ | Notas |
-| :--- | :--- | :--- |
-| 95,00% | $1{,}96$ | Convenção em algumas áreas |
-| **95,45%** | $2{,}00$ | Convenção em calibração; convergência exata para $k = 2$ com $\nu$ grande, alinhada à EA-4/02 |
-| 99,00% | $2{,}576$ | Alta confiança |
-| 99,73% | $3{,}000$ | "Três sigma" |
+| Probabilidade | $k$ para $\nu \to \infty$ | Notas                                                                                         |
+| :------------ | :------------------------ | :-------------------------------------------------------------------------------------------- |
+| 95,00%        | $1{,}96$                  | Convenção em algumas áreas                                                                    |
+| **95,45%**    | $2{,}00$                  | Convenção em calibração; convergência exata para $k = 2$ com $\nu$ grande, alinhada à EA-4/02 |
+| 99,00%        | $2{,}576$                 | Alta confiança                                                                                |
+| 99,73%        | $3{,}000$                 | "Três sigma"                                                                                  |
 
 <Aside type="tip" title="Exemplo prático">
   Para $\nu_{\text{eff}} = 4$ e probabilidade de cobertura 95,45%, o motor usa $k = 2{,}87$ (não $2{,}00$). Isso impede que a incerteza expandida seja subestimada em amostras pequenas.
@@ -113,16 +116,16 @@ A probabilidade de cobertura é **arbitrária** — qualquer valor em $(0, 1)$ �
 
 **Extrato da tabela t-Student (95,45%):**
 
-| $\nu_{\text{eff}}$ | $k$ |
-| :--- | :--- |
-| 1 | 13,97 |
-| 2 | 4,53 |
-| 3 | 3,31 |
-| 5 | 2,65 |
-| 10 | 2,28 |
-| 20 | 2,13 |
-| 50 | 2,05 |
-| $\geq 500$ | 2,00 |
+| <span className="sr-only">Graus de liberdade efetivos</span> $\nu_{\text{eff}}$ | <span className="sr-only">Fator de abrangência</span> $k$ |
+| :----------------- | :---- |
+| 1                  | 13,97 |
+| 2                  | 4,53  |
+| 3                  | 3,31  |
+| 5                  | 2,65  |
+| 10                 | 2,28  |
+| 20                 | 2,13  |
+| 50                 | 2,05  |
+| $\geq 500$         | 2,00  |
 
 ---
 
@@ -171,7 +174,7 @@ Unidades são tratadas como **metadados textuais**. O motor **não realiza álge
 
 ## Referências
 
-1. **JCGM 100:2008 (GUM)** — *Evaluation of measurement data — Guide to the expression of uncertainty in measurement.* Em particular, §G.4 (graus de liberdade efetivos) e §6 (incerteza expandida).
-2. **JCGM 200:2012 (VIM)** — *International vocabulary of metrology — Basic and general concepts and associated terms.*
+1. **JCGM 100:2008 (GUM)** — _Evaluation of measurement data — Guide to the expression of uncertainty in measurement._ Em particular, §G.4 (graus de liberdade efetivos) e §6 (incerteza expandida).
+2. **JCGM 200:2012 (VIM)** — _International vocabulary of metrology — Basic and general concepts and associated terms._
 3. **ISO/IEC 17025:2017** — cláusula 7.2.2 (validação de métodos), incluindo 7.2.2.1 (técnicas) e 7.2.2.4 (registros de validação).
-4. **EA-4/02 M:2022** — *Evaluation of the Uncertainty of Measurement in Calibration.*
+4. **EA-4/02 M:2022** — _Evaluation of the Uncertainty of Measurement in Calibration._

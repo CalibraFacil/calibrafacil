@@ -23,6 +23,12 @@ vi.mock('@calibra-facil/auth/client', () => ({
   useActiveOrganization: settingsMocks.useActiveOrganization,
 }))
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, to }: { children?: React.ReactNode; to?: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
@@ -45,14 +51,22 @@ describe('SEC-09 lab settings — no password affordances', () => {
 
     expect(screen.queryByText('Faça login com email e senha')).toBeNull()
     expect(screen.queryByText('Senha')).toBeNull()
-    // The email verification method row must still be present.
-    expect(screen.getByText('Verificação de Email')).toBeTruthy()
+    // The email method row (verified) must still be present.
+    expect(screen.getByText('Email e código')).toBeTruthy()
+    expect(screen.getByText('Verificado')).toBeTruthy()
   })
 
   it('REQ-PWDLESS-004: security settings does not offer a change-password form', () => {
     settingsMocks.useSettings.mockReturnValue({
       session: { id: 'sess-1' },
-      sessions: [],
+      sessions: [
+        {
+          id: 'sess-1',
+          createdAt: new Date('2026-12-01T10:00:00Z'),
+          userAgent: 'Chrome',
+          ipAddress: null,
+        },
+      ],
       sessionsLoading: false,
       revokeSession: vi.fn(),
       revokeOtherSessions: vi.fn(),
@@ -65,6 +79,6 @@ describe('SEC-09 lab settings — no password affordances', () => {
     expect(screen.queryByLabelText('Senha atual')).toBeNull()
     expect(screen.queryByLabelText('Nova senha')).toBeNull()
     // The active-sessions management must still be present.
-    expect(screen.getByText('Sessões Ativas')).toBeTruthy()
+    expect(screen.getByText('Este dispositivo')).toBeTruthy()
   })
 })

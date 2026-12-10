@@ -1,11 +1,9 @@
 import "./global.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { Inter } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { site } from "@/lib/site";
+import { ptBrTranslations, skipToContent } from "@/lib/translations";
 import { DocsSearchDialog } from "@/components/search-dialog";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.docsUrl),
@@ -26,10 +24,11 @@ export const metadata: Metadata = {
   alternates: { canonical: site.docsUrl },
 };
 
+// The page background in each scheme (--background in app/global.css).
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0e" },
   ],
 };
 
@@ -39,13 +38,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang={site.locale}
-      className={inter.className}
-      suppressHydrationWarning
-    >
+    <html lang={site.locale} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
-        <RootProvider search={{ SearchDialog: DocsSearchDialog }}>
+        {/* First focusable element: jumps past the header and the sidebar to
+            the page's <main id="nd-page"> (components/page-slots.tsx). */}
+        <a
+          href="#nd-page"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-fd-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-fd-primary-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-fd-primary"
+        >
+          {skipToContent}
+        </a>
+        <RootProvider
+          search={{ SearchDialog: DocsSearchDialog }}
+          i18n={{ locale: site.locale, translations: ptBrTranslations }}
+        >
           {children}
         </RootProvider>
       </body>

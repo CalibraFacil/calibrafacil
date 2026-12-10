@@ -1,46 +1,38 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Add01Icon,
-  Alert02Icon,
-  Cancel01Icon,
-  DashboardSquare01Icon,
-  Notebook01Icon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
-import { useDeferredValue, useState } from "react";
+import { Add01Icon } from "@hugeicons/core-free-icons";
+import { CalibrationRequestIcon } from "@calibra-facil/ui/metrology-icons";
 import { Button } from "@calibra-facil/ui/button";
 import { DataTable } from "@calibra-facil/ui/data-table";
-import { DataTableColumnHeader } from "@calibra-facil/ui/data-table-column-header";
+import { EmptyState } from "@calibra-facil/ui/empty";
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@calibra-facil/ui/empty";
-import { Input } from "@calibra-facil/ui/input";
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListToolbar,
+} from "@calibra-facil/ui/list-frame";
+import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
+import { useClampedPage } from "@calibra-facil/ui/use-clamped-page";
+import { useIsMobile } from "@calibra-facil/ui/use-mobile";
+import { ListSearchBox } from "@/components/list-search-box";
+import { PortalPage } from "@/components/portal-page";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@calibra-facil/ui/select";
-import { PageHeader } from "@/components/page-header";
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { RecordIconTile } from "@/components/record-icon-tile";
 import {
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from "@calibra-facil/ui/instrument-panel";
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from "@/components/stacked-rows";
 import { StatusPill } from "@/components/status-pill";
 import { useOverview } from "@/features/dashboard/queries";
 import type { PortalRequestsResponse } from "@calibra-facil/contracts/portal-client";
-import { cn } from "@calibra-facil/ui/utils";
-import { useRequests } from "./queries";
+import { RequestsRefusedError, useRequests } from "./queries";
 import {
   CALIBRATION_REQUEST_STATUS,
   type CalibrationRequestStatus,
@@ -48,296 +40,330 @@ import {
 import {
   formatCalendarDate,
   formatInstant,
+  formatNumber,
   pluralize,
 } from "@calibra-facil/shared/format";
 
 type CalibrationRequest = PortalRequestsResponse["data"][number];
+
+/** The URL state of the list (route search params). */
+export type RequestsSearch = {
+  status?: CalibrationRequestStatus;
+  /** Committed search text. */
+  q?: string;
+  /** 1-based page; absent = 1. */
+  page?: number;
+};
+
+const PAGE_SIZE = 20;
+
+const STATUS_FILTERS: ReadonlyArray<CalibrationRequestStatus | "all"> = [
+  "all",
+  ...CALIBRATION_REQUEST_STATUS.states,
+];
 
 // Module-level so the header/cell renderers are stable component types
 // instead of being re-created on every render of the page.
 const columns: Array<ColumnDef<CalibrationRequest>> = [
   {
     accessorKey: "id",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Solicitação" />
-    ),
+    header: "Solicitação",
+    // A real link (open in a new tab, copy address); the row click stays.
     cell: ({ row }) => (
-      <div className="space-y-0.5">
-        <Link
-          to="/requests/$id"
-          params={{ id: String(row.original.id) }}
-          className="font-medium hover:underline"
-        >
-          Solicitação{" "}
-          <span className="font-mono tabular-nums">#{row.original.id}</span>
-        </Link>
-        <p className="text-muted-foreground text-xs">
-          {pluralize(row.original.itemCount, "ativo", "ativos")}
-        </p>
-      </div>
+      <Link
+        to="/requests/$id"
+        params={{ id: String(row.original.id) }}
+        className="font-mono font-medium whitespace-nowrap hover:underline"
+      >
+        #{row.original.id}
+      </Link>
+    ),
+  },
+  {
+    accessorKey: "itemCount",
+    header: () => <span className="block text-end">Instrumentos</span>,
+    cell: ({ row }) => (
+      <span className="block text-end tabular-nums">
+        {formatNumber(row.original.itemCount)}
+      </span>
     ),
   },
   {
     accessorKey: "submittedAt",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Enviada em" />
-    ),
+    header: "Enviada em",
     cell: ({ row }) => (
-      <span className="text-muted-foreground font-mono tabular-nums">
-        {formatInstant(row.original.submittedAt, "date-medium")}
+      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+        {formatInstant(row.original.submittedAt, "date")}
       </span>
     ),
   },
   {
     accessorKey: "requestedDueDate",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Prazo solicitado" />
-    ),
+    header: "Prazo desejado",
     cell: ({ row }) => (
-      <span className="text-muted-foreground font-mono tabular-nums">
-        {formatCalendarDate(row.original.requestedDueDate, "date-medium")}
+      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+        {formatCalendarDate(row.original.requestedDueDate, "date")}
       </span>
     ),
   },
   {
     accessorKey: "status",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Status" />
+    header: "Situação",
+    cell: ({ row }) => (
+      <StatusPill tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}>
+        {CALIBRATION_REQUEST_STATUS.label(row.original.status)}
+      </StatusPill>
     ),
-    cell: ({ row }) => {
-      const status = row.original.status;
-      return (
-        <StatusPill tone={CALIBRATION_REQUEST_STATUS.tone(status)} size="sm">
-          {CALIBRATION_REQUEST_STATUS.label(status)}
-        </StatusPill>
-      );
-    },
   },
 ];
 
-function SummaryTile({
-  icon,
-  label,
-  value,
-  tone,
-  active,
-  onClick,
-}: {
-  icon: Parameters<typeof SignalTile>[0]["icon"];
-  label: string;
-  value: number;
-  tone: SignalTone;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "block w-full rounded-xl text-left transition-[box-shadow,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-        active && "ring-2 ring-ring/60",
-      )}
-    >
-      <SignalTile icon={icon} label={label} value={value} tone={tone} />
-    </button>
-  );
-}
-
 export function RequestsPage({
-  status: initialStatus,
+  search,
+  onSearchChange,
 }: {
-  status?: CalibrationRequestStatus;
+  search: RequestsSearch;
+  onSearchChange: (next: Partial<RequestsSearch>) => void;
 }) {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<
-    CalibrationRequestStatus | ""
-  >(initialStatus ?? "");
-  const deferredSearch = useDeferredValue(search.trim());
-  const limit = 20;
+  const navigate = useNavigate();
+  const statusFilter = search.status ?? "";
+  const committedSearch = search.q?.trim() ?? "";
+  const urlPage = search.page ?? 1;
 
+  // Bumped by "Limpar filtros" to drop a draft the box has not committed.
+  const [searchBoxKey, setSearchBoxKey] = useState(0);
+  // One layout at a time: the table and the phone rows never both render.
+  const isMobile = useIsMobile();
+
+  // Header facts are about all the customer's requests (the dashboard reads
+  // the same numbers), not about the search.
   const overview = useOverview();
   const requestStats = overview.data?.requests;
 
-  const { data, isLoading, error } = useRequests({
-    page,
-    limit,
-    search: deferredSearch,
+  const { data, isPlaceholderData, error, refetch, isFetching } = useRequests({
+    page: urlPage,
+    limit: PAGE_SIZE,
+    search: committedSearch,
     statusFilter,
   });
+  const rows = data?.data ?? [];
+  const { page, urlSync, isLoading, isEmpty } = useClampedPage({
+    page: urlPage,
+    pageSize: PAGE_SIZE,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: (next) =>
+      onSearchChange({ page: next > 1 ? next : undefined }),
+  });
 
-  function applyStatusFilter(next: CalibrationRequestStatus | "") {
-    setStatusFilter(next);
-    setPage(1);
-  }
+  const filtered = Boolean(committedSearch || statusFilter);
 
   function clearFilters() {
-    setSearch("");
-    setStatusFilter("");
-    setPage(1);
+    setSearchBoxKey((key) => key + 1);
+    onSearchChange({ q: undefined, status: undefined, page: undefined });
   }
 
-  const hasFilters = Boolean(deferredSearch || statusFilter);
+  const meta: Array<PageMetaItem> | undefined = requestStats
+    ? [
+        {
+          id: "open",
+          label:
+            requestStats.open > 0
+              ? `${pluralize(requestStats.open, "aberta", "abertas")} no laboratório`
+              : "Nenhuma aberta",
+        },
+        ...(requestStats.rejected > 0
+          ? [
+              {
+                id: "rejected",
+                tone: "critical" as const,
+                label: pluralize(
+                  requestStats.rejected,
+                  "recusada",
+                  "recusadas",
+                ),
+              },
+            ]
+          : []),
+        { id: "total", label: `${formatNumber(requestStats.total)} no total` },
+      ]
+    : undefined;
+
+  const header = (
+    <PageHeader
+      title="Solicitações"
+      media={<RecordIconTile icon={CalibrationRequestIcon} />}
+      meta={meta}
+      description={
+        meta
+          ? undefined
+          : "Os pedidos de calibração que você enviou ao laboratório."
+      }
+      primaryAction={
+        <Button render={<Link to="/requests/new" />}>
+          <HugeiconsIcon icon={Add01Icon} />
+          Nova solicitação
+        </Button>
+      }
+    />
+  );
+
+  // A failed request with nothing to show replaces the rows (the toolbar stays,
+  // so the user can loosen the filter that failed). A failed background
+  // refetch keeps the rows and says so above the list.
+  const failed = Boolean(error) && !data;
 
   return (
-    <div className="portal-shell space-y-6">
-      <PageHeader
-        title="Solicitações de calibração"
-        description="Acompanhe os pedidos enviados ao laboratório, do envio à conversão em certificado."
-        actions={
-          <Button render={<Link to="/requests/new" />}>
-            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-            Nova solicitação
-          </Button>
-        }
-      />
-
-      {requestStats ? (
-        <StaggerGroup className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StaggerItem>
-            <SummaryTile
-              icon={Notebook01Icon}
-              label="Abertas"
-              value={requestStats.open}
-              tone={requestStats.open > 0 ? "info" : "neutral"}
-              active={statusFilter === "PENDING"}
-              onClick={() =>
-                applyStatusFilter(statusFilter === "PENDING" ? "" : "PENDING")
-              }
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SummaryTile
-              icon={Alert02Icon}
-              label="Recusadas"
-              value={requestStats.rejected}
-              tone={requestStats.rejected > 0 ? "critical" : "neutral"}
-              active={statusFilter === "REJECTED"}
-              onClick={() =>
-                applyStatusFilter(statusFilter === "REJECTED" ? "" : "REJECTED")
-              }
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SummaryTile
-              icon={DashboardSquare01Icon}
-              label="Total"
-              value={requestStats.total}
-              tone="neutral"
-              active={statusFilter === ""}
-              onClick={() => applyStatusFilter("")}
-            />
-          </StaggerItem>
-        </StaggerGroup>
+    <PortalPage>
+      {header}
+      {error && data ? (
+        <RefetchErrorAlert
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
       ) : null}
-
-      <Panel className="space-y-4 p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative min-w-50 flex-1 sm:max-w-sm">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            <Input
-              placeholder="Buscar por número ou observações..."
-              aria-label="Buscar por número ou observações"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              className="pl-9"
-            />
-          </div>
-
-          <Select
-            value={statusFilter || "all"}
-            onValueChange={(value) => {
-              applyStatusFilter(CALIBRATION_REQUEST_STATUS.parse(value) ?? "");
-            }}
-          >
-            <SelectTrigger
-              aria-label="Filtrar por status"
-              className="w-full sm:w-48"
-            >
-              <span>
-                {statusFilter
-                  ? CALIBRATION_REQUEST_STATUS.label(statusFilter)
-                  : "Status"}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas</SelectItem>
-              {CALIBRATION_REQUEST_STATUS.options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {hasFilters ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearFilters}
-              className="h-9"
-            >
-              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              Limpar filtros
-            </Button>
-          ) : null}
-        </div>
-
-        {error ? (
-          <div className="bg-destructive/10 text-destructive rounded-xl p-4 text-center text-sm shadow-[inset_0_0_0_1px_rgba(220,38,38,0.25)]">
-            {error.message}
-          </div>
-        ) : null}
-
-        {!error && !isLoading && (data?.data.length ?? 0) === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <HugeiconsIcon icon={Notebook01Icon} />
-              </EmptyMedia>
-              <EmptyTitle>Nenhuma solicitação encontrada</EmptyTitle>
-              <EmptyDescription>
-                {hasFilters
-                  ? "Nenhuma solicitação corresponde aos filtros aplicados."
-                  : "Envie sua primeira solicitação de calibração para começar."}
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              {hasFilters ? (
-                <Button variant="outline" onClick={clearFilters}>
-                  Limpar filtros
-                </Button>
-              ) : (
-                <Button render={<Link to="/requests/new" />}>
-                  <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-                  Criar solicitação
-                </Button>
-              )}
-            </EmptyContent>
-          </Empty>
-        ) : null}
-
-        {!error && ((data?.data.length ?? 0) > 0 || isLoading) ? (
-          <DataTable
-            columns={columns}
-            data={data?.data ?? []}
-            isLoading={isLoading}
-            pagination={data?.pagination}
-            onPageChange={setPage}
-            itemName="solicitações"
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListSearchBox
+            key={searchBoxKey}
+            committed={committedSearch}
+            onCommit={(value) =>
+              onSearchChange({ q: value || undefined, page: undefined })
+            }
+            placeholder="Buscar por número ou observação…"
           />
-        ) : null}
-      </Panel>
-    </div>
+          <ListFilterTabs
+            value={statusFilter || "all"}
+            onValueChange={(value) =>
+              onSearchChange({
+                status: value === "all" ? undefined : value,
+                page: undefined,
+              })
+            }
+            aria-label="Filtrar por situação"
+            items={STATUS_FILTERS.map((value) => ({
+              value,
+              label:
+                value === "all"
+                  ? "Todas"
+                  : CALIBRATION_REQUEST_STATUS.label(value),
+            }))}
+          />
+        </ListToolbar>
+
+        {failed ? (
+          <QueryErrorAlert
+            title="Não foi possível carregar as solicitações"
+            message={
+              error instanceof RequestsRefusedError ? error.message : undefined
+            }
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        ) : isEmpty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={CalibrationRequestIcon}
+                title="Nenhum resultado"
+                description="Nenhuma solicitação combina com a busca e o filtro aplicados."
+                actions={
+                  <Button variant="outline" onClick={clearFilters}>
+                    Limpar filtros
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={CalibrationRequestIcon}
+                title="Nenhuma solicitação ainda"
+                description="Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
+                actions={
+                  <Button render={<Link to="/requests/new" />}>
+                    <HugeiconsIcon icon={Add01Icon} />
+                    Nova solicitação
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            {!isMobile ? (
+              <DataTable
+                columns={columns}
+                data={rows}
+                isLoading={isLoading}
+                onRowClick={(request) =>
+                  void navigate({
+                    to: "/requests/$id",
+                    params: { id: String(request.id) },
+                  })
+                }
+                itemName="solicitações"
+              />
+            ) : isLoading ? (
+              <StackedRowsSkeleton label="Carregando solicitações" />
+            ) : (
+              <StackedRows label="Solicitações">
+                {rows.map((request) => (
+                  <StackedRow
+                    key={request.id}
+                    link={(props) => (
+                      <Link
+                        to="/requests/$id"
+                        params={{ id: String(request.id) }}
+                        {...props}
+                      />
+                    )}
+                    icon={CalibrationRequestIcon}
+                    title={
+                      <span className="font-mono whitespace-nowrap">
+                        #{request.id}
+                      </span>
+                    }
+                    subtitle={pluralize(
+                      request.itemCount,
+                      "instrumento",
+                      "instrumentos",
+                    )}
+                    badge={
+                      <StatusPill
+                        tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
+                      >
+                        {CALIBRATION_REQUEST_STATUS.label(request.status)}
+                      </StatusPill>
+                    }
+                    facts={[
+                      `Enviada em ${formatInstant(request.submittedAt, "date")}`,
+                      request.requestedDueDate
+                        ? `Prazo ${formatCalendarDate(request.requestedDueDate, "date")}`
+                        : null,
+                    ]}
+                  />
+                ))}
+              </StackedRows>
+            )}
+            {data && data.pagination.total > 0 ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  total={data.pagination.total}
+                  onPageChange={(next) =>
+                    onSearchChange({ page: next > 1 ? next : undefined })
+                  }
+                  itemLabel="solicitações"
+                  label="Paginação de solicitações"
+                />
+              </ListFooter>
+            ) : null}
+          </>
+        )}
+      </ListFrame>
+      {urlSync}
+    </PortalPage>
   );
 }

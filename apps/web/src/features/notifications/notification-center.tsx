@@ -7,7 +7,7 @@ import {
   Settings01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { NotificationItem } from './notification-item'
 import {
   useNotificationCenterData,
@@ -144,7 +144,7 @@ function ScopedNotificationCenter({
         {unreadCount > 0 && (
           <Badge
             aria-hidden="true"
-            className="absolute -right-1 -top-1 min-w-4.5 px-1 text-[10px] tabular-nums ring-2 ring-background"
+            className="absolute -top-0.5 -right-0.5 min-w-4 px-1 text-[10px] tabular-nums ring-2 ring-background sm:h-4 sm:min-w-4"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </Badge>
@@ -187,7 +187,7 @@ function ScopedNotificationCenter({
           className="min-h-0 gap-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3">
-            <TabsList variant="line" aria-label="Filtrar notificações">
+            <TabsList variant="underline" aria-label="Filtrar notificações">
               <TabsTrigger value="all">Todas</TabsTrigger>
               <TabsTrigger value="unread">
                 Não lidas
@@ -297,9 +297,6 @@ function ScopedNotificationCenter({
                   className="flex flex-col gap-1 p-2"
                   aria-label="Notificações"
                 >
-                  <li className="px-3 pb-1 pt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Mais recentes primeiro
-                  </li>
                   {notifications.map((notification) => (
                     <li key={notification.id}>
                       <NotificationItem

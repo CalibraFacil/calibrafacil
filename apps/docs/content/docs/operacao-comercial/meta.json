@@ -1,4 +1,4 @@
 {
-  "title": "Operação Comercial",
-  "pages": ["solicitacoes", "ordens-de-servico", "clientes", "servicos"]
+  "title": "Operação comercial",
+  "pages": ["solicitacoes", "visitas", "ordens-de-servico", "clientes", "servicos"]
 }

@@ -65,10 +65,10 @@ function auditTone(action: string): SignalTone {
 }
 
 const DOT_TONE_CLASS: Record<SignalTone, string> = {
-  ok: 'border-emerald-500',
+  ok: 'border-success',
   critical: 'border-destructive',
-  warning: 'border-amber-500',
-  info: 'border-primary',
+  warning: 'border-warning',
+  info: 'border-info',
   neutral: 'border-border',
 }
 
@@ -113,7 +113,7 @@ export function DocumentTimeline({
 
   if (events.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground text-sm">
         Nenhum evento registrado ainda.
       </p>
     )
@@ -131,7 +131,7 @@ export function DocumentTimeline({
           <TimelineContent>
             <TimelineHeader className="flex-row flex-wrap items-baseline justify-between gap-x-3">
               <TimelineTitle className="text-sm">{event.title}</TimelineTitle>
-              <TimelineTime className="font-mono tabular-nums">
+              <TimelineTime className="tabular-nums">
                 {event.dateLabel}
               </TimelineTime>
             </TimelineHeader>

@@ -10,6 +10,17 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { finance: { getCashForecast: mocks.getCashForecast } },
 }))
 
+// The overdue tile links to the overdue installments; a plain anchor stands in.
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    ...rest
+  }: React.PropsWithChildren<Record<string, unknown>>) => (
+    <a {...rest}>{children}</a>
+  ),
+  createFileRoute: () => () => ({}),
+}))
+
 import { CashForecastPage } from './cash-forecast-page'
 
 function renderWithClient(ui: React.ReactNode) {
@@ -67,6 +78,28 @@ describe('CashForecastPage', () => {
     mocks.getCashForecast.mockResolvedValueOnce(env)
     renderWithClient(<CashForecastPage />)
     expect(await screen.findByTestId('cash-forecast-overdue')).toBeTruthy()
+  })
+
+  it('keeps overdue out of "Confirmado em 90 dias" (the tile matches the bars)', async () => {
+    const env = emptyEnvelope()
+    env.buckets.OVERDUE.confirmedCents = 50_000
+    env.buckets.OVERDUE.confirmedCount = 2
+    env.buckets.THIS_WEEK.confirmedCents = 10_000
+    env.buckets.IN_30_DAYS.confirmedCents = 20_000
+    // The API's total adds the overdue bucket too: 80.000, not 30.000.
+    env.totals = {
+      confirmedCents: 80_000,
+      projectedCents: 0,
+      overdueCents: 50_000,
+    }
+    mocks.getCashForecast.mockResolvedValueOnce(env)
+    renderWithClient(<CashForecastPage />)
+    const tile = await screen.findByTestId('cash-forecast-confirmed')
+    expect(tile.textContent).toContain('300,00')
+    expect(tile.textContent).not.toContain('800,00')
+    expect(screen.getByTestId('cash-forecast-overdue').textContent).toContain(
+      '500,00',
+    )
   })
 
   it('renders an error card when the query fails', async () => {

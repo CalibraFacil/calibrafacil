@@ -14,6 +14,9 @@ import { Separator } from '@calibra-facil/ui/separator'
 import { SidebarTrigger } from '@calibra-facil/ui/sidebar'
 import { getDashboardRouteTitle } from '@/app/router/route-registry'
 import { NotificationCenter } from '@/features/notifications/notification-center'
+import { cn } from '@calibra-facil/ui/utils'
+import { NavUser } from './nav-user'
+import { SearchTrigger } from './search-trigger'
 import {
   useAssetLabelData,
   useCapaLabelData,
@@ -119,6 +122,8 @@ function DashboardBreadcrumbLink({
 
   return (
     <BreadcrumbLink
+      className="block truncate"
+      title={label}
       render={<Link preload="intent" to={path} />}
       {...prewarmIntentHandlers}
     >
@@ -447,38 +452,54 @@ export function DashboardHeader({
   }, [matches, entityNames])
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4">
-      <div className="flex items-center gap-2">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mr-2 h-8" />
-        <Breadcrumb>
-          <BreadcrumbList>
-            {breadcrumbs.map((crumb, index) => {
-              const isLast = index === breadcrumbs.length - 1
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 md:px-4">
+      <SidebarTrigger className="-ms-1 text-muted-foreground hover:text-foreground" />
+      <Separator orientation="vertical" className="me-1 h-4 max-md:hidden" />
+      <Breadcrumb className="min-w-0 flex-1">
+        <BreadcrumbList className="flex-nowrap overflow-hidden">
+          {breadcrumbs.map((crumb, index) => {
+            const isLast = index === breadcrumbs.length - 1
+            // A phone keeps the current page and its parent only.
+            const isFar = index < breadcrumbs.length - 2
 
-              return (
-                <Fragment key={crumb.path}>
-                  <BreadcrumbItem>
-                    {isLast ? (
-                      <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                    ) : (
-                      <DashboardBreadcrumbLink
-                        label={crumb.label}
-                        path={crumb.path}
-                      />
-                    )}
-                  </BreadcrumbItem>
-                  {!isLast && <BreadcrumbSeparator />}
-                </Fragment>
-              )
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-      <div className="flex items-center gap-2">
+            return (
+              <Fragment key={crumb.path}>
+                <BreadcrumbItem
+                  className={cn(
+                    'min-w-0',
+                    isFar && 'max-md:hidden',
+                    // A parent crumb (a long customer name) truncates too, so
+                    // the trail never runs under the header actions.
+                    !isLast && 'max-w-[45%] shrink md:max-w-64',
+                  )}
+                >
+                  {isLast ? (
+                    <BreadcrumbPage className="truncate font-medium">
+                      {crumb.label}
+                    </BreadcrumbPage>
+                  ) : (
+                    <DashboardBreadcrumbLink
+                      label={crumb.label}
+                      path={crumb.path}
+                    />
+                  )}
+                </BreadcrumbItem>
+                {!isLast && (
+                  <BreadcrumbSeparator
+                    className={cn(isFar && 'max-md:hidden')}
+                  />
+                )}
+              </Fragment>
+            )
+          })}
+        </BreadcrumbList>
+      </Breadcrumb>
+      <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
+        <SearchTrigger />
         <DesktopDataSourceIndicator />
         <DesktopSyncButton />
         <NotificationCenter />
+        <NavUser />
       </div>
     </header>
   )

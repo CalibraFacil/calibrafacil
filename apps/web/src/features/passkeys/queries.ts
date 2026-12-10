@@ -5,9 +5,56 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { labPasskey } from '@calibra-facil/auth/client'
+import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
 
 import { type UserPasskey } from './types'
 import { passkeyKeys } from './keys'
+
+/**
+ * A failed passkey call as one error: the pt-BR text (a connection failure or a
+ * 5xx never reaches a person as "Failed to fetch" / "Internal Server Error")
+ * plus the HTTP status, which `SettingsLoadError` reads to tell "no access"
+ * from "try again".
+ */
+export class PasskeyRequestError extends Error {
+  readonly status: number | undefined
+  /** The passkey client's WebAuthn code (`ERROR_*`, `UNKNOWN_ERROR`), kept so a
+   * second `authClientErrorMessage(error)` reads the same passkey text. */
+  readonly code: string | undefined
+
+  constructor(cause: unknown, fallback: string) {
+    super(authClientErrorMessage(cause, fallback))
+    this.name = 'PasskeyRequestError'
+    const read = (key: string): unknown =>
+      typeof cause === 'object' && cause !== null
+        ? Reflect.get(cause, key)
+        : undefined
+    const code = read('code')
+    const status = read('status')
+    const clientSide =
+      typeof code === 'string' &&
+      (code.startsWith('ERROR_') || code === 'UNKNOWN_ERROR')
+    this.code = clientSide ? code : undefined
+    // A WebAuthn failure happened in the browser: its client-side "500" must not
+    // read as a server fault anywhere this error is shown again.
+    this.status = !clientSide && typeof status === 'number' ? status : undefined
+  }
+}
+
+/** Runs one auth-client call; whatever fails (returned or thrown) becomes a `PasskeyRequestError`. */
+async function passkeyCall<T extends { error?: unknown }>(
+  call: () => Promise<T>,
+  fallback: string,
+): Promise<T> {
+  let result: T
+  try {
+    result = await call()
+  } catch (error) {
+    throw new PasskeyRequestError(error, fallback)
+  }
+  if (result?.error) throw new PasskeyRequestError(result.error, fallback)
+  return result
+}
 
 function toIsoString(value: unknown): string | null {
   if (value instanceof Date) return value.toISOString()
@@ -16,13 +63,10 @@ function toIsoString(value: unknown): string | null {
 }
 
 async function fetchUserPasskeys(): Promise<UserPasskey[]> {
-  const result = await labPasskey.listUserPasskeys()
-
-  if (result.error) {
-    throw new Error(
-      result.error.message ?? 'Não foi possível carregar suas passkeys.',
-    )
-  }
+  const result = await passkeyCall(
+    () => labPasskey.listUserPasskeys(),
+    'Não foi possível carregar suas passkeys.',
+  )
 
   return (result.data ?? []).map((passkey) => ({
     id: passkey.id,
@@ -53,12 +97,10 @@ export function useAddPasskey() {
 
   return useMutation({
     mutationFn: async (name: string) => {
-      const result = await labPasskey.addPasskey({ name })
-      if (result?.error) {
-        throw new Error(
-          result.error.message ?? 'Não foi possível criar a passkey.',
-        )
-      }
+      const result = await passkeyCall(
+        () => labPasskey.addPasskey({ name }),
+        'Não foi possível criar a passkey.',
+      )
       return result?.data ?? null
     },
     onSuccess: () =>
@@ -71,15 +113,10 @@ export function useRenamePasskey() {
 
   return useMutation({
     mutationFn: async (input: { id: string; name: string }) => {
-      const result = await labPasskey.updatePasskey({
-        id: input.id,
-        name: input.name,
-      })
-      if (result.error) {
-        throw new Error(
-          result.error.message ?? 'Não foi possível renomear a passkey.',
-        )
-      }
+      const result = await passkeyCall(
+        () => labPasskey.updatePasskey({ id: input.id, name: input.name }),
+        'Não foi possível renomear a passkey.',
+      )
       return result.data
     },
     onSuccess: () =>
@@ -92,12 +129,10 @@ export function useDeletePasskey() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const result = await labPasskey.deletePasskey({ id })
-      if (result.error) {
-        throw new Error(
-          result.error.message ?? 'Não foi possível remover a passkey.',
-        )
-      }
+      const result = await passkeyCall(
+        () => labPasskey.deletePasskey({ id }),
+        'Não foi possível remover a passkey.',
+      )
       return result.data
     },
     onSuccess: () =>

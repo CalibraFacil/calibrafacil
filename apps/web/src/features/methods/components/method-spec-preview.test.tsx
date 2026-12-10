@@ -3,11 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
-import {
-  MethodSpecCounts,
-  MethodSpecPreview,
-  type MethodSpec,
-} from './method-spec-preview'
+import { MethodSpecPreview, type MethodSpec } from './method-spec-preview'
 
 afterEach(cleanup)
 
@@ -126,16 +122,5 @@ describe('MethodSpecPreview', () => {
         'Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo.',
       ),
     ).toBeTruthy()
-  })
-})
-
-describe('MethodSpecCounts', () => {
-  it('renders the four count tiles', () => {
-    render(<MethodSpecCounts method={formulaSpec} />)
-
-    expect(screen.getByText('Campos')).toBeTruthy()
-    expect(screen.getByText('Fórmulas')).toBeTruthy()
-    expect(screen.getByText('Critérios')).toBeTruthy()
-    expect(screen.getByText('Incerteza B')).toBeTruthy()
   })
 })

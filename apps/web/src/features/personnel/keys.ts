@@ -16,6 +16,11 @@ export const competenceKeys = {
     ] as const,
   listScope: (organizationId: string) =>
     ['competences', organizationId] as const,
+  /** The total of one status (limit-1 list read) behind a filter tab. */
+  count: (organizationId: string, status: string) =>
+    ['competences-count', organizationId, status] as const,
+  /** The status totals of every organization. */
+  counts: ['competences-count'] as const,
   matrix: (organizationId: string) =>
     ['competences-matrix', organizationId] as const,
   /** The matrix of every organization. */

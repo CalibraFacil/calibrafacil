@@ -225,7 +225,6 @@ export function AppearanceSettingsPage() {
               <div className="border-foreground/10 bg-card flex items-center gap-2.5 border-t px-3 py-2.5">
                 <HugeiconsIcon
                   icon={option.icon}
-                  strokeWidth={2}
                   className={cn(
                     "size-4 shrink-0",
                     selected ? "text-primary" : "text-muted-foreground",

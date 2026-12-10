@@ -12,6 +12,13 @@ export const LICENSE_URL = `${BLOB_URL}/LICENSE`;
 export const DISCUSSIONS_URL = `${REPOSITORY_URL}/discussions`;
 export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 
+// The README's "Open in GitHub Codespaces" route: the dev container
+// (.devcontainer/) installs everything and seeds the demo laboratory.
+export const CODESPACES_URL = REPOSITORY_URL.replace(
+  "https://github.com/",
+  "https://codespaces.new/",
+);
+
 // User documentation: apps/docs, built into this site at /docs
 // (scripts/build-docs.mjs).
 export const DOCS_URL = "/docs/";
@@ -19,5 +26,7 @@ export const DOCS_URL = "/docs/";
 // Validation dossiers of the uncertainty engine, one per released version.
 export const VALIDATION_URL = `${REPOSITORY_URL}/tree/main/validation/math-engine`;
 
-// In-page anchor of the "run it yourself" section.
+// In-page anchor of the "install and run it yourself" section, and the one
+// label every link to it uses.
 export const RUN_LOCALLY_URL = "/#rodar";
+export const RUN_LOCALLY_LABEL = "Instalar e rodar a demonstração";

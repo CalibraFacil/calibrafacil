@@ -1,9 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BrandLockup } from "@/features/branding/brand";
+import { LinkSquare02Icon } from "@hugeicons/core-free-icons";
+import {
+  PublicShell,
+  PublicStatusCard,
+} from "@/features/branding/public-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import { Button } from "@calibra-facil/ui/button";
-import { Card, CardContent, CardFooter } from "@calibra-facil/ui/card";
 import { Spinner } from "@calibra-facil/ui/spinner";
 import {
   magicLinkPreviewResponseSchema,
@@ -46,15 +49,6 @@ function getInitials(value: string): string {
   return (initials || first.slice(0, 2)).toUpperCase();
 }
 
-function Shell({ children }: { children: ReactNode }) {
-  return (
-    <main className="from-background to-muted/40 flex min-h-svh flex-col items-center justify-center gap-8 bg-linear-to-b px-4 py-12">
-      <BrandLockup />
-      {children}
-    </main>
-  );
-}
-
 export function MagicLinkPage({
   token,
   callbackURL,
@@ -86,17 +80,15 @@ export function MagicLinkPage({
 
   if (!token) {
     return (
-      <Shell>
-        <Card className="w-full max-w-sm">
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-            <h1 className="text-lg font-semibold">Link inválido</h1>
-            <p className="text-muted-foreground text-sm">
-              Este link de acesso está incompleto. Solicite um novo link na tela
-              de entrada.
-            </p>
-          </CardContent>
-        </Card>
-      </Shell>
+      <PublicShell>
+        <PublicStatusCard
+          icon={LinkSquare02Icon}
+          title="Link inválido"
+          description="Este link de acesso está incompleto. Peça um novo link na tela de entrada."
+        >
+          <Button render={<a href="/sign-in" />}>Ir para a entrada</Button>
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
@@ -104,83 +96,65 @@ export function MagicLinkPage({
   const loading = previewQuery.isLoading;
 
   return (
-    <Shell>
-      <Card className="w-full max-w-sm overflow-hidden shadow-xl">
-        <div className="bg-muted/30 flex flex-col items-center gap-4 border-b px-6 pt-8 pb-6 text-center">
-          <Avatar className="border-background size-20 border-4 shadow-sm">
-            {preview?.image ? (
-              <AvatarImage src={preview.image} alt={preview.name} />
-            ) : null}
-            <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">
-              {preview ? (
-                getInitials(preview.name)
-              ) : (
-                <Spinner className="size-5" />
-              )}
-            </AvatarFallback>
-          </Avatar>
-          <div className="space-y-1">
-            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-              Bem-vindo de volta
-            </p>
-            <h1 className="text-xl leading-tight font-semibold">
-              {loading
-                ? "Preparando seu acesso…"
-                : (preview?.name ?? "Entrar no portal")}
-            </h1>
+    <PublicShell footer="Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos.">
+      <section className="flex w-full flex-col items-center gap-5 rounded-2xl border bg-card p-6 text-center shadow-xs/5 sm:p-8">
+        <Avatar className="size-16 rounded-2xl">
+          {preview?.image ? (
+            <AvatarImage src={preview.image} alt={preview.name} />
+          ) : null}
+          <AvatarFallback className="rounded-2xl bg-primary/10 text-lg font-semibold text-primary">
             {preview ? (
-              <p className="text-muted-foreground text-sm">{preview.email}</p>
-            ) : null}
-          </div>
+              getInitials(preview.name)
+            ) : (
+              <Spinner className="size-5" />
+            )}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium text-muted-foreground">
+            Bem-vindo de volta
+          </p>
+          <h1 className="text-lg font-semibold tracking-tight text-balance">
+            {loading
+              ? "Preparando seu acesso…"
+              : (preview?.name ?? "Entrar no portal")}
+          </h1>
+          {preview ? (
+            <p className="text-sm text-muted-foreground">{preview.email}</p>
+          ) : null}
         </div>
 
-        <CardContent className="space-y-5 px-6 py-6">
-          {preview?.organizationName ? (
-            <div className="bg-background flex items-center gap-3 rounded-lg border px-3 py-2.5">
-              {preview.organizationLogo ? (
-                <img
-                  src={preview.organizationLogo}
-                  alt=""
-                  className="size-9 shrink-0 rounded-md object-contain"
-                />
-              ) : (
-                <div className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold">
-                  {getInitials(preview.organizationName)}
-                </div>
-              )}
-              <div className="min-w-0 text-left">
-                <p className="text-muted-foreground text-xs">Organização</p>
-                <p className="truncate text-sm font-medium">
-                  {preview.organizationName}
-                </p>
-              </div>
-            </div>
-          ) : null}
-
-          <Button
-            className="w-full"
-            size="lg"
-            onClick={handleEnter}
-            disabled={entering}
-          >
-            {entering ? (
-              <>
-                <Spinner className="mr-2" />
-                Entrando…
-              </>
+        {preview?.organizationName ? (
+          <div className="flex w-full items-center gap-3 rounded-xl border bg-background px-3 py-2.5 text-left">
+            {preview.organizationLogo ? (
+              <img
+                src={preview.organizationLogo}
+                alt=""
+                className="size-9 shrink-0 rounded-md object-contain"
+              />
             ) : (
-              "Entrar no portal"
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-semibold text-primary">
+                {getInitials(preview.organizationName)}
+              </div>
             )}
-          </Button>
-        </CardContent>
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Empresa</p>
+              <p className="truncate text-sm font-medium">
+                {preview.organizationName}
+              </p>
+            </div>
+          </div>
+        ) : null}
 
-        <CardFooter className="bg-muted/20 justify-center border-t px-6 py-4">
-          <p className="text-muted-foreground text-center text-xs">
-            Confirme que foi você para concluir o acesso. Este link é de uso
-            único e expira em alguns minutos.
-          </p>
-        </CardFooter>
-      </Card>
-    </Shell>
+        <Button
+          className="w-full"
+          size="lg"
+          onClick={handleEnter}
+          loading={entering}
+        >
+          Entrar no portal
+        </Button>
+      </section>
+    </PublicShell>
   );
 }

@@ -248,7 +248,7 @@ export function integrationReadinessBadgeVariant(
     case 'DEGRADED':
       return 'secondary'
     default:
-      return 'destructive'
+      return 'error'
   }
 }
 

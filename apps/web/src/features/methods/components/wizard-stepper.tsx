@@ -43,6 +43,7 @@ export function WizardStepper({
             <button
               type="button"
               disabled={!canGoBack}
+              aria-current={active ? 'step' : undefined}
               onClick={canGoBack ? () => onStepSelect(step.key) : undefined}
               aria-label={canGoBack ? `Voltar para ${step.label}` : undefined}
               className={cn(

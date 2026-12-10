@@ -8,20 +8,18 @@ import {
   usePortalSession,
 } from "@calibra-facil/auth/client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import { PortalSidebar } from "@/features/shell/portal-sidebar";
 import { PortalHeader } from "@/features/shell/portal-header";
 import { CrossTabOrgSync } from "@/features/shell/cross-tab-org-sync";
 import { SidebarInset, SidebarProvider } from "@calibra-facil/ui/sidebar";
 import { Spinner } from "@calibra-facil/ui/spinner";
 import { getWebAppUrl } from "@/lib/runtime-env";
+import { LockKeyIcon } from "@hugeicons/core-free-icons";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@calibra-facil/ui/card";
+  PublicShell,
+  PublicStatusCard,
+} from "@/features/branding/public-shell";
 import { Button } from "@calibra-facil/ui/button";
 import { Input } from "@calibra-facil/ui/input";
 import { Label } from "@calibra-facil/ui/label";
@@ -74,53 +72,49 @@ function CompleteProfilePrompt() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Complete seu perfil</CardTitle>
-        <CardDescription>
-          Informe seu nome para identificar suas ações no portal.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-3 sm:flex-row"
-        >
-          <div className="grid flex-1 gap-2">
-            <Label htmlFor="portal-profile-name">Nome completo</Label>
-            <Input
-              id="portal-profile-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Seu nome"
-            />
-          </div>
-          <div className="flex items-end gap-2">
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="active:scale-[0.96] transition-transform"
-            >
-              {submitting ? (
-                <>
-                  <Spinner className="mr-2" />
-                  Salvando...
-                </>
-              ) : (
-                "Salvar"
-              )}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setDismissed(true)}
-            >
-              Depois
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+    <section
+      aria-labelledby="complete-profile-title"
+      className="portal-shell mx-auto flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-xs/5 sm:flex-row sm:items-center sm:gap-6"
+    >
+      <div className="min-w-0 flex-1">
+        <h2 id="complete-profile-title" className="text-sm font-semibold">
+          Complete seu perfil
+        </h2>
+        <p className="text-sm text-muted-foreground text-pretty">
+          Informe seu nome para o laboratório identificar suas aprovações e
+          solicitações.
+        </p>
+      </div>
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
+      >
+        <Label htmlFor="portal-profile-name" className="sr-only">
+          Nome completo
+        </Label>
+        <Input
+          id="portal-profile-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Seu nome completo"
+          autoComplete="name"
+          className="sm:w-64"
+        />
+        <div className="flex gap-2">
+          <Button type="submit" loading={submitting} className="max-sm:flex-1">
+            Salvar
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setDismissed(true)}
+            className="max-sm:flex-1"
+          >
+            Agora não
+          </Button>
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -174,35 +168,30 @@ export function PortalLayout({
 
   if (clientOrganizations.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Acesso não disponível</CardTitle>
-            <CardDescription>
-              Você não possui acesso a nenhuma organização de cliente. Se você é
-              um usuário do laboratório, acesse o painel principal.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <Button
-              onClick={() => {
-                window.location.href = `${getWebAppUrl()}/dashboard`;
-              }}
-            >
-              Acessar Painel do Laboratório
-            </Button>
-            <Button
-              variant="outline"
-              onClick={async () => {
-                await portalSignOut();
-                navigate({ to: "/sign-in" });
-              }}
-            >
-              Sair
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicStatusCard
+          icon={LockKeyIcon}
+          title="Acesso não disponível"
+          description="Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
+        >
+          <Button
+            onClick={() => {
+              window.location.href = `${getWebAppUrl()}/dashboard`;
+            }}
+          >
+            Abrir o painel do laboratório
+          </Button>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await portalSignOut();
+              navigate({ to: "/sign-in" });
+            }}
+          >
+            Sair
+          </Button>
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
@@ -223,12 +212,12 @@ export function PortalLayout({
           Pular para o conteúdo
         </a>
         <PortalSidebar />
-        <SidebarInset>
+        <SidebarInset className="[--page-gutter:1rem] md:[--page-gutter:1.5rem] lg:[--page-gutter:2rem]">
           <PortalHeader />
           <main
             id="conteudo"
             tabIndex={-1}
-            className="flex-1 space-y-4 p-4 outline-none 2xl:p-6 3xl:px-8"
+            className="flex-1 space-y-6 px-(--page-gutter) pt-6 pb-10 outline-none lg:pt-8"
           >
             {session.user.name?.trim() ? null : <CompleteProfilePrompt />}
             <Outlet />

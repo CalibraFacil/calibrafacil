@@ -30,8 +30,11 @@ export function SignInPage({ redirect }: SignInPageProps) {
         revealFromX={16}
       >
         <div className="flex justify-center gap-2 md:justify-start">
-          <Link to="/" className="flex items-center gap-2 font-medium">
-            <BrandLockup markClassName="size-7" />
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <BrandLockup markClassName="size-7" textClassName="text-base" />
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">
@@ -42,6 +45,9 @@ export function SignInPage({ redirect }: SignInPageProps) {
             />
           </div>
         </div>
+        <p className="text-center text-xs text-muted-foreground text-pretty md:text-left">
+          Primeiro acesso? O administrador do seu laboratório envia o convite.
+        </p>
       </SceneCell>
 
       <SceneCell

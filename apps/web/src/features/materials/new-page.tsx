@@ -1,9 +1,7 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
-import { toast } from 'sonner'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { FloppyDiskIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import type { CreateMaterialInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -12,19 +10,25 @@ import {
   type MaterialFormData,
   type MaterialFormField,
 } from '@/features/materials/forms'
-import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@calibra-facil/ui/input-group'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Switch } from '@calibra-facil/ui/switch'
-import { Spinner } from '@calibra-facil/ui/spinner'
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from '@calibra-facil/ui/field'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormRow, FormSection } from '@calibra-facil/ui/form-section'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import { materialKeys } from '@/features/materials/keys'
 
 const initialFormData: MaterialFormData = {
@@ -90,18 +94,17 @@ export function NewMaterialPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Novo material
-        </h1>
-        <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-          Cadastre uma peça ou material do catálogo para uso em ordens de
-          serviço.
-        </p>
-      </div>
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Peças e materiais',
+          render: <Link to="/dashboard/materials" />,
+        }}
+        title="Novo material"
+        description="Cadastre uma peça ou material do catálogo para uso em ordens de serviço."
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="flex flex-col">
         <MaterialFormFields
           formData={formData}
           errors={errors}
@@ -109,46 +112,14 @@ export function NewMaterialPage() {
           updateField={updateField}
         />
 
-        <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-1">
-          <div className="flex flex-col gap-3 rounded-2xl bg-card/95 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_16px_40px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-            <p className="px-1 text-pretty text-xs text-muted-foreground">
-              Materiais ativos ficam disponíveis para uso em ordens de serviço.
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: '/dashboard/materials' })}
-                disabled={isSaving}
-                className={ACTION_BUTTON_CLASS}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSaving}
-                className={cn(ACTION_BUTTON_CLASS, 'min-w-36')}
-              >
-                {isSaving ? (
-                  <>
-                    <Spinner className="mr-2 size-4" />
-                    Salvando…
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon
-                      icon={FloppyDiskIcon}
-                      className="mr-2 size-4"
-                    />
-                    Criar material
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <FormActions
+          onCancel={() => navigate({ to: '/dashboard/materials' })}
+          submitLabel="Criar material"
+          pending={isSaving}
+          status="Materiais ativos ficam disponíveis em ordens de serviço."
+        />
       </form>
-    </div>
+    </PageContainer>
   )
 }
 
@@ -171,85 +142,73 @@ export function MaterialFormFields({
   ) => void
 }) {
   return (
-    <Panel className="divide-y divide-foreground/10">
-      <FormBlock title="Identificação">
-        <div className="space-y-5">
-          <Field>
-            <FieldLabel htmlFor="name">Nome do material *</FieldLabel>
+    <>
+      <FormSection
+        title="Identificação"
+        description="Como a peça aparece no catálogo e nos itens das ordens de serviço."
+        disabled={disabled}
+      >
+        <Field label="Nome do material *" error={errors.name}>
+          <Input
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={(e) => updateField('name', e.target.value)}
+            placeholder="Ex.: Célula de carga 500 kg"
+            autoComplete="off"
+          />
+        </Field>
+
+        <Field label="Descrição">
+          <Textarea
+            id="description"
+            name="description"
+            value={formData.description}
+            onChange={(e) => updateField('description', e.target.value)}
+            placeholder="Observações técnicas ou comerciais…"
+            rows={3}
+          />
+        </Field>
+
+        <FormRow>
+          <Field label="Código (SKU)" error={errors.sku}>
             <Input
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={(e) => updateField('name', e.target.value)}
-              placeholder="Ex.: Célula de carga 500kg"
-              disabled={disabled}
+              id="sku"
+              name="sku"
+              value={formData.sku}
+              onChange={(e) => updateField('sku', e.target.value)}
+              placeholder="Ex.: SC-500"
               autoComplete="off"
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'name-error' : undefined}
-            />
-            {errors.name && (
-              <FieldError id="name-error">{errors.name}</FieldError>
-            )}
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="description">Descrição</FieldLabel>
-            <Textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={(e) => updateField('description', e.target.value)}
-              placeholder="Observações técnicas ou comerciais…"
-              rows={3}
-              disabled={disabled}
+              className="font-mono"
             />
           </Field>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="sku">Código (SKU)</FieldLabel>
-              <Input
-                id="sku"
-                name="sku"
-                value={formData.sku}
-                onChange={(e) => updateField('sku', e.target.value)}
-                placeholder="Ex.: SC-500"
-                disabled={disabled}
-                autoComplete="off"
-                aria-invalid={Boolean(errors.sku)}
-                aria-describedby={errors.sku ? 'sku-error' : undefined}
-              />
-              {errors.sku && (
-                <FieldError id="sku-error">{errors.sku}</FieldError>
-              )}
-            </Field>
+          <Field label="Unidade" description='Em branco = "un".'>
+            <Input
+              id="unit"
+              name="unit"
+              value={formData.unit}
+              onChange={(e) => updateField('unit', e.target.value)}
+              placeholder="un"
+              autoComplete="off"
+            />
+          </Field>
+        </FormRow>
+      </FormSection>
 
-            <Field>
-              <FieldLabel htmlFor="unit">Unidade</FieldLabel>
-              <Input
-                id="unit"
-                name="unit"
-                value={formData.unit}
-                onChange={(e) => updateField('unit', e.target.value)}
-                placeholder="un"
-                disabled={disabled}
-                autoComplete="off"
-              />
-              <FieldDescription>Em branco = "un".</FieldDescription>
-            </Field>
-          </div>
-        </div>
-      </FormBlock>
-
-      <FormBlock title="Condições comerciais">
-        <div className="grid gap-4 md:grid-cols-2">
+      <FormSection
+        title="Condições comerciais"
+        description="Custo de aquisição e preço de venda por unidade."
+        disabled={disabled}
+      >
+        <FormRow>
           <Field>
             <FieldLabel htmlFor="unitCostCents">Custo</FieldLabel>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                R$
-              </span>
-              <Input
+            <InputGroup>
+              <InputGroupAddon>
+                <InputGroupText>R$</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput
                 id="unitCostCents"
                 name="unitCostCents"
                 type="text"
@@ -257,16 +216,15 @@ export function MaterialFormFields({
                 value={formData.unitCostCents}
                 onChange={(e) => updateField('unitCostCents', e.target.value)}
                 placeholder="120,50"
-                className="pl-10 font-mono tabular-nums"
-                disabled={disabled}
-                aria-invalid={Boolean(errors.unitCostCents)}
+                className="tabular-nums"
+                aria-invalid={errors.unitCostCents ? true : undefined}
                 aria-describedby={
                   errors.unitCostCents
                     ? 'unitCostCents-error'
                     : 'unitCostCents-description'
                 }
               />
-            </div>
+            </InputGroup>
             <FieldDescription id="unitCostCents-description">
               Custo unitário de aquisição. Em branco = não informado.
             </FieldDescription>
@@ -279,11 +237,11 @@ export function MaterialFormFields({
 
           <Field>
             <FieldLabel htmlFor="unitPriceCents">Preço</FieldLabel>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                R$
-              </span>
-              <Input
+            <InputGroup>
+              <InputGroupAddon>
+                <InputGroupText>R$</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput
                 id="unitPriceCents"
                 name="unitPriceCents"
                 type="text"
@@ -291,16 +249,15 @@ export function MaterialFormFields({
                 value={formData.unitPriceCents}
                 onChange={(e) => updateField('unitPriceCents', e.target.value)}
                 placeholder="199,90"
-                className="pl-10 font-mono tabular-nums"
-                disabled={disabled}
-                aria-invalid={Boolean(errors.unitPriceCents)}
+                className="tabular-nums"
+                aria-invalid={errors.unitPriceCents ? true : undefined}
                 aria-describedby={
                   errors.unitPriceCents
                     ? 'unitPriceCents-error'
                     : 'unitPriceCents-description'
                 }
               />
-            </div>
+            </InputGroup>
             <FieldDescription id="unitPriceCents-description">
               Preço de venda unitário. Em branco = "Sob consulta".
             </FieldDescription>
@@ -310,64 +267,55 @@ export function MaterialFormFields({
               </FieldError>
             )}
           </Field>
-        </div>
-      </FormBlock>
+        </FormRow>
+      </FormSection>
 
-      <FormBlock title="Disponibilidade">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-muted/40 p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-            <div className="min-w-0 space-y-0.5">
-              <FieldLabel htmlFor="controlsStock" className="text-sm">
-                Controla estoque
-              </FieldLabel>
-              <p className="text-xs text-muted-foreground">
-                Habilita o controle de saldo em estoque para este material.
-              </p>
-            </div>
-            <Switch
-              id="controlsStock"
-              checked={formData.controlsStock}
-              onCheckedChange={(checked) =>
-                updateField('controlsStock', checked)
-              }
-              disabled={disabled}
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-muted/40 p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-            <div className="min-w-0 space-y-0.5">
-              <FieldLabel htmlFor="isActive" className="text-sm">
-                Material ativo
-              </FieldLabel>
-              <p className="text-xs text-muted-foreground">
-                Materiais inativos ficam ocultos para novos itens de OS.
-              </p>
-            </div>
-            <Switch
-              id="isActive"
-              checked={formData.isActive}
-              onCheckedChange={(checked) => updateField('isActive', checked)}
-              disabled={disabled}
-            />
-          </div>
-        </div>
-      </FormBlock>
-    </Panel>
+      <FormSection
+        title="Disponibilidade"
+        description="Estoque e visibilidade do material nas ordens de serviço."
+        disabled={disabled}
+      >
+        <SwitchRow
+          id="controlsStock"
+          title="Controla estoque"
+          description="Habilita o controle de saldo em estoque para este material."
+          checked={formData.controlsStock}
+          onCheckedChange={(checked) => updateField('controlsStock', checked)}
+        />
+        <SwitchRow
+          id="isActive"
+          title="Material ativo"
+          description="Materiais inativos ficam ocultos para novos itens de OS."
+          checked={formData.isActive}
+          onCheckedChange={(checked) => updateField('isActive', checked)}
+        />
+      </FormSection>
+    </>
   )
 }
 
-/** A hairline-divided section inside the single material form card. */
-function FormBlock({
+function SwitchRow({
+  id,
   title,
-  children,
+  description,
+  checked,
+  onCheckedChange,
 }: {
+  id: string
   title: string
-  children: ReactNode
+  description: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    <section className="p-4 sm:p-5">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <div className="mt-4">{children}</div>
-    </section>
+    <div className="flex items-center justify-between gap-4 rounded-lg border p-3.5">
+      <div className="min-w-0 space-y-0.5">
+        <FieldLabel htmlFor={id} className="text-sm">
+          {title}
+        </FieldLabel>
+        <p className="text-muted-foreground text-xs">{description}</p>
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
   )
 }

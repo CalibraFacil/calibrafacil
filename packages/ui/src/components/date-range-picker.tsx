@@ -50,13 +50,17 @@ function DateRangePicker({
             disabled={disabled}
             data-empty={!value?.from}
             className={cn(
-              "w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+              "w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground/72",
               className,
             )}
           />
         }
       >
-        <HugeiconsIcon icon={Calendar03Icon} className="mr-2 size-4" />
+        <HugeiconsIcon
+          icon={Calendar03Icon}
+          strokeWidth={2}
+          className="-ms-0.5 opacity-80"
+        />
         <span className="truncate">{formatRange(value, placeholder)}</span>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

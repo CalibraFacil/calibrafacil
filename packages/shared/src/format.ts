@@ -75,12 +75,14 @@ export type CalendarDateStyle =
  *
  * - `date-time`: "02/10/2026, 14:30"
  * - `date-time-medium`: "02 de out. de 2026, 14:30"
+ * - `date-time-seconds`: "02/10/2026, 14:30:05" (tells apart two entries of the same minute)
  * - `time`: "14:30"
  */
 export type InstantStyle =
   | CalendarDateStyle
   | "date-time"
   | "date-time-medium"
+  | "date-time-seconds"
   | "time";
 
 const STYLE_OPTIONS = {
@@ -100,6 +102,7 @@ const STYLE_OPTIONS = {
     year: "numeric",
     ...TIME_FIELDS,
   },
+  "date-time-seconds": { ...DATE_FIELDS, ...TIME_FIELDS, second: "2-digit" },
   time: TIME_FIELDS,
 } satisfies Record<InstantStyle, Intl.DateTimeFormatOptions>;
 

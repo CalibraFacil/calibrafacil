@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Calendar03Icon,
@@ -67,7 +67,6 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
           <HugeiconsIcon
             icon={Calendar03Icon}
             className="text-muted-foreground size-4 shrink-0"
-            strokeWidth={2}
           />
           <span className="text-sm">
             Atual:{" "}
@@ -117,7 +116,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
             disabled={!canSubmit}
             className={ACTION_BUTTON_CLASS}
           >
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />
+            <HugeiconsIcon icon={CheckmarkCircle02Icon} />
             {mutation.isPending ? "Salvando…" : "Salvar periodicidade"}
           </Button>
         </form>

@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { toast } from 'sonner'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
-import { FINANCE_CURRENCY } from '@/lib/finance-formatters'
-import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
-import { Button } from '@calibra-facil/ui/button'
-import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
+import { Field, FieldError, FieldLabel } from '@calibra-facil/ui/field'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormRow, FormSection } from '@calibra-facil/ui/form-section'
 import { Input } from '@calibra-facil/ui/input'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
@@ -25,6 +24,10 @@ import {
 } from '@/features/finance/queries'
 import { defaultContractEffectiveFrom } from '@/features/finance/date-defaults'
 import {
+  parseContractDraft,
+  type ContractFieldErrors,
+} from '@/features/finance/forms'
+import {
   ServiceTermsEditor,
   createEmptyServiceTerm,
   type ServiceTermDraft,
@@ -37,7 +40,6 @@ export function NewFinanceContractPage() {
   const [customerId, setCustomerId] = useState('')
   const [title, setTitle] = useState('')
   const [agreementCode, setAgreementCode] = useState('')
-  const currency = FINANCE_CURRENCY
   const [effectiveFrom, setEffectiveFrom] = useState(
     defaultContractEffectiveFrom(),
   )
@@ -48,39 +50,16 @@ export function NewFinanceContractPage() {
   const [serviceTerms, setServiceTerms] = useState<ServiceTermDraft[]>(() => [
     createEmptyServiceTerm(),
   ])
+  const [errors, setErrors] = useState<ContractFieldErrors>({})
 
   const customersQuery = useFinanceContractCustomerOptionsData()
   const servicesQuery = useFinanceContractServiceOptionsData()
+  const customers = customersQuery.data?.data ?? []
 
   const createMutation = useMutation({
-    mutationFn: async () => {
-      if (!customerId) {
-        throw new Error('Selecione um cliente para o contrato')
-      }
-      return calibraApi.finance.createContract({
-        body: {
-          customerId: Number(customerId),
-          title,
-          agreementCode: agreementCode || undefined,
-          currency,
-          effectiveFrom: new Date(effectiveFrom).toISOString(),
-          effectiveTo: effectiveTo
-            ? new Date(effectiveTo).toISOString()
-            : undefined,
-          defaultPaymentTermDays: Number(defaultPaymentTermDays) || 28,
-          notes: notes || undefined,
-          unitIds: [],
-          serviceTerms: serviceTerms
-            .filter((term) => term.serviceId)
-            .map((term) => ({
-              serviceId: Number(term.serviceId),
-              priceCents: term.priceCents,
-              currency: FINANCE_CURRENCY,
-              isActive: true,
-            })),
-        },
-      })
-    },
+    mutationFn: (
+      body: Parameters<typeof calibraApi.finance.createContract>[0]['body'],
+    ) => calibraApi.finance.createContract({ body }),
     onSuccess: (result) => {
       toast.success('Contrato comercial criado')
       queryClient.invalidateQueries({
@@ -95,86 +74,122 @@ export function NewFinanceContractPage() {
     onError: (error) => toast.error(error.message),
   })
 
+  function submit() {
+    const result = parseContractDraft({
+      customerId,
+      title,
+      agreementCode,
+      effectiveFrom,
+      effectiveTo,
+      defaultPaymentTermDays,
+      notes,
+      serviceTerms,
+    })
+    if (!result.ok) {
+      setErrors(result.errors)
+      return
+    }
+    setErrors({})
+    createMutation.mutate(result.payload)
+  }
+
+  const cancel = () => navigate({ to: '/dashboard/finance/contracts' })
+
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate({ to: '/dashboard/finance/contracts' })}
-          className="w-fit"
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Contratos comerciais',
+          render: <Link to="/dashboard/finance/contracts" />,
+        }}
+        title="Novo contrato comercial"
+        description="Vigência, prazo de pagamento e o preço negociado de cada serviço de um cliente."
+      />
+
+      <form
+        noValidate
+        className="flex flex-col"
+        onSubmit={(event) => {
+          event.preventDefault()
+          submit()
+        }}
+      >
+        <FormSection
+          title="Cliente e identificação"
+          description="Quem assina o contrato e como ele aparece nas cobranças."
         >
-          <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 size-4" />
-          Voltar para contratos
-        </Button>
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Novo contrato comercial
-          </h2>
-          <p className="max-w-2xl text-muted-foreground">
-            O contrato define vigência, prazo padrão e preço negociado por
-            serviço.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
-        <Panel className="p-5">
-          <PanelHeader
-            title="Dados do contrato"
-            description="Cliente e referência comercial visível nas cobranças."
-          />
-          <FieldGroup className="mt-4 grid gap-4 md:grid-cols-2">
-            <Field className="md:col-span-2">
-              <FieldLabel>Cliente</FieldLabel>
-              <Select
-                value={customerId || undefined}
-                onValueChange={(value) => setCustomerId(value ?? '')}
+          <Field>
+            <FieldLabel>Cliente</FieldLabel>
+            <Select
+              value={customerId || undefined}
+              onValueChange={(value) => setCustomerId(value ?? '')}
+            >
+              <SelectTrigger
+                className="w-full"
+                aria-invalid={errors.customerId ? true : undefined}
               >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selecione um cliente" />
-                </SelectTrigger>
-                <SelectContent align="start">
-                  {(customersQuery.data?.data ?? []).map((customer) => (
-                    <SelectItem key={customer.id} value={String(customer.id)}>
-                      {customer.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-
-            <Field>
-              <FieldLabel>Título</FieldLabel>
+                <SelectValue placeholder="Selecione um cliente" />
+              </SelectTrigger>
+              <SelectContent align="start">
+                {customers.map((customer) => (
+                  <SelectItem key={customer.id} value={String(customer.id)}>
+                    {customer.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.customerId ? (
+              <FieldError>{errors.customerId}</FieldError>
+            ) : null}
+          </Field>
+          <FormRow>
+            <Field label="Título" error={errors.title}>
               <Input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Ex: Contrato matriz 2026"
+                placeholder="Ex.: Contrato matriz 2026"
               />
             </Field>
-
-            <Field>
-              <FieldLabel>Código do contrato</FieldLabel>
+            <Field label="Código do contrato" description="Opcional.">
               <Input
                 value={agreementCode}
                 onChange={(event) => setAgreementCode(event.target.value)}
-                placeholder="Ex: AC-2026-001"
+                placeholder="Ex.: AC-2026-001"
               />
             </Field>
-          </FieldGroup>
-        </Panel>
+          </FormRow>
+        </FormSection>
 
-        <Panel className="p-5">
-          <PanelHeader
-            title="Condições comerciais"
-            description="Prazo padrão e janela de vigência usados na emissão."
-          />
-          <FieldGroup className="mt-4 grid gap-4 md:grid-cols-2">
-            <Field>
-              <FieldLabel>Prazo padrão de pagamento (dias)</FieldLabel>
+        <FormSection
+          title="Vigência e pagamento"
+          description="A janela em que os preços valem e o prazo padrão das cobranças."
+        >
+          <FormRow columns={3}>
+            <Field label="Início" error={errors.effectiveFrom}>
+              <Input
+                type="date"
+                value={effectiveFrom}
+                onChange={(event) => setEffectiveFrom(event.target.value)}
+              />
+            </Field>
+            <Field
+              label="Fim"
+              description="Vazio = sem término."
+              error={errors.effectiveTo}
+            >
+              <Input
+                type="date"
+                value={effectiveTo}
+                onChange={(event) => setEffectiveTo(event.target.value)}
+              />
+            </Field>
+            <Field
+              label="Prazo de pagamento (dias)"
+              error={errors.defaultPaymentTermDays}
+            >
               <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={180}
                 value={defaultPaymentTermDays}
@@ -183,73 +198,45 @@ export function NewFinanceContractPage() {
                 }
               />
             </Field>
-            <Field>
-              <FieldLabel>Início da vigência</FieldLabel>
-              <Input
-                type="date"
-                value={effectiveFrom}
-                onChange={(event) => setEffectiveFrom(event.target.value)}
-              />
-            </Field>
-            <Field>
-              <FieldLabel>Fim da vigência</FieldLabel>
-              <Input
-                type="date"
-                value={effectiveTo}
-                onChange={(event) => setEffectiveTo(event.target.value)}
-              />
-            </Field>
-          </FieldGroup>
-        </Panel>
-      </div>
+          </FormRow>
+        </FormSection>
 
-      <Panel className="p-5">
-        <PanelHeader
+        <FormSection
           title="Preços por serviço"
-          description="Cada termo congela o preço negociado usado no snapshot comercial do job."
-        />
-        <div className="mt-4">
+          description="Cada serviço usa o preço negociado nas calibrações novas do cliente."
+        >
           <ServiceTermsEditor
             value={serviceTerms}
             onChange={setServiceTerms}
             onValidityChange={setServiceTermsValid}
             services={servicesQuery.data?.data ?? []}
           />
-        </div>
-      </Panel>
+          {errors.serviceTerms ? (
+            <FieldError>{errors.serviceTerms}</FieldError>
+          ) : null}
+        </FormSection>
 
-      <Panel className="p-5">
-        <PanelHeader
+        <FormSection
           title="Observações internas"
-          description="Descontos acordados, exceções ou notas operacionais."
-        />
-        <Field className="mt-4">
-          <FieldLabel className="sr-only">Observações</FieldLabel>
-          <Textarea
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            className="min-h-28"
-            placeholder="Notas internas do contrato…"
-          />
-        </Field>
-      </Panel>
+          description="Descontos acordados, exceções ou notas operacionais. Não aparecem para o cliente."
+        >
+          <Field label="Observações">
+            <Textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              className="min-h-28"
+              placeholder="Notas internas do contrato…"
+            />
+          </Field>
+        </FormSection>
 
-      <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => navigate({ to: '/dashboard/finance/contracts' })}
-        >
-          Cancelar
-        </Button>
-        <Button
-          type="button"
-          onClick={() => createMutation.mutate()}
-          disabled={createMutation.isPending || !serviceTermsValid}
-        >
-          {createMutation.isPending ? 'Criando…' : 'Criar contrato'}
-        </Button>
-      </div>
-    </div>
+        <FormActions
+          onCancel={() => void cancel()}
+          submitLabel="Criar contrato"
+          pending={createMutation.isPending}
+          submitDisabled={!serviceTermsValid}
+        />
+      </form>
+    </PageContainer>
   )
 }

@@ -3,45 +3,35 @@ import {
   AuditTimeline,
   buildAuditTimelineEvents,
 } from '@/components/audit-timeline'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { RecordSection } from '@/shared/record-section'
 
-type AuditTabProps = {
-  id: string
-}
-
-export function AuditTab({ id }: AuditTabProps) {
+export function AuditTab({ id }: { id: string }) {
   const { data: logs, isLoading } = useCompetenceAuditLogData(id)
 
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="pt-6">
-          <p className="text-muted-foreground">Carregando...</p>
-        </CardContent>
-      </Card>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando o histórico"
+        className="flex flex-col gap-3"
+      >
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+      </div>
     )
   }
 
-  const entries = logs ?? []
-  const timelineEvents = buildAuditTimelineEvents(entries)
+  const timelineEvents = buildAuditTimelineEvents(logs ?? [])
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Histórico de alterações</CardTitle>
-        <CardDescription>
-          Registro de atividades desta competência
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <AuditTimeline events={timelineEvents} showCard={false} />
-      </CardContent>
-    </Card>
+    <RecordSection
+      title="Histórico de alterações"
+      description="Cada solicitação, treinamento, avaliação, suspensão e renovação desta competência, com autor e data."
+    >
+      <AuditTimeline events={timelineEvents} showCard={false} />
+    </RecordSection>
   )
 }

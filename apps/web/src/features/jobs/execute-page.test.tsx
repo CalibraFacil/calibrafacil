@@ -70,7 +70,7 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: toastMocks,
 }))
 
@@ -144,7 +144,9 @@ describe('ExecuteJobPage workflow', () => {
         }),
       })
     })
-    expect(toastMocks.success).toHaveBeenCalledWith('Job enviado para revisão!')
+    expect(toastMocks.success).toHaveBeenCalledWith(
+      'Calibração enviada para revisão',
+    )
     expect(navigate).toHaveBeenCalledWith({ to: '/dashboard/jobs' })
   })
 

@@ -4,6 +4,7 @@ import { keepPreviousDataInScope } from "@calibra-facil/shared/query-scope";
 import type { ServiceOrderStatus } from "@calibra-facil/shared/service-orders";
 
 import { usePortalKeys } from "@/lib/portal-keys";
+import { retryUnlessClientError } from "@/lib/api-fetch";
 import { portalApi } from "@/lib/portal-api";
 
 export type ServiceOrdersFilters = {
@@ -28,6 +29,7 @@ export function useServiceOrders(filters: ServiceOrdersFilters) {
         },
       }),
     placeholderData: keepPreviousDataInScope(keys.serviceOrders),
+    retry: retryUnlessClientError,
   });
 }
 
@@ -40,6 +42,7 @@ export function useServiceOrderDetail(id: string) {
       const result = await portalApi.serviceOrders.get({ params: { id } });
       return result.data;
     },
+    retry: retryUnlessClientError,
   });
 }
 

@@ -148,7 +148,7 @@ export function MeasurementModelEditor({
             onChange={(event) => onChange({ label: event.target.value })}
           />
         </Field>
-        <Field label="Prob. cobertura">
+        <Field label="Prob. de abrangência">
           <Input
             type="number"
             step="0.0001"

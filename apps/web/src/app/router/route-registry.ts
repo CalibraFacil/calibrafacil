@@ -30,7 +30,9 @@ export type DashboardIconId =
   | 'analytics'
   | 'assets'
   | 'building'
+  | 'capa'
   | 'clipboard'
+  | 'controlChart'
   | 'creditCard'
   | 'customers'
   | 'documentation'
@@ -39,13 +41,16 @@ export type DashboardIconId =
   | 'jobs'
   | 'materials'
   | 'methods'
+  | 'nonconformity'
   | 'personnel'
+  | 'proficiency'
   | 'quality'
   | 'requests'
   | 'ruler'
   | 'services'
   | 'serviceOrders'
   | 'settings'
+  | 'standards'
   | 'visits'
   | 'wallet'
 
@@ -132,21 +137,19 @@ type DashboardRouteDef = RouteDef | RedirectOnlyRouteDef
 
 export const dashboardRoutes = {
   '/dashboard': {
-    title: 'Painel de Controle',
-    navTitle: 'Painel',
-    documentTitle: 'Dashboard',
+    title: 'Painel',
     nav: { section: 'home', icon: 'home' },
   },
 
   // Operation
   '/dashboard/requests': {
-    title: 'Solicitações de Calibração',
+    title: 'Solicitações de calibração',
     navTitle: 'Solicitações',
     nav: { section: 'operation', icon: 'requests' },
   },
   '/dashboard/requests/$id': {
     title: 'Solicitação',
-    documentTitle: 'Solicitação de Calibração',
+    documentTitle: 'Solicitação de calibração',
   },
   '/dashboard/service-orders': {
     title: 'Ordens de serviço',
@@ -154,21 +157,21 @@ export const dashboardRoutes = {
   },
   '/dashboard/service-orders/new': { title: 'Nova OS' },
   '/dashboard/service-orders/$publicId': {
-    title: 'Ordem de Serviço',
+    title: 'Ordem de serviço',
     documentTitle: 'Detalhe da OS',
   },
   '/dashboard/jobs': {
     title: 'Calibrações',
     nav: { section: 'operation', icon: 'jobs' },
   },
-  '/dashboard/jobs/new': { title: 'Nova Calibração' },
+  '/dashboard/jobs/new': { title: 'Nova calibração' },
   '/dashboard/jobs/$id': {
     title: 'Calibração',
-    documentTitle: 'Detalhes do Job',
+    documentTitle: 'Detalhes da calibração',
   },
   '/dashboard/jobs/$id/execute': {
     title: 'Executar',
-    documentTitle: 'Executar Calibração',
+    documentTitle: 'Executar calibração',
   },
   '/dashboard/visits': {
     title: 'Visitas',
@@ -183,7 +186,7 @@ export const dashboardRoutes = {
     nav: { section: 'registers', icon: 'customers', group: 'clients' },
   },
   '/dashboard/clients/groups': {
-    title: 'Grupos de Clientes',
+    title: 'Grupos de clientes',
     navTitle: 'Grupos',
     nav: { section: 'registers', icon: 'building', group: 'clients' },
   },
@@ -200,7 +203,7 @@ export const dashboardRoutes = {
     title: 'Gestor',
     documentTitle: 'Grupo | Gestor',
   },
-  '/dashboard/clients/new': { title: 'Novo Cliente' },
+  '/dashboard/clients/new': { title: 'Novo cliente' },
   '/dashboard/clients/$id': { title: 'Cliente' },
   '/dashboard/clients/$id/overview': {
     title: 'Visão geral',
@@ -230,112 +233,117 @@ export const dashboardRoutes = {
     title: 'Ativos',
     nav: { section: 'registers', icon: 'assets' },
   },
-  '/dashboard/assets/new': { title: 'Novo Ativo' },
+  '/dashboard/assets/new': { title: 'Novo ativo' },
   '/dashboard/assets/$id': {
     title: 'Ativo',
-    documentTitle: 'Detalhes do Ativo',
+    documentTitle: 'Detalhes do ativo',
   },
-  '/dashboard/assets/$id/edit': { title: 'Editar Ativo' },
+  '/dashboard/assets/$id/edit': { title: 'Editar ativo' },
   '/dashboard/services': {
     title: 'Serviços',
     nav: { section: 'registers', icon: 'services', group: 'catalog' },
   },
-  '/dashboard/services/new': { title: 'Novo Serviço' },
+  '/dashboard/services/new': { title: 'Novo serviço' },
   '/dashboard/services/$id': {
     title: 'Serviço',
-    documentTitle: 'Detalhes do Serviço',
+    documentTitle: 'Detalhes do serviço',
   },
-  '/dashboard/services/$id/edit': { title: 'Editar Serviço' },
+  '/dashboard/services/$id/edit': { title: 'Editar serviço' },
   '/dashboard/materials': {
     title: 'Materiais',
-    documentTitle: 'Peças e Materiais',
+    documentTitle: 'Peças e materiais',
     nav: { section: 'registers', icon: 'materials', group: 'catalog' },
   },
-  '/dashboard/materials/new': { title: 'Novo Material' },
-  '/dashboard/materials/$id/edit': { title: 'Editar Material' },
+  '/dashboard/materials/new': { title: 'Novo material' },
+  '/dashboard/materials/$id/edit': { title: 'Editar material' },
 
   // Laboratory
   '/dashboard/methods': {
-    title: 'Métodos de Calibração',
+    title: 'Métodos de calibração',
     navTitle: 'Métodos',
     nav: { section: 'laboratory', icon: 'methods' },
   },
-  '/dashboard/methods/new': { title: 'Novo Método' },
+  '/dashboard/methods/new': { title: 'Novo método' },
   '/dashboard/methods/from-template': {
     title: 'A partir de modelo',
-    documentTitle: 'Novo Método a partir de modelo',
+    documentTitle: 'Novo método a partir de modelo',
   },
   '/dashboard/methods/$id': {
     title: 'Método',
-    documentTitle: 'Detalhes do Método',
+    documentTitle: 'Detalhes do método',
   },
-  '/dashboard/methods/$id/edit': { title: 'Editar Método' },
+  '/dashboard/methods/$id/edit': { title: 'Editar método' },
   '/dashboard/standards': {
     title: 'Padrões',
-    documentTitle: 'Padrões de Referência',
-    nav: { section: 'laboratory', icon: 'ruler' },
+    documentTitle: 'Padrões de referência',
+    nav: { section: 'laboratory', icon: 'standards' },
   },
-  '/dashboard/standards/new': { title: 'Novo Padrão' },
+  '/dashboard/standards/new': { title: 'Novo padrão' },
   '/dashboard/standards/composition-profiles': {
-    title: 'Perfis de Composição',
+    title: 'Perfis de composição',
   },
   '/dashboard/standards/$id': {
     title: 'Padrão',
-    documentTitle: 'Detalhes do Padrão',
+    documentTitle: 'Detalhes do padrão',
   },
-  '/dashboard/standards/$id/edit': { title: 'Editar Padrão' },
+  '/dashboard/standards/$id/edit': { title: 'Editar padrão' },
   '/dashboard/personnel': {
-    title: 'Competências do Pessoal',
+    title: 'Competências do pessoal',
     navTitle: 'Pessoal e competências',
     nav: { section: 'laboratory', icon: 'personnel' },
   },
   '/dashboard/personnel/new': {
-    title: 'Nova Solicitação',
-    documentTitle: 'Nova Solicitação de Competência',
+    title: 'Nova solicitação',
+    documentTitle: 'Nova solicitação de competência',
   },
   '/dashboard/personnel/$id': {
     title: 'Competência',
-    documentTitle: 'Detalhes da Competência',
+    documentTitle: 'Detalhes da competência',
   },
   '/dashboard/personnel/$id/training': { title: 'Treinamentos' },
   '/dashboard/personnel/$id/audit': { title: 'Histórico' },
   '/dashboard/nc': {
     title: 'Não conformidades',
-    nav: { section: 'laboratory', icon: 'quality', group: 'quality' },
+    // Short sidebar names: a sub-item shares its row with a count badge.
+    navTitle: 'NC',
+    nav: { section: 'laboratory', icon: 'nonconformity', group: 'quality' },
   },
   '/dashboard/nc/new': {
     title: 'Registrar NC',
-    documentTitle: 'Registrar Não Conformidade',
+    documentTitle: 'Registrar não conformidade',
   },
   '/dashboard/nc/$id': {
-    title: 'Não Conformidade',
+    title: 'Não conformidade',
     documentTitle: 'Detalhes da NC',
   },
   '/dashboard/capa': {
     title: 'Ações corretivas (CAPA)',
-    nav: { section: 'laboratory', icon: 'services', group: 'quality' },
+    navTitle: 'CAPA',
+    nav: { section: 'laboratory', icon: 'capa', group: 'quality' },
   },
   '/dashboard/capa/new': { title: 'Nova CAPA' },
-  '/dashboard/capa/$id': { title: 'CAPA', documentTitle: 'Detalhes CAPA' },
+  '/dashboard/capa/$id': { title: 'CAPA', documentTitle: 'Detalhes da CAPA' },
   '/dashboard/proficiency-tests': {
     title: 'Ensaios de proficiência',
-    nav: { section: 'laboratory', icon: 'clipboard', group: 'quality' },
+    navTitle: 'Proficiência',
+    nav: { section: 'laboratory', icon: 'proficiency', group: 'quality' },
   },
   '/dashboard/proficiency-tests/new': {
-    title: 'Novo Ensaio',
-    documentTitle: 'Novo Ensaio de Proficiência',
+    title: 'Novo ensaio',
+    documentTitle: 'Novo ensaio de proficiência',
   },
   '/dashboard/proficiency-tests/plan': {
-    title: 'Plano de Participação',
-    documentTitle: 'Plano de Participação EP',
+    title: 'Plano de participação',
+    documentTitle: 'Plano de participação em EP',
   },
   '/dashboard/proficiency-tests/$id': {
     title: 'Ensaio',
-    documentTitle: 'Detalhes do Ensaio',
+    documentTitle: 'Detalhes do ensaio',
   },
   '/dashboard/spc': {
     title: 'Cartas de controle (CEP)',
-    nav: { section: 'laboratory', icon: 'analytics', group: 'quality' },
+    navTitle: 'Cartas CEP',
+    nav: { section: 'laboratory', icon: 'controlChart', group: 'quality' },
   },
   '/dashboard/spc/$id': { title: 'Carta', documentTitle: 'Carta de Controle' },
 
@@ -392,7 +400,7 @@ export const dashboardRoutes = {
   '/dashboard/finance/revenue-leakage': { title: 'Alertas de receita' },
   '/dashboard/reports': {
     title: 'Relatórios',
-    documentTitle: 'Relatórios Consolidados',
+    documentTitle: 'Relatórios consolidados',
     nav: {
       section: 'management',
       icon: 'analytics',
@@ -445,17 +453,17 @@ export const dashboardRoutes = {
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/units': {
-    title: 'Unidades & governança',
+    title: 'Unidades e governança',
     headContext: 'Configurações',
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/members': {
-    title: 'Membros & convites',
+    title: 'Membros e convites',
     headContext: 'Configurações',
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/environment': {
-    title: 'Condições Ambientais',
+    title: 'Condições ambientais',
     navTitle: 'Ambiente',
     headContext: 'Configurações',
     settingsNav: { group: 'laboratory' },
@@ -468,7 +476,7 @@ export const dashboardRoutes = {
 
   // Settings: certificates
   '/dashboard/settings/certificate-numbering': {
-    title: 'Numeração de Certificados',
+    title: 'Numeração de certificados',
     navTitle: 'Numeração',
     headContext: 'Configurações',
     settingsNav: { group: 'certificates' },
@@ -486,8 +494,7 @@ export const dashboardRoutes = {
     settingsNav: { group: 'certificates' },
   },
   '/dashboard/settings/certificate-release': {
-    title: 'Liberação de Certificados',
-    navTitle: 'Liberação ao cliente',
+    title: 'Liberação ao cliente',
     headContext: 'Configurações',
     settingsNav: { group: 'certificates' },
   },
@@ -514,7 +521,7 @@ export const dashboardRoutes = {
     settingsNav: { group: 'portal' },
   },
   '/dashboard/settings/integrations/drift': {
-    title: 'Divergências de Integração',
+    title: 'Divergências de integração',
     headContext: 'Configurações',
   },
   '/dashboard/settings/danger': {

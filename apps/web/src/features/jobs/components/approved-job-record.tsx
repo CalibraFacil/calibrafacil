@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMemo } from 'react'
 import {
   normalizeAccreditationNumber,
@@ -9,6 +9,7 @@ import {
   buildApprovedJobRecordModel,
   type ApprovedJobRecordData,
 } from '@/features/jobs/detail-model'
+import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ApprovedRecordToolbar } from './approved-record-toolbar'
 import { ApprovedRecordHero } from './approved-record-hero'
 import {
@@ -34,15 +35,12 @@ import { useApprovedRecordActions } from '../use-approved-record-actions'
  */
 interface ApprovedJobRecordProps {
   job: ApprovedJobRecordData
-  onBack: () => void
+  /** Kept for callers; the header's back link replaces it. */
+  onBack?: () => void
   onRefresh: () => void
 }
 
-export function ApprovedJobRecord({
-  job,
-  onBack,
-  onRefresh,
-}: ApprovedJobRecordProps) {
+export function ApprovedJobRecord({ job, onRefresh }: ApprovedJobRecordProps) {
   const { methodSnapshot, standardsSnapshot } = job
   const isSuperseded = job.status === 'SUPERSEDED'
   const standardsCount = standardsSnapshot?.length ?? 0
@@ -122,10 +120,11 @@ export function ApprovedJobRecord({
     handleFlagOutOfTolerance,
   } = useApprovedRecordActions({ job, onRefresh })
   const model = useMemo(() => buildApprovedJobRecordModel(job), [job])
-  const { pointsTotal, pointsWithin, expandedUncertainty } = model
+  const { pointsTotal, pointsWithin, expandedUncertainty, coverageFactor } =
+    model
 
   return (
-    <div className="space-y-6">
+    <PageContainer width="wide">
       {labelReady ? (
         <LabelReadyNotifier
           onReady={() => {
@@ -139,19 +138,27 @@ export function ApprovedJobRecord({
       ) : null}
       <ApprovedRecordToolbar
         job={job}
-        onBack={onBack}
+        isSuperseded={isSuperseded}
+        isWithdrawn={isWithdrawn}
+        isOutOfToleranceAsFound={isOutOfToleranceAsFound}
         labelPending={labelPending}
         isGeneratingLabel={isGeneratingLabel}
         isDownloadingLabel={isDownloadingLabel}
-        amendAvailability={amendAvailability}
         canAmend={canAmend}
         canWithdraw={canWithdraw}
-        withdrawAvailability={withdrawAvailability}
         handleDownloadLabel={handleDownloadLabel}
         handleGenerateLabel={handleGenerateLabel}
         setIsAmendDialogOpen={setIsAmendDialogOpen}
         setIsWithdrawDialogOpen={setIsWithdrawDialogOpen}
+        isDownloading={isDownloading}
+        onDownloadCertificate={handleDownloadCertificate}
       />
+
+      {/* Amendment Info Banner - ISO 17025 Clause 7.8.4.1 */}
+      {(job.supersedesId ||
+        job.supersededById ||
+        job.amendmentInProgress ||
+        isWithdrawn) && <ApprovedRecordAmendmentBanner job={job} />}
 
       {/* Quality-record seal hero */}
       <ApprovedRecordHero
@@ -163,6 +170,7 @@ export function ApprovedJobRecord({
         pointsWithin={pointsWithin}
         standardsCount={standardsCount}
         expandedUncertainty={expandedUncertainty}
+        coverageFactor={coverageFactor}
       />
 
       {/* Amendment Dialog - ISO 17025 Clause 7.8.4.1 */}
@@ -173,6 +181,7 @@ export function ApprovedJobRecord({
         setAmendmentReason={setAmendmentReason}
         isAmending={isAmending}
         handleAmendCertificate={handleAmendCertificate}
+        availability={amendAvailability}
       />
 
       {/* Withdrawal Dialog - ISO 17025 Clause 7.10 */}
@@ -183,6 +192,7 @@ export function ApprovedJobRecord({
         setWithdrawalReason={setWithdrawalReason}
         isWithdrawing={isWithdrawing}
         handleWithdrawCertificate={handleWithdrawCertificate}
+        availability={withdrawAvailability}
       />
 
       {/* §7.10 Out-of-tolerance NC Dialog (#426) */}
@@ -199,13 +209,7 @@ export function ApprovedJobRecord({
         handleFlagOutOfTolerance={handleFlagOutOfTolerance}
       />
 
-      {/* Amendment Info Banner - ISO 17025 Clause 7.8.4.1 */}
-      {(job.supersedesId ||
-        job.supersededById ||
-        job.amendmentInProgress ||
-        isWithdrawn) && <ApprovedRecordAmendmentBanner job={job} />}
-
-      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <ApprovedRecordMain
           job={job}
           model={model}
@@ -216,7 +220,6 @@ export function ApprovedJobRecord({
         <ApprovedRecordAside
           job={job}
           certificatePreviewUrl={certificatePreviewUrl}
-          isDownloading={isDownloading}
           isGeneratingLabel={isGeneratingLabel}
           isDownloadingLabel={isDownloadingLabel}
           labelPending={labelPending}
@@ -234,6 +237,6 @@ export function ApprovedJobRecord({
           setIsOotDialogOpen={setIsOotDialogOpen}
         />
       </div>
-    </div>
+    </PageContainer>
   )
 }

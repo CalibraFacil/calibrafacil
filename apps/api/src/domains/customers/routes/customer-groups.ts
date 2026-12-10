@@ -127,12 +127,16 @@ mount(customerGroupsRouter, PREFIX, customerGroupEndpoints.list, async (c) => {
         name: customerGroup.name,
         authOrganizationId: customerGroup.authOrganizationId,
         createdAt: customerGroup.createdAt,
-        // Correlated to the scoped group row; the lab's tenant policy
-        // also applies to the customer rows it counts.
-        branchCount: sql<number>`cast((select count(*) from ${customer} where ${customer.groupId} = ${customerGroup.id}) as int)`,
+        // A join, not a correlated subquery: inside a single-table select
+        // Drizzle drops the outer table's qualifier, so `customer.group_id =
+        // "id"` bound to the customer's own id and every group counted 0. The
+        // lab's tenant policy also applies to the customer rows it counts.
+        branchCount: sql<number>`cast(count(${customer.id}) as int)`,
       })
       .from(customerGroup)
+      .leftJoin(customer, eq(customer.groupId, customerGroup.id))
       .where(eq(customerGroup.labOrganizationId, memberData.organizationId))
+      .groupBy(customerGroup.id)
       .orderBy(desc(customerGroup.createdAt)),
   );
 

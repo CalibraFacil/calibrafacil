@@ -93,7 +93,7 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
                       <Badge
                         variant={
                           event.assessmentDecision === 'IMPACT_ESCALATED'
-                            ? 'destructive'
+                            ? 'error'
                             : 'secondary'
                         }
                       >

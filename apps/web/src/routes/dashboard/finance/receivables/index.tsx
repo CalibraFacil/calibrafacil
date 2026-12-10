@@ -6,17 +6,13 @@ import {
   loadFinanceDocumentsData,
   loadFinanceReceiptsData,
 } from '@/features/finance/queries'
-import { routeLocationToUrl } from '@/lib/route-data'
 import { routeHead } from '@/app/router/route-registry'
 
 export const Route = createFileRoute('/dashboard/finance/receivables/')({
   validateSearch: parseReceivablesSearch,
-  loader: ({ context, location }) =>
+  loader: ({ context }) =>
     Promise.all([
-      loadFinanceDocumentsData(
-        context.queryClient,
-        routeLocationToUrl(location),
-      ),
+      loadFinanceDocumentsData(context.queryClient),
       loadFinanceReceiptsData(context.queryClient),
     ]),
   head: () => routeHead('/dashboard/finance/receivables'),

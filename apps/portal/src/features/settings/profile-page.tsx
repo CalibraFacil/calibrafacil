@@ -10,13 +10,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import { Button } from "@calibra-facil/ui/button";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
-import {
-  BlueprintField,
-  BlueprintGrid,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-} from "@calibra-facil/ui/instrument-panel";
+import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
+import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
 
 function getInitials(name: string) {
   return name
@@ -62,20 +57,13 @@ export function ProfileSettingsPage() {
   if (!user) return null;
 
   return (
-    <Panel className="relative overflow-hidden p-5">
-      <BlueprintOverlay />
-      <div className="relative">
+    <div className="flex flex-col gap-6">
+      <Panel className="p-5">
         <PanelHeader
           title="Perfil"
           description="Seus dados de acesso ao portal do cliente."
-          action={
-            <Button variant="outline" size="sm" onClick={handleSignOut}>
-              <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} />
-              Sair
-            </Button>
-          }
         />
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-5 flex items-center gap-4">
           <Avatar className="size-14 rounded-xl">
             <AvatarImage src={user.image ?? ""} alt={user.name} />
             <AvatarFallback className="rounded-xl text-base font-semibold">
@@ -84,18 +72,36 @@ export function ProfileSettingsPage() {
           </Avatar>
           <div className="min-w-0">
             <p className="truncate text-base font-semibold">{user.name}</p>
-            <p className="text-muted-foreground truncate text-sm">
+            <p className="truncate text-sm text-muted-foreground">
               {user.email}
             </p>
           </div>
         </div>
-        <BlueprintGrid className="mt-5 sm:grid-cols-2">
-          <BlueprintField label="Organização">
+        <DetailsList className="mt-5">
+          <DetailsItem label="Empresa">
             {activeOrg?.name ?? "Nenhuma selecionada"}
-          </BlueprintField>
-          <BlueprintField label="Acesso">Portal do cliente</BlueprintField>
-        </BlueprintGrid>
-      </div>
-    </Panel>
+          </DetailsItem>
+          <DetailsItem label="Acesso">Portal do cliente</DetailsItem>
+          <DetailsItem label="Entrada">Link por e-mail, sem senha</DetailsItem>
+        </DetailsList>
+        <p className="mt-3 text-xs text-muted-foreground text-pretty">
+          O e-mail de acesso é definido pelo laboratório que gerencia o seu
+          convite.
+        </p>
+      </Panel>
+
+      <Panel className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold">Sair do portal</h2>
+          <p className="text-sm text-muted-foreground">
+            Encerra a sessão neste navegador.
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => void handleSignOut()}>
+          <HugeiconsIcon icon={Logout01Icon} />
+          Sair
+        </Button>
+      </Panel>
+    </div>
   );
 }

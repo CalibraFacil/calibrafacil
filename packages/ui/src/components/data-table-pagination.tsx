@@ -1,48 +1,39 @@
-import { Button } from "./button";
+import { ListPagination } from "./list-frame";
 
 interface DataTablePaginationProps {
   page: number;
-  totalPages: number;
   total: number;
   limit: number;
   onPageChange: (page: number) => void;
   itemName?: string;
 }
 
+/**
+ * `DataTable`'s footer pager. A thin adapter over `ListPagination` (the one
+ * pager of the design system, in `list-frame.tsx`) that maps the API's
+ * `{ page, limit, total }` pagination shape onto it, so a list with a
+ * `DataTable` and a list with a `ListFooter` page the same way.
+ */
 export function DataTablePagination({
   page,
-  totalPages,
   total,
   limit,
   onPageChange,
   itemName = "itens",
 }: DataTablePaginationProps) {
-  const startItem = (page - 1) * limit + 1;
-  const endItem = Math.min(page * limit, total);
-
   return (
-    <div className="flex items-center justify-between">
-      <p className="text-sm text-muted-foreground">
-        Mostrando {startItem} a {endItem} de {total} {itemName}
-      </p>
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page === 1}
-        >
-          Anterior
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= totalPages}
-        >
-          Próximo
-        </Button>
-      </div>
+    <div
+      data-slot="data-table-pagination"
+      className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-sm tabular-nums"
+    >
+      <ListPagination
+        page={page}
+        pageSize={limit}
+        total={total}
+        onPageChange={onPageChange}
+        itemLabel={itemName}
+        label={`Paginação de ${itemName}`}
+      />
     </div>
   );
 }

@@ -3,68 +3,129 @@ title: Bem-vindo ao CalibraFácil
 description: Documentação da plataforma CalibraFácil — sistema de gestão laboratorial (LIMS) para laboratórios de calibração conforme ISO/IEC 17025.
 ---
 
-## O que é o CalibraFácil?
+Seu laboratório gerencia todo o ciclo de calibração — desde o recebimento do instrumento até a emissão do certificado com assinatura digital — em uma única plataforma, alinhada à **ISO/IEC 17025:2017** e aos requisitos da **RBC/Inmetro**.
 
-O **CalibraFácil** é uma plataforma de gestão laboratorial (LIMS) desenvolvida para laboratórios de calibração que buscam conformidade com a **ISO/IEC 17025:2017** e os requisitos da **RBC/Inmetro**.
+## Escolha seu caminho
 
-Com o CalibraFácil, seu laboratório gerencia todo o ciclo de calibração — desde o recebimento do instrumento até a emissão do certificado com assinatura digital — em uma única plataforma.
+<CardGrid>
+  <Card
+    title="Usar no laboratório"
+    icon="clipboard-list"
+    href="/primeiros-passos/painel"
+  >
+    Conheça o painel, o acesso e o SSO corporativo e siga o fluxo do instrumento
+    até o certificado.
+  </Card>
+  <Card
+    title="Hospedar o seu próprio"
+    icon="server"
+    keywords="docker compose, backup postgres, backup do banco, banco de dados, postgres, postgresql, self-hosted, self hosted, hospedagem própria, rodar em servidor"
+    href="https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md"
+  >
+    Docker em um servidor, atualizações, backups e outras formas de hospedar. O
+    guia está no repositório, em inglês.
+  </Card>
+  <Card
+    title="Integrar por API"
+    icon="braces"
+    href="/integracoes/api/autenticacao"
+  >
+    Autenticação, conceitos, webhooks e o histórico de mudanças da API.
+  </Card>
+  <Card
+    title="Entender a arquitetura"
+    icon="blocks"
+    href="https://github.com/CalibraFacil/calibrafacil/tree/main/docs/architecture"
+  >
+    Notas de arquitetura do código: contrato entre API e clientes, multitenancy
+    e máquinas de estado. No repositório, em inglês.
+  </Card>
+</CardGrid>
 
 ## O que você pode fazer
 
 <CardGrid>
-  <Card title="Ordens de Serviço" icon="document">
+  <Card
+    title="Ordens de serviço"
+    icon="clipboard-list"
+    href="/operacao-comercial/ordens-de-servico"
+  >
     Receba, acompanhe e gerencie instrumentos para calibração com
     rastreabilidade completa em cada etapa.
   </Card>
-  <Card title="Calibração com Incerteza" icon="approve-check">
+  <Card
+    title="Calibração com incerteza"
+    icon="calculator"
+    href="/incerteza/motor-matematico"
+  >
     Execute calibrações com cálculos de incerteza automáticos conforme o GUM
     (JCGM 100:2008).
   </Card>
-  <Card title="Certificados Digitais" icon="star">
+  <Card
+    title="Certificados digitais"
+    icon="file-badge"
+    href="/certificados/visao-geral"
+  >
     Gere certificados de calibração em PDF com assinatura digital por
     certificado ICP-Brasil A1 e verificação pública por QR code.
   </Card>
-  <Card title="Gestão da Qualidade" icon="warning">
+  <Card
+    title="Gestão da qualidade"
+    icon="shield-alert"
+    href="/qualidade/nao-conformidades"
+  >
     Registre não conformidades (NC) e ações corretivas (CAPA) com fluxos de
     trabalho integrados.
   </Card>
-  <Card title="Competências do Pessoal" icon="approve-check">
+  <Card
+    title="Competências do pessoal"
+    icon="user-check"
+    href="/qualidade/competencias"
+  >
     Controle de qualificação técnica por tipo de instrumento, com histórico e
     validade (ISO 17025 §6.2.3).
   </Card>
-  <Card title="Governança e Multiunidade" icon="list">
+  <Card
+    title="Governança e multiunidade"
+    icon="building"
+    href="/plataforma/multiunidade"
+  >
     Organize filiais, unidades operacionais, escopo de acesso e visão
     consolidada da operação.
   </Card>
-  <Card title="API e Integrações" icon="set-square">
+  <Card title="API e integrações" icon="plug" href="/integracoes/visao-geral">
     Conecte ERP, sistemas externos e automações com API, webhooks e conectores
     corporativos.
   </Card>
-  <Card title="Autenticação Corporativa" icon="approve-check">
+  <Card
+    title="Autenticação corporativa"
+    icon="key-round"
+    href="/primeiros-passos/acesso-e-sso"
+  >
     SSO corporativo via OIDC para centralizar identidade e revogação de acesso.
   </Card>
 </CardGrid>
 
 ## Para quem é esta documentação?
 
-- **Técnicos de calibração** que executam medições e preenchem ordens de serviço
+- **Técnicos de calibração** que executam medições e preenchem calibrações
 - **Responsáveis técnicos** que aprovam certificados e configuram métodos de calibração
 - **Gerentes da qualidade** que acompanham NCs, CAPAs e indicadores
 - **Clientes** que acessam o portal para consultar certificados e acompanhar serviços
 
-## Por onde começar
+## Mapa da documentação
 
 | Seção                                                  | Conteúdo                                                                                    |
 | :----------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| [Visão Geral da Plataforma](/visao-geral)              | Conheça os módulos e funcionalidades do CalibraFácil                                        |
-| [Primeiros Passos](/primeiros-passos/painel)           | Painel inicial, acesso, SSO corporativo e chaves de API                                     |
+| [Visão geral da plataforma](/visao-geral)              | Conheça os módulos e funcionalidades do CalibraFácil                                        |
+| [Primeiros passos](/primeiros-passos/painel)           | Painel inicial, acesso, SSO corporativo e chaves de API                                     |
 | [Conceitos](/conceitos/calibracao-vs-ordem-de-servico) | Calibração vs. ordem de serviço, snapshots, separação de responsabilidades, rastreabilidade |
-| [Métodos de Calibração](/metodos/visao-geral)          | Como criar e gerenciar métodos: campos, fórmulas, critérios e incerteza                     |
-| [Operação Comercial](/operacao-comercial/solicitacoes) | Solicitações, ordens de serviço, clientes e catálogo de serviços                            |
+| [Métodos de calibração](/metodos/visao-geral)          | Como criar e gerenciar métodos: campos, fórmulas, critérios e incerteza                     |
+| [Operação comercial](/operacao-comercial/solicitacoes) | Solicitações, ordens de serviço, clientes e catálogo de serviços                            |
 | [Calibração](/calibracao/ativos)                       | Ativos, padrões, ambiente e ordens de calibração                                            |
 | [Qualidade](/qualidade/competencias)                   | Competências, não conformidades e CAPA                                                      |
 | [Certificados](/certificados/visao-geral)              | Emissão, assinatura digital, retificação, verificação pública                               |
-| [Cálculos de Incerteza](/incerteza/motor-matematico)   | Motor matemático, validação GUM e referências normativas                                    |
+| [Incerteza de medição](/incerteza/motor-matematico)    | Motor matemático, validação GUM e referências normativas                                    |
 | [Plataforma](/plataforma/portal-do-cliente)            | Portal do cliente, multiunidade, permissões e notificações                                  |
 | [Integrações](/integracoes/visao-geral)                | API, webhooks e conectores ERP                                                              |
 | [Conformidade ISO 17025](/conceitos/iso-17025)         | Como o CalibraFácil apoia a conformidade com a norma                                        |

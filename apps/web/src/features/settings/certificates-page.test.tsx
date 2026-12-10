@@ -1,0 +1,426 @@
+// @vitest-environment jsdom
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const mocks = vi.hoisted(() => ({
+  useSigningCertificatesData: vi.fn(),
+  refetch: vi.fn(),
+  setDefault: vi.fn(),
+  upload: vi.fn(),
+}))
+
+vi.mock('@/hooks/use-dashboard-units', () => ({
+  useDashboardUnits: () => ({
+    isCheckingAccess: false,
+    isConsolidated: false,
+    selectedUnit: { id: 1, name: 'Matriz' },
+  }),
+}))
+vi.mock('@/features/settings/queries', () => ({
+  useSigningCertificatesData: mocks.useSigningCertificatesData,
+}))
+vi.mock('@/features/onboarding/step-hint', () => ({
+  OnboardingStepHint: () => null,
+}))
+vi.mock('@/utils/api', () => ({
+  calibraApi: {
+    signingCertificates: {
+      setDefault: mocks.setDefault,
+      upload: mocks.upload,
+    },
+  },
+}))
+
+import { CertificatesSettingsPage } from './certificates-page'
+
+const FUTURE = '2030-01-01T00:00:00.000Z'
+const PAST = '2020-01-01T00:00:00.000Z'
+
+function certificate(
+  overrides: Partial<{
+    id: number
+    name: string
+    status: 'valid' | 'expired' | 'not_yet_valid' | 'revoked'
+    isDefault: boolean
+    validUntil: string
+  }> = {},
+) {
+  return {
+    id: 1,
+    unitId: 1,
+    name: 'Certificado principal',
+    serialNumber: '01',
+    issuerCn: 'AC Teste',
+    subjectCn: 'Laboratório Exemplo',
+    subjectCpfCnpj: null,
+    validFrom: PAST,
+    validUntil: FUTURE,
+    isActive: true,
+    isDefault: false,
+    createdAt: PAST,
+    createdByName: null,
+    revokedAt: null,
+    revokedReason: null,
+    status: 'valid' as const,
+    ...overrides,
+  }
+}
+
+function load(
+  certificates: Array<ReturnType<typeof certificate>>,
+  overrides: Record<string, unknown> = {},
+) {
+  mocks.useSigningCertificatesData.mockReturnValue({
+    data: {
+      certificates,
+      unit: { id: 1, name: 'Matriz' },
+      requireSignature: false,
+      unsignedIssuance: { enabled: false, reason: null },
+      ...overrides,
+    },
+    isLoading: false,
+    error: null,
+    refetch: mocks.refetch,
+  })
+}
+
+function renderPage() {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CertificatesSettingsPage />
+    </QueryClientProvider>,
+  )
+}
+
+// The dialog flows mount popovers and finance queries: slow under a loaded CI run.
+vi.setConfig({ testTimeout: 15_000 })
+
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
+
+describe('CertificatesSettingsPage signing strip', () => {
+  it('signature required, no certificate: issuance is blocked, in both tiles', () => {
+    load([], { requireSignature: true })
+    renderPage()
+
+    const strip = screen.getByLabelText('Situação da assinatura nesta unidade')
+    expect(within(strip).getByText('Obrigatória')).toBeTruthy()
+    expect(
+      within(strip).getByText('Sem padrão, a emissão é bloqueada'),
+    ).toBeTruthy()
+    expect(
+      within(strip).getByText('Sem certificado padrão válido, a emissão é bloqueada'),
+    ).toBeTruthy()
+    expect(within(strip).queryByText(/sai sem assinatura/)).toBeNull()
+  })
+
+  it('optional, never had a certificate: the certificate goes out unsigned', () => {
+    load([])
+    renderPage()
+
+    const strip = screen.getByLabelText('Situação da assinatura nesta unidade')
+    expect(within(strip).getByText('Opcional')).toBeTruthy()
+    expect(
+      within(strip).getByText('Sem certificado, a emissão sai sem assinatura'),
+    ).toBeTruthy()
+    expect(
+      within(strip).getByText(
+        'Sem padrão: saem sem assinatura',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('optional but a revoked certificate is on record: blocked, never "sai sem assinatura"', () => {
+    load([certificate({ status: 'revoked', isDefault: true })])
+    renderPage()
+
+    const strip = screen.getByLabelText('Situação da assinatura nesta unidade')
+    expect(within(strip).getByText('Opcional · emissão bloqueada')).toBeTruthy()
+    expect(
+      within(strip).getByText(
+        'A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada',
+      ),
+    ).toBeTruthy()
+    expect(within(strip).queryByText(/sai sem assinatura/)).toBeNull()
+    expect(within(strip).queryByText(/saem sem assinatura/)).toBeNull()
+  })
+
+  it('an expired default certificate on an optional unit is blocked too', () => {
+    load([
+      certificate({ status: 'expired', isDefault: true, validUntil: PAST }),
+    ])
+    renderPage()
+    expect(
+      screen.getByText(
+        'A unidade já teve certificado: sem um padrão válido, a emissão é bloqueada',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('the "optional" confirmation does not promise unsigned issuance after a certificate existed', async () => {
+    load(
+      [certificate({ status: 'expired', isDefault: true, validUntil: PAST })],
+      {
+        requireSignature: true,
+      },
+    )
+    renderPage()
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Assinatura obrigatória' }),
+    )
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('continua bloqueada')
+    expect(dialog.textContent).not.toContain(
+      'poderão ser emitidos sem assinatura',
+    )
+  })
+})
+
+describe('CertificatesSettingsPage valid certificate but no default', () => {
+  it('tells the user to pick the existing valid one, not to upload another', () => {
+    load([certificate({ id: 7, name: 'Reserva' })])
+    renderPage()
+
+    const strip = screen.getByLabelText('Situação da assinatura nesta unidade')
+    expect(
+      within(strip).getByText('Defina um padrão: há 1 certificado válido'),
+    ).toBeTruthy()
+    expect(within(strip).getByText('Defina um padrão na carteira')).toBeTruthy()
+    expect(within(strip).queryByText('Envie um certificado A1')).toBeNull()
+    expect(within(strip).queryByText(/Sem padrão, a emissão/)).toBeNull()
+  })
+
+  it('offers the action: one click sets the only valid certificate as the default', async () => {
+    mocks.setDefault.mockResolvedValue({})
+    load([certificate({ id: 7, name: 'Reserva' })])
+    renderPage()
+
+    const guidance = screen.getByTestId('set-default-guidance')
+    expect(guidance.textContent).toContain('“Reserva” está válido')
+    expect(guidance.textContent).toContain('a emissão fica bloqueada')
+    fireEvent.click(
+      within(guidance).getByRole('button', { name: 'Definir como padrão' }),
+    )
+    await waitFor(() =>
+      expect(mocks.setDefault).toHaveBeenCalledWith({ params: { id: 7 } }),
+    )
+  })
+
+  it('several valid ones: points at the star in the wallet instead of guessing', () => {
+    load([certificate({ id: 1, name: 'A' }), certificate({ id: 2, name: 'B' })])
+    renderPage()
+
+    const guidance = screen.getByTestId('set-default-guidance')
+    expect(guidance.textContent).toContain('Há 2 certificados válidos')
+    expect(guidance.textContent).toContain('ícone de estrela')
+    expect(within(guidance).queryByRole('button')).toBeNull()
+  })
+
+  it('no guidance when the default is usable, or when nothing valid exists', () => {
+    load([
+      certificate({ id: 1, isDefault: true }),
+      certificate({ id: 2, name: 'Reserva' }),
+    ])
+    renderPage()
+    expect(screen.queryByTestId('set-default-guidance')).toBeNull()
+    cleanup()
+
+    load([certificate({ status: 'expired', validUntil: PAST })])
+    renderPage()
+    expect(screen.queryByTestId('set-default-guidance')).toBeNull()
+  })
+
+  it('an expired default with a valid spare points at the spare', () => {
+    load([
+      certificate({
+        id: 1,
+        name: 'Velho',
+        status: 'expired',
+        isDefault: true,
+        validUntil: PAST,
+      }),
+      certificate({ id: 2, name: 'Novo' }),
+    ])
+    renderPage()
+    const guidance = screen.getByTestId('set-default-guidance')
+    expect(guidance.textContent).toContain(
+      'O certificado padrão não pode assinar',
+    )
+    expect(guidance.textContent).toContain('“Novo” está válido')
+  })
+
+  it('revoking the default states the certain outcome, derived from the policy', async () => {
+    load([
+      certificate({ id: 1, name: 'Padrão', isDefault: true }),
+      certificate({ id: 2, name: 'Reserva' }),
+    ])
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Revogar Padrão' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain(
+      'a emissão será bloqueada até você definir outro dos 1 certificado válido como padrão',
+    )
+    expect(dialog.textContent).not.toContain('pode ser bloqueada')
+  })
+
+  it('revoking the default of a unit that issues unsigned says it goes out unsigned', async () => {
+    load([certificate({ id: 1, name: 'Padrão', isDefault: true })], {
+      unsignedIssuance: { enabled: true, reason: 'Decisão do laboratório' },
+    })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Revogar Padrão' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('sair sem assinatura')
+    expect(dialog.textContent).not.toContain('será bloqueada')
+  })
+})
+
+describe('CertificatesSettingsPage list errors', () => {
+  it('a failed load says what could not be read, with no raw error text, and a 403 says "Sem acesso"', () => {
+    mocks.useSigningCertificatesData.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Failed to fetch'),
+      refetch: mocks.refetch,
+    })
+    renderPage()
+    expect(
+      screen.getByText(
+        'Não foi possível carregar os certificados desta unidade',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(/Failed to fetch/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(mocks.refetch).toHaveBeenCalledOnce()
+    cleanup()
+
+    mocks.useSigningCertificatesData.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: Object.assign(new Error('x'), { status: 403 }),
+      refetch: mocks.refetch,
+    })
+    renderPage()
+    expect(screen.getByText('Sem acesso')).toBeTruthy()
+  })
+})
+
+describe('CertificatesSettingsPage upload dialog', () => {
+  it('forgets the name and the .p12 password after Cancel', async () => {
+    load([])
+    renderPage()
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Adicionar certificado' })[0],
+    )
+    let dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Nome do certificado'), {
+      target: { value: 'Meu A1' },
+    })
+    fireEvent.change(within(dialog).getByLabelText('Senha do certificado'), {
+      target: { value: 'segredo' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Adicionar certificado' })[0],
+    )
+    dialog = await screen.findByRole('dialog')
+    const name = within(dialog).getByLabelText('Nome do certificado')
+    const password = within(dialog).getByLabelText('Senha do certificado')
+    if (
+      !(name instanceof HTMLInputElement) ||
+      !(password instanceof HTMLInputElement)
+    ) {
+      throw new Error('expected inputs')
+    }
+    expect(name.value).toBe('')
+    expect(password.value).toBe('')
+  })
+})
+
+describe('CertificatesSettingsPage upload in flight', () => {
+  async function fillAndSubmit() {
+    load([])
+    renderPage()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Adicionar certificado' })[0],
+    )
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Nome do certificado'), {
+      target: { value: 'Meu A1' },
+    })
+    fireEvent.change(within(dialog).getByLabelText('Arquivo do certificado'), {
+      target: { files: [new File(['x'], 'a1.p12')] },
+    })
+    fireEvent.change(within(dialog).getByLabelText('Senha do certificado'), {
+      target: { value: 'segredo' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Adicionar' }))
+    await within(dialog).findByRole('button', { name: 'Enviando...' })
+    return dialog
+  }
+
+  it('Escape mid-upload does not close the dialog, and the failure stays visible', async () => {
+    let fail: (error: Error) => void = () => undefined
+    mocks.upload.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        fail = reject
+      }),
+    )
+    const dialog = await fillAndSubmit()
+
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    // The file is read first: the request is in flight once it is called.
+    await waitFor(() => expect(mocks.upload).toHaveBeenCalled())
+    fail(new Error('Senha do certificado incorreta'))
+    expect(
+      await screen.findByText('Senha do certificado incorreta'),
+    ).toBeTruthy()
+    // Typed values survive for the retry, and the dialog closes again on demand.
+    const password = within(screen.getByRole('dialog')).getByLabelText(
+      'Senha do certificado',
+    )
+    if (!(password instanceof HTMLInputElement)) throw new Error('input')
+    expect(password.value).toBe('segredo')
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})
+
+describe('CertificatesSettingsPage row actions', () => {
+  it('keeps the revoke icon in one column: a default or expired row reserves the star slot', () => {
+    load([
+      certificate({ id: 1, name: 'Padrão', isDefault: true }),
+      certificate({ id: 2, name: 'Reserva' }),
+    ])
+    renderPage()
+
+    const rows = screen.getAllByRole('listitem')
+    const buttons = (row: HTMLElement) =>
+      Array.from(
+        row.querySelectorAll('button, span[aria-hidden="true"].size-8'),
+      )
+    const defaultRow = rows.find((r) => r.textContent?.includes('Padrão'))
+    const otherRow = rows.find((r) => r.textContent?.includes('Reserva'))
+    if (!defaultRow || !otherRow) throw new Error('rows not found')
+    // view · star (or its placeholder) · revoke: three slots in both rows.
+    expect(buttons(defaultRow)).toHaveLength(3)
+    expect(buttons(otherRow)).toHaveLength(3)
+  })
+})

@@ -17,6 +17,11 @@ export const standardKeys = {
       input.statusFilter,
     ] as const,
   listScope: (organizationId: string) => ['standards', organizationId] as const,
+  /** Rows per filter tab for the toolbar counts (one-row requests). */
+  filterCount: (organizationId: string, search: string, filter: string) =>
+    ['standards', organizationId, 'filter-count', search, filter] as const,
+  filterCountScope: (organizationId: string) =>
+    ['standards', organizationId, 'filter-count'] as const,
   detail: (id: string | number) => ['standards', id] as const,
   auditLog: (id: string | number) => ['standards', id, 'audit-log'] as const,
   recall: (id: string | number) => ['standards', id, 'recall'] as const,

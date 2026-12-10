@@ -2,15 +2,19 @@
   "title": "Documentação",
   "pages": [
     "index",
+    "---Comece aqui---",
     "visao-geral",
     "primeiros-passos",
     "conceitos",
+    "---Operação do laboratório---",
     "metodos",
     "operacao-comercial",
     "calibracao",
     "qualidade",
+    "---Certificados e cálculos---",
     "certificados",
     "incerteza",
+    "---Plataforma e integrações---",
     "plataforma",
     "integracoes"
   ]
