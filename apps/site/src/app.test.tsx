@@ -79,7 +79,13 @@ function text(markup: string): string {
     previous = stripped;
     stripped = stripped.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, "");
   } while (stripped !== previous);
-  return stripped.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  // Whatever "<" is left opens no tag (an unterminated "<!--", say): React's
+  // markup writes a visible "<" as "&lt;", so a raw one is never text.
+  return stripped
+    .replace(/</g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**

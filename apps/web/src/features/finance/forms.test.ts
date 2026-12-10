@@ -39,7 +39,7 @@ describe('parseContractDraft', () => {
     )
     expect(result.ok).toBe(false)
     if (result.ok) return
-    expect(Object.keys(result.errors).toSorted()).toEqual([
+    expect(Object.keys(result.errors).sort()).toEqual([
       'customerId',
       'serviceTerms',
       'title',

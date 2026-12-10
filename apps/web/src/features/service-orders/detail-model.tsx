@@ -292,7 +292,11 @@ export function currentWorkflowStage(
   const { stage } = buildServiceOrderNextStep(order)
   if (stage) return stage
   const done = workflowStagesDone(order)
-  return WORKFLOW_TABS.findLast((tab) => done[tab.value])?.value ?? 'evaluation'
+  // The last stage done (`findLast` is ES2023; this app targets ES2022).
+  return (
+    [...WORKFLOW_TABS].reverse().find((tab) => done[tab.value])?.value ??
+    'evaluation'
+  )
 }
 
 /**
