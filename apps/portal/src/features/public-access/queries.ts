@@ -4,6 +4,7 @@ import {
   publicServiceOrderRedeemResponseSchema,
 } from "@calibra-facil/contracts/portal-client";
 import type { PublicServiceOrderAccessView } from "@calibra-facil/schemas";
+import { QUOTE_DECISION_ERROR } from "@/features/service-orders/quote-decision-messages";
 
 import {
   fetchPortalResponse,
@@ -110,6 +111,14 @@ export async function redeemAccessCode(code: string): Promise<RedeemResult> {
 
 export type QuoteDecision = "approved" | "rejected";
 
+/** 410 on approve/reject: the quote was already answered (here or by the lab). */
+export class QuoteAlreadyRespondedError extends Error {
+  constructor() {
+    super("Este orçamento já foi respondido.");
+    this.name = "QuoteAlreadyRespondedError";
+  }
+}
+
 /**
  * Approve or reject through the public token. Resolves to true on success;
  * throws with the pt-BR message on failure (used by useMutation onError).
@@ -134,11 +143,10 @@ export async function submitQuoteDecision(params: {
     },
   );
   if (!response.ok) {
-    throw new Error(
-      params.decision === "approved"
-        ? "Falha ao aprovar orçamento."
-        : "Falha ao recusar orçamento.",
-    );
+    // 410: the quote was already answered (here or by the lab); the page
+    // switches to its "já respondido" state, not a failure to retry.
+    if (response.status === 410) throw new QuoteAlreadyRespondedError();
+    throw new Error(QUOTE_DECISION_ERROR[params.decision]);
   }
   return params.decision;
 }

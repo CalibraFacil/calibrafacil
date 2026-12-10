@@ -17,30 +17,29 @@ import {
 
 import { useDashboardUnits } from '@/hooks/use-dashboard-units'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuGroupLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from '@calibra-facil/ui/sidebar'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { BrandMark } from '@/components/brand'
 import { setStoredDashboardActiveUnitIdForOrganization } from '@/lib/dashboard-scope-storage'
 import { switchActiveOrganization, switchScope } from '@/lib/switch-scope'
 
 export function OrganizationSwitcher() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { isMobile } = useSidebar()
   const { data: allOrganizations, isPending: isLoadingOrgs } =
     useListOrganizations()
   const { data: activeOrg } = useActiveOrganization()
@@ -73,8 +72,8 @@ export function OrganizationSwitcher() {
     return (
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton size="lg">
-            <Skeleton className="size-8 rounded-lg" />
+          <SidebarMenuButton size="lg" className="h-11 px-1.5">
+            <Skeleton className="size-7 rounded-lg" />
             <div className="grid flex-1 gap-1">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-3 w-20" />
@@ -88,45 +87,52 @@ export function OrganizationSwitcher() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
+        <Menu>
+          <MenuTrigger
             render={
               <SidebarMenuButton
                 size="lg"
-                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                tooltip={activeOrg?.name ?? 'Selecionar laboratório'}
+                className="h-11 gap-2.5 px-1.5 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-0!"
               >
-                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <HugeiconsIcon icon={Building02Icon} className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">
+                <BrandMark
+                  alt=""
+                  aria-hidden="true"
+                  className="size-7 group-data-[collapsible=icon]:size-8"
+                />
+                <span className="grid min-w-0 flex-1 text-left leading-tight">
+                  <span className="truncate text-sm font-semibold text-foreground">
                     {activeOrg?.name ?? 'Selecionar laboratório'}
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-xs text-sidebar-foreground">
                     {currentUnitLabel}
                   </span>
-                </div>
-                <HugeiconsIcon icon={UnfoldMoreIcon} className="ml-auto" />
+                </span>
+                <HugeiconsIcon
+                  icon={UnfoldMoreIcon}
+                  aria-hidden
+                  className="ms-auto size-4 text-sidebar-foreground/60"
+                />
               </SidebarMenuButton>
             }
           />
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-64 rounded-lg"
+          <MenuPopup
+            className="w-(--anchor-width) min-w-64"
             align="start"
-            side={isMobile ? 'bottom' : 'right'}
-            sideOffset={4}
+            side="bottom"
+            sideOffset={6}
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-muted-foreground text-xs">
+            <MenuGroup>
+              <MenuGroupLabel className="text-muted-foreground text-xs">
                 Laboratórios
-              </DropdownMenuLabel>
-              <DropdownMenuRadioGroup
+              </MenuGroupLabel>
+              <MenuRadioGroup
                 value={activeOrg?.id ?? ''}
                 onValueChange={handleSetActiveOrganization}
               >
                 {organizations.length > 0 ? (
                   organizations.map((org) => (
-                    <DropdownMenuRadioItem key={org.id} value={org.id}>
+                    <MenuRadioItem key={org.id} value={org.id}>
                       <HugeiconsIcon icon={Building02Icon} className="size-4" />
                       <div className="min-w-0">
                         <div className="truncate">{org.name}</div>
@@ -134,29 +140,27 @@ export function OrganizationSwitcher() {
                           {org.slug}
                         </div>
                       </div>
-                    </DropdownMenuRadioItem>
+                    </MenuRadioItem>
                   ))
                 ) : (
-                  <DropdownMenuItem disabled>
-                    Nenhum laboratório encontrado
-                  </DropdownMenuItem>
+                  <MenuItem disabled>Nenhum laboratório encontrado</MenuItem>
                 )}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuGroup>
+              </MenuRadioGroup>
+            </MenuGroup>
 
             {activeOrg?.id && hasMultiUnit && unitsData ? (
               <>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel className="text-muted-foreground text-xs">
+                <MenuSeparator />
+                <MenuGroup>
+                  <MenuGroupLabel className="text-muted-foreground text-xs">
                     Matrizes e unidades
-                  </DropdownMenuLabel>
-                  <DropdownMenuRadioGroup
+                  </MenuGroupLabel>
+                  <MenuRadioGroup
                     value={currentUnitValue}
                     onValueChange={handleSetActiveUnit}
                   >
                     {unitsData.canAccessAllUnits ? (
-                      <DropdownMenuRadioItem value="all">
+                      <MenuRadioItem value="all">
                         <HugeiconsIcon icon={MapsIcon} className="size-4" />
                         <div className="min-w-0">
                           <div className="truncate">Todas as unidades</div>
@@ -164,14 +168,11 @@ export function OrganizationSwitcher() {
                             Visão consolidada da organização
                           </div>
                         </div>
-                      </DropdownMenuRadioItem>
+                      </MenuRadioItem>
                     ) : null}
 
                     {unitsData.data.map((unit) => (
-                      <DropdownMenuRadioItem
-                        key={unit.id}
-                        value={String(unit.id)}
-                      >
+                      <MenuRadioItem key={unit.id} value={String(unit.id)}>
                         <HugeiconsIcon icon={MapsIcon} className="size-4" />
                         <div className="min-w-0">
                           <div className="truncate">{unit.name}</div>
@@ -183,24 +184,24 @@ export function OrganizationSwitcher() {
                                 : 'Escopo operacional'}
                           </div>
                         </div>
-                      </DropdownMenuRadioItem>
+                      </MenuRadioItem>
                     ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuGroup>
+                  </MenuRadioGroup>
+                </MenuGroup>
               </>
             ) : null}
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
+            <MenuSeparator />
+            <MenuItem
               onClick={() =>
                 navigate({ to: '/dashboard/settings/organization' })
               }
             >
               <HugeiconsIcon icon={Settings05Icon} className="size-4" />
               Gerenciar organização e unidades
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </MenuItem>
+          </MenuPopup>
+        </Menu>
       </SidebarMenuItem>
     </SidebarMenu>
   )

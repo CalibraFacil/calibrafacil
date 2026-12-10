@@ -172,7 +172,7 @@ describe('getDataSourceIndicatorModel', () => {
       { state: 'offline' },
       {
         label: 'Cache indisponível',
-        variant: 'destructive',
+        variant: 'error',
         dotClassName: 'bg-destructive',
       },
     ],
@@ -182,7 +182,7 @@ describe('getDataSourceIndicatorModel', () => {
       {
         label: 'Atenção',
         description: expect.stringContaining('cache local mais recente'),
-        variant: 'destructive',
+        variant: 'error',
         dotClassName: 'bg-destructive',
       },
     ],
@@ -191,7 +191,7 @@ describe('getDataSourceIndicatorModel', () => {
       { state: 'error' },
       {
         label: 'Cache não pronto',
-        variant: 'destructive',
+        variant: 'error',
         dotClassName: 'bg-destructive',
       },
     ],
@@ -200,7 +200,7 @@ describe('getDataSourceIndicatorModel', () => {
       { state: 'conflict', conflictCount: 1 },
       {
         label: 'Conflitos',
-        variant: 'destructive',
+        variant: 'error',
         dotClassName: 'bg-destructive',
       },
     ],
@@ -224,7 +224,7 @@ describe('auth_required (roadmap 2 E2)', () => {
         pendingOutboxCount: 2,
         conflictCount: 0,
       }),
-    ).toMatchObject({ label: 'Entre novamente', variant: 'destructive' })
+    ).toMatchObject({ label: 'Entre novamente', variant: 'error' })
   })
 })
 
@@ -359,7 +359,7 @@ describe('getDataSourceIndicatorModel with refused events', () => {
     ).toMatchObject({
       label: 'Recusadas',
       title: 'Alterações recusadas pela nuvem',
-      variant: 'destructive',
+      variant: 'error',
       description: expect.stringContaining(
         '2 alterações foram recusadas pela nuvem e não serão reenviadas.',
       ),
@@ -398,7 +398,7 @@ describe('getDataSourceIndicatorModel when the cloud requires an update', () => 
 
     expect(model).toMatchObject({
       label: 'Atualização necessária',
-      variant: 'destructive',
+      variant: 'error',
     })
     expect(model.description).toContain('versão 1.4.0')
     expect(model.description).toContain('alterações pendentes foram mantidas')

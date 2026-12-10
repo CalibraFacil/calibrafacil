@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import { jobsListQueryOptions } from '@/features/jobs/queries'
-import type { JobsListStatus } from './types'
+import type { JobsListDue, JobsListStatus } from './types'
 
 export function useJobsListData({
   activeOrganizationId,
@@ -10,12 +10,14 @@ export function useJobsListData({
   page,
   search,
   statusFilter,
+  due,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
   page: number
   search: string
   statusFilter: JobsListStatus | ''
+  due?: JobsListDue | ''
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'
   const queryInput = useMemo(
@@ -24,8 +26,9 @@ export function useJobsListData({
       page,
       search,
       statusFilter,
+      ...(due ? { due } : {}),
     }),
-    [organizationId, page, search, statusFilter],
+    [organizationId, page, search, statusFilter, due],
   )
 
   // The list options keep the previous page's rows as placeholder data, so

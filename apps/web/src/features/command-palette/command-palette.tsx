@@ -42,17 +42,17 @@ export function CommandPalette() {
   const getPlaceholder = () => {
     switch (activePage) {
       case 'search-assets':
-        return 'Buscar ativo por ID ou número de série...'
+        return 'Buscar ativo por ID ou número de série…'
       case 'organizations':
-        return 'Buscar organização...'
+        return 'Buscar laboratório…'
       case 'search-clients':
-        return 'Buscar cliente por nome ou CNPJ...'
+        return 'Buscar cliente por nome ou CNPJ…'
       case 'search-standards':
-        return 'Buscar padrão por identificação...'
+        return 'Buscar padrão por identificação…'
       case 'search-jobs':
-        return 'Buscar calibração...'
+        return 'Buscar calibração…'
       default:
-        return 'Digite um comando ou busque...'
+        return 'Busque ou digite um comando…'
     }
   }
 
@@ -61,7 +61,7 @@ export function CommandPalette() {
       <CommandDialog
         open={open}
         onOpenChange={handleOpenChange}
-        title="Paleta de Comandos"
+        title="Paleta de comandos"
         description="Busque registros, navegue entre páginas e selecione ações."
       >
         <Command
@@ -112,10 +112,13 @@ export function CommandPalette() {
               >
                 Voltar
               </Button>
-            ) : (
-              <span>Selecione uma ação para continuar</span>
-            )}
-            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+            ) : null}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ms-auto sm:hidden"
+              onClick={() => setOpen(false)}
+            >
               Fechar
             </Button>
           </CommandFooter>

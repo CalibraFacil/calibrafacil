@@ -1,27 +1,34 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useDeferredValue, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  ArrowLeft02Icon,
   Building02Icon,
   Cancel01Icon,
   DeliveryTruck01Icon,
-  Location01Icon,
-  Search01Icon,
 } from "@hugeicons/core-free-icons";
+import {
+  MeasuringInstrumentIcon,
+  OnSiteVisitIcon,
+} from "@calibra-facil/ui/metrology-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Button } from "@calibra-facil/ui/button";
 import { Checkbox } from "@calibra-facil/ui/checkbox";
 import { Input } from "@calibra-facil/ui/input";
-import { Spinner } from "@calibra-facil/ui/spinner";
+import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { Textarea } from "@calibra-facil/ui/textarea";
-import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@calibra-facil/ui/empty";
+import { FormActions } from "@calibra-facil/ui/form-actions";
+import { Panel } from "@calibra-facil/ui/instrument-panel";
+import { ListFooter, ListPagination } from "@calibra-facil/ui/list-frame";
+import { PageHeader } from "@calibra-facil/ui/page-header";
+import { PortalPage } from "@/components/portal-page";
+import { useOverview } from "@/features/dashboard/queries";
+import { ListSearchBox } from "@/components/list-search-box";
 import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-} from "@calibra-facil/ui/instrument-panel";
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
 import { StatusPill } from "@/components/status-pill";
 import { getCalibrationStatus } from "@/lib/calibration-status";
 import type { PortalFleetAsset } from "@calibra-facil/contracts/portal-client";
@@ -32,6 +39,7 @@ import {
   usePreselectedAssets,
   useCreateRequests,
   useRequestableAssets,
+  fetchOverdueAssets,
 } from "./queries";
 import {
   EMPTY_ADDRESS_FORM,
@@ -69,15 +77,14 @@ function DeliveryOption({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex flex-col gap-1 rounded-xl p-3 text-left transition-[background-color,box-shadow,transform] active:scale-[0.98]",
+        "flex flex-col gap-1 rounded-xl border p-3 text-left outline-none transition-[background-color,border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "bg-primary/5 shadow-[inset_0_0_0_1.5px_var(--color-primary)]"
-          : "shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] hover:bg-muted/50 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]",
+          ? "border-primary bg-primary/4 shadow-[inset_0_0_0_1px_var(--color-primary)]"
+          : "bg-card hover:bg-accent/48",
       )}
     >
       <HugeiconsIcon
         icon={icon}
-        strokeWidth={2}
         className={cn(
           "size-5",
           active ? "text-primary" : "text-muted-foreground",
@@ -91,20 +98,64 @@ function DeliveryOption({
 
 function Field({
   label,
+  htmlFor,
   hint,
   children,
 }: {
   label: string;
+  htmlFor?: string;
   hint?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <label className="text-sm font-medium">{label}</label>
-        {hint ? <span className="text-xs">{hint}</span> : null}
+        <label htmlFor={htmlFor} className="text-sm font-medium">
+          {label}
+        </label>
+        {hint ? (
+          <span className="text-xs text-muted-foreground">{hint}</span>
+        ) : null}
       </div>
       {children}
+    </div>
+  );
+}
+
+/** A numbered step heading of the form ("1 · Instrumentos"). */
+function StepTitle({
+  step,
+  title,
+  description,
+  action,
+}: {
+  step: number;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-3">
+        <span
+          aria-hidden
+          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary tabular-nums"
+        >
+          {step}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold">
+            <span className="sr-only">Etapa {step}: </span>
+            {title}
+          </h2>
+          {description ? (
+            <p className="text-sm text-muted-foreground text-pretty">
+              {description}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      {action}
     </div>
   );
 }
@@ -130,7 +181,6 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
     });
   }
   const [search, setSearch] = useState("");
-  const deferredSearch = useDeferredValue(search.trim());
   const [page, setPage] = useState(1);
   const [observations, setObservations] = useState("");
   const [requestedDueDate, setRequestedDueDate] = useState("");
@@ -161,11 +211,12 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
     setOnsiteAddress((current) => mergeViaCepAddress(current, resolved));
   }
 
-  const { data, isLoading, error } = useRequestableAssets(
-    page,
-    limit,
-    deferredSearch,
-  );
+  const { data, isLoading, isPlaceholderData, error, refetch, isFetching } =
+    useRequestableAssets(page, limit, search);
+  // The overview's overdue count (the dashboard and the sidebar read it too)
+  // says how many "Marcar vencidos" will add, across every page.
+  const overdueTotal = useOverview().data?.equipment.overdue ?? 0;
+  const [markingOverdue, setMarkingOverdue] = useState(false);
 
   const selectedIds = useMemo(
     () => new Set(selectedAssets.map((asset) => asset.id)),
@@ -242,440 +293,503 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
   }
 
   const pageAssets = data?.data ?? [];
-  const pageOverdue = pageAssets.filter(
+  const selectedOverdue = selectedAssets.filter(
     (asset) =>
-      getCalibrationStatus(asset.nextCalibrationDate).status === "OVERDUE" &&
-      !selectedIds.has(asset.id),
-  );
+      getCalibrationStatus(asset.nextCalibrationDate).status === "OVERDUE",
+  ).length;
+  const overdueLeft = Math.max(0, overdueTotal - selectedOverdue);
 
-  function selectAllOverdue() {
-    setSelectedAssets((current) => [...current, ...pageOverdue]);
+  // Every overdue instrument, not just the ones on this page: the list is
+  // fetched on click (the API filters by due status) and merged in.
+  async function selectAllOverdue() {
+    if (markingOverdue) return;
+    setMarkingOverdue(true);
+    try {
+      const overdue = await fetchOverdueAssets();
+      setSelectedAssets((current) => {
+        const have = new Set(current.map((item) => item.id));
+        return [...current, ...overdue.data.filter((a) => !have.has(a.id))];
+      });
+      if (overdue.pagination.total > overdue.data.length) {
+        toast.info(
+          `Marcados os ${overdue.data.length} vencidos mais antigos de ${overdue.pagination.total}.`,
+        );
+      }
+    } catch {
+      toast.error("Não foi possível marcar os vencidos. Tente novamente.");
+    } finally {
+      setMarkingOverdue(false);
+    }
   }
 
   const canSubmit =
     selectedAssets.length > 0 && !nfKeyInvalid && !createMutation.isPending;
 
   return (
-    <div className="portal-shell space-y-6">
+    <PortalPage>
       <PageHeader
-        title="Nova solicitação de calibração"
-        description="Selecione os equipamentos, informe como vai enviá-los e envie ao laboratório."
-        actions={
-          <Button variant="outline" size="sm" render={<Link to="/requests" />}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} strokeWidth={2} />
-            Voltar
-          </Button>
-        }
+        back={{ label: "Solicitações", render: <Link to="/requests" /> }}
+        title="Nova solicitação"
+        description="Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
       />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_minmax(360px,0.82fr)] lg:items-start">
-        {/* Step 1 — pick equipment */}
-        <Panel className="p-5">
-          <PanelHeader
-            title="Etapa 1 · Selecione os equipamentos"
-            description="Marque os instrumentos que precisam de calibração."
-            action={
-              pageOverdue.length > 0 ? (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={selectAllOverdue}
-                  className="text-destructive"
-                >
-                  Selecionar{" "}
-                  {pluralize(pageOverdue.length, "vencido", "vencidos")}
-                </Button>
-              ) : null
-            }
-          />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (canSubmit) submitRequest();
+        }}
+        className="flex flex-col"
+      >
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)] lg:items-start">
+          {/* Step 1 — pick equipment */}
+          <Panel className="flex flex-col gap-4 p-5">
+            <StepTitle
+              step={1}
+              title="Instrumentos"
+              description="Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
+              action={
+                overdueLeft > 0 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    loading={markingOverdue}
+                    onClick={() => void selectAllOverdue()}
+                  >
+                    {overdueTotal === 1
+                      ? "Marcar o vencido"
+                      : `Marcar os ${overdueTotal} vencidos`}
+                  </Button>
+                ) : null
+              }
+            />
 
-          <div className="mt-4 space-y-4">
-            <div className="relative">
-              <HugeiconsIcon
-                icon={Search01Icon}
-                className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                strokeWidth={2}
+            {/* The typed text lives in the box: a keystroke re-renders only it,
+                not the whole form. */}
+            <ListSearchBox
+              committed={search}
+              onCommit={(value) => {
+                setSearch(value);
+                setPage(1);
+              }}
+              placeholder="Buscar por nome, tag ou nº de série…"
+              className="sm:w-full"
+            />
+
+            {error && data ? (
+              <RefetchErrorAlert
+                onRetry={() => void refetch()}
+                retrying={isFetching}
               />
-              <Input
-                placeholder="Buscar por nome, tag ou série..."
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                className="pl-9"
-              />
-            </div>
+            ) : null}
 
             {isLoading ? (
-              <div className="flex items-center justify-center py-10">
-                <Spinner className="size-7" />
+              <div
+                role="status"
+                aria-label="Carregando equipamentos"
+                className="flex flex-col gap-2"
+              >
+                {[0, 1, 2, 3].map((key) => (
+                  <Skeleton key={key} className="h-16 w-full rounded-xl" />
+                ))}
               </div>
-            ) : error ? (
-              <div className="bg-destructive/10 text-destructive rounded-xl p-4 text-center text-sm">
-                Erro ao carregar equipamentos.
-              </div>
+            ) : error && !data ? (
+              <QueryErrorAlert
+                title="Não foi possível carregar os equipamentos"
+                onRetry={() => void refetch()}
+                retrying={isFetching}
+              />
             ) : pageAssets.length === 0 ? (
-              <div className="text-muted-foreground bg-muted/40 rounded-xl p-6 text-center text-sm">
-                {deferredSearch
-                  ? "Nenhum equipamento encontrado para esta busca."
-                  : "Nenhum equipamento disponível."}
+              <div className="rounded-xl border bg-card">
+                <EmptyState
+                  size="sm"
+                  icon={MeasuringInstrumentIcon}
+                  title={search ? "Nenhum resultado" : "Nenhum equipamento"}
+                  description={
+                    search
+                      ? "Nenhum equipamento combina com a busca."
+                      : "O laboratório ainda não cadastrou instrumentos para a sua empresa."
+                  }
+                />
               </div>
             ) : (
-              <div className="space-y-2">
-                {pageAssets.map((asset) => {
-                  const selected = selectedIds.has(asset.id);
-                  const status = getCalibrationStatus(
-                    asset.nextCalibrationDate,
-                  );
-                  return (
-                    <button
-                      key={asset.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleAsset(asset)}
-                      className={cn(
-                        "flex w-full items-start gap-3 rounded-xl p-3 text-left transition-[background-color,box-shadow]",
-                        selected
-                          ? "bg-primary/5 shadow-[inset_0_0_0_1px_var(--color-primary)]"
-                          : "shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] hover:bg-muted/50 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]",
-                      )}
-                    >
-                      <Checkbox
-                        checked={selected}
-                        className="pointer-events-none mt-0.5"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium">
-                            {asset.name}
-                          </span>
-                          <span className="text-muted-foreground font-mono text-xs tabular-nums">
-                            {asset.tag}
-                          </span>
-                        </div>
-                        <p className="text-muted-foreground truncate text-xs">
-                          {asset.assetTypeName} · Série{" "}
-                          <span className="font-mono tabular-nums">
-                            {asset.serialNumber}
-                          </span>
-                          {asset.manufacturer ? ` · ${asset.manufacturer}` : ""}
-                        </p>
-                      </div>
-                      <StatusPill
-                        tone={status.tone}
-                        size="sm"
-                        className="mt-0.5"
-                      >
-                        {status.label}
-                      </StatusPill>
-                    </button>
-                  );
-                })}
+              <div className="flex flex-col gap-2">
+                <ul
+                  aria-label="Equipamentos"
+                  aria-busy={isPlaceholderData || undefined}
+                  className={cn(
+                    "flex flex-col gap-2 transition-opacity",
+                    isPlaceholderData && "opacity-60",
+                  )}
+                >
+                  {pageAssets.map((asset) => {
+                    const selected = selectedIds.has(asset.id);
+                    const status = getCalibrationStatus(
+                      asset.nextCalibrationDate,
+                    );
+                    return (
+                      <li key={asset.id}>
+                        <button
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => toggleAsset(asset)}
+                          className={cn(
+                            "flex w-full items-start gap-3 rounded-xl border p-3 text-left outline-none transition-[background-color,border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring",
+                            selected
+                              ? "border-primary bg-primary/4 shadow-[inset_0_0_0_1px_var(--color-primary)]"
+                              : "bg-card hover:bg-accent/48",
+                          )}
+                        >
+                          <Checkbox
+                            checked={selected}
+                            tabIndex={-1}
+                            aria-hidden
+                            className="pointer-events-none mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="line-clamp-2 text-sm font-medium">
+                              {asset.name}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              <span className="font-mono">{asset.tag}</span>
+                              {" · "}
+                              {asset.assetTypeName}
+                              {asset.manufacturer
+                                ? ` · ${asset.manufacturer}`
+                                : ""}
+                            </p>
+                          </div>
+                          <StatusPill tone={status.tone} className="mt-0.5">
+                            {status.label}
+                          </StatusPill>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
 
                 {data && data.pagination.totalPages > 1 ? (
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-muted-foreground text-xs tabular-nums">
-                      Página {data.pagination.page} de{" "}
-                      {data.pagination.totalPages}
-                    </span>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        disabled={page === 1}
-                      >
-                        Anterior
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setPage((p) =>
-                            Math.min(data.pagination.totalPages, p + 1),
-                          )
-                        }
-                        disabled={page === data.pagination.totalPages}
-                      >
-                        Próxima
-                      </Button>
-                    </div>
-                  </div>
+                  <ListFooter className="px-0.5">
+                    <ListPagination
+                      page={page}
+                      pageSize={limit}
+                      total={data.pagination.total}
+                      onPageChange={setPage}
+                      itemLabel="equipamentos"
+                      label="Paginação de equipamentos"
+                    />
+                  </ListFooter>
                 ) : null}
               </div>
             )}
-          </div>
-        </Panel>
-
-        {/* Step 2 — review, shipping & submit (sticky) */}
-        <div className="space-y-5 lg:sticky lg:top-20">
-          <Panel className="p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold">Selecionados</h2>
-              <span
-                className={cn(
-                  "rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
-                  selectedAssets.length > 0
-                    ? "bg-primary/10 text-primary"
-                    : "bg-muted text-muted-foreground",
-                )}
-              >
-                {selectedAssets.length}
-              </span>
-            </div>
-
-            {selectedAssets.length > 0 ? (
-              <ul className="mt-3 max-h-44 space-y-1 overflow-y-auto pr-1">
-                {selectedAssets.map((asset) => (
-                  <li
-                    key={asset.id}
-                    className="flex items-center gap-2 rounded-lg py-1.5 pr-1 pl-2 text-sm hover:bg-muted/50"
-                  >
-                    <span className="min-w-0 flex-1 truncate">
-                      {asset.name}{" "}
-                      <span className="text-muted-foreground font-mono text-xs tabular-nums">
-                        {asset.tag}
-                      </span>
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={`Remover ${asset.name}`}
-                      onClick={() => removeAsset(asset.id)}
-                    >
-                      <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted-foreground mt-3 text-sm text-pretty">
-                Selecione os equipamentos ao lado. Eles continuam marcados ao
-                trocar de página ou buscar.
-              </p>
-            )}
           </Panel>
 
-          <Panel className="p-5">
-            <PanelHeader title="Etapa 2 · Como vai enviar?" />
+          {/* Steps 2 and 3 — shipping and details, next to the selection */}
+          <div className="flex flex-col gap-6 lg:sticky lg:top-20">
+            <Panel aria-labelledby="selected-title" className="overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3">
+                <h2 id="selected-title" className="text-sm font-semibold">
+                  Selecionados
+                </h2>
+                <span
+                  className={cn(
+                    "rounded-md px-1.5 text-xs leading-5 font-medium tabular-nums",
+                    selectedAssets.length > 0
+                      ? "bg-primary/10 text-primary"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {selectedAssets.length}
+                </span>
+              </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <DeliveryOption
-                active={deliveryMethod === "dropoff"}
-                icon={Building02Icon}
-                title="Levar ao laboratório"
-                description="Entrega no balcão"
-                onClick={() => setDeliveryMethod("dropoff")}
-              />
-              <DeliveryOption
-                active={isCarrier}
-                icon={DeliveryTruck01Icon}
-                title="Transportadora"
-                description="Envio com nota fiscal"
-                onClick={() => setDeliveryMethod("carrier")}
-              />
-              <DeliveryOption
-                active={isOnsite}
-                icon={Location01Icon}
-                title="No local (em loco)"
-                description="O técnico vai até você"
-                onClick={() => setDeliveryMethod("onsite")}
-              />
-            </div>
-
-            {isCarrier ? (
-              <div className="mt-3 space-y-3 rounded-xl bg-muted/40 p-3 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  Nota fiscal de remessa para conserto
-                </p>
-
-                <Field label="Número da nota">
-                  <Input
-                    inputMode="numeric"
-                    placeholder="Ex.: 12345"
-                    value={nfNumber}
-                    onChange={(event) => setNfNumber(event.target.value)}
-                    className="font-mono tabular-nums"
-                  />
-                </Field>
-
-                <Field
-                  label="Chave de acesso"
-                  hint={
-                    nfKeyDigits.length > 0 ? (
-                      <span
-                        className={cn(
-                          "font-mono tabular-nums",
-                          nfKeyInvalid
-                            ? "text-destructive"
-                            : "text-muted-foreground",
-                        )}
-                      >
-                        {nfKeyDigits.length}/44
+              {selectedAssets.length > 0 ? (
+                <ul className="max-h-48 divide-y overflow-y-auto border-t">
+                  {selectedAssets.map((asset) => (
+                    <li
+                      key={asset.id}
+                      className="flex items-center gap-2 py-1.5 pr-2 pl-5 text-sm"
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {asset.name}{" "}
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {asset.tag}
+                        </span>
                       </span>
-                    ) : (
-                      <span className="text-muted-foreground">44 dígitos</span>
-                    )
-                  }
-                >
-                  <Input
-                    inputMode="numeric"
-                    placeholder="Chave de acesso da NF-e"
-                    value={nfKey}
-                    onChange={(event) => setNfKey(event.target.value)}
-                    aria-invalid={nfKeyInvalid}
-                    className="font-mono tabular-nums"
-                  />
-                  {nfKeyInvalid ? (
-                    <p className="text-destructive text-xs">
-                      A chave de acesso deve ter 44 dígitos.
-                    </p>
-                  ) : null}
-                </Field>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Transportadora">
-                    <Input
-                      placeholder="Opcional"
-                      value={carrier}
-                      onChange={(event) => setCarrier(event.target.value)}
-                    />
-                  </Field>
-                  <Field label="Data de emissão">
-                    <Input
-                      type="date"
-                      value={nfIssuedAt}
-                      onChange={(event) => setNfIssuedAt(event.target.value)}
-                    />
-                  </Field>
-                </div>
-              </div>
-            ) : null}
-
-            {isOnsite ? (
-              <div className="mt-3 space-y-3 rounded-xl bg-muted/40 p-3 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-                <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
-                  Visita técnica no local
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={`Remover ${asset.name}`}
+                        onClick={() => removeAsset(asset.id)}
+                      >
+                        <HugeiconsIcon icon={Cancel01Icon} />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="border-t px-5 py-3 text-sm text-muted-foreground text-pretty">
+                  Nenhum instrumento marcado ainda.
                 </p>
+              )}
+            </Panel>
 
-                <Field label="Data preferida" hint="opcional — o lab confirma">
-                  <Input
-                    type="date"
-                    value={preferredVisitDate}
-                    onChange={(event) =>
-                      setPreferredVisitDate(event.target.value)
-                    }
-                  />
-                </Field>
+            <Panel className="flex flex-col gap-4 p-5">
+              <StepTitle step={2} title="Como vai enviar?" />
 
-                <Field
-                  label="Endereço da visita"
-                  hint="em branco = endereço cadastrado"
-                >
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      <Input
-                        inputMode="numeric"
-                        placeholder="CEP"
-                        value={onsiteAddress.cep}
-                        onChange={(event) =>
-                          setAddressField("cep", event.target.value)
-                        }
-                        onBlur={(event) => void lookupCep(event.target.value)}
-                        className="font-mono tabular-nums"
-                      />
-                      <Input
-                        placeholder="Número"
-                        value={onsiteAddress.number}
-                        onChange={(event) =>
-                          setAddressField("number", event.target.value)
-                        }
-                      />
-                    </div>
-                    <Input
-                      placeholder="Logradouro (rua, avenida…)"
-                      value={onsiteAddress.street}
-                      onChange={(event) =>
-                        setAddressField("street", event.target.value)
-                      }
-                    />
-                    <Input
-                      placeholder="Complemento (opcional)"
-                      value={onsiteAddress.complement}
-                      onChange={(event) =>
-                        setAddressField("complement", event.target.value)
-                      }
-                    />
-                    <div className="grid grid-cols-[1fr_1fr_auto] gap-3">
-                      <Input
-                        placeholder="Bairro"
-                        value={onsiteAddress.neighbourhood}
-                        onChange={(event) =>
-                          setAddressField("neighbourhood", event.target.value)
-                        }
-                      />
-                      <Input
-                        placeholder="Cidade"
-                        value={onsiteAddress.city}
-                        onChange={(event) =>
-                          setAddressField("city", event.target.value)
-                        }
-                      />
-                      <Input
-                        placeholder="UF"
-                        maxLength={2}
-                        value={onsiteAddress.state}
-                        onChange={(event) =>
-                          setAddressField(
-                            "state",
-                            event.target.value.toUpperCase(),
-                          )
-                        }
-                        className="w-16 uppercase"
-                      />
-                    </div>
-                  </div>
-                </Field>
+              <div
+                role="group"
+                aria-label="Forma de envio"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+              >
+                <DeliveryOption
+                  active={deliveryMethod === "dropoff"}
+                  icon={Building02Icon}
+                  title="Levar ao laboratório"
+                  description="Entrega no balcão"
+                  onClick={() => setDeliveryMethod("dropoff")}
+                />
+                <DeliveryOption
+                  active={isCarrier}
+                  icon={DeliveryTruck01Icon}
+                  title="Transportadora"
+                  description="Envio com nota fiscal"
+                  onClick={() => setDeliveryMethod("carrier")}
+                />
+                <DeliveryOption
+                  active={isOnsite}
+                  icon={OnSiteVisitIcon}
+                  title="No local"
+                  description="O técnico vai até você"
+                  onClick={() => setDeliveryMethod("onsite")}
+                />
               </div>
-            ) : null}
 
-            <div className="mt-4 space-y-3 border-t pt-4">
-              <Field label="Prazo desejado" hint="opcional">
+              {isCarrier ? (
+                <fieldset className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3">
+                  <legend className="sr-only">
+                    Nota fiscal de remessa para conserto
+                  </legend>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Nota fiscal de remessa para conserto
+                  </p>
+
+                  <Field label="Número da nota" htmlFor="nf-number">
+                    <Input
+                      id="nf-number"
+                      inputMode="numeric"
+                      placeholder="Ex.: 12345"
+                      value={nfNumber}
+                      onChange={(event) => setNfNumber(event.target.value)}
+                      className="font-mono"
+                    />
+                  </Field>
+
+                  <Field
+                    label="Chave de acesso"
+                    htmlFor="nf-key"
+                    hint={
+                      nfKeyDigits.length > 0 ? (
+                        <span
+                          className={cn(
+                            "tabular-nums",
+                            nfKeyInvalid && "text-destructive-foreground",
+                          )}
+                        >
+                          {nfKeyDigits.length}/44
+                        </span>
+                      ) : (
+                        "44 dígitos"
+                      )
+                    }
+                  >
+                    <Input
+                      id="nf-key"
+                      inputMode="numeric"
+                      placeholder="Chave de acesso da NF-e"
+                      value={nfKey}
+                      onChange={(event) => setNfKey(event.target.value)}
+                      aria-invalid={nfKeyInvalid}
+                      aria-describedby={
+                        nfKeyInvalid ? "nf-key-error" : undefined
+                      }
+                      className="font-mono"
+                    />
+                    {nfKeyInvalid ? (
+                      <p
+                        id="nf-key-error"
+                        className="text-xs text-destructive-foreground"
+                      >
+                        A chave de acesso deve ter 44 dígitos.
+                      </p>
+                    ) : null}
+                  </Field>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field
+                      label="Transportadora"
+                      htmlFor="nf-carrier"
+                      hint="opcional"
+                    >
+                      <Input
+                        id="nf-carrier"
+                        value={carrier}
+                        onChange={(event) => setCarrier(event.target.value)}
+                      />
+                    </Field>
+                    <Field label="Data de emissão" htmlFor="nf-issued">
+                      <Input
+                        id="nf-issued"
+                        type="date"
+                        value={nfIssuedAt}
+                        onChange={(event) => setNfIssuedAt(event.target.value)}
+                      />
+                    </Field>
+                  </div>
+                </fieldset>
+              ) : null}
+
+              {isOnsite ? (
+                <fieldset className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3">
+                  <legend className="sr-only">Visita técnica no local</legend>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Visita técnica no local
+                  </p>
+
+                  <Field
+                    label="Data preferida"
+                    htmlFor="visit-date"
+                    hint="opcional: o laboratório confirma"
+                  >
+                    <Input
+                      id="visit-date"
+                      type="date"
+                      value={preferredVisitDate}
+                      onChange={(event) =>
+                        setPreferredVisitDate(event.target.value)
+                      }
+                    />
+                  </Field>
+
+                  <Field
+                    label="Endereço da visita"
+                    hint="em branco: o endereço cadastrado"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input
+                          aria-label="CEP"
+                          inputMode="numeric"
+                          placeholder="CEP"
+                          value={onsiteAddress.cep}
+                          onChange={(event) =>
+                            setAddressField("cep", event.target.value)
+                          }
+                          onBlur={(event) => void lookupCep(event.target.value)}
+                          className="font-mono"
+                        />
+                        <Input
+                          aria-label="Número"
+                          placeholder="Número"
+                          value={onsiteAddress.number}
+                          onChange={(event) =>
+                            setAddressField("number", event.target.value)
+                          }
+                        />
+                      </div>
+                      <Input
+                        aria-label="Logradouro"
+                        placeholder="Logradouro (rua, avenida…)"
+                        value={onsiteAddress.street}
+                        onChange={(event) =>
+                          setAddressField("street", event.target.value)
+                        }
+                      />
+                      <Input
+                        aria-label="Complemento"
+                        placeholder="Complemento (opcional)"
+                        value={onsiteAddress.complement}
+                        onChange={(event) =>
+                          setAddressField("complement", event.target.value)
+                        }
+                      />
+                      <div className="grid grid-cols-[1fr_1fr_auto] gap-3">
+                        <Input
+                          aria-label="Bairro"
+                          placeholder="Bairro"
+                          value={onsiteAddress.neighbourhood}
+                          onChange={(event) =>
+                            setAddressField("neighbourhood", event.target.value)
+                          }
+                        />
+                        <Input
+                          aria-label="Cidade"
+                          placeholder="Cidade"
+                          value={onsiteAddress.city}
+                          onChange={(event) =>
+                            setAddressField("city", event.target.value)
+                          }
+                        />
+                        <Input
+                          aria-label="UF"
+                          placeholder="UF"
+                          maxLength={2}
+                          value={onsiteAddress.state}
+                          onChange={(event) =>
+                            setAddressField(
+                              "state",
+                              event.target.value.toUpperCase(),
+                            )
+                          }
+                          className="w-16 uppercase"
+                        />
+                      </div>
+                    </div>
+                  </Field>
+                </fieldset>
+              ) : null}
+            </Panel>
+
+            <Panel className="flex flex-col gap-4 p-5">
+              <StepTitle step={3} title="Detalhes" />
+              <Field label="Prazo desejado" htmlFor="due-date" hint="opcional">
                 <Input
+                  id="due-date"
                   type="date"
                   value={requestedDueDate}
                   onChange={(event) => setRequestedDueDate(event.target.value)}
                 />
               </Field>
-              <Field label="Observações" hint="opcional">
+              <Field label="Observações" htmlFor="observations" hint="opcional">
                 <Textarea
+                  id="observations"
                   value={observations}
                   onChange={(event) => setObservations(event.target.value)}
-                  placeholder="Requisitos, condições do equipamento ou observações relevantes."
+                  placeholder="Requisitos, condições do equipamento ou o que o laboratório precisa saber."
                 />
               </Field>
-            </div>
-          </Panel>
-
-          <Button
-            className={cn("w-full", ACTION_BUTTON_CLASS)}
-            disabled={!canSubmit}
-            onClick={submitRequest}
-          >
-            {createMutation.isPending ? (
-              <>
-                <Spinner className="mr-2" />
-                Enviando...
-              </>
-            ) : (
-              `Enviar solicitação${
-                selectedAssets.length > 0 ? ` · ${selectedAssets.length}` : ""
-              }`
-            )}
-          </Button>
+            </Panel>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <FormActions
+          onCancel={() => void navigate({ to: "/requests" })}
+          submitLabel={
+            selectedAssets.length > 0
+              ? `Enviar solicitação (${selectedAssets.length})`
+              : "Enviar solicitação"
+          }
+          pending={createMutation.isPending}
+          submitDisabled={!canSubmit && !createMutation.isPending}
+          status={
+            selectedAssets.length > 0
+              ? `${pluralize(selectedAssets.length, "instrumento selecionado", "instrumentos selecionados")}`
+              : "Marque ao menos um instrumento"
+          }
+          className="mt-6"
+        />
+      </form>
+    </PortalPage>
   );
 }

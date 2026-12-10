@@ -1,35 +1,44 @@
 import { Link } from "@tanstack/react-router";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 import {
-  AlertDiamondIcon,
-  ArrowLeft02Icon,
-  Calendar03Icon,
-  CheckmarkCircle02Icon,
-  File01Icon,
-  Wrench01Icon,
-} from "@hugeicons/core-free-icons";
+  CalibrationCertificateIcon,
+  CalibrationIntervalIcon,
+  DriftIcon,
+  MeasuringInstrumentIcon,
+} from "@calibra-facil/ui/metrology-icons";
 
 import { ASSET_STATUS } from "@calibra-facil/schemas/machines";
-import { Badge } from "@calibra-facil/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
 import { Button } from "@calibra-facil/ui/button";
+import {
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from "@calibra-facil/ui/details-list";
+import { EmptyState } from "@calibra-facil/ui/empty";
+import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
+import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
+import { cn } from "@calibra-facil/ui/utils";
+import { PortalPage } from "@/components/portal-page";
+import {
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { isPortalNotFound } from "@/lib/api-fetch";
+import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
 import { Timeline } from "@/components/timeline";
+import { assetFamilyIcon } from "@/lib/asset-family-icon";
 import {
-  ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from "@calibra-facil/ui/instrument-panel";
-import { getInstrumentStatus } from "@/lib/calibration-status";
+  getCalibrationStatus,
+  getInstrumentStatus,
+} from "@/lib/calibration-status";
 import { DriftChartPanel } from "@/features/reliability/drift-chart-panel";
 import { OotAssessmentPanel } from "@/features/reliability/oot-assessment-panel";
-import { formatSpecificationLabel, formatSpecificationValue } from "./lib";
+import { specificationRows } from "./lib";
 import { useAssetDetail, useIntervalInsight } from "./queries";
 import { IntervalEditorPanel } from "./interval-editor-panel";
 import { IntervalInsightPanel } from "./interval-insight-panel";
@@ -41,11 +50,11 @@ import {
 } from "@calibra-facil/shared/format";
 
 /**
- * Asset detail. Layout rule: the wide main column carries what needs width or
- * attention (OOT assessment, drift chart, cadastro grids); the 24rem rail
- * carries forms, the read-only analysis and the certificate timeline — narrow
- * by nature. Keeps both columns near the same height for typical assets
- * instead of piling everything operational into the rail.
+ * Asset detail. Header: the instrument, its calibration status and the one
+ * action a customer takes on it (request a calibration). Main column: what
+ * needs width or attention (out-of-tolerance assessment, drift chart, the
+ * certificate history); the 22rem rail: the record's facts (Detalhes,
+ * Especificações) and the periodicity forms and analysis, narrow by nature.
  */
 export function AssetDetailPage({ assetId }: { assetId: string }) {
   const assetQuery = useAssetDetail(assetId);
@@ -56,270 +65,243 @@ export function AssetDetailPage({ assetId }: { assetId: string }) {
 
   const asset = assetQuery.data;
 
-  if (assetQuery.error || !asset) {
+  // Full-page error only when there is nothing to show: a failed background
+  // refetch keeps the loaded asset and says so inline (see the notice below).
+  if (assetQuery.error && !asset && !isPortalNotFound(assetQuery.error)) {
     return (
-      <div className="portal-shell">
-        <Panel className="p-6">
-          <h1 className="mt-1 text-lg font-semibold">
-            Equipamento não encontrado
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm text-pretty">
-            O equipamento não está disponível para este acesso.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              render={<Link to="/assets" />}
-              className={ACTION_BUTTON_CLASS}
-            >
-              <HugeiconsIcon icon={ArrowLeft02Icon} strokeWidth={2} />
-              Voltar
+      <PortalPage>
+        <QueryErrorAlert
+          title="Não foi possível carregar o equipamento"
+          onRetry={() => void assetQuery.refetch()}
+          retrying={assetQuery.isFetching}
+        />
+      </PortalPage>
+    );
+  }
+
+  if (!asset) {
+    return (
+      <PortalPage>
+        <EmptyState
+          icon={MeasuringInstrumentIcon}
+          titleAs="h2"
+          title="Equipamento não encontrado"
+          description="Este equipamento não existe ou não está disponível para o seu acesso."
+          actions={
+            <Button variant="outline" render={<Link to="/assets" />}>
+              Ver equipamentos
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => assetQuery.refetch()}
-              className={ACTION_BUTTON_CLASS}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        </Panel>
-      </div>
+          }
+        />
+      </PortalPage>
     );
   }
 
   const calibration = getInstrumentStatus(asset);
-  const specifications = Object.entries(asset.specifications ?? {});
+  const dueStatus = getCalibrationStatus(asset.nextCalibrationDate);
+  const specifications = specificationRows(
+    asset.assetTypeSlug,
+    asset.specifications,
+    {
+      definition: asset.assetTypeDefinition,
+      baseMeasurementUnit: asset.baseMeasurementUnit,
+    },
+  );
   const certificateCount = asset.certificateCount;
   const latestCertificate = asset.certificates[0];
 
-  return (
-    <div className="portal-shell space-y-6">
-      {/* Hero */}
-      <Panel className="relative overflow-hidden p-5 sm:p-6">
-        <BlueprintOverlay />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              render={<Link to="/assets" />}
-              className={ACTION_BUTTON_CLASS}
-            >
-              <HugeiconsIcon icon={ArrowLeft02Icon} strokeWidth={2} />
-              Equipamentos
-            </Button>
-            <h1 className="mt-4 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-              {asset.name}
-            </h1>
-            <p className="text-muted-foreground mt-2 text-sm text-pretty">
-              {asset.assetTypeName}
-              {" · "}Tag{" "}
-              <span className="font-mono tabular-nums">{asset.tag}</span>
-              {" · "}Série{" "}
-              <span className="font-mono tabular-nums">
-                {asset.serialNumber}
-              </span>
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <StatusPill
-                tone={calibration.tone}
-                pulse={calibration.tone === "critical"}
-              >
-                {calibration.label}
-              </StatusPill>
-              {asset.status !== "ACTIVE" ? (
-                <StatusPill tone={ASSET_STATUS.tone(asset.status)}>
-                  {ASSET_STATUS.label(asset.status)}
-                </StatusPill>
-              ) : null}
-              <Badge variant="secondary">{asset.assetTypeName}</Badge>
-            </div>
-          </div>
+  const meta: Array<PageMetaItem> = [
+    { id: "tag", label: <span className="font-mono">{asset.tag}</span> },
+    { id: "type", label: asset.assetTypeName },
+    asset.nextCalibrationDate
+      ? {
+          id: "due",
+          icon: CalibrationIntervalIcon,
+          tone:
+            dueStatus.tone === "critical" || dueStatus.tone === "warning"
+              ? dueStatus.tone
+              : undefined,
+          label: `Próxima calibração ${formatCalendarDate(asset.nextCalibrationDate, "date")} · ${dueStatus.description.toLowerCase()}`,
+        }
+      : { id: "due", label: "Sem próxima calibração definida" },
+  ];
 
+  return (
+    <PortalPage>
+      <PageHeader
+        back={{ label: "Equipamentos", render: <Link to="/assets" /> }}
+        media={<RecordIconTile icon={assetFamilyIcon(asset.assetTypeSlug)} />}
+        title={asset.name}
+        titleAdornment={
+          <>
+            <StatusPill tone={calibration.tone}>{calibration.label}</StatusPill>
+            {asset.status !== "ACTIVE" ? (
+              <StatusPill tone={ASSET_STATUS.tone(asset.status)}>
+                {ASSET_STATUS.label(asset.status)}
+              </StatusPill>
+            ) : null}
+          </>
+        }
+        meta={meta}
+        actions={
+          certificateCount > 0
+            ? [
+                {
+                  label:
+                    certificateCount === 1
+                      ? "Ver certificado"
+                      : `Ver ${certificateCount} certificados`,
+                  icon: CalibrationCertificateIcon,
+                  render:
+                    latestCertificate && certificateCount === 1 ? (
+                      <Link
+                        to="/certificates/$id"
+                        params={{ id: latestCertificate.jobId }}
+                      />
+                    ) : (
+                      <Link to="/certificates" search={{ assetId: asset.id }} />
+                    ),
+                },
+              ]
+            : undefined
+        }
+        primaryAction={
           <Button
             render={
               <Link to="/requests/new" search={{ assetIds: [asset.id] }} />
             }
-            className={ACTION_BUTTON_CLASS}
           >
-            <HugeiconsIcon icon={Wrench01Icon} strokeWidth={2} />
+            <HugeiconsIcon icon={Add01Icon} />
             Solicitar calibração
           </Button>
-        </div>
-      </Panel>
+        }
+      />
+      {assetQuery.error ? (
+        <RefetchErrorAlert
+          onRetry={() => void assetQuery.refetch()}
+          retrying={assetQuery.isFetching}
+        />
+      ) : null}
 
-      {/* Vitals */}
-      <StaggerGroup className="grid gap-3 sm:grid-cols-3">
-        <StaggerItem>
-          <SignalTile
-            icon={Calendar03Icon}
-            label="Próxima calibração"
-            value={formatCalendarDate(asset.nextCalibrationDate, "date-medium")}
-            hint={calibration.description}
-            tone={calibration.tone}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          {latestCertificate ? (
-            <Link
-              to="/certificates/$id"
-              params={{ id: latestCertificate.jobId }}
-              aria-label={`Última calibração — abrir certificado ${latestCertificate.jobId}`}
-              className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              <SignalTile
-                icon={CheckmarkCircle02Icon}
-                label="Última calibração"
-                value={formatCalendarDate(
-                  asset.lastCalibrationDate,
-                  "date-medium",
-                )}
-                hint={latestCertificate.jobId}
-                tone="neutral"
-                className="h-full transition-shadow group-hover:ring-1 group-hover:ring-foreground/20"
-              />
-            </Link>
-          ) : (
-            <SignalTile
-              icon={CheckmarkCircle02Icon}
-              label="Última calibração"
-              value={formatCalendarDate(
-                asset.lastCalibrationDate,
-                "date-medium",
-              )}
-              hint="registrada"
-              tone="neutral"
-            />
-          )}
-        </StaggerItem>
-        <StaggerItem>
-          {certificateCount > 0 ? (
-            <Link
-              to="/certificates"
-              search={{ assetId: asset.id }}
-              aria-label={`Ver os ${certificateCount} certificados deste equipamento`}
-              className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              <SignalTile
-                icon={File01Icon}
-                label="Certificados"
-                value={certificateCount}
-                hint="disponíveis · ver todos"
-                tone="info"
-                className="h-full transition-shadow group-hover:ring-1 group-hover:ring-foreground/20"
-              />
-            </Link>
-          ) : (
-            <SignalTile
-              icon={File01Icon}
-              label="Certificados"
-              value={certificateCount}
-              hint="disponíveis"
-              tone="neutral"
-            />
-          )}
-        </StaggerItem>
-      </StaggerGroup>
-
-      {/* Unified reliability warning — the hero pill only answers "am I due?";
-          this strip surfaces the drift verdict at the top, not the bottom of the
-          rail. */}
+      {/* The status pill only answers "am I due?"; a drifting instrument is
+          flagged here, above the fold, even when it is in date. */}
       <DriftAttentionStrip assetId={asset.id} />
 
       {/* min-w-0 on the columns: a grid item's implicit min-width is
           min-content, and the recharts SVG carries a fixed pixel width once
           measured — without min-w-0 one wide measurement ratchets the column
           past the viewport and it can never shrink back. */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="min-w-0 space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
           {/* Out-of-tolerance impact assessment (ISO 9001 §7.1.5.2) */}
           <OotAssessmentPanel assetId={asset.id} />
+
+          <CalibrationHistoryPanel asset={asset} />
+
+          {/* Periodicity: the customer-owned interval (track 1) next to the
+              read-only analysis that feeds it; the legal-metrology period
+              (track 2, regulation-fixed) only renders for regulated assets. */}
+          <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:items-start">
+            <IntervalEditorPanel asset={asset} />
+            <IntervalInsightPanel
+              assetId={asset.id}
+              currentIntervalMonths={asset.calibrationIntervalMonths}
+            />
+          </div>
+          <LegalVerificationPanel asset={asset} />
 
           {/* Per-point as-found drift chart (ILAC-G24 Method 2) — width-hungry */}
           <DriftChartPanel assetId={asset.id} />
 
-          {/* Identification */}
-          <Panel className="p-5">
-            <PanelHeader
-              title="Identificação"
-              description="Dados principais do instrumento cadastrado."
-            />
-            <BlueprintGrid className="mt-4 sm:grid-cols-2">
-              <BlueprintField label="Fabricante">
-                {asset.manufacturer?.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Modelo">
-                {asset.model?.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Número de série" mono>
-                {asset.serialNumber.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Tag" mono>
-                {asset.tag.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Cliente">
-                {asset.customerName.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Situação">
-                {ASSET_STATUS.label(asset.status)}
-              </BlueprintField>
-              <BlueprintField label="Atualizado em" mono>
-                {formatInstant(asset.updatedAt, "date-medium")}
-              </BlueprintField>
-            </BlueprintGrid>
-          </Panel>
-
-          {/* Specifications — only when there is something to show */}
-          {specifications.length > 0 ? (
-            <Panel className="p-5">
-              <PanelHeader
-                title="Especificações"
-                description="Características técnicas usadas no processo de calibração."
-              />
-              <BlueprintGrid className="mt-4 sm:grid-cols-2">
-                {specifications.map(([key, value]) => (
-                  <BlueprintField
-                    key={key}
-                    label={formatSpecificationLabel(key)}
-                    mono
-                  >
-                    {formatSpecificationValue(value)}
-                  </BlueprintField>
-                ))}
-              </BlueprintGrid>
-            </Panel>
-          ) : null}
-
           {asset.comments ? (
             <Panel className="p-5">
               <PanelHeader title="Observações" />
-              <p className="text-muted-foreground mt-4 text-sm leading-6 text-pretty">
+              <p className="mt-3 text-sm leading-6 text-muted-foreground text-pretty">
                 {asset.comments}
               </p>
             </Panel>
           ) : null}
         </div>
 
-        <div className="min-w-0 space-y-6">
-          {/* Track 1 — customer-owned calibration interval */}
-          <IntervalEditorPanel asset={asset} />
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Fabricante">
+                {asset.manufacturer?.trim() || null}
+              </DetailsItem>
+              <DetailsItem label="Modelo">
+                {asset.model?.trim() || null}
+              </DetailsItem>
+              <DetailsItem label="Nº de série" mono>
+                {asset.serialNumber.trim() || null}
+              </DetailsItem>
+              <DetailsItem label="Tag" mono>
+                {asset.tag.trim() || null}
+              </DetailsItem>
+              <DetailsItem label="Empresa">
+                {asset.customerName.trim() || null}
+              </DetailsItem>
+              <DetailsItem label="Situação">
+                {ASSET_STATUS.label(asset.status)}
+              </DetailsItem>
+              <DetailsItem label="Última calibração">
+                {asset.lastCalibrationDate || latestCertificate ? (
+                  <span className="flex flex-col">
+                    {asset.lastCalibrationDate ? (
+                      <span className="tabular-nums">
+                        {formatCalendarDate(asset.lastCalibrationDate, "date")}
+                      </span>
+                    ) : null}
+                    {latestCertificate ? (
+                      <Link
+                        to="/certificates/$id"
+                        params={{ id: latestCertificate.jobId }}
+                        className="font-mono text-xs text-primary underline-offset-2 hover:underline"
+                      >
+                        {latestCertificate.jobId}
+                      </Link>
+                    ) : null}
+                  </span>
+                ) : null}
+              </DetailsItem>
+              <DetailsItem label="Próxima calibração">
+                {asset.nextCalibrationDate ? (
+                  <span
+                    className={cn(
+                      "tabular-nums",
+                      dueStatus.tone === "critical" ||
+                        dueStatus.tone === "warning"
+                        ? STATUS_TONE[dueStatus.tone].text
+                        : undefined,
+                    )}
+                  >
+                    {formatCalendarDate(asset.nextCalibrationDate, "date")}
+                  </span>
+                ) : null}
+              </DetailsItem>
+              <DetailsItem label="Atualizado em">
+                <span className="tabular-nums">
+                  {formatInstant(asset.updatedAt, "date")}
+                </span>
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
 
-          {/* Track 2 — regulation-fixed legal-metrology verification periodicity */}
-          <LegalVerificationPanel asset={asset} />
-
-          {/* Reliability-based interval analysis (read-only) — kept next to the
-              editor it feeds */}
-          <IntervalInsightPanel
-            assetId={asset.id}
-            currentIntervalMonths={asset.calibrationIntervalMonths}
-          />
-
-          {/* Calibration history */}
-          <CalibrationHistoryPanel asset={asset} />
-        </div>
+          {/* Specifications — only when there is something to show */}
+          {specifications.length > 0 ? (
+            <DetailsSection title="Especificações">
+              <DetailsList>
+                {specifications.map((row) => (
+                  <DetailsItem key={row.key} label={row.label} mono>
+                    {row.value}
+                  </DetailsItem>
+                ))}
+              </DetailsList>
+            </DetailsSection>
+          ) : null}
+        </aside>
       </div>
-    </div>
+    </PortalPage>
   );
 }
 
@@ -339,24 +321,16 @@ function DriftAttentionStrip({ assetId }: { assetId: number }) {
       : "";
 
   return (
-    <div className="flex items-start gap-3 rounded-xl bg-amber-500/10 p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-      <HugeiconsIcon
-        icon={AlertDiamondIcon}
-        className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
-        strokeWidth={2}
-      />
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
-          Deriva detectada no histórico de calibração
-        </p>
-        <p className="text-muted-foreground mt-0.5 text-sm text-pretty">
-          A análise de confiabilidade indica tendência estatisticamente
-          significativa em direção ao limite de tolerância — mesmo com a
-          calibração dentro do prazo.{suggestion} Veja o gráfico de deriva e a
-          análise de periodicidade abaixo.
-        </p>
-      </div>
-    </div>
+    <Alert variant="warning">
+      <HugeiconsIcon icon={DriftIcon} />
+      <AlertTitle>Deriva detectada no histórico de calibração</AlertTitle>
+      <AlertDescription>
+        A análise de confiabilidade indica tendência estatisticamente
+        significativa em direção ao limite de tolerância, mesmo com a calibração
+        dentro do prazo.{suggestion} Veja o gráfico de deriva e a análise de
+        periodicidade abaixo.
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -375,7 +349,6 @@ function CalibrationHistoryPanel({ asset }: { asset: AssetDetail }) {
               render={
                 <Link to="/certificates" search={{ assetId: asset.id }} />
               }
-              className={ACTION_BUTTON_CLASS}
             >
               Ver todos ({certificateCount})
             </Button>
@@ -390,24 +363,31 @@ function CalibrationHistoryPanel({ asset }: { asset: AssetDetail }) {
                 <Link
                   to="/certificates/$id"
                   params={{ id: certificate.jobId }}
-                  className="font-mono tabular-nums hover:underline"
+                  className="font-mono hover:underline"
                 >
                   {certificate.jobId}
                 </Link>
               ),
               description: certificate.serviceName,
-              meta: formatInstant(certificate.approvedAt, "date-medium"),
+              // The approval date, named as such: the rail's "Última
+              // calibração" is the day the work was performed.
+              meta: `Emitido em ${formatInstant(certificate.approvedAt, "date-medium")}`,
               state: "done",
               tone: "ok",
-              icon: File01Icon,
+              icon: CalibrationCertificateIcon,
             }))}
           />
         ) : (
-          <div className="bg-muted/45 text-muted-foreground rounded-xl p-4 text-sm shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-            Nenhum certificado aprovado encontrado para este equipamento. Use a
-            solicitação de calibração para enviar este equipamento ao
-            laboratório.
-          </div>
+          <EmptyState
+            size="sm"
+            icon={CalibrationCertificateIcon}
+            title="Nenhum certificado ainda"
+            description={
+              asset.inLab
+                ? "O certificado aparece aqui quando a calibração for aprovada."
+                : "Solicite uma calibração para enviar este equipamento ao laboratório."
+            }
+          />
         )}
       </div>
     </Panel>
@@ -416,40 +396,27 @@ function CalibrationHistoryPanel({ asset }: { asset: AssetDetail }) {
 
 function AssetDetailSkeleton() {
   return (
-    <div className="portal-shell space-y-6">
-      <Panel className="p-5 sm:p-6">
-        <Skeleton className="h-8 w-28" />
-        <Skeleton className="mt-4 h-4 w-40" />
-        <Skeleton className="mt-3 h-9 w-72 max-w-full" />
-        <Skeleton className="mt-3 h-5 w-96 max-w-full" />
-      </Panel>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <Skeleton key={index} className="h-[5.5rem] rounded-xl" />
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="min-w-0 space-y-6">
-          <Panel className="p-5">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="mt-4 h-56 w-full rounded-xl" />
-          </Panel>
-          <Panel className="p-5">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="mt-4 h-40 w-full rounded-xl" />
-          </Panel>
-        </div>
-        <div className="min-w-0 space-y-6">
-          <Panel className="p-5">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="mt-4 h-48 w-full rounded-xl" />
-          </Panel>
-          <Panel className="p-5">
-            <Skeleton className="h-5 w-36" />
-            <Skeleton className="mt-4 h-40 w-full rounded-xl" />
-          </Panel>
+    <PortalPage aria-busy="true">
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-4 w-28" />
+        <div className="flex items-start gap-3">
+          <Skeleton className="size-10 rounded-xl" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-7 w-80 max-w-full" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
         </div>
       </div>
-    </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Skeleton className="h-56 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <Skeleton className="h-96 w-full rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        </div>
+      </div>
+    </PortalPage>
   );
 }

@@ -1,138 +1,178 @@
-import { Outlet, useLocation, useNavigate } from '@tanstack/react-router'
-import {
-  InformationCircleIcon,
-  Certificate01Icon,
-  TimeQuarterPassIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Link, Outlet, useLocation } from '@tanstack/react-router'
+import { Calendar03Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 
-import { useCompetenceDetailData } from '@/features/personnel/queries'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Button } from '@calibra-facil/ui/button'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import {
+  PageHeader,
+  PageTabs,
+  type PageMetaItem,
+} from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { BlueprintOverlay, Panel } from '@calibra-facil/ui/instrument-panel'
-import { useIsMobile } from '@calibra-facil/ui/use-mobile'
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@calibra-facil/ui/native-select'
-import { Tabs, TabsList, TabsTrigger } from '@calibra-facil/ui/tabs'
+import { useCompetenceDetailData } from '@/features/personnel/queries'
+import { useCompetenceCommands } from '@/features/personnel/competence-commands'
 import { CompetenceStatusBadge } from '@/features/personnel/components/status-badges'
+import {
+  competenceExpiry,
+  formatCompetenceDate,
+} from '@/features/personnel/detail-model'
+import { IconTile } from '@/shared/icon-tile'
 
-const tabs = [
-  {
-    value: 'detail',
-    label: 'Detalhes',
-    href: (id: string) => `/dashboard/personnel/${id}`,
-    icon: InformationCircleIcon,
-  },
-  {
-    value: 'training',
-    label: 'Treinamentos',
-    href: (id: string) => `/dashboard/personnel/${id}/training`,
-    icon: Certificate01Icon,
-  },
-  {
-    value: 'audit',
-    label: 'Histórico',
-    href: (id: string) => `/dashboard/personnel/${id}/audit`,
-    icon: TimeQuarterPassIcon,
-  },
-]
+type DetailTab = 'detail' | 'training' | 'audit'
 
-type CompetenceDetailLayoutProps = {
-  id: string
+function activeTabOf(pathname: string, id: string): DetailTab {
+  if (pathname.startsWith(`/dashboard/personnel/${id}/training`)) {
+    return 'training'
+  }
+  if (pathname.startsWith(`/dashboard/personnel/${id}/audit`)) return 'audit'
+  return 'detail'
 }
 
-export function CompetenceDetailLayout({ id }: CompetenceDetailLayoutProps) {
+export function CompetenceDetailLayout({ id }: { id: string }) {
   const location = useLocation()
-  const navigate = useNavigate()
-  const isMobile = useIsMobile()
+  const {
+    data: competence,
+    isLoading,
+    error,
+    refetch,
+  } = useCompetenceDetailData(id)
+  const commands = useCompetenceCommands(
+    id,
+    competence
+      ? {
+          status: competence.status,
+          userId: competence.userId,
+          userName: competence.userName,
+        }
+      : undefined,
+  )
 
-  const { data: competence, isLoading } = useCompetenceDetailData(id)
+  if (isLoading) {
+    return (
+      <PageContainer width="wide" aria-busy="true">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-8 w-72" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+        </div>
+        <Skeleton className="h-9 w-80 max-w-full" />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flex flex-col gap-6">
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-48 w-full rounded-xl" />
+          </div>
+          <Skeleton className="h-80 w-full rounded-xl" />
+        </div>
+      </PageContainer>
+    )
+  }
 
-  // Determine active tab: exact match for detail, prefix match for others
-  const activeTab =
-    tabs.find((t) => {
-      if (t.value === 'detail') {
-        // Detail matches only exact path (no subpath like /training or /audit)
-        return (
-          location.pathname === `/dashboard/personnel/${id}` ||
-          location.pathname === `/dashboard/personnel/${id}/`
-        )
-      }
-      return location.pathname.startsWith(t.href(id))
-    })?.value ?? 'detail'
+  if (error || !competence) {
+    return (
+      <PageContainer>
+        <PageHeader
+          title="Competência"
+          back={{
+            label: 'Competências do pessoal',
+            render: <Link to="/dashboard/personnel" />,
+          }}
+        />
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar a competência</AlertTitle>
+          <AlertDescription>
+            {error?.message ??
+              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+          </AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
+    )
+  }
+
+  const activeTab = activeTabOf(location.pathname, id)
+  const expiry = competenceExpiry(competence.status, competence.expiresAt)
+
+  const meta: PageMetaItem[] = [
+    { label: competence.assetTypeName ?? 'Escopo geral' },
+    ...(competence.qualifiedAt
+      ? [
+          {
+            label: `Qualificada em ${formatCompetenceDate(competence.qualifiedAt)}`,
+            icon: Calendar03Icon,
+          },
+        ]
+      : []),
+    ...(competence.expiresAt
+      ? [
+          {
+            label: expiry
+              ? `${expiry.label} (${formatCompetenceDate(competence.expiresAt)})`
+              : `Validade ${formatCompetenceDate(competence.expiresAt)}`,
+            tone:
+              expiry?.tone === 'critical' || expiry?.tone === 'warning'
+                ? expiry.tone
+                : undefined,
+          },
+        ]
+      : []),
+  ]
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <Panel className="relative overflow-hidden p-6">
-        <BlueprintOverlay />
-        <div className="relative min-w-0">
-          {isLoading ? (
-            <div className="space-y-2">
-              <Skeleton className="h-7 w-48" />
-              <Skeleton className="h-4 w-32" />
-            </div>
-          ) : competence ? (
-            <>
-              <div className="mt-0.5 flex flex-wrap items-center gap-3">
-                <h1 className="text-balance text-2xl font-semibold tracking-tight">
-                  {competence.userName ?? 'Técnico'}
-                </h1>
-                {competence.status && (
-                  <CompetenceStatusBadge status={competence.status} />
-                )}
-              </div>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                {competence.assetTypeName ?? 'Escopo geral'}
-              </p>
-            </>
-          ) : (
-            <h1 className="text-2xl font-semibold text-destructive">
-              Competência não encontrada
-            </h1>
-          )}
-        </div>
-      </Panel>
+    <PageContainer width="wide">
+      <PageHeader
+        back={{
+          label: 'Competências do pessoal',
+          render: <Link to="/dashboard/personnel" />,
+        }}
+        media={<IconTile icon={UserGroupIcon} />}
+        title={competence.userName ?? 'Técnico'}
+        titleAdornment={<CompetenceStatusBadge status={competence.status} />}
+        meta={meta}
+        primaryAction={commands.primaryAction}
+        actions={commands.actions}
+        menuActions={commands.menuActions}
+        tabs={
+          <PageTabs
+            value={activeTab}
+            items={[
+              {
+                value: 'detail',
+                label: 'Detalhes',
+                render: <Link to="/dashboard/personnel/$id" params={{ id }} />,
+              },
+              {
+                value: 'training',
+                label: 'Treinamentos',
+                count: competence.trainingRecords.length,
+                render: (
+                  <Link
+                    to="/dashboard/personnel/$id/training"
+                    params={{ id }}
+                  />
+                ),
+              },
+              {
+                value: 'audit',
+                label: 'Histórico',
+                render: (
+                  <Link to="/dashboard/personnel/$id/audit" params={{ id }} />
+                ),
+              },
+            ]}
+          />
+        }
+      />
 
-      {/* Tabs */}
-      {isMobile ? (
-        <NativeSelect
-          value={activeTab}
-          onChange={(e) => {
-            const tab = tabs.find((t) => t.value === e.target.value)
-            if (tab) navigate({ to: tab.href(id) })
-          }}
-        >
-          {tabs.map((tab) => (
-            <NativeSelectOption key={tab.value} value={tab.value}>
-              {tab.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      ) : (
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => {
-            const tab = tabs.find((t) => t.value === value)
-            if (tab) navigate({ to: tab.href(id) })
-          }}
-        >
-          <TabsList variant="line">
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                <HugeiconsIcon icon={tab.icon} />
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      )}
-
-      {/* Route content */}
       <div className="min-w-0">
         <Outlet />
       </div>
-    </div>
+
+      {commands.dialogs}
+    </PageContainer>
   )
 }

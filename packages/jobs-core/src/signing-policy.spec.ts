@@ -1,6 +1,52 @@
 import { describe, it, expect } from "vitest";
 
+import { SIGNING_OUTCOME_CASES } from "@calibra-facil/shared/signing-outcome-fixtures";
+import type { SigningOutcome } from "@calibra-facil/shared/signing-outcome";
+
 import { resolveSigningPolicy } from "./signing-policy";
+
+/** The outcome a decision amounts to, in the vocabulary the settings page uses. */
+function outcomeOf(
+  decision: ReturnType<typeof resolveSigningPolicy>,
+): SigningOutcome {
+  if (decision.action === "SIGN") return "signed";
+  if (decision.action === "EMIT_UNSIGNED") return "unsigned";
+  return decision.code === "SIGNING_CERTIFICATE_LAPSED"
+    ? "blocked_lapsed"
+    : "blocked_required";
+}
+
+describe("resolveSigningPolicy agrees with the outcome the settings page shows", () => {
+  // The same table apps/web describes issuance from (packages/shared): the
+  // page cannot promise what issuance would not do.
+  it.each(SIGNING_OUTCOME_CASES)("%s", (_name, input, outcome) => {
+    const decision = resolveSigningPolicy({
+      hasMasterKey: true,
+      hasCertificate: input.hasUsableCertificate,
+      hadCertificate: input.hadCertificate,
+      unsignedIssuanceReason: input.unsignedOn
+        ? "Decisão do laboratório"
+        : null,
+      requireSignature: input.requireSignature,
+    });
+    expect(outcomeOf(decision)).toBe(outcome);
+  });
+
+  it("without the platform key nothing signs, and the rest follows the table", () => {
+    for (const [name, input, outcome] of SIGNING_OUTCOME_CASES) {
+      const decision = resolveSigningPolicy({
+        hasMasterKey: false,
+        hasCertificate: input.hasUsableCertificate,
+        hadCertificate: input.hadCertificate,
+        unsignedIssuanceReason: input.unsignedOn ? "x" : null,
+        requireSignature: input.requireSignature,
+      });
+      expect(decision.action, name).not.toBe("SIGN");
+      // A case that did not sign is unaffected by the key.
+      if (outcome !== "signed") expect(outcomeOf(decision), name).toBe(outcome);
+    }
+  });
+});
 
 describe("resolveSigningPolicy (#644 / CMP-01)", () => {
   it("signs when a certificate is available", () => {

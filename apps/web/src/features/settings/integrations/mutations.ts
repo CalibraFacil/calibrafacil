@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type {
   IntegrationRunMode,

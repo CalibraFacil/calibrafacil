@@ -12,6 +12,7 @@ import type {
 } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
+import { shouldRetryDetailQuery } from '@/shared/query-retry'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import {
   ensureRouteQueries,
@@ -24,8 +25,9 @@ import {
   type SpcStandardOptionsData,
 } from './types'
 import { spcKeys } from '@/features/spc/keys'
+import { dashboardKeys } from '@/features/dashboard/keys'
 
-const SPC_LIST_LIMIT = 50
+export const SPC_LIST_LIMIT = 50
 
 function standardIdFromUrl(url?: URL): number | undefined {
   const raw = url?.searchParams.get('standardId')
@@ -90,6 +92,7 @@ function spcChartDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: spcKeys.chart(id),
     queryFn: () => calibraApi.spc.getChart({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -189,6 +192,8 @@ export function useSpcStandardOptionsData({ enabled }: { enabled: boolean }) {
 function invalidateSpcCollections(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: spcKeys.all })
   queryClient.invalidateQueries({ queryKey: spcKeys.summaries })
+  // "Cartas com sinal" in the sidebar reads the dashboard aggregate.
+  queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
 }
 
 export function useCreateSpcChart() {

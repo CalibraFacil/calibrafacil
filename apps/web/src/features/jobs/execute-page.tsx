@@ -74,7 +74,7 @@ export function ExecuteJobPage({
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-6">
-          <p className="text-red-500">
+          <p className="text-destructive-foreground">
             Erro ao carregar job: {jobError.message}
           </p>
         </div>

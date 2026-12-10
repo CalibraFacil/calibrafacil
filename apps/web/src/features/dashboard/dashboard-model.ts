@@ -59,6 +59,55 @@ export function buildPipeline(
   return { stages, open }
 }
 
+// — Shared counts (dashboard and sidebar read the same numbers) —
+
+/**
+ * Calibrations waiting for technical review. Read from the status breakdown:
+ * `reviewQueue` is only the first five rows of that queue, so its length is
+ * not the count.
+ */
+export function reviewCount(stats: DashboardStats): number {
+  return (
+    stats.statusBreakdown.find((item) => item.status === 'REVIEW')?.count ?? 0
+  )
+}
+
+/**
+ * Jobs that fall due today and are not already late. The API's `dueToday`
+ * counts every open job due on or before today, overdue ones included, so the
+ * "Vencem hoje" tile subtracts `overdueJobs` to avoid counting a late job
+ * twice (once as late, once as due today). `dueNextSevenDays` starts today and
+ * excludes overdue work, so this is also the share of it that falls on today.
+ */
+export function dueTodayCount(stats: DashboardStats): number {
+  return Math.max(0, stats.dueToday - stats.overdueJobs)
+}
+
+/**
+ * The one definition of "quality decisions pending", used by the page meta,
+ * the quality panel and the sidebar's Qualidade badge: the items of the
+ * quality group that wait on a decision now. NC without a disposition, CAPA
+ * past due, control charts signalling (trend or out of control) and a proficiency
+ * plan past due. Work in treatment (open NC with a disposition, CAPA on time,
+ * expiring competences) is followed, not pending.
+ */
+export function qualityDecisionsPending(stats: DashboardStats) {
+  const parts = {
+    nonConformances: stats.nonConformancesAwaitingDisposition,
+    capas: stats.capasOverdue,
+    controlCharts: stats.spcChartsWithSignals,
+    proficiencyPlan: stats.ptPlanOverdue,
+  }
+  return {
+    ...parts,
+    total:
+      parts.nonConformances +
+      parts.capas +
+      parts.controlCharts +
+      parts.proficiencyPlan,
+  }
+}
+
 // — Health signals —
 
 export type HealthSignalKey =
@@ -67,7 +116,6 @@ export type HealthSignalKey =
   | 'standards'
   | 'competences'
   | 'validity'
-  | 'intake'
 
 export type HealthSignal = {
   key: HealthSignalKey
@@ -140,30 +188,27 @@ export function buildHealthSignals(data: DashboardStats): HealthSignal[] {
     },
     {
       key: 'validity',
-      label: 'PT · SPC',
+      label: 'Proficiência · CEP',
       value: ptIssues,
       hint:
         ptIssues > 0
-          ? data.spcChartsWithSignals > 0
-            ? `${plural(data.spcChartsWithSignals, 'carta com sinal', 'cartas com sinal')}`
-            : 'plano de PT atrasado'
+          ? [
+              data.spcChartsWithSignals > 0
+                ? plural(
+                    data.spcChartsWithSignals,
+                    'carta com sinal',
+                    'cartas com sinal',
+                  )
+                : null,
+              data.ptPlanOverdue > 0 ? 'plano de proficiência atrasado' : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')
           : data.ptRoundsPending > 0
             ? `${plural(data.ptRoundsPending, 'rodada pendente', 'rodadas pendentes')}`
             : 'resultados válidos',
       tone:
         ptIssues > 0 ? 'critical' : data.ptRoundsPending > 0 ? 'warning' : 'ok',
-    },
-    {
-      key: 'intake',
-      label: 'Solicitações',
-      value: data.pendingCalibrationRequests,
-      hint:
-        data.serviceOrdersInProgress > 0
-          ? `${plural(data.serviceOrdersInProgress, 'OS em andamento', 'OS em andamento')}`
-          : data.pendingCalibrationRequests > 0
-            ? 'aguardam triagem'
-            : 'fila de entrada vazia',
-      tone: data.pendingCalibrationRequests > 0 ? 'info' : 'neutral',
     },
   ]
 }

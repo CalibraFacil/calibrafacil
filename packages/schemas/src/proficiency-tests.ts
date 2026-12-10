@@ -70,10 +70,19 @@ const PtResultPointInputSchema = z
     label: z.string().trim().min(1, "Ponto de medição é obrigatório").max(200),
     unit: z.string().trim().max(50).optional(),
     labValue: z.coerce.number(),
-    labUncertainty: z.coerce.number().nonnegative().optional(),
+    labUncertainty: z.coerce
+      .number()
+      .nonnegative("A incerteza não pode ser negativa")
+      .optional(),
     refValue: z.coerce.number(),
-    refUncertainty: z.coerce.number().nonnegative().optional(),
-    sigmaPt: z.coerce.number().positive().optional(),
+    refUncertainty: z.coerce
+      .number()
+      .nonnegative("A incerteza não pode ser negativa")
+      .optional(),
+    sigmaPt: z.coerce
+      .number()
+      .positive("σ_pt deve ser maior que zero")
+      .optional(),
     scoreType: PtScoreTypeSchema.default("en"),
   })
   .superRefine((point, ctx) => {
@@ -133,9 +142,9 @@ export const CreatePtPlanItemSchema = z.object({
   scopePart: z.string().trim().min(2, "Parte do escopo é obrigatória").max(300),
   riskJustification: z.string().trim().max(2000).optional(),
   frequencyMonths: z.coerce
-    .number()
-    .int()
-    .positive()
+    .number("Informe a frequência em meses")
+    .int("Use um número inteiro de meses")
+    .positive("A frequência deve ser maior que zero")
     .max(120, "Frequência máxima de 120 meses")
     .default(48),
   unitId: z.coerce.number().int().positive().optional(),
@@ -160,7 +169,10 @@ export const CreateCheckStandardReadingSchema = z.object({
     .min(1, "Parâmetro/ponto de medição é obrigatório")
     .max(200),
   value: z.coerce.number(),
-  uncertainty: z.coerce.number().nonnegative().optional(),
+  uncertainty: z.coerce
+    .number()
+    .nonnegative("A incerteza não pode ser negativa")
+    .optional(),
   measuredAt: validIsoDate("Data da medição inválida"),
   sourceJobId: z.coerce.number().int().positive().optional(),
 });

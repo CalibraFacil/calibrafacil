@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   requeueDeadEvent: vi.fn(),
 }))
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),

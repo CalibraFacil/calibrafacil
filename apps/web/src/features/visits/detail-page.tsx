@@ -1,14 +1,18 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowLeft01Icon,
   ArrowRight01Icon,
+  Calendar03Icon,
   Cancel01Icon,
+  CheckmarkCircle02Icon,
   Location01Icon,
   PlusSignIcon,
+  SentIcon,
+  Tick02Icon,
+  UserIcon,
 } from '@hugeicons/core-free-icons'
 
 import { calibraApi } from '@/utils/api'
@@ -17,35 +21,55 @@ import {
   VISIT_STATUS,
   isVisitTerminal,
 } from '@calibra-facil/schemas/machines'
-import { Button } from '@calibra-facil/ui/button'
+import { JOB_STATUS } from '@calibra-facil/schemas'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { Button } from '@calibra-facil/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@calibra-facil/ui/card'
+import {
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
-import { Textarea } from '@calibra-facil/ui/textarea'
-import { Spinner } from '@calibra-facil/ui/spinner'
+import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { Textarea } from '@calibra-facil/ui/textarea'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@calibra-facil/ui/alert-dialog'
-import { Panel } from '@calibra-facil/ui/instrument-panel'
+  EventTimeline,
+  type EventTimelineItem,
+} from '@/components/event-timeline'
+import { useSession } from '@calibra-facil/auth/client'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
+import {
+  RecordIconTile,
+  RelatedRecords,
+  type RelatedRecord,
+} from '@/shared/related-records'
 import { useRequestTechniciansData } from '@/features/requests/queries'
 import {
   useNewJobCustomerAssetsData,
@@ -56,6 +80,8 @@ import {
   buildVisitConfirmInput,
   buildVisitRescheduleInput,
   formatVisitDay,
+  visitCancelNotice,
+  visitCancelRecipients,
   visitDateInputValue,
 } from '@/features/visits/forms'
 import { useVisitDetailData } from '@/features/visits/queries'
@@ -79,7 +105,7 @@ export function VisitDetailPage({ visitId }: { visitId: number }) {
     !isContextSwitching &&
     !cloudOnlyUnavailable
 
-  const { data, isLoading, error } = useVisitDetailData({
+  const { data, isLoading, error, refetch } = useVisitDetailData({
     visitId,
     enabled,
   })
@@ -89,44 +115,91 @@ export function VisitDetailPage({ visitId }: { visitId: number }) {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Spinner className="size-7" />
-      </div>
-    )
+    return <DetailSkeleton />
   }
 
   if (error || !data) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4">
-        <BackLink />
-        <div className="rounded-xl bg-destructive/10 p-4 text-center text-sm text-destructive">
-          Visita não encontrada.
-        </div>
-      </div>
+      <PageContainer>
+        <PageHeader
+          title="Visita"
+          back={{ label: 'Visitas', render: <Link to="/dashboard/visits" /> }}
+        />
+        <Alert variant="error">
+          <AlertTitle>Visita não encontrada</AlertTitle>
+          <AlertDescription>
+            Ela pode ter sido removida ou você não tem acesso a ela.
+          </AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
   return <VisitDetailContent key={data.id} visit={data} />
 }
 
-function BackLink() {
+function DetailSkeleton() {
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-2 text-muted-foreground"
-      render={<Link to="/dashboard/visits" />}
-    >
-      <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
-      Visitas
-    </Button>
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-8 w-80 max-w-full" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-52 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-72 w-full rounded-xl" />
+      </div>
+    </PageContainer>
   )
+}
+
+function buildVisitTimeline(visit: VisitDetail): EventTimelineItem[] {
+  const items: EventTimelineItem[] = [
+    {
+      id: 'created',
+      title: 'Visita criada',
+      timestamp: visit.createdAt,
+      icon: SentIcon,
+    },
+    {
+      id: 'confirmed',
+      title: 'Confirmada pelo laboratório',
+      timestamp: visit.confirmedAt,
+      icon: Tick02Icon,
+    },
+    {
+      id: 'customer-confirmed',
+      title: 'Confirmada pelo cliente',
+      timestamp: visit.customerConfirmedAt,
+      icon: CheckmarkCircle02Icon,
+    },
+    {
+      id: 'cancelled',
+      title: 'Visita cancelada',
+      timestamp: visit.cancelledAt,
+      description: visit.cancelReason,
+      icon: Cancel01Icon,
+    },
+  ]
+  return items
+    .filter((item) => item.timestamp)
+    .sort((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
 }
 
 function VisitDetailContent({ visit }: { visit: VisitDetail }) {
   const queryClient = useQueryClient()
   const { activeOrganizationId } = useDashboardContextState()
+  const { data: session } = useSession()
+  const actorUserId = session?.user.id ?? null
   const { data: techniciansData } = useRequestTechniciansData({
     activeOrganizationId,
     enabled: Boolean(activeOrganizationId),
@@ -138,6 +211,13 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
   )
   const [technicianId, setTechnicianId] = useState(visit.technicianId ?? '')
   const [cancelReason, setCancelReason] = useState('')
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [jobToRemove, setJobToRemove] = useState<VisitDetailJob | null>(null)
+  // Set once the action went through: the control that opened its dialog is
+  // gone by then (the visit is closed, the row removed), so focus goes to the
+  // page header instead of nowhere.
+  const cancelled = useRef(false)
+  const removed = useRef(false)
 
   // Add-instrument state — only used when visit is PROPOSED
   const [addAssetId, setAddAssetId] = useState<string>('')
@@ -214,6 +294,8 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
         body: { reason: cancelReason.trim() || null },
       }),
     onSuccess: async () => {
+      cancelled.current = true
+      setCancelOpen(false)
       await invalidate()
       toast.success('Visita cancelada')
     },
@@ -252,6 +334,8 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
     mutationFn: async (jobId: number) =>
       calibraApi.visits.removeJob({ params: { id: visit.id, jobId } }),
     onSuccess: async () => {
+      removed.current = true
+      setJobToRemove(null)
       await invalidate()
       toast.success('Instrumento removido da visita')
     },
@@ -299,6 +383,9 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
     declineRescheduleMutation.isPending
 
   const canComplete = VISIT_MACHINE.canTransition(visit.status, 'complete')
+  const canConfirm =
+    VISIT_MACHINE.canTransition(visit.status, 'confirm', 'CONFIRMED') &&
+    visit.status !== 'CONFIRMED'
 
   const addressText = formatAddress(visit.address)
   const technicianChanged = (visit.technicianId ?? '') !== technicianId
@@ -312,302 +399,413 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
     !Number.isNaN(parseInt(addAssetId, 10)) &&
     !Number.isNaN(parseInt(addServiceId, 10))
 
+  const schedulingHint =
+    technicianChanged || dateChanged
+      ? `Alterações não salvas: ${[
+          dateChanged ? 'data' : null,
+          technicianChanged ? 'técnico' : null,
+        ]
+          .filter(Boolean)
+          .join(' e ')}.`
+      : canConfirm && (!scheduledAt || !technicianId)
+        ? 'Falta definir a data e o técnico para confirmar.'
+        : null
+
+  const dayLabel = formatVisitDay(visit.scheduledAt)
+  const jobCount = visit.jobs.length
+  // The API notifies the technician (when there is one and it is not the person
+  // cancelling) and the customer (when a portal request stands behind the visit).
+  const cancelRecipients = visitCancelRecipients(visit, actorUserId)
+  const cancelNotice = visitCancelNotice(cancelRecipients)
+  const cancelJobsNote =
+    jobCount === 1
+      ? 'A calibração já criada não é removida.'
+      : `As ${jobCount} calibrações já criadas não são removidas.`
+
+  // The one next step of the visit's life: confirm a proposal, then conclude it.
+  const primaryAction = canConfirm ? (
+    <Button
+      disabled={busy || !scheduledAt || !technicianId}
+      onClick={() => confirmMutation.mutate()}
+    >
+      <HugeiconsIcon icon={Tick02Icon} />
+      Confirmar visita
+    </Button>
+  ) : canComplete ? (
+    <Button disabled={busy} onClick={() => completeMutation.mutate()}>
+      <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+      Concluir visita
+    </Button>
+  ) : undefined
+
+  const related: RelatedRecord[] = visit.sourceRequestId
+    ? [
+        {
+          key: 'request',
+          kind: 'request',
+          title: `Solicitação #${visit.sourceRequestId}`,
+          subtitle: 'Origem desta visita',
+          render: (
+            <Link
+              to="/dashboard/requests/$id"
+              params={{ id: String(visit.sourceRequestId) }}
+            />
+          ),
+        },
+      ]
+    : []
+
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="space-y-3">
-        <BackLink />
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {visit.customerName}
-            </h1>
+    <PageContainer width="wide">
+      <PageHeader
+        back={{ label: 'Visitas', render: <Link to="/dashboard/visits" /> }}
+        media={<RecordIconTile kind="visit" />}
+        title={visit.customerName}
+        titleAdornment={
+          <>
             <StatusBadge tone={VISIT_STATUS.tone(visit.status)}>
               {VISIT_STATUS.label(visit.status)}
             </StatusBadge>
-            {visit.customerConfirmedAt ? (
-              <Badge variant="outline">Cliente confirmou ✓</Badge>
+            {visit.customerConfirmedAt && !isTerminal ? (
+              <Badge variant="outline">Cliente confirmou</Badge>
             ) : null}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Agendada para{' '}
-            <span className="font-mono">
-              {formatVisitDay(visit.scheduledAt)}
-            </span>
-            {visit.technicianName
-              ? ` · ${visit.technicianName}`
-              : ' · sem técnico'}
-          </p>
-          {addressText ? (
-            <p className="text-sm text-muted-foreground text-pretty">
-              {addressText}
-            </p>
+          </>
+        }
+        meta={[
+          { icon: Calendar03Icon, label: dayLabel },
+          visit.technicianName
+            ? { icon: UserIcon, label: visit.technicianName }
+            : {
+                label: 'Sem técnico',
+                tone: isTerminal ? undefined : 'warning',
+              },
+          ...(addressText
+            ? [{ icon: Location01Icon, label: addressText }]
+            : []),
+        ]}
+        primaryAction={primaryAction}
+        menuActions={
+          isTerminal
+            ? []
+            : [
+                {
+                  label: 'Cancelar visita',
+                  destructive: true,
+                  disabled: busy,
+                  onClick: () => setCancelOpen(true),
+                },
+              ]
+        }
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {pendingReschedule && !isTerminal ? (
+            <VisitRescheduleRequestBanner
+              request={pendingReschedule}
+              currentScheduledAt={visit.scheduledAt}
+              busy={busy}
+              onAccept={(acceptedDate) =>
+                acceptRescheduleMutation.mutate({
+                  requestId: pendingReschedule.id,
+                  acceptedDate,
+                })
+              }
+              onDecline={(resolutionNote) =>
+                declineRescheduleMutation.mutateAsync({
+                  requestId: pendingReschedule.id,
+                  resolutionNote,
+                })
+              }
+            />
           ) : null}
+
+          {!isTerminal ? (
+            <Card>
+              <CardHeader>
+                <CardTitle render={<h2 />}>Agendamento</CardTitle>
+                <CardDescription>
+                  {isProposed
+                    ? 'Defina a data e o técnico para confirmar a visita.'
+                    : 'Reagende ou troque o técnico; o cliente é avisado da mudança.'}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4 sm:grid-cols-2">
+                <Field label="Data da visita">
+                  <Input
+                    type="date"
+                    value={scheduledAt}
+                    onChange={(event) => setScheduledAt(event.target.value)}
+                  />
+                </Field>
+                <Field label="Técnico">
+                  <Select
+                    value={technicianId || 'unassigned'}
+                    onValueChange={(value) =>
+                      setTechnicianId(
+                        !value || value === 'unassigned' ? '' : value,
+                      )
+                    }
+                  >
+                    <SelectTrigger>
+                      <span>
+                        {technicianId
+                          ? technicians.find(
+                              (technician) => technician.id === technicianId,
+                            )?.name || 'Selecione'
+                          : 'A definir'}
+                      </span>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unassigned">A definir</SelectItem>
+                      {technicians.map((technician) => (
+                        <SelectItem key={technician.id} value={technician.id}>
+                          {technician.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </CardContent>
+              <CardFooter className="flex flex-wrap items-center justify-end gap-3">
+                {schedulingHint ? (
+                  <p className="min-w-0 flex-1 text-muted-foreground text-sm">
+                    {schedulingHint}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={busy || !technicianId || !technicianChanged}
+                    onClick={() => assignMutation.mutate()}
+                  >
+                    {visit.technicianId
+                      ? 'Reatribuir técnico'
+                      : 'Atribuir técnico'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={busy || !scheduledAt || !dateChanged}
+                    onClick={() => rescheduleMutation.mutate()}
+                  >
+                    Reagendar
+                  </Button>
+                </div>
+              </CardFooter>
+            </Card>
+          ) : visit.status === 'CANCELLED' && visit.cancelReason ? (
+            <Alert variant="info">
+              <AlertTitle>Visita cancelada</AlertTitle>
+              <AlertDescription>{visit.cancelReason}</AlertDescription>
+            </Alert>
+          ) : null}
+
+          <Card>
+            <CardHeader>
+              <CardTitle render={<h2 />}>
+                Instrumentos{' '}
+                <span className="font-normal text-muted-foreground tabular-nums">
+                  {jobCount}
+                </span>
+              </CardTitle>
+              <CardDescription>
+                Cada instrumento é uma calibração, executada no local do
+                cliente.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              {jobCount === 0 ? (
+                <div className="rounded-xl border bg-card">
+                  <EmptyState
+                    size="sm"
+                    icon={CalibrationIcon}
+                    title="Nenhum instrumento nesta visita"
+                    description={
+                      isProposed
+                        ? 'Adicione os instrumentos que o técnico vai calibrar no local.'
+                        : 'Esta visita não tem calibrações vinculadas.'
+                    }
+                  />
+                </div>
+              ) : (
+                <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
+                  {visit.jobs.map((job) => (
+                    <VisitJobRow
+                      key={job.jobId}
+                      job={job}
+                      isProposed={isProposed}
+                      busy={busy}
+                      onRemove={() => setJobToRemove(job)}
+                    />
+                  ))}
+                </ul>
+              )}
+
+              {isProposed ? (
+                <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4">
+                  <p className="font-medium text-sm">Adicionar instrumento</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="Instrumento">
+                      <Select
+                        value={addAssetId || 'none'}
+                        onValueChange={(value) => {
+                          setAddAssetId(!value || value === 'none' ? '' : value)
+                          setAddServiceId('')
+                        }}
+                      >
+                        <SelectTrigger>
+                          <span>
+                            {addAssetId
+                              ? customerAssets.find(
+                                  (a) => String(a.id) === addAssetId,
+                                )?.name || 'Selecione'
+                              : 'Selecione'}
+                          </span>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Selecione</SelectItem>
+                          {customerAssets.map((a) => (
+                            <SelectItem key={a.id} value={String(a.id)}>
+                              {a.name} ({a.tag})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field label="Serviço">
+                      <Select
+                        value={addServiceId || 'none'}
+                        onValueChange={(value) =>
+                          setAddServiceId(
+                            !value || value === 'none' ? '' : value,
+                          )
+                        }
+                        disabled={!addAssetId}
+                      >
+                        <SelectTrigger>
+                          <span>
+                            {addServiceId
+                              ? compatibleServices.find(
+                                  (s) => String(s.id) === addServiceId,
+                                )?.name || 'Selecione'
+                              : 'Selecione'}
+                          </span>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Selecione</SelectItem>
+                          {compatibleServices.map((s) => (
+                            <SelectItem key={s.id} value={String(s.id)}>
+                              {s.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </div>
+                  <div>
+                    <Button
+                      variant="outline"
+                      disabled={busy || !canAddJob}
+                      onClick={() => addJobMutation.mutate()}
+                    >
+                      <HugeiconsIcon icon={PlusSignIcon} />
+                      Adicionar instrumento
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
         </div>
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Data">{dayLabel}</DetailsItem>
+              <DetailsItem label="Técnico">{visit.technicianName}</DetailsItem>
+              <DetailsItem label="Cliente">
+                <Link
+                  to="/dashboard/clients/$id/overview"
+                  params={{ id: String(visit.customerId) }}
+                  className="hover:underline"
+                >
+                  {visit.customerName}
+                </Link>
+              </DetailsItem>
+              <DetailsItem label="Endereço">{addressText}</DetailsItem>
+              <DetailsItem label="Observações">{visit.notes}</DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <RelatedRecords records={related} title="Origem" />
+
+          <DetailsSection title="Histórico">
+            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
+              <EventTimeline
+                items={buildVisitTimeline(visit)}
+                compact
+                emptyMessage="Nenhum evento registrado"
+              />
+            </div>
+          </DetailsSection>
+        </aside>
       </div>
 
-      {pendingReschedule && !isTerminal ? (
-        <VisitRescheduleRequestBanner
-          request={pendingReschedule}
-          currentScheduledAt={visit.scheduledAt}
-          busy={busy}
-          onAccept={(acceptedDate) =>
-            acceptRescheduleMutation.mutate({
-              requestId: pendingReschedule.id,
-              acceptedDate,
-            })
+      <ConfirmActionDialog
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        title={`Cancelar a visita de ${dayLabel}?`}
+        description={`${cancelNotice} A visita some da agenda e não pode ser reativada.${
+          jobCount > 0 ? ` ${cancelJobsNote}` : ''
+        }`}
+        confirmLabel="Cancelar visita"
+        destructive
+        pending={cancelMutation.isPending}
+        finalFocus={() => (cancelled.current ? pageHeaderFocusTarget() : true)}
+        onConfirm={() => cancelMutation.mutate()}
+      >
+        <Field
+          label="Motivo do cancelamento"
+          description={
+            cancelRecipients.length > 0
+              ? 'Opcional. Vai na mensagem de aviso e fica registrado na visita.'
+              : 'Opcional. Fica registrado na visita.'
           }
-          onDecline={(resolutionNote) =>
-            declineRescheduleMutation.mutate({
-              requestId: pendingReschedule.id,
-              resolutionNote,
-            })
+        >
+          <Textarea
+            placeholder="Ex.: cliente pediu para adiar a manutenção da planta."
+            value={cancelReason}
+            onChange={(event) => setCancelReason(event.target.value)}
+          />
+        </Field>
+      </ConfirmActionDialog>
+
+      <ConfirmActionDialog
+        open={jobToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open) setJobToRemove(null)
+        }}
+        title={`Remover ${jobToRemove?.assetName ?? 'o instrumento'} da visita?`}
+        description={
+          <>
+            A calibração{' '}
+            <span className="font-mono">{jobToRemove?.jobCode}</span> é
+            cancelada e deixa de fazer parte desta visita. O registro continua
+            no histórico do instrumento.
+          </>
+        }
+        confirmLabel="Remover instrumento"
+        destructive
+        pending={removeJobMutation.isPending}
+        finalFocus={() => (removed.current ? pageHeaderFocusTarget() : true)}
+        onConfirm={() => {
+          if (jobToRemove) {
+            removed.current = false
+            removeJobMutation.mutate(jobToRemove.jobId)
           }
-        />
-      ) : null}
-
-      {!isTerminal ? (
-        <Panel className="space-y-4 p-4 sm:p-5">
-          <p className="text-sm font-medium">Agendamento</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Data da visita</label>
-              <Input
-                type="date"
-                value={scheduledAt}
-                onChange={(event) => setScheduledAt(event.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Técnico</label>
-              <Select
-                value={technicianId || 'unassigned'}
-                onValueChange={(value) =>
-                  setTechnicianId(!value || value === 'unassigned' ? '' : value)
-                }
-              >
-                <SelectTrigger>
-                  <span>
-                    {technicianId
-                      ? technicians.find(
-                          (technician) => technician.id === technicianId,
-                        )?.name || 'Selecione'
-                      : 'A definir'}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="unassigned">A definir</SelectItem>
-                  {technicians.map((technician) => (
-                    <SelectItem key={technician.id} value={technician.id}>
-                      {technician.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {VISIT_MACHINE.canTransition(
-              visit.status,
-              'confirm',
-              'CONFIRMED',
-            ) && visit.status !== 'CONFIRMED' ? (
-              <Button
-                size="sm"
-                disabled={busy || !scheduledAt || !technicianId}
-                onClick={() => confirmMutation.mutate()}
-              >
-                Confirmar visita
-              </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy || !technicianId || !technicianChanged}
-              onClick={() => assignMutation.mutate()}
-            >
-              {visit.technicianId ? 'Reatribuir técnico' : 'Atribuir técnico'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy || !scheduledAt || !dateChanged}
-              onClick={() => rescheduleMutation.mutate()}
-            >
-              Reagendar
-            </Button>
-            {canComplete ? (
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => completeMutation.mutate()}
-              >
-                Concluir visita
-              </Button>
-            ) : null}
-            <AlertDialog>
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
-                    disabled={busy}
-                  >
-                    Cancelar visita
-                  </Button>
-                }
-              />
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Cancelar visita?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    A visita será cancelada e o cliente e o técnico serão
-                    notificados. Os jobs já criados não são removidos.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <Textarea
-                  placeholder="Motivo do cancelamento (opcional)"
-                  value={cancelReason}
-                  onChange={(event) => setCancelReason(event.target.value)}
-                />
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Voltar</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => cancelMutation.mutate()}
-                    className="bg-destructive text-white hover:bg-destructive/90"
-                  >
-                    Cancelar visita
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        </Panel>
-      ) : visit.status === 'CANCELLED' && visit.cancelReason ? (
-        <Panel className="p-4 sm:p-5">
-          <p className="text-sm font-medium">Motivo do cancelamento</p>
-          <p className="mt-1 text-sm text-muted-foreground text-pretty">
-            {visit.cancelReason}
-          </p>
-        </Panel>
-      ) : null}
-
-      <Panel className="p-4 sm:p-5">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">
-            Instrumentos ({visit.jobs.length})
-          </p>
-          {visit.sourceRequestId ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              render={
-                <Link
-                  to="/dashboard/requests/$id"
-                  params={{ id: String(visit.sourceRequestId) }}
-                />
-              }
-            >
-              Ver solicitação
-              <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
-            </Button>
-          ) : null}
-        </div>
-        <div className="mt-3 space-y-2">
-          {visit.jobs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhum instrumento vinculado a esta visita.
-            </p>
-          ) : (
-            visit.jobs.map((job) => (
-              <VisitJobRow
-                key={job.jobId}
-                job={job}
-                isProposed={isProposed}
-                busy={busy}
-                onRemove={() => removeJobMutation.mutate(job.jobId)}
-              />
-            ))
-          )}
-        </div>
-
-        {isProposed ? (
-          <div className="mt-4 space-y-3 border-t pt-4">
-            <p className="text-sm font-medium">Adicionar instrumento</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="text-sm text-muted-foreground">
-                  Instrumento
-                </label>
-                <Select
-                  value={addAssetId || 'none'}
-                  onValueChange={(value) => {
-                    setAddAssetId(!value || value === 'none' ? '' : value)
-                    setAddServiceId('')
-                  }}
-                >
-                  <SelectTrigger>
-                    <span>
-                      {addAssetId
-                        ? customerAssets.find(
-                            (a) => String(a.id) === addAssetId,
-                          )?.name || 'Selecione'
-                        : 'Selecione'}
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Selecione</SelectItem>
-                    {customerAssets.map((a) => (
-                      <SelectItem key={a.id} value={String(a.id)}>
-                        {a.name} ({a.tag})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm text-muted-foreground">Serviço</label>
-                <Select
-                  value={addServiceId || 'none'}
-                  onValueChange={(value) =>
-                    setAddServiceId(!value || value === 'none' ? '' : value)
-                  }
-                  disabled={!addAssetId}
-                >
-                  <SelectTrigger>
-                    <span>
-                      {addServiceId
-                        ? compatibleServices.find(
-                            (s) => String(s.id) === addServiceId,
-                          )?.name || 'Selecione'
-                        : 'Selecione'}
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Selecione</SelectItem>
-                    {compatibleServices.map((s) => (
-                      <SelectItem key={s.id} value={String(s.id)}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <Button
-              size="sm"
-              disabled={busy || !canAddJob}
-              onClick={() => addJobMutation.mutate()}
-            >
-              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
-              Adicionar instrumento
-            </Button>
-          </div>
-        ) : null}
-      </Panel>
-    </div>
+        }}
+      />
+    </PageContainer>
   )
 }
 
@@ -627,27 +825,44 @@ export function VisitRescheduleRequestBanner({
   currentScheduledAt: string | null
   busy: boolean
   onAccept: (scheduledAt: string) => void
-  onDecline: (resolutionNote: string) => void
+  /** Resolves when the decline went through; a rejection keeps the dialog open. */
+  onDecline: (resolutionNote: string) => void | Promise<unknown>
 }) {
   const firstWindow = request.preferredWindows[0]
   const [acceptDate, setAcceptDate] = useState(
     firstWindow?.date ?? visitDateInputValue(currentScheduledAt),
   )
   const [declineNote, setDeclineNote] = useState('')
+  const [declineOpen, setDeclineOpen] = useState(false)
+  const [declining, setDeclining] = useState(false)
+
+  async function confirmDecline() {
+    setDeclining(true)
+    try {
+      await onDecline(declineNote)
+      setDeclineOpen(false)
+      // The request is resolved, so this banner (and its button) is going
+      // away: park focus on the page header.
+      const target = pageHeaderFocusTarget()
+      if (target !== true) target.focus()
+    } catch {
+      // The caller reports the error; the dialog stays open with the note.
+    } finally {
+      setDeclining(false)
+    }
+  }
 
   return (
-    <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/50 dark:bg-amber-950/40">
-      <div>
-        <p className="text-sm font-medium text-amber-900 dark:text-amber-300">
-          Cliente solicitou reagendamento
-        </p>
-        <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-400">
+    <Alert variant="warning">
+      <AlertTitle>Cliente solicitou reagendamento</AlertTitle>
+      <AlertDescription className="flex flex-col gap-3">
+        <p>
           {request.requestedByName ? `${request.requestedByName} · ` : ''}
           {formatInstant(request.createdAt, 'date-time')}
           {request.reason ? ` — ${request.reason}` : ''}
         </p>
         {request.preferredWindows.length > 0 ? (
-          <p className="mt-1 text-xs text-amber-800 dark:text-amber-400">
+          <p>
             Janelas preferidas:{' '}
             {request.preferredWindows
               .map(
@@ -659,62 +874,51 @@ export function VisitRescheduleRequestBanner({
               .join(' · ')}
           </p>
         ) : null}
-      </div>
 
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="space-y-1">
-          <label
-            htmlFor={`reschedule-accept-date-${request.id}`}
-            className="text-xs font-medium text-amber-900 dark:text-amber-300"
-          >
-            Nova data
-          </label>
-          <Input
-            id={`reschedule-accept-date-${request.id}`}
-            type="date"
-            value={acceptDate}
-            onChange={(event) => setAcceptDate(event.target.value)}
-            className="w-40 bg-background"
-          />
-        </div>
-        <Button
-          size="sm"
-          disabled={busy || !acceptDate}
-          onClick={() => onAccept(acceptDate)}
-        >
-          Aceitar e reagendar
-        </Button>
-        <AlertDialog>
-          <AlertDialogTrigger
-            render={
-              <Button variant="outline" size="sm" disabled={busy}>
-                Recusar
-              </Button>
-            }
-          />
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Recusar reagendamento?</AlertDialogTitle>
-              <AlertDialogDescription>
-                A visita continua na data atual e o cliente será notificado com
-                o motivo abaixo.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <Textarea
-              placeholder="Motivo da recusa (opcional)"
-              value={declineNote}
-              onChange={(event) => setDeclineNote(event.target.value)}
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label="Nova data" className="w-44">
+            <Input
+              id={`reschedule-accept-date-${request.id}`}
+              type="date"
+              value={acceptDate}
+              onChange={(event) => setAcceptDate(event.target.value)}
+              className="bg-background"
             />
-            <AlertDialogFooter>
-              <AlertDialogCancel>Voltar</AlertDialogCancel>
-              <AlertDialogAction onClick={() => onDecline(declineNote)}>
-                Recusar reagendamento
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
-    </div>
+          </Field>
+          <Button
+            disabled={busy || !acceptDate}
+            onClick={() => onAccept(acceptDate)}
+          >
+            Aceitar e reagendar
+          </Button>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => setDeclineOpen(true)}
+          >
+            Recusar
+          </Button>
+        </div>
+      </AlertDescription>
+
+      <ConfirmActionDialog
+        open={declineOpen}
+        onOpenChange={setDeclineOpen}
+        title="Recusar reagendamento?"
+        description="A visita continua na data atual e o cliente será notificado com o motivo abaixo."
+        confirmLabel="Recusar reagendamento"
+        pending={declining}
+        onConfirm={() => void confirmDecline()}
+      >
+        <Field label="Motivo da recusa" description="Opcional.">
+          <Textarea
+            placeholder="Ex.: o técnico não tem outra data nesta semana."
+            value={declineNote}
+            onChange={(event) => setDeclineNote(event.target.value)}
+          />
+        </Field>
+      </ConfirmActionDialog>
+    </Alert>
   )
 }
 
@@ -730,47 +934,53 @@ function VisitJobRow({
   onRemove: () => void
 }) {
   const isDraft = job.status === 'DRAFT'
+  const status = JOB_STATUS.parse(job.status)
 
   return (
-    <div className="flex items-center gap-2">
+    <li className="flex items-center">
       <Link
         to="/dashboard/jobs/$id"
         params={{ id: String(job.jobId) }}
-        className="flex flex-1 items-center justify-between rounded-xl bg-background p-3 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] transition-colors hover:bg-muted/50 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
+        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <div className="min-w-0">
-          <span className="truncate text-sm font-medium">
-            {job.assetName} ({job.assetTag})
+        <span
+          aria-hidden
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"
+        >
+          <HugeiconsIcon icon={CalibrationIcon} className="size-5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-medium text-sm">
+            {job.assetName}{' '}
+            <span className="font-mono font-normal text-muted-foreground text-xs">
+              {job.assetTag}
+            </span>
           </span>
-          <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-muted-foreground text-xs">
             {job.jobCode}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline">{job.status}</Badge>
-          <HugeiconsIcon
-            icon={Location01Icon}
-            strokeWidth={2}
-            className="size-4 text-muted-foreground"
-          />
-        </div>
+          </span>
+        </span>
+        <StatusBadge tone={status ? JOB_STATUS.tone(status) : 'neutral'}>
+          {status ? JOB_STATUS.label(status) : job.status}
+        </StatusBadge>
+        <HugeiconsIcon
+          icon={ArrowRight01Icon}
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground"
+        />
       </Link>
       {isProposed && isDraft ? (
         <Button
           variant="ghost"
-          size="sm"
-          className="shrink-0 text-destructive"
+          size="icon"
+          className="mx-2 shrink-0 text-muted-foreground hover:text-destructive-foreground"
           disabled={busy}
           onClick={onRemove}
-          aria-label="Remover instrumento da visita"
+          aria-label={`Remover ${job.assetName} da visita`}
         >
-          <HugeiconsIcon
-            icon={Cancel01Icon}
-            strokeWidth={2}
-            className="size-4"
-          />
+          <HugeiconsIcon icon={Cancel01Icon} />
         </Button>
       ) : null}
-    </div>
+    </li>
   )
 }

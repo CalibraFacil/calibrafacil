@@ -17,6 +17,9 @@ import {
   createOrganizationIsoDraft,
   createUnitNameDrafts,
   dateInputToIso,
+  describeInvitationCounts,
+  describeRoleChange,
+  roleChangeNeedsConfirmation,
   formatInvitationTimeRemaining,
   getGovernanceActivityDescription,
   getGovernanceActivityLabel,
@@ -108,7 +111,7 @@ describe('organization-model', () => {
           },
         }),
       ),
-    ).toBe('1 atribuição(ões) ativas em 2 unidade(s).')
+    ).toBe('1 atribuição ativa em 2 unidades.')
     expect(
       getGovernanceActivityDescription(
         createActivity({
@@ -360,5 +363,43 @@ describe('accreditation window as laboratory calendar days', () => {
         new Date('2027-03-06T00:30:00-03:00'),
       ),
     ).toBe('expired')
+  })
+})
+
+describe('describeInvitationCounts', () => {
+  it('uses the real singular and plural for pending and sent', () => {
+    expect(describeInvitationCounts(1, 1)).toBe('1 convite pendente')
+    expect(describeInvitationCounts(2, 2)).toBe('2 convites pendentes')
+    expect(describeInvitationCounts(1, 3)).toBe(
+      '1 pendente de 3 convites enviados',
+    )
+    expect(describeInvitationCounts(2, 3)).toBe(
+      '2 pendentes de 3 convites enviados',
+    )
+    expect(describeInvitationCounts(0, 1)).toBe(
+      'Nenhum convite pendente (1 enviado)',
+    )
+    expect(describeInvitationCounts(0, 4)).toBe(
+      'Nenhum convite pendente (4 enviados)',
+    )
+  })
+})
+
+describe('role changes', () => {
+  it('confirms a change to or from the administrator role, not the others', () => {
+    expect(roleChangeNeedsConfirmation('member', 'admin')).toBe(true)
+    expect(roleChangeNeedsConfirmation('admin', 'technician')).toBe(true)
+    expect(roleChangeNeedsConfirmation('member', 'technician')).toBe(false)
+    expect(roleChangeNeedsConfirmation('operator', 'member')).toBe(false)
+    expect(roleChangeNeedsConfirmation('admin', 'admin')).toBe(false)
+  })
+
+  it('says what the person gains or loses', () => {
+    expect(describeRoleChange('Ana', 'member', 'admin')).toContain(
+      'poderá alterar as configurações',
+    )
+    expect(describeRoleChange('Ana', 'admin', 'member')).toContain(
+      'perde o acesso administrativo',
+    )
   })
 })

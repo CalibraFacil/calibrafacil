@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { format, isValid, parse } from 'date-fns'
-import { toast } from 'sonner'
-import { Building06Icon } from '@hugeicons/core-free-icons'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { Building06Icon, CloudUploadIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
-import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
 import {
   ACCREDITATION_NUMBER_PREFIX,
   normalizeAccreditationNumber,
@@ -21,29 +21,21 @@ import {
 import { useDashboardUnitsData } from '@/features/settings/queries'
 import type { GovernanceViewer } from '@/features/settings/types'
 import {
-  buildOrganizationIdentityPayload,
-  buildOrganizationIsoPayload,
   createOrganizationIdentityDraft,
   createOrganizationIsoDraft,
   getAccreditationPreviewStatus,
+  type OrganizationIsoDraft,
 } from '@/features/settings/organization-model'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
 import { AccreditationSealPreview } from '@/features/settings/accreditation-seal-preview'
-import { DeleteOrganizationCard } from '@/features/settings/organization/delete-organization-card'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@calibra-facil/ui/field'
+  NoUnsavedChangesGate,
+  type UnsavedChangesGate,
+} from '@/lib/unsaved-changes-gate'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { formValuesEqual } from '@/shared/forms/form-equality'
+import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
 import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@calibra-facil/ui/input'
 import {
@@ -55,10 +47,22 @@ import {
 import { MaskedInput } from '@/components/ui/masked-input'
 import { Switch } from '@calibra-facil/ui/switch'
 import { Button } from '@calibra-facil/ui/button'
-import { Badge } from '@calibra-facil/ui/badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Separator } from '@calibra-facil/ui/separator'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { brazilPhoneMask, cepMask, cnpjMask } from '@/lib/input-masks'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+
+import {
+  describeOrganizationSaveFailure,
+  saveOrganizationChanges,
+} from '../organization-save'
+import { SettingsLeaveGuard } from '../leave-guard'
+import {
+  keepFocusWhenDisabled,
+  SettingsFormActions,
+  SettingsFormRow,
+  SettingsSection,
+} from '../settings-page'
 
 // The vigência drafts stay "yyyy-MM-dd" strings (what buildOrganizationIsoPayload
 // consumes); DateInput is controlled by a local Date, so convert at the edge.
@@ -72,71 +76,144 @@ function dateToDraft(date: Date | undefined): string {
   return date && isValid(date) ? format(date, 'yyyy-MM-dd') : ''
 }
 
+const ACCREDITATION_STATUS: Record<
+  ReturnType<typeof getAccreditationPreviewStatus>,
+  { label: string; tone: SignalTone }
+> = {
+  active: { label: 'Selo ativo', tone: 'ok' },
+  inactive: { label: 'Selo desativado', tone: 'neutral' },
+  incomplete: { label: 'Falta o número', tone: 'warning' },
+  expired: { label: 'Vigência expirada', tone: 'critical' },
+}
+
+function pluralUnits(count: number) {
+  return `${count} ${count === 1 ? 'unidade' : 'unidades'}`
+}
+
 export function OrganizationProfileSection({
   activeOrg,
   canManageOrganizationSettings,
-  canDeleteOrganization,
   governanceViewer,
+  UnsavedChangesGate = NoUnsavedChangesGate,
 }: {
   activeOrg: ActiveOrganization
   canManageOrganizationSettings: boolean
-  canDeleteOrganization: boolean
+  governanceViewer: GovernanceViewer | null
+  UnsavedChangesGate?: UnsavedChangesGate
+}) {
+  return (
+    <div className="flex flex-col">
+      <ScopeSection governanceViewer={governanceViewer} activeOrg={activeOrg} />
+      {canManageOrganizationSettings ? (
+        <OrganizationForms
+          activeOrg={activeOrg}
+          UnsavedChangesGate={UnsavedChangesGate}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function ScopeSection({
+  activeOrg,
+  governanceViewer,
+}: {
+  activeOrg: ActiveOrganization
   governanceViewer: GovernanceViewer | null
 }) {
-  const identityDraft = createOrganizationIdentityDraft(activeOrg)
-  const isoDraft = createOrganizationIsoDraft(activeOrg)
-  const [name, setName] = useState(identityDraft.name)
-  const [slug, setSlug] = useState(identityDraft.slug)
-  const [isUpdating, setIsUpdating] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-  const logoInputRef = useRef<HTMLInputElement>(null)
+  const unitContextQuery = useDashboardUnitsData({
+    organizationId: activeOrg.id,
+    enabled: true,
+  })
+  const summary = unitContextQuery.data?.scopeSummary
+  const managedUnits = governanceViewer?.managedUnitIds.length ?? 0
+
+  return (
+    <SettingsSection
+      title="Seu escopo"
+      description="Onde você opera hoje e o que consegue governar. Muda com a unidade escolhida no topo da barra lateral."
+    >
+      {unitContextQuery.isPending ? (
+        <div className="space-y-3" aria-busy="true">
+          <Skeleton className="h-5 w-2/3" />
+          <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="h-5 w-3/4" />
+        </div>
+      ) : (
+        <>
+          <DetailsList>
+            <DetailsItem label="Escopo ativo">
+              {summary?.label ?? 'Escopo ativo'}
+            </DetailsItem>
+            <DetailsItem label="Seu papel">
+              {summary?.effectiveRoleLabel ?? 'Sem papel operacional'}
+            </DetailsItem>
+            <DetailsItem label="Unidades acessíveis">
+              <span className="tabular-nums">
+                {summary?.accessibleUnitsCount ?? 0}
+              </span>
+            </DetailsItem>
+            <DetailsItem label="Sob sua gestão">
+              <span className="tabular-nums">{pluralUnits(managedUnits)}</span>
+            </DetailsItem>
+            <DetailsItem label="Visão consolidada">
+              {governanceViewer?.canAccessConsolidatedView ? (
+                <StatusBadge tone="ok">Disponível</StatusBadge>
+              ) : (
+                <StatusBadge tone="neutral">Só administradores</StatusBadge>
+              )}
+            </DetailsItem>
+          </DetailsList>
+          <p className="text-pretty text-muted-foreground text-sm">
+            {governanceViewer?.isGlobalManager
+              ? 'Você opera como administrador global da organização.'
+              : governanceViewer?.canManageAssignments
+                ? 'Você governa apenas as unidades sob sua responsabilidade.'
+                : 'Você está em um escopo operacional sem poderes de governança.'}{' '}
+            {unitContextQuery.data?.selectedUnitScope === 'all'
+              ? 'Listas e métricas estão em visão consolidada.'
+              : 'Listas e aprovações respeitam apenas a unidade ativa.'}
+          </p>
+        </>
+      )}
+    </SettingsSection>
+  )
+}
+
+/**
+ * Identity, logo and the ISO 17025 data in one form: the identity and the
+ * laboratory profile are written by different routes, so Save sends only the
+ * blocks that changed, identity first.
+ */
+function OrganizationForms({
+  activeOrg,
+  UnsavedChangesGate,
+}: {
+  activeOrg: ActiveOrganization
+  UnsavedChangesGate: UnsavedChangesGate
+}) {
+  const queryClient = useQueryClient()
+  const [baseline, setBaseline] = useState(() => ({
+    identity: createOrganizationIdentityDraft(activeOrg),
+    iso: createOrganizationIsoDraft(activeOrg),
+  }))
+  const [name, setName] = useState(baseline.identity.name)
+  const [slug, setSlug] = useState(baseline.identity.slug)
+  const [iso, setIso] = useState<OrganizationIsoDraft>(baseline.iso)
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
   const [organizationLogo, setOrganizationLogo] = useState(
     activeOrg.logo ?? null,
   )
+  const [confirmLogoRemoval, setConfirmLogoRemoval] = useState(false)
+  const logoInputRef = useRef<HTMLInputElement>(null)
+  // Where focus goes once "Remover" (now disabled: no logo) has done its job.
+  const uploadButtonRef = useRef<HTMLButtonElement>(null)
 
-  // ISO 17025 / RBC compliance fields
-  const [cnpj, setCnpj] = useState(isoDraft.cnpj)
-  const [accreditationNumber, setAccreditationNumber] = useState(
-    isoDraft.accreditationNumber,
-  )
-  const [accreditationBody, setAccreditationBody] = useState(
-    isoDraft.accreditationBody,
-  )
-  const [accreditationActive, setAccreditationActive] = useState(
-    isoDraft.accreditationActive,
-  )
-  const [accreditationValidFrom, setAccreditationValidFrom] = useState(
-    isoDraft.accreditationValidFrom,
-  )
-  const [accreditationValidUntil, setAccreditationValidUntil] = useState(
-    isoDraft.accreditationValidUntil,
-  )
-  const [
-    permissionariaAuthorizationNumber,
-    setPermissionariaAuthorizationNumber,
-  ] = useState(isoDraft.permissionariaAuthorizationNumber)
-  const [
-    permissionariaAuthorizationState,
-    setPermissionariaAuthorizationState,
-  ] = useState(isoDraft.permissionariaAuthorizationState)
-  const [street, setStreet] = useState(isoDraft.street)
-  const [number, setNumber] = useState(isoDraft.number)
-  const [complement, setComplement] = useState(isoDraft.complement)
-  const [neighbourhood, setNeighbourhood] = useState(isoDraft.neighbourhood)
-  const [city, setCity] = useState(isoDraft.city)
-  const [state, setState] = useState(isoDraft.state)
-  const [cep, setCep] = useState(isoDraft.cep)
-  const [phone, setPhone] = useState(isoDraft.phone)
-  const [email, setEmail] = useState(isoDraft.email)
-
-  const [website, setWebsite] = useState(isoDraft.website)
-  const [technicalManagerName, setTechnicalManagerName] = useState(
-    isoDraft.technicalManagerName,
-  )
-  const [technicalManagerTitle, setTechnicalManagerTitle] = useState(
-    isoDraft.technicalManagerTitle,
-  )
-  const [isUpdatingIso, setIsUpdatingIso] = useState(false)
+  const setField = <K extends keyof OrganizationIsoDraft>(
+    key: K,
+    value: OrganizationIsoDraft[K],
+  ) => setIso((current) => ({ ...current, [key]: value }))
 
   // The same lookup the customer cadastro has used for a while, pointed at the
   // laboratory's own record. It fills only blank fields, so it can never
@@ -144,37 +221,32 @@ export function OrganizationProfileSection({
   // was always the path and stays the path.
   const handleCnpjResolved = useCallback((result: CnpjLookupResult) => {
     setName((current) => keepOrFill(current, result.name))
-    setEmail((current) => keepOrFill(current, result.email))
-    setPhone((current) => keepOrFill(current, result.phone))
-    setCep((current) => keepOrFill(current, result.address.cep))
-    setStreet((current) => keepOrFill(current, result.address.street))
-    setNumber((current) => keepOrFill(current, result.address.number))
-    setComplement((current) => keepOrFill(current, result.address.complement))
-    setNeighbourhood((current) =>
-      keepOrFill(current, result.address.neighbourhood),
-    )
-    setCity((current) => keepOrFill(current, result.address.city))
-    setState((current) => keepOrFill(current, result.address.state))
+    setIso((current) => ({
+      ...current,
+      email: keepOrFill(current.email, result.email),
+      phone: keepOrFill(current.phone, result.phone),
+      cep: keepOrFill(current.cep, result.address.cep),
+      street: keepOrFill(current.street, result.address.street),
+      number: keepOrFill(current.number, result.address.number),
+      complement: keepOrFill(current.complement, result.address.complement),
+      neighbourhood: keepOrFill(
+        current.neighbourhood,
+        result.address.neighbourhood,
+      ),
+      city: keepOrFill(current.city, result.address.city),
+      state: keepOrFill(current.state, result.address.state),
+    }))
   }, [])
 
   const cnpjLookup = useCnpjLookup({
-    cnpj,
-    disabled: isUpdatingIso,
+    cnpj: iso.cnpj,
+    disabled: isSaving,
     onResolved: handleCnpjResolved,
   })
 
-  const queryClient = useQueryClient()
-  const unitContextQuery = useDashboardUnitsData({
-    organizationId: activeOrg.id,
-    enabled: true,
-  })
-
   const logoUploadMutation = useMutation({
-    mutationFn: async (file: File) => {
-      return calibraApi.organizationMedia.uploadLogo(file, {
-        fileName: file.name,
-      })
-    },
+    mutationFn: async (file: File) =>
+      calibraApi.organizationMedia.uploadLogo(file, { fileName: file.name }),
     onSuccess: async (data) => {
       setOrganizationLogo(data.logoUrl)
       toast.success('Logo da organização atualizado')
@@ -191,6 +263,7 @@ export function OrganizationProfileSection({
     mutationFn: () => calibraApi.organizationMedia.deleteLogo(),
     onSuccess: async () => {
       setOrganizationLogo(null)
+      setConfirmLogoRemoval(false)
       toast.success('Logo da organização removido')
       await queryClient.invalidateQueries()
     },
@@ -201,683 +274,485 @@ export function OrganizationProfileSection({
     },
   })
 
-  const handleUpdateOrganization = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setFormError(null)
+  const identityDirty = !formValuesEqual({ name, slug }, baseline.identity)
+  const isoDirty = !formValuesEqual(iso, baseline.iso)
+  const dirty = identityDirty || isoDirty
+  const logoBusy = logoUploadMutation.isPending || logoDeleteMutation.isPending
 
-    if (!name.trim()) {
-      setFormError('Nome é obrigatório')
+  const discard = () => {
+    setName(baseline.identity.name)
+    setSlug(baseline.identity.slug)
+    setIso(baseline.iso)
+    setNameError(null)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    // The sections stay editable while saving (disabling them would drop focus
+    // from the field being typed in), so Enter can submit a second time.
+    if (isSaving) return
+    setNameError(null)
+
+    if (identityDirty && !name.trim()) {
+      setNameError('Nome é obrigatório')
       return
     }
 
-    setIsUpdating(true)
-    try {
-      const result = await labAuthClient.organization.update({
-        data: buildOrganizationIdentityPayload({ name, slug }),
-      })
-      if (result.error) {
-        throw new Error(
-          translateAuthErrorMessage(
-            result.error.message,
-            'Falha ao atualizar organização',
-          ),
-        )
-      }
-      toast.success('Organização atualizada com sucesso!')
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Falha ao atualizar organização'
-      setFormError(message)
-      toast.error(message)
-    } finally {
-      setIsUpdating(false)
-    }
-  }
+    setIsSaving(true)
+    const outcome = await saveOrganizationChanges({
+      identity: identityDirty ? { name, slug } : null,
+      iso: isoDirty ? iso : null,
+      updateIdentity: async (data) => {
+        let result: Awaited<
+          ReturnType<typeof labAuthClient.organization.update>
+        >
+        try {
+          result = await labAuthClient.organization.update({ data })
+        } catch (err) {
+          throw new Error(
+            authClientErrorMessage(err, 'Falha ao atualizar organização'),
+            { cause: err },
+          )
+        }
+        if (result.error) {
+          throw new Error(
+            authClientErrorMessage(
+              result.error,
+              'Falha ao atualizar organização',
+            ),
+          )
+        }
+      },
+      // The accreditation claim and the profile are written by the
+      // laboratory's own route (Better Auth's organization.update no longer
+      // takes them).
+      updateProfile: async (body) => {
+        await calibraApi.organizationProfile.update({ body })
+      },
+    })
 
-  const handleUpdateIso17025 = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsUpdatingIso(true)
-    try {
-      // The accreditation claim and the profile are written by the laboratory's
-      // own route (Better Auth's organization.update no longer takes them).
-      await calibraApi.organizationProfile.update({
-        body: buildOrganizationIsoPayload({
-          cnpj,
-          accreditationNumber,
-          accreditationBody,
-          accreditationActive,
-          accreditationValidFrom,
-          accreditationValidUntil,
-          permissionariaAuthorizationNumber,
-          permissionariaAuthorizationState,
-          street,
-          number,
-          complement,
-          neighbourhood,
-          city,
-          state,
-          cep,
-          phone,
-          email,
-          website,
-          technicalManagerName,
-          technicalManagerTitle,
-        }),
-      })
+    // What reached the server stays the baseline, even when a later block was
+    // refused: the form must not claim to be dirty over something saved, nor
+    // clean over something that was not.
+    if (outcome.saved.includes('identity')) {
+      setBaseline((current) => ({ ...current, identity: { name, slug } }))
+    }
+    if (outcome.saved.includes('iso')) {
+      setBaseline((current) => ({ ...current, iso }))
       // The active organization is read through Better Auth: refetch it.
       labAuthClient.$store.notify('$activeOrgSignal')
-      toast.success('Informações ISO 17025 atualizadas com sucesso!')
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Falha ao atualizar informações'
-      toast.error(message)
-    } finally {
-      setIsUpdatingIso(false)
     }
+
+    const failure = describeOrganizationSaveFailure(outcome)
+    if (outcome.status === 'saved' || failure === null) {
+      toast.success('Organização atualizada')
+    } else {
+      if (outcome.failed === 'identity') setNameError(failure)
+      toast.error(failure)
+    }
+    setIsSaving(false)
   }
 
   const handleLogoFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-
     logoUploadMutation.mutate(file)
   }
 
+  const sealStatus = getAccreditationPreviewStatus(iso)
+  const sealBadge = ACCREDITATION_STATUS[sealStatus]
+  const cnpjInvalid =
+    normalizeCnpj(iso.cnpj).length === 14 && !isValidCnpj(iso.cnpj)
+
   return (
     <>
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Postura Multiunidade</CardTitle>
-            <CardDescription>
-              Torne explícito o escopo operacional ativo, quem você consegue
-              governar e quando a visão consolidada está em uso.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {unitContextQuery.isPending ? (
-              <div className="grid gap-4 md:grid-cols-3">
-                <Skeleton className="h-28 w-full" />
-                <Skeleton className="h-28 w-full" />
-                <Skeleton className="h-28 w-full" />
+      <form onSubmit={handleSubmit} className="flex flex-col">
+        <SettingsSection
+          title="Identificação"
+          description="O nome aparece no cabeçalho dos certificados, no portal e nos emails."
+        >
+          <Field label="Nome" error={nameError}>
+            <Input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setNameError(null)
+              }}
+              placeholder="Nome da organização"
+            />
+          </Field>
+          <Field
+            label="Slug"
+            description="Identificador curto usado em endereços da organização."
+          >
+            <Input
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="slug-da-organizacao"
+              className="font-mono"
+            />
+          </Field>
+        </SettingsSection>
+
+        <SettingsSection
+          title="Logotipo"
+          description="Aparece no laboratório, no portal e nos certificados. PNG, JPG ou WebP, até 2 MB."
+        >
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/32">
+              {organizationLogo ? (
+                <img
+                  src={organizationLogo}
+                  alt={`Logo de ${activeOrg.name}`}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : (
+                <HugeiconsIcon
+                  icon={Building06Icon}
+                  aria-hidden
+                  className="size-8 text-muted-foreground"
+                />
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                aria-label="Arquivo do logotipo"
+                onChange={handleLogoFileChange}
+              />
+              <Button
+                ref={uploadButtonRef}
+                type="button"
+                variant="outline"
+                loading={logoUploadMutation.isPending}
+                {...keepFocusWhenDisabled(
+                  logoBusy || isSaving,
+                  logoUploadMutation.isPending,
+                )}
+                onClick={() => logoInputRef.current?.click()}
+              >
+                <HugeiconsIcon icon={CloudUploadIcon} />
+                {organizationLogo ? 'Trocar logo' : 'Enviar logo'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={!organizationLogo || logoBusy || isSaving}
+                onClick={() => setConfirmLogoRemoval(true)}
+              >
+                Remover
+              </Button>
+            </div>
+          </div>
+        </SettingsSection>
+
+        <SettingsSection
+          title="Dados fiscais"
+          description="CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato."
+        >
+          <Field
+            label="CNPJ"
+            description={
+              cnpjLookup.status === 'loading'
+                ? 'Buscando os dados do CNPJ.'
+                : cnpjLookup.status === 'success'
+                  ? 'Preenchemos os campos que estavam em branco. Confira antes de salvar.'
+                  : undefined
+            }
+          >
+            <MaskedInput
+              maskOptions={cnpjMask}
+              value={iso.cnpj}
+              onInput={(e) => {
+                setField('cnpj', e.currentTarget.value)
+                cnpjLookup.lookupCnpj(e.currentTarget.value)
+              }}
+              placeholder="00.000.000/0000-00"
+              className="font-mono"
+            />
+          </Field>
+          {cnpjInvalid ? (
+            <p className="-mt-3 text-sm text-warning-foreground">
+              CNPJ inválido. Verifique os dígitos. Você ainda pode salvar.
+            </p>
+          ) : null}
+        </SettingsSection>
+
+        <SettingsSection
+          title="Acreditação"
+          description="Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
+        >
+          <div className="flex flex-col gap-6 @xl:flex-row">
+            <div className="flex min-w-0 flex-1 flex-col gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
+                <label
+                  htmlFor="org-accreditation-active"
+                  className="flex cursor-pointer items-center gap-3 font-medium text-sm"
+                >
+                  <Switch
+                    id="org-accreditation-active"
+                    checked={iso.accreditationActive}
+                    onCheckedChange={(checked) =>
+                      setField('accreditationActive', checked)
+                    }
+                  />
+                  Acreditação ativa
+                </label>
+                <StatusBadge tone={sealBadge.tone}>
+                  {sealBadge.label}
+                </StatusBadge>
               </div>
-            ) : (
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,0.85fr)]">
-                <div className="rounded-xl border p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">
-                      {unitContextQuery.data?.scopeSummary.label ??
-                        'Escopo ativo'}
-                    </Badge>
-                    <Badge variant="outline">
-                      {unitContextQuery.data?.scopeSummary.effectiveRoleLabel ??
-                        'Sem papel operacional'}
-                    </Badge>
-                  </div>
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    {unitContextQuery.data?.scopeSummary.description ??
-                      'O escopo operacional aparece aqui conforme a unidade selecionada.'}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Badge variant="outline">
-                      {unitContextQuery.data?.scopeSummary
-                        .accessibleUnitsCount ?? 0}{' '}
-                      unidade(s) acessível(eis)
-                    </Badge>
-                    {governanceViewer?.canAccessConsolidatedView ? (
-                      <Badge variant="outline">
-                        Pode abrir consolidado global
-                      </Badge>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="rounded-xl border p-4">
-                  <p className="text-sm font-medium">Governança efetiva</p>
-                  <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                    <p>
-                      {governanceViewer?.isGlobalManager
-                        ? 'Você opera como administrador global da organização.'
-                        : governanceViewer?.canManageAssignments
-                          ? 'Você governa apenas as unidades sob sua responsabilidade.'
-                          : 'Você está em um escopo operacional sem poderes de governança.'}
-                    </p>
-                    <p>
-                      {governanceViewer?.managedUnitIds.length ?? 0} unidade(s)
-                      sob gestão
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border p-4">
-                  <p className="text-sm font-medium">Fila e visibilidade</p>
-                  <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                    <p>
-                      {unitContextQuery.data?.selectedUnitScope === 'all'
-                        ? 'Listas e métricas operacionais estão em visão consolidada.'
-                        : 'Listas e aprovações devem respeitar apenas a unidade ativa.'}
-                    </p>
-                    <p>
-                      {governanceViewer?.canAccessConsolidatedView
-                        ? 'Relatórios consolidados ficam disponíveis neste contexto.'
-                        : 'Relatórios consolidados ficam reservados aos administradores globais.'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {canManageOrganizationSettings && (
-          <>
-            {/* Organization Details Card */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Detalhes da Organização</CardTitle>
-                <CardDescription>
-                  Atualize as informações da sua organização.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleUpdateOrganization}>
-                  <FieldGroup>
-                    <Field>
-                      <FieldLabel htmlFor="org-name">Nome</FieldLabel>
-                      <Input
-                        id="org-name"
-                        value={name}
-                        onChange={(e) => {
-                          setName(e.target.value)
-                          setFormError(null)
-                        }}
-                        disabled={isUpdating}
-                        placeholder="Nome da organização"
-                      />
-                      {formError && <FieldError>{formError}</FieldError>}
-                    </Field>
-
-                    <Field>
-                      <FieldLabel htmlFor="org-slug">Slug</FieldLabel>
-                      <Input
-                        id="org-slug"
-                        value={slug}
-                        onChange={(e) => setSlug(e.target.value)}
-                        disabled={isUpdating}
-                        placeholder="slug-da-organizacao"
-                      />
-                      <FieldDescription>
-                        URL amigável para identificar sua organização.
-                      </FieldDescription>
-                    </Field>
-
-                    <div className="flex justify-end">
-                      <Button type="submit" disabled={isUpdating}>
-                        {isUpdating ? 'Salvando...' : 'Salvar alterações'}
-                      </Button>
-                    </div>
-                  </FieldGroup>
-                </form>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Logotipo da Organização</CardTitle>
-                <CardDescription>
-                  Usado na identificação do laboratório, portal e certificados.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex min-w-0 items-center gap-4">
-                    <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted/30">
-                      {organizationLogo ? (
-                        <img
-                          src={organizationLogo}
-                          alt={`Logo de ${activeOrg.name}`}
-                          className="max-h-full max-w-full object-contain"
-                        />
-                      ) : (
-                        <HugeiconsIcon
-                          icon={Building06Icon}
-                          className="size-8 text-muted-foreground"
-                        />
-                      )}
-                    </div>
-                    <div className="min-w-0 space-y-1">
-                      <p className="font-medium">
-                        {organizationLogo ? 'Logo configurado' : 'Sem logo'}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        PNG, JPG ou WebP até 2MB.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      ref={logoInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      className="hidden"
-                      onChange={handleLogoFileChange}
+              <SettingsFormRow>
+                <Field
+                  label="Número de acreditação"
+                  description="Só o número; o prefixo CAL é fixo no selo."
+                >
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <InputGroupText className="font-semibold">
+                        {ACCREDITATION_NUMBER_PREFIX}
+                      </InputGroupText>
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      inputMode="numeric"
+                      className="font-mono tabular-nums"
+                      value={iso.accreditationNumber}
+                      onChange={(e) =>
+                        setField(
+                          'accreditationNumber',
+                          normalizeAccreditationNumber(e.target.value),
+                        )
+                      }
+                      placeholder="0123"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={
-                        logoUploadMutation.isPending ||
-                        logoDeleteMutation.isPending
-                      }
-                      onClick={() => logoInputRef.current?.click()}
-                    >
-                      {logoUploadMutation.isPending ? 'Enviando...' : 'Enviar'}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={
-                        !organizationLogo ||
-                        logoUploadMutation.isPending ||
-                        logoDeleteMutation.isPending
-                      }
-                      onClick={() => logoDeleteMutation.mutate()}
-                    >
-                      {logoDeleteMutation.isPending
-                        ? 'Removendo...'
-                        : 'Remover'}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                  </InputGroup>
+                </Field>
+                <Field label="Órgão acreditador">
+                  <Input
+                    value={iso.accreditationBody}
+                    onChange={(e) =>
+                      setField('accreditationBody', e.target.value)
+                    }
+                    placeholder="CGCRE/Inmetro"
+                  />
+                </Field>
+              </SettingsFormRow>
+              <SettingsFormRow>
+                <Field label="Início da vigência">
+                  <DateInput
+                    value={draftToDate(iso.accreditationValidFrom)}
+                    onChange={(date) =>
+                      setField('accreditationValidFrom', dateToDraft(date))
+                    }
+                  />
+                </Field>
+                <Field
+                  label="Fim da vigência"
+                  description="Vazio = sem controle de vigência."
+                >
+                  <DateInput
+                    value={draftToDate(iso.accreditationValidUntil)}
+                    onChange={(date) =>
+                      setField('accreditationValidUntil', dateToDraft(date))
+                    }
+                  />
+                </Field>
+              </SettingsFormRow>
+            </div>
+            <AccreditationSealPreview
+              status={sealStatus}
+              accreditationNumber={iso.accreditationNumber}
+            />
+          </div>
+        </SettingsSection>
 
-            {/* ISO 17025 / RBC Compliance Card */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Informações ISO 17025</CardTitle>
-                <CardDescription>
-                  Dados do laboratório para certificados de calibração conforme
-                  ISO/IEC 17025 e RBC/Inmetro.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleUpdateIso17025}>
-                  <FieldGroup>
-                    {/* Identification */}
-                    <Field>
-                      <FieldLabel htmlFor="org-cnpj">CNPJ</FieldLabel>
-                      <MaskedInput
-                        id="org-cnpj"
-                        maskOptions={cnpjMask}
-                        value={cnpj}
-                        onInput={(e) => {
-                          setCnpj(e.currentTarget.value)
-                          cnpjLookup.lookupCnpj(e.currentTarget.value)
-                        }}
-                        disabled={isUpdatingIso}
-                        placeholder="00.000.000/0000-00"
-                      />
-                      {cnpjLookup.status === 'loading' && (
-                        <FieldDescription>
-                          Buscando os dados do CNPJ.
-                        </FieldDescription>
-                      )}
-                      {cnpjLookup.status === 'success' && (
-                        <FieldDescription>
-                          Preenchemos os campos que estavam em branco. Confira
-                          antes de salvar.
-                        </FieldDescription>
-                      )}
-                      {normalizeCnpj(cnpj).length === 14 &&
-                        !isValidCnpj(cnpj) && (
-                          <FieldDescription className="text-amber-700 dark:text-amber-400">
-                            CNPJ inválido. Verifique os dígitos. Você ainda pode
-                            salvar.
-                          </FieldDescription>
-                        )}
-                    </Field>
+        <SettingsSection
+          title="Autorização de reparo"
+          description="Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
+        >
+          <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
+            <Field label="Nº de autorização">
+              <Input
+                className="font-mono"
+                value={iso.permissionariaAuthorizationNumber}
+                onChange={(e) =>
+                  setField('permissionariaAuthorizationNumber', e.target.value)
+                }
+                placeholder="0123"
+              />
+            </Field>
+            <Field label="UF">
+              <Input
+                maxLength={2}
+                value={iso.permissionariaAuthorizationState}
+                onChange={(e) =>
+                  setField(
+                    'permissionariaAuthorizationState',
+                    e.target.value
+                      .toUpperCase()
+                      .replace(/[^A-Z]/g, '')
+                      .slice(0, 2),
+                  )
+                }
+                placeholder="RS"
+              />
+            </Field>
+          </div>
+        </SettingsSection>
 
-                    {/* Accreditation */}
-                    <div className="grid gap-6 sm:grid-cols-[1fr_auto]">
-                      <FieldGroup>
-                        <Field orientation="horizontal">
-                          <Switch
-                            id="org-accreditation-active"
-                            checked={accreditationActive}
-                            onCheckedChange={setAccreditationActive}
-                            disabled={isUpdatingIso}
-                          />
-                          <FieldLabel htmlFor="org-accreditation-active">
-                            Acreditação ativa
-                          </FieldLabel>
-                        </Field>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field>
-                            <FieldLabel htmlFor="org-accreditation-number">
-                              Número de Acreditação
-                            </FieldLabel>
-                            <InputGroup>
-                              <InputGroupAddon>
-                                <InputGroupText className="font-semibold">
-                                  {ACCREDITATION_NUMBER_PREFIX}
-                                </InputGroupText>
-                              </InputGroupAddon>
-                              <InputGroupInput
-                                id="org-accreditation-number"
-                                inputMode="numeric"
-                                value={accreditationNumber}
-                                onChange={(e) =>
-                                  setAccreditationNumber(
-                                    normalizeAccreditationNumber(
-                                      e.target.value,
-                                    ),
-                                  )
-                                }
-                                disabled={isUpdatingIso}
-                                placeholder="0123"
-                              />
-                            </InputGroup>
-                            <FieldDescription>
-                              Apenas o número. O prefixo CAL é fixo no selo.
-                            </FieldDescription>
-                          </Field>
-                          <Field>
-                            <FieldLabel htmlFor="org-accreditation-body">
-                              Órgão Acreditador
-                            </FieldLabel>
-                            <Input
-                              id="org-accreditation-body"
-                              value={accreditationBody}
-                              onChange={(e) =>
-                                setAccreditationBody(e.target.value)
-                              }
-                              disabled={isUpdatingIso}
-                              placeholder="CGCRE/Inmetro"
-                            />
-                          </Field>
-                          <Field>
-                            <FieldLabel htmlFor="org-accreditation-valid-from">
-                              Início da vigência
-                            </FieldLabel>
-                            <DateInput
-                              id="org-accreditation-valid-from"
-                              value={draftToDate(accreditationValidFrom)}
-                              onChange={(date) =>
-                                setAccreditationValidFrom(dateToDraft(date))
-                              }
-                              disabled={isUpdatingIso}
-                            />
-                          </Field>
-                          <Field>
-                            <FieldLabel htmlFor="org-accreditation-valid-until">
-                              Fim da vigência
-                            </FieldLabel>
-                            <DateInput
-                              id="org-accreditation-valid-until"
-                              value={draftToDate(accreditationValidUntil)}
-                              onChange={(date) =>
-                                setAccreditationValidUntil(dateToDraft(date))
-                              }
-                              disabled={isUpdatingIso}
-                            />
-                            <FieldDescription>
-                              Fora da vigência os certificados saem sem o selo.
-                              Vazio = sem controle de vigência.
-                            </FieldDescription>
-                          </Field>
-                        </div>
-                      </FieldGroup>
-                      <AccreditationSealPreview
-                        status={getAccreditationPreviewStatus({
-                          accreditationActive,
-                          accreditationNumber,
-                          accreditationValidFrom,
-                          accreditationValidUntil,
-                        })}
-                        accreditationNumber={accreditationNumber}
-                      />
-                    </div>
+        <SettingsSection
+          title="Endereço"
+          description="Sai no cabeçalho dos certificados."
+        >
+          <div className="grid gap-5 @lg:grid-cols-3">
+            <Field label="Rua" className="@lg:col-span-2">
+              <Input
+                value={iso.street}
+                onChange={(e) => setField('street', e.target.value)}
+                placeholder="Rua das Calibrações"
+              />
+            </Field>
+            <Field label="Número">
+              <Input
+                value={iso.number}
+                onChange={(e) => setField('number', e.target.value)}
+                placeholder="123"
+              />
+            </Field>
+          </div>
+          <SettingsFormRow>
+            <Field label="Complemento">
+              <Input
+                value={iso.complement}
+                onChange={(e) => setField('complement', e.target.value)}
+                placeholder="Sala 101"
+              />
+            </Field>
+            <Field label="Bairro">
+              <Input
+                value={iso.neighbourhood}
+                onChange={(e) => setField('neighbourhood', e.target.value)}
+                placeholder="Centro"
+              />
+            </Field>
+          </SettingsFormRow>
+          <div className="grid gap-5 @lg:grid-cols-[1fr_5rem_9rem]">
+            <Field label="Cidade">
+              <Input
+                value={iso.city}
+                onChange={(e) => setField('city', e.target.value)}
+                placeholder="São Paulo"
+              />
+            </Field>
+            <Field label="UF">
+              <Input
+                value={iso.state}
+                onChange={(e) => setField('state', e.target.value)}
+                placeholder="SP"
+                maxLength={2}
+              />
+            </Field>
+            <Field label="CEP">
+              <MaskedInput
+                maskOptions={cepMask}
+                value={iso.cep}
+                onInput={(e) => setField('cep', e.currentTarget.value)}
+                placeholder="00000-000"
+                className="tabular-nums"
+              />
+            </Field>
+          </div>
+        </SettingsSection>
 
-                    <Separator />
+        <SettingsSection
+          title="Contato"
+          description="Como o cliente fala com o laboratório."
+        >
+          <SettingsFormRow>
+            <Field label="Telefone">
+              <MaskedInput
+                type="tel"
+                inputMode="tel"
+                maskOptions={brazilPhoneMask}
+                value={iso.phone}
+                onInput={(e) => setField('phone', e.currentTarget.value)}
+                placeholder="(11) 99999-9999"
+                className="tabular-nums"
+              />
+            </Field>
+            <Field label="Email">
+              <Input
+                type="email"
+                value={iso.email}
+                onChange={(e) => setField('email', e.target.value)}
+                placeholder="contato@lab.com.br"
+              />
+            </Field>
+          </SettingsFormRow>
+          <Field label="Website">
+            <Input
+              value={iso.website}
+              onChange={(e) => setField('website', e.target.value)}
+              placeholder="https://lab.com.br"
+            />
+          </Field>
+        </SettingsSection>
 
-                    {/* Legal-metrology repair authorization (RBMLQ-I) */}
-                    <FieldGroup>
-                      <Field>
-                        <FieldLabel>
-                          Autorização de reparo (metrologia legal)
-                        </FieldLabel>
-                        <FieldDescription>
-                          Oficina permissionária do RBMLQ-I (Port. Inmetro
-                          65/2015). Distinta da acreditação RBC acima; aparece
-                          nos documentos de reparo de instrumentos sujeitos à
-                          metrologia legal.
-                        </FieldDescription>
-                      </Field>
-                      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-                        <Field>
-                          <FieldLabel htmlFor="org-permissionaria-number">
-                            Nº de autorização
-                          </FieldLabel>
-                          <Input
-                            id="org-permissionaria-number"
-                            value={permissionariaAuthorizationNumber}
-                            onChange={(e) =>
-                              setPermissionariaAuthorizationNumber(
-                                e.target.value,
-                              )
-                            }
-                            disabled={isUpdatingIso}
-                            placeholder="0123"
-                          />
-                        </Field>
-                        <Field>
-                          <FieldLabel htmlFor="org-permissionaria-uf">
-                            UF
-                          </FieldLabel>
-                          <Input
-                            id="org-permissionaria-uf"
-                            className="w-20"
-                            maxLength={2}
-                            value={permissionariaAuthorizationState}
-                            onChange={(e) =>
-                              setPermissionariaAuthorizationState(
-                                e.target.value
-                                  .toUpperCase()
-                                  .replace(/[^A-Z]/g, '')
-                                  .slice(0, 2),
-                              )
-                            }
-                            disabled={isUpdatingIso}
-                            placeholder="RS"
-                          />
-                        </Field>
-                      </div>
-                    </FieldGroup>
+        <SettingsSection
+          title="Responsável técnico"
+          description="Nome e cargo que aparecem nos certificados de calibração."
+        >
+          <SettingsFormRow>
+            <Field label="Nome">
+              <Input
+                value={iso.technicalManagerName}
+                onChange={(e) =>
+                  setField('technicalManagerName', e.target.value)
+                }
+                placeholder="Dr. João Silva"
+              />
+            </Field>
+            <Field label="Cargo ou título">
+              <Input
+                value={iso.technicalManagerTitle}
+                onChange={(e) =>
+                  setField('technicalManagerTitle', e.target.value)
+                }
+                placeholder="Responsável Técnico"
+              />
+            </Field>
+          </SettingsFormRow>
+        </SettingsSection>
 
-                    <Separator />
+        <SettingsFormActions
+          dirty={dirty}
+          pending={isSaving}
+          submitLabel="Salvar alterações"
+          onDiscard={discard}
+        />
+      </form>
 
-                    {/* Address */}
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <Field className="sm:col-span-2">
-                        <FieldLabel htmlFor="org-street">Rua</FieldLabel>
-                        <Input
-                          id="org-street"
-                          value={street}
-                          onChange={(e) => setStreet(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="Rua das Calibrações"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-number">Número</FieldLabel>
-                        <Input
-                          id="org-number"
-                          value={number}
-                          onChange={(e) => setNumber(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="123"
-                        />
-                      </Field>
-                    </div>
+      <SettingsLeaveGuard
+        Gate={UnsavedChangesGate}
+        dirty={dirty}
+        what="da organização"
+      />
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field>
-                        <FieldLabel htmlFor="org-complement">
-                          Complemento
-                        </FieldLabel>
-                        <Input
-                          id="org-complement"
-                          value={complement}
-                          onChange={(e) => setComplement(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="Sala 101"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-neighbourhood">
-                          Bairro
-                        </FieldLabel>
-                        <Input
-                          id="org-neighbourhood"
-                          value={neighbourhood}
-                          onChange={(e) => setNeighbourhood(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="Centro"
-                        />
-                      </Field>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <Field>
-                        <FieldLabel htmlFor="org-city">Cidade</FieldLabel>
-                        <Input
-                          id="org-city"
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="São Paulo"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-state">Estado</FieldLabel>
-                        <Input
-                          id="org-state"
-                          value={state}
-                          onChange={(e) => setState(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="SP"
-                          maxLength={2}
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-cep">CEP</FieldLabel>
-                        <MaskedInput
-                          id="org-cep"
-                          maskOptions={cepMask}
-                          value={cep}
-                          onInput={(e) => setCep(e.currentTarget.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="00000-000"
-                        />
-                      </Field>
-                    </div>
-
-                    <Separator />
-
-                    {/* Contact */}
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <Field>
-                        <FieldLabel htmlFor="org-phone">Telefone</FieldLabel>
-                        <MaskedInput
-                          id="org-phone"
-                          type="tel"
-                          inputMode="tel"
-                          maskOptions={brazilPhoneMask}
-                          value={phone}
-                          onInput={(e) => setPhone(e.currentTarget.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="(11) 99999-9999"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-email">Email</FieldLabel>
-                        <Input
-                          id="org-email"
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="contato@lab.com.br"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-website">Website</FieldLabel>
-                        <Input
-                          id="org-website"
-                          value={website}
-                          onChange={(e) => setWebsite(e.target.value)}
-                          disabled={isUpdatingIso}
-                          placeholder="https://lab.com.br"
-                        />
-                      </Field>
-                    </div>
-
-                    <Separator />
-
-                    {/* Technical Manager */}
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field>
-                        <FieldLabel htmlFor="org-technical-manager-name">
-                          Responsável Técnico
-                        </FieldLabel>
-                        <Input
-                          id="org-technical-manager-name"
-                          value={technicalManagerName}
-                          onChange={(e) =>
-                            setTechnicalManagerName(e.target.value)
-                          }
-                          disabled={isUpdatingIso}
-                          placeholder="Dr. João Silva"
-                        />
-                        <FieldDescription>
-                          Nome que aparecerá nos certificados de calibração.
-                        </FieldDescription>
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="org-technical-manager-title">
-                          Cargo/Título
-                        </FieldLabel>
-                        <Input
-                          id="org-technical-manager-title"
-                          value={technicalManagerTitle}
-                          onChange={(e) =>
-                            setTechnicalManagerTitle(e.target.value)
-                          }
-                          disabled={isUpdatingIso}
-                          placeholder="Responsável Técnico"
-                        />
-                      </Field>
-                    </div>
-
-                    <div className="flex justify-end">
-                      <Button type="submit" disabled={isUpdatingIso}>
-                        {isUpdatingIso ? 'Salvando...' : 'Salvar informações'}
-                      </Button>
-                    </div>
-                  </FieldGroup>
-                </form>
-              </CardContent>
-            </Card>
-          </>
-        )}
-      </div>
-
-      {/* Danger zone: owner only. "Excluir" is a soft delete (records retention). */}
-      {canDeleteOrganization && (
-        <DeleteOrganizationCard organizationName={activeOrg.name} />
-      )}
+      <ConfirmActionDialog
+        open={confirmLogoRemoval}
+        onOpenChange={setConfirmLogoRemoval}
+        title="Remover o logotipo?"
+        description="Os certificados emitidos a partir de agora e o portal deixam de mostrar o logotipo. Certificados já emitidos não mudam. Você pode enviar outro logo depois."
+        confirmLabel="Remover logo"
+        finalFocus={uploadButtonRef}
+        destructive
+        pending={logoDeleteMutation.isPending}
+        onConfirm={() => logoDeleteMutation.mutate()}
+      />
     </>
   )
 }

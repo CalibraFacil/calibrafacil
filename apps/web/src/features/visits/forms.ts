@@ -50,3 +50,51 @@ export function buildVisitAcceptRescheduleInput(dateInput: string) {
   const scheduledAt = visitScheduledAtPayload(dateInput)
   return scheduledAt ? { scheduledAt } : null
 }
+
+/**
+ * Who hears about a cancelled visit, mirroring the VISIT_CANCELLED recipe
+ * (`packages/notifications/src/recipes/visit.ts`): the technician only when the
+ * visit has one and they are not the person cancelling, and the portal user who
+ * submitted the request behind the visit (a visit the lab opened by itself has
+ * no portal user to write to).
+ *
+ * The visit detail does not carry who submitted the request, and the recipe
+ * skips them when they are the one cancelling (`requestSubmittedBy !== actor`),
+ * so a source request only says that a requester exists: they are named by role
+ * ("o solicitante"), never by the customer's name, since the person written to
+ * is a user of the customer's portal, not the customer record.
+ */
+export const VISIT_REQUESTER_LABEL = 'o solicitante'
+
+export function visitCancelRecipients(
+  visit: {
+    technicianId: string | null
+    technicianName: string | null
+    sourceRequestId: number | null
+  },
+  actorUserId: string | null,
+): string[] {
+  const recipients: string[] = []
+  if (
+    visit.technicianId &&
+    visit.technicianName &&
+    visit.technicianId !== actorUserId
+  ) {
+    recipients.push(visit.technicianName)
+  }
+  if (visit.sourceRequestId !== null) recipients.push(VISIT_REQUESTER_LABEL)
+  return recipients
+}
+
+function capitalizeFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** The first sentence of the cancel confirmation: who is notified, or that nobody is. */
+export function visitCancelNotice(recipients: string[]): string {
+  if (recipients.length === 0) return 'Ninguém será avisado.'
+  if (recipients.length === 1) {
+    return `${capitalizeFirst(recipients[0])} será avisado.`
+  }
+  return `${capitalizeFirst(recipients.join(' e '))} serão avisados.`
+}

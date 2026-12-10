@@ -69,7 +69,6 @@ function seriesDot(seriesColor: string) {
         r={outOfTolerance ? 4.5 : 3.5}
         fill={outOfTolerance ? "var(--chart-critical)" : seriesColor}
         stroke="var(--card)"
-        strokeWidth={2}
       />
     );
   };
@@ -230,7 +229,9 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
                         {formatNumber(numeric, { maxDecimals: 3 })}
                       </span>
                       {numeric < 0 ? (
-                        <span className="text-[var(--chart-critical)]">
+                        // The text token, not the chart stroke: it keeps
+                        // 4.5:1 on the tooltip in both themes.
+                        <span className="font-medium text-destructive-foreground">
                           fora de tolerância
                         </span>
                       ) : null}
@@ -326,7 +327,6 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
               dataKey={series.dataKey}
               type="linear"
               stroke={series.color}
-              strokeWidth={2}
               dot={seriesDot(series.color)}
               activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--card)" }}
               connectNulls
@@ -368,7 +368,7 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
       ) : null}
 
       {driftingSeries.length > 0 ? (
-        <p className="text-pretty text-xs text-amber-700 dark:text-amber-400">
+        <p className="text-pretty text-xs text-warning-foreground">
           Tendência estatisticamente significativa em direção ao limite de
           tolerância — considere encurtar a periodicidade.
         </p>

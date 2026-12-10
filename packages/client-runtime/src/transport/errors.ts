@@ -25,3 +25,56 @@ function readApiErrorCode(payload: unknown): ApiErrorCode | undefined {
   const code: unknown = Reflect.get(payload, "code");
   return isApiErrorCode(code) ? code : undefined;
 }
+
+/** What every screen shows when the request never reached the server. */
+export const NETWORK_ERROR_MESSAGE =
+  "Sem conexão com o servidor. Tente de novo.";
+
+/**
+ * The request failed before any answer (offline, DNS, refused, CORS preflight):
+ * browsers raise a `TypeError` whose English text differs per engine. Status 0,
+ * because there was no HTTP status.
+ */
+export class CalibraNetworkError extends CalibraApiError {
+  constructor(cause?: unknown) {
+    super(NETWORK_ERROR_MESSAGE, 0);
+    this.name = "CalibraNetworkError";
+    if (cause !== undefined) this.cause = cause;
+  }
+}
+
+/** A `fetch` that rejected for a network reason ("Failed to fetch", "Load failed", ...). */
+export function isNetworkFailure(error: unknown): boolean {
+  if (error instanceof CalibraNetworkError) return true;
+  if (error instanceof TypeError) {
+    return /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(
+      error.message,
+    );
+  }
+  return (
+    typeof DOMException !== "undefined" &&
+    error instanceof DOMException &&
+    error.name === "NetworkError"
+  );
+}
+
+/**
+ * Runs a request and turns a network failure into {@link CalibraNetworkError}
+ * (pt-BR, one message for every screen). Anything else, an abort included,
+ * passes through untouched.
+ */
+export async function fetchOrNetworkError(
+  request: () => Promise<Response>,
+): Promise<Response> {
+  try {
+    return await request();
+  } catch (error) {
+    if (isNetworkFailure(error)) throw new CalibraNetworkError(error);
+    throw error;
+  }
+}
+
+/** `fetchImpl` with {@link fetchOrNetworkError} applied to every call. */
+export function networkSafeFetch(fetchImpl: typeof fetch): typeof fetch {
+  return (input, init) => fetchOrNetworkError(() => fetchImpl(input, init));
+}

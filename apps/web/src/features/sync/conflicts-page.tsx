@@ -1,9 +1,21 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
-import { Badge } from '@calibra-facil/ui/badge'
+import {
+  Alert02Icon,
+  CheckmarkCircle02Icon,
+  CloudIcon,
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Card,
@@ -66,80 +78,88 @@ export function SyncConflictsPage() {
     },
   })
 
+  const description =
+    'Alterações feitas offline que a nuvem recusou ou que outra pessoa mudou ao mesmo tempo. Cada uma espera a sua decisão antes de a sincronização voltar ao normal.'
+
   if (!sync.isDesktop) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle role="heading" aria-level={1}>
-            Conflitos de sincronização
-          </CardTitle>
-          <CardDescription>
-            Esta fila existe apenas no aplicativo desktop.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <PageContainer width="narrow">
+        <PageHeader title="Conflitos de sincronização" />
+        <Card>
+          <EmptyState
+            icon={CloudIcon}
+            title="Disponível no aplicativo desktop"
+            description="Esta fila guarda as alterações feitas offline no computador do laboratório. No navegador, tudo vai direto para a nuvem e não há conflitos a resolver."
+          />
+        </Card>
+      </PageContainer>
     )
   }
 
   if (conflictsQuery.isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-36 w-full" />
-        <Skeleton className="h-36 w-full" />
-      </div>
+      <PageContainer aria-busy="true">
+        <PageHeader
+          title="Conflitos de sincronização"
+          description={description}
+        />
+        <Skeleton className="h-48 w-full rounded-2xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
+      </PageContainer>
     )
   }
 
   if (conflictsQuery.error) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle role="heading" aria-level={1}>
-            Conflitos de sincronização
-          </CardTitle>
-          <CardDescription>
+      <PageContainer>
+        <PageHeader
+          title="Conflitos de sincronização"
+          description={description}
+        />
+        <Alert variant="error">
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>
             Não foi possível carregar os conflitos locais.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-destructive">
+          </AlertTitle>
+          <AlertDescription>
             {conflictsQuery.error.message}
-          </p>
-        </CardContent>
-      </Card>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              loading={conflictsQuery.isFetching}
+              onClick={() => void conflictsQuery.refetch()}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </PageContainer>
     )
   }
 
   const conflicts = conflictsQuery.data?.data ?? []
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Conflitos de sincronização
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Revise alterações locais que precisam de decisão antes de a
-            sincronização voltar ao estado normal.
-          </p>
-        </div>
-        <Badge
-          variant={conflicts.length > 0 ? 'destructive' : 'secondary'}
-          className="shrink-0"
-        >
-          {conflicts.length} aberto{conflicts.length === 1 ? '' : 's'}
-        </Badge>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Conflitos de sincronização"
+        titleAdornment={
+          <StatusBadge tone={conflicts.length > 0 ? 'critical' : 'ok'}>
+            {conflicts.length} aberto{conflicts.length === 1 ? '' : 's'}
+          </StatusBadge>
+        }
+        description={description}
+      />
 
       {conflicts.length === 0 ? (
         <Card>
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">
-              Nenhum conflito aberto no banco local.
-            </p>
-          </CardContent>
+          <EmptyState
+            size="sm"
+            icon={CheckmarkCircle02Icon}
+            title="Nenhum conflito aberto no banco local."
+            description="Tudo o que foi feito offline já chegou à nuvem ou aguarda o próximo envio."
+          />
         </Card>
       ) : (
         conflicts.map((conflict) => {
@@ -158,9 +178,9 @@ export function SyncConflictsPage() {
                       {formatInstant(conflict.createdAt, 'date-time')}
                     </CardDescription>
                   </div>
-                  <Badge variant="outline">
+                  <StatusBadge tone="warning" className="shrink-0">
                     {conflictStatusLabel(conflict.status)}
-                  </Badge>
+                  </StatusBadge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -224,7 +244,7 @@ export function SyncConflictsPage() {
 
       <DeadEventsSection />
       <BlockedEventsSection />
-    </div>
+    </PageContainer>
   )
 }
 
@@ -249,7 +269,10 @@ function DiscardConflictForm({
   return (
     <div
       role="alert"
-      className="space-y-3 rounded-md border border-destructive/40 bg-destructive/5 p-3"
+      className={cn(
+        'space-y-3 rounded-xl border p-4',
+        STATUS_TONE.critical.alert,
+      )}
     >
       <p className="text-sm font-medium">{prompt.title}</p>
       <p className="text-sm text-muted-foreground">{prompt.description}</p>
@@ -365,14 +388,14 @@ function ConflictSummary({
   if (diffs.length === 0) return null
 
   return (
-    <div className="overflow-hidden rounded-md border bg-muted/20">
-      <div className="grid grid-cols-[minmax(7rem,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] border-b px-3 py-2 text-xs font-medium uppercase text-muted-foreground">
+    <div className="overflow-x-auto rounded-xl border">
+      <div className="grid min-w-[36rem] grid-cols-[minmax(7rem,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] gap-3 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground">
         <span>Campo</span>
         <span>Alteração local</span>
         <span>Estado na nuvem</span>
         <span>Diferença</span>
       </div>
-      <div className="divide-y">
+      <div className="min-w-[36rem] divide-y">
         {diffs.map((diff) => (
           <ConflictDiffRow key={diff.key} diff={diff} />
         ))}
@@ -392,9 +415,9 @@ function ConflictDiffRow({ diff }: { diff: SyncConflictFieldDiff }) {
         {diff.remoteValue}
       </div>
       <div>
-        <Badge variant={diff.state === 'changed' ? 'destructive' : 'secondary'}>
+        <StatusBadge tone={diff.state === 'changed' ? 'warning' : 'neutral'}>
           {diffStateLabel(diff.state)}
-        </Badge>
+        </StatusBadge>
       </div>
     </div>
   )
@@ -402,7 +425,7 @@ function ConflictDiffRow({ diff }: { diff: SyncConflictFieldDiff }) {
 
 function PayloadPanel({ title, value }: { title: string; value: unknown }) {
   return (
-    <details className="rounded-md border bg-muted/30 p-3">
+    <details className="rounded-xl border bg-muted/30 p-3">
       <summary className="cursor-pointer text-sm font-medium">
         Payload bruto · {title}
       </summary>

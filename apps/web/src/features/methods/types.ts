@@ -27,6 +27,8 @@ export type MethodsListQueryInput = {
 
 export type MethodDetail = MethodData & {
   assetTypeName?: string | null
+  /** Certificates from this method carry the RBC accreditation seal. */
+  accreditedScope?: boolean | null
   createdByName?: string
   createdAt: string
   technicalReviewedByName?: string | null

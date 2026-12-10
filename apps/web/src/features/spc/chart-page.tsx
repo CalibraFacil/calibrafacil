@@ -1,51 +1,66 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Alert02Icon,
+  Calendar03Icon,
   Delete02Icon,
   PlusSignIcon,
   RefreshIcon,
+  Settings02Icon,
 } from '@hugeicons/core-free-icons'
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceArea,
-  ReferenceLine,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { HugeiconsIcon } from '@hugeicons/react'
 
+import { SPC_STATUS } from '@calibra-facil/schemas/machines'
+import { isPartialPtBrMeasurementInput } from '@calibra-facil/shared/calibration-format'
+import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Input } from '@calibra-facil/ui/input'
-import { Label } from '@calibra-facil/ui/label'
 import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@calibra-facil/ui/chart'
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
+import { Input } from '@calibra-facil/ui/input'
+import { ControlChartIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@calibra-facil/ui/select'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
-  ACTION_BUTTON_CLASS,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@calibra-facil/ui/table'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
+import {
+  ControlChart,
+  signalSeverityByIndex,
+} from '@/features/spc/components/control-chart'
+import { SpcStatusBadge } from '@/features/spc/components/spc-status-badge'
+import { StandardRecallCallout } from '@/features/spc/components/standard-recall-callout'
+import {
+  parseChartConfigForm,
+  parseReadingForm,
+  type ChartConfigFormData,
+  type ChartConfigFormField,
+  type SpcReadingFormData,
+  type SpcReadingFormField,
+} from '@/features/spc/forms'
 import {
   useCreateSpcReading,
   useEscalateSpcChart,
@@ -55,57 +70,58 @@ import {
   useUpdateSpcChart,
 } from '@/features/spc/queries'
 import {
-  parseChartConfigForm,
-  parseReadingForm,
-  type ChartConfigFormData,
-  type SpcReadingFormData,
-} from '@/features/spc/forms'
-import {
   SPC_CHART_TYPE_LABELS,
+  spcRuleLabel,
   type SpcChartDetail,
   type SpcChartType,
 } from '@/features/spc/types'
-import { SpcStatusBadge } from '@/features/spc/components/spc-status-badge'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { SPC_STATUS } from '@calibra-facil/schemas/machines'
-import { StandardRecallCallout } from '@/features/spc/components/standard-recall-callout'
-import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { IconTile } from '@/shared/icon-tile'
+import { RecordActionDialog } from '@/shared/record-action-dialog'
+import { RecordSection } from '@/shared/record-section'
 
-const chartConfig: ChartConfig = {
-  value: {
-    label: 'Leitura',
-    color: 'hsl(217.2 91.2% 59.8%)',
-  },
-  signalValue: {
-    label: 'Sinal',
-    color: 'hsl(0 84.2% 60.2%)',
-  },
+const CHART_TYPES: ReadonlyArray<SpcChartType> = [
+  'i_mr',
+  'xbar_r',
+  'cusum',
+  'ewma',
+]
+
+function parseSpcChartType(value: unknown): SpcChartType | null {
+  return CHART_TYPES.find((type) => type === value) ?? null
 }
 
-function parseSpcChartType(value: string | null): SpcChartType | null {
-  switch (value) {
-    case 'i_mr':
-    case 'xbar_r':
-    case 'cusum':
-    case 'ewma':
-      return value
-    default:
-      return null
-  }
+const READING_FIELDS: ReadonlyArray<SpcReadingFormField> = [
+  'value',
+  'uncertainty',
+  'measuredAt',
+]
+
+function readingInputId(field: SpcReadingFormField) {
+  return `spc-reading-${field}`
+}
+
+/** The readings table opens on the newest ones; the rest sit behind a toggle. */
+const VISIBLE_READINGS = 10
+
+function pad2(n: number) {
+  return String(n).padStart(2, '0')
 }
 
 function localDatetimeInputValue(date: Date) {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`
 }
 
 export function SpcChartPage({ id }: { id: string }) {
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
+  const [dialog, setDialog] = useState<'escalate' | 'config' | null>(null)
 
-  const { data: chart, isLoading } = useSpcChartDetailData({
-    id,
-    enabled: !cloudOnlyUnavailable,
-  })
+  const {
+    data: chart,
+    isLoading,
+    error,
+    refetch,
+  } = useSpcChartDetailData({ id, enabled: !cloudOnlyUnavailable })
 
   const recalculateMutation = useRecalculateSpcChart(id)
   const escalateMutation = useEscalateSpcChart(id)
@@ -116,37 +132,48 @@ export function SpcChartPage({ id }: { id: string }) {
     )
   }
 
-  if (isLoading) {
-    return (
-      <div className="py-10 text-center text-muted-foreground">
-        Carregando...
-      </div>
-    )
-  }
+  if (isLoading) return <DetailSkeleton />
 
-  if (!chart) {
+  if (error || !chart) {
     return (
-      <div className="py-10 text-center text-muted-foreground">
-        Carta de controle não encontrada
-      </div>
+      <PageContainer>
+        <PageHeader
+          title="Carta de controle"
+          back={{
+            label: 'Cartas de controle (CEP)',
+            render: <Link to="/dashboard/spc" />,
+          }}
+        />
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar a carta</AlertTitle>
+          <AlertDescription>
+            {error?.message ??
+              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+          </AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
   const evaluation = chart.lastEvaluation
-  const canEscalate =
-    (chart.status === 'trending' || chart.status === 'out_of_control') &&
-    !chart.capaId
+  const limits = evaluation?.limits ?? null
+  const hasSignal =
+    chart.status === 'trending' || chart.status === 'out_of_control'
+  const canEscalate = hasSignal && !chart.capaId
+  const signalCount = evaluation?.ruleHits.length ?? 0
 
   const handleRecalculate = () => {
     recalculateMutation.mutate(undefined, {
-      onSuccess: (updated) => {
+      onSuccess: (updated) =>
         toast.success(
-          `Carta recalculada — status: ${SPC_STATUS.label(updated.status)}`,
-        )
-      },
-      onError: (error) => {
-        toast.error(error.message)
-      },
+          `Carta recalculada: ${SPC_STATUS.label(updated.status).toLowerCase()}`,
+        ),
+      onError: (mutationError) => toast.error(mutationError.message),
     })
   }
 
@@ -158,344 +185,314 @@ export function SpcChartPage({ id }: { id: string }) {
           toast.success(
             `${result.data.capa.capaNumber} aberta para tratar o sinal`,
           )
+          setDialog(null)
         },
-        onError: (error) => {
-          toast.error(error.message)
-        },
+        // A failure shows inside the dialog (`error`), not as a toast.
       },
     )
   }
 
+  const meta: PageMetaItem[] = [
+    { label: SPC_CHART_TYPE_LABELS[chart.chartType] },
+    {
+      label: (
+        <Link
+          to="/dashboard/standards/$id"
+          params={{ id: String(chart.standardId) }}
+          className="hover:text-foreground hover:underline"
+        >
+          {chart.standardName ?? `Padrão #${chart.standardId}`}
+        </Link>
+      ),
+    },
+    {
+      label: `${chart.readings.length} ${chart.readings.length === 1 ? 'leitura' : 'leituras'}`,
+    },
+    ...(chart.lastEvaluatedAt
+      ? [
+          {
+            label: `Avaliada em ${formatInstant(chart.lastEvaluatedAt, 'date')}`,
+            icon: Calendar03Icon,
+          },
+        ]
+      : []),
+  ]
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Header */}
-      <Panel className="relative overflow-hidden p-6">
-        <BlueprintOverlay />
-        <div className="relative space-y-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <div className="mt-0.5 flex flex-wrap items-center gap-3">
-                <h1 className="text-balance text-2xl font-semibold tracking-tight">
-                  {chart.parameter}
-                </h1>
-                <SpcStatusBadge status={chart.status} />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {SPC_CHART_TYPE_LABELS[chart.chartType]} ·{' '}
-                <Link
-                  to="/dashboard/standards/$id"
-                  params={{ id: String(chart.standardId) }}
-                  className="text-primary hover:underline"
-                >
-                  {chart.standardName ?? `Padrão #${chart.standardId}`}
-                </Link>
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onClick={handleRecalculate}
-                disabled={recalculateMutation.isPending}
-                className={ACTION_BUTTON_CLASS}
-              >
-                <HugeiconsIcon icon={RefreshIcon} className="mr-2 size-4" />
-                {recalculateMutation.isPending
-                  ? 'Recalculando...'
-                  : 'Recalcular'}
-              </Button>
-              {chart.capaId ? (
-                <Button
-                  variant="outline"
-                  render={
+    <PageContainer width="wide">
+      <PageHeader
+        back={{
+          label: 'Cartas de controle (CEP)',
+          render: <Link to="/dashboard/spc" />,
+        }}
+        media={<IconTile icon={ControlChartIcon} />}
+        title={chart.parameter}
+        titleAdornment={<SpcStatusBadge status={chart.status} />}
+        meta={meta}
+        primaryAction={
+          canEscalate ? (
+            <Button onClick={() => setDialog('escalate')}>
+              Escalar para CAPA
+            </Button>
+          ) : undefined
+        }
+        actions={[
+          {
+            label: 'Recalcular',
+            icon: RefreshIcon,
+            onClick: handleRecalculate,
+            disabled: recalculateMutation.isPending,
+          },
+          ...(chart.capaId
+            ? [
+                {
+                  label: `CAPA #${chart.capaId}`,
+                  render: (
                     <Link
                       to="/dashboard/capa/$id"
                       params={{ id: String(chart.capaId) }}
                     />
-                  }
-                  className={ACTION_BUTTON_CLASS}
-                >
-                  CAPA #{chart.capaId}
-                </Button>
-              ) : (
-                <Button
-                  variant="destructive"
-                  onClick={handleEscalate}
-                  disabled={!canEscalate || escalateMutation.isPending}
-                  className={ACTION_BUTTON_CLASS}
-                >
-                  <HugeiconsIcon icon={Alert02Icon} className="mr-2 size-4" />
-                  {escalateMutation.isPending
-                    ? 'Escalando...'
-                    : 'Escalar para CAPA'}
-                </Button>
-              )}
-            </div>
-          </div>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+        menuActions={[
+          {
+            label: 'Configurar carta',
+            icon: Settings02Icon,
+            onClick: () => setDialog('config'),
+          },
+        ]}
+      />
 
-          <StaggerGroup className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-            <StaggerItem>
-              <SignalTile
-                label="Status"
-                value={SPC_STATUS.label(chart.status)}
-                tone={SPC_STATUS.tone(chart.status)}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                label="Leituras avaliadas"
-                value={evaluation?.sampleSize ?? 0}
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                label="Sinais ativos"
-                value={evaluation?.ruleHits.length ?? 0}
-                tone={(evaluation?.ruleHits.length ?? 0) > 0 ? 'warning' : 'ok'}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                label="Última avaliação"
-                value={
-                  chart.lastEvaluatedAt
-                    ? formatInstant(chart.lastEvaluatedAt, 'date')
-                    : '—'
-                }
-                tone="neutral"
-              />
-            </StaggerItem>
-          </StaggerGroup>
-        </div>
-      </Panel>
-
-      {/* §7.10 tie-in: OOC chart may mean out-of-tolerance issued results */}
-      {chart.status === 'out_of_control' && (
+      {chart.status === 'out_of_control' ? (
         <StandardRecallCallout
           standardId={chart.standardId}
           standardName={chart.standardName}
-          message="Carta fora de controle — considere revisar os certificados emitidos com este padrão (recall de padrão)."
+          message="Carta fora de controle: considere revisar os certificados emitidos com este padrão (recall de padrão)."
         />
-      )}
+      ) : null}
 
-      {/* Control chart */}
-      <ControlChartPanel chart={chart} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <StatStrip columns={3} aria-label="Resumo da carta">
+            <SignalTile
+              label="Leituras avaliadas"
+              value={evaluation?.sampleSize ?? 0}
+            />
+            <SignalTile
+              label="Sinais ativos"
+              value={signalCount}
+              tone={
+                chart.status === 'out_of_control'
+                  ? 'critical'
+                  : signalCount > 0
+                    ? 'warning'
+                    : 'ok'
+              }
+              hint={signalCount === 0 ? 'nenhuma regra violada' : undefined}
+            />
+            <SignalTile
+              label="Última avaliação"
+              value={
+                chart.lastEvaluatedAt
+                  ? formatInstant(chart.lastEvaluatedAt, 'date')
+                  : '—'
+              }
+            />
+          </StatStrip>
 
-      {/* Rule hits + provenance */}
-      {evaluation && (
-        <Panel className="p-4 sm:p-5">
-          <PanelHeader
-            title="Regras de controle"
-            description="Sinais detectados pelo motor de avaliação sobre a série de leituras."
-          />
-          <div className="mt-4 space-y-3">
-            {evaluation.ruleHits.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
-                Nenhuma regra violada na última avaliação.
-              </div>
-            ) : (
-              evaluation.ruleHits.map((hit, index) => (
-                <div
-                  key={`${hit.rule}-${index}`}
-                  className="flex items-start justify-between gap-3 rounded-lg border p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{hit.description}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Regra {hit.rule} · pontos{' '}
-                      {hit.pointIndices.map((i) => i + 1).join(', ')}
-                    </p>
-                  </div>
-                  <StatusBadge tone={SPC_STATUS.tone(hit.severity)}>
-                    {SPC_STATUS.label(hit.severity)}
-                  </StatusBadge>
-                </div>
-              ))
-            )}
-            <p className="font-mono text-xs text-muted-foreground">
-              Motor {evaluation.engineVersion} · fingerprint{' '}
-              {evaluation.fingerprint}
-              {evaluation.evaluatedAt
-                ? ` · avaliado em ${formatInstant(evaluation.evaluatedAt, 'date-time')}`
-                : ''}
-            </p>
-          </div>
-        </Panel>
-      )}
+          <RecordSection
+            title="Carta de controle"
+            description={
+              limits
+                ? 'Leituras em ordem cronológica contra a linha central e os limites de controle.'
+                : 'Os limites de controle serão calculados quando houver leituras suficientes.'
+            }
+          >
+            <ControlChart chart={chart} />
+          </RecordSection>
 
-      {/* Readings entry + table */}
-      <ReadingsPanel chart={chart} chartId={id} />
-
-      {/* Chart configuration */}
-      <ChartConfigPanel key={chart.updatedAt} chart={chart} chartId={id} />
-    </div>
-  )
-}
-
-/** Reversed copy without Array#reverse/#toReversed (ES2022 lib target). */
-function newestFirst<T>(items: T[]): T[] {
-  const result: T[] = []
-  for (let i = items.length - 1; i >= 0; i -= 1) {
-    result.push(items[i])
-  }
-  return result
-}
-
-function ControlChartPanel({ chart }: { chart: SpcChartDetail }) {
-  const limits = chart.lastEvaluation?.limits ?? null
-  const signalIndices = new Set(
-    chart.lastEvaluation?.ruleHits.flatMap((hit) => hit.pointIndices) ?? [],
-  )
-
-  // The API returns readings chronologically (measuredAt asc, id asc) — the
-  // same order the evaluation engine uses, so rule-hit indices line up.
-  const readings = chart.readings
-
-  const data = readings.map((reading, index) => ({
-    index,
-    date: reading.measuredAt,
-    value: reading.value,
-    signalValue: signalIndices.has(index) ? reading.value : null,
-  }))
-
-  const values = data.map((point) => point.value)
-  const rawLo = Math.min(...values, limits ? limits.lcl : Infinity)
-  const rawHi = Math.max(...values, limits ? limits.ucl : -Infinity)
-  const pad = (rawHi - rawLo || Math.abs(rawHi) || 1) * 0.15
-  const domain: [number, number] = [rawLo - pad, rawHi + pad]
-
-  return (
-    <Panel className="p-4 sm:p-5">
-      <PanelHeader
-        title="Carta de controle"
-        description={
-          limits
-            ? `LC ${limits.centerline} · LSC ${limits.ucl} · LIC ${limits.lcl} (±3σ)`
-            : 'Limites de controle serão calculados quando houver leituras suficientes.'
-        }
-      />
-      <div className="mt-4">
-        {data.length === 0 ? (
-          <div className="flex h-[250px] items-center justify-center text-muted-foreground">
-            Nenhuma leitura registrada ainda
-          </div>
-        ) : (
-          <ChartContainer config={chartConfig} className="h-[300px] w-full">
-            <LineChart
-              data={data}
-              margin={{ left: 0, right: 16, top: 10, bottom: 0 }}
+          {evaluation ? (
+            <RecordSection
+              title="Regras de controle"
+              description="Sinais detectados pelo motor de avaliação sobre a série de leituras."
             >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                className="stroke-muted"
-              />
-              <XAxis
-                dataKey="date"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                minTickGap={32}
-                tickFormatter={(value) => formatInstant(value, 'day-month')}
-                className="text-xs text-muted-foreground"
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                width={64}
-                domain={domain}
-                tickFormatter={(value) =>
-                  formatNumber(Number(value), { maxDecimals: 4 })
-                }
-                className="text-xs text-muted-foreground"
-              />
-              <ChartTooltip
-                cursor={false}
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(value) =>
-                      formatInstant(value, 'date-time')
-                    }
-                    indicator="dot"
-                  />
-                }
-              />
-              {limits && (
-                <ReferenceArea
-                  y1={limits.centerline - 2 * limits.sigma}
-                  y2={limits.centerline + 2 * limits.sigma}
-                  fill="hsl(217.2 91.2% 59.8%)"
-                  fillOpacity={0.06}
-                />
+              {evaluation.ruleHits.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  Nenhuma regra violada na última avaliação.
+                </p>
+              ) : (
+                <ul className="-mx-4 flex flex-col divide-y border-t sm:-mx-5">
+                  {evaluation.ruleHits.map((hit) => (
+                    <li
+                      key={`${hit.rule}-${hit.pointIndices.join('-')}`}
+                      className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm">{hit.description}</p>
+                        <p className="mt-0.5 text-muted-foreground text-xs tabular-nums">
+                          {spcRuleLabel(hit.rule)} · leituras{' '}
+                          {hit.pointIndices.map((i) => i + 1).join(', ')}
+                        </p>
+                      </div>
+                      <StatusBadge tone={SPC_STATUS.tone(hit.severity)}>
+                        {SPC_STATUS.label(hit.severity)}
+                      </StatusBadge>
+                    </li>
+                  ))}
+                </ul>
               )}
-              {limits && (
-                <ReferenceLine
-                  y={limits.centerline}
-                  stroke="hsl(142.1 76.2% 36.3%)"
-                  strokeWidth={1.5}
-                  label={{
-                    value: 'LC',
-                    position: 'right',
-                    fontSize: 11,
-                  }}
-                />
+              <p className="break-all font-mono text-muted-foreground text-xs">
+                Motor {evaluation.engineVersion} · fingerprint{' '}
+                {evaluation.fingerprint}
+                {evaluation.evaluatedAt
+                  ? ` · avaliado em ${formatInstant(evaluation.evaluatedAt, 'date-time')}`
+                  : ''}
+              </p>
+            </RecordSection>
+          ) : null}
+
+          <ReadingsSection chart={chart} chartId={id} />
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Padrão">
+                <Link
+                  to="/dashboard/standards/$id"
+                  params={{ id: String(chart.standardId) }}
+                  className="hover:underline"
+                >
+                  {chart.standardName ?? `Padrão #${chart.standardId}`}
+                </Link>
+              </DetailsItem>
+              <DetailsItem label="Parâmetro">{chart.parameter}</DetailsItem>
+              <DetailsItem label="Tipo de carta">
+                {SPC_CHART_TYPE_LABELS[chart.chartType]}
+              </DetailsItem>
+              <DetailsItem label="Janela base">
+                {chart.params?.baselineWindow != null ? (
+                  <span className="tabular-nums">
+                    {chart.params.baselineWindow} leituras
+                  </span>
+                ) : null}
+              </DetailsItem>
+              {chart.chartType === 'xbar_r' ? (
+                <DetailsItem label="Subgrupo">
+                  {chart.params?.subgroupSize != null ? (
+                    <span className="tabular-nums">
+                      {chart.params.subgroupSize} leituras
+                    </span>
+                  ) : null}
+                </DetailsItem>
+              ) : null}
+              <DetailsItem label="Status">
+                <SpcStatusBadge status={chart.status} />
+              </DetailsItem>
+              {chart.capaId ? (
+                <DetailsItem label="CAPA">
+                  <Link
+                    to="/dashboard/capa/$id"
+                    params={{ id: String(chart.capaId) }}
+                    className="hover:underline"
+                  >
+                    CAPA #{chart.capaId}
+                  </Link>
+                </DetailsItem>
+              ) : null}
+              {chart.ncId ? (
+                <DetailsItem label="NC">
+                  <Link
+                    to="/dashboard/nc/$id"
+                    params={{ id: String(chart.ncId) }}
+                    className="hover:underline"
+                  >
+                    NC #{chart.ncId}
+                  </Link>
+                </DetailsItem>
+              ) : null}
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Limites de controle">
+            <DetailsList>
+              {limits ? (
+                <>
+                  <DetailsItem label="LSC (limite superior)" mono>
+                    {formatNumber(limits.ucl, { maxDecimals: 6 })}
+                  </DetailsItem>
+                  <DetailsItem label="LC (linha central)" mono>
+                    {formatNumber(limits.centerline, { maxDecimals: 6 })}
+                  </DetailsItem>
+                  <DetailsItem label="LIC (limite inferior)" mono>
+                    {formatNumber(limits.lcl, { maxDecimals: 6 })}
+                  </DetailsItem>
+                  <DetailsItem label="σ (desvio-padrão)" mono>
+                    {formatNumber(limits.sigma, { maxDecimals: 6 })}
+                  </DetailsItem>
+                </>
+              ) : (
+                <DetailsItem label="Limites">{null}</DetailsItem>
               )}
-              {limits && (
-                <ReferenceLine
-                  y={limits.ucl}
-                  stroke="hsl(0 84.2% 60.2%)"
-                  strokeDasharray="6 4"
-                  label={{
-                    value: 'LSC',
-                    position: 'right',
-                    fontSize: 11,
-                  }}
-                />
-              )}
-              {limits && (
-                <ReferenceLine
-                  y={limits.lcl}
-                  stroke="hsl(0 84.2% 60.2%)"
-                  strokeDasharray="6 4"
-                  label={{
-                    value: 'LIC',
-                    position: 'right',
-                    fontSize: 11,
-                  }}
-                />
-              )}
-              <Line
-                type="linear"
-                dataKey="value"
-                stroke="var(--color-value)"
-                strokeWidth={2}
-                dot={{ r: 3 }}
-                activeDot={{ r: 4 }}
-                isAnimationActive={false}
-              />
-              <Line
-                type="linear"
-                dataKey="signalValue"
-                stroke="transparent"
-                strokeWidth={0}
-                dot={{
-                  r: 5,
-                  fill: 'var(--color-signalValue)',
-                  strokeWidth: 0,
-                }}
-                activeDot={false}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ChartContainer>
-        )}
+            </DetailsList>
+          </DetailsSection>
+        </aside>
       </div>
-    </Panel>
+
+      <ConfirmActionDialog
+        open={dialog === 'escalate'}
+        onOpenChange={(open) => {
+          if (!open) escalateMutation.reset()
+          setDialog(open ? 'escalate' : null)
+        }}
+        title="Escalar a carta para CAPA?"
+        description="Abre uma ação corretiva vinculada a esta carta para tratar o sinal detectado. O vínculo é permanente: a carta passa a apontar para a CAPA."
+        confirmLabel="Abrir CAPA"
+        pending={escalateMutation.isPending}
+        error={escalateMutation.error?.message}
+        onConfirm={handleEscalate}
+      />
+
+      <ConfigDialog
+        open={dialog === 'config'}
+        onOpenChange={(open) => setDialog(open ? 'config' : null)}
+        chart={chart}
+        chartId={id}
+      />
+    </PageContainer>
   )
 }
 
-function ReadingsPanel({
+function DetailSkeleton() {
+  return (
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-8 w-72" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-96 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    </PageContainer>
+  )
+}
+
+/** The newest reading first, each with its position in the evaluated series. */
+function newestFirst(chart: SpcChartDetail) {
+  return chart.readings
+    .map((reading, index) => ({ reading, index }))
+    .sort((a, b) => b.index - a.index)
+}
+
+function ReadingsSection({
   chart,
   chartId,
 }: {
@@ -507,184 +504,309 @@ function ReadingsPanel({
     uncertainty: '',
     measuredAt: localDatetimeInputValue(new Date()),
   }))
+  const [removing, setRemoving] = useState<
+    SpcChartDetail['readings'][number] | null
+  >(null)
+  const [showAll, setShowAll] = useState(false)
+  // What the last submit refused, per input (a toast would be gone unread).
+  const [errors, setErrors] = useState<
+    Partial<Record<SpcReadingFormField, string>>
+  >({})
+
+  const setField = (patch: Partial<SpcReadingFormData>) => {
+    setErrors({})
+    setForm((current) => ({ ...current, ...patch }))
+  }
 
   const createMutation = useCreateSpcReading(chartId)
   const removeMutation = useRemoveSpcReading(chartId)
+  const signals = signalSeverityByIndex(chart)
+  const allRows = newestFirst(chart)
+  const rows = showAll ? allRows : allRows.slice(0, VISIBLE_READINGS)
 
-  // API order is chronological; the table shows the newest reading first.
-  const readings = newestFirst(chart.readings)
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
     const parsed = parseReadingForm(chart.standardId, chart.parameter, form)
     if (!parsed.success) {
-      toast.error(parsed.message)
+      const next: Partial<Record<SpcReadingFormField, string>> = {}
+      for (const { field, message } of parsed.fieldErrors) {
+        next[field] ??= message
+      }
+      // Whatever the schema refused without naming an input still has to show.
+      if (Object.keys(next).length === 0) next.value = parsed.message
+      setErrors(next)
+      const first = READING_FIELDS.find((field) => next[field])
+      if (first) document.getElementById(readingInputId(first))?.focus()
       return
     }
-
     createMutation.mutate(parsed.data, {
       onSuccess: () => {
         toast.success('Leitura registrada')
+        setErrors({})
         setForm({
           value: '',
           uncertainty: '',
           measuredAt: localDatetimeInputValue(new Date()),
         })
       },
-      onError: (error) => {
-        toast.error(error.message)
-      },
+      onError: (mutationError) => toast.error(mutationError.message),
     })
   }
 
-  const handleRemove = (readingId: number) => {
-    removeMutation.mutate(readingId, {
+  const handleRemove = () => {
+    if (!removing) return
+    removeMutation.mutate(removing.id, {
       onSuccess: () => {
         toast.success('Leitura removida')
+        setRemoving(null)
       },
-      onError: (error) => {
-        toast.error(error.message)
-      },
+      // A failure shows inside the dialog (`error`), not as a toast.
     })
   }
 
   return (
-    <Panel className="p-4 sm:p-5">
-      <PanelHeader
-        title="Leituras do padrão de verificação"
-        description="Cada leitura reavalia automaticamente os limites e regras da carta."
-      />
-
-      <form
-        onSubmit={handleSubmit}
-        className="mt-4 grid grid-cols-1 items-end gap-3 md:grid-cols-4"
-      >
-        <div className="space-y-1.5">
-          <Label>Valor medido</Label>
-          <Input
-            inputMode="decimal"
-            value={form.value}
-            onChange={(e) =>
-              setForm((current) => ({ ...current, value: e.target.value }))
-            }
-            placeholder="Ex: 100.003"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label>Incerteza (opcional)</Label>
-          <Input
-            inputMode="decimal"
-            value={form.uncertainty}
-            onChange={(e) =>
-              setForm((current) => ({
-                ...current,
-                uncertainty: e.target.value,
-              }))
-            }
-            placeholder="Ex: 0.002"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label>Medido em</Label>
-          <Input
-            type="datetime-local"
-            value={form.measuredAt}
-            onChange={(e) =>
-              setForm((current) => ({
-                ...current,
-                measuredAt: e.target.value,
-              }))
-            }
-          />
-        </div>
-        <Button
-          type="submit"
-          className={ACTION_BUTTON_CLASS}
-          disabled={createMutation.isPending}
+    <RecordSection
+      title="Leituras do padrão de verificação"
+      description="Cada leitura registrada reavalia os limites e as regras da carta."
+    >
+      {/* A container: beside the rail at 1024px the section is ~330px wide. */}
+      <div className="@container">
+        <form
+          onSubmit={handleSubmit}
+          className="grid items-end gap-3 @md:grid-cols-2 @3xl:grid-cols-[1fr_1fr_1.3fr_auto]"
+          noValidate
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-          {createMutation.isPending ? 'Registrando...' : 'Registrar leitura'}
-        </Button>
-      </form>
-
-      <div className="mt-5">
-        {readings.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
-            Nenhuma leitura registrada para este parâmetro.
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-            <table className="w-full min-w-[36rem] text-sm">
-              <thead>
-                <tr className="border-b border-border/70 bg-muted/40">
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                    Medido em
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Valor
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Incerteza
-                  </th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                    Origem
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Ações
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {readings.map((reading) => (
-                  <tr
-                    key={reading.id}
-                    className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-                  >
-                    <td className="px-3 py-2.5 font-mono tabular-nums">
-                      {formatInstant(reading.measuredAt, 'date-time')}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {reading.value}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {reading.uncertainty ?? '-'}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {reading.sourceJobId
-                        ? `Calibração #${reading.sourceJobId}`
-                        : 'Manual'}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleRemove(reading.id)}
-                        disabled={removeMutation.isPending}
-                        aria-label={`Remover leitura ${reading.id}`}
-                      >
-                        <HugeiconsIcon icon={Delete02Icon} className="size-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+          <Field label="Valor medido" error={errors.value}>
+            <Input
+              id={readingInputId('value')}
+              inputMode="decimal"
+              className="font-mono tabular-nums"
+              value={form.value}
+              onChange={(event) => {
+                if (isPartialPtBrMeasurementInput(event.target.value))
+                  setField({ value: event.target.value })
+              }}
+              placeholder="Ex.: 100,003"
+            />
+          </Field>
+          <Field label="Incerteza (opcional)" error={errors.uncertainty}>
+            <Input
+              id={readingInputId('uncertainty')}
+              inputMode="decimal"
+              className="font-mono tabular-nums"
+              value={form.uncertainty}
+              onChange={(event) => {
+                if (isPartialPtBrMeasurementInput(event.target.value))
+                  setField({ uncertainty: event.target.value })
+              }}
+              placeholder="Ex.: 0,002"
+            />
+          </Field>
+          <Field label="Medido em" error={errors.measuredAt}>
+            <Input
+              id={readingInputId('measuredAt')}
+              type="datetime-local"
+              value={form.measuredAt}
+              onChange={(event) => setField({ measuredAt: event.target.value })}
+            />
+          </Field>
+          <Button
+            type="submit"
+            loading={createMutation.isPending}
+            className="max-sm:col-span-full"
+          >
+            <HugeiconsIcon icon={PlusSignIcon} />
+            Registrar leitura
+          </Button>
+        </form>
       </div>
-    </Panel>
+
+      {allRows.length === 0 ? (
+        <p className="text-muted-foreground text-sm">
+          Nenhuma leitura registrada para este parâmetro.
+        </p>
+      ) : (
+        <div className="-mx-1">
+          <div className="hidden md:block">
+            <Table
+              variant="card"
+              scrollLabel="Leituras do padrão de verificação"
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Medido em</TableHead>
+                  <TableHead className="text-end">Valor</TableHead>
+                  <TableHead className="text-end">Incerteza</TableHead>
+                  <TableHead>Origem</TableHead>
+                  <TableHead>Avaliação</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map(({ reading, index }) => {
+                  const signal = signals.get(index)
+                  return (
+                    <TableRow key={reading.id}>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatInstant(reading.measuredAt, 'date-time')}
+                      </TableCell>
+                      <TableCell className="text-end font-mono tabular-nums">
+                        {formatNumber(reading.value, { maxDecimals: 6 })}
+                      </TableCell>
+                      <TableCell className="text-end font-mono tabular-nums">
+                        {formatNumber(reading.uncertainty, { maxDecimals: 6 })}
+                      </TableCell>
+                      <TableCell>
+                        {reading.sourceJobId ? (
+                          <Link
+                            to="/dashboard/jobs/$id"
+                            params={{ id: String(reading.sourceJobId) }}
+                            className="hover:underline"
+                          >
+                            Calibração #{reading.sourceJobId}
+                          </Link>
+                        ) : (
+                          'Manual'
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {signal ? (
+                          <StatusBadge tone={SPC_STATUS.tone(signal)}>
+                            {SPC_STATUS.label(signal)}
+                          </StatusBadge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => setRemoving(reading)}
+                          aria-label={`Remover a leitura de ${formatInstant(reading.measuredAt, 'date-time')}`}
+                        >
+                          <HugeiconsIcon icon={Delete02Icon} />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
+          {/* A phone cannot scroll the evaluation and the delete button into
+              view beside five columns: one card per reading, the verdict in
+              its first line. */}
+          <ul
+            aria-label="Leituras do padrão de verificação"
+            className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5 md:hidden"
+          >
+            {rows.map(({ reading, index }) => {
+              const signal = signals.get(index)
+              return (
+                <li
+                  key={reading.id}
+                  className="flex items-start gap-3 px-3.5 py-3"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium text-sm tabular-nums">
+                        {formatInstant(reading.measuredAt, 'date-time')}
+                      </span>
+                      {signal ? (
+                        <StatusBadge tone={SPC_STATUS.tone(signal)}>
+                          {SPC_STATUS.label(signal)}
+                        </StatusBadge>
+                      ) : null}
+                    </div>
+                    <span className="font-mono text-sm tabular-nums">
+                      {formatNumber(reading.value, { maxDecimals: 6 })}
+                      {reading.uncertainty == null
+                        ? ''
+                        : ` ± ${formatNumber(reading.uncertainty, { maxDecimals: 6 })}`}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      {reading.sourceJobId ? (
+                        <Link
+                          to="/dashboard/jobs/$id"
+                          params={{ id: String(reading.sourceJobId) }}
+                          className="underline-offset-2 hover:underline"
+                        >
+                          Calibração #{reading.sourceJobId}
+                        </Link>
+                      ) : (
+                        'Manual'
+                      )}
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setRemoving(reading)}
+                    aria-label={`Remover a leitura de ${formatInstant(reading.measuredAt, 'date-time')}`}
+                  >
+                    <HugeiconsIcon icon={Delete02Icon} />
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+          {allRows.length > VISIBLE_READINGS ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="mt-1 w-full text-muted-foreground"
+              onClick={() => setShowAll((current) => !current)}
+            >
+              {showAll
+                ? 'Mostrar só as mais recentes'
+                : `Mostrar todas as ${allRows.length} leituras`}
+            </Button>
+          ) : null}
+        </div>
+      )}
+
+      <ConfirmActionDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            removeMutation.reset()
+            setRemoving(null)
+          }
+        }}
+        title={
+          removing
+            ? `Remover a leitura de ${formatInstant(removing.measuredAt, 'date-time')}?`
+            : 'Remover leitura?'
+        }
+        description="A carta é reavaliada sem esta leitura: limites, regras e o status podem mudar. A leitura removida não pode ser recuperada."
+        confirmLabel="Remover leitura"
+        destructive
+        pending={removeMutation.isPending}
+        error={removeMutation.error?.message}
+        onConfirm={handleRemove}
+      />
+    </RecordSection>
   )
 }
 
-function ChartConfigPanel({
+function ConfigDialog({
+  open,
+  onOpenChange,
   chart,
   chartId,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   chart: SpcChartDetail
   chartId: string
 }) {
-  const [form, setForm] = useState<ChartConfigFormData>(() => ({
+  const initial: ChartConfigFormData = {
     chartType: chart.chartType,
     baselineWindow:
       chart.params?.baselineWindow != null
@@ -694,104 +816,117 @@ function ChartConfigPanel({
       chart.params?.subgroupSize != null
         ? String(chart.params.subgroupSize)
         : '',
-  }))
-
+  }
+  const [form, setForm] = useState<ChartConfigFormData>(initial)
+  const [refused, setRefused] = useState<
+    Partial<Record<ChartConfigFormField, string>>
+  >({})
+  // The form starts from the chart as it is when the dialog OPENS (not keyed on
+  // the chart: a refetch while the dialog is open must not remount it and drop
+  // what is being typed).
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) {
+      setForm(initial)
+      setRefused({})
+    }
+  }
   const updateMutation = useUpdateSpcChart(chartId)
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const edit = (patch: Partial<ChartConfigFormData>) => {
+    setRefused({})
+    setForm((current) => ({ ...current, ...patch }))
+  }
+
+  const submit = () => {
     const parsed = parseChartConfigForm(form)
     if (!parsed.success) {
-      toast.error(parsed.message)
+      // On the field, inside the dialog, where the user is looking.
+      const next: Partial<Record<ChartConfigFormField, string>> = {}
+      for (const { field, message } of parsed.fieldErrors) {
+        next[field] ??= message
+      }
+      setRefused(next)
+      const first = (['baselineWindow', 'subgroupSize'] as const).find(
+        (field) => next[field],
+      )
+      if (first) document.getElementById(`spc-config-${first}`)?.focus()
       return
     }
-
     updateMutation.mutate(parsed.data, {
       onSuccess: () => {
         toast.success('Configuração da carta atualizada')
+        onOpenChange(false)
       },
-      onError: (error) => {
-        toast.error(error.message)
-      },
+      // A failure shows inside the dialog (`error`), not as a second toast.
     })
   }
 
   return (
-    <Panel className="p-4 sm:p-5">
-      <PanelHeader
-        title="Configuração da carta"
-        description="Alterar o tipo ou a janela base dispara um recálculo dos limites."
-      />
-      <form
-        onSubmit={handleSubmit}
-        className="mt-4 grid grid-cols-1 items-end gap-3 md:grid-cols-4"
-      >
-        <div className="space-y-1.5">
-          <Label>Tipo de carta</Label>
-          <Select
-            value={form.chartType}
-            onValueChange={(v) => {
-              const chartType = parseSpcChartType(v)
-              if (chartType) {
-                setForm((current) => ({ ...current, chartType }))
-              }
-            }}
-          >
-            <SelectTrigger>
-              <span
-                className="flex flex-1 text-left line-clamp-1"
-                data-slot="select-value"
-              >
-                {SPC_CHART_TYPE_LABELS[form.chartType]}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="i_mr">I-MR (individuais)</SelectItem>
-              <SelectItem value="xbar_r">X̄-R (subgrupos)</SelectItem>
-              <SelectItem value="cusum">CUSUM</SelectItem>
-              <SelectItem value="ewma">EWMA</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label>Janela base</Label>
-          <Input
-            inputMode="numeric"
-            value={form.baselineWindow}
-            onChange={(e) =>
-              setForm((current) => ({
-                ...current,
-                baselineWindow: e.target.value,
-              }))
-            }
-            placeholder="Ex: 20"
-          />
-        </div>
-        {form.chartType === 'xbar_r' && (
-          <div className="space-y-1.5">
-            <Label>Tamanho do subgrupo</Label>
-            <Input
-              inputMode="numeric"
-              value={form.subgroupSize}
-              onChange={(e) =>
-                setForm((current) => ({
-                  ...current,
-                  subgroupSize: e.target.value,
-                }))
-              }
-              placeholder="Ex: 4"
-            />
-          </div>
-        )}
-        <Button
-          type="submit"
-          variant="secondary"
-          className={ACTION_BUTTON_CLASS}
-          disabled={updateMutation.isPending}
+    <RecordActionDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) updateMutation.reset()
+        onOpenChange(next)
+      }}
+      title="Configurar carta"
+      description="Alterar o tipo ou a janela base recalcula os limites de controle e pode mudar o status da carta."
+      submitLabel="Salvar configuração"
+      pending={updateMutation.isPending}
+      error={updateMutation.error?.message}
+      onSubmit={submit}
+    >
+      <Field label="Tipo de carta">
+        <Select
+          value={form.chartType}
+          onValueChange={(value) => {
+            const chartType = parseSpcChartType(value)
+            if (chartType) edit({ chartType })
+          }}
         >
-          {updateMutation.isPending ? 'Salvando...' : 'Salvar configuração'}
-        </Button>
-      </form>
-    </Panel>
+          <SelectTrigger>
+            <SelectValue>{SPC_CHART_TYPE_LABELS[form.chartType]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {CHART_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {SPC_CHART_TYPE_LABELS[type]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field
+        label="Janela base"
+        description="Quantas leituras iniciais definem os limites (4 a 200)."
+        error={refused.baselineWindow}
+      >
+        <Input
+          id="spc-config-baselineWindow"
+          inputMode="numeric"
+          className="tabular-nums"
+          value={form.baselineWindow}
+          onChange={(event) => edit({ baselineWindow: event.target.value })}
+          placeholder="Ex.: 20"
+        />
+      </Field>
+      {form.chartType === 'xbar_r' ? (
+        <Field
+          label="Tamanho do subgrupo"
+          description="Leituras por sessão (2 a 10)."
+          error={refused.subgroupSize}
+        >
+          <Input
+            id="spc-config-subgroupSize"
+            inputMode="numeric"
+            className="tabular-nums"
+            value={form.subgroupSize}
+            onChange={(event) => edit({ subgroupSize: event.target.value })}
+            placeholder="Ex.: 4"
+          />
+        </Field>
+      ) : null}
+    </RecordActionDialog>
   )
 }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { ColumnDef } from "@tanstack/react-table";
 
@@ -54,6 +55,29 @@ describe("DataTable row interactions", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("ignores clicks from content a cell portals elsewhere (menus, dialogs)", () => {
+    const onRowClick = vi.fn();
+    render(
+      <DataTable
+        columns={[
+          {
+            id: "menu",
+            header: "Ações",
+            // A menu popup or dialog renders outside the row's DOM, but React
+            // still bubbles its events through the row.
+            cell: () => createPortal(<div>Remover padrão</div>, document.body),
+          },
+        ]}
+        data={[{ id: 1, name: "NC-001" }]}
+        onRowClick={onRowClick}
+      />,
+    );
+
+    fireEvent.click(screen.getByText("Remover padrão"));
 
     expect(onRowClick).not.toHaveBeenCalled();
   });

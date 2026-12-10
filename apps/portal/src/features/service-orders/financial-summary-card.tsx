@@ -1,10 +1,6 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@calibra-facil/ui/card";
+import { Button } from "@calibra-facil/ui/button";
+import { DetailsSection } from "@calibra-facil/ui/details-list";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { dateOnlyDaysBetween } from "@calibra-facil/shared/calendar-date";
 import {
   formatCalendarDate,
@@ -13,6 +9,7 @@ import {
 } from "@calibra-facil/shared/format";
 import type { PortalFinancialSummary } from "@calibra-facil/contracts/portal-client";
 import { cn } from "@calibra-facil/ui/utils";
+import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 function financialSummaryLabel(state: PortalFinancialSummary["state"]) {
   switch (state) {
@@ -45,7 +42,7 @@ function financialSummaryDescription(summary: PortalFinancialSummary) {
     const days = summary.dueDate
       ? Math.max(0, -dateOnlyDaysBetween(new Date(), new Date(summary.dueDate)))
       : 0;
-    return `Vencido há ${days} dias · ${formatMoneyBRL(
+    return `Vencido há ${days} ${days === 1 ? "dia" : "dias"} · ${formatMoneyBRL(
       summary.openAmountCents,
     )} em aberto`;
   }
@@ -58,75 +55,93 @@ function financialSummaryDescription(summary: PortalFinancialSummary) {
   return null;
 }
 
+function financialSummaryTone(summary: PortalFinancialSummary): SignalTone {
+  switch (summary.state) {
+    case "PAID":
+      return "ok";
+    case "OVERDUE":
+      return summary.overdueAmountCents > 0 ? "critical" : "warning";
+    case "INVOICE_AVAILABLE":
+      return "info";
+    default:
+      return "neutral";
+  }
+}
+
+const CARD_CLASS = "rounded-xl border bg-card shadow-xs/5";
+
+/**
+ * The rail's "Financeiro" block, in the same surface as the other rail
+ * sections. It decides before it shows: while the summary loads, and when the
+ * laboratory shares none (`visible: false`, or no state), it renders nothing,
+ * so no loading card appears only to vanish and shift the rail. A failed load
+ * says so and offers a retry.
+ */
 export function FinancialSummaryCard({
   summary,
-  isLoading,
   isError,
+  onRetry,
+  retrying = false,
 }: {
   summary?: PortalFinancialSummary;
-  isLoading?: boolean;
   isError?: boolean;
+  onRetry?: () => void;
+  retrying?: boolean;
 }) {
-  if (summary && !summary.visible) return null;
+  if (summary && (!summary.visible || !summary.state)) return null;
 
-  if (isLoading) {
+  if (!summary) {
+    if (!isError) return null;
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Financeiro</CardTitle>
-          <CardDescription>Carregando informações</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="h-4 w-32 rounded bg-muted" />
-          <div className="h-3 w-44 rounded bg-muted" />
-        </CardContent>
-      </Card>
+      <DetailsSection title="Financeiro">
+        <div
+          role="alert"
+          className={cn(CARD_CLASS, "flex flex-col items-start gap-2 p-3.5")}
+        >
+          <p className="text-sm text-muted-foreground">
+            Informações indisponíveis.
+          </p>
+          {onRetry ? (
+            <Button
+              variant="outline"
+              size="sm"
+              loading={retrying}
+              onClick={onRetry}
+            >
+              Tentar novamente
+            </Button>
+          ) : null}
+        </div>
+      </DetailsSection>
     );
   }
-
-  if (isError || !summary) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Financeiro</CardTitle>
-          <CardDescription>Informações indisponíveis</CardDescription>
-        </CardHeader>
-      </Card>
-    );
-  }
-
-  if (!summary.state) return null;
 
   const description = financialSummaryDescription(summary);
   const label = financialSummaryLabel(summary.state);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Financeiro</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-1">
+    <DetailsSection title="Financeiro">
+      <div className={cn(CARD_CLASS, "flex flex-col divide-y")}>
+        <div className="flex flex-col gap-1 px-3.5 py-3">
           <h3
             className={cn(
               "text-sm font-semibold",
-              summary.state === "PAID" && "text-emerald-600",
-              summary.state === "OVERDUE" &&
-                summary.overdueAmountCents > 0 &&
-                "text-destructive",
+              STATUS_TONE[financialSummaryTone(summary)].text,
             )}
           >
             {label}
           </h3>
-          {description && (
-            <p className="text-xs text-muted-foreground">{description}</p>
-          )}
+          {description ? (
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {description}
+            </p>
+          ) : null}
         </div>
 
-        {summary.documents.length > 0 && (
-          <div className="space-y-2">
+        {summary.documents.length > 0 ? (
+          <div className="flex flex-col gap-2 px-3.5 py-3">
             <h3 className="text-sm font-semibold">Documentos disponíveis</h3>
-            <div className="space-y-1">
+            <ul className="flex flex-col gap-1">
               {summary.documents.map((document) => {
                 const availableAt = formatInstant(
                   document.availableAt,
@@ -142,47 +157,55 @@ export function FinancialSummaryCard({
                 const content = (
                   <>
                     <span>{document.label}</span>
-                    {availableAt && (
+                    {availableAt ? (
                       <span className="text-muted-foreground">
                         {availableAt}
                       </span>
-                    )}
+                    ) : null}
                   </>
                 );
 
-                return document.href ? (
-                  <a
-                    key={documentKey}
-                    href={document.href}
-                    download
-                    aria-label={
-                      availableAt
-                        ? `${document.label} ${availableAt}`
-                        : document.label
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm hover:bg-muted"
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <div
-                    key={documentKey}
-                    className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"
-                  >
-                    {content}
-                  </div>
+                return (
+                  <li key={documentKey}>
+                    {document.href ? (
+                      <a
+                        href={document.href}
+                        download
+                        aria-label={
+                          availableAt
+                            ? `${document.label} ${availableAt}`
+                            : document.label
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm outline-none hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      // No customer-safe link: the document exists but only the
+                      // laboratory hands it over, and the row says so.
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-sm">
+                        <span>{document.label}</span>
+                        <span className="text-muted-foreground">
+                          disponível no laboratório
+                          {availableAt ? ` · ${availableAt}` : ""}
+                        </span>
+                      </div>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
-        )}
+        ) : null}
 
-        {(summary.freshness === "stale" || summary.freshness === "unknown") && (
-          <p className="text-xs text-muted-foreground">Atualização pendente</p>
-        )}
-      </CardContent>
-    </Card>
+        {summary.freshness === "stale" || summary.freshness === "unknown" ? (
+          <p className="px-3.5 py-2.5 text-xs text-muted-foreground">
+            Atualização pendente
+          </p>
+        ) : null}
+      </div>
+    </DetailsSection>
   );
 }

@@ -1,4 +1,9 @@
-import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useQueries,
+  useQuery,
+  type QueryClient,
+} from '@tanstack/react-query'
 
 import { calibraApi } from '@/utils/api'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
@@ -207,4 +212,69 @@ export function usePublishedMethodsData() {
 
 export function useServiceAssetTypesData() {
   return useQuery(serviceAssetTypesQueryOptions())
+}
+
+/**
+ * Row counts for the status filter tabs ("Todos 42 · Ativos 38 · Inativos 4"):
+ * one `limit=1` request per status, reading only `pagination.total`. They
+ * follow the search, so a tab never promises rows the list will not show.
+ */
+export function useServicesStatusCounts({
+  activeOrganizationId,
+  enabled,
+  search,
+  listStatus,
+  listTotal,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  search: string
+  /** The status the list itself is filtered by ('' = all). */
+  listStatus: ServicesListStatus | ''
+  /**
+   * The list's own total for `search` + `listStatus`, once the list has really
+   * answered (not a placeholder). That tab reads it instead of firing a second
+   * request for the same number.
+   */
+  listTotal: number | undefined
+}) {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const statuses: ReadonlyArray<ServicesListStatus | ''> = [
+    '',
+    ...SERVICES_LIST_STATUSES,
+  ]
+  const results = useQueries({
+    queries: statuses.map((statusFilter) => ({
+      queryKey: serviceKeys.statusCount(organizationId, search, statusFilter),
+      queryFn: async () => {
+        const result = await calibraApi.services.list({
+          query: {
+            page: 1,
+            limit: 1,
+            query: search || undefined,
+            isActive:
+              statusFilter === 'active'
+                ? true
+                : statusFilter === 'inactive'
+                  ? false
+                  : undefined,
+          },
+        })
+        return result.pagination.total
+      },
+      enabled:
+        Boolean(activeOrganizationId) && enabled && statusFilter !== listStatus,
+      staleTime: 30_000,
+      placeholderData: (previous: number | undefined) => previous,
+    })),
+  })
+  const countOf = (index: number) =>
+    statuses[index] === listStatus && listTotal !== undefined
+      ? listTotal
+      : results[index]?.data
+  return {
+    all: countOf(0),
+    active: countOf(1),
+    inactive: countOf(2),
+  }
 }

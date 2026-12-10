@@ -6,17 +6,24 @@ import {
   isCalibrationPhaseMode,
   type AssetSpecificationFieldLike,
 } from '@calibra-facil/shared'
+import { validateCalibrationLocationForSubmit } from '@calibra-facil/schemas'
 import type {
   MethodInputField,
   ValidationResult,
 } from '@/features/methods/runtime/types'
 import {
+  canSubmitExecution,
   evaluateExecutionFormulaResults,
   DEFAULT_PHASE_MODE,
   formatLabAddress,
+  isAwaitingInputResult,
+  phaseBlockKey,
   type CalibrationLocationSnapshot,
   type CalibrationLocationType,
+  type CalibrationPhaseBlock,
   type CalibrationPhaseMode,
+  type CalibrationPhaseSnapshot,
+  type EffectiveLimits,
   type JobData,
 } from '@/features/jobs/execution'
 import { type ExecutionFormValues } from '@/features/jobs/execution-draft'
@@ -117,11 +124,22 @@ export function buildInitialCalibrationLocation(
   }
 }
 
+/**
+ * The required readings and how many hold a value. A reading in a phase
+ * marked "not performed" is not required (the submit gate skips it too).
+ */
 export function summarizeRequiredFields(
   manualFields: MethodInputField[],
   formData: Record<string, unknown>,
+  calibrationPhases?: CalibrationPhaseSnapshot,
 ) {
-  const requiredFields = manualFields.filter((field) => field.required)
+  const requiredFields = manualFields.filter((field) => {
+    if (!field.required) return false
+    const blockKey = calibrationPhases ? phaseBlockKey(field) : null
+    return !(
+      blockKey && calibrationPhases?.blocks[blockKey]?.mode === 'not_performed'
+    )
+  })
   const completedRequiredFields = requiredFields.filter((field) => {
     const value = formData[field.key]
     return value !== undefined && value !== ''
@@ -143,6 +161,88 @@ export function summarizeRequiredFields(
   }
 }
 
+/**
+ * Whether "Enviar para revisão" can run, and the ONE thing to say next to it
+ * when it cannot. The single source for the save bar: its counter counts the
+ * same items (the calibration date, the location and every required reading),
+ * and it turns green only when `canSubmit` is true, so the bar never reads
+ * "complete" next to a blocker.
+ */
+export function executionSubmitGate({
+  manualFields,
+  formData,
+  calibrationPhases,
+  missingAssetSpecFields,
+  calibrationLocation,
+  missingNotPerformedPhaseReasons,
+  performedAt,
+  performedAtField,
+}: {
+  manualFields: MethodInputField[]
+  formData: Record<string, unknown>
+  calibrationPhases: CalibrationPhaseSnapshot
+  missingAssetSpecFields: MethodInputField[]
+  calibrationLocation: CalibrationLocationSnapshot
+  missingNotPerformedPhaseReasons: CalibrationPhaseBlock[]
+  /** The date input's value ('' when empty). */
+  performedAt: string
+  /** Which date field the parsed date rejects (`parseExecutionPerformedAt`). */
+  performedAtField: 'performedAt' | 'backdateReason' | null
+}): {
+  canSubmit: boolean
+  blockedReason: string | null
+  /** The checklist the save bar counts: date + location + required readings. */
+  done: number
+  total: number
+} {
+  const meetsExecutionRequirements = canSubmitExecution({
+    manualFields,
+    formData,
+    calibrationPhases,
+    missingAssetSpecFields,
+    calibrationLocation,
+    missingNotPerformedPhaseReasons,
+  })
+  const dateDone = performedAt !== '' && performedAtField === null
+  const locationDone =
+    validateCalibrationLocationForSubmit(calibrationLocation) === null
+  const readings = summarizeRequiredFields(
+    manualFields,
+    formData,
+    calibrationPhases,
+  )
+  const missingReadings =
+    readings.requiredFields.length - readings.completedRequiredFields.length
+
+  const blockedReason = !performedAt
+    ? 'informe a data da calibração.'
+    : performedAtField === 'performedAt'
+      ? 'corrija a data da calibração.'
+      : performedAtField === 'backdateReason'
+        ? 'explique o registro retroativo.'
+        : missingAssetSpecFields.length > 0
+          ? 'complete as especificações do instrumento.'
+          : !locationDone
+            ? 'informe o local da calibração.'
+            : missingNotPerformedPhaseReasons.length > 0
+              ? 'justifique as fases não executadas.'
+              : missingReadings > 0
+                ? `preencha ${missingReadings === 1 ? 'a leitura obrigatória que falta' : `as ${missingReadings} leituras obrigatórias que faltam`}.`
+                : !meetsExecutionRequirements
+                  ? 'preencha as leituras obrigatórias.'
+                  : null
+
+  return {
+    canSubmit: meetsExecutionRequirements && dateDone,
+    blockedReason,
+    done:
+      Number(dateDone) +
+      Number(locationDone) +
+      readings.completedRequiredFields.length,
+    total: 2 + readings.requiredFields.length,
+  }
+}
+
 export function countExecutionIssues({
   formulaResults,
   validationResults,
@@ -154,8 +254,9 @@ export function countExecutionIssues({
   envWarningCount: number
   missingNotPerformedPhaseReasonCount: number
 }) {
+  // A formula still waiting for readings is an empty worksheet, not an issue.
   const formulaIssueCount = Object.values(formulaResults).filter(
-    (result) => result.error,
+    (result) => result.error && !isAwaitingInputResult(result),
   ).length
   const acceptanceIssueCount = validationResults.filter(
     (result) =>
@@ -169,17 +270,72 @@ export function countExecutionIssues({
   )
 }
 
+type EnvironmentQuantity = 'temperature' | 'humidity' | 'pressure'
+
+const ENVIRONMENT_QUANTITIES: readonly EnvironmentQuantity[] = [
+  'temperature',
+  'humidity',
+  'pressure',
+]
+
+/**
+ * The quantities the method/lab set a limit for: approval checks each one
+ * against it, so the bench must record all of them. Empty when no limit is
+ * configured.
+ */
+export function limitedEnvironmentQuantities(
+  envLimits: EffectiveLimits | null | undefined,
+): EnvironmentQuantity[] {
+  const limited: EnvironmentQuantity[] = []
+  if (envLimits?.temperatureMin != null || envLimits?.temperatureMax != null) {
+    limited.push('temperature')
+  }
+  if (envLimits?.humidityMin != null || envLimits?.humidityMax != null) {
+    limited.push('humidity')
+  }
+  if (envLimits?.pressureMin != null || envLimits?.pressureMax != null) {
+    limited.push('pressure')
+  }
+  return limited
+}
+
+/**
+ * Whether step 4 shows as done (display only: submission does not depend on
+ * it). With limits, every limited quantity is recorded and none is out of its
+ * limit: one measurement out of three is not "conditions recorded". Without
+ * limits nothing says which conditions the lab tracks, so any recorded
+ * quantity counts (a lab that records only temperature is done).
+ */
+export function isEnvironmentStepComplete({
+  environment,
+  envLimits,
+  envWarningCount,
+}: {
+  environment: ExecutionFormValues['environment']
+  envLimits: EffectiveLimits | null | undefined
+  envWarningCount: number
+}): boolean {
+  if (envWarningCount > 0) return false
+  const limited = limitedEnvironmentQuantities(envLimits)
+  return limited.length > 0
+    ? limited.every((quantity) => environment[quantity] != null)
+    : ENVIRONMENT_QUANTITIES.some((quantity) => environment[quantity] != null)
+}
+
 export function getEnvironmentStatus(
   envWarningCount: number,
   environment: ExecutionFormValues['environment'],
+  envLimits?: EffectiveLimits | null,
 ) {
-  return envWarningCount > 0
-    ? 'Fora do limite'
-    : environment.temperature != null ||
-        environment.humidity != null ||
-        environment.pressure != null
-      ? 'Registrado'
-      : 'Pendente'
+  if (envWarningCount > 0) return 'Fora do limite'
+  if (isEnvironmentStepComplete({ environment, envLimits, envWarningCount })) {
+    return 'Registrado'
+  }
+  return ENVIRONMENT_QUANTITIES.some(
+    (quantity) => environment[quantity] != null,
+  )
+    ? 'Incompleto'
+    : 'Pendente'
 }
 
 export function buildAssetSpecSummaryItems({

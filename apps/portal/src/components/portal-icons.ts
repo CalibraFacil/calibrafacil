@@ -1,18 +1,20 @@
 import {
   Add01Icon,
-  Alert02Icon,
   Analytics01Icon,
-  Calendar03Icon,
-  File01Icon,
   Home01Icon,
-  Notebook01Icon,
   Notification01Icon,
   PaintBoardIcon,
-  ToolsIcon,
   UserIcon,
-  Wrench01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import {
+  CalibrationCertificateIcon,
+  CalibrationIntervalIcon,
+  CalibrationRequestIcon,
+  MeasuringInstrumentIcon,
+  OutOfToleranceIcon,
+  ServiceOrderIcon,
+} from "@calibra-facil/ui/metrology-icons";
 
 import type { PortalIconId } from "@/lib/route-registry";
 
@@ -20,14 +22,18 @@ import type { PortalIconId } from "@/lib/route-registry";
 export const PORTAL_ICONS = {
   add: Add01Icon,
   appearance: PaintBoardIcon,
-  assets: Wrench01Icon,
-  calendar: Calendar03Icon,
-  certificates: File01Icon,
+  assets: MeasuringInstrumentIcon,
+  // The calendar lists the due dates, so it carries the interval glyph.
+  calendar: CalibrationIntervalIcon,
+  certificates: CalibrationCertificateIcon,
   home: Home01Icon,
   notifications: Notification01Icon,
-  outOfTolerance: Alert02Icon,
+  // Names the page, not a state: a warning sign that never clears would cry
+  // wolf. The alarm belongs to the notices and to a nav badge once the
+  // overview counts them.
+  outOfTolerance: OutOfToleranceIcon,
   profile: UserIcon,
   reliability: Analytics01Icon,
-  requests: Notebook01Icon,
-  serviceOrders: ToolsIcon,
+  requests: CalibrationRequestIcon,
+  serviceOrders: ServiceOrderIcon,
 } as const satisfies Record<PortalIconId, IconSvgElement>;

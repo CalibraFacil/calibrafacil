@@ -20,15 +20,15 @@ export function MetricTile({
   value: ReactNode
 }) {
   return (
-    <div className="rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60 transition-colors hover:bg-muted/60">
+    <div className="rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60">
       <p className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <p
         className={cn(
           'mt-1.5 text-sm font-semibold tabular-nums text-foreground',
-          tone === 'positive' && 'text-emerald-600 dark:text-emerald-400',
-          tone === 'warning' && 'text-amber-600 dark:text-amber-400',
+          tone === 'positive' && 'text-success-foreground',
+          tone === 'warning' && 'text-warning-foreground',
         )}
       >
         {value}
@@ -90,7 +90,7 @@ export function ChecklistRow({
         className={cn(
           'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full',
           done
-            ? 'text-emerald-500'
+            ? 'text-success'
             : 'border border-dashed border-muted-foreground/40 text-transparent',
         )}
       >
@@ -118,12 +118,12 @@ export function LiveDot({ active }: { active: boolean }) {
   return (
     <span className="relative flex size-2">
       {active ? (
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none" />
       ) : null}
       <span
         className={cn(
           'relative inline-flex size-2 rounded-full',
-          active ? 'bg-emerald-500' : 'bg-muted-foreground/50',
+          active ? 'bg-success' : 'bg-muted-foreground/50',
         )}
       />
     </span>

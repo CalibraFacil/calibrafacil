@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ColumnDef } from '@tanstack/react-table'
 
 import { FinanceDataTable } from './finance-data-table'
@@ -63,5 +63,111 @@ describe('FinanceDataTable', () => {
       />,
     )
     expect(screen.getByText('Nada aqui.')).toBeTruthy()
+  })
+
+  describe('status tabs', () => {
+    type ExportRow = { id: string; name: string; exportStatus: string }
+    const exportColumns: ColumnDef<ExportRow, unknown>[] = [
+      { accessorKey: 'name', id: 'name', header: 'Nome' },
+      {
+        accessorKey: 'exportStatus',
+        id: 'exportStatus',
+        header: 'Envio',
+        filterFn: 'arrIncludesSome',
+      },
+    ]
+    const exportData: ExportRow[] = [
+      { id: '1', name: 'Alpha', exportStatus: 'NOT_EXPORTED' },
+      { id: '2', name: 'Beta', exportStatus: 'EXPORTED' },
+      { id: '3', name: 'Gama', exportStatus: 'NOT_EXPORTED' },
+    ]
+    const primaryFilter = {
+      columnId: 'exportStatus',
+      options: [
+        { value: 'NOT_EXPORTED', label: 'Não exportado' },
+        { value: 'EXPORTED', label: 'Exportado' },
+      ],
+    }
+
+    it('shows a count per status and filters by exact status', () => {
+      render(
+        <FinanceDataTable
+          columns={exportColumns}
+          data={exportData}
+          getRowId={(row) => row.id}
+          primaryFilter={primaryFilter}
+        />,
+      )
+      const all = screen.getByRole('button', { name: /Todos/ })
+      expect(all.textContent).toContain('3')
+      expect(
+        screen.getByRole('button', { name: /Não exportado/ }).textContent,
+      ).toContain('2')
+
+      // 'NOT_EXPORTED' contains 'EXPORTED': the filter must not match it.
+      fireEvent.click(screen.getByRole('button', { name: /^Exportado/ }))
+      expect(screen.getByText('Beta')).toBeTruthy()
+      expect(screen.queryByText('Alpha')).toBeNull()
+      expect(screen.queryByText('Gama')).toBeNull()
+    })
+
+    it('offers to clear the filters when they match nothing', () => {
+      render(
+        <FinanceDataTable
+          columns={exportColumns}
+          data={exportData}
+          getRowId={(row) => row.id}
+          primaryFilter={primaryFilter}
+          search="zzz"
+        />,
+      )
+      expect(screen.getByText('Nenhum resultado')).toBeTruthy()
+      expect(
+        screen.getByRole('button', { name: 'Limpar filtros' }),
+      ).toBeTruthy()
+    })
+
+    it('reports the selection to the bulk actions', () => {
+      render(
+        <FinanceDataTable
+          columns={exportColumns}
+          data={exportData}
+          getRowId={(row) => row.id}
+          enableRowSelection
+          bulkActions={(selected) => (
+            <span>{`ids:${selected.map((r) => r.id)}`}</span>
+          )}
+        />,
+      )
+      fireEvent.click(
+        screen.getAllByRole('checkbox', { name: 'Selecionar linha' })[0],
+      )
+      expect(screen.getByText('1 selecionado')).toBeTruthy()
+      expect(screen.getByText('ids:1')).toBeTruthy()
+    })
+  })
+
+  it('opens a row from its own cells but not from controls inside it', () => {
+    const opened: string[] = []
+    const withAction: ColumnDef<Row, unknown>[] = [
+      ...columns,
+      {
+        id: 'action',
+        header: 'Ação',
+        cell: () => <button type="button">Registrar</button>,
+      },
+    ]
+    render(
+      <FinanceDataTable
+        columns={withAction}
+        data={data}
+        getRowId={(row) => row.id}
+        onRowClick={(row) => opened.push(row.id)}
+      />,
+    )
+    fireEvent.click(screen.getAllByRole('button', { name: 'Registrar' })[0])
+    expect(opened).toEqual([])
+    fireEvent.click(screen.getByText('Alpha'))
+    expect(opened).toEqual(['1'])
   })
 })

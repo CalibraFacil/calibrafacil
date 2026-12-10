@@ -10,14 +10,14 @@ import { cn } from '@calibra-facil/ui/utils'
 import { Button } from '@calibra-facil/ui/button'
 import { Spinner } from '@calibra-facil/ui/spinner'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuGroupLabel,
+  MenuSeparator,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
 import { Progress } from '@calibra-facil/ui/progress'
 import {
   formatIntegrationDateTime,
@@ -66,7 +66,7 @@ export function IntegrationTargetList({
   targets: readonly SyncTarget[]
 }) {
   return (
-    <div className={cn('grid gap-3 sm:grid-cols-2', className)}>
+    <div className={cn('grid gap-3 @lg:grid-cols-2', className)}>
       {targets.map((target) => {
         const summary = getIntegrationTargetSummary(integration, target)
         const meta = integrationTargetMeta[target]
@@ -96,8 +96,8 @@ export function IntegrationTargetList({
                   {meta.description}
                 </p>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger
+              <Menu>
+                <MenuTrigger
                   render={
                     <Button
                       variant="outline"
@@ -110,7 +110,7 @@ export function IntegrationTargetList({
                   {scheduleStatusProblem ? (
                     <HugeiconsIcon
                       icon={Alert02Icon}
-                      className="size-3.5 text-destructive"
+                      className="size-3.5 text-destructive-foreground"
                     />
                   ) : null}
                   {activeScheduleLabel(
@@ -118,17 +118,17 @@ export function IntegrationTargetList({
                     summary.schedule.frequency,
                   )}
                   <HugeiconsIcon icon={ArrowDown01Icon} className="size-3.5" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel>Agendamento</DropdownMenuLabel>
+                </MenuTrigger>
+                <MenuPopup align="end" className="w-44">
+                  <MenuGroup>
+                    <MenuGroupLabel>Agendamento</MenuGroupLabel>
                     {scheduleChoices.map((choice) => {
                       const active =
                         choice.mode === summary.schedule.mode &&
                         (choice.mode !== 'scheduled' ||
                           choice.frequency === summary.schedule.frequency)
                       return (
-                        <DropdownMenuItem
+                        <MenuItem
                           key={choice.label}
                           onClick={() =>
                             schedule.mutate({
@@ -147,17 +147,17 @@ export function IntegrationTargetList({
                               atual
                             </span>
                           ) : null}
-                        </DropdownMenuItem>
+                        </MenuItem>
                       )
                     })}
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
+                  </MenuGroup>
+                  <MenuSeparator />
                   <div className="px-2 py-1.5 text-xs text-muted-foreground">
                     Status:{' '}
                     {integrationScheduleStatusLabel(summary.schedule.status)}
                   </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </MenuPopup>
+              </Menu>
             </div>
 
             <div className="mt-3 space-y-1.5">
@@ -167,7 +167,7 @@ export function IntegrationTargetList({
                   {summary.coverage.linkedCount}/{summary.coverage.localCount}
                 </span>
               </div>
-              <Progress value={percentage} className="h-1.5" />
+              <Progress value={percentage} />
             </div>
 
             <p className="mt-2.5 text-xs text-muted-foreground">
@@ -175,7 +175,7 @@ export function IntegrationTargetList({
                 ? `Último sucesso · ${formatIntegrationDateTime(summary.lastSuccessfulRunAt)}`
                 : 'Ainda não sincronizado'}
               {summary.consecutiveFailures > 0
-                ? ` · ${summary.consecutiveFailures} falha(s) seguidas`
+                ? ` · ${summary.consecutiveFailures} ${summary.consecutiveFailures === 1 ? 'falha seguida' : 'falhas seguidas'}`
                 : ''}
             </p>
 
@@ -187,8 +187,8 @@ export function IntegrationTargetList({
                     className={cn(
                       'flex items-start gap-1.5 text-xs text-pretty',
                       warning.severity === 'error'
-                        ? 'text-destructive'
-                        : 'text-amber-600 dark:text-amber-400',
+                        ? 'text-destructive-foreground'
+                        : 'text-warning-foreground',
                     )}
                   >
                     <HugeiconsIcon

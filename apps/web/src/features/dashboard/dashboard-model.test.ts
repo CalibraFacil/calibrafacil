@@ -8,6 +8,7 @@ import {
   buildTrendSeries,
   daysUntil,
   defaultQueueView,
+  dueTodayCount,
   formatDueDate,
   formatShortDate,
   formatStandardDue,
@@ -62,16 +63,29 @@ describe('buildPipeline', () => {
 })
 
 describe('buildHealthSignals', () => {
-  it('renders a healthy lab as six ok/neutral tiles instead of hiding them', () => {
+  it('renders a healthy lab as five ok tiles instead of hiding them', () => {
     const signals = buildHealthSignals(emptyStats)
-    expect(signals).toHaveLength(6)
+    expect(signals).toHaveLength(5)
     expect(signals.map((signal) => signal.tone)).toEqual([
       'ok',
       'ok',
       'ok',
       'ok',
       'ok',
-      'neutral',
+    ])
+  })
+
+  it('leaves the request intake out: requests are not quality signals', () => {
+    const signals = buildHealthSignals({
+      ...emptyStats,
+      pendingCalibrationRequests: 4,
+    })
+    expect(signals.map((signal) => signal.key)).toEqual([
+      'nc',
+      'capa',
+      'standards',
+      'competences',
+      'validity',
     ])
   })
 
@@ -100,8 +114,29 @@ describe('buildHealthSignals', () => {
       key: 'validity',
       value: 3,
       tone: 'critical',
-      hint: '2 cartas com sinal',
+      hint: '2 cartas com sinal · plano de proficiência atrasado',
     })
+  })
+})
+
+describe('dueTodayCount', () => {
+  it('does not count overdue jobs again: the API dueToday includes them', () => {
+    // 1 overdue + 2 due today: the API reports dueToday = 3.
+    expect(dueTodayCount({ ...emptyStats, dueToday: 3, overdueJobs: 1 })).toBe(
+      2,
+    )
+  })
+
+  it('is the API count when nothing is overdue', () => {
+    expect(dueTodayCount({ ...emptyStats, dueToday: 2, overdueJobs: 0 })).toBe(
+      2,
+    )
+  })
+
+  it('never goes negative when the aggregates disagree', () => {
+    expect(dueTodayCount({ ...emptyStats, dueToday: 0, overdueJobs: 2 })).toBe(
+      0,
+    )
   })
 })
 

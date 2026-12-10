@@ -2,7 +2,7 @@ import type { JobExecutionWarning } from '@calibra-facil/contracts'
 import { useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { calibraApi } from '@/utils/api'
 import { apiRouteParam } from '@/lib/route-identifiers'
 import {
@@ -158,7 +158,7 @@ export function useExecutionSubmission({
       allowLeave()
       if (scope) clearExecutionDraft(scope)
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
-      toast.success('Job enviado para revisão!')
+      toast.success('Calibração enviada para revisão')
       if (shouldReturnToSyncConflicts(conflictReturn)) {
         navigate({ to: '/dashboard/sync/conflicts' })
         return

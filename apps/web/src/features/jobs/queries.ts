@@ -9,6 +9,7 @@ import {
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import { optionFromUrl, pageFromUrl } from '@/lib/url-search'
 import {
+  JOBS_LIST_DUE_FILTERS,
   JOBS_LIST_STATUSES,
   type JobTechniciansData,
   type JobsListData,
@@ -33,6 +34,8 @@ async function fetchJobsList(input: JobsListQueryInput): Promise<JobsListData> {
       limit: JOBS_LIST_LIMIT,
       query: input.search || undefined,
       status: input.statusFilter || undefined,
+      overdue: input.due === 'overdue' ? true : undefined,
+      dueSoon: input.due === 'soon' ? true : undefined,
     },
   })
 }
@@ -171,13 +174,18 @@ function statusFromUrl(url?: URL): JobsListStatus | '' {
   return optionFromUrl(JOBS_LIST_STATUSES, url?.searchParams.get('status'))
 }
 
-export function jobsListQueryInputFromUrl(organizationId: string, url?: URL) {
+export function jobsListQueryInputFromUrl(
+  organizationId: string,
+  url?: URL,
+): JobsListQueryInput {
+  const due = optionFromUrl(JOBS_LIST_DUE_FILTERS, url?.searchParams.get('due'))
   return {
     organizationId,
     page: pageFromUrl(url),
     search: url?.searchParams.get('query') ?? '',
     statusFilter: statusFromUrl(url),
-  } satisfies JobsListQueryInput
+    ...(due ? { due } : {}),
+  }
 }
 
 async function getJobsIndexEssentialQueries(url?: URL) {

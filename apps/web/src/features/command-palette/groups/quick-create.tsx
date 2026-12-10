@@ -1,11 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Add01Icon,
-  AlertDiamondIcon,
-  Package01Icon,
-  ThermometerIcon,
-} from '@hugeicons/core-free-icons'
+  CalibrationIcon,
+  EnvironmentalConditionsIcon,
+  MeasuringInstrumentIcon,
+  NonconformityIcon,
+  ServiceOrderIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
 import { useCommandPalette } from '../command-context'
 import { CommandGroup, CommandItem } from '@calibra-facil/ui/command'
@@ -15,15 +17,15 @@ export function QuickCreateGroup() {
   const { setOpen } = useCommandPalette()
 
   return (
-    <CommandGroup heading="Criação Rápida">
+    <CommandGroup heading="Criar">
       <CommandItem
         onSelect={() => {
           setOpen(false)
           navigate({ to: '/dashboard/jobs/new' })
         }}
       >
-        <HugeiconsIcon icon={Add01Icon} className="text-blue-500" />
-        <span>Nova Calibração</span>
+        <HugeiconsIcon icon={CalibrationIcon} />
+        <span>Nova calibração</span>
       </CommandItem>
       <CommandItem
         onSelect={() => {
@@ -31,8 +33,8 @@ export function QuickCreateGroup() {
           navigate({ to: '/dashboard/service-orders/new' })
         }}
       >
-        <HugeiconsIcon icon={Add01Icon} className="text-blue-500" />
-        <span>Nova Ordem de Serviço</span>
+        <HugeiconsIcon icon={ServiceOrderIcon} />
+        <span>Nova ordem de serviço</span>
       </CommandItem>
 
       <CommandItem
@@ -41,8 +43,8 @@ export function QuickCreateGroup() {
           navigate({ to: '/dashboard/settings/environment' })
         }}
       >
-        <HugeiconsIcon icon={ThermometerIcon} className="text-orange-500" />
-        <span>Configurar Condições Ambientais</span>
+        <HugeiconsIcon icon={EnvironmentalConditionsIcon} />
+        <span>Configurar condições ambientais</span>
       </CommandItem>
 
       <CommandItem
@@ -51,8 +53,8 @@ export function QuickCreateGroup() {
           navigate({ to: '/dashboard/assets/new' })
         }}
       >
-        <HugeiconsIcon icon={Package01Icon} className="text-green-500" />
-        <span>Registrar Entrada de Ativo</span>
+        <HugeiconsIcon icon={MeasuringInstrumentIcon} />
+        <span>Registrar entrada de ativo</span>
       </CommandItem>
 
       <CommandItem
@@ -61,8 +63,11 @@ export function QuickCreateGroup() {
           navigate({ to: '/dashboard/nc/new' })
         }}
       >
-        <HugeiconsIcon icon={AlertDiamondIcon} className="text-red-500" />
-        <span>Criar Relatório de Não Conformidade</span>
+        <HugeiconsIcon
+          icon={NonconformityIcon}
+          className={STATUS_TONE.critical.icon}
+        />
+        <span>Registrar não conformidade</span>
       </CommandItem>
     </CommandGroup>
   )

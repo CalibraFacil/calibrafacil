@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowLeft01Icon,
+  AlertCircleIcon,
   Delete02Icon,
   Edit02Icon,
   PlusSignIcon,
-  RulerIcon,
 } from '@hugeicons/core-free-icons'
-import { toast } from 'sonner'
+import { MassStandardSetIcon } from '@calibra-facil/ui/metrology-icons'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { MassCompositionProfileCreateSchema } from '@calibra-facil/schemas'
 import type {
   MassCompositionProfileDto,
@@ -21,18 +21,22 @@ import {
   useDeleteCompositionProfile,
   useUpdateCompositionProfile,
 } from '@/features/standards/queries'
-import { Badge } from '@calibra-facil/ui/badge'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
 import { Label } from '@calibra-facil/ui/label'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@calibra-facil/ui/table'
+import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
 import {
   Dialog,
   DialogContent,
@@ -41,24 +45,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@calibra-facil/ui/dialog'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@calibra-facil/ui/alert-dialog'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 
 /** Trim float artifacts (0.919999999998 → 0.92) without losing real precision. */
 function fmtNum(value: number | null | undefined): string {
@@ -98,110 +85,112 @@ type DialogState =
   | null
 
 export function StandardsCompositionProfilesPage() {
-  const { data, isLoading, error } = useCompositionProfilesCatalog()
+  const { data, isLoading, error, refetch } = useCompositionProfilesCatalog()
   const [dialog, setDialog] = useState<DialogState>(null)
-  const [deleting, setDeleting] = useState<MassCompositionProfileDto | null>(
-    null,
-  )
+  // The open flag is separate from the subject, so the confirmation keeps
+  // naming the profile while it animates out.
+  const [deleting, setDeleting] = useState<{
+    profile: MassCompositionProfileDto
+    open: boolean
+  } | null>(null)
+  const deleteMutation = useDeleteCompositionProfile()
+  const closeDelete = () =>
+    setDeleting((current) => (current ? { ...current, open: false } : null))
 
   const profiles = data?.data ?? []
   const groups = groupByClass(profiles)
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Perfis de composição
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de
-            referência durante a calibração.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            render={<Link to="/dashboard/standards" />}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 size-4" />
-            Padrões
-          </Button>
-          <Button
-            onClick={() => setDialog({ mode: 'new' })}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+    <PageContainer width="wide">
+      <PageHeader
+        back={{
+          label: 'Padrões de referência',
+          render: <Link to="/dashboard/standards" />,
+        }}
+        title="Perfis de composição"
+        description="Pesos padrão por classe (M1, F1, M2…) usados para compor a massa de referência durante a calibração."
+        meta={
+          profiles.length > 0
+            ? [
+                {
+                  icon: MassStandardSetIcon,
+                  label: `${profiles.length} ${
+                    profiles.length === 1 ? 'perfil' : 'perfis'
+                  }`,
+                },
+                {
+                  label: `${groups.length} ${
+                    groups.length === 1 ? 'classe' : 'classes'
+                  }: ${groups.map((group) => group.profileClass).join(', ')}`,
+                },
+              ]
+            : undefined
+        }
+        primaryAction={
+          <Button onClick={() => setDialog({ mode: 'new' })}>
+            <HugeiconsIcon icon={PlusSignIcon} />
             Novo perfil
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {error ? (
-        <Panel className="p-8 text-center">
-          <p className="text-sm text-destructive">
-            Erro ao carregar o catálogo: {error.message}
-          </p>
-        </Panel>
+        <Alert variant="error">
+          <HugeiconsIcon icon={AlertCircleIcon} />
+          <AlertTitle>Não foi possível carregar o catálogo</AlertTitle>
+          <AlertDescription>
+            <p>{error.message}</p>
+            <div>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
       ) : isLoading ? (
         <CatalogSkeleton />
       ) : profiles.length === 0 ? (
-        <Panel className="p-4 sm:p-5">
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <HugeiconsIcon icon={RulerIcon} />
-              </EmptyMedia>
-              <EmptyTitle>Catálogo vazio</EmptyTitle>
-              <EmptyDescription>
-                Nenhum perfil de composição cadastrado. Use “Novo perfil” para
-                adicionar o primeiro.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </Panel>
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            titleAs="h2"
+            icon={MassStandardSetIcon}
+            title="Catálogo vazio"
+            description="Cadastre os pesos de cada classe (M1, F1…) uma vez; as calibrações de massa usam o catálogo para montar a referência."
+            actions={
+              <Button onClick={() => setDialog({ mode: 'new' })}>
+                <HugeiconsIcon icon={PlusSignIcon} />
+                Novo perfil
+              </Button>
+            }
+          />
+        </div>
       ) : (
-        <>
-          <StaggerGroup className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-            <StaggerItem>
-              <SignalTile
-                icon={RulerIcon}
-                label="Perfis cadastrados"
-                value={String(profiles.length)}
-                hint="no catálogo"
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={RulerIcon}
-                label="Classes"
-                value={String(groups.length)}
-                hint={groups.map((g) => g.profileClass).join(' · ')}
-                tone="neutral"
-              />
-            </StaggerItem>
-          </StaggerGroup>
-
-          {groups.map((group) => (
-            <Panel key={group.profileClass} className="p-4 sm:p-5">
-              <PanelHeader
-                title={`Perfis ${group.profileClass}`}
-                description={`${group.rows.length} ${
-                  group.rows.length === 1 ? 'perfil' : 'perfis'
-                } de composição.`}
-              />
-              <div className="mt-4">
-                <ProfileTable
-                  rows={group.rows}
-                  onEdit={(profile) => setDialog({ mode: 'edit', profile })}
-                  onDelete={(profile) => setDeleting(profile)}
-                />
-              </div>
-            </Panel>
-          ))}
-        </>
+        groups.map((group) => (
+          <section
+            key={group.profileClass}
+            aria-labelledby={`profiles-${group.profileClass}`}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-baseline gap-2">
+              <h2
+                id={`profiles-${group.profileClass}`}
+                className="font-semibold text-base"
+              >
+                Classe {group.profileClass}
+              </h2>
+              <span className="text-muted-foreground text-sm tabular-nums">
+                {group.rows.length}{' '}
+                {group.rows.length === 1 ? 'perfil' : 'perfis'}
+              </span>
+            </div>
+            <ProfileTable
+              profileClass={group.profileClass}
+              rows={group.rows}
+              onEdit={(profile) => setDialog({ mode: 'edit', profile })}
+              onDelete={(profile) => setDeleting({ profile, open: true })}
+            />
+          </section>
+        ))
       )}
 
       {dialog ? (
@@ -212,125 +201,133 @@ export function StandardsCompositionProfilesPage() {
         />
       ) : null}
 
-      {deleting ? (
-        <DeleteProfileDialog
-          profile={deleting}
-          onClose={() => setDeleting(null)}
-        />
-      ) : null}
-    </div>
+      <ConfirmActionDialog
+        open={deleting?.open === true}
+        onOpenChange={(open) => {
+          if (!open) closeDelete()
+        }}
+        title={
+          deleting
+            ? `Remover o perfil ${deleting.profile.profileKey}?`
+            : 'Remover perfil?'
+        }
+        description={
+          deleting ? (
+            <>
+              O perfil{' '}
+              <span className="font-mono">{deleting.profile.profileKey}</span>{' '}
+              (classe {deleting.profile.profileClass}) deixa de aparecer no
+              catálogo e nas montagens de composição. Dá para refazer recriando
+              o perfil.
+            </>
+          ) : null
+        }
+        confirmLabel="Remover perfil"
+        destructive
+        pending={deleteMutation.isPending}
+        onConfirm={() => {
+          if (!deleting) return
+          deleteMutation.mutate(deleting.profile.id, {
+            onSuccess: () => {
+              toast.success('Perfil removido')
+              closeDelete()
+            },
+            onError: (mutationError) => toast.error(mutationError.message),
+          })
+        }}
+      />
+    </PageContainer>
   )
 }
 
 function ProfileTable({
+  profileClass,
   rows,
   onEdit,
   onDelete,
 }: {
+  profileClass: string
   rows: MassCompositionProfileDto[]
   onEdit: (profile: MassCompositionProfileDto) => void
   onDelete: (profile: MassCompositionProfileDto) => void
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-      <table className="w-full min-w-[56rem] text-sm">
-        <thead>
-          <tr className="border-b border-border/70 bg-muted/40">
-            <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-              Perfil
-            </th>
-            <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-              Classe
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Valor
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Incerteza (U)
-            </th>
-            <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-              Unidade
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Erro máximo
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Deriva
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Empuxo
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              k
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Qtd.
-            </th>
-            <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-              Ações
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((profile) => (
-            <tr
-              key={profile.id}
-              className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
-            >
-              <td className="px-3 py-2.5 font-mono tabular-nums">
-                {profile.profileKey}
-              </td>
-              <td className="px-3 py-2.5">
-                <Badge variant="secondary">{profile.profileClass}</Badge>
-              </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                {fmtNum(profile.value)}
-              </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                ±{fmtNum(profile.uncertainty)}
-              </td>
-              <td className="px-3 py-2.5">{profile.unit}</td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                {fmtNum(profile.maxError)}
-              </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                {fmtNum(profile.drift)}
-              </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                {fmtNum(profile.buoyancy)}
-              </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                {fmtNum(profile.coverageFactor)}
-              </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                {profile.quantityAvailable ?? '—'}
-              </td>
-              <td className="px-3 py-2.5">
-                <div className="flex items-center justify-end gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Editar ${profile.profileKey}`}
-                    onClick={() => onEdit(profile)}
-                  >
-                    <HugeiconsIcon icon={Edit02Icon} className="size-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remover ${profile.profileKey}`}
-                    className="text-muted-foreground hover:text-destructive"
-                    onClick={() => onDelete(profile)}
-                  >
-                    <HugeiconsIcon icon={Delete02Icon} className="size-4" />
-                  </Button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ValueTable
+      label={`Perfis da classe ${profileClass}`}
+      minWidth="min-w-[52rem]"
+      className="shadow-xs/5"
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Perfil</TableHead>
+          <TableHead className="text-end">Valor</TableHead>
+          <TableHead className="text-end">Incerteza (U)</TableHead>
+          <TableHead>Unidade</TableHead>
+          <TableHead className="text-end">Erro máx.</TableHead>
+          <TableHead className="text-end">Deriva</TableHead>
+          <TableHead className="text-end">Empuxo</TableHead>
+          <TableHead className="text-end">k</TableHead>
+          <TableHead className="text-end">Qtd.</TableHead>
+          <TableHead className="w-24">
+            <span className="sr-only">Ações</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((profile) => (
+          <TableRow key={profile.id}>
+            <TableCell className="font-medium font-mono text-[0.8125rem]">
+              {profile.profileKey}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              {fmtNum(profile.value)}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              ±{fmtNum(profile.uncertainty)}
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              {profile.unit}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              {fmtNum(profile.maxError)}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              {fmtNum(profile.drift)}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              {fmtNum(profile.buoyancy)}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              {fmtNum(profile.coverageFactor)}
+            </TableCell>
+            <TableCell className={NUMERIC_CELL}>
+              {profile.quantityAvailable ?? '—'}
+            </TableCell>
+            <TableCell>
+              <div className="flex items-center justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Editar ${profile.profileKey}`}
+                  onClick={() => onEdit(profile)}
+                >
+                  <HugeiconsIcon icon={Edit02Icon} className="size-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remover ${profile.profileKey}`}
+                  className="text-muted-foreground hover:text-destructive-foreground"
+                  onClick={() => onDelete(profile)}
+                >
+                  <HugeiconsIcon icon={Delete02Icon} className="size-4" />
+                </Button>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </ValueTable>
   )
 }
 
@@ -538,7 +535,7 @@ function ProfileFormDialog({
                 onChange={set('buoyancy')}
               />
             </Field>
-            <Field label="k (fator de cobertura)">
+            <Field label="Fator de abrangência (k)">
               <Input
                 type="number"
                 step="any"
@@ -562,7 +559,9 @@ function ProfileFormDialog({
           </div>
 
           {formError ? (
-            <p className="text-sm text-destructive">{formError}</p>
+            <p role="alert" className="text-destructive-foreground text-sm">
+              {formError}
+            </p>
           ) : null}
 
           <DialogFooter>
@@ -597,70 +596,20 @@ function Field({
     <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground">
         {label}
-        {required ? <span className="text-destructive"> *</span> : null}
+        {required ? (
+          <span className="text-destructive-foreground"> *</span>
+        ) : null}
       </Label>
       {children}
     </div>
   )
 }
 
-function DeleteProfileDialog({
-  profile,
-  onClose,
-}: {
-  profile: MassCompositionProfileDto
-  onClose: () => void
-}) {
-  const deleteMutation = useDeleteCompositionProfile()
-
-  const handleDelete = () => {
-    deleteMutation.mutate(profile.id, {
-      onSuccess: () => {
-        toast.success('Perfil removido')
-        onClose()
-      },
-      onError: (mutationError) => toast.error(mutationError.message),
-    })
-  }
-
-  return (
-    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remover perfil?</AlertDialogTitle>
-          <AlertDialogDescription>
-            O perfil <span className="font-mono">{profile.profileKey}</span> (
-            {profile.profileClass}) deixará de aparecer no catálogo e nas
-            montagens de composição. Esta ação pode ser refeita recriando o
-            perfil.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleteMutation.isPending}>
-            Cancelar
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleDelete}
-            disabled={deleteMutation.isPending}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
-            {deleteMutation.isPending ? 'Removendo…' : 'Remover'}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}
-
 function CatalogSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-        {Array.from({ length: 2 }).map((_item, index) => (
-          <Skeleton key={index} className="h-[88px] rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-80 rounded-2xl" />
+    <div aria-busy="true" className="flex flex-col gap-3">
+      <Skeleton className="h-6 w-32" />
+      <Skeleton className="h-72 rounded-xl" />
     </div>
   )
 }

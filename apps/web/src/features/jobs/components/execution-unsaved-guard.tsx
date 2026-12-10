@@ -150,10 +150,7 @@ function ExecutionLeaveDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Continuar editando</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onLeave}
-            className="bg-destructive text-white hover:bg-destructive/90"
-          >
+          <AlertDialogAction onClick={onLeave} variant="destructive">
             Sair sem salvar
           </AlertDialogAction>
         </AlertDialogFooter>

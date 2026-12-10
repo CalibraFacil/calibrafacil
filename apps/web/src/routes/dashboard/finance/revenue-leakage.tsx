@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { RevenueLeakagePage } from '@/features/finance/revenue-leakage-page'
 import { routeHead } from '@/app/router/route-registry'
@@ -24,5 +24,17 @@ export const Route = createFileRoute('/dashboard/finance/revenue-leakage')({
 
 function RevenueLeakageRoute() {
   const search = Route.useSearch()
-  return <RevenueLeakagePage classFilter={search.class} />
+  const navigate = useNavigate()
+  return (
+    <RevenueLeakagePage
+      classFilter={search.class}
+      onClassFilterChange={(value) =>
+        void navigate({
+          to: '/dashboard/finance/revenue-leakage',
+          search: { class: value },
+          replace: true,
+        })
+      }
+    />
+  )
 }

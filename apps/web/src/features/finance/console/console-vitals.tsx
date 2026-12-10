@@ -1,161 +1,188 @@
 import { Link } from '@tanstack/react-router'
-import {
-  AlertCircleIcon,
-  CheckmarkCircle02Icon,
-  CreditCardIcon,
-  Invoice02Icon,
-  SentIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { formatNumber } from '@calibra-facil/shared/format'
 
 import { formatFinanceMoney } from '@/lib/finance-formatters'
-import { SignalTile, type SignalTone } from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
-import type { FinanceOverviewResponse } from '@/features/finance/types'
-import type { ReceivablesSearch } from '@/features/finance/receivables/receivables-search'
+import type {
+  FinanceOverviewResponse,
+  ReceivablesAttention,
+} from '@/features/finance/types'
 
-const TILE_LINK_CLASS =
-  'group block rounded-xl transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
+function StripSkeleton({ columns }: { columns: 3 | 4 }) {
+  return (
+    <StatStrip columns={columns} aria-busy="true" aria-label="Carregando">
+      {Array.from({ length: columns }).map((_cell, index) => (
+        <div key={index} className="flex flex-col gap-2.5 bg-card p-4">
+          <Skeleton className="h-3.5 w-20" />
+          <Skeleton className="h-7 w-28" />
+          <Skeleton className="h-3.5 w-32" />
+        </div>
+      ))}
+    </StatStrip>
+  )
+}
+
+function plural(count: number, one: string, other: string) {
+  return `${formatNumber(count)} ${count === 1 ? one : other}`
+}
 
 /**
- * Tiles are launchpads: each navigates into the Recebíveis workspace with the
- * matching filter already applied (e.g. "Vencido" → overdue installments), so
- * the operator lands on exactly the queue that resolves the number.
+ * "O que precisa de dinheiro agora": the four numbers that mean money is
+ * stuck, each a launchpad to the filtered list that resolves it.
  */
-function ReceivablesTile({
-  search,
-  children,
+export function ConsoleAttention({
+  overview,
+  attention,
 }: {
-  search: ReceivablesSearch
-  children: React.ReactNode
+  overview?: FinanceOverviewResponse
+  attention: ReceivablesAttention
 }) {
+  if (!overview) return <StripSkeleton columns={4} />
+
+  const overdueCents = overview.totals.overdueCents
+  const { blocked, blockedCents, ready, readyCents, leakage, leakageCents } =
+    attention
+
+  // Every tile leads with money; the count of orders is the hint.
   return (
-    <Link
-      to="/dashboard/finance/receivables"
-      search={search}
-      className={TILE_LINK_CLASS}
-    >
-      {children}
-    </Link>
+    <StatStrip columns={4} aria-label="O que precisa de atenção">
+      <SignalTile
+        label="Vencido"
+        tone={overdueCents > 0 ? 'critical' : 'neutral'}
+        value={formatFinanceMoney(overdueCents)}
+        // One definition: the sum of the installments past their due date, and
+        // the link opens exactly those installments.
+        hint={overdueCents > 0 ? 'em parcelas vencidas' : 'nada em atraso'}
+        render={
+          <Link
+            to="/dashboard/finance/receivables"
+            search={{ tab: 'recebimentos', parcela: 'OVERDUE' }}
+          />
+        }
+      />
+      <SignalTile
+        label="Faturamento bloqueado"
+        tone={blocked !== null && blocked > 0 ? 'critical' : 'neutral'}
+        value={blocked === null ? '—' : formatFinanceMoney(blockedCents)}
+        hint={
+          blocked === null
+            ? 'indisponível agora'
+            : blocked > 0
+              ? `${plural(blocked, 'ordem aguarda', 'ordens aguardam')} correção`
+              : 'nenhuma ordem bloqueada'
+        }
+        render={
+          <Link
+            to="/dashboard/finance/billing-readiness"
+            search={{ status: 'BLOCKED' }}
+          />
+        }
+      />
+      <SignalTile
+        label="Receita parada"
+        tone={leakage !== null && leakage > 0 ? 'warning' : 'neutral'}
+        value={leakage === null ? '—' : formatFinanceMoney(leakageCents)}
+        hint={
+          leakage === null
+            ? 'indisponível agora'
+            : leakage > 0
+              ? `${plural(leakage, 'ordem parada', 'ordens paradas')} numa etapa`
+              : 'nenhum alerta de receita'
+        }
+        render={<Link to="/dashboard/finance/revenue-leakage" />}
+      />
+      <SignalTile
+        label="Pronto para faturar"
+        tone={ready !== null && ready > 0 ? 'info' : 'neutral'}
+        value={ready === null ? '—' : formatFinanceMoney(readyCents)}
+        hint={
+          ready === null
+            ? 'indisponível agora'
+            : ready > 0
+              ? plural(ready, 'ordem a faturar', 'ordens a faturar')
+              : 'nada aguardando fatura'
+        }
+        render={
+          <Link
+            to="/dashboard/finance/billing-readiness"
+            search={{ status: 'READY' }}
+          />
+        }
+      />
+    </StatStrip>
   )
 }
 
-export function ConsoleVitals({ data }: { data?: FinanceOverviewResponse }) {
-  const totals = data?.totals
-  const overdueTone: SignalTone =
-    (totals?.overdueCents ?? 0) > 0 ? 'critical' : 'neutral'
-  const counts = data?.counts
-  const pendingExports = data?.pendingExports ?? 0
-
-  return (
-    <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <ReceivablesTile search={{ tab: 'documentos', status: 'ISSUED' }}>
-          <SignalTile
-            icon={Invoice02Icon}
-            tone="info"
-            label="Emitido"
-            value={formatFinanceMoney(totals?.issuedCents ?? 0)}
-            hint="no ciclo"
-          />
-        </ReceivablesTile>
-        <ReceivablesTile search={{ tab: 'recebimentos', parcela: 'OPEN' }}>
-          <SignalTile
-            icon={CreditCardIcon}
-            tone="neutral"
-            label="Em aberto"
-            value={formatFinanceMoney(totals?.openCents ?? 0)}
-            hint="a receber"
-          />
-        </ReceivablesTile>
-        <ReceivablesTile search={{ tab: 'recebimentos', parcela: 'OVERDUE' }}>
-          <SignalTile
-            icon={AlertCircleIcon}
-            tone={overdueTone}
-            label="Vencido"
-            value={formatFinanceMoney(totals?.overdueCents ?? 0)}
-            hint="em atraso"
-          />
-        </ReceivablesTile>
-        <ReceivablesTile search={{ tab: 'recebimentos', parcela: 'PAID' }}>
-          <SignalTile
-            icon={CheckmarkCircle02Icon}
-            tone="ok"
-            label="Recebido"
-            value={formatFinanceMoney(totals?.receivedCents ?? 0)}
-            hint="baixas"
-          />
-        </ReceivablesTile>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <ReceivablesTile search={{ tab: 'documentos', status: 'DRAFT' }}>
-          <PipelineCount
-            label="Rascunhos"
-            value={counts?.draftDocuments ?? 0}
-          />
-        </ReceivablesTile>
-        <ReceivablesTile search={{ tab: 'documentos', status: 'ISSUED' }}>
-          <PipelineCount
-            label="Emitidos"
-            value={counts?.issuedDocuments ?? 0}
-          />
-        </ReceivablesTile>
-        <ReceivablesTile search={{ tab: 'documentos', status: 'OVERDUE' }}>
-          <PipelineCount
-            label="Vencidos"
-            value={counts?.overdueDocuments ?? 0}
-            tone={(counts?.overdueDocuments ?? 0) > 0 ? 'critical' : 'neutral'}
-          />
-        </ReceivablesTile>
-        <Link to="/dashboard/finance/erp" className={TILE_LINK_CLASS}>
-          <PipelineCount
-            label="Pendentes de exportação"
-            value={pendingExports}
-            tone={pendingExports > 0 ? 'warning' : 'neutral'}
-            icon={SentIcon}
-          />
-        </Link>
-      </div>
-    </div>
-  )
-}
-
-const COUNT_TONE_CLASS: Record<SignalTone, string> = {
-  ok: 'text-emerald-700 dark:text-emerald-400',
-  critical: 'text-destructive',
-  warning: 'text-amber-700 dark:text-amber-400',
-  info: 'text-primary',
-  neutral: 'text-foreground',
-}
-
-function PipelineCount({
-  label,
-  value,
-  tone = 'neutral',
-  icon,
+/** The money position of the cycle: issued, open, received and the export queue. */
+export function ConsolePosition({
+  overview,
 }: {
-  label: string
-  value: number
-  tone?: SignalTone
-  icon?: Parameters<typeof HugeiconsIcon>[0]['icon']
+  overview?: FinanceOverviewResponse
 }) {
+  if (!overview) return <StripSkeleton columns={4} />
+  const { totals, counts, pendingExports } = overview
+  // `issuedCents` sums issued, overdue and paid documents: the count and the
+  // list it opens cover the same three statuses.
+  const emittedDocuments =
+    counts.issuedDocuments + counts.overdueDocuments + counts.paidDocuments
+
   return (
-    <div className="flex items-center justify-between rounded-xl bg-background p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] transition-colors group-hover:bg-muted/40 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-      <div className="flex items-center gap-2">
-        {icon ? (
-          <HugeiconsIcon icon={icon} className="size-4 text-muted-foreground" />
-        ) : null}
-        <span className="text-sm text-muted-foreground">{label}</span>
-      </div>
-      <span
-        className={cn(
-          'font-mono text-lg font-semibold tabular-nums',
-          COUNT_TONE_CLASS[tone],
-        )}
-      >
-        {value}
-      </span>
-    </div>
+    <StatStrip columns={4} aria-label="Posição financeira">
+      <SignalTile
+        label="Emitido"
+        value={formatFinanceMoney(totals.issuedCents)}
+        hint={`${plural(emittedDocuments, 'documento', 'documentos')} · ${plural(counts.draftDocuments, 'rascunho', 'rascunhos')}`}
+        render={
+          <Link
+            to="/dashboard/finance/receivables"
+            search={{ tab: 'documentos', status: 'ISSUED,OVERDUE,PAID' }}
+          />
+        }
+      />
+      <SignalTile
+        label="Em aberto"
+        value={formatFinanceMoney(totals.openCents)}
+        hint="a receber"
+        render={
+          <Link
+            to="/dashboard/finance/receivables"
+            search={{ tab: 'recebimentos', parcela: 'OPEN,OVERDUE' }}
+          />
+        }
+      />
+      <SignalTile
+        label="Recebido"
+        tone={totals.receivedCents > 0 ? 'ok' : 'neutral'}
+        value={formatFinanceMoney(totals.receivedCents)}
+        // The value sums receipts per installment; a document count would miss a
+        // partly paid bill, so the hint names what the value and link cover.
+        hint="Recebimentos registrados"
+        render={
+          <Link
+            to="/dashboard/finance/receivables"
+            search={{ tab: 'recebimentos', parcela: 'PAID' }}
+          />
+        }
+      />
+      <SignalTile
+        label="Envios ao ERP"
+        tone={pendingExports > 0 ? 'warning' : 'neutral'}
+        value={formatNumber(pendingExports)}
+        hint={
+          pendingExports > 0
+            ? pendingExports === 1
+              ? 'documento aguardando envio'
+              : 'documentos aguardando envio'
+            : 'fila de envio vazia'
+        }
+        render={
+          <Link
+            to="/dashboard/finance/erp"
+            search={{ export: 'NOT_EXPORTED' }}
+          />
+        }
+      />
+    </StatStrip>
   )
 }

@@ -19,7 +19,8 @@ export type TimelineItem = {
 
 /**
  * A vertical lifecycle rail for requests, service orders and equipment history.
- * `done` steps get a filled tone dot (a check by default), `current` pulses,
+ * `done` steps get a filled tone dot (a check by default), `current` a ringed
+ * dot (no looping animation: motion is for state changes),
  * `upcoming` is a hollow placeholder.
  */
 export function Timeline({
@@ -53,25 +54,16 @@ export function Timeline({
               )}
             >
               {state === "current" ? (
-                <span className="relative flex size-2">
-                  <span
-                    className={cn(
-                      "absolute inline-flex size-full animate-ping rounded-full opacity-60",
-                      STATUS_TONE[tone].dot,
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "relative inline-flex size-2 rounded-full",
-                      STATUS_TONE[tone].dot,
-                    )}
-                  />
-                </span>
+                <span
+                  className={cn(
+                    "size-2 rounded-full ring-2 ring-current/24",
+                    STATUS_TONE[tone].dot,
+                  )}
+                />
               ) : state === "done" ? (
                 <HugeiconsIcon
                   icon={item.icon ?? Tick02Icon}
                   className="size-3.5"
-                  strokeWidth={2.5}
                 />
               ) : (
                 <span className="bg-muted-foreground/40 size-1.5 rounded-full" />

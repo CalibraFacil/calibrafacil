@@ -11,6 +11,7 @@ import {
   type EndpointClient,
   type EndpointTransport,
 } from "../transport/endpoint-client";
+import { networkSafeFetch } from "../transport/errors";
 import { appendNamedBlob } from "../transport/form-data";
 import { createValidatedReader } from "../transport/response";
 
@@ -44,7 +45,7 @@ export function createStandardsApi(
       appendNamedBlob(formData, "certificate", file, input?.fileName);
 
       const definition = standardEndpoints.uploadCertificateDocument;
-      const response = await (options.fetch ?? fetch)(
+      const response = await networkSafeFetch(options.fetch ?? fetch)(
         new URL(
           `/api/standards/${encodeURIComponent(String(id))}/certificate-document`,
           options.baseUrl,

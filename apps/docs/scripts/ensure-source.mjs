@@ -8,7 +8,11 @@
 // write and fail with "File '.../.source/server.ts' is not a module" (plus the
 // downstream PageData property errors) — which is why it looked flaky.
 //
-// IMPORTANT: this must run *after* `next typegen` (see the check-types script).
+// The build (scripts/build.mjs) runs it *before* `next build` and then keeps
+// the fumadocs plugin from regenerating during the build, which has the same
+// race on the bundler side.
+//
+// IMPORTANT: for check-types this must run *after* `next typegen`.
 // It regenerates `.source` synchronously (execFileSync waits for the child to
 // exit, so the writes are flushed) and confirms the output actually exports
 // `docs` (the symbol `lib/source.ts` imports), retrying a few times before
@@ -24,9 +28,12 @@ const appDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const sourceIndex = join(appDir, ".source", "server.ts");
 const REQUIRED_EXPORT = "export const docs";
 const MAX_ATTEMPTS = 3;
+// The generator's own entry point, run with this Node: no `pnpm` on PATH needed
+// (the project site's Workers Build may only have corepack).
+const generatorBin = join(appDir, "node_modules/fumadocs-mdx/bin.js");
 
 function generate() {
-  execFileSync("pnpm", ["exec", "fumadocs-mdx"], {
+  execFileSync(process.execPath, [generatorBin], {
     cwd: appDir,
     stdio: "inherit",
   });

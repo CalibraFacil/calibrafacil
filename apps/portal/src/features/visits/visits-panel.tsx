@@ -6,7 +6,7 @@ import {
   Location01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 
 import { formatAddress } from "@calibra-facil/shared/address";
 
@@ -310,7 +310,7 @@ function VisitActions({ visit }: { visit: PortalVisit }) {
             })
           }
         >
-          <HugeiconsIcon icon={CheckmarkCircle01Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={CheckmarkCircle01Icon} />
           {confirmPresence.isPending ? "Confirmando…" : "Confirmar presença"}
         </Button>
       )}
@@ -320,7 +320,7 @@ function VisitActions({ visit }: { visit: PortalVisit }) {
         className={ACTION_BUTTON_CLASS}
         onClick={() => setRescheduleOpen(true)}
       >
-        <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} />
+        <HugeiconsIcon icon={Calendar03Icon} />
         Solicitar reagendamento
       </Button>
       <RescheduleDialog
@@ -403,7 +403,7 @@ export function PortalVisitsPanel() {
       <div className="mt-4 space-y-1">
         {isLoading && visits.length === 0 ? (
           <div className="bg-muted/45 text-muted-foreground flex items-center gap-2 rounded-xl p-4 text-sm shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-            <HugeiconsIcon icon={Location01Icon} strokeWidth={2} />
+            <HugeiconsIcon icon={Location01Icon} />
             Carregando visitas…
           </div>
         ) : (

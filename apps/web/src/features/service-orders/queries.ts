@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 
 import type { MaterialsListData } from '@calibra-facil/client-runtime'
 import {
@@ -62,6 +62,64 @@ export function serviceOrdersListQueryOptions(
       serviceOrderKeys.listScope(input.organizationId),
     ),
   })
+}
+
+/** Row total of one status filter (page of one): the counts on the status tabs. */
+export function serviceOrderCountQueryOptions(
+  organizationId: string,
+  search: string,
+  statusFilter: ServiceOrderStatus | '',
+) {
+  return queryOptions({
+    queryKey: serviceOrderKeys.count(organizationId, search, statusFilter),
+    queryFn: async () => {
+      const result = await calibraApi.serviceOrders.list({
+        query: {
+          page: 1,
+          limit: 1,
+          query: search || undefined,
+          status: statusFilter || undefined,
+        },
+      })
+      return result.pagination.total
+    },
+    staleTime: 30_000,
+    // A new search or scope keeps the last number on screen until the fresh
+    // one lands, so the tabs do not blink.
+    placeholderData: keepPreviousDataInScope(
+      serviceOrderKeys.listScope(organizationId),
+    ),
+  })
+}
+
+/**
+ * Totals for the status tabs (`''` = all), following the search so a tab never
+ * promises more rows than it opens. Missing keys are still loading.
+ */
+export function useServiceOrderStatusCounts({
+  activeOrganizationId,
+  enabled,
+  search,
+  statuses,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  search: string
+  statuses: ReadonlyArray<ServiceOrderStatus | ''>
+}) {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const results = useQueries({
+    queries: statuses.map((status) => ({
+      ...serviceOrderCountQueryOptions(organizationId, search, status),
+      enabled: Boolean(activeOrganizationId) && enabled,
+    })),
+  })
+  const counts = new Map<ServiceOrderStatus | '', number>()
+  statuses.forEach((status, index) => {
+    const total = results[index]?.data
+    if (total !== undefined) counts.set(status, total)
+  })
+  return counts
 }
 
 /**

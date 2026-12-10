@@ -1,127 +1,109 @@
-import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useId, useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { toast } from 'sonner'
+import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Alert02Icon,
-  AlertCircleIcon,
-  Analytics01Icon,
-  CheckmarkCircle01Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
 
+import { SPC_STATUS, type SpcStatus } from '@calibra-facil/schemas/machines'
+import { formatInstant } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@calibra-facil/ui/dialog'
-import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListToolbar,
+  ListToolbarEnd,
+} from '@calibra-facil/ui/list-frame'
+import { ControlChartIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@calibra-facil/ui/select'
-import { DataTable } from '@calibra-facil/ui/data-table'
-import { cn } from '@calibra-facil/ui/utils'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
+import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
-import { useDashboardContextState } from '@/contexts/dashboard-context'
+import { IconTile } from '@/shared/icon-tile'
 import {
+  RecordActionDialog,
+  useResetWhenClosed,
+} from '@/shared/record-action-dialog'
+import { RadioOptionList, type RadioOption } from '@/shared/radio-option-list'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+import { spcChartColumns } from '@/features/spc/components/spc-chart-columns'
+import { SpcStatusBadge } from '@/features/spc/components/spc-status-badge'
+import { useSpcSignalCount } from '@/features/spc/use-spc-attention'
+import {
+  parseControlChartForm,
+  type ControlChartFormData,
+  type ControlChartFormField,
+} from '@/features/spc/forms'
+import {
+  SPC_LIST_LIMIT,
   useCreateSpcChart,
   useSpcChartListData,
   useSpcChartStatusSummaryData,
   useSpcStandardOptionsData,
 } from '@/features/spc/queries'
 import {
-  parseControlChartForm,
-  type ControlChartFormData,
-} from '@/features/spc/forms'
-import { type SpcChartType, type SpcStatus } from '@/features/spc/types'
-import { SPC_STATUS } from '@calibra-facil/schemas/machines'
-import { spcChartColumns } from '@/features/spc/components/spc-chart-columns'
+  SPC_CHART_TYPE_LABELS,
+  type SpcChart,
+  type SpcChartType,
+} from '@/features/spc/types'
 
-const CHART_TYPE_OPTIONS: Array<{
-  value: SpcChartType
-  label: string
-  hint: string
-}> = [
+const CHART_TYPE_OPTIONS: ReadonlyArray<RadioOption<SpcChartType>> = [
   {
     value: 'i_mr',
-    label: 'I-MR (individuais)',
+    label: SPC_CHART_TYPE_LABELS.i_mr,
     hint: 'Uma leitura por verificação. A escolha padrão para monitorar um ponto.',
   },
   {
     value: 'xbar_r',
-    label: 'X̄-R (subgrupos)',
+    label: SPC_CHART_TYPE_LABELS.xbar_r,
     hint: 'Médias de subgrupos de 2 a 10 leituras feitas na mesma sessão.',
   },
   {
     value: 'cusum',
-    label: 'CUSUM',
+    label: SPC_CHART_TYPE_LABELS.cusum,
     hint: 'Soma acumulada. Detecta desvios pequenos e persistentes da média.',
   },
   {
     value: 'ewma',
-    label: 'EWMA',
+    label: SPC_CHART_TYPE_LABELS.ewma,
     hint: 'Média móvel ponderada. Sensível a mudanças graduais no processo.',
   },
 ]
 
-const STATUS_TILES: Array<{
-  status: SpcStatus
-  icon: typeof Alert02Icon
-  tone: (count: number) => SignalTone
-}> = [
-  {
-    status: 'in_control',
-    icon: CheckmarkCircle01Icon,
-    tone: () => 'ok',
-  },
-  {
-    status: 'trending',
-    icon: Analytics01Icon,
-    tone: (count) => (count > 0 ? 'warning' : 'neutral'),
-  },
-  {
-    status: 'out_of_control',
-    icon: Alert02Icon,
-    tone: (count) => (count > 0 ? 'critical' : 'neutral'),
-  },
-  {
-    status: 'insufficient_data',
-    icon: AlertCircleIcon,
-    tone: () => 'neutral',
-  },
+// Signals first: what needs a decision leads the tabs.
+const TAB_STATUSES: ReadonlyArray<SpcStatus | ''> = [
+  '',
+  'out_of_control',
+  'trending',
+  'in_control',
+  'insufficient_data',
 ]
 
 function numericStandardId(value: string): number | undefined {
@@ -131,10 +113,14 @@ function numericStandardId(value: string): number | undefined {
 }
 
 export function SpcOverviewPage() {
+  const navigate = useNavigate()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
+  const [urlPage, setPage] = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1),
+  )
   const [statusFilter, setStatusFilter] = useQueryState(
     'status',
     parseAsStringLiteral([...SPC_STATUS.states, '']).withDefault(''),
@@ -153,28 +139,32 @@ export function SpcOverviewPage() {
     Boolean(activeOrganizationId) &&
     !isContextSwitching
 
-  const { data, isLoading, error } = useSpcChartListData({
+  const { data, isPlaceholderData, error, refetch } = useSpcChartListData({
     organizationId,
-    page,
+    page: urlPage,
     standardId,
     statusFilter,
     enabled: canLoad,
   })
-
   const { data: summary } = useSpcChartStatusSummaryData({
     organizationId,
     enabled: canLoad,
   })
+  // Charts signalling, from the dashboard aggregate (every chart, like the
+  // sidebar badge): the summary's first page of 100 may not hold them all.
+  const aggregateSignals = useSpcSignalCount({ enabled: canLoad })
 
-  const statusCount = (status: SpcStatus) =>
-    summary?.data.filter((chart) => chart.status === status).length ?? 0
-
-  const toggleStatusFilter = (status: SpcStatus) => {
-    setStatusFilter(statusFilter === status ? '' : status)
-    setPage(1)
-  }
-
-  const hasFilters = Boolean(statusFilter || standardId)
+  const rows = data?.data ?? []
+  const clamped = useClampedPage({
+    page: urlPage,
+    pageSize: SPC_LIST_LIMIT,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: setPage,
+  })
+  const { page, urlSync } = clamped
+  const isLoading = !canLoad || clamped.isLoading
 
   if (cloudOnlyUnavailable) {
     return (
@@ -182,174 +172,218 @@ export function SpcOverviewPage() {
     )
   }
 
-  if (isContextSwitching) {
-    return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          Carregando o contexto da organização ativa.
-        </p>
-      </Panel>
-    )
+  // The API has no status summary: the first page of every chart (100) stands
+  // in. Per-status counts are shown only while that page holds them all.
+  const population = summary?.data ?? []
+  const populationComplete =
+    summary !== undefined && summary.pagination.total <= population.length
+  const countOf = (status: SpcStatus) =>
+    population.filter((chart) => chart.status === status).length
+  const signalCount =
+    aggregateSignals ?? countOf('trending') + countOf('out_of_control')
+  const totalCount = summary?.pagination.total ?? 0
+
+  const tabCount = (status: SpcStatus | ''): number | undefined => {
+    if (!summary || standardId !== undefined) return undefined
+    if (status === '') return totalCount
+    return populationComplete ? countOf(status) : undefined
   }
+
+  const filtered = Boolean(statusFilter) || standardId !== undefined
+  const clearFilters = () => {
+    void setStatusFilter('')
+    void setStandardIdParam('')
+    void setPage(1)
+  }
+
+  // The signal count is the whole laboratory's; the per-status split below it
+  // needs the full population, so it only shows while the first page holds it.
+  const signalMeta: PageMetaItem | undefined =
+    summary && (populationComplete || aggregateSignals !== undefined)
+      ? signalCount > 0
+        ? {
+            label: `${signalCount} ${signalCount === 1 ? 'carta com sinal' : 'cartas com sinal'}`,
+            tone:
+              populationComplete && countOf('out_of_control') > 0
+                ? 'critical'
+                : 'warning',
+          }
+        : { label: 'Nenhuma carta com sinal', tone: undefined }
+      : undefined
+  const meta: PageMetaItem[] | undefined = summary
+    ? [
+        ...(signalMeta ? [signalMeta] : []),
+        ...(populationComplete
+          ? [{ label: `${countOf('in_control')} em controle` }]
+          : []),
+        { label: `${totalCount} no total` },
+      ]
+    : undefined
+
+  const header = (
+    <PageHeader
+      title="Cartas de controle (CEP)"
+      media={<IconTile icon={ControlChartIcon} />}
+      description={
+        meta
+          ? undefined
+          : 'Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado (ISO/IEC 17025, 7.7.1).'
+      }
+      meta={meta}
+      primaryAction={
+        <Button onClick={() => setCreateOpen(true)}>Nova carta</Button>
+      }
+    />
+  )
 
   if (error) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar cartas de controle: {error.message}
-        </p>
-      </Panel>
+      <PageContainer>
+        {header}
+        <Alert variant="error">
+          <AlertTitle>
+            Não foi possível carregar as cartas de controle
+          </AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
+  const openChart = (chart: SpcChart) =>
+    navigate({ to: '/dashboard/spc/$id', params: { id: String(chart.id) } })
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Cartas de controle
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Acompanhe as leituras de verificação dos padrões de referência e
-            receba sinais quando algo sair do esperado.
-          </p>
-        </div>
-        <Button
-          onClick={() => setCreateOpen(true)}
-          className={ACTION_BUTTON_CLASS}
-        >
-          <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-          Nova carta
-        </Button>
-      </div>
-
-      {summary && (
-        <StaggerGroup className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {STATUS_TILES.map((tile) => {
-            const count = statusCount(tile.status)
-            const active = statusFilter === tile.status
-            return (
-              <StaggerItem key={tile.status}>
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleStatusFilter(tile.status)}
-                  title={
-                    active
-                      ? 'Remover filtro'
-                      : `Filtrar por "${SPC_STATUS.label(tile.status)}"`
-                  }
-                  className={cn(
-                    'block w-full rounded-xl text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    active &&
-                      'ring-2 ring-primary/60 ring-offset-2 ring-offset-background',
-                  )}
-                >
-                  <SignalTile
-                    icon={tile.icon}
-                    label={SPC_STATUS.label(tile.status)}
-                    value={count}
-                    tone={tile.tone(count)}
-                  />
-                </button>
-              </StaggerItem>
-            )
-          })}
-        </StaggerGroup>
-      )}
-
-      <Panel className="p-4 sm:p-5">
-        <div>
-          {/* Filters */}
-          <div className="mb-6 flex flex-wrap items-center gap-4">
-            <Select
-              value={statusFilter}
-              onValueChange={(v) => {
-                setStatusFilter(SPC_STATUS.parse(v) ?? '')
-                setPage(1)
-              }}
-            >
-              <SelectTrigger aria-label="Filtrar por status" className="w-52">
-                <span>
-                  {statusFilter
-                    ? SPC_STATUS.label(statusFilter)
-                    : 'Todos os status'}
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Todos os status</SelectItem>
-                {SPC_STATUS.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {standardId !== undefined && (
+    <PageContainer>
+      {header}
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListFilterTabs
+            value={statusFilter}
+            onValueChange={(value) => {
+              void setStatusFilter(value)
+              void setPage(1)
+            }}
+            items={TAB_STATUSES.map((status) => ({
+              value: status,
+              label: status ? SPC_STATUS.label(status) : 'Todas',
+              count: tabCount(status),
+            }))}
+          />
+          {standardId !== undefined ? (
+            <ListToolbarEnd>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setStandardIdParam('')
-                  setPage(1)
+                  void setStandardIdParam('')
+                  void setPage(1)
                 }}
               >
-                Limpar filtro de padrão (#{standardId})
+                Padrão #{standardId}
+                <HugeiconsIcon icon={Cancel01Icon} />
+                <span className="sr-only">Limpar filtro de padrão</span>
               </Button>
-            )}
-          </div>
+            </ListToolbarEnd>
+          ) : null}
+        </ListToolbar>
 
-          {/* Empty State */}
-          {!isLoading && data?.data.length === 0 ? (
-            <Empty className="border">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HugeiconsIcon icon={Analytics01Icon} />
-                </EmptyMedia>
-                <EmptyTitle>Nenhuma carta de controle</EmptyTitle>
-                <EmptyDescription>
-                  {hasFilters
-                    ? 'Nenhuma carta encontrada para os filtros aplicados.'
-                    : 'Crie a primeira carta para monitorar um padrão de referência.'}
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                {hasFilters ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setStatusFilter('')
-                      setStandardIdParam('')
-                      setPage(1)
-                    }}
-                  >
+        {!isLoading && clamped.isEmpty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={ControlChartIcon}
+                title="Nenhum resultado"
+                description="Nenhuma carta combina com os filtros aplicados."
+                actions={
+                  <Button variant="outline" onClick={clearFilters}>
                     Limpar filtros
                   </Button>
-                ) : (
-                  <Button
-                    onClick={() => setCreateOpen(true)}
-                    className={ACTION_BUTTON_CLASS}
-                  >
-                    <HugeiconsIcon
-                      icon={PlusSignIcon}
-                      className="mr-2 size-4"
-                    />
-                    Criar primeira carta
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={ControlChartIcon}
+                title="Nenhuma carta de controle ainda"
+                description="Crie a primeira carta para monitorar as leituras de verificação de um padrão de referência."
+                actions={
+                  <Button variant="outline" onClick={() => setCreateOpen(true)}>
+                    Nova carta
                   </Button>
-                )}
-              </EmptyContent>
-            </Empty>
-          ) : (
-            <DataTable
-              columns={spcChartColumns}
-              data={data?.data ?? []}
-              isLoading={isLoading}
-              pagination={data?.pagination}
-              onPageChange={setPage}
-            />
-          )}
-        </div>
-      </Panel>
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                columns={spcChartColumns}
+                data={rows}
+                isLoading={isLoading}
+                pagination={data?.pagination}
+                onPageChange={setPage}
+                onRowClick={openChart}
+                itemName="cartas"
+              />
+            </div>
+            <div className="md:hidden">
+              {isLoading ? (
+                <StackedRowsSkeleton label="Carregando cartas" />
+              ) : (
+                <StackedRows label="Cartas de controle">
+                  {rows.map((chart) => (
+                    <StackedRow
+                      key={chart.id}
+                      link={(props) => (
+                        <Link
+                          to="/dashboard/spc/$id"
+                          params={{ id: String(chart.id) }}
+                          {...props}
+                        />
+                      )}
+                      icon={ControlChartIcon}
+                      title={chart.parameter}
+                      subtitle={
+                        chart.standardName ?? `Padrão #${chart.standardId}`
+                      }
+                      badge={<SpcStatusBadge status={chart.status} />}
+                      facts={[
+                        SPC_CHART_TYPE_LABELS[chart.chartType],
+                        `${chart.lastEvaluation?.sampleSize ?? 0} leituras`,
+                        chart.lastEvaluatedAt
+                          ? `Avaliada em ${formatInstant(chart.lastEvaluatedAt, 'date')}`
+                          : null,
+                        chart.capaId ? `CAPA #${chart.capaId}` : null,
+                      ]}
+                    />
+                  ))}
+                </StackedRows>
+              )}
+              {data ? (
+                <ListFooter>
+                  <ListPagination
+                    page={page}
+                    pageSize={SPC_LIST_LIMIT}
+                    total={data.pagination.total}
+                    onPageChange={setPage}
+                    itemLabel="cartas"
+                    label="Paginação de cartas"
+                  />
+                </ListFooter>
+              ) : null}
+            </div>
+          </>
+        )}
+      </ListFrame>
+      {urlSync}
 
       <NewChartDialog
         open={createOpen}
@@ -357,8 +391,16 @@ export function SpcOverviewPage() {
         initialStandardId={standardIdParam}
         canLoad={canLoad}
       />
-    </div>
+    </PageContainer>
   )
+}
+
+const EMPTY_FORM: ControlChartFormData = {
+  standardId: '',
+  parameter: '',
+  chartType: 'i_mr',
+  baselineWindow: '',
+  subgroupSize: '',
 }
 
 function NewChartDialog({
@@ -373,211 +415,155 @@ function NewChartDialog({
   canLoad: boolean
 }) {
   const navigate = useNavigate()
+  const fieldId = useId()
   const [form, setForm] = useState<ControlChartFormData>({
+    ...EMPTY_FORM,
     standardId: initialStandardId,
-    parameter: '',
-    chartType: 'i_mr',
-    baselineWindow: '',
-    subgroupSize: '',
   })
+  // What the last submit refused, per input: shown on the field, never a toast.
+  const [errors, setErrors] = useState<
+    Partial<Record<ControlChartFormField, string>>
+  >({})
+  useResetWhenClosed(open, () => {
+    setForm({ ...EMPTY_FORM, standardId: initialStandardId })
+    setErrors({})
+  })
+  const inputId = (field: ControlChartFormField) => `${fieldId}-${field}`
+  // Editing a field clears its own refusal.
+  const update = <K extends ControlChartFormField>(
+    field: K,
+    value: ControlChartFormData[K],
+  ) => {
+    setErrors((current) => ({ ...current, [field]: undefined }))
+    setForm((current) => ({ ...current, [field]: value }))
+  }
 
   const { data: standardsData } = useSpcStandardOptionsData({
     enabled: canLoad && open,
   })
-
   const createMutation = useCreateSpcChart()
-
   const selectedStandard = standardsData?.data.find(
     (standard) => String(standard.id) === form.standardId,
   )
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const submit = () => {
     const parsed = parseControlChartForm(form)
     if (!parsed.success) {
-      toast.error(parsed.message)
+      setErrors(
+        Object.fromEntries(
+          parsed.fieldErrors.map((error) => [error.field, error.message]),
+        ),
+      )
+      // The first refused input is already on screen: focus it at once.
+      const first = parsed.fieldErrors[0]
+      if (first) document.getElementById(inputId(first.field))?.focus()
       return
     }
-
     createMutation.mutate(parsed.data, {
       onSuccess: (chart) => {
         toast.success('Carta de controle criada')
         onOpenChange(false)
-        navigate({
+        void navigate({
           to: '/dashboard/spc/$id',
           params: { id: String(chart.id) },
         })
       },
-      onError: (error) => {
-        toast.error(error.message)
-      },
+      // A failure shows inside the dialog (`error`), not as a second toast.
     })
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Nova carta de controle</DialogTitle>
-          <DialogDescription>
-            Escolha o padrão e o ponto monitorado. Os limites de controle são
-            calculados automaticamente a partir das primeiras leituras.
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel>Padrão de referência *</FieldLabel>
-              <Select
-                value={form.standardId}
-                onValueChange={(v) =>
-                  setForm((current) => ({ ...current, standardId: v ?? '' }))
-                }
-              >
-                <SelectTrigger>
-                  <span
-                    className="flex flex-1 text-left line-clamp-1"
-                    data-slot="select-value"
-                  >
-                    {selectedStandard
-                      ? selectedStandard.name
-                      : 'Selecione o padrão'}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  {standardsData?.data.map((standard) => (
-                    <SelectItem key={standard.id} value={String(standard.id)}>
-                      {standard.name} ({standard.serialNumber})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="spc-parameter">
-                Parâmetro / ponto de medição *
-              </FieldLabel>
-              <Input
-                id="spc-parameter"
-                value={form.parameter}
-                onChange={(e) =>
-                  setForm((current) => ({
-                    ...current,
-                    parameter: e.target.value,
-                  }))
-                }
-                placeholder="Ex: Ponto 100 g"
-              />
-              <FieldDescription>
-                O ponto verificado. Cada ponto do padrão tem a própria carta.
-              </FieldDescription>
-            </Field>
-          </div>
-
-          <Field>
-            <FieldLabel>Tipo de carta</FieldLabel>
-            <div
-              role="radiogroup"
-              aria-label="Tipo de carta"
-              className="grid gap-2 sm:grid-cols-2"
-            >
-              {CHART_TYPE_OPTIONS.map((option) => {
-                const selected = form.chartType === option.value
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() =>
-                      setForm((current) => ({
-                        ...current,
-                        chartType: option.value,
-                      }))
-                    }
-                    className={cn(
-                      'flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-[background-color,box-shadow,transform] active:scale-[0.98]',
-                      selected
-                        ? 'border-transparent bg-primary/5 shadow-[0_0_0_1.5px_hsl(var(--primary))]'
-                        : 'border-border/70 hover:bg-muted/40',
-                    )}
-                  >
-                    <span className="text-sm font-medium">{option.label}</span>
-                    <span className="text-xs leading-4 text-muted-foreground">
-                      {option.hint}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+    <RecordActionDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) createMutation.reset()
+        onOpenChange(next)
+      }}
+      title="Nova carta de controle"
+      description="Escolha o padrão e o ponto monitorado. Os limites de controle são calculados automaticamente a partir das primeiras leituras."
+      submitLabel="Criar carta"
+      pending={createMutation.isPending}
+      error={createMutation.error?.message}
+      onSubmit={submit}
+    >
+      <Field label="Padrão de referência" error={errors.standardId}>
+        <Select
+          id={inputId('standardId')}
+          value={form.standardId}
+          onValueChange={(value) => update('standardId', value ?? '')}
+        >
+          <SelectTrigger aria-invalid={errors.standardId ? true : undefined}>
+            <SelectValue>
+              {selectedStandard ? (
+                selectedStandard.name
+              ) : (
+                <span className="text-muted-foreground">
+                  Selecione o padrão
+                </span>
+              )}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {standardsData?.data.map((standard) => (
+              <SelectItem key={standard.id} value={String(standard.id)}>
+                {standard.name} ({standard.serialNumber})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field
+        label="Parâmetro ou ponto de medição"
+        description="O ponto verificado. Cada ponto do padrão tem a própria carta."
+        error={errors.parameter}
+      >
+        <Input
+          id={inputId('parameter')}
+          value={form.parameter}
+          onChange={(event) => update('parameter', event.target.value)}
+          placeholder="Ex.: Ponto 100 g"
+        />
+      </Field>
+      <Field label="Tipo de carta">
+        <RadioOptionList
+          aria-label="Tipo de carta"
+          value={form.chartType}
+          onValueChange={(chartType) => update('chartType', chartType)}
+          options={CHART_TYPE_OPTIONS}
+        />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Janela base (opcional)"
+          description="Quantas leituras iniciais definem os limites (4 a 200)."
+          error={errors.baselineWindow}
+        >
+          <Input
+            id={inputId('baselineWindow')}
+            inputMode="numeric"
+            className="tabular-nums"
+            value={form.baselineWindow}
+            onChange={(event) => update('baselineWindow', event.target.value)}
+            placeholder="Ex.: 20"
+          />
+        </Field>
+        {form.chartType === 'xbar_r' ? (
+          <Field
+            label="Tamanho do subgrupo"
+            description="Leituras por sessão de verificação (2 a 10)."
+            error={errors.subgroupSize}
+          >
+            <Input
+              id={inputId('subgroupSize')}
+              inputMode="numeric"
+              className="tabular-nums"
+              value={form.subgroupSize}
+              onChange={(event) => update('subgroupSize', event.target.value)}
+              placeholder="Ex.: 4"
+            />
           </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="spc-baseline">Janela base</FieldLabel>
-              <Input
-                id="spc-baseline"
-                inputMode="numeric"
-                value={form.baselineWindow}
-                onChange={(e) =>
-                  setForm((current) => ({
-                    ...current,
-                    baselineWindow: e.target.value,
-                  }))
-                }
-                placeholder="Ex: 20"
-              />
-              <FieldDescription>
-                Opcional. Quantas leituras iniciais definem os limites de
-                controle.
-              </FieldDescription>
-            </Field>
-
-            {form.chartType === 'xbar_r' && (
-              <Field>
-                <FieldLabel htmlFor="spc-subgroup">
-                  Tamanho do subgrupo *
-                </FieldLabel>
-                <Input
-                  id="spc-subgroup"
-                  inputMode="numeric"
-                  value={form.subgroupSize}
-                  onChange={(e) =>
-                    setForm((current) => ({
-                      ...current,
-                      subgroupSize: e.target.value,
-                    }))
-                  }
-                  placeholder="Ex: 4"
-                />
-                <FieldDescription>
-                  Leituras por sessão de verificação (2 a 10).
-                </FieldDescription>
-              </Field>
-            )}
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={createMutation.isPending}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              className={ACTION_BUTTON_CLASS}
-              disabled={createMutation.isPending}
-            >
-              {createMutation.isPending ? 'Criando...' : 'Criar carta'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        ) : null}
+      </div>
+    </RecordActionDialog>
   )
 }

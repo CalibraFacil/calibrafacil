@@ -42,3 +42,13 @@ export type FinanceContractServiceOption = {
 export type FinanceContractServiceOptionsData = {
   data: FinanceContractServiceOption[]
 }
+
+/** What needs money attention now, beyond the overview (null = could not be read). */
+export type ReceivablesAttention = {
+  blocked: number | null
+  blockedCents: number
+  ready: number | null
+  readyCents: number
+  leakage: number | null
+  leakageCents: number
+}

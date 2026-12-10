@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { AssignableTrainingRecord } from './types'
 import {
   canCancelCompetenceStatus,
+  competenceExpiry,
   canRenewCompetenceStatus,
   createCompetenceEvaluationPayload,
   createTrainingRecordPayload,
@@ -58,7 +59,8 @@ describe('personnel detail model', () => {
   it('builds training and evaluation payloads', () => {
     expect(isTrainingType('internal')).toBe(true)
     expect(isTrainingType('invalid')).toBe(false)
-    expect(TRAINING_TYPE_LABELS.ojt).toBe('Em Serviço')
+    expect(TRAINING_TYPE_LABELS.ojt).toBe('Em serviço')
+    expect(TRAINING_TYPE_LABELS.proficiency_test).toBe('Teste de proficiência')
     expect(
       createTrainingRecordPayload({
         userId: 'user-1',
@@ -134,3 +136,44 @@ function trainingRecord(
 ): AssignableTrainingRecord {
   return buildTrainingRecordListItem({ title: 'Treinamento', ...overrides })
 }
+
+describe('competenceExpiry', () => {
+  const today = new Date('2026-12-09T15:00:00Z')
+
+  it('has no deadline for a competence that is not active or has no expiry', () => {
+    expect(
+      competenceExpiry('EXPIRED', '2026-12-01T00:00:00Z', today),
+    ).toBeNull()
+    expect(
+      competenceExpiry('IN_TRAINING', '2027-01-01T00:00:00Z', today),
+    ).toBeNull()
+    expect(competenceExpiry('ACTIVE', null, today)).toBeNull()
+  })
+
+  it('warns inside the 30-day window and goes critical once past', () => {
+    expect(
+      competenceExpiry('ACTIVE', '2026-12-09T00:00:00Z', today),
+    ).toMatchObject({
+      tone: 'warning',
+      label: 'Expira hoje',
+    })
+    expect(
+      competenceExpiry('ACTIVE', '2026-12-31T00:00:00Z', today),
+    ).toMatchObject({
+      tone: 'warning',
+      label: 'Expira em 22 dias',
+    })
+    expect(
+      competenceExpiry('ACTIVE', '2026-12-08T00:00:00Z', today),
+    ).toMatchObject({
+      tone: 'critical',
+      label: 'Vencida há 1 dia',
+    })
+  })
+
+  it('reads a far expiry as plain information', () => {
+    expect(
+      competenceExpiry('ACTIVE', '2027-06-01T00:00:00Z', today)?.tone,
+    ).toBe('neutral')
+  })
+})

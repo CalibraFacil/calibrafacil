@@ -1,40 +1,29 @@
-import { useCompetenceDetailData } from '@/features/personnel/queries'
-import { Badge } from '@calibra-facil/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { Label } from '@calibra-facil/ui/label'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
-import { TrainingStatusBadge } from '@/features/personnel/components/status-badges'
-import { formatInstant } from '@calibra-facil/shared/format'
+import { Certificate01Icon } from '@hugeicons/core-free-icons'
 
-const typeLabels: Record<string, string> = {
-  internal: 'Interno',
-  external: 'Externo',
-  ojt: 'Em Serviço',
-  proficiency_test: 'Teste de Proficiência',
-}
+import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
+import { formatInstant } from '@calibra-facil/shared/format'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { useCompetenceDetailData } from '@/features/personnel/queries'
+import { TrainingStatusBadge } from '@/features/personnel/components/status-badges'
+import { TRAINING_TYPE_LABELS } from '@/features/personnel/detail-model'
+import { RecordSection } from '@/shared/record-section'
 
 export function TrainingTab({ id }: { id: string }) {
   const { data: comp, isLoading } = useCompetenceDetailData(id)
 
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="pt-6">
-          <p className="text-muted-foreground">Carregando...</p>
-        </CardContent>
-      </Card>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Carregando treinamentos"
+        className="flex flex-col gap-3"
+      >
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+      </div>
     )
   }
 
@@ -43,115 +32,97 @@ export function TrainingTab({ id }: { id: string }) {
 
   if (trainings.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Registros de Treinamento</CardTitle>
-          <CardDescription>
-            Treinamentos vinculados a esta competência.
-            {competenceStatus
-              ? ` Competência atual: ${COMPETENCE_STATUS.label(competenceStatus)}.`
-              : ''}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyTitle>Nenhum treinamento registrado</EmptyTitle>
-              <EmptyDescription>
-                Registros de treinamento podem ser adicionados e vinculados a
-                esta competência.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </CardContent>
-      </Card>
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          size="sm"
+          icon={Certificate01Icon}
+          title="Nenhum treinamento vinculado"
+          description={
+            competenceStatus === 'REQUESTED'
+              ? 'Atribua um treinamento para a qualificação seguir adiante.'
+              : 'Os treinamentos atribuídos a esta competência aparecem aqui.'
+          }
+        />
+      </div>
     )
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Registros de Treinamento</CardTitle>
-        <CardDescription>
-          {trainings.length} treinamento{trainings.length !== 1 ? 's' : ''}{' '}
-          vinculado{trainings.length !== 1 ? 's' : ''}.
-          {competenceStatus
-            ? ` Competência atual: ${COMPETENCE_STATUS.label(competenceStatus)}.`
-            : ''}
-        </CardDescription>
-        <p className="text-sm text-muted-foreground">
-          O status da competência é independente do status dos treinamentos
-          vinculados.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {trainings.map((tr) => (
-          <div key={tr.id} className="rounded-lg border p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="font-medium">{tr.title}</h4>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <TrainingStatusBadge
-                  status={tr.status}
-                  prefix="Status do treinamento: "
-                />
-              </div>
+    <RecordSection
+      title="Registros de treinamento"
+      description={`${trainings.length} ${trainings.length === 1 ? 'treinamento vinculado' : 'treinamentos vinculados'}. O status da competência é independente do status de cada treinamento.`}
+    >
+      <ul className="-mx-4 flex flex-col divide-y border-t sm:-mx-5">
+        {trainings.map((training) => (
+          <li
+            key={training.id}
+            className="flex flex-col gap-3 px-4 py-4 sm:px-5"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 className="font-medium text-sm">{training.title}</h3>
+              <TrainingStatusBadge status={training.status} />
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div>
-                <Label className="text-muted-foreground text-xs">Tipo</Label>
-                <p className="text-sm">{typeLabels[tr.type] ?? tr.type}</p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground text-xs">Início</Label>
-                <p className="text-sm">{formatInstant(tr.startDate, 'date')}</p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground text-xs">Término</Label>
-                <p className="text-sm">{formatInstant(tr.endDate, 'date')}</p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground text-xs">Horas</Label>
-                <p className="text-sm">{tr.hoursCompleted ?? 0}h</p>
-              </div>
-            </div>
-            {tr.provider && (
-              <div>
-                <Label className="text-muted-foreground text-xs">
-                  Provedor
-                </Label>
-                <p className="text-sm">{tr.provider}</p>
-              </div>
-            )}
-            {tr.score != null && (
-              <div>
-                <Label className="text-muted-foreground text-xs">Nota</Label>
-                <p className="text-sm">
-                  {tr.score}
-                  {tr.passingScore != null
-                    ? ` (mínimo: ${tr.passingScore})`
-                    : ''}
-                  {tr.passed != null && (
-                    <Badge
-                      variant={tr.passed ? 'default' : 'destructive'}
-                      className="ml-2"
-                    >
-                      {tr.passed ? 'Aprovado' : 'Reprovado'}
-                    </Badge>
-                  )}
-                </p>
-              </div>
-            )}
-            {tr.description && (
-              <div>
-                <Label className="text-muted-foreground text-xs">
-                  Descrição
-                </Label>
-                <p className="text-sm whitespace-pre-wrap">{tr.description}</p>
-              </div>
-            )}
-          </div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+              <Fact label="Tipo">
+                {TRAINING_TYPE_LABELS[training.type] ?? training.type}
+              </Fact>
+              <Fact label="Início">
+                <span className="tabular-nums">
+                  {formatInstant(training.startDate, 'date')}
+                </span>
+              </Fact>
+              <Fact label="Término">
+                <span className="tabular-nums">
+                  {formatInstant(training.endDate, 'date')}
+                </span>
+              </Fact>
+              <Fact label="Horas">
+                <span className="tabular-nums">
+                  {training.hoursCompleted ?? 0} h
+                </span>
+              </Fact>
+              {training.provider ? (
+                <Fact label="Provedor">{training.provider}</Fact>
+              ) : null}
+              {training.score != null ? (
+                <Fact label="Nota">
+                  <span className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                    {training.score}
+                    {training.passingScore != null
+                      ? ` (mínimo ${training.passingScore})`
+                      : ''}
+                    {training.passed != null ? (
+                      <StatusBadge tone={training.passed ? 'ok' : 'critical'}>
+                        {training.passed ? 'Aprovado' : 'Reprovado'}
+                      </StatusBadge>
+                    ) : null}
+                  </span>
+                </Fact>
+              ) : null}
+            </dl>
+            {training.description ? (
+              <p className="whitespace-pre-wrap text-pretty text-muted-foreground text-sm">
+                {training.description}
+              </p>
+            ) : null}
+          </li>
         ))}
-      </CardContent>
-    </Card>
+      </ul>
+    </RecordSection>
+  )
+}
+
+function Fact({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }

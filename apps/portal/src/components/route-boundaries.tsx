@@ -88,7 +88,7 @@ function BoundaryPanel({
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-xl",
             tone === "critical"
-              ? "bg-destructive/10 text-destructive"
+              ? "bg-destructive/10 text-destructive-foreground"
               : "bg-muted/60 text-muted-foreground",
           )}
         >

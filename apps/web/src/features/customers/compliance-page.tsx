@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  Alert02Icon,
   CheckmarkBadge01Icon,
   Clock01Icon,
   LegalDocument01Icon,
@@ -29,6 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -77,6 +79,10 @@ import {
 } from '@/features/customers/components/client-detail-ui'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 import { customerKeys } from '@/features/customers/keys'
+import {
+  qualificationPresentation,
+  qualificationValidity,
+} from '@/features/customers/due-model'
 
 export function ClientComplianceTab({ id }: { id: string }) {
   const { data: customer, isLoading: customerLoading } =
@@ -91,7 +97,7 @@ export function ClientComplianceTab({ id }: { id: string }) {
       user_invited: 'Usuário convidado',
       user_removed: 'Usuário removido',
       invitation_canceled: 'Convite cancelado',
-      delete: 'Exclusao',
+      delete: 'Exclusão',
     }
     return actions[action] || action
   }
@@ -224,35 +230,65 @@ function ClientComplianceForm({
     })
   }
 
+  const validity = qualificationValidity(qualificationExpiresAt || null)
+
   return (
     <ClientPanel
-      title="Qualificação e Auditoria"
+      title="Qualificação e auditoria"
       description="Controle a qualificação ISO 17025, o reconhecimento comercial e o histórico de alterações do cliente."
-      icon={<HugeiconsIcon icon={Shield01Icon} className="size-5" />}
     >
-      <ClientMetricStrip className="xl:grid-cols-3">
+      {validity.level === 'expired' || validity.level === 'due_soon' ? (
+        <Alert variant={validity.level === 'expired' ? 'error' : 'warning'}>
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>
+            {validity.level === 'expired'
+              ? 'Qualificação vencida'
+              : 'Qualificação perto do vencimento'}
+          </AlertTitle>
+          <AlertDescription>
+            A validade registrada {validity.hint}. Requalifique o cliente e
+            atualize a data abaixo.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <ClientMetricStrip columns={4}>
         <ClientMetric
-          icon={
-            <HugeiconsIcon icon={CheckmarkBadge01Icon} className="size-4" />
-          }
-          label="Status"
+          icon={CheckmarkBadge01Icon}
+          label="Situação"
           value={getStatusLabel(qualificationStatus)}
           tone={
-            qualificationStatus === 'suspended' ||
-            qualificationStatus === 'expired'
-              ? 'danger'
-              : 'default'
+            qualificationPresentation(qualificationStatus)?.tone ?? 'neutral'
           }
         />
         <ClientMetric
-          icon={<HugeiconsIcon icon={LegalDocument01Icon} className="size-4" />}
-          label="Contrato Ativo"
-          value={activeCommercialAgreement ? 'Sim' : 'Não'}
+          icon={Clock01Icon}
+          label="Válida até"
+          value={
+            qualificationExpiresAt
+              ? formatCalendarDate(qualificationExpiresAt)
+              : '—'
+          }
+          tone={validity.tone}
+          hint={validity.hint ?? 'sem data de validade'}
         />
         <ClientMetric
-          icon={<HugeiconsIcon icon={Clock01Icon} className="size-4" />}
+          icon={LegalDocument01Icon}
+          label="Contrato ativo"
+          value={activeCommercialAgreement ? 'Sim' : 'Não'}
+          hint={
+            activeCommercialAgreement?.effectiveTo
+              ? `até ${formatCalendarDate(activeCommercialAgreement.effectiveTo)}`
+              : activeCommercialAgreement
+                ? 'sem término definido'
+                : 'nenhum vigente'
+          }
+        />
+        <ClientMetric
+          icon={Shield01Icon}
           label="Registros"
           value={String(auditLogData?.data.length ?? 0)}
+          hint="alterações de conformidade"
         />
       </ClientMetricStrip>
 
@@ -261,7 +297,7 @@ function ClientComplianceForm({
           icon={
             <HugeiconsIcon icon={CheckmarkBadge01Icon} className="size-4" />
           }
-          title="Status de Qualificação"
+          title="Status de qualificação"
           description="Gerenciamento do status de qualificação conforme ISO 17025:2017."
         >
           <FieldGroup>
@@ -290,7 +326,7 @@ function ClientComplianceForm({
 
               <Field>
                 <FieldLabel htmlFor="qualification-date">
-                  Data de Qualificação
+                  Data de qualificação
                 </FieldLabel>
                 <Input
                   id="qualification-date"
@@ -316,8 +352,7 @@ function ClientComplianceForm({
         </ClientSection>
 
         <ClientSection
-          icon={<HugeiconsIcon icon={LegalDocument01Icon} className="size-4" />}
-          title="Contrato e Acordos"
+          title="Contrato e acordos"
           description="O contrato comercial ativo vem do módulo Financeiro; aqui ficam o reconhecimento do cliente e o controle de qualificação."
         >
           <FieldGroup>
@@ -429,14 +464,14 @@ function ClientComplianceForm({
               </FieldDescription>
             </Field>
 
-            <div className="flex justify-end pt-4">
+            <div className="flex items-center justify-end gap-3 border-t pt-4">
               <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
                 <DialogTrigger render={<Button />}>
-                  Salvar Alterações
+                  Salvar alterações
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Justificativa da Alteração</DialogTitle>
+                    <DialogTitle>Justificativa da alteração</DialogTitle>
                     <DialogDescription>
                       Alterações em dados de conformidade devem ser justificadas
                       para garantir a rastreabilidade.
@@ -480,7 +515,6 @@ function ClientComplianceForm({
         </ClientSection>
 
         <ClientSection
-          icon={<HugeiconsIcon icon={Clock01Icon} className="size-4" />}
           title="Histórico de alterações"
           description="Registro de alterações em dados de conformidade."
         >

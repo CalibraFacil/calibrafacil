@@ -1,38 +1,52 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { Badge } from '@calibra-facil/ui/badge'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Clock01Icon } from '@hugeicons/core-free-icons'
+
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { CapaStatusBadge } from '@/features/quality/components/capa-status-badge'
+import {
+  CAPA_CATEGORY_LABELS,
+  CAPA_SEVERITY_LABELS,
+  CAPA_SEVERITY_TONES,
+  CAPA_SOURCE_LABELS,
+  formatCapaAge,
+  labelOf,
+} from '@/features/quality/labels'
 import type { CapaRow } from '@/features/quality/types'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 
-const severityLabels: Record<string, string> = {
-  minor: 'Menor',
-  major: 'Maior',
-  critical: 'Crítica',
+export function CapaSeverityBadge({ severity }: { severity: string }) {
+  return (
+    <StatusBadge tone={CAPA_SEVERITY_TONES[severity] ?? 'neutral'}>
+      {labelOf(CAPA_SEVERITY_LABELS, severity)}
+    </StatusBadge>
+  )
 }
 
-const severityVariants: Record<string, string> = {
-  minor: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
-  major:
-    'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
-  critical: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-}
-
-const sourceLabels: Record<string, string> = {
-  internal_audit: 'Auditoria Interna',
-  customer_complaint: 'Reclamação Cliente',
-  nc_detection: 'Detecção NC',
-  external_audit: 'Auditoria Externa',
-  management_review: 'Revisão Gerencial',
-}
-
-const categoryLabels: Record<string, string> = {
-  method: 'Método',
-  equipment: 'Equipamento',
-  personnel: 'Pessoal',
-  procedure: 'Procedimento',
-  environment: 'Ambiente',
-  other: 'Outro',
+/** The target date of a CAPA; a late one carries an icon and the word, not only the colour. */
+export function CapaDueDate({
+  dueDate,
+  isOverdue,
+}: {
+  dueDate: string | null
+  isOverdue: boolean | null
+}) {
+  if (!dueDate) return <span className="text-muted-foreground">—</span>
+  const formatted = formatCalendarDate(dueDate, 'date')
+  if (!isOverdue) {
+    return <span className="whitespace-nowrap tabular-nums">{formatted}</span>
+  }
+  return (
+    <span
+      title="Prazo vencido"
+      className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-destructive-foreground tabular-nums"
+    >
+      <HugeiconsIcon icon={Clock01Icon} aria-hidden className="size-3.5" />
+      {formatted}
+      <span className="font-normal text-xs">atrasada</span>
+    </span>
+  )
 }
 
 export const capaColumns: ColumnDef<CapaRow>[] = [
@@ -43,7 +57,7 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
       <Link
         to="/dashboard/capa/$id"
         params={{ id: String(row.original.id) }}
-        className="font-medium text-primary hover:underline"
+        className="whitespace-nowrap font-medium font-mono hover:underline"
       >
         {row.original.capaNumber}
       </Link>
@@ -53,59 +67,56 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
     accessorKey: 'title',
     header: 'Título',
     cell: ({ row }) => (
-      <div className="max-w-[200px] truncate" title={row.original.title}>
-        {row.original.title}
+      <div className="flex min-w-0 max-w-[20rem] flex-col gap-0.5">
+        <span className="truncate" title={row.original.title}>
+          {row.original.title}
+        </span>
+        <span className="truncate text-muted-foreground text-xs">
+          {[
+            labelOf(CAPA_CATEGORY_LABELS, row.original.category),
+            labelOf(CAPA_SOURCE_LABELS, row.original.source),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
       </div>
+    ),
+  },
+  {
+    accessorKey: 'severity',
+    header: 'Severidade',
+    cell: ({ row }) => <CapaSeverityBadge severity={row.original.severity} />,
+  },
+  {
+    accessorKey: 'responsibleName',
+    header: 'Responsável',
+    cell: ({ row }) =>
+      row.original.responsibleName ?? (
+        <span className="text-muted-foreground">—</span>
+      ),
+  },
+  {
+    accessorKey: 'dueDate',
+    header: 'Prazo',
+    cell: ({ row }) => (
+      <CapaDueDate
+        dueDate={row.original.dueDate}
+        isOverdue={row.original.isOverdue}
+      />
+    ),
+  },
+  {
+    accessorKey: 'ageDays',
+    header: () => <span className="block text-end">Idade</span>,
+    cell: ({ row }) => (
+      <span className="block whitespace-nowrap text-end tabular-nums">
+        {formatCapaAge(row.original)}
+      </span>
     ),
   },
   {
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => <CapaStatusBadge status={row.original.status} />,
-  },
-  {
-    accessorKey: 'severity',
-    header: 'Severidade',
-    cell: ({ row }) => (
-      <Badge
-        variant="outline"
-        className={severityVariants[row.original.severity] ?? ''}
-      >
-        {severityLabels[row.original.severity] ?? row.original.severity}
-      </Badge>
-    ),
-  },
-  {
-    accessorKey: 'category',
-    header: 'Categoria',
-    cell: ({ row }) =>
-      categoryLabels[row.original.category] ?? row.original.category,
-  },
-  {
-    accessorKey: 'source',
-    header: 'Origem',
-    cell: ({ row }) => sourceLabels[row.original.source] ?? row.original.source,
-  },
-  {
-    accessorKey: 'responsibleName',
-    header: 'Responsável',
-    cell: ({ row }) => row.original.responsibleName ?? '-',
-  },
-  {
-    accessorKey: 'dueDate',
-    header: 'Prazo',
-    cell: ({ row }) => {
-      if (!row.original.dueDate) return '-'
-      const formatted = formatCalendarDate(row.original.dueDate)
-      if (row.original.isOverdue) {
-        return <span className="text-red-600 font-medium">{formatted}</span>
-      }
-      return formatted
-    },
-  },
-  {
-    accessorKey: 'ageDays',
-    header: 'Idade',
-    cell: ({ row }) => `${row.original.ageDays}d`,
   },
 ]

@@ -1,47 +1,48 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { AlertCircleIcon, Invoice02Icon } from '@hugeicons/core-free-icons'
+import {
+  Alert02Icon,
+  ArrowRight01Icon,
+  Invoice02Icon,
+  PlusSignIcon,
+} from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { ColumnDef } from '@tanstack/react-table'
-import {
-  BILLING_DOCUMENT_EXPORT_STATUS,
-  BILLING_DOCUMENT_STATUS,
-} from '@calibra-facil/shared'
 
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Button } from '@calibra-facil/ui/button'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
+import { Panel } from '@calibra-facil/ui/instrument-panel'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+
+import { BillingDocumentStatusBadge } from '@/features/finance/components/finance-status-badges'
 import {
-  BillingDocumentStatusBadge,
-  ExportStatusBadge,
-} from '@/features/finance/components/finance-status-badges'
-import { formatFinanceDate } from '@/lib/finance-formatters'
+  ConsoleAttention,
+  ConsolePosition,
+} from '@/features/finance/console/console-vitals'
 import {
   Money,
   billingDocumentToneOf,
 } from '@/features/finance/finance-display'
 import {
-  BlueprintField,
-  BlueprintGrid,
-  Panel,
-  PanelHeader,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
-import { Button } from '@calibra-facil/ui/button'
+  useFinanceBillingReadinessData,
+  useFinanceOverviewData,
+  useFinanceRevenueLeakageData,
+} from '@/features/finance/queries'
+import type {
+  FinanceOverviewResponse,
+  ReceivablesAttention,
+} from '@/features/finance/types'
+import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-formatters'
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { DataTableColumnHeader } from '@calibra-facil/ui/data-table-column-header'
-import {
-  FinanceDataTable,
-  type FacetConfig,
-} from '@/features/finance/components/finance-data-table'
-import { useFinanceOverviewData } from '@/features/finance/queries'
-import { ConsoleVitals } from '@/features/finance/console/console-vitals'
-import type { FinanceOverviewResponse } from '@/features/finance/types'
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
 
 type RecentDocument = FinanceOverviewResponse['recentDocuments'][number]
 
@@ -49,20 +50,7 @@ const AGING_BUCKETS: Array<{ key: string; label: string; tone: SignalTone }> = [
   { key: '0_30', label: '0–30 dias', tone: 'neutral' },
   { key: '31_60', label: '31–60 dias', tone: 'warning' },
   { key: '61_90', label: '61–90 dias', tone: 'warning' },
-  { key: '90_plus', label: 'Acima de 90 dias', tone: 'critical' },
-]
-
-const RECENT_FACETS: FacetConfig[] = [
-  {
-    columnId: 'status',
-    title: 'Status',
-    options: BILLING_DOCUMENT_STATUS.options,
-  },
-  {
-    columnId: 'exportStatus',
-    title: 'Exportação',
-    options: BILLING_DOCUMENT_EXPORT_STATUS.options,
-  },
+  { key: '90_plus', label: 'Mais de 90 dias', tone: 'critical' },
 ]
 
 const recentDocumentColumns: ColumnDef<RecentDocument, unknown>[] = [
@@ -70,98 +58,101 @@ const recentDocumentColumns: ColumnDef<RecentDocument, unknown>[] = [
     accessorKey: 'documentNumber',
     id: 'documentNumber',
     header: 'Documento',
-    enableHiding: false,
     cell: ({ row }) => (
-      <div>
+      <div className="flex flex-col">
         <Link
           to="/dashboard/finance/documents/$id"
           params={{ id: row.original.publicId }}
-          className="font-medium hover:underline"
+          className="w-fit whitespace-nowrap font-medium font-mono text-[0.8125rem] hover:underline"
         >
           {row.original.documentNumber ?? `Rascunho #${row.original.id}`}
         </Link>
-        <div className="text-xs text-muted-foreground">
+        <span className="text-muted-foreground text-xs">
           {row.original.unitName}
-        </div>
+        </span>
       </div>
     ),
   },
   {
     accessorKey: 'customerName',
     id: 'customerName',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Cliente" />
-    ),
-    meta: { label: 'Cliente' },
+    header: 'Cliente',
   },
   {
     accessorKey: 'status',
     id: 'status',
     header: 'Status',
-    filterFn: 'arrIncludesSome',
-    meta: { label: 'Status' },
     cell: ({ row }) => (
       <BillingDocumentStatusBadge status={row.original.status} />
     ),
   },
   {
-    accessorKey: 'exportStatus',
-    id: 'exportStatus',
-    header: 'Exportação',
-    filterFn: 'arrIncludesSome',
-    meta: { label: 'Exportação' },
-    cell: ({ row }) => <ExportStatusBadge status={row.original.exportStatus} />,
-  },
-  {
     accessorKey: 'dueDate',
     id: 'dueDate',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Vencimento" />
+    header: 'Vencimento',
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap tabular-nums">
+        {formatFinanceDate(row.original.dueDate)}
+      </span>
     ),
-    meta: { label: 'Vencimento' },
-    cell: ({ row }) => formatFinanceDate(row.original.dueDate),
   },
   {
     accessorKey: 'totalCents',
     id: 'totalCents',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Valor" />
-    ),
-    meta: { label: 'Valor' },
+    header: () => <div className="text-end">Valor</div>,
     cell: ({ row }) => (
-      <div className="text-right">
+      <div className="text-end">
         <Money
           cents={row.original.totalCents}
-          tone={billingDocumentToneOf(row.original.status)}
+          tone={
+            row.original.status === 'OVERDUE'
+              ? billingDocumentToneOf(row.original.status)
+              : 'neutral'
+          }
         />
       </div>
     ),
   },
 ]
 
+/**
+ * Money-attention numbers from the readiness queue and the leakage alerts. The
+ * counts and the amounts of a tile come from the same list, so they agree.
+ */
+function useReceivablesAttention(): ReceivablesAttention {
+  const readiness = useFinanceBillingReadinessData()
+  const leakage = useFinanceRevenueLeakageData()
+  const items = readiness.data?.data ?? []
+  const totalOf = (status: 'READY' | 'BLOCKED') => {
+    const rows = items.filter((item) => item.readinessStatus === status)
+    return {
+      count: rows.length,
+      cents: rows.reduce((sum, item) => sum + item.amountCents, 0),
+    }
+  }
+  const ready = totalOf('READY')
+  const blocked = totalOf('BLOCKED')
+  return {
+    blocked: readiness.data ? blocked.count : null,
+    blockedCents: blocked.cents,
+    ready: readiness.data ? ready.count : null,
+    readyCents: ready.cents,
+    leakage: leakage.data ? leakage.data.summary.totalAlerts : null,
+    leakageCents: (leakage.data?.alerts ?? []).reduce(
+      (sum, alert) => sum + alert.amountCents,
+      0,
+    ),
+  }
+}
+
 export function FinanceOperatorConsolePage() {
   const navigate = useNavigate()
   const overviewQuery = useFinanceOverviewData()
-
-  if (overviewQuery.isError) {
-    return (
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={AlertCircleIcon} />
-          </EmptyMedia>
-          <EmptyTitle>Falha ao carregar o painel financeiro</EmptyTitle>
-          <EmptyDescription>
-            Tente novamente para consultar a operação financeira.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    )
-  }
+  const attention = useReceivablesAttention()
 
   const data = overviewQuery.data
   const recentDocuments = data?.recentDocuments ?? []
-  // No document was ever issued and nothing is owed: the aging grid and the
+  // No document was ever issued and nothing is owed: the aging bars and the
   // empty table would only repeat "R$ 0,00", so the page says how billing
   // starts instead.
   const hasNoActivity =
@@ -169,89 +160,249 @@ export function FinanceOperatorConsolePage() {
     recentDocuments.length === 0 &&
     AGING_BUCKETS.every((bucket) => (data.aging[bucket.key] ?? 0) === 0)
 
-  if (hasNoActivity) {
-    return (
-      <StaggerGroup className="space-y-6">
-        <StaggerItem>
-          <ConsoleVitals data={data} />
-        </StaggerItem>
-        <StaggerItem>
-          <FinanceGettingStarted />
-        </StaggerItem>
-      </StaggerGroup>
-    )
-  }
+  const meta: PageMetaItem[] | undefined = data
+    ? [
+        {
+          label: `${formatFinanceMoney(data.totals.openCents)} em aberto`,
+        },
+        data.totals.overdueCents > 0
+          ? {
+              tone: 'critical',
+              label: `${formatFinanceMoney(data.totals.overdueCents)} vencido`,
+            }
+          : { label: 'nada vencido' },
+      ]
+    : undefined
 
   return (
-    <StaggerGroup className="space-y-6">
-      <StaggerItem>
-        <ConsoleVitals data={data} />
-      </StaggerItem>
+    <PageContainer>
+      <PageHeader
+        title="Financeiro"
+        description={
+          meta
+            ? undefined
+            : 'O que precisa de atenção no dinheiro do laboratório.'
+        }
+        meta={meta}
+        actions={[
+          {
+            label: 'Recebíveis',
+            icon: Invoice02Icon,
+            render: <Link to="/dashboard/finance/receivables" />,
+          },
+        ]}
+        primaryAction={
+          <Button render={<Link to="/dashboard/finance/documents/new" />}>
+            <HugeiconsIcon icon={PlusSignIcon} />
+            Nova cobrança
+          </Button>
+        }
+      />
 
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title="Envelhecimento"
-            description="Saldo vencido distribuído por faixa de atraso."
-          />
-          <div className="mt-4">
-            {overviewQuery.isPending ? (
-              <Skeleton className="h-16 w-full" />
-            ) : (
-              <BlueprintGrid className="grid-cols-2 lg:grid-cols-4">
-                {AGING_BUCKETS.map((bucket) => {
-                  const value = data?.aging[bucket.key] ?? 0
-                  const tone: SignalTone = value > 0 ? bucket.tone : 'neutral'
-                  return (
-                    <BlueprintField key={bucket.key} label={bucket.label} mono>
-                      <Money cents={value} tone={tone} muted={value === 0} />
-                    </BlueprintField>
-                  )
-                })}
-              </BlueprintGrid>
-            )}
-          </div>
-        </Panel>
-      </StaggerItem>
+      {overviewQuery.isError ? (
+        <Alert variant="error">
+          <HugeiconsIcon icon={Alert02Icon} />
+          <AlertTitle>
+            Não foi possível carregar o painel financeiro.
+          </AlertTitle>
+          <AlertDescription>
+            {overviewQuery.error.message}
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              loading={overviewQuery.isFetching}
+              onClick={() => void overviewQuery.refetch()}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <>
+          <section aria-labelledby="finance-attention" className="grid gap-2.5">
+            <h2
+              id="finance-attention"
+              className="font-medium text-muted-foreground text-sm"
+            >
+              Precisa de atenção
+            </h2>
+            <ConsoleAttention overview={data} attention={attention} />
+          </section>
 
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title="Documentos recentes"
-            description="Últimas cobranças emitidas ou em preparação."
-            action={
-              <Button
-                variant="outline"
-                size="sm"
-                render={<Link to="/dashboard/finance/receivables" />}
+          <section aria-labelledby="finance-position" className="grid gap-2.5">
+            <h2
+              id="finance-position"
+              className="font-medium text-muted-foreground text-sm"
+            >
+              Posição financeira
+            </h2>
+            <ConsolePosition overview={data} />
+          </section>
+
+          {hasNoActivity ? (
+            <FinanceGettingStarted />
+          ) : (
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              <section
+                aria-labelledby="finance-recent"
+                className="grid min-w-0 gap-2.5"
               >
-                <HugeiconsIcon icon={Invoice02Icon} className="mr-2 size-4" />
-                Ver recebíveis
-              </Button>
-            }
+                <div className="flex min-h-7 items-center justify-between gap-2">
+                  <h2
+                    id="finance-recent"
+                    className="font-medium text-muted-foreground text-sm"
+                  >
+                    Documentos recentes
+                  </h2>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    render={<Link to="/dashboard/finance/receivables" />}
+                  >
+                    Ver recebíveis
+                    <HugeiconsIcon icon={ArrowRight01Icon} />
+                  </Button>
+                </div>
+                <div className="hidden md:block">
+                  <DataTable
+                    columns={recentDocumentColumns}
+                    data={recentDocuments}
+                    isLoading={overviewQuery.isPending}
+                    itemName="documentos"
+                    onRowClick={(row) =>
+                      navigate({
+                        to: '/dashboard/finance/documents/$id',
+                        params: { id: row.publicId },
+                      })
+                    }
+                  />
+                </div>
+                <div className="md:hidden">
+                  {overviewQuery.isPending ? (
+                    <StackedRowsSkeleton label="Carregando documentos" />
+                  ) : (
+                    <StackedRows label="Documentos recentes">
+                      {recentDocuments.map((doc) => (
+                        <StackedRow
+                          key={doc.id}
+                          link={(props) => (
+                            <Link
+                              to="/dashboard/finance/documents/$id"
+                              params={{ id: doc.publicId }}
+                              {...props}
+                            />
+                          )}
+                          icon={Invoice02Icon}
+                          title={
+                            <span className="font-mono text-[0.8125rem]">
+                              {doc.documentNumber ?? `Rascunho #${doc.id}`}
+                            </span>
+                          }
+                          subtitle={doc.customerName}
+                          badge={
+                            <BillingDocumentStatusBadge status={doc.status} />
+                          }
+                          facts={[
+                            formatFinanceMoney(doc.totalCents),
+                            `vence ${formatFinanceDate(doc.dueDate)}`,
+                          ]}
+                        />
+                      ))}
+                    </StackedRows>
+                  )}
+                </div>
+              </section>
+
+              <AgingPanel
+                aging={data?.aging}
+                isLoading={overviewQuery.isPending}
+              />
+            </div>
+          )}
+        </>
+      )}
+    </PageContainer>
+  )
+}
+
+/**
+ * Overdue balance by days late: one bar per band, the value written at the end
+ * of each, so the picture needs no legend or tooltip.
+ */
+function AgingPanel({
+  aging,
+  isLoading,
+}: {
+  aging: Record<string, number> | undefined
+  isLoading: boolean
+}) {
+  const values = AGING_BUCKETS.map((bucket) => aging?.[bucket.key] ?? 0)
+  const max = Math.max(...values, 1)
+  const total = values.reduce((sum, value) => sum + value, 0)
+
+  return (
+    <Panel className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-0.5">
+        <h2 className="font-semibold text-sm">Envelhecimento</h2>
+        <p className="text-muted-foreground text-xs">
+          Saldo vencido por faixa de atraso.
+        </p>
+      </div>
+      {isLoading ? (
+        <div className="flex flex-col gap-4">
+          {AGING_BUCKETS.map((bucket) => (
+            <Skeleton key={bucket.key} className="h-9 w-full" />
+          ))}
+        </div>
+      ) : total === 0 ? (
+        <p className="rounded-lg bg-muted/60 px-3 py-4 text-center text-muted-foreground text-sm">
+          Nenhum saldo vencido.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3.5">
+          {AGING_BUCKETS.map((bucket, index) => {
+            const value = values[index]
+            const tone: SignalTone = value > 0 ? bucket.tone : 'neutral'
+            return (
+              <li key={bucket.key} className="flex flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="text-muted-foreground">{bucket.label}</span>
+                  <Money
+                    cents={value}
+                    muted={value === 0}
+                    className="font-medium"
+                  />
+                </div>
+                <div
+                  aria-hidden
+                  className="h-1.5 overflow-hidden rounded-full bg-muted"
+                >
+                  <div
+                    className={cn('h-full rounded-full', STATUS_TONE[tone].dot)}
+                    style={{ width: `${(value / max) * 100}%` }}
+                  />
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        className="justify-between"
+        render={
+          <Link
+            to="/dashboard/finance/receivables"
+            search={{ tab: 'recebimentos', parcela: 'OVERDUE' }}
           />
-          <div className="mt-4">
-            <FinanceDataTable
-              columns={recentDocumentColumns}
-              data={recentDocuments}
-              isLoading={overviewQuery.isPending}
-              getRowId={(row) => String(row.id)}
-              searchPlaceholder="Buscar por cliente ou número"
-              facets={RECENT_FACETS}
-              initialSorting={[{ id: 'dueDate', desc: true }]}
-              pageSize={8}
-              onRowClick={(row) =>
-                navigate({
-                  to: '/dashboard/finance/documents/$id',
-                  params: { id: row.publicId },
-                })
-              }
-              emptyState="Nenhum documento ainda."
-            />
-          </div>
-        </Panel>
-      </StaggerItem>
-    </StaggerGroup>
+        }
+      >
+        Ver parcelas em atraso
+        <HugeiconsIcon icon={ArrowRight01Icon} />
+      </Button>
+    </Panel>
   )
 }
 
@@ -275,28 +426,31 @@ const GETTING_STARTED_STEPS = [
     description:
       'As cobranças emitidas podem seguir para o seu ERP sem redigitação.',
     to: '/dashboard/finance/erp',
-    action: 'Configurar ERP',
+    action: 'Abrir ERP',
   },
 ] as const
 
 function FinanceGettingStarted() {
   return (
-    <Panel className="p-5 sm:p-6">
-      <PanelHeader
-        title="Nenhuma cobrança ainda"
-        description="O painel se preenche quando a primeira cobrança é emitida. Três passos levam até lá."
-      />
-      <ol className="mt-5 grid gap-3 md:grid-cols-3">
+    <Panel className="flex flex-col gap-5 p-5 sm:p-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-semibold text-base">Nenhuma cobrança ainda</h2>
+        <p className="text-muted-foreground text-sm">
+          O painel se preenche quando a primeira cobrança é emitida. Três passos
+          levam até lá.
+        </p>
+      </div>
+      <ol className="grid gap-3 md:grid-cols-3">
         {GETTING_STARTED_STEPS.map((step, index) => (
           <li
             key={step.to}
-            className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-4"
+            className="flex flex-col gap-2 rounded-xl border bg-muted/40 p-4"
           >
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="font-mono text-muted-foreground text-xs">
               Passo {index + 1}
             </span>
-            <span className="text-sm font-medium">{step.title}</span>
-            <span className="text-pretty text-sm text-muted-foreground">
+            <span className="font-medium text-sm">{step.title}</span>
+            <span className="text-pretty text-muted-foreground text-sm">
               {step.description}
             </span>
             <Button

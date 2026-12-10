@@ -29,7 +29,9 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
 }))
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
 
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => true }))
 

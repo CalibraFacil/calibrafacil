@@ -48,6 +48,7 @@ import { createServiceOrdersApi } from "../modules/service-orders";
 import { emptyGovernanceResponse } from "../modules/units";
 import { createEnvironmentalLimitsApi } from "../modules/environmental-limits";
 import { createJobsApi } from "../modules/jobs";
+import { isNetworkFailure } from "./errors";
 import { createValidatedReader } from "./response";
 import {
   createDesktopHeaders,
@@ -895,6 +896,8 @@ async function hasBootstrappedLocalCache(localApi: CalibraApi) {
 
 function isDesktopOfflineError(error: unknown) {
   if (!(error instanceof Error)) return false;
+  // The cloud transport already turned a dropped request into this error.
+  if (isNetworkFailure(error)) return true;
 
   return /fetch|network|failed to fetch|load failed|connection|err_/i.test(
     error.message,

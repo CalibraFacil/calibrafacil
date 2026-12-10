@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   Outlet,
   createRootRouteWithContext,
@@ -7,13 +8,21 @@ import { QueryClientProvider } from "@tanstack/react-query";
 
 import type { QueryClient } from "@tanstack/react-query";
 
-import { Toaster } from "@calibra-facil/ui/sonner";
 import { BrandingProvider } from "@/features/branding/branding-context";
 import { routeTitle } from "@/lib/route-registry";
 import {
   prefetchBranding,
   settleBrandingForFirstPaint,
 } from "@/features/branding/queries";
+
+// The toast stack (Base UI Toast + floating-ui, ~50 KiB) is not needed for the
+// first paint. `toast()` comes from `@calibra-facil/ui/toast-facade`, which
+// queues calls until this chunk has loaded and registered itself.
+const ToastProvider = lazy(() =>
+  import("@calibra-facil/ui/toast").then((module) => ({
+    default: module.ToastProvider,
+  })),
+);
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -39,7 +48,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <BrandingProvider pageTitle={pageTitle}>
         <Outlet />
-        <Toaster richColors position="top-center" />
+        <Suspense fallback={null}>
+          <ToastProvider position="top-center" />
+        </Suspense>
       </BrandingProvider>
     </QueryClientProvider>
   );

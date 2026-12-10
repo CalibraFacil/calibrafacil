@@ -1,37 +1,47 @@
-import { cn } from "@/lib/utils";
+import type { ImgHTMLAttributes } from "react";
 
-export function BrandLockup({
-  markClassName,
-  textClassName,
-}: {
-  markClassName?: string;
-  textClassName?: string;
-}) {
+import { cn } from "@calibra-facil/ui/utils";
+
+/**
+ * An image with a light and a dark file. The site's dark theme follows the
+ * OS color scheme (index.html sets `.dark` from the same media query), so a
+ * <picture> whose dark source answers to `prefers-color-scheme` shows the file
+ * the theme needs and the browser downloads only that one.
+ */
+function SchemeImage({
+  light,
+  dark,
+  ...image
+}: { light: string; dark: string } & Omit<
+  ImgHTMLAttributes<HTMLImageElement>,
+  "src" | "srcSet"
+>) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span
-        className={cn("relative inline-flex size-8 shrink-0", markClassName)}
-      >
-        <img
-          src="/logo-mark-light.svg"
+    <picture className="contents">
+      <source media="(prefers-color-scheme: dark)" srcSet={dark} />
+      <img src={light} draggable={false} {...image} />
+    </picture>
+  );
+}
+
+/** The logo mark and the wordmark. The mark ships a light and a dark file. */
+export function BrandLockup({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-2.5", className)}>
+      <span className="relative inline-flex size-7 shrink-0">
+        <SchemeImage
+          light="/logo-mark-light.svg"
+          dark="/logo-mark-dark.svg"
           alt=""
           aria-hidden
-          className="size-full dark:hidden"
-          draggable={false}
-        />
-        <img
-          src="/logo-mark-dark.svg"
-          alt=""
-          aria-hidden
-          className="hidden size-full dark:block"
-          draggable={false}
+          width={28}
+          height={28}
+          className="size-full"
         />
       </span>
-      <span
-        className={cn("text-lg font-semibold tracking-tight", textClassName)}
-      >
+      <span className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
         CalibraFácil
       </span>
-    </div>
+    </span>
   );
 }

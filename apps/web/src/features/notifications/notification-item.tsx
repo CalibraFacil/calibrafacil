@@ -11,7 +11,9 @@ import {
   UserAdd02Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Badge } from '@calibra-facil/ui/badge'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { formatInstant } from '@calibra-facil/shared/format'
 
@@ -50,23 +52,24 @@ const notificationIcons = {
   COMPETENCE_APPROVED: CheckmarkCircle02Icon,
 } as const
 
-const notificationColors: Record<string, string> = {
-  JOB_SUBMITTED_FOR_REVIEW: 'text-blue-500',
-  JOB_APPROVED: 'text-green-500',
-  JOB_REJECTED: 'text-red-500',
-  JOB_ASSIGNED: 'text-blue-500',
-  CERTIFICATE_READY: 'text-green-500',
-  CERTIFICATE_AMENDED: 'text-amber-500',
-  ASSET_DUE_FOR_RECALIBRATION: 'text-amber-500',
-  STANDARD_EXPIRING: 'text-amber-500',
-  STANDARD_EXPIRED: 'text-red-500',
-  JOB_OVERDUE: 'text-red-500',
-  NC_CREATED: 'text-amber-500',
-  NC_ESCALATED_TO_CAPA: 'text-red-500',
-  COMPETENCE_EXPIRING: 'text-amber-500',
-  COMPETENCE_EXPIRED: 'text-red-500',
-  COMPETENCE_REQUESTED: 'text-blue-500',
-  COMPETENCE_APPROVED: 'text-green-500',
+// What the event means for the lab, painted through the shared status tones.
+const notificationTones: Record<string, SignalTone> = {
+  JOB_SUBMITTED_FOR_REVIEW: 'info',
+  JOB_APPROVED: 'ok',
+  JOB_REJECTED: 'critical',
+  JOB_ASSIGNED: 'info',
+  CERTIFICATE_READY: 'ok',
+  CERTIFICATE_AMENDED: 'warning',
+  ASSET_DUE_FOR_RECALIBRATION: 'warning',
+  STANDARD_EXPIRING: 'warning',
+  STANDARD_EXPIRED: 'critical',
+  JOB_OVERDUE: 'critical',
+  NC_CREATED: 'warning',
+  NC_ESCALATED_TO_CAPA: 'critical',
+  COMPETENCE_EXPIRING: 'warning',
+  COMPETENCE_EXPIRED: 'critical',
+  COMPETENCE_REQUESTED: 'info',
+  COMPETENCE_APPROVED: 'ok',
 }
 
 export function NotificationItem({
@@ -77,8 +80,7 @@ export function NotificationItem({
     Object.entries(notificationIcons).find(
       ([type]) => type === notification.type,
     )?.[1] ?? Notification01Icon
-  const iconColor =
-    notificationColors[notification.type] ?? 'text-muted-foreground'
+  const tone = notificationTones[notification.type] ?? 'neutral'
   const isUnread = notification.status === 'UNREAD'
 
   const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
@@ -89,14 +91,13 @@ export function NotificationItem({
   const content = (
     <div
       className={cn(
-        'group flex items-start gap-3 rounded-lg p-4 transition-colors motion-reduce:transition-none hover:bg-muted/70',
-        isUnread ? 'bg-primary/5' : 'bg-transparent',
+        'group flex items-start gap-3 rounded-lg px-3 py-3 transition-colors motion-reduce:transition-none hover:bg-accent/60',
       )}
     >
       <div
         className={cn(
-          'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background',
-          iconColor,
+          'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background',
+          STATUS_TONE[tone].icon,
         )}
       >
         <HugeiconsIcon icon={icon} className="size-4" aria-hidden="true" />
@@ -112,7 +113,10 @@ export function NotificationItem({
             {notification.title}
           </p>
           {isUnread && (
-            <span className="shrink-0 w-2 h-2 rounded-full bg-blue-500 mt-1.5" />
+            <span
+              aria-hidden
+              className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
+            />
           )}
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -125,16 +129,14 @@ export function NotificationItem({
           >
             {timeAgo}
           </time>
-          {isUnread && (
-            <span className="font-medium text-primary">Não lida</span>
-          )}
+          {isUnread && <span className="sr-only">Não lida</span>}
           {(notification.priority === 'HIGH' ||
             notification.priority === 'URGENT') && (
-            <Badge variant="outline" className="text-destructive">
+            <StatusBadge tone="critical">
               {notification.priority === 'URGENT'
                 ? 'Urgente'
                 : 'Alta prioridade'}
-            </Badge>
+            </StatusBadge>
           )}
         </div>
       </div>

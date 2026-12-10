@@ -11,6 +11,7 @@ export type AssetListKeyInput = {
   search: string
   statusFilter: string
   customerId?: number | null | undefined
+  assetTypeId?: number | null | undefined
 }
 
 export const assetKeys = {
@@ -29,6 +30,25 @@ export const assetKeys = {
       input.search,
       input.statusFilter,
       input.customerId,
+      // Only when set, so an unfiltered list keeps the key it always had.
+      ...(input.assetTypeId ? [input.assetTypeId] : []),
+    ] as const,
+  /** Row count of one status filter (the filter tabs); not a list scope. */
+  statusCount: (input: {
+    organizationId: string
+    search: string
+    status: string
+    customerId: number | null
+    assetTypeId: number | null
+  }) =>
+    [
+      'assets',
+      'status-count',
+      input.organizationId,
+      input.search,
+      input.status,
+      input.customerId,
+      input.assetTypeId,
     ] as const,
   /** Leading part of `list`: whose list it is (placeholder data stays in it). */
   listScope: (organizationId: string) => ['assets', organizationId] as const,

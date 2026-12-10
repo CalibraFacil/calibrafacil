@@ -11,7 +11,6 @@ import {
   financeEligibleJobsQueryOptions,
   financeOverviewQueryOptions,
   financeReceiptsQueryOptions,
-  financeSearchInputFromUrl,
 } from './queries'
 
 describe('finance feature queries', () => {
@@ -76,19 +75,5 @@ describe('finance feature queries', () => {
       'contract-form',
       'services',
     ])
-  })
-
-  it('derives search input from URL filters', () => {
-    expect(
-      financeSearchInputFromUrl(
-        new URL(
-          'https://app.example.test/dashboard/finance/documents?query=ACME',
-        ),
-      ),
-    ).toEqual({ search: 'ACME' })
-  })
-
-  it('defaults missing search text', () => {
-    expect(financeSearchInputFromUrl()).toEqual({ search: '' })
   })
 })

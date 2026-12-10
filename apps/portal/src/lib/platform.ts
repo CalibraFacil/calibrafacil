@@ -14,3 +14,13 @@ const MOD_KEY = isMacOS ? "⌘" : "Ctrl";
 export function shortcutLabel(key: string): string {
   return isMacOS ? `${MOD_KEY}${key}` : `${MOD_KEY} ${key}`;
 }
+
+/** True on macOS / iOS (the modifier is ⌘). */
+export function isMacPlatform(): boolean {
+  return isMacOS;
+}
+
+/** The keys of a shortcut, one per `<Kbd>`: ["⌘", "K"] or ["Ctrl", "K"]. */
+export function shortcutKeys(key: string): Array<string> {
+  return [MOD_KEY, key];
+}

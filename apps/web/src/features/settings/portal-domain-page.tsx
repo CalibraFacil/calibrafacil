@@ -1,64 +1,109 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import type { PortalDomainResponse } from '@calibra-facil/client-runtime'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
+import {
+  AlertCircleIcon,
+  Delete02Icon,
+  RefreshIcon,
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import { calibraApi } from '@/utils/api'
 import { usePortalDomainData } from '@/features/settings/queries'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { Badge } from '@calibra-facil/ui/badge'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
+import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { settingsKeys } from '@/features/settings/keys'
+import { CopyButton } from '@/shared/copy-button'
 
-function statusVariant(
-  status: PortalDomainResponse['statusSummary']['status'],
-) {
-  switch (status) {
-    case 'active':
-      return 'default'
-    case 'verified':
-    case 'ready_to_verify':
-      return 'secondary'
-    case 'token_mismatch':
-      return 'destructive'
-    default:
-      return 'outline'
-  }
+import { DnsRecordList, SetupSteps, type SetupStep } from './domain-setup'
+import { settingsFocusTarget } from './focus'
+import {
+  SettingsLoadError,
+  SettingsPage,
+  SettingsSection,
+} from './settings-page'
+
+type Status = PortalDomainResponse['statusSummary']['status']
+
+const STATUS: Record<Status, { label: string; tone: SignalTone }> = {
+  not_configured: { label: 'Não configurado', tone: 'neutral' },
+  waiting_dns: { label: 'Aguardando DNS', tone: 'warning' },
+  token_mismatch: { label: 'TXT divergente', tone: 'critical' },
+  ready_to_verify: { label: 'Pronto para verificar', tone: 'info' },
+  verified: { label: 'Verificado, falta ativar', tone: 'info' },
+  active: { label: 'Ativo', tone: 'ok' },
 }
 
-function statusLabel(status: PortalDomainResponse['statusSummary']['status']) {
-  switch (status) {
-    case 'not_configured':
-      return 'Não configurado'
-    case 'waiting_dns':
-      return 'Aguardando DNS'
-    case 'token_mismatch':
-      return 'TXT divergente'
-    case 'ready_to_verify':
-      return 'Pronto para verificar'
-    case 'verified':
-      return 'Verificado'
-    case 'active':
-      return 'Ativo'
+const READINESS: Record<
+  PortalDomainResponse['statusSummary']['readiness'],
+  { label: string; tone: SignalTone }
+> = {
+  active: { label: 'Em produção', tone: 'ok' },
+  ready: { label: 'Pronto', tone: 'info' },
+  not_ready: { label: 'Não pronto', tone: 'neutral' },
+}
+
+const PAGE_TITLE = 'Domínio do portal'
+const PAGE_DESCRIPTION =
+  'O endereço em que os seus clientes acessam o portal, com a identidade do laboratório. O sistema do laboratório continua no domínio principal.'
+
+function setupSteps(status: Status): ReadonlyArray<SetupStep> {
+  const reached: Record<Status, number> = {
+    not_configured: 0,
+    waiting_dns: 1,
+    token_mismatch: 1,
+    ready_to_verify: 2,
+    verified: 3,
+    active: 4,
   }
+  const at = reached[status]
+  const state = (index: number): SetupStep['state'] =>
+    index < at ? 'done' : index === at ? 'current' : 'todo'
+  return [
+    {
+      id: 'hostname',
+      title: 'Informe o endereço do portal',
+      description: 'Só o hostname, como portal.suaempresa.com.br.',
+      state: state(0),
+    },
+    {
+      id: 'txt',
+      title: 'Publique o registro TXT no seu DNS',
+      description:
+        'Copie o nome e o valor abaixo. A propagação leva de alguns minutos a algumas horas.',
+      state: state(1),
+    },
+    {
+      id: 'verify',
+      title: 'Verifique o DNS',
+      description: 'Confirmamos que o TXT publicado é o esperado.',
+      state: state(2),
+    },
+    {
+      id: 'activate',
+      title: 'Ative o domínio',
+      description: 'O portal passa a responder no seu endereço.',
+      state: state(3),
+    },
+  ]
 }
 
 export function PortalDomainSettingsPage() {
   const queryClient = useQueryClient()
   const [hostname, setHostname] = useState('')
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [activateOpen, setActivateOpen] = useState(false)
 
   const domainQuery = usePortalDomainData()
   const { data: activeOrg } = useActiveOrganization()
@@ -72,7 +117,8 @@ export function PortalDomainSettingsPage() {
       return calibraApi.portalDomains.create({ body: { hostname } })
     },
     onSuccess: async () => {
-      toast.success('Domínio salvo. Configure o TXT e valide o lifecycle.')
+      setHostname('')
+      toast.success('Domínio salvo. Publique o registro TXT e verifique.')
       await refresh()
     },
     onError: (error) => {
@@ -86,15 +132,17 @@ export function PortalDomainSettingsPage() {
     mutationFn: async () => {
       return calibraApi.portalDomains.verify()
     },
-    onSuccess: async () => {
+    onSuccess: () => {
       toast.success('Domínio verificado')
-      await refresh()
     },
     onError: (error) => {
       toast.error(
         error instanceof Error ? error.message : 'Falha ao verificar domínio',
       )
     },
+    // A refused check is the one that changes the diagnostics ("TXT
+    // encontrados agora"): refresh whatever the outcome.
+    onSettled: refresh,
   })
 
   const activateMutation = useMutation({
@@ -102,6 +150,7 @@ export function PortalDomainSettingsPage() {
       return calibraApi.portalDomains.activate()
     },
     onSuccess: async () => {
+      setActivateOpen(false)
       toast.success('Domínio ativado')
       await refresh()
     },
@@ -118,6 +167,7 @@ export function PortalDomainSettingsPage() {
     },
     onSuccess: async () => {
       setHostname('')
+      setRemoveOpen(false)
       toast.success('Domínio removido')
       await refresh()
     },
@@ -132,16 +182,14 @@ export function PortalDomainSettingsPage() {
 
   if (domainQuery.isError) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Portal Domain</CardTitle>
-          <CardDescription>
-            {domainQuery.error instanceof Error
-              ? domainQuery.error.message
-              : 'Falha ao carregar domínio do portal'}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+        <SettingsLoadError
+          error={domainQuery.error}
+          what="o domínio do portal"
+          onRetry={() => void domainQuery.refetch()}
+          retrying={domainQuery.isRefetching}
+        />
+      </SettingsPage>
     )
   }
 
@@ -151,80 +199,188 @@ export function PortalDomainSettingsPage() {
   }
 
   const domain = payload.domain
+  const status = payload.statusSummary.status
+  const diagnostics = payload.statusSummary.diagnostics
+  const readiness = READINESS[payload.statusSummary.readiness]
   const orgName = activeOrg?.name ?? 'CalibraFácil'
   const orgLogo = activeOrg?.logo ?? null
+  const canActivate = payload.statusSummary.canActivate
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Portal Domain</CardTitle>
-          <CardDescription>
-            Workspace dedicado para configurar, verificar e ativar o domínio
-            personalizado do portal. O dashboard continua no domínio principal.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={statusVariant(payload.statusSummary.status)}>
-              {statusLabel(payload.statusSummary.status)}
-            </Badge>
-            <Badge
-              variant={
-                payload.statusSummary.readiness === 'active'
-                  ? 'default'
-                  : payload.statusSummary.readiness === 'ready'
-                    ? 'secondary'
-                    : 'outline'
+    <SettingsPage
+      title={PAGE_TITLE}
+      description={PAGE_DESCRIPTION}
+      titleAdornment={
+        <>
+          <StatusBadge tone={STATUS[status].tone}>
+            {STATUS[status].label}
+          </StatusBadge>
+          <StatusBadge tone={readiness.tone}>{readiness.label}</StatusBadge>
+        </>
+      }
+      primaryAction={
+        domain && canActivate && status !== 'active' ? (
+          <Button
+            onClick={() => setActivateOpen(true)}
+            loading={activateMutation.isPending}
+          >
+            Ativar domínio
+          </Button>
+        ) : undefined
+      }
+      actions={
+        domain
+          ? [
+              {
+                label: 'Verificar DNS',
+                icon: RefreshIcon,
+                onClick: () => verifyMutation.mutate(),
+                disabled: verifyMutation.isPending,
+              },
+            ]
+          : undefined
+      }
+      menuActions={
+        domain
+          ? [
+              {
+                label: 'Remover domínio',
+                icon: Delete02Icon,
+                destructive: true,
+                onClick: () => setRemoveOpen(true),
+                disabled: deleteMutation.isPending,
+              },
+            ]
+          : undefined
+      }
+    >
+      {status === 'token_mismatch' ? (
+        <Alert variant="error">
+          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <AlertTitle>O TXT publicado não é o esperado</AlertTitle>
+          <AlertDescription>
+            Encontramos um valor diferente no DNS. Corrija o registro abaixo e
+            verifique de novo.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-col">
+        <SettingsSection
+          title="Passo a passo"
+          description={payload.statusSummary.message}
+        >
+          <SetupSteps steps={setupSteps(status)} />
+        </SettingsSection>
+
+        <SettingsSection
+          title="Endereço do portal"
+          description="O hostname em que o portal responde. Trocar o hostname gera um novo token de verificação."
+        >
+          <form
+            className="flex flex-col gap-5"
+            onSubmit={(event) => {
+              event.preventDefault()
+              createMutation.mutate()
+            }}
+          >
+            <Field
+              label="Hostname"
+              description={
+                domain
+                  ? `Atual: ${domain.hostname}`
+                  : 'Use só o hostname, por exemplo portal.suaempresa.com.br.'
               }
             >
-              {payload.statusSummary.readiness === 'active'
-                ? 'Em produção'
-                : payload.statusSummary.readiness === 'ready'
-                  ? 'Pronto'
-                  : 'Não pronto'}
-            </Badge>
-          </div>
+              <Input
+                className="font-mono"
+                value={hostname}
+                onChange={(event) => setHostname(event.target.value)}
+                placeholder={domain?.hostname ?? 'portal.suaempresa.com.br'}
+                autoComplete="off"
+                spellCheck={false}
+                disabled={createMutation.isPending}
+              />
+            </Field>
+            <div>
+              <Button
+                type="submit"
+                loading={createMutation.isPending}
+                disabled={!hostname.trim()}
+              >
+                {domain ? 'Atualizar domínio' : 'Salvar domínio'}
+              </Button>
+            </div>
+          </form>
+        </SettingsSection>
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <StatusMetric
-              label="URL atual do portal"
-              value={payload.portalBaseUrl}
+        {domain ? (
+          <SettingsSection
+            title="Registro DNS"
+            description="Publique este TXT no DNS do domínio para liberar a verificação."
+          >
+            <DnsRecordList
+              aria-label="Registro TXT do portal"
+              records={[
+                {
+                  type: 'TXT',
+                  name: diagnostics.host ?? '',
+                  value: diagnostics.expectedValue ?? '',
+                },
+              ]}
             />
-            <StatusMetric
-              label="Última verificação"
-              value={formatInstant(domain?.lastVerifiedAt ?? null, 'date-time')}
-            />
-            <StatusMetric
-              label="Ativação"
-              value={formatInstant(domain?.activatedAt ?? null, 'date-time')}
-            />
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex flex-col gap-2">
+              <p className="font-medium text-sm">
+                TXT encontrados na última verificação
+              </p>
+              {diagnostics.observedValues.length > 0 ? (
+                <ul className="flex flex-col gap-2">
+                  {diagnostics.observedValues.map((value, index) => {
+                    const matches = value === diagnostics.expectedValue
+                    return (
+                      <li
+                        key={value}
+                        className="flex items-start gap-2 rounded-lg border bg-muted/32 px-3 py-2"
+                      >
+                        <span className="min-w-0 flex-1 break-all font-mono text-xs leading-5">
+                          {value}
+                        </span>
+                        <StatusBadge tone={matches ? 'ok' : 'warning'}>
+                          {matches ? 'Confere' : 'Diferente'}
+                        </StatusBadge>
+                        <CopyButton
+                          value={value}
+                          subject={`o TXT encontrado ${index + 1} de ${diagnostics.observedValues.length}`}
+                        />
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  Nenhum TXT encontrado até o momento. Depois de publicar, use
+                  “Verificar DNS”.
+                </p>
+              )}
+            </div>
+          </SettingsSection>
+        ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pré-visualização do portal</CardTitle>
-          <CardDescription>
-            É assim que seus clientes veem a identidade ao acessar o portal pelo
-            seu domínio personalizado. Logo e nome vêm da identidade da
-            organização.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="rounded-lg border bg-muted/30 p-6">
-            <div className="mx-auto flex max-w-xs flex-col items-center gap-3 text-center">
+        <SettingsSection
+          title="Como o cliente vê"
+          description="A identidade do portal vem do logotipo e do nome da organização."
+        >
+          <div className="rounded-xl border bg-muted/32 p-6">
+            <div className="mx-auto flex max-w-xs flex-col items-center gap-2 text-center">
               <PortalBrandPreviewMark logo={orgLogo} name={orgName} />
-              <p className="text-lg font-semibold tracking-tight">{orgName}</p>
-              <p className="text-sm text-muted-foreground">Portal do Cliente</p>
-              <p className="text-xs text-muted-foreground">Portal {orgName}</p>
+              <p className="font-semibold text-lg tracking-tight">{orgName}</p>
+              <p className="text-muted-foreground text-sm">Portal do cliente</p>
             </div>
           </div>
-          {!orgLogo && (
-            <Alert>
+          {!orgLogo ? (
+            <Alert variant="info">
               <AlertDescription>
-                Envie o logo da sua organização para personalizar o portal.{' '}
+                Envie o logotipo da organização para personalizar o portal.{' '}
                 <Link
                   to="/dashboard/settings/organization"
                   className="font-medium underline"
@@ -233,161 +389,61 @@ export function PortalDomainSettingsPage() {
                 </Link>
               </AlertDescription>
             </Alert>
-          )}
-        </CardContent>
-      </Card>
+          ) : null}
+        </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Lifecycle</CardTitle>
-          <CardDescription>{payload.statusSummary.message}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form
-            className="grid gap-4 rounded-lg border p-4 lg:grid-cols-[1fr_auto]"
-            onSubmit={(event) => {
-              event.preventDefault()
-              createMutation.mutate()
-            }}
-          >
-            <Field>
-              <FieldLabel htmlFor="portal-domain-hostname">Hostname</FieldLabel>
-              <Input
-                id="portal-domain-hostname"
-                value={hostname}
-                onChange={(event) => setHostname(event.target.value)}
-                placeholder={domain?.hostname ?? 'portal.suaempresa.com.br'}
-                disabled={createMutation.isPending}
-              />
-              <FieldDescription>
-                Use apenas o hostname do portal. Exemplo:{' '}
-                <code>portal.suaempresa.com.br</code>
-              </FieldDescription>
-            </Field>
-            <div className="flex items-end">
-              <Button
-                type="submit"
-                disabled={!hostname.trim() || createMutation.isPending}
-              >
-                {domain ? 'Atualizar domínio' : 'Salvar domínio'}
-              </Button>
-            </div>
-          </form>
+        <SettingsSection
+          title="Situação"
+          description="O endereço em uso e o estado da verificação."
+        >
+          <DetailsList>
+            <DetailsItem label="URL atual do portal" mono>
+              {payload.portalBaseUrl}
+            </DetailsItem>
+            <DetailsItem label="Domínio configurado" mono>
+              {domain?.hostname}
+            </DetailsItem>
+            <DetailsItem label="Última verificação">
+              {formatInstant(domain?.lastVerifiedAt ?? null, 'date-time')}
+            </DetailsItem>
+            <DetailsItem label="Verificado em">
+              {formatInstant(domain?.verifiedAt ?? null, 'date-time')}
+            </DetailsItem>
+            <DetailsItem label="Ativado em">
+              {formatInstant(domain?.activatedAt ?? null, 'date-time')}
+            </DetailsItem>
+            <DetailsItem label="Pode ativar">
+              <StatusBadge tone={canActivate ? 'ok' : 'neutral'}>
+                {canActivate ? 'Sim' : 'Ainda não'}
+              </StatusBadge>
+            </DetailsItem>
+          </DetailsList>
+        </SettingsSection>
+      </div>
 
-          {domain ? (
-            <div className="grid gap-4 xl:grid-cols-[1.1fr_1.4fr]">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">DNS esperado</CardTitle>
-                  <CardDescription>
-                    Configure o registro TXT abaixo para liberar a verificação.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  <div>
-                    <p className="text-muted-foreground">Hostname</p>
-                    <p className="font-medium">{domain.hostname}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">TXT host</p>
-                    <p className="font-mono text-sm">
-                      {payload.statusSummary.diagnostics.host}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">TXT token</p>
-                    <p className="font-mono text-sm break-all">
-                      {payload.statusSummary.diagnostics.expectedValue}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+      <ConfirmActionDialog
+        open={activateOpen}
+        onOpenChange={setActivateOpen}
+        pending={activateMutation.isPending}
+        title={`Ativar ${domain?.hostname ?? 'o domínio'} como endereço do portal?`}
+        description="Os links do portal enviados aos clientes passam a usar este endereço. O endereço anterior do portal continua funcionando."
+        confirmLabel="Ativar domínio"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => activateMutation.mutate()}
+      />
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Diagnóstico</CardTitle>
-                  <CardDescription>
-                    Estado atual de resolução e prontidão do domínio.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <StatusMetric
-                      label="Verificado em"
-                      value={formatInstant(domain.verifiedAt, 'date-time')}
-                    />
-                    <StatusMetric
-                      label="Pode ativar"
-                      value={payload.statusSummary.canActivate ? 'Sim' : 'Não'}
-                    />
-                  </div>
-
-                  <div>
-                    <p className="text-muted-foreground">TXT observados</p>
-                    {payload.statusSummary.diagnostics.observedValues.length >
-                    0 ? (
-                      <div className="mt-2 space-y-2">
-                        {payload.statusSummary.diagnostics.observedValues.map(
-                          (value) => (
-                            <div
-                              key={value}
-                              className="rounded-md border px-3 py-2 font-mono text-xs break-all"
-                            >
-                              {value}
-                            </div>
-                          ),
-                        )}
-                      </div>
-                    ) : (
-                      <p className="mt-2 text-muted-foreground">
-                        Nenhum TXT encontrado até o momento.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => verifyMutation.mutate()}
-                      disabled={verifyMutation.isPending}
-                    >
-                      Verificar DNS
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => activateMutation.mutate()}
-                      disabled={
-                        !payload.statusSummary.canActivate ||
-                        activateMutation.isPending
-                      }
-                    >
-                      Ativar domínio
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => deleteMutation.mutate()}
-                      disabled={deleteMutation.isPending}
-                    >
-                      Remover
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ) : (
-            <Card>
-              <CardContent className="py-8 text-center text-muted-foreground">
-                Nenhum domínio configurado. Salve um hostname para iniciar o
-                lifecycle do portal.
-              </CardContent>
-            </Card>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+      <ConfirmActionDialog
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
+        destructive
+        pending={deleteMutation.isPending}
+        title={`Remover ${domain?.hostname ?? 'o domínio'}?`}
+        description="O portal deixa de responder neste endereço e volta ao endereço padrão da plataforma. O registro TXT continua no seu DNS e pode ser apagado por lá."
+        confirmLabel="Remover domínio"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => deleteMutation.mutate()}
+      />
+    </SettingsPage>
   )
 }
 
@@ -407,28 +463,20 @@ function PortalBrandPreviewMark({
   }
 
   return (
-    <span className="inline-flex size-12 items-center justify-center rounded-lg border bg-background text-lg font-semibold text-muted-foreground">
+    <span className="inline-flex size-12 items-center justify-center rounded-lg border bg-background font-semibold text-lg text-muted-foreground">
       {name.charAt(0).toUpperCase()}
     </span>
   )
 }
 
-function StatusMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border p-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-2 break-words text-sm font-medium">{value}</p>
-    </div>
-  )
-}
-
 function PortalDomainSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-[420px] w-full" />
-    </div>
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <div className="flex flex-col gap-4" aria-busy="true">
+        <Skeleton className="h-32 w-full max-w-2xl rounded-xl" />
+        <Skeleton className="h-10 w-full max-w-2xl" />
+        <Skeleton className="h-10 w-full max-w-2xl" />
+      </div>
+    </SettingsPage>
   )
 }

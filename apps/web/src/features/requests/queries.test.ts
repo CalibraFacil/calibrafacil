@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { QueryClient } from '@tanstack/react-query'
+import { describe, expect, it, vi } from 'vitest'
+
+import { calibraApi } from '@/utils/api'
 
 import {
+  calibrationRequestCountQueryOptions,
   calibrationRequestDetailQueryOptions,
   calibrationRequestsListQueryInputFromUrl,
   calibrationRequestsListQueryOptions,
@@ -8,7 +12,61 @@ import {
   requestTechniciansQueryOptions,
 } from './queries'
 
+vi.mock('@/utils/api', () => ({
+  calibraApi: { calibrationRequests: { list: vi.fn() } },
+}))
+
+function previousCountQuery(org: string) {
+  return new QueryClient()
+    .getQueryCache()
+    .build<number, Error, number, readonly unknown[]>(new QueryClient(), {
+      queryKey: ['calibration-requests', org, 'count', 'ba', ''],
+    })
+}
+
 describe('requests feature queries', () => {
+  describe('status tab counts', () => {
+    it('key on the committed search and the status filter', () => {
+      expect(
+        calibrationRequestCountQueryOptions('org-1', 'balança', 'PENDING')
+          .queryKey,
+      ).toEqual([
+        'calibration-requests',
+        'org-1',
+        'count',
+        'balança',
+        'PENDING',
+      ])
+    })
+
+    it('ask the list endpoint for a page of one, without an empty search', async () => {
+      vi.mocked(calibraApi.calibrationRequests.list).mockResolvedValue({
+        data: [],
+        pagination: { page: 1, limit: 1, total: 3, totalPages: 3 },
+      })
+      const options = calibrationRequestCountQueryOptions('org-1', '', '')
+      const total = await new QueryClient().fetchQuery(options)
+
+      expect(total).toBe(3)
+      expect(calibraApi.calibrationRequests.list).toHaveBeenCalledWith({
+        query: { page: 1, limit: 1, query: undefined, status: undefined },
+      })
+    })
+
+    it('keep the last number while a new search loads, within one organization', () => {
+      const { placeholderData } = calibrationRequestCountQueryOptions(
+        'org-1',
+        'b',
+        '',
+      )
+      if (typeof placeholderData !== 'function') {
+        throw new Error('count queries must define placeholderData')
+      }
+      expect(placeholderData(5, previousCountQuery('org-1'))).toBe(5)
+      expect(placeholderData(5, previousCountQuery('org-2'))).toBeUndefined()
+    })
+  })
+
   it('keys calibration request lists by organization and filters', () => {
     const options = calibrationRequestsListQueryOptions({
       organizationId: 'org-1',

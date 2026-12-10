@@ -38,6 +38,11 @@ import {
   getOfficialCompiledExecution,
   readCompiledMethodSnapshot,
 } from './official-execution'
+import {
+  classifyMissingIdentifier,
+  mutedPreviewKind,
+  type MutedPreviewKind,
+} from './awaiting-input'
 import { isPhaseActive } from './phases'
 
 /**
@@ -221,8 +226,22 @@ export function evaluateExecutionFormulaResults({
   const runningContext: FormulaContext = { ...context }
   const rawResultValues: Record<string, FormulaScalar | FormulaScalar[]> = {}
   const arraySourceTables = new Map<string, string>()
+  // Every name a bench input binds (readings, table columns and statistics,
+  // environment, standards): missing one of these is waiting, not a fault.
+  const benchInputKeys = new Set<string>()
+  const mutedOutputs = new Map<string, MutedPreviewKind>()
+  const tableColumns = new Map<string, Set<string>>()
+  for (const field of job.methodSnapshot.dataFields) {
+    if (field.type === 'table') {
+      tableColumns.set(
+        field.key,
+        new Set((field.columns ?? []).map((column) => column.key)),
+      )
+    }
+  }
 
   for (const binding of effectiveVariableBindings(job.methodSnapshot)) {
+    benchInputKeys.add(binding.key)
     if (binding.source === 'table_column') {
       arraySourceTables.set(binding.key, binding.fieldKey)
     }
@@ -252,10 +271,21 @@ export function evaluateExecutionFormulaResults({
         arraySourceTables.set(formula.outputKey, tableKey)
       }
     } else {
-      results[formula.outputKey] = {
-        error: result.error,
-        errorCode: result.errorCode,
-      }
+      const classified = classifyMissingIdentifier({
+        result,
+        expression: formula.expression,
+        context: runningContext,
+        rowCount: tableKey && Array.isArray(rows) ? rows.length : null,
+        benchInputKeys,
+        mutedOutputs,
+        scopeTable:
+          tableKey && Array.isArray(rows)
+            ? { rows, columns: tableColumns.get(tableKey) ?? new Set() }
+            : null,
+      })
+      const muted = mutedPreviewKind(classified)
+      if (muted) mutedOutputs.set(formula.outputKey, muted)
+      results[formula.outputKey] = classified
     }
   }
 

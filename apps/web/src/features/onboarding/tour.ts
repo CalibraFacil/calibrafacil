@@ -82,16 +82,32 @@ export function tourSelector(target: string): string {
 }
 
 /**
+ * The first element matching `selector` that is rendered and takes space. A
+ * target can exist twice (the header search is a field on `md+` and an icon
+ * button on a phone, both `data-tour="search"`), and only one is visible.
+ */
+export function findOnScreen(
+  selector: string,
+  isRendered: (element: Element) => boolean = (element) =>
+    element.getClientRects().length > 0,
+): Element | null {
+  for (const element of document.querySelectorAll(selector)) {
+    if (isRendered(element)) return element
+  }
+  return null
+}
+
+/**
  * The steps that can be shown right now: centred ones, and those whose element
  * is rendered and takes space (on a phone the sidebar is closed, so its items
- * are left out rather than pointed at an empty corner).
+ * are left out rather than pointed at an empty corner). A step points at the
+ * element found, not the selector, so a duplicated target resolves to the
+ * visible copy.
  */
 export function stepsOnScreen(
   steps: TourStep[],
-  isOnScreen: (selector: string) => boolean = (selector) => {
-    const element = document.querySelector(selector)
-    return element !== null && element.getClientRects().length > 0
-  },
+  locate: (selector: string) => Element | string | null = (selector) =>
+    findOnScreen(selector),
 ): DriveStep[] {
   return steps.flatMap((step) => {
     const popover = {
@@ -102,8 +118,8 @@ export function stepsOnScreen(
     }
     if (!step.target) return [{ popover }]
 
-    const selector = tourSelector(step.target)
-    return isOnScreen(selector) ? [{ element: selector, popover }] : []
+    const element = locate(tourSelector(step.target))
+    return element ? [{ element, popover }] : []
   })
 }
 

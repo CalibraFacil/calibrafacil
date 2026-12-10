@@ -1,50 +1,47 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactElement, ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
   Alert02Icon,
-  AlertDiamondIcon,
   ArrowRight01Icon,
-  Calendar03Icon,
   CheckmarkCircle02Icon,
-  Clock01Icon,
-  DashboardSquare01Icon,
-  DownloadCircle01Icon,
-  File01Icon,
-  FlaskConicalIcon,
-  Invoice01Icon,
-  Notebook01Icon,
+  Download04Icon,
   RefreshIcon,
-  ToolsIcon,
-  Wrench01Icon,
 } from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
+import {
+  CalibrationCertificateIcon,
+  CalibrationRequestIcon,
+  ServiceOrderIcon,
+} from "@calibra-facil/ui/metrology-icons";
 
 import { cn } from "@calibra-facil/ui/utils";
-import {
-  getCalibrationStatus,
-  type CalibrationFilter,
-} from "@/lib/calibration-status";
+import type { CalibrationFilter } from "@/lib/calibration-status";
 import {
   CALIBRATION_REQUEST_STATUS,
   OPEN_CALIBRATION_REQUEST_STATUSES,
 } from "@calibra-facil/schemas/machines";
-import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
+import {
+  isOneOf,
+  type SignalTone,
+} from "@calibra-facil/shared/status-vocabulary";
 import { getServiceOrderStatus } from "@/lib/status-labels";
 import { StatusPill } from "@/components/status-pill";
-import { Button } from "@calibra-facil/ui/button";
-import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { PortalPage } from "@/components/portal-page";
 import {
-  ACTION_BUTTON_CLASS,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from "@calibra-facil/ui/instrument-panel";
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { Button } from "@calibra-facil/ui/button";
+import { EmptyState } from "@calibra-facil/ui/empty";
+import { Panel } from "@calibra-facil/ui/instrument-panel";
+import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
+import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { SignalTile, StatStrip } from "@calibra-facil/ui/stat-strip";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { useOotEvents } from "@/features/reliability/queries";
+import { actionItems } from "./attention";
+import type { OotEvent } from "@/features/reliability/types";
 import {
   useOverview,
   useUnitSummary,
@@ -52,143 +49,516 @@ import {
   type PortalOverview,
   type UnitSummaryItem,
 } from "./queries";
-import { formatInstant, pluralize } from "@calibra-facil/shared/format";
+import {
+  formatInstant,
+  formatNumber,
+  pluralize,
+} from "@calibra-facil/shared/format";
 
-/** Tonal surface + icon classes, matching instrument-panel's SignalTone maps. */
-const TONE_SURFACE: Record<SignalTone, string> = {
-  ok: "bg-emerald-500/10",
-  critical: "bg-destructive/10",
-  warning: "bg-amber-500/10",
-  info: "bg-primary/10",
-  neutral: "bg-muted/45",
-};
-
-const TONE_ICON: Record<SignalTone, string> = {
-  ok: "text-emerald-600 dark:text-emerald-400",
-  critical: "text-destructive",
-  warning: "text-amber-600 dark:text-amber-400",
-  info: "text-primary",
-  neutral: "text-muted-foreground",
-};
-
+/**
+ * The customer's home. It answers, in this order: what needs me now (an
+ * out-of-tolerance impact assessment, an overdue instrument, a quote waiting
+ * for my answer, a refused request), how my instruments stand, then the
+ * latest certificates and the work in progress at the laboratory.
+ */
 export function DashboardPage() {
   const { data, isLoading, isError, isFetching, refetch } = useOverview();
+  // Out-of-tolerance events awaiting the customer's §7.1.5.2 impact assessment.
+  const ootQuery = useOotEvents("OPEN");
+  const ootOpen = ootQuery.data ?? [];
+  // `[]` while the query loads or after it fails is not "none open": the
+  // attention panel must tell the three apart before it can say all is clear.
+  const oot: OotFeed = ootQuery.data
+    ? { state: "ready", retrying: ootQuery.isFetching }
+    : ootQuery.isError
+      ? {
+          state: "failed",
+          retrying: ootQuery.isFetching,
+          retry: () => void ootQuery.refetch(),
+        }
+      : { state: "loading", retrying: false };
+
+  const meta: Array<PageMetaItem> | undefined = data
+    ? [
+        {
+          id: "total",
+          label: pluralize(data.equipment.total, "instrumento", "instrumentos"),
+        },
+        data.equipment.overdue > 0
+          ? {
+              id: "overdue",
+              tone: "critical",
+              label: pluralize(data.equipment.overdue, "vencido", "vencidos"),
+            }
+          : { id: "overdue", tone: "ok", label: "nenhum vencido" },
+        ...(data.serviceOrders.awaitingQuoteApproval > 0
+          ? [
+              {
+                id: "quotes",
+                tone: "warning" as const,
+                label:
+                  data.serviceOrders.awaitingQuoteApproval === 1
+                    ? "1 orçamento para aprovar"
+                    : `${formatNumber(data.serviceOrders.awaitingQuoteApproval)} orçamentos para aprovar`,
+              },
+            ]
+          : []),
+        ...(ootOpen.length > 0
+          ? [
+              {
+                id: "oot",
+                tone: "critical" as const,
+                label:
+                  ootOpen.length === 1
+                    ? "1 avaliação de impacto pendente"
+                    : `${formatNumber(ootOpen.length)} avaliações de impacto pendentes`,
+              },
+            ]
+          : []),
+      ]
+    : undefined;
 
   return (
-    <div className="portal-shell space-y-5">
-      {/* Command hero */}
-      <Panel className="relative overflow-hidden p-5 sm:p-6">
-        <BlueprintOverlay />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="mb-1 flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-            </div>
-            <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
-              Sua operação de calibração
-            </h1>
-            <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-              O que precisa de você agora: priorize o que venceu, aprove
-              orçamentos e baixe certificados liberados.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="min-h-10 transition-transform active:scale-[0.96]"
-            >
-              <HugeiconsIcon
-                icon={RefreshIcon}
-                strokeWidth={2}
-                className={cn("size-4", isFetching && "animate-spin")}
-              />
-              Atualizar
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-10 transition-transform active:scale-[0.96]"
-              render={<Link to="/assets" />}
-            >
-              <HugeiconsIcon
-                icon={DashboardSquare01Icon}
-                strokeWidth={2}
-                className="size-4"
-              />
-              Equipamentos
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-10 transition-transform active:scale-[0.96]"
-              render={<Link to="/certificates" />}
-            >
-              <HugeiconsIcon
-                icon={File01Icon}
-                strokeWidth={2}
-                className="size-4"
-              />
-              Certificados
-            </Button>
-            <Button
-              size="sm"
-              className={cn(ACTION_BUTTON_CLASS, "min-h-10")}
-              render={<Link to="/requests/new" />}
-            >
-              <HugeiconsIcon
-                icon={Add01Icon}
-                strokeWidth={2}
-                className="size-4"
-              />
-              Solicitar calibração
-            </Button>
-          </div>
-        </div>
-      </Panel>
+    <PortalPage>
+      <PageHeader
+        title="Painel"
+        description={
+          data
+            ? undefined
+            : "A situação dos seus instrumentos e o que precisa de você."
+        }
+        meta={meta}
+        actions={[
+          {
+            label: isFetching ? "Atualizando…" : "Atualizar",
+            icon: RefreshIcon,
+            onClick: () => void refetch(),
+            disabled: isFetching,
+          },
+        ]}
+        primaryAction={
+          <Button render={<Link to="/requests/new" />}>
+            <HugeiconsIcon icon={Add01Icon} />
+            Solicitar calibração
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <DashboardSkeleton />
-      ) : isError || !data ? (
-        <Panel className="p-5">
-          <div className="flex flex-col items-start gap-3">
-            <p className="font-medium">Não foi possível carregar o painel</p>
-            <p className="text-pretty text-sm text-muted-foreground">
-              Tente novamente em instantes. Se o problema continuar, fale com o
-              laboratório.
-            </p>
-            <Button variant="outline" size="sm" onClick={() => refetch()}>
-              <HugeiconsIcon
-                icon={RefreshIcon}
-                strokeWidth={2}
-                className="size-4"
-              />
-              Tentar novamente
-            </Button>
-          </div>
-        </Panel>
+      ) : !data ? (
+        <QueryErrorAlert
+          title="Não foi possível carregar o painel"
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
       ) : (
         <>
-          <ComplianceVitals equipment={data.equipment} />
+          {isError ? (
+            <RefetchErrorAlert
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+            />
+          ) : null}
+          <AttentionPanel data={data} ootOpen={ootOpen} oot={oot} />
+          <FleetStatus equipment={data.equipment} />
           <UnitBreakdown />
-          <AttentionPanel data={data} />
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)]">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
             <RecentCertificates certificates={data.certificates} />
-            <div className="space-y-5">
+            <div className="flex min-w-0 flex-col gap-6">
               <OpenRequests requests={data.requests} />
               <ActiveServiceOrders serviceOrders={data.serviceOrders} />
             </div>
           </div>
         </>
       )}
-    </div>
+    </PortalPage>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Per-unit breakdown — only meaningful for a consolidated (group) cockpit     */
+/* Panel parts (the lab dashboard's convention)                               */
+/* -------------------------------------------------------------------------- */
+
+function PanelTitleRow({
+  title,
+  meta,
+  action,
+  id,
+}: {
+  title: string;
+  meta?: ReactNode;
+  action?: ReactNode;
+  id?: string;
+}) {
+  return (
+    <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
+      <div className="flex min-w-0 flex-col gap-x-2 gap-y-0.5 sm:flex-row sm:items-baseline">
+        <h2 id={id} className="text-sm font-semibold">
+          {title}
+        </h2>
+        {meta ? (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {meta}
+          </span>
+        ) : null}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function PanelFooterLink({
+  children,
+  render,
+}: {
+  children: ReactNode;
+  render: ReactElement;
+}) {
+  return (
+    <div className="flex justify-end border-t px-2 py-1.5">
+      <Button
+        variant="ghost"
+        size="xs"
+        className="text-xs text-muted-foreground hover:text-foreground"
+        render={render}
+      >
+        {children}
+        <HugeiconsIcon icon={ArrowRight01Icon} />
+      </Button>
+    </div>
+  );
+}
+
+const ROW_LINK_CLASS =
+  "group flex min-h-14 items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+
+function RowChevron() {
+  return (
+    <HugeiconsIcon
+      icon={ArrowRight01Icon}
+      aria-hidden
+      className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* What needs the customer now                                                */
+/* -------------------------------------------------------------------------- */
+
+/** Where the out-of-tolerance events (an input of the attention list) stand. */
+type OotFeed =
+  | { state: "loading"; retrying: false }
+  | { state: "ready"; retrying: boolean }
+  | { state: "failed"; retrying: boolean; retry: () => void };
+
+function OotFailedNote({
+  feed,
+  className,
+}: {
+  feed: Extract<OotFeed, { state: "failed" }>;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
+        className,
+      )}
+    >
+      <p className={cn("text-sm text-pretty", STATUS_TONE.warning.text)}>
+        Não foi possível carregar as avaliações de impacto pendentes.
+      </p>
+      <Button
+        variant="outline"
+        size="sm"
+        loading={feed.retrying}
+        onClick={feed.retry}
+      >
+        Tentar novamente
+      </Button>
+    </div>
+  );
+}
+
+function AttentionPanel({
+  data,
+  ootOpen,
+  oot,
+}: {
+  data: PortalOverview;
+  ootOpen: ReadonlyArray<OotEvent>;
+  oot: OotFeed;
+}) {
+  const items = actionItems(data, ootOpen);
+
+  // The all-clear needs every input: with the out-of-tolerance events still
+  // loading, or failed, "nothing pending" would be a claim nobody checked.
+  if (items.length === 0 && oot.state === "loading") {
+    return (
+      <Panel
+        role="status"
+        aria-busy="true"
+        aria-label="Verificando o que precisa de você"
+        className="flex items-center gap-4 p-4"
+      >
+        <Skeleton className="size-10 shrink-0 rounded-xl" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <Skeleton className="h-4 w-48" />
+          <Skeleton className="h-3 w-72 max-w-full" />
+        </div>
+      </Panel>
+    );
+  }
+
+  if (items.length === 0 && oot.state === "failed") {
+    return (
+      <Panel className="flex items-start gap-4 p-4">
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            STATUS_TONE.warning.surface,
+          )}
+        >
+          <HugeiconsIcon icon={Alert02Icon} aria-hidden className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h2 className="text-sm font-semibold">
+            Não deu para confirmar o que precisa de você
+          </h2>
+          <p className="text-sm text-muted-foreground text-pretty">
+            Não há instrumento vencido nem orçamento para responder.
+          </p>
+          <OotFailedNote feed={oot} />
+        </div>
+      </Panel>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <Panel className="flex items-center gap-4 p-4">
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            STATUS_TONE.ok.surface,
+          )}
+        >
+          <HugeiconsIcon
+            icon={CheckmarkCircle02Icon}
+            aria-hidden
+            className="size-5"
+          />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold">Nada pendente com você</h2>
+          <p className="text-sm text-muted-foreground text-pretty">
+            Nenhum instrumento vencido, orçamento para responder ou avaliação de
+            impacto em aberto.
+          </p>
+        </div>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel aria-labelledby="attention-title" className="overflow-hidden">
+      <PanelTitleRow
+        id="attention-title"
+        title="Precisa de você"
+        meta={
+          items.length === 1 ? "1 item" : `${formatNumber(items.length)} itens`
+        }
+      />
+      <ul className="divide-y border-t">
+        {items.map((item) => (
+          <li key={item.key}>
+            <Link {...item.link} className={ROW_LINK_CLASS}>
+              <span
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-lg",
+                  STATUS_TONE[item.tone].surface,
+                )}
+              >
+                <HugeiconsIcon
+                  icon={item.icon}
+                  aria-hidden
+                  className="size-[18px]"
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">
+                  {item.title}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {item.subtitle}
+                </span>
+              </span>
+              <span
+                className={cn(
+                  "hidden shrink-0 text-xs font-medium sm:inline",
+                  STATUS_TONE[item.tone].text,
+                )}
+              >
+                {item.cta}
+              </span>
+              <RowChevron />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {oot.state === "failed" ? (
+        <OotFailedNote feed={oot} className="border-t px-4 py-3" />
+      ) : null}
+    </Panel>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Instrument status — the 5-second "am I compliant?" read                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The bar's segments partition the active fleet by due date, so they always
+ * add up to `total`. "No laboratório" is not one of them: the API counts it
+ * over the same instruments (an instrument at the lab is also overdue, due or
+ * in date), so it is a subset shown as a note, never a fifth bucket.
+ */
+const FLEET_SEGMENTS: Array<{
+  key: "overdue" | "dueSoon" | "scheduled" | "unscheduled";
+  tone: SignalTone;
+}> = [
+  { key: "overdue", tone: "critical" },
+  { key: "dueSoon", tone: "warning" },
+  { key: "scheduled", tone: "ok" },
+  { key: "unscheduled", tone: "neutral" },
+];
+
+function FleetStatus({
+  equipment,
+}: {
+  equipment: PortalOverview["equipment"];
+}) {
+  const total = equipment.total;
+  const compliantPct =
+    total > 0 ? Math.round(((total - equipment.overdue) / total) * 100) : null;
+
+  return (
+    <section aria-labelledby="fleet-title" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-x-3">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 id="fleet-title" className="text-sm font-semibold">
+            Seus instrumentos
+          </h2>
+          {compliantPct !== null ? (
+            <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
+              {compliantPct}% dentro do prazo de calibração
+            </span>
+          ) : null}
+        </div>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="-me-1.5 text-xs text-muted-foreground hover:text-foreground"
+          render={<Link to="/assets" />}
+        >
+          Ver equipamentos
+          <HugeiconsIcon icon={ArrowRight01Icon} />
+        </Button>
+      </div>
+      {total > 0 ? (
+        <div
+          aria-hidden
+          className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-muted"
+        >
+          {FLEET_SEGMENTS.map((segment) =>
+            equipment[segment.key] > 0 ? (
+              <div
+                key={segment.key}
+                className={cn(
+                  "h-full transition-[width] duration-300 ease-out",
+                  STATUS_TONE[segment.tone].dot,
+                )}
+                style={{
+                  width: `${(equipment[segment.key] / total) * 100}%`,
+                }}
+              />
+            ) : null,
+          )}
+        </div>
+      ) : null}
+      <StatStrip columns={4} aria-label="Situação dos instrumentos">
+        <FleetTile
+          label="Vencidos"
+          value={equipment.overdue}
+          tone={equipment.overdue > 0 ? "critical" : "neutral"}
+          hint={
+            equipment.overdue > 0 ? "calibração em atraso" : "nenhum em atraso"
+          }
+          dueStatus="overdue"
+        />
+        <FleetTile
+          label="Vencem em 30 dias"
+          value={equipment.dueSoon}
+          tone={equipment.dueSoon > 0 ? "warning" : "neutral"}
+          hint={equipment.dueSoon > 0 ? "planeje o envio" : "nenhum a vencer"}
+          dueStatus="due_soon"
+        />
+        <FleetTile
+          label="Em dia"
+          value={equipment.scheduled}
+          tone={equipment.scheduled > 0 ? "ok" : "neutral"}
+          hint="calibração válida"
+          dueStatus="scheduled"
+        />
+        <FleetTile
+          label="Sem data"
+          value={equipment.unscheduled}
+          tone="neutral"
+          hint="sem próxima calibração"
+          dueStatus="unscheduled"
+        />
+      </StatStrip>
+      {equipment.inLab > 0 ? (
+        <p className="text-xs text-muted-foreground tabular-nums">
+          <Link
+            to="/assets"
+            search={{ dueStatus: "in_lab" }}
+            className="rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            {equipment.inLab === 1
+              ? "1 destes está no laboratório"
+              : `${formatNumber(equipment.inLab)} destes estão no laboratório`}
+          </Link>{" "}
+          agora, em calibração ou reparo.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function FleetTile({
+  dueStatus,
+  ...tile
+}: {
+  label: string;
+  value: number;
+  tone: SignalTone;
+  hint: string;
+  dueStatus: CalibrationFilter;
+}) {
+  return (
+    <SignalTile
+      {...tile}
+      value={formatNumber(tile.value)}
+      render={<Link to="/assets" search={{ dueStatus }} />}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Per-unit breakdown — only meaningful for a consolidated (group) view       */
 /* -------------------------------------------------------------------------- */
 
 function UnitBreakdown() {
@@ -198,377 +568,44 @@ function UnitBreakdown() {
   if (units.length <= 1) return null;
 
   return (
-    <Panel className="p-5">
-      <PanelHeader
+    <Panel aria-labelledby="units-title" className="overflow-hidden">
+      <PanelTitleRow
+        id="units-title"
         title="Por unidade"
-        description="Situação de calibração de cada unidade do grupo, da mais crítica para a menos."
+        meta="da mais crítica para a menos"
       />
-      <div className="mt-4 overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-        {units.map((unit, index) => (
-          <UnitRow key={unit.id} unit={unit} divider={index > 0} />
+      <ul className="divide-y border-t">
+        {units.map((unit) => (
+          <UnitRow key={unit.id} unit={unit} />
         ))}
-      </div>
+      </ul>
     </Panel>
   );
 }
 
-function UnitRow({
-  unit,
-  divider,
-}: {
-  unit: UnitSummaryItem;
-  divider: boolean;
-}) {
+function UnitRow({ unit }: { unit: UnitSummaryItem }) {
   return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-3 px-4 py-3",
-        divider && "border-border/60 border-t",
-      )}
-    >
+    <li className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{unit.name}</p>
-        <p className="text-muted-foreground text-xs tabular-nums">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {pluralize(unit.total, "instrumento", "instrumentos")}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
         {unit.overdue > 0 ? (
-          <StatusPill tone="critical" size="sm">
-            {unit.overdue} vencidas
+          <StatusPill tone="critical">
+            {pluralize(unit.overdue, "vencido", "vencidos")}
           </StatusPill>
         ) : null}
         {unit.dueSoon > 0 ? (
-          <StatusPill tone="warning" size="sm">
-            {unit.dueSoon} a vencer
-          </StatusPill>
+          <StatusPill tone="warning">{unit.dueSoon} a vencer</StatusPill>
         ) : null}
         {unit.overdue === 0 && unit.dueSoon === 0 ? (
-          <StatusPill tone="ok" size="sm">
-            Em dia
-          </StatusPill>
+          <StatusPill tone="ok">Em dia</StatusPill>
         ) : null}
       </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Compliance vitals — the 5-second "am I compliant?" read                    */
-/* -------------------------------------------------------------------------- */
-
-function ComplianceVitals({
-  equipment,
-}: {
-  equipment: PortalOverview["equipment"];
-}) {
-  const total = equipment.total;
-  const denominator = total || 1;
-  const pct = (value: number) => `${(value / denominator) * 100}%`;
-
-  return (
-    <Panel className="p-5">
-      <PanelHeader
-        title="Status da frota"
-        description="Distribuição dos seus instrumentos por situação de calibração."
-        action={
-          <Button variant="ghost" size="sm" render={<Link to="/assets" />}>
-            Ver equipamentos
-            <HugeiconsIcon
-              icon={ArrowRight01Icon}
-              strokeWidth={2}
-              className="size-4"
-            />
-          </Button>
-        }
-      />
-
-      {/* Compliance ribbon */}
-      <div className="mt-4 flex items-center justify-between gap-2">
-        <p className="font-mono text-2xl font-semibold leading-none tabular-nums">
-          {total}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {total > 0
-            ? pluralize(total, "instrumento", "instrumentos")
-            : "Nenhum instrumento cadastrado"}
-        </p>
-      </div>
-      <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className="bg-destructive transition-[width] duration-500"
-          style={{ width: pct(equipment.overdue) }}
-        />
-        <div
-          className="bg-amber-500 transition-[width] duration-500"
-          style={{ width: pct(equipment.dueSoon) }}
-        />
-        <div
-          className="bg-emerald-500 transition-[width] duration-500"
-          style={{ width: pct(equipment.scheduled) }}
-        />
-      </div>
-
-      {/* Vitals tiles */}
-      <StaggerGroup className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5">
-        <StaggerItem className="col-span-2 sm:col-span-1">
-          <VitalTileLink
-            icon={Alert02Icon}
-            label="Vencidas"
-            value={equipment.overdue}
-            tone={equipment.overdue > 0 ? "critical" : "ok"}
-            dueStatus="overdue"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <VitalTileLink
-            icon={Clock01Icon}
-            label="Vencem em breve"
-            value={equipment.dueSoon}
-            tone={equipment.dueSoon > 0 ? "warning" : "neutral"}
-            dueStatus="due_soon"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <VitalTileLink
-            icon={CheckmarkCircle02Icon}
-            label="Em dia"
-            value={equipment.scheduled}
-            tone={equipment.scheduled > 0 ? "ok" : "neutral"}
-            dueStatus="scheduled"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <VitalTileLink
-            icon={FlaskConicalIcon}
-            label="No laboratório"
-            value={equipment.inLab}
-            tone={equipment.inLab > 0 ? "info" : "neutral"}
-            dueStatus="in_lab"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <VitalTileLink
-            icon={Calendar03Icon}
-            label="Sem agenda"
-            value={equipment.unscheduled}
-            tone="neutral"
-            dueStatus="unscheduled"
-          />
-        </StaggerItem>
-      </StaggerGroup>
-    </Panel>
-  );
-}
-
-function VitalTileLink({
-  icon,
-  label,
-  value,
-  tone,
-  dueStatus,
-}: {
-  icon: IconSvgElement;
-  label: string;
-  value: number;
-  tone: SignalTone;
-  dueStatus: CalibrationFilter;
-}) {
-  return (
-    <Link
-      to="/assets"
-      search={{ dueStatus }}
-      className="group block rounded-xl transition-transform focus-visible:outline-none active:scale-[0.98]"
-    >
-      <SignalTile
-        icon={icon}
-        label={label}
-        value={value}
-        tone={tone}
-        className="transition-shadow group-hover:shadow-[inset_0_0_0_1px_rgba(15,23,42,0.12)] dark:group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
-      />
-    </Link>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Attention panel — "what needs me now"                                      */
-/* -------------------------------------------------------------------------- */
-
-function AttentionPanel({ data }: { data: PortalOverview }) {
-  const overdueItems = data.equipment.attention
-    .filter(
-      (item) =>
-        getCalibrationStatus(item.nextCalibrationDate).status === "OVERDUE",
-    )
-    .slice(0, 4);
-  const moreOverdue = data.equipment.overdue - overdueItems.length;
-  const quotes = data.serviceOrders.awaitingQuote.slice(0, 4);
-  const rejected = data.requests.rejected;
-
-  // Out-of-tolerance events awaiting the customer's §7.1.5.2 impact assessment.
-  const ootQuery = useOotEvents("OPEN");
-  const ootOpen = ootQuery.data ?? [];
-  const ootItems = ootOpen.slice(0, 3);
-
-  const actionCount =
-    ootOpen.length +
-    data.equipment.overdue +
-    quotes.length +
-    (rejected > 0 ? 1 : 0);
-
-  if (actionCount === 0) {
-    return (
-      <Panel className="p-5">
-        <div className="flex items-center gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-            <HugeiconsIcon
-              icon={CheckmarkCircle02Icon}
-              className="size-6"
-              strokeWidth={2}
-            />
-          </span>
-          <div className="space-y-0.5">
-            <p className="font-medium">Tudo em dia</p>
-            <p className="text-pretty text-sm text-muted-foreground">
-              Nenhuma calibração vencida, avaliação de impacto pendente,
-              orçamento pendente ou solicitação recusada no momento.
-            </p>
-          </div>
-        </div>
-      </Panel>
-    );
-  }
-
-  return (
-    <Panel className="p-5">
-      <PanelHeader
-        title="Precisa de atenção"
-        action={
-          <span className="rounded-full bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-            {actionCount}
-          </span>
-        }
-      />
-      <div className="mt-4 space-y-1">
-        {ootItems.map((event) => (
-          <ActionRow
-            key={`oot-${event.id}`}
-            to="/assets/$id"
-            params={{ id: event.assetPublicId }}
-            tone="critical"
-            icon={AlertDiamondIcon}
-            pulse
-            title={`Avaliar impacto: ${event.assetTag}`}
-            subtitle={`Reprovado como recebido na calibração ${event.jobIdentifier}`}
-          />
-        ))}
-
-        {overdueItems.map((item) => {
-          const status = getCalibrationStatus(item.nextCalibrationDate);
-          return (
-            <ActionRow
-              key={`asset-${item.id}`}
-              to="/assets/$id"
-              params={{ id: item.publicId }}
-              tone="critical"
-              icon={Wrench01Icon}
-              pulse
-              title={item.name}
-              subtitle={`${item.tag} · ${status.description}`}
-            />
-          );
-        })}
-
-        {moreOverdue > 0 ? (
-          <ActionRow
-            to="/assets"
-            search={{ dueStatus: "overdue" }}
-            tone="critical"
-            icon={Alert02Icon}
-            title={`Ver todos os ${data.equipment.overdue} equipamentos vencidos`}
-            subtitle="Calibração em atraso — priorize o reenvio"
-          />
-        ) : null}
-
-        {quotes.map((order) => (
-          <ActionRow
-            key={`quote-${order.id}`}
-            to="/service-orders/$id"
-            params={{ id: order.publicId }}
-            tone="warning"
-            icon={Invoice01Icon}
-            title={`Orçamento da ${order.serviceOrderNumber}`}
-            subtitle={`${order.assetName ?? "Instrumento"} · aguarda sua aprovação`}
-          />
-        ))}
-
-        {rejected > 0 ? (
-          <ActionRow
-            to="/requests"
-            search={{ status: "REJECTED" }}
-            tone="critical"
-            icon={Notebook01Icon}
-            title={pluralize(
-              rejected,
-              "solicitação recusada",
-              "solicitações recusadas",
-            )}
-            subtitle="Revise os motivos e reenvie ao laboratório"
-          />
-        ) : null}
-      </div>
-    </Panel>
-  );
-}
-
-type ActionRowProps = {
-  tone: SignalTone;
-  icon: IconSvgElement;
-  title: string;
-  subtitle: string;
-  pulse?: boolean;
-} & (
-  | { to: "/assets/$id"; params: { id: string }; search?: never }
-  | { to: "/service-orders/$id"; params: { id: string }; search?: never }
-  | { to: "/assets"; search: { dueStatus: "overdue" }; params?: never }
-  | { to: "/requests"; search: { status: "REJECTED" }; params?: never }
-);
-
-function ActionRow({
-  tone,
-  icon,
-  title,
-  subtitle,
-  pulse,
-  ...link
-}: ActionRowProps) {
-  return (
-    <Link
-      {...link}
-      className="group flex min-h-14 items-center gap-3 rounded-xl px-3 py-2.5 transition-[background-color,box-shadow] hover:bg-muted/60 hover:shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]"
-    >
-      <span
-        className={cn(
-          "relative flex size-9 shrink-0 items-center justify-center rounded-lg",
-          TONE_SURFACE[tone],
-          TONE_ICON[tone],
-        )}
-      >
-        <HugeiconsIcon icon={icon} className="size-[18px]" strokeWidth={2} />
-        {pulse ? (
-          <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-destructive ring-2 ring-card" />
-        ) : null}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{title}</p>
-        <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
-      </div>
-      <HugeiconsIcon
-        icon={ArrowRight01Icon}
-        className="size-4 shrink-0 text-muted-foreground/60 transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-foreground"
-      />
-    </Link>
+    </li>
   );
 }
 
@@ -592,96 +629,90 @@ function RecentCertificates({
   certificates: PortalOverview["certificates"];
 }) {
   return (
-    <Panel className="p-5">
-      <PanelHeader
+    <Panel aria-labelledby="certificates-title" className="overflow-hidden">
+      <PanelTitleRow
+        id="certificates-title"
         title="Certificados recentes"
-        description={
+        meta={
           certificates.available > 0
-            ? pluralize(
-                certificates.available,
-                "certificado disponível",
-                "certificados disponíveis",
-              )
-            : "Aprovados pelo laboratório."
-        }
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            render={<Link to="/certificates" />}
-          >
-            Ver todos
-          </Button>
+            ? pluralize(certificates.available, "disponível", "disponíveis")
+            : undefined
         }
       />
-      <div className="mt-4">
-        {certificates.recent.length > 0 ? (
-          <StaggerGroup className="space-y-1">
+      {certificates.recent.length > 0 ? (
+        <>
+          <ul className="divide-y border-t">
             {certificates.recent.map((certificate) => {
               const state = certificateState(certificate);
               return (
-                <StaggerItem key={certificate.id}>
+                <li key={certificate.id}>
                   <Link
                     to="/certificates/$id"
                     params={{ id: certificate.jobId }}
-                    className="group flex min-h-16 items-center gap-3 rounded-xl px-3 py-2.5 transition-[background-color,box-shadow] hover:bg-muted/60 hover:shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]"
+                    className={ROW_LINK_CLASS}
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                       <HugeiconsIcon
-                        icon={File01Icon}
-                        className="size-5"
-                        strokeWidth={2}
+                        icon={CalibrationCertificateIcon}
+                        aria-hidden
+                        className="size-[18px]"
                       />
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-mono text-sm font-semibold tabular-nums">
-                        {certificate.jobId}
-                      </p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {certificate.assetName} · {certificate.assetTag}
-                      </p>
-                    </div>
-                    <div className="hidden text-right sm:block">
-                      <p className="text-sm tabular-nums text-muted-foreground">
-                        {formatInstant(certificate.approvedAt, "date-medium")}
-                      </p>
-                      <StatusPill tone={state.tone} size="sm" className="mt-1">
-                        {state.label}
-                      </StatusPill>
-                    </div>
-                    {certificate.ready ? (
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground shadow-xs transition-colors group-hover:text-foreground">
-                        <HugeiconsIcon
-                          icon={DownloadCircle01Icon}
-                          className="size-4"
-                          strokeWidth={2}
-                        />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">
+                        {certificate.assetName}
                       </span>
-                    ) : (
-                      <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        className="size-4 shrink-0 text-muted-foreground/60 transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-foreground"
-                      />
-                    )}
+                      <span className="block truncate text-xs text-muted-foreground">
+                        <span className="font-mono">{certificate.jobId}</span>
+                        {" · "}
+                        <span className="font-mono">
+                          {certificate.assetTag}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {formatInstant(certificate.approvedAt, "date-medium")}
+                      </span>
+                      {certificate.ready ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                          <HugeiconsIcon
+                            icon={Download04Icon}
+                            aria-hidden
+                            className="size-3.5"
+                          />
+                          PDF pronto
+                        </span>
+                      ) : (
+                        <StatusPill tone={state.tone}>{state.label}</StatusPill>
+                      )}
+                    </span>
+                    <RowChevron />
                   </Link>
-                </StaggerItem>
+                </li>
               );
             })}
-          </StaggerGroup>
-        ) : (
-          <EmptyHint
-            icon={File01Icon}
+          </ul>
+          <PanelFooterLink render={<Link to="/certificates" />}>
+            Ver todos os certificados
+          </PanelFooterLink>
+        </>
+      ) : (
+        <div className="border-t">
+          <EmptyState
+            size="sm"
+            icon={CalibrationCertificateIcon}
             title="Nenhum certificado ainda"
-            description="Quando o laboratório aprovar uma calibração, o certificado aparece aqui."
+            description="Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar."
           />
-        )}
-      </div>
+        </div>
+      )}
     </Panel>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* In-progress: requests + service orders                                     */
+/* In progress: requests + service orders                                     */
 /* -------------------------------------------------------------------------- */
 
 function OpenRequests({ requests }: { requests: PortalOverview["requests"] }) {
@@ -692,57 +723,77 @@ function OpenRequests({ requests }: { requests: PortalOverview["requests"] }) {
     .slice(0, 4);
 
   return (
-    <Panel className="p-5">
-      <PanelHeader
+    <Panel aria-labelledby="requests-title" className="overflow-hidden">
+      <PanelTitleRow
+        id="requests-title"
         title="Solicitações abertas"
-        action={
-          <Button variant="ghost" size="xs" render={<Link to="/requests" />}>
-            Ver todas
-          </Button>
+        meta={
+          requests.open > 0
+            ? pluralize(
+                requests.open,
+                "aguarda o laboratório",
+                "aguardam o laboratório",
+              )
+            : undefined
         }
       />
-      <div className="mt-4">
-        {open.length > 0 ? (
-          <StaggerGroup className="space-y-1">
-            {open.map((request) => {
-              return (
-                <StaggerItem key={request.id}>
-                  <Link
-                    to="/requests/$id"
-                    params={{ id: String(request.id) }}
-                    className="group flex min-h-12 items-center justify-between gap-2 rounded-lg px-3 py-2 transition-[background-color] hover:bg-muted/60"
+      {open.length > 0 ? (
+        <>
+          <ul className="divide-y border-t">
+            {open.map((request) => (
+              <li key={request.id}>
+                <Link
+                  to="/requests/$id"
+                  params={{ id: String(request.id) }}
+                  className={ROW_LINK_CLASS}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">
+                      Solicitação{" "}
+                      <span className="font-mono">#{request.id}</span>
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground tabular-nums">
+                      {pluralize(
+                        request.itemCount,
+                        "instrumento",
+                        "instrumentos",
+                      )}{" "}
+                      · enviada em{" "}
+                      {formatInstant(request.submittedAt, "date-medium")}
+                    </span>
+                  </span>
+                  <StatusPill
+                    tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        Solicitação{" "}
-                        <span className="font-mono tabular-nums">
-                          #{request.id}
-                        </span>
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {pluralize(request.itemCount, "ativo", "ativos")} ·{" "}
-                        {formatInstant(request.submittedAt, "date-medium")}
-                      </p>
-                    </div>
-                    <StatusPill
-                      tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
-                      size="sm"
-                    >
-                      {CALIBRATION_REQUEST_STATUS.label(request.status)}
-                    </StatusPill>
-                  </Link>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
-        ) : (
-          <EmptyHint
-            icon={Notebook01Icon}
+                    {CALIBRATION_REQUEST_STATUS.label(request.status)}
+                  </StatusPill>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <PanelFooterLink render={<Link to="/requests" />}>
+            Ver solicitações
+          </PanelFooterLink>
+        </>
+      ) : (
+        <div className="border-t">
+          <EmptyState
+            size="sm"
+            icon={CalibrationRequestIcon}
             title="Nenhuma solicitação aberta"
-            description="Crie uma solicitação para enviar instrumentos ao laboratório."
+            description="Peça uma calibração para enviar instrumentos ao laboratório."
+            actions={
+              <Button
+                variant="outline"
+                size="sm"
+                render={<Link to="/requests/new" />}
+              >
+                Solicitar calibração
+              </Button>
+            }
           />
-        )}
-      </div>
+        </div>
+      )}
     </Panel>
   );
 }
@@ -755,98 +806,80 @@ function ActiveServiceOrders({
   const recent = serviceOrders.recent.slice(0, 4);
 
   return (
-    <Panel className="p-5">
-      <PanelHeader
-        title="Serviços em andamento"
-        action={
-          <Button
-            variant="ghost"
-            size="xs"
-            render={<Link to="/service-orders" />}
-          >
-            Ver todas
-          </Button>
+    <Panel aria-labelledby="orders-title" className="overflow-hidden">
+      <PanelTitleRow
+        id="orders-title"
+        title="Ordens de serviço"
+        meta={
+          serviceOrders.inProgress > 0
+            ? `${formatNumber(serviceOrders.inProgress)} em andamento`
+            : undefined
         }
       />
-      <div className="mt-4">
-        {recent.length > 0 ? (
-          <StaggerGroup className="space-y-1">
+      {recent.length > 0 ? (
+        <>
+          <ul className="divide-y border-t">
             {recent.map((order) => {
               const status = getServiceOrderStatus(order.status);
               return (
-                <StaggerItem key={order.id}>
+                <li key={order.id}>
                   <Link
                     to="/service-orders/$id"
-                    params={{ id: String(order.id) }}
-                    className="group flex min-h-12 items-center justify-between gap-2 rounded-lg px-3 py-2 transition-[background-color] hover:bg-muted/60"
+                    params={{ id: order.publicId }}
+                    className={ROW_LINK_CLASS}
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-mono text-sm font-medium tabular-nums">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-mono text-sm font-medium">
                         {order.serviceOrderNumber}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
                         {order.assetName ?? "Instrumento"}
-                      </p>
-                    </div>
-                    <StatusPill tone={status.tone} size="sm">
-                      {status.label}
-                    </StatusPill>
+                      </span>
+                    </span>
+                    <StatusPill tone={status.tone}>{status.label}</StatusPill>
                   </Link>
-                </StaggerItem>
+                </li>
               );
             })}
-          </StaggerGroup>
-        ) : (
-          <EmptyHint
-            icon={ToolsIcon}
-            title="Nenhum serviço em andamento"
-            description="Instrumentos recebidos para reparo aparecem aqui."
+          </ul>
+          <PanelFooterLink render={<Link to="/service-orders" />}>
+            Ver ordens de serviço
+          </PanelFooterLink>
+        </>
+      ) : (
+        <div className="border-t">
+          <EmptyState
+            size="sm"
+            icon={ServiceOrderIcon}
+            title="Nenhuma ordem de serviço"
+            description="Instrumentos recebidos pelo laboratório para reparo aparecem aqui."
           />
-        )}
-      </div>
+        </div>
+      )}
     </Panel>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Shared bits                                                                */
+/* Loading                                                                    */
 /* -------------------------------------------------------------------------- */
-
-function EmptyHint({
-  icon,
-  title,
-  description,
-}: {
-  icon: IconSvgElement;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex min-h-32 flex-col items-center justify-center rounded-xl bg-muted/30 p-6 text-center">
-      <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-background text-muted-foreground shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-        <HugeiconsIcon icon={icon} className="size-5" strokeWidth={2} />
-      </div>
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-xs text-pretty text-xs text-muted-foreground">
-        {description}
-      </p>
-    </div>
-  );
-}
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-5">
-      <Skeleton className="h-32 w-full rounded-2xl" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[...Array(4)].map((_, index) => (
-          <Skeleton key={index} className="h-[5.5rem] rounded-xl" />
-        ))}
-      </div>
+    <div aria-busy="true" className="flex flex-col gap-6">
       <Skeleton className="h-40 w-full rounded-2xl" />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.8fr)]">
+      <StatStrip columns={4}>
+        {[0, 1, 2, 3].map((key) => (
+          <div key={key} className="flex flex-col gap-2.5 bg-card p-4">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-6 w-10" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+        ))}
+      </StatStrip>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
         <Skeleton className="h-72 w-full rounded-2xl" />
-        <div className="space-y-5">
+        <div className="flex flex-col gap-6">
           <Skeleton className="h-36 w-full rounded-2xl" />
           <Skeleton className="h-36 w-full rounded-2xl" />
         </div>

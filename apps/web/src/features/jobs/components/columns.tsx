@@ -4,35 +4,38 @@ import { Link } from '@tanstack/react-router'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  AlertCircleIcon,
-  Calendar03Icon,
   MoreHorizontalIcon,
+  PlayIcon,
   ViewIcon,
 } from '@hugeicons/core-free-icons'
 
-import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import { SyncStateBadge } from '@/components/sync-state-badge'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
+import { Menu, MenuPopup, MenuItem, MenuTrigger } from '@calibra-facil/ui/menu'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
-import { FinancialStatusBadge } from './financial-status-badge'
+import { FINANCIAL_STATUS } from '@calibra-facil/shared'
 import { jobRouteId } from '@/lib/route-identifiers'
 import { usePathPrewarmIntent } from '@/lib/use-route-prewarm-intent'
 import type { Job } from '@/features/jobs/types'
+import { jobDueSignal } from '@/features/jobs/due-signal'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 
-// A due date is a calendar date (a Postgres date): show the day it names.
 function jobDetailPath(job: Job) {
   return `/dashboard/jobs/${encodeURIComponent(jobRouteId(job))}`
 }
 
 function jobExecutePath(job: Job) {
   return `${jobDetailPath(job)}/execute`
+}
+
+/** The execution entry a row offers, by status (none once it left the bench). */
+export function jobExecutionEntry(status: Job['status']) {
+  if (status === 'DRAFT') return 'Iniciar execução'
+  if (status === 'IN_PROGRESS' || status === 'REJECTED') {
+    return 'Continuar execução'
+  }
+  return null
 }
 
 function JobDetailLink({ job }: { job: Job }) {
@@ -43,7 +46,7 @@ function JobDetailLink({ job }: { job: Job }) {
     <Link
       to="/dashboard/jobs/$id"
       params={{ id: routeId }}
-      className="whitespace-nowrap font-mono font-medium hover:underline"
+      className="whitespace-nowrap font-mono font-medium text-[0.8125rem] tabular-nums hover:underline"
       preload="intent"
       {...prewarmIntentHandlers}
     >
@@ -84,6 +87,107 @@ function JobDropdownLink({
   )
 }
 
+/** The due date and, while the job is open, how close it is. */
+export function JobDueCell({ job }: { job: Job }) {
+  const signal = jobDueSignal(job)
+  if (!job.dueDate) {
+    return <span className="text-muted-foreground">Sem prazo</span>
+  }
+  return (
+    <div className="flex flex-col whitespace-nowrap">
+      <span className="tabular-nums">
+        {formatCalendarDate(job.dueDate, 'date')}
+      </span>
+      {signal ? (
+        <span
+          className={cn(
+            'text-xs',
+            signal.tone === 'neutral'
+              ? 'text-muted-foreground'
+              : cn('font-medium', STATUS_TONE[signal.tone].text),
+          )}
+        >
+          {signal.label}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * Billing under the job status: quiet text (it is secondary to the
+ * lifecycle), toned only when billing needs someone.
+ */
+function JobBillingLine({ job }: { job: Job }) {
+  const status = job.financialStatus ?? 'UNBILLED'
+  const tone = FINANCIAL_STATUS.tone(status)
+  return (
+    <span
+      className={cn(
+        'flex items-center gap-1.5 whitespace-nowrap text-xs',
+        tone === 'neutral' || tone === 'ok'
+          ? 'text-muted-foreground'
+          : STATUS_TONE[tone].text,
+      )}
+    >
+      {FINANCIAL_STATUS.label(status)}
+      {job.invoiceDocumentNumber ? (
+        <span className="font-mono">{job.invoiceDocumentNumber}</span>
+      ) : null}
+    </span>
+  )
+}
+
+/** The row menu: open the record, or go straight to the bench. */
+export function JobRowActions({ job }: { job: Job }) {
+  const executionEntry = jobExecutionEntry(job.status)
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Ações de ${job.jobId}`}
+          />
+        }
+      >
+        <HugeiconsIcon icon={MoreHorizontalIcon} />
+      </MenuTrigger>
+      <MenuPopup align="end">
+        <MenuItem
+          render={(props) => (
+            <JobDropdownLink
+              to="/dashboard/jobs/$id"
+              job={job}
+              linkProps={props}
+              className={props.className}
+            >
+              <HugeiconsIcon icon={ViewIcon} />
+              Abrir calibração
+            </JobDropdownLink>
+          )}
+        />
+        {executionEntry ? (
+          <MenuItem
+            render={(props) => (
+              <JobDropdownLink
+                to="/dashboard/jobs/$id/execute"
+                job={job}
+                linkProps={props}
+                className={props.className}
+              >
+                <HugeiconsIcon icon={PlayIcon} />
+                {executionEntry}
+              </JobDropdownLink>
+            )}
+          />
+        ) : null}
+      </MenuPopup>
+    </Menu>
+  )
+}
+
 export const jobsColumns: ColumnDef<Job>[] = [
   {
     accessorKey: 'jobId',
@@ -91,21 +195,23 @@ export const jobsColumns: ColumnDef<Job>[] = [
     cell: ({ row }) => <JobDetailLink job={row.original} />,
   },
   {
-    accessorKey: 'customerName',
-    header: 'Cliente',
-    cell: ({ row }) => row.original.customerName || '-',
-  },
-  {
     accessorKey: 'assetName',
-    header: 'Ativo',
+    header: 'Instrumento e cliente',
     cell: ({ row }) => (
-      <div>
-        <span className="font-medium">{row.original.assetName}</span>
-        {row.original.assetTag && (
-          <span className="text-sm text-muted-foreground ml-2">
-            ({row.original.assetTag})
+      <div className="flex min-w-0 max-w-52 flex-col xl:max-w-60">
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="truncate font-medium">
+            {row.original.assetName || 'Instrumento sem nome'}
           </span>
-        )}
+          {row.original.assetTag ? (
+            <span className="shrink-0 font-mono text-muted-foreground text-xs">
+              {row.original.assetTag}
+            </span>
+          ) : null}
+        </span>
+        <span className="truncate text-muted-foreground text-xs">
+          {row.original.customerName || 'Cliente não informado'}
+        </span>
       </div>
     ),
   },
@@ -113,16 +219,21 @@ export const jobsColumns: ColumnDef<Job>[] = [
     accessorKey: 'serviceName',
     header: 'Serviço',
     cell: ({ row }) => (
-      <div>
-        {row.original.serviceName || '-'}
-        {row.original.methodName && (
+      <div className="flex min-w-0 max-w-40 flex-col xl:max-w-48">
+        <span
+          className="truncate"
+          title={row.original.serviceName ?? undefined}
+        >
+          {row.original.serviceName || '—'}
+        </span>
+        {row.original.methodName ? (
           <span
-            className="line-clamp-1 text-xs text-muted-foreground"
+            className="truncate text-muted-foreground text-xs"
             title={`${row.original.methodName} v${row.original.methodVersion}`}
           >
             {row.original.methodName} v{row.original.methodVersion}
           </span>
-        )}
+        ) : null}
       </div>
     ),
   },
@@ -130,134 +241,45 @@ export const jobsColumns: ColumnDef<Job>[] = [
     accessorKey: 'technicianName',
     header: 'Técnico',
     cell: ({ row }) =>
-      row.original.technicianName || (
-        <span className="text-muted-foreground italic">Não atribuído</span>
+      row.original.technicianName ? (
+        <span
+          className="block max-w-28 truncate"
+          title={row.original.technicianName}
+        >
+          {row.original.technicianName}
+        </span>
+      ) : (
+        <span className="whitespace-nowrap text-muted-foreground">
+          Sem técnico
+        </span>
       ),
   },
   {
     accessorKey: 'dueDate',
     header: 'Prazo',
-    cell: ({ row }) => {
-      const daysUntilDue = row.original.daysUntilDue
-
-      return (
-        <div className="flex items-center gap-2">
-          {row.original.isOverdue && (
-            <HugeiconsIcon
-              icon={AlertCircleIcon}
-              className="h-4 w-4 text-destructive"
-            />
-          )}
-          <span
-            className={
-              row.original.isOverdue ? 'text-destructive font-medium' : ''
-            }
-          >
-            {formatCalendarDate(row.original.dueDate, 'date')}
-          </span>
-          {daysUntilDue != null && daysUntilDue <= 7 && daysUntilDue > 0 && (
-            <Badge variant="outline" className="text-xs">
-              {daysUntilDue}d
-            </Badge>
-          )}
-        </div>
-      )
-    },
+    cell: ({ row }) => <JobDueCell job={row.original} />,
   },
   {
-    accessorKey: 'financialStatus',
-    header: 'Financeiro',
-    cell: ({ row }) => {
-      const financialStatus = row.original.financialStatus ?? 'UNBILLED'
-
-      return (
-        <div>
-          <FinancialStatusBadge status={financialStatus} />
-          {row.original.invoiceDocumentNumber && (
-            <span className="block text-xs text-muted-foreground mt-1">
-              {row.original.invoiceDocumentNumber}
-            </span>
-          )}
-        </div>
-      )
-    },
-  },
-  {
+    // Lifecycle and billing in one column: the table fits a 1440px screen
+    // with the row menu in view, no sideways scroll.
     accessorKey: 'status',
     header: 'Status',
-    cell: ({ row }) => {
-      return (
-        <div className="flex flex-wrap items-center gap-2">
+    cell: ({ row }) => (
+      <div className="flex flex-col items-start gap-1">
+        <span className="flex flex-wrap items-center gap-1.5">
           <JobStatusBadge status={row.original.status} />
           <SyncStateBadge syncState={row.original.syncState} />
-        </div>
-      )
-    },
+        </span>
+        <JobBillingLine job={row.original} />
+      </div>
+    ),
   },
   {
     id: 'actions',
     cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="ghost" size="icon" aria-label="Mais ações" />
-          }
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            render={(props) => (
-              <JobDropdownLink
-                to="/dashboard/jobs/$id"
-                job={row.original}
-                linkProps={props}
-                className={cn(props.className, 'w-full flex items-center')}
-              >
-                <HugeiconsIcon icon={ViewIcon} className="mr-2 h-4 w-4" />
-                Ver Detalhes
-              </JobDropdownLink>
-            )}
-          />
-          {row.original.status === 'DRAFT' && (
-            <DropdownMenuItem
-              render={(props) => (
-                <JobDropdownLink
-                  to="/dashboard/jobs/$id/execute"
-                  job={row.original}
-                  linkProps={props}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon
-                    icon={Calendar03Icon}
-                    className="mr-2 h-4 w-4"
-                  />
-                  Iniciar Execução
-                </JobDropdownLink>
-              )}
-            />
-          )}
-          {(row.original.status === 'IN_PROGRESS' ||
-            row.original.status === 'REJECTED') && (
-            <DropdownMenuItem
-              render={(props) => (
-                <JobDropdownLink
-                  to="/dashboard/jobs/$id/execute"
-                  job={row.original}
-                  linkProps={props}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon
-                    icon={Calendar03Icon}
-                    className="mr-2 h-4 w-4"
-                  />
-                  Continuar Execução
-                </JobDropdownLink>
-              )}
-            />
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex justify-end">
+        <JobRowActions job={row.original} />
+      </div>
     ),
   },
 ]

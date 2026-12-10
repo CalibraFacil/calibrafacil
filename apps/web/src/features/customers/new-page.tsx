@@ -1,6 +1,6 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
@@ -11,6 +11,8 @@ import {
   getCustomerInvitationId,
 } from '@/features/customers/components/customer-create-form'
 import { Button } from '@calibra-facil/ui/button'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Input } from '@calibra-facil/ui/input'
 import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
 import {
@@ -59,16 +61,12 @@ export function NewClientPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Novo cliente
-        </h1>
-        <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-          Cadastre os dados do cliente. Quando um email é informado, o convite
-          para o portal é enviado automaticamente.
-        </p>
-      </div>
+    <PageContainer>
+      <PageHeader
+        back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
+        title="Novo cliente"
+        description="Cadastre os dados do cliente. Quando um e-mail é informado, o convite para o portal é enviado automaticamente."
+      />
 
       <CustomerCreateForm
         onSaved={handleSaved}
@@ -125,6 +123,6 @@ export function NewClientPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageContainer>
   )
 }

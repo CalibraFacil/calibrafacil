@@ -1,10 +1,11 @@
+import { focusPageHeaderAfterRender } from '@/shared/page-header-focus'
 import { jobEventQueryKeys } from './query-effects'
 import { useJobDialogs } from './job-dialog-state'
 import {
   approvalBlockedMessage,
   serverAllows,
 } from '@/features/jobs/allowed-actions'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { canTransition } from '@calibra-facil/schemas/job-transitions'
 import {
   type QueryKey,
@@ -12,20 +13,18 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
-import { toast } from 'sonner'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { calibraApi } from '@/utils/api'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Card, CardContent } from '@calibra-facil/ui/card'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ApprovedJobRecord } from '@/features/jobs/components/approved-job-record'
 import { apiRouteParam } from '@/lib/route-identifiers'
 import {
   useJobDetailData,
   useJobTechniciansData,
 } from '@/features/jobs/queries'
-import { ActionAvailabilityGate } from '@/components/availability/action-availability-gate'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import {
   describeReconcileLag,
@@ -39,11 +38,12 @@ import {
   buildJobApprovalInput,
   isScopeViolationError,
 } from '@/features/jobs/approval-model'
-import { ACTION_BUTTON_CLASS } from '@calibra-facil/ui/instrument-panel'
 import { JobAmendmentBanner } from './components/job-amendment-banner'
 import { JobVerdictBand } from './components/job-verdict-band'
 import { ReviewEvidenceMain } from './components/review-evidence-main'
 import { ReviewEvidenceAside } from './components/review-evidence-aside'
+import { JobDetailHeader } from './components/job-detail-header'
+import { JobDetailsRail } from './components/job-details-rail'
 import { ExecutionPreparationView } from './components/execution-preparation-view'
 import {
   ApproveJobDialog,
@@ -51,11 +51,7 @@ import {
   CancelJobDialog,
   AssignTechnicianDialog,
 } from './components/job-action-dialogs'
-import {
-  isApprovedJobRecordData,
-  toFinancialStatus,
-  toJobStatus,
-} from './job-detail-guards'
+import { isApprovedJobRecordData, toFinancialStatus } from './job-detail-guards'
 import { jobKeys } from '@/features/jobs/keys'
 
 type JobDetailPageProps = {
@@ -70,6 +66,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   // The action dialogs: one state, one dialog open at a time, each opened
   // fresh (job-dialog-state.ts).
   const {
+    finalFocus: dialogFinalFocus,
     approveDialogOpen,
     setApproveDialogOpen,
     rejectDialogOpen,
@@ -173,16 +170,16 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Job aprovado com sucesso!',
+        'Calibração aprovada',
         jobEventQueryKeys('approved'),
       )
       setApproveDialogOpen(false)
     },
-    onError: (error) => {
-      if (isScopeViolationError(error)) {
+    onError: (mutationError) => {
+      if (isScopeViolationError(mutationError)) {
         setScopeViolationBlocked(true)
       }
-      toast.error(error.message)
+      toast.error(mutationError.message)
     },
   })
 
@@ -195,13 +192,13 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Job rejeitado',
+        'Calibração devolvida ao técnico',
         jobEventQueryKeys('rejected'),
       )
       setRejectDialogOpen(false)
     },
-    onError: (error) => {
-      toast.error(error.message)
+    onError: (mutationError) => {
+      toast.error(mutationError.message)
     },
   })
 
@@ -215,8 +212,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         jobEventQueryKeys('approved'),
       )
     },
-    onError: (error) => {
-      toast.error(error.message)
+    onError: (mutationError) => {
+      toast.error(mutationError.message)
     },
   })
 
@@ -229,14 +226,17 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Job cancelado',
+        'Calibração cancelada',
         jobEventQueryKeys('cancelled'),
       )
       setCancelDialogOpen(false)
-      navigate({ to: '/dashboard/jobs' })
+      // The cancelled job's page (and its trigger) is gone: once the list has
+      // rendered, focus its header rather than leaving it on <body>.
+      await navigate({ to: '/dashboard/jobs' })
+      focusPageHeaderAfterRender()
     },
-    onError: (error) => {
-      toast.error(error.message)
+    onError: (mutationError) => {
+      toast.error(mutationError.message)
     },
   })
 
@@ -254,8 +254,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       )
       setAssignDialogOpen(false)
     },
-    onError: (error) => {
-      toast.error(error.message)
+    onError: (mutationError) => {
+      toast.error(mutationError.message)
     },
   })
 
@@ -263,29 +263,28 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   const { verdict } = reviewModel
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <Card>
-          <CardContent className="pt-6 space-y-4">
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-6 w-1/2" />
-          </CardContent>
-        </Card>
-      </div>
-    )
+    return <JobDetailSkeleton />
   }
 
   if (error || !job) {
     return (
-      <Card>
-        <CardContent className="pt-6">
-          <p className="text-red-500">
-            Erro ao carregar job: {error?.message || 'Job não encontrado'}
-          </p>
-        </CardContent>
-      </Card>
+      <PageContainer>
+        <Alert variant="error">
+          <AlertTitle>Não foi possível abrir a calibração</AlertTitle>
+          <AlertDescription>
+            {error?.message || 'Calibração não encontrada.'}
+          </AlertDescription>
+          <div className="mt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to="/dashboard/jobs" />}
+            >
+              Voltar às calibrações
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
@@ -328,23 +327,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     'assign',
     canTransition(job.status, 'assign'),
   )
-  const assignAction = canAssign ? (
-    <ActionAvailabilityGate availability={assignAvailability}>
-      {({ disabled }) => (
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={ACTION_BUTTON_CLASS}
-          onClick={() => setAssignDialogOpen(true)}
-        >
-          <HugeiconsIcon icon={UserAdd01Icon} className="mr-2 h-4 w-4" />
-          Atribuir técnico
-        </Button>
-      )}
-    </ActionAvailabilityGate>
-  ) : null
   const normalizedFinancialStatus = toFinancialStatus(job.financialStatus)
-  const normalizedJobStatus = toJobStatus(job.status)
 
   // APPROVED or SUPERSEDED status: Show immutable Quality Record view
   if (
@@ -361,38 +344,20 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate({ to: '/dashboard/jobs' })}
-          className="min-h-10 active:scale-[0.96] transition-[background-color,color,transform]"
-        >
-          <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
-          Voltar
-        </Button>
-      </div>
-
-      {/* Amendment Info Banner - ISO 17025 Clause 7.8.4.1 */}
-      {job.supersedesId && <JobAmendmentBanner job={job} />}
-
-      {/* Verdict band — identity, conformance summary and the decision */}
-      <JobVerdictBand
+    <PageContainer width="wide">
+      <JobDetailHeader
         job={job}
         id={id}
-        verdict={verdict}
         isGeneratingPdf={isGeneratingPdf}
-        normalizedJobStatus={normalizedJobStatus}
-        normalizedFinancialStatus={normalizedFinancialStatus}
+        inReview={inReview}
         canApprove={canApprove}
         canReject={canReject}
-        inReview={inReview}
+        canExecute={canExecute}
+        canAssign={canAssign}
+        canCancel={canCancel}
         renderFailure={
           renderFailed
             ? {
-                error: job.rejectionReason ?? null,
                 canRetry: canRetryRender,
                 retrying: retryRenderMutation.isPending,
                 availability: retryRenderAvailability,
@@ -400,34 +365,63 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
               }
             : null
         }
-        approvalBlocked={approvalBlocked}
-        canExecute={canExecute}
-        canCancel={canCancel}
         approveAvailability={approveAvailability}
         rejectAvailability={rejectAvailability}
-        cancelAvailability={cancelAvailability}
-        assignAction={assignAction}
+        assignAvailability={assignAvailability}
         onOpenApprove={() => setApproveDialogOpen(true)}
         onOpenReject={() => setRejectDialogOpen(true)}
+        onOpenAssign={() => setAssignDialogOpen(true)}
         onOpenCancel={() => setCancelDialogOpen(true)}
       />
 
-      {canShowReviewEvidence ? (
-        <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <ReviewEvidenceMain
-            job={job}
-            review={reviewModel}
-            isGeneratingPdf={isGeneratingPdf}
-          />
-          <ReviewEvidenceAside
-            job={job}
-            review={reviewModel}
-            normalizedFinancialStatus={normalizedFinancialStatus}
-          />
+      {/* Amendment Info Banner - ISO 17025 Clause 7.8.4.1 */}
+      {job.supersedesId && <JobAmendmentBanner job={job} />}
+
+      {renderFailed ? (
+        <Alert variant="error">
+          <AlertTitle>A emissão do certificado falhou</AlertTitle>
+          <AlertDescription>
+            {job.rejectionReason ??
+              'O PDF não foi gerado. A aprovação continua registrada: reemita o certificado ou rejeite a calibração para correção.'}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {isGeneratingPdf ? (
+        <Alert variant="info">
+          <AlertTitle>Aprovada · gerando o certificado</AlertTitle>
+          <AlertDescription>
+            A aprovação foi registrada e os dados estão congelados. O
+            certificado aparece aqui quando o PDF ficar pronto.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {approvalBlocked ? (
+        <Alert variant="info">
+          <AlertTitle>Aprovação por outra pessoa</AlertTitle>
+          <AlertDescription>{approvalBlocked}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <JobVerdictBand verdict={verdict} />
+
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0">
+          {canShowReviewEvidence ? (
+            <ReviewEvidenceMain review={reviewModel} />
+          ) : (
+            <ExecutionPreparationView job={job} review={reviewModel} />
+          )}
         </div>
-      ) : (
-        <ExecutionPreparationView job={job} review={reviewModel} />
-      )}
+        <aside className="flex min-w-0 flex-col gap-6">
+          {canShowReviewEvidence ? (
+            <ReviewEvidenceAside review={reviewModel} />
+          ) : null}
+          <JobDetailsRail
+            job={job}
+            financialStatus={normalizedFinancialStatus}
+          />
+        </aside>
+      </div>
 
       {/* Approve Dialog */}
       <ApproveJobDialog
@@ -440,6 +434,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         scopeOverrideJustification={scopeOverrideJustification}
         setScopeOverrideJustification={setScopeOverrideJustification}
         approveMutation={approveMutation}
+        finalFocus={dialogFinalFocus}
       />
 
       {/* Reject Dialog */}
@@ -449,6 +444,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         rejectReason={rejectReason}
         setRejectReason={setRejectReason}
         rejectMutation={rejectMutation}
+        finalFocus={dialogFinalFocus}
       />
 
       {/* Cancel Dialog */}
@@ -458,6 +454,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         cancelReason={cancelReason}
         setCancelReason={setCancelReason}
         cancelMutation={cancelMutation}
+        availability={cancelAvailability}
+        finalFocus={dialogFinalFocus}
       />
 
       {/* Assign Technician Dialog */}
@@ -468,7 +466,28 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         setSelectedTechnician={setSelectedTechnician}
         techniciansData={techniciansData}
         assignMutation={assignMutation}
+        finalFocus={dialogFinalFocus}
       />
-    </div>
+    </PageContainer>
+  )
+}
+
+function JobDetailSkeleton() {
+  return (
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <Skeleton className="h-36 w-full rounded-2xl" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-48 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </div>
+    </PageContainer>
   )
 }

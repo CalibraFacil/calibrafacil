@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react'
 import type { MethodGovernance } from '@calibra-facil/client-runtime'
 
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { Badge } from '@calibra-facil/ui/badge'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
 
 /**
  * Renders a template's metrology governance — the "informed, not trust-me"
@@ -23,16 +24,12 @@ type VerificarSeverity = MethodGovernance['verificarItems'][number]['severity']
  */
 function severityMeta(severity: VerificarSeverity): {
   label: string
-  className: string
+  tone: SignalTone
 } {
   if (severity === 'action') {
-    return {
-      label: 'Verificar antes do uso',
-      className:
-        'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-    }
+    return { label: 'Verificar antes do uso', tone: 'warning' }
   }
-  return { label: 'Informativo', className: '' }
+  return { label: 'Informativo', tone: 'neutral' }
 }
 
 export function TemplateGovernancePanel({
@@ -72,12 +69,10 @@ export function TemplateGovernancePanel({
             return (
               <li
                 key={`${item.ref ?? 'item'}-${index}`}
-                className="rounded-xl bg-muted/40 p-3 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]"
+                className="rounded-lg border bg-muted/32 p-3"
               >
                 <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className={cn(sev.className)}>
-                    {sev.label}
-                  </Badge>
+                  <StatusBadge tone={sev.tone}>{sev.label}</StatusBadge>
                   {item.ref ? (
                     <span className="font-mono text-xs tabular-nums text-muted-foreground">
                       {item.ref}
@@ -172,9 +167,7 @@ export function TemplateGovernancePanel({
         <LabelledSection title="Exemplo verificado">
           <div className="flex flex-wrap items-center gap-2">
             {governance.workedExample.provenance === 'cited_guide_table' ? (
-              <Badge className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                Reproduz o guia
-              </Badge>
+              <StatusBadge tone="ok">Reproduz o guia</StatusBadge>
             ) : (
               <Badge variant="outline">Verificação interna do motor</Badge>
             )}

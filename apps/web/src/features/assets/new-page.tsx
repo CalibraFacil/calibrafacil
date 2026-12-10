@@ -1,7 +1,9 @@
-import { useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { parseAsInteger, useQueryState } from 'nuqs'
 
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import { AssetCreateForm } from '@/features/assets/components/asset-create-form'
 
 export function NewAssetPage() {
@@ -9,27 +11,47 @@ export function NewAssetPage() {
 
   // Read customerId from query params (e.g., /dashboard/assets/new?customerId=123)
   const [customerIdParam] = useQueryState('customerId', parseAsInteger)
+  // Started from a customer ("Novo ativo" on the customer page): go back to
+  // that customer's instruments, not the lab-wide list. The detail route
+  // accepts the numeric id.
+  const fromCustomerId =
+    customerIdParam !== null && customerIdParam > 0 ? customerIdParam : null
+  const goBack = () =>
+    fromCustomerId === null
+      ? navigate({ to: '/dashboard/assets' })
+      : navigate({
+          to: '/dashboard/clients/$id/assets',
+          params: { id: String(fromCustomerId) },
+        })
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Novo ativo
-        </h1>
-        <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-          Escolha o tipo de instrumento e o cliente; as especificações
-          necessárias para calibração aparecem conforme o tipo.
-        </p>
-      </div>
+    <PageContainer>
+      <PageHeader
+        back={
+          fromCustomerId === null
+            ? { label: 'Ativos', render: <Link to="/dashboard/assets" /> }
+            : {
+                label: 'Ativos do cliente',
+                render: (
+                  <Link
+                    to="/dashboard/clients/$id/assets"
+                    params={{ id: String(fromCustomerId) }}
+                  />
+                ),
+              }
+        }
+        title="Novo ativo"
+        description="Escolha o tipo de instrumento e o cliente; as especificações necessárias para calibração aparecem conforme o tipo."
+      />
 
       <AssetCreateForm
-        defaultCustomerId={customerIdParam ?? null}
+        defaultCustomerId={fromCustomerId}
         onSaved={() => {
           toast.success('Ativo criado com sucesso!')
-          navigate({ to: '/dashboard/assets' })
+          goBack()
         }}
-        onCancel={() => navigate({ to: '/dashboard/assets' })}
+        onCancel={goBack}
       />
-    </div>
+    </PageContainer>
   )
 }

@@ -9,6 +9,7 @@ import type { CalibrationRequestStatus } from "@calibra-facil/schemas/machines";
 
 import { PortalApiError } from "@/lib/api-fetch";
 import { usePortalKeys } from "@/lib/portal-keys";
+import { retryUnlessClientError } from "@/lib/api-fetch";
 import { portalApi } from "@/lib/portal-api";
 
 export type RequestsFilters = {
@@ -37,6 +38,14 @@ function apiErrorMessage(payload: unknown) {
     .join(", ");
 }
 
+/** The API refused the list request and said why, in words fit for the customer. */
+export class RequestsRefusedError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "RequestsRefusedError";
+  }
+}
+
 /** One page of the customer's calibration requests; the previous page stays while the next loads. */
 export function useRequests(filters: RequestsFilters) {
   const keys = usePortalKeys();
@@ -53,18 +62,30 @@ export function useRequests(filters: RequestsFilters) {
           },
         });
       } catch (failure) {
-        if (!(failure instanceof PortalApiError)) throw failure;
-        // Show the API's own message (or its validation errors) with the status.
-        const apiMessage = apiErrorMessage(failure.body);
-        throw new Error(
-          apiMessage
-            ? `${apiMessage} (${failure.status})`
-            : `Falha ao carregar solicitacoes (${failure.status})`,
-          { cause: failure },
-        );
+        // Only a refusal the customer can act on (a 4xx that explains itself,
+        // e.g. a bad filter) carries the API's words. A server failure or a
+        // dropped connection keeps its own error, so the page shows its
+        // friendly default instead of "boom (500)".
+        if (
+          failure instanceof PortalApiError &&
+          failure.status >= 400 &&
+          failure.status < 500
+        ) {
+          const apiMessage = apiErrorMessage(failure.body);
+          if (apiMessage) {
+            throw new RequestsRefusedError(apiMessage, { cause: failure });
+          }
+        }
+        throw failure;
       }
     },
     placeholderData: keepPreviousDataInScope(keys.requests),
+    // A refusal wraps the 4xx it came from: judge the original error.
+    retry: (failureCount, error) =>
+      retryUnlessClientError(
+        failureCount,
+        error instanceof RequestsRefusedError ? error.cause : error,
+      ),
   });
 }
 
@@ -73,10 +94,16 @@ export function useRequestDetail(id: string) {
   return useQuery({
     queryKey: keys.requestDetail(id),
     queryFn: () => portalApi.requests.get({ params: { id } }),
+    retry: retryUnlessClientError,
   });
 }
 
-/** One page of the instruments the customer can pick for a new request. */
+/**
+ * One page of the instruments the customer can pick for a new request, the
+ * most urgent first: next calibration date ascending (overdue on top; the API
+ * puts instruments without a date last). The previous page stays on screen
+ * while the next loads, so paging and searching do not flash a skeleton.
+ */
 export function useRequestableAssets(
   page: number,
   limit: number,
@@ -87,8 +114,35 @@ export function useRequestableAssets(
     queryKey: keys.requestAssets(page, limit, search),
     queryFn: () =>
       portalApi.assets.list({
-        query: { page, limit, query: search || undefined },
+        query: {
+          page,
+          limit,
+          query: search || undefined,
+          sortBy: "nextCalibrationDate",
+          sortDir: "asc",
+        },
       }),
+    placeholderData: keepPreviousDataInScope(keys.requestAssetsScope),
+    retry: retryUnlessClientError,
+  });
+}
+
+/** The API's page-size ceiling: "marcar vencidos" fetches at most this many. */
+const OVERDUE_PICK_LIMIT = 100;
+
+/**
+ * Every overdue instrument (up to {@link OVERDUE_PICK_LIMIT}), across pages:
+ * what "Marcar vencidos" adds to the selection. Fetched on click, not kept.
+ */
+export function fetchOverdueAssets() {
+  return portalApi.assets.list({
+    query: {
+      page: 1,
+      limit: OVERDUE_PICK_LIMIT,
+      dueStatus: "overdue",
+      sortBy: "nextCalibrationDate",
+      sortDir: "asc",
+    },
   });
 }
 

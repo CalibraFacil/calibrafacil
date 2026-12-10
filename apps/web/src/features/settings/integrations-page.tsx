@@ -1,14 +1,15 @@
+import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon, ServerStack01Icon } from '@hugeicons/core-free-icons'
+import {
+  ArrowDown01Icon,
+  LockIcon,
+  ServerStack01Icon,
+  Unlink01Icon,
+} from '@hugeicons/core-free-icons'
 
 import { useActiveOrganization, useSession } from '@calibra-facil/auth/client'
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
 import {
   Collapsible,
   CollapsibleContent,
@@ -25,6 +26,11 @@ import {
 } from './integrations/generic-connector'
 import { SectionTitle } from './integrations/shared'
 import { integrationKeys } from '@/features/settings/keys'
+import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
+
+const PAGE_TITLE = 'Integrações'
+const PAGE_DESCRIPTION =
+  'Conecte o CalibraFácil ao ERP financeiro para sincronizar pessoas, catálogo, faturamento e fiscal.'
 
 export function IntegrationsSettingsPage({
   contaAzulOAuthError = null,
@@ -58,29 +64,26 @@ export function IntegrationsSettingsPage({
 
   if (!canManage) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Integrações</CardTitle>
-          <CardDescription>
-            Apenas administradores globais podem gerenciar integrações.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+        <SettingsEmpty
+          icon={LockIcon}
+          title="Só administradores globais gerenciam integrações"
+          description="Apenas administradores globais podem gerenciar integrações."
+        />
+      </SettingsPage>
     )
   }
 
   if (integrationsQuery.isError) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Integrações</CardTitle>
-          <CardDescription>
-            {integrationsQuery.error instanceof Error
-              ? integrationsQuery.error.message
-              : 'Falha ao carregar integrações'}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+        <SettingsLoadError
+          error={integrationsQuery.error}
+          what="as integrações"
+          onRetry={() => void integrationsQuery.refetch()}
+          retrying={integrationsQuery.isRefetching}
+        />
+      </SettingsPage>
     )
   }
 
@@ -96,19 +99,28 @@ export function IntegrationsSettingsPage({
   )
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold tracking-tight text-balance">
-            Integrações
-          </h2>
-          <p className="max-w-prose text-sm text-pretty text-muted-foreground">
-            Conecte o CalibraFácil ao seu ERP financeiro para sincronizar
-            pessoas, catálogo, faturamento e fiscal.
-          </p>
-        </div>
-      </header>
-
+    <SettingsPage
+      title={PAGE_TITLE}
+      description={PAGE_DESCRIPTION}
+      meta={[
+        {
+          tone: contaAzulIntegration?.status === 'ACTIVE' ? 'ok' : 'neutral',
+          label: contaAzulIntegration
+            ? 'Conta Azul conectada'
+            : 'Conta Azul não conectada',
+        },
+        {
+          label: `${genericIntegrations.length} ${genericIntegrations.length === 1 ? 'conector HTTP' : 'conectores HTTP'}`,
+        },
+      ]}
+      actions={[
+        {
+          label: 'Divergências',
+          icon: Unlink01Icon,
+          render: <Link to="/dashboard/settings/integrations/drift" />,
+        },
+      ]}
+    >
       <ContaAzulCard
         integration={contaAzulIntegration}
         onRefresh={refreshIntegrations}
@@ -120,7 +132,7 @@ export function IntegrationsSettingsPage({
         defaultOpen={genericIntegrations.length > 0 || !contaAzulIntegration}
         onRefresh={refreshIntegrations}
       />
-    </div>
+    </SettingsPage>
   )
 }
 
@@ -133,38 +145,46 @@ function GenericConnectorsSection({
   integrations: IntegrationSummary[]
   onRefresh: () => Promise<void>
 }) {
+  const [open, setOpen] = useState(defaultOpen)
   return (
-    <Collapsible defaultOpen={defaultOpen}>
-      <Card className="gap-0 p-0">
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <section className="overflow-hidden rounded-xl border bg-card">
         <CollapsibleTrigger
           render={
             <button
               type="button"
-              className="group/generic flex w-full items-center justify-between gap-3 px-6 py-4 text-left"
+              className="group/generic flex w-full items-center justify-between gap-3 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             />
           }
         >
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-inset ring-border/60">
-              <HugeiconsIcon icon={ServerStack01Icon} className="size-4" />
+          <span className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <HugeiconsIcon
+                icon={ServerStack01Icon}
+                aria-hidden
+                className="size-4.5"
+              />
             </span>
-            <div className="space-y-0.5">
-              <CardTitle className="text-sm">Conector HTTP genérico</CardTitle>
-              <CardDescription className="text-xs">
+            <span className="space-y-0.5">
+              <span className="block font-semibold text-sm">
+                Conector HTTP genérico
+              </span>
+              <span className="block text-muted-foreground text-xs">
                 Para ERPs com middleware HTTP próprio.{' '}
                 {integrations.length > 0
-                  ? `${integrations.length} conector(es).`
+                  ? `${integrations.length} ${integrations.length === 1 ? 'conector configurado' : 'conectores configurados'}.`
                   : 'Nenhum configurado.'}
-              </CardDescription>
-            </div>
-          </div>
+              </span>
+            </span>
+          </span>
           <HugeiconsIcon
             icon={ArrowDown01Icon}
+            aria-hidden
             className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded/generic:rotate-180"
           />
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="space-y-6 border-t px-6 py-6">
+          <div className="space-y-6 border-t px-5 py-5">
             <section className="space-y-3">
               <SectionTitle
                 title="Novo conector"
@@ -182,17 +202,18 @@ function GenericConnectorsSection({
             ))}
           </div>
         </CollapsibleContent>
-      </Card>
+      </section>
     </Collapsible>
   )
 }
 
 function IntegrationsSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="h-10 w-64" />
-      <Skeleton className="h-72 w-full" />
-      <Skeleton className="h-16 w-full" />
-    </div>
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <div className="space-y-4" aria-busy="true">
+        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+      </div>
+    </SettingsPage>
   )
 }

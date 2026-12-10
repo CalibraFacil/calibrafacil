@@ -20,7 +20,7 @@ import {
   formatReviewValue,
 } from './display'
 import { numericValues } from './job-values'
-import { formatExpandedUncertainty } from './verdict'
+import { formatCoverageFactor, formatExpandedUncertainty } from './verdict'
 
 type AssetSpecDefinition = {
   key: string
@@ -221,6 +221,9 @@ export function buildApprovedJobRecordModel(job: ApprovedJobRecordData) {
     methodSnapshot.formulas,
     displayUnitFor,
   )
+  const coverageFactor = expandedUncertainty
+    ? formatCoverageFactor(displayResults)
+    : null
 
   return {
     validations,
@@ -241,5 +244,6 @@ export function buildApprovedJobRecordModel(job: ApprovedJobRecordData) {
     pointsTotal,
     pointsWithin,
     expandedUncertainty,
+    coverageFactor,
   }
 }

@@ -1,9 +1,14 @@
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import {
+  AlertCircleIcon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+} from '@hugeicons/core-free-icons'
+import { CalibrationMethodIcon } from '@calibra-facil/ui/metrology-icons'
 import type {
   MethodFromTemplateInput,
   MethodTemplateCatalogEntry,
@@ -22,17 +27,20 @@ import {
   SelectValue,
 } from '@calibra-facil/ui/select'
 import {
-  ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
   Panel,
   PanelHeader,
-  SignalTile,
   StaggerGroup,
   StaggerItem,
 } from '@calibra-facil/ui/instrument-panel'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
-import { cn } from '@calibra-facil/ui/utils'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { Field } from '@calibra-facil/ui/field'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { assetTypesQueryOptions } from '@/features/assets/queries'
 
 import { useMethodTemplatesData } from './queries'
@@ -147,18 +155,17 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
   })
 
   return (
-    <div className="space-y-6">
-      <Panel className="p-5 sm:p-6">
-        <PanelHeader
-          level={1}
-          title="Novo método a partir de modelo"
-          description="Modelos curados, fundamentados em guias publicados. Cada modelo entra como RASCUNHO e exige a verificação do seu laboratório antes do uso."
-        />
-        <div className="mt-4">
-          {/* REQ-FTPL-006: completed steps are clickable via handleStepSelect */}
-          <WizardStepper current={step} onStepSelect={handleStepSelect} />
-        </div>
-      </Panel>
+    <PageContainer>
+      <PageHeader
+        back={{
+          label: 'Métodos de calibração',
+          render: <Link to="/dashboard/methods" />,
+        }}
+        title="Novo método a partir de modelo"
+        description="Modelos curados, fundamentados em guias publicados. Cada modelo entra como RASCUNHO e exige a verificação do seu laboratório antes do uso."
+      />
+      {/* REQ-FTPL-006: completed steps are clickable via handleStepSelect */}
+      <WizardStepper current={step} onStepSelect={handleStepSelect} />
 
       {step === 'catalog' ? (
         <CatalogStep
@@ -188,7 +195,7 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
           onSubmit={(payload) => adopt.mutate(payload)}
         />
       ) : null}
-    </div>
+    </PageContainer>
   )
 }
 
@@ -246,25 +253,37 @@ function ConfirmStep({
   }
 
   return (
-    <Panel className="p-5 sm:p-6">
-      <PanelHeader title={`Adotar: ${entry.defaultName}`} />
-      <div className="mt-4 space-y-5">
-        <div className="space-y-4">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            Configuração
-          </p>
-          <label className="block">
-            <span className="text-sm font-medium">Nome do método</span>
+    <div className="flex flex-col gap-4">
+      <Panel className="divide-y">
+        <section className="flex flex-col gap-4 p-4 sm:p-5">
+          <PanelHeader
+            title={`Adotar: ${entry.defaultName}`}
+            description="Dê um nome ao método e confirme o tipo de equipamento."
+          />
+          <Field label="Nome do método">
             <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1"
               aria-label="Nome do método"
             />
-          </label>
+          </Field>
 
-          <label className="block">
-            <span className="text-sm font-medium">Tipo de equipamento</span>
+          <Field
+            label="Tipo de equipamento"
+            description={
+              <>
+                Padrão do modelo:{' '}
+                <span className="font-medium">
+                  {assetTypes.find(
+                    (type) => type.id === slugResolvedAssetTypeId,
+                  )?.name ??
+                    entry.assetTypeSlug ??
+                    '—'}
+                </span>
+                . Ajuste se este método se aplica a outro tipo.
+              </>
+            }
+          >
             <Select
               value={
                 effectiveAssetTypeId != null
@@ -273,7 +292,7 @@ function ConfirmStep({
               }
               onValueChange={(value) => setAssetTypeChoice(Number(value))}
             >
-              <SelectTrigger className="mt-1" aria-label="Tipo de equipamento">
+              <SelectTrigger aria-label="Tipo de equipamento">
                 <SelectValue placeholder="Selecione o tipo de equipamento" />
               </SelectTrigger>
               <SelectContent>
@@ -284,21 +303,11 @@ function ConfirmStep({
                 ))}
               </SelectContent>
             </Select>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              Padrão do modelo:{' '}
-              <span className="font-medium">
-                {assetTypes.find((type) => type.id === slugResolvedAssetTypeId)
-                  ?.name ??
-                  entry.assetTypeSlug ??
-                  '—'}
-              </span>
-              . Ajuste se este método se aplica a outro tipo.
-            </span>
-          </label>
-        </div>
+          </Field>
+        </section>
 
-        <fieldset className="space-y-3 rounded-xl bg-muted/40 p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-          <legend className="px-1 text-sm font-medium">
+        <fieldset className="flex flex-col gap-3 p-4 sm:p-5">
+          <legend className="mb-3 font-semibold text-sm">
             Reconhecimentos (registrados na trilha de auditoria)
           </legend>
           <AckRow checked={ackRead} onChange={setAckRead}>
@@ -316,25 +325,18 @@ function ConfirmStep({
             por Revisão técnica e Aprovação da qualidade (Publicado).
           </AckRow>
         </fieldset>
+      </Panel>
 
-        <p className="text-xs text-muted-foreground">
-          Após criar, você irá para o rascunho para "Solicitar aprovação".
-        </p>
-
-        <div className="flex items-center justify-between gap-3">
-          <Button variant="outline" onClick={onBack}>
-            ← Voltar
-          </Button>
-          <Button
-            className={cn(ACTION_BUTTON_CLASS)}
-            disabled={!canSubmit}
-            onClick={submit}
-          >
-            {isPending ? 'Criando…' : 'Criar rascunho'}
-          </Button>
-        </div>
-      </div>
-    </Panel>
+      <FormActions status='Após criar, você irá para o rascunho para "Solicitar aprovação".'>
+        <Button variant="ghost" onClick={onBack}>
+          <HugeiconsIcon icon={ArrowLeft01Icon} />
+          Voltar
+        </Button>
+        <Button disabled={!canSubmit} loading={isPending} onClick={submit}>
+          {isPending ? 'Criando…' : 'Criar rascunho'}
+        </Button>
+      </FormActions>
+    </div>
   )
 }
 
@@ -368,24 +370,26 @@ function CatalogStep({
   }
   if (hasError) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm font-medium">Falha ao carregar os modelos</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <Alert variant="error">
+        <HugeiconsIcon icon={AlertCircleIcon} />
+        <AlertTitle>Falha ao carregar os modelos</AlertTitle>
+        <AlertDescription>
           Não foi possível carregar o catálogo de modelos. Atualize a página
           para tentar novamente.
-        </p>
-      </Panel>
+        </AlertDescription>
+      </Alert>
     )
   }
   if (!templates || templates.length === 0) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm font-medium">Nenhum modelo disponível</p>
-        <p className="mt-1 text-pretty text-sm text-muted-foreground">
-          Só aparecem aqui os modelos com contexto metrológico completo. Volte
-          em breve — o catálogo cresce conforme novos modelos são validados.
-        </p>
-      </Panel>
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          titleAs="h2"
+          icon={CalibrationMethodIcon}
+          title="Nenhum modelo disponível"
+          description="Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
+        />
+      </div>
     )
   }
 
@@ -453,21 +457,16 @@ function TemplateCard({
         </div>
       </div>
 
-      <BlueprintGrid className="mt-3 grid-cols-2">
-        <BlueprintField label="A verificar" mono>
-          <span
-            className={cn(
-              entry.counts.verificar > 0 &&
-                'text-amber-700 dark:text-amber-400',
-            )}
-          >
-            {entry.counts.verificar}
-          </span>
-        </BlueprintField>
-        <BlueprintField label="Situacionais" mono>
-          {entry.counts.omitted}
-        </BlueprintField>
-      </BlueprintGrid>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+        <StatusBadge tone={entry.counts.verificar > 0 ? 'warning' : 'neutral'}>
+          <span className="tabular-nums">{entry.counts.verificar}</span> a
+          verificar
+        </StatusBadge>
+        <span className="text-muted-foreground">
+          <span className="tabular-nums">{entry.counts.omitted}</span>{' '}
+          situacionais
+        </span>
+      </div>
 
       <div className="mt-auto pt-3">
         <Button
@@ -503,12 +502,12 @@ function ContextStep({
 
   return (
     <div className="space-y-4">
-      <Panel className="p-5 sm:p-6">
+      <Panel className="p-4 sm:p-5">
         <PanelHeader
           title={entry.defaultName}
           description="Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
         />
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatStrip columns={4} className="mt-4" aria-label="Contexto do modelo">
           <SignalTile
             label="A verificar"
             value={actionCount}
@@ -535,7 +534,7 @@ function ContextStep({
             }
             tone={worked?.provenance === 'cited_guide_table' ? 'ok' : 'neutral'}
           />
-        </div>
+        </StatStrip>
       </Panel>
 
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
@@ -545,14 +544,16 @@ function ContextStep({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <Button variant="outline" onClick={onBack}>
-          ← Voltar
+      <FormActions>
+        <Button variant="ghost" onClick={onBack}>
+          <HugeiconsIcon icon={ArrowLeft01Icon} />
+          Voltar
         </Button>
-        <Button className={cn(ACTION_BUTTON_CLASS)} onClick={onConfirm}>
-          Confirmar adoção →
+        <Button onClick={onConfirm}>
+          Confirmar adoção
+          <HugeiconsIcon icon={ArrowRight01Icon} />
         </Button>
-      </div>
+      </FormActions>
     </div>
   )
 }

@@ -1,20 +1,15 @@
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Alert02Icon,
   ArrowRight01Icon,
-  Calendar03Icon,
-  Call02Icon,
   Clock01Icon,
   DollarCircleIcon,
-  Invoice01Icon,
   Location01Icon,
   Mail01Icon,
-  ToolsIcon,
-  UserMultipleIcon,
+  Call02Icon,
 } from '@hugeicons/core-free-icons'
+import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { formatMoney } from '@calibra-facil/shared'
 
 import {
@@ -24,98 +19,40 @@ import {
   useCustomerJobsData,
   useCustomerMembersData,
 } from '@/features/customers/queries'
-import type { CustomerCompliance } from '@/features/customers/types'
 import {
-  buildAssetCalibrationStatus,
-  formatDate,
-} from '@/features/assets/detail-model'
-import { Badge } from '@calibra-facil/ui/badge'
+  dueCountValue,
+  qualificationPresentation,
+  qualificationValidity,
+  summarizeAssetDue,
+} from '@/features/customers/due-model'
+import { FLEET_DUE_SOON_DAYS } from '@calibra-facil/shared/fleet-due'
+import { formatNumber } from '@calibra-facil/shared/format'
+import { formatDate } from '@/features/assets/detail-model'
+import { AssetFamilyTile } from '@/features/assets/components/asset-family-tile'
+import { assetDueLabel } from '@/features/assets/components/columns'
+import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
+import { Button } from '@calibra-facil/ui/button'
+import {
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import {
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
-import { jobRouteId } from '@/lib/route-identifiers'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
+import { jobRouteId } from '@/lib/route-identifiers'
+import { EmptyState } from '@calibra-facil/ui/empty'
 
-const QUALIFICATION: Record<
-  NonNullable<CustomerCompliance['qualificationStatus']>,
-  { label: string; variant: 'default' | 'secondary' | 'destructive' }
-> = {
-  qualified: { label: 'Qualificado', variant: 'default' },
-  pending: { label: 'Pendente', variant: 'secondary' },
-  suspended: { label: 'Suspenso', variant: 'destructive' },
-  expired: { label: 'Expirado', variant: 'destructive' },
-}
+/** Same hover and focus ring as the shared `StackedRow`. */
+const ROW_LINK_CLASS =
+  'flex items-center gap-3 px-3.5 py-2.5 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
 
-/** A right-aligned "see all" affordance for a panel header. */
-function SeeAll({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-      {children}
-      <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
-    </span>
-  )
-}
-
-function FieldRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 py-2">
-      <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
-        {label}
-      </span>
-      <span className="min-w-0 truncate text-right text-sm">{children}</span>
-    </div>
-  )
-}
-
-/** Prominent, click-to-act contact tile (mailto / tel) for fast outreach. */
-function ContactTile({
-  icon,
-  label,
-  value,
-  href,
-  secondary,
-}: {
-  icon: Parameters<typeof HugeiconsIcon>[0]['icon']
-  label: string
-  value: string | null | undefined
-  href?: string
-  secondary?: string
-}) {
-  const hasValue = Boolean(value)
-  const valueClass = 'mt-2 block truncate text-base font-medium'
-  return (
-    <div className="rounded-xl bg-muted/45 p-3.5 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-      <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-        <HugeiconsIcon icon={icon} className="size-4" aria-hidden="true" />
-        {label}
-      </div>
-      {!hasValue ? (
-        <span className={cn(valueClass, 'text-muted-foreground')}>—</span>
-      ) : href ? (
-        <a
-          href={href}
-          className={cn(
-            valueClass,
-            'underline-offset-4 transition-colors hover:text-primary hover:underline',
-          )}
-        >
-          {value}
-        </a>
-      ) : (
-        <span className={valueClass}>{value}</span>
-      )}
-      {secondary && (
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-          {secondary}
-        </span>
-      )}
-    </div>
-  )
+/** The customer's asset rows carry the joined type as untyped extras. */
+function textOrNull(value: unknown): string | null {
+  return typeof value === 'string' ? value : null
 }
 
 export function ClientOverviewTab({ id }: { id: string }) {
@@ -144,30 +81,29 @@ export function ClientOverviewTab({ id }: { id: string }) {
 
   if (!customer) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">Cliente não encontrado.</p>
-      </Panel>
+      <Alert variant="error">
+        <AlertTitle>Cliente não encontrado.</AlertTitle>
+      </Alert>
     )
   }
 
   const compliance = customer.compliance
-  const qualification = compliance?.qualificationStatus
-    ? QUALIFICATION[compliance.qualificationStatus]
-    : null
+  const qualification = qualificationPresentation(
+    compliance?.qualificationStatus,
+  )
+  const validity = qualificationValidity(compliance?.qualificationExpiresAt)
   const financial = customer.financialSummary
 
   const assetItems = assetsData?.data ?? []
   const assetTotal = assetsData?.pagination?.total ?? assetItems.length
-  let overdueAssets = 0
-  let dueSoonAssets = 0
-  for (const asset of assetItems) {
-    const status = buildAssetCalibrationStatus({
-      status: asset.status,
-      nextCalibrationDate: asset.nextCalibrationDate,
-    })
-    if (status.level === 'overdue') overdueAssets += 1
-    else if (status.level === 'due_soon') dueSoonAssets += 1
-  }
+  const due = summarizeAssetDue(assetItems, new Date(), assetTotal)
+  // The assets request is capped: a longer list makes these lower bounds, so a
+  // zero must not read as "none overdue".
+  const scannedHint = `entre os ${formatNumber(due.scanned)} primeiros`
+  const attentionAssets = due.attention
+    .slice(0, 5)
+    .map((item) => assetItems.find((asset) => asset.id === item.id))
+    .filter((asset) => asset !== undefined)
 
   const recentJobs = jobsData?.data ?? []
   const memberCount = members?.length ?? 0
@@ -179,282 +115,355 @@ export function ClientOverviewTab({ id }: { id: string }) {
   const streetLine = [address?.street, address?.number]
     .filter(Boolean)
     .join(', ')
+  const location = [streetLine, cityState].filter(Boolean).join(' — ')
   const telDigits = customer.phone ? customer.phone.replace(/\D/g, '') : ''
 
   return (
-    <div className="space-y-6">
-      {/* Contato — most-used info: keep it first and click-to-act */}
-      <Panel className="p-4 sm:p-5">
-        <PanelHeader
-          title="Contato"
-          description="Canais para falar com o cliente sobre coletas, prazos e calibrações."
-          action={
-            <Link
-              to="/dashboard/clients/$id/info"
-              params={{ id }}
-              className="group inline-flex"
-            >
-              <SeeAll>Editar</SeeAll>
-            </Link>
+    <div className="flex flex-col gap-6">
+      <StatStrip columns={4} aria-label="Situação do cliente">
+        <SignalTile
+          label="Instrumentos"
+          value={assetsLoading ? '…' : String(assetTotal)}
+          hint="cadastrados"
+        />
+        <SignalTile
+          label="Calibração vencida"
+          value={assetsLoading ? '…' : dueCountValue(due.overdue, due)}
+          tone={due.overdue > 0 ? 'critical' : 'neutral'}
+          hint={
+            due.overdue > 0
+              ? due.complete
+                ? 'recalibrar'
+                : `recalibrar · ${scannedHint}`
+              : due.complete
+                ? 'nenhuma em atraso'
+                : `nenhuma ${scannedHint}`
           }
         />
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <ContactTile
-            icon={Mail01Icon}
-            label="Email"
-            value={customer.email}
-            href={customer.email ? `mailto:${customer.email}` : undefined}
-          />
-          <ContactTile
-            icon={Call02Icon}
-            label="Telefone"
-            value={customer.phone}
-            href={telDigits ? `tel:${telDigits}` : undefined}
-          />
-          <ContactTile
-            icon={Location01Icon}
-            label="Localização"
-            value={cityState || undefined}
-            secondary={streetLine || undefined}
-          />
-        </div>
-      </Panel>
+        <SignalTile
+          label={`A vencer em ${FLEET_DUE_SOON_DAYS} dias`}
+          value={assetsLoading ? '…' : dueCountValue(due.dueSoon, due)}
+          tone={due.dueSoon > 0 ? 'warning' : 'neutral'}
+          hint={
+            due.dueSoon > 0
+              ? due.complete
+                ? 'agendar'
+                : `agendar · ${scannedHint}`
+              : due.complete
+                ? 'nenhuma no prazo'
+                : `nenhuma ${scannedHint}`
+          }
+        />
+        <SignalTile
+          label="Saldo vencido"
+          value={formatMoney(financial?.overdueBalanceCents ?? 0)}
+          tone={financial?.overdueBalanceFlag ? 'critical' : 'neutral'}
+          hint={
+            financial?.overdueBalanceFlag
+              ? `${formatNumber(financial.overdueDocumentsCount)} ${financial.overdueDocumentsCount === 1 ? 'documento' : 'documentos'}`
+              : 'em dia'
+          }
+        />
+      </StatStrip>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Conformidade */}
-        <Link
-          to="/dashboard/clients/$id/compliance"
-          params={{ id }}
-          className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          <Panel className="h-full p-4 transition-[box-shadow] group-hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_22px_50px_rgba(15,23,42,0.10)] sm:p-5">
-            <PanelHeader title="Qualificação" action={<SeeAll>Ver</SeeAll>} />
-            <div className="mt-4 space-y-1 divide-y divide-foreground/[0.06]">
-              <FieldRow label="Situação">
-                {qualification ? (
-                  <Badge variant={qualification.variant}>
-                    {qualification.label}
-                  </Badge>
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                )}
-              </FieldRow>
-              <FieldRow label="Válida até">
-                <span className="font-mono tabular-nums">
-                  {formatDate(compliance?.qualificationExpiresAt)}
-                </span>
-              </FieldRow>
-              <FieldRow label="Contrato">
-                {compliance?.contractNumber ? (
-                  <span className="font-mono tabular-nums">
-                    {compliance.contractNumber}
-                  </span>
-                ) : (
-                  <span className="text-muted-foreground">Sem contrato</span>
-                )}
-              </FieldRow>
-            </div>
-          </Panel>
-        </Link>
-
-        {/* Financeiro */}
-        <Panel className="h-full p-4 sm:p-5">
-          <PanelHeader title="Faturamento" />
-          <StaggerGroup className="mt-4 grid grid-cols-2 gap-3">
-            <StaggerItem>
-              <SignalTile
-                icon={Invoice01Icon}
-                label="Docs. em aberto"
-                value={String(financial?.openDocumentsCount ?? 0)}
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={Invoice01Icon}
-                label="Docs. vencidos"
-                value={String(financial?.overdueDocumentsCount ?? 0)}
-                tone={
-                  (financial?.overdueDocumentsCount ?? 0) > 0
-                    ? 'critical'
-                    : 'neutral'
-                }
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={DollarCircleIcon}
-                label="Saldo em aberto"
-                value={formatMoney(financial?.openBalanceCents ?? 0)}
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={DollarCircleIcon}
-                label="Saldo vencido"
-                value={formatMoney(financial?.overdueBalanceCents ?? 0)}
-                tone={financial?.overdueBalanceFlag ? 'critical' : 'neutral'}
-              />
-            </StaggerItem>
-          </StaggerGroup>
-        </Panel>
-      </div>
-
-      {/* Ativos */}
-      <Link
-        to="/dashboard/clients/$id/assets"
-        params={{ id }}
-        className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <Panel className="p-4 transition-[box-shadow] group-hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_22px_50px_rgba(15,23,42,0.10)] sm:p-5">
-          <PanelHeader
-            title="Instrumentos do cliente"
-            action={<SeeAll>Ver todos</SeeAll>}
-          />
-          {assetsLoading ? (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {Array.from({ length: 3 }).map((_item, index) => (
-                <Skeleton key={index} className="h-[88px] rounded-xl" />
-              ))}
-            </div>
-          ) : (
-            <StaggerGroup className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <StaggerItem>
-                <SignalTile
-                  icon={ToolsIcon}
-                  label="Total"
-                  value={String(assetTotal)}
-                  tone="neutral"
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <SignalTile
-                  icon={Alert02Icon}
-                  label="Calibração vencida"
-                  value={String(overdueAssets)}
-                  hint={overdueAssets > 0 ? 'recalibrar' : undefined}
-                  tone={overdueAssets > 0 ? 'critical' : 'neutral'}
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <SignalTile
-                  icon={Clock01Icon}
-                  label="Vencendo (30d)"
-                  value={String(dueSoonAssets)}
-                  hint={dueSoonAssets > 0 ? 'em breve' : undefined}
-                  tone={dueSoonAssets > 0 ? 'warning' : 'neutral'}
-                />
-              </StaggerItem>
-            </StaggerGroup>
-          )}
-        </Panel>
-      </Link>
-
-      {/* Calibrações recentes */}
-      <Panel className="p-4 sm:p-5">
-        <Link to="/dashboard/clients/$id/calibrations" params={{ id }}>
-          <div className="group">
-            <PanelHeader
-              title="Calibrações recentes"
-              action={<SeeAll>Ver todas</SeeAll>}
-            />
-          </div>
-        </Link>
-        {jobsLoading ? (
-          <div className="mt-4 space-y-2">
-            {Array.from({ length: 3 }).map((_item, index) => (
-              <Skeleton key={index} className="h-12 rounded-xl" />
-            ))}
-          </div>
-        ) : recentJobs.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Nenhuma calibração registrada para este cliente.
-          </p>
-        ) : (
-          <div className="mt-4 overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-            <div className="divide-y divide-foreground/[0.07]">
-              {recentJobs.map((job) => {
-                return (
-                  <Link
-                    key={job.id}
-                    to="/dashboard/jobs/$id"
-                    params={{ id: jobRouteId(job) }}
-                    className="flex items-center gap-3 bg-background px-3 py-2.5 transition-colors hover:bg-muted/40"
-                  >
-                    <HugeiconsIcon
-                      icon={Calendar03Icon}
-                      className="size-4 shrink-0 text-muted-foreground"
-                    />
-                    <span className="w-28 shrink-0 font-mono text-sm font-medium tabular-nums">
-                      {job.jobId}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-sm">
-                      {job.assetName || '—'}
-                      {job.assetTag && (
-                        <span className="ml-1 font-mono text-xs text-muted-foreground">
-                          ({job.assetTag})
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {attentionAssets.length > 0 ? (
+            <DetailsSection
+              title="Instrumentos que precisam de atenção"
+              action={
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  render={
+                    <Link to="/dashboard/clients/$id/assets" params={{ id }} />
+                  }
+                >
+                  Ver todos
+                  <HugeiconsIcon icon={ArrowRight01Icon} />
+                </Button>
+              }
+            >
+              <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5">
+                {attentionAssets.map((asset) => {
+                  const dueLabel = assetDueLabel(asset)
+                  return (
+                    <li key={asset.id}>
+                      <Link
+                        to="/dashboard/assets/$id"
+                        params={{ id: assetRouteId(asset) }}
+                        className={ROW_LINK_CLASS}
+                      >
+                        <AssetFamilyTile
+                          slug={textOrNull(asset.assetTypeSlug)}
+                          name={textOrNull(asset.assetTypeName)}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium text-sm">
+                            {asset.name}
+                          </span>
+                          <span className="block font-mono text-muted-foreground text-xs">
+                            {asset.tag}
+                          </span>
                         </span>
-                      )}
-                    </span>
-                    <JobStatusBadge status={job.status} className="shrink-0" />
-                    <span className="hidden w-20 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground sm:inline">
-                      {formatDate(
-                        job.performedAt ?? job.approvedAt ?? job.createdAt,
-                      )}
-                    </span>
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-        )}
-      </Panel>
+                        {dueLabel ? (
+                          <span
+                            className={cn(
+                              'inline-flex shrink-0 items-center gap-1.5 font-medium text-xs',
+                              STATUS_TONE[dueLabel.tone].text,
+                            )}
+                          >
+                            <span
+                              aria-hidden
+                              className={cn(
+                                'size-1.5 rounded-full',
+                                STATUS_TONE[dueLabel.tone].dot,
+                              )}
+                            />
+                            {dueLabel.text}
+                          </span>
+                        ) : null}
+                        <span className="hidden w-24 shrink-0 text-end text-muted-foreground text-xs tabular-nums sm:block">
+                          {formatDate(asset.nextCalibrationDate)}
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </DetailsSection>
+          ) : null}
 
-      {/* Portal — admin, lowest priority */}
-      <Link
-        to="/dashboard/clients/$id/users"
-        params={{ id }}
-        className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <Panel className="p-4 transition-[box-shadow] group-hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_22px_50px_rgba(15,23,42,0.10)] sm:p-5">
-          <PanelHeader
+          <DetailsSection
+            title="Calibrações recentes"
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                render={
+                  <Link
+                    to="/dashboard/clients/$id/calibrations"
+                    params={{ id }}
+                  />
+                }
+              >
+                Ver todas
+                <HugeiconsIcon icon={ArrowRight01Icon} />
+              </Button>
+            }
+          >
+            {jobsLoading ? (
+              <div className="flex flex-col gap-2">
+                {Array.from({ length: 3 }).map((_item, index) => (
+                  <Skeleton key={index} className="h-12 rounded-xl" />
+                ))}
+              </div>
+            ) : recentJobs.length === 0 ? (
+              <div className="rounded-xl border bg-card">
+                <EmptyState
+                  size="sm"
+                  icon={CalibrationIcon}
+                  title="Nenhuma calibração ainda"
+                  description="As calibrações abertas para este cliente aparecem aqui."
+                />
+              </div>
+            ) : (
+              <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5">
+                {recentJobs.map((job) => (
+                  <li key={job.id}>
+                    <Link
+                      to="/dashboard/jobs/$id"
+                      params={{ id: jobRouteId(job) }}
+                      className={ROW_LINK_CLASS}
+                    >
+                      <span className="w-28 shrink-0 whitespace-nowrap font-medium font-mono text-sm tabular-nums">
+                        {job.jobId}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm">
+                        {job.assetName || '—'}
+                        {job.assetTag ? (
+                          <span className="ml-1.5 font-mono text-muted-foreground text-xs">
+                            {job.assetTag}
+                          </span>
+                        ) : null}
+                      </span>
+                      <JobStatusBadge
+                        status={job.status}
+                        className="shrink-0"
+                      />
+                      <span className="hidden w-24 shrink-0 text-end text-muted-foreground text-xs tabular-nums sm:block">
+                        {formatDate(
+                          job.performedAt ?? job.approvedAt ?? job.createdAt,
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </DetailsSection>
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection
+            title="Detalhes"
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                render={
+                  <Link to="/dashboard/clients/$id/info" params={{ id }} />
+                }
+              >
+                Editar
+              </Button>
+            }
+          >
+            <DetailsList>
+              <DetailsItem label="E-mail" icon={Mail01Icon}>
+                {customer.email ? (
+                  <a
+                    href={`mailto:${customer.email}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {customer.email}
+                  </a>
+                ) : null}
+              </DetailsItem>
+              <DetailsItem label="Telefone" icon={Call02Icon}>
+                {customer.phone ? (
+                  <a
+                    href={telDigits ? `tel:${telDigits}` : undefined}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {customer.phone}
+                  </a>
+                ) : null}
+              </DetailsItem>
+              <DetailsItem label="Endereço" icon={Location01Icon}>
+                {location || null}
+              </DetailsItem>
+              <DetailsItem label="Grupo">{customer.groupName}</DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection
+            title="Qualificação"
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                render={
+                  <Link
+                    to="/dashboard/clients/$id/compliance"
+                    params={{ id }}
+                  />
+                }
+              >
+                Ver
+              </Button>
+            }
+          >
+            <DetailsList>
+              <DetailsItem label="Situação">
+                {qualification ? (
+                  <StatusBadge tone={qualification.tone}>
+                    {qualification.label}
+                  </StatusBadge>
+                ) : null}
+              </DetailsItem>
+              <DetailsItem label="Válida até" icon={Clock01Icon}>
+                {compliance?.qualificationExpiresAt ? (
+                  <span className="flex flex-col">
+                    <span className="tabular-nums">
+                      {formatDate(compliance.qualificationExpiresAt)}
+                    </span>
+                    {validity.hint && validity.level !== 'valid' ? (
+                      <span
+                        className={cn(
+                          'font-medium text-xs',
+                          STATUS_TONE[validity.tone].text,
+                        )}
+                      >
+                        {validity.hint}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+              </DetailsItem>
+              <DetailsItem label="Contrato" mono>
+                {compliance?.contractNumber ?? null}
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Faturamento">
+            <DetailsList>
+              <DetailsItem label="Docs. em aberto" mono>
+                {String(financial?.openDocumentsCount ?? 0)}
+              </DetailsItem>
+              <DetailsItem label="Docs. vencidos" mono>
+                <span
+                  className={cn(
+                    (financial?.overdueDocumentsCount ?? 0) > 0 &&
+                      STATUS_TONE.critical.text,
+                  )}
+                >
+                  {String(financial?.overdueDocumentsCount ?? 0)}
+                </span>
+              </DetailsItem>
+              <DetailsItem label="Saldo em aberto" icon={DollarCircleIcon} mono>
+                {formatMoney(financial?.openBalanceCents ?? 0)}
+              </DetailsItem>
+              <DetailsItem label="Saldo vencido" mono>
+                <span
+                  className={cn(
+                    financial?.overdueBalanceFlag && STATUS_TONE.critical.text,
+                  )}
+                >
+                  {formatMoney(financial?.overdueBalanceCents ?? 0)}
+                </span>
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection
             title="Acesso do cliente"
-            action={<SeeAll>Gerenciar</SeeAll>}
-          />
-          <StaggerGroup className="mt-4 grid grid-cols-2 gap-3">
-            <StaggerItem>
-              <SignalTile
-                icon={UserMultipleIcon}
-                label="Usuários ativos"
-                value={String(memberCount)}
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                icon={Mail01Icon}
-                label="Convites pendentes"
-                value={String(pendingInvites)}
-                tone={pendingInvites > 0 ? 'info' : 'neutral'}
-              />
-            </StaggerItem>
-          </StaggerGroup>
-        </Panel>
-      </Link>
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                render={
+                  <Link to="/dashboard/clients/$id/users" params={{ id }} />
+                }
+              >
+                Gerenciar
+              </Button>
+            }
+          >
+            <DetailsList>
+              <DetailsItem label="Usuários ativos" mono>
+                {String(memberCount)}
+              </DetailsItem>
+              <DetailsItem label="Convites pendentes" mono>
+                {String(pendingInvites)}
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
+        </aside>
+      </div>
     </div>
   )
 }
 
 function OverviewSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Skeleton className="h-44 rounded-2xl" />
-        <Skeleton className="h-44 rounded-2xl" />
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-24 rounded-xl" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton className="h-64 rounded-xl" />
+        <Skeleton className="h-80 rounded-xl" />
       </div>
-      <Skeleton className="h-40 rounded-2xl" />
-      <Skeleton className="h-56 rounded-2xl" />
     </div>
   )
 }

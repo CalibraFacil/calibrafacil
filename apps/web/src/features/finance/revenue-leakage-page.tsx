@@ -1,30 +1,30 @@
+import { useState } from 'react'
 import type { RevenueLeakageEnvelope } from '@calibra-facil/contracts'
-import { queryOptions, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { AlertCircleIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
+import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { formatNumber } from '@calibra-facil/shared/format'
+import type { RevenueLeakageClass } from '@calibra-facil/shared'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-import { calibraApi } from '@/utils/api'
+import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import {
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from '@calibra-facil/ui/instrument-panel'
-import { Badge } from '@calibra-facil/ui/badge'
-import { DataTableColumnHeader } from '@calibra-facil/ui/data-table-column-header'
+  AnalyticsError,
+  AnalyticsPageShell,
+  AnalyticsSkeleton,
+} from '@/features/finance/components/analytics-shell'
 import {
   FinanceDataTable,
-  type FacetConfig,
+  SortHeader,
 } from '@/features/finance/components/finance-data-table'
-import type { RevenueLeakageClass } from '@calibra-facil/shared'
-import { financeKeys } from '@/features/finance/keys'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { cn } from '@calibra-facil/ui/utils'
+import { useFinanceRevenueLeakageData } from '@/features/finance/queries'
 
 type LeakageClass = RevenueLeakageClass
+type AlertItem = RevenueLeakageEnvelope['alerts'][number]
 
 const CLASS_ORDER: ReadonlyArray<LeakageClass> = [
   'LONG_OVERDUE',
@@ -50,34 +50,20 @@ const CLASS_TONE: Record<LeakageClass, SignalTone> = {
   BLOCKED_TOO_LONG: 'warning',
 }
 
-interface AlertItem {
-  serviceOrderId: number
-  /** Opaque id the OS link routes with. */
-  serviceOrderPublicId: string
-  serviceOrderNumber: string
-  customer: { id: number; name: string }
-  unit: { id: number; name: string }
-  amountCents: number
-  currency: string
-  classes: LeakageClass[]
-  ageInDays: number | null
+function isLeakageClass(value: string | undefined): value is LeakageClass {
+  return CLASS_ORDER.some((entry) => entry === value)
 }
 
-const LEAKAGE_FACETS: FacetConfig[] = [
-  {
-    columnId: 'classes',
-    title: 'Tipo',
-    options: CLASS_ORDER.map((value) => ({ value, label: CLASS_LABEL[value] })),
-  },
-]
+const CLASS_OPTIONS = CLASS_ORDER.map((value) => ({
+  value,
+  label: CLASS_LABEL[value],
+}))
 
 const alertColumns: ColumnDef<AlertItem, unknown>[] = [
   {
     id: 'order',
     accessorFn: (row) => `${row.serviceOrderNumber} ${row.customer.name}`,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="OS / Cliente" />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="OS / Cliente" />,
     enableHiding: false,
     cell: ({ row }) => (
       <Link
@@ -97,19 +83,11 @@ const alertColumns: ColumnDef<AlertItem, unknown>[] = [
     enableSorting: false,
     meta: { label: 'Alertas' },
     cell: ({ row }) => (
-      <div className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap gap-1.5">
         {row.original.classes.map((cls) => (
-          <Badge
-            key={cls}
-            variant="outline"
-            className={
-              cls === 'LONG_OVERDUE'
-                ? 'border-destructive/40 text-destructive'
-                : undefined
-            }
-          >
+          <StatusBadge key={cls} tone={CLASS_TONE[cls]}>
             {CLASS_LABEL[cls]}
-          </Badge>
+          </StatusBadge>
         ))}
       </div>
     ),
@@ -118,111 +96,176 @@ const alertColumns: ColumnDef<AlertItem, unknown>[] = [
     id: 'age',
     accessorFn: (row) => row.ageInDays ?? -1,
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Idade" />
+      <SortHeader column={column} title="Parada há" numeric />
     ),
-    meta: { label: 'Idade' },
+    meta: { label: 'Tempo na etapa', numeric: true },
     cell: ({ row }) =>
       row.original.ageInDays !== null ? (
-        <span className="text-xs text-muted-foreground">
-          Há {row.original.ageInDays} dias na etapa atual
+        <span className="whitespace-nowrap text-muted-foreground">
+          Há {row.original.ageInDays} dias
         </span>
       ) : (
-        <span className="text-xs text-muted-foreground">—</span>
+        <span className="text-muted-foreground/72">—</span>
       ),
   },
   {
     id: 'amount',
     accessorFn: (row) => row.amountCents,
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Valor" />
+      <SortHeader column={column} title="Valor" numeric />
     ),
-    meta: { label: 'Valor' },
+    meta: { label: 'Valor', numeric: true },
     cell: ({ row }) => (
-      <div className="text-right">
-        <Money
-          cents={row.original.amountCents}
-          currency={row.original.currency}
-        />
-      </div>
+      <Money
+        cents={row.original.amountCents}
+        currency={row.original.currency}
+      />
     ),
   },
 ]
 
-function revenueLeakageQueryOptions() {
-  return queryOptions<RevenueLeakageEnvelope>({
-    queryKey: financeKeys.revenueLeakage,
-    queryFn: () => calibraApi.finance.getRevenueLeakage(),
-  })
+/**
+ * The leakage analysis. The class filter is controlled by the caller (URL
+ * state: the standalone route and the Análises hub each keep their own) and
+ * local when the caller does not pass `onClassFilterChange`.
+ */
+export function RevenueLeakageContent({
+  classFilter,
+  onClassFilterChange,
+}: {
+  classFilter?: string
+  onClassFilterChange?: (value: string | undefined) => void
+}) {
+  const { data, isPending, error, refetch, isFetching } =
+    useFinanceRevenueLeakageData()
+  const [localClass, setLocalClass] = useState<string | undefined>(classFilter)
+  const [query, setQuery] = useState('')
+
+  if (error) {
+    return (
+      <AnalyticsError
+        title="Não foi possível carregar os alertas."
+        message={error.message}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
+      />
+    )
+  }
+  if (isPending) return <AnalyticsSkeleton tiles={5} />
+
+  const selected = onClassFilterChange ? classFilter : localClass
+  const active = isLeakageClass(selected) ? selected : undefined
+  function select(next: LeakageClass | undefined) {
+    if (onClassFilterChange) onClassFilterChange(next)
+    else setLocalClass(next)
+  }
+
+  const alerts = data.alerts
+  const initialFilters: ColumnFiltersState = []
+
+  return (
+    <div className="flex flex-col gap-6">
+      <StatStrip columns={5} aria-label="Alertas por tipo">
+        {CLASS_ORDER.map((cls) => {
+          const bucket = data.summary.classes[cls]
+          const pressed = active === cls
+          return (
+            <SignalTile
+              key={cls}
+              tone={bucket.count > 0 ? CLASS_TONE[cls] : 'neutral'}
+              label={CLASS_LABEL[cls]}
+              value={formatNumber(bucket.count)}
+              hint={
+                bucket.count > 0
+                  ? formatFinanceMoney(bucket.totalCents)
+                  : 'nenhuma ordem'
+              }
+              aria-pressed={pressed}
+              className={cn(pressed && 'bg-accent/60')}
+              render={
+                <button
+                  type="button"
+                  className="text-start"
+                  onClick={() => select(pressed ? undefined : cls)}
+                />
+              }
+            />
+          )
+        })}
+      </StatStrip>
+
+      <FinanceDataTable
+        columns={alertColumns}
+        data={alerts}
+        getRowId={(row) => String(row.serviceOrderId)}
+        searchPlaceholder="Buscar por OS ou cliente…"
+        search={query}
+        onSearchChange={setQuery}
+        primaryFilter={{
+          columnId: 'classes',
+          options: CLASS_OPTIONS,
+          ariaLabel: 'Filtrar por tipo de alerta',
+          value: active ?? 'all',
+          onValueChange: (value) =>
+            select(isLeakageClass(value) ? value : undefined),
+          showTabs: false,
+        }}
+        initialColumnFilters={initialFilters}
+        initialSorting={[{ id: 'age', desc: true }]}
+        itemNoun={['alerta', 'alertas']}
+        mobileLabel="Alertas"
+        emptyIcon={CheckmarkCircle02Icon}
+        emptyState="Nenhum alerta de vazamento no momento."
+        emptyDescription="Nenhuma ordem está parada numa etapa por mais tempo do que o esperado."
+        renderMobileRow={(item) => (
+          <li>
+            <Link
+              to="/dashboard/service-orders/$publicId"
+              params={{ publicId: item.serviceOrderPublicId }}
+              className="flex flex-col gap-1.5 px-3.5 py-3 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            >
+              <span className="flex items-start justify-between gap-2">
+                <span className="min-w-0 font-medium text-sm">
+                  {item.serviceOrderNumber} · {item.customer.name}
+                </span>
+                <Money cents={item.amountCents} currency={item.currency} />
+              </span>
+              <span className="flex flex-wrap gap-1.5">
+                {item.classes.map((cls) => (
+                  <StatusBadge key={cls} tone={CLASS_TONE[cls]}>
+                    {CLASS_LABEL[cls]}
+                  </StatusBadge>
+                ))}
+              </span>
+              {item.ageInDays !== null ? (
+                <span className="text-muted-foreground text-xs">
+                  Há {item.ageInDays} dias na etapa atual
+                </span>
+              ) : null}
+            </Link>
+          </li>
+        )}
+      />
+    </div>
+  )
 }
 
 export function RevenueLeakagePage({
   classFilter,
+  onClassFilterChange,
 }: {
   classFilter?: string
+  onClassFilterChange?: (value: string | undefined) => void
 } = {}) {
-  const { data, isLoading, error } = useQuery(revenueLeakageQueryOptions())
-
-  if (error) {
-    return (
-      <Panel className="flex items-center gap-3 p-5 text-sm text-destructive">
-        <HugeiconsIcon icon={AlertCircleIcon} className="size-5" />
-        Não foi possível carregar os alertas.
-      </Panel>
-    )
-  }
-
-  const alerts = data?.alerts ?? []
-  const initialFilters: ColumnFiltersState = classFilter
-    ? [{ id: 'classes', value: [classFilter] }]
-    : []
-
   return (
-    <StaggerGroup className="space-y-6">
-      <StaggerItem>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {CLASS_ORDER.map((cls) => {
-            const bucket = data?.summary.classes[cls]
-            const count = bucket?.count ?? 0
-            return (
-              <Link
-                key={cls}
-                to="/dashboard/finance/revenue-leakage"
-                search={{ class: cls }}
-                className="group block rounded-xl transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                <SignalTile
-                  tone={count > 0 ? CLASS_TONE[cls] : 'neutral'}
-                  label={CLASS_LABEL[cls]}
-                  value={count}
-                />
-              </Link>
-            )
-          })}
-        </div>
-      </StaggerItem>
-
-      <StaggerItem>
-        <Panel className="p-5 sm:p-6">
-          <PanelHeader
-            title="Alertas de vazamento"
-            description="Ordens paradas em alguma etapa por mais tempo do que o esperado."
-          />
-          <div className="mt-4">
-            <FinanceDataTable
-              key={`leak:${classFilter ?? ''}`}
-              columns={alertColumns}
-              data={alerts}
-              isLoading={isLoading}
-              getRowId={(row) => String(row.serviceOrderId)}
-              searchPlaceholder="Buscar por OS ou cliente"
-              facets={LEAKAGE_FACETS}
-              initialColumnFilters={initialFilters}
-              initialSorting={[{ id: 'age', desc: true }]}
-              emptyState="Nenhum alerta de vazamento no momento."
-            />
-          </div>
-        </Panel>
-      </StaggerItem>
-    </StaggerGroup>
+    <AnalyticsPageShell
+      title="Alertas de receita"
+      description="Ordens paradas numa etapa por mais tempo do que o esperado: receita que pode não chegar."
+    >
+      <RevenueLeakageContent
+        classFilter={classFilter}
+        onClassFilterChange={onClassFilterChange}
+      />
+    </AnalyticsPageShell>
   )
 }

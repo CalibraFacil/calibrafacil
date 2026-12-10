@@ -1,4 +1,5 @@
 import { formatCalibrationValue } from '@calibra-facil/shared'
+import { formatNumber } from '@calibra-facil/shared/format'
 import {
   type AcceptanceItem,
   type AdjustmentSummaryRow,
@@ -29,6 +30,8 @@ export type JobVerdict = {
   hasData: boolean
   hasResults: boolean
   expandedUncertainty: string | null
+  /** "k = 2,00" next to U when the results carry the coverage factor. */
+  coverageFactor: string | null
 }
 
 /**
@@ -56,6 +59,35 @@ export function formatExpandedUncertainty(
   return null
 }
 
+/**
+ * The coverage factor k that goes with the expanded uncertainty shown
+ * (`fator_k_apos` with `incerteza_expandida_apos`, …; a method with a single
+ * `fator_k` for both). One value: "k = 2,00"; several points with different
+ * k: their range.
+ */
+export function formatCoverageFactor(
+  displayResults: Record<string, unknown> | null | undefined,
+): string | null {
+  for (const suffix of ['_apos', '_antes']) {
+    if (
+      numericValues(displayResults?.[`incerteza_expandida${suffix}`]).length ===
+      0
+    ) {
+      continue
+    }
+    const values = numericValues(
+      displayResults?.[`fator_k${suffix}`] ?? displayResults?.fator_k,
+    )
+    if (values.length === 0) return null
+    const min = Math.min(...values)
+    const max = Math.max(...values)
+    const low = formatNumber(min, { decimals: 2 })
+    const high = formatNumber(max, { decimals: 2 })
+    return low === high ? `k = ${low}` : `k = ${low}–${high}`
+  }
+  return null
+}
+
 function marginIsWithin(margin: number | null): boolean {
   return margin != null && margin >= 0
 }
@@ -73,6 +105,7 @@ export function buildJobVerdictModel(input: {
   standardsCount: number
   environmentWithinLimits: boolean | null | undefined
   expandedUncertainty: string | null
+  coverageFactor?: string | null
 }): JobVerdict {
   const pointMargins = input.adjustmentSummaryRows.map(
     (row) => row.afterMargin ?? row.beforeMargin,
@@ -127,5 +160,6 @@ export function buildJobVerdictModel(input: {
     hasData: input.reviewHasData,
     hasResults: input.reviewHasResults,
     expandedUncertainty: input.expandedUncertainty,
+    coverageFactor: input.coverageFactor ?? null,
   }
 }

@@ -87,7 +87,10 @@ describe('stored calendar dates show on the day they name (REQ-CAL-001)', () => 
       'nextCalibrationDate',
       rowOf<Asset>({ nextCalibrationDate: STORED }),
     )
-    expect(html).toBe('15/10/2026')
+    // The cell wraps the date in markup (and a due signal when one applies):
+    // what matters is the day it names, not the evening before.
+    expect(html).toContain('>15/10/2026<')
+    expect(html).not.toContain('14/10/2026')
   })
 
   it("shows an instrument's calibration dates on its detail screen", () => {

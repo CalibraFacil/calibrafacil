@@ -26,10 +26,10 @@ const pages = [
 test('the dashboard shows the seeded laboratory', async ({ page }) => {
   await page.goto('/dashboard')
   await expect(
-    page.getByRole('heading', { name: 'Operação do laboratório' }),
+    page.getByRole('heading', { name: 'Painel', level: 1 }),
   ).toBeVisible()
   await expect(page.getByText('Calibrações em aberto')).toBeVisible()
-  await expect(page.getByText('Aprovadas no mês')).toBeVisible()
+  await expect(page.getByText('Decisões de revisão no mês')).toBeVisible()
 })
 
 for (const path of pages) {

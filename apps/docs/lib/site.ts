@@ -14,3 +14,8 @@ export const site = {
     "Documentação do CalibraFácil, software de código aberto para laboratórios de calibração — GUM, certificados ISO/IEC 17025.",
   locale: "pt-BR",
 };
+
+// The two guides that live in the repository, not in these docs (the landing
+// page's cards link to them, and so does the search dialog when nothing matches).
+export const deploymentGuideUrl = `${site.repositoryUrl}/blob/main/DEPLOYMENT.md`;
+export const architectureNotesUrl = `${site.repositoryUrl}/tree/main/docs/architecture`;

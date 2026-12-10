@@ -1,16 +1,8 @@
 import { useCallback, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type { CustomerRecord } from '@calibra-facil/contracts'
-import {
-  ArrowDown01Icon,
-  Building02Icon,
-  FloppyDiskIcon,
-  Location01Icon,
-  Mail01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 
 import { calibraApi } from '@/utils/api'
 import type { CustomerDetail } from '@/features/customers/types'
@@ -29,14 +21,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@calibra-facil/ui/select'
-import { Button } from '@calibra-facil/ui/button'
+import { FormActions } from '@calibra-facil/ui/form-actions'
 import { Spinner } from '@calibra-facil/ui/spinner'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@calibra-facil/ui/collapsible'
-import { ACTION_BUTTON_CLASS } from '@calibra-facil/ui/instrument-panel'
 import { brazilPhoneMask, cepMask, cpfCnpjMask } from '@/lib/input-masks'
 import type { Address } from '@calibra-facil/shared/address'
 import { isValidCnpj, normalizeCnpj } from '@calibra-facil/shared/cnpj'
@@ -50,11 +36,8 @@ import {
   useCnpjLookup,
   type CnpjLookupResult,
 } from '@/lib/cnpj-lookup'
-import {
-  ClientPanelBody,
-  ClientSection,
-} from '@/features/customers/components/client-detail-ui'
-import { cn } from '@calibra-facil/ui/utils'
+import { formValuesEqual } from '@/shared/forms/form-equality'
+import { VariantSection } from '@/shared/variant-section'
 import { customerKeys } from '@/features/customers/keys'
 import { customerGroupKeys } from '@/features/customer-groups/keys'
 
@@ -89,7 +72,6 @@ export function CustomerEditForm({
   variant?: 'page' | 'sheet'
 }) {
   const queryClient = useQueryClient()
-  const [addressOpen, setAddressOpen] = useState(false)
 
   const [name, setName] = useState(customer.name || '')
   const [tradeName, setTradeName] = useState(customer.tradeName || '')
@@ -101,6 +83,24 @@ export function CustomerEditForm({
     customer.group?.id ?? customer.groupId ?? null,
   )
   const [formError, setFormError] = useState<string | null>(null)
+  const [initial] = useState(() => ({
+    name: customer.name || '',
+    tradeName: customer.tradeName || '',
+    taxId: customer.taxId || '',
+    email: customer.email || '',
+    phone: customer.phone || '',
+    address: customer.address || {},
+    groupId: customer.group?.id ?? customer.groupId ?? null,
+  }))
+  const isDirty = !formValuesEqual(initial, {
+    name,
+    tradeName,
+    taxId,
+    email,
+    phone,
+    address,
+    groupId,
+  })
 
   const updateMutation = useMutation({
     mutationFn: async (data: {
@@ -169,7 +169,7 @@ export function CustomerEditForm({
 
   const cepLookup = useViaCepLookup({
     cep: address.cep || '',
-    disabled: updateMutation.isPending || !addressOpen,
+    disabled: updateMutation.isPending,
     onResolved: handleViaCepResolved,
   })
 
@@ -207,401 +207,328 @@ export function CustomerEditForm({
     normalizeCnpj(taxId).length === 14 && !isValidCnpj(taxId)
 
   return (
-    <form id="client-info-form" onSubmit={handleSubmit}>
-      <ClientPanelBody className="space-y-8">
-        <ClientSection
-          icon={<HugeiconsIcon icon={Building02Icon} className="size-4" />}
-          title="Identificação"
-          description="Dados que identificam o cliente em propostas, ordens e certificados."
-        >
-          <FieldGroup className="gap-5">
-            <Field>
-              <FieldLabel htmlFor="name">Nome / Razão Social</FieldLabel>
-              <Input
-                id="name"
-                name="name"
-                autoComplete="organization"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value)
-                  setFormError(null)
-                }}
-                disabled={isSaving}
-                placeholder="Ex.: Empresa Modelo Ltda.…"
-                aria-invalid={formError ? true : undefined}
-              />
-              {formError && <FieldError>{formError}</FieldError>}
-            </Field>
+    <form
+      id="client-info-form"
+      onSubmit={handleSubmit}
+      className="flex flex-col"
+    >
+      <VariantSection
+        variant={variant}
+        disabled={isSaving}
+        title="Identificação"
+        description="Dados que identificam o cliente em propostas, ordens e certificados."
+      >
+        <FieldGroup className="gap-5">
+          <Field>
+            <FieldLabel htmlFor="name">Nome / Razão Social</FieldLabel>
+            <Input
+              id="name"
+              name="name"
+              autoComplete="organization"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setFormError(null)
+              }}
+              disabled={isSaving}
+              placeholder="Ex.: Empresa Modelo Ltda.…"
+              aria-invalid={formError ? true : undefined}
+            />
+            {formError && <FieldError>{formError}</FieldError>}
+          </Field>
 
-            <Field>
-              <FieldLabel htmlFor="tradeName">Nome fantasia</FieldLabel>
-              <Input
-                id="tradeName"
-                name="tradeName"
-                autoComplete="off"
-                value={tradeName}
-                onChange={(e) => setTradeName(e.target.value)}
-                disabled={isSaving}
-                placeholder="Ex.: ACME…"
-              />
-              <FieldDescription>
-                Opcional. A razão social continua sendo o nome oficial em
-                certificados e documentos.
+          <Field>
+            <FieldLabel htmlFor="tradeName">Nome fantasia</FieldLabel>
+            <Input
+              id="tradeName"
+              name="tradeName"
+              autoComplete="off"
+              value={tradeName}
+              onChange={(e) => setTradeName(e.target.value)}
+              disabled={isSaving}
+              placeholder="Ex.: ACME…"
+            />
+            <FieldDescription>
+              Opcional. A razão social continua sendo o nome oficial em
+              certificados e documentos.
+            </FieldDescription>
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="taxId">CNPJ / CPF</FieldLabel>
+            <MaskedInput
+              id="taxId"
+              name="tax-id"
+              autoComplete="off"
+              maskOptions={cpfCnpjMask}
+              value={taxId}
+              onInput={(e) => {
+                const nextTaxId = e.currentTarget.value
+                setTaxId(nextTaxId)
+                cnpjLookup.lookupCnpj(nextTaxId)
+              }}
+              disabled={isSaving}
+              placeholder="Ex.: 00.000.000/0000-00…"
+              spellCheck={false}
+              aria-describedby={
+                cnpjLookup.message
+                  ? 'client-info-taxId-lookup-description'
+                  : undefined
+              }
+            />
+            {invalidCnpjHint ? (
+              <FieldDescription className="text-warning-foreground">
+                CNPJ inválido — verifique os dígitos. Você ainda pode salvar.
               </FieldDescription>
-            </Field>
+            ) : cnpjLookup.message ? (
+              <FieldDescription
+                id="client-info-taxId-lookup-description"
+                aria-live="polite"
+                className={
+                  cnpjLookup.status === 'not-found' ||
+                  cnpjLookup.status === 'error'
+                    ? 'text-warning-foreground'
+                    : undefined
+                }
+              >
+                {cnpjLookup.isLoading && (
+                  <Spinner className="mr-1.5 inline size-3" />
+                )}
+                {cnpjLookup.message}
+              </FieldDescription>
+            ) : (
+              <FieldDescription>
+                Documento de identificação fiscal.
+              </FieldDescription>
+            )}
+          </Field>
+        </FieldGroup>
+      </VariantSection>
 
+      <VariantSection
+        variant={variant}
+        disabled={isSaving}
+        title="Contato"
+        description="Canal principal para atendimento e acesso ao portal do cliente."
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field>
+            <FieldLabel htmlFor="email">E-mail</FieldLabel>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isSaving}
+              placeholder="Ex.: contato@empresa.com…"
+              spellCheck={false}
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="phone">Telefone</FieldLabel>
+            <MaskedInput
+              id="phone"
+              name="tel"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maskOptions={brazilPhoneMask}
+              value={phone}
+              onInput={(e) => setPhone(e.currentTarget.value)}
+              disabled={isSaving}
+              placeholder="Ex.: (11) 99999-9999…"
+            />
+          </Field>
+        </div>
+      </VariantSection>
+
+      {showGroupField ? (
+        <VariantSection
+          variant={variant}
+          disabled={isSaving}
+          title="Grupo / Rede"
+          description="Vincule este cliente a um grupo para dar ao gestor da rede uma visão consolidada de todas as unidades no portal."
+        >
+          <Field>
+            <FieldLabel htmlFor="customer-group">Grupo</FieldLabel>
+            <Select
+              value={groupId === null ? NO_GROUP_VALUE : String(groupId)}
+              onValueChange={(value) =>
+                setGroupId(
+                  !value || value === NO_GROUP_VALUE ? null : Number(value),
+                )
+              }
+            >
+              <SelectTrigger id="customer-group">
+                <span
+                  className={groupId === null ? 'text-muted-foreground' : ''}
+                >
+                  {groups.find((group) => group.id === groupId)?.name ??
+                    'Sem grupo'}
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_GROUP_VALUE}>Sem grupo</SelectItem>
+                {groups.map((group) => (
+                  <SelectItem key={group.id} value={String(group.id)}>
+                    {group.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldDescription>
+              Apenas grupos deste laboratório podem ser selecionados.
+            </FieldDescription>
+          </Field>
+        </VariantSection>
+      ) : null}
+
+      <VariantSection
+        variant={variant}
+        disabled={isSaving}
+        title="Endereço"
+        description="CEP, logradouro e localização para coleta, entrega e emissão de documentos."
+      >
+        <div className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
             <Field>
-              <FieldLabel htmlFor="taxId">CNPJ / CPF</FieldLabel>
+              <FieldLabel htmlFor="cep">CEP</FieldLabel>
               <MaskedInput
-                id="taxId"
-                name="tax-id"
-                autoComplete="off"
-                maskOptions={cpfCnpjMask}
-                value={taxId}
+                id="cep"
+                name="postal-code"
+                autoComplete="postal-code"
+                inputMode="numeric"
+                maskOptions={cepMask}
+                value={address.cep || ''}
                 onInput={(e) => {
-                  const nextTaxId = e.currentTarget.value
-                  setTaxId(nextTaxId)
-                  cnpjLookup.lookupCnpj(nextTaxId)
+                  const nextCep = e.currentTarget.value
+                  updateAddress('cep', nextCep)
+                  cepLookup.lookupCep(nextCep)
                 }}
                 disabled={isSaving}
-                placeholder="Ex.: 00.000.000/0000-00…"
-                spellCheck={false}
+                placeholder="Ex.: 00000-000…"
                 aria-describedby={
-                  cnpjLookup.message
-                    ? 'client-info-taxId-lookup-description'
+                  cepLookup.message
+                    ? 'client-info-cep-lookup-description'
                     : undefined
                 }
               />
-              {invalidCnpjHint ? (
-                <FieldDescription className="text-amber-700 dark:text-amber-400">
-                  CNPJ inválido — verifique os dígitos. Você ainda pode salvar.
-                </FieldDescription>
-              ) : cnpjLookup.message ? (
+              {cepLookup.message && (
                 <FieldDescription
-                  id="client-info-taxId-lookup-description"
+                  id="client-info-cep-lookup-description"
                   aria-live="polite"
                   className={
-                    cnpjLookup.status === 'not-found' ||
-                    cnpjLookup.status === 'error'
-                      ? 'text-amber-700 dark:text-amber-400'
+                    cepLookup.status === 'not-found' ||
+                    cepLookup.status === 'error'
+                      ? 'text-destructive'
                       : undefined
                   }
                 >
-                  {cnpjLookup.isLoading && (
+                  {cepLookup.isLoading && (
                     <Spinner className="mr-1.5 inline size-3" />
                   )}
-                  {cnpjLookup.message}
-                </FieldDescription>
-              ) : (
-                <FieldDescription>
-                  Documento de identificação fiscal.
+                  {cepLookup.message}
                 </FieldDescription>
               )}
             </Field>
-          </FieldGroup>
-        </ClientSection>
 
-        <ClientSection
-          icon={<HugeiconsIcon icon={Mail01Icon} className="size-4" />}
-          title="Contato"
-          description="Canal principal para atendimento e acesso ao portal do cliente."
-        >
-          <div className="grid gap-5 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <FieldLabel htmlFor="number">Número</FieldLabel>
               <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="number"
+                name="address-line2"
+                autoComplete="address-line2"
+                value={address.number || ''}
+                onChange={(e) => updateAddress('number', e.target.value)}
                 disabled={isSaving}
-                placeholder="Ex.: contato@empresa.com…"
-                spellCheck={false}
+                placeholder="Ex.: 123…"
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="phone">Telefone</FieldLabel>
-              <MaskedInput
-                id="phone"
-                name="tel"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                maskOptions={brazilPhoneMask}
-                value={phone}
-                onInput={(e) => setPhone(e.currentTarget.value)}
+              <FieldLabel htmlFor="complement">Complemento</FieldLabel>
+              <Input
+                id="complement"
+                name="address-complement"
+                autoComplete="off"
+                value={address.complement || ''}
+                onChange={(e) => updateAddress('complement', e.target.value)}
                 disabled={isSaving}
-                placeholder="Ex.: (11) 99999-9999…"
+                placeholder="Ex.: Sala 4, bloco B…"
               />
             </Field>
           </div>
-        </ClientSection>
 
-        {showGroupField ? (
-          <ClientSection
-            icon={<HugeiconsIcon icon={Building02Icon} className="size-4" />}
-            title="Grupo / Rede"
-            description="Vincule este cliente a um grupo para dar ao gestor da rede uma visão consolidada de todas as unidades no portal."
-          >
+          <Field>
+            <FieldLabel htmlFor="street">Rua</FieldLabel>
+            <Input
+              id="street"
+              name="street-address"
+              autoComplete="street-address"
+              value={address.street || ''}
+              onChange={(e) => updateAddress('street', e.target.value)}
+              disabled={isSaving}
+              placeholder="Ex.: Rua das Calibrações…"
+            />
+          </Field>
+
+          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem]">
             <Field>
-              <FieldLabel htmlFor="customer-group">Grupo</FieldLabel>
-              <Select
-                value={groupId === null ? NO_GROUP_VALUE : String(groupId)}
-                onValueChange={(value) =>
-                  setGroupId(
-                    !value || value === NO_GROUP_VALUE ? null : Number(value),
-                  )
+              <FieldLabel htmlFor="neighbourhood">Bairro</FieldLabel>
+              <Input
+                id="neighbourhood"
+                name="address-level3"
+                autoComplete="address-level3"
+                value={address.neighbourhood || ''}
+                onChange={(e) => updateAddress('neighbourhood', e.target.value)}
+                disabled={isSaving}
+                placeholder="Ex.: Centro…"
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="city">Cidade</FieldLabel>
+              <Input
+                id="city"
+                name="address-level2"
+                autoComplete="address-level2"
+                value={address.city || ''}
+                onChange={(e) => updateAddress('city', e.target.value)}
+                disabled={isSaving}
+                placeholder="Ex.: São Paulo…"
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="state">Estado</FieldLabel>
+              <Input
+                id="state"
+                name="address-level1"
+                autoComplete="address-level1"
+                value={address.state || ''}
+                onChange={(e) =>
+                  updateAddress('state', e.target.value.toUpperCase())
                 }
-              >
-                <SelectTrigger id="customer-group">
-                  <span
-                    className={groupId === null ? 'text-muted-foreground' : ''}
-                  >
-                    {groups.find((group) => group.id === groupId)?.name ??
-                      'Sem grupo'}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_GROUP_VALUE}>Sem grupo</SelectItem>
-                  {groups.map((group) => (
-                    <SelectItem key={group.id} value={String(group.id)}>
-                      {group.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FieldDescription>
-                Apenas grupos deste laboratório podem ser selecionados.
-              </FieldDescription>
-            </Field>
-          </ClientSection>
-        ) : null}
-
-        <Collapsible open={addressOpen} onOpenChange={setAddressOpen}>
-          <div className="border-t border-border/70 pt-6">
-            <CollapsibleTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  type="button"
-                  className="min-h-10 w-full justify-between gap-4 px-0 text-left hover:bg-transparent active:scale-[0.96] transition-[color,transform]"
-                />
-              }
-            >
-              <span className="flex min-w-0 items-start gap-3">
-                <span
-                  aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground ring-1 ring-foreground/10"
-                >
-                  <HugeiconsIcon icon={Location01Icon} className="size-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium">Endereço</span>
-                  <span className="mt-0.5 block text-sm font-normal text-muted-foreground text-pretty">
-                    CEP, logradouro e localização para coleta, entrega e emissão
-                    de documentos.
-                  </span>
-                </span>
-              </span>
-              <HugeiconsIcon
-                icon={ArrowDown01Icon}
-                aria-hidden="true"
-                className={`size-4 shrink-0 text-muted-foreground transition-transform ${addressOpen ? 'rotate-180' : ''}`}
+                disabled={isSaving}
+                placeholder="Ex.: SP…"
+                maxLength={2}
               />
-            </CollapsibleTrigger>
-
-            <CollapsibleContent className="space-y-5 pt-5">
-              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
-                <Field>
-                  <FieldLabel htmlFor="cep">CEP</FieldLabel>
-                  <MaskedInput
-                    id="cep"
-                    name="postal-code"
-                    autoComplete="postal-code"
-                    inputMode="numeric"
-                    maskOptions={cepMask}
-                    value={address.cep || ''}
-                    onInput={(e) => {
-                      const nextCep = e.currentTarget.value
-                      updateAddress('cep', nextCep)
-                      cepLookup.lookupCep(nextCep)
-                    }}
-                    disabled={isSaving}
-                    placeholder="Ex.: 00000-000…"
-                    aria-describedby={
-                      cepLookup.message
-                        ? 'client-info-cep-lookup-description'
-                        : undefined
-                    }
-                  />
-                  {cepLookup.message && (
-                    <FieldDescription
-                      id="client-info-cep-lookup-description"
-                      aria-live="polite"
-                      className={
-                        cepLookup.status === 'not-found' ||
-                        cepLookup.status === 'error'
-                          ? 'text-destructive'
-                          : undefined
-                      }
-                    >
-                      {cepLookup.isLoading && (
-                        <Spinner className="mr-1.5 inline size-3" />
-                      )}
-                      {cepLookup.message}
-                    </FieldDescription>
-                  )}
-                </Field>
-
-                <Field>
-                  <FieldLabel htmlFor="number">Número</FieldLabel>
-                  <Input
-                    id="number"
-                    name="address-line2"
-                    autoComplete="address-line2"
-                    value={address.number || ''}
-                    onChange={(e) => updateAddress('number', e.target.value)}
-                    disabled={isSaving}
-                    placeholder="Ex.: 123…"
-                  />
-                </Field>
-
-                <Field>
-                  <FieldLabel htmlFor="complement">Complemento</FieldLabel>
-                  <Input
-                    id="complement"
-                    name="address-complement"
-                    autoComplete="off"
-                    value={address.complement || ''}
-                    onChange={(e) =>
-                      updateAddress('complement', e.target.value)
-                    }
-                    disabled={isSaving}
-                    placeholder="Ex.: Sala 4, bloco B…"
-                  />
-                </Field>
-              </div>
-
-              <Field>
-                <FieldLabel htmlFor="street">Rua</FieldLabel>
-                <Input
-                  id="street"
-                  name="street-address"
-                  autoComplete="street-address"
-                  value={address.street || ''}
-                  onChange={(e) => updateAddress('street', e.target.value)}
-                  disabled={isSaving}
-                  placeholder="Ex.: Rua das Calibrações…"
-                />
-              </Field>
-
-              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem]">
-                <Field>
-                  <FieldLabel htmlFor="neighbourhood">Bairro</FieldLabel>
-                  <Input
-                    id="neighbourhood"
-                    name="address-level3"
-                    autoComplete="address-level3"
-                    value={address.neighbourhood || ''}
-                    onChange={(e) =>
-                      updateAddress('neighbourhood', e.target.value)
-                    }
-                    disabled={isSaving}
-                    placeholder="Ex.: Centro…"
-                  />
-                </Field>
-
-                <Field>
-                  <FieldLabel htmlFor="city">Cidade</FieldLabel>
-                  <Input
-                    id="city"
-                    name="address-level2"
-                    autoComplete="address-level2"
-                    value={address.city || ''}
-                    onChange={(e) => updateAddress('city', e.target.value)}
-                    disabled={isSaving}
-                    placeholder="Ex.: São Paulo…"
-                  />
-                </Field>
-
-                <Field>
-                  <FieldLabel htmlFor="state">Estado</FieldLabel>
-                  <Input
-                    id="state"
-                    name="address-level1"
-                    autoComplete="address-level1"
-                    value={address.state || ''}
-                    onChange={(e) =>
-                      updateAddress('state', e.target.value.toUpperCase())
-                    }
-                    disabled={isSaving}
-                    placeholder="Ex.: SP…"
-                    maxLength={2}
-                  />
-                </Field>
-              </div>
-            </CollapsibleContent>
+            </Field>
           </div>
-        </Collapsible>
+        </div>
+      </VariantSection>
 
-        <CustomerEditActions
-          variant={variant}
-          isSaving={isSaving}
-          onCancel={onCancel}
-        />
-      </ClientPanelBody>
+      <FormActions
+        sticky={variant === 'page'}
+        onCancel={onCancel}
+        submitLabel="Salvar alterações"
+        pending={isSaving}
+        submitDisabled={!isDirty}
+        status={isDirty ? 'Alterações não salvas' : undefined}
+      />
     </form>
-  )
-}
-
-function CustomerEditActions({
-  variant,
-  isSaving,
-  onCancel,
-}: {
-  variant: 'page' | 'sheet'
-  isSaving: boolean
-  onCancel?: () => void
-}) {
-  return (
-    <div
-      className={cn(
-        'flex items-center justify-end gap-2 border-t border-border/70 pt-6',
-        variant === 'sheet' &&
-          'sticky bottom-0 z-10 mt-0 bg-background/95 pt-4 backdrop-blur',
-      )}
-    >
-      {onCancel ? (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isSaving}
-          className={ACTION_BUTTON_CLASS}
-        >
-          Cancelar
-        </Button>
-      ) : null}
-      <Button
-        type="submit"
-        disabled={isSaving}
-        className={cn(ACTION_BUTTON_CLASS, 'min-w-40')}
-      >
-        {isSaving ? (
-          <>
-            <Spinner className="mr-2 size-4" />
-            Salvando…
-          </>
-        ) : (
-          <>
-            <HugeiconsIcon icon={FloppyDiskIcon} className="mr-2 size-4" />
-            Salvar Alterações
-          </>
-        )}
-      </Button>
-    </div>
   )
 }

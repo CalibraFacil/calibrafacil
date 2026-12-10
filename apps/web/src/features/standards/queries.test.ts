@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  filterQuery,
   impactedCertificatesQueryOptions,
   standardAuditLogQueryOptions,
   standardDetailQueryOptions,
@@ -62,6 +63,15 @@ describe('standards feature queries', () => {
     })
   })
 
+  it('reads the expiring-in-30-days view from the status param', () => {
+    expect(
+      standardsListQueryInputFromUrl(
+        'org-1',
+        new URL('https://app.example.test/dashboard/standards?status=EXPIRING'),
+      ).statusFilter,
+    ).toBe('EXPIRING')
+  })
+
   it('keys standard detail and audit log by id', () => {
     expect(standardDetailQueryOptions('std-1').queryKey).toEqual([
       'standards',
@@ -106,5 +116,18 @@ describe('standards feature queries', () => {
       '',
       '',
     ])
+  })
+
+  it('counts "vencem em 30 dias" over active standards, like the sidebar', () => {
+    // The sidebar and dashboard count active standards only; a standard already
+    // sent for calibration is not "expiring". The tab must agree with them.
+    expect(filterQuery('EXPIRING')).toEqual({
+      status: 'ACTIVE',
+      expiringWithinDays: 30,
+    })
+    expect(filterQuery('OUT_OF_TOLERANCE')).toEqual({
+      status: 'OUT_OF_TOLERANCE',
+    })
+    expect(filterQuery('')).toEqual({})
   })
 })

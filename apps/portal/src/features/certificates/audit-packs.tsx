@@ -1,10 +1,10 @@
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import { formatFileSize } from "@calibra-facil/shared/format";
+import { formatFileSize, pluralize } from "@calibra-facil/shared/format";
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Download04Icon, FolderZipIcon } from "@hugeicons/core-free-icons";
 import type { DateRange } from "react-day-picker";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 
 import { Button } from "@calibra-facil/ui/button";
 import { Checkbox } from "@calibra-facil/ui/checkbox";
@@ -19,8 +19,11 @@ import {
   DialogTrigger,
 } from "@calibra-facil/ui/dialog";
 import { Label } from "@calibra-facil/ui/label";
-import { Spinner } from "@calibra-facil/ui/spinner";
-import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@calibra-facil/ui/native-select";
+import { Panel } from "@calibra-facil/ui/instrument-panel";
 import { StatusPill } from "@/components/status-pill";
 import { usePortalUnits } from "@/features/fleet/queries";
 import type { PortalAuditPack } from "@calibra-facil/contracts/portal-client";
@@ -54,10 +57,10 @@ function defaultDateRange(): DateRange {
 
 const STATUS_PILL: Record<
   AuditPackStatus,
-  { label: string; tone: SignalTone; pulse?: boolean }
+  { label: string; tone: SignalTone }
 > = {
-  PENDING: { label: "Preparando", tone: "info", pulse: true },
-  PROCESSING: { label: "Preparando", tone: "info", pulse: true },
+  PENDING: { label: "Preparando", tone: "info" },
+  PROCESSING: { label: "Preparando", tone: "info" },
   COMPLETED: { label: "Pronto", tone: "ok" },
   FAILED: { label: "Falhou", tone: "critical" },
 };
@@ -94,14 +97,10 @@ function AuditPackDownloadButton({ pack }: { pack: AuditPack }) {
     <Button
       variant="outline"
       size="sm"
-      onClick={handleDownload}
-      disabled={isDownloading}
+      onClick={() => void handleDownload()}
+      loading={isDownloading}
     >
-      {isDownloading ? (
-        <Spinner className="size-4" />
-      ) : (
-        <HugeiconsIcon icon={Download04Icon} className="size-4" />
-      )}
+      <HugeiconsIcon icon={Download04Icon} />
       Baixar ZIP
     </Button>
   );
@@ -160,8 +159,8 @@ function AuditPackDialog() {
       <DialogTrigger
         render={
           <Button variant="outline" size="sm">
-            <HugeiconsIcon icon={FolderZipIcon} className="size-4" />
-            Gerar pacote de auditoria
+            <HugeiconsIcon icon={FolderZipIcon} />
+            Gerar pacote
           </Button>
         }
       />
@@ -169,8 +168,8 @@ function AuditPackDialog() {
         <DialogHeader>
           <DialogTitle>Pacote de auditoria</DialogTitle>
           <DialogDescription>
-            Exporte em um único ZIP os certificados do período, o relatório de
-            situação da frota e o índice com links de verificação — pronto para
+            Um único ZIP com os certificados do período, o relatório de situação
+            dos instrumentos e o índice com os links de verificação, pronto para
             apresentar em auditorias.
           </DialogDescription>
         </DialogHeader>
@@ -188,22 +187,24 @@ function AuditPackDialog() {
           {showUnitFilter && (
             <div className="space-y-2">
               <Label htmlFor="audit-pack-unit">Unidade</Label>
-              <select
+              <NativeSelect
                 id="audit-pack-unit"
                 value={unitId === null ? "" : String(unitId)}
                 onChange={(event) => {
                   const value = event.target.value;
                   setUnitId(value ? Number.parseInt(value, 10) : null);
                 }}
-                className="border-input bg-transparent h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none"
+                className="w-full"
               >
-                <option value="">Todas as unidades</option>
+                <NativeSelectOption value="">
+                  Todas as unidades
+                </NativeSelectOption>
                 {units.map((unit) => (
-                  <option key={unit.id} value={unit.id}>
+                  <NativeSelectOption key={unit.id} value={String(unit.id)}>
                     {unit.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           )}
 
@@ -239,7 +240,7 @@ function AuditPackDialog() {
               </label>
             </div>
             {!hasContent && (
-              <p className="text-destructive text-xs">
+              <p className="text-destructive-foreground text-xs">
                 Selecione ao menos um conteúdo para o pacote.
               </p>
             )}
@@ -254,8 +255,11 @@ function AuditPackDialog() {
           >
             Cancelar
           </Button>
-          <Button onClick={handleSubmit} disabled={!canSubmit}>
-            {requestMutation.isPending && <Spinner className="size-4" />}
+          <Button
+            onClick={handleSubmit}
+            disabled={!canSubmit && !requestMutation.isPending}
+            loading={requestMutation.isPending}
+          >
             Gerar pacote
           </Button>
         </DialogFooter>
@@ -265,26 +269,23 @@ function AuditPackDialog() {
 }
 
 function AuditPackRow({ pack }: { pack: AuditPack }) {
-  const pill: { label: string; tone: SignalTone; pulse?: boolean } =
-    pack.expired
-      ? { label: "Expirado", tone: "neutral" }
-      : STATUS_PILL[pack.status];
+  const pill: { label: string; tone: SignalTone } = pack.expired
+    ? { label: "Expirado", tone: "neutral" }
+    : STATUS_PILL[pack.status];
 
   return (
-    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm tabular-nums">
+          <span className="text-sm font-medium tabular-nums">
             {formatPeriod(pack.dateFrom, pack.dateTo)}
           </span>
-          <StatusPill tone={pill.tone} pulse={pill.pulse} size="sm">
-            {pill.label}
-          </StatusPill>
+          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
         </div>
         <p className="text-muted-foreground text-xs">
           {pack.unitName ? `${pack.unitName} · ` : ""}
           {pack.status === "COMPLETED" && pack.certificateCount !== null
-            ? `${pack.certificateCount} certificado(s)`
+            ? pluralize(pack.certificateCount, "certificado", "certificados")
             : null}
           {pack.status === "COMPLETED" && pack.fileSizeBytes
             ? ` · ${formatFileSize(pack.fileSizeBytes)}`
@@ -303,7 +304,7 @@ function AuditPackRow({ pack }: { pack: AuditPack }) {
       {pack.status === "COMPLETED" && !pack.expired && (
         <AuditPackDownloadButton pack={pack} />
       )}
-    </div>
+    </li>
   );
 }
 
@@ -316,18 +317,34 @@ export function AuditPacksPanel() {
   const packs = data?.data ?? [];
 
   return (
-    <Panel className="p-4 sm:p-6">
-      <PanelHeader
-        title="Pacote de auditoria"
-        description="Todos os certificados do período + situação da frota em um único ZIP, com links públicos de verificação."
-        action={<AuditPackDialog />}
-      />
+    <Panel aria-labelledby="audit-packs-title" className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <HugeiconsIcon
+              icon={FolderZipIcon}
+              aria-hidden
+              className="size-[18px]"
+            />
+          </span>
+          <div className="min-w-0">
+            <h2 id="audit-packs-title" className="text-sm font-semibold">
+              Pacote de auditoria
+            </h2>
+            <p className="text-sm text-muted-foreground text-pretty">
+              Todos os certificados de um período em um único ZIP, com os links
+              públicos de verificação.
+            </p>
+          </div>
+        </div>
+        <AuditPackDialog />
+      </div>
       {packs.length > 0 && (
-        <div className="divide-border mt-2 divide-y">
+        <ul className="divide-y border-t">
           {packs.map((pack) => (
             <AuditPackRow key={pack.id} pack={pack} />
           ))}
-        </div>
+        </ul>
       )}
     </Panel>
   );

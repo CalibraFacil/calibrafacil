@@ -2029,8 +2029,8 @@ export const ListJobsQuerySchema = z.object({
   assetId: z.coerce.number().optional(),
   serviceId: z.coerce.number().optional(),
   technicianId: z.string().optional(),
-  dueSoon: queryFlag.optional(), // Filter jobs due in next 7 days
-  overdue: queryFlag.optional(), // Filter overdue jobs
+  dueSoon: queryFlag.optional(), // Filter open jobs due in the next 7 days
+  overdue: queryFlag.optional(), // Filter open jobs past their due date
 });
 
 // =============================================================================

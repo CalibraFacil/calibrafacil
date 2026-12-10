@@ -152,7 +152,9 @@ describe("PublicQuotePage (REQ-QPUB-042/043/044/045)", () => {
     );
 
     // Confirmation dialog: nothing is sent until the customer confirms.
-    expect(await screen.findByText("Recusar este orçamento?")).toBeTruthy();
+    expect(
+      await screen.findByRole("dialog", { name: /Recusar o orçamento/ }),
+    ).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     fireEvent.change(screen.getByLabelText("Motivo da recusa"), {
@@ -164,6 +166,74 @@ describe("PublicQuotePage (REQ-QPUB-042/043/044/045)", () => {
       await screen.findByRole("heading", { name: "Orçamento recusado" }),
     ).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a failed refusal's error stays in its dialog and is gone after Voltar", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(orderPayload()))
+      .mockResolvedValueOnce(jsonResponse({ error: "boom" }, { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Recusar orçamento" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Confirmar recusa" }),
+    );
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Não foi possível recusar o orçamento. Tente novamente.",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("switches to the 'já respondido' state, without buttons, when approving gets a 410", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(orderPayload()))
+      .mockResolvedValueOnce(jsonResponse({ error: "gone" }, { status: 410 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Aprovar orçamento" }),
+    );
+
+    expect(await screen.findByText("Orçamento já respondido")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Aprovar orçamento" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Recusar orçamento" }),
+    ).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("does the same when refusing gets a 410, closing the dialog", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(orderPayload()))
+      .mockResolvedValueOnce(jsonResponse({ error: "gone" }, { status: 410 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Recusar orçamento" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Confirmar recusa" }),
+    );
+
+    expect(await screen.findByText("Orçamento já respondido")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(
+      screen.queryByRole("button", { name: "Recusar orçamento" }),
+    ).toBeNull();
   });
 
   it("the rejection dialog can be dismissed without sending anything", async () => {
@@ -178,7 +248,7 @@ describe("PublicQuotePage (REQ-QPUB-042/043/044/045)", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: "Voltar" }));
 
-    expect(screen.queryByText("Recusar este orçamento?")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Aprovar orçamento" }),
     ).toBeTruthy();

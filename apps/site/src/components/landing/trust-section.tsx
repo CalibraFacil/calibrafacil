@@ -1,84 +1,166 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
-  FingerPrintIcon,
-  Layers01Icon,
+  ArrowUpRight01Icon,
+  DatabaseLockedIcon,
+  LicenseIcon,
   LockIcon,
-  SecurityCheckIcon,
-  ShieldKeyIcon,
-  UserGroupIcon,
+  ServerStack01Icon,
+  ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons";
 
-import { SectionHeading } from "./surfaces";
+import {
+  DecisionRuleIcon,
+  DigitalSignatureIcon,
+  TraceabilityChainIcon,
+} from "@calibra-facil/ui/metrology-icons";
 
-// Mechanisms the code enforces at runtime, stated as mechanisms.
-const PILLARS: { icon: IconSvgElement; title: string; body: string }[] = [
+import { README_URL, REPOSITORY_URL } from "@/lib/site";
+
+import { Nowrap, keepCitations } from "./citation";
+import { Container, EXTERNAL, SectionHeading } from "./section";
+
+const BLOB = `${REPOSITORY_URL}/blob/main`;
+const TREE = `${REPOSITORY_URL}/tree/main`;
+
+// Each claim is a mechanism the repository enforces, with the place a reader
+// can check it.
+const CLAIMS: {
+  icon: IconSvgElement;
+  title: string;
+  body: string;
+  where: string;
+  href: string;
+}[] = [
+  {
+    icon: LicenseIcon,
+    title: "Código aberto, licença MIT",
+    body: "Use, modifique e hospede onde quiser, inclusive comercialmente. Todo o sistema está no repositório: API, interfaces, motor de cálculo e assinatura.",
+    where: "LICENSE",
+    href: `${BLOB}/LICENSE`,
+  },
+  {
+    icon: ServerStack01Icon,
+    title: "Hospedado por você",
+    body: "Um servidor com Docker roda o sistema inteiro, HTTPS incluído. Imagens para x86-64 e ARM64 a cada versão. Nenhuma conta proprietária é obrigatória.",
+    where: "DEPLOYMENT.md",
+    href: `${BLOB}/DEPLOYMENT.md`,
+  },
+  {
+    icon: ViewOffSlashIcon,
+    title: "Sem rastreamento de terceiros",
+    body: "Nenhum SDK de analytics, replay ou rastreamento de erros. Um erro do servidor vira uma linha de log redigida, que fica no seu próprio servidor.",
+    where: "packages/shared/src/telemetry",
+    href: `${TREE}/packages/shared/src/telemetry`,
+  },
+  {
+    icon: DatabaseLockedIcon,
+    title: "Isolamento no banco de dados",
+    body: "Row-level security do PostgreSQL em toda tabela de laboratório. A aplicação conecta com um papel de baixo privilégio e cada consulta roda presa a um laboratório; o que cruza laboratórios por desenho (identidade, rotinas agendadas, o portal) passa por um caminho de sistema nomeado e documentado.",
+    where: "docs/architecture/org-bound-db.md",
+    href: `${BLOB}/docs/architecture/org-bound-db.md`,
+  },
+  {
+    icon: DigitalSignatureIcon,
+    title: "Assinatura PAdES ICP-Brasil",
+    body: "Certificados assinados com o A1 do laboratório, guardado cifrado, e carimbo do tempo (RFC 3161) quando o servidor tem uma ACT configurada. A verificação pública confere assinatura e cadeia, e a revogação pela LCR quando a lista pode ser obtida.",
+    where: "packages/signing",
+    href: `${TREE}/packages/signing`,
+  },
   {
     icon: LockIcon,
-    title: "Versão aprovada imutável",
-    body: "A aprovação congela leituras, padrões, orçamento de incerteza, signatário e PDF. O que existe depois é retificação, com nova versão e a anterior preservada.",
+    title: "Estados que o banco garante",
+    body: "Cada ciclo de vida é uma máquina de estados, e gatilhos no PostgreSQL recusam qualquer transição fora dela. A versão aprovada não muda; muda por retificação.",
+    where: "docs/architecture/state-machines.md",
+    href: `${BLOB}/docs/architecture/state-machines.md`,
   },
   {
-    icon: ShieldKeyIcon,
-    title: "Assinatura ICP-Brasil A1",
-    body: "PDF assinado no padrão PAdES com o certificado digital do laboratório, guardado cifrado, com carimbo de tempo. A verificação pública valida assinatura, cadeia e revogação.",
-  },
-  {
-    icon: FingerPrintIcon,
+    icon: TraceabilityChainIcon,
     title: "Cálculo reproduzível",
-    body: "Cada resultado registra a versão do motor e uma impressão digital dos dados de entrada. O mesmo cálculo pode ser conferido depois.",
-  },
-  {
-    icon: UserGroupIcon,
-    title: "Papéis distintos",
-    body: "Executar, revisar e aprovar são permissões de papéis diferentes. Membro, operador, técnico, administrador e proprietário têm alcances próprios.",
-  },
-  {
-    icon: SecurityCheckIcon,
-    title: "Isolamento por organização e unidade",
-    body: "Cada laboratório vê apenas os próprios dados, cada unidade os seus, e cada cliente do portal só o que é dele.",
-  },
-  {
-    icon: Layers01Icon,
-    title: "Bloqueios na origem",
-    body: "Padrão vencido não é vinculado. Pessoa sem competência registrada não é atribuída. O sistema impede, em vez de apontar depois.",
+    body: "O código do motor de incerteza é fixado por hash e validado contra resultados de referência a cada versão, com dossiê publicado.",
+    where: "validation/math-engine",
+    href: `${TREE}/validation/math-engine`,
   },
 ];
 
 export function TrustSection() {
   return (
     <section
-      id="principios"
-      className="scroll-mt-20 border-t border-border bg-[linear-gradient(180deg,var(--muted)_0%,var(--background)_100%)] py-24 md:py-32"
+      id="confianca"
+      aria-labelledby="confianca-title"
+      className="border-t bg-[color-mix(in_oklab,var(--foreground)_2.5%,var(--background))] py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-[1200px] px-6 md:px-8">
+      <Container>
         <SectionHeading
-          title="Princípios que o código garante."
-          body="O CalibraFácil não substitui o responsável técnico, o sistema de gestão da qualidade nem a decisão técnica. Ele estrutura o registro para que essas decisões fiquem documentadas, rastreáveis e reproduzíveis."
+          id="confianca-title"
+          eyebrow="Confiança"
+          title="Nada para acreditar sob palavra. Tudo para conferir no código."
+          lede="O CalibraFácil começou como um SaaS comercial usado em produção por laboratórios acreditados no Brasil e hoje é mantido como código aberto pela comunidade. Cada garantia abaixo aponta para onde ela está implementada."
         />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {PILLARS.map((pillar) => (
-            <div
-              key={pillar.title}
-              className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CLAIMS.map((claim) => (
+            <li
+              key={claim.title}
+              className="flex flex-col rounded-2xl border bg-card p-6 shadow-xs"
             >
-              <span className="flex size-9 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
-                <HugeiconsIcon
-                  icon={pillar.icon}
-                  className="size-[18px]"
-                  strokeWidth={1.75}
-                />
-              </span>
-              <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.01em] text-foreground">
-                {pillar.title}
+              <HugeiconsIcon
+                icon={claim.icon}
+                className="size-6 text-primary"
+                strokeWidth={1.5}
+              />
+              <h3 className="mt-5 text-base font-semibold tracking-[-0.01em] text-foreground">
+                {keepCitations(claim.title)}
               </h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
-                {pillar.body}
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
+                {keepCitations(claim.body)}
               </p>
-            </div>
+              <a
+                href={claim.href}
+                {...EXTERNAL}
+                className="group mt-5 -mb-2 inline-flex min-h-11 items-center gap-1.5 self-start font-mono text-xs text-foreground underline decoration-foreground/20 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-primary"
+              >
+                <span className="sr-only">Conferir no repositório: </span>
+                {claim.where}
+                <HugeiconsIcon
+                  icon={ArrowUpRight01Icon}
+                  className="size-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                />
+              </a>
+            </li>
           ))}
-        </div>
-      </div>
+          <li className="flex flex-col rounded-2xl border border-dashed border-foreground/15 p-6 sm:col-span-2">
+            <HugeiconsIcon
+              icon={DecisionRuleIcon}
+              className="size-6 text-muted-foreground"
+              strokeWidth={1.5}
+            />
+            <h3 className="mt-5 text-base font-semibold tracking-[-0.01em] text-foreground">
+              E o que ele não faz
+            </h3>
+            <p className="mt-1.5 max-w-[60ch] flex-1 text-sm leading-relaxed text-muted-foreground">
+              O software é fornecido como está, sem garantia. Cada laboratório
+              valida o uso que faz dele (<Nowrap>ISO/IEC 17025</Nowrap> §7.2.2 e
+              §7.11) e responde pelos resultados e certificados que emite. O
+              sistema estrutura o registro para que as decisões fiquem
+              documentadas e rastreáveis; a decisão técnica continua sendo do
+              responsável. Os dossiês de validação são referências técnicas, não
+              aprovações.
+            </p>
+            <a
+              href={README_URL}
+              {...EXTERNAL}
+              className="group mt-5 -mb-2 inline-flex min-h-11 items-center gap-1.5 self-start font-mono text-xs text-foreground underline decoration-foreground/20 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-primary"
+            >
+              <span className="sr-only">Conferir no repositório: </span>
+              README
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                className="size-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+              />
+            </a>
+          </li>
+        </ul>
+      </Container>
     </section>
   );
 }

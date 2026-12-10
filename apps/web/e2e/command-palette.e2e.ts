@@ -29,11 +29,9 @@ test('command palette supports keyboard navigation and organization selection', 
     }),
   })
   await page.goto('/dashboard/jobs')
-  await expect(
-    page.getByRole('button', { name: 'Buscar... Ctrl+K' }),
-  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Buscar…' })).toBeVisible()
   await page.keyboard.press('Control+k')
-  const dialog = page.getByRole('dialog', { name: 'Paleta de Comandos' })
+  const dialog = page.getByRole('dialog', { name: 'Paleta de comandos' })
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('kbd')).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('command-palette.png') })
@@ -45,7 +43,7 @@ test('command palette supports keyboard navigation and organization selection', 
     path: testInfo.outputPath('command-palette-organizations.png'),
   })
   await dialog.getByRole('button', { name: 'Voltar' }).click()
-  await dialog.getByText('Buscar Padrão...').click()
+  await dialog.getByText('Padrão de referência…').click()
   await expect(
     dialog.getByText('Digite pelo menos 2 caracteres para buscar.'),
   ).toBeVisible()

@@ -2,13 +2,17 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   CheckmarkBadge02Icon,
   Alert02Icon,
-  Target02Icon,
-  TaskDone01Icon,
-  ThermometerIcon,
-  RulerIcon,
   Clock01Icon,
-  FunctionIcon,
 } from '@hugeicons/core-free-icons'
+import {
+  DecisionRuleIcon,
+  EnvironmentalConditionsIcon,
+  ExpandedUncertaintyIcon,
+  InToleranceIcon,
+  OutOfToleranceIcon,
+  TraceabilityChainIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import {
   type JobVerdict,
   type JobVerdictLevel,
@@ -59,47 +63,65 @@ export const VERDICT_PRESENTATION: Record<
   },
 }
 
+/** The verdict's icon tile: the tone's tinted surface (status-tone tokens). */
 export const VERDICT_EMBLEM_CLASS: Record<SignalTone, string> = {
-  ok: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400',
-  critical: 'bg-destructive/12 text-destructive',
-  warning: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
-  info: 'bg-primary/12 text-primary',
-  neutral: 'bg-muted text-muted-foreground',
+  ok: STATUS_TONE.ok.surface,
+  critical: STATUS_TONE.critical.surface,
+  warning: STATUS_TONE.warning.surface,
+  info: STATUS_TONE.info.surface,
+  neutral: STATUS_TONE.neutral.surface,
 }
 
+/** The verdict's headline colour; a neutral verdict stays full-strength text. */
 export const VERDICT_TEXT_CLASS: Record<SignalTone, string> = {
-  ok: 'text-emerald-700 dark:text-emerald-400',
-  critical: 'text-destructive',
-  warning: 'text-amber-700 dark:text-amber-400',
-  info: 'text-primary',
+  ok: STATUS_TONE.ok.text,
+  critical: STATUS_TONE.critical.text,
+  warning: STATUS_TONE.warning.text,
+  info: STATUS_TONE.info.text,
   neutral: 'text-foreground',
 }
 
-export function buildVerdictTiles(verdict: JobVerdict): Array<{
+export type VerdictTile = {
   key: string
   icon: HugeIcon
   label: string
   value: string
   hint?: string
   tone: SignalTone
-}> {
-  const tiles: Array<{
-    key: string
-    icon: HugeIcon
-    label: string
-    value: string
-    hint?: string
-    tone: SignalTone
-  }> = [
+  /**
+   * What the tone means, for a screen reader: the dot and the icon that
+   * carry it on screen are decorative. Empty when the tile is neutral.
+   */
+  statusText: string
+}
+
+/** The tone's word when a tile carries no finding of its own. */
+const TONE_STATUS_TEXT: Record<SignalTone, string> = {
+  ok: 'dentro do esperado',
+  critical: 'requer atenção',
+  warning: 'atenção',
+  info: '',
+  neutral: '',
+}
+
+export function buildVerdictTiles(verdict: JobVerdict): VerdictTile[] {
+  const tiles: Array<
+    Omit<VerdictTile, 'statusText'> & { statusText?: string }
+  > = [
     {
       key: 'points',
-      icon: Target02Icon,
+      icon:
+        verdict.pointsOutOfTolerance > 0 ? OutOfToleranceIcon : InToleranceIcon,
       label: 'Pontos na tolerância',
       value:
         verdict.pointsTotal > 0
           ? `${verdict.pointsWithin}/${verdict.pointsTotal}`
-          : '-',
+          : '—',
       hint: verdict.pointsTotal > 0 ? 'pontos' : 'sem pontos',
+      statusText:
+        verdict.pointsOutOfTolerance > 0
+          ? `${verdict.pointsOutOfTolerance} fora da tolerância`
+          : undefined,
       tone:
         verdict.pointsTotal === 0
           ? 'neutral'
@@ -109,13 +131,19 @@ export function buildVerdictTiles(verdict: JobVerdict): Array<{
     },
     {
       key: 'criteria',
-      icon: TaskDone01Icon,
+      icon: DecisionRuleIcon,
       label: 'Critérios atendidos',
       value:
         verdict.criteriaTotal > 0
           ? `${verdict.criteriaPassed}/${verdict.criteriaTotal}`
-          : '-',
+          : '—',
       hint: verdict.criteriaTotal > 0 ? 'critérios' : 'nenhum',
+      statusText:
+        verdict.criteriaFailed > 0
+          ? `${verdict.criteriaFailed} reprovado${verdict.criteriaFailed === 1 ? '' : 's'}`
+          : verdict.criteriaWarning > 0
+            ? 'com avisos'
+            : undefined,
       tone:
         verdict.criteriaTotal === 0
           ? 'neutral'
@@ -127,15 +155,17 @@ export function buildVerdictTiles(verdict: JobVerdict): Array<{
     },
     {
       key: 'environment',
-      icon: ThermometerIcon,
+      icon: EnvironmentalConditionsIcon,
       label: 'Ambiente',
       value:
         verdict.environment === 'within'
           ? 'Dentro'
           : verdict.environment === 'out'
             ? 'Fora'
-            : '-',
+            : '—',
       hint: 'condições',
+      statusText:
+        verdict.environment === 'out' ? 'fora dos limites' : undefined,
       tone:
         verdict.environment === 'within'
           ? 'ok'
@@ -145,10 +175,12 @@ export function buildVerdictTiles(verdict: JobVerdict): Array<{
     },
     {
       key: 'traceability',
-      icon: RulerIcon,
+      icon: TraceabilityChainIcon,
       label: 'Rastreabilidade',
       value: String(verdict.standardsCount),
       hint: 'padrões',
+      statusText:
+        verdict.standardsCount === 0 ? 'nenhum padrão rastreável' : undefined,
       tone: verdict.standardsCount > 0 ? 'info' : 'critical',
     },
   ]
@@ -156,13 +188,18 @@ export function buildVerdictTiles(verdict: JobVerdict): Array<{
   if (verdict.expandedUncertainty) {
     tiles.push({
       key: 'uncertainty',
-      icon: FunctionIcon,
+      icon: ExpandedUncertaintyIcon,
       label: 'Incerteza U (máx.)',
       value: verdict.expandedUncertainty,
-      hint: 'expandida',
+      hint: verdict.coverageFactor
+        ? `expandida · ${verdict.coverageFactor}`
+        : 'expandida',
       tone: 'neutral',
     })
   }
 
-  return tiles
+  return tiles.map((tile) => ({
+    ...tile,
+    statusText: tile.statusText ?? TONE_STATUS_TEXT[tile.tone],
+  }))
 }

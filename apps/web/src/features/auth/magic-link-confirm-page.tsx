@@ -1,7 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { Alert02Icon } from '@hugeicons/core-free-icons'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
-import { BrandLockup } from '@/components/brand'
+import { AuthShell, AuthStatusCard } from '@/components/auth-shell'
 import { Avatar, AvatarFallback, AvatarImage } from '@calibra-facil/ui/avatar'
 import { Button } from '@calibra-facil/ui/button'
 import { Card, CardContent, CardFooter } from '@calibra-facil/ui/card'
@@ -80,17 +82,16 @@ export function MagicLinkConfirmPage({
 
   if (!token) {
     return (
-      <Shell>
-        <Card className="w-full max-w-sm">
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-            <h1 className="text-lg font-semibold">Link inválido</h1>
-            <p className="text-sm text-muted-foreground">
-              Este link de acesso está incompleto. Solicite um novo link na tela
-              de entrada.
-            </p>
-          </CardContent>
-        </Card>
-      </Shell>
+      <AuthShell>
+        <AuthStatusCard
+          icon={Alert02Icon}
+          tone="critical"
+          title="Link inválido"
+          description="Este link de acesso está incompleto. Solicite um novo link na tela de entrada."
+        >
+          <Button render={<Link to="/sign-in" />}>Ir para a entrada</Button>
+        </AuthStatusCard>
+      </AuthShell>
     )
   }
 
@@ -98,10 +99,10 @@ export function MagicLinkConfirmPage({
   const loading = previewQuery.isLoading
 
   return (
-    <Shell>
-      <Card className="w-full max-w-sm overflow-hidden border-border/60 shadow-xl">
-        <div className="flex flex-col items-center gap-4 border-b border-border/60 bg-muted/30 px-6 pt-8 pb-6 text-center">
-          <Avatar className="size-20 border-4 border-background shadow-sm">
+    <AuthShell>
+      <Card className="w-full max-w-sm overflow-hidden">
+        <div className="flex flex-col items-center gap-4 border-b bg-muted/30 px-6 pt-8 pb-6 text-center">
+          <Avatar className="size-16 border-4 border-background shadow-xs/5">
             {preview?.image ? (
               <AvatarImage src={preview.image} alt={preview.name} />
             ) : null}
@@ -114,7 +115,7 @@ export function MagicLinkConfirmPage({
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Bem-vindo de volta
             </p>
             <h1 className="text-xl font-semibold leading-tight">
@@ -130,7 +131,7 @@ export function MagicLinkConfirmPage({
 
         <CardContent className="space-y-5 px-6 py-6">
           {preview?.organizationName ? (
-            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-background px-3 py-2.5">
+            <div className="flex items-center gap-3 rounded-xl border bg-background px-3 py-2.5">
               {preview.organizationLogo ? (
                 <img
                   src={preview.organizationLogo}
@@ -155,35 +156,19 @@ export function MagicLinkConfirmPage({
             className="w-full"
             size="lg"
             onClick={handleEnter}
-            disabled={entering}
+            loading={entering}
           >
-            {entering ? (
-              <>
-                <Spinner className="size-4" />
-                Entrando…
-              </>
-            ) : (
-              'Entrar no CalibraFácil'
-            )}
+            Entrar no CalibraFácil
           </Button>
         </CardContent>
 
-        <CardFooter className="justify-center border-t border-border/60 bg-muted/20 px-6 py-4">
+        <CardFooter className="justify-center border-t bg-muted/20 px-6 py-4">
           <p className="text-center text-xs text-muted-foreground">
             Confirme que foi você para concluir o acesso. Este link é de uso
             único e expira em alguns minutos.
           </p>
         </CardFooter>
       </Card>
-    </Shell>
-  )
-}
-
-function Shell({ children }: { children: ReactNode }) {
-  return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-8 bg-gradient-to-b from-background to-muted/40 px-4 py-12">
-      <BrandLockup />
-      {children}
-    </main>
+    </AuthShell>
   )
 }

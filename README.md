@@ -29,9 +29,10 @@ community.
   decimal arithmetic, Type A/B evaluation, correlated inputs, Welch–Satterthwaite with
   Student-t coverage, reproducible SHA-256 calculation fingerprints and versioned
   validation dossiers.
-- **Method catalog** — guide-grounded calibration methods (mass, force, frequency,
-  electrical DC, volume, humidity, weighing instruments) compiled from declarative
-  definitions with dimensional checks.
+- **Method catalog** — draft method templates, one per quantity (weighing instruments,
+  force, frequency, electrical DC, volume, humidity), grounded in cited guides and compiled
+  from declarative definitions with dimensional checks; each one enters a lab as a draft
+  for its metrologist to review and publish.
 - **Certificates** — PDF certificates following ISO/IEC 17025 §7.8, PAdES signatures with an
   ICP-Brasil A1 certificate, public verification page and QR codes.
 - **Traceability & quality** — reference standards with validity control, personnel

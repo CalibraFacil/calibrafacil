@@ -1,5 +1,5 @@
 ---
-title: Retificação de Certificados
+title: Retificação de certificados
 description: Como corrigir um certificado emitido sem editar o original — o fluxo de substituição que mantém a trilha de auditoria exigida pela ISO/IEC 17025.
 ---
 
@@ -20,11 +20,11 @@ Use retificação quando há um erro material no certificado emitido — por exe
 ## Como funciona
 
 ```
-Ordem de calibração original  (status: Aprovada)
+Ordem de calibração original  (status: Aprovado)
         │
         │  retificação iniciada
         ▼
-Nova ordem de calibração      (status: Rascunho → ... → Aprovada)
+Nova ordem de calibração      (status: Rascunho → ... → Aprovado)
    - supersedesId  → aponta para a original
    - amendmentNumber → 1, 2, 3...
    - amendmentReason → justificativa obrigatória
@@ -32,7 +32,7 @@ Nova ordem de calibração      (status: Rascunho → ... → Aprovada)
         │
         │  aprovação da nova ordem
         ▼
-Ordem original                (status: Substituída / Superseded)
+Ordem original                (status: Retificado)
    - supersededById → aponta para a nova
    - certificado original permanece acessível
         │
@@ -74,4 +74,4 @@ No [portal](/plataforma/portal-do-cliente):
 ## O que **não** é retificação
 
 - **Anulação (voiding)** — usada quando o certificado nunca deveria ter sido emitido (por exemplo, calibração executada no instrumento errado). Anula sem substituição. Exige justificativa formal e fica registrada.
-- **Cancelamento de ordem** — só permitido enquanto a ordem ainda está em rascunho ou execução. Ordens aprovadas não podem ser canceladas; só substituídas ou anuladas.
+- **Cancelamento de ordem** — só permitido antes da aprovação (em rascunho, em execução, em revisão ou rejeitada). Ordens aprovadas não podem ser canceladas; só substituídas ou anuladas.

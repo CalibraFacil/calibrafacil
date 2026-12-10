@@ -11,7 +11,7 @@ const email =
 test('a customer signs in to the portal', async ({ page }) => {
   const since = new Date(Date.now() - 1000)
   await page.goto(`${portalURL}/sign-in`)
-  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('E-mail').fill(email)
   await page.getByRole('button', { name: 'Receber link de acesso' }).click()
 
   await page.goto(await signInLinkFor(email, since))

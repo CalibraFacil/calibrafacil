@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import {
   Outlet,
   createRootRouteWithContext,
@@ -11,10 +12,18 @@ import type { QueryClient } from '@tanstack/react-query'
 
 import { THEME_STORAGE_KEY } from '@calibra-facil/shared/client-storage-keys'
 import { ThemeProvider } from '@/components/theme-provider'
-import { ThemedToaster } from '@/components/themed-toaster'
 import { usePrefersDark } from '@/hooks/use-prefers-dark'
 import { OfflineBanner, SyncStatusProvider } from '@/runtime/sync-status'
 import { DesktopLifecycleProvider } from '@/runtime/desktop-lifecycle'
+
+// The toast stack (Base UI Toast + floating-ui) is not needed for the first
+// paint. `toast()` comes from `@calibra-facil/ui/toast-facade`, which queues
+// calls until this chunk has loaded and registered itself.
+const ThemedToaster = lazy(() =>
+  import('@/components/themed-toaster').then((module) => ({
+    default: module.ThemedToaster,
+  })),
+)
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
@@ -53,7 +62,9 @@ function RootComponent() {
               </NuqsAdapter>
             </SyncStatusProvider>
           </DesktopLifecycleProvider>
-          <ThemedToaster richColors position="top-center" />
+          <Suspense fallback={null}>
+            <ThemedToaster position="top-center" />
+          </Suspense>
         </MotionConfig>
       </ThemeProvider>
     </QueryClientProvider>

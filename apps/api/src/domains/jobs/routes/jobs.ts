@@ -263,12 +263,15 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
     conditions.push(eq(calibrationJob.technicianId, technicianId));
   }
 
-  // Filter jobs due within 7 days. due_date is a calendar day: compare it
-  // with the laboratory's days (today .. today + 7), both inclusive.
+  // Filter open jobs due within 7 days. due_date is a calendar day: compare
+  // it with the laboratory's days (today .. today + 7), both inclusive. Like
+  // `overdue` (and the dashboard's `dueNextSevenDays`), a job that left the
+  // bench (approved, cancelled...) has no deadline left to meet.
   if (dueSoon) {
     const today = labToday();
     conditions.push(gte(calibrationJob.dueDate, today));
     conditions.push(lte(calibrationJob.dueDate, addCalendarDays(today, 7)));
+    conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
   }
 
   // Filter overdue jobs: due before today in the laboratory (a job due
