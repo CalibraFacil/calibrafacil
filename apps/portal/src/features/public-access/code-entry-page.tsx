@@ -2,15 +2,9 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import {
-  ACTION_BUTTON_CLASS,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-} from "@calibra-facil/ui/instrument-panel";
 import { Button } from "@calibra-facil/ui/button";
 import { Input } from "@calibra-facil/ui/input";
-import { cn } from "@calibra-facil/ui/utils";
+import { PublicShell } from "@/features/branding/public-shell";
 import { redeemAccessCode } from "./queries";
 
 type EntryError = "invalid" | "throttled" | "unavailable" | null;
@@ -63,62 +57,61 @@ export function CodeEntryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-10 sm:py-16">
-      <main className="portal-shell-sm">
-        <Panel className="relative mx-auto max-w-xl overflow-hidden p-6 sm:p-8">
-          <BlueprintOverlay />
-          <div className="relative space-y-6">
-            <PanelHeader
-              title="Acessar orçamento com código"
-              description="Digite o código de aprovação enviado junto com o orçamento por e-mail."
-            />
+    <PublicShell footer="O código tem 8 letras e números; espaços e hífens são ignorados. Ele deixa de funcionar quando o orçamento é respondido ou expira.">
+      <section className="flex w-full flex-col gap-5 rounded-2xl border bg-card p-6 shadow-xs/5 sm:p-8">
+        <div className="flex flex-col gap-1.5 text-center">
+          <h1 className="text-lg font-semibold tracking-tight">
+            Acessar orçamento com código
+          </h1>
+          <p className="text-sm text-muted-foreground text-pretty">
+            Digite o código de aprovação enviado com o orçamento por e-mail.
+          </p>
+        </div>
 
-            <form
-              className="space-y-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                submit();
-              }}
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+        >
+          <Input
+            value={normalized}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setError(null);
+            }}
+            placeholder="K7WM3P9A"
+            aria-label="Código de aprovação"
+            aria-invalid={error === "invalid" || undefined}
+            aria-describedby={error ? "access-code-error" : undefined}
+            autoComplete="one-time-code"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={12}
+            className="h-12 text-center font-mono text-lg uppercase tracking-[0.3em]"
+          />
+
+          {error ? (
+            <p
+              id="access-code-error"
+              role="alert"
+              className="text-sm text-destructive-foreground"
             >
-              <Input
-                value={normalized}
-                onChange={(event) => {
-                  setCode(event.target.value);
-                  setError(null);
-                }}
-                placeholder="EX.: K7WM3P9A"
-                aria-label="Código de aprovação"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={12}
-                className="h-12 text-center font-mono text-lg uppercase tracking-[0.3em]"
-              />
-
-              {error ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {ERROR_COPY[error]}
-                </p>
-              ) : null}
-
-              <Button
-                type="submit"
-                disabled={!canSubmit}
-                className={cn(ACTION_BUTTON_CLASS, "w-full")}
-              >
-                {redeemMutation.isPending
-                  ? "Verificando..."
-                  : "Acessar orçamento"}
-              </Button>
-            </form>
-
-            <p className="text-xs text-muted-foreground">
-              O código tem 8 letras e números. Espaços e hífens são ignorados.
-              Ele deixa de funcionar quando o orçamento é respondido ou expira.
+              {ERROR_COPY[error]}
             </p>
-          </div>
-        </Panel>
-      </main>
-    </div>
+          ) : null}
+
+          <Button
+            type="submit"
+            disabled={!canSubmit && !redeemMutation.isPending}
+            loading={redeemMutation.isPending}
+            className="w-full"
+          >
+            Acessar orçamento
+          </Button>
+        </form>
+      </section>
+    </PublicShell>
   );
 }

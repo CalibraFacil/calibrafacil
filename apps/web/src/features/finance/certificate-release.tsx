@@ -24,7 +24,7 @@ import {
 import { Label } from '@calibra-facil/ui/label'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Spinner } from '@calibra-facil/ui/spinner'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { financeKeys } from '@/features/finance/keys'
 
 interface CertificateReleaseDto {
@@ -154,7 +154,7 @@ function ManualReleaseDialog({
             />
           </div>
         </div>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={() => {

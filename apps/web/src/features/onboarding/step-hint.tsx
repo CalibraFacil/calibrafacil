@@ -1,3 +1,5 @@
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -55,7 +57,12 @@ function StepHint({ definition }: { definition: ActivationStep }) {
   useMountEffect(() => show?.())
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-lg border border-indigo-500/25 bg-indigo-500/5 px-4 py-3">
+    <div
+      className={cn(
+        'flex items-start justify-between gap-3 rounded-xl border px-4 py-3',
+        STATUS_TONE.info.alert,
+      )}
+    >
       <div className="min-w-0">
         <p className="text-sm font-medium">{definition.label}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">

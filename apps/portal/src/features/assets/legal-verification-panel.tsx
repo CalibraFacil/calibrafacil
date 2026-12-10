@@ -34,7 +34,6 @@ export function LegalVerificationPanel({ asset }: { asset: AssetDetail }) {
           <HugeiconsIcon
             icon={Calendar03Icon}
             className="text-muted-foreground size-4 shrink-0"
-            strokeWidth={2}
           />
           <span className="text-sm">
             Próxima verificação:{" "}

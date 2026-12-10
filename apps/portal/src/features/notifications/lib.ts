@@ -72,8 +72,8 @@ const TYPE_META: Record<PortalNotificationType, NotificationTypeMeta> = {
   CALIBRATION_REQUEST_CONVERTED: {
     icon: ToolsIcon,
     tone: "ok",
-    label: "Solicitação virou ordem de serviço",
-    description: "Sua solicitação foi convertida em ordem de serviço.",
+    label: "Solicitação virou calibrações",
+    description: "Sua solicitação foi convertida em calibrações.",
   },
   VISIT_CONFIRMED: {
     icon: Calendar03Icon,

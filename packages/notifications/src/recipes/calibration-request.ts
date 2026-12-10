@@ -217,8 +217,8 @@ export const calibrationRequestRecipes = {
       organizationId: details.authOrganizationId,
       type: "CALIBRATION_REQUEST_CONVERTED",
       priority: "HIGH",
-      title: "Solicitação convertida em ordem de serviço",
-      message: `${details.labName} converteu a solicitação #${requestId} em ${jobCodes.length} ${jobCodes.length === 1 ? "ordem de serviço" : "ordens de serviço"}.`,
+      title: "Solicitação convertida em calibrações",
+      message: `${details.labName} converteu a solicitação #${requestId} em ${jobCodes.length} ${jobCodes.length === 1 ? "calibração" : "calibrações"}.`,
       relatedEntity: {
         entityType: "request",
         entityId: requestId,

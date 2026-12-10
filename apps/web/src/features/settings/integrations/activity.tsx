@@ -36,7 +36,7 @@ export function IntegrationActivity({
   )
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 @3xl:grid-cols-2">
       <section className="space-y-2">
         <h3 className="text-sm font-semibold text-foreground">
           Execuções recentes
@@ -101,7 +101,7 @@ export function IntegrationActivity({
                       {formatIntegrationDateTime(run.createdAt)}
                     </p>
                     {run.errorSummary ? (
-                      <p className="mt-1 text-xs text-destructive">
+                      <p className="mt-1 text-xs text-destructive-foreground">
                         {run.errorSummary}
                       </p>
                     ) : null}
@@ -156,7 +156,7 @@ export function IntegrationActivity({
                                       : ''}
                                   </p>
                                   {item.lastErrorMessage ? (
-                                    <p className="mt-1 text-xs text-destructive">
+                                    <p className="mt-1 text-xs text-destructive-foreground">
                                       {item.lastErrorCode
                                         ? `${item.lastErrorCode}: `
                                         : ''}
@@ -194,18 +194,22 @@ export function IntegrationActivity({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{event.event}</span>
-                    <Badge
-                      variant={
+                    <StatusBadge
+                      tone={
                         event.level === 'error'
-                          ? 'destructive'
+                          ? 'critical'
                           : event.level === 'warning'
-                            ? 'secondary'
-                            : 'outline'
+                            ? 'warning'
+                            : 'neutral'
                       }
                       className="font-normal"
                     >
-                      {event.level}
-                    </Badge>
+                      {event.level === 'error'
+                        ? 'Erro'
+                        : event.level === 'warning'
+                          ? 'Aviso'
+                          : 'Info'}
+                    </StatusBadge>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {event.message}

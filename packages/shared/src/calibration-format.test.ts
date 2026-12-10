@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  ambiguousNumberMessage,
   formatCalibrationNumber,
   formatCalibrationValue,
   isPartialMeasurementInput,
+  isPartialPtBrMeasurementInput,
   parseMeasurementInput,
+  parsePtBrMeasurement,
   withDecimalComma,
 } from "./calibration-format";
 import { parseNumericValue } from "./units/convert";
@@ -58,6 +61,200 @@ describe("measurement values in pt-BR (roadmap 2 F3, Q47)", () => {
     expect(parseMeasurementInput(long)).toBeNull();
     expect(isPartialMeasurementInput(long)).toBe(false);
     expect(performance.now() - started).toBeLessThan(500);
+  });
+
+  describe("parsePtBrMeasurement (the pt-BR number the app itself displays)", () => {
+    it("reads a comma alone as the decimal", () => {
+      expect(parsePtBrMeasurement("100,003")).toEqual({
+        ok: true,
+        value: 100.003,
+      });
+      expect(parsePtBrMeasurement("0,05")).toEqual({ ok: true, value: 0.05 });
+      expect(parsePtBrMeasurement(",5")).toEqual({ ok: true, value: 0.5 });
+      expect(parsePtBrMeasurement("1000,02")).toEqual({
+        ok: true,
+        value: 1000.02,
+      });
+    });
+
+    it("reads points in groups of three plus a last comma as grouping", () => {
+      expect(parsePtBrMeasurement("1.000,0011")).toEqual({
+        ok: true,
+        value: 1000.0011,
+      });
+      expect(parsePtBrMeasurement("12.345,6")).toEqual({
+        ok: true,
+        value: 12345.6,
+      });
+      expect(parsePtBrMeasurement("1.234.567,89")).toEqual({
+        ok: true,
+        value: 1234567.89,
+      });
+    });
+
+    it("reads several points in groups of three as grouping", () => {
+      expect(parsePtBrMeasurement("1.000.000")).toEqual({
+        ok: true,
+        value: 1_000_000,
+      });
+      expect(parsePtBrMeasurement("12.345.678")).toEqual({
+        ok: true,
+        value: 12_345_678,
+      });
+    });
+
+    it("refuses one point and exactly three digits, offering both readings", () => {
+      expect(parsePtBrMeasurement("1.000")).toEqual({
+        ok: false,
+        reason: "ambiguous",
+        suggestions: ["1,000", "1000"],
+      });
+      expect(parsePtBrMeasurement("100.003")).toEqual({
+        ok: false,
+        reason: "ambiguous",
+        suggestions: ["100,003", "100003"],
+      });
+      expect(parsePtBrMeasurement("-2.500")).toEqual({
+        ok: false,
+        reason: "ambiguous",
+        suggestions: ["-2,500", "-2500"],
+      });
+      expect(ambiguousNumberMessage("1.000", ["1,000", "1000"])).toBe(
+        "“1.000” é ambíguo: quis dizer 1,000 ou 1000? Use a vírgula como separador decimal",
+      );
+    });
+
+    it("reads one point and anything but three digits as a decimal", () => {
+      expect(parsePtBrMeasurement("0.123")).toEqual({ ok: true, value: 0.123 });
+      expect(parsePtBrMeasurement("1000.02")).toEqual({
+        ok: true,
+        value: 1000.02,
+      });
+      expect(parsePtBrMeasurement("100.0001")).toEqual({
+        ok: true,
+        value: 100.0001,
+      });
+      expect(parsePtBrMeasurement("1000.123")).toEqual({
+        ok: true,
+        value: 1000.123,
+      });
+      expect(parsePtBrMeasurement("12.5")).toEqual({ ok: true, value: 12.5 });
+      expect(parsePtBrMeasurement(".5")).toEqual({ ok: true, value: 0.5 });
+    });
+
+    it("refuses a comma before the point", () => {
+      expect(parsePtBrMeasurement("1,000.5")).toEqual({
+        ok: false,
+        reason: "ambiguous",
+        suggestions: ["1000,5"],
+      });
+      expect(parsePtBrMeasurement("1,00.5")).toEqual({
+        ok: false,
+        reason: "ambiguous",
+      });
+    });
+
+    it("trims spaces and accepts a sign and an exponent", () => {
+      expect(parsePtBrMeasurement("  -1.000,5  ")).toEqual({
+        ok: true,
+        value: -1000.5,
+      });
+      expect(parsePtBrMeasurement("+0,5")).toEqual({ ok: true, value: 0.5 });
+      expect(parsePtBrMeasurement("-0,25")).toEqual({ ok: true, value: -0.25 });
+      expect(parsePtBrMeasurement("1,5e-3")).toEqual({
+        ok: true,
+        value: 0.0015,
+      });
+      expect(parsePtBrMeasurement("42")).toEqual({ ok: true, value: 42 });
+    });
+
+    it("rejects letters, two commas, stray groups and other garbage", () => {
+      for (const text of [
+        "",
+        " ",
+        "-",
+        ",",
+        ".",
+        "abc",
+        "10x",
+        "1,2,3",
+        "1.000,000,5",
+        "1.00,5",
+        "01.000,5",
+        "1.0000.000",
+        "1..000",
+        "1.000.",
+        "--5",
+        "1 000",
+        "1e",
+        "e5",
+        "1,5e",
+        "0x10",
+        "NaN",
+        "Infinity",
+      ]) {
+        expect(parsePtBrMeasurement(text), text).toEqual({
+          ok: false,
+          reason: "invalid",
+        });
+      }
+    });
+
+    it("answers in linear time on long runs (CodeQL js/polynomial-redos)", () => {
+      const started = performance.now();
+      expect(parsePtBrMeasurement(`${"1.".repeat(25_000)}x`)).toEqual({
+        ok: false,
+        reason: "invalid",
+      });
+      expect(parsePtBrMeasurement(`${"0".repeat(50_000)},`).ok).toBe(true);
+      expect(performance.now() - started).toBeLessThan(500);
+    });
+  });
+
+  it("lets a pt-BR number be typed with grouping points and one comma", () => {
+    for (const partial of [
+      "",
+      "-",
+      "1.",
+      "1.0",
+      "1.000,",
+      "1.000,0011",
+      "-0,",
+    ]) {
+      expect(isPartialPtBrMeasurementInput(partial), partial).toBe(true);
+    }
+    for (const typed of ["1,2,", "1,0.5", "1a", "--1", "1 000"]) {
+      expect(isPartialPtBrMeasurementInput(typed), typed).toBe(false);
+    }
+  });
+
+  it("lets an exponent be typed too, since the parser reads it", () => {
+    // Every step of typing "1,5e-3" passes, and the finished value parses.
+    for (const partial of [
+      "1e",
+      "1,5e",
+      "1,5e-",
+      "1,5e+",
+      "1,5e-3",
+      "2E5",
+      "1e3",
+    ]) {
+      expect(isPartialPtBrMeasurementInput(partial), partial).toBe(true);
+    }
+    expect(parsePtBrMeasurement("1,5e-3")).toEqual({ ok: true, value: 0.0015 });
+    // An exponent needs a mantissa, takes no comma and is typed once.
+    for (const typed of [
+      "e",
+      "-e3",
+      ",e3",
+      "1e,5",
+      "1e3e",
+      "1e--3",
+      "1e3,5",
+      "1ee3",
+    ]) {
+      expect(isPartialPtBrMeasurementInput(typed), typed).toBe(false);
+    }
   });
 
   it("puts the comma into a machine-formatted number", () => {

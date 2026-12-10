@@ -41,6 +41,11 @@ export function getPeriodLabel(period: ReportPeriod) {
   }
 }
 
+/** "1 unidade" / "3 unidades": a count with its noun in the right number. */
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 export function buildReportScopeSummary(params: {
   selectedUnits: UnitSummary[];
   availableUnits: UnitSummary[];
@@ -51,10 +56,10 @@ export function buildReportScopeSummary(params: {
   return {
     label: isAllUnits
       ? "Todas as unidades ativas"
-      : `${unitsIncluded} unidade(s) selecionada(s)`,
+      : `${unitsIncluded} ${unitsIncluded === 1 ? "unidade selecionada" : "unidades selecionadas"}`,
     description: isAllUnits
       ? "Visão executiva consolidada para todas as unidades ativas acessíveis."
-      : `Visão executiva filtrada para ${unitsIncluded} unidade(s) dentro do consolidado.`,
+      : `Visão executiva filtrada para ${plural(unitsIncluded, "unidade", "unidades")} dentro do consolidado.`,
     unitsIncluded,
     isAllUnits,
   };
@@ -82,15 +87,21 @@ export function getHealthReason(params: {
   expiringStandardsSoon: number;
 }) {
   if (params.overdueNow > 0) {
-    return `${params.overdueNow} OS atrasada(s) em aberto`;
+    return params.overdueNow === 1
+      ? "1 calibração atrasada em aberto"
+      : `${params.overdueNow} calibrações atrasadas em aberto`;
   }
 
   if (params.rejectedInPeriod > 0) {
-    return `${params.rejectedInPeriod} rejeição(ões) no período`;
+    return (
+      plural(params.rejectedInPeriod, "rejeição", "rejeições") + " no período"
+    );
   }
 
   if (params.expiringStandardsSoon > 0) {
-    return `${params.expiringStandardsSoon} padrão(ões) expirando em 30 dias`;
+    return params.expiringStandardsSoon === 1
+      ? "1 padrão expirando em 30 dias"
+      : `${params.expiringStandardsSoon} padrões expirando em 30 dias`;
   }
 
   return "Operação sem alertas executivos no período";

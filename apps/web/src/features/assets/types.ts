@@ -28,6 +28,7 @@ export type AssetsListQueryInput = {
   search: string
   statusFilter: AssetStatus | ''
   customerId: number | null
+  assetTypeId?: number | null
 }
 
 export type AssetDetail = Omit<

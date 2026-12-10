@@ -35,6 +35,43 @@ export type MethodSnapshotLike = {
   formulas?: MethodFormula[] | null;
 } | null;
 
+/**
+ * What the "Próxima calibração" tile shows. It is the INSTRUMENT's next
+ * calibration date (`asset.nextCalibrationDate`), never the certificate's
+ * `dueDate`: that one is the laboratory's deadline for the calibration job.
+ */
+export type InstrumentNextCalibration =
+  | { state: "loading" }
+  | { state: "ready"; date: string };
+
+type InstrumentSnapshot = {
+  nextCalibrationDate: string | null;
+  lastCalibrationDate: string | null;
+  certificates: ReadonlyArray<{ jobId: string }>;
+};
+
+/**
+ * The next-calibration date this certificate can honestly show: the
+ * instrument's, and only when this certificate is its latest calibration (an
+ * older certificate must not announce the schedule of a newer one). Null when
+ * the instrument has no schedule.
+ */
+export function instrumentNextCalibration(
+  certificate: { jobId: string; performedAt: string | null },
+  asset: InstrumentSnapshot,
+): InstrumentNextCalibration | null {
+  if (!asset.nextCalibrationDate) return null;
+  const latest = asset.certificates[0]?.jobId === certificate.jobId;
+  const performedDay = certificate.performedAt?.slice(0, 10) ?? null;
+  const lastDay = asset.lastCalibrationDate?.slice(0, 10) ?? null;
+  // Without a last-calibration date there is nothing to compare an older
+  // certificate against, so only the latest one may show the schedule.
+  const notOlder =
+    lastDay !== null && performedDay !== null && performedDay >= lastDay;
+  if (!latest && !notOlder) return null;
+  return { state: "ready", date: asset.nextCalibrationDate };
+}
+
 /** Tonal hint for the "próxima calibração" tile based on time-to-due. */
 export function describeDueDate(
   dueDate: string | null,
@@ -54,7 +91,16 @@ export function describeDueDate(
 
 export type ConformitySummary = {
   tone: SignalTone;
+  /** "Conforme", "Não conforme", or "Sem declaração de conformidade". */
   label: string;
+  /** The tile's value: the label, shortened to "Sem declaração" when undeclared. */
+  shortLabel: string;
+  /**
+   * False when the certificate states no conformity (the method declares no
+   * tolerance, or no verdict was recorded): the page then shows no verdict
+   * pill, and never reads "Aprovado" as if it were one.
+   */
+  declared: boolean;
   /** "3/4 pontos", or undefined when the method declares no tolerance. */
   pointsHint?: string;
 };
@@ -64,23 +110,35 @@ export function summarizeConformity(
   verdict: CertificateVerdict | null | undefined,
 ): ConformitySummary {
   const conformity = verdict?.conformity ?? "UNKNOWN";
-  const tone: SignalTone =
-    conformity === "CONFORMING"
-      ? "ok"
-      : conformity === "NON_CONFORMING"
-        ? "warning"
-        : "neutral";
-  const label =
-    conformity === "CONFORMING"
-      ? "Conforme"
-      : conformity === "NON_CONFORMING"
-        ? "Não conforme"
-        : "Aprovado";
   const pointsHint =
     verdict && verdict.pointsTotal > 0
       ? `${verdict.pointsWithin}/${verdict.pointsTotal} pontos`
       : undefined;
-  return { tone, label, pointsHint };
+  if (conformity === "CONFORMING") {
+    return {
+      tone: "ok",
+      label: "Conforme",
+      shortLabel: "Conforme",
+      declared: true,
+      pointsHint,
+    };
+  }
+  if (conformity === "NON_CONFORMING") {
+    return {
+      tone: "warning",
+      label: "Não conforme",
+      shortLabel: "Não conforme",
+      declared: true,
+      pointsHint,
+    };
+  }
+  return {
+    tone: "neutral",
+    label: "Sem declaração de conformidade",
+    shortLabel: "Sem declaração",
+    declared: false,
+    pointsHint,
+  };
 }
 
 /**

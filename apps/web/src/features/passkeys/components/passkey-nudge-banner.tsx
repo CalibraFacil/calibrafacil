@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@calibra-facil/auth/client'
-import { Cancel01Icon, FingerPrintIcon } from '@hugeicons/core-free-icons'
+import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
+import { FingerPrintIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { Button } from '@calibra-facil/ui/button'
-import { Spinner } from '@calibra-facil/ui/spinner'
 
 import { passkeysQueryOptions, useAddPasskey } from '../queries'
 import { defaultPasskeyName } from '../forms'
@@ -42,11 +41,11 @@ function writeDismissed(userId: string): void {
 }
 
 /**
- * Discovery surface for passkeys: a dismissible card that floats in the
- * bottom-right corner of the dashboard ONLY when the signed-in user has no
- * passkey yet and the browser supports WebAuthn. It is rendered through a portal
- * to <body> so it stays viewport-fixed regardless of layout/transform ancestors.
- * Creating a passkey here clears the list query and the card self-hides.
+ * Discovery surface for passkeys: an inline, dismissible banner on the
+ * dashboard home, shown ONLY when the signed-in user has no passkey yet and
+ * the browser supports WebAuthn. Inline on purpose: a floating card covered
+ * the KPI tiles. Creating a passkey here clears the list query and the banner
+ * self-hides; "Agora não" snoozes it for 30 days.
  */
 export function PasskeyNudgeBanner() {
   const { data: session } = useSession()
@@ -65,13 +64,7 @@ export function PasskeyNudgeBanner() {
   const hasNoPasskey =
     passkeysQuery.isSuccess && (passkeysQuery.data?.length ?? 0) === 0
 
-  if (
-    typeof document === 'undefined' ||
-    !webAuthnSupported ||
-    !userId ||
-    dismissed ||
-    !hasNoPasskey
-  ) {
+  if (!webAuthnSupported || !userId || dismissed || !hasNoPasskey) {
     return null
   }
 
@@ -81,9 +74,7 @@ export function PasskeyNudgeBanner() {
       toast.success('Passkey criada com sucesso.')
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Não foi possível criar a passkey.',
+        authClientErrorMessage(error, 'Não foi possível criar a passkey.'),
       )
     }
   }
@@ -93,65 +84,48 @@ export function PasskeyNudgeBanner() {
     setLocallyDismissed(true)
   }
 
-  return createPortal(
+  return (
     <section
       aria-label="Configurar passkey"
-      className="fixed bottom-4 right-4 z-50 w-[min(22rem,calc(100vw-2rem))] animate-in fade-in slide-in-from-bottom-4 duration-300"
+      className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-3 shadow-xs/5 sm:flex-row sm:items-center sm:gap-4"
     >
-      <div className="rounded-xl border bg-background p-4 shadow-lg ring-1 ring-foreground/10">
-        <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-            <HugeiconsIcon icon={FingerPrintIcon} className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-sm font-medium leading-none">
-              Entre mais rápido com uma passkey
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Use Face ID, Touch ID ou seu gerenciador de senhas para entrar sem
-              senha.
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Fechar"
-            onClick={handleDismiss}
-            disabled={addPasskey.isPending}
-            className="-mr-1 -mt-1 shrink-0"
-          >
-            <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
-          </Button>
-        </div>
-        <div className="mt-3 flex justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={handleDismiss}
-            disabled={addPasskey.isPending}
-          >
-            Agora não
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleCreate}
-            disabled={addPasskey.isPending}
-          >
-            {addPasskey.isPending ? (
-              <>
-                <Spinner className="mr-2" />
-                Criando...
-              </>
-            ) : (
-              'Criar passkey'
-            )}
-          </Button>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary dark:bg-primary/16">
+          <HugeiconsIcon
+            icon={FingerPrintIcon}
+            aria-hidden
+            className="size-5"
+          />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-medium">
+            Entre mais rápido com uma passkey
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Face ID, Touch ID ou o gerenciador de senhas, sem código por e-mail.
+          </p>
         </div>
       </div>
-    </section>,
-    document.body,
+      <div className="flex shrink-0 items-center justify-end gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={handleDismiss}
+          disabled={addPasskey.isPending}
+        >
+          Agora não
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={handleCreate}
+          loading={addPasskey.isPending}
+        >
+          Criar passkey
+        </Button>
+      </div>
+    </section>
   )
 }

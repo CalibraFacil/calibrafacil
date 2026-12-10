@@ -47,7 +47,11 @@ const ORDER = {
   ],
 };
 
-function stubFetch() {
+function stubFetch(validUntil: string | null = null) {
+  const order = {
+    ...ORDER,
+    quotes: ORDER.quotes.map((quote) => ({ ...quote, validUntil })),
+  };
   vi.mocked(fetch).mockImplementation(async (input) => {
     const url = String(input);
     if (url.endsWith("/financial-summary")) {
@@ -66,7 +70,7 @@ function stubFetch() {
       });
     }
     if (url.includes("/quotes/")) return json({ ok: true });
-    return json({ data: ORDER });
+    return json({ data: order });
   });
 }
 
@@ -101,18 +105,74 @@ describe("ServiceOrderDetailPage quote decisions", () => {
   });
 
   it.each([
-    ["approving", "Aprovar orçamento"],
-    ["rejecting", "Recusar orçamento"],
+    ["approving", ["Aprovar orçamento"]],
+    // A refusal is confirmed in a dialog that names what is lost.
+    ["rejecting", ["Recusar orçamento", "Confirmar recusa"]],
   ])(
     "%s a quote refreshes the service-order list the customer returns to",
-    async (_name, buttonLabel) => {
+    async (_name, buttonLabels) => {
       const { queryClient, list } = renderPage();
 
-      fireEvent.click(await screen.findByRole("button", { name: buttonLabel }));
+      for (const buttonLabel of buttonLabels) {
+        fireEvent.click(
+          await screen.findByRole("button", { name: buttonLabel }),
+        );
+      }
 
       await vi.waitFor(() => {
         expect(queryClient.getQueryState(list)?.isInvalidated).toBe(true);
       });
     },
   );
+
+  it("disables both decisions, with the reason, while the last refresh failed", async () => {
+    const { queryClient } = renderPage();
+    const approve = await screen.findByRole("button", {
+      name: "Aprovar orçamento",
+    });
+    expect(approve.hasAttribute("disabled")).toBe(false);
+
+    // The next read of the order is refused (a 404 is not retried).
+    vi.mocked(fetch).mockImplementation(
+      async () => new Response("{}", { status: 404 }),
+    );
+    await queryClient.refetchQueries({ queryKey: keys.serviceOrder("so-7") });
+
+    expect(
+      await screen.findByText(/Você está vendo as últimas informações/),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: "Aprovar orçamento" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "Recusar orçamento" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(screen.getByText(/Tente atualizar antes de decidir/)).toBeTruthy();
+  });
+
+  it("notes an expired quote but leaves the decision to the API", async () => {
+    stubFetch("2020-01-10T12:00:00.000Z");
+    renderPage();
+
+    expect(
+      await screen.findByText(/A validade deste orçamento passou/),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: "Aprovar orçamento" })
+        .hasAttribute("disabled"),
+    ).toBe(false);
+  });
+
+  it("shows no expiry note for a quote still in date", async () => {
+    stubFetch("2999-01-10T12:00:00.000Z");
+    renderPage();
+
+    await screen.findByRole("button", { name: "Aprovar orçamento" });
+    expect(screen.queryByText(/Orçamento expirado/)).toBeNull();
+  });
 });

@@ -85,7 +85,7 @@ export function renderExecuteMethodField(
       <Field key={field.key}>
         <FieldLabel>
           {field.label}
-          {field.required && <span className="text-red-500 ml-1">*</span>}
+          {field.required && <RequiredMark />}
         </FieldLabel>
         {blockKey && (
           <div className="mb-3 grid gap-3 md:grid-cols-[220px_1fr]">
@@ -190,7 +190,7 @@ export function renderExecuteMethodField(
       <Field key={field.key}>
         <FieldLabel>
           {field.label}
-          {field.required && <span className="text-red-500 ml-1">*</span>}
+          {field.required && <RequiredMark />}
         </FieldLabel>
         <Select
           value={toStringValue(value)}
@@ -216,7 +216,7 @@ export function renderExecuteMethodField(
       <Field key={field.key}>
         <FieldLabel>
           {field.label}
-          {field.required && <span className="text-red-500 ml-1">*</span>}
+          {field.required && <RequiredMark />}
         </FieldLabel>
         <div className="flex">
           <DecimalInput
@@ -238,7 +238,7 @@ export function renderExecuteMethodField(
     <Field key={field.key}>
       <FieldLabel>
         {field.label}
-        {field.required && <span className="text-red-500 ml-1">*</span>}
+        {field.required && <RequiredMark />}
       </FieldLabel>
       <Input
         type="text"
@@ -246,5 +246,17 @@ export function renderExecuteMethodField(
         onChange={(e) => updateField(field.key, e.target.value)}
       />
     </Field>
+  )
+}
+
+/** The required marker after a field label: the destructive token, and said. */
+function RequiredMark() {
+  return (
+    <>
+      <span aria-hidden className="ms-1 text-destructive-foreground">
+        *
+      </span>
+      <span className="sr-only"> (obrigatório)</span>
+    </>
   )
 }

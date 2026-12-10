@@ -1,35 +1,45 @@
 import { useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation } from '@tanstack/react-query'
 import {
   CloudUploadIcon,
   Delete02Icon,
-  Tick02Icon,
+  UserIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 import { useSettings } from '@/contexts/settings-context'
 import { calibraApi } from '@/utils/api'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@calibra-facil/ui/field'
+  NoUnsavedChangesGate,
+  type UnsavedChangesGate,
+} from '@/lib/unsaved-changes-gate'
+import { formValuesEqual } from '@/shared/forms/form-equality'
+import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Button } from '@calibra-facil/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@calibra-facil/ui/avatar'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 
-export function ProfileSettingsPage() {
+import { SettingsLeaveGuard } from './leave-guard'
+import {
+  keepFocusWhenDisabled,
+  SettingsFormActions,
+  SettingsPage,
+  SettingsSection,
+  SettingsEmpty,
+} from './settings-page'
+
+const PAGE_TITLE = 'Perfil'
+const PAGE_DESCRIPTION = 'Como você aparece para a equipe e para os clientes.'
+
+export function ProfileSettingsPage({
+  UnsavedChangesGate = NoUnsavedChangesGate,
+}: {
+  /** Router-owned guard for the unsaved name (injected by the route). */
+  UnsavedChangesGate?: UnsavedChangesGate
+} = {}) {
   const { user, isLoading, isUpdating, updateProfile, clearError } =
     useSettings()
 
@@ -39,11 +49,13 @@ export function ProfileSettingsPage() {
 
   if (!user) {
     return (
-      <Card>
-        <CardContent className="py-8 text-center text-muted-foreground">
-          Usuário não encontrado
-        </CardContent>
-      </Card>
+      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+        <SettingsEmpty
+          icon={UserIcon}
+          title="Usuário não encontrado"
+          description="Entre novamente para carregar o seu perfil."
+        />
+      </SettingsPage>
     )
   }
 
@@ -54,8 +66,19 @@ export function ProfileSettingsPage() {
       isUpdating={isUpdating}
       updateProfile={updateProfile}
       clearError={clearError}
+      UnsavedChangesGate={UnsavedChangesGate}
     />
   )
+}
+
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
 }
 
 function ProfileSettingsForm({
@@ -63,16 +86,22 @@ function ProfileSettingsForm({
   isUpdating,
   updateProfile,
   clearError,
+  UnsavedChangesGate,
 }: {
+  UnsavedChangesGate: UnsavedChangesGate
   user: NonNullable<ReturnType<typeof useSettings>['user']>
   isUpdating: boolean
   updateProfile: ReturnType<typeof useSettings>['updateProfile']
   clearError: ReturnType<typeof useSettings>['clearError']
 }) {
-  const [name, setName] = useState(user.name ?? '')
+  const savedName = user.name ?? ''
+  const [name, setName] = useState(savedName)
   const [formError, setFormError] = useState<string | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [confirmRemove, setConfirmRemove] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  // Where focus goes once "Remover" (disabled: no photo left) has done its job.
+  const uploadButtonRef = useRef<HTMLButtonElement>(null)
 
   const uploadMutation = useMutation({
     mutationFn: (file: File) =>
@@ -83,6 +112,7 @@ function ProfileSettingsForm({
       toast.success('Avatar atualizado')
     },
     onError: (error) => {
+      setPreviewUrl(null)
       toast.error(
         error instanceof Error ? error.message : 'Falha ao enviar avatar',
       )
@@ -94,6 +124,7 @@ function ProfileSettingsForm({
     onSuccess: async () => {
       await updateProfile({ image: '' })
       setPreviewUrl(null)
+      setConfirmRemove(false)
       toast.success('Avatar removido')
     },
     onError: (error) => {
@@ -102,6 +133,10 @@ function ProfileSettingsForm({
       )
     },
   })
+
+  const busy =
+    isUpdating || uploadMutation.isPending || deleteAvatarMutation.isPending
+  const dirty = !formValuesEqual(name, savedName)
 
   const handleAvatarSelect = (file: File) => {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -143,187 +178,135 @@ function ProfileSettingsForm({
     }
   }
 
-  const getInitials = (name: string) =>
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0])
-      .join('')
-      .toUpperCase()
+  const hasAvatar = Boolean(user.image || previewUrl)
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Perfil</CardTitle>
-          <CardDescription>Gerencie seu perfil de usuário.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit}>
-            <FieldGroup>
-              <Field>
-                <div className="flex flex-col gap-4 rounded-xl border p-5 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex items-center gap-5">
-                    <Avatar className="size-20 sm:size-24">
-                      <AvatarImage
-                        src={previewUrl || user.image || ''}
-                        alt={user.name ?? ''}
-                      />
-                      <AvatarFallback className="text-xl sm:text-2xl">
-                        {getInitials(user.name ?? 'U')}
-                      </AvatarFallback>
-                    </Avatar>
-
-                    <div className="space-y-2">
-                      <p className="font-medium">Avatar do perfil</p>
-                      <p className="max-w-md text-sm text-muted-foreground">
-                        Sua foto aparece na navegação do dashboard e do portal.
-                        O asset fica em storage privado e é servido pela API.
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        {user.image ? (
-                          <>
-                            <HugeiconsIcon
-                              icon={Tick02Icon}
-                              className="size-4"
-                            />
-                            Avatar configurado
-                          </>
-                        ) : (
-                          'Nenhum avatar configurado'
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      className="hidden"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0]
-                        if (file) {
-                          handleAvatarSelect(file)
-                        }
-                        event.currentTarget.value = ''
-                      }}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={isUpdating || uploadMutation.isPending}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <HugeiconsIcon
-                        icon={CloudUploadIcon}
-                        className="size-4"
-                      />
-                      {user.image ? 'Trocar avatar' : 'Enviar avatar'}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={
-                        isUpdating ||
-                        deleteAvatarMutation.isPending ||
-                        (!user.image && !previewUrl)
-                      }
-                      onClick={() => deleteAvatarMutation.mutate()}
-                    >
-                      <HugeiconsIcon icon={Delete02Icon} className="size-4" />
-                      Remover
-                    </Button>
-                  </div>
-                </div>
-              </Field>
-
-              {/* Name Field */}
-              <Field>
-                <FieldLabel htmlFor="name">Nome</FieldLabel>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value)
-                    setFormError(null)
-                  }}
-                  disabled={
-                    isUpdating ||
-                    uploadMutation.isPending ||
-                    deleteAvatarMutation.isPending
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <form onSubmit={handleSubmit} className="flex flex-col">
+        <SettingsSection
+          title="Foto"
+          description="Aparece na navegação do laboratório e do portal. PNG, JPG ou WebP, até 2 MB."
+        >
+          <div className="flex flex-wrap items-center gap-4">
+            <Avatar className="size-16">
+              <AvatarImage
+                src={previewUrl || user.image || ''}
+                alt={user.name ?? ''}
+              />
+              <AvatarFallback className="text-lg">
+                {getInitials(user.name ?? 'U')}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-wrap gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                aria-label="Arquivo do avatar"
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  if (file) {
+                    handleAvatarSelect(file)
                   }
-                  placeholder="Seu nome completo"
-                />
-                {formError && <FieldError>{formError}</FieldError>}
-              </Field>
+                  event.currentTarget.value = ''
+                }}
+              />
+              <Button
+                ref={uploadButtonRef}
+                type="button"
+                variant="outline"
+                loading={uploadMutation.isPending}
+                {...keepFocusWhenDisabled(busy, uploadMutation.isPending)}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <HugeiconsIcon icon={CloudUploadIcon} />
+                {user.image ? 'Trocar foto' : 'Enviar foto'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy || !hasAvatar}
+                onClick={() => setConfirmRemove(true)}
+              >
+                <HugeiconsIcon icon={Delete02Icon} />
+                Remover
+              </Button>
+            </div>
+          </div>
+        </SettingsSection>
 
-              {/* Email Field (read-only) */}
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  value={user?.email ?? ''}
-                  disabled
-                  className="bg-muted cursor-not-allowed"
-                />
-                <FieldDescription>
-                  O email não pode ser alterado diretamente. Entre em contato
-                  com o suporte se precisar alterar.
-                </FieldDescription>
-              </Field>
+        <SettingsSection
+          title="Identificação"
+          description="O nome aparece em calibrações, revisões e assinaturas."
+        >
+          <Field label="Nome" error={formError}>
+            <Input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setFormError(null)
+              }}
+              // Not `disabled`: that would drop focus from the field while
+              // the name saves.
+              readOnly={busy}
+              aria-busy={busy || undefined}
+              autoComplete="name"
+              placeholder="Seu nome completo"
+            />
+          </Field>
+          <Field
+            label="Email"
+            description="O email é a sua identidade de acesso e não pode ser alterado aqui. Fale com o suporte para trocá-lo."
+          >
+            <Input value={user.email} disabled readOnly />
+          </Field>
+        </SettingsSection>
 
-              <div className="flex justify-end pt-4">
-                <Button
-                  type="submit"
-                  disabled={
-                    isUpdating ||
-                    uploadMutation.isPending ||
-                    deleteAvatarMutation.isPending
-                  }
-                >
-                  {isUpdating ? 'Salvando...' : 'Salvar alterações'}
-                </Button>
-              </div>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+        <SettingsFormActions
+          dirty={dirty}
+          pending={isUpdating}
+          submitDisabled={busy}
+          submitLabel="Salvar alterações"
+          onDiscard={() => {
+            setName(savedName)
+            setFormError(null)
+          }}
+        />
+      </form>
+
+      <SettingsLeaveGuard
+        Gate={UnsavedChangesGate}
+        dirty={dirty}
+        what="do seu perfil"
+      />
+
+      <ConfirmActionDialog
+        open={confirmRemove}
+        onOpenChange={setConfirmRemove}
+        title="Remover a foto do perfil?"
+        description="O arquivo é apagado do armazenamento e você volta a aparecer com as iniciais na navegação. Você pode enviar outra foto depois."
+        confirmLabel="Remover foto"
+        finalFocus={uploadButtonRef}
+        destructive
+        pending={deleteAvatarMutation.isPending}
+        onConfirm={() => deleteAvatarMutation.mutate()}
+      />
+    </SettingsPage>
   )
 }
 
 function ProfileSkeleton() {
   return (
-    <Card>
-      <CardHeader>
-        <Skeleton className="h-6 w-24" />
-        <Skeleton className="h-4 w-48 mt-2" />
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="flex items-center gap-6">
-          <Skeleton className="size-20 rounded-full" />
-          <div className="space-y-2 w-full max-w-sm">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-12" />
-          <Skeleton className="h-9 w-full" />
-        </div>
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-12" />
-          <Skeleton className="h-9 w-full" />
-        </div>
-        <div className="flex justify-end">
+    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <div className="flex flex-col gap-8" aria-busy="true">
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-16 rounded-full" />
           <Skeleton className="h-9 w-32" />
         </div>
-      </CardContent>
-    </Card>
+        <Skeleton className="h-9 w-full max-w-2xl" />
+        <Skeleton className="h-9 w-full max-w-2xl" />
+      </div>
+    </SettingsPage>
   )
 }

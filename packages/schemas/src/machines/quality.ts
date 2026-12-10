@@ -1,5 +1,6 @@
 // The quality system's records as data (ISO/IEC 17025 §7.10 nonconforming
 // work, §8.7 corrective action).
+import { isCalendarDatePast } from "@calibra-facil/shared/calendar-date";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
 
@@ -57,6 +58,39 @@ export const CORRECTIVE_ACTION_MACHINE = defineStateMachine({
     { from: "VERIFICATION", command: "close", to: "CLOSED" },
   ],
 });
+
+/**
+ * The statuses in which a CAPA's due date still binds it. VERIFICATION is not
+ * one: `verify(effective)` leads there, so the effectiveness is already
+ * confirmed and only the formal close is pending. The dashboard aggregate (the
+ * sidebar badge), the CAPA list's summary and `?overdue` filter, and each row's
+ * `isOverdue` all read this one list.
+ */
+export const CAPA_OVERDUE_STATUSES = [
+  "OPEN",
+  "INVESTIGATION",
+  "IMPLEMENTATION",
+] as const satisfies ReadonlyArray<CorrectiveActionStatus>;
+
+/**
+ * Whether a CAPA is overdue at `now`: the CALENDAR DAY its due date names is
+ * before today in the laboratory (a CAPA due today is not overdue until the day
+ * is over, as for a job: REQ-CAL-003, `isCalendarDatePast`) and it is still in
+ * a status the due date binds. The date picker stores the due day at local
+ * midnight, so an instant comparison would flag a CAPA from 00:00 of its own
+ * due day. The API's SQL (`capaOverdueCondition`) applies the same rule to the
+ * list filter, the summary and the dashboard badge.
+ */
+export function isCapaOverdue(
+  capa: { status: string; dueDate: Date | null },
+  now: Date,
+): boolean {
+  return (
+    capa.dueDate !== null &&
+    isCalendarDatePast(capa.dueDate, now) &&
+    CAPA_OVERDUE_STATUSES.some((status) => status === capa.status)
+  );
+}
 
 // non_conformance.status (lower-case values, as stored)
 //   create        apps/api/src/domains/quality/non-conformances.ts (manual, OOT flag,

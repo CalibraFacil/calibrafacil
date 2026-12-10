@@ -1,77 +1,82 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  PlusSignIcon,
-  AlertCircleIcon,
-  CalendarRemove01Icon,
-  Clock01Icon,
-  CheckmarkCircle01Icon,
-  HelpCircleIcon,
-  Notebook01Icon,
-} from '@hugeicons/core-free-icons'
+import { Notebook01Icon } from '@hugeicons/core-free-icons'
 
+import {
+  PT_OVERALL_STATUS,
+  type PtOverallStatus,
+} from '@calibra-facil/schemas/machines'
+import { formatInstant } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Input } from '@calibra-facil/ui/input'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { EmptyState } from '@calibra-facil/ui/empty'
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListSearch,
+  ListToolbar,
+  ListToolbarEnd,
+} from '@calibra-facil/ui/list-frame'
+import { ProficiencyTestIcon } from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@calibra-facil/ui/select'
-import { DataTable } from '@calibra-facil/ui/data-table'
+import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
+import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
+import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
-import { useDashboardContextState } from '@/contexts/dashboard-context'
+import { IconTile } from '@/shared/icon-tile'
 import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+import {
+  PtResultBadge,
+  ptColumns,
+} from '@/features/proficiency-tests/components/pt-columns'
+import {
+  PT_LIST_LIMIT,
   usePtListData,
   usePtSummaryData,
 } from '@/features/proficiency-tests/queries'
 import {
   PT_ACTIVITY_TYPES,
   PT_ACTIVITY_TYPE_LABELS,
-  type PtActivityType,
+  type PtRound,
 } from '@/features/proficiency-tests/types'
-import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
-import { ptColumns } from '@/features/proficiency-tests/components/pt-columns'
 
-function parsePtActivityTypeFilter(value: string | null): PtActivityType | '' {
-  switch (value) {
-    case 'proficiency_test':
-    case 'interlab_comparison':
-      return value
-    default:
-      return ''
-  }
-}
+const STATUS_TABS = [
+  { value: '', label: 'Todos' },
+  ...PT_OVERALL_STATUS.options,
+] as const
 
 export function ProficiencyTestListPage() {
+  const navigate = useNavigate()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
+  const [urlPage, setPage] = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1),
+  )
   const [search, setSearch] = useQueryState(
     'query',
     parseAsString.withDefault(''),
@@ -85,32 +90,45 @@ export function ProficiencyTestListPage() {
     parseAsStringLiteral([...PT_ACTIVITY_TYPES, '']).withDefault(''),
   )
 
+  const searchBox = useDebouncedSearch({
+    committed: search,
+    onCommit: (value) => {
+      void setSearch(value)
+      void setPage(1)
+    },
+  })
+  const committedSearch = search.trim()
+
   const organizationId = activeOrganizationId ?? 'no-org'
   const canLoad =
     !cloudOnlyUnavailable &&
     Boolean(activeOrganizationId) &&
     !isContextSwitching
 
-  const { data, isLoading, error } = usePtListData({
+  const { data, isPlaceholderData, error, refetch } = usePtListData({
     organizationId,
-    page,
-    search,
+    page: urlPage,
+    search: committedSearch,
     statusFilter,
     activityTypeFilter,
     enabled: canLoad,
   })
-
   const { data: summary } = usePtSummaryData({
     organizationId,
     enabled: canLoad,
   })
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    setPage(1)
-  }
-
-  const hasFilters = search || statusFilter || activityTypeFilter
+  const rows = data?.data ?? []
+  const clamped = useClampedPage({
+    page: urlPage,
+    pageSize: PT_LIST_LIMIT,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: setPage,
+  })
+  const { page, urlSync } = clamped
+  const isLoading = !canLoad || clamped.isLoading
 
   if (cloudOnlyUnavailable) {
     return (
@@ -118,216 +136,249 @@ export function ProficiencyTestListPage() {
     )
   }
 
-  if (isContextSwitching) {
-    return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          Carregando o contexto da organização ativa.
-        </p>
-      </Panel>
-    )
+  const totalCount = summary
+    ? summary.pending +
+      summary.satisfactory +
+      summary.questionable +
+      summary.unsatisfactory
+    : 0
+  // The segment counts are the laboratory's totals: they stay out of the way
+  // once a search or the activity type narrows the rows they would describe.
+  const narrowed = Boolean(committedSearch || activityTypeFilter)
+  const tabCount = (status: PtOverallStatus | ''): number | undefined => {
+    if (!summary || narrowed) return undefined
+    return status === '' ? totalCount : summary[status]
   }
+
+  const filtered = narrowed || Boolean(statusFilter)
+  const clearFilters = () => {
+    searchBox.reset()
+    void setSearch('')
+    void setStatusFilter('')
+    void setActivityTypeFilter('')
+    void setPage(1)
+  }
+
+  const meta: PageMetaItem[] | undefined = summary
+    ? [
+        summary.planOverdue > 0
+          ? {
+              label: `${summary.planOverdue} ${summary.planOverdue === 1 ? 'item do plano atrasado' : 'itens do plano atrasados'}`,
+              tone: 'critical',
+            }
+          : { label: 'Plano em dia' },
+        ...(summary.unsatisfactory > 0
+          ? [
+              {
+                label: `${summary.unsatisfactory} ${summary.unsatisfactory === 1 ? 'resultado insatisfatório' : 'resultados insatisfatórios'}`,
+                tone: 'critical' as const,
+              },
+            ]
+          : []),
+        ...(summary.pending > 0
+          ? [
+              {
+                label: `${summary.pending} ${summary.pending === 1 ? 'aguarda' : 'aguardam'} relatório final`,
+                tone: 'info' as const,
+              },
+            ]
+          : []),
+        { label: `${totalCount} no total` },
+      ]
+    : undefined
+
+  const header = (
+    <PageHeader
+      title="Ensaios de proficiência"
+      media={<IconTile icon={ProficiencyTestIcon} />}
+      description={
+        meta
+          ? undefined
+          : 'Participações em ensaios de proficiência e comparações interlaboratoriais (ISO/IEC 17025, 7.7.2).'
+      }
+      meta={meta}
+      actions={[
+        {
+          label: 'Plano de participação',
+          icon: Notebook01Icon,
+          render: <Link to="/dashboard/proficiency-tests/plan" />,
+        },
+      ]}
+      primaryAction={
+        <Button render={<Link to="/dashboard/proficiency-tests/new" />}>
+          Novo ensaio
+        </Button>
+      }
+    />
+  )
 
   if (error) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar ensaios de proficiência: {error.message}
-        </p>
-      </Panel>
+      <PageContainer>
+        {header}
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar os ensaios</AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
+  const openRound = (round: PtRound) =>
+    navigate({
+      to: '/dashboard/proficiency-tests/$id',
+      params: { id: String(round.id) },
+    })
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Ensaios de proficiência
-          </h1>
-          <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Participações em EP e comparações interlaboratoriais, com escores e
-            tratamento de resultados insatisfatórios.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button
-            variant="outline"
-            render={<Link to="/dashboard/proficiency-tests/plan" />}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon icon={Notebook01Icon} className="mr-2 size-4" />
-            Plano de participação
-          </Button>
-          <Button
-            render={<Link to="/dashboard/proficiency-tests/new" />}
-            className={ACTION_BUTTON_CLASS}
-          >
-            <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-            Novo ensaio
-          </Button>
-        </div>
-      </div>
-
-      {summary && (
-        <StaggerGroup className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <StaggerItem>
-            <SignalTile
-              icon={Clock01Icon}
-              label="Pendentes"
-              value={summary.pending}
-              tone={summary.pending > 0 ? 'info' : 'neutral'}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SignalTile
-              icon={CheckmarkCircle01Icon}
-              label="Satisfatórios"
-              value={summary.satisfactory}
-              tone="ok"
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SignalTile
-              icon={HelpCircleIcon}
-              label="Questionáveis"
-              value={summary.questionable}
-              tone={summary.questionable > 0 ? 'warning' : 'neutral'}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SignalTile
-              icon={AlertCircleIcon}
-              label="Insatisfatórios"
-              value={summary.unsatisfactory}
-              tone={summary.unsatisfactory > 0 ? 'critical' : 'neutral'}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <SignalTile
-              icon={CalendarRemove01Icon}
-              label="Plano vencido"
-              value={summary.planOverdue}
-              tone={summary.planOverdue > 0 ? 'critical' : 'ok'}
-            />
-          </StaggerItem>
-        </StaggerGroup>
-      )}
-
-      <Panel className="p-4 sm:p-5">
-        <div>
-          {/* Filters */}
-          <form onSubmit={handleSearch} className="flex flex-wrap gap-4 mb-6">
-            <Input
-              placeholder="Buscar por rodada, provedor ou escopo..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="max-w-sm"
-            />
+    <PageContainer>
+      {header}
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListSearch
+            value={searchBox.value}
+            onValueChange={searchBox.onChange}
+            placeholder="Buscar rodada, provedor ou escopo…"
+          />
+          <ListFilterTabs
+            aria-label="Filtrar por resultado"
+            value={statusFilter}
+            onValueChange={(value) => {
+              void setStatusFilter(value)
+              void setPage(1)
+            }}
+            items={STATUS_TABS.map((tab) => ({
+              value: tab.value,
+              label: tab.label,
+              count: tabCount(tab.value),
+            }))}
+          />
+          <ListToolbarEnd>
             <Select
-              value={statusFilter}
-              onValueChange={(v) => {
-                setStatusFilter(PT_OVERALL_STATUS.parse(v) ?? '')
-                setPage(1)
+              value={activityTypeFilter}
+              onValueChange={(value) => {
+                const next = PT_ACTIVITY_TYPES.find((type) => type === value)
+                void setActivityTypeFilter(next ?? '')
+                void setPage(1)
               }}
             >
-              <SelectTrigger className="w-48">
-                <span>
-                  {statusFilter
-                    ? PT_OVERALL_STATUS.label(statusFilter)
-                    : 'Todos os resultados'}
-                </span>
+              <SelectTrigger
+                size="sm"
+                aria-label="Filtrar por atividade"
+                className="w-56"
+              >
+                <SelectValue>
+                  {activityTypeFilter
+                    ? PT_ACTIVITY_TYPE_LABELS[activityTypeFilter]
+                    : 'Todas as atividades'}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todos os resultados</SelectItem>
-                {PT_OVERALL_STATUS.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                <SelectItem value="">Todas as atividades</SelectItem>
+                {PT_ACTIVITY_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {PT_ACTIVITY_TYPE_LABELS[type]}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Select
-              value={activityTypeFilter}
-              onValueChange={(v) => {
-                setActivityTypeFilter(parsePtActivityTypeFilter(v))
-                setPage(1)
-              }}
-            >
-              <SelectTrigger className="w-60">
-                <span>
-                  {activityTypeFilter
-                    ? PT_ACTIVITY_TYPE_LABELS[activityTypeFilter]
-                    : 'Todas as atividades'}
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Todas as atividades</SelectItem>
-                <SelectItem value="proficiency_test">
-                  Ensaio de proficiência
-                </SelectItem>
-                <SelectItem value="interlab_comparison">
-                  Comparação interlaboratorial
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Button type="submit" variant="secondary">
-              Buscar
-            </Button>
-          </form>
+          </ListToolbarEnd>
+        </ListToolbar>
 
-          {/* Empty State */}
-          {!isLoading && data?.data.length === 0 ? (
-            <Empty className="border">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HugeiconsIcon icon={AlertCircleIcon} />
-                </EmptyMedia>
-                <EmptyTitle>Nenhum ensaio encontrado</EmptyTitle>
-                <EmptyDescription>
-                  {hasFilters
-                    ? 'Nenhum ensaio encontrado para os filtros aplicados.'
-                    : 'Comece registrando sua primeira participação em EP.'}
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                {!hasFilters && (
-                  <Button
-                    render={<Link to="/dashboard/proficiency-tests/new" />}
-                  >
-                    <HugeiconsIcon
-                      icon={PlusSignIcon}
-                      className="mr-2 size-4"
-                    />
-                    Novo ensaio
-                  </Button>
-                )}
-                {hasFilters && (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setSearch('')
-                      setStatusFilter('')
-                      setActivityTypeFilter('')
-                      setPage(1)
-                    }}
-                  >
+        {!isLoading && clamped.isEmpty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={ProficiencyTestIcon}
+                title="Nenhum resultado"
+                description="Nenhum ensaio combina com a busca e os filtros aplicados."
+                actions={
+                  <Button variant="outline" onClick={clearFilters}>
                     Limpar filtros
                   </Button>
-                )}
-              </EmptyContent>
-            </Empty>
-          ) : (
-            <DataTable
-              columns={ptColumns}
-              data={data?.data ?? []}
-              isLoading={isLoading}
-              pagination={data?.pagination}
-              onPageChange={setPage}
-            />
-          )}
-        </div>
-      </Panel>
-    </div>
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={ProficiencyTestIcon}
+                title="Nenhum ensaio ainda"
+                description="Registre a participação do laboratório em um ensaio de proficiência ou comparação interlaboratorial para acompanhar os escores."
+                actions={
+                  <Button
+                    variant="outline"
+                    render={<Link to="/dashboard/proficiency-tests/new" />}
+                  >
+                    Novo ensaio
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                columns={ptColumns}
+                data={rows}
+                isLoading={isLoading}
+                pagination={data?.pagination}
+                onPageChange={setPage}
+                onRowClick={openRound}
+                itemName="ensaios"
+              />
+            </div>
+            <div className="md:hidden">
+              {isLoading ? (
+                <StackedRowsSkeleton label="Carregando ensaios" />
+              ) : (
+                <StackedRows label="Ensaios de proficiência">
+                  {rows.map((round) => (
+                    <StackedRow
+                      key={round.id}
+                      link={(props) => (
+                        <Link
+                          to="/dashboard/proficiency-tests/$id"
+                          params={{ id: String(round.id) }}
+                          {...props}
+                        />
+                      )}
+                      icon={ProficiencyTestIcon}
+                      title={<span className="font-mono">{round.ptRound}</span>}
+                      subtitle={round.provider}
+                      badge={<PtResultBadge status={round.overallStatus} />}
+                      facts={[
+                        round.scopePart,
+                        `Participação em ${formatInstant(round.participationDate, 'date')}`,
+                        round.capaId ? `CAPA #${round.capaId}` : null,
+                      ]}
+                    />
+                  ))}
+                </StackedRows>
+              )}
+              {data ? (
+                <ListFooter>
+                  <ListPagination
+                    page={page}
+                    pageSize={PT_LIST_LIMIT}
+                    total={data.pagination.total}
+                    onPageChange={setPage}
+                    itemLabel="ensaios"
+                    label="Paginação de ensaios"
+                  />
+                </ListFooter>
+              ) : null}
+            </div>
+          </>
+        )}
+      </ListFrame>
+      {urlSync}
+    </PageContainer>
   )
 }

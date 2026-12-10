@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import {
   signatureVerificationResponseSchema,
   verificationDownloadResponseSchema,
@@ -32,6 +33,18 @@ class CertificateNotFoundError extends Error {
   }
 }
 
+/**
+ * True only when the API said this token names no verifiable certificate
+ * (404/400 or `valid: false`). A 5xx or a network failure is not proof of
+ * anything, so the page must not call the certificate invalid for it.
+ */
+export function isCertificateNotFound(error: unknown): boolean {
+  return error instanceof CertificateNotFoundError;
+}
+
+/** The API's own "no such certificate": `valid: false`, whatever else it carries. */
+const explicitlyInvalidSchema = z.object({ valid: z.literal(false) });
+
 async function fetchVerification(token: string): Promise<VerificationData> {
   const response = await fetchPortalResponse(`/api/verify/${token}`, {
     credentials: "omit",
@@ -44,13 +57,23 @@ async function fetchVerification(token: string): Promise<VerificationData> {
     throw new Error("Erro ao verificar certificado.");
   }
 
+  // The body is read once: a clone feeds the contract check, the original the
+  // `valid: false` check below.
   const parsed = await readPortalJsonResult(
-    response,
+    response.clone(),
     verificationResponseSchema,
   );
   if (!parsed.success) {
-    // Either `valid: false` or an unexpected shape — treat as not verifiable.
-    throw new CertificateNotFoundError();
+    // Only an explicit `valid: false` says the token names no verifiable
+    // certificate. A body that does not match the contract (a deploy skew, a
+    // proxy's HTML page) says nothing about the certificate: it surfaces as
+    // "Não foi possível verificar agora", never as "inválido".
+    const explicit = await readPortalJsonResult(
+      response,
+      explicitlyInvalidSchema,
+    );
+    if (explicit.success) throw new CertificateNotFoundError();
+    throw new Error("Resposta de verificação inesperada.");
   }
 
   return parsed.data;

@@ -1,4 +1,9 @@
-import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useQueries,
+  useQuery,
+  type QueryClient,
+} from '@tanstack/react-query'
 import type { MethodTemplateCatalogEntry } from '@calibra-facil/client-runtime'
 
 import { calibraApi } from '@/utils/api'
@@ -44,16 +49,34 @@ export function methodsListQueryInputFromUrl(
 export function methodsListQueryOptions(input: MethodsListQueryInput) {
   return queryOptions({
     queryKey: methodKeys.list(input),
-    queryFn: () =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- method list DTOs need schema-backed normalization before this status-narrowing cast can be removed.
-      calibraApi.methods.list({
-        query: {
-          page: input.page,
-          limit: input.limit,
-          query: input.search || undefined,
-          status: input.statusFilter || undefined,
-        },
-      }) as Promise<MethodsListData>,
+    queryFn: async (): Promise<MethodsListData> => {
+      const fetchPage = (page: number) =>
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- method list DTOs need schema-backed normalization before this status-narrowing cast can be removed.
+        calibraApi.methods.list({
+          query: {
+            page,
+            limit: input.limit,
+            query: input.search || undefined,
+            status: input.statusFilter || undefined,
+          },
+        }) as Promise<MethodsListData>
+      const result = await fetchPage(input.page)
+      // A stale `?page=9` (a filter or an archive shrank the list) lands past
+      // the end: answer with the last page instead of an empty one. The pager
+      // clamps what it shows the same way.
+      const pageCount = Math.max(
+        1,
+        Math.ceil(result.pagination.total / input.limit),
+      )
+      if (
+        result.data.length === 0 &&
+        result.pagination.total > 0 &&
+        input.page > pageCount
+      ) {
+        return fetchPage(pageCount)
+      }
+      return result
+    },
     placeholderData: keepPreviousDataInScope(
       methodKeys.listScope(input.organizationId),
     ),
@@ -148,6 +171,72 @@ export function useMethodsListData({
       statusFilter,
     }),
     enabled: Boolean(activeOrganizationId) && enabled,
+  })
+}
+
+function methodStatusCountQueryOptions(
+  organizationId: string,
+  search: string,
+  status: MethodStatus | '',
+) {
+  return queryOptions({
+    queryKey: methodKeys.statusCount(organizationId, search, status),
+    queryFn: async (): Promise<number> => {
+      const result = await calibraApi.methods.list({
+        query: {
+          page: 1,
+          limit: 1,
+          query: search || undefined,
+          status: status || undefined,
+        },
+      })
+      return result.pagination.total
+    },
+    placeholderData: keepPreviousDataInScope(
+      methodKeys.statusCountScope(organizationId),
+    ),
+    staleTime: 30_000,
+  })
+}
+
+/**
+ * How many methods each status tab would show for the current search
+ * ("Todos 12 · Publicados 8 · …"). One-row requests, so the totals come from
+ * the pagination envelope; `undefined` until the first answer.
+ */
+export function useMethodStatusCounts({
+  activeOrganizationId,
+  enabled,
+  search,
+}: {
+  activeOrganizationId: string | null
+  enabled: boolean
+  search: string
+}): Record<MethodStatus | '', number | undefined> {
+  const organizationId = activeOrganizationId ?? 'no-org'
+  const statuses: ReadonlyArray<MethodStatus | ''> = [
+    '',
+    ...METHOD_STATUS.states,
+  ]
+  return useQueries({
+    queries: statuses.map((status) => ({
+      ...methodStatusCountQueryOptions(organizationId, search, status),
+      enabled: Boolean(activeOrganizationId) && enabled,
+    })),
+    combine: (results) => {
+      const counts: Record<MethodStatus | '', number | undefined> = {
+        '': undefined,
+        DRAFT: undefined,
+        PENDING_APPROVAL: undefined,
+        TECHNICAL_REVIEWED: undefined,
+        PUBLISHED: undefined,
+        ARCHIVED: undefined,
+      }
+      statuses.forEach((status, index) => {
+        counts[status] = results[index]?.data
+      })
+      return counts
+    },
   })
 }
 

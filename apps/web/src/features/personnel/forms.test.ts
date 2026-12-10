@@ -29,7 +29,7 @@ describe('personnel feature forms', () => {
 
     expect(result).toEqual({
       success: false,
-      message: 'Técnico é obrigatório',
+      message: 'Selecione um técnico',
       fieldErrors: [
         { field: 'userId', message: 'Selecione um técnico' },
         {

@@ -8,7 +8,7 @@ import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
  *
  * On desktop the sidebar is a persistent rail, so `setOpenMobile(false)` is a
  * harmless no-op (the value is already `false`). On mobile the sidebar is an
- * off-canvas `Sheet`, and the shadcn sidebar does not close it when a nav link
+ * off-canvas `Sheet`, and the sidebar does not close it when a nav link
  * is tapped — without this it stays open covering the page the user just
  * navigated to. Subscribing once to the router covers every link in the
  * sidebar (nav-main, sub-items, secondary links, the user menu and the org

@@ -72,7 +72,7 @@ The app runs at `https://localhost:5173` (HTTPS required for auth cookies).
 - TanStack Query (data fetching)
 - TanStack Table (data grids)
 - Tailwind CSS 4
-- Shadcn/ui components
+- coss/ui components (Base UI), via `@calibra-facil/ui`
 - Recharts (dashboards)
 
 ## Scripts

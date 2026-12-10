@@ -14,21 +14,27 @@ import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
 import { Textarea } from '@calibra-facil/ui/textarea'
 
 /**
- * Captures the motivo for changing an evaluation the customer has already been
- * quoted from. The reason is mandatory here because the API refuses a locked
- * revision without one — the dialog exists so the operator is asked before the
- * request, not after it comes back 409.
+ * Asks for the motivo before an evaluation is revised. With `reasonRequired`
+ * (a quote has already left the lab) the reason is mandatory, because the API
+ * refuses that revision without one — the operator is asked before the
+ * request, not after it comes back 409. Otherwise the reason is optional.
  */
 export function EvaluationRevisionDialog({
   open,
   onOpenChange,
   onConfirm,
   pending,
+  reasonRequired = true,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: (reason: string) => void
   pending?: boolean
+  /**
+   * False while no quote has left the lab: the revision is still recorded in the
+   * history, and the motivo is welcome but not demanded.
+   */
+  reasonRequired?: boolean
 }) {
   const [reason, setReason] = useState('')
   const trimmed = reason.trim()
@@ -46,14 +52,17 @@ export function EvaluationRevisionDialog({
         <DialogHeader>
           <DialogTitle>Revisar avaliação técnica</DialogTitle>
           <DialogDescription>
-            O orçamento enviado ao cliente se baseia nesta avaliação. A revisão
-            fica registrada no histórico da OS.
+            {reasonRequired
+              ? 'O orçamento enviado ao cliente se baseia nesta avaliação. A revisão fica registrada no histórico da OS.'
+              : 'A revisão fica registrada no histórico da OS. Se a ação recomendada mudar, a OS não muda de etapa sozinha.'}
           </DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="evaluation-revision-reason">
-              Motivo da revisão
+              {reasonRequired
+                ? 'Motivo da revisão'
+                : 'Motivo da revisão (opcional)'}
             </FieldLabel>
             <Textarea
               id="evaluation-revision-reason"
@@ -76,7 +85,7 @@ export function EvaluationRevisionDialog({
           <Button
             className="transition-transform active:scale-[0.96]"
             onClick={() => onConfirm(trimmed)}
-            disabled={pending || trimmed.length === 0}
+            disabled={pending || (reasonRequired && trimmed.length === 0)}
           >
             Salvar revisão
           </Button>

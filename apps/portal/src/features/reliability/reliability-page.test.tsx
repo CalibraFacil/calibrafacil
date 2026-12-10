@@ -184,10 +184,11 @@ describe("ReliabilityPage", () => {
         /Nenhuma calibração com parecer “como recebido” no período/,
       ),
     ).toBeTruthy();
-    // Worst-offenders empty state.
+    // Worst-offenders empty state: no verdicts is not "no failures".
     expect(
-      screen.getByText("Nenhuma reprovação “como recebido” no período."),
+      screen.getByText(/Sem dados com parecer “como recebido” no período/),
     ).toBeTruthy();
+    expect(screen.queryByText(/Nenhuma reprovação/)).toBeNull();
     // Null rates render as "—" tiles instead of a misleading 0%.
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
     // Coverage line still present.
@@ -195,6 +196,63 @@ describe("ReliabilityPage", () => {
       screen.getByText(
         /0 de 0 calibrações sem parecer “como recebido” no período\./,
       ),
+    ).toBeTruthy();
+  });
+
+  it("never reads a 0% rate or 'Nenhuma reprovação' when no cycle has a verdict, even if the API says 0", async () => {
+    stubFetch(
+      analyticsPayload({
+        totals: rateFields({
+          jobs: 4,
+          known: 0,
+          conforming: 0,
+          nonConforming: 0,
+          unknown: 4,
+          ootRatePct: 0,
+          coveragePct: 0,
+        }),
+        byAssetType: [
+          {
+            assetTypeId: 1,
+            assetTypeName: "Manômetro",
+            ...rateFields({
+              jobs: 4,
+              known: 0,
+              conforming: 0,
+              nonConforming: 0,
+              unknown: 4,
+              ootRatePct: 0,
+              coveragePct: 0,
+            }),
+          },
+        ],
+        worstOffenders: [],
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText("sem dados com parecer “como recebido”"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Nenhuma reprovação/)).toBeNull();
+    // The type row shows no rate and no failure count either.
+    const row = screen.getByText("Manômetro").closest("tr");
+    expect(row?.textContent).not.toMatch(/0%|0,0/);
+  });
+
+  it("still says 'Nenhuma reprovação' when there are verdicts and none failed", async () => {
+    stubFetch(
+      analyticsPayload({
+        totals: rateFields({ known: 9, nonConforming: 0, ootRatePct: 0 }),
+        worstOffenders: [],
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText("Nenhuma reprovação “como recebido” no período."),
     ).toBeTruthy();
   });
 });

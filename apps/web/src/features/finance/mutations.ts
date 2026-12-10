@@ -16,11 +16,12 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { calibraApi } from '@/utils/api'
 import type { FinancialPaymentMethod } from '@calibra-facil/shared'
 import { financeKeys } from '@/features/finance/keys'
+import { runBulk } from '@/features/finance/bulk-outcome'
 import type { FinanceReceiptsData } from '@/features/finance/types'
 
 export type ReceiveInstallmentInput = {
@@ -62,6 +63,17 @@ function reconcile(
     queryClient.invalidateQueries({ queryKey, refetchType: 'active' })
   }
 }
+
+/**
+ * Issuing a document generates its installments: the receivables list, the
+ * overview totals and the cash forecast change with it.
+ */
+const ISSUE_SETTLED_KEYS = [
+  financeKeys.documents,
+  financeKeys.receipts,
+  financeKeys.cashForecast,
+  financeKeys.overview,
+] as const
 
 /** Register a full receipt (baixa) against an installment — optimistic. */
 export function useReceiveInstallmentMutation() {
@@ -111,14 +123,14 @@ export function useReceiveInstallmentMutation() {
   })
 }
 
-/** Issue a draft billing document. Reused for single + bulk via mutateAsync. */
+/** Issue one draft billing document (the bulk path is `useBulkIssueDocumentsMutation`). */
 export function useIssueDocumentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (documentId: number | string) =>
       calibraApi.finance.issueDocument({ params: { id: documentId } }),
     onSuccess: () => {
-      reconcile(queryClient, [financeKeys.documents, financeKeys.overview])
+      reconcile(queryClient, ISSUE_SETTLED_KEYS)
     },
     onError: (error) => {
       toast.error(
@@ -183,6 +195,42 @@ export function useVoidDocumentMutation() {
   })
 }
 
+/**
+ * Issue many drafts. Each request goes straight to the API (no per-item toast
+ * from the single-document hook) and the caches reconcile once at the end; the
+ * caller raises the one outcome toast.
+ */
+export function useBulkIssueDocumentsMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: ReadonlyArray<number>) =>
+      runBulk(ids, (id) =>
+        calibraApi.finance.issueDocument({ params: { id } }),
+      ),
+    onSettled: () => {
+      reconcile(queryClient, ISSUE_SETTLED_KEYS)
+    },
+  })
+}
+
+/** Send many documents to the ERP: silent per item, one reconcile, small concurrency. */
+export function useBulkExportErpDocumentsMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: ReadonlyArray<number>) =>
+      runBulk(ids, (id) =>
+        calibraApi.finance.exportErpDocument({ params: { id } }),
+      ),
+    onSettled: () => {
+      reconcile(queryClient, [
+        financeKeys.documents,
+        financeKeys.erp,
+        financeKeys.overview,
+      ])
+    },
+  })
+}
+
 /** Export an issued billing document to the financial provider (ERP). */
 export function useExportErpDocumentMutation() {
   const queryClient = useQueryClient()
@@ -233,6 +281,151 @@ export function useCancelContractMutation() {
     onError: (error) => {
       toast.error(
         error instanceof Error ? error.message : 'Falha ao cancelar contrato',
+      )
+    },
+  })
+}
+
+type SendSummary = {
+  total: number
+  ok: number
+  failed: number
+  firstError: string | null
+}
+
+export type SendOutcome = SendSummary & {
+  /** The service orders that were not sent, in the order they were given. */
+  failedIds: number[]
+}
+
+/**
+ * The send endpoint answers 200 with one `{ ok, error }` result per order: a
+ * failed order is not an HTTP error, so the outcome is read from the results.
+ */
+export function summarizeSendResults(
+  results: ReadonlyArray<unknown>,
+): SendSummary {
+  let ok = 0
+  let firstError: string | null = null
+  for (const result of results) {
+    const succeeded =
+      typeof result === 'object' &&
+      result !== null &&
+      'ok' in result &&
+      result.ok === true
+    if (succeeded) {
+      ok += 1
+      continue
+    }
+    if (
+      firstError === null &&
+      typeof result === 'object' &&
+      result !== null &&
+      'error' in result &&
+      typeof result.error === 'string'
+    ) {
+      firstError = result.error
+    }
+  }
+  return {
+    total: results.length,
+    ok,
+    failed: results.length - ok,
+    firstError,
+  }
+}
+
+/** The send endpoint accepts at most 50 orders per request (`SendBillingReadinessSchema`). */
+export const BILLING_SEND_BATCH_SIZE = 50
+
+/**
+ * Sends the orders in batches of 50 and merges the per-order results. A batch
+ * whose request fails outright counts its orders as failed (with the error
+ * text) instead of discarding the batches already sent.
+ */
+export async function sendInBatches(
+  serviceOrderIds: ReadonlyArray<number>,
+  send: (batch: number[]) => Promise<{ data: ReadonlyArray<unknown> }>,
+): Promise<SendOutcome> {
+  const results: unknown[] = []
+  const sentIds = new Set<number>()
+  for (
+    let start = 0;
+    start < serviceOrderIds.length;
+    start += BILLING_SEND_BATCH_SIZE
+  ) {
+    const batch = serviceOrderIds.slice(start, start + BILLING_SEND_BATCH_SIZE)
+    try {
+      // Batches go one after the other: a refusal then loses nothing already sent.
+      // oxlint-disable-next-line no-await-in-loop
+      const response = await send(batch)
+      results.push(...response.data)
+      response.data.forEach((result, index) => {
+        if (summarizeSendResults([result]).ok === 0) return
+        const id =
+          typeof result === 'object' &&
+          result !== null &&
+          'serviceOrderId' in result &&
+          typeof result.serviceOrderId === 'number'
+            ? result.serviceOrderId
+            : batch[index]
+        if (id !== undefined) sentIds.add(id)
+      })
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Falha ao enviar para o financeiro'
+      results.push(...batch.map(() => ({ ok: false, error: message })))
+    }
+  }
+  return {
+    ...summarizeSendResults(results),
+    failedIds: serviceOrderIds.filter((id) => !sentIds.has(id)),
+  }
+}
+
+function ordersLabel(count: number) {
+  return `${count} ${count === 1 ? 'ordem' : 'ordens'}`
+}
+
+/** Send completed service orders to the financial provider (toasts by outcome). */
+export function useSendBillingReadinessMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (serviceOrderIds: number[]) => ({
+      outcome: await sendInBatches(serviceOrderIds, (batch) =>
+        calibraApi.finance.sendBillingReadiness({
+          body: { serviceOrderIds: batch },
+        }),
+      ),
+    }),
+    onSuccess: ({ outcome }) => {
+      if (outcome.failed === 0) {
+        toast.success(
+          `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'} ao financeiro`,
+        )
+      } else if (outcome.ok === 0) {
+        toast.error(
+          `Nenhuma ordem foi enviada${outcome.firstError ? `: ${outcome.firstError}` : '.'}`,
+        )
+      } else {
+        toast.warning(
+          `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'}; ${outcome.failed} ${outcome.failed === 1 ? 'falhou e segue selecionada' : 'falharam e seguem selecionadas'}${outcome.firstError ? `: ${outcome.firstError}` : '.'}`,
+        )
+      }
+      reconcile(queryClient, [
+        financeKeys.billingReadiness,
+        financeKeys.documents,
+        financeKeys.erp,
+        financeKeys.overview,
+      ])
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Falha ao enviar para o financeiro',
       )
     },
   })

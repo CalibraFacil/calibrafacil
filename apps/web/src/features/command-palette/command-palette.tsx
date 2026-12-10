@@ -14,6 +14,7 @@ import {
   CommandSeparator,
 } from '@calibra-facil/ui/command'
 import { Button } from '@calibra-facil/ui/button'
+import { Kbd, KbdGroup } from '@calibra-facil/ui/kbd'
 import { OrganizationGroup } from './groups/organization-group'
 
 export function CommandPalette() {
@@ -42,17 +43,17 @@ export function CommandPalette() {
   const getPlaceholder = () => {
     switch (activePage) {
       case 'search-assets':
-        return 'Buscar ativo por ID ou número de série...'
+        return 'Buscar ativo por ID ou número de série…'
       case 'organizations':
-        return 'Buscar organização...'
+        return 'Buscar laboratório…'
       case 'search-clients':
-        return 'Buscar cliente por nome ou CNPJ...'
+        return 'Buscar cliente por nome ou CNPJ…'
       case 'search-standards':
-        return 'Buscar padrão por identificação...'
+        return 'Buscar padrão por identificação…'
       case 'search-jobs':
-        return 'Buscar calibração...'
+        return 'Buscar calibração…'
       default:
-        return 'Digite um comando ou busque...'
+        return 'Busque ou digite um comando…'
     }
   }
 
@@ -61,7 +62,7 @@ export function CommandPalette() {
       <CommandDialog
         open={open}
         onOpenChange={handleOpenChange}
-        title="Paleta de Comandos"
+        title="Paleta de comandos"
         description="Busque registros, navegue entre páginas e selecione ações."
       >
         <Command
@@ -113,9 +114,30 @@ export function CommandPalette() {
                 Voltar
               </Button>
             ) : (
-              <span>Selecione uma ação para continuar</span>
+              <span className="flex items-center gap-3 max-sm:hidden">
+                <span className="inline-flex items-center gap-1.5">
+                  <KbdGroup>
+                    <Kbd>↑</Kbd>
+                    <Kbd>↓</Kbd>
+                  </KbdGroup>
+                  navegar
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Kbd>↵</Kbd>
+                  abrir
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Kbd>esc</Kbd>
+                  fechar
+                </span>
+              </span>
             )}
-            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ms-auto sm:hidden"
+              onClick={() => setOpen(false)}
+            >
               Fechar
             </Button>
           </CommandFooter>

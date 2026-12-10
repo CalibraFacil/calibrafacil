@@ -1,13 +1,14 @@
 import { parseAsString, useQueryState } from 'nuqs'
 
-import { Tabs, TabsList, TabsTrigger } from '@calibra-facil/ui/tabs'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, PageTabs } from '@calibra-facil/ui/page-header'
 import { CertificateReleasePolicyPage } from '@/features/settings/certificate-release-page'
 import { AutomaticSendSettingsPage } from '@/features/settings/automatic-send-page'
 
 const VIEWS = [
   {
     key: 'liberacao',
-    label: 'Liberação de certificados',
+    label: 'Liberação ao cliente',
     Component: CertificateReleasePolicyPage,
   },
   {
@@ -17,15 +18,14 @@ const VIEWS = [
   },
 ] as const
 
+const PANEL_ID = 'automation-hub-panel'
+const tabId = (key: string) => `automation-hub-tab-${key}`
+
 /**
- * Automação hub — gives the certificate-release policies and automatic-send
- * rules a first-class home inside Finance. Both surfaces already existed under
- * Settings; this makes the automation that drives billing discoverable from the
- * module that owns it, without duplicating their logic.
- *
- * The hub deliberately does NOT wrap the active page in stagger motion: each
- * hosted page has its own StaggerGroup, and nesting motion variants left the
- * inner content stuck at opacity 0 until a tab toggle re-triggered it.
+ * Automação hub: the certificate-release policies and the automatic-send rules
+ * that drive billing, under the Financeiro module that owns them. Both pages
+ * also exist under Configurações; this hosts them without duplicating their
+ * logic.
  */
 export function FinanceAutomationHubPage() {
   const [view, setView] = useQueryState(
@@ -36,22 +36,35 @@ export function FinanceAutomationHubPage() {
   const ActiveComponent = active.Component
 
   return (
-    <div className="space-y-6">
-      <Tabs
-        value={active.key}
-        onValueChange={(value) => {
-          if (typeof value === 'string') void setView(value)
-        }}
+    <PageContainer>
+      <PageHeader
+        title="Automação financeira"
+        description="Regras que decidem quando o cliente passa a ver o certificado e quando uma ordem pronta para faturar segue ao financeiro."
+        tabs={
+          <PageTabs
+            value={active.key}
+            onValueChange={(value) => void setView(value)}
+            aria-label="Automações financeiras"
+            items={VIEWS.map((entry) => ({
+              value: entry.key,
+              label: entry.label,
+              id: tabId(entry.key),
+              controls: PANEL_ID,
+            }))}
+          />
+        }
+      />
+      {/* The policy pages lay their sections out against their own container
+          (a column here is as wide as the page body, not the viewport). */}
+      <div
+        id={PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={tabId(active.key)}
+        tabIndex={-1}
+        className="@container min-w-0"
       >
-        <TabsList>
-          {VIEWS.map((entry) => (
-            <TabsTrigger key={entry.key} value={entry.key}>
-              {entry.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-      <ActiveComponent />
-    </div>
+        <ActiveComponent embedded />
+      </div>
+    </PageContainer>
   )
 }

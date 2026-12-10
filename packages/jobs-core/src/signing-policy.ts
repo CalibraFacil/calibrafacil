@@ -21,6 +21,8 @@
  *   with the visible UNSIGNED verdict; true fails with a named reason.
  */
 
+import { signingOutcome } from "@calibra-facil/shared/signing-outcome";
+
 export type SigningPolicyDecision =
   | { action: "SIGN" }
   | {
@@ -57,12 +59,22 @@ export function resolveSigningPolicy(input: {
     input;
   const unsignedByPolicy = input.unsignedIssuanceReason?.trim() || null;
 
-  if (hasCertificate && hasMasterKey) return { action: "SIGN" };
+  // The outcome itself is `signingOutcome` (shared with the settings page that
+  // describes it); this function adds the wording and the platform-key case.
+  const outcome = signingOutcome({
+    requireSignature,
+    unsignedOn: unsignedByPolicy !== null,
+    hadCertificate,
+    // A certificate cannot sign without the platform key.
+    hasUsableCertificate: hasCertificate && hasMasterKey,
+  });
+
+  if (outcome === "signed") return { action: "SIGN" };
 
   // A unit that signed before never falls back to unsigned: the platform key
   // missing or the certificate lapsed is a failure to fix, not a configuration
   // to run without. Only the unit's own explicit, audited choice lifts it.
-  if (hadCertificate && !unsignedByPolicy) {
+  if (outcome === "blocked_lapsed") {
     return {
       action: "FAIL",
       code: "SIGNING_CERTIFICATE_LAPSED",
@@ -72,33 +84,30 @@ export function resolveSigningPolicy(input: {
     };
   }
 
-  if (!hasMasterKey) {
-    return requireSignature
-      ? {
-          action: "FAIL",
-          reason:
-            "Assinatura obrigatória para esta unidade: chave de assinatura da plataforma não configurada.",
-        }
-      : {
-          action: "EMIT_UNSIGNED",
-          warning: "SIGNING_MASTER_KEY not set — emitting unsigned",
-          unsignedByPolicy,
-        };
+  if (outcome === "blocked_required") {
+    return {
+      action: "FAIL",
+      reason: !hasMasterKey
+        ? "Assinatura obrigatória para esta unidade: chave de assinatura da plataforma não configurada."
+        : "Assinatura obrigatória para esta unidade: nenhum certificado de assinatura ativo configurado.",
+    };
   }
 
-  return requireSignature
-    ? {
-        action: "FAIL",
-        reason:
-          "Assinatura obrigatória para esta unidade: nenhum certificado de assinatura ativo configurado.",
-      }
-    : {
-        action: "EMIT_UNSIGNED",
-        warning: unsignedByPolicy
-          ? "Unit issues unsigned by policy — emitting unsigned"
-          : "No signing certificate configured — emitting unsigned",
-        unsignedByPolicy,
-      };
+  if (!hasMasterKey) {
+    return {
+      action: "EMIT_UNSIGNED",
+      warning: "SIGNING_MASTER_KEY not set — emitting unsigned",
+      unsignedByPolicy,
+    };
+  }
+
+  return {
+    action: "EMIT_UNSIGNED",
+    warning: unsignedByPolicy
+      ? "Unit issues unsigned by policy — emitting unsigned"
+      : "No signing certificate configured — emitting unsigned",
+    unsignedByPolicy,
+  };
 }
 
 /**

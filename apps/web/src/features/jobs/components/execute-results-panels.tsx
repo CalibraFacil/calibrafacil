@@ -1,22 +1,14 @@
+import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowDown01Icon,
   CheckmarkCircle02Icon,
   Alert02Icon,
+  Clock01Icon,
 } from '@hugeicons/core-free-icons'
 import { Badge } from '@calibra-facil/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@calibra-facil/ui/collapsible'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
+import { ExecuteSection } from './execute-section'
 import type {
   MethodFormula,
   ValidationResult,
@@ -25,6 +17,7 @@ import {
   buildExecutionFormulaContext,
   getDisplayedFormulaResults,
   getOfficialCompiledExecution,
+  isAwaitingInputResult,
   previewFormulaErrorMessage,
   type ExecutionResultsSource,
 } from '@/features/jobs/execution'
@@ -54,53 +47,35 @@ export function ExecuteOfficialExecutionCard({
   >
   officialDiagnosticCount: number
 }) {
+  const [open, setOpen] = useState(false)
   return (
-    <Card className="rounded-2xl border-0 py-0 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.05),0_16px_40px_rgba(15,23,42,0.05)] ring-1 ring-foreground/10">
-      <Collapsible>
-        <CollapsibleTrigger className="group w-full text-left outline-none">
-          <CardHeader className="min-h-14 cursor-pointer rounded-t-2xl px-5 py-4 transition-[background-color] group-hover:bg-muted/40">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
-                <CardTitle className="text-balance text-base">
-                  Rastreabilidade do cálculo
-                </CardTitle>
-                {officialDiagnosticCount > 0 ? (
-                  <Badge variant="outline">
-                    {officialDiagnosticCount} diagnóstico
-                    {officialDiagnosticCount === 1 ? '' : 's'}
-                  </Badge>
-                ) : null}
-              </div>
-              <HugeiconsIcon
-                icon={ArrowDown01Icon}
-                className="h-4 w-4 transition-transform duration-200 group-data-[panel-open]:rotate-180"
-              />
-            </div>
-            <CardDescription className="text-pretty">
-              Identificadores do método, das entradas e do resultado salvos,
-              usados na auditoria do cálculo.
-            </CardDescription>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="space-y-2 px-5 pb-5 pt-0 text-xs">
-            {FINGERPRINT_LABELS.map(([label, key]) => (
-              <div
-                key={key}
-                className="grid grid-cols-[110px_minmax(0,1fr)] gap-2 rounded-lg bg-muted/40 px-2 py-1.5"
-              >
-                <span className="font-medium text-muted-foreground">
-                  {label}
-                </span>
-                <span className="min-w-0 overflow-hidden font-mono [overflow-wrap:anywhere]">
-                  {officialExecution[key] || '-'}
-                </span>
-              </div>
-            ))}
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
+    <ExecuteSection
+      open={open}
+      onOpenChange={setOpen}
+      title="Rastreabilidade do cálculo"
+      status={
+        officialDiagnosticCount > 0 ? (
+          <Badge variant="outline">
+            {officialDiagnosticCount} diagnóstico
+            {officialDiagnosticCount === 1 ? '' : 's'}
+          </Badge>
+        ) : null
+      }
+      description="Impressões digitais do método, das entradas e do resultado salvos, para a auditoria do cálculo."
+      contentClassName="gap-2 text-xs"
+    >
+      {FINGERPRINT_LABELS.map(([label, key]) => (
+        <div
+          key={key}
+          className="grid grid-cols-[110px_minmax(0,1fr)] gap-2 rounded-md bg-muted/48 px-2 py-1.5"
+        >
+          <span className="font-medium text-muted-foreground">{label}</span>
+          <span className="min-w-0 overflow-hidden font-mono [overflow-wrap:anywhere]">
+            {officialExecution[key] || '-'}
+          </span>
+        </div>
+      ))}
+    </ExecuteSection>
   )
 }
 
@@ -178,73 +153,84 @@ export function ExecuteResultsCard({
   displayedFormulaResults: ReturnType<typeof getDisplayedFormulaResults>
   displayUnitFor: ReturnType<typeof useAssetUnitConversion>['displayUnitFor']
 }) {
+  const awaitingCount = activeCalculationFormulas.filter((formula) => {
+    const result = displayedFormulaResults[formula.outputKey]
+    return result ? isAwaitingInputResult(result) : false
+  }).length
   return (
-    <Card className="rounded-2xl border-0 py-0 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.05),0_16px_40px_rgba(15,23,42,0.05)] ring-1 ring-foreground/10">
-      <Collapsible open={open} onOpenChange={onOpenChange}>
-        <CollapsibleTrigger className="group w-full text-left outline-none">
-          <CardHeader className="min-h-14 cursor-pointer rounded-t-2xl px-5 py-4 transition-[background-color] group-hover:bg-muted/40">
-            <div className="flex items-center justify-between">
-              <div className="flex min-w-0 items-center gap-2">
-                <CardTitle className="text-balance text-base">
-                  Resultados ({activeCalculationFormulas.length})
-                </CardTitle>
-                <Badge
-                  variant={
-                    resultsSource === 'official' ? 'secondary' : 'outline'
-                  }
-                >
-                  {RESULTS_SOURCE_LABEL[resultsSource]}
-                </Badge>
+    <ExecuteSection
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Resultados"
+      status={
+        <>
+          <span className="text-muted-foreground text-sm tabular-nums">
+            {activeCalculationFormulas.length}
+          </span>
+          <Badge
+            variant={resultsSource === 'official' ? 'secondary' : 'outline'}
+          >
+            {RESULTS_SOURCE_LABEL[resultsSource]}
+          </Badge>
+        </>
+      }
+      description={
+        awaitingCount > 0
+          ? `${awaitingCount} aguardando leituras; os valores aparecem conforme você preenche.`
+          : 'Calculados a partir das leituras e dos padrões selecionados.'
+      }
+      contentClassName="max-h-[560px] gap-2 overflow-auto"
+    >
+      {activeCalculationFormulas.map((formula) => {
+        const result = displayedFormulaResults[formula.outputKey]
+        const awaiting = result ? isAwaitingInputResult(result) : false
+        const failed = Boolean(result?.error) && !awaiting
+        return (
+          <div
+            key={formula.outputKey}
+            className={cn(
+              'rounded-lg border px-3 py-2.5',
+              failed ? STATUS_TONE.critical.alert : 'bg-muted/32',
+            )}
+          >
+            <div className="grid min-w-0 gap-1.5">
+              <div className="flex min-w-0 items-start justify-between gap-3">
+                <span className="min-w-0 text-pretty text-sm font-medium leading-snug">
+                  {formula.label || formula.outputKey}
+                </span>
+                {failed ? <Badge variant="error">Erro</Badge> : null}
               </div>
-              <HugeiconsIcon
-                icon={ArrowDown01Icon}
-                className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-              />
-            </div>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="max-h-[560px] space-y-2 overflow-auto px-5 pb-5 pt-0">
-            {activeCalculationFormulas.map((formula) => {
-              const result = displayedFormulaResults[formula.outputKey]
-              return (
-                <div
-                  key={formula.outputKey}
-                  className={`rounded-xl px-3 py-2.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] transition-[background-color,box-shadow] ${
-                    result?.error
-                      ? 'bg-red-50 text-red-900 dark:bg-red-950/30 dark:text-red-200'
-                      : 'bg-muted/40 hover:bg-background hover:shadow-[inset_0_0_0_1px_rgba(0,0,0,0.07),0_8px_24px_rgba(15,23,42,0.05)]'
-                  }`}
+              {awaiting ? (
+                <p className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
+                  <HugeiconsIcon
+                    icon={Clock01Icon}
+                    aria-hidden
+                    className="size-3.5"
+                  />
+                  Aguardando leituras
+                </p>
+              ) : result?.error ? (
+                <p
+                  className={cn(
+                    'text-pretty text-xs',
+                    STATUS_TONE.critical.text,
+                  )}
                 >
-                  <div className="grid min-w-0 gap-1.5">
-                    <div className="flex min-w-0 items-start justify-between gap-3">
-                      <span className="min-w-0 text-pretty text-sm font-medium leading-snug">
-                        {formula.label || formula.outputKey}
-                      </span>
-                      {result?.error && (
-                        <Badge variant="destructive">Erro</Badge>
-                      )}
-                    </div>
-                    {result?.error ? (
-                      <p className="text-pretty text-xs text-red-600 dark:text-red-300">
-                        {previewFormulaErrorMessage(result)}
-                      </p>
-                    ) : result?.value !== undefined ? (
-                      <FormulaResultValue
-                        displayValue={String(result.displayValue)}
-                        unit={displayUnitFor(formula.unit)}
-                      />
-                    ) : (
-                      <span className="text-sm text-muted-foreground">-</span>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
+                  {previewFormulaErrorMessage(result)}
+                </p>
+              ) : result?.value !== undefined ? (
+                <FormulaResultValue
+                  displayValue={String(result.displayValue)}
+                  unit={displayUnitFor(formula.unit)}
+                />
+              ) : (
+                <span className="text-sm text-muted-foreground">-</span>
+              )}
+            </div>
+          </div>
+        )
+      })}
+    </ExecuteSection>
   )
 }
 
@@ -258,58 +244,62 @@ export function ExecuteValidationsCard({
   validationResults: ValidationResult[]
 }) {
   return (
-    <Card className="rounded-2xl border-0 py-0 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.05),0_16px_40px_rgba(15,23,42,0.05)] ring-1 ring-foreground/10">
-      <Collapsible open={open} onOpenChange={onOpenChange}>
-        <CollapsibleTrigger className="group w-full text-left outline-none">
-          <CardHeader className="min-h-14 cursor-pointer rounded-t-2xl px-5 py-4 transition-[background-color] group-hover:bg-muted/40">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-balance text-base">
-                Critérios de Aceitação ({validationResults.length})
-              </CardTitle>
+    <ExecuteSection
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Critérios de aceitação"
+      status={
+        <span className="text-muted-foreground text-sm tabular-nums">
+          {validationResults.length}
+        </span>
+      }
+      description={
+        validationResults.length === 0
+          ? 'O método não define critérios de aceitação.'
+          : undefined
+      }
+      contentClassName="gap-2"
+    >
+      {validationResults.map((result, idx) => (
+        <div
+          key={idx}
+          className={cn(
+            'rounded-lg border px-3 py-2.5',
+            STATUS_TONE[
+              result.error
+                ? 'warning'
+                : result.passed
+                  ? 'ok'
+                  : result.severity === 'error'
+                    ? 'critical'
+                    : 'warning'
+            ].alert,
+          )}
+        >
+          <div className="flex items-center gap-2">
+            {result.error ? (
+              <Badge variant="outline">Erro</Badge>
+            ) : result.passed ? (
               <HugeiconsIcon
-                icon={ArrowDown01Icon}
-                className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                icon={CheckmarkCircle02Icon}
+                className={cn('size-4 shrink-0', STATUS_TONE.ok.icon)}
               />
-            </div>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="space-y-2 px-5 pb-5 pt-0">
-            {validationResults.map((result, idx) => (
-              <div
-                key={idx}
-                className={`rounded-xl px-3 py-2.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] ${
-                  result.error
-                    ? 'bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
-                    : result.passed
-                      ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
-                      : result.severity === 'error'
-                        ? 'bg-red-50 text-red-900 dark:bg-red-950/30 dark:text-red-200'
-                        : 'bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {result.error ? (
-                    <Badge variant="outline">Erro</Badge>
-                  ) : result.passed ? (
-                    <HugeiconsIcon
-                      icon={CheckmarkCircle02Icon}
-                      className="h-4 w-4 text-green-600"
-                    />
-                  ) : (
-                    <HugeiconsIcon
-                      icon={Alert02Icon}
-                      className={`h-4 w-4 ${result.severity === 'error' ? 'text-red-600' : 'text-amber-600'}`}
-                    />
-                  )}
-                  <span className="text-pretty text-sm">{result.message}</span>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
+            ) : (
+              <HugeiconsIcon
+                icon={Alert02Icon}
+                className={cn(
+                  'size-4 shrink-0',
+                  STATUS_TONE[
+                    result.severity === 'error' ? 'critical' : 'warning'
+                  ].icon,
+                )}
+              />
+            )}
+            <span className="text-pretty text-sm">{result.message}</span>
+          </div>
+        </div>
+      ))}
+    </ExecuteSection>
   )
 }
 
@@ -323,66 +313,48 @@ export function ExecuteCalculationContextCard({
   context: ReturnType<typeof buildExecutionFormulaContext>
 }) {
   return (
-    <Card className="rounded-2xl border-0 py-0 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.05),0_16px_40px_rgba(15,23,42,0.05)] ring-1 ring-foreground/10">
-      <Collapsible open={open} onOpenChange={onOpenChange}>
-        <CollapsibleTrigger className="group w-full text-left outline-none">
-          <CardHeader className="min-h-14 cursor-pointer rounded-t-2xl px-5 py-4 transition-[background-color] group-hover:bg-muted/40">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
-                <CardTitle className="text-balance text-base">
-                  Contexto de cálculo
-                </CardTitle>
-                <Badge variant="outline" className="tabular-nums">
-                  {Object.keys(context).length} variáve
-                  {Object.keys(context).length === 1 ? 'l' : 'is'}
-                </Badge>
+    <ExecuteSection
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Contexto de cálculo"
+      status={
+        <span className="text-muted-foreground text-sm tabular-nums">
+          {Object.keys(context).length}{' '}
+          {Object.keys(context).length === 1 ? 'variável' : 'variáveis'}
+        </span>
+      }
+      description="Variáveis e valores que entram nos cálculos do método."
+    >
+      {Object.keys(context).length > 0 ? (
+        <div className="max-h-72 overflow-auto rounded-lg border">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 border-b bg-muted/40 px-3 py-2 font-medium text-muted-foreground text-xs">
+            <span>Variável</span>
+            <span>Valor</span>
+          </div>
+          <div className="divide-y">
+            {Object.entries(context).map(([key, value]) => (
+              <div
+                key={key}
+                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 px-3 py-2 text-xs"
+              >
+                <span
+                  className="truncate font-mono text-muted-foreground"
+                  title={key}
+                >
+                  {key}
+                </span>
+                <span className="min-w-0 font-mono tabular-nums [overflow-wrap:anywhere]">
+                  {formatContextValue(value)}
+                </span>
               </div>
-              <HugeiconsIcon
-                icon={ArrowDown01Icon}
-                className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-              />
-            </div>
-            <CardDescription className="text-pretty">
-              Variáveis e valores usados nos cálculos do método — a base de
-              rastreabilidade do resultado.
-            </CardDescription>
-          </CardHeader>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="px-5 pb-5 pt-0">
-            {Object.keys(context).length > 0 ? (
-              <div className="max-h-72 overflow-auto rounded-xl ring-1 ring-foreground/10">
-                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 border-b bg-muted/40 px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                  <span>Variável</span>
-                  <span>Valor</span>
-                </div>
-                <div className="divide-y divide-foreground/10">
-                  {Object.entries(context).map(([key, value]) => (
-                    <div
-                      key={key}
-                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 px-3 py-2 text-xs"
-                    >
-                      <span
-                        className="truncate font-mono text-muted-foreground"
-                        title={key}
-                      >
-                        {key}
-                      </span>
-                      <span className="min-w-0 font-mono tabular-nums [overflow-wrap:anywhere]">
-                        {formatContextValue(value)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nenhuma variável de contexto disponível ainda.
-              </p>
-            )}
-          </CardContent>
-        </CollapsibleContent>
-      </Collapsible>
-    </Card>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Nenhuma variável de contexto disponível ainda.
+        </p>
+      )}
+    </ExecuteSection>
   )
 }

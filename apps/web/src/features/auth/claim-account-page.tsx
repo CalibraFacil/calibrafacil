@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
-import { BrandLockup } from '@/components/brand'
+import { AuthShell } from '@/components/auth-shell'
 import {
   AuthStatusMessage,
   type AuthStatus,
@@ -481,13 +481,8 @@ function ClaimUnavailable({
 
 function ClaimShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/30 p-6">
-      <div className="w-full max-w-md space-y-6">
-        <Link to="/" className="inline-flex items-center gap-2 font-medium">
-          <BrandLockup markClassName="size-7" />
-        </Link>
-        {children}
-      </div>
-    </div>
+    <AuthShell>
+      <div className="w-full max-w-md">{children}</div>
+    </AuthShell>
   )
 }

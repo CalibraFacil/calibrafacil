@@ -1,12 +1,16 @@
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { AlertCircleIcon, RefreshIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FloppyDiskIcon, RefreshIcon } from '@hugeicons/core-free-icons'
 
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { Spinner } from '@calibra-facil/ui/spinner'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormSection } from '@calibra-facil/ui/form-section'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   Dialog,
   DialogContent,
@@ -23,11 +27,6 @@ import { calibraApi } from '@/utils/api'
 import { StandardFormSections } from '@/features/standards/components/standard-form-sections'
 import { StandardCertificateDocumentPanel } from '@/features/standards/components/standard-certificate-document-panel'
 import {
-  ACTION_BUTTON_CLASS,
-  Panel,
-  PanelHeader,
-} from '@calibra-facil/ui/instrument-panel'
-import {
   createStandardFormData,
   createStandardRenewFormData,
   parseStandardEditForm,
@@ -43,38 +42,72 @@ import type {
   RenewCertificateInput,
   UpdateReferenceStandardInput,
 } from '@calibra-facil/schemas'
-import { cn } from '@calibra-facil/ui/utils'
 import { standardKeys } from '@/features/standards/keys'
 
-export function EditStandardPage({ id }: { id: string }) {
+export function EditStandardPage({
+  id,
+  startRenewing = false,
+}: {
+  id: string
+  /** Opens the renewal dialog on arrival (the "Renovar certificado" links). */
+  startRenewing?: boolean
+}) {
   const { data: standard, isLoading } = useStandardDetailData(id)
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <PageContainer aria-busy="true">
         <div className="space-y-2">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-7 w-52" />
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-8 w-52" />
         </div>
-        <Skeleton className="h-80 w-full rounded-2xl" />
-      </div>
+        <Skeleton className="h-96 w-full rounded-2xl" />
+      </PageContainer>
     )
   }
 
   if (!standard) {
     return (
-      <Panel className="p-8 text-center">
-        <p className="text-sm text-destructive">
-          Erro ao carregar padrão. Tente novamente.
-        </p>
-      </Panel>
+      <PageContainer>
+        <Alert variant="error">
+          <HugeiconsIcon icon={AlertCircleIcon} />
+          <AlertTitle>Não foi possível carregar o padrão</AlertTitle>
+          <AlertDescription>
+            <p>Ele pode ter sido removido ou a conexão falhou.</p>
+            <div>
+              <Button
+                variant="outline"
+                size="sm"
+                render={<Link to="/dashboard/standards" />}
+              >
+                Voltar para os padrões
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      </PageContainer>
     )
   }
 
-  return <EditStandardForm key={standard.id} standard={standard} />
+  return (
+    <EditStandardForm
+      key={standard.id}
+      standard={standard}
+      routeId={id}
+      startRenewing={startRenewing}
+    />
+  )
 }
 
-function EditStandardForm({ standard }: { standard: StandardDetail }) {
+function EditStandardForm({
+  standard,
+  routeId,
+  startRenewing,
+}: {
+  standard: StandardDetail
+  routeId: string
+  startRenewing: boolean
+}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [formData, setFormData] = useState<StandardFormData>(
@@ -83,9 +116,13 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
   const [errors, setErrors] = useState<
     Partial<Record<StandardFormField, string>>
   >({})
-  const [showRenewDialog, setShowRenewDialog] = useState(false)
+  const [showRenewDialog, setShowRenewDialog] = useState(startRenewing)
   const [renewFormData, setRenewFormData] =
-    useState<StandardRenewFormData | null>(null)
+    useState<StandardRenewFormData | null>(() =>
+      startRenewing
+        ? createStandardRenewFormData(createStandardFormData(standard))
+        : null,
+    )
   const [renewErrors, setRenewErrors] = useState<
     Partial<Record<StandardRenewFormField, string>>
   >({})
@@ -99,7 +136,8 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
       toast.success('Padrão atualizado com sucesso.')
-      navigate({ to: '/dashboard/standards' })
+      // Back to the record the back link points at, not to the list.
+      navigate({ to: '/dashboard/standards/$id', params: { id: routeId } })
     },
     onError: (error) => {
       toast.error(error.message)
@@ -116,7 +154,7 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
       queryClient.invalidateQueries({ queryKey: standardKeys.all })
       toast.success('Certificado renovado com sucesso.')
       setShowRenewDialog(false)
-      navigate({ to: '/dashboard/standards' })
+      navigate({ to: '/dashboard/standards/$id', params: { id: routeId } })
     },
     onError: (error) => {
       toast.error(error.message)
@@ -140,6 +178,19 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
 
     setErrors({})
     updateMutation.mutate(parsed.data)
+  }
+
+  // Closing the dialog also drops `?renew`, so a refresh does not reopen it.
+  const closeRenewDialog = () => {
+    setShowRenewDialog(false)
+    if (startRenewing) {
+      void navigate({
+        to: '/dashboard/standards/$id/edit',
+        params: { id: routeId },
+        search: {},
+        replace: true,
+      })
+    }
   }
 
   const openRenewDialog = () => {
@@ -168,87 +219,59 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight">
-            Editar padrão
-          </h1>
-          <p className="mt-0.5 text-pretty text-sm text-muted-foreground">
-            {formData.name}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          onClick={openRenewDialog}
-          className={`${ACTION_BUTTON_CLASS} shrink-0`}
+    <PageContainer>
+      <PageHeader
+        back={{
+          // The link goes to the standard, so it carries the standard's name.
+          label: standard.name,
+          render: (
+            <Link to="/dashboard/standards/$id" params={{ id: routeId }} />
+          ),
+        }}
+        title="Editar padrão"
+        description={`Nº de série ${standard.serialNumber} · certificado ${standard.certificateNumber}`}
+        actions={[
+          {
+            label: 'Renovar certificado',
+            icon: RefreshIcon,
+            onClick: openRenewDialog,
+          },
+        ]}
+      />
+
+      <form onSubmit={handleSubmit} className="flex flex-col">
+        <FormSection
+          title="Certificado em arquivo"
+          description="O PDF do certificado de calibração fica guardado com o padrão."
+          disabled={isSaving}
         >
-          <HugeiconsIcon icon={RefreshIcon} className="mr-2 size-4" />
-          Renovar certificado
-        </Button>
-      </div>
+          <StandardCertificateDocumentPanel standard={standard} prominent />
+        </FormSection>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <Panel className="p-4 sm:p-5">
-          <PanelHeader title="Certificado atual" />
-          <div className="mt-4">
-            <StandardCertificateDocumentPanel standard={standard} />
-          </div>
-        </Panel>
+        <StandardFormSections
+          formData={formData}
+          errors={errors}
+          disabled={isSaving}
+          onChange={(nextData) => {
+            setFormData(nextData)
+            setErrors({})
+          }}
+        />
 
-        <Panel className="p-4 sm:p-5">
-          <StandardFormSections
-            formData={formData}
-            errors={errors}
-            disabled={isSaving}
-            onChange={(nextData) => {
-              setFormData(nextData)
-              setErrors({})
-            }}
-          />
-        </Panel>
-
-        <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-1">
-          <div className="flex flex-col gap-3 rounded-2xl bg-card/95 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_16px_40px_rgba(15,23,42,0.08)] ring-1 ring-foreground/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-            <p className="px-1 text-pretty text-xs text-muted-foreground">
-              As alterações são registradas no histórico do padrão.
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: '/dashboard/standards' })}
-                disabled={isSaving}
-                className={ACTION_BUTTON_CLASS}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSaving}
-                className={cn(ACTION_BUTTON_CLASS, 'min-w-40')}
-              >
-                {isSaving ? (
-                  <>
-                    <Spinner className="mr-2 size-4" />
-                    Salvando…
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon
-                      icon={FloppyDiskIcon}
-                      className="mr-2 size-4"
-                    />
-                    Salvar alterações
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <FormActions
+          onCancel={() => navigate({ to: '/dashboard/standards' })}
+          submitLabel="Salvar alterações"
+          pending={isSaving}
+          status="As alterações são registradas no histórico do padrão."
+        />
       </form>
 
-      <Dialog open={showRenewDialog} onOpenChange={setShowRenewDialog}>
+      <Dialog
+        open={showRenewDialog}
+        onOpenChange={(open) =>
+          open ? setShowRenewDialog(true) : closeRenewDialog()
+        }
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Renovar certificado</DialogTitle>
@@ -356,7 +379,7 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setShowRenewDialog(false)}
+                  onClick={closeRenewDialog}
                   disabled={renewMutation.isPending}
                 >
                   Cancelar
@@ -369,6 +392,6 @@ function EditStandardForm({ standard }: { standard: StandardDetail }) {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </PageContainer>
   )
 }

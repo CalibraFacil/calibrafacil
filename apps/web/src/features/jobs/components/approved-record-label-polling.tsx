@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
 export function LabelReadyNotifier({ onReady }: { onReady: () => void }) {

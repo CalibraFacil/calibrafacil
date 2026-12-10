@@ -38,6 +38,37 @@ export class PortalApiError extends Error {
   }
 }
 
+/**
+ * The record does not exist for this customer: a 404, or a 400 for an id the
+ * API cannot parse. Anything else (a 5xx, a network failure) is "could not
+ * load", which a page shows as an error with a retry, never as "não existe".
+ */
+export function isPortalNotFound(error: unknown): boolean {
+  return (
+    error instanceof PortalApiError &&
+    (error.status === 404 || error.status === 400)
+  );
+}
+
+/**
+ * `retry` for a detail query: a 4xx answer will not change on a retry, so it
+ * fails at once (the page shows "não encontrado" without a 7-second wait);
+ * other failures keep TanStack Query's default of three retries.
+ */
+export function retryUnlessClientError(
+  failureCount: number,
+  error: unknown,
+): boolean {
+  if (
+    error instanceof PortalApiError &&
+    error.status >= 400 &&
+    error.status < 500
+  ) {
+    return false;
+  }
+  return failureCount < 3;
+}
+
 type RequestOptions = {
   /** Request init; `credentials` is set by the helper. Defaults to a GET. */
   init?: Omit<RequestInit, "credentials">;

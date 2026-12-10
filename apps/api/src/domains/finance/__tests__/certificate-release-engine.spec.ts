@@ -1,9 +1,11 @@
 import { orgDb } from "../../../lib/org-db";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import type {
-  BillingDocumentStatus,
-  CertificateReleasePolicyMode,
-  ReceivableInstallmentStatus,
+import {
+  CERTIFICATE_RELEASE_POLICY_MODES,
+  MODE_HOLDS_FOR_PAYMENT,
+  type BillingDocumentStatus,
+  type CertificateReleasePolicyMode,
+  type ReceivableInstallmentStatus,
 } from "@calibra-facil/shared";
 
 const mocks = vi.hoisted(
@@ -61,6 +63,26 @@ beforeEach(() => {
 });
 
 describe("evaluateReleaseStatus", () => {
+  it("agrees with MODE_HOLDS_FOR_PAYMENT (the map the settings copy reads) for every mode", () => {
+    // A certificate with no billing document and nothing paid is the worst
+    // case: a mode "holds for payment" exactly when it can leave it held.
+    expect(Object.keys(MODE_HOLDS_FOR_PAYMENT).sort()).toEqual(
+      [...CERTIFICATE_RELEASE_POLICY_MODES].sort(),
+    );
+    for (const mode of CERTIFICATE_RELEASE_POLICY_MODES) {
+      const status = evaluateReleaseStatus({
+        mode,
+        paymentState: paymentState(),
+        hasExceptionRelease: false,
+      });
+      expect(
+        status === "HELD_FOR_BILLING" || status === "HELD_FOR_PAYMENT",
+        mode,
+      ).toBe(MODE_HOLDS_FOR_PAYMENT[mode]);
+      if (!MODE_HOLDS_FOR_PAYMENT[mode]) expect(status).toBe("RELEASED");
+    }
+  });
+
   it("returns RELEASED_BY_EXCEPTION when an exception release is active regardless of mode", () => {
     const modes: CertificateReleasePolicyMode[] = [
       "release_after_invoice",

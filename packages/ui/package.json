@@ -4,14 +4,18 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "description": "Shared shadcn/base-ui primitives, instrument-panel design system and status-tone vocabulary for the lab app and the client portal",
+  "description": "Shared coss/ui (Base UI) primitives, instrument-panel design system and status-tone vocabulary for the lab app and the client portal",
   "exports": {
     "./utils": "./src/lib/utils.ts",
     "./status-tone": "./src/lib/status-tone.ts",
     "./panel-styles": "./src/lib/panel-styles.ts",
     "./button-variants": "./src/lib/button-variants.ts",
+    "./toast-facade": "./src/lib/toast-facade.ts",
     "./use-mobile": "./src/hooks/use-mobile.ts",
     "./use-mount-effect": "./src/hooks/use-mount-effect.ts",
+    "./use-clamped-page": "./src/hooks/use-clamped-page.tsx",
+    "./use-debounced-search": "./src/hooks/use-debounced-search.ts",
+    "./metrology-icons": "./src/icons/metrology.ts",
     "./tokens.css": "./src/styles/tokens.css",
     "./*": "./src/components/*.tsx"
   },
@@ -35,7 +39,6 @@
     "motion": "^12.40.0",
     "react-day-picker": "^10.0.1",
     "recharts": "3.8.1",
-    "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {

@@ -5,6 +5,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import {
   isCalendarDatePast,
+  ISSUED_BILLING_DOCUMENT_STATUSES,
   labDaysUntil,
   LIVE_BILLING_DOCUMENT_STATUSES,
 } from "@calibra-facil/shared";
@@ -61,10 +62,15 @@ mount(
               sql<number>`count(*) filter (where ${billingDocument.status} = 'PAID')`.mapWith(
                 Number,
               ),
+            // The ERP page lists issued documents only (a draft defaults to
+            // NOT_EXPORTED and is not sendable), so the tile counts the same.
             pendingExports:
-              sql<number>`count(*) filter (where ${billingDocument.exportStatus} = 'NOT_EXPORTED')`.mapWith(
-                Number,
-              ),
+              sql<number>`count(*) filter (where ${billingDocument.exportStatus} = 'NOT_EXPORTED' and ${billingDocument.status} in (${sql.join(
+                ISSUED_BILLING_DOCUMENT_STATUSES.map(
+                  (status) => sql`${status}`,
+                ),
+                sql`, `,
+              )}))`.mapWith(Number),
           })
           .from(billingDocument)
           .where(

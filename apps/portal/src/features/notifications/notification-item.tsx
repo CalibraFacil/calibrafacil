@@ -47,7 +47,7 @@ export function NotificationItem({
       type="button"
       onClick={handleClick}
       className={cn(
-        "hover:bg-muted/60 flex w-full items-start gap-3 px-4 py-3 text-left transition-colors",
+        "flex w-full items-start gap-3 px-4 py-3 text-left outline-none transition-colors hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         isUnread && "bg-primary/4",
       )}
     >
@@ -57,7 +57,7 @@ export function NotificationItem({
           STATUS_TONE[meta.tone].surface,
         )}
       >
-        <HugeiconsIcon icon={meta.icon} className="size-4" strokeWidth={2} />
+        <HugeiconsIcon icon={meta.icon} aria-hidden className="size-4" />
       </span>
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className="flex items-center gap-2">
@@ -70,16 +70,15 @@ export function NotificationItem({
             {notification.title}
           </span>
           {isUnread ? (
-            <span
-              className="bg-primary size-1.5 shrink-0 rounded-full"
-              aria-label="Não lida"
-            />
+            <span className="bg-primary size-1.5 shrink-0 rounded-full">
+              <span className="sr-only">Não lida</span>
+            </span>
           ) : null}
         </span>
         <span className="text-muted-foreground line-clamp-2 block text-xs">
           {notification.message}
         </span>
-        <span className="text-muted-foreground/80 block pt-0.5 text-[11px]">
+        <span className="text-muted-foreground block pt-0.5 text-xs">
           {formatDistanceToNow(new Date(notification.createdAt), {
             addSuffix: true,
             locale: ptBR,

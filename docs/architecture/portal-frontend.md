@@ -28,8 +28,10 @@ apps/portal/src/
     v/               # Public certificate verification (/v/$token)
     service-order-access/  # Public service-order view (/service-order-access/$token)
   features/          # Extracted domain modules (page + queries + types + components + tests)
-  components/        # App components: status-pill, timeline, page-header…
-                     # (primitives and instrument-panel come from @calibra-facil/ui)
+  components/        # Portal-wide building blocks: portal-page, query-error-alert,
+                     # list-search-box, stacked-rows, record-icon-tile, status-pill,
+                     # certificate-lifecycle-pill, timeline, route-boundaries…
+                     # (primitives, page patterns and instrument-panel come from @calibra-facil/ui)
   lib/               # calibration-status, status-labels, format, platform, api-fetch (getApiBaseUrl), portal-api (portalApi)
   hooks/             # use-large-screen (use-mount-effect and use-mobile come from @calibra-facil/ui)
 ```
@@ -76,11 +78,45 @@ the sidebar, the palette, the header or `auth-redirect.ts`. The module is in the
 initial bundle graph (the sign-in redirect reads it), so it imports no component:
 icons are ids, mapped to glyphs by `components/portal-icons.ts`.
 
+## Page Anatomy and Shared Pieces
+
+The portal is built from the same coss/ui page patterns as the lab app (from
+`@calibra-facil/ui`, frozen in `packages/ui`), plus a few portal-local pieces
+for what the portal cannot import from `apps/web/src/shared`:
+
+| Piece                                                                  | Where                                             | Use                                                                                                                                                                                                                                                                                                        |
+| :--------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader` (+ `PageMetaItem`)                                        | `@calibra-facil/ui/page-header`                   | Every page's header: title, meta facts, back link, secondary `actions` (an overflow menu on phones) and one `primaryAction`. The portal's own `components/page-header.tsx` is gone.                                                                                                                        |
+| `PortalPage`                                                           | `components/portal-page.tsx`                      | The page column: `PageContainer` wearing `.portal-shell` (or `size="narrow"` → `.portal-shell-sm`). Every authenticated page root.                                                                                                                                                                         |
+| `StatStrip` / `SignalTile`                                             | `@calibra-facil/ui/stat-strip`                    | A KPI strip, only when the numbers inform a decision. Tiles that summarise a list link to it (`render={<Link …/>}`). Buckets in one strip must partition the total (the dashboard's fleet strip: overdue + due soon + in date + no date = total; "no laboratório" is a subset note).                       |
+| `ListFrame`, `ListToolbar`, `ListFilterTabs`, `ListPagination`         | `@calibra-facil/ui/list-frame`                    | List pages: toolbar, filter tabs with counts, table, footer.                                                                                                                                                                                                                                               |
+| `ListSearchBox`                                                        | `components/list-search-box.tsx`                  | A list's search: `useDebouncedSearch` inside its own component, so a keystroke re-renders the box only and the page renders on commit (URL `q`). Remount with a new `key` for "Limpar filtros".                                                                                                            |
+| `StackedRows` / `StackedRow`                                           | `components/stacked-rows.tsx`                     | The phone layout of a list. A list renders it **instead of** the `DataTable` below `md` (`useIsMobile`), never both.                                                                                                                                                                                       |
+| `QueryErrorAlert`                                                      | `components/query-error-alert.tsx`                | The error state of a page or list, with a retry. A detail page shows it for a failed load and keeps "não encontrado" for a real 404/400 (`isPortalNotFound`, `lib/api-fetch.ts`); detail queries use `retry: retryUnlessClientError` so a 404 does not wait out three retries.                             |
+| `DetailsSection` / `DetailsList` / `DetailsItem`                       | `@calibra-facil/ui/details-list`                  | The Detalhes rail of a two-column detail page.                                                                                                                                                                                                                                                             |
+| `EmptyState`                                                           | `@calibra-facil/ui/empty`                         | Empty lists and not-found pages (`titleAs="h2"` when it is the page's first heading after the header).                                                                                                                                                                                                     |
+| `RecordIconTile`, `CertificateLifecyclePill`, `StatusPill`, `Timeline` | `components/`                                     | Header media tile, the certificate lifecycle chip (Vigente / Substituído / Retirado), status chips by tone, the order timeline.                                                                                                                                                                            |
+| `PublicShell` / `PublicStatusCard`                                     | `features/branding/public-shell.tsx`              | Every page outside the app shell (magic link, invitation, access code, public quote, `/v/$token`): the lab lockup and one card or a document column.                                                                                                                                                       |
+| `QuoteRejectDialog`                                                    | `features/service-orders/quote-reject-dialog.tsx` | The quote refusal confirmation, shared by the signed-in order page and the public quote link: cannot be dismissed mid-request, keeps the typed reason on failure, keeps focus (read-only field, `focusableWhenDisabled` buttons), and words the loss by the order's stage (`midJob` from `isMidJobQuote`). |
+
+Lists follow the wave rules of the lab app: search through `ListSearchBox`
+(URL state set on commit; list and counts read the committed value),
+pagination through `useClampedPage` (`@calibra-facil/ui/use-clamped-page`:
+skeleton while `isLoading`, an empty state only when `isEmpty`), counts that
+never cost a request the list's own total already answers and that match the
+sidebar and dashboard definitions (`useOverview`).
+
+**Toasts** go through `toast` from `@calibra-facil/ui/toast-facade`, never the
+provider module: the facade queues calls until the provider registers, and
+`routes/__root.tsx` mounts `ToastProvider` with `React.lazy`, so Base UI Toast
+(~50 KiB) stays out of the initial graph. Toast by outcome: an error is
+`toast.error`, never a green success.
+
 ## Design System: instrument-panel
 
 The portal's design system is the **instrument-panel** "metrology console" look,
 shared with `apps/web` through `@calibra-facil/ui/instrument-panel` (see
-`docs/architecture/shared-ui-package.md`). The shadcn/base-ui primitives
+`docs/architecture/shared-ui-package.md`). The coss/ui (Base UI) primitives
 (`button`, `card`, `dialog`, ...) come from the same package; the portal has no
 `components/ui` of its own. It is **not** plain
 `Card`/`Badge`. New surfaces compose these primitives:
@@ -254,7 +290,8 @@ prefer an opaque public id (`gen_random_uuid()` column + a scoped resolver).
 
 ## Page Shell and Large-Monitor Layout
 
-Every page root uses one of two shells defined in `styles.css`:
+Every page root is a `PortalPage` (`components/portal-page.tsx`), which applies
+one of two shells defined in `styles.css`:
 
 - `.portal-shell` — lists and dashboards.
 - `.portal-shell-sm` — focused detail pages and forms.

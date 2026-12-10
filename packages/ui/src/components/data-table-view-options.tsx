@@ -4,13 +4,13 @@ import { Settings02Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "./button";
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "./dropdown-menu";
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuTrigger,
+} from "./menu";
 
 function columnLabel(meta: unknown, fallback: string): string {
   if (
@@ -37,18 +37,18 @@ export function DataTableViewOptions<TData>({
   if (hideable.length === 0) return null;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Menu>
+      <MenuTrigger
         render={<Button variant="outline" size="sm" className="ml-auto" />}
       >
-        <HugeiconsIcon icon={Settings02Icon} className="mr-2 size-4" />
+        <HugeiconsIcon icon={Settings02Icon} className="size-4" />
         Colunas
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Exibir colunas</DropdownMenuLabel>
+      </MenuTrigger>
+      <MenuPopup align="end" className="w-44">
+        <MenuGroup>
+          <MenuGroupLabel>Exibir colunas</MenuGroupLabel>
           {hideable.map((column) => (
-            <DropdownMenuCheckboxItem
+            <MenuCheckboxItem
               key={column.id}
               checked={column.getIsVisible()}
               onCheckedChange={(value) =>
@@ -56,10 +56,10 @@ export function DataTableViewOptions<TData>({
               }
             >
               {columnLabel(column.columnDef.meta, column.id)}
-            </DropdownMenuCheckboxItem>
+            </MenuCheckboxItem>
           ))}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </MenuGroup>
+      </MenuPopup>
+    </Menu>
   );
 }

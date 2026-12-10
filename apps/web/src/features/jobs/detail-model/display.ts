@@ -23,11 +23,12 @@ export function reviewColumnDisplayLabel(column: ReviewMethodColumn): string {
   return `${PHASE_DISPLAY_LABELS[phase]} · ${column.label}`
 }
 
-export const REVIEW_ACTION_BUTTON_CLASS =
-  'min-h-10 active:scale-[0.96] transition-[background-color,color,box-shadow,border-color,transform]'
+/** Kept for older call sites: coss buttons already size touch targets. */
+export const REVIEW_ACTION_BUTTON_CLASS = ''
 
+/** A section card of the job detail (coss card surface: hairline border, xs shadow). */
 export const REVIEW_SURFACE_CLASS =
-  'min-w-0 rounded-2xl bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.05),0_16px_40px_rgba(15,23,42,0.05)] ring-1 ring-foreground/10'
+  'min-w-0 rounded-xl border bg-card text-card-foreground shadow-xs/5 not-dark:bg-clip-padding'
 
 export const PRIORITY_REVIEW_FIELD_KEYS = [
   'pontos_indicacao',

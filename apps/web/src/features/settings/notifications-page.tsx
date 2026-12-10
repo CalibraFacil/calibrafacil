@@ -4,14 +4,20 @@ import {
   type NotificationType,
 } from '@calibra-facil/schemas'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { Switch } from '@calibra-facil/ui/switch'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
+import { cn } from '@calibra-facil/ui/utils'
 import { calibraApi } from '@/utils/api'
 import { useNotificationPreferencesData } from '@/features/settings/queries'
 import { settingsKeys } from '@/features/settings/keys'
+
+import {
+  SettingsLoadError,
+  SettingsPage,
+  SettingsSection,
+} from './settings-page'
 
 interface NotificationSetting {
   id: NotificationType
@@ -84,8 +90,8 @@ const notificationSettings: NotificationSetting[] = [
   },
   {
     id: 'CALIBRATION_REQUEST_CONVERTED',
-    title: 'Solicitação convertida em OS',
-    description: 'Quando uma solicitação vira ordem de serviço',
+    title: 'Solicitação convertida em calibrações',
+    description: 'Quando uma solicitação vira calibrações (uma por item)',
     category: 'operational',
   },
   {
@@ -200,7 +206,13 @@ const notificationSettings: NotificationSetting[] = [
 export function NotificationsSettingsPage() {
   const queryClient = useQueryClient()
 
-  const { data: prefsData, isLoading } = useNotificationPreferencesData()
+  const {
+    data: prefsData,
+    isLoading,
+    error: prefsError,
+    refetch: refetchPrefs,
+    isRefetching: isRefetchingPrefs,
+  } = useNotificationPreferencesData()
 
   const updateMutation = useMutation({
     mutationFn: async (data: {
@@ -303,128 +315,172 @@ export function NotificationsSettingsPage() {
     { title: 'Qualidade', items: qualitySettings },
   ]
 
+  const pageProps = {
+    title: 'Notificações',
+    description:
+      'Escolha o que avisa você e por onde. As mudanças valem na hora.',
+  }
+
   if (isLoading) {
     return (
-      <Panel className="space-y-3 p-5 sm:p-6">
-        <Skeleton className="h-6 w-48" />
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} className="h-10 w-full" />
-        ))}
-      </Panel>
+      <SettingsPage {...pageProps}>
+        <div className="flex flex-col gap-3" aria-busy="true">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
+      </SettingsPage>
+    )
+  }
+
+  // Switches drawn from defaults would show choices the person never made.
+  if (!prefsData) {
+    return (
+      <SettingsPage {...pageProps}>
+        <SettingsLoadError
+          error={prefsError}
+          what="as preferências de notificação"
+          onRetry={() => void refetchPrefs()}
+          retrying={isRefetchingPrefs}
+        />
+      </SettingsPage>
     )
   }
 
   return (
-    <div className="space-y-6">
-      {/* Global preferences */}
-      <Panel className="p-5 sm:p-6">
-        <PanelHeader
-          title="Preferências globais"
-          description="Controle geral dos canais de notificação."
-        />
-        <div className="mt-4 divide-y divide-foreground/10">
-          <div className="flex items-center justify-between gap-4 pb-4">
-            <div className="space-y-0.5 pr-4">
-              <label
-                htmlFor="global-email"
-                className="cursor-pointer text-sm font-medium"
-              >
-                Receber notificações por email
-              </label>
-              <p className="text-sm text-muted-foreground">
-                Desativar desliga todos os emails de notificação.
-              </p>
-            </div>
-            <Switch
+    <SettingsPage {...pageProps}>
+      <div className="flex flex-col">
+        <SettingsSection
+          title="Canais"
+          description="O que vale para todos os eventos abaixo."
+        >
+          <div className="divide-y rounded-xl border bg-card">
+            <ChannelRow
               id="global-email"
+              title="Receber notificações por email"
+              description="Desligado, nenhum email de notificação é enviado, nem os que você ativou por evento."
               checked={emailEnabled}
               onCheckedChange={toggleGlobalEmail}
               disabled={updateMutation.isPending}
             />
-          </div>
-          <div className="flex items-center justify-between gap-4 pt-4">
-            <div className="space-y-0.5 pr-4">
-              <label
-                htmlFor="self-notifications"
-                className="cursor-pointer text-sm font-medium"
-              >
-                Notificar minhas próprias ações
-              </label>
-              <p className="text-sm text-muted-foreground">
-                Receber notificações quando você atribui uma calibração para si
-                mesmo.
-              </p>
-            </div>
-            <Switch
+            <ChannelRow
               id="self-notifications"
+              title="Notificar minhas próprias ações"
+              description="Avisa você quando você mesmo atribui uma calibração a si."
               checked={notifySelfActions}
               onCheckedChange={toggleSelfNotifications}
               disabled={updateMutation.isPending}
             />
           </div>
-        </div>
-      </Panel>
+        </SettingsSection>
 
-      {/* Per-event matrix */}
-      <Panel className="p-5 sm:p-6">
-        <PanelHeader
+        <SettingsSection
           title="Por evento"
-          description="Escolha como você recebe cada tipo de notificação."
-        />
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] gap-3 border-b pb-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-          <span>Evento</span>
-          <span className="text-center">No app</span>
-          <span className="text-center">Email</span>
-        </div>
-        <div className="mt-2 space-y-6">
-          {groups.map((group) => (
-            <section key={group.title}>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                {group.title}
-              </p>
-              <div className="mt-1 divide-y divide-foreground/10">
-                {group.items.map((setting) => {
-                  const pref = preferences[setting.id] ?? {
-                    inApp: true,
-                    email: true,
-                  }
-                  return (
-                    <div
-                      key={setting.id}
-                      className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-center gap-3 py-2.5"
-                    >
-                      <div className="min-w-0 pr-2">
-                        <p className="text-sm font-medium">{setting.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {setting.description}
-                        </p>
-                      </div>
-                      <div className="flex justify-center">
-                        <Switch
-                          checked={pref.inApp}
-                          onCheckedChange={() =>
-                            togglePreference(setting.id, 'inApp')
-                          }
-                          disabled={updateMutation.isPending}
-                        />
-                      </div>
-                      <div className="flex justify-center">
-                        <Switch
-                          checked={pref.email && emailEnabled}
-                          onCheckedChange={() =>
-                            togglePreference(setting.id, 'email')
-                          }
-                          disabled={!emailEnabled || updateMutation.isPending}
-                        />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      </Panel>
+          description="No app é o sino do cabeçalho. Email só chega com o canal de email ligado."
+        >
+          <div className="flex flex-col gap-4">
+            {groups.map((group) => (
+              <section
+                key={group.title}
+                aria-label={group.title}
+                className="overflow-hidden rounded-xl border bg-card"
+              >
+                <div className={cn(MATRIX_ROW, 'bg-muted/50 py-2')}>
+                  <h3 className="font-medium text-muted-foreground text-xs">
+                    {group.title}
+                    <span className="ms-1.5 tabular-nums">
+                      · {group.items.length}
+                    </span>
+                  </h3>
+                  <span className="text-center font-medium text-muted-foreground text-xs">
+                    No app
+                  </span>
+                  <span className="text-center font-medium text-muted-foreground text-xs">
+                    Email
+                  </span>
+                </div>
+                <ul className="divide-y">
+                  {group.items.map((setting) => {
+                    const pref = preferences[setting.id] ?? {
+                      inApp: true,
+                      email: true,
+                    }
+                    return (
+                      <li
+                        key={setting.id}
+                        className={cn(MATRIX_ROW, 'items-center py-2.5')}
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-sm">{setting.title}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {setting.description}
+                          </p>
+                        </div>
+                        <div className="flex justify-center">
+                          <Switch
+                            aria-label={`${setting.title}: no app`}
+                            checked={pref.inApp}
+                            onCheckedChange={() =>
+                              togglePreference(setting.id, 'inApp')
+                            }
+                            disabled={updateMutation.isPending}
+                          />
+                        </div>
+                        <div className="flex justify-center">
+                          <Switch
+                            aria-label={`${setting.title}: email`}
+                            checked={pref.email && emailEnabled}
+                            onCheckedChange={() =>
+                              togglePreference(setting.id, 'email')
+                            }
+                            disabled={!emailEnabled || updateMutation.isPending}
+                          />
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </SettingsSection>
+      </div>
+    </SettingsPage>
+  )
+}
+
+const MATRIX_ROW =
+  'grid grid-cols-[minmax(0,1fr)_3.5rem_3.5rem] gap-3 px-4 @md:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem]'
+
+function ChannelRow({
+  id,
+  title,
+  description,
+  checked,
+  onCheckedChange,
+  disabled,
+}: {
+  id: string
+  title: string
+  description: string
+  checked: boolean
+  onCheckedChange: () => void
+  disabled: boolean
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+      <label htmlFor={id} className="min-w-0 cursor-pointer space-y-0.5">
+        <span className="block font-medium text-sm">{title}</span>
+        <span className="block text-muted-foreground text-sm">
+          {description}
+        </span>
+      </label>
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+      />
     </div>
   )
 }

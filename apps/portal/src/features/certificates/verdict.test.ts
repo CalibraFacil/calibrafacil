@@ -3,12 +3,63 @@ import { describe, expect, it } from "vitest";
 import {
   buildScalarResults,
   describeDueDate,
+  instrumentNextCalibration,
   summarizeConformity,
   type CertificateVerdict,
 } from "./verdict";
 
 const NOW = new Date("2026-06-14T12:00:00.000Z").getTime();
 
+describe("instrumentNextCalibration", () => {
+  const cert = {
+    jobId: "CAL-2026-0094",
+    performedAt: "2026-12-04T12:00:00.000Z",
+  };
+  const asset = {
+    nextCalibrationDate: "2027-12-04",
+    lastCalibrationDate: "2026-12-04",
+    certificates: [{ jobId: "CAL-2026-0094" }],
+  };
+
+  it("returns the instrument's date, not anything on the certificate", () => {
+    expect(instrumentNextCalibration(cert, asset)).toEqual({
+      state: "ready",
+      date: "2027-12-04",
+    });
+  });
+
+  it("is null when the instrument has no schedule", () => {
+    expect(
+      instrumentNextCalibration(cert, { ...asset, nextCalibrationDate: null }),
+    ).toBeNull();
+  });
+
+  it("is null for an older certificate: the schedule belongs to a newer calibration", () => {
+    expect(
+      instrumentNextCalibration(
+        { jobId: "CAL-2025-0001", performedAt: "2025-12-01T12:00:00.000Z" },
+        asset,
+      ),
+    ).toBeNull();
+  });
+
+  it("is null for a non-latest certificate when the instrument has no last calibration date", () => {
+    expect(
+      instrumentNextCalibration(
+        { jobId: "CAL-2025-0001", performedAt: "2025-12-01T12:00:00.000Z" },
+        { ...asset, lastCalibrationDate: null },
+      ),
+    ).toBeNull();
+  });
+
+  it("still shows the date for the latest certificate when the last calibration date is null", () => {
+    expect(
+      instrumentNextCalibration(cert, { ...asset, lastCalibrationDate: null }),
+    ).toEqual({ state: "ready", date: "2027-12-04" });
+  });
+});
+
+/** describeDueDate classifies an instrument's next-calibration date. */
 describe("describeDueDate", () => {
   it("returns null when there is no due date", () => {
     expect(describeDueDate(null, NOW)).toBeNull();
@@ -46,11 +97,21 @@ function verdict(over: Partial<CertificateVerdict> = {}): CertificateVerdict {
   };
 }
 
+const UNDECLARED = {
+  tone: "neutral",
+  label: "Sem declaração de conformidade",
+  shortLabel: "Sem declaração",
+  declared: false,
+  pointsHint: undefined,
+};
+
 describe("summarizeConformity", () => {
   it("labels a conforming verdict with the points hint", () => {
     expect(summarizeConformity(verdict())).toEqual({
       tone: "ok",
       label: "Conforme",
+      shortLabel: "Conforme",
+      declared: true,
       pointsHint: "4/4 pontos",
     });
   });
@@ -63,11 +124,13 @@ describe("summarizeConformity", () => {
     ).toEqual({
       tone: "warning",
       label: "Não conforme",
+      shortLabel: "Não conforme",
+      declared: true,
       pointsHint: "3/4 pontos",
     });
   });
 
-  it("falls back to a neutral 'Aprovado' when no tolerance is declared", () => {
+  it("says 'sem declaração', never 'Aprovado', when no conformity is stated", () => {
     expect(
       summarizeConformity({
         conformity: "UNKNOWN",
@@ -75,12 +138,8 @@ describe("summarizeConformity", () => {
         pointsWithin: 0,
         expandedUncertainty: null,
       }),
-    ).toEqual({ tone: "neutral", label: "Aprovado", pointsHint: undefined });
-    expect(summarizeConformity(null)).toEqual({
-      tone: "neutral",
-      label: "Aprovado",
-      pointsHint: undefined,
-    });
+    ).toEqual(UNDECLARED);
+    expect(summarizeConformity(null)).toEqual(UNDECLARED);
   });
 });
 

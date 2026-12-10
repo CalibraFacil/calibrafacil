@@ -65,7 +65,7 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
 
@@ -120,7 +120,7 @@ describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () =>
     pickToday()
 
     const submit = screen.getByRole('button', { name: /enviar para revisão/i })
-    expect(screen.getByText('Local da Calibração')).toBeTruthy()
+    expect(screen.getByText('Local da calibração')).toBeTruthy()
     expect(screen.getByText('Endereço/local')).toBeTruthy()
     expect(submit.hasAttribute('disabled')).toBe(true)
 

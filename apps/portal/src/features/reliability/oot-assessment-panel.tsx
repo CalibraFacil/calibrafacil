@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AlertDiamondIcon,
@@ -18,6 +18,8 @@ import {
   SelectTrigger,
 } from "@calibra-facil/ui/select";
 import { StatusPill } from "@/components/status-pill";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
+import { cn } from "@calibra-facil/ui/utils";
 import {
   ACTION_BUTTON_CLASS,
   BlueprintField,
@@ -121,15 +123,16 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
     decision !== "" && rationale.trim().length >= 10 && !mutation.isPending;
 
   return (
-    <Panel className="p-5 ring-amber-500/40">
+    <Panel className="border-warning/40 p-5">
       <PanelHeader
         action={
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-            <HugeiconsIcon
-              icon={AlertDiamondIcon}
-              className="size-3.5"
-              strokeWidth={2}
-            />
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium",
+              STATUS_TONE.warning.surface,
+            )}
+          >
+            <HugeiconsIcon icon={AlertDiamondIcon} className="size-3.5" />
             Ação requerida
           </span>
         }
@@ -265,7 +268,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
           disabled={!canSubmit}
           className={ACTION_BUTTON_CLASS}
         >
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={CheckmarkCircle02Icon} />
           {mutation.isPending ? "Registrando…" : "Registrar avaliação"}
         </Button>
       </form>
@@ -289,7 +292,7 @@ function OotAssessmentRecord({ event }: { event: OotEvent }) {
         title="Avaliação de impacto registrada"
         description={
           <>
-            Reprovado como recebido na calibração{" "}
+            Chegou fora de tolerância na calibração{" "}
             <span className="font-mono tabular-nums">
               {event.jobIdentifier}
             </span>{" "}

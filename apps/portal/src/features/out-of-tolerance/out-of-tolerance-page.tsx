@@ -1,28 +1,25 @@
 import { HugeiconsIcon } from "@hugeicons/react";
+import { CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
 import {
-  CheckmarkCircle01Icon,
-  InboxIcon,
-  Notification03Icon,
-} from "@hugeicons/core-free-icons";
-import { toast } from "sonner";
+  InToleranceIcon,
+  OutOfToleranceIcon,
+} from "@calibra-facil/ui/metrology-icons";
+import { toast } from "@calibra-facil/ui/toast-facade";
 
 import { Button } from "@calibra-facil/ui/button";
+import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
+import { EmptyState } from "@calibra-facil/ui/empty";
+import { Panel } from "@calibra-facil/ui/instrument-panel";
+import { PageHeader } from "@calibra-facil/ui/page-header";
+import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
+import { cn } from "@calibra-facil/ui/utils";
+import { PortalPage } from "@/components/portal-page";
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@calibra-facil/ui/empty";
-import { PageHeader } from "@/components/page-header";
-import {
-  BlueprintField,
-  BlueprintGrid,
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from "@calibra-facil/ui/instrument-panel";
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
 import { OOT_NOTIFICATION_CUSTOMER_STATUS } from "./status";
 import {
@@ -30,7 +27,7 @@ import {
   useOotNotifications,
   type OotNotification,
 } from "./queries";
-import { formatInstant } from "@calibra-facil/shared/format";
+import { formatInstant, pluralize } from "@calibra-facil/shared/format";
 
 const ACK_VIA_LABEL: Record<string, string> = {
   email_link: "link do e-mail",
@@ -39,80 +36,87 @@ const ACK_VIA_LABEL: Record<string, string> = {
 };
 
 export function OutOfTolerancePage() {
-  const { data, isLoading, error } = useOotNotifications();
+  const { data, isLoading, error, refetch, isFetching } = useOotNotifications();
 
   const notifications = data?.data ?? [];
   const total = data?.counts.total ?? 0;
   const pending = data?.counts.pending ?? 0;
 
   return (
-    <div className="portal-shell space-y-6">
-      <div className="space-y-2">
-        <PageHeader
-          title="Fora de tolerância"
-          description="Notificações de resultados fora de tolerância."
+    <PortalPage>
+      <PageHeader
+        title="Fora de tolerância"
+        media={<RecordIconTile icon={OutOfToleranceIcon} />}
+        description="Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele."
+        meta={
+          data && total > 0
+            ? [
+                {
+                  id: "total",
+                  label: pluralize(total, "aviso", "avisos"),
+                },
+                pending > 0
+                  ? {
+                      id: "pending",
+                      tone: "warning",
+                      label:
+                        pending === 1
+                          ? "1 aguarda sua confirmação"
+                          : `${pending} aguardam sua confirmação`,
+                    }
+                  : { id: "pending", tone: "ok", label: "todos confirmados" },
+              ]
+            : undefined
+        }
+      />
+
+      {error && data ? (
+        <RefetchErrorAlert
+          onRetry={() => void refetch()}
+          retrying={isFetching}
         />
-        <p className="text-muted-foreground max-w-2xl text-sm text-pretty">
-          A confirmação registra apenas o recebimento da notificação.
-        </p>
-      </div>
+      ) : null}
 
-      <StaggerGroup className="grid gap-3 sm:grid-cols-2">
-        <StaggerItem>
-          <SignalTile
-            icon={InboxIcon}
-            label="Total"
-            value={isLoading ? "—" : total}
-            hint={total === 1 ? "notificação" : "notificações"}
-            tone="neutral"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <SignalTile
-            icon={Notification03Icon}
-            label="Aguardando confirmação"
-            value={isLoading ? "—" : pending}
-            hint={pending > 0 ? "confirme o recebimento" : "tudo confirmado"}
-            tone={pending > 0 ? "warning" : "ok"}
-          />
-        </StaggerItem>
-      </StaggerGroup>
-
-      {error ? (
-        <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border p-4 text-sm">
-          {error instanceof Error
-            ? error.message
-            : "Erro ao carregar as notificações."}
-        </div>
+      {error && !data ? (
+        <QueryErrorAlert
+          title="Não foi possível carregar os avisos"
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
       ) : isLoading ? (
-        <Panel className="p-5">
-          <p className="text-muted-foreground text-sm">
-            Carregando notificações…
-          </p>
-        </Panel>
-      ) : notifications.length === 0 ? (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <HugeiconsIcon icon={InboxIcon} />
-            </EmptyMedia>
-            <EmptyTitle>Nenhuma notificação.</EmptyTitle>
-            <EmptyDescription>
-              As comunicações de qualidade enviadas pelo laboratório aparecerão
-              aqui.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <StaggerGroup className="space-y-3">
-          {notifications.map((notification) => (
-            <StaggerItem key={notification.id}>
-              <NotificationCard notification={notification} />
-            </StaggerItem>
+        <div
+          role="status"
+          aria-label="Carregando avisos"
+          className="flex flex-col gap-3"
+        >
+          {[0, 1, 2].map((key) => (
+            <Skeleton key={key} className="h-40 w-full rounded-2xl" />
           ))}
-        </StaggerGroup>
+        </div>
+      ) : notifications.length === 0 ? (
+        <div className="rounded-2xl border bg-card">
+          <EmptyState
+            icon={InToleranceIcon}
+            titleAs="h2"
+            title="Nenhum aviso de fora de tolerância"
+            description="Quando um instrumento seu chegar ao laboratório fora de tolerância, o aviso aparece aqui para você confirmar e avaliar o impacto."
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {notifications.map((notification) => (
+            <NotificationCard
+              key={notification.id}
+              notification={notification}
+            />
+          ))}
+          <p className="px-1 text-xs text-muted-foreground text-pretty">
+            Confirmar registra apenas que você recebeu o aviso. A avaliação de
+            impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento.
+          </p>
+        </div>
       )}
-    </div>
+    </PortalPage>
   );
 }
 
@@ -122,99 +126,94 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
   const viaLabel = notification.acknowledgedVia
     ? ACK_VIA_LABEL[notification.acknowledgedVia]
     : null;
-  const hasUnit = Boolean(notification.unitName);
-  const hasScope = Boolean(notification.affectedScope);
 
   return (
-    <Panel className="space-y-4 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-mono text-sm font-semibold">
-            {notification.ncNumber}
-          </p>
-          <p className="text-muted-foreground text-xs">
-            Notificação de resultado fora de tolerância
-          </p>
+    <Panel className="overflow-hidden">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            className={cn(
+              "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg",
+              isAcknowledged
+                ? "bg-muted text-muted-foreground"
+                : STATUS_TONE.critical.surface,
+            )}
+          >
+            <HugeiconsIcon
+              icon={OutOfToleranceIcon}
+              aria-hidden
+              className="size-[18px]"
+            />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold">
+              {notification.assetName ?? "Instrumento"}
+              {notification.assetTag ? (
+                <span className="font-mono font-normal text-muted-foreground">
+                  {" "}
+                  · {notification.assetTag}
+                </span>
+              ) : null}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Aviso <span className="font-mono">{notification.ncNumber}</span>
+              {" · "}
+              {notification.sentAt
+                ? `enviado em ${formatInstant(notification.sentAt, "date-time-medium")}`
+                : `registrado em ${formatInstant(notification.createdAt, "date-time-medium")}`}
+            </p>
+          </div>
         </div>
         <StatusPill
           tone={OOT_NOTIFICATION_CUSTOMER_STATUS.tone(notification.status)}
-          pulse={notification.status === "SENT"}
         >
           {OOT_NOTIFICATION_CUSTOMER_STATUS.label(notification.status)}
         </StatusPill>
       </div>
 
-      <BlueprintGrid className="grid-cols-1 sm:grid-cols-2">
-        <BlueprintField label="Instrumento">
-          {notification.assetName ?? "—"}
-          {notification.assetTag ? (
-            <span className="text-muted-foreground">
-              {" "}
-              · {notification.assetTag}
-            </span>
-          ) : null}
-        </BlueprintField>
-        <BlueprintField label="Certificado" mono>
-          {notification.certificateNumber ?? "—"}
-        </BlueprintField>
-        {hasUnit ? (
-          <BlueprintField
-            label="Unidade"
-            className={hasScope ? undefined : "sm:col-span-2"}
-          >
-            {notification.unitName}
-          </BlueprintField>
+      <DetailsList className="mx-5 mb-4">
+        <DetailsItem label="Certificado" mono>
+          {notification.certificateNumber ?? null}
+        </DetailsItem>
+        {notification.unitName ? (
+          <DetailsItem label="Unidade">{notification.unitName}</DetailsItem>
         ) : null}
-        {hasScope ? (
-          <BlueprintField
-            label="Escopo afetado"
-            className={hasUnit ? undefined : "sm:col-span-2"}
-          >
+        {notification.affectedScope ? (
+          <DetailsItem label="Escopo afetado">
             {notification.affectedScope}
-          </BlueprintField>
+          </DetailsItem>
         ) : null}
-      </BlueprintGrid>
+      </DetailsList>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="text-muted-foreground space-y-0.5 text-xs">
-          {notification.sentAt ? (
-            <p>
-              Enviada em{" "}
-              {formatInstant(notification.sentAt, "date-time-medium")}
-            </p>
-          ) : (
-            <p>
-              Registrada em{" "}
-              {formatInstant(notification.createdAt, "date-time-medium")}
-            </p>
-          )}
-          {isAcknowledged ? (
-            <p>
-              Confirmada em{" "}
-              {formatInstant(notification.acknowledgedAt, "date-time-medium")}
-              {viaLabel ? ` (via ${viaLabel})` : ""}
-            </p>
-          ) : null}
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-3">
+        <p className="text-xs text-muted-foreground">
+          {isAcknowledged
+            ? `Recebimento confirmado em ${formatInstant(notification.acknowledgedAt, "date-time-medium")}${viaLabel ? ` (via ${viaLabel})` : ""}.`
+            : "Confirme que você recebeu este aviso."}
+        </p>
         {!isAcknowledged ? (
           <Button
             size="sm"
-            disabled={acknowledge.isPending}
+            loading={acknowledge.isPending}
             onClick={() => {
               acknowledge.mutate(notification.id, {
                 onSuccess: () => {
-                  toast.success(
-                    "Recebimento confirmado. Recomendamos avaliar o impacto nas medições realizadas.",
-                  );
+                  toast.success("Recebimento confirmado", {
+                    description:
+                      "Recomendamos avaliar o impacto nas medições feitas com o instrumento.",
+                  });
                 },
-                onError: (mutationError) => {
-                  toast.error(mutationError.message);
+                // Fixed copy: the API's own message is not for the customer.
+                onError: () => {
+                  toast.error("Não foi possível confirmar o recebimento", {
+                    description: "Tente novamente em instantes.",
+                  });
                 },
               });
             }}
           >
-            <HugeiconsIcon icon={CheckmarkCircle01Icon} strokeWidth={2} />
-            {acknowledge.isPending ? "Confirmando…" : "Confirmar recebimento"}
+            <HugeiconsIcon icon={CheckmarkCircle01Icon} />
+            Confirmar recebimento
           </Button>
         ) : null}
       </div>

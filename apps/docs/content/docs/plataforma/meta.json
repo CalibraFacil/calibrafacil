@@ -1,4 +1,10 @@
 {
   "title": "Plataforma",
-  "pages": ["portal-do-cliente", "multiunidade", "permissoes", "notificacoes"]
+  "pages": [
+    "portal-do-cliente",
+    "multiunidade",
+    "permissoes",
+    "notificacoes",
+    "aplicativo-desktop"
+  ]
 }

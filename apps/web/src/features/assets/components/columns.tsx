@@ -1,10 +1,15 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { Badge } from '@calibra-facil/ui/badge'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 import { SyncStateBadge } from '@/components/sync-state-badge'
+import { AssetFamilyTile } from '@/features/assets/components/asset-family-tile'
+import {
+  buildAssetCalibrationStatus,
+  formatDate,
+} from '@/features/assets/detail-model'
 import type { AssetListItem } from '@/features/assets/types'
-import { formatCalendarDate } from '@calibra-facil/shared/format'
 
 export type Asset = AssetListItem
 
@@ -24,41 +29,136 @@ function getAssetsTableMeta(meta: unknown): AssetsTableMeta | null {
   return { onCustomerClick }
 }
 
+export function AssetStatusBadge({ status }: { status: string }) {
+  const known = ASSET_STATUS.parse(status) ?? 'ACTIVE'
+  return (
+    <StatusBadge tone={ASSET_STATUS.tone(known)}>
+      {ASSET_STATUS.label(known)}
+    </StatusBadge>
+  )
+}
+
+const unit = (n: number) => (n === 1 ? 'dia' : 'dias')
+
+/** "vencida há 3 dias" / "vence em 12 dias" for an overdue or due-soon asset; null otherwise. */
+export function assetDueLabel(asset: {
+  status: string
+  nextCalibrationDate?: string | Date | null
+}): {
+  text: string
+  tone: 'critical' | 'warning'
+} | null {
+  const calibration = buildAssetCalibrationStatus(asset)
+  const days = calibration.daysUntilNext
+  if (days === null) return null
+  if (calibration.level === 'overdue') {
+    return {
+      text: `vencida há ${Math.abs(days)} ${unit(Math.abs(days))}`,
+      tone: 'critical',
+    }
+  }
+  if (calibration.level === 'due_soon') {
+    return {
+      text: days === 0 ? 'vence hoje' : `vence em ${days} ${unit(days)}`,
+      tone: 'warning',
+    }
+  }
+  return null
+}
+
+/**
+ * One signal per row: a status that is not "Ativo" wins the badge, otherwise
+ * an overdue or due-soon calibration does, otherwise a quiet "Ativo".
+ */
+export function AssetSituation({
+  asset,
+}: {
+  asset: { status: string; nextCalibrationDate?: string | Date | null }
+}) {
+  if (asset.status !== 'ACTIVE')
+    return <AssetStatusBadge status={asset.status} />
+  const due = assetDueLabel(asset)
+  if (due) return <StatusBadge tone={due.tone}>{due.text}</StatusBadge>
+  return <span className="text-muted-foreground text-sm">Ativo</span>
+}
+
+/** The next calibration date with its due/overdue signal underneath. */
+export function NextCalibrationCell({
+  asset,
+  showDue = true,
+}: {
+  asset: { status: string; nextCalibrationDate?: string | Date | null }
+  /** False where the due signal already has its own place (the list's status column). */
+  showDue?: boolean
+}) {
+  if (!asset.nextCalibrationDate) {
+    return <span className="text-muted-foreground/72">Sem data</span>
+  }
+  const due = showDue ? assetDueLabel(asset) : null
+  return (
+    <div className="flex flex-col whitespace-nowrap">
+      <span className="tabular-nums">
+        {formatDate(asset.nextCalibrationDate)}
+      </span>
+      {due ? (
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 font-medium text-xs',
+            STATUS_TONE[due.tone].text,
+          )}
+        >
+          <span
+            aria-hidden
+            className={cn('size-1.5 rounded-full', STATUS_TONE[due.tone].dot)}
+          />
+          {due.text}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
 export const assetsColumns: ColumnDef<Asset>[] = [
   {
-    accessorKey: 'tag',
-    header: 'Tag',
-    cell: ({ row }) => (
-      <span className="font-mono font-medium">{row.original.tag}</span>
-    ),
-  },
-  {
-    accessorKey: 'assetTypeName',
-    header: 'Tipo',
-    cell: ({ row }) => (
-      <Badge variant="secondary">{row.original.assetTypeName}</Badge>
-    ),
-  },
-  {
     accessorKey: 'name',
-    header: 'Nome',
+    header: 'Ativo',
     cell: ({ row }) => (
-      <div className="flex items-center gap-2">
-        <span>{row.original.name}</span>
-        <SyncStateBadge syncState={row.original.syncState} />
+      <div className="flex min-w-0 items-center gap-3">
+        <AssetFamilyTile
+          slug={row.original.assetTypeSlug}
+          name={row.original.assetTypeName}
+        />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="truncate font-medium">{row.original.name}</span>
+            <SyncStateBadge syncState={row.original.syncState} />
+          </div>
+          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+            <span className="whitespace-nowrap font-mono text-[0.75rem]">
+              {row.original.tag}
+            </span>
+            <span aria-hidden>·</span>
+            <span className="truncate">{row.original.assetTypeName}</span>
+          </div>
+        </div>
       </div>
     ),
   },
   {
-    accessorKey: 'manufacturer',
-    header: 'Fabricante',
-    cell: ({ row }) => row.original.manufacturer || '-',
-  },
-  {
     accessorKey: 'serialNumber',
-    header: 'N. Série',
+    header: 'Nº de série',
     cell: ({ row }) => (
-      <span className="font-mono">{row.original.serialNumber}</span>
+      <div className="min-w-0">
+        <span className="whitespace-nowrap font-mono text-[0.8125rem]">
+          {row.original.serialNumber}
+        </span>
+        {row.original.manufacturer ? (
+          <p className="truncate text-muted-foreground text-xs">
+            {row.original.manufacturer}
+            {row.original.model ? ` · ${row.original.model}` : ''}
+          </p>
+        ) : null}
+      </div>
     ),
   },
   {
@@ -67,35 +167,30 @@ export const assetsColumns: ColumnDef<Asset>[] = [
     cell: ({ row, table }) => {
       const meta = getAssetsTableMeta(table.options.meta)
       return (
-        <Badge
-          variant="outline"
-          className="cursor-pointer hover:bg-accent"
+        <button
+          type="button"
+          title="Filtrar por este cliente"
+          className="max-w-48 truncate rounded-sm text-start outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           onClick={(e) => {
             e.stopPropagation()
             meta?.onCustomerClick?.(row.original.customerId)
           }}
         >
           {row.original.customerName}
-        </Badge>
+        </button>
       )
     },
   },
   {
     accessorKey: 'status',
-    header: 'Status',
-    cell: ({ row }) => {
-      const status = ASSET_STATUS.parse(row.original.status) ?? 'ACTIVE'
-      return (
-        <StatusBadge tone={ASSET_STATUS.tone(status)}>
-          {ASSET_STATUS.label(status)}
-        </StatusBadge>
-      )
-    },
+    header: 'Situação',
+    cell: ({ row }) => <AssetSituation asset={row.original} />,
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: 'Próx. Calibração',
-    cell: ({ row }) =>
-      formatCalendarDate(row.original.nextCalibrationDate, 'date'),
+    header: 'Próx. calibração',
+    cell: ({ row }) => (
+      <NextCalibrationCell asset={row.original} showDue={false} />
+    ),
   },
 ]

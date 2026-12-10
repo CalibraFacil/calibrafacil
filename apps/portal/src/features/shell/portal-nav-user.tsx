@@ -5,14 +5,14 @@ import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@calibra-facil/ui/dropdown-menu";
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuGroupLabel,
+  MenuSeparator,
+  MenuTrigger,
+} from "@calibra-facil/ui/menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -69,8 +69,8 @@ export function PortalNavUser() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+        <Menu>
+          <MenuTrigger render={<SidebarMenuButton size="lg" />}>
             <div className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground flex items-center gap-2">
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.image ?? ""} alt={user.name} />
@@ -84,15 +84,15 @@ export function PortalNavUser() {
               </div>
               <HugeiconsIcon icon={UnfoldMoreIcon} className="ml-auto size-4" />
             </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+          </MenuTrigger>
+          <MenuPopup
+            className="w-(--anchor-width) min-w-56 rounded-lg"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="p-0 font-normal">
+            <MenuGroup>
+              <MenuGroupLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage src={user.image ?? ""} alt={user.name} />
@@ -105,15 +105,15 @@ export function PortalNavUser() {
                     <span className="truncate text-xs">{user.email}</span>
                   </div>
                 </div>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleSignOut}>
+              </MenuGroupLabel>
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuItem onClick={handleSignOut}>
               <HugeiconsIcon icon={Logout01Icon} />
               Sair
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </MenuItem>
+          </MenuPopup>
+        </Menu>
       </SidebarMenuItem>
     </SidebarMenu>
   );

@@ -1,91 +1,89 @@
-import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Alert02Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
   Delete02Icon,
   PlusSignIcon,
+  ViewIcon,
 } from '@hugeicons/core-free-icons'
 
+import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
+import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Badge } from '@calibra-facil/ui/badge'
+import { Button } from '@calibra-facil/ui/button'
 import {
-  emptyPtResultPointForm,
-  parsePtResultsForm,
-  type PtResultPointFormData,
-} from '@/features/proficiency-tests/forms'
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import {
+  CorrectiveActionIcon,
+  ProficiencyTestIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@calibra-facil/ui/table'
+import {
+  EventTimeline,
+  type EventTimelineItem,
+} from '@/components/event-timeline'
+import {
+  CloudOnlyOfflineState,
+  useDesktopCloudOnlyUnavailable,
+} from '@/runtime/sync-status'
+import { StandardRecallCallout } from '@/features/spc/components/standard-recall-callout'
+import { PtResultBadge } from '@/features/proficiency-tests/components/pt-columns'
+import { RecordResultsSection } from '@/features/proficiency-tests/components/record-results-section'
 import {
   usePtAuditLogData,
   usePtDetailData,
-  useRecordPtResults,
 } from '@/features/proficiency-tests/queries'
 import {
   PT_ACTIVITY_TYPE_LABELS,
   SCORE_TYPE_LABELS,
   type PtResultPoint,
-  type PtScoreType,
 } from '@/features/proficiency-tests/types'
-import { Badge } from '@calibra-facil/ui/badge'
-import { Button } from '@calibra-facil/ui/button'
-import { DatePicker } from '@calibra-facil/ui/date-picker'
-import { Input } from '@calibra-facil/ui/input'
-import { Label } from '@calibra-facil/ui/label'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@calibra-facil/ui/select'
-import {
-  ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from '@calibra-facil/ui/instrument-panel'
-import {
-  CloudOnlyOfflineState,
-  useDesktopCloudOnlyUnavailable,
-} from '@/runtime/sync-status'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
-import { StandardRecallCallout } from '@/features/spc/components/standard-recall-callout'
-import { formatInstant } from '@calibra-facil/shared/format'
+  formatLabResult,
+  formatReferenceResult,
+} from '@/features/proficiency-tests/result-format'
+import { IconTile } from '@/shared/icon-tile'
+import { RecordSection, RecordText } from '@/shared/record-section'
 
-const AUDIT_ACTION_LABELS: Record<string, string> = {
-  create: 'Criação',
-  update: 'Atualização',
-  record_results: 'Registro de resultados',
-  escalate: 'Escalada para CAPA',
-  delete: 'Remoção',
-}
-
-function formatValueWithUncertainty(
-  value: number,
-  uncertainty: number | null | undefined,
-) {
-  if (uncertainty == null) return String(value)
-  return `${value} ± ${uncertainty}`
-}
-
-function referenceDispersion(point: PtResultPoint) {
-  if (point.scoreType === 'z' || point.scoreType === 'z_prime') {
-    return point.sigmaPt == null ? '-' : `σ_pt ${point.sigmaPt}`
-  }
-  return point.refUncertainty == null ? '-' : `± ${point.refUncertainty}`
+const AUDIT_ACTIONS: Record<
+  string,
+  { label: string; icon: EventTimelineItem['icon'] }
+> = {
+  create: { label: 'Ensaio registrado', icon: PlusSignIcon },
+  update: { label: 'Registro atualizado', icon: ViewIcon },
+  record_results: {
+    label: 'Resultados registrados',
+    icon: CheckmarkCircle02Icon,
+  },
+  escalate: { label: 'Escalada para CAPA', icon: CorrectiveActionIcon },
+  delete: { label: 'Registro removido', icon: Delete02Icon },
 }
 
 export function ProficiencyTestDetailPage({ id }: { id: string }) {
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
-
-  const { data: pt, isLoading } = usePtDetailData({
-    id,
-    enabled: !cloudOnlyUnavailable,
-  })
-
+  const {
+    data: pt,
+    isLoading,
+    error,
+    refetch,
+  } = usePtDetailData({ id, enabled: !cloudOnlyUnavailable })
   const { data: auditLog } = usePtAuditLogData({
     id,
     enabled: !cloudOnlyUnavailable,
@@ -97,518 +95,343 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
     )
   }
 
-  if (isLoading) {
-    return (
-      <div className="py-10 text-center text-muted-foreground">
-        Carregando...
-      </div>
-    )
-  }
+  if (isLoading) return <DetailSkeleton />
 
-  if (!pt) {
+  if (error || !pt) {
     return (
-      <div className="py-10 text-center text-muted-foreground">
-        Ensaio de proficiência não encontrado
-      </div>
+      <PageContainer>
+        <PageHeader
+          title="Ensaio de proficiência"
+          back={{
+            label: 'Ensaios de proficiência',
+            render: <Link to="/dashboard/proficiency-tests" />,
+          }}
+        />
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar o ensaio</AlertTitle>
+          <AlertDescription>
+            {error?.message ??
+              'Ele pode ter sido removido ou você não tem acesso a ele.'}
+          </AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
   const results = pt.results ?? []
+  // A point's content is its key; a point repeated verbatim gets its n-th
+  // occurrence appended, so two identical rows never collide.
+  const seen = new Map<string, number>()
+  const resultKeys = new Map(
+    results.map((point): [PtResultPoint, string] => {
+      const base = `${point.label}|${point.scoreType}|${point.labValue}|${point.refValue}`
+      const occurrence = (seen.get(base) ?? 0) + 1
+      seen.set(base, occurrence)
+      return [point, `${base}|${occurrence}`]
+    }),
+  )
+  const isUnsatisfactory = pt.overallStatus === 'unsatisfactory'
+
+  const meta: PageMetaItem[] = [
+    {
+      label: `${pt.provider}${pt.providerAccreditation ? ` · ${pt.providerAccreditation}` : ''}`,
+    },
+    {
+      label: `Participação em ${formatInstant(pt.participationDate, 'date')}`,
+      icon: Calendar03Icon,
+    },
+    pt.resultReportedAt
+      ? { label: `Relatório em ${formatInstant(pt.resultReportedAt, 'date')}` }
+      : { label: 'Aguardando relatório final', tone: 'info' },
+  ]
+
+  const timeline: EventTimelineItem[] = (auditLog?.data ?? []).map((log) => {
+    const known = AUDIT_ACTIONS[log.action]
+    return {
+      id: String(log.id),
+      title: known?.label ?? log.action,
+      timestamp: log.performedAt,
+      description: log.reason,
+      actor: log.performedByName ?? log.performedBy,
+      icon: known?.icon ?? Alert02Icon,
+    }
+  })
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Header */}
-      <Panel className="relative overflow-hidden p-6">
-        <BlueprintOverlay />
-        <div className="relative space-y-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-balance font-mono text-2xl font-semibold tracking-tight">
-                {pt.ptRound}
-              </h1>
-              <Badge variant="outline">
-                {PT_ACTIVITY_TYPE_LABELS[pt.activityType]}
-              </Badge>
-              <StatusBadge tone={PT_OVERALL_STATUS.tone(pt.overallStatus)}>
-                {PT_OVERALL_STATUS.label(pt.overallStatus)}
-              </StatusBadge>
-            </div>
-            <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-              {pt.provider}
-              {pt.providerAccreditation ? ` · ${pt.providerAccreditation}` : ''}
-            </p>
-          </div>
+    <PageContainer width="wide">
+      <PageHeader
+        back={{
+          label: 'Ensaios de proficiência',
+          render: <Link to="/dashboard/proficiency-tests" />,
+        }}
+        media={<IconTile icon={ProficiencyTestIcon} />}
+        title={<span className="font-mono">{pt.ptRound}</span>}
+        titleAdornment={
+          <>
+            <PtResultBadge status={pt.overallStatus} />
+            <Badge variant="outline">
+              {PT_ACTIVITY_TYPE_LABELS[pt.activityType]}
+            </Badge>
+          </>
+        }
+        meta={meta}
+      />
 
-          <StaggerGroup className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-            <StaggerItem>
-              <SignalTile
-                label="Resultado"
-                value={PT_OVERALL_STATUS.label(pt.overallStatus)}
-                tone={PT_OVERALL_STATUS.tone(pt.overallStatus)}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                label="Participação"
-                value={formatInstant(pt.participationDate, 'date')}
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                label="Relatório do provedor"
-                value={formatInstant(pt.resultReportedAt, 'date')}
-                tone="neutral"
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <SignalTile
-                label="Pontos avaliados"
-                value={results.length}
-                tone="neutral"
-              />
-            </StaggerItem>
-          </StaggerGroup>
-        </div>
-      </Panel>
-
-      {/* Auto-opened CAPA warning */}
-      {pt.overallStatus === 'unsatisfactory' && pt.capaId && (
-        <Panel className="border-l-4 border-l-destructive p-4">
-          <div className="flex items-start gap-3">
-            <HugeiconsIcon
-              icon={Alert02Icon}
-              className="mt-0.5 size-5 shrink-0 text-destructive"
-            />
-            <div className="min-w-0">
-              <p className="text-sm font-medium">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {isUnsatisfactory && pt.capaId ? (
+            <Alert variant="error">
+              <AlertTitle>
                 Resultado insatisfatório: ação corretiva aberta
-              </p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Uma CAPA foi aberta automaticamente para tratar o resultado
-                insatisfatório.{' '}
+              </AlertTitle>
+              <AlertDescription>
+                Uma CAPA foi aberta automaticamente para tratar o resultado.{' '}
                 <Link
                   to="/dashboard/capa/$id"
                   params={{ id: String(pt.capaId) }}
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium underline-offset-2 hover:underline"
                 >
                   Abrir CAPA #{pt.capaId}
                 </Link>
-              </p>
-            </div>
-          </div>
-        </Panel>
-      )}
+              </AlertDescription>
+            </Alert>
+          ) : null}
 
-      {/* §7.10 tie-in: unsatisfactory PT may compromise issued results */}
-      {pt.overallStatus === 'unsatisfactory' && pt.standardId && (
-        <StandardRecallCallout
-          standardId={pt.standardId}
-          standardName={pt.standardName}
-          message="Resultado insatisfatório — considere revisar os certificados emitidos com este padrão (recall de padrão)."
-        />
-      )}
+          {isUnsatisfactory && pt.standardId ? (
+            <StandardRecallCallout
+              standardId={pt.standardId}
+              standardName={pt.standardName}
+              message="Resultado insatisfatório: considere revisar os certificados emitidos com este padrão (recall de padrão)."
+            />
+          ) : null}
 
-      {/* Identification */}
-      <Panel className="p-4 sm:p-5">
-        <PanelHeader
-          title="Dados da participação"
-          action={
-            pt.capaId && pt.overallStatus !== 'unsatisfactory' ? (
-              <Button
-                variant="outline"
-                size="sm"
-                render={
-                  <Link
-                    to="/dashboard/capa/$id"
-                    params={{ id: String(pt.capaId) }}
-                  />
-                }
+          <StatStrip columns={3} aria-label="Resumo do ensaio">
+            <SignalTile
+              label="Participação"
+              value={formatInstant(pt.participationDate, 'date')}
+            />
+            <SignalTile
+              label="Relatório do provedor"
+              value={
+                pt.resultReportedAt
+                  ? formatInstant(pt.resultReportedAt, 'date')
+                  : '—'
+              }
+              hint={pt.resultReportedAt ? undefined : 'ainda não recebido'}
+            />
+            <SignalTile
+              label="Pontos avaliados"
+              value={results.length}
+              hint={
+                results.length === 0 ? 'nenhum resultado lançado' : undefined
+              }
+            />
+          </StatStrip>
+
+          {results.length > 0 ? (
+            <section
+              aria-labelledby="pt-results"
+              className="flex flex-col gap-3"
+            >
+              <div className="px-0.5">
+                <h2 id="pt-results" className="font-medium text-sm">
+                  Resultados avaliados
+                </h2>
+                <p className="mt-0.5 text-muted-foreground text-xs">
+                  Escores calculados conforme a ISO 13528 a partir do relatório
+                  do provedor.
+                </p>
+              </div>
+              <div className="hidden md:block">
+                <Table variant="card" scrollLabel="Resultados avaliados">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Ponto</TableHead>
+                      <TableHead className="text-end">Laboratório</TableHead>
+                      <TableHead className="text-end">Referência</TableHead>
+                      <TableHead>Unidade</TableHead>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead className="text-end">Escore</TableHead>
+                      <TableHead>Veredito</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {results.map((point) => (
+                      <TableRow key={resultKeys.get(point)}>
+                        <TableCell className="font-medium">
+                          {point.label}
+                        </TableCell>
+                        <TableCell className="text-end font-mono tabular-nums">
+                          {formatLabResult(point, false)}
+                        </TableCell>
+                        <TableCell className="text-end font-mono tabular-nums">
+                          {formatReferenceResult(point, false)}
+                        </TableCell>
+                        <TableCell>{point.unit ?? '—'}</TableCell>
+                        <TableCell className="font-mono">
+                          {SCORE_TYPE_LABELS[point.scoreType]}
+                        </TableCell>
+                        <TableCell className="text-end font-mono tabular-nums">
+                          {formatNumber(point.score, { decimals: 2 })}
+                        </TableCell>
+                        <TableCell>
+                          {point.verdict ? (
+                            <StatusBadge
+                              tone={PT_OVERALL_STATUS.tone(point.verdict)}
+                            >
+                              {PT_OVERALL_STATUS.label(point.verdict)}
+                            </StatusBadge>
+                          ) : (
+                            '—'
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              {/* On a phone the score and the verdict come with the point, not
+                  columns away: one card per point. */}
+              <ul
+                aria-label="Resultados avaliados"
+                className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5 md:hidden"
               >
-                CAPA #{pt.capaId}
-              </Button>
-            ) : undefined
-          }
-        />
-        <BlueprintGrid className="mt-4 sm:grid-cols-2 lg:grid-cols-3">
-          <BlueprintField label="Provedor">{pt.provider}</BlueprintField>
-          <BlueprintField label="Acreditação">
-            {pt.providerAccreditation ?? '—'}
-          </BlueprintField>
-          <BlueprintField label="Parte do escopo">
-            {pt.scopePart}
-          </BlueprintField>
-          <BlueprintField label="Grandeza">
-            {pt.metrologyKind ?? '—'}
-          </BlueprintField>
-          <BlueprintField label="Padrão vinculado">
-            {pt.standardId ? (
-              <Link
-                to="/dashboard/standards/$id"
-                params={{ id: String(pt.standardId) }}
-                className="text-primary hover:underline"
-              >
-                {pt.standardName ?? `Padrão #${pt.standardId}`}
-              </Link>
-            ) : (
-              '—'
-            )}
-          </BlueprintField>
-          <BlueprintField label="Inscrição" mono>
-            {formatInstant(pt.registrationDate, 'date')}
-          </BlueprintField>
-          <BlueprintField label="Registrado por">
-            {pt.createdByName ?? pt.createdBy}
-          </BlueprintField>
-          <BlueprintField label="Criado em" mono>
-            {formatInstant(pt.createdAt, 'date')}
-          </BlueprintField>
-          <BlueprintField label="Observações">{pt.notes ?? '—'}</BlueprintField>
-        </BlueprintGrid>
-      </Panel>
-
-      {/* Results table */}
-      {results.length > 0 && (
-        <Panel className="p-4 sm:p-5">
-          <PanelHeader
-            title="Resultados avaliados"
-            description="Escores calculados conforme ISO 13528 a partir do relatório do provedor."
-          />
-          <div className="mt-4 overflow-x-auto rounded-xl bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-            <table className="w-full min-w-[44rem] text-sm">
-              <thead>
-                <tr className="border-b border-border/70 bg-muted/40">
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                    Ponto
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Valor do laboratório
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Valor de referência
-                  </th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                    Unidade
-                  </th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                    Escore
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                    Valor
-                  </th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                    Veredito
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((point, index) => (
-                  <tr
-                    key={`${point.label}-${index}`}
-                    className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/35"
+                {results.map((point) => (
+                  <li
+                    key={resultKeys.get(point)}
+                    className="flex flex-col gap-2 px-3.5 py-3"
                   >
-                    <td className="px-3 py-2.5">{point.label}</td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {formatValueWithUncertainty(
-                        point.labValue,
-                        point.labUncertainty,
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {point.refValue} ({referenceDispersion(point)})
-                    </td>
-                    <td className="px-3 py-2.5">{point.unit ?? '-'}</td>
-                    <td className="px-3 py-2.5 font-mono">
-                      {SCORE_TYPE_LABELS[point.scoreType]}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
-                      {point.score == null ? '-' : point.score.toFixed(2)}
-                    </td>
-                    <td className="px-3 py-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium text-sm">{point.label}</span>
                       {point.verdict ? (
                         <StatusBadge
                           tone={PT_OVERALL_STATUS.tone(point.verdict)}
                         >
                           {PT_OVERALL_STATUS.label(point.verdict)}
                         </StatusBadge>
-                      ) : (
-                        '-'
-                      )}
-                    </td>
-                  </tr>
+                      ) : null}
+                    </div>
+                    <p className="font-mono text-sm tabular-nums">
+                      <span className="text-muted-foreground">
+                        {SCORE_TYPE_LABELS[point.scoreType]}
+                      </span>{' '}
+                      {formatNumber(point.score, { decimals: 2 })}
+                    </p>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                      <div className="min-w-0">
+                        <dt className="text-muted-foreground">Laboratório</dt>
+                        <dd className="font-mono tabular-nums">
+                          {formatLabResult(point)}
+                        </dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-muted-foreground">Referência</dt>
+                        <dd className="font-mono tabular-nums">
+                          {formatReferenceResult(point)}
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-      )}
+              </ul>
+            </section>
+          ) : null}
 
-      {/* Record results */}
-      {!pt.resultReportedAt && <RecordResultsPanel id={id} />}
+          {!pt.resultReportedAt ? (
+            <RecordResultsSection id={id} existingCapaId={pt.capaId} />
+          ) : null}
 
-      {/* Audit Log */}
-      {auditLog && auditLog.data.length > 0 && (
-        <Panel className="p-4 sm:p-5">
-          <PanelHeader title="Histórico de alterações" />
-          <div className="mt-4 space-y-3">
-            {auditLog.data.map((log) => (
-              <div
-                key={log.id}
-                className="flex items-start justify-between rounded-lg border p-3"
-              >
-                <div>
-                  <span className="font-medium">
-                    {AUDIT_ACTION_LABELS[log.action] ?? log.action}
-                  </span>
-                  <p className="text-sm text-muted-foreground">
-                    por {log.performedByName ?? log.performedBy}
-                  </p>
-                  {log.reason && <p className="text-sm mt-1">{log.reason}</p>}
-                </div>
-                <span className="text-sm text-muted-foreground">
-                  {formatInstant(log.performedAt, 'date-time')}
+          {pt.notes ? (
+            <RecordSection title="Observações">
+              <RecordText label="Registradas com o ensaio">
+                {pt.notes}
+              </RecordText>
+            </RecordSection>
+          ) : null}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Provedor">{pt.provider}</DetailsItem>
+              <DetailsItem label="Acreditação">
+                {pt.providerAccreditation}
+              </DetailsItem>
+              <DetailsItem label="Parte do escopo">{pt.scopePart}</DetailsItem>
+              <DetailsItem label="Grandeza">{pt.metrologyKind}</DetailsItem>
+              <DetailsItem label="Padrão vinculado">
+                {pt.standardId ? (
+                  <Link
+                    to="/dashboard/standards/$id"
+                    params={{ id: String(pt.standardId) }}
+                    className="hover:underline"
+                  >
+                    {pt.standardName ?? `Padrão #${pt.standardId}`}
+                  </Link>
+                ) : null}
+              </DetailsItem>
+              {pt.capaId ? (
+                <DetailsItem label="CAPA">
+                  <Link
+                    to="/dashboard/capa/$id"
+                    params={{ id: String(pt.capaId) }}
+                    className="hover:underline"
+                  >
+                    CAPA #{pt.capaId}
+                  </Link>
+                </DetailsItem>
+              ) : null}
+              <DetailsItem label="Inscrição">
+                <span className="tabular-nums">
+                  {formatInstant(pt.registrationDate, 'date')}
                 </span>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      )}
-    </div>
-  )
-}
+              </DetailsItem>
+              <DetailsItem label="Registrado por">
+                {pt.createdByName ?? pt.createdBy}
+              </DetailsItem>
+              <DetailsItem label="Criado em">
+                <span className="tabular-nums">
+                  {formatInstant(pt.createdAt, 'date')}
+                </span>
+              </DetailsItem>
+            </DetailsList>
+          </DetailsSection>
 
-function scoreTypeUsesSigma(scoreType: PtScoreType) {
-  return scoreType === 'z' || scoreType === 'z_prime'
-}
-
-function RecordResultsPanel({ id }: { id: string }) {
-  const [resultReportedAt, setResultReportedAt] = useState<Date | undefined>(
-    undefined,
-  )
-  const [rows, setRows] = useState<PtResultPointFormData[]>([
-    emptyPtResultPointForm(),
-  ])
-
-  const recordMutation = useRecordPtResults(id)
-
-  const updateRow = (index: number, patch: Partial<PtResultPointFormData>) => {
-    setRows((current) =>
-      current.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-    )
-  }
-
-  const removeRow = (index: number) => {
-    setRows((current) => current.filter((_, i) => i !== index))
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const parsed = parsePtResultsForm({ results: rows }, resultReportedAt)
-    if (!parsed.success) {
-      toast.error(parsed.message)
-      return
-    }
-
-    recordMutation.mutate(parsed.data, {
-      onSuccess: (result) => {
-        if (result.overallStatus === 'unsatisfactory') {
-          toast.warning(
-            result.capaId
-              ? `Resultado insatisfatório — CAPA #${result.capaId} aberta automaticamente`
-              : 'Resultado insatisfatório registrado',
-          )
-        } else {
-          toast.success('Resultados registrados com sucesso')
-        }
-      },
-      onError: (error) => {
-        toast.error(error.message)
-      },
-    })
-  }
-
-  return (
-    <Panel className="p-4 sm:p-5">
-      <PanelHeader
-        title="Registrar resultados"
-        description="Lance os pontos do relatório final. Os escores (En, z, z′, ζ) e o veredito são calculados automaticamente; resultado insatisfatório abre CAPA."
-      />
-      <form onSubmit={handleSubmit} className="mt-4 space-y-5">
-        <div className="max-w-xs space-y-2">
-          <Label>Data do relatório</Label>
-          <DatePicker
-            value={resultReportedAt}
-            onChange={setResultReportedAt}
-            placeholder="Selecione a data"
-          />
-        </div>
-
-        <div className="space-y-4">
-          {rows.map((row, index) => (
-            <div
-              key={index}
-              className="space-y-3 rounded-xl border border-border/70 p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  Ponto {index + 1}
-                </p>
-                {rows.length > 1 && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeRow(index)}
-                    aria-label={`Remover ponto ${index + 1}`}
-                  >
-                    <HugeiconsIcon icon={Delete02Icon} className="size-4" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label>Ponto de medição</Label>
-                  <Input
-                    value={row.label}
-                    onChange={(e) =>
-                      updateRow(index, { label: e.target.value })
-                    }
-                    placeholder="Ex: 1 kg nominal"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Unidade (opcional)</Label>
-                  <Input
-                    value={row.unit}
-                    onChange={(e) => updateRow(index, { unit: e.target.value })}
-                    placeholder="Ex: mg"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Tipo de escore</Label>
-                  <Select
-                    value={row.scoreType}
-                    onValueChange={(v) => {
-                      if (
-                        v === 'en' ||
-                        v === 'z' ||
-                        v === 'z_prime' ||
-                        v === 'zeta'
-                      ) {
-                        updateRow(index, { scoreType: v })
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <span
-                        className="flex flex-1 text-left line-clamp-1"
-                        data-slot="select-value"
-                      >
-                        {SCORE_TYPE_LABELS[row.scoreType]}
-                      </span>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en">En (erro normalizado)</SelectItem>
-                      <SelectItem value="z">z</SelectItem>
-                      <SelectItem value="z_prime">z′</SelectItem>
-                      <SelectItem value="zeta">ζ (zeta)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-                <div className="space-y-1.5">
-                  <Label>Valor do laboratório</Label>
-                  <Input
-                    inputMode="decimal"
-                    value={row.labValue}
-                    onChange={(e) =>
-                      updateRow(index, { labValue: e.target.value })
-                    }
-                    placeholder="Ex: 1000.02"
-                  />
-                </div>
-                {(row.scoreType === 'en' || row.scoreType === 'zeta') && (
-                  <div className="space-y-1.5">
-                    <Label>Incerteza do laboratório (U)</Label>
-                    <Input
-                      inputMode="decimal"
-                      value={row.labUncertainty}
-                      onChange={(e) =>
-                        updateRow(index, { labUncertainty: e.target.value })
-                      }
-                      placeholder="Ex: 0.05"
-                    />
-                  </div>
-                )}
-                <div className="space-y-1.5">
-                  <Label>Valor de referência</Label>
-                  <Input
-                    inputMode="decimal"
-                    value={row.refValue}
-                    onChange={(e) =>
-                      updateRow(index, { refValue: e.target.value })
-                    }
-                    placeholder="Ex: 1000.00"
-                  />
-                </div>
-                {(row.scoreType === 'en' ||
-                  row.scoreType === 'zeta' ||
-                  row.scoreType === 'z_prime') && (
-                  <div className="space-y-1.5">
-                    <Label>Incerteza da referência (U)</Label>
-                    <Input
-                      inputMode="decimal"
-                      value={row.refUncertainty}
-                      onChange={(e) =>
-                        updateRow(index, { refUncertainty: e.target.value })
-                      }
-                      placeholder="Ex: 0.02"
-                    />
-                  </div>
-                )}
-                {scoreTypeUsesSigma(row.scoreType) && (
-                  <div className="space-y-1.5">
-                    <Label>σ_pt (desvio-padrão do EP)</Label>
-                    <Input
-                      inputMode="decimal"
-                      value={row.sigmaPt}
-                      onChange={(e) =>
-                        updateRow(index, { sigmaPt: e.target.value })
-                      }
-                      placeholder="Ex: 0.10"
-                    />
-                  </div>
-                )}
-              </div>
+          <DetailsSection title="Histórico">
+            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
+              <EventTimeline
+                items={timeline}
+                compact
+                emptyMessage="Nenhum evento registrado"
+              />
             </div>
-          ))}
-        </div>
+          </DetailsSection>
+        </aside>
+      </div>
+    </PageContainer>
+  )
+}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() =>
-              setRows((current) => [...current, emptyPtResultPointForm()])
-            }
-          >
-            <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
-            Adicionar ponto
-          </Button>
-          <Button
-            type="submit"
-            className={ACTION_BUTTON_CLASS}
-            disabled={recordMutation.isPending}
-          >
-            {recordMutation.isPending
-              ? 'Registrando...'
-              : 'Registrar resultados'}
-          </Button>
+function DetailSkeleton() {
+  return (
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-56 w-full rounded-xl" />
         </div>
-      </form>
-    </Panel>
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    </PageContainer>
   )
 }

@@ -8,27 +8,27 @@ import {
   MoreHorizontalIcon,
 } from '@hugeicons/core-free-icons'
 
-import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@calibra-facil/ui/dropdown-menu'
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { formatNumber } from '@calibra-facil/shared/format'
 import type { MaterialListItem } from '@/features/materials/types'
-import { cn } from '@calibra-facil/ui/utils'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
 
 export type Material = MaterialListItem
 
 export interface MaterialsTableMeta {
-  onDeactivate?: (id: number) => void
-  onReactivate?: (id: number) => void
+  onDeactivate?: (material: Material) => void
+  onReactivate?: (material: Material) => void
 }
 
-function formatMaterialMoney(valueInCents: number | null): string {
+export function formatMaterialMoney(valueInCents: number | null): string {
   if (valueInCents === null) {
     return 'Sob consulta'
   }
@@ -36,12 +36,42 @@ function formatMaterialMoney(valueInCents: number | null): string {
   return formatFinanceMoney(valueInCents, 'BRL')
 }
 
+/** The stock cell: a balance, "Sem saldo" or nothing when stock is not tracked. */
+export function MaterialStock({ material }: { material: Material }) {
+  if (!material.controlsStock) {
+    return <span className="text-muted-foreground/72">Não controla</span>
+  }
+  if (material.stockQuantity === null) {
+    return <span className="text-muted-foreground">Sem saldo</span>
+  }
+  const depleted = material.stockQuantity <= 0
+  return (
+    <span className="inline-flex items-center gap-1.5 tabular-nums">
+      {depleted ? (
+        <span aria-hidden className="size-1.5 rounded-full bg-destructive" />
+      ) : null}
+      <span className={depleted ? 'text-destructive-foreground' : undefined}>
+        {formatNumber(material.stockQuantity)}
+      </span>
+      {depleted ? <span className="sr-only">(esgotado)</span> : null}
+    </span>
+  )
+}
+
+export function MaterialStatusBadge({ isActive }: { isActive: boolean }) {
+  return (
+    <StatusBadge tone={isActive ? 'ok' : 'neutral'}>
+      {isActive ? 'Ativo' : 'Inativo'}
+    </StatusBadge>
+  )
+}
+
 export const materialsColumns: ColumnDef<Material>[] = [
   {
     accessorKey: 'name',
-    header: 'Nome',
+    header: 'Material',
     cell: ({ row }) => (
-      <div>
+      <div className="min-w-0">
         <Link
           to="/dashboard/materials/$id/edit"
           params={{ id: String(row.original.id) }}
@@ -49,135 +79,131 @@ export const materialsColumns: ColumnDef<Material>[] = [
         >
           {row.original.name}
         </Link>
-        {row.original.description && (
-          <p className="text-sm text-muted-foreground truncate max-w-xs">
+        {row.original.description ? (
+          <p className="max-w-xs truncate text-muted-foreground text-xs">
             {row.original.description}
           </p>
-        )}
+        ) : null}
       </div>
     ),
   },
   {
     accessorKey: 'sku',
-    header: 'Código (SKU)',
+    header: 'Código',
     cell: ({ row }) =>
-      row.original.sku || <span className="text-muted-foreground">-</span>,
+      row.original.sku ? (
+        <span className="whitespace-nowrap font-mono text-[0.8125rem]">
+          {row.original.sku}
+        </span>
+      ) : (
+        <span className="text-muted-foreground/72">—</span>
+      ),
   },
   {
     accessorKey: 'unit',
-    header: 'Unidade',
-    cell: ({ row }) => row.original.unit,
+    header: 'Un.',
+    cell: ({ row }) => (
+      <span className="text-muted-foreground">{row.original.unit}</span>
+    ),
   },
   {
     accessorKey: 'unitCostCents',
-    header: 'Custo',
+    header: () => <span className="block text-end">Custo</span>,
     cell: ({ row }) => (
-      <span className="font-mono">
+      <span className="block whitespace-nowrap text-end tabular-nums">
         {formatMaterialMoney(row.original.unitCostCents)}
       </span>
     ),
   },
   {
     accessorKey: 'unitPriceCents',
-    header: 'Preço',
+    header: () => <span className="block text-end">Preço</span>,
     cell: ({ row }) => (
-      <span className="font-mono">
+      <span className="block whitespace-nowrap text-end font-medium tabular-nums">
         {formatMaterialMoney(row.original.unitPriceCents)}
       </span>
     ),
   },
   {
-    accessorKey: 'controlsStock',
-    header: 'Controla estoque',
-    cell: ({ row }) => (
-      <Badge variant={row.original.controlsStock ? 'default' : 'secondary'}>
-        {row.original.controlsStock ? 'Sim' : 'Não'}
-      </Badge>
-    ),
-  },
-  {
     accessorKey: 'stockQuantity',
-    header: 'Estoque',
-    cell: ({ row }) => {
-      if (!row.original.controlsStock) {
-        return <span className="text-muted-foreground">-</span>
-      }
-      if (row.original.stockQuantity === null) {
-        return <span className="text-muted-foreground">Sem saldo</span>
-      }
-      return (
-        <span
-          className={cn(
-            'font-mono tabular-nums',
-            row.original.stockQuantity <= 0 && 'text-destructive',
-          )}
-        >
-          {row.original.stockQuantity}
-        </span>
-      )
-    },
+    header: () => <span className="block text-end">Estoque</span>,
+    cell: ({ row }) => (
+      <span className="block text-end">
+        <MaterialStock material={row.original} />
+      </span>
+    ),
   },
   {
     accessorKey: 'isActive',
     header: 'Status',
-    cell: ({ row }) => (
-      <Badge variant={row.original.isActive ? 'default' : 'secondary'}>
-        {row.original.isActive ? 'Ativo' : 'Inativo'}
-      </Badge>
-    ),
+    cell: ({ row }) => <MaterialStatusBadge isActive={row.original.isActive} />,
   },
   {
     id: 'actions',
     cell: ({ row, table }) => {
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack table meta is supplied by this table instance.
-      const meta = table.options.meta as MaterialsTableMeta | undefined
+      const meta = materialsTableMeta(table.options.meta)
 
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon" aria-label="Mais ações" />
-            }
-          >
-            <HugeiconsIcon icon={MoreHorizontalIcon} className="h-4 w-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              render={(props) => (
-                <Link
-                  {...props}
-                  to="/dashboard/materials/$id/edit"
-                  params={{ id: String(row.original.id) }}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon icon={Edit02Icon} className="mr-2 h-4 w-4" />
-                  Editar
-                </Link>
-              )}
-            />
-            <DropdownMenuSeparator />
-            {row.original.isActive ? (
-              <DropdownMenuItem
-                onClick={() => meta?.onDeactivate?.(row.original.id)}
-                className="text-destructive"
-              >
-                <HugeiconsIcon icon={Cancel01Icon} className="mr-2 h-4 w-4" />
-                Desativar
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem
-                onClick={() => meta?.onReactivate?.(row.original.id)}
-              >
-                <HugeiconsIcon
-                  icon={CheckmarkCircle02Icon}
-                  className="mr-2 h-4 w-4"
+        <div className="flex justify-end">
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Mais ações de ${row.original.name}`}
                 />
-                Reativar
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              }
+            >
+              <HugeiconsIcon icon={MoreHorizontalIcon} />
+            </MenuTrigger>
+            <MenuPopup align="end">
+              <MenuItem
+                render={
+                  <Link
+                    to="/dashboard/materials/$id/edit"
+                    params={{ id: String(row.original.id) }}
+                  />
+                }
+              >
+                <HugeiconsIcon icon={Edit02Icon} />
+                Editar
+              </MenuItem>
+              <MenuSeparator />
+              {row.original.isActive ? (
+                <MenuItem
+                  variant="destructive"
+                  onClick={() => meta.onDeactivate?.(row.original)}
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} />
+                  Desativar
+                </MenuItem>
+              ) : (
+                <MenuItem onClick={() => meta.onReactivate?.(row.original)}>
+                  <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+                  Reativar
+                </MenuItem>
+              )}
+            </MenuPopup>
+          </Menu>
+        </div>
       )
     },
   },
 ]
+
+function materialsTableMeta(meta: unknown): MaterialsTableMeta {
+  if (!meta || typeof meta !== 'object') return {}
+  const record = Object.fromEntries(Object.entries(meta))
+  const { onDeactivate, onReactivate } = record
+  return {
+    onDeactivate:
+      typeof onDeactivate === 'function'
+        ? (material) => onDeactivate(material)
+        : undefined,
+    onReactivate:
+      typeof onReactivate === 'function'
+        ? (material) => onReactivate(material)
+        : undefined,
+  }
+}

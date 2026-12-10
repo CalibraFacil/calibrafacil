@@ -163,7 +163,7 @@ export const portalRequestEndpoints = {
     path: "/api/portal/requests",
     query: ListCalibrationRequestsQuerySchema,
     response: portalRequestsResponseSchema,
-    failure: "Falha ao carregar solicitacoes",
+    failure: "Falha ao carregar as solicitações.",
     policy: "cloud-only",
     desktopLabel: PORTAL_DESKTOP_LABEL,
   }),

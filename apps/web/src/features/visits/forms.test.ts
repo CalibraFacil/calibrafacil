@@ -5,6 +5,8 @@ import {
   buildVisitConfirmInput,
   buildVisitRescheduleInput,
   formatVisitDay,
+  visitCancelNotice,
+  visitCancelRecipients,
   visitDateInputValue,
 } from './forms'
 
@@ -59,5 +61,56 @@ describe('visits stored at UTC midnight (REQ-DATE-007)', () => {
     expect(visitDateInputValue(stored)).toBe('2026-08-10')
     expect(visitDateInputValue('2026-08-10T15:00:00.000Z')).toBe('2026-08-10')
     expect(visitDateInputValue(null)).toBe('')
+  })
+})
+
+describe('who hears about a cancelled visit (VISIT_CANCELLED recipe)', () => {
+  const visit = {
+    customerName: 'Acme Ltda',
+    technicianId: 'tech-1',
+    technicianName: 'Ana Técnica',
+    sourceRequestId: 12,
+  }
+
+  it('names the technician and the requester when both are reachable', () => {
+    const recipients = visitCancelRecipients(visit, 'someone-else')
+    expect(recipients).toEqual(['Ana Técnica', 'o solicitante'])
+    expect(visitCancelNotice(recipients)).toBe(
+      'Ana Técnica e o solicitante serão avisados.',
+    )
+  })
+
+  it('never names the customer: the person written to is whoever submitted the request', () => {
+    const notice = visitCancelNotice(visitCancelRecipients(visit, 'tech-1'))
+    expect(notice).not.toContain(visit.customerName)
+  })
+
+  it('leaves the technician out when they are the one cancelling', () => {
+    const recipients = visitCancelRecipients(visit, 'tech-1')
+    expect(recipients).toEqual(['o solicitante'])
+    expect(visitCancelNotice(recipients)).toBe('O solicitante será avisado.')
+  })
+
+  it('leaves the requester out when no portal request stands behind the visit', () => {
+    const recipients = visitCancelRecipients(
+      { ...visit, sourceRequestId: null },
+      'someone-else',
+    )
+    expect(recipients).toEqual(['Ana Técnica'])
+    expect(visitCancelNotice(recipients)).toBe('Ana Técnica será avisado.')
+  })
+
+  it('says so when nobody is notified', () => {
+    const recipients = visitCancelRecipients(
+      {
+        ...visit,
+        technicianId: null,
+        technicianName: null,
+        sourceRequestId: null,
+      },
+      'someone-else',
+    )
+    expect(recipients).toEqual([])
+    expect(visitCancelNotice(recipients)).toBe('Ninguém será avisado.')
   })
 })

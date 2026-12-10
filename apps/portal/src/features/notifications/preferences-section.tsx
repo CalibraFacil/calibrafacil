@@ -1,6 +1,6 @@
 import { PortalNotificationType } from "@calibra-facil/schemas";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { toast } from "sonner";
+import { toast } from "@calibra-facil/ui/toast-facade";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
@@ -79,7 +79,7 @@ export function NotificationPreferencesSection() {
 
   if (preferencesQuery.isError || !saved) {
     return (
-      <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border p-4 text-sm">
+      <div className="border-destructive/30 bg-destructive/10 text-destructive-foreground rounded-md border p-4 text-sm">
         Erro ao carregar suas preferências. Recarregue a página.
       </div>
     );
@@ -192,7 +192,6 @@ export function NotificationPreferencesSection() {
                         <HugeiconsIcon
                           icon={meta.icon}
                           className="text-muted-foreground mt-0.5 size-4 shrink-0"
-                          strokeWidth={2}
                         />
                         <div className="min-w-0">
                           <p className="text-sm font-medium">{meta.label}</p>

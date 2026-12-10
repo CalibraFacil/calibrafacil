@@ -175,7 +175,61 @@ describe("VerificationPage", () => {
 
     renderPage();
 
-    expect(await screen.findByText("Documento alterado")).toBeTruthy();
+    // The hero follows the verdict: never "autêntico" over an altered file.
+    expect(
+      await screen.findByRole("heading", { name: "Documento alterado" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado autêntico")).toBeNull();
+  });
+
+  it("a revoked signer's certificate is not called authentic either", async () => {
+    const base = signaturePayload().verdict;
+    stubFetch(
+      validPayload(),
+      signaturePayload({ verdict: { ...base, overall: "REVOKED" } }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Certificado do assinante revogado",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado autêntico")).toBeNull();
+  });
+
+  it("stays neutral ('Registro encontrado') until the signature verdict arrives", async () => {
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : String(input);
+      if (url.endsWith("/signature")) return new Promise<Response>(() => {});
+      return Promise.resolve(jsonResponse(validPayload()));
+    });
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", { name: "Registro encontrado" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado autêntico")).toBeNull();
+  });
+
+  it("does not claim authenticity when the signature check fails to answer", async () => {
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : String(input);
+      if (url.endsWith("/signature"))
+        return Promise.resolve(new Response("nope", { status: 500 }));
+      return Promise.resolve(jsonResponse(validPayload()));
+    });
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Autenticidade não confirmada",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado autêntico")).toBeNull();
   });
 
   it("shows the cloud-only note for an unsigned certificate", async () => {
@@ -186,6 +240,11 @@ describe("VerificationPage", () => {
     expect(
       await screen.findByText(/não possui assinatura digital/),
     ).toBeTruthy();
+    // Nothing was verified cryptographically, so nothing is called authentic.
+    expect(
+      screen.getByRole("heading", { name: "Registro encontrado" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado autêntico")).toBeNull();
   });
 
   it("flags a superseded certificate and links to the current version", async () => {
@@ -246,6 +305,105 @@ describe("VerificationPage", () => {
     expect(screen.queryByText("Certificado autêntico")).toBeNull();
   });
 
+  it("the original PDF is the primary action only for a certificate in force", async () => {
+    stubFetch(validPayload());
+    renderPage();
+
+    const inForce = await screen.findByRole("button", {
+      name: "Baixar PDF original",
+    });
+    // Primary: the filled variant; a withdrawn record wears the outline one.
+    expect(inForce.className).toContain("bg-primary");
+    cleanup();
+
+    stubFetch(
+      validPayload({
+        valid: false,
+        certificateStatus: "WITHDRAWN",
+        withdrawnAt: "2026-07-01T12:00:00.000Z",
+      }),
+    );
+    renderPage();
+
+    const withdrawn = await screen.findByRole("button", {
+      name: "Baixar PDF original (retirado)",
+    });
+    expect(withdrawn.className).not.toContain("bg-primary");
+    expect(
+      screen.queryByRole("button", { name: "Baixar PDF original" }),
+    ).toBeNull();
+    cleanup();
+
+    stubFetch(
+      validPayload({
+        status: "SUPERSEDED",
+        isSuperseded: true,
+        supersededAt: "2026-06-01T12:00:00.000Z",
+        supersededBy: {
+          id: 2,
+          jobId: "CAL-2026-0002",
+          verificationToken: "22222222-2222-2222-2222-222222222222",
+        },
+      }),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Baixar PDF original (substituído)",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("shows the time-stamp and revocation instants as dates, not raw ISO strings", async () => {
+    const base = signaturePayload().verdict;
+    stubFetch(
+      validPayload(),
+      signaturePayload({
+        verdict: {
+          ...base,
+          timestampPresent: true,
+          timestamp: {
+            time: "2026-08-14T13:42:00.000Z",
+            tsaCommonName: "ACT Teste",
+          },
+          revocationChecked: true,
+          certificateRevoked: false,
+          revocationTime: null,
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect(await screen.findByText("Carimbo do tempo")).toBeTruthy();
+    expect(screen.queryByText(/2026-08-14T/)).toBeNull();
+    expect(screen.getByText(/14\/08\/2026/)).toBeTruthy();
+  });
+
+  it("a signed record whose verdict says UNSIGNED is not called a plain found record", async () => {
+    const base = signaturePayload().verdict;
+    stubFetch(
+      validPayload(),
+      signaturePayload({ verdict: { ...base, overall: "UNSIGNED" } }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Autenticidade não confirmada",
+      }),
+    ).toBeTruthy();
+    expect(screen.getByText(/não traz a assinatura registrada/)).toBeTruthy();
+    // The verdict pill agrees with the hero instead of saying "Sem assinatura".
+    expect(
+      screen.getByText("Arquivo sem a assinatura registrada"),
+    ).toBeTruthy();
+    expect(screen.queryByText("Sem assinatura digital")).toBeNull();
+    expect(screen.queryByText("Registro encontrado")).toBeNull();
+  });
+
   it("REQ-B3-V2: a superseded certificate that was also withdrawn leads with the withdrawal and still links to its replacement", async () => {
     stubFetch(
       validPayload({
@@ -303,6 +461,61 @@ describe("VerificationPage", () => {
 
     expect(
       await screen.findByRole("heading", { name: "Certificado inválido" }),
+    ).toBeTruthy();
+  });
+
+  it("calls the certificate invalid for an explicit valid: false", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ valid: false }));
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", { name: "Certificado inválido" }),
+    ).toBeTruthy();
+  });
+
+  it("does not call the certificate invalid when the body breaks the contract", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ valid: true, jobId: 42, somethingNew: "x" }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Não foi possível verificar agora",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado inválido")).toBeNull();
+  });
+
+  it("does not call the certificate invalid when the service fails", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ error: "internal" }, { status: 500 }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Não foi possível verificar agora",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Certificado inválido")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    ).toBeTruthy();
+  });
+
+  it("does not call the certificate invalid on a network failure", async () => {
+    vi.mocked(fetch).mockRejectedValue(new TypeError("Failed to fetch"));
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Não foi possível verificar agora",
+      }),
     ).toBeTruthy();
   });
 });

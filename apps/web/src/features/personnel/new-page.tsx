@@ -1,53 +1,36 @@
-import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { useId, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { UserGroupIcon } from '@hugeicons/core-free-icons'
 
-import { calibraApi } from '@/utils/api'
-import { useNewCompetenceMatrixData } from '@/features/personnel/queries'
-import {
-  parseCompetenceRequestForm,
-  type CompetenceRequestFormData,
-  type CompetenceRequestFormField,
-} from '@/features/personnel/forms'
-import { Button } from '@calibra-facil/ui/button'
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldError,
-} from '@calibra-facil/ui/field'
-import { Textarea } from '@calibra-facil/ui/textarea'
+import { Field } from '@calibra-facil/ui/field'
+import { FormActions } from '@calibra-facil/ui/form-actions'
+import { FormSection } from '@calibra-facil/ui/form-section'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@calibra-facil/ui/select'
-import { ACTION_BUTTON_CLASS, Panel } from '@calibra-facil/ui/instrument-panel'
-import { cn } from '@calibra-facil/ui/utils'
-
-const COMPETENCE_LIFECYCLE = [
-  {
-    title: 'Solicitada',
-    description: 'Você abre o pedido de qualificação para um escopo.',
-  },
-  {
-    title: 'Treinamento',
-    description: 'Treinamentos são atribuídos e concluídos.',
-  },
-  {
-    title: 'Avaliação',
-    description: 'A eficácia da capacitação é avaliada.',
-  },
-  {
-    title: 'Ativa',
-    description: 'O técnico fica habilitado para o escopo.',
-  },
-]
+import { Textarea } from '@calibra-facil/ui/textarea'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { calibraApi } from '@/utils/api'
+import { dashboardKeys } from '@/features/dashboard/keys'
+import {
+  parseCompetenceRequestForm,
+  type CompetenceRequestFormData,
+  type CompetenceRequestFormField,
+} from '@/features/personnel/forms'
+import { competenceKeys } from '@/features/personnel/keys'
+import { useNewCompetenceMatrixData } from '@/features/personnel/queries'
+import { IconTile } from '@/shared/icon-tile'
 
 export function NewCompetencePage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [formData, setFormData] = useState<CompetenceRequestFormData>({
     userId: '',
     assetTypeId: '',
@@ -56,41 +39,58 @@ export function NewCompetencePage() {
   const [errors, setErrors] = useState<
     Partial<Record<CompetenceRequestFormField, string>>
   >({})
+  const fieldId = useId()
+  const inputId = (field: CompetenceRequestFormField) => `${fieldId}-${field}`
+  // Editing a field clears its own refusal.
+  const edit = (patch: Partial<CompetenceRequestFormData>) => {
+    setErrors((current) => {
+      const next = { ...current }
+      if ('userId' in patch) delete next.userId
+      if ('scopeDescription' in patch) delete next.scopeDescription
+      return next
+    })
+    setFormData((current) => ({ ...current, ...patch }))
+  }
 
   const { data: matrixData } = useNewCompetenceMatrixData()
 
   const createMutation = useMutation({
-    mutationFn: async (payload: {
+    mutationFn: (payload: {
       userId: string
       assetTypeId?: number
       scopeDescription: string
     }) => calibraApi.competences.create({ body: payload }),
     onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: competenceKeys.all })
+      void queryClient.invalidateQueries({ queryKey: competenceKeys.counts })
+      void queryClient.invalidateQueries({ queryKey: competenceKeys.matrices })
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
       toast.success('Solicitação de competência criada')
-      navigate({
+      void navigate({
         to: '/dashboard/personnel/$id',
         params: { id: String(result.id) },
       })
     },
-    onError: (error) => {
-      toast.error(error.message)
-    },
+    onError: (error) => toast.error(error.message),
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
     const parsed = parseCompetenceRequestForm(formData)
     if (!parsed.success) {
+      // The refusal sits on its field, not in a toast on top of it; the first
+      // refused input (page order) takes focus.
       setErrors(
         Object.fromEntries(
           parsed.fieldErrors.map((error) => [error.field, error.message]),
         ),
       )
-      toast.error(parsed.message)
+      const first = (['userId', 'scopeDescription'] as const).find((field) =>
+        parsed.fieldErrors.some((error) => error.field === field),
+      )
+      if (first) document.getElementById(inputId(first))?.focus()
       return
     }
-
     setErrors({})
     createMutation.mutate(parsed.data)
   }
@@ -103,173 +103,103 @@ export function NewCompetencePage() {
   )
 
   return (
-    <div className="space-y-6">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Nova solicitação de competência
-        </h1>
-        <p className="max-w-2xl text-pretty text-sm text-muted-foreground">
-          Inicie o ciclo de qualificação de um técnico para um escopo de
-          calibração.
-        </p>
-      </div>
+    <PageContainer width="narrow">
+      <PageHeader
+        back={{
+          label: 'Competências do pessoal',
+          render: <Link to="/dashboard/personnel" />,
+        }}
+        media={<IconTile icon={UserGroupIcon} />}
+        title="Nova solicitação de competência"
+        description="Abre o ciclo de qualificação de um técnico para um escopo de calibração: solicitação, treinamento, avaliação e, aprovado, competência ativa."
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <Panel className="p-5">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <FieldGroup>
-              {/* Technician */}
-              <Field>
-                <FieldLabel>Técnico *</FieldLabel>
-                <Select
-                  value={formData.userId}
-                  onValueChange={(v) =>
-                    setFormData((current) => ({
-                      ...current,
-                      userId: v ?? '',
-                    }))
-                  }
-                >
-                  <SelectTrigger>
-                    <span
-                      className="flex flex-1 text-left line-clamp-1"
-                      data-slot="select-value"
-                    >
-                      {selectedTechnician
-                        ? selectedTechnician.userName
-                        : 'Selecione o técnico'}
+      <form onSubmit={handleSubmit} className="flex flex-col" noValidate>
+        <FormSection
+          title="Técnico"
+          description="Quem será qualificado."
+          disabled={createMutation.isPending}
+        >
+          <Field label="Técnico" error={errors.userId}>
+            <Select
+              id={inputId('userId')}
+              value={formData.userId}
+              onValueChange={(value) => edit({ userId: value ?? '' })}
+            >
+              <SelectTrigger aria-invalid={errors.userId ? true : undefined}>
+                <SelectValue>
+                  {selectedTechnician ? (
+                    selectedTechnician.userName
+                  ) : (
+                    <span className="text-muted-foreground">
+                      Selecione o técnico
                     </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {matrixData?.technicians.map((tech) => (
-                      <SelectItem key={tech.userId} value={tech.userId}>
-                        {tech.userName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.userId && <FieldError>{errors.userId}</FieldError>}
-              </Field>
+                  )}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {matrixData?.technicians.map((tech) => (
+                  <SelectItem key={tech.userId} value={tech.userId}>
+                    {tech.userName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </FormSection>
 
-              {/* Asset Type */}
-              <Field>
-                <FieldLabel>Tipo de instrumento (opcional)</FieldLabel>
-                <Select
-                  value={formData.assetTypeId}
-                  onValueChange={(v) =>
-                    setFormData((current) => ({
-                      ...current,
-                      assetTypeId: v ?? '',
-                    }))
-                  }
-                >
-                  <SelectTrigger>
-                    <span
-                      className="flex flex-1 text-left line-clamp-1"
-                      data-slot="select-value"
-                    >
-                      {selectedAssetType
-                        ? selectedAssetType.name
-                        : 'Escopo geral'}
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Escopo geral</SelectItem>
-                    {matrixData?.assetTypes.map((at) => (
-                      <SelectItem key={at.id} value={String(at.id)}>
-                        {at.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  Deixe vazio para uma competência de escopo geral.
-                </p>
-              </Field>
+        <FormSection
+          title="Escopo"
+          description="O que o técnico poderá calibrar. Descreva como aparece no certificado: faixa, exatidão e tipo de instrumento."
+          disabled={createMutation.isPending}
+        >
+          <Field
+            label="Tipo de instrumento (opcional)"
+            description="Deixe em “Escopo geral” para uma competência que não se limita a um tipo."
+          >
+            <Select
+              value={formData.assetTypeId}
+              onValueChange={(value) =>
+                setFormData((current) => ({
+                  ...current,
+                  assetTypeId: value ?? '',
+                }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue>
+                  {selectedAssetType ? selectedAssetType.name : 'Escopo geral'}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Escopo geral</SelectItem>
+                {matrixData?.assetTypes.map((assetType) => (
+                  <SelectItem key={assetType.id} value={String(assetType.id)}>
+                    {assetType.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="Descrição do escopo" error={errors.scopeDescription}>
+            <Textarea
+              id={inputId('scopeDescription')}
+              value={formData.scopeDescription}
+              onChange={(event) =>
+                edit({ scopeDescription: event.target.value })
+              }
+              placeholder="Ex.: Calibração de balanças analíticas até 220 g"
+              rows={3}
+            />
+          </Field>
+        </FormSection>
 
-              {/* Scope Description */}
-              <Field>
-                <FieldLabel>Descrição do escopo *</FieldLabel>
-                <Textarea
-                  value={formData.scopeDescription}
-                  onChange={(e) =>
-                    setFormData((current) => ({
-                      ...current,
-                      scopeDescription: e.target.value,
-                    }))
-                  }
-                  placeholder="Ex: Calibração de Balanças Analíticas até 220g"
-                  rows={3}
-                />
-                {errors.scopeDescription && (
-                  <FieldError>{errors.scopeDescription}</FieldError>
-                )}
-              </Field>
-            </FieldGroup>
-
-            <div className="flex justify-end gap-3 border-t pt-5">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: '/dashboard/personnel' })}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                className={ACTION_BUTTON_CLASS}
-                disabled={createMutation.isPending}
-              >
-                {createMutation.isPending ? 'Criando...' : 'Criar Solicitação'}
-              </Button>
-            </div>
-          </form>
-        </Panel>
-
-        <aside className="space-y-4">
-          <Panel className="p-5">
-            <h2 className="mt-0.5 text-base font-semibold">
-              Ciclo de qualificação
-            </h2>
-            <ol className="mt-4 space-y-3">
-              {COMPETENCE_LIFECYCLE.map((step, index) => {
-                const isFirst = index === 0
-                return (
-                  <li key={step.title} className="flex gap-3">
-                    <span
-                      className={cn(
-                        'flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-medium tabular-nums',
-                        isFirst
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground',
-                      )}
-                    >
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">
-                        {step.title}
-                        {isFirst && (
-                          <span className="ml-1.5 text-xs font-normal text-primary">
-                            você está aqui
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {step.description}
-                      </p>
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-            <div className="mt-4 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
-              Descreva o escopo como aparece no certificado — faixa, exatidão e
-              tipo de instrumento.
-            </div>
-          </Panel>
-        </aside>
-      </div>
-    </div>
+        <FormActions
+          onCancel={() => void navigate({ to: '/dashboard/personnel' })}
+          submitLabel="Criar solicitação"
+          pending={createMutation.isPending}
+        />
+      </form>
+    </PageContainer>
   )
 }

@@ -21,6 +21,8 @@
  *                 sees only unit-A job aggregates, not unit-B's (same org).
  *   REQ-DASH-003  Unauthenticated → 401 via the real guard.
  *   REQ-DASH-004  calibration:read gate admits a member role → 200.
+ *   REQ-DASH-006  Overdue CAPAs: the sidebar badge's count uses the CAPA list's
+ *                 definition (VERIFICATION and CLOSED are never overdue).
  *   REQ-DASH-005  Happy path — /stats returns the documented shape with correct
  *                 numbers for seeded data.
  *
@@ -34,6 +36,7 @@
  *   jobUnitScopeCondition = buildUnitScopeCondition(calibrationJob.unitId, memberData)
  */
 
+import { addCalendarDays, labToday } from "@calibra-facil/shared";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dashboardRouter } from "./dashboard";
@@ -46,6 +49,7 @@ import {
   customer,
   service,
   nonConformance,
+  correctiveAction,
 } from "@calibra-facil/db/schema";
 import { sql } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
@@ -708,5 +712,102 @@ describe("dashboardRouter — real DB + real middleware (READ-ONLY aggregation)"
         ),
       ).toEqual([{ date: "2026-05-31", approved: 2 }]);
     });
+  });
+});
+
+/**
+ * A calendar day as the date picker stores it: local midnight in Sao Paulo
+ * (03:00Z). A UTC browser stores the day's UTC midnight instead; both name the
+ * same calendar day.
+ */
+function localMidnight(day: Date): Date {
+  return new Date(day.getTime() + 3 * 60 * 60 * 1000);
+}
+
+describe("dashboardRouter — overdue CAPAs", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+  afterEach(() => {
+    logout();
+  });
+
+  it("REQ-DASH-006: capasOverdue counts past-due CAPAs that are still open, never VERIFICATION or CLOSED", async () => {
+    const org = await seedOrg({ orgId: "org-capa", role: "admin" });
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const rows: Array<{
+      capaNumber: string;
+      status: "OPEN" | "IMPLEMENTATION" | "VERIFICATION" | "CLOSED";
+      dueDate: Date;
+    }> = [
+      { capaNumber: "C-OPEN", status: "OPEN", dueDate: yesterday },
+      { capaNumber: "C-IMPL", status: "IMPLEMENTATION", dueDate: yesterday },
+      // Effectiveness confirmed: only the formal close is pending.
+      { capaNumber: "C-VERIF", status: "VERIFICATION", dueDate: yesterday },
+      { capaNumber: "C-CLOSED", status: "CLOSED", dueDate: yesterday },
+      { capaNumber: "C-FUTURE", status: "OPEN", dueDate: nextWeek },
+    ];
+    await withStatusRepair((tx) =>
+      tx.insert(correctiveAction).values(
+        rows.map((row) => ({
+          ...row,
+          organizationId: org.orgId,
+          source: "nc_detection",
+          title: row.capaNumber,
+          description: "Fixture for the overdue aggregate.",
+          type: "corrective",
+          severity: "minor",
+          category: "procedure",
+          createdBy: org.userId,
+        })),
+      ),
+    );
+
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const res = await dashboardRouter.request("/stats", {
+      headers: JSON_HEADERS,
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.capasOverdue).toBe(2);
+    // "Abertas" still counts everything not closed (a different question).
+    expect(body.capasOpen).toBe(4);
+  });
+
+  it("REQ-DASH-006: a CAPA due today is not overdue, one due yesterday is (calendar day in the laboratory's zone)", async () => {
+    const org = await seedOrg({ orgId: "org-capa-day", role: "admin" });
+    const today = labToday();
+    const yesterday = addCalendarDays(today, -1);
+    const rows = [
+      { capaNumber: "C-TODAY-LOCAL", dueDate: localMidnight(today) },
+      { capaNumber: "C-TODAY-UTC", dueDate: today },
+      { capaNumber: "C-YESTERDAY-LOCAL", dueDate: localMidnight(yesterday) },
+      { capaNumber: "C-YESTERDAY-UTC", dueDate: yesterday },
+    ];
+    await withStatusRepair((tx) =>
+      tx.insert(correctiveAction).values(
+        rows.map((row) => ({
+          ...row,
+          status: "OPEN",
+          organizationId: org.orgId,
+          source: "nc_detection",
+          title: row.capaNumber,
+          description: "Fixture for the overdue boundary.",
+          type: "corrective",
+          severity: "minor",
+          category: "procedure",
+          createdBy: org.userId,
+        })),
+      ),
+    );
+
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+    const res = await dashboardRouter.request("/stats", {
+      headers: JSON_HEADERS,
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.capasOverdue).toBe(2);
   });
 });

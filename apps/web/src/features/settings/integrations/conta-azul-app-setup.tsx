@@ -6,14 +6,12 @@ import {
   useState,
 } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Copy01Icon,
   Delete02Icon,
   Key01Icon,
   LinkSquare02Icon,
-  Tick02Icon,
 } from '@hugeicons/core-free-icons'
 
 import { calibraApi } from '@/utils/api'
@@ -27,6 +25,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@calibra-facil/ui/alert-dialog'
+import { CopyButton } from '@/shared/copy-button'
 import { Button } from '@calibra-facil/ui/button'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'
 import {
@@ -262,22 +261,6 @@ function SetupStep({
 
 function CopyField({ label, value }: { label: string; value: string }) {
   const valueRef = useRef<HTMLElement>(null)
-  const [copied, setCopied] = useState(false)
-
-  const copy = async () => {
-    // Without a secure context there is no clipboard API: leave the address
-    // selected for Ctrl+C instead.
-    if (!navigator.clipboard) {
-      if (valueRef.current) {
-        window.getSelection()?.selectAllChildren(valueRef.current)
-      }
-      toast.info('Endereço selecionado. Copie com Ctrl+C.')
-      return
-    }
-    await navigator.clipboard.writeText(value)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 2000)
-  }
 
   // The whole address stays visible (it wraps): it must be registered
   // character for character.
@@ -290,15 +273,12 @@ function CopyField({ label, value }: { label: string; value: string }) {
       >
         {withSlashBreaks(value)}
       </code>
-      <Button
-        variant="ghost"
-        size="xs"
-        aria-label={`Copiar ${label.toLowerCase()}`}
-        onClick={copy}
-      >
-        <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} />
-        {copied ? 'Copiada' : 'Copiar'}
-      </Button>
+      <CopyButton
+        value={value}
+        subject={label.toLowerCase()}
+        text={{ idle: 'Copiar', done: 'Copiada' }}
+        selectOnFailure={valueRef}
+      />
     </div>
   )
 }
@@ -402,7 +382,7 @@ function ContaAzulAppForm({ onSaved }: { onSaved: () => Promise<void> }) {
       {save.isError ? (
         <p
           role="alert"
-          className="text-sm text-pretty text-destructive sm:col-span-2"
+          className="text-sm text-pretty text-destructive-foreground sm:col-span-2"
         >
           {save.error instanceof Error
             ? save.error.message
@@ -442,7 +422,7 @@ function RemoveContaAzulApp({
       <Button
         variant="ghost"
         size="sm"
-        className="text-destructive hover:text-destructive"
+        className="text-destructive-foreground hover:text-destructive-foreground"
         onClick={() => setConfirmOpen(true)}
       >
         <HugeiconsIcon icon={Delete02Icon} />

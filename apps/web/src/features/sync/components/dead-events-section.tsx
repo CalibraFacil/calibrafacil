@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import type { LocalDeadOutboxEvent } from '@calibra-facil/contracts'
 import { formatInstant } from '@calibra-facil/shared/format'
 
@@ -82,7 +82,7 @@ export function DeadEventsSection() {
             a alteração.
           </p>
         </div>
-        <Badge variant="destructive" className="shrink-0">
+        <Badge variant="error" className="shrink-0">
           {events.length} recusada{events.length === 1 ? '' : 's'}
         </Badge>
       </div>

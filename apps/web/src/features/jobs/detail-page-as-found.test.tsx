@@ -31,7 +31,9 @@ vi.mock('@/features/jobs/queries', () => queryMocks)
 
 vi.mock('@/utils/api', () => ({ calibraApi: { jobs: {} } }))
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
 
 vi.mock('@/runtime/use-operation-availability', () => ({
   useOperationAvailability: () => ({

@@ -23,7 +23,9 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}))
 
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => true }))
 
@@ -31,13 +33,11 @@ vi.mock('@/utils/api', () => ({ calibraApi: { methods: {} } }))
 
 vi.mock('@/components/permission-gate', () => ({
   RoleGate: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-  ShowForManager: ({ children }: { children?: React.ReactNode }) => (
-    <>{children}</>
-  ),
 }))
 
+vi.mock('@/hooks/use-current-role', () => ({ useIsLabManager: () => true }))
+
 vi.mock('@/features/methods/components/method-spec-preview', () => ({
-  MethodSpecCounts: () => null,
   MethodSpecPreview: () => null,
 }))
 

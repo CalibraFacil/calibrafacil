@@ -2,20 +2,18 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
-import { Button } from '@calibra-facil/ui/button'
-import { buttonVariants } from '@calibra-facil/ui/button-variants'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { toast } from 'sonner'
+  Alert02Icon,
+  CheckmarkCircle02Icon,
+  Mail01Icon,
+} from '@hugeicons/core-free-icons'
+import { Button } from '@calibra-facil/ui/button'
+import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { Spinner } from '@calibra-facil/ui/spinner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { useInvitationData } from '@/features/public/queries'
 import { calibraApi } from '@/utils/api'
-import { cn } from '@calibra-facil/ui/utils'
+import { AuthShell, AuthStatusCard } from '@/components/auth-shell'
 
 export function AcceptInvitationPage({ id }: { id: string }) {
   const navigate = useNavigate()
@@ -101,165 +99,123 @@ export function AcceptInvitationPage({ id }: { id: string }) {
 
   if (isSessionLoading || invitationQuery.isPending) {
     return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Carregando...</CardTitle>
-            <CardDescription>
-              Verificando informações do convite
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <AuthShell>
+        <AuthStatusCard
+          icon={Mail01Icon}
+          title="Verificando o convite…"
+          description="Um instante enquanto conferimos o link."
+        >
+          <Spinner className="mx-auto" />
+        </AuthStatusCard>
+      </AuthShell>
     )
   }
 
   if (error) {
     return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Convite Inválido</CardTitle>
-            <CardDescription>{error}</CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Link to="/" className={cn(buttonVariants(), 'w-full')}>
-              Voltar para o início
-            </Link>
-          </CardFooter>
-        </Card>
-      </div>
+      <AuthShell>
+        <AuthStatusCard
+          icon={Alert02Icon}
+          tone="critical"
+          title="Convite inválido"
+          description={error}
+        >
+          <Button render={<Link to="/sign-in" />}>Ir para a entrada</Button>
+        </AuthStatusCard>
+      </AuthShell>
     )
   }
 
+  const details = invitation ? (
+    <DetailsList className="text-left">
+      <DetailsItem label="Laboratório">
+        {invitation.organizationName}
+      </DetailsItem>
+      <DetailsItem label="Função">
+        {roleLabels[invitation.role] || invitation.role}
+      </DetailsItem>
+      <DetailsItem label="Convidado por">
+        <span className="break-all">{invitation.inviterEmail}</span>
+      </DetailsItem>
+    </DetailsList>
+  ) : null
+
   if (!session) {
     return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Convite para Organização</CardTitle>
-            <CardDescription>
-              Você foi convidado para participar de{' '}
-              <strong>{invitation?.organizationName}</strong>. Entre com o email
-              convidado ou solicite um link para definir seu acesso.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {invitation && (
-              <div className="rounded-lg border p-4 space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Organização:</span>
-                  <span className="font-medium">
-                    {invitation.organizationName}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Função:</span>
-                  <span className="font-medium">
-                    {roleLabels[invitation.role] || invitation.role}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Convidado por:</span>
-                  <span className="font-medium">{invitation.inviterEmail}</span>
-                </div>
-              </div>
-            )}
-          </CardContent>
-          <CardFooter className="flex gap-2">
-            <Link
-              to="/sign-in"
-              search={{ redirect: `/accept-invitation/${id}` }}
-              className={cn(buttonVariants(), 'flex-1')}
+      <AuthShell>
+        <AuthStatusCard
+          icon={Mail01Icon}
+          tone="info"
+          title={`Convite para ${invitation?.organizationName ?? 'um laboratório'}`}
+          description="Entre com o email convidado ou receba um link para definir o seu acesso."
+        >
+          {details}
+          <div className="mt-2 flex flex-col gap-2">
+            <Button
+              render={
+                <Link
+                  to="/sign-in"
+                  search={{ redirect: `/accept-invitation/${id}` }}
+                />
+              }
             >
               Entrar
-            </Link>
+            </Button>
             <Button
               type="button"
-              variant="outline"
-              className="flex-1"
-              disabled={isRequestingSetupLink}
+              variant="ghost"
+              loading={isRequestingSetupLink}
               onClick={handleRequestSetupLink}
             >
-              {isRequestingSetupLink ? 'Enviando...' : 'Enviar link'}
+              Enviar link
             </Button>
-          </CardFooter>
-        </Card>
-      </div>
+          </div>
+        </AuthStatusCard>
+      </AuthShell>
     )
   }
 
   if (invitation?.status !== 'pending') {
     return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Convite Já Utilizado</CardTitle>
-            <CardDescription>
-              Este convite já foi{' '}
-              {invitation?.status === 'accepted' ? 'aceito' : 'rejeitado'}.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Link to="/dashboard" className={cn(buttonVariants(), 'w-full')}>
-              Ir para o Dashboard
-            </Link>
-          </CardFooter>
-        </Card>
-      </div>
+      <AuthShell>
+        <AuthStatusCard
+          icon={CheckmarkCircle02Icon}
+          title="Convite já utilizado"
+          description={`Este convite já foi ${invitation?.status === 'accepted' ? 'aceito' : 'rejeitado'}.`}
+        >
+          <Button render={<Link to="/dashboard" />}>Ir para o painel</Button>
+        </AuthStatusCard>
+      </AuthShell>
     )
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Convite para Organização</CardTitle>
-          <CardDescription>
-            Você foi convidado para participar de uma organização no
-            CalibraFácil.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {invitation && (
-            <div className="rounded-lg border p-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Organização:</span>
-                <span className="font-medium">
-                  {invitation.organizationName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Função:</span>
-                <span className="font-medium">
-                  {roleLabels[invitation.role] || invitation.role}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Convidado por:</span>
-                <span className="font-medium">{invitation.inviterEmail}</span>
-              </div>
-            </div>
-          )}
-        </CardContent>
-        <CardFooter className="flex gap-2">
+    <AuthShell>
+      <AuthStatusCard
+        icon={Mail01Icon}
+        tone="info"
+        title={`Convite para ${invitation.organizationName}`}
+        description="Ao aceitar, o laboratório aparece na sua conta com a função abaixo."
+      >
+        {details}
+        <div className="mt-2 flex flex-col gap-2">
           <Button
             onClick={handleAccept}
-            disabled={isAccepting || isRejecting}
-            className="flex-1"
+            loading={isAccepting}
+            disabled={isRejecting}
           >
-            {isAccepting ? 'Aceitando...' : 'Aceitar'}
+            Aceitar convite
           </Button>
           <Button
             onClick={handleReject}
-            disabled={isAccepting || isRejecting}
-            variant="outline"
-            className="flex-1"
+            loading={isRejecting}
+            disabled={isAccepting}
+            variant="ghost"
           >
-            {isRejecting ? 'Rejeitando...' : 'Rejeitar'}
+            Recusar
           </Button>
-        </CardFooter>
-      </Card>
-    </div>
+        </div>
+      </AuthStatusCard>
+    </AuthShell>
   )
 }

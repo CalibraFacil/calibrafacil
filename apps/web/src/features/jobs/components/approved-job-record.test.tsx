@@ -12,6 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { OperationAvailability } from '@calibra-facil/client-runtime'
 import type { ApprovedJobRecordData } from '@/features/jobs/detail-model'
 
 const navigate = vi.fn()
@@ -62,9 +63,30 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: toastMocks,
 }))
+
+// The real availability unless a test sets one (offline: a cloud command that
+// cannot run right now).
+const availabilityOverride = vi.hoisted(
+  (): { current: OperationAvailability | null } => ({ current: null }),
+)
+vi.mock('@/runtime/use-operation-availability', async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import('@/runtime/use-operation-availability')
+    >()
+  return {
+    ...actual,
+    useOperationAvailability: (
+      ...args: Parameters<typeof actual.useOperationAvailability>
+    ) => {
+      const real = actual.useOperationAvailability(...args)
+      return availabilityOverride.current ?? real
+    },
+  }
+})
 
 import { ApprovedJobRecord } from './approved-job-record'
 
@@ -73,6 +95,7 @@ describe('ApprovedJobRecord certificate distribution', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    availabilityOverride.current = null
     window.open = vi.fn()
     queryMocks.useJobCertificateDownloadUrlData.mockReturnValue({
       data: 'https://signed-preview.example.test/certificates/7.pdf',
@@ -135,6 +158,7 @@ describe('ApprovedJobRecord certificate distribution', () => {
 describe('ApprovedJobRecord certificate lifecycle (7.8.8 amendments, 7.10 withdrawal)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    availabilityOverride.current = null
     queryMocks.useJobCertificateDownloadUrlData.mockReturnValue({ data: null })
   })
 
@@ -221,6 +245,41 @@ describe('ApprovedJobRecord certificate lifecycle (7.8.8 amendments, 7.10 withdr
     await waitFor(() => expect(onRefresh).toHaveBeenCalled())
     expect(toastMocks.success).toHaveBeenCalledWith('Certificado retirado')
   })
+
+  it.each([
+    ['Retificar certificado', /criar retificação/i, /motivo da retificação/i],
+    ['Retirar certificado', /retirar certificado/i, /motivo da retirada/i],
+  ])(
+    'the "%s" menu item says why it cannot run instead of disabling silently',
+    async (item, confirmName, reasonLabel) => {
+      const message =
+        'Disponível apenas online. Esta ação precisa da API da nuvem: verifique a conexão e tente novamente.'
+      availabilityOverride.current = {
+        available: false,
+        reason: 'cloud-unreachable',
+        policy: 'cloud-only',
+        message,
+        resolvableBySync: false,
+      }
+      renderApprovedJobRecord()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Mais ações' }))
+      const menuItem = await screen.findByRole('menuitem', { name: item })
+      expect(menuItem.getAttribute('aria-disabled')).not.toBe('true')
+      fireEvent.click(menuItem)
+
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText(message)).toBeTruthy()
+      fireEvent.change(within(dialog).getByLabelText(reasonLabel), {
+        target: { value: 'Padrão de referência recolhido' },
+      })
+      expect(
+        within(dialog).getByRole('button', { name: confirmName }),
+      ).toHaveProperty('disabled', true)
+      expect(apiMocks.amend).not.toHaveBeenCalled()
+      expect(apiMocks.withdrawCertificate).not.toHaveBeenCalled()
+    },
+  )
 
   it('keeps the dialog open and reports the failure when the API refuses', async () => {
     apiMocks.withdrawCertificate.mockRejectedValue(

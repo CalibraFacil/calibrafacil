@@ -4,6 +4,7 @@ export type JobListKeyInput = {
   page: number
   search: string
   statusFilter: string
+  due?: string
 }
 
 export const jobKeys = {
@@ -16,8 +17,25 @@ export const jobKeys = {
       input.page,
       input.search,
       input.statusFilter,
+      // Appended only when set, so the unfiltered key keeps its shape.
+      ...(input.due ? [input.due] : []),
     ] as const,
   listScope: (organizationId: string) => ['jobs', organizationId] as const,
+  /** A filter's total (the list status filter's counts); under `listScope`. */
+  count: (input: {
+    organizationId: string
+    search: string
+    statusFilter: string
+    due: string
+  }) =>
+    [
+      'jobs',
+      input.organizationId,
+      'count',
+      input.search,
+      input.statusFilter,
+      input.due,
+    ] as const,
   detail: (id: string | number) => ['jobs', id] as const,
   label: (id: string | number) => ['jobs', id, 'label'] as const,
   certificateDownloadUrl: (jobId: string | number, certificateUrl: unknown) =>

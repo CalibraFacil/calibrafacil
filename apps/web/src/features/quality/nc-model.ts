@@ -1,4 +1,9 @@
 import { NON_CONFORMANCE_MACHINE } from '@calibra-facil/schemas/machines'
+import {
+  labelOf,
+  NC_DISPOSITION_LABELS,
+  NC_TYPE_LABELS,
+} from '@/features/quality/labels'
 import type {
   NonConformanceDisposition,
   OotNotificationData,
@@ -40,34 +45,11 @@ export function ncAvailableActions(nc: {
 }
 
 export function getDispositionLabel(disposition: string | null): string {
-  if (!disposition) return 'Pendente'
-  switch (disposition) {
-    case 'rework':
-      return 'Retrabalho'
-    case 'scrap':
-      return 'Sucata'
-    case 'use_as_is':
-      return 'Uso como esta'
-    case 'concession':
-      return 'Concessao'
-    default:
-      return disposition
-  }
+  return labelOf(NC_DISPOSITION_LABELS, disposition) ?? 'Pendente'
 }
 
 export function getTypeLabel(type: string): string {
-  switch (type) {
-    case 'work':
-      return 'Trabalho'
-    case 'equipment':
-      return 'Equipamento'
-    case 'documentation':
-      return 'Documentacao'
-    case 'out_of_tolerance':
-      return 'Fora de tolerância'
-    default:
-      return type
-  }
+  return labelOf(NC_TYPE_LABELS, type) ?? type
 }
 
 export function getAcknowledgedViaLabel(

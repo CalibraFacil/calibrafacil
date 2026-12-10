@@ -59,6 +59,12 @@ describe.each(ZONES)("formatting layer under TZ=%s", (zone) => {
       expect(formatInstant(afternoon)).toBe("02/10/2026");
     });
 
+    it("REQ-FMT-1: date-time-seconds adds the seconds", () => {
+      expect(
+        formatInstant(new Date("2026-10-02T17:30:05Z"), "date-time-seconds"),
+      ).toBe("02/10/2026, 14:30:05");
+    });
+
     it("REQ-FMT-1: month-name styles are pt-BR", () => {
       expect(formatInstant(afternoon, "date-medium")).toBe(
         "02 de out. de 2026",

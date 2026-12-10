@@ -1,32 +1,22 @@
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Building03Icon, Delete02Icon } from '@hugeicons/core-free-icons'
+import { Building03Icon, Unlink01Icon } from '@hugeicons/core-free-icons'
 
 import { Button } from '@calibra-facil/ui/button'
-import { Spinner } from '@calibra-facil/ui/spinner'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@calibra-facil/ui/select'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@calibra-facil/ui/empty'
-import { ACTION_BUTTON_CLASS } from '@calibra-facil/ui/instrument-panel'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
+import { Link } from '@tanstack/react-router'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import {
   ClientPanel,
   ClientPanelBody,
   ClientSection,
+  TableFrame,
 } from '@/features/customers/components/client-detail-ui'
-import { useDashboardContextState } from '@/contexts/dashboard-context'
-import { useCustomersListData } from '@/features/customers/queries'
+import { CustomerSearchCombobox } from '@/features/customers/components/customer-search-combobox'
 import {
   useAssignBranchMutation,
   useCustomerGroupDetailData,
@@ -34,30 +24,20 @@ import {
 } from '@/features/customer-groups/queries'
 
 export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
-  const { activeOrganizationId } = useDashboardContextState()
   const detailQuery = useCustomerGroupDetailData(groupId)
   const assignMutation = useAssignBranchMutation(groupId)
   const removeMutation = useRemoveBranchMutation(groupId)
   const [branchToAdd, setBranchToAdd] = useState('')
-
-  const customersQuery = useCustomersListData({
-    activeOrganizationId,
-    enabled: true,
-    page: 1,
-    limit: 100,
-    search: '',
-  })
+  const [branchToRemove, setBranchToRemove] = useState<{
+    id: number
+    name: string
+  } | null>(null)
 
   const group = detailQuery.data
   const branchIds = useMemo(
     () => new Set((group?.branches ?? []).map((branch) => branch.id)),
     [group],
   )
-  // Candidate branches = the lab's customers not already in this group.
-  const candidates = (customersQuery.data?.data ?? []).filter(
-    (customer) => !branchIds.has(customer.id),
-  )
-
   function assign() {
     const id = Number(branchToAdd)
     if (!Number.isInteger(id) || id <= 0) return
@@ -72,14 +52,13 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
 
   function remove(customerId: number) {
     removeMutation.mutate(customerId, {
-      onSuccess: () => toast.success('Unidade desvinculada'),
+      onSuccess: () => {
+        setBranchToRemove(null)
+        toast.success('Unidade desvinculada')
+      },
       onError: (error) => toast.error(error.message),
     })
   }
-
-  const selectedCandidate = candidates.find(
-    (candidate) => String(candidate.id) === branchToAdd,
-  )
 
   return (
     <ClientPanel
@@ -95,35 +74,24 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <Field className="flex-1">
               <FieldLabel htmlFor="branch">Cliente</FieldLabel>
-              <Select
-                value={branchToAdd}
-                onValueChange={(value) => setBranchToAdd(value ?? '')}
-              >
-                <SelectTrigger id="branch">
-                  <span
-                    className={selectedCandidate ? '' : 'text-muted-foreground'}
-                  >
-                    {selectedCandidate?.name ?? 'Selecione um cliente...'}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  {candidates.map((candidate) => (
-                    <SelectItem key={candidate.id} value={String(candidate.id)}>
-                      {candidate.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <CustomerSearchCombobox
+                id="branch"
+                value={branchToAdd ? Number(branchToAdd) : null}
+                onValueChange={(customerId) =>
+                  setBranchToAdd(customerId === null ? '' : String(customerId))
+                }
+                excludeIds={branchIds}
+                placeholder="Buscar cliente pelo nome, CNPJ ou e-mail…"
+              />
               <FieldDescription>
                 Um cliente só pode pertencer a um grupo por vez.
               </FieldDescription>
             </Field>
             <Button
               onClick={assign}
-              disabled={!branchToAdd || assignMutation.isPending}
-              className={ACTION_BUTTON_CLASS}
+              disabled={!branchToAdd}
+              loading={assignMutation.isPending}
             >
-              {assignMutation.isPending ? <Spinner className="mr-2" /> : null}
               Vincular
             </Button>
           </div>
@@ -135,53 +103,96 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
           description="Remover uma unidade não a exclui — apenas a desvincula do grupo."
         >
           {detailQuery.isLoading ? (
-            <div className="flex justify-center py-12">
-              <Spinner className="size-7" />
-            </div>
-          ) : !group || group.branches.length === 0 ? (
-            <Empty className="rounded-none border-x-0 border-y border-solid border-border/70 py-10">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HugeiconsIcon icon={Building03Icon} />
-                </EmptyMedia>
-                <EmptyTitle>Nenhuma unidade neste grupo</EmptyTitle>
-                <EmptyDescription>
-                  Vincule clientes acima para montar a rede.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <div className="space-y-1">
-              {group.branches.map((branch) => (
-                <div
-                  key={branch.id}
-                  className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 hover:bg-muted/50"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {branch.name}
-                    </p>
-                    {branch.taxId ? (
-                      <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                        {branch.taxId}
-                      </p>
-                    ) : null}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Desvincular ${branch.name}`}
-                    onClick={() => remove(branch.id)}
-                    disabled={removeMutation.isPending}
+            <TableFrame>
+              <ul
+                aria-busy="true"
+                aria-label="Carregando unidades"
+                className="divide-y"
+              >
+                {Array.from({ length: 3 }).map((_row, index) => (
+                  <li
+                    key={index}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5"
                   >
-                    <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
-                  </Button>
-                </div>
-              ))}
+                    <div className="flex flex-col gap-2">
+                      <Skeleton className="h-4 w-48" />
+                      <Skeleton className="h-3.5 w-32" />
+                    </div>
+                    <Skeleton className="size-7 rounded-lg" />
+                  </li>
+                ))}
+              </ul>
+            </TableFrame>
+          ) : !group || group.branches.length === 0 ? (
+            <div className="rounded-xl border bg-card">
+              <EmptyState
+                size="sm"
+                icon={Building03Icon}
+                title="Nenhuma unidade neste grupo"
+                description="Vincule clientes acima para montar a rede."
+              />
             </div>
+          ) : (
+            <TableFrame>
+              <ul className="divide-y">
+                {group.branches.map((branch) => (
+                  <li
+                    key={branch.id}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <Link
+                        to="/dashboard/clients/$id/overview"
+                        params={{
+                          id: clientRouteId({
+                            name: branch.name,
+                            taxId: branch.taxId,
+                          }),
+                        }}
+                        className="block truncate font-medium text-sm hover:underline"
+                      >
+                        {branch.name}
+                      </Link>
+                      {branch.taxId ? (
+                        <p className="font-mono text-muted-foreground text-xs tabular-nums">
+                          {branch.taxId}
+                        </p>
+                      ) : null}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Desvincular ${branch.name}`}
+                      onClick={() =>
+                        setBranchToRemove({ id: branch.id, name: branch.name })
+                      }
+                    >
+                      <HugeiconsIcon icon={Unlink01Icon} strokeWidth={1.5} />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </TableFrame>
           )}
         </ClientSection>
       </ClientPanelBody>
+
+      <ConfirmActionDialog
+        open={branchToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open) setBranchToRemove(null)
+        }}
+        title={`Desvincular ${branchToRemove?.name ?? 'unidade'}?`}
+        description="A unidade deixa de fazer parte do grupo e some da visão consolidada do gestor no portal. O cliente e seus instrumentos não são excluídos, e dá para vincular de novo depois."
+        confirmLabel="Desvincular unidade"
+        destructive
+        pending={removeMutation.isPending}
+        // The row (and its button) is gone once the unit is unlinked.
+        finalFocus={() => document.getElementById('branch')}
+        onConfirm={() => {
+          if (branchToRemove) remove(branchToRemove.id)
+        }}
+      />
     </ClientPanel>
   )
 }

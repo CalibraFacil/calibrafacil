@@ -19,9 +19,13 @@ import { orgDb } from "../../../lib/org-db";
 import { conflict, forbidden, invalid } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
+import { capaOverdueCondition } from "../../../lib/capa-overdue";
 import { assessCapaVerifierIndependence } from "../capa-verification-independence";
-import { eq, and, or, ilike, desc, count, lte, sql } from "drizzle-orm";
-import { CORRECTIVE_ACTION_MACHINE } from "@calibra-facil/schemas/machines";
+import { eq, and, or, ilike, desc, count, sql } from "drizzle-orm";
+import {
+  CORRECTIVE_ACTION_MACHINE,
+  isCapaOverdue,
+} from "@calibra-facil/schemas/machines";
 
 /**
  * CAPA Router - ISO 17025:2017 Clause 8.2 (Corrective Actions)
@@ -110,16 +114,7 @@ mount(
       }
 
       if (overdue) {
-        conditions.push(
-          and(
-            lte(correctiveAction.dueDate, new Date()),
-            or(
-              eq(correctiveAction.status, "OPEN"),
-              eq(correctiveAction.status, "INVESTIGATION"),
-              eq(correctiveAction.status, "IMPLEMENTATION"),
-            ),
-          )!,
-        );
+        conditions.push(capaOverdueCondition());
       }
 
       const whereCondition = and(...conditions);
@@ -171,11 +166,7 @@ mount(
               (now.getTime() - capa.createdAt.getTime()) /
                 (1000 * 60 * 60 * 24),
             ),
-        isOverdue:
-          capa.dueDate &&
-          capa.dueDate < now &&
-          capa.status !== "CLOSED" &&
-          capa.status !== "VERIFICATION",
+        isOverdue: isCapaOverdue(capa, now),
       }));
 
       return {
@@ -233,20 +224,11 @@ mount(capaRouter, PREFIX, capaEndpoints.summary, async (c) => {
       )
       .groupBy(correctiveAction.category);
 
-    const now = new Date();
     const [overdueResult] = await o
       .select({ count: count() })
       .from(correctiveAction)
       .where(
-        and(
-          eq(correctiveAction.organizationId, orgId),
-          lte(correctiveAction.dueDate, now),
-          or(
-            eq(correctiveAction.status, "OPEN"),
-            eq(correctiveAction.status, "INVESTIGATION"),
-            eq(correctiveAction.status, "IMPLEMENTATION"),
-          ),
-        ),
+        and(eq(correctiveAction.organizationId, orgId), capaOverdueCondition()),
       );
 
     // Effectiveness rate (closed CAPAs with verification)
@@ -353,11 +335,7 @@ mount(capaRouter, PREFIX, capaEndpoints.get, async (c, { params }) => {
         : Math.ceil(
             (now.getTime() - capa.createdAt.getTime()) / (1000 * 60 * 60 * 24),
           ),
-      isOverdue:
-        capa.dueDate &&
-        capa.dueDate < now &&
-        capa.status !== "CLOSED" &&
-        capa.status !== "VERIFICATION",
+      isOverdue: isCapaOverdue(capa, now),
     };
   });
 });

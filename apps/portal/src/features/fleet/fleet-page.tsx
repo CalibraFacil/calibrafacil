@@ -1,378 +1,374 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { type OnChangeFn, type SortingState } from "@tanstack/react-table";
-import {
-  Add01Icon,
-  AlertCircleIcon,
-  Cancel01Icon,
-  CalendarRemove01Icon,
-  CheckmarkCircle01Icon,
-  FlaskConicalIcon,
-  Search01Icon,
-  Time04Icon,
-  Wrench01Icon,
-} from "@hugeicons/core-free-icons";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { MeasuringInstrumentIcon } from "@calibra-facil/ui/metrology-icons";
 
 import { Button } from "@calibra-facil/ui/button";
 import { DataTable } from "@calibra-facil/ui/data-table";
+import { EmptyState } from "@calibra-facil/ui/empty";
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@calibra-facil/ui/empty";
-import { Input } from "@calibra-facil/ui/input";
-import { PageHeader } from "@/components/page-header";
+  ListFilterTabs,
+  ListFooter,
+  ListFrame,
+  ListPagination,
+  ListToolbar,
+  ListToolbarEnd,
+} from "@calibra-facil/ui/list-frame";
 import {
-  Panel,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-  type SignalTone,
-} from "@calibra-facil/ui/instrument-panel";
-import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
-import { cn } from "@calibra-facil/ui/utils";
+  NativeSelect,
+  NativeSelectOption,
+} from "@calibra-facil/ui/native-select";
+import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
+import { useClampedPage } from "@calibra-facil/ui/use-clamped-page";
+import { useIsMobile } from "@calibra-facil/ui/use-mobile";
+import { ListSearchBox } from "@/components/list-search-box";
+import { PortalPage } from "@/components/portal-page";
+import {
+  QueryErrorAlert,
+  RefetchErrorAlert,
+} from "@/components/query-error-alert";
+import { RecordIconTile } from "@/components/record-icon-tile";
+import { StatusPill } from "@/components/status-pill";
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from "@/components/stacked-rows";
 import { useOverview } from "@/features/dashboard/queries";
-import { type CalibrationFilter } from "@/lib/calibration-status";
+import {
+  getInstrumentStatus,
+  type CalibrationFilter,
+} from "@/lib/calibration-status";
+import { assetFamilyIcon } from "@/lib/asset-family-icon";
 import { fleetColumns } from "./columns";
 import { useFleetAssets, usePortalUnits } from "./queries";
 import { isFleetSortBy } from "./types";
-import { formatInstant } from "@calibra-facil/shared/format";
+import {
+  formatCalendarDate,
+  formatInstant,
+  formatNumber,
+  pluralize,
+} from "@calibra-facil/shared/format";
 
-type IconType = Parameters<typeof HugeiconsIcon>[0]["icon"];
+/** The URL state of the list (route search params). */
+export type FleetSearch = {
+  dueStatus?: CalibrationFilter;
+  /** Committed search text. */
+  q?: string;
+  /** 1-based page; absent = 1. */
+  page?: number;
+};
 
-const FILTERS: Array<{
-  value: CalibrationFilter | "all";
-  label: string;
-  tone: SignalTone;
-}> = [
-  { value: "all", label: "Todas", tone: "neutral" },
-  { value: "overdue", label: "Vencidas", tone: "critical" },
-  { value: "due_soon", label: "Vencem em breve", tone: "warning" },
-  { value: "scheduled", label: "Em dia", tone: "ok" },
-  { value: "in_lab", label: "No laboratório", tone: "info" },
-  { value: "unscheduled", label: "Sem agenda", tone: "neutral" },
+type FilterValue = CalibrationFilter | "all";
+
+const FILTERS: ReadonlyArray<{ value: FilterValue; label: string }> = [
+  { value: "all", label: "Todos" },
+  { value: "overdue", label: "Vencidos" },
+  { value: "due_soon", label: "Vencem em 30 dias" },
+  { value: "scheduled", label: "Em dia" },
+  { value: "in_lab", label: "No laboratório" },
+  { value: "unscheduled", label: "Sem data" },
 ];
 
-/** The compliance vitals strip — each tile sets a `dueStatus` filter. */
-const VITALS: Array<{
-  filter: CalibrationFilter;
-  label: string;
-  icon: IconType;
-  tone: SignalTone;
-  hint: string;
-}> = [
-  {
-    filter: "overdue",
-    label: "Vencidas",
-    icon: AlertCircleIcon,
-    tone: "critical",
-    hint: "atenção",
-  },
-  {
-    filter: "due_soon",
-    label: "Vencem em breve",
-    icon: Time04Icon,
-    tone: "warning",
-    hint: "30 dias",
-  },
-  {
-    filter: "scheduled",
-    label: "Em dia",
-    icon: CheckmarkCircle01Icon,
-    tone: "ok",
-    hint: "agendadas",
-  },
-  {
-    filter: "in_lab",
-    label: "No laboratório",
-    icon: FlaskConicalIcon,
-    tone: "info",
-    hint: "em atendimento",
-  },
-  {
-    filter: "unscheduled",
-    label: "Sem agenda",
-    icon: CalendarRemove01Icon,
-    tone: "neutral",
-    hint: "sem data",
-  },
-];
-
+const PAGE_SIZE = 20;
 const DEFAULT_SORT: SortingState = [{ id: "tag", desc: false }];
 
 export function FleetPage({
-  dueStatus,
-  onDueStatusChange,
+  search,
+  onSearchChange,
 }: {
-  dueStatus?: CalibrationFilter;
-  onDueStatusChange: (value?: CalibrationFilter) => void;
+  search: FleetSearch;
+  onSearchChange: (next: Partial<FleetSearch>) => void;
 }) {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { dueStatus } = search;
+  const committedSearch = search.q?.trim() ?? "";
+  const urlPage = search.page ?? 1;
   const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORT);
   const [unitId, setUnitId] = useState<number | null>(null);
-  const limit = 20;
+
+  // Bumped by "Limpar filtros" to drop a draft the box has not committed.
+  const [searchBoxKey, setSearchBoxKey] = useState(0);
+  // One layout at a time: the table and the phone rows never both render.
+  const isMobile = useIsMobile();
 
   const unitsQuery = usePortalUnits();
   const units = unitsQuery.data?.units ?? [];
   // The unit filter only makes sense for a consolidated (group) view.
   const showUnitFilter = units.length > 1;
 
+  // The tab counts are the overview's (the sidebar badge and the dashboard
+  // tiles read the same numbers). They describe the whole fleet, so they show
+  // only while the list is not narrowed by a search or a unit.
   const overviewQuery = useOverview();
   const equipment = overviewQuery.data?.equipment;
-  const vitalCounts: Record<CalibrationFilter, number | null> = {
-    overdue: equipment?.overdue ?? null,
-    due_soon: equipment?.dueSoon ?? null,
-    scheduled: equipment?.scheduled ?? null,
-    in_lab: equipment?.inLab ?? null,
-    unscheduled: equipment?.unscheduled ?? null,
+  const countsApply = !committedSearch && unitId === null;
+  const counts: Record<FilterValue, number | undefined> = {
+    all: equipment?.total,
+    overdue: equipment?.overdue,
+    due_soon: equipment?.dueSoon,
+    scheduled: equipment?.scheduled,
+    in_lab: equipment?.inLab,
+    unscheduled: equipment?.unscheduled,
   };
 
   const primarySort = sorting[0] ?? DEFAULT_SORT[0];
   const sortBy = isFleetSortBy(primarySort.id) ? primarySort.id : "tag";
   const sortDir = primarySort.desc ? "desc" : "asc";
 
-  const { data, isLoading, error, dataUpdatedAt } = useFleetAssets({
-    page,
-    limit,
-    query: search || undefined,
-    dueStatus,
-    sortBy,
-    sortDir,
-    unitId: unitId ?? undefined,
+  const { data, isPlaceholderData, error, refetch, isFetching, dataUpdatedAt } =
+    useFleetAssets({
+      page: urlPage,
+      limit: PAGE_SIZE,
+      query: committedSearch || undefined,
+      dueStatus,
+      sortBy,
+      sortDir,
+      unitId: unitId ?? undefined,
+    });
+  const rows = data?.data ?? [];
+  const { page, urlSync, isLoading, isEmpty } = useClampedPage({
+    page: urlPage,
+    pageSize: PAGE_SIZE,
+    total: data?.pagination.total ?? 0,
+    query: { data, isPlaceholderData },
+    rowCount: rows.length,
+    onPageChange: (next) =>
+      onSearchChange({ page: next > 1 ? next : undefined }),
   });
 
-  const hasFilters = Boolean(search || dueStatus || unitId);
+  const filtered = Boolean(committedSearch || dueStatus || unitId !== null);
 
   const handleSortingChange: OnChangeFn<SortingState> = (updater) => {
-    setPage(1);
+    onSearchChange({ page: undefined });
     setSorting(updater);
   };
 
-  function selectFilter(value: CalibrationFilter | "all") {
-    setPage(1);
-    onDueStatusChange(value === "all" ? undefined : value);
-  }
-
-  /** A tile click is a soft toggle: pick the filter, or clear it if active. */
-  function toggleVital(filter: CalibrationFilter) {
-    selectFilter(dueStatus === filter ? "all" : filter);
-  }
-
   function clearFilters() {
-    setSearch("");
-    setPage(1);
+    setSearchBoxKey((key) => key + 1);
     setUnitId(null);
-    onDueStatusChange(undefined);
+    onSearchChange({ q: undefined, dueStatus: undefined, page: undefined });
   }
 
-  function selectUnit(value: number | null) {
-    setPage(1);
-    setUnitId(value);
-  }
+  const meta: Array<PageMetaItem> | undefined = equipment
+    ? [
+        {
+          id: "total",
+          label: pluralize(equipment.total, "instrumento", "instrumentos"),
+        },
+        ...(equipment.overdue > 0
+          ? [
+              {
+                id: "overdue",
+                tone: "critical" as const,
+                label: pluralize(equipment.overdue, "vencido", "vencidos"),
+              },
+            ]
+          : []),
+        ...(equipment.dueSoon > 0
+          ? [
+              {
+                id: "due-soon",
+                tone: "warning" as const,
+                label: `${formatNumber(equipment.dueSoon)} ${equipment.dueSoon === 1 ? "vence" : "vencem"} em 30 dias`,
+              },
+            ]
+          : []),
+        ...(data
+          ? [
+              {
+                id: "updated",
+                label: `Atualizado às ${formatInstant(new Date(dataUpdatedAt), "time")}`,
+              },
+            ]
+          : []),
+      ]
+    : undefined;
+
+  const header = (
+    <PageHeader
+      title="Equipamentos"
+      media={<RecordIconTile icon={MeasuringInstrumentIcon} />}
+      meta={meta}
+      description={
+        meta
+          ? undefined
+          : "A situação de calibração de cada instrumento da sua empresa."
+      }
+      primaryAction={
+        <Button render={<Link to="/requests/new" />}>
+          <HugeiconsIcon icon={Add01Icon} />
+          Solicitar calibração
+        </Button>
+      }
+    />
+  );
+
+  // A failed request with nothing to show replaces the rows (the toolbar stays,
+  // so the user can loosen the filter that failed). A failed background
+  // refetch keeps the rows and says so above the list.
+  const failed = Boolean(error) && !data;
 
   return (
-    <div className="portal-shell space-y-6">
-      <PageHeader
-        title="Meus equipamentos"
-        description="Acompanhe o status de calibração dos seus instrumentos e solicite novas calibrações."
-        actions={
-          <Button render={<Link to="/requests/new" />}>
-            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-            Solicitar calibração
-          </Button>
-        }
-      />
-
-      {/* Compliance vitals — instrument indicators that double as filters */}
-      <StaggerGroup className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5">
-        {VITALS.map((vital) => {
-          const active = dueStatus === vital.filter;
-          const count = vitalCounts[vital.filter];
-          return (
-            <StaggerItem
-              key={vital.filter}
-              className={
-                vital.filter === "overdue"
-                  ? "col-span-2 sm:col-span-1"
-                  : undefined
-              }
-            >
-              <button
-                type="button"
-                onClick={() => toggleVital(vital.filter)}
-                aria-pressed={active}
-                className={cn(
-                  "block w-full rounded-xl text-left transition-[box-shadow,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                  active && "ring-2 ring-ring/50",
-                )}
-              >
-                <SignalTile
-                  icon={vital.icon}
-                  label={vital.label}
-                  value={count ?? "—"}
-                  hint={vital.hint}
-                  tone={vital.tone}
-                />
-              </button>
-            </StaggerItem>
-          );
-        })}
-      </StaggerGroup>
-
-      <Panel className="space-y-4 p-4">
-        {/* Table toolbar — the filters belong to the table, not floating above it */}
-        <div className="-mx-4 overflow-x-auto px-4">
-          <div className="flex w-max items-center gap-2 sm:w-auto sm:flex-wrap">
-            {FILTERS.map((filter) => {
-              const active =
-                filter.value === "all"
-                  ? !dueStatus
-                  : filter.value === dueStatus;
-              return (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() => selectFilter(filter.value)}
-                  className={cn(
-                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-[background-color,border-color,color,transform] active:scale-[0.96]",
-                    active
-                      ? cn(
-                          STATUS_TONE[filter.tone].surface,
-                          "border-transparent",
-                        )
-                      : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {filter.value !== "all" ? (
-                    <span
-                      className={cn(
-                        "size-1.5 rounded-full",
-                        active
-                          ? STATUS_TONE[filter.tone].dot
-                          : "bg-muted-foreground/40",
-                      )}
-                    />
-                  ) : null}
-                  {filter.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative min-w-50 flex-1">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
-              strokeWidth={2}
-            />
-            <Input
-              placeholder="Buscar por nome, tag, série..."
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              className="pl-9"
-            />
-          </div>
+    <PortalPage>
+      {header}
+      {error && data ? (
+        <RefetchErrorAlert
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : null}
+      <ListFrame stickyHeader>
+        <ListToolbar>
+          <ListSearchBox
+            key={searchBoxKey}
+            committed={committedSearch}
+            onCommit={(value) =>
+              onSearchChange({ q: value || undefined, page: undefined })
+            }
+            placeholder="Buscar por nome, tag ou nº de série…"
+          />
+          <ListFilterTabs
+            value={dueStatus ?? "all"}
+            onValueChange={(value) =>
+              onSearchChange({
+                dueStatus: value === "all" ? undefined : value,
+                page: undefined,
+              })
+            }
+            aria-label="Filtrar por situação"
+            items={FILTERS.map((filter) => ({
+              ...filter,
+              count: countsApply ? counts[filter.value] : undefined,
+            }))}
+          />
           {showUnitFilter ? (
-            <select
-              aria-label="Filtrar por unidade"
-              value={unitId ?? ""}
-              onChange={(event) =>
-                selectUnit(
-                  event.target.value ? Number(event.target.value) : null,
-                )
-              }
-              className="border-border bg-background h-9 rounded-md border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              <option value="">Todas as unidades</option>
-              {units.map((unit) => (
-                <option key={unit.id} value={unit.id}>
-                  {unit.name}
-                </option>
-              ))}
-            </select>
+            <ListToolbarEnd>
+              <NativeSelect
+                aria-label="Filtrar por unidade"
+                value={unitId === null ? "" : String(unitId)}
+                onChange={(event) => {
+                  setUnitId(
+                    event.target.value ? Number(event.target.value) : null,
+                  );
+                  onSearchChange({ page: undefined });
+                }}
+                className="w-48"
+              >
+                <NativeSelectOption value="">
+                  Todas as unidades
+                </NativeSelectOption>
+                {units.map((unit) => (
+                  <NativeSelectOption key={unit.id} value={String(unit.id)}>
+                    {unit.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </ListToolbarEnd>
           ) : null}
-          {hasFilters ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearFilters}
-              className="h-9"
-            >
-              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              Limpar filtros
-            </Button>
-          ) : null}
-        </div>
+        </ListToolbar>
 
-        {error ? (
-          <div className="text-destructive py-8 text-center">
-            Erro ao carregar equipamentos. Tente novamente.
+        {failed ? (
+          <QueryErrorAlert
+            title="Não foi possível carregar os equipamentos"
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        ) : isEmpty ? (
+          <div className="rounded-xl border bg-card">
+            {filtered ? (
+              <EmptyState
+                size="sm"
+                icon={MeasuringInstrumentIcon}
+                title="Nenhum resultado"
+                description="Nenhum equipamento combina com a busca e os filtros aplicados."
+                actions={
+                  <Button variant="outline" onClick={clearFilters}>
+                    Limpar filtros
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                size="sm"
+                icon={MeasuringInstrumentIcon}
+                title="Nenhum equipamento ainda"
+                description="Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui."
+              />
+            )}
           </div>
-        ) : null}
-
-        {!isLoading && !error && data?.data?.length === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <HugeiconsIcon icon={Wrench01Icon} />
-              </EmptyMedia>
-              <EmptyTitle>Nenhum equipamento encontrado</EmptyTitle>
-              <EmptyDescription>
-                {hasFilters
-                  ? "Nenhum equipamento corresponde aos filtros aplicados."
-                  : "Quando houver instrumentos vinculados à sua organização, eles aparecerão aqui."}
-              </EmptyDescription>
-            </EmptyHeader>
-            {hasFilters ? (
-              <EmptyContent>
-                <Button variant="outline" onClick={clearFilters}>
-                  Limpar filtros
-                </Button>
-              </EmptyContent>
-            ) : null}
-          </Empty>
-        ) : null}
-
-        {!isLoading && !error && data?.data && data.data.length > 0 ? (
+        ) : (
           <>
-            <DataTable
-              columns={fleetColumns}
-              data={data.data}
-              pagination={data.pagination}
-              onPageChange={setPage}
-              sorting={sorting}
-              onSortingChange={handleSortingChange}
-              onRowClick={(asset) => {
-                void navigate({
-                  to: "/assets/$id",
-                  params: { id: asset.publicId },
-                });
-              }}
-              itemName="equipamentos"
-            />
-            {/* Single source of truth is the lab's job/asset state — say when
-                this snapshot of it was taken. */}
-            <p className="text-muted-foreground text-right font-mono text-[11px] tabular-nums">
-              Dados atualizados em{" "}
-              {formatInstant(new Date(dataUpdatedAt), "date-time-medium")}
-            </p>
+            {!isMobile ? (
+              <DataTable
+                columns={fleetColumns}
+                data={rows}
+                isLoading={isLoading}
+                sorting={sorting}
+                onSortingChange={handleSortingChange}
+                onRowClick={(asset) => {
+                  void navigate({
+                    to: "/assets/$id",
+                    params: { id: asset.publicId },
+                  });
+                }}
+                itemName="equipamentos"
+              />
+            ) : isLoading ? (
+              <StackedRowsSkeleton label="Carregando equipamentos" />
+            ) : (
+              <StackedRows label="Equipamentos">
+                {rows.map((asset) => {
+                  const status = getInstrumentStatus(asset);
+                  return (
+                    <StackedRow
+                      key={asset.id}
+                      link={(props) => (
+                        <Link
+                          to="/assets/$id"
+                          params={{ id: asset.publicId }}
+                          {...props}
+                        />
+                      )}
+                      icon={assetFamilyIcon(asset.assetTypeSlug)}
+                      title={asset.name}
+                      subtitle={<span className="font-mono">{asset.tag}</span>}
+                      badge={
+                        <StatusPill tone={status.tone}>
+                          {status.label}
+                        </StatusPill>
+                      }
+                      facts={[
+                        asset.nextCalibrationDate
+                          ? `Próxima ${formatCalendarDate(asset.nextCalibrationDate, "date")}`
+                          : null,
+                        status.daysDelta !== null ? status.description : null,
+                      ]}
+                    />
+                  );
+                })}
+              </StackedRows>
+            )}
+            {data && data.pagination.total > 0 ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  total={data.pagination.total}
+                  onPageChange={(next) =>
+                    onSearchChange({ page: next > 1 ? next : undefined })
+                  }
+                  itemLabel="equipamentos"
+                  label="Paginação de equipamentos"
+                />
+              </ListFooter>
+            ) : null}
           </>
-        ) : null}
-
-        {isLoading && !data ? (
-          <DataTable columns={fleetColumns} data={[]} isLoading={true} />
-        ) : null}
-      </Panel>
-    </div>
+        )}
+      </ListFrame>
+      {urlSync}
+    </PortalPage>
   );
 }

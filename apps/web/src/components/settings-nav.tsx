@@ -4,33 +4,34 @@ import {
   Building06Icon,
   HierarchyIcon,
   Key01Icon,
-  LinkSquare02Icon,
+  Globe02Icon,
+  LoginMethodIcon,
   Mail01Icon,
+  MailSend01Icon,
+  PlugSocketIcon,
   Notification01Icon,
   Settings02Icon,
   ShieldKeyIcon,
   UserGroupIcon,
   UserIcon,
   PenTool01Icon,
-  Certificate01Icon,
   SecurityCheckIcon,
-  ThermometerIcon,
   FingerPrintIcon,
 } from '@hugeicons/core-free-icons'
+import {
+  AccreditedScopeIcon,
+  CalibrationCertificateIcon,
+  EnvironmentalConditionsIcon,
+} from '@calibra-facil/ui/metrology-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { useIsMobile } from '@calibra-facil/ui/use-mobile'
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@calibra-facil/ui/collapsible'
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@calibra-facil/ui/native-select'
 import {
   getSettingsNavGroups,
   type SettingsNavRouteId,
@@ -42,21 +43,23 @@ const settingsNavIcons = {
   '/dashboard/settings/notifications': Notification01Icon,
   '/dashboard/settings/appearance': Settings02Icon,
   '/dashboard/settings/security': ShieldKeyIcon,
-  '/dashboard/settings/authentication': Key01Icon,
+  '/dashboard/settings/authentication': LoginMethodIcon,
   '/dashboard/settings/passkeys': FingerPrintIcon,
   '/dashboard/settings/organization': Building06Icon,
   '/dashboard/settings/units': HierarchyIcon,
   '/dashboard/settings/members': UserGroupIcon,
-  '/dashboard/settings/environment': ThermometerIcon,
-  '/dashboard/settings/accredited-scope': SecurityCheckIcon,
-  '/dashboard/settings/certificate-numbering': Certificate01Icon,
+  '/dashboard/settings/environment': EnvironmentalConditionsIcon,
+  '/dashboard/settings/accredited-scope': AccreditedScopeIcon,
+  '/dashboard/settings/certificate-numbering': CalibrationCertificateIcon,
+  // The handwritten signature image keeps the pen; the ICP-Brasil A1
+  // certificate (.p12) is a key, not a signature.
   '/dashboard/settings/signature': PenTool01Icon,
-  '/dashboard/settings/certificates': Certificate01Icon,
+  '/dashboard/settings/certificates': Key01Icon,
   '/dashboard/settings/certificate-release': SecurityCheckIcon,
-  '/dashboard/settings/automatic-send': Mail01Icon,
-  '/dashboard/settings/portal-domain': LinkSquare02Icon,
+  '/dashboard/settings/automatic-send': MailSend01Icon,
+  '/dashboard/settings/portal-domain': Globe02Icon,
   '/dashboard/settings/email-domain': Mail01Icon,
-  '/dashboard/settings/integrations': LinkSquare02Icon,
+  '/dashboard/settings/integrations': PlugSocketIcon,
   '/dashboard/settings/danger': AlertDiamondIcon,
 } satisfies Record<SettingsNavRouteId, typeof UserIcon>
 
@@ -86,7 +89,11 @@ function toNavItem(item: {
     icon: (
       <HugeiconsIcon
         icon={settingsNavIcons[item.to]}
-        className={cn('size-4', item.to === dangerRoute && 'text-destructive')}
+        aria-hidden
+        className={cn(
+          'size-4 shrink-0',
+          item.to === dangerRoute && 'text-destructive',
+        )}
       />
     ),
   }
@@ -106,32 +113,24 @@ const settingsNavGroups: Array<SettingsNavGroup> = registryGroups
   .map((group) => ({ label: group.label, items: group.items.map(toNavItem) }))
 
 const dangerNavItem = toNavItem(dangerEntry)
-const advancedLabel = advancedGroup.label
 
-const allNavItems: SettingsNavItem[] = [
-  ...settingsNavGroups.flatMap((group) => group.items),
-  dangerNavItem,
-]
-
+// The app's one active-state language (see NAV_ITEM_ACTIVE_CLASS in the
+// sidebar): a quiet neutral fill, full-strength text at medium weight and the
+// icon in the brand colour. The danger zone keeps its red icon throughout.
 function navItemClass(isActive: boolean, isDanger = false) {
   return cn(
-    'flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-[background-color,color] active:scale-[0.99]',
+    'flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
     isActive
-      ? isDanger
-        ? 'bg-destructive/10 font-medium text-destructive'
-        : 'bg-primary/10 font-medium text-primary'
-      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+      ? cn(
+          'bg-accent font-medium text-foreground',
+          !isDanger && '[&>svg]:text-primary',
+        )
+      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground [&>svg]:opacity-80',
   )
 }
 
 export function SettingsNav() {
-  const isMobile = useIsMobile()
   const location = useLocation()
-  const navigate = useNavigate()
-
-  const currentTab =
-    allNavItems.find((item) => location.pathname.startsWith(item.href))
-      ?.value ?? 'profile'
 
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
     () => new Set(settingsNavGroups.map((group) => group.label)),
@@ -148,42 +147,12 @@ export function SettingsNav() {
     })
   }
 
-  if (isMobile) {
-    return (
-      <NativeSelect
-        value={currentTab}
-        onChange={(e) => {
-          const item = allNavItems.find((i) => i.value === e.target.value)
-          if (item) {
-            navigate({ to: item.href })
-          }
-        }}
-        className="w-full"
-      >
-        {settingsNavGroups.map((group) => (
-          <optgroup key={group.label} label={group.label}>
-            {group.items.map((item) => (
-              <NativeSelectOption key={item.value} value={item.value}>
-                {item.label}
-              </NativeSelectOption>
-            ))}
-          </optgroup>
-        ))}
-        <optgroup label={advancedLabel}>
-          <NativeSelectOption value={dangerNavItem.value}>
-            {dangerNavItem.label}
-          </NativeSelectOption>
-        </optgroup>
-      </NativeSelect>
-    )
-  }
-
   return (
     <nav
       className="w-56 shrink-0 md:sticky md:top-4 md:self-start"
       aria-label="Configurações"
     >
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-3">
         {settingsNavGroups.map((group) => {
           const isOpen = openGroups.has(group.label)
           return (
@@ -192,13 +161,14 @@ export function SettingsNav() {
               open={isOpen}
               onOpenChange={(open) => setGroupOpen(group.label, open)}
             >
-              <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70 transition-colors hover:text-foreground">
+              <CollapsibleTrigger className="group flex h-7 w-full items-center justify-between rounded-lg px-2.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                 <span>{group.label}</span>
                 <HugeiconsIcon
                   icon={ArrowDown01Icon}
+                  aria-hidden
                   className={cn(
-                    'size-3.5 transition-transform duration-200',
-                    isOpen && 'rotate-180',
+                    'size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none',
+                    !isOpen && '-rotate-90 opacity-100',
                   )}
                 />
               </CollapsibleTrigger>
@@ -225,7 +195,7 @@ export function SettingsNav() {
           )
         })}
 
-        <div className="border-t pt-3">
+        <div className="border-t pt-2">
           <Link
             to={dangerNavItem.href}
             className={navItemClass(

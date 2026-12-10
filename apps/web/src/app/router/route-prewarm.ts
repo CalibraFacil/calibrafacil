@@ -151,10 +151,10 @@ const routePrewarms: Partial<Record<PrewarmRouteId, RoutePrewarm>> = {
     prewarmCapasIndex(queryClient, url),
   '/dashboard/finance': ({ queryClient }) =>
     prewarmFinanceOverview(queryClient),
-  '/dashboard/finance/documents': ({ queryClient, url }) =>
-    prewarmFinanceDocuments(queryClient, url),
-  '/dashboard/finance/contracts': ({ queryClient, url }) =>
-    prewarmFinanceContracts(queryClient, url),
+  '/dashboard/finance/documents': ({ queryClient }) =>
+    prewarmFinanceDocuments(queryClient),
+  '/dashboard/finance/contracts': ({ queryClient }) =>
+    prewarmFinanceContracts(queryClient),
   '/dashboard/finance/receipts': ({ queryClient }) =>
     prewarmFinanceReceipts(queryClient),
   '/dashboard/finance/erp': ({ queryClient }) => prewarmFinanceErp(queryClient),

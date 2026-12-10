@@ -1,34 +1,33 @@
+import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { toast } from 'sonner'
-
-import { calibraApi } from '@/utils/api'
 import {
-  useNonConformanceAuditLogData,
-  useNonConformanceDetailData,
-  useNonConformanceImpactAssessmentData,
-  useNonConformanceOotNotificationData,
-} from '@/features/quality/queries'
-import { ImpactAssessmentCard } from '@/features/quality/components/impact-assessment-card'
-import { ShowForManager } from '@/components/permission-gate'
+  Alert02Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  PlusSignIcon,
+  UserIcon,
+  ViewIcon,
+} from '@hugeicons/core-free-icons'
+
+import { OOT_NOTIFICATION_STATUS } from '@calibra-facil/schemas/machines'
+import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { BlueprintOverlay, Panel } from '@calibra-facil/ui/instrument-panel'
+  DetailsItem,
+  DetailsList,
+  DetailsSection,
+} from '@calibra-facil/ui/details-list'
+import { Field } from '@calibra-facil/ui/field'
 import {
-  NON_CONFORMANCE_STATUS,
-  OOT_NOTIFICATION_STATUS,
-} from '@calibra-facil/schemas/machines'
-import { Badge } from '@calibra-facil/ui/badge'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { Textarea } from '@calibra-facil/ui/textarea'
-import { Label } from '@calibra-facil/ui/label'
+  CorrectiveActionIcon,
+  NonconformityIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
   SelectContent,
@@ -36,150 +35,219 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@calibra-facil/ui/select'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { Textarea } from '@calibra-facil/ui/textarea'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import { ShowForManager } from '@/components/permission-gate'
+import { isLabManagerRole, useCurrentRole } from '@/hooks/use-current-role'
+import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@calibra-facil/ui/dialog'
+  EventTimeline,
+  type EventTimelineItem,
+} from '@/components/event-timeline'
 import {
   CloudOnlyOfflineState,
   useDesktopCloudOnlyUnavailable,
 } from '@/runtime/sync-status'
+import { dashboardKeys } from '@/features/dashboard/keys'
+import { ImpactAssessmentCard } from '@/features/quality/components/impact-assessment-card'
+import {
+  isAgeingNc,
+  NcStatusBadge,
+  NcTypeBadge,
+} from '@/features/quality/components/nc-columns'
+import { capaKeys, nonConformanceKeys } from '@/features/quality/keys'
+import {
+  formatAgeDays,
+  labelOf,
+  minTextDescription,
+  NC_DISPOSITION_LABELS,
+  NC_TYPE_LABELS,
+} from '@/features/quality/labels'
 import {
   getAcknowledgedViaLabel,
   getDispositionLabel,
-  getTypeLabel,
   ncAvailableActions,
 } from '@/features/quality/nc-model'
-import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
-import { capaKeys, nonConformanceKeys } from '@/features/quality/keys'
+import {
+  useNonConformanceAuditLogData,
+  useNonConformanceDetailData,
+  useNonConformanceImpactAssessmentData,
+  useNonConformanceOotNotificationData,
+} from '@/features/quality/queries'
+import { calibraApi } from '@/utils/api'
+import { IconTile } from '@/shared/icon-tile'
+import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
+import {
+  RecordActionDialog,
+  useResetWhenClosed,
+} from '@/shared/record-action-dialog'
+import { RecordSection, RecordText } from '@/shared/record-section'
+
+type NcDialog = 'disposition' | 'resolve' | 'capa' | 'acknowledge' | 'amend'
+
+const DISPOSITIONS = ['rework', 'scrap', 'use_as_is', 'concession'] as const
+type DispositionValue = (typeof DISPOSITIONS)[number]
+
+/** A disposition that accepts the nonconforming work needs a recorded reason. */
+const NEEDS_JUSTIFICATION: ReadonlySet<DispositionValue> = new Set([
+  'use_as_is',
+  'concession',
+])
+
+const AUDIT_ACTIONS: Record<
+  string,
+  { label: string; icon: EventTimelineItem['icon'] }
+> = {
+  create: { label: 'NC registrada', icon: PlusSignIcon },
+  disposition: { label: 'Disposição definida', icon: ViewIcon },
+  resolve: { label: 'NC resolvida', icon: CheckmarkCircle02Icon },
+  escalate_to_capa: { label: 'Escalada para CAPA', icon: CorrectiveActionIcon },
+  oot_acknowledged: {
+    label: 'Recebimento confirmado pelo cliente',
+    icon: CheckmarkCircle02Icon,
+  },
+  impact_assessment_saved: {
+    label: 'Avaliação de impacto salva',
+    icon: Clock01Icon,
+  },
+  impact_assessment_signed: {
+    label: 'Avaliação de impacto assinada',
+    icon: CheckmarkCircle02Icon,
+  },
+}
+
+function parseDisposition(value: unknown): DispositionValue | '' {
+  return DISPOSITIONS.find((item) => item === value) ?? ''
+}
 
 export function NCDetailPage({ id }: { id: string }) {
   const queryClient = useQueryClient()
+  const { activeOrganizationId, isContextSwitching } =
+    useDashboardContextState()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
-  const [dispositionDialogOpen, setDispositionDialogOpen] = useState(false)
-  const [resolveDialogOpen, setResolveDialogOpen] = useState(false)
-  const [capaDialogOpen, setCapaDialogOpen] = useState(false)
-  const [ootAckDialogOpen, setOotAckDialogOpen] = useState(false)
+  const [dialog, setDialog] = useState<NcDialog | null>(null)
+  const closeDialog = () => setDialog(null)
+  // Closing a dialog drops the failure it showed: reopening starts clean.
+  const setOpen = (target: NcDialog) => (open: boolean) => {
+    if (!open) {
+      dispositionMutation.reset()
+      resolveMutation.reset()
+      escalateMutation.reset()
+      acknowledgeMutation.reset()
+    }
+    setDialog(open ? target : null)
+  }
+  const currentRole = useCurrentRole()
+  const canApproveDisposition = isLabManagerRole(currentRole)
+  const enabled =
+    !cloudOnlyUnavailable &&
+    Boolean(activeOrganizationId) &&
+    !isContextSwitching
 
   const {
     data: nc,
     isLoading,
-    error,
-  } = useNonConformanceDetailData({
-    id,
-    enabled: !cloudOnlyUnavailable,
-  })
-
-  const { data: auditLog } = useNonConformanceAuditLogData({
-    id,
-    enabled: !cloudOnlyUnavailable,
-  })
-
+    error: loadError,
+    refetch,
+  } = useNonConformanceDetailData({ id, enabled })
+  const { data: auditLog } = useNonConformanceAuditLogData({ id, enabled })
+  const isOot = nc?.type === 'out_of_tolerance'
   const { data: ootNotificationResponse } =
-    useNonConformanceOotNotificationData({
-      id,
-      enabled: !cloudOnlyUnavailable && nc?.type === 'out_of_tolerance',
-    })
+    useNonConformanceOotNotificationData({ id, enabled: enabled && isOot })
   const ootNotification = ootNotificationResponse?.data ?? null
-
   const {
     data: impactAssessmentResponse,
     isLoading: isImpactAssessmentLoading,
-  } = useNonConformanceImpactAssessmentData({
-    id,
-    enabled: !cloudOnlyUnavailable && nc?.type === 'out_of_tolerance',
-  })
+  } = useNonConformanceImpactAssessmentData({ id, enabled: enabled && isOot })
   const impactAssessment = impactAssessmentResponse?.data ?? null
 
+  // Every command changes what the sidebar's "NC sem disposição" badge counts,
+  // so the aggregate behind it is stale too.
+  const invalidateRecord = () => {
+    void queryClient.invalidateQueries({
+      queryKey: nonConformanceKeys.detail(id),
+    })
+    void queryClient.invalidateQueries({
+      queryKey: nonConformanceKeys.audit(id),
+    })
+    void queryClient.invalidateQueries({ queryKey: nonConformanceKeys.all })
+    void queryClient.invalidateQueries({
+      queryKey: nonConformanceKeys.summaries,
+    })
+    void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+  }
+
   const dispositionMutation = useMutation({
-    mutationFn: async (data: { disposition: string; justification?: string }) =>
-      calibraApi.nonConformances.setDisposition({
-        params: { id },
-        body: {
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- Form submit validates disposition from fixed UI choices.
-          ...(data as {
-            disposition: 'rework' | 'scrap' | 'use_as_is' | 'concession'
-            justification?: string
-          }),
-        },
-      }),
+    mutationFn: (data: {
+      disposition: DispositionValue
+      justification?: string
+    }) =>
+      calibraApi.nonConformances.setDisposition({ params: { id }, body: data }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.audit(id) })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.all })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.summaries })
-      toast.success('Disposicao definida com sucesso')
-      setDispositionDialogOpen(false)
+      invalidateRecord()
+      toast.success('Disposição definida')
+      closeDialog()
     },
-    onError: (error) => toast.error(error.message),
+    // A 409 ("já resolvida") means the record moved on: reload it so the page
+    // stops offering the action. The failure itself shows inside the dialog,
+    // so it is not toasted too.
+    onError: () => invalidateRecord(),
   })
 
   const resolveMutation = useMutation({
-    mutationFn: async (data: { correctionTaken: string }) => {
-      return calibraApi.nonConformances.resolve({ params: { id }, body: data })
-    },
+    mutationFn: (data: { correctionTaken: string }) =>
+      calibraApi.nonConformances.resolve({ params: { id }, body: data }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.audit(id) })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.all })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.summaries })
-      toast.success('NC resolvida com sucesso')
-      setResolveDialogOpen(false)
+      invalidateRecord()
+      toast.success('NC resolvida')
+      closeDialog()
     },
-    onError: (error) => toast.error(error.message),
+    onError: () => invalidateRecord(),
   })
 
-  const ootAckMutation = useMutation({
-    mutationFn: async (data: { note: string }) =>
+  const escalateMutation = useMutation({
+    mutationFn: (data: { rootCauseAnalysis?: string; actionPlan?: string }) =>
+      calibraApi.nonConformances.escalateToCapa({ params: { id }, body: data }),
+    onSuccess: () => {
+      invalidateRecord()
+      // Escalating creates a CAPA: its lists and summary are stale too.
+      void queryClient.invalidateQueries({ queryKey: capaKeys.all })
+      void queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
+      toast.success('CAPA criada a partir da NC')
+      closeDialog()
+    },
+    onError: () => invalidateRecord(),
+  })
+
+  const acknowledgeMutation = useMutation({
+    mutationFn: (data: { note: string }) =>
       calibraApi.nonConformances.registerOotAcknowledgement({
         params: { id },
         body: data,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.ootNotification(id),
       })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.audit(id) })
+      void queryClient.invalidateQueries({
+        queryKey: nonConformanceKeys.audit(id),
+      })
       toast.success('Confirmação de recebimento registrada')
-      setOotAckDialogOpen(false)
+      closeDialog()
     },
     // A 409 means the receipt was confirmed first (e.g. through the e-mailed
-    // link): show the server's message and reload the record so the page shows
-    // the first acknowledgement instead of the stale "pending" state.
-    onError: (error) => {
-      queryClient.invalidateQueries({
+    // link): the dialog shows the server's message; reload the record so the
+    // page shows the first acknowledgement instead of the stale "pending" state.
+    onError: () => {
+      void queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.ootNotification(id),
       })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.audit(id) })
-      toast.error(error.message)
+      void queryClient.invalidateQueries({
+        queryKey: nonConformanceKeys.audit(id),
+      })
     },
-  })
-
-  const escalateMutation = useMutation({
-    mutationFn: async (data: {
-      rootCauseAnalysis?: string
-      actionPlan?: string
-    }) =>
-      calibraApi.nonConformances.escalateToCapa({
-        params: { id },
-        body: data,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.audit(id) })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.all })
-      queryClient.invalidateQueries({ queryKey: nonConformanceKeys.summaries })
-      // Escalating creates a CAPA: its lists and summary are stale too.
-      queryClient.invalidateQueries({ queryKey: capaKeys.all })
-      queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
-      toast.success('CAPA criada com sucesso')
-      setCapaDialogOpen(false)
-    },
-    onError: (error) => toast.error(error.message),
   })
 
   if (cloudOnlyUnavailable) {
@@ -188,746 +256,762 @@ export function NCDetailPage({ id }: { id: string }) {
     )
   }
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardContent className="pt-6">
-          <p className="text-muted-foreground">Carregando...</p>
-        </CardContent>
-      </Card>
-    )
-  }
+  if (isLoading || !enabled) return <DetailSkeleton />
 
-  if (error || !nc) {
+  if (loadError || !nc) {
     return (
-      <Card>
-        <CardContent className="pt-6">
-          <p className="text-red-500">
-            Erro ao carregar nao conformidade:{' '}
-            {error?.message || 'NC não encontrada'}
-          </p>
-        </CardContent>
-      </Card>
+      <PageContainer>
+        <PageHeader
+          title="Não conformidade"
+          back={{
+            label: 'Não conformidades',
+            render: <Link to="/dashboard/nc" />,
+          }}
+        />
+        <Alert variant="error">
+          <AlertTitle>Não foi possível carregar a não conformidade</AlertTitle>
+          <AlertDescription>
+            {loadError?.message ??
+              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+          </AlertDescription>
+          <div className="mt-2">
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        </Alert>
+      </PageContainer>
     )
   }
 
   const availableActions = ncAvailableActions(nc)
+  const canSetDisposition = availableActions.includes('setDisposition')
+  const canResolve = availableActions.includes('resolve')
+  const canEscalate = availableActions.includes('escalateToCapa')
+  const isResolved = nc.status === 'resolved'
+
+  const meta: PageMetaItem[] = [
+    {
+      label: labelOf(NC_TYPE_LABELS, nc.type) ?? nc.type,
+      icon: NonconformityIcon,
+    },
+    {
+      label: `Detectada em ${formatInstant(nc.detectedAt, 'date')}`,
+      icon: Calendar03Icon,
+    },
+    { label: nc.detectedByName ?? nc.detectedBy, icon: UserIcon },
+    isResolved
+      ? { label: `Resolvida em ${formatInstant(nc.resolvedAt, 'date')}` }
+      : {
+          label: `Detectada há ${formatAgeDays(nc.ageDays)}`,
+          tone: isAgeingNc(nc) ? 'warning' : undefined,
+        },
+  ]
+
+  const timeline: EventTimelineItem[] = (auditLog?.data ?? []).map((log) => {
+    const known = AUDIT_ACTIONS[log.action]
+    return {
+      id: String(log.id),
+      title: known?.label ?? log.action,
+      timestamp: log.performedAt,
+      description: log.reason,
+      icon: known?.icon ?? Alert02Icon,
+    }
+  })
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <Panel className="relative overflow-hidden p-6">
-        <BlueprintOverlay />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-balance font-mono text-2xl font-semibold tracking-tight">
-              {nc.ncNumber}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <StatusBadge tone={NON_CONFORMANCE_STATUS.tone(nc.status)}>
-              {NON_CONFORMANCE_STATUS.label(nc.status)}
-            </StatusBadge>
-            {nc.capaId && (
-              <Badge
-                variant="outline"
-                className="border-blue-500 text-blue-600"
-              >
-                CAPA Vinculada
-              </Badge>
-            )}
-          </div>
-        </div>
-      </Panel>
+    <PageContainer width="wide">
+      <PageHeader
+        back={{
+          label: 'Não conformidades',
+          render: <Link to="/dashboard/nc" />,
+        }}
+        media={<IconTile icon={NonconformityIcon} />}
+        title={<span className="font-mono">{nc.ncNumber}</span>}
+        titleAdornment={
+          <>
+            <NcStatusBadge nc={nc} />
+            {nc.capaId ? <Badge variant="outline">CAPA vinculada</Badge> : null}
+          </>
+        }
+        meta={meta}
+        primaryAction={
+          canSetDisposition ? (
+            <Button onClick={() => setDialog('disposition')}>
+              Definir disposição
+            </Button>
+          ) : canResolve ? (
+            <Button onClick={() => setDialog('resolve')}>Resolver NC</Button>
+          ) : undefined
+        }
+        actions={
+          canEscalate
+            ? [
+                {
+                  label: 'Escalar para CAPA',
+                  icon: CorrectiveActionIcon,
+                  onClick: () => setDialog('capa'),
+                },
+              ]
+            : []
+        }
+      />
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* NC Details */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Detalhes</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-muted-foreground">Tipo</Label>
-                <p className="font-medium">{getTypeLabel(nc.type)}</p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground">Detectada em</Label>
-                <p className="font-medium">
-                  {formatInstant(nc.detectedAt, 'date-time')}
-                </p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground">Detectada por</Label>
-                <p className="font-medium">
-                  {nc.detectedByName || nc.detectedBy}
-                </p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground">Idade</Label>
-                <p className="font-medium">{nc.ageDays} dias</p>
-              </div>
-              {nc.job && (
-                <div className="col-span-2">
-                  <Label className="text-muted-foreground">
-                    Ordem de Servico
-                  </Label>
-                  <p>
-                    <Link
-                      to="/dashboard/jobs/$id"
-                      params={{ id: String(nc.job.id) }}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      {nc.job.jobId}
-                    </Link>
-                    <Badge variant="outline" className="ml-2">
-                      {nc.job.status}
-                    </Badge>
-                  </p>
-                </div>
-              )}
-            </div>
-            <div>
-              <Label className="text-muted-foreground">Descrição</Label>
-              <p className="mt-1 whitespace-pre-wrap">{nc.description}</p>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <RecordSection title="Descrição">
+            <p className="whitespace-pre-wrap text-pretty text-sm">
+              {nc.description}
+            </p>
+          </RecordSection>
 
-        {/* Disposition */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Disposicao</CardTitle>
-            <CardDescription>
-              Decisao sobre o tratamento da nao conformidade
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <Label className="text-muted-foreground">Disposicao</Label>
-              <p className="font-medium">
-                {getDispositionLabel(nc.disposition)}
-              </p>
-            </div>
-            {nc.dispositionJustification && (
-              <div>
-                <Label className="text-muted-foreground">Justificativa</Label>
-                <p className="whitespace-pre-wrap">
+          <RecordSection
+            title="Tratamento"
+            description="Disposição e resolução do trabalho não conforme (7.10)."
+          >
+            <div className="flex flex-col gap-4">
+              <RecordText label="Disposição">
+                {nc.disposition ? (
+                  <span className="font-medium">
+                    {getDispositionLabel(nc.disposition)}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">
+                    {isResolved
+                      ? 'Não registrada.'
+                      : 'Aguardando disposição. Sem ela a NC não pode ser resolvida.'}
+                  </span>
+                )}
+              </RecordText>
+              {nc.dispositionJustification ? (
+                <RecordText label="Justificativa">
                   {nc.dispositionJustification}
-                </p>
-              </div>
-            )}
-            {nc.dispositionApproverName && (
-              <div>
-                <Label className="text-muted-foreground">Aprovada por</Label>
-                <p>
+                </RecordText>
+              ) : null}
+              {nc.dispositionApproverName ? (
+                <RecordText label="Aprovada por">
                   {nc.dispositionApproverName} em{' '}
                   {formatInstant(nc.dispositionApprovedAt, 'date-time')}
-                </p>
-              </div>
-            )}
-            {nc.correctionTaken && (
-              <div>
-                <Label className="text-muted-foreground">Correcao Tomada</Label>
-                <p className="whitespace-pre-wrap">{nc.correctionTaken}</p>
-              </div>
-            )}
-            {nc.resolverName && (
-              <div>
-                <Label className="text-muted-foreground">Resolvida por</Label>
-                <p>
+                </RecordText>
+              ) : null}
+              {nc.correctionTaken ? (
+                <RecordText label="Correção tomada">
+                  {nc.correctionTaken}
+                </RecordText>
+              ) : null}
+              {nc.resolverName ? (
+                <RecordText label="Resolvida por">
                   {nc.resolverName} em{' '}
                   {formatInstant(nc.resolvedAt, 'date-time')}
-                </p>
-              </div>
-            )}
+                </RecordText>
+              ) : null}
+            </div>
+          </RecordSection>
 
-            {/* Action Buttons — the lifecycle rules live in ncAvailableActions */}
-            {availableActions.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-4 border-t">
-                {availableActions.includes('setDisposition') && (
-                  <Dialog
-                    open={dispositionDialogOpen}
-                    onOpenChange={setDispositionDialogOpen}
-                  >
-                    <DialogTrigger
-                      render={<Button>Definir Disposicao</Button>}
-                    />
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Definir Disposicao</DialogTitle>
-                        <DialogDescription>
-                          Escolha como tratar esta nao conformidade. Disposicoes
-                          &quot;uso como esta&quot; e &quot;concessao&quot;
-                          requerem aprovacao do gerente tecnico.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <DispositionForm
-                        onSubmit={(data) => dispositionMutation.mutate(data)}
-                        isLoading={dispositionMutation.isPending}
-                      />
-                    </DialogContent>
-                  </Dialog>
-                )}
-
-                {availableActions.includes('resolve') && (
-                  <Dialog
-                    open={resolveDialogOpen}
-                    onOpenChange={setResolveDialogOpen}
-                  >
-                    <DialogTrigger render={<Button>Resolver NC</Button>} />
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Resolver Nao Conformidade</DialogTitle>
-                        <DialogDescription>
-                          Descreva a correcao tomada para resolver esta NC.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <ResolveForm
-                        onSubmit={(data) => resolveMutation.mutate(data)}
-                        isLoading={resolveMutation.isPending}
-                      />
-                    </DialogContent>
-                  </Dialog>
-                )}
-
-                {availableActions.includes('escalateToCapa') && (
-                  <Dialog
-                    open={capaDialogOpen}
-                    onOpenChange={setCapaDialogOpen}
-                  >
-                    <DialogTrigger
-                      render={
-                        <Button variant="outline">Escalar para CAPA</Button>
-                      }
-                    />
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Criar CAPA</DialogTitle>
-                        <DialogDescription>
-                          Crie uma acao corretiva/preventiva a partir desta NC
-                          para analise de causa raiz.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <CapaForm
-                        onSubmit={(data) => escalateMutation.mutate(data)}
-                        isLoading={escalateMutation.isPending}
-                      />
-                    </DialogContent>
-                  </Dialog>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* §7.10 out-of-tolerance customer notification */}
-      {nc.type === 'out_of_tolerance' && (
-        <>
-          <Card>
-            <CardHeader>
-              <CardTitle>Notificação ao cliente</CardTitle>
-              <CardDescription>
-                Notificação ao cliente sobre resultado fora de tolerância
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {ootNotification ? (
-                <>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-muted-foreground">Status</Label>
-                      <p className="mt-1">
-                        <StatusBadge
-                          tone={OOT_NOTIFICATION_STATUS.tone(
-                            ootNotification.status,
-                          )}
-                        >
-                          {OOT_NOTIFICATION_STATUS.label(
-                            ootNotification.status,
-                          )}
-                        </StatusBadge>
-                      </p>
-                    </div>
-                    <div>
-                      <Label className="text-muted-foreground">
-                        Destinatário
-                      </Label>
-                      <p className="font-medium">
-                        {ootNotification.recipientName || '-'}
-                      </p>
+          {isOot ? (
+            <>
+              <RecordSection
+                title="Notificação ao cliente"
+                description="Aviso do resultado fora de tolerância ao cliente afetado (7.10)."
+                action={
+                  ootNotification &&
+                  ootNotification.status !== 'ACKNOWLEDGED' ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDialog('acknowledge')}
+                    >
+                      Registrar confirmação
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {ootNotification ? (
+                  <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                    <NotificationFact label="Status">
+                      <StatusBadge
+                        tone={OOT_NOTIFICATION_STATUS.tone(
+                          ootNotification.status,
+                        )}
+                      >
+                        {OOT_NOTIFICATION_STATUS.label(ootNotification.status)}
+                      </StatusBadge>
+                    </NotificationFact>
+                    <NotificationFact label="Destinatário">
+                      <span className="font-medium">
+                        {ootNotification.recipientName || '—'}
+                      </span>
                       {ootNotification.recipientEmail ? (
-                        <p className="text-sm text-muted-foreground">
+                        <span className="block text-muted-foreground text-xs">
                           {ootNotification.recipientEmail}
-                        </p>
+                        </span>
                       ) : (
-                        <p className="text-sm text-destructive">
-                          — sem e-mail cadastrado
-                        </p>
+                        <span className="block text-destructive-foreground text-xs">
+                          Sem e-mail cadastrado
+                        </span>
                       )}
-                    </div>
-                    {ootNotification.certificateNumber && (
-                      <div>
-                        <Label className="text-muted-foreground">
-                          Certificado
-                        </Label>
-                        <p className="font-mono font-medium">
+                    </NotificationFact>
+                    {ootNotification.certificateNumber ? (
+                      <NotificationFact label="Certificado">
+                        <span className="font-mono">
                           {ootNotification.certificateNumber}
-                        </p>
-                      </div>
-                    )}
-                    {ootNotification.sentAt && (
-                      <div>
-                        <Label className="text-muted-foreground">
-                          Enviada em
-                        </Label>
-                        <p className="font-medium">
+                        </span>
+                      </NotificationFact>
+                    ) : null}
+                    {ootNotification.sentAt ? (
+                      <NotificationFact label="Enviada em">
+                        <span className="tabular-nums">
                           {formatInstant(ootNotification.sentAt, 'date-time')}
-                        </p>
-                      </div>
-                    )}
-                    {ootNotification.acknowledgedAt && (
-                      <div>
-                        <Label className="text-muted-foreground">
-                          Confirmada em
-                        </Label>
-                        <p className="font-medium">
+                        </span>
+                      </NotificationFact>
+                    ) : null}
+                    {ootNotification.acknowledgedAt ? (
+                      <NotificationFact label="Confirmada em">
+                        <span className="tabular-nums">
                           {formatInstant(
                             ootNotification.acknowledgedAt,
                             'date-time',
                           )}
-                          {ootNotification.acknowledgedVia && (
-                            <span className="ml-1 text-sm text-muted-foreground">
-                              via{' '}
-                              {getAcknowledgedViaLabel(
-                                ootNotification.acknowledgedVia,
-                              )}
-                            </span>
-                          )}
-                        </p>
+                        </span>
+                        {ootNotification.acknowledgedVia ? (
+                          <span className="block text-muted-foreground text-xs">
+                            via{' '}
+                            {getAcknowledgedViaLabel(
+                              ootNotification.acknowledgedVia,
+                            )}
+                          </span>
+                        ) : null}
+                      </NotificationFact>
+                    ) : null}
+                    {ootNotification.affectedScope ? (
+                      <div className="sm:col-span-2">
+                        <RecordText label="Escopo potencialmente afetado">
+                          {ootNotification.affectedScope}
+                        </RecordText>
                       </div>
-                    )}
-                  </div>
-                  {ootNotification.affectedScope && (
-                    <div>
-                      <Label className="text-muted-foreground">
-                        Escopo potencialmente afetado
-                      </Label>
-                      <p className="whitespace-pre-wrap">
-                        {ootNotification.affectedScope}
+                    ) : null}
+                    {ootNotification.acknowledgedNote ? (
+                      <div className="sm:col-span-2">
+                        <RecordText label="Nota da confirmação">
+                          {ootNotification.acknowledgedNote}
+                        </RecordText>
+                      </div>
+                    ) : null}
+                  </dl>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    Nenhuma notificação ao cliente foi gerada para esta NC.
+                  </p>
+                )}
+                {nc.job && nc.job.status === 'APPROVED' ? (
+                  <ShowForManager>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                      <p className="min-w-0 flex-1 text-pretty text-muted-foreground text-xs">
+                        O certificado da calibração {nc.job.jobId} segue válido
+                        até a retificação ser emitida.
                       </p>
-                    </div>
-                  )}
-                  {ootNotification.acknowledgedNote && (
-                    <div>
-                      <Label className="text-muted-foreground">
-                        Nota da confirmação
-                      </Label>
-                      <p className="whitespace-pre-wrap">
-                        {ootNotification.acknowledgedNote}
-                      </p>
-                    </div>
-                  )}
-                  {ootNotification.status !== 'ACKNOWLEDGED' && (
-                    <div className="border-t pt-4">
-                      <Dialog
-                        open={ootAckDialogOpen}
-                        onOpenChange={setOotAckDialogOpen}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setDialog('amend')}
                       >
-                        <DialogTrigger
-                          render={
-                            <Button variant="outline">
-                              Registrar confirmação
-                            </Button>
-                          }
-                        />
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>
-                              Registrar confirmação de recebimento
-                            </DialogTitle>
-                            <DialogDescription>
-                              Registre manualmente que o cliente confirmou o
-                              recebimento da notificação 7.10.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <OotAcknowledgementForm
-                            onSubmit={(data) => ootAckMutation.mutate(data)}
-                            isLoading={ootAckMutation.isPending}
-                          />
-                        </DialogContent>
-                      </Dialog>
+                        Retificar certificado
+                      </Button>
                     </div>
-                  )}
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Nenhuma notificação ao cliente foi gerada para esta NC.
-                </p>
-              )}
-              {nc.job && nc.job.status === 'APPROVED' && (
-                <ShowForManager>
-                  <div className="border-t pt-4">
-                    <OotAmendCertificateDialog
-                      job={nc.job}
-                      ncNumber={nc.ncNumber}
+                  </ShowForManager>
+                ) : null}
+                {nc.job && nc.job.status === 'SUPERSEDED' ? (
+                  <p className="border-t pt-3 text-muted-foreground text-sm">
+                    Certificado já retificado.
+                  </p>
+                ) : null}
+              </RecordSection>
+
+              <ImpactAssessmentCard
+                ncId={id}
+                assessment={impactAssessment}
+                isLoading={isImpactAssessmentLoading}
+              />
+            </>
+          ) : null}
+
+          {nc.capa ? (
+            <RecordSection
+              title="CAPA vinculada"
+              description="Ação corretiva e preventiva aberta a partir desta NC."
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  render={
+                    <Link
+                      to="/dashboard/capa/$id"
+                      params={{ id: String(nc.capa.id) }}
                     />
-                  </div>
-                </ShowForManager>
-              )}
-              {nc.job && nc.job.status === 'SUPERSEDED' && (
-                <p className="border-t pt-4 text-sm text-muted-foreground">
-                  Certificado já retificado.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          <ImpactAssessmentCard
-            ncId={id}
-            assessment={impactAssessment}
-            isLoading={isImpactAssessmentLoading}
-          />
-        </>
-      )}
-
-      {/* CAPA Info */}
-      {nc.capa && (
-        <Card>
-          <CardHeader>
-            <CardTitle>CAPA Vinculada</CardTitle>
-            <CardDescription>
-              Acao Corretiva / Preventiva - {nc.capa.capaNumber}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-muted-foreground">Status</Label>
-                <p>
-                  <Badge variant="outline">{nc.capa.status}</Badge>
-                </p>
-              </div>
-              {nc.capa.dueDate && (
-                <div>
-                  <Label className="text-muted-foreground">Prazo</Label>
-                  <p>{formatCalendarDate(nc.capa.dueDate)}</p>
-                </div>
-              )}
-            </div>
-            {nc.capa.rootCauseAnalysis && (
-              <div>
-                <Label className="text-muted-foreground">
-                  Analise de Causa Raiz
-                </Label>
-                <p className="whitespace-pre-wrap">
-                  {nc.capa.rootCauseAnalysis}
-                </p>
-              </div>
-            )}
-            {nc.capa.actionPlan && (
-              <div>
-                <Label className="text-muted-foreground">Plano de Acao</Label>
-                <p className="whitespace-pre-wrap">{nc.capa.actionPlan}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Audit Log */}
-      {auditLog && auditLog.data.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Histórico de alterações</CardTitle>
-            <CardDescription>
-              Registro de atividades desta não conformidade
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {auditLog.data.map((log) => (
-                <div
-                  key={log.id}
-                  className="flex items-start justify-between border-b pb-3 last:border-b-0"
+                  }
                 >
-                  <div>
-                    <p className="font-medium text-sm">
-                      {log.action === 'create'
-                        ? 'NC registrada'
-                        : log.action === 'disposition'
-                          ? 'Disposicao definida'
-                          : log.action === 'resolve'
-                            ? 'NC resolvida'
-                            : log.action === 'escalate_to_capa'
-                              ? 'Escalada para CAPA'
-                              : log.action}
-                    </p>
-                    {log.reason && (
-                      <p className="text-sm text-muted-foreground">
-                        {log.reason}
-                      </p>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {formatInstant(log.performedAt, 'date-time')}
-                  </span>
-                </div>
-              ))}
+                  Abrir {nc.capa.capaNumber}
+                </Button>
+              }
+            >
+              <div className="flex flex-col gap-4">
+                <p className="text-sm">
+                  <span className="font-medium">{nc.capa.title}</span>
+                  {nc.capa.dueDate ? (
+                    <span className="text-muted-foreground">
+                      {' '}
+                      · prazo {formatCalendarDate(nc.capa.dueDate, 'date')}
+                    </span>
+                  ) : null}
+                </p>
+                {nc.capa.rootCauseAnalysis ? (
+                  <RecordText label="Análise de causa raiz">
+                    {nc.capa.rootCauseAnalysis}
+                  </RecordText>
+                ) : null}
+                {nc.capa.actionPlan ? (
+                  <RecordText label="Plano de ação">
+                    {nc.capa.actionPlan}
+                  </RecordText>
+                ) : null}
+              </div>
+            </RecordSection>
+          ) : null}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-6">
+          <DetailsSection title="Detalhes">
+            <DetailsList>
+              <DetailsItem label="Status">
+                <NcStatusBadge nc={nc} />
+              </DetailsItem>
+              <DetailsItem label="Tipo">
+                <NcTypeBadge type={nc.type} />
+              </DetailsItem>
+              <DetailsItem label="Detectada em">
+                <span className="tabular-nums">
+                  {formatInstant(nc.detectedAt, 'date-time')}
+                </span>
+              </DetailsItem>
+              <DetailsItem label="Detectada por">
+                {nc.detectedByName ?? nc.detectedBy}
+              </DetailsItem>
+              <DetailsItem label="Idade">
+                <span className="tabular-nums">
+                  {formatAgeDays(nc.ageDays)}
+                </span>
+              </DetailsItem>
+              <DetailsItem label="Disposição">
+                {nc.disposition
+                  ? labelOf(NC_DISPOSITION_LABELS, nc.disposition)
+                  : null}
+              </DetailsItem>
+              {nc.job ? (
+                <DetailsItem label="Calibração" mono>
+                  <Link
+                    to="/dashboard/jobs/$id"
+                    params={{ id: String(nc.job.id) }}
+                    className="hover:underline"
+                  >
+                    {nc.job.jobId}
+                  </Link>
+                </DetailsItem>
+              ) : null}
+              {nc.capa ? (
+                <DetailsItem label="CAPA" mono>
+                  <Link
+                    to="/dashboard/capa/$id"
+                    params={{ id: String(nc.capa.id) }}
+                    className="hover:underline"
+                  >
+                    {nc.capa.capaNumber}
+                  </Link>
+                </DetailsItem>
+              ) : null}
+            </DetailsList>
+          </DetailsSection>
+
+          <DetailsSection title="Histórico">
+            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
+              <EventTimeline
+                items={timeline}
+                compact
+                emptyMessage="Nenhum evento registrado"
+              />
             </div>
-          </CardContent>
-        </Card>
-      )}
+          </DetailsSection>
+        </aside>
+      </div>
+
+      <DispositionDialog
+        open={dialog === 'disposition'}
+        onOpenChange={setOpen('disposition')}
+        pending={dispositionMutation.isPending}
+        error={dispositionMutation.error?.message}
+        canApprove={canApproveDisposition}
+        onSubmit={(data) => dispositionMutation.mutate(data)}
+      />
+      <ResolveDialog
+        open={dialog === 'resolve'}
+        onOpenChange={setOpen('resolve')}
+        pending={resolveMutation.isPending}
+        error={resolveMutation.error?.message}
+        onSubmit={(data) => resolveMutation.mutate(data)}
+      />
+      <EscalateDialog
+        open={dialog === 'capa'}
+        onOpenChange={setOpen('capa')}
+        pending={escalateMutation.isPending}
+        error={escalateMutation.error?.message}
+        onSubmit={(data) => escalateMutation.mutate(data)}
+      />
+      <AcknowledgementDialog
+        open={dialog === 'acknowledge'}
+        onOpenChange={setOpen('acknowledge')}
+        pending={acknowledgeMutation.isPending}
+        error={acknowledgeMutation.error?.message}
+        onSubmit={(data) => acknowledgeMutation.mutate(data)}
+      />
+      {nc.job ? (
+        <AmendCertificateDialog
+          open={dialog === 'amend'}
+          onOpenChange={setOpen('amend')}
+          job={nc.job}
+          ncNumber={nc.ncNumber}
+        />
+      ) : null}
+    </PageContainer>
+  )
+}
+
+function NotificationFact({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd>{children}</dd>
     </div>
   )
 }
 
+function DetailSkeleton() {
+  return (
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-56 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    </PageContainer>
+  )
+}
+
 // ============================================================================
-// Sub-forms
+// Command dialogs. Each owns its fields, so what was typed survives a failed
+// request; the page closes the dialog from the mutation's `onSuccess`.
 // ============================================================================
 
-function DispositionForm({
+type DialogControl = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  pending: boolean
+  /** The last request's failure, shown inside the dialog. */
+  error?: string
+}
+
+// The command changes the record's status and its trigger goes with it (the
+// primary action is replaced by the next step): focus goes to the page header.
+const focusHeaderAfterCommand = () => pageHeaderFocusTarget()
+
+function DispositionDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
+  canApprove,
   onSubmit,
-  isLoading,
-}: {
-  onSubmit: (data: { disposition: string; justification?: string }) => void
-  isLoading: boolean
+}: DialogControl & {
+  /** Only a laboratory manager may accept the nonconforming work. */
+  canApprove: boolean
+  onSubmit: (data: {
+    disposition: DispositionValue
+    justification?: string
+  }) => void
 }) {
-  const [disposition, setDisposition] = useState('')
+  const [disposition, setDisposition] = useState<DispositionValue | ''>('')
   const [justification, setJustification] = useState('')
-
-  const requiresJustification =
-    disposition === 'use_as_is' || disposition === 'concession'
+  useResetWhenClosed(open, () => {
+    setDisposition('')
+    setJustification('')
+  })
+  const needsJustification =
+    disposition !== '' && NEEDS_JUSTIFICATION.has(disposition)
+  const tooShort = needsJustification && justification.trim().length < 10
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Disposicao</Label>
+    <RecordActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Definir disposição"
+      description={
+        canApprove
+          ? 'A NC passa a “Em análise” e a decisão entra no histórico. “Uso como está” e “concessão” exigem justificativa: ao defini-las você as aprova, com seu nome e a data no registro.'
+          : 'A NC passa a “Em análise” e a decisão entra no histórico. “Uso como está” e “concessão” aceitam o trabalho não conforme e só um gerente técnico pode defini-las.'
+      }
+      submitLabel="Confirmar disposição"
+      pending={pending}
+      error={error}
+      finalFocus={focusHeaderAfterCommand}
+      submitDisabled={disposition === '' || tooShort}
+      onSubmit={() => {
+        if (disposition === '') return
+        onSubmit({
+          disposition,
+          justification: justification.trim() || undefined,
+        })
+      }}
+    >
+      <Field label="Disposição">
         <Select
           value={disposition}
-          onValueChange={(value) => setDisposition(value ?? '')}
+          onValueChange={(value) => setDisposition(parseDisposition(value))}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Selecione a disposicao" />
+            <SelectValue>
+              {disposition ? (
+                labelOf(NC_DISPOSITION_LABELS, disposition)
+              ) : (
+                <span className="text-muted-foreground">
+                  Selecione a disposição
+                </span>
+              )}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="rework">Retrabalho</SelectItem>
             <SelectItem value="scrap">Sucata</SelectItem>
-            <SelectItem value="use_as_is">
-              Uso como esta (requer aprovacao)
+            <SelectItem value="use_as_is" disabled={!canApprove}>
+              Uso como está
             </SelectItem>
-            <SelectItem value="concession">
-              Concessao (requer aprovacao)
+            <SelectItem value="concession" disabled={!canApprove}>
+              Concessão
             </SelectItem>
           </SelectContent>
         </Select>
-      </div>
-
-      {requiresJustification && (
-        <div className="space-y-2">
-          <Label>Justificativa (obrigatoria)</Label>
+        {canApprove ? null : (
+          <p className="mt-1.5 text-muted-foreground text-xs">
+            “Uso como está” e “concessão” estão indisponíveis: exigem um gerente
+            técnico.
+          </p>
+        )}
+      </Field>
+      {needsJustification ? (
+        <Field
+          label="Justificativa"
+          description={minTextDescription(justification, 'Obrigatória.')}
+        >
           <Textarea
             value={justification}
-            onChange={(e) => setJustification(e.target.value)}
-            placeholder="Justifique a disposicao escolhida..."
+            onChange={(event) => setJustification(event.target.value)}
+            placeholder="Por que o trabalho pode ser aceito nesta condição?"
             rows={3}
           />
-        </div>
-      )}
-
-      <Button
-        onClick={() =>
-          onSubmit({
-            disposition,
-            justification: justification || undefined,
-          })
-        }
-        disabled={
-          !disposition ||
-          isLoading ||
-          (requiresJustification && justification.length < 10)
-        }
-        className="w-full"
-      >
-        {isLoading ? 'Salvando...' : 'Confirmar Disposicao'}
-      </Button>
-    </div>
+        </Field>
+      ) : null}
+    </RecordActionDialog>
   )
 }
 
-function ResolveForm({
+function ResolveDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
   onSubmit,
-  isLoading,
-}: {
-  onSubmit: (data: { correctionTaken: string }) => void
-  isLoading: boolean
-}) {
+}: DialogControl & { onSubmit: (data: { correctionTaken: string }) => void }) {
   const [correctionTaken, setCorrectionTaken] = useState('')
-
+  useResetWhenClosed(open, () => setCorrectionTaken(''))
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Correcao Tomada</Label>
+    <RecordActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Resolver não conformidade"
+      description="A NC passa a “Resolvida” e deixa de aceitar alterações: a correção fica registrada, com autor e data, e não pode ser reaberta."
+      submitLabel="Resolver NC"
+      pending={pending}
+      error={error}
+      finalFocus={focusHeaderAfterCommand}
+      submitDisabled={correctionTaken.trim().length < 10}
+      onSubmit={() => onSubmit({ correctionTaken: correctionTaken.trim() })}
+    >
+      <Field
+        label="Correção tomada"
+        description={minTextDescription(
+          correctionTaken,
+          'Descreva o que foi feito.',
+        )}
+      >
         <Textarea
           value={correctionTaken}
-          onChange={(e) => setCorrectionTaken(e.target.value)}
-          placeholder="Descreva a correcao aplicada..."
+          onChange={(event) => setCorrectionTaken(event.target.value)}
+          placeholder="Descreva a correção aplicada…"
           rows={4}
         />
-      </div>
-      <Button
-        onClick={() => onSubmit({ correctionTaken })}
-        disabled={correctionTaken.length < 10 || isLoading}
-        className="w-full"
-      >
-        {isLoading ? 'Salvando...' : 'Resolver NC'}
-      </Button>
-    </div>
+      </Field>
+    </RecordActionDialog>
   )
 }
 
-function OotAcknowledgementForm({
+function EscalateDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
   onSubmit,
-  isLoading,
-}: {
-  onSubmit: (data: { note: string }) => void
-  isLoading: boolean
+}: DialogControl & {
+  onSubmit: (data: { rootCauseAnalysis?: string; actionPlan?: string }) => void
 }) {
-  const [note, setNote] = useState('')
-
+  const [rootCause, setRootCause] = useState('')
+  const [actionPlan, setActionPlan] = useState('')
+  useResetWhenClosed(open, () => {
+    setRootCause('')
+    setActionPlan('')
+  })
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Nota (obrigatória)</Label>
+    <RecordActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Escalar para CAPA"
+      description="Abre uma ação corretiva vinculada a esta NC. O vínculo é permanente; a NC segue o próprio fluxo. Os dois campos são opcionais e podem ser preenchidos depois na CAPA."
+      submitLabel="Criar CAPA"
+      pending={pending}
+      error={error}
+      finalFocus={focusHeaderAfterCommand}
+      onSubmit={() =>
+        onSubmit({
+          rootCauseAnalysis: rootCause.trim() || undefined,
+          actionPlan: actionPlan.trim() || undefined,
+        })
+      }
+    >
+      <Field label="Análise de causa raiz (opcional)">
         <Textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Como o recebimento foi confirmado? (ex.: telefone, e-mail)"
+          value={rootCause}
+          onChange={(event) => setRootCause(event.target.value)}
+          placeholder="Qual foi a causa do problema?"
           rows={3}
         />
-      </div>
-      <Button
-        onClick={() => onSubmit({ note })}
-        disabled={note.trim().length === 0 || isLoading}
-        className="w-full"
-      >
-        {isLoading ? 'Registrando...' : 'Registrar confirmação'}
-      </Button>
-    </div>
+      </Field>
+      <Field label="Plano de ação (opcional)">
+        <Textarea
+          value={actionPlan}
+          onChange={(event) => setActionPlan(event.target.value)}
+          placeholder="O que será feito para corrigir e evitar a repetição?"
+          rows={3}
+        />
+      </Field>
+    </RecordActionDialog>
+  )
+}
+
+function AcknowledgementDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
+  onSubmit,
+}: DialogControl & { onSubmit: (data: { note: string }) => void }) {
+  const [note, setNote] = useState('')
+  useResetWhenClosed(open, () => setNote(''))
+  return (
+    <RecordActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Registrar confirmação de recebimento"
+      description="Registra que o cliente confirmou a notificação 7.10 por outro canal. O registro entra no histórico e não pode ser desfeito."
+      submitLabel="Registrar confirmação"
+      pending={pending}
+      error={error}
+      finalFocus={focusHeaderAfterCommand}
+      submitDisabled={note.trim().length === 0}
+      onSubmit={() => onSubmit({ note: note.trim() })}
+    >
+      <Field label="Como o recebimento foi confirmado?">
+        <Textarea
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="Ex.: telefone, e-mail, reunião"
+          rows={3}
+        />
+      </Field>
+    </RecordActionDialog>
   )
 }
 
 // §7.8.8 amended-certificate tie-in for out-of-tolerance NCs.
-function OotAmendCertificateDialog({
+function AmendCertificateDialog({
+  open,
+  onOpenChange,
   job,
   ncNumber,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   job: { id: number; jobId: string; status: string }
   ncNumber: string
 }) {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
-  const [reason, setReason] = useState(
-    `Resultado fora de tolerância (${ncNumber}). Retificação do certificado após avaliação de impacto.`,
-  )
+  const defaultReason = `Resultado fora de tolerância (${ncNumber}). Retificação do certificado após avaliação de impacto.`
+  const [reason, setReason] = useState(defaultReason)
+  useResetWhenClosed(open, () => setReason(defaultReason))
 
   const amendMutation = useMutation({
     mutationFn: () =>
-      calibraApi.jobs.amend({
-        params: { id: job.id },
-        body: { reason: reason },
-      }),
+      calibraApi.jobs.amend({ params: { id: job.id }, body: { reason } }),
     onSuccess: (result) => {
       toast.success(`Retificação criada: ${result.amendedJob.jobId}`)
-      setOpen(false)
-      navigate({
+      onOpenChange(false)
+      void navigate({
         to: '/dashboard/jobs/$id',
         params: { id: result.amendedJob.jobId },
       })
     },
-    onError: (error) => toast.error(error.message),
   })
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={<Button variant="outline">Retificar certificado</Button>}
-      />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Retificar certificado</DialogTitle>
-          <DialogDescription>
-            Abre um rascunho de retificação para a ordem {job.jobId}. O
-            certificado original permanece válido e só passa a constar como
-            substituído quando a retificação for emitida.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>Motivo da retificação</Label>
-            <Textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={4}
-            />
-          </div>
-          <Button
-            onClick={() => amendMutation.mutate()}
-            disabled={reason.trim().length < 10 || amendMutation.isPending}
-            className="w-full"
-          >
-            {amendMutation.isPending ? 'Criando...' : 'Criar retificação'}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function CapaForm({
-  onSubmit,
-  isLoading,
-}: {
-  onSubmit: (data: { rootCauseAnalysis?: string; actionPlan?: string }) => void
-  isLoading: boolean
-}) {
-  const [rootCause, setRootCause] = useState('')
-  const [actionPlan, setActionPlan] = useState('')
-
-  return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Analise de Causa Raiz (opcional)</Label>
+    <RecordActionDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) amendMutation.reset()
+        onOpenChange(next)
+      }}
+      title="Retificar certificado"
+      description={`Abre um rascunho de retificação para a calibração ${job.jobId}. O certificado original permanece válido e só passa a constar como substituído quando a retificação for emitida.`}
+      submitLabel="Criar retificação"
+      pending={amendMutation.isPending}
+      error={amendMutation.error?.message}
+      submitDisabled={reason.trim().length < 10}
+      onSubmit={() => amendMutation.mutate()}
+    >
+      <Field label="Motivo da retificação">
         <Textarea
-          value={rootCause}
-          onChange={(e) => setRootCause(e.target.value)}
-          placeholder="Descreva a analise de causa raiz..."
-          rows={3}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          rows={4}
         />
-      </div>
-      <div className="space-y-2">
-        <Label>Plano de Acao (opcional)</Label>
-        <Textarea
-          value={actionPlan}
-          onChange={(e) => setActionPlan(e.target.value)}
-          placeholder="Descreva o plano de ação corretiva/preventiva..."
-          rows={3}
-        />
-      </div>
-      <Button
-        onClick={() =>
-          onSubmit({
-            rootCauseAnalysis: rootCause || undefined,
-            actionPlan: actionPlan || undefined,
-          })
-        }
-        disabled={isLoading}
-        className="w-full"
-      >
-        {isLoading ? 'Criando...' : 'Criar CAPA'}
-      </Button>
-    </div>
+      </Field>
+    </RecordActionDialog>
   )
 }

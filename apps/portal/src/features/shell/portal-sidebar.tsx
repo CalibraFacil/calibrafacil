@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Book02Icon, Settings05Icon } from "@hugeicons/core-free-icons";
 
@@ -23,16 +23,17 @@ const navSecondary = [
   {
     title: "Configurações",
     url: "/settings",
-    icon: <HugeiconsIcon icon={Settings05Icon} />,
+    icon: Settings05Icon,
   },
   {
     title: "Documentação",
     url: "https://calibrafacil.com/docs",
-    icon: <HugeiconsIcon icon={Book02Icon} />,
+    icon: Book02Icon,
   },
 ];
 
 export function PortalSidebar() {
+  const { pathname } = useLocation();
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader>
@@ -57,9 +58,14 @@ export function PortalSidebar() {
                         <Link to={item.url} />
                       )
                     }
-                    size="sm"
+                    isActive={
+                      !item.url.startsWith("http") &&
+                      pathname.startsWith(item.url)
+                    }
+                    tooltip={item.title}
+                    className="[&>svg]:text-sidebar-foreground/80 data-[active=true]:[&>svg]:text-primary"
                   >
-                    {item.icon}
+                    <HugeiconsIcon icon={item.icon} />
                     <span>{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

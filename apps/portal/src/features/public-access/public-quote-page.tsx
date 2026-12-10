@@ -1,32 +1,35 @@
 import { SERVICE_ORDER_QUOTE_STATUS } from "@calibra-facil/shared/service-orders";
+import { isMidJobQuote } from "@/lib/status-labels";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Alert02Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  LinkSquare02Icon,
+} from "@hugeicons/core-free-icons";
 
-import {
-  ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
-  BlueprintOverlay,
-  Panel,
-  PanelHeader,
-  SignalTile,
-  StaggerGroup,
-  StaggerItem,
-} from "@calibra-facil/ui/instrument-panel";
+import { Panel } from "@calibra-facil/ui/instrument-panel";
 import { Button } from "@calibra-facil/ui/button";
+import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
+import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { StatusPill } from "@/components/status-pill";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@calibra-facil/ui/dialog";
-import { Textarea } from "@calibra-facil/ui/textarea";
-import { cn } from "@calibra-facil/ui/utils";
-import { usePublicServiceOrder, submitQuoteDecision } from "./queries";
+  PublicShell,
+  PublicStatusCard,
+} from "@/features/branding/public-shell";
+import {
+  isQuoteExpired,
+  QUOTE_EXPIRED_NOTE,
+} from "@/features/service-orders/quote-decision-messages";
+import { QuoteRejectDialog } from "@/features/service-orders/quote-reject-dialog";
+import {
+  QuoteAlreadyRespondedError,
+  usePublicServiceOrder,
+  submitQuoteDecision,
+} from "./queries";
 import type { QuoteDecision } from "./queries";
 import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
 
@@ -34,12 +37,17 @@ import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
  * Public tokenized quote page (spec quote-approval-public-access, mini-spec E):
  * `/service-order-access/$token`, no sign-in — the token is the credential.
  *
- * - REQ-QPUB-042: instrument-panel design system, not plain cards.
+ * - REQ-QPUB-042: the portal's design system (panels, details lists, tabular
+ *   totals), not plain cards.
  * - REQ-QPUB-043: after approve/reject the page renders a terminal
  *   confirmation from local state + the already-fetched snapshot. It must NOT
  *   refetch: the decision revoked the token, a refetch would 410.
  * - REQ-QPUB-044: a 410 from the API renders the "orçamento já respondido"
  *   state, without pricing.
+ *
+ * Reading order for a customer who arrives from an e-mail: what this is (the
+ * order and the instrument), the price and what it covers, then one clear
+ * decision (approve / refuse) — the diagnosis sits beside it as the reason.
  */
 export function PublicQuotePage({ token }: { token: string }) {
   const orderQuery = usePublicServiceOrder(token);
@@ -47,6 +55,8 @@ export function PublicQuotePage({ token }: { token: string }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [decisionError, setDecisionError] = useState<string | null>(null);
+  // A 410 from approve/refuse: someone (the lab, another tab) answered first.
+  const [answeredElsewhere, setAnsweredElsewhere] = useState(false);
 
   const decisionMutation = useMutation({
     mutationFn: submitQuoteDecision,
@@ -57,6 +67,12 @@ export function PublicQuotePage({ token }: { token: string }) {
       setDecisionError(null);
     },
     onError: (error) => {
+      if (error instanceof QuoteAlreadyRespondedError) {
+        setAnsweredElsewhere(true);
+        setRejectOpen(false);
+        setDecisionError(null);
+        return;
+      }
       setDecisionError(
         error instanceof Error ? error.message : "Erro ao enviar resposta.",
       );
@@ -65,11 +81,16 @@ export function PublicQuotePage({ token }: { token: string }) {
 
   if (orderQuery.isLoading) {
     return (
-      <PageShell>
-        <Panel className="p-6 text-sm text-muted-foreground">
-          Carregando ordem de serviço...
-        </Panel>
-      </PageShell>
+      <PublicShell align="top" width="lg">
+        <div
+          role="status"
+          aria-label="Carregando o orçamento"
+          className="flex w-full flex-col gap-4"
+        >
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
+      </PublicShell>
     );
   }
 
@@ -77,55 +98,45 @@ export function PublicQuotePage({ token }: { token: string }) {
 
   if (result?.kind === "unavailable") {
     return (
-      <PageShell>
-        <Panel className="relative overflow-hidden p-6 sm:p-8">
-          <BlueprintOverlay />
-          <div className="relative space-y-4">
-            <PanelHeader
-              title="Não foi possível carregar o orçamento"
-              description="O servidor não respondeu agora. O link continua válido: tente novamente em instantes."
-            />
-            <Button
-              onClick={() => void orderQuery.refetch()}
-              disabled={orderQuery.isFetching}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        </Panel>
-      </PageShell>
+      <PublicShell>
+        <PublicStatusCard
+          icon={Clock01Icon}
+          tone="warning"
+          title="Não foi possível carregar o orçamento"
+          description="O servidor não respondeu agora. O link continua válido: tente novamente em instantes."
+        >
+          <Button
+            onClick={() => void orderQuery.refetch()}
+            loading={orderQuery.isFetching}
+          >
+            Tentar novamente
+          </Button>
+        </PublicStatusCard>
+      </PublicShell>
     );
   }
 
   if (!result || result.kind === "invalid") {
     return (
-      <PageShell>
-        <Panel className="relative overflow-hidden p-6 sm:p-8">
-          <BlueprintOverlay />
-          <div className="relative">
-            <PanelHeader
-              title="Link indisponível"
-              description="Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Verifique o e-mail mais recente enviado pelo laboratório."
-            />
-          </div>
-        </Panel>
-      </PageShell>
+      <PublicShell>
+        <PublicStatusCard
+          icon={LinkSquare02Icon}
+          title="Link indisponível"
+          description="Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
+        />
+      </PublicShell>
     );
   }
 
-  if (result.kind === "responded") {
+  if (result.kind === "responded" || answeredElsewhere) {
     return (
-      <PageShell>
-        <Panel className="relative overflow-hidden p-6 sm:p-8">
-          <BlueprintOverlay />
-          <div className="relative">
-            <PanelHeader
-              title="Orçamento já respondido"
-              description="Este orçamento já foi aprovado ou recusado e o link deixou de dar acesso aos detalhes. Em caso de dúvida, entre em contato com o laboratório."
-            />
-          </div>
-        </Panel>
-      </PageShell>
+      <PublicShell>
+        <PublicStatusCard
+          icon={CheckmarkCircle02Icon}
+          title="Orçamento já respondido"
+          description="Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório."
+        />
+      </PublicShell>
     );
   }
 
@@ -134,6 +145,7 @@ export function PublicQuotePage({ token }: { token: string }) {
   const evaluation = order.evaluations[0];
   const specs = order.assetSnapshot?.displaySpecs ?? [];
   const canAnswer = quote?.status === "sent" && decision === null;
+  const midJob = isMidJobQuote(order.status);
 
   const quoteState =
     decision ?? SERVICE_ORDER_QUOTE_STATUS.parse(quote?.status);
@@ -143,276 +155,282 @@ export function PublicQuotePage({ token }: { token: string }) {
   // The customer's question is "is it my turn?", so a sent quote reads as waiting for them.
   const quoteStatusLabel = quoteState
     ? quoteState === "sent"
-      ? "Aguardando resposta"
+      ? "Aguardando sua resposta"
       : SERVICE_ORDER_QUOTE_STATUS.label(quoteState)
     : (quote?.status ?? "—");
 
   return (
-    <PageShell>
-      <StaggerGroup className="space-y-5">
-        {/* Header */}
-        <StaggerItem>
-          <Panel className="relative overflow-hidden p-6 sm:p-8">
-            <BlueprintOverlay />
-            <div className="relative">
-              <PanelHeader
-                title={`Ordem de serviço ${order.serviceOrderNumber}`}
-                description={`Entrada em ${formatInstant(order.openedAt, "date")}`}
-                action={
-                  <span className="rounded-full bg-muted px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                    {decision
-                      ? decision === "approved"
-                        ? "Orçamento aprovado"
-                        : "Orçamento recusado"
-                      : (order.statusLabel ?? order.status)}
-                  </span>
-                }
-              />
-            </div>
-          </Panel>
-        </StaggerItem>
+    <PublicShell align="top" width="lg">
+      {/* Header */}
+      <header className="flex w-full flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            Ordem de serviço {order.serviceOrderNumber}
+          </h1>
+          <StatusPill tone={quoteTone}>
+            {decision
+              ? decision === "approved"
+                ? "Orçamento aprovado"
+                : "Orçamento recusado"
+              : (order.statusLabel ?? order.status)}
+          </StatusPill>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {order.assetSnapshot?.assetName?.trim()
+            ? `${order.assetSnapshot.assetName} · `
+            : ""}
+          Entrada em {formatInstant(order.openedAt, "date")}
+        </p>
+      </header>
 
-        {/* Terminal confirmation (REQ-QPUB-043) — rendered from local state */}
-        {decision ? (
-          <StaggerItem>
-            <Panel className="p-6 sm:p-8">
-              <PanelHeader
-                title={
-                  decision === "approved"
-                    ? "Orçamento aprovado"
-                    : "Orçamento recusado"
-                }
-                description={
-                  decision === "approved"
-                    ? "Obrigado! O laboratório foi notificado e dará seguimento ao serviço."
-                    : "Sua recusa foi registrada. O laboratório foi notificado e poderá entrar em contato."
-                }
-              />
-              {quote ? (
-                <div className="mt-4 max-w-xs">
-                  <SignalTile
-                    label="Total do orçamento"
-                    value={formatMoneyBRL(quote.totalCents)}
-                    hint={quote.quoteNumber}
-                    tone={quoteTone}
-                  />
-                </div>
-              ) : null}
-              <p className="mt-4 text-xs text-muted-foreground">
-                Este link deixará de dar acesso aos detalhes do orçamento.
-              </p>
-            </Panel>
-          </StaggerItem>
-        ) : null}
-
-        {/* Instrument identification */}
-        <StaggerItem>
-          <Panel className="p-6 sm:p-8">
-            <PanelHeader title="Identificação" />
-            <BlueprintGrid className="mt-4 grid-cols-1 sm:grid-cols-2">
-              <BlueprintField label="Instrumento">
-                {order.assetSnapshot?.assetName?.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Fabricante / Modelo">
-                {[order.assetSnapshot?.manufacturer, order.assetSnapshot?.model]
-                  .filter(Boolean)
-                  .join(" · ") || "—"}
-              </BlueprintField>
-              <BlueprintField label="Número de série" mono>
-                {order.assetSnapshot?.serialNumber?.trim() || "—"}
-              </BlueprintField>
-              <BlueprintField label="Defeito reclamado">
-                {order.claimedDefect?.trim() || "—"}
-              </BlueprintField>
-              {specs.map((spec) => (
-                <BlueprintField key={spec.label} label={spec.label} mono>
-                  {spec.value}
-                </BlueprintField>
-              ))}
-            </BlueprintGrid>
-          </Panel>
-        </StaggerItem>
-
-        {/* Technical evaluation */}
-        {evaluation ? (
-          <StaggerItem>
-            <Panel className="p-6 sm:p-8">
-              <PanelHeader
-                title="Diagnóstico do laboratório"
-                description={
-                  evaluation.evaluatedAt
-                    ? `Avaliado em ${formatInstant(evaluation.evaluatedAt, "date")}`
-                    : undefined
-                }
-              />
-              <BlueprintGrid className="mt-4 grid-cols-1">
-                <BlueprintField label="Diagnóstico">
-                  {evaluation.diagnosis?.trim() || "—"}
-                </BlueprintField>
-                {evaluation.clientVisibleNotes?.trim() ? (
-                  <BlueprintField label="Observações">
-                    {evaluation.clientVisibleNotes}
-                  </BlueprintField>
-                ) : null}
-              </BlueprintGrid>
-            </Panel>
-          </StaggerItem>
-        ) : null}
-
-        {/* Quote */}
-        <StaggerItem>
-          <Panel className="p-6 sm:p-8">
-            <PanelHeader
-              title={
-                quote ? `${quote.quoteNumber} · v${quote.version}` : "Orçamento"
+      {/* Terminal confirmation (REQ-QPUB-043) — rendered from local state */}
+      {decision ? (
+        <Panel className="flex w-full items-start gap-4 p-5">
+          <span
+            className={
+              decision === "approved"
+                ? "flex size-10 shrink-0 items-center justify-center rounded-xl bg-success/8 text-success-foreground dark:bg-success/16"
+                : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground"
+            }
+          >
+            <HugeiconsIcon
+              icon={
+                decision === "approved" ? CheckmarkCircle02Icon : Alert02Icon
               }
-              description={
-                quote?.validUntil
-                  ? `Válido até ${formatInstant(quote.validUntil, "date")}`
-                  : undefined
-              }
+              aria-hidden
+              className="size-5"
             />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold">
+              {decision === "approved"
+                ? "Orçamento aprovado"
+                : "Orçamento recusado"}
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground text-pretty">
+              {decision === "approved"
+                ? "Obrigado! O laboratório foi avisado e segue com o serviço."
+                : "Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato."}
+              {quote
+                ? ` Total do orçamento: ${formatMoneyBRL(quote.totalCents)}.`
+                : ""}
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Este link deixa de dar acesso aos detalhes do orçamento.
+            </p>
+          </div>
+        </Panel>
+      ) : null}
 
-            {quote ? (
-              <div className="mt-4 space-y-5">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <SignalTile
-                    label="Total"
-                    value={formatMoneyBRL(quote.totalCents)}
-                    tone={quoteTone}
-                  />
-                  <SignalTile
-                    label="Situação"
-                    value={quoteStatusLabel}
-                    tone={quoteTone}
-                  />
-                </div>
+      {/* Quote */}
+      <Panel aria-labelledby="quote-title" className="w-full overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4">
+          <div className="min-w-0">
+            <h2 id="quote-title" className="text-base font-semibold">
+              Orçamento
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {quote ? (
+                <>
+                  <span className="font-mono">{quote.quoteNumber}</span> ·
+                  versão {quote.version}
+                  {quote.validUntil
+                    ? ` · válido até ${formatInstant(quote.validUntil, "date")}`
+                    : ""}
+                </>
+              ) : (
+                "Nenhum orçamento publicado"
+              )}
+            </p>
+            {canAnswer && isQuoteExpired(quote?.validUntil) ? (
+              <p className="mt-1 text-sm text-warning-foreground">
+                {QUOTE_EXPIRED_NOTE}
+              </p>
+            ) : null}
+          </div>
+          {quote ? (
+            <div className="sm:text-end">
+              <p className="text-xs text-muted-foreground">
+                {quoteStatusLabel}
+              </p>
+              <p className="text-2xl font-semibold tabular-nums">
+                {formatMoneyBRL(quote.totalCents)}
+              </p>
+            </div>
+          ) : null}
+        </div>
 
-                {quote.clientMessage?.trim() ? (
-                  <p className="text-sm text-muted-foreground">
-                    {quote.clientMessage}
+        {quote ? (
+          <>
+            <ul className="divide-y border-t">
+              {quote.items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-start justify-between gap-4 px-5 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{item.description}</p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {item.quantity ?? 1} {item.unit ?? "un"} ×{" "}
+                      {formatMoneyBRL(item.unitPriceCents)}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-medium tabular-nums">
+                    {formatMoneyBRL(item.totalPriceCents)}
                   </p>
+                </li>
+              ))}
+            </ul>
+
+            {quote.clientMessage?.trim() || quote.warrantyTerms?.trim() ? (
+              <div className="flex flex-col gap-1.5 border-t px-5 py-4 text-sm">
+                {quote.clientMessage?.trim() ? (
+                  <p className="text-pretty">{quote.clientMessage}</p>
                 ) : null}
-
-                <ul className="divide-y divide-foreground/10">
-                  {quote.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-start justify-between gap-4 py-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">
-                          {item.description}
-                        </p>
-                        <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                          {item.quantity ?? 1} {item.unit ?? "un"} ×{" "}
-                          {formatMoneyBRL(item.unitPriceCents)}
-                        </p>
-                      </div>
-                      <p className="shrink-0 font-mono text-sm font-semibold tabular-nums">
-                        {formatMoneyBRL(item.totalPriceCents)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-
                 {quote.warrantyTerms?.trim() ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-muted-foreground">
                     Garantia: {quote.warrantyTerms}
                   </p>
                 ) : null}
+              </div>
+            ) : null}
 
-                {canAnswer ? (
-                  <>
-                    <div className="flex flex-col-reverse gap-2 border-t border-foreground/10 pt-5 sm:flex-row sm:justify-end">
-                      <Button
-                        variant="destructive"
-                        onClick={() => setRejectOpen(true)}
-                        disabled={decisionMutation.isPending}
-                        className={ACTION_BUTTON_CLASS}
-                      >
-                        Recusar orçamento
-                      </Button>
-                      <Button
-                        onClick={() =>
-                          decisionMutation.mutate({
-                            token,
-                            decision: "approved",
-                          })
-                        }
-                        disabled={decisionMutation.isPending}
-                        className={cn(ACTION_BUTTON_CLASS, "sm:min-w-52")}
-                      >
-                        Aprovar orçamento
-                      </Button>
-                    </div>
-
-                    <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Recusar este orçamento?</DialogTitle>
-                          <DialogDescription>
-                            A recusa encerra esta versão do orçamento e este
-                            link deixa de funcionar. Não se preocupe: o
-                            laboratório será notificado e pode enviar uma nova
-                            versão para aprovação.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <Textarea
-                          value={rejectionReason}
-                          onChange={(event) =>
-                            setRejectionReason(event.target.value)
-                          }
-                          placeholder="Motivo da recusa (opcional)"
-                          aria-label="Motivo da recusa"
-                        />
-                        <DialogFooter>
-                          <DialogClose render={<Button variant="outline" />}>
-                            Voltar
-                          </DialogClose>
-                          <Button
-                            variant="destructive"
-                            onClick={() =>
-                              decisionMutation.mutate({
-                                token,
-                                decision: "rejected",
-                                rejectionReason,
-                              })
-                            }
-                            disabled={decisionMutation.isPending}
-                          >
-                            {decisionMutation.isPending
-                              ? "Enviando..."
-                              : "Confirmar recusa"}
-                          </Button>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
-                  </>
-                ) : null}
-
-                {decisionError ? (
-                  <p role="alert" className="text-sm text-destructive">
+            {canAnswer ? (
+              <div className="flex flex-col gap-3 border-t bg-muted/40 px-5 py-4">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+                  <p className="me-auto text-xs text-muted-foreground max-sm:text-center">
+                    Ao aprovar, o laboratório segue com o serviço neste valor.
+                  </p>
+                  <Button
+                    variant="destructive-outline"
+                    onClick={() => {
+                      setDecisionError(null);
+                      setRejectOpen(true);
+                    }}
+                    disabled={decisionMutation.isPending}
+                  >
+                    Recusar orçamento
+                  </Button>
+                  <Button
+                    onClick={() =>
+                      decisionMutation.mutate({
+                        token,
+                        decision: "approved",
+                      })
+                    }
+                    loading={
+                      decisionMutation.isPending &&
+                      decisionMutation.variables?.decision === "approved"
+                    }
+                    disabled={decisionMutation.isPending}
+                    className="sm:min-w-44"
+                  >
+                    Aprovar orçamento
+                  </Button>
+                </div>
+                {/* Only an approval failure shows here: a refusal's error
+                    belongs to its dialog and is cleared when that closes. */}
+                {decisionError &&
+                !rejectOpen &&
+                decisionMutation.variables?.decision === "approved" ? (
+                  <p
+                    role="alert"
+                    className="text-sm text-destructive-foreground"
+                  >
                     {decisionError}
                   </p>
                 ) : null}
               </div>
-            ) : (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Nenhum orçamento foi publicado para este link.
-              </p>
-            )}
-          </Panel>
-        </StaggerItem>
-      </StaggerGroup>
-    </PageShell>
-  );
-}
+            ) : null}
 
-function PageShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-background px-4 py-8 sm:py-12">
-      <main className="portal-shell-sm">{children}</main>
-    </div>
+            <QuoteRejectDialog
+              open={rejectOpen}
+              onOpenChange={(next) => {
+                setRejectOpen(next);
+                if (!next) setDecisionError(null);
+              }}
+              quoteNumber={quote.quoteNumber}
+              reason={rejectionReason}
+              onReasonChange={setRejectionReason}
+              pending={decisionMutation.isPending}
+              error={rejectOpen ? decisionError : null}
+              closesLink
+              midJob={midJob}
+              onConfirm={() =>
+                decisionMutation.mutate({
+                  token,
+                  decision: "rejected",
+                  rejectionReason,
+                })
+              }
+            />
+          </>
+        ) : null}
+      </Panel>
+
+      <div className="grid w-full gap-6 md:grid-cols-2 md:items-start">
+        {/* Instrument identification */}
+        <section
+          aria-labelledby="instrument-title"
+          className="flex flex-col gap-2"
+        >
+          <h2
+            id="instrument-title"
+            className="px-0.5 text-sm font-medium text-muted-foreground"
+          >
+            Instrumento
+          </h2>
+          <DetailsList>
+            <DetailsItem label="Instrumento">
+              {order.assetSnapshot?.assetName?.trim() || null}
+            </DetailsItem>
+            <DetailsItem label="Fabricante / Modelo">
+              {[order.assetSnapshot?.manufacturer, order.assetSnapshot?.model]
+                .filter(Boolean)
+                .join(" · ") || null}
+            </DetailsItem>
+            <DetailsItem label="Número de série" mono>
+              {order.assetSnapshot?.serialNumber?.trim() || null}
+            </DetailsItem>
+            <DetailsItem label="Defeito reclamado">
+              {order.claimedDefect?.trim() || null}
+            </DetailsItem>
+            {specs.map((spec) => (
+              <DetailsItem key={spec.label} label={spec.label} mono>
+                {spec.value}
+              </DetailsItem>
+            ))}
+          </DetailsList>
+        </section>
+
+        {/* Technical evaluation */}
+        {evaluation ? (
+          <section
+            aria-labelledby="evaluation-title"
+            className="flex flex-col gap-2"
+          >
+            <h2
+              id="evaluation-title"
+              className="px-0.5 text-sm font-medium text-muted-foreground"
+            >
+              Diagnóstico do laboratório
+              {evaluation.evaluatedAt
+                ? ` · ${formatInstant(evaluation.evaluatedAt, "date")}`
+                : ""}
+            </h2>
+            <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-sm shadow-xs/5">
+              <p className="text-pretty">
+                {evaluation.diagnosis?.trim() || "—"}
+              </p>
+              {evaluation.clientVisibleNotes?.trim() ? (
+                <p className="text-muted-foreground text-pretty">
+                  {evaluation.clientVisibleNotes}
+                </p>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </PublicShell>
   );
 }

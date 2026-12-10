@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Building03Icon } from '@hugeicons/core-free-icons'
+import { Building03Icon, FingerPrintIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { labAuthClient, signIn } from '@calibra-facil/auth/client'
@@ -14,10 +14,8 @@ import {
   AuthStatusMessage,
   type AuthStatus,
 } from '@/components/auth-status-message'
-import { BrandMark } from '@/components/brand'
 import { Button } from '@calibra-facil/ui/button'
-import { Spinner } from '@calibra-facil/ui/spinner'
-import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
+import { Field, FieldGroup } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { Separator } from '@calibra-facil/ui/separator'
 import { OTP_CODE_LENGTH } from '@/components/otp-code-field'
@@ -26,8 +24,14 @@ import {
   type SignInCodeStatus,
 } from '@/components/sign-in-code-step'
 
-/** Matches the emailOTP rate limit (5 requests / 60s) with room to spare. */
+/**
+ * Matches the emailOTP rate limit (5 requests / 60s) with room to spare. The
+ * access link uses the same pause: both send an email to the same inbox.
+ */
 const RESEND_COOLDOWN_SECONDS = 30
+
+const EMAIL_REQUIRED = 'Informe seu email para receber o acesso.'
+const EMAIL_INVALID = 'Informe um email válido, como voce@laboratorio.com.br.'
 
 /** Rejections that retyping the same code cannot fix. */
 const NEEDS_FRESH_CODE = new Set(['otp_expired', 'too_many_attempts'])
@@ -56,6 +60,8 @@ export function SignInForm({
   const navigate = useNavigate()
   const prefersReducedMotion = useReducedMotion()
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [linkSent, setLinkSent] = useState(false)
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isMagicLinkLoading, setIsMagicLinkLoading] = useState(false)
@@ -67,7 +73,9 @@ export function SignInForm({
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
 
   const resendCooldown = useCountdown()
+  const linkCooldown = useCountdown()
   const otpInputRef = useRef<HTMLInputElement>(null)
+  const emailInputRef = useRef<HTMLInputElement>(null)
   const deferredRef = useRef<Array<ReturnType<typeof setTimeout>>>([])
 
   const isCodeStep = codeSentTo !== null
@@ -132,7 +140,28 @@ export function SignInForm({
       return
     }
 
-    await handlePasskeySignIn()
+    // Enter in the email field takes the fast path: a code by email. The
+    // passkey has its own button and the browser's autofill prompt.
+    await handleRequestOtp()
+  }
+
+  /**
+   * The email methods (code and link) need a valid address; say so on the
+   * field instead of greying the buttons out. One check for both paths: the
+   * form is `noValidate`, so Enter does not get the browser's bubble while
+   * the link button gets this message.
+   */
+  function requireEmail(): boolean {
+    const error = !email.trim()
+      ? EMAIL_REQUIRED
+      : emailInputRef.current?.validity.typeMismatch
+        ? EMAIL_INVALID
+        : null
+    setEmailError(error)
+    if (!error) return true
+    setAuthStatus(null)
+    emailInputRef.current?.focus()
+    return false
   }
 
   async function handlePasskeySignIn() {
@@ -167,6 +196,7 @@ export function SignInForm({
   }
 
   async function handleMagicLinkSignIn() {
+    if (!requireEmail()) return
     setAuthStatus(null)
     setIsMagicLinkLoading(true)
 
@@ -193,8 +223,10 @@ export function SignInForm({
         tone: 'success',
         title: 'Link de acesso solicitado',
         description:
-          'Se o email tiver acesso LAB, enviaremos o link em instantes.',
+          'Se o email tiver acesso ao laboratório, enviaremos o link em instantes.',
       })
+      setLinkSent(true)
+      linkCooldown.start(RESEND_COOLDOWN_SECONDS)
     } catch {
       setAuthStatus({
         tone: 'error',
@@ -206,6 +238,7 @@ export function SignInForm({
   }
 
   async function handleRequestOtp() {
+    if (!requireEmail()) return
     setAuthStatus(null)
     setIsOtpRequesting(true)
 
@@ -298,17 +331,23 @@ export function SignInForm({
     defer(() => otpInputRef.current?.focus(), 0)
   }
 
+  // Labelled Field: the error is tied to the input (aria-invalid,
+  // aria-describedby) and announced.
   const emailField = (
-    <Field>
-      <FieldLabel htmlFor="email">Email</FieldLabel>
+    <Field label="Email" error={emailError}>
       <Input
+        ref={emailInputRef}
         id="email"
         type="email"
+        inputMode="email"
         autoComplete="username webauthn"
-        placeholder="seu@email.com"
+        placeholder="voce@laboratorio.com.br"
+        size="lg"
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required={isMagicLinkLoading || isOtpRequesting}
+        onChange={(e) => {
+          setEmail(e.target.value)
+          if (emailError) setEmailError(null)
+        }}
       />
     </Field>
   )
@@ -317,25 +356,25 @@ export function SignInForm({
     <form
       className={cn('flex flex-col gap-6', className)}
       onSubmit={handleSubmit}
+      noValidate
       {...props}
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-3 text-center">
-          <BrandMark className="size-12" />
-          <h1 className="text-2xl font-bold text-balance">
-            {isCodeStep ? 'Verifique seu email' : 'Entre em sua conta'}
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance">
+            {isCodeStep ? 'Verifique seu email' : 'Entrar no CalibraFácil'}
           </h1>
-          <p className="text-muted-foreground text-sm text-balance">
+          <p className="text-muted-foreground text-sm text-pretty">
             {isCodeStep ? (
               <>
                 Se{' '}
                 <span className="text-foreground font-medium break-all">
                   {codeSentTo}
                 </span>{' '}
-                tiver acesso LAB, o código chega em instantes.
+                tiver acesso ao laboratório, o código chega em instantes.
               </>
             ) : (
-              'Use sua passkey ou um método seguro por email'
+              'Sem senha: um código por email, um link de acesso ou a passkey deste dispositivo.'
             )}
           </p>
         </div>
@@ -377,66 +416,63 @@ export function SignInForm({
               }
               transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
             >
-              {emailField}
-              <Field>
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? (
-                    <>
-                      <Spinner className="mr-2" />
-                      Entrando...
-                    </>
-                  ) : (
-                    'Entrar com passkey'
-                  )}
+              <div className="flex flex-col gap-3">
+                {emailField}
+                <Button
+                  type="submit"
+                  size="lg"
+                  loading={isOtpRequesting}
+                  disabled={isMagicLinkLoading}
+                >
+                  Receber código
                 </Button>
-              </Field>
-              <div className="grid gap-2 sm:grid-cols-2">
                 <Button
                   type="button"
-                  variant="outline"
-                  disabled={isMagicLinkLoading || !email.trim()}
+                  variant="ghost"
+                  loading={isMagicLinkLoading}
+                  disabled={isOtpRequesting || linkCooldown.secondsLeft > 0}
                   onClick={handleMagicLinkSignIn}
+                  className="text-muted-foreground hover:text-foreground"
                 >
-                  {isMagicLinkLoading ? (
-                    <>
-                      <Spinner className="mr-2" />
-                      Enviando...
-                    </>
+                  {linkCooldown.secondsLeft > 0 ? (
+                    <span className="tabular-nums">
+                      Reenviar link em {linkCooldown.secondsLeft}s
+                    </span>
+                  ) : linkSent ? (
+                    'Reenviar link de acesso'
                   ) : (
                     'Receber link de acesso'
                   )}
                 </Button>
+              </div>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <Separator className="flex-1" />
+                ou
+                <Separator className="flex-1" />
+              </div>
+              <div className="flex flex-col gap-2">
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={isOtpRequesting || !email.trim()}
-                  onClick={handleRequestOtp}
+                  size="lg"
+                  loading={isLoading}
+                  onClick={() => void handlePasskeySignIn()}
                 >
-                  {isOtpRequesting ? (
-                    <>
-                      <Spinner className="mr-2" />
-                      Enviando...
-                    </>
-                  ) : (
-                    'Receber código'
-                  )}
+                  <HugeiconsIcon icon={FingerPrintIcon} />
+                  Entrar com passkey
                 </Button>
+                {onSwitchToSso ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={onSwitchToSso}
+                  >
+                    <HugeiconsIcon icon={Building03Icon} />
+                    Entrar com SSO corporativo
+                  </Button>
+                ) : null}
               </div>
-              {onSwitchToSso ? (
-                <>
-                  <Separator />
-                  <Field>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={onSwitchToSso}
-                    >
-                      <HugeiconsIcon icon={Building03Icon} className="size-4" />
-                      Entrar com SSO corporativo
-                    </Button>
-                  </Field>
-                </>
-              ) : null}
             </motion.div>
           )}
         </AnimatePresence>

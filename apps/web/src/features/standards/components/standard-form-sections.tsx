@@ -1,6 +1,10 @@
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import {
+  AlertCircleIcon,
+  Delete02Icon,
+  PlusSignIcon,
+} from '@hugeicons/core-free-icons'
 import type { ReferenceStandardKind } from '@calibra-facil/schemas'
 import { REFERENCE_STANDARD_STATUS } from '@calibra-facil/schemas/machines'
 
@@ -9,7 +13,9 @@ import {
   parsePastedCertifiedValues,
 } from '@/features/standards/paste'
 import { describeStandardWarnings } from '@/features/standards/warnings'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
+import { FormRow, FormSection } from '@calibra-facil/ui/form-section'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   Field,
@@ -234,13 +240,13 @@ export function StandardFormSections({
   }
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-4 border-b pb-6">
-        <SectionHeader
-          title="Identificação"
-          description="Código, categoria técnica e rastreabilidade física."
-        />
-        <div className="grid gap-4 lg:grid-cols-[1fr_240px_180px]">
+    <div className="contents">
+      <FormSection
+        title="Identificação"
+        description="Código, categoria técnica e rastreabilidade física."
+        disabled={disabled}
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="standard-name">Código / tag *</FieldLabel>
             <Input
@@ -286,7 +292,7 @@ export function StandardFormSections({
           </Field>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <FormRow columns={3}>
           <TextField
             id="standard-serial"
             label="Número de série *"
@@ -309,15 +315,15 @@ export function StandardFormSections({
             onChange={(value) => updateField('model', value)}
             disabled={disabled}
           />
-        </div>
-      </section>
+        </FormRow>
+      </FormSection>
 
-      <section className="space-y-4 border-b pb-6">
-        <SectionHeader
-          title="Certificado"
-          description="Dados do certificado que sustentam a rastreabilidade."
-        />
-        <div className="grid gap-4 md:grid-cols-2">
+      <FormSection
+        title="Certificado"
+        description="Dados do certificado que sustentam a rastreabilidade."
+        disabled={disabled}
+      >
+        <FormRow>
           <TextField
             id="standard-certificate"
             label="Número do certificado *"
@@ -342,8 +348,8 @@ export function StandardFormSections({
             }
             disabled={disabled}
           />
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        </FormRow>
+        <FormRow>
           <TextField
             id="standard-provider-accreditation"
             label="Acreditação do laboratório (nº)"
@@ -370,13 +376,13 @@ export function StandardFormSections({
               Acreditado por organismo signatário do ILAC MRA (Cgcre/RBC)
             </FieldLabel>
           </Field>
-        </div>
+        </FormRow>
         <FieldDescription>
           A frase de rastreabilidade ao SI só é impressa no certificado quando
           todos os padrões usados têm o laboratório acreditado informado aqui e
           certificado válido na data da calibração.
         </FieldDescription>
-        <div className="grid gap-4 md:grid-cols-2">
+        <FormRow>
           <DateField
             id="standard-calibration-date"
             label="Data de calibração *"
@@ -393,29 +399,33 @@ export function StandardFormSections({
             error={errors.nextCalibrationDate}
             disabled={disabled}
           />
-        </div>
+        </FormRow>
         {warnings.length > 0 && (
-          <ul className="space-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
-            {warnings.map((warning) => (
-              <li
-                key={`${warning.field}-${warning.message}`}
-                className="text-xs leading-relaxed text-amber-700 dark:text-amber-400"
-              >
-                {warning.message}
-              </li>
-            ))}
-          </ul>
+          <Alert variant="warning">
+            <HugeiconsIcon icon={AlertCircleIcon} />
+            <AlertTitle>Confira antes de salvar</AlertTitle>
+            <AlertDescription>
+              <ul className="space-y-1">
+                {warnings.map((warning) => (
+                  <li key={`${warning.field}-${warning.message}`}>
+                    {warning.message}
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
         )}
-      </section>
+      </FormSection>
 
-      <section className="space-y-5 border-b pb-6">
-        <SectionHeader
-          title="Dados metrológicos"
-          description="Campos mudam conforme a grandeza escolhida."
-        />
-
+      <FormSection
+        title="Dados metrológicos"
+        description="Campos mudam conforme a grandeza escolhida."
+        disabled={disabled}
+        // Value and channel tables need the full width, not the 2xl form column.
+        className="*:last:max-w-none"
+      >
         {definition.mode === 'scalar' && (
-          <div className="grid gap-4 md:grid-cols-3">
+          <FormRow columns={3}>
             <NumberField
               id="standard-reference-value"
               label="Valor de referência"
@@ -440,7 +450,7 @@ export function StandardFormSections({
               error={errors.uncertaintyUnit}
               disabled={disabled}
             />
-          </div>
+          </FormRow>
         )}
 
         {definition.mode === 'channels' && (
@@ -769,7 +779,7 @@ export function StandardFormSections({
         <div className="grid gap-4 border-t pt-5 md:grid-cols-3">
           <NumberField
             id="standard-coverage-factor"
-            label="Fator de cobertura (k)"
+            label="Fator de abrangência (k)"
             value={formData.coverageFactor}
             onChange={(value) => updateField('coverageFactor', value)}
             disabled={disabled}
@@ -806,13 +816,13 @@ export function StandardFormSections({
             disabled={disabled}
           />
         </div>
-      </section>
+      </FormSection>
 
-      <section className="space-y-4">
-        <SectionHeader
-          title="Disponibilidade"
-          description="Estado operacional do padrão no laboratório."
-        />
+      <FormSection
+        title="Disponibilidade"
+        description="Estado operacional do padrão no laboratório."
+        disabled={disabled}
+      >
         <Field>
           <FieldLabel htmlFor="standard-status">Status</FieldLabel>
           <NativeSelect
@@ -834,22 +844,7 @@ export function StandardFormSections({
             ))}
           </NativeSelect>
         </Field>
-      </section>
-    </div>
-  )
-}
-
-function SectionHeader({
-  title,
-  description,
-}: {
-  title: string
-  description: string
-}) {
-  return (
-    <div>
-      <h2 className="text-base font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      </FormSection>
     </div>
   )
 }
@@ -971,7 +966,7 @@ function EditableCell({
             : undefined
         }
         disabled={disabled}
-        className="h-8 min-w-20 tabular-nums"
+        className="h-8 min-w-28 tabular-nums"
       />
     </TableCell>
   )
@@ -1166,7 +1161,7 @@ function PointCell({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="h-8 min-w-20 text-right font-mono tabular-nums"
+        className="h-8 min-w-24 text-right font-mono tabular-nums"
       />
     </TableCell>
   )

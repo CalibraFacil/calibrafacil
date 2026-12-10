@@ -1,6 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
+import {
+  Add01Icon,
+  Archive02Icon,
+  HierarchyIcon,
+  PencilEdit02Icon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 
 import { calibraApi } from '@/utils/api'
 import { isLabManagerRole } from '@/hooks/use-current-role'
@@ -13,7 +21,6 @@ import type {
 import {
   buildDraftAssignmentsForMember,
   createAssignmentDrafts,
-  createUnitNameDrafts,
   EDITABLE_UNIT_ASSIGNMENT_ROLES,
   formatGovernanceActivityTime,
   getGovernanceActivityDescription,
@@ -22,26 +29,27 @@ import {
   getUnitAssignmentRoleLabel,
   hasAssignmentChanges,
   isEditableUnitAssignmentRole,
-  mergeUnitNameDrafts,
   organizationAssignmentQueryKeys,
   organizationUnitGovernanceQueryKeys,
   updateAssignmentDraftOverride,
   type AssignmentDrafts,
 } from '@/features/settings/organization-model'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
-import { MembersSkeleton } from '@/features/settings/organization/skeletons'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import { Input } from '@calibra-facil/ui/input'
-import { Button } from '@calibra-facil/ui/button'
+import { settingsFocusTarget } from '../focus'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { Separator } from '@calibra-facil/ui/separator'
+import { Button } from '@calibra-facil/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@calibra-facil/ui/dialog'
+import { Field } from '@calibra-facil/ui/field'
+import { Input } from '@calibra-facil/ui/input'
 import {
   Select,
   SelectContent,
@@ -49,6 +57,45 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@calibra-facil/ui/select'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { cn } from '@calibra-facil/ui/utils'
+
+import {
+  RowList,
+  SettingsEmpty,
+  SettingsLoadError,
+  SettingsRow,
+} from '../settings-page'
+
+function BlockTitle({
+  title,
+  description,
+  action,
+}: {
+  title: string
+  description?: string
+  action?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="font-semibold text-base tracking-tight">{title}</h2>
+        {description ? (
+          <p className="mt-0.5 text-pretty text-muted-foreground text-sm">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+type UnitDialog =
+  | { kind: 'create' }
+  | { kind: 'rename'; unit: OrganizationUnit }
+  | null
 
 export function OrganizationUnitsSection({
   activeOrg,
@@ -57,6 +104,8 @@ export function OrganizationUnitsSection({
   canViewGovernance,
   units,
   unitsLoading,
+  unitsError,
+  onRetryUnits,
   governanceMembers,
   governanceMembersLoading,
 }: {
@@ -66,6 +115,9 @@ export function OrganizationUnitsSection({
   canViewGovernance: boolean
   units: OrganizationUnit[]
   unitsLoading: boolean
+  /** Why the units could not be read (they are not `units` then, they are unknown). */
+  unitsError: unknown
+  onRetryUnits: () => void
   governanceMembers: GovernanceMember[]
   governanceMembersLoading: boolean
 }) {
@@ -75,26 +127,20 @@ export function OrganizationUnitsSection({
   >(null)
   const [assignmentDraftOverrides, setAssignmentDraftOverrides] =
     useState<AssignmentDrafts>({})
-  const [editingUnitId, setEditingUnitId] = useState<number | null>(null)
-  const [unitNameDraftOverrides, setUnitNameDraftOverrides] = useState<
-    Record<number, string>
-  >({})
+  const [unitDialog, setUnitDialog] = useState<UnitDialog>(null)
+  const [unitDialogOpen, setUnitDialogOpen] = useState(false)
+  const [unitNameInput, setUnitNameInput] = useState('')
+  const [archiveTarget, setArchiveTarget] = useState<OrganizationUnit | null>(
+    null,
+  )
+  const [archiveOpen, setArchiveOpen] = useState(false)
   const [updatingUnitId, setUpdatingUnitId] = useState<number | null>(null)
-  const [newUnitName, setNewUnitName] = useState('')
 
   const governanceActivityQuery = useOrganizationGovernanceActivityData({
     organizationId: activeOrg.id,
     enabled: true,
   })
 
-  const baseUnitNameDrafts = useMemo<Record<number, string>>(
-    () => createUnitNameDrafts(units),
-    [units],
-  )
-  const unitNameDrafts = useMemo<Record<number, string>>(
-    () => mergeUnitNameDrafts(baseUnitNameDrafts, unitNameDraftOverrides),
-    [baseUnitNameDrafts, unitNameDraftOverrides],
-  )
   const baseAssignmentDrafts = useMemo<AssignmentDrafts>(
     () => createAssignmentDrafts(governanceMembers, units),
     [governanceMembers, units],
@@ -105,11 +151,10 @@ export function OrganizationUnitsSection({
     )
 
   const createUnitMutation = useMutation({
-    mutationFn: async (name: string) => {
-      return calibraApi.units.createAdminUnit({ body: { name } })
-    },
+    mutationFn: async (name: string) =>
+      calibraApi.units.createAdminUnit({ body: { name } }),
     onSuccess: async () => {
-      setNewUnitName('')
+      setUnitDialogOpen(false)
       await invalidateQueryKeys(
         organizationUnitGovernanceQueryKeys(activeOrg.id),
       )
@@ -129,15 +174,15 @@ export function OrganizationUnitsSection({
     }: {
       unitId: number
       payload: { name?: string; status?: 'ACTIVE' | 'ARCHIVED' }
-    }) => {
-      return calibraApi.units.updateAdminUnit({
+    }) =>
+      calibraApi.units.updateAdminUnit({
         params: { id: unitId },
         body: payload,
-      })
-    },
+      }),
     onSuccess: async () => {
-      setEditingUnitId(null)
       setUpdatingUnitId(null)
+      setUnitDialogOpen(false)
+      setArchiveOpen(false)
       await invalidateQueryKeys(
         organizationUnitGovernanceQueryKeys(activeOrg.id),
       )
@@ -158,12 +203,11 @@ export function OrganizationUnitsSection({
     }: {
       memberId: string
       assignments: Array<{ unitId: number; role: UnitAssignmentRole }>
-    }) => {
-      return calibraApi.units.updateMemberAssignments({
+    }) =>
+      calibraApi.units.updateMemberAssignments({
         params: { memberId },
         body: { assignments },
-      })
-    },
+      }),
     onSuccess: async () => {
       setSavingAssignmentsFor(null)
       await invalidateQueryKeys(organizationAssignmentQueryKeys(activeOrg.id))
@@ -204,273 +248,261 @@ export function OrganizationUnitsSection({
         memberId: member.id,
         assignments: getDraftAssignmentsForMember(member.id),
       })
+      // The saved draft is now the server state: drop this member's overrides.
+      setAssignmentDraftOverrides((current) => {
+        const { [member.id]: _saved, ...rest } = current
+        return rest
+      })
     } catch {
       setSavingAssignmentsFor(null)
     }
   }
 
-  const handleRenameUnit = async (unit: OrganizationUnit) => {
-    const nextName = unitNameDrafts[unit.id]?.trim()
-    if (!nextName || nextName === unit.name) {
-      setEditingUnitId(null)
+  const openCreate = () => {
+    setUnitNameInput('')
+    setUnitDialog({ kind: 'create' })
+    setUnitDialogOpen(true)
+  }
+
+  const openRename = (unit: OrganizationUnit) => {
+    setUnitNameInput(unit.name)
+    setUnitDialog({ kind: 'rename', unit })
+    setUnitDialogOpen(true)
+  }
+
+  const submitUnitDialog = () => {
+    const name = unitNameInput.trim()
+    if (!name || !unitDialog) return
+    if (unitDialog.kind === 'create') {
+      createUnitMutation.mutate(name)
       return
     }
-
-    setUpdatingUnitId(unit.id)
-    try {
-      await updateUnitMutation.mutateAsync({
-        unitId: unit.id,
-        payload: { name: nextName },
-      })
-    } catch {
-      setUpdatingUnitId(null)
+    if (name === unitDialog.unit.name) {
+      setUnitDialogOpen(false)
+      return
     }
+    setUpdatingUnitId(unitDialog.unit.id)
+    updateUnitMutation.mutate({
+      unitId: unitDialog.unit.id,
+      payload: { name },
+    })
   }
 
-  const handleToggleUnitStatus = async (unit: OrganizationUnit) => {
-    setUpdatingUnitId(unit.id)
-    try {
-      await updateUnitMutation.mutateAsync({
-        unitId: unit.id,
-        payload: {
-          status: unit.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE',
-        },
-      })
-    } catch {
-      setUpdatingUnitId(null)
+  const requestStatusChange = (unit: OrganizationUnit) => {
+    if (unit.status === 'ACTIVE') {
+      setArchiveTarget(unit)
+      setArchiveOpen(true)
+      return
     }
+    setUpdatingUnitId(unit.id)
+    updateUnitMutation.mutate({
+      unitId: unit.id,
+      payload: { status: 'ACTIVE' },
+    })
   }
+
+  const unitDialogPending =
+    createUnitMutation.isPending || updateUnitMutation.isPending
+  const activeCount = units.filter((unit) => unit.status === 'ACTIVE').length
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Unidades</CardTitle>
-          <CardDescription>
-            Estruture a operação do laboratório por unidade operacional.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!canManageOrganizationUnits ? (
-            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+    <div className="flex flex-col gap-10">
+      <section className="flex flex-col gap-4" aria-label="Unidades">
+        <BlockTitle
+          title="Unidades"
+          description={
+            unitsLoading || unitsError
+              ? 'Estruture a operação do laboratório por unidade operacional.'
+              : `${activeCount} ${activeCount === 1 ? 'ativa' : 'ativas'} de ${units.length}. Cada unidade tem seus próprios registros e equipe.`
+          }
+          action={
+            canManageOrganizationUnits ? (
+              <Button onClick={openCreate}>
+                <HugeiconsIcon icon={Add01Icon} />
+                Nova unidade
+              </Button>
+            ) : null
+          }
+        />
+        {!canManageOrganizationUnits ? (
+          <Alert variant="info">
+            <AlertDescription>
               Você pode consultar as unidades e gerenciar atribuições dentro do
-              seu escopo, mas a criação, edição estrutural e arquivamento de
-              unidades ficam disponíveis apenas para administradores globais.
-            </div>
-          ) : null}
+              seu escopo. Criar, renomear e arquivar unidades é com
+              administradores globais.
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-          {unitsLoading ? (
-            <div className="space-y-2">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {units.map((unit) => (
-                <div key={unit.id} className="rounded-lg border p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-2">
-                      {editingUnitId === unit.id ? (
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                          <Input
-                            value={unitNameDrafts[unit.id] ?? unit.name}
-                            onChange={(event) =>
-                              setUnitNameDraftOverrides((current) => ({
-                                ...current,
-                                [unit.id]: event.target.value,
-                              }))
-                            }
-                            disabled={updatingUnitId === unit.id}
-                            className="sm:w-72"
-                          />
-                          <div className="flex gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              disabled={updatingUnitId === unit.id}
-                              onClick={() => handleRenameUnit(unit)}
-                            >
-                              Salvar
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              disabled={updatingUnitId === unit.id}
-                              onClick={() => {
-                                setEditingUnitId(null)
-                                setUnitNameDraftOverrides((current) => ({
-                                  ...current,
-                                  [unit.id]: unit.name,
-                                }))
-                              }}
-                            >
-                              Cancelar
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="font-medium">{unit.name}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {unit.slug}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
+        {unitsLoading ? (
+          <div className="divide-y overflow-hidden rounded-xl border bg-card">
+            {[1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-4 px-4 py-3.5">
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <Skeleton className="h-8 w-24" />
+              </div>
+            ))}
+          </div>
+        ) : unitsError ? (
+          <SettingsLoadError
+            error={unitsError}
+            what="as unidades"
+            onRetry={onRetryUnits}
+          />
+        ) : units.length === 0 ? (
+          <SettingsEmpty
+            icon={HierarchyIcon}
+            title="Nenhuma unidade ainda"
+            description="Crie a primeira unidade para separar a operação do laboratório por local."
+            actions={
+              canManageOrganizationUnits ? (
+                <Button variant="outline" onClick={openCreate}>
+                  Nova unidade
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <RowList aria-label="Unidades do laboratório">
+            {units.map((unit) => {
+              const busy =
+                updatingUnitId === unit.id || updateUnitMutation.isPending
+              return (
+                <SettingsRow
+                  key={unit.id}
+                  title={unit.name}
+                  badges={
+                    <>
                       {unit.isDefault ? (
-                        <Badge variant="secondary">Padrão</Badge>
+                        <Badge variant="outline">Padrão</Badge>
                       ) : null}
-                      <Badge
-                        variant={
-                          unit.status === 'ACTIVE' ? 'default' : 'secondary'
-                        }
+                      <StatusBadge
+                        tone={unit.status === 'ACTIVE' ? 'ok' : 'neutral'}
                       >
                         {unit.status === 'ACTIVE' ? 'Ativa' : 'Arquivada'}
-                      </Badge>
-                      {canManageOrganizationUnits && (
-                        <>
+                      </StatusBadge>
+                    </>
+                  }
+                  subtitle={<span className="font-mono">{unit.slug}</span>}
+                  actions={
+                    canManageOrganizationUnits ? (
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => openRename(unit)}
+                        >
+                          <HugeiconsIcon icon={PencilEdit02Icon} />
+                          Renomear
+                        </Button>
+                        {unit.isDefault ? null : (
                           <Button
                             type="button"
                             size="sm"
-                            variant="outline"
-                            disabled={
-                              updatingUnitId === unit.id ||
+                            variant="ghost"
+                            loading={
+                              updatingUnitId === unit.id &&
                               updateUnitMutation.isPending
                             }
-                            onClick={() => {
-                              setEditingUnitId(unit.id)
-                              setUnitNameDraftOverrides((current) => ({
-                                ...current,
-                                [unit.id]: current[unit.id] ?? unit.name,
-                              }))
-                            }}
+                            disabled={busy}
+                            onClick={() => requestStatusChange(unit)}
                           >
-                            Renomear
+                            {unit.status === 'ACTIVE' ? (
+                              <>
+                                <HugeiconsIcon icon={Archive02Icon} />
+                                Arquivar
+                              </>
+                            ) : (
+                              'Reativar'
+                            )}
                           </Button>
-                          {!unit.isDefault && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={
-                                updatingUnitId === unit.id ||
-                                updateUnitMutation.isPending
-                              }
-                              onClick={() => handleToggleUnitStatus(unit)}
-                            >
-                              {unit.status === 'ACTIVE'
-                                ? 'Arquivar'
-                                : 'Reativar'}
-                            </Button>
-                          )}
-                        </>
-                      )}
-                    </div>
+                        )}
+                      </>
+                    ) : null
+                  }
+                />
+              )
+            })}
+          </RowList>
+        )}
+      </section>
+
+      {canViewGovernance ? (
+        <section
+          className="flex flex-col gap-4"
+          aria-label="Governança por unidade"
+        >
+          <BlockTitle
+            title="Governança por unidade"
+            description="Quem atua em cada unidade e com qual papel. Administradores e proprietários têm acesso global e não dependem de atribuição."
+          />
+          {governanceMembersLoading ? (
+            <div className="divide-y overflow-hidden rounded-xl border bg-card">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 px-4 py-3.5">
+                  <Skeleton className="size-9 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-48" />
                   </div>
                 </div>
               ))}
             </div>
-          )}
-
-          <Separator />
-
-          {canManageOrganizationUnits ? (
-            <form
-              className="flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (!newUnitName.trim()) return
-                createUnitMutation.mutate(newUnitName.trim())
-              }}
-            >
-              <Input
-                value={newUnitName}
-                onChange={(e) => setNewUnitName(e.target.value)}
-                placeholder="Nova unidade"
-                disabled={createUnitMutation.isPending}
-              />
-              <Button
-                type="submit"
-                disabled={createUnitMutation.isPending || !newUnitName.trim()}
-              >
-                {createUnitMutation.isPending ? 'Criando...' : 'Criar unidade'}
-              </Button>
-            </form>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      {canViewGovernance && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Governança por Unidade</CardTitle>
-            <CardDescription>
-              Controle quem atua em cada unidade e qual papel operacional cada
-              membro assume no seu escopo.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {governanceMembersLoading ? (
-              <MembersSkeleton />
-            ) : governanceMembers.length ? (
-              <div className="space-y-4">
-                {governanceMembers.map((member) => {
-                  const isGlobalManagerMember = isLabManagerRole(member.role)
-
-                  return (
-                    <div
-                      key={member.id}
-                      className="rounded-lg border p-4 space-y-4"
-                    >
-                      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                        <div>
-                          <p className="font-medium">{member.name}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {member.email}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="secondary">
-                            Papel global:{' '}
-                            {getOrganizationRoleLabel(member.role)}
-                          </Badge>
-                          {isGlobalManagerMember ? (
-                            <Badge>Papel global com acesso total</Badge>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {isGlobalManagerMember ? (
-                        <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                          Este membro tem acesso global à organização. As
-                          atribuições por unidade não restringem owner/admin.
-                        </div>
-                      ) : (
-                        <>
-                          <div className="space-y-3">
-                            {units.map((unit) => (
-                              <div
+          ) : governanceMembers.length === 0 ? (
+            <SettingsEmpty
+              size="sm"
+              icon={UserGroupIcon}
+              title="Nenhum membro no seu escopo"
+              description="Quando houver membros nas unidades que você governa, as atribuições aparecem aqui."
+            />
+          ) : (
+            <RowList aria-label="Atribuições por membro">
+              {governanceMembers.map((member) => {
+                const isGlobalManagerMember = isLabManagerRole(member.role)
+                const draft = getDraftAssignmentsForMember(member.id)
+                const changed = hasAssignmentChanges(member, draft)
+                const saving = savingAssignmentsFor === member.id
+                return (
+                  <SettingsRow
+                    key={member.id}
+                    title={member.name}
+                    subtitle={member.email}
+                    badges={
+                      <Badge variant="outline">
+                        {getOrganizationRoleLabel(member.role)}
+                      </Badge>
+                    }
+                    actions={
+                      isGlobalManagerMember ? (
+                        <StatusBadge tone="info">Acesso global</StatusBadge>
+                      ) : null
+                    }
+                  >
+                    {isGlobalManagerMember ? (
+                      <p className="mt-2 text-muted-foreground text-sm">
+                        As atribuições por unidade não restringem proprietário
+                        nem administrador.
+                      </p>
+                    ) : (
+                      <div className="mt-3 flex flex-col gap-3">
+                        <div className="grid gap-3 @lg:grid-cols-2">
+                          {units.map((unit) => {
+                            const current =
+                              assignmentDraftOverrides[member.id]?.[unit.id] ??
+                              baseAssignmentDrafts[member.id]?.[unit.id] ??
+                              'none'
+                            return (
+                              <Field
                                 key={`${member.id}-${unit.id}`}
-                                className="flex flex-col gap-2 rounded-md border p-3 md:flex-row md:items-center md:justify-between"
+                                label={unit.name}
                               >
-                                <div>
-                                  <p className="font-medium">{unit.name}</p>
-                                  <p className="text-sm text-muted-foreground">
-                                    {unit.slug}
-                                  </p>
-                                </div>
                                 <Select
-                                  value={
-                                    assignmentDraftOverrides[member.id]?.[
-                                      unit.id
-                                    ] ??
-                                    baseAssignmentDrafts[member.id]?.[
-                                      unit.id
-                                    ] ??
-                                    'none'
-                                  }
+                                  value={current}
                                   onValueChange={(value) => {
                                     if (
                                       typeof value !== 'string' ||
@@ -484,25 +516,13 @@ export function OrganizationUnitsSection({
                                       value,
                                     )
                                   }}
-                                  disabled={
-                                    !canManageAssignments ||
-                                    savingAssignmentsFor === member.id
-                                  }
+                                  disabled={!canManageAssignments || saving}
                                 >
                                   <SelectTrigger
-                                    aria-label="Papel na unidade"
-                                    className="w-full md:w-52"
+                                    aria-label={`Papel de ${member.name} em ${unit.name}`}
                                   >
                                     <SelectValue>
-                                      {getUnitAssignmentRoleLabel(
-                                        assignmentDraftOverrides[member.id]?.[
-                                          unit.id
-                                        ] ??
-                                          baseAssignmentDrafts[member.id]?.[
-                                            unit.id
-                                          ] ??
-                                          'none',
-                                      )}
+                                      {getUnitAssignmentRoleLabel(current)}
                                     </SelectValue>
                                   </SelectTrigger>
                                   <SelectContent>
@@ -515,116 +535,170 @@ export function OrganizationUnitsSection({
                                     )}
                                   </SelectContent>
                                 </Select>
-                              </div>
-                            ))}
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <p className="text-sm text-muted-foreground">
-                              {member.assignments.length > 0
-                                ? `Atribuições atuais: ${member.assignments
+                              </Field>
+                            )
+                          })}
+                        </div>
+                        <div
+                          className={cn(
+                            'flex flex-wrap items-center justify-between gap-3 border-t pt-3',
+                          )}
+                        >
+                          <p className="text-muted-foreground text-xs">
+                            {changed
+                              ? 'Alterações não salvas'
+                              : member.assignments.length > 0
+                                ? `Atual: ${member.assignments
                                     .map(
                                       (assignment) =>
-                                        `${assignment.unitName} (${getUnitAssignmentRoleLabel(
-                                          assignment.role,
-                                        )})`,
+                                        `${assignment.unitName} (${getUnitAssignmentRoleLabel(assignment.role)})`,
                                     )
                                     .join(', ')}`
                                 : 'Sem atribuições ativas neste escopo.'}
-                            </p>
-                            <Button
-                              type="button"
-                              size="sm"
-                              disabled={
-                                !canManageAssignments ||
-                                !hasAssignmentChanges(
-                                  member,
-                                  getDraftAssignmentsForMember(member.id),
-                                ) ||
-                                savingAssignmentsFor === member.id
-                              }
-                              onClick={() => handleSaveAssignments(member)}
-                            >
-                              {savingAssignmentsFor === member.id
-                                ? 'Salvando...'
-                                : 'Salvar atribuições'}
-                            </Button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nenhum membro disponível no seu escopo de governança.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {canViewGovernance && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Atividade de Governança</CardTitle>
-            <CardDescription>
-              Histórico recente de mudanças sensíveis em unidades, papéis e
-              atribuições dentro do seu escopo.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {governanceActivityQuery.isPending ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((item) => (
-                  <Skeleton key={item} className="h-16 w-full" />
-                ))}
-              </div>
-            ) : governanceActivityQuery.data?.data.length ? (
-              <div className="space-y-3">
-                {governanceActivityQuery.data.data.map((event) => (
-                  <div
-                    key={event.id}
-                    className="rounded-lg border p-4 transition-colors hover:bg-muted/30"
-                  >
-                    <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="secondary">
-                            {getGovernanceActivityLabel(event)}
-                          </Badge>
-                          {event.unit ? (
-                            <Badge variant="outline">{event.unit.name}</Badge>
-                          ) : (
-                            <Badge variant="outline">Escopo global</Badge>
-                          )}
+                          </p>
+                          <Button
+                            type="button"
+                            size="sm"
+                            loading={saving}
+                            disabled={!canManageAssignments || !changed}
+                            onClick={() => handleSaveAssignments(member)}
+                          >
+                            Salvar atribuições
+                          </Button>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          {getGovernanceActivityDescription(event)}
-                        </p>
                       </div>
-                      <div className="text-sm text-muted-foreground md:text-right">
-                        <p>{formatGovernanceActivityTime(event.createdAt)}</p>
-                        <p>
-                          {event.actorUser?.name ?? 'Sistema'}
-                          {event.actorUser?.email
-                            ? ` · ${event.actorUser.email}`
-                            : ''}
-                        </p>
-                      </div>
+                    )}
+                  </SettingsRow>
+                )
+              })}
+            </RowList>
+          )}
+        </section>
+      ) : null}
+
+      {canViewGovernance ? (
+        <section
+          className="flex flex-col gap-4"
+          aria-label="Atividade de governança"
+        >
+          <BlockTitle
+            title="Atividade de governança"
+            description="Mudanças recentes em unidades, papéis e atribuições dentro do seu escopo."
+          />
+          {governanceActivityQuery.isPending ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((item) => (
+                <Skeleton key={item} className="h-14 w-full" />
+              ))}
+            </div>
+          ) : governanceActivityQuery.data?.data.length ? (
+            <RowList aria-label="Atividade de governança">
+              {governanceActivityQuery.data.data.map((event) => (
+                <SettingsRow
+                  key={event.id}
+                  title={getGovernanceActivityLabel(event)}
+                  badges={
+                    <Badge variant="outline">
+                      {event.unit ? event.unit.name : 'Escopo global'}
+                    </Badge>
+                  }
+                  subtitle={getGovernanceActivityDescription(event)}
+                  actions={
+                    <div className="text-end text-muted-foreground text-xs tabular-nums">
+                      <p>{formatGovernanceActivityTime(event.createdAt)}</p>
+                      <p>{event.actorUser?.name ?? 'Sistema'}</p>
                     </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Ainda não há atividade recente de governança no seu escopo.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      )}
+                  }
+                />
+              ))}
+            </RowList>
+          ) : (
+            <p className="rounded-xl border border-dashed p-4 text-muted-foreground text-sm">
+              Ainda não há atividade recente de governança no seu escopo.
+            </p>
+          )}
+        </section>
+      ) : null}
+
+      <Dialog
+        open={unitDialogOpen}
+        onOpenChange={(next) => {
+          if (!next && unitDialogPending) return
+          setUnitDialogOpen(next)
+        }}
+      >
+        <DialogContent>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              submitUnitDialog()
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>
+                {unitDialog?.kind === 'rename'
+                  ? `Renomear ${unitDialog.unit.name}`
+                  : 'Nova unidade'}
+              </DialogTitle>
+              <DialogDescription>
+                {unitDialog?.kind === 'rename'
+                  ? 'O nome muda em todo o sistema. O identificador (slug) continua o mesmo.'
+                  : 'Dê um nome ao local ou setor. Depois você atribui os membros a ela.'}
+              </DialogDescription>
+            </DialogHeader>
+            <div>
+              <Field label="Nome da unidade">
+                <Input
+                  autoFocus
+                  value={unitNameInput}
+                  onChange={(event) => setUnitNameInput(event.target.value)}
+                  placeholder="Ex.: Laboratório de massa"
+                  disabled={unitDialogPending}
+                />
+              </Field>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={unitDialogPending}
+                onClick={() => setUnitDialogOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                loading={unitDialogPending}
+                disabled={!unitNameInput.trim()}
+              >
+                {unitDialog?.kind === 'rename'
+                  ? 'Salvar nome'
+                  : 'Criar unidade'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmActionDialog
+        open={archiveOpen}
+        onOpenChange={setArchiveOpen}
+        destructive
+        pending={updateUnitMutation.isPending}
+        title={`Arquivar ${archiveTarget?.name ?? 'a unidade'}?`}
+        description="A unidade passa a constar como arquivada. Os registros que já pertencem a ela são mantidos e você pode reativá-la quando quiser."
+        confirmLabel="Arquivar unidade"
+        finalFocus={settingsFocusTarget}
+        onConfirm={() => {
+          if (!archiveTarget) return
+          setUpdatingUnitId(archiveTarget.id)
+          updateUnitMutation.mutate({
+            unitId: archiveTarget.id,
+            payload: { status: 'ARCHIVED' },
+          })
+        }}
+      />
     </div>
   )
 }

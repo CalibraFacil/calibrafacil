@@ -1,7 +1,7 @@
 import { PrinterIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { isDesktopRuntime } from '@calibra-facil/client-runtime'
 
@@ -104,7 +104,7 @@ export function PrintLabelButton({
         ) : (
           <HugeiconsIcon icon={PrinterIcon} className="mr-2 h-4 w-4" />
         )}
-        Imprimir Etiqueta (térmica)
+        Imprimir etiqueta térmica
       </Button>
       <Button
         variant="ghost"

@@ -26,7 +26,7 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { organizationLifecycle: { softDelete: mocks.softDelete } },
 }))
 vi.mock('@calibra-facil/auth/client', () => ({ signOut: mocks.signOut }))
-vi.mock('sonner', () => ({
+vi.mock('@calibra-facil/ui/toast-facade', () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }))
 
@@ -78,6 +78,18 @@ describe('DeleteOrganizationCard', () => {
     // Records are retained, never permanently erased.
     expect(text).not.toMatch(/irrevers/i)
     expect(text).not.toMatch(/permanentemente/i)
+  })
+
+  it('only lists consequences the API has: keys revoked, nobody signs in; nothing about the client portal', async () => {
+    renderCard()
+    const dialog = await openDialog()
+
+    const text = dialog.textContent ?? ''
+    expect(text).toContain('As chaves de API são revogadas')
+    expect(text).toContain('Ninguém da equipe consegue entrar')
+    // The soft delete suspends the LAB organization; the portal checks the
+    // client organization, so it keeps working.
+    expect(text).not.toMatch(/portal/i)
   })
 
   it('REQ-RET-3: the confirm button stays disabled until the name AND a reason are given', async () => {

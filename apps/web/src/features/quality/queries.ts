@@ -1,5 +1,6 @@
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 import { calibraApi } from '@/utils/api'
+import { shouldRetryDetailQuery } from '@/shared/query-retry'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import {
   getStableDashboardOrganizationIdForRouteData,
@@ -61,6 +62,7 @@ export function capaListInputFromUrl(organizationId: string, url?: URL) {
       CAPA_CATEGORIES,
       url?.searchParams.get('category'),
     ),
+    overdueFilter: url?.searchParams.get('overdue') === 'true',
   } satisfies CapaListQueryInput
 }
 
@@ -96,6 +98,7 @@ export function nonConformanceDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: nonConformanceKeys.detail(id),
     queryFn: () => calibraApi.nonConformances.get({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -103,6 +106,7 @@ export function nonConformanceAuditLogQueryOptions(id: string) {
   return queryOptions({
     queryKey: nonConformanceKeys.audit(id),
     queryFn: () => calibraApi.nonConformances.auditLog({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -147,6 +151,7 @@ export function capaListQueryOptions(input: CapaListQueryInput) {
           status: input.statusFilter || undefined,
           severity: input.severityFilter || undefined,
           category: input.categoryFilter || undefined,
+          overdue: input.overdueFilter || undefined,
         },
       }),
     placeholderData: keepPreviousDataInScope(
@@ -166,6 +171,7 @@ export function capaDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: capaKeys.detail(id),
     queryFn: () => calibraApi.capas.get({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -173,6 +179,7 @@ export function capaAuditLogQueryOptions(id: string) {
   return queryOptions({
     queryKey: capaKeys.auditLog(id),
     queryFn: () => calibraApi.capas.auditLog({ params: { id } }),
+    retry: shouldRetryDetailQuery,
   })
 }
 
@@ -342,6 +349,7 @@ export function useCapaListData({
   statusFilter,
   severityFilter,
   categoryFilter,
+  overdueFilter,
 }: CapaListQueryInput & {
   enabled: boolean
 }) {
@@ -353,6 +361,7 @@ export function useCapaListData({
       statusFilter,
       severityFilter,
       categoryFilter,
+      overdueFilter,
     }),
     enabled,
   })

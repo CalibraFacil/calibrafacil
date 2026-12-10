@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   PORTAL_MANAGEABLE_MEMBER_ROLES,
@@ -178,7 +178,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                   Cancelar
                 </DialogClose>
                 <Button type="submit" disabled={inviteMutation.isPending}>
-                  {inviteMutation.isPending ? 'Enviando…' : 'Enviar Convite'}
+                  {inviteMutation.isPending ? 'Enviando…' : 'Enviar convite'}
                 </Button>
               </DialogFooter>
             </form>
@@ -186,20 +186,21 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
         </Dialog>
       }
     >
-      <ClientMetricStrip className="xl:grid-cols-3">
+      <ClientMetricStrip columns={3}>
         <ClientMetric
-          icon={<HugeiconsIcon icon={UserMultipleIcon} className="size-4" />}
-          label="Gestores Ativos"
+          icon={UserMultipleIcon}
+          label="Gestores ativos"
           value={String(visibleMembers.length)}
         />
         <ClientMetric
-          icon={<HugeiconsIcon icon={Mail01Icon} className="size-4" />}
-          label="Convites Enviados"
+          icon={Mail01Icon}
+          label="Convites enviados"
           value={String(invitations.length)}
         />
         <ClientMetric
-          icon={<HugeiconsIcon icon={SentIcon} className="size-4" />}
-          label="Convites Pendentes"
+          icon={SentIcon}
+          label="Convites pendentes"
+          tone={pendingInvitations.length > 0 ? 'info' : 'neutral'}
           value={String(pendingInvitations.length)}
         />
       </ClientMetricStrip>

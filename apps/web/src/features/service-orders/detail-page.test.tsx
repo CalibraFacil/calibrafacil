@@ -186,7 +186,7 @@ describe('ServiceOrderFinancialStatusBlock', () => {
     expect(
       overdueLabel.parentElement
         ?.querySelector('dd')
-        ?.classList.contains('text-destructive'),
+        ?.classList.contains('text-destructive-foreground'),
     ).toBe(false)
 
     rerender(
@@ -218,7 +218,7 @@ describe('ServiceOrderFinancialStatusBlock', () => {
       screen
         .getByText('Vencido')
         .parentElement?.querySelector('dd')
-        ?.classList.contains('text-destructive'),
+        ?.classList.contains('text-destructive-foreground'),
     ).toBe(true)
   })
 })

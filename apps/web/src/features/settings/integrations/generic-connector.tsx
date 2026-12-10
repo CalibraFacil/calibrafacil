@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import {
   getDefaultIntegrationMappings,
@@ -14,7 +14,6 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { INTEGRATION_STATUS } from '@calibra-facil/shared'
 import { Button } from '@calibra-facil/ui/button'
-import { Card, CardContent } from '@calibra-facil/ui/card'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   Collapsible,
@@ -88,16 +87,16 @@ export function NewGenericConnectorForm({
     setDraft((current) => ({ ...current, [key]: value }))
 
   return (
-    <FieldGroup className="grid gap-4 md:grid-cols-2">
+    <FieldGroup className="grid gap-4 @2xl:grid-cols-2">
       <Field>
-        <FieldLabel>Nome</FieldLabel>
+        <FieldLabel>Nome do conector</FieldLabel>
         <Input
           value={draft.name}
           onChange={(e) => setField('name', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>Base URL</FieldLabel>
+        <FieldLabel>URL base</FieldLabel>
         <Input
           placeholder="https://erp.exemplo.com/api/calibrafacil"
           value={draft.baseUrl}
@@ -109,40 +108,43 @@ export function NewGenericConnectorForm({
             setBaseUrlError(validateIntegrationBaseUrl(e.target.value))
           }}
         />
-        <FieldDescription>Endpoint base do middleware HTTP.</FieldDescription>
+        <FieldDescription>
+          Endereço base do middleware HTTP, com https.
+        </FieldDescription>
         <FieldError>{baseUrlError}</FieldError>
       </Field>
       <Field>
-        <FieldLabel>Token Bearer</FieldLabel>
+        <FieldLabel>Token de acesso (Bearer)</FieldLabel>
         <Input
           type="password"
+          autoComplete="off"
           value={draft.authToken}
           onChange={(e) => setField('authToken', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>Health Path</FieldLabel>
+        <FieldLabel>Caminho de verificação</FieldLabel>
         <Input
           value={draft.healthPath}
           onChange={(e) => setField('healthPath', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>Customers Path</FieldLabel>
+        <FieldLabel>Caminho de clientes</FieldLabel>
         <Input
           value={draft.customerPath}
           onChange={(e) => setField('customerPath', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>Service Orders Path</FieldLabel>
+        <FieldLabel>Caminho de ordens de serviço</FieldLabel>
         <Input
           value={draft.serviceOrderPath}
           onChange={(e) => setField('serviceOrderPath', e.target.value)}
         />
       </Field>
       <Field className="md:col-span-2">
-        <FieldLabel>Billing Documents Path</FieldLabel>
+        <FieldLabel>Caminho de documentos de faturamento</FieldLabel>
         <Input
           value={draft.billingDocumentPath}
           onChange={(e) => setField('billingDocumentPath', e.target.value)}
@@ -150,16 +152,11 @@ export function NewGenericConnectorForm({
       </Field>
       <div className="md:col-span-2 flex justify-end">
         <Button
-          className="active:scale-[0.96]"
           onClick={() => createMutation.mutate()}
-          disabled={
-            createMutation.isPending ||
-            !draft.baseUrl ||
-            !draft.authToken ||
-            !!baseUrlError
-          }
+          loading={createMutation.isPending}
+          disabled={!draft.baseUrl || !draft.authToken || !!baseUrlError}
         >
-          {createMutation.isPending ? 'Criando…' : 'Criar conector'}
+          Criar conector
         </Button>
       </div>
     </FieldGroup>
@@ -229,140 +226,133 @@ export function GenericConnectorCard({
   const dependencyWarnings = integration.overview.readiness.dependencyWarnings
 
   return (
-    <Card>
-      <CardContent className="space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">{integration.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {integration.connection.config?.baseUrl ?? 'Sem conexão'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge tone={INTEGRATION_STATUS.tone(integration.status)}>
-              {INTEGRATION_STATUS.label(integration.status)}
-            </StatusBadge>
-            <Badge variant={integrationReadinessBadgeVariant(readiness)}>
-              {readiness === 'READY'
-                ? 'Pronta'
-                : readiness === 'DEGRADED'
-                  ? 'Com dependências'
-                  : 'Não pronta'}
-            </Badge>
-            <Button
-              variant="outline"
-              size="sm"
-              className="active:scale-[0.96]"
-              onClick={() => connector.validate.mutate()}
-              disabled={connector.validate.isPending}
-            >
-              {connector.validate.isPending ? 'Validando…' : 'Validar'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="active:scale-[0.96]"
-              onClick={() =>
-                connector.toggle.mutate({
-                  enabled: integration.status !== 'ACTIVE',
-                })
-              }
-              disabled={
-                connector.toggle.isPending ||
-                integration.status === 'ACTION_REQUIRED'
-              }
-            >
-              {integration.status === 'ACTION_REQUIRED'
-                ? 'Reconecte'
-                : integration.status === 'ACTIVE'
-                  ? 'Desativar'
-                  : 'Ativar'}
-            </Button>
-          </div>
+    <section className="space-y-5 rounded-xl border bg-background p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{integration.name}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {integration.connection.config?.baseUrl ?? 'Sem conexão'}
+          </p>
         </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <MetricTile
-            label="Validação"
-            value={formatIntegrationDateTime(
-              integration.overview.readiness.lastValidatedAt,
-            )}
-          />
-          <MetricTile
-            label="Último sync"
-            value={formatIntegrationDateTime(
-              integration.overview.syncSummary.lastRunAt,
-            )}
-          />
-          <MetricTile
-            label="Último sucesso"
-            value={formatIntegrationDateTime(
-              integration.overview.syncSummary.lastSuccessfulRunAt,
-            )}
-          />
-          <MetricTile
-            label="Último erro"
-            value={formatIntegrationDateTime(
-              integration.overview.syncSummary.lastErrorAt,
-            )}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge tone={INTEGRATION_STATUS.tone(integration.status)}>
+            {INTEGRATION_STATUS.label(integration.status)}
+          </StatusBadge>
+          <Badge variant={integrationReadinessBadgeVariant(readiness)}>
+            {readiness === 'READY'
+              ? 'Pronta'
+              : readiness === 'DEGRADED'
+                ? 'Com dependências'
+                : 'Não pronta'}
+          </Badge>
+          <Button
+            variant="outline"
+            size="sm"
+            className="active:scale-[0.96]"
+            onClick={() => connector.validate.mutate()}
+            disabled={connector.validate.isPending}
+          >
+            {connector.validate.isPending ? 'Validando…' : 'Validar'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="active:scale-[0.96]"
+            onClick={() =>
+              connector.toggle.mutate({
+                enabled: integration.status !== 'ACTIVE',
+              })
+            }
+            disabled={
+              connector.toggle.isPending ||
+              integration.status === 'ACTION_REQUIRED'
+            }
+          >
+            {integration.status === 'ACTION_REQUIRED'
+              ? 'Reconecte'
+              : integration.status === 'ACTIVE'
+                ? 'Desativar'
+                : 'Ativar'}
+          </Button>
         </div>
+      </div>
 
-        {integration.lastValidationError ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {integration.lastValidationError}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {dependencyWarnings.length > 0 ? (
-          <Alert>
-            <AlertDescription>
-              <div className="space-y-1">
-                {dependencyWarnings.map((warning) => (
-                  <p key={`${warning.target}:${warning.code}`}>
-                    {warning.message}
-                  </p>
-                ))}
-              </div>
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        <section className="space-y-3">
-          <SectionTitle
-            title="Pipelines de sincronização"
-            description="Cobertura, agendamento, mapeamento de campos e disparo manual."
-          />
-          <IntegrationTargetList
-            integration={integration}
-            targets={getIntegrationVisibleTargets(integration)}
-            sync={connector.sync}
-            schedule={connector.schedule}
-            renderExtra={(target) => (
-              <MappingEditor
-                target={target}
-                mappings={mappings}
-                preview={previewByTarget[target] ?? null}
-                isSaving={updateMutation.isPending}
-                isPreviewing={previewMutation.isPending}
-                onChange={(updater) =>
-                  setDraftMappings(updater(cloneIntegrationMappings(mappings)))
-                }
-                onPreview={() => previewMutation.mutate(target)}
-                onSave={() => updateMutation.mutate()}
-              />
-            )}
-          />
-        </section>
-
-        <IntegrationActivity
-          integration={integration}
-          retry={connector.retry}
+      <div className="grid grid-cols-2 gap-3 @lg:grid-cols-4">
+        <MetricTile
+          label="Validação"
+          value={formatIntegrationDateTime(
+            integration.overview.readiness.lastValidatedAt,
+          )}
         />
-      </CardContent>
-    </Card>
+        <MetricTile
+          label="Último sync"
+          value={formatIntegrationDateTime(
+            integration.overview.syncSummary.lastRunAt,
+          )}
+        />
+        <MetricTile
+          label="Último sucesso"
+          value={formatIntegrationDateTime(
+            integration.overview.syncSummary.lastSuccessfulRunAt,
+          )}
+        />
+        <MetricTile
+          label="Último erro"
+          value={formatIntegrationDateTime(
+            integration.overview.syncSummary.lastErrorAt,
+          )}
+        />
+      </div>
+
+      {integration.lastValidationError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{integration.lastValidationError}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      {dependencyWarnings.length > 0 ? (
+        <Alert>
+          <AlertDescription>
+            <div className="space-y-1">
+              {dependencyWarnings.map((warning) => (
+                <p key={`${warning.target}:${warning.code}`}>
+                  {warning.message}
+                </p>
+              ))}
+            </div>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <section className="space-y-3">
+        <SectionTitle
+          title="Pipelines de sincronização"
+          description="Cobertura, agendamento, mapeamento de campos e disparo manual."
+        />
+        <IntegrationTargetList
+          integration={integration}
+          targets={getIntegrationVisibleTargets(integration)}
+          sync={connector.sync}
+          schedule={connector.schedule}
+          renderExtra={(target) => (
+            <MappingEditor
+              target={target}
+              mappings={mappings}
+              preview={previewByTarget[target] ?? null}
+              isSaving={updateMutation.isPending}
+              isPreviewing={previewMutation.isPending}
+              onChange={(updater) =>
+                setDraftMappings(updater(cloneIntegrationMappings(mappings)))
+              }
+              onPreview={() => previewMutation.mutate(target)}
+              onSave={() => updateMutation.mutate()}
+            />
+          )}
+        />
+      </section>
+
+      <IntegrationActivity integration={integration} retry={connector.retry} />
+    </section>
   )
 }
 
@@ -458,10 +448,10 @@ function MappingEditor({
             </div>
 
             <Field>
-              <FieldLabel>Destino</FieldLabel>
+              <FieldLabel>Campo de destino</FieldLabel>
               <Input
                 value={field.destinationField}
-                placeholder="ex: externalCode"
+                placeholder="Ex.: externalCode"
                 onChange={(e) =>
                   onChange((current) =>
                     updateIntegrationMappingRule(current, target, field.id, {
@@ -472,9 +462,9 @@ function MappingEditor({
               />
             </Field>
 
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 @2xl:grid-cols-3">
               <Field>
-                <FieldLabel>Origem</FieldLabel>
+                <FieldLabel>Origem do valor</FieldLabel>
                 <Select
                   value={field.valueMode}
                   onValueChange={(value) =>
@@ -538,7 +528,7 @@ function MappingEditor({
                   <FieldLabel>Valor constante</FieldLabel>
                   <Input
                     value={field.constantValue ?? ''}
-                    placeholder="ex: BRL"
+                    placeholder="Ex.: BRL"
                     onChange={(e) =>
                       onChange((current) =>
                         updateIntegrationMappingRule(
@@ -614,9 +604,9 @@ function MappingEditor({
               <span className="font-medium">
                 Prévia · {preview.previewCount} registros
               </span>
-              <Badge variant={preview.blocked ? 'destructive' : 'secondary'}>
+              <StatusBadge tone={preview.blocked ? 'critical' : 'ok'}>
                 {preview.blocked ? 'Bloqueada' : 'Pronta'}
-              </Badge>
+              </StatusBadge>
             </div>
             {preview.sampleRecords.length > 0 ? (
               preview.sampleRecords.map((record) => (
@@ -631,7 +621,7 @@ function MappingEditor({
                   {record.issues.map((issue) => (
                     <p
                       key={`${record.externalId}:${issue}`}
-                      className="text-destructive"
+                      className="text-destructive-foreground"
                     >
                       {issue}
                     </p>

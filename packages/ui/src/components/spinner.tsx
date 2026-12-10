@@ -12,7 +12,8 @@ function Spinner({
       icon={Loading03Icon}
       strokeWidth={2}
       role="status"
-      aria-label="Loading"
+      aria-label="Carregando"
+      data-slot="spinner"
       className={cn("size-4 animate-spin", className)}
       {...props}
     />

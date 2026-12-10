@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { keepPreviousDataInScope } from "@calibra-facil/shared/query-scope";
 import { usePortalKeys } from "@/lib/portal-keys";
+import { retryUnlessClientError } from "@/lib/api-fetch";
 import type { CalibrationFilter } from "@/lib/calibration-status";
 import type { FleetAssetsResponse, FleetSortBy } from "./types";
 import { portalApi } from "@/lib/portal-api";
@@ -39,6 +40,7 @@ export function useFleetAssets(params: FleetAssetsParams) {
     queryKey: keys.fleetAssetsPage(params),
     queryFn: () => fetchFleetAssets(params),
     placeholderData: keepPreviousDataInScope(keys.fleetAssets),
+    retry: retryUnlessClientError,
   });
 }
 
