@@ -155,8 +155,8 @@ export function SecuritySettingsPage() {
         <RowList aria-label="Sessões ativas">
           {/* This device first: with several identical "Chrome em Linux" rows
               it is the one people look for. */}
-          {sessions
-            .toSorted(
+          {[...sessions]
+            .sort(
               (a, b) =>
                 Number(b.id === session?.id) - Number(a.id === session?.id),
             )

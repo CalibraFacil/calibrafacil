@@ -489,7 +489,7 @@ function DetailSkeleton() {
 function newestFirst(chart: SpcChartDetail) {
   return chart.readings
     .map((reading, index) => ({ reading, index }))
-    .toSorted((a, b) => b.index - a.index)
+    .sort((a, b) => b.index - a.index)
 }
 
 function ReadingsSection({

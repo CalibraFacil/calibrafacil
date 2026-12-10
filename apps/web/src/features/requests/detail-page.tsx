@@ -189,7 +189,7 @@ function buildRequestTimeline(
   ]
   return items
     .filter((item) => item.timestamp)
-    .toSorted((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
+    .sort((a, b) => (b.timestamp ?? '').localeCompare(a.timestamp ?? ''))
 }
 
 function RequestWorkbench({
