@@ -18,6 +18,9 @@ describe("request observability (roadmap 2 G2)", () => {
     const hono = new Hono<{ Bindings: Env }>();
     applyRequestObservability(hono);
     hono.get("/api/x", (c) => c.json({ ok: true }));
+    const ootAck = new Hono();
+    ootAck.get("/:token", (c) => c.json({ ok: true }));
+    hono.route("/api/public/oot-ack", ootAck);
     hono.get("/api/metrics-probe", (c) =>
       c.json({ authorized: metricsAuthorized(c) }),
     );
@@ -49,6 +52,27 @@ describe("request observability (roadmap 2 G2)", () => {
       status: 200,
     });
     expect(lines[0]).not.toContain("secret");
+  });
+
+  it("logs the route that answered, never a token in the path", async () => {
+    const lines: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((line: string) => {
+      lines.push(line);
+    });
+    const token = "tok_3f9a8c7e2b1d4f6a9c8e7b2d1f4a6c9e";
+
+    await app().request(`/api/public/oot-ack/${token}`);
+    await app().request(`/api/unknown/${token}/x`);
+
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({
+      path: "/api/public/oot-ack/:token",
+      status: 200,
+    });
+    expect(JSON.parse(lines[1] ?? "{}")).toMatchObject({
+      path: "/api/unknown/:redacted/x",
+      status: 404,
+    });
+    expect(lines.join("\n")).not.toContain(token);
   });
 
   it("serves /api/metrics only to the METRICS_TOKEN bearer", async () => {
