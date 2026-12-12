@@ -201,13 +201,14 @@ export type AutomaticSendMilestone = (typeof AUTOMATIC_SEND_MILESTONES)[number];
 
 /**
  * Which milestones the engine actually raises today. Only the certificate
- * approval calls `triggerAutomaticSendForMilestone` (apps/api jobs
- * `approve-job.ts`); nothing fires `service_order_delivered` or
+ * issuance calls `triggerAutomaticSendForMilestone` (apps/api finance
+ * `certificate-issued-send.ts`: the in-process hook after a render and the
+ * `automatic-send` cron); nothing fires `service_order_delivered` or
  * `contract_anniversary`, so a rule on either never sends on its own, exactly
  * like `manual_only`. The settings UI marks the non-firing ones and does not
  * offer them as a default; the API's automatic-send spec asserts that
- * `evaluateMilestone` agrees and that approve-job is the only call site.
- * Flip an entry here only when a real call site is added.
+ * `evaluateMilestone` agrees and that `certificate_approved` is the only
+ * milestone raised. Flip an entry here only when a real call site is added.
  */
 export const AUTOMATIC_SEND_MILESTONE_FIRES: Record<
   AutomaticSendMilestone,
@@ -221,11 +222,53 @@ export const AUTOMATIC_SEND_MILESTONE_FIRES: Record<
 
 export type AutomaticSendOutcome =
   | "sent"
+  /** The document was issued; the laboratory has no active ERP integration. */
+  | "sent_without_integration"
+  /** The document was issued; its ERP export failed (the ERP queue retries it). */
+  | "sent_export_failed"
   | "skipped_already_sent"
   | "skipped_blocked"
   | "skipped_manual_only"
   | "skipped_milestone_not_matched"
+  /**
+   * Not final: the quote may already charge a calibration of the order, so a
+   * person reviews it and sends it ("Enviar").
+   */
+  | "skipped_review_needed"
+  /** Not final: the order is not ready for billing yet. */
+  | "deferred_order_not_ready"
+  /** Not final: another calibration of the order is still pending. */
+  | "deferred_calibrations_pending"
+  /**
+   * Not final: the send was refused for something a person fixes (the
+   * customer's tax id, e-mail or address, a calibration with no price, mixed
+   * currencies, a calibration billed by another document); evaluated again
+   * once what the send reads changes.
+   */
+  | "deferred_blocked"
+  /**
+   * Not final: the send hit a transient database error (a deadlock, a
+   * serialization failure, a lock timeout, a dropped connection); evaluated
+   * again on the next run, whatever its inputs.
+   */
+  | "deferred_retry"
   | "failed";
+
+/**
+ * Outcomes that do not settle an (order, calibration) pair: the order stays
+ * open (`automatic_send_open_order`) and the `automatic-send` cron evaluates
+ * it again once it is billable with its calibrations settled AND what the
+ * send reads changed since the last evaluation; a pair left for review is
+ * sent then if the quote no longer repeats the calibration, or found already
+ * sent.
+ */
+export const AUTOMATIC_SEND_NON_FINAL_OUTCOMES = [
+  "skipped_review_needed",
+  "deferred_order_not_ready",
+  "deferred_calibrations_pending",
+  "deferred_blocked",
+  "deferred_retry",
+] as const satisfies readonly AutomaticSendOutcome[];
 
 // Supplier and transporter records, normalized from the free-text supplier
 // name of an outsourced cost.
@@ -412,6 +455,38 @@ interface BillingReadinessCertificateRef {
   status: string;
 }
 
+/**
+ * One line the order's document will charge, before it is written: the
+ * order's own work (the approved quote's items, or its total, or the
+ * evaluation fee) and one line per calibration of the order at its price. A
+ * calibration with no price yet has null amounts (the order reads BLOCKED).
+ */
+export interface BillingPreviewLine {
+  kind: "own" | "calibration";
+  description: string;
+  /** The calibration's number (`calibration` lines only). */
+  jobNumber: string | null;
+  quantity: number;
+  unitPriceCents: number | null;
+  totalCents: number | null;
+  currency: string | null;
+}
+
+/**
+ * Something a person should look at before the order is sent, that does not
+ * stop it (the order stays READY; the automatic send leaves it to a person).
+ */
+export const BILLING_REVIEW_WARNING_CODES = [
+  "QUOTE_MAY_INCLUDE_CALIBRATION",
+] as const;
+export type BillingReviewWarningCode =
+  (typeof BILLING_REVIEW_WARNING_CODES)[number];
+
+export interface BillingReviewWarning {
+  code: BillingReviewWarningCode;
+  label: string;
+}
+
 /** One completed service order on its way to billed revenue. */
 export interface BillingReadinessItem {
   serviceOrderId: number;
@@ -425,6 +500,10 @@ export interface BillingReadinessItem {
   certificateRefs: BillingReadinessCertificateRef[];
   readinessStatus: BillingReadinessStatus;
   blockers: BillingBlocker[];
+  /** What the order's document will charge (empty once it is billed). */
+  lines: BillingPreviewLine[];
+  /** Non-blocking checks before "Enviar" (empty once it is billed). */
+  warnings: BillingReviewWarning[];
   existingBillingDocumentId: number | null;
 }
 
@@ -583,6 +662,10 @@ export interface ServiceOrderFinancialStatus {
   description: string;
   readinessStatus: BillingReadinessStatus | null;
   blockers: BillingBlocker[];
+  /** What the order's document will charge (empty once it is billed). */
+  lines: BillingPreviewLine[];
+  /** Non-blocking checks before "Enviar" (empty once it is billed). */
+  warnings: BillingReviewWarning[];
   amountCents: number;
   currency: string;
   billingDocument: {

@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  Calendar03Icon,
-  File01Icon,
-  UserIcon,
-} from '@hugeicons/core-free-icons'
+import { CalendarDaysIcon, FileIcon, UserIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { CommercialAgreementStatusBadge } from '@/features/finance/components/finance-status-badges'
@@ -40,6 +36,7 @@ import {
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 const QUALIFICATION: Record<string, { label: string; tone: SignalTone }> = {
@@ -82,7 +79,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
         <div className="rounded-xl border bg-card">
           <EmptyState
             titleAs="h2"
-            icon={File01Icon}
+            icon={FileIcon}
             title={
               contractQuery.isError
                 ? 'Não foi possível carregar o contrato'
@@ -127,7 +124,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
   const meta: PageMetaItem[] = [
     { icon: UserIcon, label: contract.customerName },
     {
-      icon: Calendar03Icon,
+      icon: CalendarDaysIcon,
       label: contract.effectiveTo
         ? `Vigência ${formatFinanceDate(contract.effectiveFrom)} – ${formatFinanceDate(contract.effectiveTo)}`
         : `Vigência desde ${formatFinanceDate(contract.effectiveFrom)}`,
@@ -206,8 +203,8 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                 <TableRow>
                   <TableHead>Serviço</TableHead>
                   <TableHead>Unidade</TableHead>
-                  <TableHead className="text-end">Prazo de entrega</TableHead>
-                  <TableHead className="text-end">Preço negociado</TableHead>
+                  <TableHead numeric>Prazo de entrega (dias)</TableHead>
+                  <TableHead numeric>Preço negociado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -223,7 +220,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                 ) : (
                   contract.serviceTerms.map((term) => (
                     <TableRow key={term.id}>
-                      <TableCell className="whitespace-normal font-medium">
+                      <TableCell wrap className="font-medium">
                         {serviceName(term.serviceId)}
                         {term.isActive ? null : (
                           <StatusBadge tone="neutral" className="ms-2">
@@ -234,10 +231,10 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                       <TableCell>
                         {term.unitId ? `Unidade #${term.unitId}` : 'Todas'}
                       </TableCell>
-                      <TableCell className={NUMERIC_CELL}>
-                        {term.tatDays === null ? '—' : `${term.tatDays} dias`}
+                      <TableCell numeric className={NUMERIC_CELL}>
+                        {term.tatDays === null ? <EmptyValue /> : term.tatDays}
                       </TableCell>
-                      <TableCell className="text-end">
+                      <TableCell numeric>
                         <Money
                           cents={term.priceCents}
                           currency={term.currency}
@@ -287,15 +284,15 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
               <DetailsItem label="Moeda">
                 {contract.currency === 'BRL' ? 'Real (BRL)' : contract.currency}
               </DetailsItem>
-              <DetailsItem label="Início da vigência" icon={Calendar03Icon}>
+              <DetailsItem label="Início da vigência" icon={CalendarDaysIcon}>
                 {formatFinanceDate(contract.effectiveFrom)}
               </DetailsItem>
-              <DetailsItem label="Fim da vigência" icon={Calendar03Icon}>
+              <DetailsItem label="Fim da vigência" icon={CalendarDaysIcon}>
                 {contract.effectiveTo
                   ? formatFinanceDate(contract.effectiveTo)
                   : 'Sem término'}
               </DetailsItem>
-              <DetailsItem label="Prazo de pagamento" mono>
+              <DetailsItem label="Prazo de pagamento">
                 {contract.defaultPaymentTermDays} dias
               </DetailsItem>
             </DetailsList>

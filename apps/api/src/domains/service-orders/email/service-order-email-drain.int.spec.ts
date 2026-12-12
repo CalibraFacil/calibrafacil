@@ -185,7 +185,7 @@ describe("status e-mails: the template and subject of each target status", () =>
     ],
     ["under_evaluation", "REQ-SOEMAIL-044", "em avaliação técnica"],
     ["ready_for_pickup", "REQ-SOEMAIL-051", "pronto para retirada"],
-    ["delivered", "REQ-SOEMAIL-052", "equipamento entregue"],
+    ["delivered", "REQ-SOEMAIL-052", "instrumento entregue"],
     ["closed", "REQ-SOEMAIL-053", "OS encerrada"],
     ["awaiting_final_review", "REQ-SOEMAIL-054", "em revisão final"],
     ["canceled", "REQ-SOEMAIL-061", "OS cancelada"],

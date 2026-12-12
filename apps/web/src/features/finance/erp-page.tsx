@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
-  Alert02Icon,
-  ArrowRight01Icon,
+  ChevronRightIcon,
   CloudIcon,
-  RefreshIcon,
-  SentIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  RefreshCwIcon,
+  SendIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { BILLING_DOCUMENT_EXPORT_STATUS } from '@calibra-facil/shared'
 import { formatNumber } from '@calibra-facil/shared/format'
@@ -20,6 +19,7 @@ import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
+import { TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader } from '@calibra-facil/ui/page-header'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
@@ -69,7 +69,7 @@ function ErpDocumentLink({
 }) {
   // Recebíveis finds the document by its number: without one the link would
   // open the whole list, so the row names the document and goes nowhere.
-  if (!row.documentNumber) return <div className={className}>{children}</div>
+  if (!row.documentNumber) return <span className={className}>{children}</span>
   return (
     <Link
       to="/dashboard/finance/receivables"
@@ -105,24 +105,24 @@ function makeErpColumns({
       header: 'Documento',
       enableHiding: false,
       cell: ({ row }) => (
-        <div className="flex flex-col">
-          <ErpDocumentLink
-            row={row.original}
-            className="w-fit whitespace-nowrap font-medium font-mono text-[0.8125rem] hover:underline"
-          >
-            {documentLabel(row.original)}
-          </ErpDocumentLink>
-          <span className="text-muted-foreground text-xs">
-            emissão {formatFinanceDate(row.original.issueDate)}
-          </span>
-        </div>
+        <TwoLineCell
+          primary={
+            <ErpDocumentLink
+              row={row.original}
+              className="font-medium font-mono hover:underline"
+            >
+              {documentLabel(row.original)}
+            </ErpDocumentLink>
+          }
+          secondary={`emissão ${formatFinanceDate(row.original.issueDate)}`}
+        />
       ),
     },
     {
       accessorKey: 'customerName',
       id: 'customerName',
       header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-      meta: { label: 'Cliente' },
+      meta: { label: 'Cliente', truncate: 'md' },
     },
     {
       accessorKey: 'status',
@@ -140,20 +140,17 @@ function makeErpColumns({
       filterFn: 'arrIncludesSome',
       meta: { label: 'Envio ao ERP' },
       cell: ({ row }) => (
-        <div className="flex flex-col items-start gap-0.5">
-          <ExportStatusBadge status={row.original.exportStatus} />
-          <span className="text-muted-foreground text-xs">
-            {exportNote(row.original)}
-          </span>
-        </div>
+        <TwoLineCell
+          truncate="sm"
+          primary={<ExportStatusBadge status={row.original.exportStatus} />}
+          secondary={exportNote(row.original)}
+        />
       ),
     },
     {
       accessorKey: 'totalCents',
       id: 'totalCents',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Valor" numeric />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Valor" />,
       meta: { label: 'Valor', numeric: true },
       cell: ({ row }) => (
         <Money
@@ -165,20 +162,19 @@ function makeErpColumns({
     {
       id: 'action',
       header: () => <span className="sr-only">Ações</span>,
+      meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => (
-        <div className="text-end">
-          <Button
-            variant={
-              row.original.exportStatus === 'EXPORTED' ? 'ghost' : 'outline'
-            }
-            size="sm"
-            onClick={() => onExport(row.original)}
-          >
-            {exportActionLabel(row.original)}
-          </Button>
-        </div>
+        <Button
+          variant={
+            row.original.exportStatus === 'EXPORTED' ? 'ghost' : 'outline'
+          }
+          size="sm"
+          onClick={() => onExport(row.original)}
+        >
+          {exportActionLabel(row.original)}
+        </Button>
       ),
     },
   ]
@@ -263,7 +259,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               onClick={() => setRequest({ ids: waitingIds, resend: false })}
               disabled={pending}
             >
-              <HugeiconsIcon icon={CloudIcon} />
+              <CloudIcon />
               Enviar pendentes ({formatNumber(waitingIds.length)})
             </Button>
           ) : failedIds.length > 0 ? (
@@ -271,7 +267,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               onClick={() => setRequest({ ids: failedIds, resend: false })}
               disabled={pending}
             >
-              <HugeiconsIcon icon={RefreshIcon} />
+              <RefreshCwIcon />
               Tentar de novo ({formatNumber(failedIds.length)})
             </Button>
           ) : undefined
@@ -281,7 +277,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
             ? [
                 {
                   label: `Tentar de novo (${formatNumber(failedIds.length)})`,
-                  icon: RefreshIcon,
+                  icon: RefreshCwIcon,
                   onClick: () => setRequest({ ids: failedIds, resend: false }),
                 },
               ]
@@ -291,7 +287,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
 
       {exportsQuery.isError ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Não foi possível carregar a fila de envio.</AlertTitle>
           <AlertDescription>
             {exportsQuery.error.message}
@@ -368,6 +364,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
             columns={columns}
             data={rows}
             isLoading={exportsQuery.isPending}
+            density="rich"
             getRowId={(row) => String(row.id)}
             searchPlaceholder="Buscar por cliente ou número…"
             search={query}
@@ -382,7 +379,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
             enableRowSelection
             itemNoun={['documento', 'documentos']}
             mobileLabel="Documentos"
-            emptyIcon={SentIcon}
+            emptyIcon={SendIcon}
             emptyState="Nada na fila de envio"
             emptyDescription="Os documentos emitidos aparecem aqui para serem enviados à integração financeira."
             renderMobileRow={(row) => (
@@ -392,11 +389,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                   className="flex min-w-0 items-start gap-3 px-3.5 pt-3 pb-1.5 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                    <HugeiconsIcon
-                      icon={SentIcon}
-                      aria-hidden
-                      className="size-4.5"
-                    />
+                    <SendIcon aria-hidden className="size-4.5" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex min-w-0 items-start justify-between gap-2">
@@ -416,8 +409,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                     </span>
                   </span>
                   {row.documentNumber ? (
-                    <HugeiconsIcon
-                      icon={ArrowRight01Icon}
+                    <ChevronRightIcon
                       aria-hidden
                       className={cn(
                         'mt-2 size-4 shrink-0 text-muted-foreground/60',
@@ -450,7 +442,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                   disabled={ids.length === 0}
                   onClick={() => setRequest({ ids, resend: false, selection })}
                 >
-                  <HugeiconsIcon icon={SentIcon} />
+                  <SendIcon />
                   Enviar ({formatNumber(ids.length)})
                 </Button>
               )

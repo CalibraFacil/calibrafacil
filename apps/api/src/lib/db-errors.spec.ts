@@ -4,6 +4,7 @@ import {
   extractPgConstraintName,
   extractPgErrorCode,
   isDatabaseError,
+  isTransientDatabaseError,
   isUniqueViolation,
   isUniqueViolationOf,
 } from "./db-errors";
@@ -115,5 +116,44 @@ describe("db-errors: isDatabaseError", () => {
     );
     expect(isDatabaseError(null)).toBe(false);
     expect(isDatabaseError("PostgresError")).toBe(false);
+  });
+});
+
+describe("db-errors: isTransientDatabaseError", () => {
+  it("recognises a deadlock, a serialization failure, a lock timeout and a lost connection, bare or wrapped", () => {
+    for (const code of [
+      "40P01",
+      "40001",
+      "55P03",
+      "57014",
+      "57P01",
+      "08006",
+      "08003",
+      "CONNECTION_CLOSED",
+      "ECONNRESET",
+    ]) {
+      expect(isTransientDatabaseError({ code }), code).toBe(true);
+      expect(
+        isTransientDatabaseError({
+          name: "DrizzleQueryError",
+          code: undefined,
+          cause: { code },
+        }),
+        `wrapped ${code}`,
+      ).toBe(true);
+    }
+  });
+
+  it("leaves a real failure final: constraints, a refused status move, a plain error", () => {
+    for (const error of [
+      { code: "23505" },
+      { cause: { code: "23503" } },
+      { code: "CF001" },
+      { code: "42501" },
+      new Error("Ordem de serviço não encontrada"),
+      null,
+    ]) {
+      expect(isTransientDatabaseError(error)).toBe(false);
+    }
   });
 });

@@ -1,11 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import {
-  Alert02Icon,
-  File01Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { FileIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { parseAsString, useQueryState } from 'nuqs'
 import {
@@ -18,6 +13,7 @@ import { CommercialAgreementStatusBadge } from '@/features/finance/components/fi
 import { formatFinanceDate } from '@/lib/finance-formatters'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
+import { TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
@@ -60,18 +56,26 @@ function makeContractColumns({
       header: ({ column }) => <SortHeader column={column} title="Contrato" />,
       enableHiding: false,
       cell: ({ row }) => (
-        <div className="flex flex-col">
-          <Link
-            to="/dashboard/finance/contracts/$id"
-            params={{ id: String(row.original.id) }}
-            className="w-fit font-medium hover:underline"
-          >
-            {row.original.title}
-          </Link>
-          <span className="font-mono text-muted-foreground text-xs">
-            {row.original.agreementCode || `Contrato #${row.original.id}`}
-          </span>
-        </div>
+        <TwoLineCell
+          truncate="md"
+          primary={
+            <Link
+              to="/dashboard/finance/contracts/$id"
+              params={{ id: String(row.original.id) }}
+              // The row is the tab stop (Enter opens it); the link stays
+              // for Cmd/Ctrl-click and a new tab.
+              tabIndex={-1}
+              className="font-medium hover:underline"
+            >
+              {row.original.title}
+            </Link>
+          }
+          secondary={
+            <span className="font-mono">
+              {row.original.agreementCode || `Contrato #${row.original.id}`}
+            </span>
+          }
+        />
       ),
     },
     {
@@ -95,44 +99,37 @@ function makeContractColumns({
       id: 'effectiveFrom',
       header: ({ column }) => <SortHeader column={column} title="Vigência" />,
       meta: { label: 'Vigência' },
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {validityLabel(row.original)}
-        </span>
-      ),
+      cell: ({ row }) => validityLabel(row.original),
     },
     {
       accessorKey: 'defaultPaymentTermDays',
       id: 'defaultPaymentTermDays',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Prazo" numeric />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Prazo" />,
       meta: { label: 'Prazo de pagamento', numeric: true },
       cell: ({ row }) => `${row.original.defaultPaymentTermDays} dias`,
     },
     {
       id: 'action',
       header: () => <span className="sr-only">Ações</span>,
+      meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {
         const status = row.original.status
         if (status !== 'DRAFT' && status !== 'ACTIVE') return null
         return (
-          <div className="text-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                onAction({
-                  kind: status === 'DRAFT' ? 'activate' : 'cancel',
-                  contract: row.original,
-                })
-              }
-            >
-              {status === 'DRAFT' ? 'Ativar' : 'Cancelar'}
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              onAction({
+                kind: status === 'DRAFT' ? 'activate' : 'cancel',
+                contract: row.original,
+              })
+            }
+          >
+            {status === 'DRAFT' ? 'Ativar' : 'Cancelar'}
+          </Button>
         )
       },
     },
@@ -205,7 +202,7 @@ export function FinanceContractsPage() {
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/finance/contracts/new" />}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Novo contrato
           </Button>
         }
@@ -213,7 +210,7 @@ export function FinanceContractsPage() {
 
       {contractsQuery.isError ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Não foi possível carregar os contratos.</AlertTitle>
           <AlertDescription>
             {contractsQuery.error.message}
@@ -233,6 +230,7 @@ export function FinanceContractsPage() {
           columns={columns}
           data={contracts}
           isLoading={contractsQuery.isPending}
+          density="rich"
           getRowId={(row) => String(row.id)}
           searchPlaceholder="Buscar por cliente, título ou código…"
           search={query}
@@ -254,12 +252,12 @@ export function FinanceContractsPage() {
               params: { id: String(row.id) },
             })
           }
-          emptyIcon={File01Icon}
+          emptyIcon={FileIcon}
           emptyState="Nenhum contrato ainda"
           emptyDescription="Registre os preços negociados e a vigência de um cliente para que as novas calibrações usem esses valores."
           emptyActions={
             <Button render={<Link to="/dashboard/finance/contracts/new" />}>
-              <HugeiconsIcon icon={PlusSignIcon} />
+              <PlusIcon />
               Novo contrato
             </Button>
           }
@@ -272,7 +270,7 @@ export function FinanceContractsPage() {
                   {...props}
                 />
               )}
-              icon={File01Icon}
+              icon={FileIcon}
               title={contract.title}
               subtitle={contract.customerName}
               badge={

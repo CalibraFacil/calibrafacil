@@ -18,10 +18,7 @@ import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
-import {
-  sendServiceOrdersToFinance,
-  loadJobFinancialContexts,
-} from "../../finance";
+import { loadJobFinancialContexts } from "../../finance";
 import type { IntegrationsEnv } from "../../finance";
 import {
   calibrationJob,
@@ -88,6 +85,7 @@ import {
   lt,
   ne,
   or,
+  sql,
 } from "drizzle-orm";
 import { assignableMemberCondition } from "../../../lib/tenant-refs";
 import {
@@ -397,6 +395,8 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           methodDeviations: calibrationJob.methodDeviations,
           assetSnapshot: calibrationJob.assetSnapshot,
           certificateUrl: calibrationJob.certificateUrl,
+          // Set only once the PDF is signed (null when issued unsigned).
+          certificateSigned: sql<boolean>`${calibrationJob.signatureMetadata} is not null`,
           labelUrl: calibrationJob.labelUrl,
           methodSnapshot: calibrationJob.methodSnapshot,
           createdAt: calibrationJob.createdAt,
@@ -810,15 +810,7 @@ mount(
       actor: { kind: "user", member: memberData },
       values: input,
       metadata: { ipAddress: clientIp(c) },
-      completion: {
-        kind: "generate_certificate_pdf",
-        sendServiceOrdersToFinance: (params) =>
-          sendServiceOrdersToFinance({
-            ...params,
-            scope: memberData,
-            env: c.env,
-          }),
-      },
+      completion: { kind: "generate_certificate_pdf", integrationsEnv: c.env },
     });
     if (result.status !== "approved") throw approvalRefusalError(result);
 

@@ -16,7 +16,10 @@ import { normalizeMethodValidationsInput } from "@calibra-facil/schemas";
 import { requireTargetOf } from "@calibra-facil/schemas/job-transitions";
 import { addLabBusinessDays } from "@calibra-facil/shared";
 import { and, eq } from "drizzle-orm";
-import { ensureJobCommercialSnapshot } from "../finance";
+import {
+  assertServiceOrderTakesCalibrations,
+  ensureJobCommercialSnapshot,
+} from "../finance";
 import { generateCertificateIdentity } from "./certificates/certificate-numbering";
 import { invalid, notFound } from "../../lib/domain-errors";
 import { isAssignableTechnician } from "../../lib/tenant-refs";
@@ -374,7 +377,11 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
   let sourceServiceOrderId: number | null = null;
   if (params.sourceServiceOrderId) {
     const [sourceOrder] = await executor
-      .select({ id: serviceOrder.id })
+      .select({
+        id: serviceOrder.id,
+        billingDocumentId: serviceOrder.billingDocumentId,
+        serviceOrderNumber: serviceOrder.serviceOrderNumber,
+      })
       .from(serviceOrder)
       .where(
         and(
@@ -382,7 +389,21 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
           eq(serviceOrder.organizationId, params.organizationId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      // Serialised with the order's billing on its row lock: opened while the
+      // order is being billed, the calibration either waits and is refused
+      // (the document is written) or commits first and the billing charges it.
+      .for("update");
+    // The order bills its calibrations (spec §3.6): once its document is
+    // written, a calibration opened from it would never be charged.
+    if (sourceOrder) {
+      await assertServiceOrderTakesCalibrations(
+        executor,
+        params.organizationId,
+        sourceOrder,
+        "open",
+      );
+    }
     sourceServiceOrderId = sourceOrder?.id ?? null;
   }
 

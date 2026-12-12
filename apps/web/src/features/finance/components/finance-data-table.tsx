@@ -4,10 +4,10 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   type Row,
-  type RowData,
+  type RowSelectionState,
   type SortingState,
+  type Table as TanstackTable,
   type VisibilityState,
-  flexRender,
   getCoreRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
@@ -15,12 +15,12 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import type { IconSvgElement } from '@hugeicons/react'
-import { Search01Icon } from '@hugeicons/core-free-icons'
+import { SearchIcon, type LucideIcon } from 'lucide-react'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
+import { DataTable, type DataTableRowProps } from '@calibra-facil/ui/data-table'
 import { DataTableColumnHeader } from '@calibra-facil/ui/data-table-column-header'
 import {
   DataTableFacetedFilter,
@@ -28,7 +28,6 @@ import {
 } from '@calibra-facil/ui/data-table-faceted-filter'
 import { DataTableViewOptions } from '@calibra-facil/ui/data-table-view-options'
 import { EmptyState } from '@calibra-facil/ui/empty'
-import { Frame } from '@calibra-facil/ui/frame'
 import {
   ListFilterTabs,
   ListFooter,
@@ -40,26 +39,14 @@ import {
   clampListPage,
 } from '@calibra-facil/ui/list-frame'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@calibra-facil/ui/table'
+import { TableState, type TableDensity } from '@calibra-facil/ui/table'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { cn } from '@calibra-facil/ui/utils'
 import { StackedRows, StackedRowsSkeleton } from '@/shared/stacked-rows'
 
-// Optional per-column display label (column-visibility menu) and numeric flag
-// (right-aligned header and cells).
-declare module '@tanstack/react-table' {
-  interface ColumnMeta<TData extends RowData, TValue> {
-    label?: string
-    numeric?: boolean
-  }
-}
+// Column meta (`label` for the column-visibility menu, `numeric` for
+// right-aligned figures, `truncate`, …) is the shared DataTable's
+// (packages/ui data-table-meta.ts).
 
 export type FacetConfig = {
   columnId: string
@@ -129,23 +116,37 @@ function globalIncludesFilter<TData>(
   )
 }
 
-function createSelectionColumn<TData>(): ColumnDef<TData, unknown> {
+/**
+ * The checkbox column. Selection lives in the list's own table (all loaded
+ * rows), while `DataTable` renders the current page: each cell finds its row
+ * there through `rowOf`.
+ */
+function createSelectionColumn<TData>(
+  table: TanstackTable<TData>,
+  rowOf: (original: TData) => Row<TData> | undefined,
+): ColumnDef<TData, unknown> {
   return {
     id: '__select',
     enableSorting: false,
     enableHiding: false,
-    header: ({ table }) => {
-      const rows = table
-        .getFilteredRowModel()
-        .rows.filter((row) => row.getCanSelect())
+    header: () => {
+      // "Todos" means every listed row: when some cannot be selected (a page
+      // that allows one customer at a time), the box never reads as checked.
+      const listed = table.getFilteredRowModel().rows
+      const rows = listed.filter((row) => row.getCanSelect())
       const selected = rows.filter((row) => row.getIsSelected()).length
+      const everyListedSelected =
+        listed.length > 0 && selected === listed.length
+      const everySelectableSelected =
+        rows.length > 0 && selected === rows.length
       return (
         <Checkbox
           aria-label="Selecionar todos"
-          checked={rows.length > 0 && selected === rows.length}
-          indeterminate={selected > 0 && selected < rows.length}
-          onCheckedChange={(value) => {
-            const next = value === true
+          checked={everyListedSelected}
+          indeterminate={selected > 0 && !everyListedSelected}
+          onCheckedChange={() => {
+            // Select what can be selected; once it all is, the next click clears.
+            const next = !everySelectableSelected
             table.setRowSelection((current) => {
               const draft = { ...current }
               for (const row of rows) {
@@ -158,63 +159,34 @@ function createSelectionColumn<TData>(): ColumnDef<TData, unknown> {
         />
       )
     },
-    cell: ({ row }) => (
-      <Checkbox
-        aria-label="Selecionar linha"
-        checked={row.getIsSelected()}
-        disabled={!row.getCanSelect()}
-        onCheckedChange={(value) => row.toggleSelected(value === true)}
-      />
-    ),
+    cell: ({ row }) => {
+      const source = rowOf(row.original)
+      return (
+        <Checkbox
+          aria-label="Selecionar linha"
+          checked={source?.getIsSelected() ?? false}
+          disabled={!source?.getCanSelect()}
+          onCheckedChange={(value) => source?.toggleSelected(value === true)}
+        />
+      )
+    },
   }
 }
 
-function isInteractiveTarget(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    Boolean(
-      target.closest(
-        'a,button,input,select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]',
-      ),
-    )
-  )
-}
-
 /**
- * Only events from the row's own DOM open it: React bubbles events through
- * portals, so a menu or dialog opened from a cell would otherwise reach the row
- * (same rule as the shared DataTable).
+ * A sortable column header: the shared one, which takes the header's type and
+ * aligns to the end over a `meta.numeric` column. Sorting orders every loaded
+ * row of the list (the rows the counts and the footer speak of), not one
+ * server page.
  */
-function isRowOwnEvent(event: {
-  currentTarget: EventTarget & Element
-  target: EventTarget | null
-}): boolean {
-  return (
-    event.target instanceof Node &&
-    event.currentTarget.contains(event.target) &&
-    !isInteractiveTarget(event.target)
-  )
-}
-
-/** A sortable column header; `numeric` right-aligns it over a numeric column. */
 export function SortHeader<TData, TValue>({
   column,
   title,
-  numeric = false,
 }: {
   column: Column<TData, TValue>
   title: string
-  numeric?: boolean
 }) {
-  return (
-    <div className={cn(numeric && 'flex justify-end')}>
-      <DataTableColumnHeader
-        column={column}
-        title={title}
-        className={cn(numeric && '-me-2.5 ms-0')}
-      />
-    </div>
-  )
+  return <DataTableColumnHeader column={column} title={title} />
 }
 
 export function FinanceDataTable<TData>({
@@ -235,7 +207,7 @@ export function FinanceDataTable<TData>({
   initialColumnFilters = EMPTY_FILTERS,
   facetFilters,
   onFacetFiltersChange,
-  pageSize = 12,
+  pageSize = 25,
   itemNoun = DEFAULT_NOUN,
   emptyState = 'Nenhum resultado.',
   emptyDescription,
@@ -245,6 +217,9 @@ export function FinanceDataTable<TData>({
   mobileLabel = 'Registros',
   toolbarEnd,
   tableLabel,
+  density = 'default',
+  rowSelection: controlledRowSelection,
+  onRowSelectionChange,
 }: {
   columns: ColumnDef<TData, unknown>[]
   data: TData[]
@@ -280,15 +255,27 @@ export function FinanceDataTable<TData>({
   /** Title of the "nothing registered yet" state (the table has no rows at all). */
   emptyState?: string
   emptyDescription?: ReactNode
-  emptyIcon?: IconSvgElement
+  emptyIcon?: LucideIcon
   emptyActions?: ReactNode
   /** The phone layout (below `md`): one `<li>` per row, usually a `StackedRow`. */
   renderMobileRow?: (row: TData) => ReactNode
   mobileLabel?: string
   /** Extra controls at the right end of the toolbar. */
   toolbarEnd?: ReactNode
-  /** Accessible name of the scrolling table region. */
+  /** Accessible name of the table (defaults to the plural noun). */
   tableLabel?: string
+  /**
+   * Row height: `default` (40 px) for one-line finance lines, `rich` (56 px)
+   * for two-line identity rows (`TwoLineCell`: customer over document).
+   */
+  density?: TableDensity
+  /**
+   * The selection as page state: controlled when given together with
+   * `onRowSelectionChange` (a page that constrains which rows may be selected
+   * together), local otherwise.
+   */
+  rowSelection?: RowSelectionState
+  onRowSelectionChange?: (next: RowSelectionState) => void
 }) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting)
   const [localFacetFilters, setLocalFacetFilters] =
@@ -299,7 +286,10 @@ export function FinanceDataTable<TData>({
     else setLocalFacetFilters(next)
   }
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [rowSelection, setRowSelection] = useState({})
+  const [localRowSelection, setLocalRowSelection] = useState<RowSelectionState>(
+    {},
+  )
+  const rowSelection = controlledRowSelection ?? localRowSelection
   const [localSearch, setLocalSearch] = useState('')
   const [localPrimary, setLocalPrimary] = useState(
     primaryFilter?.initialValue ?? ALL,
@@ -322,14 +312,6 @@ export function FinanceDataTable<TData>({
     },
   })
 
-  const allColumns = useMemo<ColumnDef<TData, unknown>[]>(
-    () =>
-      enableRowSelection
-        ? [createSelectionColumn<TData>(), ...columns]
-        : columns,
-    [columns, enableRowSelection],
-  )
-
   // A deep link may name several values (`OPEN,OVERDUE`): one tab that shows
   // the rows of all of them.
   const columnFilters = useMemo<ColumnFiltersState>(
@@ -343,9 +325,12 @@ export function FinanceDataTable<TData>({
     [primaryColumnId, primaryValue, secondaryFilters],
   )
 
+  // The list's own table: search, facets, the status tabs, sorting, column
+  // visibility and selection over every loaded row (the counts, the footer
+  // and the sort all speak of the same rows). `DataTable` renders one page.
   const table = useReactTable({
     data,
-    columns: allColumns,
+    columns,
     state: {
       sorting,
       columnFilters,
@@ -368,7 +353,12 @@ export function FinanceDataTable<TData>({
       setPageState(1)
     },
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: (updater) => {
+      const next =
+        typeof updater === 'function' ? updater(rowSelection) : updater
+      if (onRowSelectionChange) onRowSelectionChange(next)
+      else setLocalRowSelection(next)
+    },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -384,7 +374,6 @@ export function FinanceDataTable<TData>({
   const filteredCount = filteredRows.length
   const page = clampListPage(pageState, pageSize, filteredCount)
   const pageRows = filteredRows.slice((page - 1) * pageSize, page * pageSize)
-  const pageCount = Math.max(1, Math.ceil(filteredCount / pageSize))
   const selectedRows = table
     .getFilteredSelectedRowModel()
     .rows.map((row) => row.original)
@@ -450,46 +439,60 @@ export function FinanceDataTable<TData>({
     setPageState(1)
   }
 
-  const tableClassName =
-    !renderMobileRow && table.getVisibleLeafColumns().length > 4
-      ? 'min-w-[44rem] lg:min-w-0'
-      : undefined
+  const sortingChange = (
+    updater: SortingState | ((old: SortingState) => SortingState),
+  ) => {
+    setSorting(updater)
+    setPageState(1)
+  }
+  // The rows on this page by their data object, for the selection column and
+  // the selected-row tint (DataTable keeps no selection of its own).
+  const rowByOriginal = new Map(pageRows.map((row) => [row.original, row]))
+  const rowOf = (original: TData) => rowByOriginal.get(original)
+  // No column groups: the leaf columns are `columns`, in order.
+  const visibleColumns = table.getAllLeafColumns().flatMap((column, index) => {
+    const def = columns[index]
+    return def && column.getIsVisible() ? [def] : []
+  })
+  const displayColumns = enableRowSelection
+    ? [createSelectionColumn(table, rowOf), ...visibleColumns]
+    : visibleColumns
+  const getRowProps = (original: TData): DataTableRowProps => {
+    const props: DataTableRowProps = {}
+    if (rowOf(original)?.getIsSelected()) {
+      Object.assign(props, { 'data-state': 'selected' })
+    }
+    return props
+  }
+  const dataTable = (
+    <DataTable
+      columns={displayColumns}
+      data={isLoading ? [] : pageRows.map((row) => row.original)}
+      isLoading={isLoading}
+      density={density}
+      sorting={sorting}
+      onSortingChange={sortingChange}
+      onRowClick={onRowClick}
+      getRowProps={getRowProps}
+      itemName={itemNoun[1]}
+      label={tableLabel}
+    />
+  )
 
   if (isLoading) {
     return (
-      <ListFrame aria-busy="true">
+      <ListFrame>
         <ListToolbar>
           <Skeleton className="h-8 w-full sm:w-72" />
         </ListToolbar>
-        <div className="hidden md:block">
-          <Frame data-slot="data-table" className="w-full">
-            <Table variant="card" className={tableClassName}>
-              <TableHeader>
-                <TableRow>
-                  {allColumns.map((_column, index) => (
-                    <TableHead key={index}>
-                      <Skeleton className="h-3.5 w-20" />
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from({ length: 5 }).map((_row, rowIndex) => (
-                  <TableRow key={rowIndex}>
-                    {allColumns.map((_column, index) => (
-                      <TableCell key={index} className="h-12">
-                        <Skeleton className="h-4 w-full max-w-40" />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Frame>
+        <div className={cn(renderMobileRow && 'hidden md:block')}>
+          {dataTable}
         </div>
-        <div className="md:hidden">
-          <StackedRowsSkeleton label={`Carregando ${itemNoun[1]}`} />
-        </div>
+        {renderMobileRow ? (
+          <div className="md:hidden">
+            <StackedRowsSkeleton label={`Carregando ${itemNoun[1]}`} />
+          </div>
+        ) : null}
       </ListFrame>
     )
   }
@@ -497,15 +500,15 @@ export function FinanceDataTable<TData>({
   // Nothing registered at all: a designed empty state instead of an empty table.
   if (data.length === 0) {
     return (
-      <div className="rounded-xl border bg-card">
+      <TableState>
         <EmptyState
           size="sm"
-          icon={emptyIcon ?? Search01Icon}
+          icon={emptyIcon ?? SearchIcon}
           title={emptyState}
           description={emptyDescription}
           actions={emptyActions}
         />
-      </div>
+      </TableState>
     )
   }
 
@@ -586,10 +589,10 @@ export function FinanceDataTable<TData>({
       </ListToolbar>
 
       {filteredCount === 0 ? (
-        <div className="rounded-xl border bg-card">
+        <TableState>
           <EmptyState
             size="sm"
-            icon={Search01Icon}
+            icon={SearchIcon}
             title="Nenhum resultado"
             description="Nada corresponde à busca e aos filtros atuais."
             actions={
@@ -600,79 +603,11 @@ export function FinanceDataTable<TData>({
               ) : null
             }
           />
-        </div>
+        </TableState>
       ) : (
         <>
           <div className={cn(renderMobileRow && 'hidden md:block')}>
-            <Frame data-slot="data-table" className="w-full">
-              <Table
-                variant="card"
-                scrollLabel={tableLabel ?? `Tabela de ${itemNoun[1]}`}
-                className={tableClassName}
-              >
-                <TableHeader>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => (
-                        <TableHead
-                          key={header.id}
-                          className={cn(
-                            header.column.columnDef.meta?.numeric && 'text-end',
-                          )}
-                        >
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext(),
-                              )}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableHeader>
-                <TableBody>
-                  {pageRows.map((row) => (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() ? 'selected' : undefined}
-                      className={
-                        onRowClick
-                          ? 'cursor-pointer outline-none focus-visible:*:[td]:bg-accent'
-                          : undefined
-                      }
-                      tabIndex={onRowClick ? 0 : undefined}
-                      onClick={(event) => {
-                        if (!isRowOwnEvent(event)) return
-                        onRowClick?.(row.original)
-                      }}
-                      onKeyDown={(event) => {
-                        if (!onRowClick || !isRowOwnEvent(event)) return
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault()
-                          onRowClick(row.original)
-                        }
-                      }}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={cn(
-                            cell.column.columnDef.meta?.numeric &&
-                              'text-end tabular-nums',
-                          )}
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Frame>
+            {dataTable}
           </div>
           {renderMobileRow ? (
             <div className="md:hidden">
@@ -685,12 +620,7 @@ export function FinanceDataTable<TData>({
               </StackedRows>
             </div>
           ) : null}
-        </>
-      )}
-
-      {filteredCount > 0 ? (
-        <ListFooter>
-          {pageCount > 1 ? (
+          <ListFooter>
             <ListPagination
               page={page}
               pageSize={pageSize}
@@ -699,15 +629,9 @@ export function FinanceDataTable<TData>({
               itemLabel={noun}
               label={`Paginação de ${itemNoun[1]}`}
             />
-          ) : (
-            <span>
-              {filteredCount !== data.length
-                ? `${formatNumber(filteredCount)} de ${formatNumber(data.length)} ${itemNoun[1]}`
-                : `${formatNumber(filteredCount)} ${noun}`}
-            </span>
-          )}
-        </ListFooter>
-      ) : null}
+          </ListFooter>
+        </>
+      )}
     </ListFrame>
   )
 }

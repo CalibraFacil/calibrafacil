@@ -56,10 +56,8 @@ import {
   seedBillingLab,
   type BillingLab,
 } from "../../../../test/integration/billing-fixtures";
-import {
-  findServiceOrdersForCalibrationJob,
-  triggerAutomaticSendForMilestone,
-} from "../automatic-send";
+import { triggerAutomaticSendForMilestone } from "../automatic-send";
+import { loadServiceOrdersOfJob } from "../job-billing-ownership";
 import { financeRouter } from "./index";
 import { settingsCertificateReleasePolicyRouter } from "./certificate-release";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
@@ -691,7 +689,8 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       ),
     ).toEqual([orderA]);
     expect(queue.body.data[0].readinessStatus).toBe("READY");
-    expect(queue.body.data[0].amountCents).toBe(20_000);
+    // The order's own approved total plus its calibration (spec §3.6).
+    expect(queue.body.data[0].amountCents).toBe(20_000 + SERVICE_PRICE_CENTS);
 
     const denied = await call({
       path: "/billing-readiness/send",
@@ -730,7 +729,7 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(document).toMatchObject({
       organizationId: a.orgId,
       status: "ISSUED",
-      totalCents: SERVICE_PRICE_CENTS,
+      totalCents: 20_000 + SERVICE_PRICE_CENTS,
       exportStatus: "EXPORTED",
     });
     expect(document?.documentNumber).toMatch(/^FIN-\d{4}-0001$/);
@@ -743,7 +742,7 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       .where(eq(receivableInstallment.documentId, result.billingDocumentId));
     expect(installment).toEqual({
       status: "OPEN",
-      amountCents: SERVICE_PRICE_CENTS,
+      amountCents: 20_000 + SERVICE_PRICE_CENTS,
     });
     const [linkedOrder] = await db
       .select({ billingDocumentId: serviceOrder.billingDocumentId })
@@ -1239,13 +1238,15 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     });
 
     expect(
-      await orgDb(a.orgId).transaction((o) =>
-        findServiceOrdersForCalibrationJob(jobA, a.orgId, o),
-      ),
+      (
+        await orgDb(a.orgId).transaction((o) =>
+          loadServiceOrdersOfJob(o, a.orgId, jobA),
+        )
+      ).map((order) => order.serviceOrderId),
     ).toEqual([orderA]);
     expect(
       await orgDb(a.orgId).transaction((o) =>
-        findServiceOrdersForCalibrationJob(jobB, a.orgId, o),
+        loadServiceOrdersOfJob(o, a.orgId, jobB),
       ),
     ).toEqual([]);
 

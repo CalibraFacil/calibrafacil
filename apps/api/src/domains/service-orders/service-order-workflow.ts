@@ -15,7 +15,6 @@ import {
   serviceOrderEventLog,
   serviceOrderExecutionItem,
   serviceOrderPublicAccessToken,
-  serviceOrderQuote,
   serviceOrderQuoteItem,
   serviceOrderSettings,
 } from "@calibra-facil/db/schema";
@@ -27,7 +26,6 @@ import type {
   ServiceOrderItemType,
 } from "@calibra-facil/shared";
 import {
-  DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
   formatSpecificationsForDisplay,
   calculateFinancialDueDate,
 } from "@calibra-facil/shared";
@@ -36,7 +34,11 @@ import {
   DEFAULT_SERVICE_ORDER_NUMBERING_SETTINGS,
   generateServiceOrderNumber,
 } from "./service-order-numbering";
-import { generateBillingDocumentNumber } from "../finance";
+import {
+  generateBillingDocumentNumber,
+  planServiceOrderBilling,
+  settleAutomaticSendsOnManualBilling,
+} from "../finance";
 import type { OrgContext } from "../../lib/org-context";
 
 /**
@@ -770,41 +772,59 @@ export async function createBillingDocumentFromServiceOrder(
         eq(serviceOrder.organizationId, ctx.org),
       ),
     )
-    .limit(1);
+    .limit(1)
+    // The order's row lock serialises its billings (a concurrent readiness
+    // "Enviar") and the calibrations joining it: the second reads the
+    // pointer the first wrote and reuses that document.
+    .for("update");
 
   if (!order) throw new Error("OS nao encontrada");
-  if (order.billingDocumentId) return order.billingDocumentId;
+  // The order's live document is reused; a voided one is billed afresh (the
+  // readiness "Enviar" does the same), so voiding the order's document to
+  // include a late calibration works without a financial integration too.
+  if (order.billingDocumentId !== null) {
+    const [live] = await tx
+      .select({ id: billingDocument.id })
+      .from(billingDocument)
+      .where(
+        and(
+          eq(billingDocument.id, order.billingDocumentId),
+          eq(billingDocument.organizationId, ctx.org),
+          ne(billingDocument.status, "VOID"),
+        ),
+      )
+      .limit(1);
+    if (live) {
+      await settleAutomaticSendsOnManualBilling(tx, {
+        organizationId: ctx.org,
+        serviceOrderId: order.id,
+        actorUserId: ctx.actor.userId,
+        billingDocumentId: live.id,
+      });
+      return live.id;
+    }
+  }
 
-  const [approvedQuote] = await tx
-    .select()
-    .from(serviceOrderQuote)
-    .where(
-      and(
-        eq(serviceOrderQuote.serviceOrderId, order.id),
-        eq(serviceOrderQuote.organizationId, order.organizationId),
-        eq(serviceOrderQuote.status, "approved"),
-      ),
-    )
-    .limit(1);
+  // The order's one document: its own work (the approved quote's items, or
+  // the evaluation fee) plus its calibrations at their service price (spec
+  // §3.6). Refuses while a calibration is billed elsewhere, pending approval
+  // or unpriced; the refusal rolls the close back.
+  const plan = await planServiceOrderBilling(tx, {
+    organizationId: ctx.org,
+    order: {
+      id: order.id,
+      serviceOrderNumber: order.serviceOrderNumber,
+      totalApprovedCents: order.totalApprovedCents,
+      evaluationFeeApplied: order.evaluationFeeApplied,
+      evaluationFeeCents: order.evaluationFeeCents,
+    },
+    actorUserId: ctx.actor.userId,
+  });
 
-  const quoteItems = approvedQuote
-    ? await tx
-        .select()
-        .from(serviceOrderQuoteItem)
-        .where(
-          and(
-            eq(serviceOrderQuoteItem.quoteId, approvedQuote.id),
-            eq(serviceOrderQuoteItem.organizationId, order.organizationId),
-          ),
-        )
-    : [];
-
-  const subtotalCents =
-    approvedQuote?.totalCents ??
-    (order.evaluationFeeApplied ? order.evaluationFeeCents : 0);
+  const subtotalCents = plan.subtotalCents;
   const dueDate =
     params.dueDate ??
-    calculateFinancialDueDate(new Date(), DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS);
+    calculateFinancialDueDate(new Date(), plan.paymentTermDays);
 
   const [document] = await tx
     .insert(billingDocument)
@@ -812,8 +832,9 @@ export async function createBillingDocumentFromServiceOrder(
       organizationId: order.organizationId,
       customerId: order.customerId,
       unitId: order.unitId,
+      agreementId: plan.agreementId,
       dueDate,
-      currency: "BRL",
+      currency: plan.currency,
       subtotalCents,
       discountCents: 0,
       totalCents: subtotalCents,
@@ -835,18 +856,14 @@ export async function createBillingDocumentFromServiceOrder(
     .set({ documentNumber })
     .where(eq(billingDocument.id, document.id));
 
+  // An order with nothing to charge keeps the one evaluation-fee line it
+  // always had, so its document is never empty.
   const billingItems =
-    quoteItems.length > 0
-      ? quoteItems.map((item, index) => ({
+    plan.lines.length > 0
+      ? plan.lines.map((line) => ({
+          ...line,
           organizationId: order.organizationId,
           documentId: document.id,
-          serviceOrderId: order.id,
-          materialId: item.materialId ?? null,
-          description: item.description,
-          quantity: Math.max(Math.round(item.quantity), 1),
-          unitPriceCents: item.unitPriceCents,
-          totalCents: item.totalPriceCents,
-          sortOrder: index,
         }))
       : [
           {
@@ -868,7 +885,7 @@ export async function createBillingDocumentFromServiceOrder(
     installmentNumber: 1,
     dueDate,
     amountCents: subtotalCents,
-    currency: "BRL",
+    currency: plan.currency,
   });
   await tx.insert(financialAuditLog).values({
     organizationId: order.organizationId,
@@ -878,13 +895,37 @@ export async function createBillingDocumentFromServiceOrder(
     changes: {
       serviceOrderId: order.id,
       serviceOrderNumber: order.serviceOrderNumber,
+      jobIds: plan.calibrationJobIds,
     },
     performedBy: ctx.actor.userId,
   });
-  await tx
+  // Compare-and-set on the pointer read under the lock (null, or a voided
+  // document): never overwrite another live document's pointer.
+  const pointed = await tx
     .update(serviceOrder)
     .set({ billingDocumentId: document.id })
-    .where(eq(serviceOrder.id, order.id));
+    .where(
+      and(
+        eq(serviceOrder.id, order.id),
+        eq(serviceOrder.organizationId, ctx.org),
+        order.billingDocumentId === null
+          ? isNull(serviceOrder.billingDocumentId)
+          : eq(serviceOrder.billingDocumentId, order.billingDocumentId),
+      ),
+    )
+    .returning({ id: serviceOrder.id });
+  if (pointed.length === 0) {
+    throw new Error(
+      "A OS foi faturada por outra operação ao mesmo tempo. Atualize a página.",
+    );
+  }
+  // Billed by a person (the close): its open automatic sends end here.
+  await settleAutomaticSendsOnManualBilling(tx, {
+    organizationId: ctx.org,
+    serviceOrderId: order.id,
+    actorUserId: ctx.actor.userId,
+    billingDocumentId: document.id,
+  });
 
   return document.id;
 }

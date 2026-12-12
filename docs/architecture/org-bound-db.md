@@ -287,7 +287,10 @@ added or removed without a migration.
     and a rolled-back approval stages nothing. The nightly `approval-effects-reconcile` cron
     (`domains/jobs/approval-effects-reconciler.ts`: candidates on the system path, each repair in the job's own
     laboratory) repairs what an approval from before that change can still be missing. The financial
-    automatic-send (ERP env, the member's unit scope) stays a post-commit step.
+    automatic-send ("Certificado aprovado") is no longer the approval's: it fires once the certificate is
+    issued, from the worker's ISSUED event (`domains/finance/certificate-issued-send.ts`: run after an
+    in-process render, and by the `automatic-send` cron, whose candidate listing is on the system path and
+    each evaluation in the laboratory's own transactions).
   - **Lib functions take an optional reader.** `loadScopedJob`, the technician and competence gates, the
     standards judgement, the execution snapshots and `reconcileMethodSnapshotEngine` take an optional org-bound
     handle and, absent, read in a short transaction of their own (`withOrgReader`, `lib/org-transaction.ts`).

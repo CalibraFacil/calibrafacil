@@ -3,14 +3,13 @@ import type { MarginEnvelope } from '@calibra-facil/contracts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { formatNumber, formatPercentPoints } from '@calibra-facil/shared/format'
-import { ChartBarLineIcon } from '@hugeicons/core-free-icons'
+import { ChartNoAxesCombinedIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import {
   AnalyticsError,
-  AnalyticsPageShell,
   AnalyticsSkeleton,
 } from '@/features/finance/components/analytics-shell'
 import {
@@ -20,6 +19,9 @@ import {
 import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { financeKeys } from '@/features/finance/keys'
+import { TruncatedText } from '@calibra-facil/ui/table-cells'
+import { cn } from '@calibra-facil/ui/utils'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 
 interface MarginRow {
   entityId: number
@@ -51,26 +53,29 @@ function makeMarginColumns(
         <SortHeader column={column} title={entityTitle} />
       ),
       enableHiding: false,
+      meta: columnFit({ flex: 'full' }),
       cell: ({ row }) => (
-        <span className="font-medium">{row.original.entityName}</span>
+        <TruncatedText className={cn(FLEX_FILL, 'font-medium')}>
+          {row.original.entityName}
+        </TruncatedText>
       ),
     },
     {
       accessorKey: 'revenueCents',
       id: 'revenueCents',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Receita" numeric />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Receita" />,
       meta: { label: 'Receita', numeric: true },
       cell: ({ row }) => <Money cents={row.original.revenueCents} />,
     },
     {
       accessorKey: 'outsourcedCostCents',
       id: 'outsourcedCostCents',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Terceiros" numeric />
-      ),
-      meta: { label: 'Terceiros', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title="Terceiros" />,
+      meta: {
+        label: 'Terceiros',
+        numeric: true,
+        ...columnFit({ showFrom: 'xl' }),
+      },
       cell: ({ row }) => (
         <Money cents={row.original.outsourcedCostCents} muted />
       ),
@@ -78,18 +83,14 @@ function makeMarginColumns(
     {
       accessorKey: 'partsCostCents',
       id: 'partsCostCents',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Peças" numeric />
-      ),
-      meta: { label: 'Peças', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title="Peças" />,
+      meta: { label: 'Peças', numeric: true, ...columnFit({ showFrom: 'xl' }) },
       cell: ({ row }) => <Money cents={row.original.partsCostCents} muted />,
     },
     {
       accessorKey: 'marginCents',
       id: 'marginCents',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Margem" numeric />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Margem" />,
       meta: { label: 'Margem', numeric: true },
       cell: ({ row }) => (
         <Money
@@ -102,7 +103,7 @@ function makeMarginColumns(
     {
       accessorKey: 'marginPercent',
       id: 'marginPercent',
-      header: ({ column }) => <SortHeader column={column} title="%" numeric />,
+      header: ({ column }) => <SortHeader column={column} title="%" />,
       meta: { label: '% da margem', numeric: true },
       cell: ({ row }) => (
         <span className="text-muted-foreground">
@@ -113,7 +114,7 @@ function makeMarginColumns(
     {
       accessorKey: 'serviceOrderCount',
       id: 'serviceOrderCount',
-      header: ({ column }) => <SortHeader column={column} title="OS" numeric />,
+      header: ({ column }) => <SortHeader column={column} title="OS" />,
       meta: { label: 'OS', numeric: true },
       cell: ({ row }) => formatNumber(row.original.serviceOrderCount),
     },
@@ -220,21 +221,10 @@ export function MarginDashboardsContent() {
             ? ['cliente', 'clientes']
             : ['serviço', 'serviços']
         }
-        emptyIcon={ChartBarLineIcon}
+        emptyIcon={ChartNoAxesCombinedIcon}
         emptyState="Sem dados de margem ainda."
         emptyDescription="A margem aparece quando houver receita faturada e custos lançados nas ordens."
       />
     </div>
-  )
-}
-
-export function MarginDashboardsPage() {
-  return (
-    <AnalyticsPageShell
-      title="Painel de margens"
-      description="Receita contra custos de terceiros e peças, por cliente e por serviço."
-    >
-      <MarginDashboardsContent />
-    </AnalyticsPageShell>
   )
 }

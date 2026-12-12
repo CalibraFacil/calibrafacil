@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  Alert02Icon,
-  Calendar03Icon,
+  CalendarDaysIcon,
   CloudIcon,
-  Invoice02Icon,
+  ReceiptTextIcon,
+  TriangleAlertIcon,
   UserIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+} from 'lucide-react'
 import {
   RECEIVABLE_INSTALLMENT_STATUS,
   type FinancialPaymentMethod,
@@ -53,7 +52,6 @@ import {
 } from '@calibra-facil/ui/table'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { cn } from '@calibra-facil/ui/utils'
 import { useFinanceDocumentDetailData } from '@/features/finance/queries'
 import {
   useExportErpDocumentMutation,
@@ -66,6 +64,7 @@ import type { BillingDocumentDetails } from '@/features/finance/types'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 
 const PAYMENT_METHOD_LABELS: Record<FinancialPaymentMethod, string> = {
   BANK_TRANSFER: 'Transferência bancária',
@@ -123,7 +122,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         <div className="rounded-xl border bg-card">
           <EmptyState
             titleAs="h2"
-            icon={Invoice02Icon}
+            icon={ReceiptTextIcon}
             title={
               documentQuery.isError
                 ? 'Não foi possível carregar o documento'
@@ -178,7 +177,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
     { icon: UserIcon, label: document.customerName },
     { label: document.unitName },
     {
-      icon: Calendar03Icon,
+      icon: CalendarDaysIcon,
       label: `Vence ${formatFinanceDate(document.dueDate)}`,
       tone: document.status === 'OVERDUE' ? 'critical' : undefined,
     },
@@ -196,7 +195,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
     <Button onClick={() => setDialog('issue')}>Emitir documento</Button>
   ) : canExport && !exported ? (
     <Button onClick={() => setDialog('export')}>
-      <HugeiconsIcon icon={CloudIcon} />
+      <CloudIcon />
       Enviar ao ERP
     </Button>
   ) : undefined
@@ -311,7 +310,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
 
       {isVoid ? (
         <Alert variant="warning">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Documento anulado</AlertTitle>
           <AlertDescription>
             {document.voidReason ?? 'Sem motivo registrado.'}
@@ -388,9 +387,9 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 <TableRow>
                   <TableHead>Descrição</TableHead>
                   <TableHead>OS</TableHead>
-                  <TableHead className="text-end">Qtd.</TableHead>
-                  <TableHead className="text-end">Unitário</TableHead>
-                  <TableHead className="text-end">Total</TableHead>
+                  <TableHead numeric>Qtd.</TableHead>
+                  <TableHead numeric>Unitário</TableHead>
+                  <TableHead numeric>Total</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -406,22 +405,20 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 ) : (
                   document.items.map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell className="whitespace-normal">
-                        {item.description}
-                      </TableCell>
-                      <TableCell className="font-mono text-[0.8125rem] whitespace-nowrap">
+                      <TableCell wrap>{item.description}</TableCell>
+                      <TableCell className="font-mono">
                         {item.jobDisplayId ?? 'Manual'}
                       </TableCell>
-                      <TableCell className={NUMERIC_CELL}>
+                      <TableCell numeric className={NUMERIC_CELL}>
                         {formatNumber(item.quantity)}
                       </TableCell>
-                      <TableCell className="text-end">
+                      <TableCell numeric>
                         <Money
                           cents={item.unitPriceCents}
                           currency={document.currency}
                         />
                       </TableCell>
-                      <TableCell className="text-end">
+                      <TableCell numeric>
                         <Money
                           cents={item.totalCents}
                           currency={document.currency}
@@ -456,7 +453,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                     <TableHead>Status</TableHead>
                     <TableHead>Vencimento</TableHead>
                     <TableHead>Recebimento</TableHead>
-                    <TableHead className="text-end">Valor</TableHead>
+                    <TableHead numeric>Valor</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -476,7 +473,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                       )
                       return (
                         <TableRow key={installment.id}>
-                          <TableCell className={cn(NUMERIC_CELL, 'text-start')}>
+                          <TableCell className={NUMERIC_CELL}>
                             {installment.installmentNumber}
                           </TableCell>
                           <TableCell>
@@ -488,19 +485,21 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                                 : installment.status}
                             </StatusBadge>
                           </TableCell>
-                          <TableCell className="tabular-nums whitespace-nowrap">
+                          <TableCell>
                             {formatFinanceDate(installment.dueDate)}
                           </TableCell>
                           <TableCell className="text-muted-foreground">
-                            {installment.paidAt
-                              ? `${formatFinanceDate(installment.paidAt)}${
-                                  installment.paymentMethod
-                                    ? ` · ${PAYMENT_METHOD_LABELS[installment.paymentMethod]}`
-                                    : ''
-                                }`
-                              : '—'}
+                            {installment.paidAt ? (
+                              `${formatFinanceDate(installment.paidAt)}${
+                                installment.paymentMethod
+                                  ? ` · ${PAYMENT_METHOD_LABELS[installment.paymentMethod]}`
+                                  : ''
+                              }`
+                            ) : (
+                              <EmptyValue />
+                            )}
                           </TableCell>
-                          <TableCell className="text-end">
+                          <TableCell numeric>
                             <Money
                               cents={installment.amountCents}
                               currency={installment.currency}
@@ -542,12 +541,12 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                   ) : null}
                 </span>
               </DetailsItem>
-              <DetailsItem label="Emissão" icon={Calendar03Icon}>
+              <DetailsItem label="Emissão" icon={CalendarDaysIcon}>
                 {document.issueDate
                   ? formatFinanceDate(document.issueDate)
                   : null}
               </DetailsItem>
-              <DetailsItem label="Vencimento" icon={Calendar03Icon}>
+              <DetailsItem label="Vencimento" icon={CalendarDaysIcon}>
                 {formatFinanceDate(document.dueDate)}
               </DetailsItem>
               <DetailsItem label="Subtotal" className="tabular-nums">

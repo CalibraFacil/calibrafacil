@@ -1,7 +1,6 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import {
   billingDocument,
-  calibrationJob,
   customer,
   integrationObjectLink,
   integrationSyncCursor,
@@ -10,7 +9,6 @@ import {
   paymentReceipt,
   receivableInstallment,
   serviceOrder,
-  serviceOrderCertificateLink,
 } from "@calibra-facil/db/schema";
 import {
   buildFinancialFreshness,
@@ -49,6 +47,12 @@ import {
   evaluateOrderBlockers,
   resolveServiceOrderBillingDocumentLinks,
 } from "./finance";
+import {
+  loadCalibrationsBilledElsewhere,
+  loadServiceOrderCalibrations,
+  serviceOrderBillingFacts,
+} from "./job-billing-ownership";
+import { loadServiceOrderBillingPreviews } from "./order-billing-preview";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 type UnitScope = Parameters<typeof buildUnitScopeCondition>[1];
@@ -463,7 +467,8 @@ export async function buildServiceOrderFinancialStatus(params: {
       address: customer.address,
       unitId: serviceOrder.unitId,
       amountApprovedCents: serviceOrder.totalApprovedCents,
-      amountQuotedCents: serviceOrder.totalQuotedCents,
+      evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
+      evaluationFeeCents: serviceOrder.evaluationFeeCents,
       billingDocumentId: serviceOrder.billingDocumentId,
     })
     .from(serviceOrder)
@@ -479,24 +484,20 @@ export async function buildServiceOrderFinancialStatus(params: {
 
   if (!order) return null;
 
-  const certificateLinks = await executor
-    .select({
-      jobId: calibrationJob.id,
-      jobStatus: calibrationJob.status,
-    })
-    .from(serviceOrderCertificateLink)
-    .innerJoin(
-      calibrationJob,
-      eq(serviceOrderCertificateLink.certificateJobId, calibrationJob.id),
-    )
-    .where(eq(serviceOrderCertificateLink.serviceOrderId, order.id));
+  // The order's calibrations, opened from it or linked to it (spec §3.6).
+  const calibrationsByOrder = await loadServiceOrderCalibrations(
+    executor,
+    params.organizationId,
+    [order.id],
+  );
+  const calibrations = calibrationsByOrder.get(order.id) ?? [];
+  const facts = serviceOrderBillingFacts(order, calibrations);
 
   const resolvedLinks = await resolveServiceOrderBillingDocumentLinks(
     [
       {
         serviceOrderId: order.id,
         directBillingDocumentId: order.billingDocumentId,
-        certificateJobIds: certificateLinks.map((link) => link.jobId),
       },
     ],
     params.organizationId,
@@ -506,10 +507,40 @@ export async function buildServiceOrderFinancialStatus(params: {
   // voided service-order document can return to the ready/blocker path here.
   const resolved = resolvedLinks.get(order.id) ?? null;
 
-  const amountCents =
-    order.amountApprovedCents > 0
-      ? order.amountApprovedCents
-      : order.amountQuotedCents;
+  // A calibration billed alone (or by another order) blocks the order until
+  // that document is voided; it is not the order's document.
+  const billedElsewhere = resolved
+    ? []
+    : ((
+        await loadCalibrationsBilledElsewhere(
+          executor,
+          params.organizationId,
+          calibrationsByOrder,
+        )
+      ).get(order.id) ?? []);
+
+  // What the order's document will charge, before it is billed (the send
+  // writes it with no draft), and the quote-repeats-calibration check.
+  const preview = resolved
+    ? null
+    : (
+        await loadServiceOrderBillingPreviews(
+          executor,
+          params.organizationId,
+          [
+            {
+              id: order.id,
+              serviceOrderNumber: order.number,
+              totalApprovedCents: order.amountApprovedCents,
+              evaluationFeeApplied: order.evaluationFeeApplied,
+              evaluationFeeCents: order.evaluationFeeCents,
+            },
+          ],
+          calibrationsByOrder,
+        )
+      ).get(order.id);
+
+  const amountCents = facts.amountCents;
   const blockers: BillingBlocker[] = resolved
     ? []
     : evaluateOrderBlockers({
@@ -518,8 +549,11 @@ export async function buildServiceOrderFinancialStatus(params: {
           email: order.email,
           address: order.address,
         },
-        certificateJobStatuses: certificateLinks.map((link) => link.jobStatus),
+        certificateJobStatuses: facts.certificateJobStatuses,
         amountCents,
+        unpricedCalibrationCount: facts.unpricedCalibrationCount,
+        calibrationsBilledElsewhere: billedElsewhere,
+        currencyConflict: facts.currencyConflict,
       });
   const readinessStatus: BillingReadinessStatus | null = resolved
     ? resolved.exportStatus === "EXPORTED"
@@ -634,8 +668,10 @@ export async function buildServiceOrderFinancialStatus(params: {
           : getFinancialContinuityStatusDescription(status),
     readinessStatus,
     blockers,
+    lines: preview?.lines ?? [],
+    warnings: preview?.warnings ?? [],
     amountCents,
-    currency: document?.currency ?? "BRL",
+    currency: document?.currency ?? facts.currency,
     billingDocument: document
       ? {
           id: document.id,

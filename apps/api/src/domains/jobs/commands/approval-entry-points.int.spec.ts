@@ -616,10 +616,7 @@ describe("approval policy — one policy across every entry point", () => {
       },
       values: {},
       metadata: {},
-      completion: {
-        kind: "generate_certificate_pdf",
-        sendServiceOrdersToFinance: async () => [],
-      },
+      completion: { kind: "generate_certificate_pdf", integrationsEnv: {} },
     });
 
     expect(result).toEqual({ status: "concurrent_approval" });
@@ -1527,31 +1524,14 @@ describe("approval completion (real Postgres)", () => {
     };
   }
 
-  function approveWith(
-    jobId: number,
-    sendServiceOrdersToFinance: (params: {
-      organizationId: string;
-      serviceOrderIds: number[];
-      actorUserId: string;
-    }) => Promise<
-      Array<{
-        serviceOrderId: number;
-        ok: boolean;
-        billingDocumentId: number | null;
-        error: string | null;
-      }>
-    > = async () => [],
-  ) {
+  function approveWith(jobId: number) {
     return checkerActor().then((actor) =>
       approveJob({
         jobId,
         actor,
         values: {},
         metadata: {},
-        completion: {
-          kind: "generate_certificate_pdf",
-          sendServiceOrdersToFinance,
-        },
+        completion: { kind: "generate_certificate_pdf", integrationsEnv: {} },
       }),
     );
   }
@@ -1627,157 +1607,72 @@ describe("approval completion (real Postgres)", () => {
   });
 
   describe("the automatic send to the finance module", () => {
-    async function linkOrders(jobId: number, numbers: string[]) {
+    async function linkOrder(jobId: number) {
       await db.insert(automaticSendRule).values({
         organizationId: ORG,
         milestone: "certificate_approved",
       });
-      const ids: number[] = [];
-      for (const number of numbers) {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential inserts, in order.
-        const [order] = await withStatusRepair((tx) =>
-          tx
-            .insert(serviceOrder)
-            .values({
-              organizationId: ORG,
-              unitId: fixture.unitId,
-              customerId: fixture.customerId,
-              assetId: fixture.assetId,
-              openedByUserId: MAKER,
-              serviceOrderNumber: number,
-              status: "awaiting_calibration",
-              claimedDefect: "Fora de calibração",
-              intakeCondition: "Recebido",
-              intakeType: "counter",
-              deliveryMethod: "pickup_at_lab",
-              priority: "normal",
-              totalQuotedCents: 0,
-              totalApprovedCents: 0,
-              evaluationFeeCents: 0,
-              evaluationFeeApplied: false,
-              isExternalService: false,
-            })
-            .returning({ id: serviceOrder.id }),
-        );
-        if (!order) throw new Error("service order insert failed");
-        // oxlint-disable-next-line eslint/no-await-in-loop -- a few sequential inserts, in order.
-        await db.insert(serviceOrderCertificateLink).values({
-          organizationId: ORG,
-          serviceOrderId: order.id,
-          certificateJobId: jobId,
-          linkedByUserId: MAKER,
-        });
-        ids.push(order.id);
-      }
-      return ids;
-    }
-
-    async function auditRows() {
-      return (
-        await db
-          .select({
-            serviceOrderId: automaticSendAuditLog.serviceOrderId,
-            outcome: automaticSendAuditLog.outcome,
+      const [order] = await withStatusRepair((tx) =>
+        tx
+          .insert(serviceOrder)
+          .values({
+            organizationId: ORG,
+            unitId: fixture.unitId,
+            customerId: fixture.customerId,
+            assetId: fixture.assetId,
+            openedByUserId: MAKER,
+            serviceOrderNumber: "OS-1",
+            status: "awaiting_calibration",
+            claimedDefect: "Fora de calibração",
+            intakeCondition: "Recebido",
+            intakeType: "counter",
+            deliveryMethod: "pickup_at_lab",
+            priority: "normal",
+            totalQuotedCents: 0,
+            totalApprovedCents: 0,
+            evaluationFeeCents: 0,
+            evaluationFeeApplied: false,
+            isExternalService: false,
           })
-          .from(automaticSendAuditLog)
-          .orderBy(automaticSendAuditLog.id)
-      ).map((row) => `${row.serviceOrderId}:${row.outcome}`);
+          .returning({ id: serviceOrder.id }),
+      );
+      if (!order) throw new Error("service order insert failed");
+      await db.insert(serviceOrderCertificateLink).values({
+        organizationId: ORG,
+        serviceOrderId: order.id,
+        certificateJobId: jobId,
+        linkedByUserId: MAKER,
+      });
+      return order.id;
     }
 
-    it("REQ-APPROVAL-ERP-1: finishes the send of every linked service order before the approval returns", async () => {
+    it("REQ-APPROVAL-ERP-1: the approval sends nothing (the calibration is GENERATING_PDF, its certificate not issued); the in-process render carries the post-render hook, which does nothing until the certificate is issued", async () => {
       const jobId = await seedReviewJob(fixture);
-      const [first, second] = await linkOrders(jobId, ["OS-1", "OS-2"]);
-      const sent: number[] = [];
+      await linkOrder(jobId);
 
-      const result = await approveWith(jobId, async (params) => {
-        await new Promise((resolve) => setTimeout(resolve, 5));
-        sent.push(...params.serviceOrderIds);
-        return params.serviceOrderIds.map((serviceOrderId) => ({
-          serviceOrderId,
-          ok: true,
-          billingDocumentId: 900 + serviceOrderId,
-          error: null,
-        }));
-      });
+      const result = await approveWith(jobId);
 
       expect(result.status).toBe("approved");
-      // Already done when the approval answers: the sends and their audit rows.
-      expect(sent).toEqual([first, second]);
-      expect(await auditRows()).toEqual([`${first}:sent`, `${second}:sent`]);
-    });
+      expect((await readJob(jobId)).status).toBe("GENERATING_PDF");
+      expect(await db.select().from(automaticSendAuditLog)).toEqual([]);
 
-    it("REQ-APPROVAL-ERP-2: a failed send is audited as failed and the approval stands; the next order is still sent", async () => {
-      const jobId = await seedReviewJob(fixture);
-      const [first, second] = await linkOrders(jobId, ["OS-1", "OS-2"]);
-
-      const result = await approveWith(jobId, async (params) =>
-        params.serviceOrderIds.map((serviceOrderId) =>
-          serviceOrderId === first
-            ? {
-                serviceOrderId,
-                ok: false,
-                billingDocumentId: null,
-                error: "ERP indisponível",
-              }
-            : {
-                serviceOrderId,
-                ok: true,
-                billingDocumentId: 7,
-                error: null,
-              },
-        ),
+      // The certificate dispatch (in-process) carries the hook; run as the
+      // render would after it settled, it finds no ISSUED event and writes
+      // nothing (spec §3.6: the send fires on the issuance).
+      const [message, options] =
+        mocks.enqueue.mock.calls.find(
+          ([sent]) => Reflect.get(sent ?? {}, "jobId") === jobId,
+        ) ?? [];
+      expect(message).toEqual({ jobId, userId: CHECKER });
+      const afterLocalRun: unknown = Reflect.get(
+        options ?? {},
+        "afterLocalRun",
       );
-
-      expect(result.status).toBe("approved");
-      expect(await auditRows()).toEqual([`${first}:failed`, `${second}:sent`]);
-      expect((await readJob(jobId)).status).toBe("GENERATING_PDF");
-    });
-
-    it("REQ-APPROVAL-ERP-3: when one order's audit row cannot be written the approval stands, the failure is reported, and the next order is still sent", async () => {
-      const jobId = await seedReviewJob(fixture);
-      const [first, second] = await linkOrders(jobId, ["OS-1", "OS-2"]);
-      const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
-      // The audit row of the first order is refused by the database.
-      await db.execute(sql`
-        CREATE OR REPLACE FUNCTION approval_test_fail_send_audit() RETURNS trigger AS $$
-        BEGIN
-          IF NEW.service_order_id = ${sql.raw(String(first))} THEN
-            RAISE EXCEPTION 'approval_test: automatic_send_audit_log insert forced to fail';
-          END IF;
-          RETURN NEW;
-        END;
-        $$ LANGUAGE plpgsql`);
-      await db.execute(sql`
-        CREATE TRIGGER approval_test_fail_send_audit
-        BEFORE INSERT ON automatic_send_audit_log
-        FOR EACH ROW EXECUTE FUNCTION approval_test_fail_send_audit()`);
-      let result;
-      try {
-        result = await approveWith(jobId, async (params) =>
-          params.serviceOrderIds.map((serviceOrderId) => ({
-            serviceOrderId,
-            ok: true,
-            billingDocumentId: 7,
-            error: null,
-          })),
-        );
-      } finally {
-        await db.execute(
-          sql`DROP TRIGGER IF EXISTS approval_test_fail_send_audit ON automatic_send_audit_log`,
-        );
-        await db.execute(
-          sql`DROP FUNCTION IF EXISTS approval_test_fail_send_audit()`,
-        );
+      if (typeof afterLocalRun !== "function") {
+        throw new Error("the certificate dispatch carries no afterLocalRun");
       }
-
-      expect(result.status).toBe("approved");
-      expect((await readJob(jobId)).status).toBe("GENERATING_PDF");
-      expect(await auditRows()).toEqual([`${second}:sent`]);
-      const logged = stderr.mock.calls
-        .map((call) => String(call[0]))
-        .join("\n");
-      expect(logged).toContain('"step":"automatic-send"');
-      expect(logged).toContain(`"serviceOrderId":"${first}"`);
+      await afterLocalRun();
+      expect(await db.select().from(automaticSendAuditLog)).toEqual([]);
     });
   });
 });

@@ -264,6 +264,11 @@ export const issuedCertificateStatusEvent = pgTable(
     ),
     index("issued_certificate_status_event_job_idx").on(table.jobId),
     index("issued_certificate_status_event_org_idx").on(table.organizationId),
+    // The `automatic-send` cron's window read (ISSUED, recent first).
+    index("issued_certificate_status_event_event_occurred_idx").on(
+      table.event,
+      table.occurredAt,
+    ),
     foreignKey({
       columns: [table.jobId, table.organizationId],
       foreignColumns: [calibrationJob.id, calibrationJob.organizationId],

@@ -8,6 +8,7 @@ import {
   BILLING_DOCUMENT_STATUSES,
   BILLING_INTEGRATION_STATES,
   BILLING_READINESS_STATUSES,
+  BILLING_REVIEW_WARNING_CODES,
   CERTIFICATE_RELEASE_POLICY_MODES,
   CERTIFICATE_RELEASE_STATUSES,
   COMMERCIAL_AGREEMENT_STATUSES,
@@ -480,6 +481,21 @@ const billingBlockerSchema = z.object({
   scope: z.enum(BILLING_BLOCKER_SCOPES),
 });
 const integrationStateSchema = z.enum(BILLING_INTEGRATION_STATES);
+/** A line the order's document will charge, before it is written. */
+const billingPreviewLineSchema = z.object({
+  kind: z.enum(["own", "calibration"]),
+  description: z.string(),
+  jobNumber: nullableString,
+  quantity: z.number(),
+  unitPriceCents: nullableNumber,
+  totalCents: nullableNumber,
+  currency: nullableString,
+});
+/** A non-blocking check before the order is sent. */
+const billingReviewWarningSchema = z.object({
+  code: z.enum(BILLING_REVIEW_WARNING_CODES),
+  label: z.string(),
+});
 const entityRefSchema = z.object({ id: z.number(), name: z.string() });
 
 export const billingReadinessResponseSchema = z.object({
@@ -508,6 +524,8 @@ export const billingReadinessResponseSchema = z.object({
       ),
       readinessStatus: billingReadinessStatusSchema,
       blockers: z.array(billingBlockerSchema),
+      lines: z.array(billingPreviewLineSchema),
+      warnings: z.array(billingReviewWarningSchema),
       existingBillingDocumentId: nullableNumber,
     }),
   ),
@@ -588,6 +606,8 @@ export const serviceOrderFinancialStatusSchema = z.object({
   description: z.string(),
   readinessStatus: billingReadinessStatusSchema.nullable(),
   blockers: z.array(billingBlockerSchema),
+  lines: z.array(billingPreviewLineSchema),
+  warnings: z.array(billingReviewWarningSchema),
   amountCents: z.number(),
   currency: z.string(),
   billingDocument: z
@@ -891,6 +911,12 @@ export const financeEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
+  // Approved calibrations that can be billed on their own: none of a service
+  // order that is not canceled (opened from it or linked to it: the order's
+  // document charges it), none with a live billing document and no amendment
+  // (its original carries the charge). `createDocument` refuses a job of an
+  // order (`billing_jobs_in_service_order`) and an amendment
+  // (`billing_job_is_amendment`).
   listEligibleJobs: endpoint({
     method: "get",
     path: "/api/finance/documents/eligible-jobs",

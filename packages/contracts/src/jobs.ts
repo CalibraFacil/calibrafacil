@@ -692,6 +692,9 @@ export const jobDetailSchema = z.object({
   // Frozen snapshot, or (for jobs still open) one derived from the live asset.
   assetSnapshot: jobAssetSnapshotSchema.nullable(),
   certificateUrl: nullableString,
+  // Whether the issued PDF carries an ICP-Brasil signature (false when it was
+  // issued without an A1 certificate). Absent from the desktop local server.
+  certificateSigned: z.boolean().optional(),
   labelUrl: nullableString,
   methodSnapshot: jobMethodSnapshotSchema,
   createdAt: isoTimestamp,

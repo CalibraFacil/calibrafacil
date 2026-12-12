@@ -8,7 +8,6 @@ import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import {
   AnalyticsError,
-  AnalyticsPageShell,
   AnalyticsSkeleton,
 } from '@/features/finance/components/analytics-shell'
 import { Panel } from '@calibra-facil/ui/instrument-panel'
@@ -196,16 +195,5 @@ export function CashForecastContent() {
         </div>
       </Panel>
     </div>
-  )
-}
-
-export function CashForecastPage() {
-  return (
-    <AnalyticsPageShell
-      title="Previsão de caixa"
-      description="Quanto deve entrar nos próximos 90 dias, por período de vencimento."
-    >
-      <CashForecastContent />
-    </AnalyticsPageShell>
   )
 }

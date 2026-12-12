@@ -61,12 +61,78 @@ export const automaticSendAuditLog = pgTable(
       string,
       unknown
     > | null>(),
+    /**
+     * The calibration whose certificate issuance fired the evaluation
+     * (`certificate_approved`). A soft reference, like the organization: one
+     * row per (order, calibration) keeps an issuance from firing twice.
+     */
+    calibrationJobId: integer("calibration_job_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
     index("automatic_send_audit_org_idx").on(table.organizationId),
     index("automatic_send_audit_so_idx").on(table.serviceOrderId),
     index("automatic_send_audit_created_idx").on(table.createdAt),
+    index("automatic_send_audit_job_idx").on(
+      table.calibrationJobId,
+      table.serviceOrderId,
+    ),
+  ],
+);
+
+/**
+ * The automatic send's open work: one row per order whose latest evaluation
+ * was NOT final (deferred, left for review, blocked by data a person fixes).
+ * Mutable state, not evidence (the audit log above keeps the history): the
+ * `automatic-send` cron reads only these rows, oldest evaluation first
+ * (rotation), and re-runs an order's send only when `input_fingerprint` (a
+ * hash of what the send reads: the order, its quote, its calibrations, the
+ * customer, prices) changed, or a day after its send last ran
+ * (`last_full_evaluation_at`). A final outcome deletes the row (migration
+ * 0145).
+ */
+export const automaticSendOpenOrder = pgTable(
+  "automatic_send_open_order",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "restrict" }),
+    serviceOrderId: integer("service_order_id")
+      .notNull()
+      .references(() => serviceOrder.id, { onDelete: "cascade" }),
+    milestone: text("milestone").$type<AutomaticSendMilestone>().notNull(),
+    /** The latest (non-final) outcome. */
+    outcome: text("outcome").$type<AutomaticSendOutcome>().notNull(),
+    /** What the send read at its latest evaluation; null evaluates it next run. */
+    inputFingerprint: text("input_fingerprint"),
+    /** Who the send acts as (the issuance's actor). */
+    actorUserId: text("actor_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** The cron's last look at it (rotation: oldest first). */
+    lastEvaluatedAt: timestamp("last_evaluated_at").defaultNow().notNull(),
+    /**
+     * When its send last ran (not an unchanged look): the safety net sends an
+     * unchanged order again a day after this (migration 0146).
+     */
+    lastFullEvaluationAt: timestamp("last_full_evaluation_at")
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("automatic_send_open_order_order_milestone_uidx").on(
+      table.serviceOrderId,
+      table.milestone,
+    ),
+    index("automatic_send_open_order_evaluated_idx").on(table.lastEvaluatedAt),
+    index("automatic_send_open_order_org_idx").on(table.organizationId),
+    foreignKey({
+      columns: [table.serviceOrderId, table.organizationId],
+      foreignColumns: [serviceOrder.id, serviceOrder.organizationId],
+      name: "automatic_send_open_order_service_order_id_tenant_fk",
+    }).onDelete("cascade"),
   ],
 );
 

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Alert02Icon, Invoice02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { ReceiptTextIcon, TriangleAlertIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -198,7 +197,7 @@ export function NewFinanceDocumentPage() {
 
           {eligibleJobsQuery.isError ? (
             <Alert variant="error">
-              <HugeiconsIcon icon={Alert02Icon} />
+              <TriangleAlertIcon />
               <AlertTitle>
                 Não foi possível carregar as OS elegíveis.
               </AlertTitle>
@@ -226,7 +225,7 @@ export function NewFinanceDocumentPage() {
             <div className="rounded-xl border bg-card">
               <EmptyState
                 size="sm"
-                icon={Invoice02Icon}
+                icon={ReceiptTextIcon}
                 title={
                   eligibleQuery ? 'Nenhum resultado' : 'Nenhuma OS elegível'
                 }

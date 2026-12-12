@@ -6,6 +6,7 @@ import {
   dispatchContaAzulSync,
   processScheduledContaAzulIntegrationSyncs,
   processScheduledContaAzulPolls,
+  sweepIssuedCertificateAutomaticSends,
 } from "../domains/finance";
 import { processScheduledIntegrationSyncs } from "@calibra-facil/jobs-core/integrations";
 import { cleanupExpiredAuthRecords, runRecordsPurge } from "../domains/org";
@@ -198,6 +199,17 @@ const CRON_TASKS = {
   // (asset OOT event, calibration-date advance, customer alert). Idempotent.
   "approval-effects-reconcile": {
     run: reconcileApprovalEffects,
+    failed: (result) =>
+      typeof result === "object" &&
+      result !== null &&
+      Number(Reflect.get(result, "failures")) > 0,
+  },
+  // The automatic send on "Certificado aprovado": evaluates the orders of each
+  // certificate issued recently (the worker's render) and the open orders
+  // whose inputs changed (rotation, once per order a run). Idempotent.
+  "automatic-send": {
+    run: () =>
+      sweepIssuedCertificateAutomaticSends({ env: createWorkerRuntimeEnv() }),
     failed: (result) =>
       typeof result === "object" &&
       result !== null &&

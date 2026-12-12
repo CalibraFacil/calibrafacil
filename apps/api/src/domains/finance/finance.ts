@@ -7,8 +7,6 @@ import {
   billingDocument,
   billingDocumentItem,
   commercialAgreement,
-  commercialAgreementServiceTerm,
-  commercialAgreementUnitScope,
   customer,
   financialAuditLog,
   integrationConnection,
@@ -19,10 +17,12 @@ import {
   calibrationJob,
   service,
   serviceOrder,
-  serviceOrderCertificateLink,
+  serviceOrderQuote,
+  serviceOrderQuoteItem,
 } from "@calibra-facil/db/schema";
 import {
   type BillingBlocker,
+  type BillingReviewWarning,
   type BillingDocumentStatus,
   type CommercialAgreementStatus,
   DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
@@ -57,6 +57,27 @@ import {
   writeIntegrationEvent,
 } from "./integrations/records";
 import { pushBillingDocument } from "./integrations/billing-push";
+import {
+  assertServiceOrderJobsNotBilledElsewhere,
+  isCalibrationBilled,
+  isCalibrationPending,
+  loadServiceOrderCalibrations,
+  lockCalibrationsForBilling,
+  resolveServiceOrderCurrency,
+} from "./job-billing-ownership";
+import {
+  findQuoteCalibrationOverlaps,
+  loadApprovedQuotes,
+  quoteReviewWarnings,
+  serviceOrderOwnLines,
+} from "./order-billing-preview";
+import { resolveApplicableAgreement } from "./agreement-terms";
+import { DomainError, invalid } from "../../lib/domain-errors";
+import {
+  extractPgErrorCode,
+  isTransientDatabaseError,
+} from "../../lib/db-errors";
+import { settleOpenAutomaticSends } from "./automatic-send-open-order";
 import { getLabCalendarDay } from "@calibra-facil/shared/calendar-date";
 
 /**
@@ -98,11 +119,6 @@ export type ActiveCommercialAgreementSummary = {
   defaultPaymentTermDays: number;
 };
 
-type AgreementResolution = {
-  agreement: typeof commercialAgreement.$inferSelect;
-  term: typeof commercialAgreementServiceTerm.$inferSelect | null;
-} | null;
-
 const OPERATIONAL_FINANCE_SYSTEM_VERSION = "finance-v1";
 
 /**
@@ -116,8 +132,25 @@ export function evaluateOrderBlockers(input: {
     email: string | null;
     address: CustomerAddress | null;
   };
+  /**
+   * The statuses of the order's calibrations (opened from it or linked to it).
+   * Every one must be approved or canceled before the order is billed.
+   */
   certificateJobStatuses: string[];
+  /** The order's own amount plus its approved calibrations' prices. */
   amountCents: number;
+  /** Approved calibrations of the order with no price to charge. */
+  unpricedCalibrationCount?: number;
+  /**
+   * Calibrations of the order billed elsewhere — alone (a document from before
+   * "the order bills it"), or by another order that claims them. Billing the
+   * order refuses until that document is voided.
+   */
+  calibrationsBilledElsewhere?: readonly {
+    jobNumber: string;
+    documentNumber: string | null;
+    serviceOrderNumber: string | null;
+  }[];
   /**
    * Part line items on the approved quote that have no material-catalog
    * reference. Only relevant (and only passed) when the org's ERP export
@@ -125,6 +158,12 @@ export function evaluateOrderBlockers(input: {
    * product/service, so an unlinked part would fail the whole export.
    */
   unmappedCatalogPartCount?: number;
+  /**
+   * Why the order's prices cannot be billed in one currency (the order's own
+   * work is in reais; a calibration is priced in another currency, or two
+   * calibrations in different ones), or null.
+   */
+  currencyConflict?: string | null;
 }): BillingBlocker[] {
   const blockers: BillingBlocker[] = [];
   const { customer: c, certificateJobStatuses, amountCents } = input;
@@ -163,17 +202,19 @@ export function evaluateOrderBlockers(input: {
     });
   }
 
-  if (
-    certificateJobStatuses.length > 0 &&
-    !certificateJobStatuses.some(
-      (status) => status === "APPROVED" || status === "SUPERSEDED",
-    )
-  ) {
+  // The order's document charges every calibration of the order (spec §3.6),
+  // so each one must be approved (charged) or canceled (not) first.
+  const pendingCalibrations =
+    certificateJobStatuses.filter(isCalibrationPending).length;
+  if (pendingCalibrations > 0) {
     blockers.push({
       code: "BLOCKED_BY_CERTIFICATE_STATUS",
-      label: getBillingBlockerCodeLabel("BLOCKED_BY_CERTIFICATE_STATUS"),
+      label:
+        pendingCalibrations === 1
+          ? "1 calibração da OS ainda não aprovada"
+          : `${pendingCalibrations} calibrações da OS ainda não aprovadas`,
       owner: "lab_ops",
-      fixAction: "Conclua a aprovação técnica do certificado",
+      fixAction: "Aprove ou cancele as calibrações da OS antes de faturá-la",
       scope: "order",
     });
   }
@@ -185,6 +226,49 @@ export function evaluateOrderBlockers(input: {
       owner: "admin",
       fixAction: "Defina o valor aprovado ou o mapeamento do serviço",
       scope: "all_future",
+    });
+  }
+
+  const unpricedCalibrations = input.unpricedCalibrationCount ?? 0;
+  if (unpricedCalibrations > 0) {
+    blockers.push({
+      code: "BLOCKED_BY_UNMAPPED_SERVICE",
+      label:
+        unpricedCalibrations === 1
+          ? "1 calibração da OS sem preço de serviço"
+          : `${unpricedCalibrations} calibrações da OS sem preço de serviço`,
+      owner: "admin",
+      fixAction: "Defina o preço do serviço das calibrações da OS",
+      scope: "order",
+    });
+  }
+
+  for (const billed of input.calibrationsBilledElsewhere ?? []) {
+    const where = billed.serviceOrderNumber
+      ? `pela OS ${billed.serviceOrderNumber}`
+      : "à parte";
+    const document = billed.documentNumber
+      ? `no documento ${billed.documentNumber}`
+      : "em um rascunho";
+    blockers.push({
+      code: "BLOCKED_BY_POLICY",
+      label: `Calibração ${billed.jobNumber} já faturada ${where} ${document}: anule-o para faturar a OS`,
+      owner: "finance",
+      fixAction: billed.documentNumber
+        ? `Anule o documento ${billed.documentNumber} para faturar a OS com a calibração`
+        : "Anule o rascunho que fatura a calibração para faturar a OS",
+      scope: "order",
+    });
+  }
+
+  if (input.currencyConflict) {
+    blockers.push({
+      code: "BLOCKED_BY_POLICY",
+      label: input.currencyConflict,
+      owner: "commercial",
+      fixAction:
+        "Deixe os preços da OS e das suas calibrações na mesma moeda antes de faturar",
+      scope: "order",
     });
   }
 
@@ -208,7 +292,6 @@ export function evaluateOrderBlockers(input: {
 export interface ServiceOrderBillingDocumentLinkInput {
   serviceOrderId: number;
   directBillingDocumentId: number | null;
-  certificateJobIds: number[];
 }
 
 export interface ResolvedBillingDocumentLink {
@@ -217,6 +300,13 @@ export interface ResolvedBillingDocumentLink {
   exportStatus: string;
 }
 
+/**
+ * The order's own live document: the one it points at, or one with an item
+ * of the order. A document that bills one of its calibrations alone (or
+ * through another order) is not the order's: the order is not billed by it,
+ * and its billing refuses until that document is voided (spec §3.6,
+ * `loadCalibrationsBilledElsewhere`).
+ */
 export function resolveServiceOrderBillingDocumentLinks(
   inputs: ServiceOrderBillingDocumentLinkInput[],
   organizationId: string,
@@ -232,23 +322,12 @@ async function resolveBillingDocumentLinksOn(
   organizationId: string,
 ): Promise<Map<number, ResolvedBillingDocumentLink>> {
   const serviceOrderIds = inputs.map((input) => input.serviceOrderId);
-  const linkedJobIds = inputs.flatMap((input) => input.certificateJobIds);
 
-  const itemMatchConditions = [
-    serviceOrderIds.length
-      ? inArray(billingDocumentItem.serviceOrderId, serviceOrderIds)
-      : undefined,
-    linkedJobIds.length
-      ? inArray(billingDocumentItem.jobId, linkedJobIds)
-      : undefined,
-  ].filter(Boolean);
-
-  const linkItems = itemMatchConditions.length
+  const linkItems = serviceOrderIds.length
     ? await executor
         .select({
           documentId: billingDocumentItem.documentId,
           serviceOrderId: billingDocumentItem.serviceOrderId,
-          jobId: billingDocumentItem.jobId,
         })
         .from(billingDocumentItem)
         .innerJoin(
@@ -258,7 +337,8 @@ async function resolveBillingDocumentLinksOn(
         .where(
           and(
             eq(billingDocument.organizationId, organizationId),
-            or(...itemMatchConditions),
+            ne(billingDocument.status, "VOID"),
+            inArray(billingDocumentItem.serviceOrderId, serviceOrderIds),
           ),
         )
     : [];
@@ -290,29 +370,19 @@ async function resolveBillingDocumentLinksOn(
   const docById = new Map(docs.map((doc) => [doc.id, doc]));
 
   const docIdByOrderId = new Map<number, number>();
-  const docIdByJobId = new Map<number, number>();
   for (const item of linkItems) {
     if (item.serviceOrderId) {
       docIdByOrderId.set(item.serviceOrderId, item.documentId);
     }
-    if (item.jobId) docIdByJobId.set(item.jobId, item.documentId);
   }
 
   const resolved = new Map<number, ResolvedBillingDocumentLink>();
   for (const input of inputs) {
-    let docId = input.directBillingDocumentId ?? undefined;
-    if (!docId) docId = docIdByOrderId.get(input.serviceOrderId);
-    if (!docId) {
-      for (const jobId of input.certificateJobIds) {
-        const viaJob = docIdByJobId.get(jobId);
-        if (viaJob) {
-          docId = viaJob;
-          break;
-        }
-      }
-    }
-
-    const doc = docId ? docById.get(docId) : undefined;
+    const direct = input.directBillingDocumentId
+      ? docById.get(input.directBillingDocumentId)
+      : undefined;
+    const viaItem = docIdByOrderId.get(input.serviceOrderId);
+    const doc = direct ?? (viaItem ? docById.get(viaItem) : undefined);
     if (doc) {
       resolved.set(input.serviceOrderId, {
         documentId: doc.id,
@@ -349,84 +419,6 @@ function toLowerBillingDocumentStatus(
   }
 
   throw new Error(`Status de documento financeiro invalido: ${status}`);
-}
-
-async function resolveApplicableAgreement(
-  params: {
-    customerId: number;
-    organizationId: string;
-    serviceId: number;
-    unitId: number;
-    referenceDate?: Date;
-  },
-  executor: FinanceDbExecutor,
-): Promise<AgreementResolution> {
-  const referenceDate = params.referenceDate ?? new Date();
-  const agreements = await executor
-    .select()
-    .from(commercialAgreement)
-    .where(
-      and(
-        eq(commercialAgreement.organizationId, params.organizationId),
-        eq(commercialAgreement.customerId, params.customerId),
-        eq(
-          commercialAgreement.status,
-          "ACTIVE" satisfies CommercialAgreementStatus,
-        ),
-        lte(commercialAgreement.effectiveFrom, referenceDate),
-        or(
-          isNull(commercialAgreement.effectiveTo),
-          gte(commercialAgreement.effectiveTo, referenceDate),
-        ),
-      ),
-    )
-    .orderBy(
-      desc(commercialAgreement.effectiveFrom),
-      desc(commercialAgreement.id),
-    );
-
-  for (const agreement of agreements) {
-    const scopedUnits = await executor
-      .select({ unitId: commercialAgreementUnitScope.unitId })
-      .from(commercialAgreementUnitScope)
-      .where(eq(commercialAgreementUnitScope.agreementId, agreement.id));
-
-    if (
-      scopedUnits.length > 0 &&
-      !scopedUnits.some((entry) => entry.unitId === params.unitId)
-    ) {
-      continue;
-    }
-
-    const terms = await executor
-      .select()
-      .from(commercialAgreementServiceTerm)
-      .where(
-        and(
-          eq(commercialAgreementServiceTerm.agreementId, agreement.id),
-          eq(commercialAgreementServiceTerm.serviceId, params.serviceId),
-          eq(commercialAgreementServiceTerm.isActive, true),
-          or(
-            eq(commercialAgreementServiceTerm.unitId, params.unitId),
-            isNull(commercialAgreementServiceTerm.unitId),
-          ),
-        ),
-      )
-      .orderBy(desc(commercialAgreementServiceTerm.unitId));
-
-    const exactTerm =
-      terms.find((term) => term.unitId === params.unitId) ??
-      terms.find((term) => term.unitId === null) ??
-      null;
-
-    if (!exactTerm) {
-      continue;
-    }
-
-    return { agreement, term: exactTerm };
-  }
-
-  return null;
 }
 
 export async function loadCustomerActiveCommercialAgreement(
@@ -1001,6 +993,14 @@ export async function loadBillingDocumentPayloadsForIntegration(
  * them; every statement is a short transaction of its own that names the
  * laboratory (row-level security).
  */
+/** The laboratory has no active ERP integration: nothing to export to. */
+class NoActiveErpIntegration extends Error {
+  constructor() {
+    super("Nenhuma integração ERP ativa encontrada");
+    this.name = "NoActiveErpIntegration";
+  }
+}
+
 export async function exportBillingDocumentToPrimaryIntegration(params: {
   documentId: number;
   env: IntegrationsEnv;
@@ -1043,7 +1043,7 @@ export async function exportBillingDocumentToPrimaryIntegration(params: {
   );
 
   if (!record) {
-    throw new Error("Nenhuma integração ERP ativa encontrada");
+    throw new NoActiveErpIntegration();
   }
   if (!payload) {
     throw new Error("Documento financeiro nao encontrado");
@@ -1129,6 +1129,358 @@ export interface SendServiceOrderResult {
   ok: boolean;
   billingDocumentId: number | null;
   error: string | null;
+  /**
+   * `automatic` only: the order already had a live document when its row was
+   * locked, so nothing was written or exported.
+   */
+  alreadyBilled?: boolean;
+  /**
+   * `automatic` only: nothing was written, and the order is evaluated again
+   * later — not ready for billing yet, a calibration of it still pending, a
+   * quote item that may repeat a calibration (a person reviews and sends it),
+   * refused for data a person fixes (`blocked`), or a transient database
+   * error (`retry`: a deadlock, a lock timeout, a dropped connection).
+   */
+  deferred?: ServiceOrderSendDeferral;
+  /**
+   * With `ok` (the document was written and committed): what the ERP export
+   * after it did. `not_configured` when the laboratory has no active ERP
+   * integration, `failed` with `exportError` when the export failed (the
+   * document stays, its export FAILED in the ERP queue).
+   */
+  exportStatus?: "exported" | "not_configured" | "failed";
+  exportError?: string | null;
+}
+
+type ServiceOrderSendDeferral =
+  | "order_not_ready"
+  | "calibrations_pending"
+  | "review_needed"
+  | "blocked"
+  | "retry";
+
+/** pt-BR reason of the final audit row when a person bills the order. */
+const SENT_BY_PERSON_REASON =
+  'Faturada por uma pessoa ("Enviar"): o envio automático foi encerrado.';
+
+/**
+ * A person billed the order (it has a live document now): its open automatic
+ * sends are settled in the same transaction (`skipped_already_sent`), so the
+ * cron does not run the send once more to find it billed.
+ */
+export function settleAutomaticSendsOnManualBilling(
+  o: OrgDb,
+  params: {
+    organizationId: string;
+    serviceOrderId: number;
+    actorUserId: string;
+    billingDocumentId: number;
+  },
+) {
+  return settleOpenAutomaticSends(o, {
+    organizationId: params.organizationId,
+    serviceOrderId: params.serviceOrderId,
+    outcome: "skipped_already_sent",
+    actorUserId: params.actorUserId,
+    reason: SENT_BY_PERSON_REASON,
+    providerResponseSummary: { billingDocumentId: params.billingDocumentId },
+  });
+}
+
+/**
+ * Refusals of the order's billing that a person fixes (a price, a currency,
+ * a document to void): the automatic send defers them (`deferred_blocked`)
+ * and tries again once what it reads changed, instead of giving up.
+ */
+const AUTOMATIC_SEND_FIXABLE_REFUSALS: ReadonlySet<string> = new Set([
+  "service_order_calibration_unpriced",
+  "service_order_currency_mixed",
+  "service_order_jobs_already_billed",
+]);
+
+/** An automatic send that writes nothing now and is evaluated again later. */
+class ServiceOrderSendDeferred extends Error {
+  constructor(
+    readonly reason: ServiceOrderSendDeferral,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ServiceOrderSendDeferred";
+  }
+}
+
+/** The order already has a live document (an `onlyIfUnbilled` send). */
+class ServiceOrderAlreadyBilled extends Error {
+  constructor(readonly billingDocumentId: number) {
+    super("Ordem de serviço já faturada");
+  }
+}
+
+/** The order fields the billing plan reads. */
+export type ServiceOrderBillingSource = {
+  id: number;
+  serviceOrderNumber: string;
+  totalApprovedCents: number;
+  evaluationFeeApplied: boolean;
+  evaluationFeeCents: number;
+};
+
+/** One line of the order's document, before the document exists. */
+type ServiceOrderBillingLine = {
+  jobId: number | null;
+  serviceOrderId: number;
+  jobCommercialSnapshotId: number | null;
+  materialId: number | null;
+  description: string;
+  quantity: number;
+  unitPriceCents: number;
+  totalCents: number;
+  sortOrder: number;
+};
+
+export type ServiceOrderBillingPlan = {
+  lines: ServiceOrderBillingLine[];
+  /** The order's own work: the approved quote, or the evaluation fee. */
+  ownCents: number;
+  /**
+   * Quote items that may repeat a calibration the document also charges:
+   * the automatic send leaves such an order to a person
+   * (`skipped_review_needed`); "Enviar" and close with billing still bill it.
+   */
+  reviewWarnings: BillingReviewWarning[];
+  subtotalCents: number;
+  calibrationJobIds: number[];
+  currency: string;
+  paymentTermDays: number;
+  agreementId: number | null;
+};
+
+/**
+ * Prices a commercial snapshot that was captured with no price (the service had
+ * none then) from the service's catalog price now, with a `snapshot.reprice`
+ * audit row, so the billing line that names the snapshot is explained by it.
+ * Runs in the billing transaction: a refusal later rolls it back. A service
+ * still with no price leaves the snapshot as it is.
+ */
+async function priceSnapshotFromService(
+  o: FinanceDbExecutor,
+  params: {
+    organizationId: string;
+    snapshot: typeof jobCommercialSnapshot.$inferSelect;
+    actorUserId: string | null;
+  },
+): Promise<typeof jobCommercialSnapshot.$inferSelect> {
+  const { organizationId, snapshot, actorUserId } = params;
+  const [current] = await o
+    .select({ price: service.price, currency: service.currency })
+    .from(service)
+    .where(
+      and(
+        eq(service.id, snapshot.serviceId),
+        eq(service.organizationId, organizationId),
+      ),
+    )
+    .limit(1);
+  if (current?.price === null || current?.price === undefined) return snapshot;
+  const [priced] = await o
+    .update(jobCommercialSnapshot)
+    .set({ priceCents: current.price, currency: current.currency })
+    .where(
+      and(
+        eq(jobCommercialSnapshot.id, snapshot.id),
+        eq(jobCommercialSnapshot.organizationId, organizationId),
+        isNull(jobCommercialSnapshot.priceCents),
+      ),
+    )
+    .returning();
+  if (!priced) return snapshot;
+  if (actorUserId) {
+    await o.insert(financialAuditLog).values({
+      organizationId,
+      entityType: "snapshot",
+      entityId: String(snapshot.id),
+      action: "snapshot.reprice",
+      changes: {
+        jobId: snapshot.jobId,
+        source: "SERVICE_CATALOG",
+        priceCents: { old: null, new: priced.priceCents },
+        currency: { old: snapshot.currency, new: priced.currency },
+      },
+      performedBy: actorUserId,
+    });
+  }
+  return priced;
+}
+
+function jobList(jobNumbers: readonly string[]) {
+  return jobNumbers.length === 1
+    ? `A calibração ${jobNumbers[0]}`
+    : `As calibrações ${jobNumbers.join(", ")}`;
+}
+
+/**
+ * What the order's one billing document charges (spec §3.6), for both order
+ * paths (close with billing and the readiness "Enviar"): the order's own work
+ * — the approved quote's items (or its total as one line), else the
+ * evaluation fee when it applies — plus one line per calibration of the order
+ * (opened from it or linked to it) at the calibration's commercial-snapshot
+ * price, naming the job and the order. A calibration the lab also typed into
+ * the quote is charged twice (the user's rule): "Enviar" and the automatic send
+ * issue the document with no draft, so readiness shows every line before
+ * "Enviar" and warns when a quote item plausibly repeats a calibration
+ * (`reviewWarnings`), and the automatic send leaves that order to a person.
+ *
+ * Refuses (pt-BR, typed codes) while a calibration of the order is billed
+ * elsewhere (`service_order_jobs_already_billed`), is not yet approved or
+ * canceled (`service_order_calibrations_pending`), or has no price to charge
+ * (`service_order_calibration_unpriced`). Canceled calibrations are left out.
+ */
+export async function planServiceOrderBilling(
+  o: FinanceDbExecutor,
+  params: {
+    organizationId: string;
+    order: ServiceOrderBillingSource;
+    actorUserId: string | null;
+  },
+): Promise<ServiceOrderBillingPlan> {
+  const { organizationId, order, actorUserId } = params;
+  // The caller holds the order's row lock, so no calibration joins it now
+  // (opening or linking one locks the order too). The calibrations are locked
+  // before anything is judged, then read again: another order that claims
+  // one of them and bills at the same time is serialised on that lock, and
+  // its document is visible to the read below.
+  const claimed =
+    (await loadServiceOrderCalibrations(o, organizationId, [order.id])).get(
+      order.id,
+    ) ?? [];
+  await lockCalibrationsForBilling(
+    o,
+    organizationId,
+    claimed.map((job) => job.id),
+  );
+  const calibrations =
+    (await loadServiceOrderCalibrations(o, organizationId, [order.id])).get(
+      order.id,
+    ) ?? [];
+  const live = calibrations.filter((job) => job.status !== "CANCELED");
+
+  await assertServiceOrderJobsNotBilledElsewhere(
+    o,
+    organizationId,
+    order.id,
+    live.map((job) => job.id),
+  );
+
+  const pending = live.filter((job) => isCalibrationPending(job.status));
+  if (pending.length > 0) {
+    const several = pending.length > 1;
+    throw invalid(
+      "service_order_calibrations_pending",
+      `${jobList(pending.map((job) => job.jobNumber))} desta OS ${several ? "ainda não foram aprovadas" : "ainda não foi aprovada"}. ${several ? "Aprove-as ou cancele-as" : "Aprove-a ou cancele-a"} antes de faturar a OS.`,
+    );
+  }
+
+  const approvedQuote =
+    (await loadApprovedQuotes(o, organizationId, [order.id])).get(order.id) ??
+    null;
+  const quoteItems = approvedQuote?.items ?? [];
+  const own = serviceOrderOwnLines(order, approvedQuote, quoteItems);
+  const ownCents = own.ownCents;
+  const lines: ServiceOrderBillingLine[] = own.lines.map((line, index) => ({
+    jobId: null,
+    serviceOrderId: order.id,
+    jobCommercialSnapshotId: null,
+    materialId: line.materialId,
+    description: line.description,
+    quantity: line.quantity,
+    unitPriceCents: line.unitPriceCents,
+    totalCents: line.totalCents,
+    sortOrder: index,
+  }));
+
+  const billed = live.filter((job) => isCalibrationBilled(job.status));
+  const snapshots: Awaited<
+    ReturnType<typeof ensureJobCommercialSnapshotFromJob>
+  >[] = [];
+  const unpriced: string[] = [];
+  const pricedCurrencies: { jobNumber: string; currency: string }[] = [];
+  let calibrationCents = 0;
+  for (const job of billed) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+    const captured = await ensureJobCommercialSnapshotFromJob(
+      { actorUserId, jobId: job.id, organizationId },
+      o,
+    );
+    // A snapshot captured before the service had a price takes the service's
+    // price now (so defining it unblocks the order), written onto the
+    // snapshot with its audit row: the line's snapshot explains its price.
+    const snapshot =
+      captured.priceCents === null
+        ? // oxlint-disable-next-line eslint/no-await-in-loop -- one transaction: its statements run one after another.
+          await priceSnapshotFromService(o, {
+            organizationId,
+            snapshot: captured,
+            actorUserId,
+          })
+        : captured;
+    snapshots.push(snapshot);
+    const priceCents = snapshot.priceCents;
+    if (priceCents === null) {
+      unpriced.push(job.jobNumber);
+      continue;
+    }
+    pricedCurrencies.push({
+      jobNumber: job.jobNumber,
+      currency: snapshot.currency,
+    });
+    calibrationCents += priceCents;
+    lines.push({
+      jobId: job.id,
+      serviceOrderId: order.id,
+      jobCommercialSnapshotId: snapshot.id,
+      materialId: null,
+      description: snapshot.serviceName || job.jobNumber,
+      quantity: 1,
+      unitPriceCents: priceCents,
+      totalCents: priceCents,
+      sortOrder: lines.length,
+    });
+  }
+  if (unpriced.length > 0) {
+    throw invalid(
+      "service_order_calibration_unpriced",
+      `${jobList(unpriced)} desta OS não ${unpriced.length > 1 ? "têm" : "tem"} preço de serviço. Defina o preço do serviço no catálogo antes de faturar a OS.`,
+    );
+  }
+  // One document, one currency: the order's own work is in reais, and a
+  // calibration priced in another currency is never summed with it.
+  const currency = resolveServiceOrderCurrency({
+    // As readiness reads it (`serviceOrderBillingFacts`): own lines that
+    // charge nothing (a quote whose items total zero) put no reais on the
+    // document.
+    hasOwnAmount: ownCents > 0,
+    calibrations: pricedCurrencies,
+  });
+  if (!currency.ok) {
+    throw invalid("service_order_currency_mixed", currency.message);
+  }
+
+  return {
+    lines,
+    ownCents,
+    reviewWarnings: quoteReviewWarnings(
+      findQuoteCalibrationOverlaps(quoteItems, billed),
+    ),
+    subtotalCents: ownCents + calibrationCents,
+    calibrationJobIds: billed.map((job) => job.id),
+    currency: currency.currency,
+    paymentTermDays: Math.max(
+      DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
+      ...snapshots.map((snapshot) => snapshot.paymentTermDays),
+    ),
+    agreementId:
+      snapshots.find((snapshot) => snapshot.agreementId)?.agreementId ?? null,
+  };
 }
 
 async function sendServiceOrderToFinance(params: {
@@ -1137,6 +1489,14 @@ async function sendServiceOrderToFinance(params: {
   actorUserId: string;
   scope: FinanceUnitScope;
   env: IntegrationsEnv;
+  /**
+   * The automatic send ("Certificado aprovado"): an order that already has a
+   * live document (a draft included) is left as it is, judged under the
+   * order's row lock; an order not ready for billing, with a calibration still
+   * pending, or whose quote may repeat a calibration is deferred (nothing
+   * written, `deferred`) instead of refused.
+   */
+  automatic?: boolean;
 }): Promise<SendServiceOrderResult> {
   const { organizationId, serviceOrderId, actorUserId, scope, env } = params;
   try {
@@ -1158,7 +1518,8 @@ async function sendServiceOrderToFinance(params: {
             customerId: serviceOrder.customerId,
             unitId: serviceOrder.unitId,
             amountApprovedCents: serviceOrder.totalApprovedCents,
-            amountQuotedCents: serviceOrder.totalQuotedCents,
+            evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
+            evaluationFeeCents: serviceOrder.evaluationFeeCents,
             billingDocumentId: serviceOrder.billingDocumentId,
             taxId: customer.taxId,
             email: customer.email,
@@ -1173,13 +1534,24 @@ async function sendServiceOrderToFinance(params: {
               buildUnitScopeCondition(serviceOrder.unitId, scope),
             ),
           )
-          .limit(1);
+          .limit(1)
+          // The order's row lock serialises every billing of it (another
+          // send, the close with billing) and every calibration joining it
+          // (opened from it or linked): the second waits, then reads the
+          // pointer this one wrote and reuses that document.
+          .for("update", { of: serviceOrder });
 
         if (!order) {
           throw new Error("Ordem de serviço não encontrada");
         }
         if (!isServiceOrderBillable(order.status, order.closingReason)) {
-          throw new Error("Ordem de serviço não está pronta para faturamento");
+          const message = "Ordem de serviço não está pronta para faturamento";
+          // The certificate is usually issued before the order is ready: the
+          // automatic send waits for it (the cron evaluates it again).
+          if (params.automatic) {
+            throw new ServiceOrderSendDeferred("order_not_ready", message);
+          }
+          throw new Error(message);
         }
 
         // Reuse an existing (non-void) billing document if the order already has one.
@@ -1199,6 +1571,9 @@ async function sendServiceOrderToFinance(params: {
           existingDoc = doc ?? null;
         }
 
+        if (existingDoc && params.automatic) {
+          throw new ServiceOrderAlreadyBilled(existingDoc.id);
+        }
         if (existingDoc) {
           if (existingDoc.status === "DRAFT") {
             await issueDraftBillingDocument(o, tx, {
@@ -1207,26 +1582,58 @@ async function sendServiceOrderToFinance(params: {
               actorUserId,
             });
           }
+          await settleAutomaticSendsOnManualBilling(o, {
+            organizationId,
+            serviceOrderId,
+            actorUserId,
+            billingDocumentId: existingDoc.id,
+          });
           return existingDoc.id;
         }
 
-        const jobs = await o
-          .select({
-            id: calibrationJob.id,
-            jobId: calibrationJob.jobId,
-            status: calibrationJob.status,
-          })
-          .from(serviceOrderCertificateLink)
-          .innerJoin(
-            calibrationJob,
-            eq(serviceOrderCertificateLink.certificateJobId, calibrationJob.id),
-          )
-          .where(eq(serviceOrderCertificateLink.serviceOrderId, order.id));
+        // The order's one document: its own work plus its calibrations
+        // (spec §3.6). Refuses while a calibration is billed elsewhere,
+        // pending approval or unpriced.
+        const plan = await planServiceOrderBilling(o, {
+          organizationId,
+          order: {
+            id: order.id,
+            serviceOrderNumber: order.number,
+            totalApprovedCents: order.amountApprovedCents,
+            evaluationFeeApplied: order.evaluationFeeApplied,
+            evaluationFeeCents: order.evaluationFeeCents,
+          },
+          actorUserId,
+        }).catch((error: unknown) => {
+          if (params.automatic && error instanceof DomainError) {
+            // Another calibration of the order is still pending: the
+            // automatic send waits for it to be issued or canceled.
+            if (error.code === "service_order_calibrations_pending") {
+              throw new ServiceOrderSendDeferred(
+                "calibrations_pending",
+                error.message,
+              );
+            }
+            // A price, a currency or another document a person fixes: the
+            // automatic send tries again once that changed.
+            if (AUTOMATIC_SEND_FIXABLE_REFUSALS.has(error.code)) {
+              throw new ServiceOrderSendDeferred("blocked", error.message);
+            }
+          }
+          throw error;
+        });
 
-        const amountCents =
-          order.amountApprovedCents > 0
-            ? order.amountApprovedCents
-            : order.amountQuotedCents;
+        // "Enviar" and the automatic send issue the document with no draft:
+        // when the quote may already charge a calibration the document also
+        // charges, the automatic send leaves the order to a person (readiness
+        // shows the lines and the warning; "Enviar" still bills it).
+        const [reviewWarning] = plan.reviewWarnings;
+        if (params.automatic && reviewWarning) {
+          throw new ServiceOrderSendDeferred(
+            "review_needed",
+            reviewWarning.label,
+          );
+        }
 
         const blockers = evaluateOrderBlockers({
           customer: {
@@ -1234,53 +1641,31 @@ async function sendServiceOrderToFinance(params: {
             email: order.email,
             address: order.address,
           },
-          certificateJobStatuses: jobs.map((job) => job.status),
-          amountCents,
+          // The plan refused any calibration still pending.
+          certificateJobStatuses: [],
+          amountCents: plan.subtotalCents,
         });
         if (blockers.length > 0) {
-          throw new Error(blockers[0]!.label);
+          const message = blockers[0]!.label;
+          // The customer's data (tax id, e-mail, address) is fixed by a
+          // person: the automatic send tries again once it changed.
+          if (params.automatic) {
+            throw new ServiceOrderSendDeferred("blocked", message);
+          }
+          throw new Error(message);
         }
 
-        const approvedJobs = jobs.filter(
-          (job) => job.status === "APPROVED" || job.status === "SUPERSEDED",
-        );
-
-        const snapshots: Awaited<
-          ReturnType<typeof ensureJobCommercialSnapshotFromJob>
-        >[] = [];
-        for (const job of approvedJobs) {
-          snapshots.push(
-            await ensureJobCommercialSnapshotFromJob(
-              { actorUserId, jobId: job.id, organizationId },
-              o,
-            ),
-          );
-        }
-
-        const jobSubtotalCents = snapshots.reduce(
-          (sum, snapshot) => sum + (snapshot.priceCents ?? 0),
-          0,
-        );
-        // Repair-only orders may have no certificate jobs; fall back to the
-        // service order's own pricing snapshot so they can still be billed.
-        const useServiceOrderLine =
-          approvedJobs.length === 0 || jobSubtotalCents <= 0;
-        const subtotalCents = useServiceOrderLine
-          ? amountCents
-          : jobSubtotalCents;
-        const currency = snapshots[0]?.currency ?? "BRL";
-        const paymentTermDays =
-          Math.max(
-            ...snapshots.map((snapshot) => snapshot.paymentTermDays),
-            DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
-          ) || DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS;
-
+        const subtotalCents = plan.subtotalCents;
+        const currency = plan.currency;
         const issueDate = new Date();
         const documentNumber = await generateBillingDocumentNumber(
           organizationId,
           tx,
         );
-        const dueDate = calculateFinancialDueDate(issueDate, paymentTermDays);
+        const dueDate = calculateFinancialDueDate(
+          issueDate,
+          plan.paymentTermDays,
+        );
 
         const [document] = await o
           .insert(billingDocument)
@@ -1288,9 +1673,7 @@ async function sendServiceOrderToFinance(params: {
             organizationId,
             customerId: order.customerId,
             unitId: order.unitId,
-            agreementId:
-              snapshots.find((snapshot) => snapshot.agreementId)?.agreementId ??
-              null,
+            agreementId: plan.agreementId,
             documentNumber,
             status: "ISSUED",
             issueDate,
@@ -1309,34 +1692,13 @@ async function sendServiceOrderToFinance(params: {
           throw new Error("Falha ao criar documento financeiro");
         }
 
-        if (useServiceOrderLine) {
-          await o.insert(billingDocumentItem).values({
+        await o.insert(billingDocumentItem).values(
+          plan.lines.map((line) => ({
+            ...line,
             organizationId,
             documentId: document.id,
-            jobId: null,
-            serviceOrderId: order.id,
-            description: `OS ${order.number}`,
-            quantity: 1,
-            unitPriceCents: subtotalCents,
-            totalCents: subtotalCents,
-            sortOrder: 0,
-          });
-        } else {
-          await o.insert(billingDocumentItem).values(
-            approvedJobs.map((job, index) => ({
-              organizationId,
-              documentId: document.id,
-              jobId: job.id,
-              serviceOrderId: order.id,
-              jobCommercialSnapshotId: snapshots[index]?.id ?? null,
-              description: snapshots[index]?.serviceName ?? job.jobId,
-              quantity: 1,
-              unitPriceCents: snapshots[index]?.priceCents ?? 0,
-              totalCents: snapshots[index]?.priceCents ?? 0,
-              sortOrder: index,
-            })),
-          );
-        }
+          })),
+        );
 
         await o.insert(receivableInstallment).values({
           organizationId,
@@ -1348,10 +1710,26 @@ async function sendServiceOrderToFinance(params: {
           currency,
         });
 
-        await o
+        // Compare-and-set on the pointer read under the lock (null, or a
+        // voided document): never overwrite another live document's pointer.
+        const pointed = await o
           .update(serviceOrder)
           .set({ billingDocumentId: document.id, updatedAt: issueDate })
-          .where(eq(serviceOrder.id, order.id));
+          .where(
+            and(
+              eq(serviceOrder.id, order.id),
+              eq(serviceOrder.organizationId, organizationId),
+              order.billingDocumentId === null
+                ? isNull(serviceOrder.billingDocumentId)
+                : eq(serviceOrder.billingDocumentId, order.billingDocumentId),
+            ),
+          )
+          .returning({ id: serviceOrder.id });
+        if (pointed.length === 0) {
+          throw new Error(
+            "A OS foi faturada por outra operação ao mesmo tempo. Atualize a página.",
+          );
+        }
 
         await o.insert(financialAuditLog).values({
           organizationId,
@@ -1361,28 +1739,85 @@ async function sendServiceOrderToFinance(params: {
           changes: {
             billingDocumentId: document.id,
             subtotalCents,
-            jobIds: approvedJobs.map((job) => job.id),
+            jobIds: plan.calibrationJobIds,
           },
           performedBy: actorUserId,
         });
+
+        // "Enviar" billed it: its open automatic sends end here. (The
+        // automatic send records its own outcome with its audit rows.)
+        if (!params.automatic) {
+          await settleAutomaticSendsOnManualBilling(o, {
+            organizationId,
+            serviceOrderId,
+            actorUserId,
+            billingDocumentId: document.id,
+          });
+        }
 
         return document.id;
       },
     );
 
-    await exportBillingDocumentToPrimaryIntegration({
-      organizationId,
-      documentId,
-      env,
-    });
+    // The document is committed: an export that fails (or has no ERP to go
+    // to) does not undo it, so the result is `ok` with the export's outcome.
+    // A failed export is FAILED in the ERP queue, which retries it.
+    try {
+      await exportBillingDocumentToPrimaryIntegration({
+        organizationId,
+        documentId,
+        env,
+      });
+    } catch (exportError) {
+      const notConfigured = exportError instanceof NoActiveErpIntegration;
+      return {
+        serviceOrderId,
+        ok: true,
+        billingDocumentId: documentId,
+        error: null,
+        exportStatus: notConfigured ? "not_configured" : "failed",
+        exportError: errorMessage(exportError),
+      };
+    }
 
     return {
       serviceOrderId,
       ok: true,
       billingDocumentId: documentId,
       error: null,
+      exportStatus: "exported",
+      exportError: null,
     };
   } catch (error) {
+    if (error instanceof ServiceOrderSendDeferred) {
+      return {
+        serviceOrderId,
+        ok: false,
+        billingDocumentId: null,
+        error: error.message,
+        deferred: error.reason,
+      };
+    }
+    if (error instanceof ServiceOrderAlreadyBilled) {
+      return {
+        serviceOrderId,
+        ok: false,
+        billingDocumentId: error.billingDocumentId,
+        error: null,
+        alreadyBilled: true,
+      };
+    }
+    // A deadlock, a lock timeout or a dropped connection says nothing about
+    // the order: the automatic send tries again on the next run.
+    if (params.automatic && isTransientDatabaseError(error)) {
+      return {
+        serviceOrderId,
+        ok: false,
+        billingDocumentId: null,
+        error: `Falha temporária do banco de dados (${extractPgErrorCode(error) ?? "conexão"}): o envio automático tenta de novo na próxima execução.`,
+        deferred: "retry",
+      };
+    }
     return {
       serviceOrderId,
       ok: false,
@@ -1476,6 +1911,8 @@ export async function sendServiceOrdersToFinance(params: {
   actorUserId: string;
   scope: FinanceUnitScope;
   env: IntegrationsEnv;
+  /** The automatic send (see `sendServiceOrderToFinance`). */
+  automatic?: boolean;
 }): Promise<SendServiceOrderResult[]> {
   const results: SendServiceOrderResult[] = [];
   for (const serviceOrderId of params.serviceOrderIds) {
@@ -1486,6 +1923,7 @@ export async function sendServiceOrdersToFinance(params: {
         actorUserId: params.actorUserId,
         scope: params.scope,
         env: params.env,
+        ...(params.automatic ? { automatic: true } : {}),
       }),
     );
   }

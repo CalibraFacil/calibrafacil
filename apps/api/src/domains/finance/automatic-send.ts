@@ -1,19 +1,19 @@
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
-  automaticSendAuditLog,
   automaticSendRule,
-  calibrationJob,
+  billingDocument,
   commercialAgreement,
   serviceOrder,
-  serviceOrderCertificateLink,
 } from "@calibra-facil/db/schema";
 import type {
   AutomaticSendMilestone,
   AutomaticSendOutcome,
 } from "@calibra-facil/shared";
 import { and, eq, isNull } from "drizzle-orm";
+import { isTransientDatabaseError } from "../../lib/db-errors";
 import { orgDb } from "../../lib/org-db";
+import { insertAutomaticSendAuditRows } from "./automatic-send-open-order";
 
 export interface ResolvedAutomaticSendRule {
   id: number | null;
@@ -187,6 +187,19 @@ interface AutomaticSendEvent {
   event: AutomaticSendMilestone;
   serviceOrderId: number;
   organizationId: string;
+  /** The calibration whose certificate issuance raised the milestone. */
+  calibrationJobId?: number;
+  /**
+   * Several calibrations of the order evaluated at once (the order's open
+   * pairs, evaluated once a run): one audit row each, with the one outcome.
+   */
+  calibrationJobIds?: readonly number[];
+}
+
+function auditJobsOf(event: AutomaticSendEvent) {
+  return event.calibrationJobIds
+    ? { calibrationJobId: null, calibrationJobIds: event.calibrationJobIds }
+    : { calibrationJobId: event.calibrationJobId ?? null };
 }
 
 type AutomaticSendInvoker = (params: {
@@ -195,14 +208,36 @@ type AutomaticSendInvoker = (params: {
   actorUserId: string;
 }) => Promise<{
   ok: boolean;
+  /**
+   * The order already had a live document when the send locked it: nothing
+   * was written (`skipped_already_sent`).
+   */
+  alreadySent?: boolean;
+  /**
+   * The audit outcome when the invoker knows it better than `ok` /
+   * `alreadySent` do: a document issued with no ERP integration or a failed
+   * export, or a send deferred until the order is ready (non-final).
+   */
+  outcome?: AutomaticSendOutcome;
   summary?: Record<string, unknown> | null;
   reason?: string;
 }>;
+
+/**
+ * More state of the evaluation, written on the transaction of its audit rows
+ * with the outcome they record (the open-order row): neither commits without
+ * the other.
+ */
+type AutomaticSendRecord = (
+  o: OrgDb,
+  outcome: AutomaticSendOutcome,
+) => Promise<void>;
 
 export interface TriggerAutomaticSendInput {
   event: AutomaticSendEvent;
   actorUserId: string;
   invoker: AutomaticSendInvoker;
+  record?: AutomaticSendRecord;
 }
 
 export interface TriggerAutomaticSendResult {
@@ -229,12 +264,14 @@ export async function triggerAutomaticSendForMilestone(
     return await persistAudit({
       organizationId: input.event.organizationId,
       serviceOrderId: input.event.serviceOrderId,
+      ...auditJobsOf(input.event),
       ruleId: null,
       milestone: input.event.event,
       outcome: "failed",
       actorUserId: input.actorUserId,
       reason: "service_order_not_found",
       providerResponseSummary: null,
+      record: input.record,
     });
   }
 
@@ -261,43 +298,61 @@ export async function triggerAutomaticSendForMilestone(
     return await persistAudit({
       organizationId: input.event.organizationId,
       serviceOrderId: input.event.serviceOrderId,
+      ...auditJobsOf(input.event),
       ruleId: rule.id,
       milestone: input.event.event,
       outcome: evaluation.outcome,
       actorUserId: input.actorUserId,
       reason: null,
       providerResponseSummary: null,
+      record: input.record,
     });
   }
 
+  // Only the send itself is caught: a failure writing the audit (below) must
+  // propagate, not be recorded as a final `failed` the moment the write
+  // works again — the evaluation is then retried as a whole.
+  let invocation: Awaited<ReturnType<AutomaticSendInvoker>>;
   try {
-    const invocation = await input.invoker({
+    invocation = await input.invoker({
       organizationId: input.event.organizationId,
       serviceOrderId: input.event.serviceOrderId,
       actorUserId: input.actorUserId,
-    });
-    return await persistAudit({
-      organizationId: input.event.organizationId,
-      serviceOrderId: input.event.serviceOrderId,
-      ruleId: rule.id,
-      milestone: input.event.event,
-      outcome: invocation.ok ? "sent" : "failed",
-      actorUserId: input.actorUserId,
-      reason: invocation.reason ?? null,
-      providerResponseSummary: invocation.summary ?? null,
     });
   } catch (error) {
     return await persistAudit({
       organizationId: input.event.organizationId,
       serviceOrderId: input.event.serviceOrderId,
+      ...auditJobsOf(input.event),
       ruleId: rule.id,
       milestone: input.event.event,
-      outcome: "failed",
+      // A deadlock or a dropped connection says nothing about the order:
+      // evaluated again on the next run.
+      outcome: isTransientDatabaseError(error) ? "deferred_retry" : "failed",
       actorUserId: input.actorUserId,
       reason: errorMessage(error),
       providerResponseSummary: null,
+      record: input.record,
     });
   }
+  return await persistAudit({
+    organizationId: input.event.organizationId,
+    serviceOrderId: input.event.serviceOrderId,
+    ...auditJobsOf(input.event),
+    ruleId: rule.id,
+    milestone: input.event.event,
+    outcome:
+      invocation.outcome ??
+      (invocation.ok
+        ? "sent"
+        : invocation.alreadySent
+          ? "skipped_already_sent"
+          : "failed"),
+    actorUserId: input.actorUserId,
+    reason: invocation.reason ?? null,
+    providerResponseSummary: invocation.summary ?? null,
+    record: input.record,
+  });
 }
 
 interface ServiceOrderRuleMatchRow {
@@ -316,13 +371,17 @@ async function loadServiceOrderForRuleMatch(
       .select({
         customerId: serviceOrder.customerId,
         commercialAgreementId: commercialAgreement.id,
-        billingDocumentId: serviceOrder.billingDocumentId,
+        billingDocumentStatus: billingDocument.status,
         status: serviceOrder.status,
       })
       .from(serviceOrder)
       .leftJoin(
         commercialAgreement,
         eq(commercialAgreement.customerId, serviceOrder.customerId),
+      )
+      .leftJoin(
+        billingDocument,
+        eq(billingDocument.id, serviceOrder.billingDocumentId),
       )
       .where(eq(serviceOrder.id, serviceOrderId))
       .limit(1),
@@ -332,7 +391,12 @@ async function loadServiceOrderForRuleMatch(
   return {
     customerId: row.customerId,
     commercialAgreementId: row.commercialAgreementId ?? null,
-    alreadySent: row.billingDocumentId !== null,
+    // A fast path only: the send judges it again under the order's row lock
+    // (`onlyIfUnbilled`). A voided document does not count: the order is
+    // billed afresh.
+    alreadySent:
+      row.billingDocumentStatus !== null &&
+      row.billingDocumentStatus !== "VOID",
     // Conservative: never auto-send a CANCELED SO. Other blocker checks
     // (missing customer payer, fiscal info, etc.) are evaluated downstream
     // by sendServiceOrdersToFinance; if it returns ok:false the engine
@@ -341,63 +405,35 @@ async function loadServiceOrderForRuleMatch(
   };
 }
 
-async function persistAudit(params: {
+/**
+ * Writes one automatic-send audit row (one per calibration with
+ * `calibrationJobIds`) and, on the same transaction, `record` (the order's
+ * open-order row): a crash or a dropped connection between them can never
+ * leave an audit row that nothing evaluates again. A non-final outcome is
+ * written once, not again while the pair's latest row already says the same.
+ */
+export async function persistAudit(params: {
   organizationId: string;
   serviceOrderId: number | null;
+  calibrationJobId: number | null;
+  /** Several calibrations, one row each (instead of `calibrationJobId`). */
+  calibrationJobIds?: readonly number[];
   ruleId: number | null;
   milestone: AutomaticSendMilestone;
   outcome: AutomaticSendOutcome;
   actorUserId: string | null;
   reason: string | null;
   providerResponseSummary: Record<string, unknown> | null;
+  record?: AutomaticSendRecord | undefined;
 }): Promise<TriggerAutomaticSendResult> {
-  await orgDb(params.organizationId).transaction((o) =>
-    o.insert(automaticSendAuditLog).values({
-      organizationId: params.organizationId,
-      serviceOrderId: params.serviceOrderId,
-      appliedRuleId: params.ruleId,
-      milestone: params.milestone,
-      outcome: params.outcome,
-      actorUserId: params.actorUserId,
-      reason: params.reason,
-      providerResponseSummary: params.providerResponseSummary,
-    }),
-  );
+  const { record, ...audit } = params;
+  await orgDb(params.organizationId).transaction(async (o) => {
+    await insertAutomaticSendAuditRows(o, audit);
+    if (record) await record(o, params.outcome);
+  });
   return {
     outcome: params.outcome,
     ruleId: params.ruleId,
     reason: params.reason,
   };
-}
-
-/**
- * Discover every service order linked to a calibration job via
- * serviceOrderCertificateLink. Used by the certificate-approval
- * wiring to dispatch one automatic-send check per SO.
- */
-export async function findServiceOrdersForCalibrationJob(
-  calibrationJobId: number,
-  organizationId: string,
-  // The caller's org-bound handle, when it is inside a transaction already.
-  executor: OrgDb,
-): Promise<number[]> {
-  const rows = await executor
-    .select({ serviceOrderId: serviceOrderCertificateLink.serviceOrderId })
-    .from(serviceOrderCertificateLink)
-    .innerJoin(
-      serviceOrder,
-      eq(serviceOrder.id, serviceOrderCertificateLink.serviceOrderId),
-    )
-    .innerJoin(
-      calibrationJob,
-      eq(calibrationJob.id, serviceOrderCertificateLink.certificateJobId),
-    )
-    .where(
-      and(
-        eq(serviceOrderCertificateLink.certificateJobId, calibrationJobId),
-        eq(serviceOrder.organizationId, organizationId),
-        eq(calibrationJob.organizationId, organizationId),
-      ),
-    );
-  return rows.map((row) => row.serviceOrderId);
 }

@@ -212,7 +212,7 @@ export const SERVICE_ORDER_BILLABLE_STATUSES = [
  * Closing reasons that mean no revenue was produced, so the order must never
  * enter the billing readiness queue even if it reached a billable status.
  */
-const SERVICE_ORDER_NON_BILLABLE_CLOSING_REASONS = [
+export const SERVICE_ORDER_NON_BILLABLE_CLOSING_REASONS = [
   "quote_rejected_returned",
   "condemned_returned",
   "canceled_before_execution",

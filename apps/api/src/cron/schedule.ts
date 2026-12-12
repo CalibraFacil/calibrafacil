@@ -20,6 +20,7 @@ export const CRON_SCHEDULE = {
   "records-purge": { schedule: "0 5 * * 0", leaseSeconds: 300 },
   "sync-change-log-purge": { schedule: "15 4 * * *", leaseSeconds: 300 },
   "approval-effects-reconcile": { schedule: "45 3 * * *", leaseSeconds: 600 },
+  "automatic-send": { schedule: "*/5 * * * *", leaseSeconds: 120 },
   "audit-chain-verify": { schedule: "45 4 * * *", leaseSeconds: 900 },
 } as const satisfies Record<string, { schedule: string; leaseSeconds: number }>;
 

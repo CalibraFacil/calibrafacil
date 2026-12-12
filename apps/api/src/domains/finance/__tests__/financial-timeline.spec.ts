@@ -207,10 +207,13 @@ describe("financial timeline read model", () => {
           address: { city: "Sao Paulo", state: "SP" },
           unitId: 7,
           amountApprovedCents: 120_00,
-          amountQuotedCents: 0,
+          evaluationFeeApplied: false,
+          evaluationFeeCents: 0,
           billingDocumentId: 50,
         },
       ],
+      // the order's calibrations: linked, then opened from it
+      [],
       [],
       [billingDocumentRow({ unitId: 9 })],
       [
@@ -273,10 +276,13 @@ describe("financial timeline read model", () => {
           address: { city: "Sao Paulo", state: "SP" },
           unitId: 7,
           amountApprovedCents: 120_00,
-          amountQuotedCents: 0,
+          evaluationFeeApplied: false,
+          evaluationFeeCents: 0,
           billingDocumentId: 50,
         },
       ],
+      // the order's calibrations: linked, then opened from it
+      [],
       [],
       [billingDocumentRow()],
       [
@@ -338,6 +344,17 @@ describe("financial timeline read model", () => {
     expect(result?.description).not.toContain("UTC");
   });
 
+  function calibrationRow(id: number) {
+    return {
+      serviceOrderId: 42,
+      id,
+      jobNumber: `CAL-${id}`,
+      status: "APPROVED",
+      snapshotPriceCents: null,
+      servicePriceCents: 100_00,
+    };
+  }
+
   it("passes direct and certificate-job linkage inputs into the shared resolver", async () => {
     useDbResults(
       [
@@ -351,14 +368,14 @@ describe("financial timeline read model", () => {
           address: { city: "Sao Paulo", state: "SP" },
           unitId: 7,
           amountApprovedCents: 120_00,
-          amountQuotedCents: 0,
+          evaluationFeeApplied: false,
+          evaluationFeeCents: 0,
           billingDocumentId: 50,
         },
       ],
-      [
-        { jobId: 700, jobStatus: "APPROVED" },
-        { jobId: 701, jobStatus: "APPROVED" },
-      ],
+      // the order's calibrations: one linked, one opened from it
+      [calibrationRow(700)],
+      [calibrationRow(701)],
       [],
       [],
       [],
@@ -377,7 +394,6 @@ describe("financial timeline read model", () => {
         {
           serviceOrderId: 42,
           directBillingDocumentId: 50,
-          certificateJobIds: [700, 701],
         },
       ],
       "org-1",

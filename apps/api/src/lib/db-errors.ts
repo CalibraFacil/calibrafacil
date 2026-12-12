@@ -85,3 +85,47 @@ export function isDatabaseError(error: unknown): boolean {
   if ("cause" in error) return isDatabaseError(error.cause);
   return false;
 }
+
+/**
+ * SQLSTATEs of a failure that a retry can clear: a serialization failure
+ * (40001), a deadlock (40P01), a lock or statement timeout (55P03, 57014),
+ * too many connections (53300), the server shutting down or starting
+ * (57P01–57P03) and the whole connection-exception class (08xxx).
+ */
+const TRANSIENT_SQLSTATES: ReadonlySet<string> = new Set([
+  "40001",
+  "40P01",
+  "55P03",
+  "57014",
+  "53300",
+  "57P01",
+  "57P02",
+  "57P03",
+]);
+
+/** postgres-js and Node codes of a connection lost or never made. */
+const TRANSIENT_CONNECTION_CODES: ReadonlySet<string> = new Set([
+  "CONNECTION_CLOSED",
+  "CONNECTION_ENDED",
+  "CONNECTION_DESTROYED",
+  "CONNECT_TIMEOUT",
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "EPIPE",
+]);
+
+/**
+ * True when `error` (or anything on its `.cause` chain) is a database failure
+ * that says nothing about the data: retrying the same work later may succeed.
+ * Anything else (a constraint, a refused status move, a bug) is not.
+ */
+export function isTransientDatabaseError(error: unknown): boolean {
+  const code = extractPgErrorCode(error);
+  if (code === undefined) return false;
+  return (
+    TRANSIENT_SQLSTATES.has(code) ||
+    TRANSIENT_CONNECTION_CODES.has(code) ||
+    /^08[0-9A-Z]{3}$/.test(code)
+  );
+}
