@@ -67,7 +67,7 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
   {
     id: 'signingCertificate',
     label: 'Enviar o certificado ICP-Brasil A1',
-    help: 'É o que assina o laudo. Os dados do titular e a validade são lidos do próprio arquivo.',
+    help: 'É o que assina o certificado. Os dados do titular e a validade são lidos do próprio arquivo.',
     to: '/dashboard/settings/certificates',
     requires: [],
     pointer: {
@@ -91,7 +91,7 @@ export const ACTIVATION_STEPS: ActivationStep[] = [
   {
     id: 'firstCertificate',
     label: 'Emitir a primeira calibração',
-    help: 'Abra a ordem de serviço, execute a calibração e libere o laudo assinado.',
+    help: 'Abra a ordem de serviço, execute a calibração e libere o certificado assinado.',
     to: '/dashboard/jobs',
     requires: ['methodPublished', 'referenceStandard', 'signingCertificate'],
   },

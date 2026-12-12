@@ -1,7 +1,6 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { SidebarLeftIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { PanelLeftIcon } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   type ComponentProps,
@@ -344,7 +343,7 @@ export function SidebarTrigger({
       variant="ghost"
       {...props}
     >
-      <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
+      <PanelLeftIcon />
     </Button>
   );
 }

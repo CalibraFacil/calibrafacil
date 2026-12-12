@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "../lib/utils";
 
@@ -177,7 +177,7 @@ export function EmptyContent({
  * ```
  */
 export function EmptyState({
-  icon,
+  icon: Icon,
   title,
   titleAs,
   description,
@@ -186,7 +186,7 @@ export function EmptyState({
   className,
   ...props
 }: Omit<ComponentProps<"div">, "title" | "children"> & {
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   title: ReactNode;
   /** Heading level of the title (default `h3`; see `EmptyTitle`). */
   titleAs?: EmptyTitleElement;
@@ -201,9 +201,9 @@ export function EmptyState({
       className={cn(size === "sm" && "gap-4 px-4 py-8 md:py-10", className)}
     >
       <EmptyHeader>
-        {icon ? (
+        {Icon ? (
           <EmptyMedia variant="icon" size={size}>
-            <HugeiconsIcon icon={icon} aria-hidden />
+            <Icon aria-hidden />
           </EmptyMedia>
         ) : null}
         <EmptyTitle as={titleAs} className={cn(size === "sm" && "text-base")}>

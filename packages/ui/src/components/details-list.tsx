@@ -1,4 +1,4 @@
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../lib/utils";
@@ -69,14 +69,14 @@ export function DetailsList({ className, ...props }: ComponentProps<"dl">) {
  */
 export function DetailsItem({
   label,
-  icon,
+  icon: Icon,
   mono = false,
   className,
   children,
   ...props
 }: Omit<ComponentProps<"div">, "children"> & {
   label: ReactNode;
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   mono?: boolean;
   children?: ReactNode;
 }) {
@@ -101,12 +101,8 @@ export function DetailsItem({
           mono && "font-mono text-[0.8125rem] tabular-nums",
         )}
       >
-        {icon ? (
-          <HugeiconsIcon
-            icon={icon}
-            aria-hidden
-            className="size-4 shrink-0 text-muted-foreground"
-          />
+        {Icon ? (
+          <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         ) : null}
         {isEmpty ? (
           <span className="text-muted-foreground/72">—</span>

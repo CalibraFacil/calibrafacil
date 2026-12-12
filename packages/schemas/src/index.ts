@@ -524,11 +524,11 @@ export const CalibrationRequestDeliveryMethodSchema = z.enum([
 
 export const CreateCalibrationRequestSchema = z.object({
   assetIds: z
-    .array(z.coerce.number().min(1, "Ativo inválido"))
-    .min(1, "Selecione pelo menos um ativo")
-    .max(100, "Selecione no máximo 100 ativos por solicitação")
+    .array(z.coerce.number().min(1, "Instrumento inválido"))
+    .min(1, "Selecione pelo menos um instrumento")
+    .max(100, "Selecione no máximo 100 instrumentos por solicitação")
     .refine((assetIds) => new Set(assetIds).size === assetIds.length, {
-      message: "Não repita ativos na mesma solicitação",
+      message: "Não repita instrumentos na mesma solicitação",
     }),
   observations: z.string().trim().max(2000).optional(),
   requestedDueDate: z
@@ -670,7 +670,7 @@ export const ConfirmVisitSchema = z.object({
 });
 
 export const AssignVisitTechnicianSchema = z.object({
-  technicianId: z.string().min(1, "Tecnico e obrigatorio"),
+  technicianId: z.string().min(1, "Técnico é obrigatório"),
 });
 
 export const CancelVisitSchema = z.object({
@@ -898,16 +898,16 @@ export const MethodInputFieldSchema = z
     },
     {
       message:
-        "Chave da especificação do ativo é obrigatória para campos do ativo",
+        "Chave da especificação do instrumento é obrigatória para campos do instrumento",
       path: ["assetSpecKey"],
     },
   )
   .refine((data) => data.source !== "asset_spec" || data.type !== "table", {
-    message: "Campos de especificação do ativo não podem ser tabela",
+    message: "Campos de especificação do instrumento não podem ser tabela",
     path: ["type"],
   })
   .refine((data) => data.source !== "asset_spec" || !data.columns, {
-    message: "Campos de especificação do ativo não aceitam colunas",
+    message: "Campos de especificação do instrumento não aceitam colunas",
     path: ["columns"],
   });
 
@@ -1762,7 +1762,7 @@ export {
  * The method snapshot is created server-side from the service's linked method
  */
 export const CreateJobSchema = z.object({
-  assetId: z.coerce.number().min(1, "Ativo é obrigatório"),
+  assetId: z.coerce.number().min(1, "Instrumento é obrigatório"),
   serviceId: z.coerce.number().min(1, "Serviço é obrigatório"),
   technicianId: z.string().optional().nullable(),
   dueDate: z.string().optional().nullable(), // ISO date string
@@ -1794,7 +1794,7 @@ export const UpdateJobSchema = z.object({
  * Schema for assigning a technician to a job
  */
 export const AssignTechnicianSchema = z.object({
-  technicianId: z.string().min(1, "Tecnico e obrigatorio"),
+  technicianId: z.string().min(1, "Técnico é obrigatório"),
 });
 
 /**

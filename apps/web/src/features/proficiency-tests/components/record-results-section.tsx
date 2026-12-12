@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
 import type { RecordPtResultsInput } from '@calibra-facil/schemas'
 import { isPartialPtBrMeasurementInput } from '@calibra-facil/shared/calibration-format'
 
@@ -228,7 +227,7 @@ export function RecordResultsSection({
                       )
                     }}
                   >
-                    <HugeiconsIcon icon={Delete02Icon} />
+                    <Trash2Icon />
                   </Button>
                 ) : null}
               </div>
@@ -325,7 +324,7 @@ export function RecordResultsSection({
               setRows((current) => [...current, newRow()])
             }}
           >
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Adicionar ponto
           </Button>
           <Button type="submit">Registrar resultados</Button>

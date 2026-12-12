@@ -21,7 +21,7 @@ import type {
 } from './types'
 import { customerKeys } from '@/features/customers/keys'
 
-export const CUSTOMERS_LIST_LIMIT = 20
+export const CUSTOMERS_LIST_LIMIT = 25
 
 export function customersListQueryInputFromUrl(
   organizationId: string,
@@ -283,7 +283,7 @@ export async function loadCustomerOverviewData(
     customerJobsQueryOptions({
       customerId: customer.id,
       page: 1,
-      limit: 5,
+      limit: 10,
       search: '',
       statusFilter: '',
     }),
@@ -439,4 +439,80 @@ export function useCustomerMembersData(id: string) {
 
 export function useCustomerInvitationsData(id: string) {
   return useQuery(customerInvitationsQueryOptions(id))
+}
+
+/** Rows per page of the record's Pedidos and Certificados tables. */
+export const CUSTOMER_RECORD_LIMIT = 10
+
+/** The customer's service orders, newest first (`serviceOrders.list customerId`). */
+export function useCustomerServiceOrdersData({
+  customerId,
+  page = 1,
+  limit = CUSTOMER_RECORD_LIMIT,
+}: {
+  customerId: number | undefined
+  page?: number
+  limit?: number
+}) {
+  return useQuery({
+    queryKey: customerKeys.serviceOrdersPage(customerId ?? 0, page),
+    queryFn: () =>
+      calibraApi.serviceOrders.list({
+        query: { page, limit, customerId },
+      }),
+    enabled: customerId !== undefined,
+    placeholderData: (previous) => previous,
+  })
+}
+
+/** The customer's portal requests, newest first (`calibrationRequests.list customerId`). */
+export function useCustomerRequestsData({
+  customerId,
+  page = 1,
+  limit = CUSTOMER_RECORD_LIMIT,
+}: {
+  customerId: number | undefined
+  page?: number
+  limit?: number
+}) {
+  return useQuery({
+    queryKey: customerKeys.requestsPage(customerId ?? 0, page),
+    queryFn: () =>
+      calibraApi.calibrationRequests.list({
+        query: { page, limit, customerId },
+      }),
+    enabled: customerId !== undefined,
+    placeholderData: (previous) => previous,
+  })
+}
+
+/**
+ * The customer's issued certificates: its approved calibrations, newest
+ * first. A withdrawn or delivered state per row is not in the list ([API],
+ * spec D12).
+ */
+export function useCustomerCertificatesData({
+  customerId,
+  page,
+  search,
+}: {
+  customerId: number | undefined
+  page: number
+  search: string
+}) {
+  return useQuery({
+    queryKey: customerKeys.certificatesPage(customerId ?? 0, page, search),
+    queryFn: () =>
+      calibraApi.jobs.list({
+        query: {
+          page,
+          limit: CUSTOMER_RECORD_LIMIT,
+          customerId,
+          status: 'APPROVED',
+          query: search || undefined,
+        },
+      }),
+    enabled: customerId !== undefined,
+    placeholderData: (previous) => previous,
+  })
 }

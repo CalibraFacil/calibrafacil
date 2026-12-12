@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Building03Icon, FingerPrintIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { BuildingIcon, FingerprintPatternIcon } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { labAuthClient, signIn } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
@@ -458,7 +457,7 @@ export function SignInForm({
                   loading={isLoading}
                   onClick={() => void handlePasskeySignIn()}
                 >
-                  <HugeiconsIcon icon={FingerPrintIcon} />
+                  <FingerprintPatternIcon />
                   Entrar com passkey
                 </Button>
                 {onSwitchToSso ? (
@@ -468,7 +467,7 @@ export function SignInForm({
                     size="lg"
                     onClick={onSwitchToSso}
                   >
-                    <HugeiconsIcon icon={Building03Icon} />
+                    <BuildingIcon />
                     Entrar com SSO corporativo
                   </Button>
                 ) : null}

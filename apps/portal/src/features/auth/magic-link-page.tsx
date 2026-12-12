@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { LinkSquare02Icon } from "@hugeicons/core-free-icons";
+import { ExternalLinkIcon } from "lucide-react";
 import {
   PublicShell,
   PublicStatusCard,
@@ -82,7 +82,7 @@ export function MagicLinkPage({
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={LinkSquare02Icon}
+          icon={ExternalLinkIcon}
           title="Link inválido"
           description="Este link de acesso está incompleto. Peça um novo link na tela de entrada."
         >

@@ -3,12 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
-import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  CloudIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleCheckIcon, CloudIcon, TriangleAlertIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import { PageContainer } from '@calibra-facil/ui/page-container'
@@ -117,7 +112,7 @@ export function SyncConflictsPage() {
           description={description}
         />
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             Não foi possível carregar os conflitos locais.
           </AlertTitle>
@@ -156,7 +151,7 @@ export function SyncConflictsPage() {
         <Card>
           <EmptyState
             size="sm"
-            icon={CheckmarkCircle02Icon}
+            icon={CircleCheckIcon}
             title="Nenhum conflito aberto no banco local."
             description="Tudo o que foi feito offline já chegou à nuvem ou aguarda o próximo envio."
           />
@@ -438,7 +433,7 @@ function PayloadPanel({ title, value }: { title: string; value: unknown }) {
 
 function entityLabel(value: string) {
   const labels: Record<string, string> = {
-    asset: 'Ativo',
+    asset: 'Instrumento',
     attachment: 'Anexo',
     calibration_job: 'Calibração',
     customer: 'Cliente',

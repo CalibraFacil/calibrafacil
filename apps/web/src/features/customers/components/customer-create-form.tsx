@@ -195,7 +195,7 @@ export function CustomerCreateForm({
         <VariantSection
           variant={variant}
           title="Dados do cliente"
-          description="Nome público e documento usados em ordens, ativos e certificados."
+          description="Nome público e documento usados em ordens, instrumentos e certificados."
           disabled={isSaving}
         >
           <div className="grid gap-5 sm:grid-cols-2">

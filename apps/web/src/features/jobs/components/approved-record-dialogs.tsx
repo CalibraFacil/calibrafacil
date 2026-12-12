@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Dialog,
@@ -43,7 +42,7 @@ export function AmendCertificateDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <HugeiconsIcon icon={Alert02Icon} className="size-5 text-warning" />
+            <TriangleAlertIcon className="size-5 text-warning" />
             Retificar certificado
           </DialogTitle>
           <DialogDescription>
@@ -136,10 +135,7 @@ export function WithdrawCertificateDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <HugeiconsIcon
-              icon={Alert02Icon}
-              className="h-5 w-5 text-destructive"
-            />
+            <TriangleAlertIcon className="h-5 w-5 text-destructive" />
             Retirar certificado
           </DialogTitle>
           <DialogDescription>
@@ -231,10 +227,7 @@ export function OutOfToleranceDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <HugeiconsIcon
-              icon={Alert02Icon}
-              className="h-5 w-5 text-destructive"
-            />
+            <TriangleAlertIcon className="h-5 w-5 text-destructive" />
             Registrar não conformidade
           </DialogTitle>
           <DialogDescription>

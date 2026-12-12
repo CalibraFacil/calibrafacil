@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleCheckIcon } from 'lucide-react'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { cn } from '@calibra-facil/ui/utils'
@@ -151,11 +150,7 @@ export function SetupSteps({
             )}
           >
             {step.state === 'done' ? (
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                aria-hidden
-                className="size-4"
-              />
+              <CircleCheckIcon aria-hidden className="size-4" />
             ) : (
               index + 1
             )}

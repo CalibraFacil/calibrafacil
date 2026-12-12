@@ -142,8 +142,9 @@ const notificationSettings: NotificationSetting[] = [
   // Compliance notifications
   {
     id: 'ASSET_DUE_FOR_RECALIBRATION',
-    title: 'Ativo vencendo calibração',
-    description: 'Quando um ativo do cliente está próximo da recalibração',
+    title: 'Instrumento vencendo calibração',
+    description:
+      'Quando um instrumento do cliente está próximo da recalibração',
     category: 'compliance',
   },
   {
@@ -351,6 +352,7 @@ export function NotificationsSettingsPage() {
     <SettingsPage {...pageProps}>
       <div className="flex flex-col">
         <SettingsSection
+          id="canais"
           title="Canais"
           description="O que vale para todos os eventos abaixo."
         >
@@ -375,6 +377,7 @@ export function NotificationsSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
+          id="por-evento"
           title="Por evento"
           description="No app é o sino do cabeçalho. Email só chega com o canal de email ligado."
         >

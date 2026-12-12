@@ -4,16 +4,17 @@
 /* coss/ui components the lab app never renders: their class strings would
    still be scanned (tokens.css sources the whole ui package) and ship as CSS.
    Remove a name here when the app starts using that component. */
-@source not '../../../packages/ui/src/components/{autocomplete,checkbox-group,context-menu,date-range-picker,drawer,form,group,meter,number-field,pagination,preview-card,slider,toolbar}.tsx';
-@import 'driver.js/dist/driver.css';
+@source not '../../../packages/ui/src/components/{autocomplete,breadcrumb,checkbox-group,context-menu,date-range-picker,drawer,form,group,meter,number-field,pagination,preview-card,sidebar,slider,toggle-group,toolbar}.tsx';
 
-/* Figtree — the app's primary sans (the `font-sans` utility / body default). */
+/* Geist Sans — the app's primary sans (the `font-sans` utility / body default).
+   Latin covers every pt-BR diacritic; Latin Extended is fetched only when a
+   name needs it (unicode-range), so it costs nothing on a Portuguese page. */
 @font-face {
-  font-family: 'Figtree Variable';
+  font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 300 900;
-  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2')
+  font-weight: 100 900;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -21,8 +22,21 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-/* Geist Mono — the app's monospace. Used for eyebrows, identifiers, and tabular
-   numerics across the app (the `font-mono` utility). Loaded explicitly so these
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Geist Mono — the app's monospace (the `font-mono` utility): codes, serials,
+   IDs and numeric readings, never labels or names. Loaded explicitly so these
    render identically on every OS instead of falling back to a system mono. */
 @font-face {
   font-family: 'Geist Mono Variable';
@@ -58,8 +72,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Figtree Variable', sans-serif;
-  --font-heading: 'Figtree Variable', sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     'Geist Mono Variable', ui-monospace, 'SF Mono', SFMono-Regular, Menlo,
     Consolas, 'Liberation Mono', monospace;
@@ -121,6 +135,11 @@
        page-enter transitions. Smooth scrolling is opt-in per call via
        `scrollIntoView({ behavior: 'smooth' })` where actually wanted. */
   }
+  /* The bench's focus surface fills the viewport and scrolls inside its own
+     panes: the reserved gutter would only leave an empty strip at its edge. */
+  html:has([data-slot='focus-shell']) {
+    scrollbar-gutter: auto;
+  }
 }
 
 @keyframes landing-auth-glow-spin {
@@ -157,67 +176,4 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
-}
-
-/* Guided tours (driver.js, features/onboarding/tour.ts), dressed as the app's
-   own popover and buttons. Unlayered and two classes deep so they win over
-   the library's stylesheet, which resets its elements with `all: unset`. */
-.driver-popover.calibra-tour {
-  @apply bg-popover text-popover-foreground ring-foreground/10 rounded-md p-4 font-sans text-sm shadow-md ring-1;
-  width: 18rem;
-  min-width: 0;
-  max-width: calc(100vw - 2rem);
-}
-
-.calibra-tour .driver-popover-title {
-  @apply pr-6 text-sm leading-snug font-semibold;
-}
-
-.calibra-tour .driver-popover-description {
-  @apply text-muted-foreground mt-1 text-sm leading-relaxed;
-}
-
-.calibra-tour .driver-popover-close-btn {
-  @apply text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 top-2 right-2 flex size-7 items-center justify-center rounded-md text-base focus-visible:ring-[3px];
-}
-
-.calibra-tour .driver-popover-footer {
-  @apply mt-4 gap-3;
-}
-
-.calibra-tour .driver-popover-progress-text {
-  @apply text-muted-foreground font-mono text-xs tabular-nums;
-}
-
-.calibra-tour .driver-popover-navigation-btns {
-  @apply gap-2;
-}
-
-.calibra-tour .driver-popover-navigation-btns button + button {
-  margin-left: 0;
-}
-
-.calibra-tour .driver-popover-footer-btn {
-  @apply border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring/50 dark:bg-input/30 dark:border-input dark:hover:bg-input/50 inline-flex h-8 items-center rounded-md border px-2.5 text-sm font-medium shadow-xs transition-colors focus-visible:ring-[3px];
-  text-shadow: none;
-}
-
-.calibra-tour .driver-popover-next-btn {
-  @apply bg-primary text-primary-foreground hover:bg-primary/80 dark:bg-primary dark:hover:bg-primary/80 border-transparent dark:border-transparent;
-}
-
-.calibra-tour .driver-popover-arrow-side-left {
-  border-left-color: var(--popover);
-}
-
-.calibra-tour .driver-popover-arrow-side-right {
-  border-right-color: var(--popover);
-}
-
-.calibra-tour .driver-popover-arrow-side-top {
-  border-top-color: var(--popover);
-}
-
-.calibra-tour .driver-popover-arrow-side-bottom {
-  border-bottom-color: var(--popover);
 }

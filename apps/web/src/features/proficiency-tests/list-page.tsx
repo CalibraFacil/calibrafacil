@@ -5,17 +5,17 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { Notebook01Icon } from '@hugeicons/core-free-icons'
+import { NotebookIcon } from 'lucide-react'
 
 import {
   PT_OVERALL_STATUS,
   type PtOverallStatus,
 } from '@calibra-facil/schemas/machines'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -27,6 +27,7 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { ProficiencyTestIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
@@ -200,7 +201,7 @@ export function ProficiencyTestListPage() {
       actions={[
         {
           label: 'Plano de participação',
-          icon: Notebook01Icon,
+          icon: NotebookIcon,
           render: <Link to="/dashboard/proficiency-tests/plan" />,
         },
       ]}
@@ -212,23 +213,6 @@ export function ProficiencyTestListPage() {
     />
   )
 
-  if (error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>Não foi possível carregar os ensaios</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
   const openRound = (round: PtRound) =>
     navigate({
       to: '/dashboard/proficiency-tests/$id',
@@ -238,7 +222,7 @@ export function ProficiencyTestListPage() {
   return (
     <PageContainer>
       {header}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListSearch
             value={searchBox.value}
@@ -290,8 +274,14 @@ export function ProficiencyTestListPage() {
           </ListToolbarEnd>
         </ListToolbar>
 
-        {!isLoading && clamped.isEmpty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar os ensaios"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : !isLoading && clamped.isEmpty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
@@ -320,16 +310,15 @@ export function ProficiencyTestListPage() {
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
             <div className="hidden md:block">
               <DataTable
                 columns={ptColumns}
+                density="rich"
                 data={rows}
                 isLoading={isLoading}
-                pagination={data?.pagination}
-                onPageChange={setPage}
                 onRowClick={openRound}
                 itemName="ensaios"
               />
@@ -362,19 +351,19 @@ export function ProficiencyTestListPage() {
                   ))}
                 </StackedRows>
               )}
-              {data ? (
-                <ListFooter>
-                  <ListPagination
-                    page={page}
-                    pageSize={PT_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={setPage}
-                    itemLabel="ensaios"
-                    label="Paginação de ensaios"
-                  />
-                </ListFooter>
-              ) : null}
             </div>
+            {data ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={PT_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={setPage}
+                  itemLabel="ensaios"
+                  label="Paginação de ensaios"
+                />
+              </ListFooter>
+            ) : null}
           </>
         )}
       </ListFrame>

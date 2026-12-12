@@ -1,7 +1,7 @@
+import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
 import { useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { CheckmarkCircle02Icon, File01Icon } from "@hugeicons/core-free-icons";
+import { CircleCheckIcon, FileIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import {
@@ -17,8 +17,6 @@ import { Skeleton } from "@calibra-facil/ui/skeleton";
 import { StatusPill } from "@/components/status-pill";
 import {
   ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
   Panel,
   PanelHeader,
   type SignalTone,
@@ -159,14 +157,14 @@ function InsightBody({
       <StatusPill tone={meta.tone}>{meta.label}</StatusPill>
 
       {insight.reliability !== null ? (
-        <BlueprintGrid className="sm:grid-cols-2">
-          <BlueprintField label="Confiabilidade" mono>
+        <DetailsList>
+          <DetailsItem label="Confiabilidade" mono>
             {(insight.reliability * 100).toFixed(0)}%
-          </BlueprintField>
-          <BlueprintField label="Cobertura" mono>
+          </DetailsItem>
+          <DetailsItem label="Cobertura" mono>
             {(insight.coverage * 100).toFixed(0)}%
-          </BlueprintField>
-        </BlueprintGrid>
+          </DetailsItem>
+        </DetailsList>
       ) : null}
 
       {recommendation ? (
@@ -187,7 +185,7 @@ function InsightBody({
                   onClick={() => onConfirmOpenChange(true)}
                   className={ACTION_BUTTON_CLASS}
                 >
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+                  <CircleCheckIcon />
                   Aplicar sugestão
                 </Button>
                 <DialogContent>
@@ -199,16 +197,16 @@ function InsightBody({
                       sugestão calculada pelo histórico de calibrações.
                     </DialogDescription>
                   </DialogHeader>
-                  <BlueprintGrid className="grid-cols-2">
-                    <BlueprintField label="Atual" mono>
+                  <DetailsList>
+                    <DetailsItem label="Atual" mono>
                       {currentIntervalMonths != null
                         ? monthsLabel(currentIntervalMonths)
                         : "—"}
-                    </BlueprintField>
-                    <BlueprintField label="Proposta" mono>
+                    </DetailsItem>
+                    <DetailsItem label="Proposta" mono>
                       {monthsLabel(recommendation.proposedIntervalMonths)}
-                    </BlueprintField>
-                  </BlueprintGrid>
+                    </DetailsItem>
+                  </DetailsList>
                   <DialogFooter>
                     <DialogClose
                       render={
@@ -267,7 +265,7 @@ function InsightBody({
           }
           className={ACTION_BUTTON_CLASS}
         >
-          <HugeiconsIcon icon={File01Icon} />
+          <FileIcon />
           Baixar relatório
         </Button>
       </div>

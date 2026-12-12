@@ -1,9 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import {
-  Building06Icon,
-  DatabaseRestoreIcon,
-  LockIcon,
-} from '@hugeicons/core-free-icons'
+import { Building2Icon, DatabaseBackupIcon, LockIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { AuthShell, AuthStatusCard } from '@/components/auth-shell'
@@ -14,7 +10,7 @@ export function DashboardOnboardingState() {
   return (
     <AuthShell>
       <AuthStatusCard
-        icon={Building06Icon}
+        icon={Building2Icon}
         tone="info"
         title="Complete o onboarding"
         description="Sua conta foi criada, mas ainda não há um laboratório configurado para abrir o painel."
@@ -75,7 +71,7 @@ export function DashboardLocalPartitionBlockedState({
   return (
     <AuthShell>
       <AuthStatusCard
-        icon={DatabaseRestoreIcon}
+        icon={DatabaseBackupIcon}
         tone="warning"
         title="Dados locais indisponíveis"
         description={message}

@@ -1,18 +1,21 @@
-import { ListPagination } from "./list-frame";
+import { ListFooter, ListPagination } from "./list-frame";
 
 interface DataTablePaginationProps {
   page: number;
   total: number;
   limit: number;
-  onPageChange: (page: number) => void;
+  /** Without it the footer shows the range summary only. */
+  onPageChange?: (page: number) => void;
   itemName?: string;
 }
 
 /**
- * `DataTable`'s footer pager. A thin adapter over `ListPagination` (the one
- * pager of the design system, in `list-frame.tsx`) that maps the API's
- * `{ page, limit, total }` pagination shape onto it, so a list with a
- * `DataTable` and a list with a `ListFooter` page the same way.
+ * `DataTable`'s footer: the `ListFooter` + `ListPagination` of a list page
+ * (the one footer of the design system), fed from the API's
+ * `{ page, limit, total }` pagination shape, so a list whose `DataTable`
+ * pages itself and a list with its own `ListFooter` look and behave the same.
+ * The summary ("21–40 de 142 …") shows even on a single page; the pager only
+ * when there is more than one.
  */
 export function DataTablePagination({
   page,
@@ -22,10 +25,7 @@ export function DataTablePagination({
   itemName = "itens",
 }: DataTablePaginationProps) {
   return (
-    <div
-      data-slot="data-table-pagination"
-      className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-sm tabular-nums"
-    >
+    <ListFooter>
       <ListPagination
         page={page}
         pageSize={limit}
@@ -34,6 +34,6 @@ export function DataTablePagination({
         itemLabel={itemName}
         label={`Paginação de ${itemName}`}
       />
-    </div>
+    </ListFooter>
   );
 }

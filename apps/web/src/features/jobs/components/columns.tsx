@@ -2,18 +2,20 @@ import { JobStatusBadge } from './job-status-badge'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  MoreHorizontalIcon,
-  PlayIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+import { EllipsisIcon, EyeIcon, PlayIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { SyncStateBadge } from '@/components/sync-state-badge'
 import { Menu, MenuPopup, MenuItem, MenuTrigger } from '@calibra-facil/ui/menu'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
+import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { FINANCIAL_STATUS } from '@calibra-facil/shared'
 import { jobRouteId } from '@/lib/route-identifiers'
 import { usePathPrewarmIntent } from '@/lib/use-route-prewarm-intent'
@@ -46,7 +48,10 @@ function JobDetailLink({ job }: { job: Job }) {
     <Link
       to="/dashboard/jobs/$id"
       params={{ id: routeId }}
-      className="whitespace-nowrap font-mono font-medium text-[0.8125rem] tabular-nums hover:underline"
+      className="font-mono font-medium hover:underline"
+      // The row is the list's tab stop (peek); the link stays for
+      // Cmd/Ctrl-click and a new tab.
+      tabIndex={-1}
       preload="intent"
       {...prewarmIntentHandlers}
     >
@@ -90,27 +95,23 @@ function JobDropdownLink({
 /** The due date and, while the job is open, how close it is. */
 export function JobDueCell({ job }: { job: Job }) {
   const signal = jobDueSignal(job)
-  if (!job.dueDate) {
-    return <span className="text-muted-foreground">Sem prazo</span>
-  }
+  if (!job.dueDate) return <EmptyValue />
   return (
-    <div className="flex flex-col whitespace-nowrap">
-      <span className="tabular-nums">
-        {formatCalendarDate(job.dueDate, 'date')}
-      </span>
-      {signal ? (
-        <span
-          className={cn(
-            'text-xs',
-            signal.tone === 'neutral'
-              ? 'text-muted-foreground'
-              : cn('font-medium', STATUS_TONE[signal.tone].text),
-          )}
-        >
-          {signal.label}
-        </span>
-      ) : null}
-    </div>
+    <TwoLineCell
+      primary={formatCalendarDate(job.dueDate, 'date')}
+      secondary={
+        signal ? (
+          <span
+            className={cn(
+              signal.tone !== 'neutral' &&
+                cn('font-medium', STATUS_TONE[signal.tone].text),
+            )}
+          >
+            {signal.label}
+          </span>
+        ) : null
+      }
+    />
   )
 }
 
@@ -124,10 +125,8 @@ function JobBillingLine({ job }: { job: Job }) {
   return (
     <span
       className={cn(
-        'flex items-center gap-1.5 whitespace-nowrap text-xs',
-        tone === 'neutral' || tone === 'ok'
-          ? 'text-muted-foreground'
-          : STATUS_TONE[tone].text,
+        'flex items-center gap-1.5',
+        tone !== 'neutral' && tone !== 'ok' && STATUS_TONE[tone].text,
       )}
     >
       {FINANCIAL_STATUS.label(status)}
@@ -148,11 +147,12 @@ export function JobRowActions({ job }: { job: Job }) {
           <Button
             variant="ghost"
             size="icon-sm"
+            className={ROW_ACTIONS_TRIGGER_CLASS}
             aria-label={`Ações de ${job.jobId}`}
           />
         }
       >
-        <HugeiconsIcon icon={MoreHorizontalIcon} />
+        <EllipsisIcon />
       </MenuTrigger>
       <MenuPopup align="end">
         <MenuItem
@@ -163,7 +163,7 @@ export function JobRowActions({ job }: { job: Job }) {
               linkProps={props}
               className={props.className}
             >
-              <HugeiconsIcon icon={ViewIcon} />
+              <EyeIcon />
               Abrir calibração
             </JobDropdownLink>
           )}
@@ -177,7 +177,7 @@ export function JobRowActions({ job }: { job: Job }) {
                 linkProps={props}
                 className={props.className}
               >
-                <HugeiconsIcon icon={PlayIcon} />
+                <PlayIcon />
                 {executionEntry}
               </JobDropdownLink>
             )}
@@ -195,64 +195,56 @@ export const jobsColumns: ColumnDef<Job>[] = [
     cell: ({ row }) => <JobDetailLink job={row.original} />,
   },
   {
+    // The flexible column: it takes the width the others leave, so the name
+    // (with its model) shows in full when there is room and truncates first.
     accessorKey: 'assetName',
     header: 'Instrumento e cliente',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="flex min-w-0 max-w-52 flex-col xl:max-w-60">
-        <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="truncate font-medium">
-            {row.original.assetName || 'Instrumento sem nome'}
-          </span>
-          {row.original.assetTag ? (
-            <span className="shrink-0 font-mono text-muted-foreground text-xs">
-              {row.original.assetTag}
+      <TwoLineCell
+        primary={
+          <span className={FLEX_FILL}>
+            <span className="flex min-w-0 items-baseline gap-1.5">
+              <TruncatedText className="max-w-none font-medium">
+                {row.original.assetName || 'Instrumento sem nome'}
+              </TruncatedText>
+              {row.original.assetTag ? (
+                <span className="shrink-0 font-mono text-muted-foreground text-xs">
+                  {row.original.assetTag}
+                </span>
+              ) : null}
             </span>
-          ) : null}
-        </span>
-        <span className="truncate text-muted-foreground text-xs">
-          {row.original.customerName || 'Cliente não informado'}
-        </span>
-      </div>
+          </span>
+        }
+        secondary={
+          <TruncatedText className={FLEX_FILL}>
+            {row.original.customerName || 'Cliente não informado'}
+          </TruncatedText>
+        }
+      />
     ),
   },
   {
     accessorKey: 'serviceName',
     header: 'Serviço',
+    meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
-      <div className="flex min-w-0 max-w-40 flex-col xl:max-w-48">
-        <span
-          className="truncate"
-          title={row.original.serviceName ?? undefined}
-        >
-          {row.original.serviceName || '—'}
-        </span>
-        {row.original.methodName ? (
-          <span
-            className="truncate text-muted-foreground text-xs"
-            title={`${row.original.methodName} v${row.original.methodVersion}`}
-          >
-            {row.original.methodName} v{row.original.methodVersion}
-          </span>
-        ) : null}
-      </div>
+      <TwoLineCell
+        truncate="sm"
+        primary={row.original.serviceName || <EmptyValue />}
+        secondary={
+          row.original.methodName
+            ? `${row.original.methodName} v${row.original.methodVersion}`
+            : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'technicianName',
     header: 'Técnico',
-    cell: ({ row }) =>
-      row.original.technicianName ? (
-        <span
-          className="block max-w-28 truncate"
-          title={row.original.technicianName}
-        >
-          {row.original.technicianName}
-        </span>
-      ) : (
-        <span className="whitespace-nowrap text-muted-foreground">
-          Sem técnico
-        </span>
-      ),
+    meta: { truncate: 'xs', ...columnFit({ showFrom: '2xl' }) },
+    cell: ({ row }) => row.original.technicianName || <EmptyValue />,
   },
   {
     accessorKey: 'dueDate',
@@ -260,26 +252,26 @@ export const jobsColumns: ColumnDef<Job>[] = [
     cell: ({ row }) => <JobDueCell job={row.original} />,
   },
   {
-    // Lifecycle and billing in one column: the table fits a 1440px screen
-    // with the row menu in view, no sideways scroll.
+    // Lifecycle and billing in one column. Below 1440 px the service, and
+    // below 1536 px the technician, stay in the peek: the table fits 1024 and
+    // 1280 px with the views panel open, no sideways scroll.
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => (
-      <div className="flex flex-col items-start gap-1">
-        <span className="flex flex-wrap items-center gap-1.5">
-          <JobStatusBadge status={row.original.status} />
-          <SyncStateBadge syncState={row.original.syncState} />
-        </span>
-        <JobBillingLine job={row.original} />
-      </div>
+      <TwoLineCell
+        primary={
+          <span className="flex items-center gap-1.5">
+            <JobStatusBadge status={row.original.status} />
+            <SyncStateBadge syncState={row.original.syncState} />
+          </span>
+        }
+        secondary={<JobBillingLine job={row.original} />}
+      />
     ),
   },
   {
     id: 'actions',
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        <JobRowActions job={row.original} />
-      </div>
-    ),
+    meta: { align: 'end' },
+    cell: ({ row }) => <JobRowActions job={row.original} />,
   },
 ]

@@ -1,9 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { OperationsToCashPage } from '@/features/finance/operations-to-cash-page'
-import { routeHead } from '@/app/router/route-registry'
+import { ANALYTICS_TABS } from '@/features/finance/analytics-search'
+import { getDashboardRedirectTarget } from '@/app/router/route-registry'
 
+// Folded into the Análises page; the old URL keeps working.
 export const Route = createFileRoute('/dashboard/finance/operations-to-cash')({
-  head: () => routeHead('/dashboard/finance/operations-to-cash'),
-  component: OperationsToCashPage,
+  beforeLoad: () => {
+    throw redirect({
+      to: getDashboardRedirectTarget('/dashboard/finance/operations-to-cash'),
+      search: { tab: ANALYTICS_TABS.operationsToCash },
+      replace: true,
+    })
+  },
 })

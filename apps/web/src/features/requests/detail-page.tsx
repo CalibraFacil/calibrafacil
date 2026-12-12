@@ -2,17 +2,16 @@ import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Calendar03Icon,
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Location01Icon,
-  SentIcon,
-  Tick02Icon,
+  CalendarDaysIcon,
+  CheckIcon,
+  CircleCheckIcon,
+  EyeIcon,
+  MapPinIcon,
+  SendIcon,
   UserIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+  XIcon,
+} from 'lucide-react'
 
 import {
   CALIBRATION_REQUEST_MACHINE,
@@ -82,6 +81,7 @@ import type {
 } from '@/features/requests/types'
 import { requestKeys } from '@/features/requests/keys'
 import { jobKeys } from '@/features/jobs/keys'
+import { STATUS_HELP } from '@/lib/status-help'
 
 type ConversionDraft = {
   serviceId: string
@@ -156,35 +156,35 @@ function buildRequestTimeline(
       title: 'Solicitação enviada',
       timestamp: request.submittedAt,
       actor: request.submittedByName,
-      icon: SentIcon,
+      icon: SendIcon,
     },
     {
       id: 'reviewed',
       title: 'Em análise',
       timestamp: request.reviewedAt,
       actor: request.reviewedByName,
-      icon: ViewIcon,
+      icon: EyeIcon,
     },
     {
       id: 'approved',
       title: 'Aprovada',
       timestamp: request.approvedAt,
       actor: request.approvedByName,
-      icon: Tick02Icon,
+      icon: CheckIcon,
     },
     {
       id: 'rejected',
       title: 'Recusada',
       timestamp: request.rejectedAt,
       actor: request.rejectedByName,
-      icon: Cancel01Icon,
+      icon: XIcon,
     },
     {
       id: 'converted',
       title: 'Convertida em calibrações',
       timestamp: request.convertedAt,
       actor: request.convertedByName,
-      icon: CheckmarkCircle02Icon,
+      icon: CircleCheckIcon,
     },
   ]
   return items
@@ -505,7 +505,7 @@ function RequestWorkbench({
               onClick={() => approveMutation.mutate()}
               disabled={isSubmitting}
             >
-              <HugeiconsIcon icon={Tick02Icon} />
+              <CheckIcon />
               Aprovar
             </Button>
           </CardFooter>
@@ -523,7 +523,7 @@ function RequestWorkbench({
           <CardDescription>
             {isApproved
               ? 'Escolha o serviço, o técnico e o prazo de cada calibração.'
-              : 'Os equipamentos que o cliente pediu para calibrar.'}
+              : 'Os instrumentos que o cliente pediu para calibrar.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -531,10 +531,7 @@ function RequestWorkbench({
             <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4">
               <div>
                 <p className="flex items-center gap-2 font-medium text-sm">
-                  <HugeiconsIcon
-                    icon={Location01Icon}
-                    className="size-4 text-primary"
-                  />
+                  <MapPinIcon className="size-4 text-primary" />
                   Visita no cliente
                 </p>
                 <p className="mt-0.5 text-muted-foreground text-xs">
@@ -600,10 +597,7 @@ function RequestWorkbench({
                       aria-hidden
                       className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"
                     >
-                      <HugeiconsIcon
-                        icon={MeasuringInstrumentIcon}
-                        className="size-5"
-                      />
+                      <MeasuringInstrumentIcon className="size-5" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-sm">
@@ -880,7 +874,10 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
         media={<RecordIconTile kind="request" />}
         title={`Solicitação #${request.id}`}
         titleAdornment={
-          <StatusBadge tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}>
+          <StatusBadge
+            tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
+            description={STATUS_HELP.calibrationRequest[request.status]}
+          >
             {CALIBRATION_REQUEST_STATUS.label(request.status)}
           </StatusBadge>
         }
@@ -898,7 +895,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
             ),
           },
           {
-            icon: Calendar03Icon,
+            icon: CalendarDaysIcon,
             label: `Enviada em ${formatInstant(request.submittedAt, 'date')}`,
           },
           {
@@ -951,7 +948,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
         <aside className="flex min-w-0 flex-col gap-6">
           <DetailsSection title="Detalhes">
             <DetailsList>
-              <DetailsItem label="Prazo pedido" mono>
+              <DetailsItem label="Prazo pedido">
                 {formatCalendarDate(request.requestedDueDate, 'date')}
               </DetailsItem>
               <DetailsItem label="Envio">
@@ -959,7 +956,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
               </DetailsItem>
               {request.deliveryMethod === 'onsite' ? (
                 <>
-                  <DetailsItem label="Visita preferida" mono>
+                  <DetailsItem label="Visita preferida">
                     {formatCalendarDate(request.preferredVisitDate, 'date')}
                   </DetailsItem>
                   <DetailsItem label="Endereço">

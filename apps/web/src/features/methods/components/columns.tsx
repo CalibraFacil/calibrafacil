@@ -2,14 +2,13 @@ import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Archive01Icon,
-  Copy01Icon,
-  Edit02Icon,
-  MoreHorizontalIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+  ArchiveIcon,
+  CopyIcon,
+  EllipsisIcon,
+  EyeIcon,
+  PencilIcon,
+} from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -21,7 +20,10 @@ import {
 } from '@calibra-facil/ui/menu'
 import type { MethodListItem } from '@/features/methods/types'
 import { MethodStatusBadge } from '@/features/methods/components/method-status-badge'
+import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
+import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 
 export type Method = MethodListItem
 
@@ -54,12 +56,13 @@ export function MethodRowActions({
         render={
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
+            className={ROW_ACTIONS_TRIGGER_CLASS}
             aria-label={`Mais ações para ${method.name}`}
           />
         }
       >
-        <HugeiconsIcon icon={MoreHorizontalIcon} className="size-4" />
+        <EllipsisIcon className="size-4" />
       </MenuTrigger>
       <MenuPopup align="end">
         {/*
@@ -79,7 +82,7 @@ export function MethodRowActions({
               params={{ id }}
               className={cn(props.className, 'flex w-full items-center')}
             >
-              <HugeiconsIcon icon={ViewIcon} className="mr-2 size-4" />
+              <EyeIcon className="mr-2 size-4" />
               Ver detalhes
             </Link>
           )}
@@ -93,7 +96,7 @@ export function MethodRowActions({
                 params={{ id }}
                 className={cn(props.className, 'flex w-full items-center')}
               >
-                <HugeiconsIcon icon={Edit02Icon} className="mr-2 size-4" />
+                <PencilIcon className="mr-2 size-4" />
                 Editar
               </Link>
             )}
@@ -103,7 +106,7 @@ export function MethodRowActions({
           <>
             <MenuSeparator />
             <MenuItem onClick={() => meta?.onNewVersion?.(method)}>
-              <HugeiconsIcon icon={Copy01Icon} className="mr-2 size-4" />
+              <CopyIcon className="mr-2 size-4" />
               Nova versão
             </MenuItem>
             <MenuSeparator />
@@ -111,7 +114,7 @@ export function MethodRowActions({
               onClick={() => meta?.onArchive?.(method)}
               className="text-destructive-foreground"
             >
-              <HugeiconsIcon icon={Archive01Icon} className="mr-2 size-4" />
+              <ArchiveIcon className="mr-2 size-4" />
               Arquivar
             </MenuItem>
           </>
@@ -123,47 +126,45 @@ export function MethodRowActions({
 
 export const methodsColumns: ColumnDef<Method>[] = [
   {
+    // One line per method (a register); the description is on its page and
+    // in the name's tooltip when the name is cut.
     accessorKey: 'name',
     header: 'Método',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="min-w-0">
+      <TruncatedText className={FLEX_FILL} text={row.original.name}>
         <Link
           to="/dashboard/methods/$id"
           params={{ id: methodRouteId(row.original) }}
+          // The row is the tab stop (Enter opens it); the link stays for
+          // Cmd/Ctrl-click and a new tab.
+          tabIndex={-1}
           className="font-medium hover:underline"
         >
           {row.original.name}
         </Link>
-        {row.original.description && (
-          <p className="max-w-md truncate text-muted-foreground text-xs">
-            {row.original.description}
-          </p>
-        )}
-      </div>
+      </TruncatedText>
     ),
   },
   {
     accessorKey: 'assetTypeName',
     header: 'Tipo de instrumento',
-    cell: ({ row }) =>
-      row.original.assetTypeName || (
-        <span className="text-muted-foreground/72">—</span>
-      ),
+    meta: { truncate: 'sm' },
+    cell: ({ row }) => row.original.assetTypeName || <EmptyValue />,
   },
   {
     accessorKey: 'version',
     header: 'Versão',
     cell: ({ row }) => (
-      <span className="font-mono text-[0.8125rem] tabular-nums">
-        v{row.original.version}
-      </span>
+      <span className="font-mono">v{row.original.version}</span>
     ),
   },
   {
     id: 'content',
     header: 'Conteúdo',
+    meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm tabular-nums whitespace-nowrap">
+      <span className="text-muted-foreground">
         {describeMethodContent(row.original)}
       </span>
     ),
@@ -171,10 +172,13 @@ export const methodsColumns: ColumnDef<Method>[] = [
   {
     accessorKey: 'status',
     header: 'Status',
+    // A badge off the text baseline keeps the 40 px row.
+    meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <MethodStatusBadge status={row.original.status} />,
   },
   {
     id: 'actions',
+    meta: { align: 'end' },
     cell: ({ row, table }) => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack table meta is supplied by this table instance.
       const meta = table.options.meta as MethodsTableMeta | undefined

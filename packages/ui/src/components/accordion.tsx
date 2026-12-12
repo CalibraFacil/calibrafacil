@@ -1,6 +1,5 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronDownIcon } from "lucide-react";
 import type React from "react";
 
 import { cn } from "../lib/utils";
@@ -47,11 +46,9 @@ export function AccordionTrigger({
         {...props}
       >
         {children}
-        <HugeiconsIcon
+        <ChevronDownIcon
           className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-80 transition-transform duration-200 ease-in-out motion-reduce:transition-none"
           data-slot="accordion-indicator"
-          icon={ArrowDown01Icon}
-          strokeWidth={2}
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>

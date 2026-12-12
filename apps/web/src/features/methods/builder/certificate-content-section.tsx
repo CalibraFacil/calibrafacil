@@ -1,5 +1,4 @@
-import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
@@ -102,7 +101,7 @@ export function CertificateContentSection({
             size="sm"
             onClick={onAddSection}
           >
-            <HugeiconsIcon icon={Add01Icon} className="mr-2 h-4 w-4" />
+            <PlusIcon className="mr-2 h-4 w-4" />
             Adicionar seção
           </Button>
         </div>
@@ -276,7 +275,7 @@ function CertificateSectionEditor({
             aria-label="Remover seção"
             onClick={onRemove}
           >
-            <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
+            <Trash2Icon className="h-4 w-4" />
           </Button>
         </div>
       </div>

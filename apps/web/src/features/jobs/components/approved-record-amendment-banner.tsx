@@ -1,6 +1,5 @@
 import { SignalTone } from '@calibra-facil/shared/status-vocabulary'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -36,7 +35,7 @@ export function ApprovedRecordAmendmentBanner({
       className={`space-y-2 rounded-xl border p-4 ${STATUS_TONE[tone].alert}`}
     >
       <p className="flex items-center gap-2 text-base font-semibold">
-        <HugeiconsIcon icon={Alert02Icon} className="h-5 w-5" />
+        <TriangleAlertIcon className="h-5 w-5" />
         {title}
       </p>
       {withdrawn && (

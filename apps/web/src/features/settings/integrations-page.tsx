@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  ArrowDown01Icon,
-  LockIcon,
-  ServerStack01Icon,
-  Unlink01Icon,
-} from '@hugeicons/core-free-icons'
+import { ChevronDownIcon, LockIcon, ServerIcon, UnlinkIcon } from 'lucide-react'
 
 import { useActiveOrganization, useSession } from '@calibra-facil/auth/client'
 import {
@@ -116,7 +110,7 @@ export function IntegrationsSettingsPage({
       actions={[
         {
           label: 'Divergências',
-          icon: Unlink01Icon,
+          icon: UnlinkIcon,
           render: <Link to="/dashboard/settings/integrations/drift" />,
         },
       ]}
@@ -159,11 +153,7 @@ function GenericConnectorsSection({
         >
           <span className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <HugeiconsIcon
-                icon={ServerStack01Icon}
-                aria-hidden
-                className="size-4.5"
-              />
+              <ServerIcon aria-hidden className="size-4.5" />
             </span>
             <span className="space-y-0.5">
               <span className="block font-semibold text-sm">
@@ -177,8 +167,7 @@ function GenericConnectorsSection({
               </span>
             </span>
           </span>
-          <HugeiconsIcon
-            icon={ArrowDown01Icon}
+          <ChevronDownIcon
             aria-hidden
             className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded/generic:rotate-180"
           />

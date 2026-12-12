@@ -34,17 +34,6 @@ export function getServiceOrderStatus(status: string): {
     : { label: `Status desconhecido (${status})`, tone: "warning" };
 }
 
-/** The status options of a service-order filter, in the customer's wording. */
-export function serviceOrderStatusOptions(): Array<{
-  value: ServiceOrderStatus;
-  label: string;
-}> {
-  return SERVICE_ORDER_STATUS.options.map(({ value }) => ({
-    value,
-    label: CUSTOMER_LABEL[value] ?? SERVICE_ORDER_STATUS.label(value),
-  }));
-}
-
 /**
  * A quote answered while its order is already under way (a mid-job re-quote,
  * or a link answered late): the answer does not move the order, which keeps

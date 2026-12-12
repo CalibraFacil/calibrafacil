@@ -27,3 +27,15 @@ export function isFleetSortBy(value: unknown): value is FleetSortBy {
 }
 
 export type FleetAssetsResponse = PortalFleetAssetsResponse;
+
+/**
+ * The views of Instrumentos besides the list (default): the calendar and
+ * reliability. Here, not in the page, because the route's `validateSearch`
+ * reads it and route options stay in the initial bundle.
+ */
+const INSTRUMENT_VIEWS = ["calendar", "reliability"] as const;
+export type InstrumentView = (typeof INSTRUMENT_VIEWS)[number];
+
+export function isInstrumentView(value: unknown): value is InstrumentView {
+  return INSTRUMENT_VIEWS.some((view) => view === value);
+}

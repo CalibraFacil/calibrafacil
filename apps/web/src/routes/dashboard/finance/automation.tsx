@@ -1,9 +1,18 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { FinanceAutomationHubPage } from '@/features/finance/automation-hub-page'
-import { routeHead } from '@/app/router/route-registry'
+import {
+  automationRedirectTarget,
+  validateAutomationSearch,
+} from '@/features/finance/analytics-search'
 
+// Automação duplicated two Configurações pages (same components); the old URL,
+// and its `?view=envio` tab, land on the page they showed.
 export const Route = createFileRoute('/dashboard/finance/automation')({
-  head: () => routeHead('/dashboard/finance/automation'),
-  component: FinanceAutomationHubPage,
+  validateSearch: validateAutomationSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({
+      to: automationRedirectTarget(search.view),
+      replace: true,
+    })
+  },
 })

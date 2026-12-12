@@ -35,6 +35,12 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => true }))
 
+// The page reads the signed-in role to gate its primary command; these tests
+// are about availability, so the role is an admin.
+vi.mock('@/hooks/use-current-role', () => ({
+  useCurrentRole: () => 'admin',
+}))
+
 vi.mock('@/utils/api', () => ({
   calibraApi: {
     materials: { list: async () => ({ data: [] }) },
@@ -155,12 +161,15 @@ function renderPage(
   return view
 }
 
-function actionButton(name: string): HTMLButtonElement {
-  const button = screen.getByRole('button', { name })
-  if (!(button instanceof HTMLButtonElement)) {
-    throw new Error(`${name} is not a button`)
-  }
-  return button
+// The header's primary command and the stage's own form can carry the same
+// verb ("Iniciar execução"): every button of that name is gated alike.
+function actionButtons(name: string): HTMLButtonElement[] {
+  return screen.getAllByRole('button', { name }).map((button) => {
+    if (!(button instanceof HTMLButtonElement)) {
+      throw new Error(`${name} is not a button`)
+    }
+    return button
+  })
 }
 
 const SCENARIOS = [
@@ -211,11 +220,10 @@ describe('service-order detail page on a disconnected desktop (Q13)', () => {
     async ({ action, tab, fixture }) => {
       renderPage(fixture(), tab, 'online')
 
-      expect(
-        (await screen.findByRole('button', { name: action })).hasAttribute(
-          'disabled',
-        ),
-      ).toBe(false)
+      await screen.findAllByRole('button', { name: action })
+      for (const button of actionButtons(action)) {
+        expect(button.hasAttribute('disabled')).toBe(false)
+      }
     },
   )
 
@@ -224,8 +232,10 @@ describe('service-order detail page on a disconnected desktop (Q13)', () => {
     async ({ action, tab, fixture }) => {
       renderPage(fixture(), tab, 'offline')
 
-      await screen.findByRole('button', { name: action })
-      expect(actionButton(action).disabled).toBe(true)
+      await screen.findAllByRole('button', { name: action })
+      for (const button of actionButtons(action)) {
+        expect(button.disabled).toBe(true)
+      }
     },
   )
 

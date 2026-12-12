@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { HugeiconsIcon } from "@hugeicons/react";
+
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -57,7 +57,7 @@ export function NotificationItem({
           STATUS_TONE[meta.tone].surface,
         )}
       >
-        <HugeiconsIcon icon={meta.icon} aria-hidden className="size-4" />
+        <meta.icon aria-hidden className="size-4" />
       </span>
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className="flex items-center gap-2">

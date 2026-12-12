@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  InboxIcon,
-  Notification03Icon,
-  Settings01Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
+import { BellIcon, CheckIcon, InboxIcon, SettingsIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import {
@@ -44,7 +38,7 @@ export function NotificationBell() {
 
   const trigger = (
     <>
-      <HugeiconsIcon icon={Notification03Icon} />
+      <BellIcon />
       {count > 0 ? (
         <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold tabular-nums">
           {formatBadgeCount(count)}
@@ -134,7 +128,7 @@ function FeedActions({
           disabled={markAll.isPending}
           onClick={() => markAll.mutate()}
         >
-          <HugeiconsIcon icon={Tick02Icon} />
+          <CheckIcon />
           Marcar todas
         </Button>
       ) : null}
@@ -145,7 +139,7 @@ function FeedActions({
         aria-label="Preferências de notificação"
         render={<Link to="/settings/notifications" onClick={onNavigate} />}
       >
-        <HugeiconsIcon icon={Settings01Icon} />
+        <SettingsIcon />
       </Button>
     </div>
   );
@@ -190,7 +184,7 @@ function NotificationFeedPanel({
           </p>
         ) : items.length === 0 ? (
           <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-10 text-center">
-            <HugeiconsIcon icon={InboxIcon} className="size-6" />
+            <InboxIcon className="size-6" />
             <p className="text-sm font-medium">Nenhuma notificação</p>
             <p className="text-xs">
               As atualizações do laboratório aparecerão aqui.

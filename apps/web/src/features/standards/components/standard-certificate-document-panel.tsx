@@ -1,8 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { CloudUploadIcon, Download04Icon } from '@hugeicons/core-free-icons'
+import { CloudUploadIcon, DownloadIcon } from 'lucide-react'
 import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -85,7 +84,7 @@ export function StandardCertificateDocumentPanel({
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 shadow-xs/5">
       <div className="flex items-start gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <HugeiconsIcon icon={CalibrationCertificateIcon} className="size-5" />
+          <CalibrationCertificateIcon className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-medium text-sm">Certificado original</h3>
@@ -114,7 +113,7 @@ export function StandardCertificateDocumentPanel({
                 {downloadMutation.isPending ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <HugeiconsIcon icon={Download04Icon} className="size-4" />
+                  <DownloadIcon className="size-4" />
                 )}
                 Baixar
               </Button>
@@ -133,7 +132,7 @@ export function StandardCertificateDocumentPanel({
               {uploadMutation.isPending ? (
                 <Spinner className="size-4" />
               ) : (
-                <HugeiconsIcon icon={CloudUploadIcon} className="size-4" />
+                <CloudUploadIcon className="size-4" />
               )}
               {document ? 'Substituir PDF' : 'Enviar PDF'}
             </Button>

@@ -6,7 +6,7 @@ import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import type { VisitStatus } from './types'
 import { visitKeys } from '@/features/visits/keys'
 
-export const VISITS_LIST_LIMIT = 20
+export const VISITS_LIST_LIMIT = 25
 
 function visitsListQueryOptions(input: {
   organizationId: string

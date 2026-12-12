@@ -1,9 +1,8 @@
 import { JOB_STATUS } from '@calibra-facil/schemas'
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import { Link } from '@tanstack/react-router'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { AlertCircleIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { CircleAlertIcon, PlusIcon } from 'lucide-react'
 import { OutOfToleranceIcon } from '@calibra-facil/ui/metrology-icons'
 
 import { Badge } from '@calibra-facil/ui/badge'
@@ -28,9 +27,11 @@ import {
   TableRow,
 } from '@calibra-facil/ui/table'
 import { ValueTable } from '@/shared/value-table'
+import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
 import { Spinner } from '@calibra-facil/ui/spinner'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
-import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import { cn } from '@calibra-facil/ui/utils'
 import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { HideFromManager, ShowForManager } from '@/components/permission-gate'
@@ -54,10 +55,12 @@ import type {
   StandardRecallNotification,
   StandardStatus,
 } from '@/features/standards/types'
+import { recallStepLabel } from '@/features/standards/record-model'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { OOT_NOTIFICATION_STATUS } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { pluralize } from '@/features/standards/plural'
+import { STATUS_HELP } from '@/lib/status-help'
 
 const ACKNOWLEDGED_VIA_LABELS: Record<StandardRecallAcknowledgedVia, string> = {
   email_link: 'link do e-mail',
@@ -82,9 +85,21 @@ function dateInputToIsoEnd(value: string): string | undefined {
 export function StandardRecallPanel({
   id,
   standardStatus,
+  panelRef,
+  expanded,
+  onExpandedChange,
 }: {
   id: string
   standardStatus: StandardStatus
+  /** Lets the page scroll to the panel and focus it (the primary command). */
+  panelRef?: Ref<HTMLElement>
+  /**
+   * The wizard (or the notification dashboard) is open. Collapsed, the panel
+   * is a summary with the recall step's button, so the record's tabs stay in view;
+   * the page's primary command opens it.
+   */
+  expanded: boolean
+  onExpandedChange: (expanded: boolean) => void
 }) {
   const isOutOfTolerance = standardStatus === 'OUT_OF_TOLERANCE'
   const recallQuery = useStandardRecallData(id)
@@ -95,12 +110,15 @@ export function StandardRecallPanel({
   }
 
   return (
-    <Panel className="p-4 sm:p-5">
+    <Panel
+      ref={panelRef}
+      tabIndex={-1}
+      className="scroll-mt-4 p-4 outline-none sm:p-5"
+    >
       <PanelHeader
         title={
           <span className="flex items-center gap-2">
-            <HugeiconsIcon
-              icon={OutOfToleranceIcon}
+            <OutOfToleranceIcon
               aria-hidden
               className="size-4.5 shrink-0 text-destructive-foreground"
             />
@@ -110,7 +128,13 @@ export function StandardRecallPanel({
         description="Certificados emitidos com este padrão e a notificação dos clientes afetados (ISO/IEC 17025 §7.10)."
       />
       <div className="mt-4">
-        {recallQuery.isLoading ? (
+        {!expanded ? (
+          <RecallSummary
+            recall={recall}
+            isLoading={recallQuery.isLoading}
+            onOpen={() => onExpandedChange(true)}
+          />
+        ) : recallQuery.isLoading ? (
           <div className="space-y-3">
             <Skeleton className="h-9 w-64 max-w-full" />
             <Skeleton className="h-40 w-full rounded-xl" />
@@ -124,8 +148,91 @@ export function StandardRecallPanel({
         ) : (
           <RecallDraftWizard id={id} recall={recall} />
         )}
+        {expanded ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-4"
+            aria-expanded
+            onClick={() => onExpandedChange(false)}
+          >
+            Recolher recall
+          </Button>
+        ) : null}
       </div>
     </Panel>
+  )
+}
+
+/**
+ * The collapsed recall: where it stands in one or two lines, and the way in.
+ * The button is outline and carries the same step name as the header's
+ * primary (`recallStepLabel`): the page's one ink command is that primary
+ * (and, once open, the wizard's approval).
+ */
+function RecallSummary({
+  recall,
+  isLoading,
+  onOpen,
+}: {
+  recall: StandardRecall | null
+  isLoading: boolean
+  onOpen: () => void
+}) {
+  if (isLoading) return <Skeleton className="h-9 w-80 max-w-full" />
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0 space-y-1">
+        <p className="text-pretty text-sm">
+          {recall?.status === 'SENT' ? (
+            <>
+              Recall enviado:{' '}
+              <span className="font-mono tabular-nums">
+                {recall.counts.total}
+              </span>{' '}
+              {recall.counts.total === 1 ? 'notificação' : 'notificações'},{' '}
+              <span className="font-mono tabular-nums">
+                {recall.counts.acknowledged}
+              </span>{' '}
+              {recall.counts.acknowledged === 1 ? 'confirmada' : 'confirmadas'}.
+            </>
+          ) : (
+            'Avalie o impacto nos certificados emitidos com este padrão e aprove a notificação dos clientes afetados.'
+          )}
+        </p>
+        {recall ? <NcReference recall={recall} /> : null}
+      </div>
+      <Button variant="outline" aria-expanded={false} onClick={onOpen}>
+        {recall?.status === 'SENT'
+          ? 'Ver notificações'
+          : recallStepLabel(recall?.status)}
+      </Button>
+    </div>
+  )
+}
+
+/** "3 confirmadas": the number in mono, a finding in its tone's text colour. */
+function RecallCount({
+  value,
+  label,
+  tone,
+}: {
+  value: number
+  label: string
+  tone?: 'ok' | 'warning' | 'critical'
+}) {
+  return (
+    <span className={tone ? STATUS_TONE[tone].text : undefined}>
+      <span
+        className={cn(
+          'font-medium font-mono tabular-nums',
+          !tone && 'text-foreground',
+        )}
+      >
+        {value}
+      </span>{' '}
+      {label}
+    </span>
   )
 }
 
@@ -248,7 +355,7 @@ function RecallDraftWizard({
     <div className="space-y-4">
       {hideNotified ? null : (
         <Alert variant="warning">
-          <HugeiconsIcon icon={AlertCircleIcon} />
+          <CircleAlertIcon />
           <AlertTitle>Revise o impacto antes de notificar</AlertTitle>
           <AlertDescription>
             Escolha o período, desmarque os certificados que não devem receber
@@ -458,16 +565,21 @@ function InFlightJobsTable({ rows }: { rows: InFlightRecallJob[] }) {
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.jobId}>
-              <TableCell className="whitespace-nowrap font-mono tabular-nums">
+              <TableCell className="font-mono">
                 {row.certificateNumber}
               </TableCell>
-              <TableCell>{row.customer.name}</TableCell>
+              <TableCell>
+                <TruncatedText size="md">{row.customer.name}</TruncatedText>
+              </TableCell>
               <TableCell className="font-mono tabular-nums">
                 {formatStandardDate(row.performedAt)}
               </TableCell>
               <TableCell>
                 {JOB_STATUS.is(row.status) ? (
-                  <StatusBadge tone={JOB_STATUS.tone(row.status)}>
+                  <StatusBadge
+                    tone={JOB_STATUS.tone(row.status)}
+                    description={STATUS_HELP.job[row.status]}
+                  >
                     {JOB_STATUS.label(row.status)}
                   </StatusBadge>
                 ) : (
@@ -510,16 +622,21 @@ function ImpactedCertificatesTable({
     >
       <TableHeader>
         <TableRow>
+          {/* The checkbox shares the pinned first column with the certificate
+              number, so a row scrolled sideways still says which certificate
+              the tick sends a recall notice for. */}
           <TableHead>
-            <Checkbox
-              aria-label="Selecionar todos os certificados"
-              checked={allSelected}
-              indeterminate={selectedCount > 0 && !allSelected}
-              onCheckedChange={(checked) => onToggleAll(checked === true)}
-              disabled={disabled || selectableRows.length === 0}
-            />
+            <span className="flex items-center gap-2.5">
+              <Checkbox
+                aria-label="Selecionar todos os certificados"
+                checked={allSelected}
+                indeterminate={selectedCount > 0 && !allSelected}
+                onCheckedChange={(checked) => onToggleAll(checked === true)}
+                disabled={disabled || selectableRows.length === 0}
+              />
+              Certificado
+            </span>
           </TableHead>
-          <TableHead>Certificado</TableHead>
           <TableHead>Cliente</TableHead>
           <TableHead>E-mail</TableHead>
           <TableHead>Aprovado em</TableHead>
@@ -533,25 +650,28 @@ function ImpactedCertificatesTable({
           return (
             <TableRow
               key={row.jobId}
+              data-state={checked ? 'selected' : undefined}
               // Already notified: quieter, but still fully legible.
               className={
                 row.alreadyNotified ? 'text-muted-foreground' : undefined
               }
             >
               <TableCell>
-                <Checkbox
-                  aria-label={`Selecionar certificado ${row.certificateNumber}`}
-                  checked={checked}
-                  onCheckedChange={(value) =>
-                    onToggleRow(row.jobId, value === true)
-                  }
-                  disabled={disabled || !selectable}
-                />
+                <span className="flex items-center gap-2.5">
+                  <Checkbox
+                    aria-label={`Selecionar certificado ${row.certificateNumber}`}
+                    checked={checked}
+                    onCheckedChange={(value) =>
+                      onToggleRow(row.jobId, value === true)
+                    }
+                    disabled={disabled || !selectable}
+                  />
+                  <span className="font-mono">{row.certificateNumber}</span>
+                </span>
               </TableCell>
-              <TableCell className="whitespace-nowrap font-mono tabular-nums">
-                {row.certificateNumber}
+              <TableCell>
+                <TruncatedText size="md">{row.customer.name}</TruncatedText>
               </TableCell>
-              <TableCell>{row.customer.name}</TableCell>
               <TableCell>
                 {row.customer.email ?? (
                   <span className="text-muted-foreground">— sem e-mail</span>
@@ -575,7 +695,7 @@ function ImpactedCertificatesTable({
                   ) : null}
                   {!row.alreadyNotified &&
                   !row.supersededByCertificateNumber ? (
-                    <span className="text-muted-foreground">—</span>
+                    <EmptyValue />
                   ) : null}
                 </div>
               </TableCell>
@@ -619,33 +739,28 @@ function RecallSentDashboard({
         </DetailsItem>
       </DetailsList>
 
-      <StatStrip columns={5} aria-label="Situação das notificações">
-        <SignalTile
-          label="Total"
-          value={String(recall.counts.total)}
-          tone="neutral"
+      <p
+        aria-label="Situação das notificações"
+        className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground text-sm"
+      >
+        <RecallCount value={recall.counts.total} label="no total" />
+        <RecallCount value={recall.counts.sent} label="enviadas" />
+        <RecallCount
+          value={recall.counts.acknowledged}
+          label="confirmadas"
+          tone={recall.counts.acknowledged > 0 ? 'ok' : undefined}
         />
-        <SignalTile
-          label="Enviadas"
-          value={String(recall.counts.sent)}
-          tone="info"
+        <RecallCount
+          value={recall.counts.bounced}
+          label="rejeitadas (bounce)"
+          tone={recall.counts.bounced > 0 ? 'critical' : undefined}
         />
-        <SignalTile
-          label="Confirmadas"
-          value={String(recall.counts.acknowledged)}
-          tone={recall.counts.acknowledged > 0 ? 'ok' : 'neutral'}
+        <RecallCount
+          value={recall.counts.missingEmail}
+          label="sem e-mail"
+          tone={recall.counts.missingEmail > 0 ? 'warning' : undefined}
         />
-        <SignalTile
-          label="Rejeitadas (bounce)"
-          value={String(recall.counts.bounced)}
-          tone={recall.counts.bounced > 0 ? 'critical' : 'neutral'}
-        />
-        <SignalTile
-          label="Sem e-mail"
-          value={String(recall.counts.missingEmail)}
-          tone={recall.counts.missingEmail > 0 ? 'warning' : 'neutral'}
-        />
-      </StatStrip>
+      </p>
 
       <RecallNotificationsTable notifications={recall.notifications} />
 
@@ -655,7 +770,7 @@ function RecallSentDashboard({
           onClick={() => setShowAdd((value) => !value)}
           disabled={!addCertificatesAvailability.available}
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+          <PlusIcon className="mr-2 size-4" />
           {showAdd ? 'Ocultar novos certificados' : 'Adicionar certificados'}
         </Button>
         <OperationUnavailableNotice
@@ -704,10 +819,12 @@ function RecallNotificationsTable({
         {notifications.map((notification) => {
           return (
             <TableRow key={notification.id}>
-              <TableCell className="whitespace-nowrap font-mono tabular-nums">
+              <TableCell className="font-mono">
                 {notification.certificateNumber}
               </TableCell>
-              <TableCell>{notification.recipientName ?? '—'}</TableCell>
+              <TableCell>
+                {notification.recipientName ?? <EmptyValue />}
+              </TableCell>
               <TableCell>
                 {notification.recipientEmail ?? (
                   <span className="text-muted-foreground">— sem e-mail</span>

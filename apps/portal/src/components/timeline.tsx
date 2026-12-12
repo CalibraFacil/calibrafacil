@@ -1,7 +1,5 @@
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Tick02Icon } from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
+import { CheckIcon, type LucideIcon } from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
@@ -14,7 +12,7 @@ export type TimelineItem = {
   meta?: React.ReactNode;
   state?: TimelineItemState;
   tone?: SignalTone;
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
 };
 
 /**
@@ -26,12 +24,15 @@ export type TimelineItem = {
 export function Timeline({
   items,
   className,
+  label,
 }: {
   items: Array<TimelineItem>;
   className?: string;
+  /** Accessible name of the list ("Linha do tempo do instrumento"). */
+  label?: string;
 }) {
   return (
-    <ol className={cn("relative", className)}>
+    <ol aria-label={label} className={cn("relative", className)}>
       {items.map((item, index) => {
         const state = item.state ?? "done";
         const tone = item.tone ?? (state === "upcoming" ? "neutral" : "info");
@@ -61,10 +62,11 @@ export function Timeline({
                   )}
                 />
               ) : state === "done" ? (
-                <HugeiconsIcon
-                  icon={item.icon ?? Tick02Icon}
-                  className="size-3.5"
-                />
+                item.icon ? (
+                  <item.icon className="size-3.5" />
+                ) : (
+                  <CheckIcon className="size-3.5" />
+                )
               ) : (
                 <span className="bg-muted-foreground/40 size-1.5 rounded-full" />
               )}

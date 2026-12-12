@@ -29,11 +29,13 @@ export const AGGREGATE_COUNTED_STATUSES = [
 /** The unfiltered per-status counts the dashboard aggregate already holds. */
 export type JobStatusBreakdown = Partial<Record<JobsListStatus, number>>
 
-function jobCountQueryOptions(input: {
+export function jobCountQueryOptions(input: {
   organizationId: string
   search: string
   statusFilter: JobsListStatus | ''
   due: JobsListDue | ''
+  /** Only the jobs assigned to this user (`?technician=me`). */
+  technicianId?: string
 }) {
   return queryOptions({
     queryKey: jobKeys.count(input),
@@ -46,6 +48,7 @@ function jobCountQueryOptions(input: {
           status: input.statusFilter || undefined,
           overdue: input.due === 'overdue' ? true : undefined,
           dueSoon: input.due === 'soon' ? true : undefined,
+          technicianId: input.technicianId || undefined,
         },
       })
       return result.pagination.total
@@ -161,11 +164,14 @@ export function useJobStatusCounts({
   breakdown,
   rare,
   includeRare,
+  technicianId,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
   search: string
   due: JobsListDue | ''
+  /** The list is scoped to one technician: the lab-wide aggregate does not apply. */
+  technicianId?: string
   /** The status the list itself is filtered by ('' = all). */
   listStatus: JobsListStatus | ''
   /** The list's total once it has really answered (not a placeholder). */
@@ -180,7 +186,7 @@ export function useJobStatusCounts({
   includeRare: boolean
 }): JobStatusCounts {
   const organizationId = activeOrganizationId ?? 'no-org'
-  const filtered = Boolean(search || due)
+  const filtered = Boolean(search || due || technicianId)
   // The last total the list answered, as the placeholder of its tab while the
   // next answer (a new search, a due filter) loads: kept for the same status
   // in the same organization only, so the segments do not blink or shift.
@@ -218,7 +224,13 @@ export function useJobStatusCounts({
   )
   const results = useQueries({
     queries: filters.map((statusFilter, index) => ({
-      ...jobCountQueryOptions({ organizationId, search, statusFilter, due }),
+      ...jobCountQueryOptions({
+        organizationId,
+        search,
+        statusFilter,
+        due,
+        ...(technicianId ? { technicianId } : {}),
+      }),
       enabled:
         Boolean(activeOrganizationId) &&
         enabled &&

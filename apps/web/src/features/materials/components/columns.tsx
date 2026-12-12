@@ -1,12 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Edit02Icon,
-  MoreHorizontalIcon,
-} from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, EllipsisIcon, PencilIcon, XIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -17,6 +11,9 @@ import {
   MenuTrigger,
 } from '@calibra-facil/ui/menu'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
+import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { formatNumber } from '@calibra-facil/shared/format'
 import type { MaterialListItem } from '@/features/materials/types'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
@@ -68,23 +65,23 @@ export function MaterialStatusBadge({ isActive }: { isActive: boolean }) {
 
 export const materialsColumns: ColumnDef<Material>[] = [
   {
+    // One line per material (a register); the description is on its page.
     accessorKey: 'name',
     header: 'Material',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="min-w-0">
+      <TruncatedText className={FLEX_FILL} text={row.original.name}>
         <Link
           to="/dashboard/materials/$id/edit"
           params={{ id: String(row.original.id) }}
+          // The row is the tab stop (Enter opens it); the link stays for
+          // Cmd/Ctrl-click and a new tab.
+          tabIndex={-1}
           className="font-medium hover:underline"
         >
           {row.original.name}
         </Link>
-        {row.original.description ? (
-          <p className="max-w-xs truncate text-muted-foreground text-xs">
-            {row.original.description}
-          </p>
-        ) : null}
-      </div>
+      </TruncatedText>
     ),
   },
   {
@@ -92,101 +89,93 @@ export const materialsColumns: ColumnDef<Material>[] = [
     header: 'Código',
     cell: ({ row }) =>
       row.original.sku ? (
-        <span className="whitespace-nowrap font-mono text-[0.8125rem]">
-          {row.original.sku}
-        </span>
+        <span className="font-mono">{row.original.sku}</span>
       ) : (
-        <span className="text-muted-foreground/72">—</span>
+        <EmptyValue />
       ),
   },
   {
     accessorKey: 'unit',
     header: 'Un.',
+    meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => (
       <span className="text-muted-foreground">{row.original.unit}</span>
     ),
   },
   {
     accessorKey: 'unitCostCents',
-    header: () => <span className="block text-end">Custo</span>,
-    cell: ({ row }) => (
-      <span className="block whitespace-nowrap text-end tabular-nums">
-        {formatMaterialMoney(row.original.unitCostCents)}
-      </span>
-    ),
+    header: 'Custo',
+    meta: { numeric: true, ...columnFit({ showFrom: '1440' }) },
+    cell: ({ row }) => formatMaterialMoney(row.original.unitCostCents),
   },
   {
     accessorKey: 'unitPriceCents',
-    header: () => <span className="block text-end">Preço</span>,
-    cell: ({ row }) => (
-      <span className="block whitespace-nowrap text-end font-medium tabular-nums">
-        {formatMaterialMoney(row.original.unitPriceCents)}
-      </span>
-    ),
+    header: 'Preço',
+    meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
+    cell: ({ row }) => formatMaterialMoney(row.original.unitPriceCents),
   },
   {
     accessorKey: 'stockQuantity',
-    header: () => <span className="block text-end">Estoque</span>,
-    cell: ({ row }) => (
-      <span className="block text-end">
-        <MaterialStock material={row.original} />
-      </span>
-    ),
+    header: 'Estoque',
+    meta: { numeric: true },
+    cell: ({ row }) => <MaterialStock material={row.original} />,
   },
   {
     accessorKey: 'isActive',
     header: 'Status',
+    // A badge off the text baseline keeps the 40 px row.
+    meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <MaterialStatusBadge isActive={row.original.isActive} />,
   },
   {
     id: 'actions',
+    meta: { align: 'end' },
     cell: ({ row, table }) => {
       const meta = materialsTableMeta(table.options.meta)
 
       return (
-        <div className="flex justify-end">
-          <Menu>
-            <MenuTrigger
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className={ROW_ACTIONS_TRIGGER_CLASS}
+                aria-label={`Mais ações de ${row.original.name}`}
+              />
+            }
+          >
+            <EllipsisIcon />
+          </MenuTrigger>
+          <MenuPopup align="end">
+            <MenuItem
               render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Mais ações de ${row.original.name}`}
+                <Link
+                  to="/dashboard/materials/$id/edit"
+                  params={{ id: String(row.original.id) }}
                 />
               }
             >
-              <HugeiconsIcon icon={MoreHorizontalIcon} />
-            </MenuTrigger>
-            <MenuPopup align="end">
+              <PencilIcon />
+              Editar
+            </MenuItem>
+            <MenuSeparator />
+            {row.original.isActive ? (
               <MenuItem
-                render={
-                  <Link
-                    to="/dashboard/materials/$id/edit"
-                    params={{ id: String(row.original.id) }}
-                  />
-                }
+                variant="destructive"
+                onClick={() => meta.onDeactivate?.(row.original)}
               >
-                <HugeiconsIcon icon={Edit02Icon} />
-                Editar
+                <XIcon />
+                Desativar
               </MenuItem>
-              <MenuSeparator />
-              {row.original.isActive ? (
-                <MenuItem
-                  variant="destructive"
-                  onClick={() => meta.onDeactivate?.(row.original)}
-                >
-                  <HugeiconsIcon icon={Cancel01Icon} />
-                  Desativar
-                </MenuItem>
-              ) : (
-                <MenuItem onClick={() => meta.onReactivate?.(row.original)}>
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} />
-                  Reativar
-                </MenuItem>
-              )}
-            </MenuPopup>
-          </Menu>
-        </div>
+            ) : (
+              <MenuItem onClick={() => meta.onReactivate?.(row.original)}>
+                <CircleCheckIcon />
+                Reativar
+              </MenuItem>
+            )}
+          </MenuPopup>
+        </Menu>
       )
     },
   },

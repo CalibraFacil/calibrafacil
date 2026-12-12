@@ -1,22 +1,27 @@
-import { useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
+import { type KeyboardEvent, useRef, useState } from 'react'
+import { ChevronDownIcon } from 'lucide-react'
 
 import {
   isPartialMeasurementInput,
   parseMeasurementInput,
-  withDecimalComma,
 } from '@calibra-facil/shared/calibration-format'
-import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
+import { convertUnitValue } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
+import { cn } from '@calibra-facil/ui/utils'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@calibra-facil/ui/popover'
 import type { StandardCertifiedValueOption } from './standard-value-utils'
+import {
+  displayConversionActive,
+  measurementDisplayText,
+  parseCanonical,
+  shownNumber,
+} from './measurement-display'
 
 interface StandardValueCellProps {
   /** Stored value in the column's canonical unit. */
@@ -36,14 +41,16 @@ interface StandardValueCellProps {
   disabled?: boolean
   className?: string
   title?: string
-}
-
-function parseCanonical(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
-  if (typeof value === 'string' && value.trim() !== '') {
-    return parseMeasurementInput(value)
-  }
-  return null
+  /**
+   * Esc while editing puts back the value the cell had when it took focus,
+   * exactly as stored (no re-parse). Without it, Esc only resets the text.
+   */
+  onRestore?: (value: unknown) => void
+  /**
+   * `field`: a card field on a phone, 44 px controls below `sm` (a grid row
+   * keeps its entry height and gets 44 px on touch only).
+   */
+  presentation?: 'cell' | 'field'
 }
 
 export function StandardValueCell({
@@ -56,6 +63,8 @@ export function StandardValueCell({
   disabled = false,
   className,
   title,
+  onRestore,
+  presentation = 'cell',
 }: StandardValueCellProps) {
   const [focused, setFocused] = useState(false)
   const [draft, setDraft] = useState('')
@@ -64,16 +73,13 @@ export function StandardValueCell({
   // unedited would overwrite the stored canonical value with a lossy copy.
   const [focusSeed, setFocusSeed] = useState('')
   const [open, setOpen] = useState(false)
+  // The stored value when the field took focus, for Esc.
+  const focusValue = useRef<unknown>(undefined)
+  // The number the field showed at focus (display unit, rounded), or null.
+  const focusShown = useRef<number | null>(null)
 
-  const conversionActive =
-    unitKind(displayUnit) != null &&
-    unitKind(columnUnit) === unitKind(displayUnit) &&
-    displayUnit !== columnUnit
-
-  const toDisplay = (canonical: number): number => {
-    if (!conversionActive) return canonical
-    return convertUnitValue(canonical, columnUnit, displayUnit) ?? canonical
-  }
+  const units = { columnUnit, displayUnit }
+  const conversionActive = displayConversionActive(units)
 
   const toCanonical = (display: number): number => {
     if (!conversionActive) return display
@@ -82,21 +88,33 @@ export function StandardValueCell({
     return Number(converted.toPrecision(12))
   }
 
-  const formatForDisplay = (canonical: number | null): string => {
-    if (canonical == null) return ''
-    return withDecimalComma(
-      String(Number(toDisplay(canonical).toPrecision(12))),
-    )
+  const inputValue = focused
+    ? draft
+    : measurementDisplayText({ value, ...units })
+
+  // Puts back the exact stored value from focus time (no re-parse).
+  const restoreFocusValue = () => {
+    if (onRestore) onRestore(focusValue.current)
+    else onCommit(parseCanonical(focusValue.current))
   }
 
-  const canonicalValue = parseCanonical(value)
-  const inputValue = focused ? draft : formatForDisplay(canonicalValue)
+  /**
+   * Whether `parsed` is the number the field showed at focus. The shown text
+   * is rounded (12 significant digits) or converted, so typing it back is not
+   * a new value: the stored, more precise one stays.
+   */
+  const isShownNumber = (parsed: number | null) =>
+    parsed !== null && parsed === focusShown.current
 
   const handleChange = (raw: string) => {
     if (raw !== '' && !isPartialMeasurementInput(raw)) return
     // The text stays as typed; `parseMeasurementInput` reads it.
     setDraft(raw)
     const parsed = parseMeasurementInput(raw)
+    if (isShownNumber(parsed)) {
+      restoreFocusValue()
+      return
+    }
     onCommit(parsed === null ? null : toCanonical(parsed))
   }
 
@@ -104,6 +122,8 @@ export function StandardValueCell({
     setFocused(false)
     if (draft === focusSeed) return
     const parsed = parseMeasurementInput(draft)
+    // The number shown at focus: the stored value stays as it is.
+    if (isShownNumber(parsed)) return
     onCommit(parsed === null ? null : toCanonical(parsed))
   }
 
@@ -112,21 +132,47 @@ export function StandardValueCell({
     setOpen(false)
   }
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Escape' || !focused) return
+    // Nothing to cancel: the text and the stored value are as at focus.
+    if (
+      draft === focusSeed &&
+      parseCanonical(value) === parseCanonical(focusValue.current)
+    ) {
+      return
+    }
+    // Cancel the edit: the text and the stored value go back to focus time.
+    // `preventDefault` tells the grid the Esc was used up.
+    event.preventDefault()
+    setDraft(focusSeed)
+    restoreFocusValue()
+  }
+
   const renderInput = (inputClassName: string) => (
     <Input
       type="text"
       inputMode="decimal"
       value={inputValue}
       onFocus={() => {
-        const seed = formatForDisplay(canonicalValue)
+        const seed = measurementDisplayText({ value, ...units })
+        const canonical = parseCanonical(value)
         setDraft(seed)
         setFocusSeed(seed)
         setFocused(true)
+        focusValue.current = value
+        focusShown.current =
+          canonical == null ? null : shownNumber(canonical, units)
       }}
       onChange={(event) => handleChange(event.target.value)}
       onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
       disabled={disabled}
-      className={inputClassName}
+      // A reading: right-aligned tabular mono, 44 px on touch (entry rows).
+      className={cn(
+        inputClassName,
+        'text-end font-mono tabular-nums pointer-coarse:h-11',
+        presentation === 'field' && 'max-sm:h-11',
+      )}
       title={title}
     />
   )
@@ -145,7 +191,7 @@ export function StandardValueCell({
 
   return (
     <div className="flex gap-1">
-      {renderInput('h-8 flex-1')}
+      {renderInput(cn(className ?? 'h-8', 'flex-1'))}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={(props) => (
@@ -155,10 +201,13 @@ export function StandardValueCell({
               size="icon"
               aria-label="Preencher a partir do padrão"
               disabled={disabled}
-              className="h-8 w-8 shrink-0"
+              className={cn(
+                'h-8 w-8 shrink-0 pointer-coarse:size-11',
+                presentation === 'field' && 'max-sm:size-11',
+              )}
               title="Preencher a partir do padrão"
             >
-              <HugeiconsIcon icon={ArrowDown01Icon} className="h-4 w-4" />
+              <ChevronDownIcon className="h-4 w-4" />
             </Button>
           )}
         />

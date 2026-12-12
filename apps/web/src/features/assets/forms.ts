@@ -515,7 +515,7 @@ export function parseAssetForm(
   const parsed = CreateAssetSchema.safeParse({
     customerId: hasCustomerId ? data.customerId : 1,
     assetTypeId: hasAssetTypeId ? data.assetTypeId : 1,
-    name: name || 'Ativo',
+    name: name || 'Instrumento',
     serialNumber: data.serialNumber.trim(),
     tag: data.tag.trim(),
     status: data.status,
@@ -621,7 +621,7 @@ export function parseAssetEditForm(
   }
 
   const parsed = UpdateAssetSchema.safeParse({
-    name: name || 'Ativo',
+    name: name || 'Instrumento',
     serialNumber: data.serialNumber.trim(),
     tag: data.tag.trim(),
     status: data.status,

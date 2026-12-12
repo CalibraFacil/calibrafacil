@@ -2,11 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
-import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  Mail01Icon,
-} from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, MailIcon, TriangleAlertIcon } from 'lucide-react'
 import { Button } from '@calibra-facil/ui/button'
 import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
 import { Spinner } from '@calibra-facil/ui/spinner'
@@ -101,7 +97,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
     return (
       <AuthShell>
         <AuthStatusCard
-          icon={Mail01Icon}
+          icon={MailIcon}
           title="Verificando o convite…"
           description="Um instante enquanto conferimos o link."
         >
@@ -115,7 +111,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
     return (
       <AuthShell>
         <AuthStatusCard
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           tone="critical"
           title="Convite inválido"
           description={error}
@@ -144,7 +140,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
     return (
       <AuthShell>
         <AuthStatusCard
-          icon={Mail01Icon}
+          icon={MailIcon}
           tone="info"
           title={`Convite para ${invitation?.organizationName ?? 'um laboratório'}`}
           description="Entre com o email convidado ou receba um link para definir o seu acesso."
@@ -179,7 +175,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
     return (
       <AuthShell>
         <AuthStatusCard
-          icon={CheckmarkCircle02Icon}
+          icon={CircleCheckIcon}
           title="Convite já utilizado"
           description={`Este convite já foi ${invitation?.status === 'accepted' ? 'aceito' : 'rejeitado'}.`}
         >
@@ -192,7 +188,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
   return (
     <AuthShell>
       <AuthStatusCard
-        icon={Mail01Icon}
+        icon={MailIcon}
         tone="info"
         title={`Convite para ${invitation.organizationName}`}
         description="Ao aceitar, o laboratório aparece na sua conta com a função abaixo."

@@ -273,7 +273,7 @@ export function QuoteEmail({
   const { services, parts, optionals } = groupItems(items);
 
   const assetDesc = [assetManufacturer, assetModel].filter(Boolean).join(" ");
-  const previewText = `Orçamento ${serviceOrderNumber} — ${assetDesc || "equipamento"} — ${formatMoneyBRL(totalCents)}`;
+  const previewText = `Orçamento ${serviceOrderNumber} — ${assetDesc || "instrumento"} — ${formatMoneyBRL(totalCents)}`;
 
   const hasOptionals =
     freightCents > 0 || discountCents > 0 || optionals.length > 0;
@@ -285,7 +285,7 @@ export function QuoteEmail({
         <Title>Orçamento disponível para aprovação</Title>
         <Paragraph>
           Olá, {customerName}! {labName} preparou um orçamento para o seu
-          equipamento. Confira os detalhes abaixo e clique no botão para aprovar
+          instrumento. Confira os detalhes abaixo e clique no botão para aprovar
           ou recusar.
         </Paragraph>
 
@@ -298,7 +298,7 @@ export function QuoteEmail({
           ) : null}
           {(assetManufacturer ?? assetModel) ? (
             <DetailRow
-              label="Equipamento"
+              label="Instrumento"
               value={[assetManufacturer, assetModel].filter(Boolean).join(" ")}
             />
           ) : null}

@@ -30,7 +30,7 @@ import { serviceKeys } from '@/features/services/keys'
 import { methodKeys } from '@/features/methods/keys'
 import { assetKeys } from '@/features/assets/keys'
 
-export const SERVICES_LIST_LIMIT = 20
+export const SERVICES_LIST_LIMIT = 25
 
 function statusFromUrl(url?: URL): ServicesListStatus | '' {
   return optionFromUrl(SERVICES_LIST_STATUSES, url?.searchParams.get('status'))

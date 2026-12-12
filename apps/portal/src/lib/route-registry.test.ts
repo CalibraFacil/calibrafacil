@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  isNavItemActive,
   matchPortalRoute,
   portalCommandRoutes,
   portalNavSections,
@@ -40,53 +41,65 @@ describe("portal route registry", () => {
   });
 
   it("builds a breadcrumb with a crumb per served prefix", () => {
-    expect(routeCrumbs("/")).toEqual([{ title: "Painel", path: "/" }]);
+    expect(routeCrumbs("/")).toEqual([{ title: "Início", path: "/" }]);
     expect(routeCrumbs("/certificates/JOB-1")).toEqual([
-      { title: "Painel", path: "/" },
-      { title: "Certificados", path: "/certificates" },
+      { title: "Início", path: "/" },
+      { title: "Documentos", path: "/certificates" },
       { title: "Certificado", path: "/certificates/JOB-1" },
     ]);
     expect(
       routeCrumbs("/settings/profile").map((crumb) => crumb.title),
-    ).toEqual(["Painel", "Configurações", "Perfil"]);
+    ).toEqual(["Início", "Configurações", "Perfil"]);
     expect(routeCrumbs("/calendar").map((crumb) => crumb.title)).toEqual([
-      "Painel",
+      "Início",
       "Calendário",
     ]);
   });
 
-  it("lays the sidebar out in sections, badges on the entries that count", () => {
+  it("lays the sidebar out as Início · Instrumentos · Pedidos · Documentos", () => {
     const sections = portalNavSections();
 
-    expect(sections.map((section) => section.label)).toEqual([
-      undefined,
-      "Calibração",
-      "Serviços",
-      "Qualidade",
-    ]);
+    expect(sections.map((section) => section.label)).toEqual([undefined]);
     expect(
       sections.flatMap((section) =>
-        section.items.map((item) => [item.to, item.badge]),
+        section.items.map((item) => [item.to, item.title, item.badge]),
       ),
     ).toEqual([
-      ["/", undefined],
-      ["/assets", "overdue"],
-      ["/calendar", undefined],
-      ["/certificates", undefined],
-      ["/requests", undefined],
-      ["/reliability", undefined],
-      ["/service-orders", "awaitingQuote"],
-      ["/out-of-tolerance", undefined],
+      ["/", "Início", undefined],
+      ["/assets", "Instrumentos", "overdue"],
+      ["/requests", "Pedidos", "awaitingQuote"],
+      ["/certificates", "Documentos", undefined],
     ]);
   });
 
-  it("offers every sidebar page in the command palette, and the new request as an action", () => {
-    const commands = portalCommandRoutes();
-    const pages = commands.filter((command) => command.kind === "page");
+  it("lights the parent entry on the pages folded into it", () => {
+    const items = portalNavSections().flatMap((section) => section.items);
+    const activeFor = (pathname: string) =>
+      items
+        .filter((item) => isNavItemActive(item, pathname))
+        .map((item) => item.to);
 
-    expect(pages.map((command) => command.to)).toEqual(
-      portalNavSections().flatMap((section) =>
-        section.items.map((item) => item.to),
+    expect(activeFor("/")).toEqual(["/"]);
+    expect(activeFor("/service-orders/abc")).toEqual(["/requests"]);
+    expect(activeFor("/service-orders/abc/quote")).toEqual(["/requests"]);
+    expect(activeFor("/requests/new")).toEqual(["/requests"]);
+    expect(activeFor("/out-of-tolerance")).toEqual(["/assets"]);
+    expect(activeFor("/reliability")).toEqual(["/assets"]);
+    // A prefix is a whole segment: "/assets-x" is not under "/assets".
+    expect(activeFor("/assets-x")).toEqual([]);
+  });
+
+  it("offers the sidebar pages in the command palette, and the new request as an action", () => {
+    const commands = portalCommandRoutes();
+    const pages = commands
+      .filter((command) => command.kind === "page")
+      .map((command) => command.to);
+
+    expect(pages).toEqual(
+      expect.arrayContaining(
+        portalNavSections().flatMap((section) =>
+          section.items.map((item) => item.to),
+        ),
       ),
     );
     expect(commands.filter((command) => command.kind === "action")).toEqual([

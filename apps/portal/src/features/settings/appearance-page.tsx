@@ -1,10 +1,5 @@
 import { useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ComputerIcon,
-  Moon02Icon,
-  Sun02Icon,
-} from "@hugeicons/core-free-icons";
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
@@ -21,25 +16,25 @@ const THEME_OPTIONS: Array<{
   value: Theme;
   label: string;
   description: string;
-  icon: typeof Sun02Icon;
+  icon: typeof SunIcon;
 }> = [
   {
     value: "light",
     label: "Claro",
     description: "Sempre claro",
-    icon: Sun02Icon,
+    icon: SunIcon,
   },
   {
     value: "dark",
     label: "Escuro",
     description: "Sempre escuro",
-    icon: Moon02Icon,
+    icon: MoonIcon,
   },
   {
     value: "system",
     label: "Sistema",
     description: "Acompanha o dispositivo",
-    icon: ComputerIcon,
+    icon: MonitorIcon,
   },
 ];
 
@@ -223,8 +218,7 @@ export function AppearanceSettingsPage() {
                 <ThemePreview value={option.value} />
               </div>
               <div className="border-foreground/10 bg-card flex items-center gap-2.5 border-t px-3 py-2.5">
-                <HugeiconsIcon
-                  icon={option.icon}
+                <option.icon
                   className={cn(
                     "size-4 shrink-0",
                     selected ? "text-primary" : "text-muted-foreground",

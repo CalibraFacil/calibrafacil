@@ -1,7 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { ReliabilityPage } from "@/features/reliability/reliability-page";
-
+/** Reliability is a view of Instrumentos now (`/assets?view=reliability`). */
 export const Route = createFileRoute("/_authenticated/reliability/")({
-  component: ReliabilityPage,
+  beforeLoad: () => {
+    throw redirect({
+      to: "/assets",
+      search: { view: "reliability" },
+      replace: true,
+    });
+  },
 });

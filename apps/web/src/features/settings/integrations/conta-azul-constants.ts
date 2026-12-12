@@ -1,14 +1,14 @@
-import type { IconSvgElement } from '@hugeicons/react'
 import {
-  Clock01Icon,
-  FileValidationIcon,
-  Invoice03Icon,
-  MoneyExchange03Icon,
+  ArrowRightLeftIcon,
+  ClockIcon,
+  FileCheckIcon,
   PackageIcon,
-  ShoppingCart02Icon,
-  Tag01Icon,
-  UserMultipleIcon,
-} from '@hugeicons/core-free-icons'
+  ReceiptTextIcon,
+  ShoppingCartIcon,
+  TagIcon,
+  UsersIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import type {
   ContaAzulBudgetMode,
   ContaAzulExportMode,
@@ -70,7 +70,7 @@ export const contaAzulSaleTriggerOptions = [
 
 export type ContaAzulDomainGroup = {
   title: string
-  icon: IconSvgElement
+  icon: LucideIcon
   domains: ReadonlyArray<{
     key: ContaAzulSyncDomain
     label: string
@@ -81,7 +81,7 @@ export type ContaAzulDomainGroup = {
 export const contaAzulDomainGroups = [
   {
     title: 'Pessoas',
-    icon: UserMultipleIcon,
+    icon: UsersIcon,
     domains: [
       {
         key: 'customers',
@@ -123,7 +123,7 @@ export const contaAzulDomainGroups = [
   },
   {
     title: 'Comercial',
-    icon: ShoppingCart02Icon,
+    icon: ShoppingCartIcon,
     domains: [
       {
         key: 'budgets',
@@ -149,7 +149,7 @@ export const contaAzulDomainGroups = [
   },
   {
     title: 'Financeiro',
-    icon: MoneyExchange03Icon,
+    icon: ArrowRightLeftIcon,
     domains: [
       {
         key: 'billingDocuments',
@@ -200,7 +200,7 @@ export const contaAzulDomainGroups = [
   },
   {
     title: 'Classificação',
-    icon: Tag01Icon,
+    icon: TagIcon,
     domains: [
       {
         key: 'categories',
@@ -221,7 +221,7 @@ export const contaAzulDomainGroups = [
   },
   {
     title: 'Fiscal e documentos',
-    icon: Invoice03Icon,
+    icon: ReceiptTextIcon,
     domains: [
       {
         key: 'fiscalDocuments',
@@ -248,7 +248,7 @@ export const contaAzulDomainGroups = [
 ] as const satisfies ReadonlyArray<ContaAzulDomainGroup>
 
 type ContaAzulCapabilityChip = {
-  icon: IconSvgElement
+  icon: LucideIcon
   label: string
   value: string
 }
@@ -258,7 +258,7 @@ export function getContaAzulCapabilityChips(
 ): ReadonlyArray<ContaAzulCapabilityChip> {
   return [
     {
-      icon: MoneyExchange03Icon,
+      icon: ArrowRightLeftIcon,
       label: 'Recebíveis',
       value:
         capabilities.canCreateReceivables &&
@@ -267,7 +267,7 @@ export function getContaAzulCapabilityChips(
           : 'Indisponível',
     },
     {
-      icon: Invoice03Icon,
+      icon: ReceiptTextIcon,
       label: 'Documentos fiscais',
       value: capabilities.canIssueFiscalDocuments
         ? 'Emissão e consulta'
@@ -276,7 +276,7 @@ export function getContaAzulCapabilityChips(
           : 'Indisponível',
     },
     {
-      icon: Clock01Icon,
+      icon: ClockIcon,
       label: 'Atualização',
       value:
         capabilities.requiresPolling && !capabilities.canUseWebhooks
@@ -284,12 +284,12 @@ export function getContaAzulCapabilityChips(
           : 'Tempo real',
     },
     {
-      icon: Tag01Icon,
+      icon: TagIcon,
       label: 'Categorias',
       value: capabilities.supportsCategories ? 'Suportado' : 'Indisponível',
     },
     {
-      icon: MoneyExchange03Icon,
+      icon: ArrowRightLeftIcon,
       label: 'Centros de custo',
       value: capabilities.supportsCostCenters ? 'Suportado' : 'Indisponível',
     },
@@ -297,18 +297,18 @@ export function getContaAzulCapabilityChips(
 }
 
 export const contaAzulCapabilities = [
-  { icon: UserMultipleIcon, label: 'Pessoas', value: 'Clientes e terceiros' },
+  { icon: UsersIcon, label: 'Pessoas', value: 'Clientes e terceiros' },
   {
-    icon: ShoppingCart02Icon,
+    icon: ShoppingCartIcon,
     label: 'Comercial',
     value: 'Orçamentos e vendas',
   },
-  { icon: MoneyExchange03Icon, label: 'Financeiro', value: 'Receber e pagar' },
-  { icon: Invoice03Icon, label: 'Fiscal', value: 'NF-e e NFS-e' },
+  { icon: ArrowRightLeftIcon, label: 'Financeiro', value: 'Receber e pagar' },
+  { icon: ReceiptTextIcon, label: 'Fiscal', value: 'NF-e e NFS-e' },
   { icon: PackageIcon, label: 'Catálogo', value: 'Produtos e serviços' },
-  { icon: FileValidationIcon, label: 'Documentos', value: 'PDFs e XML' },
+  { icon: FileCheckIcon, label: 'Documentos', value: 'PDFs e XML' },
 ] as const satisfies ReadonlyArray<{
-  icon: IconSvgElement
+  icon: LucideIcon
   label: string
   value: string
 }>

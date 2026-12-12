@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react'
 
-import { Table } from '@calibra-facil/ui/table'
-import { cn } from '@calibra-facil/ui/utils'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
 
-/** Class for a numeric cell or header: right-aligned, tabular, mono. */
-export const NUMERIC_CELL = 'text-end font-mono text-[0.8125rem] tabular-nums'
+import { copyWithAsciiMinus } from '@/components/record/decimal-align'
 
 /**
- * A bordered, scrollable data table for record pages (certified
- * values, channels, recall rows). One hairline surround, no nested card: the
- * table scrolls sideways inside it on a phone.
+ * Extra class for a numeric reading cell (`<TableCell numeric>` already
+ * right-aligns it with tabular figures): Geist Mono, the readings face.
+ */
+export const NUMERIC_CELL = 'font-mono'
+
+/**
+ * A value table on a record page (certified values, channels, recall rows,
+ * prices): the shared embedded recipe (`TableFrame`, one rounded hairline
+ * card that clips its rows) with one flat header tint. Below `minWidth` it
+ * scrolls sideways with the first column pinned and the end edge fading.
  */
 export function ValueTable({
   label,
@@ -18,7 +23,7 @@ export function ValueTable({
   className,
   children,
 }: {
-  /** Accessible name of the scroll region. */
+  /** Accessible name of the table and its scroll region. */
   label: string
   /** Tailwind `min-w-*` class: the width below which the table scrolls. */
   minWidth?: string
@@ -28,20 +33,44 @@ export function ValueTable({
   children: ReactNode
 }) {
   return (
-    <div
-      data-slot="value-table"
-      className={cn(
-        'overflow-hidden rounded-lg border bg-background',
-        '[&_thead_tr]:border-b [&_thead_tr]:bg-muted/48 [&_th]:h-9 [&_th]:text-xs',
-        '[&_tbody_tr:last-child]:border-0',
-        scrollY &&
-          '[&_[data-slot=table-container]]:max-h-112 [&_[data-slot=table-container]]:overflow-y-auto [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-muted',
-        className,
-      )}
+    <TableFrame
+      label={label}
+      headerTint
+      stickyHeader={scrollY}
+      maxHeight="28rem"
+      pinFirstColumn
+      className={minWidth}
+      frameClassName={className}
+      onCopy={copyWithAsciiMinus}
     >
-      <Table scrollLabel={label} className={minWidth}>
-        {children}
-      </Table>
-    </div>
+      {children}
+    </TableFrame>
   )
+}
+
+/**
+ * The one value every row shares (a unit, a coverage factor), so it can be
+ * written once in the header; `undefined` when the rows differ or have none.
+ */
+export function sharedValue<T>(
+  values: readonly (T | null | undefined)[],
+): T | undefined {
+  const first = values[0]
+  if (first === null || first === undefined || first === '') return undefined
+  return values.every((value) => value === first) ? first : undefined
+}
+
+/**
+ * A column heading with its unit (and, for an expanded uncertainty, its
+ * coverage factor) written once: "Valor (g)", "U (g, k = 2)".
+ */
+export function headingWithUnit(
+  label: string,
+  unit?: string | null,
+  coverageFactor?: string | null,
+): string {
+  const parts = [unit, coverageFactor ? `k = ${coverageFactor}` : null].filter(
+    (part): part is string => typeof part === 'string' && part !== '',
+  )
+  return parts.length > 0 ? `${label} (${parts.join(', ')})` : label
 }

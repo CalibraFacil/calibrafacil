@@ -20,11 +20,21 @@ function sourceFiles(dir: string): string[] {
 
 function excludedUiComponents(): string[] {
   const css = readFileSync(join(srcDir, "styles.css"), "utf8");
-  const match =
-    /@source not "[^"]*packages\/ui\/src\/components\/\{([^}]+)\}\.tsx"/.exec(
-      css,
-    );
-  return match?.[1]?.split(",").map((name) => name.trim()) ?? [];
+  const names: string[] = [];
+  for (const match of css.matchAll(
+    /@source not "[^"]*packages\/ui\/src\/components\/([^"]+)"/g,
+  )) {
+    const target = match[1] ?? "";
+    const group = /^\{([^}]+)\}\.tsx$/.exec(target);
+    if (group?.[1]) {
+      names.push(...group[1].split(",").map((name) => name.trim()));
+      continue;
+    }
+    // A single helper such as `record-styles.ts`.
+    const single = /^([a-z-]+)\.tsx?$/.exec(target);
+    if (single?.[1]) names.push(single[1]);
+  }
+  return names;
 }
 
 function importedUiComponents(): Map<string, string> {
@@ -53,13 +63,15 @@ const componentsDir = join(
   "components",
 );
 
-/** The component plus every sibling component it imports, transitively. */
+/** The component plus every sibling file it imports, transitively. */
 function withDependencies(name: string, seen = new Set<string>()): Set<string> {
   if (seen.has(name)) return seen;
   seen.add(name);
-  const file = join(componentsDir, `${name}.tsx`);
+  const file = [`${name}.tsx`, `${name}.ts`]
+    .map((candidate) => join(componentsDir, candidate))
+    .find((candidate) => existsSync(candidate));
   // `utils`, `status-tone`, `panel-styles`, ... live outside components/.
-  if (!existsSync(file)) return seen;
+  if (!file) return seen;
   const text = readFileSync(file, "utf8");
   for (const match of text.matchAll(/from ["']\.\/([a-z-]+)["']/g)) {
     if (match[1]) withDependencies(match[1], seen);

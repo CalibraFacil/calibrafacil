@@ -49,14 +49,14 @@ export function ServiceOrderCreatedEmail({
 
   // Build a concise asset description for the preview text
   const assetParts = [assetManufacturer, assetModel].filter(Boolean).join(" ");
-  const previewText = `Nova OS ${serviceOrderNumber} recebida — ${assetParts || "equipamento"}.`;
+  const previewText = `Nova OS ${serviceOrderNumber} recebida — ${assetParts || "instrumento"}.`;
 
   return (
     <ServiceOrderEmailLayout previewText={previewText} brand={brand}>
       <EmailCard brand={brand}>
         <Title>Ordem de Serviço recebida</Title>
         <Paragraph>
-          Olá, {customerName}! {labName} registrou a entrada do seu equipamento.
+          Olá, {customerName}! {labName} registrou a entrada do seu instrumento.
           Confira os detalhes abaixo.
         </Paragraph>
 
@@ -65,7 +65,7 @@ export function ServiceOrderCreatedEmail({
           <DetailRow label="Data de entrada" value={intakeDate} />
           {(assetManufacturer ?? assetModel) ? (
             <DetailRow
-              label="Equipamento"
+              label="Instrumento"
               value={[assetManufacturer, assetModel].filter(Boolean).join(" ")}
             />
           ) : null}

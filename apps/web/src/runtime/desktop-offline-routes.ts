@@ -50,6 +50,17 @@ function reads<TNamespace extends CalibraApiNamespace>(
 }
 
 export const desktopOfflineRoutes = [
+  // Meu trabalho (decision D14). Offline it renders only the calibrations and
+  // service orders on the device (`offlineHomeLayout` in
+  // features/dashboard/home-model.ts); the cloud aggregate, notifications,
+  // requests, visits and finance are not read, and their sections are named
+  // as "Disponível online". Its row buttons open the allowlisted bench and
+  // record pages.
+  {
+    to: '/dashboard',
+    renders: [...reads('jobs', 'list'), ...reads('serviceOrders', 'list')],
+  },
+
   // Reference reads
   { to: '/dashboard/clients', renders: reads('customers', 'list') },
   {

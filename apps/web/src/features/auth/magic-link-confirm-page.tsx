@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { AuthShell, AuthStatusCard } from '@/components/auth-shell'
@@ -84,7 +84,7 @@ export function MagicLinkConfirmPage({
     return (
       <AuthShell>
         <AuthStatusCard
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           tone="critical"
           title="Link inválido"
           description="Este link de acesso está incompleto. Solicite um novo link na tela de entrada."

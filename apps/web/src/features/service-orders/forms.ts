@@ -180,6 +180,53 @@ export function parseServiceOrderForm(
   return { success: true, data: payload }
 }
 
+/**
+ * How the counter form is submitted: `save` opens the new order,
+ * `save-and-another` stays on the form for the next instrument of the same
+ * customer (spec §3, "10 instruments at the counter").
+ */
+export type ServiceOrderSubmitIntent = 'save' | 'save-and-another'
+
+/**
+ * The form after "Salvar e abrir outra": the customer and the way the
+ * instruments arrive (location, channel, carrier / bearer, return method,
+ * priority, remittance invoice) stay, because they are the same for the whole
+ * delivery. Everything that describes one instrument (which instrument, its
+ * defect, condition, accessories, seal mark, evaluation fee and notes) is
+ * cleared: a defect copied onto the next instrument's receipt would be false.
+ */
+export function nextInstrumentFormData(
+  current: ServiceOrderFormData,
+): ServiceOrderFormData {
+  return {
+    ...current,
+    assetId: null,
+    claimedDefect: '',
+    intakeCondition: '',
+    accessories: '',
+    removedSealingMarkNumber: '',
+    evaluationFeeCents: '',
+    clientVisibleNotes: '',
+    internalNotes: '',
+  }
+}
+
+/**
+ * Ctrl/⌘+Enter submits the counter form from any field (a textarea swallows a
+ * plain Enter); adding Shift is "Salvar e abrir outra". Plain Enter in a
+ * single-line field keeps the browser's implicit submit ("Salvar").
+ */
+export function submitIntentFromKey(event: {
+  key: string
+  ctrlKey: boolean
+  metaKey: boolean
+  shiftKey: boolean
+}): ServiceOrderSubmitIntent | null {
+  if (event.key !== 'Enter') return null
+  if (!event.ctrlKey && !event.metaKey) return null
+  return event.shiftKey ? 'save-and-another' : 'save'
+}
+
 function optionalText(value: string) {
   const trimmed = value.trim()
   return trimmed ? trimmed : null

@@ -4,12 +4,7 @@ import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type { PortalDomainResponse } from '@calibra-facil/client-runtime'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
-import {
-  AlertCircleIcon,
-  Delete02Icon,
-  RefreshIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleAlertIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import { calibraApi } from '@/utils/api'
@@ -233,7 +228,7 @@ export function PortalDomainSettingsPage() {
           ? [
               {
                 label: 'Verificar DNS',
-                icon: RefreshIcon,
+                icon: RefreshCwIcon,
                 onClick: () => verifyMutation.mutate(),
                 disabled: verifyMutation.isPending,
               },
@@ -245,7 +240,7 @@ export function PortalDomainSettingsPage() {
           ? [
               {
                 label: 'Remover domínio',
-                icon: Delete02Icon,
+                icon: Trash2Icon,
                 destructive: true,
                 onClick: () => setRemoveOpen(true),
                 disabled: deleteMutation.isPending,
@@ -256,7 +251,7 @@ export function PortalDomainSettingsPage() {
     >
       {status === 'token_mismatch' ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <CircleAlertIcon aria-hidden />
           <AlertTitle>O TXT publicado não é o esperado</AlertTitle>
           <AlertDescription>
             Encontramos um valor diferente no DNS. Corrija o registro abaixo e

@@ -1,8 +1,7 @@
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 
-import { DollarCircleIcon, Invoice01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleDollarSignIcon, ReceiptIcon } from 'lucide-react'
 import { formatMoney } from '@calibra-facil/shared'
 import type {
   CustomerFinancialTimelineDocument,
@@ -119,7 +118,7 @@ export function CustomerFinancialTimelineBlock({
             aria-hidden="true"
             className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground ring-1 ring-foreground/10"
           >
-            <HugeiconsIcon icon={Invoice01Icon} className="size-4" />
+            <ReceiptIcon className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-medium">Linha do tempo financeira</h3>
@@ -266,12 +265,12 @@ function ClientInfoForm({
       >
         <ClientMetricStrip>
           <ClientMetric
-            icon={Invoice01Icon}
+            icon={ReceiptIcon}
             label="Documentos em aberto"
             value={String(financialSummary?.openDocumentsCount ?? 0)}
           />
           <ClientMetric
-            icon={Invoice01Icon}
+            icon={ReceiptIcon}
             label="Documentos vencidos"
             tone={
               (financialSummary?.overdueDocumentsCount ?? 0) > 0
@@ -281,12 +280,12 @@ function ClientInfoForm({
             value={String(financialSummary?.overdueDocumentsCount ?? 0)}
           />
           <ClientMetric
-            icon={DollarCircleIcon}
+            icon={CircleDollarSignIcon}
             label="Saldo em aberto"
             value={formatMoney(financialSummary?.openBalanceCents ?? 0)}
           />
           <ClientMetric
-            icon={DollarCircleIcon}
+            icon={CircleDollarSignIcon}
             label="Saldo vencido"
             tone={financialSummary?.overdueBalanceFlag ? 'critical' : 'neutral'}
             value={formatMoney(financialSummary?.overdueBalanceCents ?? 0)}

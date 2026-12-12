@@ -1,4 +1,4 @@
-import { Cancel01Icon } from '@hugeicons/core-free-icons'
+import type { IconNode } from 'lucide-react'
 import {
   driver,
   type Config,
@@ -8,6 +8,8 @@ import {
   type PopoverDOM,
   type Side,
 } from 'driver.js'
+// oxlint-disable-next-line import/no-unassigned-import -- the tour's stylesheet, imported for its side effect
+import './tour.css'
 
 /**
  * Guided pointers on top of the activation checklist (driver.js).
@@ -33,21 +35,31 @@ export type TourStep = {
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
-/** A HugeIcons icon as a DOM node, for markup driver.js renders itself. */
-function iconElement(icon: typeof Cancel01Icon): SVGSVGElement {
+/** Lucide's `x` glyph (the drawing `XIcon` renders). */
+const X_ICON: IconNode = [
+  ['path', { d: 'M18 6 6 18' }],
+  ['path', { d: 'm6 6 12 12' }],
+]
+
+/**
+ * A Lucide icon drawing as a DOM node, with the attributes Lucide's `<svg>`
+ * carries, for markup driver.js renders itself.
+ */
+function iconElement(icon: IconNode): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('viewBox', '0 0 24 24')
   svg.setAttribute('width', '16')
   svg.setAttribute('height', '16')
   svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '2')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
   svg.setAttribute('aria-hidden', 'true')
   for (const [tag, attributes] of icon) {
     const node = document.createElementNS(SVG_NS, tag)
     for (const [name, value] of Object.entries(attributes)) {
-      if (name === 'key') continue
-      // strokeWidth → stroke-width
-      const attribute = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-      node.setAttribute(attribute, String(value))
+      node.setAttribute(name, value)
     }
     svg.append(node)
   }
@@ -57,7 +69,7 @@ function iconElement(icon: typeof Cancel01Icon): SVGSVGElement {
 // The library draws its close button as a "×" character; the app's close
 // affordance is the icon.
 function renderCloseIcon(popover: PopoverDOM) {
-  popover.closeButton.replaceChildren(iconElement(Cancel01Icon))
+  popover.closeButton.replaceChildren(iconElement(X_ICON))
 }
 
 const BASE_CONFIG: Config = {

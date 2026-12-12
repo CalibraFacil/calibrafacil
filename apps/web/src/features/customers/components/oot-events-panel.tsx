@@ -7,13 +7,15 @@ import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  TableState,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { customerKeys } from '@/features/customers/keys'
 
@@ -38,31 +40,35 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
   const events = data?.data ?? []
 
   return (
-    <div className="rounded-lg border">
-      <div className="border-b px-4 py-3">
-        <h3 className="text-sm font-semibold">
+    <section aria-labelledby="oot-events-title" className="space-y-3">
+      <div>
+        <h3 id="oot-events-title" className="font-semibold text-sm">
           Fora de tolerância (as-found) — avaliação de impacto do cliente
         </h3>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-muted-foreground text-xs">
           Eventos gerados na aprovação de certificados reprovados na condição
           "como recebido". A avaliação de impacto é registrada pelo cliente no
           portal.
         </p>
       </div>
       {isLoading ? (
-        <div className="space-y-2 p-4">
+        <TableState
+          role="status"
+          aria-label="Carregando eventos"
+          className="space-y-2 p-4"
+        >
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
-        </div>
+        </TableState>
       ) : events.length === 0 ? (
-        <p className="p-4 text-sm text-muted-foreground">
+        <TableState className="p-4 text-muted-foreground text-sm">
           Nenhum evento fora de tolerância registrado para este cliente.
-        </p>
+        </TableState>
       ) : (
-        <Table>
+        <TableFrame label="Eventos fora de tolerância" density="rich">
           <TableHeader>
             <TableRow>
-              <TableHead>Equipamento</TableHead>
+              <TableHead>Instrumento</TableHead>
               <TableHead>Calibração</TableHead>
               <TableHead>Detectado em</TableHead>
               <TableHead>Avaliação do cliente</TableHead>
@@ -72,24 +78,27 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
             {events.map((event) => (
               <TableRow key={event.id}>
                 <TableCell>
-                  <Link
-                    to="/dashboard/assets/$id"
-                    params={{ id: String(event.assetId) }}
-                    className="font-medium hover:underline"
-                  >
-                    {event.assetTag}
-                  </Link>
-                  <span className="block text-xs text-muted-foreground">
-                    {event.assetName}
-                  </span>
+                  <TwoLineCell
+                    truncate="md"
+                    primary={
+                      <Link
+                        to="/dashboard/assets/$id"
+                        params={{ id: String(event.assetId) }}
+                        className="font-medium font-mono hover:underline"
+                      >
+                        {event.assetTag}
+                      </Link>
+                    }
+                    secondary={event.assetName}
+                  />
                 </TableCell>
-                <TableCell className="font-mono text-xs">
+                <TableCell className="font-mono">
                   {event.jobIdentifier}
                 </TableCell>
                 <TableCell>{formatInstant(event.detectedAt, 'date')}</TableCell>
                 <TableCell>
                   {event.status === 'ASSESSED' && event.assessmentDecision ? (
-                    <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
                       <Badge
                         variant={
                           event.assessmentDecision === 'IMPACT_ESCALATED'
@@ -101,7 +110,7 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
                           event.assessmentDecision}
                       </Badge>
                       {event.assessmentCreatedAt ? (
-                        <span className="block text-xs text-muted-foreground">
+                        <span className="text-muted-foreground text-xs">
                           em {formatInstant(event.assessmentCreatedAt, 'date')}
                         </span>
                       ) : null}
@@ -117,8 +126,8 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </TableFrame>
       )}
-    </div>
+    </section>
   )
 }

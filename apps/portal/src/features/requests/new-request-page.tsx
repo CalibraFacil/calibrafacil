@@ -1,17 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Building02Icon,
-  Cancel01Icon,
-  DeliveryTruck01Icon,
-} from "@hugeicons/core-free-icons";
+import { Building2Icon, TruckIcon, XIcon, type LucideIcon } from "lucide-react";
 import {
   MeasuringInstrumentIcon,
   OnSiteVisitIcon,
 } from "@calibra-facil/ui/metrology-icons";
-import type { IconSvgElement } from "@hugeicons/react";
 import { Button } from "@calibra-facil/ui/button";
 import { Checkbox } from "@calibra-facil/ui/checkbox";
 import { Input } from "@calibra-facil/ui/input";
@@ -23,7 +17,6 @@ import { Panel } from "@calibra-facil/ui/instrument-panel";
 import { ListFooter, ListPagination } from "@calibra-facil/ui/list-frame";
 import { PageHeader } from "@calibra-facil/ui/page-header";
 import { PortalPage } from "@/components/portal-page";
-import { useOverview } from "@/features/dashboard/queries";
 import { ListSearchBox } from "@/components/list-search-box";
 import {
   QueryErrorAlert,
@@ -39,8 +32,9 @@ import {
   usePreselectedAssets,
   useCreateRequests,
   useRequestableAssets,
-  fetchOverdueAssets,
+  useOverdueAssets,
 } from "./queries";
+import { splitOverdue } from "./overdue";
 import {
   EMPTY_ADDRESS_FORM,
   type AddressForm,
@@ -60,13 +54,13 @@ type DeliveryMethod = "dropoff" | "carrier" | "onsite";
 
 function DeliveryOption({
   active,
-  icon,
+  icon: Icon,
   title,
   description,
   onClick,
 }: {
   active: boolean;
-  icon: IconSvgElement;
+  icon: LucideIcon;
   title: string;
   description: string;
   onClick: () => void;
@@ -83,8 +77,7 @@ function DeliveryOption({
           : "bg-card hover:bg-accent/48",
       )}
     >
-      <HugeiconsIcon
-        icon={icon}
+      <Icon
         className={cn(
           "size-5",
           active ? "text-primary" : "text-muted-foreground",
@@ -160,7 +153,14 @@ function StepTitle({
   );
 }
 
-export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
+export function NewRequestPage({
+  assetIds,
+  preselectOverdue = false,
+}: {
+  assetIds?: Array<number>;
+  /** "Solicitar os N vencidos" (Início): start with every overdue instrument selected. */
+  preselectOverdue?: boolean;
+}) {
   const navigate = useNavigate();
 
   const [selectedAssets, setSelectedAssets] = useState<Array<PortalAsset>>([]);
@@ -175,6 +175,22 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
   if (preselectKey && seededKey !== preselectKey && preselectQuery.data) {
     setSeededKey(preselectKey);
     const fetched = preselectQuery.data.data;
+    setSelectedAssets((current) => {
+      const have = new Set(current.map((item) => item.id));
+      return [...current, ...fetched.filter((item) => !have.has(item.id))];
+    });
+  }
+  // The same seeding for "Solicitar os N vencidos": every overdue instrument
+  // not already at the laboratory (what "Marcar vencidos" adds and the number
+  // Início stated), selected once, still removable.
+  const overdueQuery = useOverdueAssets();
+  const overdueToRequest = overdueQuery.data
+    ? splitOverdue(overdueQuery.data.data).toRequest
+    : null;
+  const [seededOverdue, setSeededOverdue] = useState(false);
+  if (preselectOverdue && !seededOverdue && overdueToRequest) {
+    setSeededOverdue(true);
+    const fetched = overdueToRequest;
     setSelectedAssets((current) => {
       const have = new Set(current.map((item) => item.id));
       return [...current, ...fetched.filter((item) => !have.has(item.id))];
@@ -213,10 +229,9 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
 
   const { data, isLoading, isPlaceholderData, error, refetch, isFetching } =
     useRequestableAssets(page, limit, search);
-  // The overview's overdue count (the dashboard and the sidebar read it too)
-  // says how many "Marcar vencidos" will add, across every page.
-  const overdueTotal = useOverview().data?.equipment.overdue ?? 0;
-  const [markingOverdue, setMarkingOverdue] = useState(false);
+  // How many "Marcar vencidos" adds: the overdue instruments still with the
+  // customer (the ones at the laboratory are never added), across every page.
+  const overdueTotal = overdueToRequest?.length ?? 0;
 
   const selectedIds = useMemo(
     () => new Set(selectedAssets.map((asset) => asset.id)),
@@ -293,32 +308,23 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
   }
 
   const pageAssets = data?.data ?? [];
-  const selectedOverdue = selectedAssets.filter(
-    (asset) =>
-      getCalibrationStatus(asset.nextCalibrationDate).status === "OVERDUE",
+  const overdueLeft = (overdueToRequest ?? []).filter(
+    (asset) => !selectedIds.has(asset.id),
   ).length;
-  const overdueLeft = Math.max(0, overdueTotal - selectedOverdue);
 
-  // Every overdue instrument, not just the ones on this page: the list is
-  // fetched on click (the API filters by due status) and merged in.
-  async function selectAllOverdue() {
-    if (markingOverdue) return;
-    setMarkingOverdue(true);
-    try {
-      const overdue = await fetchOverdueAssets();
-      setSelectedAssets((current) => {
-        const have = new Set(current.map((item) => item.id));
-        return [...current, ...overdue.data.filter((a) => !have.has(a.id))];
-      });
-      if (overdue.pagination.total > overdue.data.length) {
-        toast.info(
-          `Marcados os ${overdue.data.length} vencidos mais antigos de ${overdue.pagination.total}.`,
-        );
-      }
-    } catch {
-      toast.error("Não foi possível marcar os vencidos. Tente novamente.");
-    } finally {
-      setMarkingOverdue(false);
+  // Every overdue instrument still with the customer, not just the ones on
+  // this page: the same list Início counted (the API filters by due status).
+  function selectAllOverdue() {
+    const overdue = overdueQuery.data;
+    if (!overdue || !overdueToRequest) return;
+    setSelectedAssets((current) => {
+      const have = new Set(current.map((item) => item.id));
+      return [...current, ...overdueToRequest.filter((a) => !have.has(a.id))];
+    });
+    if (overdue.pagination.total > overdue.data.length) {
+      toast.info(
+        `Marcados os vencidos entre os ${overdue.data.length} mais antigos de ${overdue.pagination.total}.`,
+      );
     }
   }
 
@@ -353,8 +359,7 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
                     type="button"
                     variant="outline"
                     size="sm"
-                    loading={markingOverdue}
-                    onClick={() => void selectAllOverdue()}
+                    onClick={selectAllOverdue}
                   >
                     {overdueTotal === 1
                       ? "Marcar o vencido"
@@ -386,7 +391,7 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
             {isLoading ? (
               <div
                 role="status"
-                aria-label="Carregando equipamentos"
+                aria-label="Carregando instrumentos"
                 className="flex flex-col gap-2"
               >
                 {[0, 1, 2, 3].map((key) => (
@@ -395,7 +400,7 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
               </div>
             ) : error && !data ? (
               <QueryErrorAlert
-                title="Não foi possível carregar os equipamentos"
+                title="Não foi possível carregar os instrumentos"
                 onRetry={() => void refetch()}
                 retrying={isFetching}
               />
@@ -404,10 +409,10 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
                 <EmptyState
                   size="sm"
                   icon={MeasuringInstrumentIcon}
-                  title={search ? "Nenhum resultado" : "Nenhum equipamento"}
+                  title={search ? "Nenhum resultado" : "Nenhum instrumento"}
                   description={
                     search
-                      ? "Nenhum equipamento combina com a busca."
+                      ? "Nenhum instrumento combina com a busca."
                       : "O laboratório ainda não cadastrou instrumentos para a sua empresa."
                   }
                 />
@@ -415,7 +420,7 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
             ) : (
               <div className="flex flex-col gap-2">
                 <ul
-                  aria-label="Equipamentos"
+                  aria-label="Instrumentos"
                   aria-busy={isPlaceholderData || undefined}
                   className={cn(
                     "flex flex-col gap-2 transition-opacity",
@@ -458,6 +463,13 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
                                 ? ` · ${asset.manufacturer}`
                                 : ""}
                             </p>
+                            {asset.inLab ? (
+                              // An open calibration or order: asking again
+                              // would duplicate it ("Marcar vencidos" skips it).
+                              <p className="text-xs text-muted-foreground">
+                                Já está no laboratório
+                              </p>
+                            ) : null}
                           </div>
                           <StatusPill tone={status.tone} className="mt-0.5">
                             {status.label}
@@ -475,8 +487,8 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
                       pageSize={limit}
                       total={data.pagination.total}
                       onPageChange={setPage}
-                      itemLabel="equipamentos"
-                      label="Paginação de equipamentos"
+                      itemLabel="instrumentos"
+                      label="Paginação de instrumentos"
                     />
                   </ListFooter>
                 ) : null}
@@ -523,7 +535,7 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
                         aria-label={`Remover ${asset.name}`}
                         onClick={() => removeAsset(asset.id)}
                       >
-                        <HugeiconsIcon icon={Cancel01Icon} />
+                        <XIcon />
                       </Button>
                     </li>
                   ))}
@@ -545,14 +557,14 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
               >
                 <DeliveryOption
                   active={deliveryMethod === "dropoff"}
-                  icon={Building02Icon}
+                  icon={Building2Icon}
                   title="Levar ao laboratório"
                   description="Entrega no balcão"
                   onClick={() => setDeliveryMethod("dropoff")}
                 />
                 <DeliveryOption
                   active={isCarrier}
-                  icon={DeliveryTruck01Icon}
+                  icon={TruckIcon}
                   title="Transportadora"
                   description="Envio com nota fiscal"
                   onClick={() => setDeliveryMethod("carrier")}
@@ -766,7 +778,7 @@ export function NewRequestPage({ assetIds }: { assetIds?: Array<number> }) {
                   id="observations"
                   value={observations}
                   onChange={(event) => setObservations(event.target.value)}
-                  placeholder="Requisitos, condições do equipamento ou o que o laboratório precisa saber."
+                  placeholder="Requisitos, condições do instrumento ou o que o laboratório precisa saber."
                 />
               </Field>
             </Panel>

@@ -12,8 +12,7 @@ import { calibraApi } from '@/utils/api'
 import { useMethodEditData } from '@/features/methods/queries'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { AlertCircleIcon } from '@hugeicons/core-free-icons'
+import { CircleAlertIcon } from 'lucide-react'
 import { CalibrationMethodIcon } from '@calibra-facil/ui/metrology-icons'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { EmptyState } from '@calibra-facil/ui/empty'
@@ -84,7 +83,7 @@ export function EditMethodPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
+          <CircleAlertIcon />
           <AlertTitle>Não foi possível carregar o método</AlertTitle>
           <AlertDescription>
             <p>{error.message}</p>

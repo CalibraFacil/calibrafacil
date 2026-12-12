@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Edit02Icon } from '@hugeicons/core-free-icons'
+import { PencilIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import type { JobDetailData } from '../job-detail-types'
 
@@ -7,7 +6,7 @@ import type { JobDetailData } from '../job-detail-types'
 export function JobAmendmentBanner({ job }: { job: JobDetailData }) {
   return (
     <Alert variant="warning">
-      <HugeiconsIcon icon={Edit02Icon} />
+      <PencilIcon />
       <AlertTitle>
         Retificação de certificado · versão {job.amendmentNumber || 1}
       </AlertTitle>

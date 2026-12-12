@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, TriangleAlertIcon } from 'lucide-react'
 import {
   DetailsItem,
   DetailsList,
@@ -20,11 +19,11 @@ function CheckValue({ ok, children }: { ok: boolean; children: string }) {
         STATUS_TONE[ok ? 'ok' : 'critical'].text,
       )}
     >
-      <HugeiconsIcon
-        icon={ok ? CheckmarkCircle02Icon : Alert02Icon}
-        aria-hidden
-        className="size-4"
-      />
+      {ok ? (
+        <CircleCheckIcon aria-hidden className="size-4" />
+      ) : (
+        <TriangleAlertIcon aria-hidden className="size-4" />
+      )}
       {children}
     </span>
   )
@@ -79,7 +78,7 @@ export function ReviewEvidenceAside({ review }: { review: JobReviewModel }) {
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl border border-dashed px-3.5 py-3 text-muted-foreground text-sm">
+          <p className="px-0.5 text-pretty text-muted-foreground text-sm">
             O método não define critérios de aceitação.
           </p>
         )}

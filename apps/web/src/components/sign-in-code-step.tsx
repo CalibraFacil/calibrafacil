@@ -1,11 +1,6 @@
 import type { Ref } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  ArrowLeft01Icon,
-  CheckmarkCircle02Icon,
-  RefreshIcon,
-} from '@hugeicons/core-free-icons'
+import { ChevronLeftIcon, CircleCheckIcon, RefreshCwIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 import { Button } from '@calibra-facil/ui/button'
@@ -88,11 +83,7 @@ export function SignInCodeStep({
               {isResending ? (
                 <Spinner className="size-3.5" />
               ) : (
-                <HugeiconsIcon
-                  icon={RefreshIcon}
-                  strokeWidth={2}
-                  className="size-3.5"
-                />
+                <RefreshCwIcon className="size-3.5" />
               )}
               {resendSecondsLeft > 0 ? (
                 <span className="tabular-nums">
@@ -161,11 +152,7 @@ export function SignInCodeStep({
             </>
           ) : isVerified ? (
             <>
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                strokeWidth={2}
-                className="mr-2 size-4"
-              />
+              <CircleCheckIcon className="mr-2 size-4" />
               Código verificado
             </>
           ) : (
@@ -178,11 +165,7 @@ export function SignInCodeStep({
           disabled={isLocked}
           onClick={onChangeEmail}
         >
-          <HugeiconsIcon
-            icon={ArrowLeft01Icon}
-            strokeWidth={2}
-            className="size-4"
-          />
+          <ChevronLeftIcon className="size-4" />
           Usar outro email
         </Button>
       </motion.div>

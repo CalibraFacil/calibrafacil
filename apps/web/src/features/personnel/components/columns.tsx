@@ -1,8 +1,9 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Clock01Icon } from '@hugeicons/core-free-icons'
+import { ClockIcon } from 'lucide-react'
 
+import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { cn } from '@calibra-facil/ui/utils'
 import type { CompetenceRow } from '@/features/personnel/types'
 import { CompetenceStatusBadge } from '@/features/personnel/components/status-badges'
@@ -25,23 +26,24 @@ export function CompetenceValidity({
   expiresAt: string | null
   stacked?: boolean
 }) {
-  if (!expiresAt) return <span className="text-muted-foreground">—</span>
+  if (!expiresAt) return <EmptyValue />
   const expiry = competenceExpiry(status, expiresAt)
   const urgent = expiry?.tone === 'warning' || expiry?.tone === 'critical'
   return (
     <span
       className={cn(
         'whitespace-nowrap tabular-nums',
-        stacked ? 'flex flex-col' : 'inline-flex items-center gap-1.5',
+        // Top-aligned: an inline-flex box on the text baseline grows the row.
+        stacked
+          ? 'flex flex-col'
+          : 'inline-flex items-center gap-1.5 align-top',
         expiry?.tone === 'critical' &&
           'font-medium text-destructive-foreground',
         expiry?.tone === 'warning' && 'font-medium text-warning-foreground',
       )}
     >
       <span className="inline-flex items-center gap-1">
-        {urgent ? (
-          <HugeiconsIcon icon={Clock01Icon} aria-hidden className="size-3.5" />
-        ) : null}
+        {urgent ? <ClockIcon aria-hidden className="size-3.5" /> : null}
         {formatCompetenceDate(expiresAt)}
       </span>
       {urgent && expiry ? (
@@ -55,10 +57,14 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     accessorKey: 'userName',
     header: 'Técnico',
+    meta: { truncate: 'sm' },
     cell: ({ row }) => (
       <Link
         to="/dashboard/personnel/$id"
         params={{ id: String(row.original.id) }}
+        // The row is the tab stop (Enter opens it); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
         className="font-medium hover:underline"
       >
         {row.original.userName}
@@ -66,32 +72,35 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
     ),
   },
   {
+    // One line (a register): the instrument type, then the scope's words.
     accessorKey: 'assetTypeName',
     header: 'Escopo',
-    cell: ({ row }) => (
-      <div className="flex min-w-0 max-w-[22rem] flex-col gap-0.5">
-        <span className="truncate">
-          {row.original.assetTypeName || 'Escopo geral'}
-        </span>
-        <span
-          className="truncate text-muted-foreground text-xs"
-          title={row.original.scopeDescription}
+    meta: columnFit({ flex: 'full' }),
+    cell: ({ row }) => {
+      const type = row.original.assetTypeName || 'Escopo geral'
+      const scope = row.original.scopeDescription
+      return (
+        <TruncatedText
+          className={FLEX_FILL}
+          text={scope ? `${type} · ${scope}` : type}
         >
-          {row.original.scopeDescription}
-        </span>
-      </div>
-    ),
+          {type}
+          {scope ? (
+            <span className="text-muted-foreground"> · {scope}</span>
+          ) : null}
+        </TruncatedText>
+      )
+    },
   },
   {
     accessorKey: 'qualifiedAt',
     header: 'Qualificada em',
+    meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) =>
       row.original.qualifiedAt ? (
-        <span className="whitespace-nowrap tabular-nums">
-          {formatInstant(row.original.qualifiedAt, 'date')}
-        </span>
+        formatInstant(row.original.qualifiedAt, 'date')
       ) : (
-        <span className="text-muted-foreground">—</span>
+        <EmptyValue />
       ),
   },
   {
@@ -107,6 +116,8 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     accessorKey: 'status',
     header: 'Status',
+    // A badge off the text baseline keeps the 40 px row.
+    meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <CompetenceStatusBadge status={row.original.status} />,
   },
 ]

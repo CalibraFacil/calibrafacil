@@ -6,12 +6,9 @@ import {
   useSession,
 } from '@calibra-facil/auth/client'
 
-import { AppSidebar } from '@/features/dashboard/components/app-sidebar'
+import { AppShell } from '@/app/shell/app-shell'
 import { CommandPalette } from '@/features/command-palette/command-palette'
 import { CommandPaletteProvider } from '@/features/command-palette/command-context'
-import { DashboardHeader } from '@/features/dashboard/components/dashboard-header'
-import { SidebarMobileAutoClose } from '@/features/dashboard/components/sidebar-mobile-autoclose'
-import { SidebarInset, SidebarProvider } from '@calibra-facil/ui/sidebar'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { DashboardContextStateContext } from '@/contexts/dashboard-context'
@@ -39,6 +36,7 @@ import {
 } from '@/runtime/use-local-partition'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
+import { isFocusRoute } from '@/app/router/focus-route'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -46,6 +44,10 @@ export function DashboardLayout() {
   // and `/jobs/$id` share a URL shape but not an offline story.
   const leafRouteId = useMatches({
     select: (matches) => matches.at(-1)?.routeId ?? '',
+  })
+  // A focus surface (Bench mode) owns the screen: no app shell around it.
+  const focusSurface = useMatches({
+    select: (matches) => isFocusRoute(matches.at(-1)?.staticData),
   })
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
   const { data: organizations, isPending: organizationsLoading } =
@@ -132,36 +134,34 @@ export function DashboardLayout() {
       ) : null}
       {!isContextSwitching ? <DashboardReadyMarker /> : null}
       <CommandPaletteProvider>
-        <SidebarProvider>
-          <a
-            href="#conteudo"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:ring-ring"
-          >
-            Pular para o conteúdo
-          </a>
-          <AppSidebar />
-          <SidebarMobileAutoClose />
-          <SidebarInset className="[--page-gutter:1rem] md:[--page-gutter:1.5rem] lg:[--page-gutter:2rem]">
-            <DashboardHeader suspendEntityQueries={isContextSwitching} />
-            <main
-              id="conteudo"
-              tabIndex={-1}
-              className="flex-1 space-y-4 px-(--page-gutter) pt-6 pb-10 outline-none lg:pt-8"
-            >
-              {shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
-                <PageContainer aria-busy="true">
-                  <Skeleton className="h-8 w-64" />
-                  <Skeleton className="h-28 rounded-2xl" />
-                  <Skeleton className="h-72 rounded-2xl" />
-                </PageContainer>
-              ) : shouldBlockCloudOnlyRoute ? (
-                <CloudOnlyOfflineState title="Disponível apenas online" />
-              ) : (
-                <Outlet />
-              )}
+        {focusSurface ? (
+          // The same gates, without the chrome.
+          shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
+            <main aria-busy="true" className="grid h-dvh place-items-center">
+              <Skeleton className="h-8 w-64" />
             </main>
-          </SidebarInset>
-        </SidebarProvider>
+          ) : shouldBlockCloudOnlyRoute ? (
+            <main>
+              <CloudOnlyOfflineState title="Disponível apenas online" />
+            </main>
+          ) : (
+            <Outlet />
+          )
+        ) : (
+          <AppShell>
+            {shouldBlockChildRoutes || partitionGate.state === 'pending' ? (
+              <PageContainer aria-busy="true">
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-28 rounded-2xl" />
+                <Skeleton className="h-72 rounded-2xl" />
+              </PageContainer>
+            ) : shouldBlockCloudOnlyRoute ? (
+              <CloudOnlyOfflineState title="Disponível apenas online" />
+            ) : (
+              <Outlet />
+            )}
+          </AppShell>
+        )}
         <CommandPalette />
       </CommandPaletteProvider>
     </DashboardContextStateContext.Provider>

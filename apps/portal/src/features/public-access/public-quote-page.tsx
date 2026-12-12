@@ -3,13 +3,12 @@ import { isMidJobQuote } from "@/lib/status-labels";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  Clock01Icon,
-  LinkSquare02Icon,
-} from "@hugeicons/core-free-icons";
+  CircleCheckIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 
 import { Panel } from "@calibra-facil/ui/instrument-panel";
 import { Button } from "@calibra-facil/ui/button";
@@ -24,6 +23,7 @@ import {
   isQuoteExpired,
   QUOTE_EXPIRED_NOTE,
 } from "@/features/service-orders/quote-decision-messages";
+import { QuoteAcknowledgement } from "@/features/service-orders/quote-acknowledgement";
 import { QuoteRejectDialog } from "@/features/service-orders/quote-reject-dialog";
 import {
   QuoteAlreadyRespondedError,
@@ -48,12 +48,15 @@ import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
  * Reading order for a customer who arrives from an e-mail: what this is (the
  * order and the instrument), the price and what it covers, then one clear
  * decision (approve / refuse) — the diagnosis sits beside it as the reason.
+ * The decision asks what the in-portal quote page asks (§7.2): approving
+ * needs the same acknowledgement checkbox, refusing needs a reason.
  */
 export function PublicQuotePage({ token }: { token: string }) {
   const orderQuery = usePublicServiceOrder(token);
   const [decision, setDecision] = useState<QuoteDecision | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [acknowledged, setAcknowledged] = useState(false);
   const [decisionError, setDecisionError] = useState<string | null>(null);
   // A 410 from approve/refuse: someone (the lab, another tab) answered first.
   const [answeredElsewhere, setAnsweredElsewhere] = useState(false);
@@ -100,7 +103,7 @@ export function PublicQuotePage({ token }: { token: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Clock01Icon}
+          icon={ClockIcon}
           tone="warning"
           title="Não foi possível carregar o orçamento"
           description="O servidor não respondeu agora. O link continua válido: tente novamente em instantes."
@@ -120,7 +123,7 @@ export function PublicQuotePage({ token }: { token: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={LinkSquare02Icon}
+          icon={ExternalLinkIcon}
           title="Link indisponível"
           description="Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
         />
@@ -132,7 +135,7 @@ export function PublicQuotePage({ token }: { token: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={CheckmarkCircle02Icon}
+          icon={CircleCheckIcon}
           title="Orçamento já respondido"
           description="Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório."
         />
@@ -193,13 +196,11 @@ export function PublicQuotePage({ token }: { token: string }) {
                 : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground"
             }
           >
-            <HugeiconsIcon
-              icon={
-                decision === "approved" ? CheckmarkCircle02Icon : Alert02Icon
-              }
-              aria-hidden
-              className="size-5"
-            />
+            {decision === "approved" ? (
+              <CircleCheckIcon aria-hidden className="size-5" />
+            ) : (
+              <TriangleAlertIcon aria-hidden className="size-5" />
+            )}
           </span>
           <div className="min-w-0">
             <h2 className="text-base font-semibold">
@@ -297,10 +298,18 @@ export function PublicQuotePage({ token }: { token: string }) {
 
             {canAnswer ? (
               <div className="flex flex-col gap-3 border-t bg-muted/40 px-5 py-4">
+                <p className="text-sm text-muted-foreground text-pretty">
+                  {midJob
+                    ? "Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre."
+                    : "Ao aprovar, você autoriza o laboratório a executar o serviço orçado. Se recusar, o serviço orçado não é feito."}
+                </p>
+                <QuoteAcknowledgement
+                  checked={acknowledged}
+                  onCheckedChange={setAcknowledged}
+                  disabled={decisionMutation.isPending}
+                  total={formatMoneyBRL(quote.totalCents)}
+                />
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
-                  <p className="me-auto text-xs text-muted-foreground max-sm:text-center">
-                    Ao aprovar, o laboratório segue com o serviço neste valor.
-                  </p>
                   <Button
                     variant="destructive-outline"
                     onClick={() => {
@@ -322,7 +331,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                       decisionMutation.isPending &&
                       decisionMutation.variables?.decision === "approved"
                     }
-                    disabled={decisionMutation.isPending}
+                    disabled={!acknowledged || decisionMutation.isPending}
                     className="sm:min-w-44"
                   >
                     Aprovar orçamento
@@ -356,11 +365,12 @@ export function PublicQuotePage({ token }: { token: string }) {
               error={rejectOpen ? decisionError : null}
               closesLink
               midJob={midJob}
+              reasonRequired
               onConfirm={() =>
                 decisionMutation.mutate({
                   token,
                   decision: "rejected",
-                  rejectionReason,
+                  rejectionReason: rejectionReason.trim(),
                 })
               }
             />

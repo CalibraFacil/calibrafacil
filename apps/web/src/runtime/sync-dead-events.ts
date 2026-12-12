@@ -96,7 +96,7 @@ const ENTITY_LABELS: Record<
   SyncCommandEntityType | RetiredSyncEntityType,
   string
 > = {
-  asset: 'Ativo',
+  asset: 'Instrumento',
   attachment: 'Anexo',
   calibration_job: 'Calibração',
   customer: 'Cliente',

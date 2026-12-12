@@ -1,12 +1,12 @@
 import {
-  Add01Icon,
-  Analytics01Icon,
-  Home01Icon,
-  Notification01Icon,
-  PaintBoardIcon,
+  BellIcon,
+  ChartColumnIcon,
+  HouseIcon,
+  PaletteIcon,
+  PlusIcon,
   UserIcon,
-} from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
+  type LucideIcon,
+} from "lucide-react";
 import {
   CalibrationCertificateIcon,
   CalibrationIntervalIcon,
@@ -20,20 +20,20 @@ import type { PortalIconId } from "@/lib/route-registry";
 
 /** The glyph of each icon id of the route registry (which stays free of component imports). */
 export const PORTAL_ICONS = {
-  add: Add01Icon,
-  appearance: PaintBoardIcon,
+  add: PlusIcon,
+  appearance: PaletteIcon,
   assets: MeasuringInstrumentIcon,
   // The calendar lists the due dates, so it carries the interval glyph.
   calendar: CalibrationIntervalIcon,
   certificates: CalibrationCertificateIcon,
-  home: Home01Icon,
-  notifications: Notification01Icon,
+  home: HouseIcon,
+  notifications: BellIcon,
   // Names the page, not a state: a warning sign that never clears would cry
   // wolf. The alarm belongs to the notices and to a nav badge once the
   // overview counts them.
   outOfTolerance: OutOfToleranceIcon,
   profile: UserIcon,
-  reliability: Analytics01Icon,
+  reliability: ChartColumnIcon,
   requests: CalibrationRequestIcon,
   serviceOrders: ServiceOrderIcon,
-} as const satisfies Record<PortalIconId, IconSvgElement>;
+} as const satisfies Record<PortalIconId, LucideIcon>;

@@ -21,7 +21,7 @@ import {
 } from './types'
 import { materialKeys } from '@/features/materials/keys'
 
-export const MATERIALS_LIST_LIMIT = 20
+export const MATERIALS_LIST_LIMIT = 25
 
 function statusFromUrl(url?: URL): MaterialsListStatus | '' {
   return optionFromUrl(MATERIALS_LIST_STATUSES, url?.searchParams.get('status'))

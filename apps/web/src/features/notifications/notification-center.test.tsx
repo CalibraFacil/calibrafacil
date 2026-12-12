@@ -10,6 +10,10 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { NotificationCenter } from './notification-center'
+import {
+  NotificationNoticeRow,
+  openNotificationCenter,
+} from './notification-item'
 
 const mocks = vi.hoisted(() => ({
   scope: { activeOrganizationId: 'org-a', isContextSwitching: false },
@@ -137,4 +141,34 @@ it('marks all read and presents the unread empty state', async () => {
   await waitFor(() => expect(mocks.markAllRead).toHaveBeenCalledOnce())
   fireEvent.click(screen.getByRole('tab', { name: /Não lidas/ }))
   await screen.findByText('Tudo em dia')
+})
+
+it('home notice: one line, expands on click and reports the open once', () => {
+  const onOpen = vi.fn()
+  render(
+    <NotificationNoticeRow
+      notification={{ ...notification, actionUrl: '/dashboard/jobs/1' }}
+      onOpen={onOpen}
+    />,
+  )
+  const row = screen.getByRole('button', { name: /Certificado disponível/ })
+  expect(row.getAttribute('aria-expanded')).toBe('false')
+  const body = document.getElementById(`notice-${notification.id}-body`)
+  expect(body?.hidden).toBe(true)
+  fireEvent.click(row)
+  expect(row.getAttribute('aria-expanded')).toBe('true')
+  expect(body?.hidden).toBe(false)
+  expect(screen.getByRole('link', { name: 'Abrir' }).getAttribute('href')).toBe(
+    '/dashboard/jobs/1',
+  )
+  expect(onOpen).toHaveBeenCalledTimes(1)
+  // Collapsing does not count as opening again.
+  fireEvent.click(row)
+  expect(onOpen).toHaveBeenCalledTimes(1)
+})
+
+it('"Ver todos no sino" opens the bell the shell renders', async () => {
+  setup()
+  openNotificationCenter()
+  expect(await screen.findByText(notification.title)).toBeTruthy()
 })

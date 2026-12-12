@@ -12,7 +12,7 @@ import { Button } from '@calibra-facil/ui/button'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { CircleCheckIcon } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -180,7 +180,7 @@ export function IntegrationDriftQueuePage() {
 
       {!isLoading && !error && rows.length === 0 && (
         <SettingsEmpty
-          icon={CheckmarkCircle02Icon}
+          icon={CircleCheckIcon}
           title="Tudo em ordem"
           description="Nenhuma divergência pendente."
         />

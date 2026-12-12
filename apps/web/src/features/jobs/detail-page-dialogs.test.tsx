@@ -72,6 +72,16 @@ vi.mock('@/runtime/use-operation-availability', () => ({
 
 import { JobDetailPage } from './detail-page'
 
+// cmdk (the "⋯" action panel) measures items and scrolls the active one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Element.prototype.scrollIntoView ??= function scrollIntoView() {}
+// Base UI waits for a popup's exit animations; jsdom has none to wait for.
+Element.prototype.getAnimations ??= () => []
+
 const REASON = 'Ponto 3 sem a leitura de retorno.'
 
 function showJob(status: JobStatus) {
@@ -102,8 +112,14 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
+/**
+ * "Devolver para correção" is the review's visible secondary outcome, next to
+ * "Aprovar e assinar" in the decision card; focus returns to it.
+ */
 function openRejectDialog() {
-  const trigger = screen.getByRole('button', { name: 'Rejeitar' })
+  const trigger = screen.getByRole('button', {
+    name: 'Devolver para correção',
+  })
   trigger.focus()
   fireEvent.click(trigger)
   const dialog = screen.getByRole('dialog')
@@ -114,7 +130,9 @@ function openRejectDialog() {
 }
 
 function submitReject() {
-  fireEvent.click(screen.getByRole('button', { name: 'Rejeitar e devolver' }))
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Devolver para correção' }),
+  )
 }
 
 describe('JobDetailPage command dialogs', () => {
@@ -206,7 +224,7 @@ describe('JobDetailPage command dialogs', () => {
     fireEvent.click(trigger)
     fireEvent.click(
       screen.getByRole('button', {
-        name: /^(Aprovar e emitir|Aprovar sem selo)$/,
+        name: /^(Aprovar e assinar|Aprovar sem selo)$/,
       }),
     )
 

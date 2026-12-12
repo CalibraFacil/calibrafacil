@@ -2,14 +2,14 @@ import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  Download04Icon,
-  File01Icon,
-  SecurityCheckIcon,
-} from "@hugeicons/core-free-icons";
+  CircleCheckIcon,
+  DownloadIcon,
+  FileIcon,
+  ShieldCheckIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { Button } from "@calibra-facil/ui/button";
@@ -41,23 +41,21 @@ import { describeHero, type HeroSignature } from "./hero-state";
 import { formatInstant } from "@calibra-facil/shared/format";
 import type { CertificateLifecycleStatus } from "@calibra-facil/schemas";
 
-type IconType = Parameters<typeof HugeiconsIcon>[0]["icon"];
-
 /** Tonal notice for supersession / amendment / withdrawal. */
 function Notice({
   tone,
-  icon,
+  icon: Icon,
   title,
   children,
 }: {
   tone: SignalTone;
-  icon: IconType;
+  icon: LucideIcon;
   title: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <Alert variant={ALERT_VARIANT[tone]} className="w-full">
-      <HugeiconsIcon icon={icon} />
+      <Icon />
       <AlertTitle>{title}</AlertTitle>
       {children ? <AlertDescription>{children}</AlertDescription> : null}
     </Alert>
@@ -110,12 +108,12 @@ function StatusHero({
     note,
     icon: heroIcon,
   } = describeHero(lifecycleOf(data), signature);
-  const icon =
+  const Icon =
     heroIcon === "authentic"
-      ? CheckmarkCircle02Icon
+      ? CircleCheckIcon
       : heroIcon === "found"
-        ? SecurityCheckIcon
-        : Alert02Icon;
+        ? ShieldCheckIcon
+        : TriangleAlertIcon;
 
   return (
     <Panel className="w-full overflow-hidden">
@@ -126,7 +124,7 @@ function StatusHero({
             STATUS_TONE[tone].surface,
           )}
         >
-          <HugeiconsIcon icon={icon} aria-hidden className="size-6" />
+          <Icon aria-hidden className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
           <h1
@@ -200,7 +198,7 @@ function DownloadButton({
       variant={inForce ? "default" : "outline"}
       className="max-sm:w-full"
     >
-      <HugeiconsIcon icon={Download04Icon} />
+      <DownloadIcon />
       {label}
     </Button>
   );
@@ -249,11 +247,11 @@ function VerdictCheck({
           )}
         >
           {state !== null ? (
-            <HugeiconsIcon
-              icon={state ? CheckmarkCircle02Icon : Alert02Icon}
-              aria-hidden
-              className="size-4"
-            />
+            state ? (
+              <CircleCheckIcon aria-hidden className="size-4" />
+            ) : (
+              <TriangleAlertIcon aria-hidden className="size-4" />
+            )
           ) : null}
           {value}
         </span>
@@ -299,13 +297,11 @@ function SignatureIntegrity({ token }: { token: string }) {
           STATUS_TONE[tone].surface,
         )}
       >
-        <HugeiconsIcon
-          icon={
-            verdict.overall === "VALID" ? CheckmarkCircle02Icon : Alert02Icon
-          }
-          aria-hidden
-          className="size-4 shrink-0"
-        />
+        {verdict.overall === "VALID" ? (
+          <CircleCheckIcon aria-hidden className="size-4 shrink-0" />
+        ) : (
+          <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
+        )}
         {OVERALL_LABEL[verdict.overall]}
       </p>
       <DetailsList>
@@ -382,7 +378,7 @@ function UploadMatch({ token }: { token: string }) {
             loading={mutation.isPending}
             variant="outline"
           >
-            <HugeiconsIcon icon={File01Icon} />
+            <FileIcon />
             Enviar PDF
           </Button>
         }
@@ -409,11 +405,11 @@ function UploadMatch({ token }: { token: string }) {
             STATUS_TONE[result.match ? "ok" : "critical"].alert,
           )}
         >
-          <HugeiconsIcon
-            icon={result.match ? CheckmarkCircle02Icon : Alert02Icon}
-            aria-hidden
-            className="mt-0.5 size-4 shrink-0"
-          />
+          {result.match ? (
+            <CircleCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          ) : (
+            <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          )}
           <div className="min-w-0 text-sm">
             <p className="font-medium">{result.match ? "Confere" : "Difere"}</p>
             <p className="text-muted-foreground">
@@ -443,7 +439,7 @@ export function VerificationPage({ token }: { token: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           tone="warning"
           title="Não foi possível verificar agora"
           description="O serviço de verificação não respondeu. Isso não diz nada sobre o certificado: tente de novo em instantes."
@@ -464,7 +460,7 @@ export function VerificationPage({ token }: { token: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           tone="critical"
           title="Certificado inválido"
           description="Não há certificado verificável neste link. Confira se o link ou o QR Code foi copiado inteiro; em caso de dúvida, fale com o laboratório que emitiu o certificado."
@@ -497,7 +493,11 @@ export function VerificationPage({ token }: { token: string }) {
       />
 
       {data.certificateStatus === "WITHDRAWN" ? (
-        <Notice tone="critical" icon={Alert02Icon} title="Certificado retirado">
+        <Notice
+          tone="critical"
+          icon={TriangleAlertIcon}
+          title="Certificado retirado"
+        >
           <p>
             Este certificado consta no registro, mas foi retirado pelo
             laboratório emissor
@@ -513,7 +513,7 @@ export function VerificationPage({ token }: { token: string }) {
       {data.isSuperseded ? (
         <Notice
           tone="warning"
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           title="Certificado substituído"
         >
           <p>
@@ -538,7 +538,7 @@ export function VerificationPage({ token }: { token: string }) {
       {data.isAmendment ? (
         <Notice
           tone="info"
-          icon={SecurityCheckIcon}
+          icon={ShieldCheckIcon}
           title={`Retificação${
             data.amendmentNumber ? ` nº ${data.amendmentNumber}` : ""
           }`}

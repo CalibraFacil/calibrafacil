@@ -1,4 +1,4 @@
-import { Notification01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { BellIcon, CheckIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import { EmptyState } from "@calibra-facil/ui/empty";
@@ -33,7 +33,7 @@ export function NotificationsPage() {
     <PortalPage size="narrow">
       <PageHeader
         title="Notificações"
-        media={<RecordIconTile icon={Notification01Icon} />}
+        media={<RecordIconTile icon={BellIcon} />}
         meta={
           countQuery.data !== undefined
             ? [
@@ -61,7 +61,7 @@ export function NotificationsPage() {
             ? [
                 {
                   label: "Marcar todas como lidas",
-                  icon: Tick02Icon,
+                  icon: CheckIcon,
                   onClick: () => markAll.mutate(),
                   disabled: markAll.isPending,
                 },
@@ -98,7 +98,7 @@ export function NotificationsPage() {
       ) : items.length === 0 ? (
         <div className="rounded-2xl border bg-card">
           <EmptyState
-            icon={Notification01Icon}
+            icon={BellIcon}
             title="Nenhuma notificação"
             description="Quando o laboratório liberar um certificado, responder uma solicitação ou marcar uma visita, você é avisado aqui."
           />

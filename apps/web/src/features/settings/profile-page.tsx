@@ -1,12 +1,7 @@
 import { useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation } from '@tanstack/react-query'
-import {
-  CloudUploadIcon,
-  Delete02Icon,
-  UserIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudUploadIcon, Trash2Icon, UserIcon } from 'lucide-react'
 
 import { useSettings } from '@/contexts/settings-context'
 import { calibraApi } from '@/utils/api'
@@ -26,6 +21,7 @@ import { SettingsLeaveGuard } from './leave-guard'
 import {
   keepFocusWhenDisabled,
   SettingsFormActions,
+  useSavedAt,
   SettingsPage,
   SettingsSection,
   SettingsEmpty,
@@ -137,6 +133,7 @@ function ProfileSettingsForm({
   const busy =
     isUpdating || uploadMutation.isPending || deleteAvatarMutation.isPending
   const dirty = !formValuesEqual(name, savedName)
+  const [savedAt, markSaved] = useSavedAt()
 
   const handleAvatarSelect = (file: File) => {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -170,6 +167,7 @@ function ProfileSettingsForm({
 
     try {
       await updateProfile({ name: name.trim() })
+      markSaved()
       toast.success('Perfil atualizado com sucesso!')
     } catch (err) {
       const message =
@@ -184,6 +182,7 @@ function ProfileSettingsForm({
     <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
       <form onSubmit={handleSubmit} className="flex flex-col">
         <SettingsSection
+          id="foto"
           title="Foto"
           description="Aparece na navegação do laboratório e do portal. PNG, JPG ou WebP, até 2 MB."
         >
@@ -220,7 +219,7 @@ function ProfileSettingsForm({
                 {...keepFocusWhenDisabled(busy, uploadMutation.isPending)}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <HugeiconsIcon icon={CloudUploadIcon} />
+                <CloudUploadIcon />
                 {user.image ? 'Trocar foto' : 'Enviar foto'}
               </Button>
               <Button
@@ -229,7 +228,7 @@ function ProfileSettingsForm({
                 disabled={busy || !hasAvatar}
                 onClick={() => setConfirmRemove(true)}
               >
-                <HugeiconsIcon icon={Delete02Icon} />
+                <Trash2Icon />
                 Remover
               </Button>
             </div>
@@ -237,6 +236,7 @@ function ProfileSettingsForm({
         </SettingsSection>
 
         <SettingsSection
+          id="identificacao"
           title="Identificação"
           description="O nome aparece em calibrações, revisões e assinaturas."
         >
@@ -268,6 +268,7 @@ function ProfileSettingsForm({
           pending={isUpdating}
           submitDisabled={busy}
           submitLabel="Salvar alterações"
+          savedAt={savedAt}
           onDiscard={() => {
             setName(savedName)
             setFormError(null)

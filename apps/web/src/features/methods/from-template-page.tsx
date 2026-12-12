@@ -2,12 +2,11 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  AlertCircleIcon,
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-} from '@hugeicons/core-free-icons'
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CircleAlertIcon,
+} from 'lucide-react'
 import { CalibrationMethodIcon } from '@calibra-facil/ui/metrology-icons'
 import type {
   MethodFromTemplateInput,
@@ -258,7 +257,7 @@ function ConfirmStep({
         <section className="flex flex-col gap-4 p-4 sm:p-5">
           <PanelHeader
             title={`Adotar: ${entry.defaultName}`}
-            description="Dê um nome ao método e confirme o tipo de equipamento."
+            description="Dê um nome ao método e confirme o tipo de instrumento."
           />
           <Field label="Nome do método">
             <Input
@@ -269,7 +268,7 @@ function ConfirmStep({
           </Field>
 
           <Field
-            label="Tipo de equipamento"
+            label="Tipo de instrumento"
             description={
               <>
                 Padrão do modelo:{' '}
@@ -292,8 +291,8 @@ function ConfirmStep({
               }
               onValueChange={(value) => setAssetTypeChoice(Number(value))}
             >
-              <SelectTrigger aria-label="Tipo de equipamento">
-                <SelectValue placeholder="Selecione o tipo de equipamento" />
+              <SelectTrigger aria-label="Tipo de instrumento">
+                <SelectValue placeholder="Selecione o tipo de instrumento" />
               </SelectTrigger>
               <SelectContent>
                 {assetTypes.map((type) => (
@@ -329,7 +328,7 @@ function ConfirmStep({
 
       <FormActions status='Após criar, você irá para o rascunho para "Solicitar aprovação".'>
         <Button variant="ghost" onClick={onBack}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} />
+          <ChevronLeftIcon />
           Voltar
         </Button>
         <Button disabled={!canSubmit} loading={isPending} onClick={submit}>
@@ -371,7 +370,7 @@ function CatalogStep({
   if (hasError) {
     return (
       <Alert variant="error">
-        <HugeiconsIcon icon={AlertCircleIcon} />
+        <CircleAlertIcon />
         <AlertTitle>Falha ao carregar os modelos</AlertTitle>
         <AlertDescription>
           Não foi possível carregar o catálogo de modelos. Atualize a página
@@ -450,7 +449,7 @@ function TemplateCard({
             </Badge>
           ))}
           {sources.length > 3 ? (
-            <Badge variant="outline" className="font-mono text-[11px]">
+            <Badge variant="outline" className="text-[11px]">
               +{sources.length - 3}
             </Badge>
           ) : null}
@@ -475,11 +474,7 @@ function TemplateCard({
           onClick={() => onReview(entry)}
         >
           Revisar contexto
-          <HugeiconsIcon
-            icon={ArrowRight01Icon}
-            className="size-4"
-            aria-hidden
-          />
+          <ChevronRightIcon className="size-4" aria-hidden />
         </Button>
       </div>
     </Panel>
@@ -546,12 +541,12 @@ function ContextStep({
 
       <FormActions>
         <Button variant="ghost" onClick={onBack}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} />
+          <ChevronLeftIcon />
           Voltar
         </Button>
         <Button onClick={onConfirm}>
           Confirmar adoção
-          <HugeiconsIcon icon={ArrowRight01Icon} />
+          <ChevronRightIcon />
         </Button>
       </FormActions>
     </div>

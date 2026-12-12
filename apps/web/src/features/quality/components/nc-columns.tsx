@@ -1,26 +1,27 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Clock01Icon } from '@hugeicons/core-free-icons'
+import { ClockIcon } from 'lucide-react'
 
 import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import type { NonConformanceRow } from '@/features/quality/types'
+import { STATUS_HELP } from '@/lib/status-help'
 import {
   formatAgeDays,
   labelOf,
+  NC_AGEING_DAYS,
   NC_DISPOSITION_LABELS,
   NC_TYPE_LABELS,
+  ncStatusTone,
 } from '@/features/quality/labels'
 import { formatInstant } from '@calibra-facil/shared/format'
-
-/**
- * An NC still without a disposition for longer than this (days since it was
- * detected) reads as ageing (§8.7 follow-up). It is the API's own definition of
- * `ageBrackets.moreThan30Days`, so the header count and the flagged rows agree.
- */
-export const NC_AGEING_DAYS = 30
 
 /**
  * What `open` means for the lab: no disposition decided yet. The list's tab, the
@@ -28,7 +29,7 @@ export const NC_AGEING_DAYS = 30
  */
 export const NC_OPEN_LABEL = 'Sem disposição'
 
-export function NcTypeBadge({ type }: { type: string }) {
+function NcTypeBadge({ type }: { type: string }) {
   return (
     <Badge variant={type === 'out_of_tolerance' ? 'error' : 'outline'}>
       {labelOf(NC_TYPE_LABELS, type)}
@@ -39,10 +40,14 @@ export function NcTypeBadge({ type }: { type: string }) {
 export function NcStatusBadge({
   nc,
 }: {
-  nc: Pick<NonConformanceRow, 'status'>
+  nc: Pick<NonConformanceRow, 'status'> &
+    Partial<Pick<NonConformanceRow, 'ageDays'>>
 }) {
   return (
-    <StatusBadge tone={NON_CONFORMANCE_STATUS.tone(nc.status)}>
+    <StatusBadge
+      tone={ncStatusTone(nc)}
+      description={STATUS_HELP.nonConformance[nc.status]}
+    >
       {nc.status === 'open'
         ? NC_OPEN_LABEL
         : NON_CONFORMANCE_STATUS.label(nc.status)}
@@ -62,7 +67,10 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
       <Link
         to="/dashboard/nc/$id"
         params={{ id: String(row.original.id) }}
-        className="whitespace-nowrap font-medium font-mono hover:underline"
+        // The row is the tab stop (Enter opens it); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
+        className="font-medium font-mono hover:underline"
       >
         {row.original.ncNumber}
       </Link>
@@ -71,52 +79,52 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
   {
     accessorKey: 'description',
     header: 'Descrição',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="flex min-w-0 max-w-[18rem] flex-col gap-0.5">
-        <span className="truncate" title={row.original.description}>
-          {row.original.description}
-        </span>
-        {row.original.detectedByName ? (
-          <span className="truncate text-muted-foreground text-xs">
-            Detectada por {row.original.detectedByName}
-          </span>
-        ) : null}
-      </div>
+      <TwoLineCell
+        primary={
+          <TruncatedText className={FLEX_FILL}>
+            {row.original.description}
+          </TruncatedText>
+        }
+        secondary={
+          row.original.detectedByName ? (
+            <TruncatedText className={FLEX_FILL}>
+              {`Detectada por ${row.original.detectedByName}`}
+            </TruncatedText>
+          ) : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'type',
     header: 'Tipo',
+    meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => <NcTypeBadge type={row.original.type} />,
   },
   {
     accessorKey: 'disposition',
     header: 'Disposição',
+    meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) =>
       row.original.disposition ? (
-        <span className="whitespace-nowrap">
-          {labelOf(NC_DISPOSITION_LABELS, row.original.disposition)}
-        </span>
+        labelOf(NC_DISPOSITION_LABELS, row.original.disposition)
       ) : row.original.status === 'resolved' ? (
-        <span className="text-muted-foreground">—</span>
+        <EmptyValue />
       ) : (
-        <span className="whitespace-nowrap text-muted-foreground">
-          Aguardando
-        </span>
+        <span className="text-muted-foreground">Aguardando</span>
       ),
   },
   {
     accessorKey: 'detectedAt',
     header: 'Detectada em',
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatInstant(row.original.detectedAt, 'date')}
-      </span>
-    ),
+    cell: ({ row }) => formatInstant(row.original.detectedAt, 'date'),
   },
   {
     accessorKey: 'ageDays',
-    header: () => <span className="block text-end">Idade</span>,
+    header: 'Idade',
+    meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => {
       const ageing = isAgeingNc(row.original)
       return (
@@ -128,17 +136,11 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
           }
           className={
             ageing
-              ? 'flex items-center justify-end gap-1 whitespace-nowrap font-medium text-destructive-foreground tabular-nums'
-              : 'block whitespace-nowrap text-end tabular-nums'
+              ? 'inline-flex items-center gap-1 font-medium text-destructive-foreground'
+              : undefined
           }
         >
-          {ageing ? (
-            <HugeiconsIcon
-              icon={Clock01Icon}
-              aria-hidden
-              className="size-3.5"
-            />
-          ) : null}
+          {ageing ? <ClockIcon aria-hidden className="size-3.5" /> : null}
           {formatAgeDays(row.original.ageDays)}
         </span>
       )
@@ -148,10 +150,10 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => (
-      <div className="flex items-center gap-1.5 whitespace-nowrap">
+      <span className="flex items-center gap-1.5">
         <NcStatusBadge nc={row.original} />
         {row.original.capaId ? <Badge variant="outline">CAPA</Badge> : null}
-      </div>
+      </span>
     ),
   },
 ]

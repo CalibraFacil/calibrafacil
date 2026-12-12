@@ -1,14 +1,21 @@
-import type { IconSvgElement } from "@hugeicons/react";
+import type { IconNode } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
 import * as metrologyIcons from "./metrology";
 
 type Point = readonly [number, number];
 type Line = readonly [from: Point, to: Point];
-type Element = IconSvgElement[number];
+type Element = IconNode[number];
 
-const ICONS: ReadonlyArray<readonly [string, IconSvgElement]> =
-  Object.entries(metrologyIcons);
+const { metrologyIconNodes, ...iconExports } = metrologyIcons;
+
+/** Every exported icon with its drawing, under its export name. */
+const ICONS: ReadonlyArray<readonly [string, IconNode]> = Object.keys(
+  iconExports,
+).map((name) => [
+  name,
+  metrologyIconNodes.get(name.replace(/Icon$/, "")) ?? [],
+]);
 
 /** Centre lines stay inside the 2px safe padding of the 24x24 grid. */
 const SAFE_MIN = 2;
@@ -217,7 +224,7 @@ function dotCentre([, attrs]: Element): Point | undefined {
  * The needles of an icon: each straight stroke that starts on a dot, with the
  * elements it has to stay clear of (all but itself and its pivot).
  */
-function needles(icon: IconSvgElement) {
+function needles(icon: IconNode) {
   return icon.flatMap((element) => {
     const [tag, attrs] = element;
     if (tag !== "path" || !/^M[^a-zA-Z]+[lL]?[^a-zA-Z]+$/.test(String(attrs.d)))
@@ -239,7 +246,7 @@ function needles(icon: IconSvgElement) {
  * side by side, or, across two elements, when one ends beside the other (the
  * steps of a single outline are drawn joints, so they are left alone).
  */
-function crowdedStrokes(icon: IconSvgElement): string[] {
+function crowdedStrokes(icon: IconNode): string[] {
   const strokes = icon.flatMap((element, index) => {
     const [tag, attrs] = element;
     // A dot is a disc, not a line.
@@ -274,7 +281,7 @@ function crowdedStrokes(icon: IconSvgElement): string[] {
 
 /** The icons a rule fails on, each with what it found: empty when all pass. */
 function offenders(
-  check: (icon: IconSvgElement) => readonly string[],
+  check: (icon: IconNode) => readonly string[],
   icons: typeof ICONS = ICONS,
 ): string[] {
   return icons.flatMap(([name, icon]) =>
@@ -283,6 +290,19 @@ function offenders(
 }
 
 describe("metrology icons", () => {
+  it("draws every export as a Lucide icon", () => {
+    expect(ICONS.length).toBeGreaterThan(0);
+    expect(ICONS.filter(([, icon]) => icon.length === 0)).toEqual([]);
+    expect(metrologyIconNodes.size).toBe(ICONS.length);
+    expect(
+      Object.entries(iconExports).filter(
+        ([name, component]) =>
+          !name.endsWith("Icon") ||
+          component.displayName !== name.replace(/Icon$/, ""),
+      ),
+    ).toEqual([]);
+  });
+
   it("is a set of distinct, unfilled drawings", () => {
     const drawings = ICONS.map(([, icon]) => JSON.stringify(icon));
     expect(new Set(drawings).size).toBe(ICONS.length);
@@ -290,6 +310,9 @@ describe("metrology icons", () => {
       offenders((icon) =>
         icon.flatMap(([tag, attrs]) => [
           ...("fill" in attrs ? ["has a fill"] : []),
+          ...(Object.keys(attrs).some((name) => name.startsWith("stroke"))
+            ? ["sets its own stroke"]
+            : []),
           // A circle smaller than its stroke comes out hollow in Chromium.
           ...(tag === "circle" && Number(attrs.r) < 1.5
             ? [`circle of radius ${String(attrs.r)}`]
@@ -299,7 +322,7 @@ describe("metrology icons", () => {
     ).toEqual([]);
   });
 
-  it("stays inside the safe area and fills it like a Hugeicons glyph", () => {
+  it("stays inside the safe area and fills it like a Lucide glyph", () => {
     expect(
       offenders((icon) => {
         const points = icon.flatMap(outline);

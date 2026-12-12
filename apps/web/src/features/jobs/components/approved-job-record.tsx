@@ -1,242 +1,174 @@
-import { toast } from '@calibra-facil/ui/toast-facade'
-import { useMemo } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { FileDownIcon } from 'lucide-react'
+import { CERTIFICATE_LIFECYCLE_STATUS } from '@calibra-facil/schemas'
+import { Badge } from '@calibra-facil/ui/badge'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { usePeekCan } from '@/components/list/peek-access'
+import { NextActionCard } from '@/components/record/next-action-card'
+import { PrimaryCommandButton } from '@/components/record/primary-command-button'
+import { RecordLayout, RecordStages } from '@/components/record/record-layout'
+import { RecordActivity } from '@/components/record/record-section'
+import { registerNcAction } from '@/features/quality/register-nc-action'
+import type { ApprovedJobRecordData } from '@/features/jobs/detail-model'
 import {
-  normalizeAccreditationNumber,
-  resolveIssuedAccreditationSeal,
-} from '@calibra-facil/shared'
-import { useActiveOrganization } from '@calibra-facil/auth/client'
-import {
-  buildApprovedJobRecordModel,
-  type ApprovedJobRecordData,
-} from '@/features/jobs/detail-model'
-import { PageContainer } from '@calibra-facil/ui/page-container'
-import { ApprovedRecordToolbar } from './approved-record-toolbar'
-import { ApprovedRecordHero } from './approved-record-hero'
-import {
-  AmendCertificateDialog,
-  OutOfToleranceDialog,
-  WithdrawCertificateDialog,
-} from './approved-record-dialogs'
-import { ApprovedRecordAmendmentBanner } from './approved-record-amendment-banner'
-import { ApprovedRecordMain } from './approved-record-main'
-import { ApprovedRecordAside } from './approved-record-aside'
-import {
-  LabelReadyNotifier,
-  PendingLabelPoller,
-} from './approved-record-label-polling'
+  buildJobStageTabs,
+  certificateLifecycleOf,
+  defaultJobRecordTab,
+  jobRecordEvents,
+} from '../detail-model/record'
+import type { JobDetailData } from '../job-detail-types'
 import { useApprovedRecordActions } from '../use-approved-record-actions'
+import { useIssuedAccreditationSeal } from '../use-issued-accreditation-seal'
+import { ApprovedRecordAmendmentBanner } from './approved-record-amendment-banner'
+import {
+  IssuedRecordOverlays,
+  issuedRecordPanelActions,
+} from './issued-record-overlays'
+import { JobCertificatePanel } from './job-certificate-panel'
+import { JobProperties, JobRecordHeader } from './job-record-frame'
+import {
+  JobDecisionEvidence,
+  JobExecutionDone,
+  useJobRecordModel,
+} from './job-record-panels'
+import { STATUS_HELP } from '@/lib/status-help'
+
+const CARD_COPY = {
+  ISSUED: {
+    title: 'Certificado emitido',
+    description:
+      'Em vigor para este instrumento. Correções só por retificação (menu ⋯).',
+  },
+  SUPERSEDED: {
+    title: 'Certificado substituído',
+    description:
+      'Uma retificação emitiu um novo certificado; este fica como registro histórico.',
+  },
+  WITHDRAWN: {
+    title: 'Certificado retirado',
+    description:
+      'Não vale mais como evidência de calibração; o registro continua para auditoria.',
+  },
+} as const
 
 /**
- * Approved Job Record View - ISO 17025 Quality Record
- *
- * Once a job is APPROVED, it transforms from a "Living Document" (mutable)
- * to a "Quality Record" (immutable). This view reflects that shift with
- * read-only styling and distribution-focused actions.
+ * The record of an approved (or superseded) calibration: the same skeleton
+ * as a job under work, every stage done and the certificate the resting one.
+ * Immutable (ISO/IEC 17025 7.8.8): the primary is the certificate itself
+ * ("Baixar certificado"); every change goes through the certificate's
+ * lifecycle in the `⋯` panel (the amendment, the withdrawal, the 7.10
+ * non-conformance), each behind its dialog with a written reason and the
+ * server's answer.
  */
-interface ApprovedJobRecordProps {
-  job: ApprovedJobRecordData
-  /** Kept for callers; the header's back link replaces it. */
-  onBack?: () => void
+export function ApprovedJobRecord({
+  job,
+  onRefresh,
+}: {
+  job: JobDetailData & ApprovedJobRecordData
   onRefresh: () => void
-}
-
-export function ApprovedJobRecord({ job, onRefresh }: ApprovedJobRecordProps) {
-  const { methodSnapshot, standardsSnapshot } = job
-  const isSuperseded = job.status === 'SUPERSEDED'
-  const standardsCount = standardsSnapshot?.length ?? 0
-  const { data: activeOrg } = useActiveOrganization()
-  // Accreditation additional fields are not part of the inferred client type.
-  const orgAccreditation: {
-    accreditationActive?: boolean | null
-    accreditationNumber?: string | null
-    accreditationValidFrom?: Date | string | null
-    accreditationValidUntil?: Date | string | null
-  } = activeOrg ?? {}
-  const accreditationNumber = normalizeAccreditationNumber(
-    orgAccreditation.accreditationNumber ?? '',
-  )
-  // Vigência evaluated at the job's approval (emission) date.
-  const approvedAtDate = job.approvedAt ? new Date(job.approvedAt) : undefined
-  // The seal is the decision frozen at approval (the server reads it from
-  // the certificate input); only a record approved before it was frozen falls
-  // back to the rule it was issued under, from the lab's current fields.
-  const { accredited: certificateAccredited, withheldReason } =
-    resolveIssuedAccreditationSeal({
-      frozenSeal: job.accreditationSeal,
-      legacy: {
-        lab: {
-          accreditationActive: orgAccreditation.accreditationActive,
-          accreditationNumber,
-          accreditationValidFrom: orgAccreditation.accreditationValidFrom,
-          accreditationValidUntil: orgAccreditation.accreditationValidUntil,
-        },
-        methodAccreditedScope: methodSnapshot.accreditedScope ?? false,
-        // An approval overridden past the CMC guard was
-        // downgraded to non-accredited issuance.
-        scopeOverrideJustification: job.scopeOverrideJustification,
-        ...(approvedAtDate ? { atDate: approvedAtDate } : {}),
-      },
-    })
-  const {
-    isDownloading,
-    isGeneratingLabel,
-    isDownloadingLabel,
-    labelPending,
-    labelReady,
-    finishLabelFlow,
-    isAmendDialogOpen,
-    setIsAmendDialogOpen,
-    amendmentReason,
-    setAmendmentReason,
-    isAmending,
-    canAmend,
-    canWithdraw,
-    isWithdrawn,
-    withdrawAvailability,
-    isWithdrawDialogOpen,
-    setIsWithdrawDialogOpen,
-    withdrawalReason,
-    setWithdrawalReason,
-    isWithdrawing,
-    handleWithdrawCertificate,
-    isOutOfToleranceAsFound,
-    flagOutOfToleranceAvailability,
-    amendAvailability,
-    canFlagOutOfTolerance,
-    isOotDialogOpen,
-    setIsOotDialogOpen,
-    ootDescription,
-    setOotDescription,
-    ootAffectedScope,
-    setOotAffectedScope,
-    ootNotifyCustomer,
-    setOotNotifyCustomer,
-    isFlaggingOot,
-    certificatePreviewUrl,
-    handleDownloadCertificate,
-    handleGenerateLabel,
-    handleDownloadLabel,
-    handleAmendCertificate,
-    handleFlagOutOfTolerance,
-  } = useApprovedRecordActions({ job, onRefresh })
-  const model = useMemo(() => buildApprovedJobRecordModel(job), [job])
-  const { pointsTotal, pointsWithin, expandedUncertainty, coverageFactor } =
-    model
+}) {
+  const actions = useApprovedRecordActions({ job, onRefresh })
+  const seal = useIssuedAccreditationSeal(job)
+  const can = usePeekCan()
+  const navigate = useNavigate()
+  const model = useJobRecordModel(job)
+  const lifecycle = certificateLifecycleOf(job)
+  if (!model) return null
+  const copy = CARD_COPY[lifecycle]
+  const amendment = job.amendmentInProgress
 
   return (
-    <PageContainer width="wide">
-      {labelReady ? (
-        <LabelReadyNotifier
-          onReady={() => {
-            finishLabelFlow()
-            toast.success('Etiqueta gerada com sucesso!')
+    <>
+      <RecordLayout
+        header={
+          <JobRecordHeader
+            job={job}
+            status={
+              <StatusBadge
+                tone={CERTIFICATE_LIFECYCLE_STATUS.tone(lifecycle)}
+                description={STATUS_HELP.certificate[lifecycle]}
+              >
+                {CERTIFICATE_LIFECYCLE_STATUS.label(lifecycle)}
+              </StatusBadge>
+            }
+            badges={
+              actions.isOutOfToleranceAsFound ? (
+                <Badge variant="error">
+                  Fora de tolerância (como encontrado)
+                </Badge>
+              ) : null
+            }
+            actions={[
+              ...issuedRecordPanelActions(job, actions, {
+                download: true,
+                amend: true,
+                // The label is ONE command, in the certificate row's menu.
+                label: false,
+              }),
+              registerNcAction(
+                { kind: 'job', id: job.id, code: job.jobId },
+                { navigate, can },
+              ),
+            ]}
+            // The download is listed first in ⋯ too (Enter runs it).
+            primaryId="download"
+          />
+        }
+        notices={
+          job.supersedesId ||
+          job.supersededById ||
+          amendment ||
+          actions.isWithdrawn ? (
+            <ApprovedRecordAmendmentBanner job={job} />
+          ) : null
+        }
+        rail={
+          <>
+            <NextActionCard
+              title={copy.title}
+              description={
+                lifecycle === 'ISSUED' && amendment
+                  ? 'Em vigor até a emissão da retificação em andamento.'
+                  : copy.description
+              }
+              primary={
+                <PrimaryCommandButton
+                  onClick={actions.handleDownloadCertificate}
+                  disabled={!job.certificateUrl}
+                  pending={actions.isDownloading}
+                >
+                  <FileDownIcon />
+                  Baixar certificado
+                </PrimaryCommandButton>
+              }
+            />
+            <JobProperties job={job} />
+          </>
+        }
+        phoneBar
+      >
+        <RecordStages
+          key={job.status}
+          label="Etapas da calibração"
+          stages={buildJobStageTabs(job)}
+          defaultValue={defaultJobRecordTab(job.status)}
+          panels={{
+            execution: <JobExecutionDone job={job} review={model.review} />,
+            review: <JobDecisionEvidence job={job} model={model} />,
+            certificate: (
+              <>
+                <JobCertificatePanel job={job} seal={seal} actions={actions} />
+                <JobDecisionEvidence job={job} model={model} />
+              </>
+            ),
           }}
         />
-      ) : null}
-      {labelPending && !labelReady ? (
-        <PendingLabelPoller onRefresh={onRefresh} onGiveUp={finishLabelFlow} />
-      ) : null}
-      <ApprovedRecordToolbar
-        job={job}
-        isSuperseded={isSuperseded}
-        isWithdrawn={isWithdrawn}
-        isOutOfToleranceAsFound={isOutOfToleranceAsFound}
-        labelPending={labelPending}
-        isGeneratingLabel={isGeneratingLabel}
-        isDownloadingLabel={isDownloadingLabel}
-        canAmend={canAmend}
-        canWithdraw={canWithdraw}
-        handleDownloadLabel={handleDownloadLabel}
-        handleGenerateLabel={handleGenerateLabel}
-        setIsAmendDialogOpen={setIsAmendDialogOpen}
-        setIsWithdrawDialogOpen={setIsWithdrawDialogOpen}
-        isDownloading={isDownloading}
-        onDownloadCertificate={handleDownloadCertificate}
-      />
-
-      {/* Amendment Info Banner - ISO 17025 Clause 7.8.4.1 */}
-      {(job.supersedesId ||
-        job.supersededById ||
-        job.amendmentInProgress ||
-        isWithdrawn) && <ApprovedRecordAmendmentBanner job={job} />}
-
-      {/* Quality-record seal hero */}
-      <ApprovedRecordHero
-        job={job}
-        isSuperseded={isSuperseded}
-        isWithdrawn={isWithdrawn}
-        isOutOfToleranceAsFound={isOutOfToleranceAsFound}
-        pointsTotal={pointsTotal}
-        pointsWithin={pointsWithin}
-        standardsCount={standardsCount}
-        expandedUncertainty={expandedUncertainty}
-        coverageFactor={coverageFactor}
-      />
-
-      {/* Amendment Dialog - ISO 17025 Clause 7.8.4.1 */}
-      <AmendCertificateDialog
-        isAmendDialogOpen={isAmendDialogOpen}
-        setIsAmendDialogOpen={setIsAmendDialogOpen}
-        amendmentReason={amendmentReason}
-        setAmendmentReason={setAmendmentReason}
-        isAmending={isAmending}
-        handleAmendCertificate={handleAmendCertificate}
-        availability={amendAvailability}
-      />
-
-      {/* Withdrawal Dialog - ISO 17025 Clause 7.10 */}
-      <WithdrawCertificateDialog
-        isWithdrawDialogOpen={isWithdrawDialogOpen}
-        setIsWithdrawDialogOpen={setIsWithdrawDialogOpen}
-        withdrawalReason={withdrawalReason}
-        setWithdrawalReason={setWithdrawalReason}
-        isWithdrawing={isWithdrawing}
-        handleWithdrawCertificate={handleWithdrawCertificate}
-        availability={withdrawAvailability}
-      />
-
-      {/* §7.10 Out-of-tolerance NC Dialog (#426) */}
-      <OutOfToleranceDialog
-        isOotDialogOpen={isOotDialogOpen}
-        setIsOotDialogOpen={setIsOotDialogOpen}
-        ootDescription={ootDescription}
-        setOotDescription={setOotDescription}
-        ootAffectedScope={ootAffectedScope}
-        setOotAffectedScope={setOotAffectedScope}
-        ootNotifyCustomer={ootNotifyCustomer}
-        setOotNotifyCustomer={setOotNotifyCustomer}
-        isFlaggingOot={isFlaggingOot}
-        handleFlagOutOfTolerance={handleFlagOutOfTolerance}
-      />
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <ApprovedRecordMain
-          job={job}
-          model={model}
-          certificateAccredited={certificateAccredited}
-          sealWithheldReason={withheldReason}
-          accreditationNumber={accreditationNumber}
+        <RecordActivity
+          label="Atividade da calibração"
+          events={jobRecordEvents(job)}
         />
-        <ApprovedRecordAside
-          job={job}
-          certificatePreviewUrl={certificatePreviewUrl}
-          isGeneratingLabel={isGeneratingLabel}
-          isDownloadingLabel={isDownloadingLabel}
-          labelPending={labelPending}
-          amendAvailability={amendAvailability}
-          canAmend={canAmend}
-          canWithdraw={canWithdraw}
-          withdrawAvailability={withdrawAvailability}
-          flagOutOfToleranceAvailability={flagOutOfToleranceAvailability}
-          canFlagOutOfTolerance={canFlagOutOfTolerance}
-          handleDownloadCertificate={handleDownloadCertificate}
-          handleDownloadLabel={handleDownloadLabel}
-          handleGenerateLabel={handleGenerateLabel}
-          setIsAmendDialogOpen={setIsAmendDialogOpen}
-          setIsWithdrawDialogOpen={setIsWithdrawDialogOpen}
-          setIsOotDialogOpen={setIsOotDialogOpen}
-        />
-      </div>
-    </PageContainer>
+      </RecordLayout>
+      <IssuedRecordOverlays actions={actions} onRefresh={onRefresh} />
+    </>
   )
 }

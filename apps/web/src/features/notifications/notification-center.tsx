@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import {
-  CheckmarkCircle02Icon,
-  Notification01Icon,
-  Settings01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { BellIcon, CircleCheckIcon, SettingsIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { NotificationItem } from './notification-item'
 import {
@@ -45,7 +40,16 @@ import { calibraApi } from '@/utils/api'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { notificationKeys } from '@/features/notifications/keys'
 
-export function NotificationCenter() {
+/**
+ * `indicator`: `count` puts the unread number on the bell; `dot` (the lab
+ * shell's rail, spec §2.1: numbers live in the views panel, the rail only
+ * signals) shows a dot and keeps the number in the name and tooltip.
+ */
+export function NotificationCenter({
+  indicator = 'count',
+}: {
+  indicator?: 'count' | 'dot'
+} = {}) {
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   // Remount the inbox when its scope changes, including any pending UI state.
@@ -54,6 +58,7 @@ export function NotificationCenter() {
       key={`${activeOrganizationId}:${isContextSwitching}`}
       organizationKey={activeOrganizationId ?? 'no-org'}
       enabled={Boolean(activeOrganizationId) && !isContextSwitching}
+      indicator={indicator}
     />
   )
 }
@@ -61,9 +66,11 @@ export function NotificationCenter() {
 function ScopedNotificationCenter({
   organizationKey,
   enabled,
+  indicator,
 }: {
   organizationKey: string
   enabled: boolean
+  indicator: 'count' | 'dot'
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [filter, setFilter] = useState('all')
@@ -131,17 +138,30 @@ function ScopedNotificationCenter({
             variant="ghost"
             size="icon"
             className="relative"
+            data-notification-center-trigger=""
             disabled={!enabled}
             aria-label={
               unreadCount > 0
                 ? `Notificações, ${unreadCount} não lidas`
                 : 'Notificações'
             }
+            title={
+              indicator === 'dot' && unreadCount > 0
+                ? `${unreadCount} não lidas`
+                : undefined
+            }
           />
         }
       >
-        <HugeiconsIcon icon={Notification01Icon} aria-hidden="true" />
-        {unreadCount > 0 && (
+        <BellIcon aria-hidden="true" />
+        {unreadCount > 0 && indicator === 'dot' ? (
+          <span
+            aria-hidden="true"
+            data-slot="notification-dot"
+            className="absolute top-1.5 right-1.5 size-2 rounded-full bg-brand ring-2 ring-sidebar"
+          />
+        ) : null}
+        {unreadCount > 0 && indicator === 'count' && (
           <Badge
             aria-hidden="true"
             className="absolute -top-0.5 -right-0.5 min-w-4 px-1 text-[10px] tabular-nums ring-2 ring-background sm:h-4 sm:min-w-4"
@@ -175,7 +195,7 @@ function ScopedNotificationCenter({
               />
             }
           >
-            <HugeiconsIcon icon={Settings01Icon} aria-hidden="true" />
+            <SettingsIcon aria-hidden="true" />
           </Button>
         </div>
         <Tabs
@@ -208,11 +228,7 @@ function ScopedNotificationCenter({
               {markAll.isPending ? (
                 <Spinner />
               ) : (
-                <HugeiconsIcon
-                  icon={CheckmarkCircle02Icon}
-                  aria-hidden="true"
-                  data-icon="inline-start"
-                />
+                <CircleCheckIcon aria-hidden="true" data-icon="inline-start" />
               )}
               Marcar todas como lidas
             </Button>
@@ -259,14 +275,11 @@ function ScopedNotificationCenter({
                 <Empty className="min-h-64 px-6 py-10">
                   <EmptyHeader>
                     <EmptyMedia variant="icon">
-                      <HugeiconsIcon
-                        icon={
-                          filter === 'unread'
-                            ? CheckmarkCircle02Icon
-                            : Notification01Icon
-                        }
-                        aria-hidden="true"
-                      />
+                      {filter === 'unread' ? (
+                        <CircleCheckIcon aria-hidden="true" />
+                      ) : (
+                        <BellIcon aria-hidden="true" />
+                      )}
                     </EmptyMedia>
                     <EmptyTitle>
                       {filter === 'unread'

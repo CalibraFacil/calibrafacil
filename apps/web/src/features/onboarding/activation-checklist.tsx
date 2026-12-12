@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowDown01Icon,
-  ArrowRight01Icon,
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Compass01Icon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CircleCheckIcon,
+  CompassIcon,
   LockIcon,
-} from '@hugeicons/core-free-icons'
+  XIcon,
+} from 'lucide-react'
 
 import { Panel } from '@calibra-facil/ui/instrument-panel'
 import { Button } from '@calibra-facil/ui/button'
@@ -112,7 +111,7 @@ export function ActivationChecklist({
             onClick={startInterfaceTour}
             className="text-muted-foreground max-sm:hidden"
           >
-            <HugeiconsIcon icon={Compass01Icon} />
+            <CompassIcon />
             Conhecer o sistema
           </Button>
           <Button
@@ -122,7 +121,7 @@ export function ActivationChecklist({
             aria-label="Ocultar"
             className="text-muted-foreground"
           >
-            <HugeiconsIcon icon={Cancel01Icon} />
+            <XIcon />
           </Button>
         </div>
       </div>
@@ -144,15 +143,13 @@ export function ActivationChecklist({
       {view.completed.length > 0 ? (
         <Collapsible className="mt-3">
           <CollapsibleTrigger className="group inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            <HugeiconsIcon
-              icon={CheckmarkCircle02Icon}
+            <CircleCheckIcon
               aria-hidden="true"
               className={cn('size-3.5', STATUS_TONE.ok.icon)}
             />
             {view.completed.length}{' '}
             {view.completed.length === 1 ? 'concluída' : 'concluídas'}
-            <HugeiconsIcon
-              icon={ArrowDown01Icon}
+            <ChevronDownIcon
               aria-hidden="true"
               className="size-3.5 transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none"
             />
@@ -178,10 +175,7 @@ function OpenStep({ step }: { step: ActivationStepView }) {
   const marker = (
     <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
       {step.locked ? (
-        <HugeiconsIcon
-          icon={LockIcon}
-          className="size-4 text-muted-foreground/70"
-        />
+        <LockIcon className="size-4 text-muted-foreground/70" />
       ) : (
         <span
           aria-hidden="true"
@@ -233,10 +227,7 @@ function OpenStep({ step }: { step: ActivationStepView }) {
         {body}
         {/* Always drawn, never hover-only: on a phone there is no hover, and
             this is the one affordance that says the row opens a screen. */}
-        <HugeiconsIcon
-          icon={ArrowRight01Icon}
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-        />
+        <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
       </Link>
     </li>
   )
@@ -245,8 +236,7 @@ function OpenStep({ step }: { step: ActivationStepView }) {
 function DoneStep({ step }: { step: ActivationStepView }) {
   return (
     <li className="flex items-start gap-2">
-      <HugeiconsIcon
-        icon={CheckmarkCircle02Icon}
+      <CircleCheckIcon
         aria-hidden="true"
         className={cn('mt-px size-4 shrink-0', STATUS_TONE.ok.icon)}
       />

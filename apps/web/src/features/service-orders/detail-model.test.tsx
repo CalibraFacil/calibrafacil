@@ -517,6 +517,8 @@ describe('service order detail model', () => {
       description: 'Sincronizado',
       readinessStatus: 'SENT',
       blockers: [],
+      lines: [],
+      warnings: [],
       amountCents: 50000,
       currency: 'BRL',
       billingDocument: {
@@ -1510,6 +1512,8 @@ function financialStatusFixture(): ServiceOrderFinancialStatus {
     description: 'Sincronizado',
     readinessStatus: 'SENT' as const,
     blockers: [],
+    lines: [],
+    warnings: [],
     amountCents: 50000,
     currency: 'BRL',
     billingDocument: {

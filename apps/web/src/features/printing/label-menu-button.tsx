@@ -1,11 +1,11 @@
-import { PrinterIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, PrinterIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { isDesktopRuntime } from '@calibra-facil/client-runtime'
 
 import { Button } from '@calibra-facil/ui/button'
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@calibra-facil/ui/menu'
 import { Spinner } from '@calibra-facil/ui/spinner'
 
 import { NoCloudPrinterError } from './print-label'
@@ -23,21 +23,29 @@ const reportError = (error: unknown) =>
   )
 
 /**
- * "Imprimir Etiqueta (térmica)" action — native ZPL straight to a Zebra printer.
- * Desktop runtime prints via the local-server (configured network printer);
- * cloud runtime prints via the best available transport (Zebra Browser Print,
- * then a granted WebUSB device, then a granted Web Serial port). When nothing is
- * configured it opens the settings dialog (which guides setup). The existing PDF
- * "Baixar Etiqueta QR" remains the universal fallback.
+ * The ONE label command of an issued calibration: "Etiqueta" opens a choice
+ * between the two ways to get the label, so the record never lists two label
+ * commands.
+ *
+ * - "Imprimir na térmica": native ZPL straight to a Zebra printer. Desktop
+ *   runtime prints via the local-server (configured network printer); cloud
+ *   runtime prints via the best available transport (Zebra Browser Print, then
+ *   a granted WebUSB device, then a granted Web Serial port). When nothing is
+ *   configured it opens the settings dialog (which guides setup).
+ * - the PDF with the QR code (`pdf`): the universal fallback; generated on
+ *   first use, downloaded afterwards.
  */
-export function PrintLabelButton({
+export function LabelMenuButton({
   jobId,
   className,
   disabled,
+  pdf,
 }: {
   jobId: string | number
   className?: string
   disabled?: boolean
+  /** The PDF label: its menu text, what it does, and why it cannot run now. */
+  pdf: { label: string; onSelect: () => void; disabledReason?: string }
 }) {
   const isDesktop = isDesktopRuntime()
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -93,26 +101,35 @@ export function PrintLabelButton({
 
   return (
     <>
-      <Button
-        variant="outline"
-        className={className}
-        onClick={handlePrint}
-        disabled={disabled || isWorking}
-      >
-        {isWorking ? (
-          <Spinner className="mr-2 h-4 w-4" />
-        ) : (
-          <HugeiconsIcon icon={PrinterIcon} className="mr-2 h-4 w-4" />
-        )}
-        Imprimir etiqueta térmica
-      </Button>
-      <Button
-        variant="ghost"
-        className="h-auto justify-start px-2 text-xs text-muted-foreground"
-        onClick={() => setSettingsOpen(true)}
-      >
-        Configurar impressora
-      </Button>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              variant="outline"
+              className={className}
+              disabled={disabled || isWorking}
+            />
+          }
+        >
+          {isWorking ? (
+            <Spinner className="mr-2 h-4 w-4" />
+          ) : (
+            <PrinterIcon className="mr-2 h-4 w-4" />
+          )}
+          Etiqueta
+          <ChevronDownIcon className="ml-1 size-4" />
+        </MenuTrigger>
+        <MenuPopup align="end">
+          <MenuItem onClick={handlePrint}>Imprimir na térmica</MenuItem>
+          <MenuItem
+            onClick={pdf.onSelect}
+            disabled={Boolean(pdf.disabledReason)}
+            title={pdf.disabledReason}
+          >
+            {pdf.label}
+          </MenuItem>
+        </MenuPopup>
+      </Menu>
       <PrinterSettingsDialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}

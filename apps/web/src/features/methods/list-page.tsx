@@ -11,20 +11,14 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Add01Icon,
-  AlertCircleIcon,
-  PencilEdit02Icon,
-  Search01Icon,
-} from '@hugeicons/core-free-icons'
+import { PencilLineIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { CalibrationMethodIcon } from '@calibra-facil/ui/metrology-icons'
 
 import { calibraApi } from '@/utils/api'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -34,15 +28,15 @@ import {
   ListToolbar,
 } from '@calibra-facil/ui/list-frame'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader } from '@calibra-facil/ui/page-header'
 import {
   ConfirmActionDialog,
   focusListSearch,
 } from '@/shared/confirm-action-dialog'
-import { StackedRows } from '@/shared/stacked-rows'
+import { StackedRows, StackedRowsSkeleton } from '@/shared/stacked-rows'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   METHODS_LIST_LIMIT,
@@ -207,7 +201,7 @@ export function MethodsListPage({
   // Only a real answer says "no methods yet": a disabled query (the org is
   // still resolving or switching) has no data yet and shows the skeleton.
   const hasNothingAtAll =
-    !isLoading && !isPlaceholderData && total === 0 && !isFiltered
+    !error && !isLoading && !isPlaceholderData && total === 0 && !isFiltered
 
   function clearFilters() {
     searchBox.reset()
@@ -228,7 +222,7 @@ export function MethodsListPage({
           disabled={disabled}
           data-tour="methods-from-template"
         >
-          <HugeiconsIcon icon={Add01Icon} />
+          <PlusIcon />
           Novo a partir de modelo
         </Button>
       )}
@@ -256,33 +250,13 @@ export function MethodsListPage({
       actions={[
         {
           label: 'Método em branco',
-          icon: PencilEdit02Icon,
+          icon: PencilLineIcon,
           render: <Link to="/dashboard/methods/new" />,
           disabled: !createMethodAvailability.available,
         },
       ]}
     />
   )
-
-  if (error) {
-    return (
-      <PageContainer width="wide">
-        {header}
-        <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
-          <AlertTitle>Não foi possível carregar os métodos</AlertTitle>
-          <AlertDescription>
-            <p>{error.message}</p>
-            <div>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
-                Tentar novamente
-              </Button>
-            </div>
-          </AlertDescription>
-        </Alert>
-      </PageContainer>
-    )
-  }
 
   return (
     <PageContainer width="wide">
@@ -291,7 +265,7 @@ export function MethodsListPage({
       {urlSync}
 
       {hasNothingAtAll ? (
-        <div className="rounded-xl border bg-card">
+        <TableState>
           <EmptyState
             titleAs="h2"
             icon={CalibrationMethodIcon}
@@ -304,9 +278,9 @@ export function MethodsListPage({
               </>
             }
           />
-        </div>
+        </TableState>
       ) : (
-        <ListFrame stickyHeader>
+        <ListFrame>
           <ListToolbar>
             <ListSearch
               value={searchBox.value}
@@ -324,11 +298,17 @@ export function MethodsListPage({
             />
           </ListToolbar>
 
-          {!isLoading && rows.length === 0 ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os métodos"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isLoading && rows.length === 0 ? (
+            <TableState>
               <EmptyState
                 size="sm"
-                icon={Search01Icon}
+                icon={SearchIcon}
                 title="Nenhum resultado"
                 description="Nenhum método corresponde à busca e ao status escolhidos."
                 actions={
@@ -337,7 +317,7 @@ export function MethodsListPage({
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
               <div className="hidden md:block">
@@ -363,16 +343,18 @@ export function MethodsListPage({
             </>
           )}
 
-          <ListFooter>
-            <ListPagination
-              page={currentPage}
-              pageSize={METHODS_LIST_LIMIT}
-              total={total}
-              onPageChange={setPage}
-              itemLabel="métodos"
-              label="Paginação de métodos"
-            />
-          </ListFooter>
+          {error ? null : (
+            <ListFooter>
+              <ListPagination
+                page={currentPage}
+                pageSize={METHODS_LIST_LIMIT}
+                total={total}
+                onPageChange={setPage}
+                itemLabel="métodos"
+                label="Paginação de métodos"
+              />
+            </ListFooter>
+          )}
         </ListFrame>
       )}
 
@@ -408,7 +390,7 @@ function MethodsMobileList({
   if (isLoading) {
     return (
       <div className="md:hidden">
-        <MethodsMobileSkeleton />
+        <StackedRowsSkeleton />
       </div>
     )
   }
@@ -446,25 +428,5 @@ function MethodsMobileList({
         </li>
       ))}
     </StackedRows>
-  )
-}
-
-/** Placeholder rows with the shape of a real phone row. */
-function MethodsMobileSkeleton() {
-  return (
-    <div
-      aria-busy="true"
-      className="divide-y overflow-hidden rounded-xl border bg-card"
-    >
-      {Array.from({ length: 4 }).map((_row, index) => (
-        <div key={index} className="flex flex-col gap-2 px-3.5 py-3">
-          <div className="flex items-center justify-between gap-3">
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-5 w-20 rounded-full" />
-          </div>
-          <Skeleton className="h-3.5 w-3/5" />
-        </div>
-      ))}
-    </div>
   )
 }

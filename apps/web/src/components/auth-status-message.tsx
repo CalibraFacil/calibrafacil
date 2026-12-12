@@ -1,9 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  CheckmarkCircle02Icon,
-  InformationCircleIcon,
-  MultiplicationSignCircleIcon,
-} from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, CircleXIcon, InfoIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 
@@ -28,15 +23,16 @@ const toneClassName: Record<AuthStatusTone, string> = {
 }
 
 const toneIcon = {
-  error: MultiplicationSignCircleIcon,
-  info: InformationCircleIcon,
-  success: CheckmarkCircle02Icon,
+  error: CircleXIcon,
+  info: InfoIcon,
+  success: CircleCheckIcon,
 }
 
 export function AuthStatusMessage({
   status,
   className,
 }: AuthStatusMessageProps) {
+  const Icon = toneIcon[status.tone]
   return (
     <div
       role={status.tone === 'error' ? 'alert' : 'status'}
@@ -46,11 +42,7 @@ export function AuthStatusMessage({
         className,
       )}
     >
-      <HugeiconsIcon
-        icon={toneIcon[status.tone]}
-        strokeWidth={2}
-        className="mt-0.5 size-4 shrink-0"
-      />
+      <Icon className="mt-0.5 size-4 shrink-0" />
       <div className="space-y-1">
         <p className="font-medium leading-none">{status.title}</p>
         {status.description ? (

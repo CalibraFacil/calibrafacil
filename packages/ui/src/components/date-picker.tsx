@@ -1,6 +1,5 @@
 import { ComponentProps, useState } from "react";
-import { Calendar01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { CalendarIcon } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -91,11 +90,7 @@ function DatePicker({
             />
           }
         >
-          <HugeiconsIcon
-            icon={Calendar01Icon}
-            strokeWidth={2}
-            className="-ms-0.5 opacity-80"
-          />
+          <CalendarIcon className="-ms-0.5 opacity-80" />
           {value ? formatDate(value) : <span>{placeholder}</span>}
         </PopoverTrigger>
       </div>

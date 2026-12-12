@@ -4,14 +4,13 @@ import { OnboardingStepHint } from '@/features/onboarding/step-hint'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Add01Icon,
-  Delete02Icon,
-  ViewIcon,
+  Building2Icon,
+  CalendarDaysIcon,
+  EyeIcon,
+  PlusIcon,
   StarIcon,
-  Calendar03Icon,
-  Building06Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  Trash2Icon,
+} from 'lucide-react'
 import { DigitalSignatureIcon } from '@calibra-facil/ui/metrology-icons'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { SigningCertificate } from '@calibra-facil/client-runtime'
@@ -307,7 +306,7 @@ export function CertificatesSettingsPage({
           data-tour="signing-certificate-add"
           onClick={() => setIsUploadOpen(true)}
         >
-          <HugeiconsIcon icon={Add01Icon} />
+          <PlusIcon />
           Adicionar certificado
         </Button>
       }
@@ -396,6 +395,7 @@ export function CertificatesSettingsPage({
 
       <div className="flex flex-col">
         <SettingsSection
+          id="carteira"
           title="Carteira"
           description="Certificados A1 desta unidade. O padrão assina os certificados de calibração."
         >
@@ -427,6 +427,7 @@ export function CertificatesSettingsPage({
         </SettingsSection>
 
         <SettingsSection
+          id="politica-de-assinatura"
           title="Política de assinatura"
           description="O que acontece na emissão quando a unidade não tem certificado ativo."
         >
@@ -686,11 +687,7 @@ function CertificateRow({
       className={certificate.status === 'revoked' ? 'opacity-70' : undefined}
       media={
         <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <HugeiconsIcon
-            icon={DigitalSignatureIcon}
-            aria-hidden
-            className="size-5"
-          />
+          <DigitalSignatureIcon aria-hidden className="size-5" />
         </span>
       }
       title={certificate.name}
@@ -699,7 +696,7 @@ function CertificateRow({
           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           {certificate.isDefault ? (
             <Badge variant="outline" className="gap-1">
-              <HugeiconsIcon icon={StarIcon} aria-hidden className="size-3" />
+              <StarIcon aria-hidden className="size-3" />
               Padrão
             </Badge>
           ) : null}
@@ -710,19 +707,11 @@ function CertificateRow({
           <span className="truncate">{certificate.subjectCn}</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
             <span className="inline-flex items-center gap-1">
-              <HugeiconsIcon
-                icon={Building06Icon}
-                aria-hidden
-                className="size-3"
-              />
+              <Building2Icon aria-hidden className="size-3" />
               {certificate.issuerCn}
             </span>
             <span className="inline-flex items-center gap-1">
-              <HugeiconsIcon
-                icon={Calendar03Icon}
-                aria-hidden
-                className="size-3"
-              />
+              <CalendarDaysIcon aria-hidden className="size-3" />
               Válido até {formatInstant(validUntil, 'date')}
               {expiringSoon ? (
                 <span className="font-medium text-warning-foreground">
@@ -741,7 +730,7 @@ function CertificateRow({
             aria-label={`Visualizar ${certificate.name}`}
             onClick={onView}
           >
-            <HugeiconsIcon icon={ViewIcon} />
+            <EyeIcon />
           </Button>
           {certificate.status === 'valid' && !certificate.isDefault ? (
             <Button
@@ -751,7 +740,7 @@ function CertificateRow({
               onClick={onSetDefault}
               disabled={isSettingDefault}
             >
-              <HugeiconsIcon icon={StarIcon} />
+              <StarIcon />
             </Button>
           ) : (
             // Keeps the slot: the revoke icon stays in one column across rows.
@@ -764,10 +753,7 @@ function CertificateRow({
               aria-label={`Revogar ${certificate.name}`}
               onClick={onRevoke}
             >
-              <HugeiconsIcon
-                icon={Delete02Icon}
-                className="text-destructive-foreground"
-              />
+              <Trash2Icon className="text-destructive-foreground" />
             </Button>
           )}
         </>

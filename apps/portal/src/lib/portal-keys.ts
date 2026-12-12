@@ -50,6 +50,9 @@ export function createPortalKeys(key: PortalQueryKeyBuilder) {
         filters.assetId ?? null,
       ),
     certificate: (id: string) => key("portal-certificate", id),
+    /** The signed PDF link of a certificate (its preview), under its detail. */
+    certificatePdfLink: (id: string) =>
+      key("portal-certificate", id, "pdf-link"),
     auditPacks: key("portal-audit-packs"),
 
     requests: key("portal-requests"),

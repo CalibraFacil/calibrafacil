@@ -67,8 +67,8 @@ local HTTPS. The app talks to the API at `/api/portal/*` (see `getApiBaseUrl` in
 ## Tech stack
 
 React 19 · Vite · TanStack Router / Query / Table · Tailwind CSS v4 ·
-[`@base-ui/react`](https://base-ui.com) primitives · HugeIcons · `motion` ·
-`cmdk` · Figtree (sans) + Geist Mono (mono).
+[`@base-ui/react`](https://base-ui.com) primitives · Lucide icons · `motion` ·
+`cmdk` · Geist Sans (sans) + Geist Mono (mono).
 
 ## Scripts
 

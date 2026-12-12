@@ -1,8 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CheckIcon, CopyIcon } from 'lucide-react'
 
 import { getPortalBaseUrl } from '@/app/config/runtime'
 import {
@@ -103,11 +102,11 @@ export function NewClientPage() {
                   onClick={handleCopyLink}
                   aria-label="Copiar link de convite"
                 >
-                  <HugeiconsIcon
-                    icon={copied ? Tick02Icon : Copy01Icon}
-                    className="size-4"
-                    aria-hidden="true"
-                  />
+                  {copied ? (
+                    <CheckIcon className="size-4" aria-hidden="true" />
+                  ) : (
+                    <CopyIcon className="size-4" aria-hidden="true" />
+                  )}
                 </Button>
               </div>
               <FieldDescription id="invite-link-description" aria-live="polite">

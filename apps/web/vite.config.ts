@@ -50,6 +50,16 @@ export default defineConfig({
     tailwindcss(),
     tanstackRouter({
       autoCodeSplitting: true,
+      // A route's loader ships in the same lazy chunk as its component (one
+      // request, fetched together), instead of the default, which keeps every
+      // loader — and the feature query modules it imports — in the initial JS.
+      codeSplittingOptions: {
+        defaultBehavior: [
+          ['loader', 'component'],
+          ['errorComponent'],
+          ['notFoundComponent'],
+        ],
+      },
     }),
     viteReact(),
     VitePWA({

@@ -27,7 +27,7 @@ import {
 } from './types'
 import { methodKeys } from '@/features/methods/keys'
 
-export const METHODS_LIST_LIMIT = 20
+export const METHODS_LIST_LIMIT = 25
 
 function statusFromUrl(url?: URL): MethodStatus | '' {
   return optionFromUrl(METHOD_STATUS.states, url?.searchParams.get('status'))

@@ -16,8 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@calibra-facil/ui/card'
-import { Alert02Icon, Building06Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Building2Icon, TriangleAlertIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Field, FieldGroup, FieldLabel } from '@calibra-facil/ui/field'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -124,7 +123,7 @@ export function OrganizationOnboardingPage({
           ) : !labOrganization ? (
             <div className="flex flex-col gap-4">
               <Alert variant="warning">
-                <HugeiconsIcon icon={Alert02Icon} />
+                <TriangleAlertIcon />
                 <AlertTitle>Conta ainda sem laboratório</AlertTitle>
                 <AlertDescription>
                   Peça ao responsável pelo provisionamento para concluir a
@@ -144,14 +143,14 @@ export function OrganizationOnboardingPage({
               <FieldGroup>
                 {error ? (
                   <Alert variant="error">
-                    <HugeiconsIcon icon={Alert02Icon} />
+                    <TriangleAlertIcon />
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 ) : null}
 
                 <div className="flex items-center gap-3 rounded-xl border bg-muted/30 px-3.5 py-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
-                    <HugeiconsIcon icon={Building06Icon} className="size-4.5" />
+                    <Building2Icon className="size-4.5" />
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">

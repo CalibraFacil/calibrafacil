@@ -1,6 +1,5 @@
 import type { Column } from "@tanstack/react-table";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { PlusSignCircleIcon } from "@hugeicons/core-free-icons";
+import { CirclePlusIcon } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import { Badge } from "./badge";
@@ -48,7 +47,7 @@ export function DataTableFacetedFilter<TData, TValue>({
           <Button variant="outline" size="sm" className="border-dashed" />
         }
       >
-        <HugeiconsIcon icon={PlusSignCircleIcon} className="size-4" />
+        <CirclePlusIcon className="size-4" />
         {title}
         {selected.size > 0 ? (
           <>

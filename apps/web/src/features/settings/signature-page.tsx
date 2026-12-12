@@ -1,12 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  CloudUploadIcon,
-  Delete02Icon,
-  Image02Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudUploadIcon, ImageIcon, Trash2Icon } from 'lucide-react'
 import { DigitalSignatureIcon } from '@calibra-facil/ui/metrology-icons'
 
 import { calibraApi } from '@/utils/api'
@@ -175,7 +170,7 @@ export function SignatureSettingsPage() {
           loading={isUploading}
           disabled={isDeleting}
         >
-          <HugeiconsIcon icon={CloudUploadIcon} />
+          <CloudUploadIcon />
           {hasSignature ? 'Trocar imagem' : 'Enviar assinatura'}
         </Button>
       }
@@ -184,7 +179,7 @@ export function SignatureSettingsPage() {
           ? [
               {
                 label: 'Remover assinatura',
-                icon: Delete02Icon,
+                icon: Trash2Icon,
                 destructive: true,
                 onClick: () => setConfirmRemove(true),
                 disabled: isDeleting || isUploading,
@@ -238,11 +233,11 @@ export function SignatureSettingsPage() {
                     isDragOver && 'bg-primary/12 text-primary',
                   )}
                 >
-                  <HugeiconsIcon
-                    icon={isDragOver ? Image02Icon : DigitalSignatureIcon}
-                    aria-hidden
-                    className="size-6"
-                  />
+                  {isDragOver ? (
+                    <ImageIcon aria-hidden className="size-6" />
+                  ) : (
+                    <DigitalSignatureIcon aria-hidden className="size-6" />
+                  )}
                 </span>
                 <span className="font-medium text-sm">
                   {isDragOver

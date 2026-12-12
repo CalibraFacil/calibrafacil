@@ -1,41 +1,28 @@
-import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertCircleIcon,
-  Edit02Icon,
-  RefreshIcon,
-} from '@hugeicons/core-free-icons'
-import {
-  CalibrationIntervalIcon,
-  DriftIcon,
-  ExpandedUncertaintyIcon,
-  ReferenceStandardIcon,
-  TraceabilityChainIcon,
-} from '@calibra-facil/ui/metrology-icons'
+  CircleAlertIcon,
+  PencilIcon,
+  RefreshCwIcon,
+  SendIcon,
+  Trash2Icon,
+} from 'lucide-react'
+import { REFERENCE_STANDARD_MACHINE } from '@calibra-facil/schemas/machines'
+import type { OperationAvailability } from '@calibra-facil/client-runtime'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import {
   useStandardAuditLogData,
   useStandardDetailData,
-  useImpactedCertificatesData,
   useStandardRecallData,
 } from '@/features/standards/queries'
-import {
-  AuditTimeline,
-  buildAuditTimelineEvents,
-} from '@/components/audit-timeline'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
-import { Badge } from '@calibra-facil/ui/badge'
+import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { Button } from '@calibra-facil/ui/button'
-import {
-  DetailsItem,
-  DetailsList,
-  DetailsSection,
-} from '@calibra-facil/ui/details-list'
-import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import {
   TableBody,
   TableCell,
@@ -43,25 +30,44 @@ import {
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
-import { formatStandardDate } from '@/features/standards/dates'
+import { usePeekCan } from '@/components/list/peek-access'
+import { registerNcAction } from '@/features/quality/register-nc-action'
+import { PrimaryCommandButton } from '@/components/record/primary-command-button'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { calibraApi } from '@/utils/api'
+import { standardKeys } from '@/features/standards/keys'
 import { metrologyKindDefinition } from '@/features/standards/metrology-kinds'
 import { StandardCertificateDocumentPanel } from '@/features/standards/components/standard-certificate-document-panel'
-import {
-  StandardDueDate,
-  StandardStatusBadge,
-} from '@/features/standards/components/columns'
 import { StandardRecallPanel } from '@/features/standards/components/standard-recall-panel'
-import { useIsLabManager } from '@/hooks/use-current-role'
-import { useOperationAvailability } from '@/runtime/use-operation-availability'
-import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
-import { describeStandardValidity } from '@/features/standards/validity'
 import {
-  certifiedCoverageFactor,
-  certifiedUncertaintyRange,
-  formatCertifiedNumber,
-  formatCoverageFactor,
-  formatUncertaintyRange,
-} from '@/features/standards/uncertainty'
+  StandardProperties,
+  StandardRecordHeader,
+  standardValiditySentence,
+} from '@/features/standards/components/standard-record-header'
+import { NextActionCard } from '@/components/record/next-action-card'
+import { Property } from '@/components/record/properties-list'
+import { RecordLayout } from '@/components/record/record-layout'
+import {
+  RecordActivity,
+  RecordSection,
+} from '@/components/record/record-section'
+import { pluralize } from '@/features/standards/plural'
+import {
+  buildStandardTimelineEvents,
+  recallStatusOf,
+  recallStepLabel,
+  standardPrimaryCommand,
+} from '@/features/standards/record-model'
+import type { StandardStatus } from '@/features/standards/types'
+import { useOperationAvailability } from '@/runtime/use-operation-availability'
+import {
+  AlignedCell,
+  alignDecimalColumn,
+} from '@/components/record/decimal-align'
+import { NUMERIC_CELL, ValueTable, sharedValue } from '@/shared/value-table'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
+import { describeStandardValidity } from '@/features/standards/validity'
+import { formatCertifiedNumber } from '@/features/standards/uncertainty'
 import { StandardSpcPanel } from '@/features/spc/components/standard-spc-panel'
 
 interface CertifiedValue {
@@ -107,35 +113,70 @@ interface MetrologyChannel {
 function formatDegreesOfFreedom(
   point: NonNullable<MetrologyChannel['points']>[number],
 ) {
-  if (point.degreesOfFreedomOperator === 'infinity') return 'Infinity'
-  if (point.degreesOfFreedom == null) return '-'
+  if (point.degreesOfFreedomOperator === 'infinity') return '∞'
+  if (point.degreesOfFreedom == null) return <EmptyValue />
   if (point.degreesOfFreedomOperator === 'greater_than') {
     return `>${point.degreesOfFreedom}`
   }
   return point.degreesOfFreedom
 }
 
+type PendingAction = 'out-of-tolerance' | 'delete'
+
+/** Why the cloud-only command cannot run right now (nothing when it can). */
+function offline(availability: OperationAvailability): string | undefined {
+  return availability.available ? undefined : availability.message
+}
+
 export function StandardDetailPage({ id }: { id: string }) {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { data: standard, isLoading, error } = useStandardDetailData(id)
   const { data: auditLogData } = useStandardAuditLogData(id)
-  // Shared with the recall panel (same query key): tells whether a recall send
-  // is still waiting for approval, which then owns the page's one filled button.
   const recallQuery = useStandardRecallData(id)
-  const isLabManager = useIsLabManager()
-  const recallImpactAvailability = useOperationAvailability(
-    'standards',
-    'getImpactedCertificates',
-  )
-  const recallSendAvailability = useOperationAvailability(
-    'standards',
-    'sendRecall',
-  )
-  // Same key as the recall panel's first load (no period chosen): shared cache.
-  const impactedQuery = useImpactedCertificatesData(id, {
-    enabled:
-      recallQuery.data?.data?.status !== undefined &&
-      recallQuery.data.data.status !== 'SENT' &&
-      recallImpactAvailability.available,
+  const can = usePeekCan()
+  const updateAvailability = useOperationAvailability('standards', 'update')
+  const deleteAvailability = useOperationAvailability('standards', 'delete')
+  const recallPanelRef = useRef<HTMLElement>(null)
+  // The recall wizard starts collapsed (a summary atop the evidence); the
+  // rail's primary command opens it.
+  const [recallOpen, setRecallOpen] = useState(false)
+  const [pending, setPending] = useState<{
+    action: PendingAction
+    open: boolean
+  } | null>(null)
+  const closePending = () =>
+    setPending((current) => (current ? { ...current, open: false } : null))
+
+  // Status moves and removal are server-confirmed: the page shows the new
+  // state only after the API accepted it (no optimistic success).
+  const statusMutation = useMutation({
+    mutationFn: async (status: StandardStatus) => {
+      if (!standard) throw new Error('Padrão não carregado')
+      return calibraApi.standards.update({
+        params: { id: standard.id },
+        body: { status },
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: standardKeys.all })
+      toast.success('Status atualizado')
+      closePending()
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      if (!standard) throw new Error('Padrão não carregado')
+      return calibraApi.standards.delete({ params: { id: standard.id } })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: standardKeys.all })
+      toast.success('Padrão removido')
+      closePending()
+      void navigate({ to: '/dashboard/standards' })
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
   })
 
   if (isLoading) {
@@ -146,7 +187,7 @@ export function StandardDetailPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
+          <CircleAlertIcon />
           <AlertTitle>
             {error
               ? 'Não foi possível carregar o padrão'
@@ -192,378 +233,502 @@ export function StandardDetailPage({ id }: { id: string }) {
         ))
   const hasCertifiedValues = certificateValues.length > 0
   const hasChannels = channels.length > 0
-  const hasAdvancedCertifiedValues = certificateValues.some(
-    (cv) =>
-      cv.maxError != null ||
-      cv.drift != null ||
-      cv.buoyancy != null ||
-      cv.coverageFactor != null,
-  )
   const distributionLabel =
     standard.distribution === 'normal' ? 'Normal' : 'Retangular'
   const uncertaintyUnit = standard.uncertaintyUnit
     ? ` ${standard.uncertaintyUnit}`
     : ''
-  // The U tile shows an uncertainty, never the coverage factor: a single
-  // standard has one U; a multi-value or channel standard has a span, one U per
-  // nominal value or channel (k goes in the hint).
-  const uncertaintyEntries = [
-    ...certificateValues,
-    ...channels.flatMap((channel) => [channel, ...(channel.points ?? [])]),
-  ]
-  const uncertaintyRange = certifiedUncertaintyRange(uncertaintyEntries)
-  // A k the certified values carry themselves wins over the standard-level one.
-  const certifiedK = certifiedCoverageFactor(uncertaintyEntries)
-  const coverageHint =
-    certifiedK.kind === 'none'
-      ? `k = ${formatCertifiedNumber(standard.coverageFactor)}`
-      : formatCoverageFactor(certifiedK)
-  const perUnit = hasChannels ? 'por ponto' : 'por valor nominal'
-  const singleHint = `${coverageHint} · distribuição ${distributionLabel.toLowerCase()}`
-  const uncertaintyTile =
-    uncertaintyRange.kind === 'range'
-      ? {
-          value: formatUncertaintyRange(uncertaintyRange),
-          hint: `${perUnit} · ${coverageHint}`,
-        }
-      : uncertaintyRange.kind === 'mixed-units'
-        ? {
-            value: 'Varia por canal',
-            hint: `unidades diferentes · ${coverageHint}`,
-          }
-        : standard.uncertainty != null
-          ? {
-              value: `±${formatCertifiedNumber(standard.uncertainty)}${uncertaintyUnit}`,
-              hint: singleHint,
-            }
-          : { value: '—', hint: singleHint }
-  const referenceValue = hasChannels
-    ? String(channels.length)
+  const [onlyChannel] = channels
+  const metrologyText = hasChannels
+    ? channels.length === 1 && onlyChannel
+      ? // One channel: its name and its points, so the tables need no
+        // heading of their own.
+        `${onlyChannel.label} · ${pluralize(
+          onlyChannel.points?.length ?? 0,
+          'ponto calibrado',
+          'pontos calibrados',
+        )}`
+      : pluralize(channels.length, 'canal metrológico', 'canais metrológicos')
     : hasCertifiedValues
-      ? String(certificateValues.length)
-      : `${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`
-  const referenceHint = hasChannels
-    ? 'canais metrológicos'
-    : hasCertifiedValues
-      ? 'valores certificados'
-      : 'valor de referência'
-  const auditEvents = auditLogData?.data?.length
-    ? buildAuditTimelineEvents(auditLogData.data)
-    : []
-  const mra = standard.calibrationProviderMraRecognized
-  const isOutOfTolerance = standard.status === 'OUT_OF_TOLERANCE'
-  // The recall panel's "Aprovar e enviar" is the page's filled action only
-  // when this user can actually press it: a manager, the commands available,
-  // the recall not sent yet and at least one certificate left to notify.
-  // Otherwise "Renovar certificado" stays the primary.
-  const recallSendPending =
-    isOutOfTolerance &&
-    isLabManager &&
-    recallSendAvailability.available &&
-    recallImpactAvailability.available &&
-    recallQuery.isSuccess &&
-    recallQuery.data?.data?.status !== 'SENT' &&
-    !impactedQuery.isError &&
-    (impactedQuery.data === undefined ||
-      impactedQuery.data.data.some((row) => !row.alreadyNotified))
+      ? pluralize(
+          certificateValues.length,
+          'valor certificado',
+          'valores certificados',
+        )
+      : `Valor de referência ${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`
+  const recallStatus = recallStatusOf(recallQuery.data)
+  const timelineEvents = buildStandardTimelineEvents(auditLogData?.data ?? [])
 
-  return (
-    <PageContainer>
-      <PageHeader
-        back={{
-          label: 'Padrões de referência',
-          render: <Link to="/dashboard/standards" />,
-        }}
-        title={standard.name}
-        titleAdornment={<StandardStatusBadge status={standard.status} />}
-        meta={[
-          { icon: ReferenceStandardIcon, label: kindLabel },
-          ...(standard.type ? [{ label: standard.type }] : []),
-          {
-            label: (
-              <span className="font-mono">SN {standard.serialNumber}</span>
-            ),
-          },
-          // Validity lives in the summary tile and the certificate rail; the
-          // header repeats it only when it needs attention.
-          ...(validity.needsAttention
-            ? [
-                {
-                  icon: CalibrationIntervalIcon,
-                  label: validity.label,
-                  tone: validity.tone,
-                },
-              ]
-            : []),
-        ]}
-        actions={[
-          isOutOfTolerance
-            ? {
-                label: 'Editar',
-                icon: Edit02Icon,
-                render: (
-                  <Link to="/dashboard/standards/$id/edit" params={{ id }} />
-                ),
-              }
-            : {
-                label: 'Renovar certificado',
-                icon: RefreshIcon,
-                render: (
-                  <Link
-                    to="/dashboard/standards/$id/edit"
-                    params={{ id }}
-                    search={{ renew: true }}
-                  />
-                ),
-              },
-        ]}
-        primaryAction={
-          isOutOfTolerance ? (
-            // Out of tolerance, renewing the certificate is the way back to use
-            // and the page's one filled button — unless a recall send still
-            // waits for approval below, which is the more urgent decision.
-            <Button
-              variant={recallSendPending ? 'outline' : 'default'}
-              render={
-                <Link
-                  to="/dashboard/standards/$id/edit"
-                  params={{ id }}
-                  search={{ renew: true }}
-                />
-              }
-            >
-              <HugeiconsIcon icon={RefreshIcon} />
-              Renovar certificado
-            </Button>
-          ) : (
-            <Button
-              render={
-                <Link to="/dashboard/standards/$id/edit" params={{ id }} />
-              }
-            >
-              <HugeiconsIcon icon={Edit02Icon} />
-              Editar
+  // The primary command is the one legal now for this role: the machine bounds
+  // it, the role's permissions gate it (spec §4). A command the role cannot
+  // run stays on the page, disabled, with the reason.
+  const command = standardPrimaryCommand(
+    { status: standard.status, recallStatus },
+    can,
+  )
+  const reviewRecall = () => {
+    // Open the recall panel (right under the plate), bring it into view and
+    // put focus on it so the next Tab lands on its first control.
+    flushSync(() => setRecallOpen(true))
+    recallPanelRef.current?.scrollIntoView?.({ block: 'start' })
+    recallPanelRef.current?.focus({ preventScroll: true })
+  }
+  const renewLink = (
+    <Link
+      to="/dashboard/standards/$id/edit"
+      params={{ id }}
+      search={{ renew: true }}
+    />
+  )
+  const editLink = <Link to="/dashboard/standards/$id/edit" params={{ id }} />
+  const primary = (() => {
+    switch (command.kind) {
+      case 'review-recall':
+        // Once the wizard is open its approval is the page's one ink
+        // command; the header's way in steps back to outline.
+        if (recallOpen && !command.disabledReason) {
+          return (
+            <Button variant="outline" onClick={reviewRecall}>
+              <CircleAlertIcon />
+              {command.label}
             </Button>
           )
         }
-      />
-
-      <StatStrip columns={3} aria-label="Resumo do padrão">
-        <SignalTile
-          icon={CalibrationIntervalIcon}
-          label="Próxima calibração"
-          value={formatStandardDate(standard.nextCalibrationDate)}
-          hint={validity.label}
-          tone={validity.needsAttention ? validity.tone : 'neutral'}
-        />
-        <SignalTile
-          icon={ExpandedUncertaintyIcon}
-          label="Incerteza (U)"
-          value={uncertaintyTile.value}
-          hint={uncertaintyTile.hint}
-        />
-        <SignalTile
-          icon={ReferenceStandardIcon}
-          label="Metrologia"
-          value={referenceValue}
-          hint={referenceHint}
-        />
-      </StatStrip>
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <StandardRecallPanel id={id} standardStatus={standard.status} />
-
-          <Panel className="p-4 sm:p-5">
-            <PanelHeader
-              title="Valores certificados"
-              description="Valores, incerteza e parâmetros do certificado de calibração, usados nos cálculos de cada calibração."
-            />
-            <div className="mt-4 space-y-6">
-              {hasChannels ? <ChannelsTable channels={channels} /> : null}
-
-              {hasCertifiedValues ? (
-                <CertifiedValuesTable
-                  title={hasChannels ? 'Valores do certificado' : undefined}
-                  values={certificateValues}
-                  showAdvanced={hasAdvancedCertifiedValues}
-                />
-              ) : !hasChannels ? (
-                <DetailsList>
-                  <DetailsItem label="Valor de referência" mono>
-                    {`${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`}
-                  </DetailsItem>
-                  <DetailsItem label="Incerteza (U)" mono>
-                    {standard.uncertainty != null
-                      ? `±${formatCertifiedNumber(standard.uncertainty)}${uncertaintyUnit}`
-                      : null}
-                  </DetailsItem>
-                  <DetailsItem label="Fator de abrangência (k)" mono>
-                    {formatCertifiedNumber(standard.coverageFactor, '')}
-                  </DetailsItem>
-                </DetailsList>
-              ) : null}
-            </div>
-          </Panel>
-
-          <StandardSpcPanel standardId={id} />
-        </div>
-
-        <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection
-            title="Detalhes"
-            action={
-              <Button
-                variant="ghost"
-                size="xs"
-                render={
-                  <Link to="/dashboard/standards/$id/edit" params={{ id }} />
-                }
-              >
-                Editar
-              </Button>
-            }
+        return (
+          <PrimaryCommandButton
+            disabledReason={command.disabledReason}
+            onClick={reviewRecall}
           >
-            <DetailsList>
-              <DetailsItem label="Grandeza" icon={ReferenceStandardIcon}>
-                {kindLabel}
-              </DetailsItem>
-              <DetailsItem label="Tipo">{standard.type}</DetailsItem>
-              <DetailsItem label="Nº de série" mono>
-                {standard.serialNumber}
-              </DetailsItem>
-              <DetailsItem label="Fabricante">
-                {standard.manufacturer}
-              </DetailsItem>
-              <DetailsItem label="Modelo">{standard.model}</DetailsItem>
-            </DetailsList>
-          </DetailsSection>
+            <CircleAlertIcon />
+            {command.label}
+          </PrimaryCommandButton>
+        )
+      case 'renew':
+        return (
+          <PrimaryCommandButton
+            disabledReason={command.disabledReason}
+            render={renewLink}
+          >
+            <RefreshCwIcon />
+            {command.label}
+          </PrimaryCommandButton>
+        )
+      case 'edit':
+        return (
+          <PrimaryCommandButton
+            disabledReason={command.disabledReason}
+            render={editLink}
+          >
+            <PencilIcon />
+            {command.label}
+          </PrimaryCommandButton>
+        )
+    }
+  })()
 
-          <DetailsSection title="Certificado">
-            <div className="flex flex-col gap-3">
-              <StandardCertificateDocumentPanel standard={standard} />
-              <DetailsList>
-                <DetailsItem label="Número" mono>
-                  {standard.certificateNumber}
-                </DetailsItem>
-                <DetailsItem label="Calibrado em" mono>
-                  {formatStandardDate(standard.calibrationDate)}
-                </DetailsItem>
-                <DetailsItem
-                  label="Vence em"
-                  icon={CalibrationIntervalIcon}
-                  className="items-start"
-                >
-                  <StandardDueDate standard={standard} />
-                </DetailsItem>
-              </DetailsList>
-            </div>
-          </DetailsSection>
+  const canRenew = can({ standard: ['renew'] })
+  const canUpdate = can({ standard: ['update'] })
+  const canDelete = can({ standard: ['delete'] })
+  const goEdit = (renew: boolean) =>
+    void navigate({
+      to: '/dashboard/standards/$id/edit',
+      params: { id },
+      ...(renew ? { search: { renew: true } } : {}),
+    })
+  const actions: ActionPanelAction[] = [
+    ...(standard.status === 'OUT_OF_TOLERANCE'
+      ? [
+          {
+            id: 'review-recall',
+            label: recallStepLabel(recallStatus),
+            icon: <CircleAlertIcon />,
+            onSelect: reviewRecall,
+            ...(canUpdate
+              ? {}
+              : {
+                  disabledReason:
+                    'Seu papel não permite avaliar o impacto de um padrão.',
+                }),
+          } satisfies ActionPanelAction,
+        ]
+      : []),
+    {
+      id: 'renew',
+      label: 'Renovar certificado',
+      icon: <RefreshCwIcon />,
+      onSelect: () => goEdit(true),
+      ...(canRenew
+        ? {}
+        : { disabledReason: 'Seu papel não permite renovar certificados.' }),
+    },
+    {
+      id: 'edit',
+      label: 'Editar dados',
+      icon: <PencilIcon />,
+      onSelect: () => goEdit(false),
+      ...(canUpdate
+        ? {}
+        : { disabledReason: 'Seu papel não permite editar padrões.' }),
+    },
+    registerNcAction({ kind: 'standard', id: standard.id }, { navigate, can }),
+    ...(REFERENCE_STANDARD_MACHINE.canTransition(
+      standard.status,
+      'set_status',
+      'SENT_FOR_CALIBRATION',
+    ) && standard.status === 'ACTIVE'
+      ? [
+          {
+            id: 'send-for-calibration',
+            label: 'Enviar para calibração',
+            icon: <SendIcon />,
+            onSelect: () => statusMutation.mutate('SENT_FOR_CALIBRATION'),
+            ...(!canUpdate
+              ? { disabledReason: 'Seu papel não permite alterar o status.' }
+              : offline(updateAvailability)
+                ? { disabledReason: offline(updateAvailability) }
+                : {}),
+          } satisfies ActionPanelAction,
+        ]
+      : []),
+    ...(standard.status === 'ACTIVE'
+      ? [
+          {
+            id: 'out-of-tolerance',
+            label: 'Marcar fora de tolerância',
+            icon: <CircleAlertIcon />,
+            destructive: true,
+            onSelect: () =>
+              setPending({ action: 'out-of-tolerance', open: true }),
+            ...(!canUpdate
+              ? { disabledReason: 'Seu papel não permite alterar o status.' }
+              : offline(updateAvailability)
+                ? { disabledReason: offline(updateAvailability) }
+                : {}),
+          } satisfies ActionPanelAction,
+        ]
+      : []),
+    {
+      id: 'delete',
+      label: 'Remover padrão',
+      icon: <Trash2Icon />,
+      destructive: true,
+      onSelect: () => setPending({ action: 'delete', open: true }),
+      ...(!canDelete
+        ? { disabledReason: 'Seu papel não permite remover padrões.' }
+        : offline(deleteAvailability)
+          ? { disabledReason: offline(deleteAvailability) }
+          : {}),
+    },
+  ]
+  const primaryId =
+    command.kind === 'review-recall'
+      ? 'review-recall'
+      : command.kind === 'renew'
+        ? 'renew'
+        : 'edit'
+  const card = (() => {
+    if (command.kind === 'review-recall') {
+      return (
+        <NextActionCard
+          title="Próximo passo"
+          description="O padrão está fora de tolerância: decida o impacto nos certificados já emitidos com ele antes de renová-lo (ISO/IEC 17025 §7.10)."
+          primary={primary}
+        />
+      )
+    }
+    return (
+      <NextActionCard
+        title={
+          standard.status === 'SENT_FOR_CALIBRATION'
+            ? 'Em calibração externa'
+            : 'Validade do certificado'
+        }
+        description={
+          standard.status === 'SENT_FOR_CALIBRATION' ? (
+            <>
+              Volta ao uso com o novo certificado.{' '}
+              {standardValiditySentence(standard, validity)}
+            </>
+          ) : (
+            standardValiditySentence(standard, validity)
+          )
+        }
+        primary={primary}
+      />
+    )
+  })()
 
-          <DetailsSection title="Rastreabilidade">
-            <DetailsList>
-              <DetailsItem label="Calibrado por" icon={TraceabilityChainIcon}>
-                {standard.calibratedBy}
-              </DetailsItem>
-              <DetailsItem label="Acreditação" mono>
-                {standard.calibrationProviderAccreditationNumber}
-              </DetailsItem>
-              <DetailsItem label="Reconhecimento MRA">
-                {mra === undefined ? null : mra ? 'Reconhecido' : 'Não'}
-              </DetailsItem>
-            </DetailsList>
-          </DetailsSection>
-
-          <DetailsSection title="Incerteza e deriva">
-            <DetailsList>
-              <DetailsItem label="Fator de abrangência (k)" mono>
-                {formatCertifiedNumber(standard.coverageFactor, '')}
-              </DetailsItem>
-              <DetailsItem label="Distribuição">
-                {distributionLabel}
-              </DetailsItem>
-              <DetailsItem label="Deriva" icon={DriftIcon} mono>
-                {standard.drift != null
+  return (
+    <>
+      <RecordLayout
+        header={
+          <StandardRecordHeader
+            standard={standard}
+            kindLabel={kindLabel}
+            actions={actions}
+            primaryId={primaryId}
+          />
+        }
+        rail={
+          <>
+            {card}
+            <StandardProperties
+              standard={standard}
+              distributionLabel={distributionLabel}
+              drift={
+                standard.drift != null
                   ? formatCertifiedNumber(standard.drift)
-                  : null}
-              </DetailsItem>
-            </DetailsList>
-          </DetailsSection>
+                  : null
+              }
+            />
+          </>
+        }
+        phoneBar
+      >
+        {/* Recall promotion: an out-of-tolerance standard or a standard with a
+          campaign puts the impact review (affected certificates, who was
+          notified) first in the evidence. */}
+        <StandardRecallPanel
+          id={id}
+          standardStatus={standard.status}
+          panelRef={recallPanelRef}
+          expanded={recallOpen}
+          onExpandedChange={setRecallOpen}
+        />
 
-          {auditEvents.length > 0 ? (
-            <DetailsSection title="Histórico">
-              <div className="rounded-xl border bg-card p-3.5 shadow-xs/5">
-                <AuditTimeline events={auditEvents} showCard={false} />
-              </div>
-            </DetailsSection>
-          ) : null}
-        </aside>
-      </div>
-    </PageContainer>
+        <RecordSection
+          title="Valores certificados"
+          description={
+            hasChannels || hasCertifiedValues ? metrologyText : undefined
+          }
+        >
+          <div className="@container flex min-w-0 flex-col gap-6">
+            {hasChannels ? <ChannelsTable channels={channels} /> : null}
+
+            {hasCertifiedValues ? (
+              <CertifiedValuesTable
+                {...(hasChannels ? { caption: 'Valores do certificado' } : {})}
+                values={certificateValues}
+              />
+            ) : !hasChannels ? (
+              // Under the section's own heading: no second title.
+              <dl className="grid min-w-0 max-w-md grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 text-sm">
+                <Property label="Referência">
+                  <span className="font-mono tabular-nums">
+                    {`${formatCertifiedNumber(standard.referenceValue)}${uncertaintyUnit}`}
+                  </span>
+                </Property>
+                <Property label="Incerteza (U)">
+                  {standard.uncertainty != null ? (
+                    <span className="font-mono tabular-nums">
+                      {`±${formatCertifiedNumber(standard.uncertainty)}${uncertaintyUnit}`}
+                    </span>
+                  ) : null}
+                </Property>
+                <Property label="k">
+                  <span className="font-mono tabular-nums">
+                    {formatCertifiedNumber(standard.coverageFactor, '')}
+                  </span>
+                </Property>
+              </dl>
+            ) : null}
+          </div>
+        </RecordSection>
+
+        <StandardSpcPanel standardId={id} />
+
+        <RecordSection title="Documento do certificado">
+          <StandardCertificateDocumentPanel standard={standard} />
+        </RecordSection>
+
+        <RecordActivity label="Atividade do padrão" events={timelineEvents} />
+      </RecordLayout>
+
+      <ConfirmActionDialog
+        open={pending?.open === true && pending.action === 'out-of-tolerance'}
+        onOpenChange={(open) => {
+          if (!open) closePending()
+        }}
+        title={`Marcar ${standard.name} como fora de tolerância?`}
+        description="O padrão passa a “Fora de tolerância” e só volta a “Ativo” com a renovação do certificado. Depois, avalie o impacto nos certificados emitidos no painel de recall desta página."
+        confirmLabel="Marcar fora de tolerância"
+        destructive
+        pending={statusMutation.isPending}
+        onConfirm={() => statusMutation.mutate('OUT_OF_TOLERANCE')}
+      />
+      <ConfirmActionDialog
+        open={pending?.open === true && pending.action === 'delete'}
+        onOpenChange={(open) => {
+          if (!open) closePending()
+        }}
+        title={`Remover ${standard.name}?`}
+        description="O padrão sai da lista e deixa de poder ser escolhido em novas calibrações. Certificados já emitidos com ele não são alterados."
+        confirmLabel="Remover padrão"
+        destructive
+        pending={deleteMutation.isPending}
+        onConfirm={() => deleteMutation.mutate()}
+      />
+    </>
   )
 }
 
-function CertifiedValuesTable({
-  title,
-  values,
-  showAdvanced,
+/** Whether any row has a value in this column: a column of dashes goes. */
+function hasAny<T>(rows: ReadonlyArray<T>, pick: (row: T) => unknown) {
+  return rows.some((row) => {
+    const value = pick(row)
+    return value !== null && value !== undefined && value !== ''
+  })
+}
+
+/**
+ * A column heading with its unit (and shared k) on a muted line under the
+ * label, the same form as the calibration's results table.
+ */
+function UnitHeading({
+  label,
+  unit,
+  coverageFactor,
 }: {
-  title?: string
-  values: CertifiedValue[]
-  showAdvanced: boolean
+  label: string
+  unit?: string | null | undefined
+  coverageFactor?: string | null | undefined
 }) {
+  const detail = [unit, coverageFactor ? `k = ${coverageFactor}` : null]
+    .filter((part): part is string => typeof part === 'string' && part !== '')
+    .join(', ')
   return (
-    <div className="space-y-2">
-      {title ? <h3 className="font-medium text-sm">{title}</h3> : null}
+    <span className="flex flex-col">
+      {label}
+      {detail ? (
+        <span className="font-normal text-muted-foreground text-xs">
+          {detail}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+/**
+ * One column of a value table, formatted the certified way and lined up on
+ * the decimal comma (blanks after the last digit, never zeros; the minus is a
+ * true minus sign in `AlignedCell`).
+ */
+function numberColumn(
+  values: ReadonlyArray<number | null | undefined>,
+): ReadonlyArray<string> {
+  return alignDecimalColumn(values.map((value) => formatCertifiedNumber(value)))
+}
+
+function CertifiedValuesTable({
+  caption,
+  values,
+}: {
+  /** A muted line over the table when the section holds more than one. */
+  caption?: string
+  values: CertifiedValue[]
+}) {
+  // A unit (and k) every row shares goes once in the header; otherwise each
+  // row keeps its own in a column. A column no row fills is not drawn.
+  const unit = sharedValue(values.map((cv) => cv.unit))
+  const k = sharedValue(values.map((cv) => cv.coverageFactor))
+  const kLabel = k === undefined ? undefined : formatCertifiedNumber(k)
+  const show = {
+    maxError: hasAny(values, (cv) => cv.maxError),
+    drift: hasAny(values, (cv) => cv.drift),
+    buoyancy: hasAny(values, (cv) => cv.buoyancy),
+    k: kLabel === undefined && hasAny(values, (cv) => cv.coverageFactor),
+  }
+  const wide = show.maxError || show.drift || show.buoyancy || show.k
+  const cols = {
+    value: numberColumn(values.map((cv) => cv.value)),
+    uncertainty: numberColumn(values.map((cv) => cv.uncertainty)),
+    maxError: numberColumn(values.map((cv) => cv.maxError)),
+    drift: numberColumn(values.map((cv) => cv.drift)),
+    buoyancy: numberColumn(values.map((cv) => cv.buoyancy)),
+    k: numberColumn(values.map((cv) => cv.coverageFactor)),
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      {caption ? (
+        <p className="text-muted-foreground text-sm">{caption}</p>
+      ) : null}
       <ValueTable
-        label={title ?? 'Valores certificados'}
+        label={caption ?? 'Valores certificados'}
         scrollY={values.length > 12}
-        minWidth={showAdvanced ? 'min-w-[44rem]' : 'min-w-[28rem]'}
+        minWidth={wide ? 'min-w-[44rem]' : 'min-w-[28rem]'}
       >
         <TableHeader>
           <TableRow>
-            <TableHead>Nominal</TableHead>
-            <TableHead className="text-end">Valor</TableHead>
-            <TableHead className="text-end">Incerteza (U)</TableHead>
-            <TableHead>Unidade</TableHead>
-            {showAdvanced ? (
-              <>
-                <TableHead className="text-end">Erro máx.</TableHead>
-                <TableHead className="text-end">Deriva</TableHead>
-                <TableHead className="text-end">Empuxo</TableHead>
-                <TableHead className="text-end">k</TableHead>
-              </>
+            <TableHead className="align-bottom">Nominal</TableHead>
+            <TableHead numeric className="align-bottom">
+              <UnitHeading label="Valor" unit={unit} />
+            </TableHead>
+            <TableHead numeric className="align-bottom">
+              <UnitHeading
+                label="Incerteza U"
+                unit={unit}
+                coverageFactor={kLabel}
+              />
+            </TableHead>
+            {unit === undefined ? (
+              <TableHead className="align-bottom">Unidade</TableHead>
+            ) : null}
+            {show.maxError ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading label="Erro máx." unit={unit} />
+              </TableHead>
+            ) : null}
+            {show.drift ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading label="Deriva" unit={unit} />
+              </TableHead>
+            ) : null}
+            {show.buoyancy ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading label="Empuxo" unit={unit} />
+              </TableHead>
+            ) : null}
+            {show.k ? (
+              <TableHead numeric className="align-bottom">
+                k
+              </TableHead>
             ) : null}
           </TableRow>
         </TableHeader>
         <TableBody>
           {values.map((cv, index) => (
             <TableRow key={`${cv.nominal}-${index}`}>
-              <TableCell className="font-mono text-[0.8125rem] tabular-nums">
-                {cv.nominal}
+              <TableCell className="font-mono">{cv.nominal}</TableCell>
+              <TableCell numeric className={NUMERIC_CELL}>
+                <AlignedCell value={cols.value[index] ?? ''} />
               </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(cv.value)}
+              <TableCell numeric className={NUMERIC_CELL}>
+                <AlignedCell value={cols.uncertainty[index] ?? ''} />
               </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                ±{formatCertifiedNumber(cv.uncertainty)}
-              </TableCell>
-              <TableCell className="text-muted-foreground">{cv.unit}</TableCell>
-              {showAdvanced ? (
-                <>
-                  <TableCell className={NUMERIC_CELL}>
-                    {formatCertifiedNumber(cv.maxError)}
-                  </TableCell>
-                  <TableCell className={NUMERIC_CELL}>
-                    {formatCertifiedNumber(cv.drift)}
-                  </TableCell>
-                  <TableCell className={NUMERIC_CELL}>
-                    {formatCertifiedNumber(cv.buoyancy)}
-                  </TableCell>
-                  <TableCell className={NUMERIC_CELL}>
-                    {formatCertifiedNumber(cv.coverageFactor)}
-                  </TableCell>
-                </>
+              {unit === undefined ? (
+                <TableCell className="text-muted-foreground">
+                  {cv.unit || <EmptyValue />}
+                </TableCell>
+              ) : null}
+              {show.maxError ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.maxError[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.drift ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.drift[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.buoyancy ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.buoyancy[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.k ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.k[index] ?? ''} />
+                </TableCell>
               ) : null}
             </TableRow>
           ))}
@@ -573,120 +738,237 @@ function CertifiedValuesTable({
   )
 }
 
+/** The channel-level figures a channel summary row can carry. */
+function channelSummaryColumns(channels: ReadonlyArray<MetrologyChannel>) {
+  return {
+    value: hasAny(channels, (channel) => channel.value),
+    correction: hasAny(channels, (channel) => channel.correction),
+    uncertainty: hasAny(channels, (channel) => channel.uncertainty),
+    k: hasAny(channels, (channel) => channel.coverageFactor),
+  }
+}
+
+/**
+ * The channels of a multi-quantity standard. The summary table (one row per
+ * channel) only when it says something the points do not: a channel whose
+ * figures all live in its calibrated points is read from those. Each
+ * channel's points follow, under a plain caption when there are several.
+ */
 function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
   if (channels.length === 0) {
     return null
   }
+  const show = channelSummaryColumns(channels)
+  const hasSummaryFigures =
+    show.value || show.correction || show.uncertainty || show.k
+  const withPoints = channels.filter(
+    (channel) => (channel.points?.length ?? 0) > 0,
+  )
+  const showSummary = hasSummaryFigures || withPoints.length < channels.length
+  const cols = {
+    value: numberColumn(channels.map((channel) => channel.value)),
+    correction: numberColumn(channels.map((channel) => channel.correction)),
+    uncertainty: numberColumn(channels.map((channel) => channel.uncertainty)),
+    k: numberColumn(channels.map((channel) => channel.coverageFactor)),
+  }
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-2">
-        <h3 className="font-medium text-sm">Canais metrológicos</h3>
-        <ValueTable label="Canais metrológicos" minWidth="min-w-[42rem]">
+    <div className="flex flex-col gap-5">
+      {showSummary ? (
+        <ValueTable label="Canais metrológicos" minWidth="min-w-[36rem]">
           <TableHeader>
             <TableRow>
               <TableHead>Canal</TableHead>
               <TableHead>Chave</TableHead>
-              <TableHead className="text-end">Valor</TableHead>
-              <TableHead className="text-end">Correção</TableHead>
-              <TableHead className="text-end">Incerteza</TableHead>
               <TableHead>Unidade</TableHead>
-              <TableHead className="text-end">k</TableHead>
-              <TableHead className="text-end">Pontos</TableHead>
+              {show.value ? <TableHead numeric>Valor</TableHead> : null}
+              {show.correction ? <TableHead numeric>Correção</TableHead> : null}
+              {show.uncertainty ? (
+                <TableHead numeric>Incerteza U</TableHead>
+              ) : null}
+              {show.k ? <TableHead numeric>k</TableHead> : null}
+              <TableHead numeric>Pontos</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {channels.map((channel) => (
+            {channels.map((channel, index) => (
               <TableRow key={channel.key}>
                 <TableCell>{channel.label}</TableCell>
-                <TableCell className="font-mono text-muted-foreground text-xs">
+                <TableCell className="font-mono text-muted-foreground">
                   {channel.key}
                 </TableCell>
-                <TableCell className={NUMERIC_CELL}>
-                  {formatCertifiedNumber(channel.value)}
-                </TableCell>
-                <TableCell className={NUMERIC_CELL}>
-                  {formatCertifiedNumber(channel.correction)}
-                </TableCell>
-                <TableCell className={NUMERIC_CELL}>
-                  {formatCertifiedNumber(channel.uncertainty)}
-                </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {channel.unit}
+                  {channel.unit || <EmptyValue />}
                 </TableCell>
-                <TableCell className={NUMERIC_CELL}>
-                  {formatCertifiedNumber(channel.coverageFactor)}
-                </TableCell>
-                <TableCell className={NUMERIC_CELL}>
-                  {channel.points?.length ?? 0}
-                </TableCell>
+                {show.value ? (
+                  <TableCell numeric className={NUMERIC_CELL}>
+                    <AlignedCell value={cols.value[index] ?? ''} />
+                  </TableCell>
+                ) : null}
+                {show.correction ? (
+                  <TableCell numeric className={NUMERIC_CELL}>
+                    <AlignedCell value={cols.correction[index] ?? ''} />
+                  </TableCell>
+                ) : null}
+                {show.uncertainty ? (
+                  <TableCell numeric className={NUMERIC_CELL}>
+                    <AlignedCell value={cols.uncertainty[index] ?? ''} />
+                  </TableCell>
+                ) : null}
+                {show.k ? (
+                  <TableCell numeric className={NUMERIC_CELL}>
+                    <AlignedCell value={cols.k[index] ?? ''} />
+                  </TableCell>
+                ) : null}
+                <TableCell numeric>{channel.points?.length ?? 0}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </ValueTable>
-      </div>
-      {channels
-        .filter((channel) => (channel.points?.length ?? 0) > 0)
-        .map((channel) => (
-          <ChannelPointsTable key={channel.key} channel={channel} />
-        ))}
+      ) : null}
+      {withPoints.map((channel) => (
+        <ChannelPointsTable
+          key={channel.key}
+          channel={channel}
+          // One channel: the section's description already names it.
+          caption={channels.length > 1}
+        />
+      ))}
     </div>
   )
 }
 
-function ChannelPointsTable({ channel }: { channel: MetrologyChannel }) {
+function ChannelPointsTable({
+  channel,
+  caption,
+}: {
+  channel: MetrologyChannel
+  caption: boolean
+}) {
   const points = channel.points ?? []
   if (points.length === 0) return null
+  const unit = sharedValue(points.map((point) => point.unit))
+  const k = sharedValue(points.map((point) => point.coverageFactor))
+  const kLabel = k === undefined ? undefined : formatCertifiedNumber(k)
+  const show = {
+    indication: hasAny(points, (point) => point.indication),
+    mean: hasAny(points, (point) => point.meanReading),
+    correction: hasAny(points, (point) => point.correction),
+    uncertainty: hasAny(points, (point) => point.uncertainty),
+    k: kLabel === undefined && hasAny(points, (point) => point.coverageFactor),
+    dof: points.some(
+      (point) =>
+        point.degreesOfFreedom != null ||
+        point.degreesOfFreedomOperator === 'infinity',
+    ),
+  }
+
+  const cols = {
+    reference: numberColumn(points.map((point) => point.reference)),
+    indication: numberColumn(points.map((point) => point.indication)),
+    mean: numberColumn(points.map((point) => point.meanReading)),
+    correction: numberColumn(points.map((point) => point.correction)),
+    uncertainty: numberColumn(points.map((point) => point.uncertainty)),
+    k: numberColumn(points.map((point) => point.coverageFactor)),
+  }
 
   return (
-    <div className="space-y-2">
-      <h4 className="flex items-center gap-2 font-medium text-sm">
-        {channel.label}
-        <Badge variant="secondary">pontos calibrados</Badge>
-      </h4>
+    <div className="flex flex-col gap-2">
+      {caption ? (
+        <p className="text-muted-foreground text-sm">
+          {channel.label} ·{' '}
+          {pluralize(points.length, 'ponto calibrado', 'pontos calibrados')}
+        </p>
+      ) : null}
       <ValueTable
         label={`${channel.label}: pontos calibrados`}
-        minWidth="min-w-[44rem]"
+        minWidth="min-w-[36rem]"
       >
         <TableHeader>
           <TableRow>
-            <TableHead className="text-end">Referência</TableHead>
-            <TableHead className="text-end">Indicação</TableHead>
-            <TableHead className="text-end">Média</TableHead>
-            <TableHead className="text-end">Tendência</TableHead>
-            <TableHead className="text-end">U</TableHead>
-            <TableHead>Unidade</TableHead>
-            <TableHead className="text-end">k</TableHead>
-            <TableHead className="text-end">Graus de liberdade</TableHead>
+            <TableHead numeric className="align-bottom">
+              <UnitHeading label="Referência" unit={unit} />
+            </TableHead>
+            {show.indication ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading label="Indicação" unit={unit} />
+              </TableHead>
+            ) : null}
+            {show.mean ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading label="Média" unit={unit} />
+              </TableHead>
+            ) : null}
+            {show.correction ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading label="Tendência" unit={unit} />
+              </TableHead>
+            ) : null}
+            {show.uncertainty ? (
+              <TableHead numeric className="align-bottom">
+                <UnitHeading
+                  label="Incerteza U"
+                  unit={unit}
+                  coverageFactor={kLabel}
+                />
+              </TableHead>
+            ) : null}
+            {unit === undefined ? (
+              <TableHead className="align-bottom">Unidade</TableHead>
+            ) : null}
+            {show.k ? (
+              <TableHead numeric className="align-bottom">
+                k
+              </TableHead>
+            ) : null}
+            {show.dof ? (
+              <TableHead numeric className="align-bottom">
+                Graus de liberdade
+              </TableHead>
+            ) : null}
           </TableRow>
         </TableHeader>
         <TableBody>
           {points.map((point, index) => (
             <TableRow key={`${channel.key}-${index}`}>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(point.reference)}
+              <TableCell numeric className={NUMERIC_CELL}>
+                <AlignedCell value={cols.reference[index] ?? ''} />
               </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(point.indication)}
-              </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(point.meanReading)}
-              </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(point.correction)}
-              </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(point.uncertainty)}
-              </TableCell>
-              <TableCell className="text-muted-foreground">
-                {point.unit}
-              </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatCertifiedNumber(point.coverageFactor)}
-              </TableCell>
-              <TableCell className={NUMERIC_CELL}>
-                {formatDegreesOfFreedom(point)}
-              </TableCell>
+              {show.indication ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.indication[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.mean ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.mean[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.correction ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.correction[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.uncertainty ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.uncertainty[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {unit === undefined ? (
+                <TableCell className="text-muted-foreground">
+                  {point.unit || <EmptyValue />}
+                </TableCell>
+              ) : null}
+              {show.k ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  <AlignedCell value={cols.k[index] ?? ''} />
+                </TableCell>
+              ) : null}
+              {show.dof ? (
+                <TableCell numeric className={NUMERIC_CELL}>
+                  {formatDegreesOfFreedom(point)}
+                </TableCell>
+              ) : null}
             </TableRow>
           ))}
         </TableBody>
@@ -697,22 +979,12 @@ function ChannelPointsTable({ channel }: { channel: MetrologyChannel }) {
 
 function StandardDetailSkeleton() {
   return (
-    <PageContainer aria-busy="true">
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-36" />
-        <Skeleton className="h-8 w-80 max-w-full" />
-        <Skeleton className="h-4 w-64 max-w-full" />
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_item, index) => (
-          <div key={index} className="flex flex-col gap-2.5 bg-card p-4">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-7 w-32" />
-            <Skeleton className="h-3.5 w-20" />
-          </div>
-        ))}
-      </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Skeleton className="h-96 rounded-2xl" />
         <Skeleton className="h-96 rounded-2xl" />
       </div>

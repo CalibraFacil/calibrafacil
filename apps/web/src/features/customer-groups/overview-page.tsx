@@ -1,22 +1,22 @@
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link } from '@tanstack/react-router'
 import {
-  Alert02Icon,
-  Building03Icon,
-  Clock01Icon,
-  ToolsIcon,
-} from '@hugeicons/core-free-icons'
+  BuildingIcon,
+  ClockIcon,
+  TriangleAlertIcon,
+  WrenchIcon,
+} from 'lucide-react'
 
 import { useCustomerGroupDetailData } from '@/features/customer-groups/queries'
-import { TableFrame } from '@/features/customers/components/client-detail-ui'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { TruncatedText, TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { DetailsSection } from '@calibra-facil/ui/details-list'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
@@ -60,24 +60,24 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
     <div className="flex flex-col gap-6">
       <StatStrip columns={4} aria-label="Programa metrológico do grupo">
         <SignalTile
-          icon={Building03Icon}
+          icon={BuildingIcon}
           label="Unidades"
           value={String(branches.length)}
         />
         <SignalTile
-          icon={ToolsIcon}
+          icon={WrenchIcon}
           label="Instrumentos ativos"
           value={String(totals.total)}
         />
         <SignalTile
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           label="Vencidos"
           tone={totals.overdue > 0 ? 'critical' : 'neutral'}
           value={String(totals.overdue)}
           hint={totals.overdue > 0 ? 'recalibrar' : 'nenhum em atraso'}
         />
         <SignalTile
-          icon={Clock01Icon}
+          icon={ClockIcon}
           label="A vencer em 30 dias"
           tone={totals.dueSoon > 0 ? 'warning' : 'neutral'}
           value={String(totals.dueSoon)}
@@ -90,73 +90,75 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
           <div className="rounded-xl border bg-card">
             <EmptyState
               size="sm"
-              icon={Building03Icon}
+              icon={BuildingIcon}
               title="Nenhuma unidade"
               description="Vincule clientes a este grupo na aba Unidades para acompanhar o programa metrológico consolidado."
             />
           </div>
         ) : (
-          <TableFrame>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Unidade</TableHead>
-                  <TableHead className="text-end">Ativos</TableHead>
-                  <TableHead className="text-end">Vencidos</TableHead>
-                  <TableHead className="text-end">A vencer</TableHead>
+          <TableFrame label="Situação por unidade" density="rich">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Unidade</TableHead>
+                <TableHead numeric>Instrumentos</TableHead>
+                <TableHead numeric>Vencidos</TableHead>
+                <TableHead numeric>A vencer</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rankedBranches.map((branch) => (
+                <TableRow key={branch.id}>
+                  <TableCell>
+                    <TwoLineCell
+                      primary={
+                        <TruncatedText text={branch.name} size="lg">
+                          <Link
+                            to="/dashboard/clients/$id/overview"
+                            params={{
+                              id: clientRouteId({
+                                name: branch.name,
+                                taxId: branch.taxId,
+                              }),
+                            }}
+                            className="font-medium hover:underline"
+                          >
+                            {branch.name}
+                          </Link>
+                        </TruncatedText>
+                      }
+                      secondary={
+                        branch.taxId ? (
+                          <span className="font-mono">{branch.taxId}</span>
+                        ) : null
+                      }
+                    />
+                  </TableCell>
+                  <TableCell numeric>{branch.total}</TableCell>
+                  <TableCell numeric>
+                    {branch.overdue > 0 ? (
+                      <StatusBadge tone="critical" className="tabular-nums">
+                        {branch.overdue}
+                      </StatusBadge>
+                    ) : (
+                      <span className="text-muted-foreground tabular-nums">
+                        0
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell numeric>
+                    {branch.dueSoon > 0 ? (
+                      <StatusBadge tone="warning" className="tabular-nums">
+                        {branch.dueSoon}
+                      </StatusBadge>
+                    ) : (
+                      <span className="text-muted-foreground tabular-nums">
+                        0
+                      </span>
+                    )}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rankedBranches.map((branch) => (
-                  <TableRow key={branch.id}>
-                    <TableCell>
-                      <Link
-                        to="/dashboard/clients/$id/overview"
-                        params={{
-                          id: clientRouteId({
-                            name: branch.name,
-                            taxId: branch.taxId,
-                          }),
-                        }}
-                        className="font-medium hover:underline"
-                      >
-                        {branch.name}
-                      </Link>
-                      {branch.taxId ? (
-                        <span className="block font-mono text-muted-foreground text-xs tabular-nums">
-                          {branch.taxId}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-end tabular-nums">
-                      {branch.total}
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {branch.overdue > 0 ? (
-                        <StatusBadge tone="critical" className="tabular-nums">
-                          {branch.overdue}
-                        </StatusBadge>
-                      ) : (
-                        <span className="text-muted-foreground tabular-nums">
-                          0
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {branch.dueSoon > 0 ? (
-                        <StatusBadge tone="warning" className="tabular-nums">
-                          {branch.dueSoon}
-                        </StatusBadge>
-                      ) : (
-                        <span className="text-muted-foreground tabular-nums">
-                          0
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+              ))}
+            </TableBody>
           </TableFrame>
         )}
       </DetailsSection>

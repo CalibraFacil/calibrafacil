@@ -1,6 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Book02Icon, Settings05Icon } from "@hugeicons/core-free-icons";
+import { BookOpenIcon, SettingsIcon } from "lucide-react";
 
 import { PortalOrgSwitcher } from "./portal-org-switcher";
 import { PortalNavMain } from "./portal-nav-main";
@@ -23,12 +22,12 @@ const navSecondary = [
   {
     title: "Configurações",
     url: "/settings",
-    icon: Settings05Icon,
+    icon: SettingsIcon,
   },
   {
     title: "Documentação",
     url: "https://calibrafacil.com/docs",
-    icon: Book02Icon,
+    icon: BookOpenIcon,
   },
 ];
 
@@ -65,7 +64,7 @@ export function PortalSidebar() {
                     tooltip={item.title}
                     className="[&>svg]:text-sidebar-foreground/80 data-[active=true]:[&>svg]:text-primary"
                   >
-                    <HugeiconsIcon icon={item.icon} />
+                    <item.icon />
                     <span>{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

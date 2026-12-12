@@ -1,6 +1,5 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronRightIcon } from "lucide-react";
 import type React from "react";
 
 import { cn } from "../lib/utils";
@@ -304,11 +303,7 @@ export function MenuSubTrigger({
       {...props}
     >
       {children}
-      <HugeiconsIcon
-        className="ms-auto -me-0.5 opacity-80 rtl:rotate-180"
-        icon={ArrowRight01Icon}
-        strokeWidth={2}
-      />
+      <ChevronRightIcon className="ms-auto -me-0.5 opacity-80 rtl:rotate-180" />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

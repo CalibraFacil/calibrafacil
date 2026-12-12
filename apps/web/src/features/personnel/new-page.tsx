@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { UserGroupIcon } from '@hugeicons/core-free-icons'
+import { UsersIcon } from 'lucide-react'
 
 import { Field } from '@calibra-facil/ui/field'
 import { FormActions } from '@calibra-facil/ui/form-actions'
@@ -109,7 +109,7 @@ export function NewCompetencePage() {
           label: 'Competências do pessoal',
           render: <Link to="/dashboard/personnel" />,
         }}
-        media={<IconTile icon={UserGroupIcon} />}
+        media={<IconTile icon={UsersIcon} />}
         title="Nova solicitação de competência"
         description="Abre o ciclo de qualificação de um técnico para um escopo de calibração: solicitação, treinamento, avaliação e, aprovado, competência ativa."
       />

@@ -2,18 +2,17 @@ import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowRight01Icon,
-  Calendar03Icon,
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Location01Icon,
-  PlusSignIcon,
-  SentIcon,
-  Tick02Icon,
+  CalendarDaysIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  CircleCheckIcon,
+  MapPinIcon,
+  PlusIcon,
+  SendIcon,
   UserIcon,
-} from '@hugeicons/core-free-icons'
+  XIcon,
+} from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -94,6 +93,7 @@ import {
 import { formatAddress } from '@calibra-facil/shared/address'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { visitKeys } from '@/features/visits/keys'
+import { STATUS_HELP } from '@/lib/status-help'
 
 export function VisitDetailPage({ visitId }: { visitId: number }) {
   const { activeOrganizationId, isContextSwitching } =
@@ -168,26 +168,26 @@ function buildVisitTimeline(visit: VisitDetail): EventTimelineItem[] {
       id: 'created',
       title: 'Visita criada',
       timestamp: visit.createdAt,
-      icon: SentIcon,
+      icon: SendIcon,
     },
     {
       id: 'confirmed',
       title: 'Confirmada pelo laboratório',
       timestamp: visit.confirmedAt,
-      icon: Tick02Icon,
+      icon: CheckIcon,
     },
     {
       id: 'customer-confirmed',
       title: 'Confirmada pelo cliente',
       timestamp: visit.customerConfirmedAt,
-      icon: CheckmarkCircle02Icon,
+      icon: CircleCheckIcon,
     },
     {
       id: 'cancelled',
       title: 'Visita cancelada',
       timestamp: visit.cancelledAt,
       description: visit.cancelReason,
-      icon: Cancel01Icon,
+      icon: XIcon,
     },
   ]
   return items
@@ -428,12 +428,12 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
       disabled={busy || !scheduledAt || !technicianId}
       onClick={() => confirmMutation.mutate()}
     >
-      <HugeiconsIcon icon={Tick02Icon} />
+      <CheckIcon />
       Confirmar visita
     </Button>
   ) : canComplete ? (
     <Button disabled={busy} onClick={() => completeMutation.mutate()}>
-      <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+      <CircleCheckIcon />
       Concluir visita
     </Button>
   ) : undefined
@@ -463,7 +463,10 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
         title={visit.customerName}
         titleAdornment={
           <>
-            <StatusBadge tone={VISIT_STATUS.tone(visit.status)}>
+            <StatusBadge
+              tone={VISIT_STATUS.tone(visit.status)}
+              description={STATUS_HELP.visit[visit.status]}
+            >
               {VISIT_STATUS.label(visit.status)}
             </StatusBadge>
             {visit.customerConfirmedAt && !isTerminal ? (
@@ -472,16 +475,14 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
           </>
         }
         meta={[
-          { icon: Calendar03Icon, label: dayLabel },
+          { icon: CalendarDaysIcon, label: dayLabel },
           visit.technicianName
             ? { icon: UserIcon, label: visit.technicianName }
             : {
                 label: 'Sem técnico',
                 tone: isTerminal ? undefined : 'warning',
               },
-          ...(addressText
-            ? [{ icon: Location01Icon, label: addressText }]
-            : []),
+          ...(addressText ? [{ icon: MapPinIcon, label: addressText }] : []),
         ]}
         primaryAction={primaryAction}
         menuActions={
@@ -708,7 +709,7 @@ function VisitDetailContent({ visit }: { visit: VisitDetail }) {
                       disabled={busy || !canAddJob}
                       onClick={() => addJobMutation.mutate()}
                     >
-                      <HugeiconsIcon icon={PlusSignIcon} />
+                      <PlusIcon />
                       Adicionar instrumento
                     </Button>
                   </div>
@@ -947,7 +948,7 @@ function VisitJobRow({
           aria-hidden
           className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"
         >
-          <HugeiconsIcon icon={CalibrationIcon} className="size-5" />
+          <CalibrationIcon className="size-5" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-medium text-sm">
@@ -963,8 +964,7 @@ function VisitJobRow({
         <StatusBadge tone={status ? JOB_STATUS.tone(status) : 'neutral'}>
           {status ? JOB_STATUS.label(status) : job.status}
         </StatusBadge>
-        <HugeiconsIcon
-          icon={ArrowRight01Icon}
+        <ChevronRightIcon
           aria-hidden
           className="size-4 shrink-0 text-muted-foreground"
         />
@@ -978,7 +978,7 @@ function VisitJobRow({
           onClick={onRemove}
           aria-label={`Remover ${job.assetName} da visita`}
         >
-          <HugeiconsIcon icon={Cancel01Icon} />
+          <XIcon />
         </Button>
       ) : null}
     </li>

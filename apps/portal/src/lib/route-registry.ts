@@ -37,11 +37,15 @@ export type PortalIconId =
   | "requests"
   | "serviceOrders";
 
+/**
+ * The portal nav is one flat list (spec §2.7): Início · Instrumentos · Pedidos
+ * · Documentos, with Configurações at the sidebar's foot. The pages folded
+ * into those four (calendar, reliability and the out-of-tolerance notices
+ * under Instrumentos; service orders under Pedidos) keep their routes and
+ * light their parent in the nav (`activeOn`).
+ */
 const portalNavSectionLabels = {
   home: undefined,
-  calibration: "Calibração",
-  services: "Serviços",
-  quality: "Qualidade",
 } as const;
 
 export type PortalNavSectionId = keyof typeof portalNavSectionLabels;
@@ -50,13 +54,17 @@ export type PortalNavSectionId = keyof typeof portalNavSectionLabels;
 export type PortalNavBadge = "overdue" | "awaitingQuote";
 
 type RouteDef = {
-  /** Breadcrumb crumb, sidebar text and tab title ("Equipamentos"). */
+  /** Breadcrumb crumb, sidebar text and tab title ("Instrumentos"). */
   title: string;
-  /** Sidebar placement; the order of the entries below is the order shown. */
+  /** Sidebar placement. */
   nav?: {
     section: PortalNavSectionId;
+    /** Position in the nav (ascending). */
+    order: number;
     icon: PortalIconId;
     badge?: PortalNavBadge;
+    /** Other paths that light this entry (pages folded into it). */
+    activeOn?: ReadonlyArray<string>;
   };
   /**
    * Command palette entry. A page ("Ir para") is called by its `title`; an
@@ -74,34 +82,42 @@ type RouteDef = {
 
 const portalRoutes = {
   "/": {
-    title: "Painel",
-    nav: { section: "home", icon: "home" },
+    title: "Início",
+    nav: { section: "home", order: 1, icon: "home" },
     command: { icon: "home" },
     afterSignIn: true,
   },
   "/assets": {
-    title: "Equipamentos",
-    nav: { section: "calibration", icon: "assets", badge: "overdue" },
+    title: "Instrumentos",
+    nav: {
+      section: "home",
+      order: 2,
+      icon: "assets",
+      badge: "overdue",
+      activeOn: ["/calendar", "/reliability", "/out-of-tolerance"],
+    },
     command: { icon: "assets" },
     afterSignIn: true,
   },
-  "/assets/$id": { title: "Equipamento", afterSignIn: true },
-  "/calendar": {
-    title: "Calendário",
-    nav: { section: "calibration", icon: "calendar" },
-    command: { icon: "calendar" },
-    afterSignIn: true,
-  },
+  "/assets/$id": { title: "Instrumento", afterSignIn: true },
+  // Redirects to /assets?view=calendar (a view of Instrumentos).
+  "/calendar": { title: "Calendário", afterSignIn: true },
   "/certificates": {
-    title: "Certificados",
-    nav: { section: "calibration", icon: "certificates" },
+    title: "Documentos",
+    nav: { section: "home", order: 4, icon: "certificates" },
     command: { icon: "certificates" },
     afterSignIn: true,
   },
   "/certificates/$id": { title: "Certificado", afterSignIn: true },
   "/requests": {
-    title: "Solicitações",
-    nav: { section: "calibration", icon: "requests" },
+    title: "Pedidos",
+    nav: {
+      section: "home",
+      order: 3,
+      icon: "requests",
+      badge: "awaitingQuote",
+      activeOn: ["/service-orders"],
+    },
     command: { icon: "requests" },
     afterSignIn: true,
   },
@@ -111,24 +127,17 @@ const portalRoutes = {
     afterSignIn: true,
   },
   "/requests/$id": { title: "Solicitação", afterSignIn: true },
-  "/reliability": {
-    title: "Confiabilidade",
-    nav: { section: "calibration", icon: "reliability" },
-    command: { icon: "reliability" },
-    afterSignIn: true,
-  },
-  "/service-orders": {
-    title: "Ordens de serviço",
-    nav: { section: "services", icon: "serviceOrders", badge: "awaitingQuote" },
-    command: { icon: "serviceOrders" },
-    afterSignIn: true,
-  },
+  // Redirects to /assets?view=reliability (a view of Instrumentos).
+  "/reliability": { title: "Confiabilidade", afterSignIn: true },
+  // Redirects to Pedidos filtered to orders (/requests?tipo=os), so its
+  // breadcrumb crumb is "Pedidos".
+  "/service-orders": { title: "Pedidos", afterSignIn: true },
   "/service-orders/$id": { title: "Ordem de serviço", afterSignIn: true },
+  "/service-orders/$id/quote": { title: "Orçamento", afterSignIn: true },
   // No nav badge: the sidebar's badges are the counts of `useOverview()`, and
   // the overview has no §7.10 notices count yet (adding one is an API change).
   "/out-of-tolerance": {
     title: "Fora de tolerância",
-    nav: { section: "quality", icon: "outOfTolerance" },
     command: { icon: "outOfTolerance" },
     afterSignIn: true,
   },
@@ -196,14 +205,14 @@ function isPortalRouteId(id: string): id is PortalRouteId {
   return id in portalRoutes;
 }
 
-/** The title of a URL path ("Equipamento" for `/assets/abc`), if a route serves it. */
+/** The title of a URL path ("Instrumento" for `/assets/abc`), if a route serves it. */
 export function routeTitle(pathname: string): string | undefined {
   const id = matchPortalRoute(pathname);
   return id === undefined ? undefined : portalRoutes[id].title;
 }
 
 /**
- * The breadcrumb of a URL path, "Painel" first: one crumb per prefix of the
+ * The breadcrumb of a URL path, "Início" first: one crumb per prefix of the
  * path, titled by the route that serves it. A prefix no route serves
  * (`/service-order-access`) is left out.
  */
@@ -231,7 +240,18 @@ export type PortalNavItem = {
   title: string;
   icon: PortalIconId;
   badge?: PortalNavBadge;
+  /** Path prefixes that light the entry: its own route and the pages folded into it. */
+  activeOn: ReadonlyArray<string>;
 };
+
+/** Whether a nav entry is the current one for `pathname`. */
+export function isNavItemActive(item: PortalNavItem, pathname: string) {
+  return item.activeOn.some((prefix) =>
+    prefix === "/"
+      ? pathname === "/"
+      : pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 /** The sidebar: sections in their fixed order, entries in registry order. */
 export function portalNavSections(): Array<{
@@ -245,11 +265,25 @@ export function portalNavSections(): Array<{
   return sectionIds.map((id) => ({
     id,
     label: portalNavSectionLabels[id],
-    items: routeEntries.flatMap(([to, def]) =>
-      def.nav?.section === id && isPortalRouteId(to)
-        ? [{ to, title: def.title, icon: def.nav.icon, badge: def.nav.badge }]
-        : [],
-    ),
+    items: routeEntries
+      .flatMap(([to, def]) =>
+        def.nav?.section === id && isPortalRouteId(to)
+          ? [
+              {
+                order: def.nav.order,
+                item: {
+                  to,
+                  title: def.title,
+                  icon: def.nav.icon,
+                  badge: def.nav.badge,
+                  activeOn: [to, ...(def.nav.activeOn ?? [])],
+                },
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => a.order - b.order)
+      .map(({ item }) => item),
   }));
 }
 

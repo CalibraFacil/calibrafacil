@@ -59,7 +59,7 @@ describe('REQ-E1-2: blocked events, in pt-BR', () => {
   it('says what it waits for and why, without the code', () => {
     const description = describeBlockedEvent(blocked)
 
-    expect(description.title).toBe('Ativo · Edição de instrumento')
+    expect(description.title).toBe('Instrumento · Edição de instrumento')
     expect(description.reason).toContain('Cadastro de instrumento')
     expect(description.reason).toContain('foi recusada pela nuvem')
     expect(description.reason).not.toContain('TAG_ALREADY_EXISTS')

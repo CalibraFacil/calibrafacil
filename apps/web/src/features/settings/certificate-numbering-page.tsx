@@ -23,8 +23,7 @@ import {
   SelectTrigger,
 } from '@calibra-facil/ui/select'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
-import { CalibrationCertificateIcon } from '@calibra-facil/ui/metrology-icons'
+import { PropertiesList, Property } from '@/components/record/properties-list'
 import { useHasPermission } from '@/components/permission-gate'
 import { useCertificateNumberingProfileData } from '@/features/settings/queries'
 import { settingsKeys } from '@/features/settings/keys'
@@ -32,6 +31,7 @@ import { settingsKeys } from '@/features/settings/keys'
 import { SettingsLeaveGuard } from './leave-guard'
 import {
   SettingsFormActions,
+  useSavedAt,
   SettingsFormRow,
   SettingsLoadError,
   SettingsPage,
@@ -168,6 +168,7 @@ function CertificateNumberingForm({
   }
   const preview = useMemo(() => buildLocalPreview(form), [form])
   const dirty = !formValuesEqual(form, baseline)
+  const [savedAt, markSaved] = useSavedAt()
   const templateError =
     form.numberTemplate.trim() !== '' &&
     !form.numberTemplate.includes(SEQUENCE_TOKEN)
@@ -196,6 +197,7 @@ function CertificateNumberingForm({
       void queryClient.invalidateQueries({
         queryKey: settingsKeys.certificateNumberingProfile,
       })
+      markSaved()
       toast.success('Perfil de numeração salvo')
     },
     onError: (error) => {
@@ -220,27 +222,20 @@ function CertificateNumberingForm({
         </Alert>
       )}
 
-      <StatStrip columns={3} aria-label="Exemplo de numeração">
-        <SignalTile
-          label="Exemplo de número"
-          icon={CalibrationCertificateIcon}
-          value={
-            <span className="break-all text-base sm:text-2xl">
-              {preview.number}
-            </span>
-          }
-          hint="Sequência ilustrativa"
-        />
-        <SignalTile
-          label="Nome do certificado"
-          value={<span className="font-sans text-base">{preview.name}</span>}
-        />
-        <SignalTile
+      <PropertiesList title="Exemplo de número" className="max-w-xl">
+        <Property label="Número" detail="Sequência ilustrativa">
+          <span className="break-all font-mono tabular-nums">
+            {preview.number}
+          </span>
+        </Property>
+        <Property label="Nome do certificado">{preview.name}</Property>
+        <Property
           label="Chave da sequência"
-          value={<span className="text-base">{preview.sequenceKey}</span>}
-          hint="Uma sequência independente por chave"
-        />
-      </StatStrip>
+          detail="Uma sequência independente por chave"
+        >
+          <span className="break-all font-mono">{preview.sequenceKey}</span>
+        </Property>
+      </PropertiesList>
 
       <form
         className="flex flex-col"
@@ -401,6 +396,7 @@ function CertificateNumberingForm({
             pending={saveMutation.isPending}
             submitDisabled={templateError !== null}
             submitLabel="Salvar perfil"
+            savedAt={savedAt}
             onDiscard={() => setForm(baseline)}
           />
         ) : null}

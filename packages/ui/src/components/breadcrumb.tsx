@@ -1,10 +1,6 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  ArrowRight01Icon,
-  MoreHorizontalIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import type React from "react";
 
 import { cn } from "../lib/utils";
@@ -88,13 +84,7 @@ export function BreadcrumbSeparator({
       role="presentation"
       {...props}
     >
-      {children ?? (
-        <HugeiconsIcon
-          className="rtl:rotate-180"
-          icon={ArrowRight01Icon}
-          strokeWidth={2}
-        />
-      )}
+      {children ?? <ChevronRightIcon className="rtl:rotate-180" />}
     </li>
   );
 }
@@ -111,11 +101,7 @@ export function BreadcrumbEllipsis({
       role="presentation"
       {...props}
     >
-      <HugeiconsIcon
-        className="size-4"
-        icon={MoreHorizontalIcon}
-        strokeWidth={2}
-      />
+      <EllipsisIcon className="size-4" />
       <span className="sr-only">Mais</span>
     </span>
   );

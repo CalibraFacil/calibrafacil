@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { RefreshIcon } from '@hugeicons/core-free-icons'
+import { RefreshCwIcon } from 'lucide-react'
 import type { OperationAvailability } from '@calibra-facil/client-runtime'
 import type { SyncStatusContextValue } from '@/runtime/sync-status'
 
@@ -91,8 +90,7 @@ function ManualSyncHint({ sync }: { sync: SyncStatusContextValue }) {
       disabled={syncAction.disabled}
       onClick={syncAction.run}
     >
-      <HugeiconsIcon
-        icon={RefreshIcon}
+      <RefreshCwIcon
         className={cn('size-4', syncAction.disabled && 'animate-spin')}
       />
       Sincronizar agora

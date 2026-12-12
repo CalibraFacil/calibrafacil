@@ -1,11 +1,15 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { HugeiconsIcon } from "@hugeicons/react";
+
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { useOverview } from "@/features/dashboard/queries";
-import { portalNavSections, type PortalNavBadge } from "@/lib/route-registry";
+import {
+  isNavItemActive,
+  portalNavSections,
+  type PortalNavBadge,
+} from "@/lib/route-registry";
 import { PORTAL_ICONS } from "@/components/portal-icons";
 import {
   SidebarGroup,
@@ -52,13 +56,12 @@ export function PortalNavMain() {
           ) : null}
           <SidebarMenu className="gap-0.5">
             {section.items.map((item) => {
-              const isActive =
-                location.pathname === item.to ||
-                (item.to !== "/" && location.pathname.startsWith(item.to));
+              const isActive = isNavItemActive(item, location.pathname);
               const count = item.badge ? badgeCounts[item.badge] : 0;
               const badge = item.badge && count > 0 ? BADGE[item.badge] : null;
               const countLabel = badge ? `${count} ${badge.label}` : null;
 
+              const Icon = PORTAL_ICONS[item.icon];
               return (
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
@@ -69,7 +72,7 @@ export function PortalNavMain() {
                     }
                     className={NAV_ITEM_ACTIVE_CLASS}
                   >
-                    <HugeiconsIcon icon={PORTAL_ICONS[item.icon]} />
+                    <Icon />
                     <span className="min-w-0 flex-1 truncate">
                       {item.title}
                     </span>

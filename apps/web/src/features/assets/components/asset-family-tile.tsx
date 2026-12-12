@@ -1,7 +1,5 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-
 import { cn } from '@calibra-facil/ui/utils'
-import { assetFamilyIcon } from '@/shared/asset-family-icon'
+import { ASSET_FAMILY_ICONS, assetFamily } from '@/shared/asset-family-icon'
 
 /** The instrument family's metrology icon on a small neutral tile. */
 export function AssetFamilyTile({
@@ -14,6 +12,7 @@ export function AssetFamilyTile({
   name?: string | null
   className?: string
 }) {
+  const FamilyIcon = ASSET_FAMILY_ICONS[assetFamily(slug ?? name)]
   return (
     <span
       aria-hidden
@@ -22,10 +21,7 @@ export function AssetFamilyTile({
         className,
       )}
     >
-      <HugeiconsIcon
-        icon={assetFamilyIcon(slug ?? name)}
-        className="size-4.5"
-      />
+      <FamilyIcon className="size-4.5" />
     </span>
   )
 }

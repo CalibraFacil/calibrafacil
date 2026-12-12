@@ -1,11 +1,11 @@
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
 
 import {
   formatReviewValue,
@@ -137,69 +137,59 @@ export function RepeatabilityTable({
   const hasAfter = afterColumn !== undefined
   const unit = displayUnit(beforeColumn?.unit ?? afterColumn?.unit)
 
+  const withUnit = (label: string) => (unit ? `${label} (${unit})` : label)
+
   return (
     <div className="flex flex-col gap-4">
-      {groups.map((group, groupIndex) => (
-        <div
-          key={groupIndex}
-          className="overflow-hidden rounded-lg bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
-        >
-          {group.condition && (
-            <div className="flex items-baseline gap-2 border-b bg-muted/50 px-3 py-2">
-              {group.conditionLabel && (
-                <span className="text-xs text-muted-foreground">
-                  {group.conditionLabel}
-                </span>
-              )}
-              <span className="font-mono text-sm font-medium tabular-nums">
-                {group.condition}
-              </span>
-            </div>
-          )}
-          <Table className="text-[13px]">
-            <TableHeader className="bg-muted/30">
-              <TableRow>
-                <TableHead className="h-10 px-3 text-xs">Leitura</TableHead>
-                <TableHead className="h-10 px-3 text-xs">
-                  {beforeHeader}
-                  {unit && (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      ({unit})
-                    </span>
-                  )}
-                </TableHead>
-                {hasAfter && (
-                  <TableHead className="h-10 px-3 text-xs">
-                    {afterHeader}
-                    {unit && (
-                      <span className="ml-1 text-xs text-muted-foreground">
-                        ({unit})
-                      </span>
-                    )}
-                  </TableHead>
+      {groups.map((group, groupIndex) => {
+        const title = group.condition
+          ? `${group.conditionLabel ?? 'Condição'} ${group.condition}`
+          : `Repetibilidade ${groupIndex + 1}`
+        return (
+          <div key={groupIndex} className="flex flex-col gap-2">
+            {group.condition && (
+              <p className="flex items-baseline gap-2 px-0.5">
+                {group.conditionLabel && (
+                  <span className="text-muted-foreground text-xs">
+                    {group.conditionLabel}
+                  </span>
                 )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {group.readings.map((reading, readingIndex) => (
-                <TableRow key={readingIndex} className="hover:bg-muted/30">
-                  <TableCell className="px-3 text-muted-foreground">
-                    {reading.label}
-                  </TableCell>
-                  <TableCell className="px-3 font-mono tabular-nums">
-                    {formatReviewValue(reading.before)}
-                  </TableCell>
+                <span className="font-medium font-mono text-sm tabular-nums">
+                  {group.condition}
+                </span>
+              </p>
+            )}
+            <TableFrame label={title} headerTint>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Leitura</TableHead>
+                  <TableHead numeric>{withUnit(beforeHeader)}</TableHead>
                   {hasAfter && (
-                    <TableCell className="px-3 font-mono tabular-nums">
-                      {formatReviewValue(reading.after)}
-                    </TableCell>
+                    <TableHead numeric>{withUnit(afterHeader)}</TableHead>
                   )}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      ))}
+              </TableHeader>
+              <TableBody>
+                {group.readings.map((reading, readingIndex) => (
+                  <TableRow key={readingIndex}>
+                    <TableCell className="text-muted-foreground">
+                      {reading.label}
+                    </TableCell>
+                    <TableCell numeric className="font-mono">
+                      {formatReviewValue(reading.before)}
+                    </TableCell>
+                    {hasAfter && (
+                      <TableCell numeric className="font-mono">
+                        {formatReviewValue(reading.after)}
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </TableFrame>
+          </div>
+        )
+      })}
     </div>
   )
 }

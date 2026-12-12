@@ -1,4 +1,5 @@
 import { formatAddressLine } from '@calibra-facil/shared/address'
+import { denormalizeMethodDataForDisplay } from '@calibra-facil/shared/units'
 import { type DatePickerPreset } from '@calibra-facil/ui/date-picker'
 import {
   CALIBRATION_LOCATION_TYPES,
@@ -13,10 +14,10 @@ import type {
 } from '@/features/methods/runtime/types'
 import {
   canSubmitExecution,
+  defaultCalibrationPhases,
   evaluateExecutionFormulaResults,
   DEFAULT_PHASE_MODE,
   formatLabAddress,
-  isAwaitingInputResult,
   phaseBlockKey,
   type CalibrationLocationSnapshot,
   type CalibrationLocationType,
@@ -27,6 +28,7 @@ import {
   type JobData,
 } from '@/features/jobs/execution'
 import { type ExecutionFormValues } from '@/features/jobs/execution-draft'
+import { isAcceptanceAlert, isFormulaAlert } from './bench/bench-alerts'
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 
@@ -121,6 +123,46 @@ export function buildInitialCalibrationLocation(
         : type === 'lab'
           ? labAddress
           : '',
+  }
+}
+
+/**
+ * The worksheet as the server saved it: the values the bench opens a job
+ * with (`ExecuteJobForm`), and the ones the board's submit check judges. One
+ * loader, so the two can never check different worksheets. The back-date
+ * reason is never persisted: a back-dated job asks for it again.
+ */
+export function executionInitialValues(job: JobData): ExecutionFormValues {
+  return {
+    formData:
+      denormalizeMethodDataForDisplay(
+        job.data ?? {},
+        job.methodSnapshot.dataFields,
+        job.assetSnapshot?.baseMeasurementUnit ?? null,
+      ) ?? {},
+    selectedStandardIds:
+      job.standardsSnapshot && job.standardsSnapshot.length > 0
+        ? job.standardsSnapshot
+            .map((s) => Number(s.id))
+            .filter((standardId) => Number.isFinite(standardId))
+        : [],
+    environment: {
+      temperature: job.environmentalSnapshot?.temperature ?? null,
+      humidity: job.environmentalSnapshot?.humidity ?? null,
+      pressure: job.environmentalSnapshot?.pressure ?? null,
+    },
+    calibrationLocation: buildInitialCalibrationLocation(job),
+    calibrationPhases: defaultCalibrationPhases(
+      job.methodSnapshot.dataFields,
+      job.calibrationPhaseSnapshot,
+    ),
+    // The persisted execution date (saved with the draft); otherwise empty,
+    // so the operator makes a deliberate choice.
+    performedAt: job.performedAt
+      ? formatDateForInput(new Date(job.performedAt))
+      : '',
+    backdateReason: '',
+    methodDeviations: job.methodDeviations ?? '',
   }
 }
 
@@ -254,14 +296,12 @@ export function countExecutionIssues({
   envWarningCount: number
   missingNotPerformedPhaseReasonCount: number
 }) {
-  // A formula still waiting for readings is an empty worksheet, not an issue.
-  const formulaIssueCount = Object.values(formulaResults).filter(
-    (result) => result.error && !isAwaitingInputResult(result),
-  ).length
-  const acceptanceIssueCount = validationResults.filter(
-    (result) =>
-      result.error || (result.severity === 'error' && result.passed === false),
-  ).length
+  // The shared alert rule (`bench/bench-alerts.ts`): the board's submit check
+  // lists exactly these.
+  const formulaIssueCount =
+    Object.values(formulaResults).filter(isFormulaAlert).length
+  const acceptanceIssueCount =
+    validationResults.filter(isAcceptanceAlert).length
   return (
     formulaIssueCount +
     acceptanceIssueCount +

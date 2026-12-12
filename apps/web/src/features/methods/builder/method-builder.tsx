@@ -1,16 +1,15 @@
 import { useMemo, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  AlertCircleIcon,
-  CheckmarkCircle02Icon,
-  Delete02Icon,
-  FloppyDiskIcon,
-  MoreHorizontalIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  EllipsisIcon,
   PlayIcon,
-  SentIcon,
-} from '@hugeicons/core-free-icons'
+  SaveIcon,
+  SendIcon,
+  Trash2Icon,
+} from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@calibra-facil/ui/menu'
@@ -31,6 +30,7 @@ import { FormActions } from '@calibra-facil/ui/form-actions'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader } from '@calibra-facil/ui/page-header'
+import { RevisionStamp } from '@calibra-facil/ui/revision-stamp'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { cn } from '@calibra-facil/ui/utils'
 import {
@@ -418,9 +418,39 @@ export function MethodBuilder({
   return (
     <PageContainer width="wide">
       <PageHeader
-        title={isNew ? 'Novo método' : 'Editar método'}
+        // The same header as the method's record: the way back, the method's
+        // name with its status and revision, then what identifies it.
+        back={{
+          label: 'Métodos de calibração',
+          render: <button type="button" onClick={onCancel} />,
+        }}
+        title={isNew ? 'Novo método' : draft.name.trim() || 'Método sem nome'}
         titleAdornment={
-          !isNew ? <MethodStatusBadge status={draft.status} /> : null
+          isNew ? null : (
+            <>
+              <MethodStatusBadge status={draft.status} />
+              <RevisionStamp revision={draft.version} />
+            </>
+          )
+        }
+        meta={
+          isNew
+            ? undefined
+            : [
+                ...(draft.assetTypeId
+                  ? [
+                      {
+                        label:
+                          assetTypesData?.data.find(
+                            (type) => type.id === draft.assetTypeId,
+                          )?.name ?? 'Tipo de instrumento',
+                      },
+                    ]
+                  : []),
+                ...(draft.accreditedScope
+                  ? [{ label: 'Escopo acreditado (RBC)' }]
+                  : []),
+              ]
         }
         description="Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão."
       />
@@ -458,7 +488,7 @@ export function MethodBuilder({
                     placeholder="Ex.: Calibração de balança"
                   />
                 </Field>
-                <Field label="Tipo de ativo">
+                <Field label="Tipo de instrumento">
                   <Select
                     value={
                       draft.assetTypeId ? String(draft.assetTypeId) : 'none'
@@ -662,7 +692,7 @@ export function MethodBuilder({
                     <div className="flex items-end justify-end">
                       <IconButton
                         label="Remover validação"
-                        icon={Delete02Icon}
+                        icon={Trash2Icon}
                         onClick={() =>
                           updateDraft({
                             validations: draft.validations.filter(
@@ -723,7 +753,7 @@ export function MethodBuilder({
             >
               {draft.uncertainty.length > 0 ? (
                 <Alert variant="warning">
-                  <HugeiconsIcon icon={AlertCircleIcon} />
+                  <CircleAlertIcon />
                   <AlertDescription>
                     Componentes Type B legados exigem modelo GUM explícito antes
                     da publicação regulada.
@@ -792,7 +822,7 @@ export function MethodBuilder({
                   <div className="flex items-end justify-end">
                     <IconButton
                       label="Remover componente"
-                      icon={Delete02Icon}
+                      icon={Trash2Icon}
                       onClick={() =>
                         updateDraft({
                           uncertainty: draft.uncertainty.filter(
@@ -871,7 +901,7 @@ export function MethodBuilder({
           loading={compileMutation.isPending}
           className="max-sm:hidden"
         >
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+          <CircleCheckIcon />
           Compilar
         </Button>
         <Button
@@ -881,7 +911,7 @@ export function MethodBuilder({
           loading={previewMutation.isPending}
           className="max-sm:hidden"
         >
-          <HugeiconsIcon icon={PlayIcon} />
+          <PlayIcon />
           Preview
         </Button>
         <Button
@@ -918,7 +948,7 @@ export function MethodBuilder({
               />
             }
           >
-            <HugeiconsIcon icon={MoreHorizontalIcon} />
+            <EllipsisIcon />
           </MenuTrigger>
           <MenuPopup align="end" side="top">
             {compileResult ? (
@@ -928,7 +958,7 @@ export function MethodBuilder({
                 }}
                 className="xl:hidden"
               >
-                <HugeiconsIcon icon={AlertCircleIcon} className="mr-2 size-4" />
+                <CircleAlertIcon className="mr-2 size-4" />
                 Ver diagnósticos
               </MenuItem>
             ) : null}
@@ -936,17 +966,14 @@ export function MethodBuilder({
               onClick={() => compileMutation.mutate(draft)}
               disabled={compileMutation.isPending}
             >
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                className="mr-2 size-4"
-              />
+              <CircleCheckIcon className="mr-2 size-4" />
               Compilar
             </MenuItem>
             <MenuItem
               onClick={() => previewMutation.mutate()}
               disabled={previewMutation.isPending}
             >
-              <HugeiconsIcon icon={PlayIcon} className="mr-2 size-4" />
+              <PlayIcon className="mr-2 size-4" />
               Preview
             </MenuItem>
             <MenuItem
@@ -955,14 +982,14 @@ export function MethodBuilder({
                 !draft.id || hasCompileErrors || publishMutation.isPending
               }
             >
-              <HugeiconsIcon icon={SentIcon} className="mr-2 size-4" />
+              <SendIcon className="mr-2 size-4" />
               {draft.status === 'DRAFT' ? 'Enviar para revisão' : 'Publicar'}
             </MenuItem>
             <MenuItem onClick={onCancel}>Cancelar</MenuItem>
           </MenuPopup>
         </Menu>
         <Button type="button" onClick={handleSave} loading={isSaving}>
-          <HugeiconsIcon icon={FloppyDiskIcon} />
+          <SaveIcon />
           Salvar
         </Button>
       </FormActions>
@@ -972,11 +999,11 @@ export function MethodBuilder({
 
 function IconButton({
   label,
-  icon,
+  icon: Icon,
   onClick,
 }: {
   label: string
-  icon: typeof Delete02Icon
+  icon: typeof Trash2Icon
   onClick: () => void
 }) {
   return (
@@ -987,7 +1014,7 @@ function IconButton({
       aria-label={label}
       onClick={onClick}
     >
-      <HugeiconsIcon icon={icon} className="h-4 w-4" />
+      <Icon className="h-4 w-4" />
     </Button>
   )
 }

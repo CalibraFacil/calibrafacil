@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { CircleCheckIcon } from 'lucide-react'
 import { Badge } from '@calibra-facil/ui/badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { ExecuteSection } from './execute-section'
@@ -102,10 +101,7 @@ export function ExecuteStandardsCard({
                   </Badge>
                 ) : null}
                 {selectedStandardIds.includes(std.id) && (
-                  <HugeiconsIcon
-                    icon={CheckmarkCircle02Icon}
-                    className="h-5 w-5 text-primary"
-                  />
+                  <CircleCheckIcon className="h-5 w-5 text-primary" />
                 )}
               </div>
             </div>

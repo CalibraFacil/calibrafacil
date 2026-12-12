@@ -10,8 +10,7 @@ import {
 import { Link } from '@tanstack/react-router'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { useQuery } from '@tanstack/react-query'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { RefreshIcon } from '@hugeicons/core-free-icons'
+import { RefreshCwIcon } from 'lucide-react'
 import {
   desktopUpdateRequiredMessage,
   type SyncState,
@@ -263,13 +262,13 @@ export function useDesktopCloudOnlyUnavailable() {
 const OFFLINE_AREAS = [
   { to: '/dashboard/jobs', label: 'Calibrações' },
   { to: '/dashboard/service-orders', label: 'Ordens de serviço' },
-  { to: '/dashboard/assets', label: 'Ativos' },
+  { to: '/dashboard/assets', label: 'Instrumentos' },
   { to: '/dashboard/clients', label: 'Clientes' },
 ] as const
 
 export function CloudOnlyOfflineState({
   title,
-  description = 'Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar ativos, além de consultar clientes, ativos, padrões e métodos.',
+  description = 'Esta área precisa da conexão com a nuvem. Conecte-se à internet para usá-la. Sem conexão, o desktop permite executar calibrações atribuídas, abrir ordens de serviço e cadastrar instrumentos, além de consultar clientes, instrumentos, padrões e métodos.',
 }: {
   title: string
   description?: string
@@ -317,8 +316,7 @@ export function CloudOnlyOfflineState({
             disabled={syncAction.disabled}
             onClick={syncAction.run}
           >
-            <HugeiconsIcon
-              icon={RefreshIcon}
+            <RefreshCwIcon
               className={cn('size-4', syncAction.disabled && 'animate-spin')}
             />
             Tentar sincronizar
@@ -434,8 +432,7 @@ export function DesktopSyncButton() {
             disabled={syncAction.disabled}
             onClick={syncAction.run}
           >
-            <HugeiconsIcon
-              icon={RefreshIcon}
+            <RefreshCwIcon
               className={cn('size-4', syncAction.disabled && 'animate-spin')}
             />
           </Button>

@@ -9,8 +9,7 @@ import {
   QUANTITY_KIND_OPTIONS_PT,
   type QuantityKind,
 } from '@calibra-facil/shared'
-import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { AccreditedScopeIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -273,7 +272,7 @@ export function AccreditedScopeSettingsPage() {
       primaryAction={
         lines.length > 0 ? (
           <Button onClick={openNewDialog}>
-            <HugeiconsIcon icon={Add01Icon} />
+            <PlusIcon />
             Nova linha
           </Button>
         ) : undefined
@@ -382,10 +381,7 @@ export function AccreditedScopeSettingsPage() {
                             setDeleteOpen(true)
                           }}
                         >
-                          <HugeiconsIcon
-                            icon={Delete02Icon}
-                            className="text-destructive-foreground"
-                          />
+                          <Trash2Icon className="text-destructive-foreground" />
                         </Button>
                       </>
                     }

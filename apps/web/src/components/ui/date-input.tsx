@@ -2,8 +2,7 @@
 
 import { ComponentProps, useState } from 'react'
 import { format, isValid, parse } from 'date-fns'
-import { Calendar01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CalendarIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 import { Button } from '@calibra-facil/ui/button'
@@ -108,7 +107,7 @@ function DateInput({
               />
             }
           >
-            <HugeiconsIcon icon={Calendar01Icon} className="size-4" />
+            <CalendarIcon className="size-4" />
           </PopoverTrigger>
         </InputGroupAddon>
         <InputGroupInput

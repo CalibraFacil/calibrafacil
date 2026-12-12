@@ -1,4 +1,3 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useIsMobile } from "@calibra-facil/ui/use-mobile";
@@ -59,6 +58,7 @@ export function SettingsNav() {
       <ul className="flex flex-col gap-0.5">
         {NAV_ITEMS.map((item) => {
           const isActive = location.pathname.startsWith(item.to);
+          const Icon = PORTAL_ICONS[item.icon];
           return (
             <li key={item.to}>
               <Link
@@ -73,11 +73,7 @@ export function SettingsNav() {
                     : "text-muted-foreground hover:bg-accent/60 hover:text-foreground [&>svg]:opacity-80",
                 )}
               >
-                <HugeiconsIcon
-                  icon={PORTAL_ICONS[item.icon]}
-                  aria-hidden
-                  className="size-4"
-                />
+                <Icon aria-hidden className="size-4" />
                 {item.title}
               </Link>
             </li>

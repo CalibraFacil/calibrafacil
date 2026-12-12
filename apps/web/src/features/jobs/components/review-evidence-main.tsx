@@ -1,11 +1,11 @@
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
 import {
   Accordion,
   AccordionContent,
@@ -15,6 +15,7 @@ import {
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import {
   formatReviewValue,
+  PHASE_DISPLAY_LABELS,
   REVIEW_SURFACE_CLASS,
 } from '@/features/jobs/detail-model'
 import { formatStandardDate } from '@/features/standards/dates'
@@ -33,8 +34,18 @@ import {
   TraceabilityChainIcon,
 } from '@calibra-facil/ui/metrology-icons'
 
-/** The evidence a reviewer decides on: specifications, readings, results, standards. */
-export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
+/**
+ * The evidence a reviewer decides on: specifications, readings, results,
+ * standards. `surface="plain"` sets every section under a hairline instead of
+ * in its own card (the Decisões evidence column, which must not nest cards).
+ */
+export function ReviewEvidenceMain({
+  review,
+  surface = 'card',
+}: {
+  review: JobReviewModel
+  surface?: 'card' | 'plain'
+}) {
   const {
     reviewContextItems,
     adjustmentSummaryRows,
@@ -44,11 +55,19 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
     orderedReviewFormulas,
     reviewStandards,
   } = review
+  // The summary is in grams (the before/after points of a mass method); the
+  // unit goes once in each heading, not after every number.
+  const summaryUnit = displayUnitForReview('g')
+  const withUnit = (label: string) =>
+    summaryUnit ? `${label} (${summaryUnit})` : label
+  const formatReadings = (readings: readonly unknown[]) =>
+    readings.map((reading) => formatReviewValue(reading)).join(' / ')
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {reviewContextItems.length > 0 ? (
         <JobSection
+          surface={surface}
           icon={MeasuringInstrumentIcon}
           title="Especificações do instrumento"
           description="Congeladas na abertura; o certificado as reproduz."
@@ -70,6 +89,7 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
           panel says nothing the readings below do not. */}
       {adjustmentSummaryRows.length > 0 ? (
         <JobSection
+          surface={surface}
           icon={InToleranceIcon}
           title="Antes e depois do ajuste"
           description="Erro e margem de conformidade por ponto, nas duas fases."
@@ -80,120 +100,80 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
           }
         >
           {adjustmentSummaryRows.length > 0 ? (
-            <div className="max-w-full overflow-x-auto rounded-lg bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-              <Table className="min-w-max text-[13px]">
-                <TableHeader className="bg-muted/50">
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead
-                      rowSpan={2}
-                      className="h-9 whitespace-nowrap border-r border-foreground/10 px-3 align-bottom text-[11px] font-semibold uppercase tracking-wider"
+            <TableFrame
+              label="Antes e depois do ajuste"
+              headerTint
+              pinFirstColumn
+            >
+              <TableHeader>
+                {/* Phase group labels; the point column has no group. */}
+                <TableRow className="border-0">
+                  <TableHead />
+                  <TableHead colSpan={3} className="text-center">
+                    {PHASE_DISPLAY_LABELS.before}
+                  </TableHead>
+                  <TableHead colSpan={3} className="ps-8 text-center">
+                    {PHASE_DISPLAY_LABELS.after}
+                  </TableHead>
+                </TableRow>
+                <TableRow>
+                  <TableHead numeric>{withUnit('Ponto')}</TableHead>
+                  <TableHead numeric className="ps-8">
+                    {withUnit('Leituras')}
+                  </TableHead>
+                  <TableHead numeric>{withUnit('Erro')}</TableHead>
+                  <TableHead numeric>{withUnit('Margem')}</TableHead>
+                  <TableHead numeric className="ps-8">
+                    {withUnit('Leituras')}
+                  </TableHead>
+                  <TableHead numeric>{withUnit('Erro')}</TableHead>
+                  <TableHead numeric>{withUnit('Margem')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {adjustmentSummaryRows.map((row) => (
+                  <TableRow key={row.key}>
+                    <TableCell numeric className="font-medium font-mono">
+                      {formatReviewValue(row.point)}
+                    </TableCell>
+                    <TableCell
+                      numeric
+                      className="ps-8 font-mono text-muted-foreground"
                     >
-                      Ponto
-                    </TableHead>
-                    <TableHead
-                      colSpan={3}
-                      className="h-9 whitespace-nowrap px-3 text-center text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+                      {formatReadings(row.beforeReadings)}
+                    </TableCell>
+                    <TableCell numeric className="font-mono">
+                      {formatReviewValue(row.beforeError)}
+                    </TableCell>
+                    <TableCell numeric>
+                      {renderMarginBadge(row.beforeMargin)}
+                    </TableCell>
+                    <TableCell
+                      numeric
+                      className="ps-8 font-mono text-muted-foreground"
                     >
-                      Antes do ajuste
-                    </TableHead>
-                    <TableHead
-                      colSpan={3}
-                      className="h-9 whitespace-nowrap border-l border-foreground/10 px-3 text-center text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
-                    >
-                      Após o ajuste
-                    </TableHead>
+                      {formatReadings(row.afterReadings)}
+                    </TableCell>
+                    <TableCell numeric className="font-mono">
+                      {formatReviewValue(row.afterError)}
+                    </TableCell>
+                    <TableCell numeric>
+                      {renderMarginBadge(row.afterMargin)}
+                    </TableCell>
                   </TableRow>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="h-9 whitespace-nowrap px-3 text-xs">
-                      Leituras
-                    </TableHead>
-                    <TableHead className="h-9 whitespace-nowrap px-3 text-xs">
-                      Erro
-                    </TableHead>
-                    <TableHead className="h-9 whitespace-nowrap px-3 text-xs">
-                      Margem
-                    </TableHead>
-                    <TableHead className="h-9 whitespace-nowrap border-l border-foreground/10 px-3 text-xs">
-                      Leituras
-                    </TableHead>
-                    <TableHead className="h-9 whitespace-nowrap px-3 text-xs">
-                      Erro
-                    </TableHead>
-                    <TableHead className="h-9 whitespace-nowrap px-3 text-xs">
-                      Margem
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {adjustmentSummaryRows.map((row) => (
-                    <TableRow
-                      key={row.key}
-                      className="even:bg-muted/20 hover:bg-muted/40"
-                    >
-                      <TableCell className="whitespace-nowrap border-r border-foreground/10 px-3 font-mono font-medium tabular-nums">
-                        {formatReviewValue(
-                          row.point,
-                          displayUnitForReview('g'),
-                        )}
-                      </TableCell>
-                      <TableCell className="min-w-36 px-3 font-mono text-xs tabular-nums text-muted-foreground">
-                        {row.beforeReadings
-                          .map((reading) =>
-                            formatReviewValue(
-                              reading,
-                              displayUnitForReview('g'),
-                            ),
-                          )
-                          .join(' / ')}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-3 font-mono tabular-nums">
-                        {formatReviewValue(
-                          row.beforeError,
-                          displayUnitForReview('g'),
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-3">
-                        {renderMarginBadge(
-                          row.beforeMargin,
-                          displayUnitForReview('g'),
-                        )}
-                      </TableCell>
-                      <TableCell className="min-w-36 border-l border-foreground/10 px-3 font-mono text-xs tabular-nums text-muted-foreground">
-                        {row.afterReadings
-                          .map((reading) =>
-                            formatReviewValue(
-                              reading,
-                              displayUnitForReview('g'),
-                            ),
-                          )
-                          .join(' / ')}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-3 font-mono tabular-nums">
-                        {formatReviewValue(
-                          row.afterError,
-                          displayUnitForReview('g'),
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-3">
-                        {renderMarginBadge(
-                          row.afterMargin,
-                          displayUnitForReview('g'),
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </TableFrame>
           ) : (
-            <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Não há pontos de indicação para resumir.
-            </div>
+            </p>
           )}
         </JobSection>
       ) : null}
 
       <JobSection
+        surface={surface}
         icon={CalibrationIcon}
         title="Leituras registradas"
         description="As tabelas do método, como foram capturadas na execução."
@@ -210,20 +190,24 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
                     </span>
                   )}
                 </label>
-                <div className="rounded-lg bg-muted/20 p-2">
-                  {renderReviewFieldValue(field, review)}
-                </div>
+                {renderReviewFieldValue(field, review)}
               </div>
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Nenhuma leitura foi registrada para esta calibração.
-          </div>
+          </p>
         )}
       </JobSection>
 
-      <section className={`${REVIEW_SURFACE_CLASS} px-4 py-3 sm:px-5`}>
+      <section
+        className={
+          surface === 'plain'
+            ? 'border-t pt-4'
+            : `${REVIEW_SURFACE_CLASS} px-4 py-3 sm:px-5`
+        }
+      >
         <Accordion>
           <AccordionItem value="calculated-results">
             <AccordionTrigger className="min-h-10 py-0 hover:no-underline">
@@ -238,17 +222,20 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
             </AccordionTrigger>
             <AccordionContent className="pt-4">
               {reviewHasResults ? (
-                <div className="space-y-3">
+                <ul className="divide-y">
                   {orderedReviewFormulas.map((formula) => (
-                    <div key={formula.outputKey}>
+                    <li
+                      key={formula.outputKey}
+                      className="py-3 first:pt-0 last:pb-0"
+                    >
                       {renderReviewResult(formula, review)}
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               ) : (
-                <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Nenhum resultado calculado foi armazenado.
-                </div>
+                </p>
               )}
             </AccordionContent>
           </AccordionItem>
@@ -257,6 +244,7 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
 
       {reviewStandards.length > 0 && (
         <JobSection
+          surface={surface}
           icon={TraceabilityChainIcon}
           title={
             <span className="inline-flex items-center gap-1.5">
@@ -275,12 +263,9 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
             </span>
           }
         >
-          <div className="grid gap-2">
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5">
             {reviewStandards.map((standard) => (
-              <div
-                key={standard.id}
-                className="rounded-lg border bg-background p-3"
-              >
+              <li key={standard.id} className="p-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-balance">
@@ -300,11 +285,11 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
                     </p>
                   </div>
                   <div className="shrink-0 text-left text-sm sm:text-right">
-                    <p className="font-mono tabular-nums">
+                    <p className="tabular-nums">
                       {formatStandardDate(standard.calibrationDate)}
                     </p>
                     {standard.uncertainty != null && (
-                      <p className="inline-flex flex-wrap items-center gap-1 font-mono tabular-nums text-muted-foreground sm:justify-end">
+                      <p className="inline-flex flex-wrap items-center gap-1 tabular-nums text-muted-foreground sm:justify-end">
                         U = {formatCalibrationValue(standard.uncertainty)}{' '}
                         {standard.uncertaintyUnit || ''} (k=
                         {standard.coverageFactor})
@@ -323,9 +308,9 @@ export function ReviewEvidenceMain({ review }: { review: JobReviewModel }) {
                     )}
                   </div>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </JobSection>
       )}
     </div>

@@ -17,3 +17,22 @@ export const OOT_NOTIFICATION_CUSTOMER_STATUS = defineStatusVocabulary(
     ACKNOWLEDGED: { label: "Recebimento confirmado", tone: "ok" },
   },
 );
+
+/**
+ * The anchor of one notice's card on Fora de tolerância (`#aviso-…`): the
+ * instrument page links straight to it, so the notice is read and confirmed
+ * only there, with its scope and certificate in view. Built from the notice
+ * and certificate numbers, never from `id`: that is the public acknowledgement
+ * token, and a copied address must not carry it.
+ */
+export function ootNoticeAnchor(notice: {
+  ncNumber: string;
+  certificateNumber: string | null;
+}): string {
+  const slug = [notice.ncNumber, notice.certificateNumber ?? ""]
+    .join(" ")
+    .trim()
+    .replaceAll(/[^A-Za-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
+  return `aviso-${slug}`;
+}

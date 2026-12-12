@@ -1,17 +1,18 @@
 import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  Cancel01Icon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SearchIcon,
+  XIcon,
+} from "lucide-react";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { formatNumber } from "@calibra-facil/shared/format";
 import type { ComponentProps, ReactNode } from "react";
 
+import { observeOverflowEdges } from "../lib/overflow-edges";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import type { TableDensity } from "./table";
 import {
   InputGroup,
   InputGroupAddon,
@@ -20,53 +21,50 @@ import {
 } from "./input-group";
 
 /**
- * The list page body: a coss Frame (muted surround) holding a toolbar, the
- * table card and a footer. A `DataTable` placed inside drops its own frame,
- * so the toolbar, the rows and the pagination read as one object.
+ * The list page body: a coss Frame (muted tray) holding a toolbar, the table
+ * card and a footer. It is the only frame of a list page: a `DataTable`
+ * anywhere inside it (behind any wrapper) drops its own frame, so the toolbar,
+ * the rows and the pagination read as one object. Header cells have no fill
+ * (the tray shows through) and the page scrolls (no sticky header on a
+ * paginated list).
  *
  * ```tsx
- * <ListFrame stickyHeader>
+ * <ListFrame density="rich">
  *   <ListToolbar>
  *     <ListSearch value={q} onValueChange={setQ} placeholder="Buscar por número, cliente…" />
  *     <ListFilterTabs value={status} onValueChange={setStatus} items={statusItems} />
  *     <ListToolbarEnd><Button variant="outline">Exportar</Button></ListToolbarEnd>
  *   </ListToolbar>
- *   <DataTable columns={columns} data={rows} onRowClick={open} />
- *   <ListFooter><ListPagination page={page} pageSize={20} total={total} onPageChange={setPage} itemLabel="calibrações" /></ListFooter>
+ *   <DataTable columns={columns} data={rows} onRowClick={open} itemName="calibrações" />
+ *   <ListFooter><ListPagination page={page} pageSize={25} total={total} onPageChange={setPage} itemLabel="calibrações" /></ListFooter>
  * </ListFrame>
  * ```
  */
 export function ListFrame({
-  stickyHeader = false,
+  stickyHeader: _stickyHeader,
   density = "default",
   className,
   ...props
 }: ComponentProps<"div"> & {
   /**
-   * Keeps the column headers in view: the table scrolls inside the frame
-   * (up to `--list-frame-max-height`, 70 svh by default) instead of the page.
-   * The scroller gets a top scroll-padding of one header row, so a row reached
-   * with Tab is never hidden under the sticky header.
+   * @deprecated No effect. Paginated lists no longer scroll inside the frame
+   * (the sticky scroller drew a square, unclipped body in the rounded tray);
+   * the page scrolls. A long embedded table that needs a sticky header uses
+   * `TableFrame stickyHeader`.
    */
   stickyHeader?: boolean;
-  /** `compact` tightens rows to ~36px for long operational lists. */
-  density?: "default" | "compact";
+  /**
+   * Row height of the tables inside (`compact` 32, `default` 40, `rich` 56
+   * two-line rows, `entry`), as CSS variables the cells read.
+   */
+  density?: TableDensity;
 }) {
   return (
     <div
       data-slot="list-frame"
       data-density={density}
-      data-sticky-header={stickyHeader ? "" : undefined}
       className={cn(
         "relative flex min-w-0 flex-col rounded-2xl bg-muted/72 p-1",
-        // A nested DataTable keeps its card table but not its own frame.
-        "*:data-[slot=data-table]:bg-transparent *:data-[slot=data-table]:p-0",
-        // Headers: small, muted, on the frame surface.
-        "**:data-[slot=table-head]:h-9 **:data-[slot=table-head]:text-xs",
-        density === "compact" &&
-          "**:data-[slot=table-cell]:py-1.5 **:data-[slot=table-head]:h-8",
-        stickyHeader &&
-          "**:data-[slot=table-container]:max-h-(--list-frame-max-height,70svh) **:data-[slot=table-container]:scroll-pt-10 **:data-[slot=table-container]:overflow-auto **:data-[slot=table-head]:sticky **:data-[slot=table-head]:top-0 **:data-[slot=table-head]:z-10 **:data-[slot=table-head]:bg-[color-mix(in_srgb,var(--background),var(--color-black)_3%)] dark:**:data-[slot=table-head]:bg-[color-mix(in_srgb,var(--background),var(--color-white)_3%)]",
         className,
       )}
       {...props}
@@ -124,11 +122,7 @@ export function ListSearch({
       className={cn("w-full sm:w-72", className)}
     >
       <InputGroupAddon>
-        <HugeiconsIcon
-          icon={Search01Icon}
-          aria-hidden
-          className="size-4 opacity-72"
-        />
+        <SearchIcon aria-hidden className="size-4 opacity-72" />
       </InputGroupAddon>
       <InputGroupInput
         type="search"
@@ -152,12 +146,17 @@ export function ListSearch({
             aria-label="Limpar busca"
             onClick={() => onValueChange("")}
           >
-            <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
+            <XIcon className="size-3.5" />
           </InputGroupButton>
         </InputGroupAddon>
       ) : null}
     </InputGroup>
   );
+}
+
+/** The filter strip's ref: its end fades while options continue past it. */
+function observeFilterEdges(node: HTMLDivElement | null) {
+  return node ? observeOverflowEdges(node) : undefined;
 }
 
 export type ListFilterItem<TValue extends string> = {
@@ -191,9 +190,13 @@ export function ListFilterTabs<TValue extends string>({
   return (
     <div
       data-slot="list-filter"
-      // p-0.5 keeps the focus ring inside the scroll box, which clips.
+      ref={observeFilterEdges}
+      // The scroller is the segmented track itself (rounded, muted, p-0.5 so
+      // the focus ring stays inside its clip): its rounded ends are always
+      // the visible ends. While the options overflow, the edge they continue
+      // past fades out instead of cutting a word.
       className={cn(
-        "max-w-full overflow-x-auto p-0.5 [scrollbar-width:none]",
+        "w-fit max-w-full overflow-x-auto rounded-lg bg-muted p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >
@@ -204,7 +207,7 @@ export function ListFilterTabs<TValue extends string>({
           if (match && match.value !== value) onValueChange(match.value);
         }}
         aria-label={ariaLabel}
-        className="flex w-fit items-center gap-0.5 rounded-lg bg-muted p-0.5"
+        className="flex w-fit items-center gap-0.5"
       >
         {items.map((item) => (
           <Toggle
@@ -270,7 +273,8 @@ export function formatListRange(page: number, pageSize: number, total: number) {
  * (`DataTable` renders it too, through `DataTablePagination`). Fills a
  * `ListFooter` on its own (summary left, buttons right); `page` is 1-based and
  * clamped to the last page, so a page past the end reads as the last one and
- * "previous" goes to the page before it.
+ * "previous" goes to the page before it. The summary always shows (also on a
+ * single page); the buttons only when there is more than one page.
  */
 export function ListPagination({
   page,
@@ -278,12 +282,19 @@ export function ListPagination({
   total,
   onPageChange,
   itemLabel,
+  order,
   label = "Paginação",
 }: {
   page: number;
   pageSize: number;
   total: number;
-  onPageChange: (page: number) => void;
+  /**
+   * How the server orders the rows, said after the range ("mais recentes
+   * primeiro"), so the order is stated rather than implied by one header.
+   */
+  order?: ReactNode;
+  /** Without it the pager shows the summary only. */
+  onPageChange?: (page: number) => void;
   /** Plural noun after the range: "calibrações". */
   itemLabel?: string;
   /**
@@ -299,31 +310,36 @@ export function ListPagination({
       <span data-slot="list-pagination-summary">
         {formatListRange(current, pageSize, total)}
         {itemLabel ? ` ${itemLabel}` : null}
+        {order ? (
+          <span data-slot="list-pagination-order"> · {order}</span>
+        ) : null}
       </span>
-      <nav aria-label={label} className="flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Página anterior"
-          disabled={current <= 1}
-          onClick={() => onPageChange(current - 1)}
-        >
-          <HugeiconsIcon icon={ArrowLeft01Icon} />
-        </Button>
-        <span className="px-1 text-xs">
-          <span className="sr-only">Página </span>
-          {formatNumber(current)} / {formatNumber(pageCount)}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Próxima página"
-          disabled={current >= pageCount}
-          onClick={() => onPageChange(current + 1)}
-        >
-          <HugeiconsIcon icon={ArrowRight01Icon} />
-        </Button>
-      </nav>
+      {pageCount > 1 && onPageChange ? (
+        <nav aria-label={label} className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Página anterior"
+            disabled={current <= 1}
+            onClick={() => onPageChange(current - 1)}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <span className="px-1 text-xs">
+            <span className="sr-only">Página </span>
+            {formatNumber(current)} / {formatNumber(pageCount)}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Próxima página"
+            disabled={current >= pageCount}
+            onClick={() => onPageChange(current + 1)}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </nav>
+      ) : null}
     </>
   );
 }

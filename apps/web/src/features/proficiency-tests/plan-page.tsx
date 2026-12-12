@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
-import { Delete02Icon, Notebook01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { NotebookIcon, Trash2Icon } from 'lucide-react'
 
 import { formatInstant } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -17,13 +16,14 @@ import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { EmptyValue, TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -202,7 +202,7 @@ export function ProficiencyTestPlanPage() {
         <div className="rounded-xl border bg-card">
           <EmptyState
             size="sm"
-            icon={Notebook01Icon}
+            icon={NotebookIcon}
             title="Nenhuma parte do escopo planejada"
             description="Liste as partes do escopo e a frequência de participação: os vencimentos são calculados a partir da última participação satisfatória."
             actions={
@@ -215,11 +215,11 @@ export function ProficiencyTestPlanPage() {
       ) : (
         <>
           <div className="hidden md:block">
-            <Table variant="card" scrollLabel="Itens do plano">
+            <TableFrame label="Itens do plano" density="rich">
               <TableHeader>
                 <TableRow>
                   <TableHead>Parte do escopo</TableHead>
-                  <TableHead className="text-end">Frequência</TableHead>
+                  <TableHead numeric>Frequência (meses)</TableHead>
                   <TableHead>Última satisfatória</TableHead>
                   <TableHead>Próximo vencimento</TableHead>
                   <TableHead>Situação</TableHead>
@@ -234,35 +234,38 @@ export function ProficiencyTestPlanPage() {
                   return (
                     <TableRow key={item.id}>
                       <TableCell>
-                        <div className="flex min-w-0 max-w-md flex-col gap-0.5">
-                          <span className="font-medium">{item.scopePart}</span>
-                          {item.riskJustification ? (
-                            <span className="truncate text-muted-foreground text-xs">
-                              {item.riskJustification}
+                        <TwoLineCell
+                          truncate="lg"
+                          primary={
+                            <span className="font-medium">
+                              {item.scopePart}
                             </span>
-                          ) : null}
-                        </div>
+                          }
+                          secondary={item.riskJustification || null}
+                        />
                       </TableCell>
-                      <TableCell className="text-end tabular-nums">
-                        {item.frequencyMonths} meses
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {item.lastSatisfactoryAt
-                          ? formatInstant(item.lastSatisfactoryAt, 'date')
-                          : '—'}
+                      <TableCell numeric>{item.frequencyMonths}</TableCell>
+                      <TableCell>
+                        {item.lastSatisfactoryAt ? (
+                          formatInstant(item.lastSatisfactoryAt, 'date')
+                        ) : (
+                          <EmptyValue />
+                        )}
                       </TableCell>
                       <TableCell
                         className={
                           state === 'overdue'
-                            ? 'font-medium text-destructive-foreground tabular-nums'
+                            ? 'font-medium text-destructive-foreground'
                             : state === 'due_soon'
-                              ? 'font-medium text-warning-foreground tabular-nums'
-                              : 'tabular-nums'
+                              ? 'font-medium text-warning-foreground'
+                              : undefined
                         }
                       >
-                        {item.nextDueAt
-                          ? formatInstant(item.nextDueAt, 'date')
-                          : '—'}
+                        {item.nextDueAt ? (
+                          formatInstant(item.nextDueAt, 'date')
+                        ) : (
+                          <EmptyValue />
+                        )}
                       </TableCell>
                       <TableCell>
                         <DueBadge state={state} />
@@ -275,14 +278,14 @@ export function ProficiencyTestPlanPage() {
                           onClick={() => setRemoving(item)}
                           aria-label={`Remover ${item.scopePart} do plano`}
                         >
-                          <HugeiconsIcon icon={Delete02Icon} />
+                          <Trash2Icon />
                         </Button>
                       </TableCell>
                     </TableRow>
                   )
                 })}
               </TableBody>
-            </Table>
+            </TableFrame>
           </div>
 
           <ul
@@ -322,7 +325,7 @@ export function ProficiencyTestPlanPage() {
                     onClick={() => setRemoving(item)}
                     aria-label={`Remover ${item.scopePart} do plano`}
                   >
-                    <HugeiconsIcon icon={Delete02Icon} />
+                    <Trash2Icon />
                   </Button>
                 </li>
               )

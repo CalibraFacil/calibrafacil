@@ -1,5 +1,9 @@
 import { formatInstant } from '@calibra-facil/shared/format'
 
+import {
+  CORRECTIVE_ACTION_STATUS,
+  NON_CONFORMANCE_STATUS,
+} from '@calibra-facil/schemas/machines'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 /**
@@ -11,7 +15,7 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export const NC_TYPE_LABELS: Record<string, string> = {
   work: 'Trabalho',
-  equipment: 'Equipamento',
+  equipment: 'Instrumento',
   documentation: 'Documentação',
   out_of_tolerance: 'Fora de tolerância',
 }
@@ -37,7 +41,7 @@ export const CAPA_SEVERITY_TONES: Record<string, SignalTone> = {
 
 export const CAPA_CATEGORY_LABELS: Record<string, string> = {
   method: 'Método',
-  equipment: 'Equipamento',
+  equipment: 'Instrumento',
   personnel: 'Pessoal',
   procedure: 'Procedimento',
   environment: 'Ambiente',
@@ -103,4 +107,41 @@ export function minTextDescription(
   const missing = min - text.trim().length
   if (missing <= 0) return base
   return `${base} Escreva ao menos ${min} caracteres${missing < min ? ` (${missing === 1 ? 'falta 1' : `faltam ${missing}`})` : ''}.`
+}
+
+/**
+ * An NC still without a disposition for longer than this (days since it was
+ * detected) reads as ageing (§8.7 follow-up). It is the API's own definition of
+ * `ageBrackets.moreThan30Days`, so the header count and the flagged rows agree.
+ */
+export const NC_AGEING_DAYS = 30
+
+/**
+ * The tone of an NC's status. Red is kept for the late: an NC waiting for its
+ * disposition is a warning, critical only once it is ageing (past
+ * `NC_AGEING_DAYS`, when the age is known); one under analysis is information.
+ */
+export function ncStatusTone(nc: {
+  status: string
+  ageDays?: number
+}): SignalTone {
+  const status = NON_CONFORMANCE_STATUS.parse(nc.status)
+  if (status === 'open') {
+    return nc.ageDays !== undefined && nc.ageDays > NC_AGEING_DAYS
+      ? 'critical'
+      : 'warning'
+  }
+  if (status === 'under_review') return 'info'
+  return status ? NON_CONFORMANCE_STATUS.tone(status) : 'neutral'
+}
+
+/**
+ * The tone of a CAPA's status. An open CAPA waits for its investigation: a
+ * warning, not an alarm. Red is for the late (`overdue`).
+ */
+export function capaStatusTone(status: string, overdue = false): SignalTone {
+  if (overdue) return 'critical'
+  const known = CORRECTIVE_ACTION_STATUS.parse(status)
+  if (!known) return 'neutral'
+  return known === 'OPEN' ? 'warning' : CORRECTIVE_ACTION_STATUS.tone(known)
 }

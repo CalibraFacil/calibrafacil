@@ -1,62 +1,82 @@
+import { useState } from 'react'
+import { JOB_STATUS } from '@calibra-facil/schemas'
 import { isWeighingScaleAssetType } from '@calibra-facil/shared/mass-units'
+import { formatInstant } from '@calibra-facil/shared/format'
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
-import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Alert02Icon,
-  Calendar03Icon,
-  Edit02Icon,
-  UserIcon,
-} from '@hugeicons/core-free-icons'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { TriangleAlertIcon } from 'lucide-react'
 
 import {
   useAssetAuditLogData,
+  useAssetCustomerOotEventsData,
   useAssetDetailData,
+  useAssetJobsData,
+  useAssetServiceOrdersData,
 } from '@/features/assets/queries'
 import {
-  buildAssetCalibrationStatus,
-  formatDate,
-} from '@/features/assets/detail-model'
-import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
+  ASSET_TIMELINE_FILTERS,
+  assetOpenCalibration,
+  assetPrimaryCommand,
+  assetSecondaryCommands,
+  buildAssetTimeline,
+  filterAssetTimeline,
+  type AssetTimelineFilter,
+} from '@/features/assets/record-model'
 import {
-  AuditTimeline,
-  buildAuditTimelineEvents,
-} from '@/components/audit-timeline'
+  AssetNextActionCard,
+  AssetProperties,
+  AssetRecordHeader,
+} from '@/features/assets/components/asset-record-header'
 import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from '@calibra-facil/ui/alert'
-import { Button } from '@calibra-facil/ui/button'
+  AssetOotEvents,
+  type OotEventsState,
+} from '@/features/assets/components/asset-oot-events'
+import { AssetCalibrationHistory } from '@/features/assets/components/asset-calibration-history'
+import { RecordServiceOrdersTable } from '@/features/assets/components/record-service-orders-table'
+import type { AssetDetail } from '@/features/assets/types'
+import { usePeekCan } from '@/components/list/peek-access'
+import { registerNcAction } from '@/features/quality/register-nc-action'
 import {
-  DetailsItem,
-  DetailsList,
-  DetailsSection,
-} from '@calibra-facil/ui/details-list'
-import { InfoHint } from '@calibra-facil/ui/instrument-panel'
-import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
+  cutTimelineAt,
+  timelineCoverageCutoff,
+} from '@/components/record/partial-pages'
+import { InlineLoadError } from '@/components/record/inline-load-error'
+import { RecordLayout } from '@/components/record/record-layout'
+import { RecordSection } from '@/components/record/record-section'
+import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader } from '@calibra-facil/ui/page-header'
+import { Timeline } from '@calibra-facil/ui/record-timeline'
+import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { SpecificationsDisplay } from '@/components/specifications-display'
 import {
   ECCENTRICITY_INDICATOR_SPEC_KEY,
   EccentricityIndicator,
   isEccentricityIndicatorPosition,
 } from '@/components/eccentricity-indicator'
-import { assetFamilyIcon } from '@/shared/asset-family-icon'
 
-function pluralDays(count: number): string {
-  return count === 1 ? 'dia' : 'dias'
-}
-
+/**
+ * The instrument record (direction B, identity object): the header, then the
+ * evidence (its calibrations, its out-of-tolerance events, its service
+ * orders, its specifications, the activity last) beside the rail (when it
+ * falls due and how to start its next calibration, then its properties).
+ * One scroll: no tabs, each fact once.
+ */
 export function AssetDetailPage({ id }: { id: string }) {
+  const navigate = useNavigate()
+  const can = usePeekCan()
   const { data: asset, isLoading, error } = useAssetDetailData(id)
-  // Audit log for ISO 17025 compliance (Clause 8.4)
   const { data: auditLogData } = useAssetAuditLogData(id)
+  const [historyPage, setHistoryPage] = useState(1)
+  const [filter, setFilter] = useState<AssetTimelineFilter>('all')
+
+  const assetId = asset?.id
+  const jobsQuery = useAssetJobsData({ assetId, page: historyPage })
+  // The first page feeds the activity, whatever page the history shows.
+  const firstJobsQuery = useAssetJobsData({ assetId, page: 1 })
+  const ordersQuery = useAssetServiceOrdersData(assetId)
+  const ootQuery = useAssetCustomerOotEventsData(asset?.customerId)
 
   if (isLoading) {
     return <AssetDetailSkeleton />
@@ -66,258 +86,307 @@ export function AssetDetailPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          back={{ label: 'Ativos', render: <Link to="/dashboard/assets" /> }}
-          title="Ativo"
+          back={{
+            label: 'Instrumentos',
+            render: <Link to="/dashboard/assets" />,
+          }}
+          title="Instrumento"
         />
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar o ativo.</AlertTitle>
+          <TriangleAlertIcon />
+          <AlertTitle>Não foi possível carregar o instrumento.</AlertTitle>
           <AlertDescription>
-            {error?.message ?? 'Ativo não encontrado.'}
+            {error?.message ?? 'Instrumento não encontrado.'}
           </AlertDescription>
         </Alert>
       </PageContainer>
     )
   }
 
-  const specifications = asset.specifications ?? null
-  const definition = asset.assetTypeDefinition ?? null
-  const visibleDefinition =
-    definition?.filter(
-      (field) => field.key !== ECCENTRICITY_INDICATOR_SPEC_KEY,
-    ) ?? null
-  const hasSpecs = Boolean(visibleDefinition && visibleDefinition.length > 0)
-  const selectedIndicatorPosition = isEccentricityIndicatorPosition(
-    specifications?.[ECCENTRICITY_INDICATOR_SPEC_KEY],
-  )
-    ? specifications?.[ECCENTRICITY_INDICATOR_SPEC_KEY]
-    : null
-  const showEccentricityIndicator = isWeighingScaleAssetType({
-    name: asset.assetTypeName,
-    slug: asset.assetTypeSlug,
+  const primary = assetPrimaryCommand(can, asset)
+  const secondary = assetSecondaryCommands(can, asset, primary)
+  const customerRouteId = clientRouteId({
+    name: asset.customerName,
+    taxId: asset.customerTaxId,
   })
 
-  const calibration = buildAssetCalibrationStatus(asset)
-  const assetStatus = ASSET_STATUS.parse(asset.status) ?? 'ACTIVE'
-  const days = calibration.daysUntilNext
-  const familyIcon = assetFamilyIcon(asset.assetTypeSlug ?? asset.assetTypeName)
-
-  const nextHint =
-    days === null
-      ? calibration.level === 'retired'
-        ? 'descartado'
-        : 'aguardando definição do cliente'
-      : days < 0
-        ? `há ${Math.abs(days)} ${pluralDays(Math.abs(days))}`
-        : days === 0
-          ? 'hoje'
-          : `em ${days} ${pluralDays(days)}`
-
-  const auditEvents = auditLogData?.data?.length
-    ? buildAuditTimelineEvents(auditLogData.data)
-    : []
-
-  const customerLink = (
-    <Link
-      to="/dashboard/clients/$id"
-      params={{
-        id: clientRouteId({
-          name: asset.customerName,
-          taxId: asset.customerTaxId,
-        }),
-      }}
-      className="underline-offset-4 hover:text-foreground hover:underline"
-    >
-      {asset.customerName}
-    </Link>
+  const firstPage = firstJobsQuery.data
+  const recentJobs = firstPage?.data ?? []
+  const orders = ordersQuery.data?.data ?? []
+  const ordersTotal = ordersQuery.data?.pagination.total
+  const assetOot = (ootQuery.data?.data ?? []).filter(
+    (event) => event.assetId === asset.id,
   )
-  const editLink = <Link to="/dashboard/assets/$id/edit" params={{ id }} />
+  const timeline = buildAssetTimeline({
+    auditLog: auditLogData?.data ?? [],
+    jobs: recentJobs,
+    serviceOrders: orders,
+    ootEvents: assetOot,
+    assetId: asset.id,
+  })
+  // Calibrations and service orders arrive as their latest page; past the
+  // oldest date both still cover, the activity would show a false gap.
+  const timelineCutoff = timelineCoverageCutoff([
+    {
+      dates: recentJobs.map((job) => job.createdAt),
+      complete: recentJobs.length >= (firstPage?.pagination.total ?? 0),
+    },
+    {
+      dates: orders.map((order) => order.openedAt),
+      complete: orders.length >= (ordersTotal ?? 0),
+    },
+  ])
+  const cut = cutTimelineAt(timeline, (entry) => entry.event.at, timelineCutoff)
+  const events = filterAssetTimeline(cut.kept, filter)
+  const oot: OotEventsState =
+    ootQuery.isError && !ootQuery.data
+      ? { state: 'error', retry: () => void ootQuery.refetch() }
+      : ootQuery.data
+        ? { state: 'ready', events: assetOot }
+        : { state: 'loading' }
+  const jobsTotal = jobsQuery.data?.pagination.total
+  const openJob = assetOpenCalibration(recentJobs)
+  const noOrders = Boolean(ordersQuery.data) && ordersTotal === 0
+  const noOot = oot.state === 'ready' && oot.events.length === 0
+  const quietLine = emptyAssetSectionsLine({ noOot, noOrders })
 
   return (
-    <PageContainer>
-      <PageHeader
-        back={{ label: 'Ativos', render: <Link to="/dashboard/assets" /> }}
-        media={
-          <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-primary">
-            <HugeiconsIcon icon={familyIcon} className="size-6" />
-          </span>
-        }
-        title={asset.name}
-        titleAdornment={
-          <>
-            <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium font-mono text-muted-foreground text-xs tabular-nums">
-              {asset.tag}
-            </span>
-            <StatusBadge tone={ASSET_STATUS.tone(assetStatus)}>
-              {ASSET_STATUS.label(assetStatus)}
-            </StatusBadge>
-          </>
-        }
-        meta={[
-          { icon: UserIcon, label: customerLink },
-          { label: asset.assetTypeName },
-        ]}
-        primaryAction={
-          <Button render={editLink}>
-            <HugeiconsIcon icon={Edit02Icon} />
-            Editar ativo
-          </Button>
-        }
-      />
-
-      <StatStrip columns={2} aria-label="Situação da calibração">
-        <SignalTile
-          icon={Calendar03Icon}
-          label="Próxima calibração"
-          value={formatDate(asset.nextCalibrationDate)}
-          hint={nextHint}
-          tone={calibration.tone}
+    <RecordLayout
+      header={
+        <AssetRecordHeader
+          asset={asset}
+          routeId={id}
+          primary={primary}
+          secondary={secondary}
+          extraActions={[
+            registerNcAction(
+              { kind: 'asset', id: asset.id, code: asset.tag },
+              { navigate, can },
+            ),
+          ]}
         />
-        <SignalTile
-          icon={CalibrationIcon}
-          label="Última calibração"
-          value={formatDate(asset.lastCalibrationDate)}
-          hint="registrada"
-        />
-      </StatStrip>
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {calibration.level === 'overdue' ||
-          calibration.level === 'due_soon' ? (
-            <Alert
-              variant={calibration.level === 'overdue' ? 'error' : 'warning'}
-            >
-              <HugeiconsIcon icon={Alert02Icon} />
-              <AlertTitle>{calibration.label}</AlertTitle>
-              <AlertDescription>{calibration.description}</AlertDescription>
-              {asset.status !== 'SCRAPPED' && asset.customerId ? (
-                <AlertAction>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    render={
-                      <Link
-                        to="/dashboard/jobs/new"
-                        search={{
-                          customerId: asset.customerId,
-                          assetId: asset.id,
-                        }}
-                      />
-                    }
-                  >
-                    <HugeiconsIcon icon={CalibrationIcon} />
-                    Nova calibração
-                  </Button>
-                </AlertAction>
-              ) : null}
-            </Alert>
-          ) : null}
-
-          {hasSpecs || showEccentricityIndicator ? (
-            <DetailsSection title="Especificações técnicas">
-              <div className="rounded-xl border bg-card p-4 shadow-xs/5">
-                {hasSpecs ? (
-                  <SpecificationsDisplay
-                    definition={visibleDefinition ?? []}
-                    specifications={specifications}
-                    activeMassUnit={asset.baseMeasurementUnit ?? null}
-                  />
-                ) : null}
-                {showEccentricityIndicator ? (
-                  <EccentricityIndicator
-                    value={selectedIndicatorPosition}
-                    readOnly
-                    className={hasSpecs ? 'mt-5' : 'border-t-0 pt-0'}
-                  />
-                ) : null}
-              </div>
-            </DetailsSection>
-          ) : null}
-
-          {asset.comments ? (
-            <DetailsSection title="Observações">
-              <p className="whitespace-pre-wrap text-pretty rounded-xl border bg-card p-4 text-muted-foreground text-sm leading-6 shadow-xs/5">
-                {asset.comments}
-              </p>
-            </DetailsSection>
-          ) : null}
-
-          {auditEvents.length > 0 ? (
-            <DetailsSection title="Histórico de alterações">
-              <div className="rounded-xl border bg-card p-4 shadow-xs/5">
-                <AuditTimeline events={auditEvents} showCard={false} />
-              </div>
-            </DetailsSection>
-          ) : null}
-        </div>
-
-        <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection
-            title="Detalhes"
-            action={
-              <Button variant="ghost" size="xs" render={editLink}>
-                Editar
-              </Button>
+      }
+      rail={
+        <>
+          <AssetNextActionCard
+            asset={asset}
+            primary={primary}
+            secondary={secondary}
+            openCalibration={
+              openJob
+                ? {
+                    jobId: openJob.jobId,
+                    statusLabel: JOB_STATUS.label(openJob.status),
+                  }
+                : null
             }
-          >
-            <DetailsList>
-              <DetailsItem label="Cliente" icon={UserIcon}>
-                {customerLink}
-              </DetailsItem>
-              <DetailsItem label="Tipo" icon={familyIcon}>
-                {asset.assetTypeName}
-              </DetailsItem>
-              <DetailsItem label="Nº de série" mono>
-                {asset.serialNumber}
-              </DetailsItem>
-              <DetailsItem label="Fabricante">{asset.manufacturer}</DetailsItem>
-              <DetailsItem label="Modelo">{asset.model}</DetailsItem>
-              {asset.baseMeasurementUnit ? (
-                <DetailsItem label="Unidade base" mono>
-                  {asset.baseMeasurementUnit}
-                </DetailsItem>
-              ) : null}
-              <DetailsItem label="Última calibração" mono>
-                {formatDate(asset.lastCalibrationDate)}
-              </DetailsItem>
-              <DetailsItem
-                label={
-                  <span className="inline-flex items-center gap-1">
-                    Próxima
-                    <InfoHint label="Sobre a próxima calibração">
-                      A periodicidade de calibração é definida pelo cliente no
-                      portal. O laboratório não atribui periodicidade; a data é
-                      exibida aqui somente para consulta.
-                    </InfoHint>
-                  </span>
-                }
-                mono
-              >
-                {formatDate(asset.nextCalibrationDate)}
-              </DetailsItem>
-            </DetailsList>
-          </DetailsSection>
-        </aside>
-      </div>
-    </PageContainer>
+          />
+          <AssetProperties asset={asset} />
+        </>
+      }
+      phoneBar
+    >
+      <RecordSection title="Calibrações">
+        {jobsQuery.data && jobsTotal === 0 ? (
+          // The rail's card starts the first one: no second command here.
+          <p className="text-muted-foreground text-sm">
+            Nenhuma calibração registrada para este instrumento.
+          </p>
+        ) : (
+          <AssetCalibrationHistory
+            jobs={jobsQuery.data?.data ?? []}
+            total={jobsTotal ?? 0}
+            page={historyPage}
+            onPageChange={setHistoryPage}
+            isLoading={jobsQuery.isLoading}
+            error={jobsQuery.error}
+          />
+        )}
+      </RecordSection>
+
+      <AssetOotEvents oot={oot} customerRouteId={customerRouteId} />
+
+      {noOrders ? null : (
+        <RecordSection
+          title="Ordens de serviço"
+          description={
+            ordersTotal !== undefined && orders.length < ordersTotal
+              ? `As ${orders.length} mais recentes de ${ordersTotal}.`
+              : undefined
+          }
+        >
+          <RecordServiceOrdersTable
+            orders={orders}
+            isLoading={ordersQuery.isLoading}
+            error={ordersQuery.error}
+            label="Ordens de serviço do instrumento"
+          />
+        </RecordSection>
+      )}
+
+      {quietLine ? (
+        // An empty section is not a section: one quiet line says what is not there.
+        <p
+          className="-mt-3 text-muted-foreground text-sm"
+          data-slot="record-empty-note"
+        >
+          {quietLine}
+        </p>
+      ) : null}
+
+      <AssetSpecifications asset={asset} />
+
+      {asset.comments ? (
+        <RecordSection title="Observações">
+          <p className="max-w-3xl whitespace-pre-wrap text-pretty text-sm leading-6">
+            {asset.comments}
+          </p>
+        </RecordSection>
+      ) : null}
+
+      <RecordSection title="Atividade">
+        {/* Under the title, not beside it: four options do not fit a phone's header row. */}
+        <div className="min-w-0 max-w-full overflow-x-auto">
+          <SegmentedControl
+            name="asset-timeline-filter"
+            size="sm"
+            value={filter}
+            onValueChange={setFilter}
+            options={ASSET_TIMELINE_FILTERS}
+            aria-labelledby="asset-timeline-filter-label"
+          />
+          <span id="asset-timeline-filter-label" className="sr-only">
+            Filtrar eventos
+          </span>
+        </div>
+        <Timeline
+          label="Atividade do instrumento"
+          events={events}
+          density="rows"
+          empty={
+            <p className="py-3 text-muted-foreground text-sm">
+              Nenhum evento
+              {filter === 'all' ? '' : ' deste tipo'}
+              {timelineCutoff === null
+                ? ' registrado.'
+                : ' no período mostrado.'}
+            </p>
+          }
+        />
+        <ActivityFootnotes
+          cutoff={timelineCutoff}
+          ootFailed={oot.state === 'error'}
+          onRetryOot={() => void ootQuery.refetch()}
+        />
+      </RecordSection>
+    </RecordLayout>
+  )
+}
+
+/**
+ * The one line for the sections that have nothing in them (no out-of-tolerance
+ * event, no open service order), or null when both have content.
+ */
+function emptyAssetSectionsLine({
+  noOot,
+  noOrders,
+}: {
+  noOot: boolean
+  noOrders: boolean
+}): string | null {
+  if (noOot && noOrders) {
+    return 'Sem eventos fora de tolerância · sem ordens de serviço abertas.'
+  }
+  if (noOot) return 'Sem eventos fora de tolerância.'
+  if (noOrders) return 'Sem ordens de serviço abertas.'
+  return null
+}
+
+/**
+ * What the activity does not show: events older than the oldest date every
+ * paged source still covers (they are in the lists above), and
+ * out-of-tolerance events that failed to load.
+ */
+function ActivityFootnotes({
+  cutoff,
+  ootFailed,
+  onRetryOot,
+}: {
+  cutoff: number | null
+  ootFailed: boolean
+  onRetryOot: () => void
+}) {
+  if (cutoff === null && !ootFailed) return null
+  return (
+    <div className="flex flex-col gap-1 text-muted-foreground text-xs">
+      {cutoff === null ? null : (
+        <p>
+          Mostrando desde{' '}
+          <span className="tabular-nums">
+            {formatInstant(new Date(cutoff).toISOString(), 'date')}
+          </span>
+          . Eventos anteriores estão nas listas de calibrações e de ordens de
+          serviço acima.
+        </p>
+      )}
+      {ootFailed ? (
+        <p>
+          Eventos de fora de tolerância não incluídos:{' '}
+          <InlineLoadError onRetry={onRetryOot} />
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** The instrument's technical specifications (and the eccentricity indicator of a scale). */
+function AssetSpecifications({ asset }: { asset: AssetDetail }) {
+  const specifications = asset.specifications ?? null
+  const visibleDefinition =
+    asset.assetTypeDefinition?.filter(
+      (field) => field.key !== ECCENTRICITY_INDICATOR_SPEC_KEY,
+    ) ?? []
+  const hasSpecs = visibleDefinition.length > 0
+  const indicator = specifications?.[ECCENTRICITY_INDICATOR_SPEC_KEY]
+  // A scale's indicator position, only when one was recorded: an empty
+  // drawing says nothing.
+  const position = isEccentricityIndicatorPosition(indicator) ? indicator : null
+  const showEccentricityIndicator =
+    position !== null &&
+    isWeighingScaleAssetType({
+      name: asset.assetTypeName,
+      slug: asset.assetTypeSlug,
+    })
+  if (!hasSpecs && !showEccentricityIndicator) return null
+
+  return (
+    <RecordSection title="Especificações técnicas">
+      {hasSpecs ? (
+        <SpecificationsDisplay
+          definition={visibleDefinition}
+          specifications={specifications}
+          activeMassUnit={asset.baseMeasurementUnit ?? null}
+        />
+      ) : null}
+      {showEccentricityIndicator ? (
+        <EccentricityIndicator
+          value={position}
+          readOnly
+          className={hasSpecs ? 'mt-2' : 'border-t-0 pt-0'}
+        />
+      ) : null}
+    </RecordSection>
   )
 }
 
 function AssetDetailSkeleton() {
   return (
-    <PageContainer aria-busy="true">
-      <div className="flex items-start gap-3">
-        <Skeleton className="size-10 rounded-xl" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-7 w-64" />
-          <Skeleton className="h-4 w-80 max-w-full" />
-        </div>
-      </div>
-      <Skeleton className="h-24 rounded-xl" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Skeleton className="h-64 rounded-xl" />
-        <Skeleton className="h-72 rounded-xl" />
+    <PageContainer width="wide" aria-busy="true">
+      <Skeleton className="h-5 w-28" />
+      <Skeleton className="h-14 w-2/3" />
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="h-56 rounded-2xl" />
       </div>
     </PageContainer>
   )

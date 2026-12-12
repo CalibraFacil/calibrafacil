@@ -29,6 +29,13 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 
+// The PDF preview is lazy and fetches a signed link; a stub names it here.
+vi.mock("./certificate-pdf-preview", () => ({
+  CertificatePdfPreview: ({ jobId }: { jobId: string }) => (
+    <div data-testid="pdf-preview">{jobId}</div>
+  ),
+}));
+
 // The signature strip fetches the public verdict; keep it inert here.
 vi.mock("@/features/verification/queries", () => ({
   useSignatureVerdict: () => ({
@@ -193,7 +200,10 @@ describe("CertificateDetailView — conformity statement", () => {
 
     expect(screen.queryByText(/Aprovado/)).toBeNull();
     expect(screen.getByText("Sem declaração de conformidade")).toBeDefined();
-    expect(screen.getByText("Sem declaração")).toBeDefined();
+    // The result section states it once; no pill reads like a verdict.
+    expect(screen.getAllByText("Sem declaração de conformidade")).toHaveLength(
+      1,
+    );
   });
 
   it("REQ-B3-V3: an issued certificate, even with an amendment in progress, shows no withdrawal", () => {
@@ -366,5 +376,34 @@ describe("CertificateDetailView: method name (REQ-TC-3)", () => {
     );
 
     expect(screen.getByText("Erro de indicação")).toBeDefined();
+  });
+});
+
+describe("CertificateDetailView — the document in the rail", () => {
+  it("loads the PDF preview on demand and offers the verification link", async () => {
+    render(<CertificateDetailView certificate={certificate()} />);
+
+    expect(await screen.findByTestId("pdf-preview")).toBeDefined();
+    expect(
+      screen.getByRole("button", {
+        name: /Copiar link de verificação do certificado/,
+      }),
+    ).toBeDefined();
+  });
+
+  it("shows no preview while the PDF is not released", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate({
+          certificateUrl: null,
+          releaseStatus: "PAYMENT_PENDING",
+        })}
+      />,
+    );
+
+    expect(screen.queryByTestId("pdf-preview")).toBeNull();
+    expect(
+      screen.getByText(/O PDF é liberado depois da confirmação do pagamento/),
+    ).toBeDefined();
   });
 });

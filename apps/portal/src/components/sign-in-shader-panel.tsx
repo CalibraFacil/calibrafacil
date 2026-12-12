@@ -34,7 +34,7 @@ export function SignInShaderPanel() {
           Tudo da sua calibração em um só lugar.
         </h2>
         <p className="max-w-md text-sm text-white/80 text-pretty">
-          Consulte certificados, acompanhe o status dos seus equipamentos e
+          Consulte certificados, acompanhe o status dos seus instrumentos e
           baixe documentos a qualquer momento.
         </p>
       </div>

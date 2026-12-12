@@ -14,13 +14,12 @@ test.use({
 })
 
 /**
- * Regression test: a touch-drag that starts on a sidebar nav link must scroll
- * the sheet, not dismiss it. The link's prewarm-on-touch intent settles
- * through a same-location `onResolved` router event; SidebarMobileAutoClose
- * must not treat that as a navigation and close the sheet under the user's
- * finger mid-scroll.
+ * Regression test: a touch-drag that starts on a navigation link in the phone
+ * drawer (module rail + views panel) must scroll the drawer, not dismiss it or
+ * navigate. The drawer closes only on a real tap of a link, never on router
+ * events a touch can trigger (a prefetch settling on the same location).
  */
-test('touch-drag starting on a sidebar link scrolls without closing the sheet', async ({
+test('touch-drag starting on a drawer link scrolls without closing the drawer', async ({
   page,
 }) => {
   const lab = labOrganization()
@@ -31,14 +30,17 @@ test('touch-drag starting on a sidebar link scrolls without closing the sheet', 
   })
 
   await page.goto('/dashboard')
-  await page.locator('[data-sidebar="trigger"]').click()
+  await page.getByRole('button', { name: 'Abrir navegação' }).click()
 
-  const sheet = page.locator('[data-mobile="true"]')
+  const sheet = page.locator('[data-slot="sheet-popup"]')
   await expect(sheet).toBeVisible()
 
-  const link = sheet.locator('a[href]').nth(3)
+  const link = sheet
+    .getByRole('navigation', { name: /Visões/ })
+    .locator('a[href]')
+    .first()
   const box = await link.boundingBox()
-  if (!box) throw new Error('sidebar link has no bounding box')
+  if (!box) throw new Error('drawer link has no bounding box')
   const x = box.x + box.width / 2
   const startY = box.y + box.height / 2
 

@@ -2,9 +2,7 @@ import { useRef, useState, type RefObject } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
+import { ChevronRightIcon, SearchIcon, type LucideIcon } from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { usePortalKeys } from "@/lib/portal-keys";
@@ -122,15 +120,12 @@ export function CommandMenu({
           className="flex flex-col"
         >
           <div className="border-border/70 flex items-center gap-2.5 border-b px-4">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              className="text-muted-foreground size-4 shrink-0"
-            />
+            <SearchIcon className="text-muted-foreground size-4 shrink-0" />
             <Command.Input
               autoFocus
               value={query}
               onValueChange={setQuery}
-              placeholder="Buscar equipamentos, certificados, solicitações…"
+              placeholder="Buscar instrumentos, certificados, solicitações…"
               className="placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none"
             />
             <kbd className="text-muted-foreground bg-muted hidden rounded px-1.5 py-0.5 text-[10px] font-medium sm:inline-block">
@@ -171,7 +166,7 @@ export function CommandMenu({
             ) : null}
 
             {isSearching && assets.length > 0 ? (
-              <Group heading="Equipamentos">
+              <Group heading="Instrumentos">
                 {assets.map((asset) => {
                   const status = getCalibrationStatus(
                     asset.nextCalibrationDate,
@@ -248,7 +243,7 @@ function Group({
 }
 
 function Item({
-  icon,
+  icon: Icon,
   label,
   hint,
   monoLabel = false,
@@ -256,7 +251,7 @@ function Item({
   trailing,
   onSelect,
 }: {
-  icon: IconSvgElement;
+  icon: LucideIcon;
   label: string;
   hint?: string;
   /** Render the label as a console identifier (font-mono tabular-nums). */
@@ -276,7 +271,7 @@ function Item({
       )}
     >
       <span className="bg-muted text-muted-foreground group-data-[selected=true]:bg-background flex size-8 shrink-0 items-center justify-center rounded-lg">
-        <HugeiconsIcon icon={icon} className="size-4" />
+        <Icon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
         <p
@@ -299,10 +294,7 @@ function Item({
         ) : null}
       </div>
       {trailing ?? (
-        <HugeiconsIcon
-          icon={ArrowRight01Icon}
-          className="text-muted-foreground/0 size-4 shrink-0 transition-colors group-data-[selected=true]:text-muted-foreground"
-        />
+        <ChevronRightIcon className="text-muted-foreground/0 size-4 shrink-0 transition-colors group-data-[selected=true]:text-muted-foreground" />
       )}
     </Command.Item>
   );

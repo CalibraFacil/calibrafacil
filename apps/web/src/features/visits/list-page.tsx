@@ -7,19 +7,14 @@ import {
   useQueryState,
 } from 'nuqs'
 import type { ColumnDef } from '@tanstack/react-table'
-import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  RefreshIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { RefreshCwIcon } from 'lucide-react'
 
 import { VISIT_STATUS } from '@calibra-facil/schemas/machines'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -31,8 +26,10 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { OnSiteVisitIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader } from '@calibra-facil/ui/page-header'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { EmptyValue, TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { Toggle } from '@calibra-facil/ui/toggle'
 import { formatAddress } from '@calibra-facil/shared/address'
 import { formatNumber } from '@calibra-facil/shared/format'
@@ -56,6 +53,7 @@ import {
   useVisitsListData,
 } from '@/features/visits/queries'
 import type { VisitsListData } from '@calibra-facil/contracts'
+import { STATUS_HELP } from '@/lib/status-help'
 
 type VisitRow = VisitsListData['data'][number]
 
@@ -66,7 +64,7 @@ function VisitSignals({ visit }: { visit: VisitRow }) {
   if (visit.rescheduleRequested) {
     return (
       <StatusBadge tone="warning">
-        <HugeiconsIcon icon={RefreshIcon} className="size-3" />
+        <RefreshCwIcon className="size-3" />
         Reagendamento pedido
       </StatusBadge>
     )
@@ -85,7 +83,10 @@ const columns: ColumnDef<VisitRow>[] = [
       <Link
         to="/dashboard/visits/$id"
         params={{ id: String(row.original.id) }}
-        className="font-medium tabular-nums whitespace-nowrap hover:underline"
+        // The row is the tab stop (Enter opens it); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
+        className="font-medium tabular-nums hover:underline"
       >
         {formatVisitDay(row.original.scheduledAt)}
       </Link>
@@ -94,49 +95,40 @@ const columns: ColumnDef<VisitRow>[] = [
   {
     accessorKey: 'customerName',
     header: 'Cliente',
-    cell: ({ row }) => {
-      const address = formatAddress(row.original.address)
-      return (
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate font-medium">
-            {row.original.customerName}
-          </span>
-          {address ? (
-            <span className="max-w-72 truncate text-muted-foreground text-xs">
-              {address}
-            </span>
-          ) : null}
-        </div>
-      )
-    },
+    cell: ({ row }) => (
+      <TwoLineCell
+        truncate="lg"
+        primary={
+          <span className="font-medium">{row.original.customerName}</span>
+        }
+        secondary={formatAddress(row.original.address) || null}
+      />
+    ),
   },
   {
     accessorKey: 'technicianName',
     header: 'Técnico',
-    cell: ({ row }) =>
-      row.original.technicianName ?? (
-        <span className="text-muted-foreground">Sem técnico</span>
-      ),
+    meta: { truncate: 'sm' },
+    cell: ({ row }) => row.original.technicianName ?? <EmptyValue />,
   },
   {
     accessorKey: 'assetCount',
-    header: () => <span className="block text-end">Instrumentos</span>,
-    cell: ({ row }) => (
-      <span className="block text-end tabular-nums">
-        {row.original.assetCount}
-      </span>
-    ),
+    header: 'Instrumentos',
+    meta: { numeric: true },
   },
   {
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => (
-      <div className="flex flex-wrap items-center gap-1.5">
-        <StatusBadge tone={VISIT_STATUS.tone(row.original.status)}>
+      <span className="flex items-center gap-1.5">
+        <StatusBadge
+          tone={VISIT_STATUS.tone(row.original.status)}
+          description={STATUS_HELP.visit[row.original.status]}
+        >
           {VISIT_STATUS.label(row.original.status)}
         </StatusBadge>
         <VisitSignals visit={row.original} />
-      </div>
+      </span>
     ),
   },
 ]
@@ -265,30 +257,13 @@ export function VisitsPage() {
     />
   )
 
-  if (error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>Não foi possível carregar as visitas</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
   const empty = !isLoading && visits.length === 0
 
   return (
     <PageContainer>
       {header}
       {urlSync}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListSearch
             value={search}
@@ -321,7 +296,7 @@ export function VisitsPage() {
                   void setPage(1)
                 }}
               >
-                <HugeiconsIcon icon={RefreshIcon} />
+                <RefreshCwIcon />
                 Reagendamento pedido
                 {rescheduleCount ? (
                   <span className="font-normal text-muted-foreground text-xs tabular-nums">
@@ -345,8 +320,14 @@ export function VisitsPage() {
           </ListToolbarEnd>
         </ListToolbar>
 
-        {empty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar as visitas"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : empty ? (
+          <TableState>
             <EmptyState
               size="sm"
               icon={OnSiteVisitIcon}
@@ -398,7 +379,7 @@ export function VisitsPage() {
                 )
               }
             />
-          </div>
+          </TableState>
         ) : (
           <>
             <div className="hidden md:block">
@@ -406,6 +387,7 @@ export function VisitsPage() {
                 columns={columns}
                 data={visits}
                 isLoading={isLoading}
+                density="rich"
                 onRowClick={openVisit}
                 itemName="visitas"
               />
@@ -434,7 +416,10 @@ export function VisitsPage() {
                       subtitle={visit.customerName}
                       badge={
                         <span className="flex flex-col items-end gap-1">
-                          <StatusBadge tone={VISIT_STATUS.tone(visit.status)}>
+                          <StatusBadge
+                            tone={VISIT_STATUS.tone(visit.status)}
+                            description={STATUS_HELP.visit[visit.status]}
+                          >
                             {VISIT_STATUS.label(visit.status)}
                           </StatusBadge>
                           <VisitSignals visit={visit} />
@@ -451,50 +436,20 @@ export function VisitsPage() {
             </div>
             {data ? (
               <ListFooter>
-                {query ? (
-                  <>
-                    <span>
-                      {formatNumber(visits.length)} de{' '}
-                      {formatNumber(pageRows.length)} nesta página
-                    </span>
-                    <nav
-                      aria-label="Paginação de visitas"
-                      className="flex items-center gap-1"
-                    >
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Página anterior"
-                        disabled={page <= 1}
-                        onClick={() => void setPage(page - 1)}
-                      >
-                        <HugeiconsIcon icon={ArrowLeft01Icon} />
-                      </Button>
-                      <span className="px-1 text-xs">
-                        <span className="sr-only">Página </span>
-                        {formatNumber(page)} / {formatNumber(pageCount)}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Próxima página"
-                        disabled={!hasNextPage}
-                        onClick={() => void setPage(page + 1)}
-                      >
-                        <HugeiconsIcon icon={ArrowRight01Icon} />
-                      </Button>
-                    </nav>
-                  </>
-                ) : (
-                  <ListPagination
-                    page={page}
-                    pageSize={VISITS_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={(next) => void setPage(next)}
-                    itemLabel="visitas"
-                    label="Paginação de visitas"
-                  />
-                )}
+                <ListPagination
+                  page={page}
+                  pageSize={VISITS_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={(next) => void setPage(next)}
+                  // The search narrows only the page on screen (the API
+                  // has no search): say how many of its rows match.
+                  itemLabel={
+                    query
+                      ? `visitas · ${formatNumber(visits.length)} de ${formatNumber(pageRows.length)} nesta página`
+                      : 'visitas'
+                  }
+                  label="Paginação de visitas"
+                />
               </ListFooter>
             ) : null}
           </>

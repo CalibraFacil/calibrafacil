@@ -11,8 +11,9 @@ for the dashboard rules — this doc covers what is **specific to the portal**.
 
 ## Goals
 
-- Reuse the main app's **instrument-panel** design system — never reintroduce
-  generic shadcn cards or invent a parallel aesthetic.
+- Compose **stock coss/ui** from `@calibra-facil/ui` (Card, Badge/StatusBadge,
+  ListFrame/DataTable/TableFrame, StageTracker, Readout), the same look as the
+  lab app; never invent a parallel aesthetic (see "Design system" below).
 - Keep the portal a thin, cookie-authenticated client over a narrow `/api/portal/*`
   surface, with no dependency on API server implementation files.
 - Move page implementations into feature modules as they grow, mirroring `apps/web`.
@@ -64,7 +65,7 @@ replaces the hand lists that used to restate the routes:
 
 | Reader           | Field / helper                                                             |
 | :--------------- | :------------------------------------------------------------------------- |
-| sidebar          | `nav` (`portalNavSections`, badges from `useOverview`)                     |
+| sidebar          | `nav` (`portalNavSections`, badges from `useOverview`, `activeOn`)         |
 | command palette  | `command` (`portalCommandRoutes`: "Ir para" pages and actions)             |
 | breadcrumb       | `title` (`routeCrumbs`)                                                    |
 | settings sidebar | `settingsNav` (`settingsNavRoutes`)                                        |
@@ -78,26 +79,34 @@ the sidebar, the palette, the header or `auth-redirect.ts`. The module is in the
 initial bundle graph (the sign-in redirect reads it), so it imports no component:
 icons are ids, mapped to glyphs by `components/portal-icons.ts`.
 
+The nav is flat (spec §2.7): **Início · Instrumentos · Pedidos · Documentos**,
+Configurações at the sidebar's foot. Each entry has an `order`, and `activeOn`
+lists the pages folded into it, which light it (`isNavItemActive`): calendar,
+reliability and out-of-tolerance under Instrumentos, service orders and the
+quote page under Pedidos. Those pages keep their routes.
+
 ## Page Anatomy and Shared Pieces
 
 The portal is built from the same coss/ui page patterns as the lab app (from
 `@calibra-facil/ui`, frozen in `packages/ui`), plus a few portal-local pieces
 for what the portal cannot import from `apps/web/src/shared`:
 
-| Piece                                                                  | Where                                             | Use                                                                                                                                                                                                                                                                                                        |
-| :--------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageHeader` (+ `PageMetaItem`)                                        | `@calibra-facil/ui/page-header`                   | Every page's header: title, meta facts, back link, secondary `actions` (an overflow menu on phones) and one `primaryAction`. The portal's own `components/page-header.tsx` is gone.                                                                                                                        |
-| `PortalPage`                                                           | `components/portal-page.tsx`                      | The page column: `PageContainer` wearing `.portal-shell` (or `size="narrow"` → `.portal-shell-sm`). Every authenticated page root.                                                                                                                                                                         |
-| `StatStrip` / `SignalTile`                                             | `@calibra-facil/ui/stat-strip`                    | A KPI strip, only when the numbers inform a decision. Tiles that summarise a list link to it (`render={<Link …/>}`). Buckets in one strip must partition the total (the dashboard's fleet strip: overdue + due soon + in date + no date = total; "no laboratório" is a subset note).                       |
-| `ListFrame`, `ListToolbar`, `ListFilterTabs`, `ListPagination`         | `@calibra-facil/ui/list-frame`                    | List pages: toolbar, filter tabs with counts, table, footer.                                                                                                                                                                                                                                               |
-| `ListSearchBox`                                                        | `components/list-search-box.tsx`                  | A list's search: `useDebouncedSearch` inside its own component, so a keystroke re-renders the box only and the page renders on commit (URL `q`). Remount with a new `key` for "Limpar filtros".                                                                                                            |
-| `StackedRows` / `StackedRow`                                           | `components/stacked-rows.tsx`                     | The phone layout of a list. A list renders it **instead of** the `DataTable` below `md` (`useIsMobile`), never both.                                                                                                                                                                                       |
-| `QueryErrorAlert`                                                      | `components/query-error-alert.tsx`                | The error state of a page or list, with a retry. A detail page shows it for a failed load and keeps "não encontrado" for a real 404/400 (`isPortalNotFound`, `lib/api-fetch.ts`); detail queries use `retry: retryUnlessClientError` so a 404 does not wait out three retries.                             |
-| `DetailsSection` / `DetailsList` / `DetailsItem`                       | `@calibra-facil/ui/details-list`                  | The Detalhes rail of a two-column detail page.                                                                                                                                                                                                                                                             |
-| `EmptyState`                                                           | `@calibra-facil/ui/empty`                         | Empty lists and not-found pages (`titleAs="h2"` when it is the page's first heading after the header).                                                                                                                                                                                                     |
-| `RecordIconTile`, `CertificateLifecyclePill`, `StatusPill`, `Timeline` | `components/`                                     | Header media tile, the certificate lifecycle chip (Vigente / Substituído / Retirado), status chips by tone, the order timeline.                                                                                                                                                                            |
-| `PublicShell` / `PublicStatusCard`                                     | `features/branding/public-shell.tsx`              | Every page outside the app shell (magic link, invitation, access code, public quote, `/v/$token`): the lab lockup and one card or a document column.                                                                                                                                                       |
-| `QuoteRejectDialog`                                                    | `features/service-orders/quote-reject-dialog.tsx` | The quote refusal confirmation, shared by the signed-in order page and the public quote link: cannot be dismissed mid-request, keeps the typed reason on failure, keeps focus (read-only field, `focusableWhenDisabled` buttons), and words the loss by the order's stage (`midJob` from `isMidJobQuote`). |
+| Piece                                                                  | Where                                             | Use                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| :--------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader` (+ `PageMetaItem`)                                        | `@calibra-facil/ui/page-header`                   | Every page's header: title, meta facts, back link, secondary `actions` (an overflow menu on phones) and one `primaryAction`. The portal's own `components/page-header.tsx` is gone.                                                                                                                                                                                                                                                                                                                                          |
+| `PortalPage`                                                           | `components/portal-page.tsx`                      | The page column: `PageContainer` wearing `.portal-shell` (or `size="narrow"` → `.portal-shell-sm`). Every authenticated page root.                                                                                                                                                                                                                                                                                                                                                                                           |
+| Counts (no tiles)                                                      | `Card` + plain numbers                            | Numbers that inform a decision are plain counts in one `Card` (label with a small tone dot, number in foreground), never tinted tiles (`StatStrip`/`SignalTile` are legacy; do not add new ones). A count that summarises a list links to it with the same filter, so the number is the list's total (Início's fleet strip: Em dia / Vencem em 30 dias / Vencidos open Instrumentos on `dueStatus`; "sem data" and "no laboratório" are a note under it).                                                                    |
+| `OrderStatusCard`                                                      | `features/requests/order-status-card.tsx`         | The C1 status card of a request or service order: the state in the customer's words as the title, one sentence, who acts ("Com você" / "Com o laboratório"), the next action in place of an estimate (the API gives none), then the `StageTracker` (horizontal; `list` on phones). The detail page's one focus: the facts below it are not repeated in it.                                                                                                                                                                   |
+| `order-stages.ts`                                                      | `features/requests/order-stages.ts`               | The Pedidos stage model (Recebido → Em avaliação → Orçamento → Em calibração/Em serviço → Certificado emitido/Pronto → Entregue) mapped from each machine onto the stages it has: a request has no quote and no delivery (4 stages; a converted request reads its calibrations' states on the detail only, and elsewhere, where the list carries no job progress, it reads as handed over: "Convertida em calibração", finished, no owner), a service order drops Orçamento when it never had a quote. Pure and unit-tested. |
+| `ListFrame`, `ListToolbar`, `ListFilterTabs`, `ListPagination`         | `@calibra-facil/ui/list-frame`                    | List pages: toolbar, filter tabs with counts, table, footer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `ListSearchBox`                                                        | `components/list-search-box.tsx`                  | A list's search: `useDebouncedSearch` inside its own component, so a keystroke re-renders the box only and the page renders on commit (URL `q`). Remount with a new `key` for "Limpar filtros".                                                                                                                                                                                                                                                                                                                              |
+| `StackedRows` / `StackedRow`                                           | `components/stacked-rows.tsx`                     | The phone layout of a list. A list renders it **instead of** the `DataTable` below `md` (`useIsMobile`), never both.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `QueryErrorAlert`                                                      | `components/query-error-alert.tsx`                | The error state of a page or list, with a retry. A detail page shows it for a failed load and keeps "não encontrado" for a real 404/400 (`isPortalNotFound`, `lib/api-fetch.ts`); detail queries use `retry: retryUnlessClientError` so a 404 does not wait out three retries.                                                                                                                                                                                                                                               |
+| `DetailsSection` / `DetailsList` / `DetailsItem`                       | `@calibra-facil/ui/details-list`                  | The Detalhes rail of a two-column detail page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `EmptyState`                                                           | `@calibra-facil/ui/empty`                         | Empty lists and not-found pages (`titleAs="h2"` when it is the page's first heading after the header).                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `RecordIconTile`, `CertificateLifecyclePill`, `StatusPill`, `Timeline` | `components/`                                     | Header media tile, the certificate lifecycle chip (Vigente / Substituído / Retirado), status chips by tone, the order timeline.                                                                                                                                                                                                                                                                                                                                                                                              |
+| `PublicShell` / `PublicStatusCard`                                     | `features/branding/public-shell.tsx`              | Every page outside the app shell (magic link, invitation, access code, public quote, `/v/$token`): the lab lockup and one card or a document column.                                                                                                                                                                                                                                                                                                                                                                         |
+| `QuoteRejectDialog`                                                    | `features/service-orders/quote-reject-dialog.tsx` | The quote refusal confirmation, shared by the signed-in order page and the public quote link: cannot be dismissed mid-request, keeps the typed reason on failure, keeps focus (read-only field, `focusableWhenDisabled` buttons), and words the loss by the order's stage (`midJob` from `isMidJobQuote`). Both pass `reasonRequired` (no refusal without a reason), and both gate approval on the same `QuoteAcknowledgement` checkbox (`quote-acknowledgement.tsx`).                                                       |
 
 Lists follow the wave rules of the lab app: search through `ListSearchBox`
 (URL state set on commit; list and counts read the committed value),
@@ -112,24 +121,35 @@ provider module: the facade queues calls until the provider registers, and
 (~50 KiB) stays out of the initial graph. Toast by outcome: an error is
 `toast.error`, never a green success.
 
-## Design System: instrument-panel
+## Design System: stock coss
 
-The portal's design system is the **instrument-panel** "metrology console" look,
-shared with `apps/web` through `@calibra-facil/ui/instrument-panel` (see
-`docs/architecture/shared-ui-package.md`). The coss/ui (Base UI) primitives
-(`button`, `card`, `dialog`, ...) come from the same package; the portal has no
-`components/ui` of its own. It is **not** plain
-`Card`/`Badge`. New surfaces compose these primitives:
+The portal composes the **stock coss/ui** components of `@calibra-facil/ui`,
+exactly as the lab app does (spec §5): `Card` (`CardHeader`/`CardPanel`),
+`Badge` and `StatusBadge` (the tone vocabulary below), `ListFrame` +
+`DataTable` for lists and `TableFrame` for tables in a section, `StageTracker`
+for workflow progress, `Readout` for a measured value, `Alert`, `Checkbox`,
+`Dialog`. Sections of a detail page are flat (a heading and content, 32 px
+apart); cards hold lists, tables and the one status or decision block.
 
-- `Panel`, `PanelHeader` — the framed console surface and its header.
-- `SignalTile` — a labelled metric tile keyed by tone.
-- `BlueprintGrid`, `BlueprintField` — the blueprint-style key/value layout.
-- `StaggerGroup`, `StaggerItem` — staggered enter animations (via `motion`).
-- `InfoHint`, `ACTION_BUTTON_CLASS`, `PANEL_CLASS` — shared affordances.
+Rejected looks, do not reintroduce: tinted stat tiles, boxed key/value cells
+with internal borders, uppercase letter-spaced mono micro-labels, beige tints.
 
-Typography uses **Geist Mono** (`--font-mono`) for tabular numerics and **Figtree**
-(`--font-sans`) for body. Numbers that update should use tabular figures so the
-layout does not shift.
+The older **instrument-panel** kit (`@calibra-facil/ui/instrument-panel`:
+`Panel`, `PanelHeader`, `SignalTile`, `BlueprintGrid`, `StaggerGroup`) is
+legacy. Keep `Panel` only where it is a plain, untinted container on a page
+not yet converted; new surfaces use `Card`. Início, Pedidos, the request and
+service-order pages and the quote approval page no longer use it.
+
+Typography uses **Geist Sans** (`--font-sans`) for text and **Geist Mono**
+(`--font-mono`) for codes, serials, IDs and numeric readings, never for labels or
+names. Numbers that update should use tabular figures so the layout does not shift.
+
+Tables follow the shared table system (`docs/architecture/shared-ui-package.md`,
+"Tables"): one `ListFrame` tray with the opaque card rows and no fill on header
+cells, a `density` per table (`rich` for two-line identity rows, `default` for one
+line), column `meta` for numeric alignment and truncation, `EmptyValue` ("—") for
+missing values, `TableState` for empty / no results / error, and `TableFrame` for
+tables inside a page section.
 
 When in doubt, look at how the same shape is rendered in `apps/web` and match it.
 
@@ -240,9 +260,29 @@ imports `client-runtime` or `@calibra-facil/api`. Only business data under
   needs and the entry lacks is added to the entry. The initial graph is held by
   `apps/portal/scripts/check-bundle-size.mjs`, which CI runs after the build
   (`Bundle budgets` step); the script's header says what the budget contains.
-- The dashboard is powered by `GET /api/portal/overview` (an aggregation endpoint
-  in `apps/api/src/domains/portal/routes/portal.ts`) via `features/dashboard/queries.ts:useOverview`;
-  the sidebar badges reuse the same hook so counts cannot drift.
+- Início is powered by `GET /api/portal/overview` (an aggregation endpoint
+  in `apps/api/src/domains/portal/routes/portal-dashboard.ts`) via `features/dashboard/queries.ts:useOverview`;
+  the sidebar badges and the Pedidos tab counts reuse the same hook so counts cannot drift.
+  Its "Precisa de você" checklist (`features/dashboard/attention.ts`) adds the open
+  out-of-tolerance events and the unacknowledged §7.10 notices, and every count it
+  states is the total of the list the row opens (see the module's header). The
+  overdue row reads the overdue fleet list (`useOverdueAssets`, split by `inLab` in
+  `features/requests/overdue.ts`): instruments already at the laboratory are left out
+  of "Solicitar os N vencidos" and its preselection and listed under "Com o
+  laboratório" instead. The §7.10 acknowledgement happens only on Fora de
+  tolerância; the instrument page links to the notice's card (`#aviso-…`).
+- **Pedidos** (`/requests`) merges calibration requests and service orders into one
+  list (`features/requests/pedidos.ts`, `usePedidos`). A type filter (`?tipo=solicitacao|os`)
+  pages one endpoint on the server; "Todos" fetches the first `page × size` rows of
+  each (both sort newest first) and merges them, up to the API's 100-row page. The
+  `/service-orders` list route redirects to `/requests?tipo=os` (with its `status`
+  and `q`); the order detail and the quote page keep their routes. The API has no
+  request ↔ order link, so the list never draws one.
+- **Quote approval** (`/service-orders/$id/quote`) is the existing approve / reject
+  commands on a page of their own: itemized quote, total, validity, who issued it,
+  the consequence before the button, an acknowledgement checkbox (sent as
+  `acceptedTerms`), a required refusal reason, no optimistic success (the decided
+  state shown is the refetched order's).
 - The server redacts what customers must not see — e.g. the portal service-order
   endpoints return client-visible projections, and the assets list accepts a
   portal-local `dueStatus` filter without touching the shared list schema.
@@ -337,8 +377,11 @@ its own chunk and `index.html` only loads the shell. Keep it that way:
 - `pnpm --filter @calibra-facil/portal build:ci` builds and runs
   `scripts/check-bundle-size.mjs`, which measures the **initial graph** (entry +
   every `modulepreload` in `index.html`, raw and gzip), fails if
-  `vendor-charts`/`vendor-motion`/the shader panel appear in it, and enforces
-  budgets just above the current size. Raise a budget only with a reason.
+  `vendor-charts`/`vendor-motion`/the shader panel/`pdf-runtime` appear in it, and enforces
+  budgets just above the current size. The certificate preview's pdf.js code is lazy
+  with ceilings of its own: the `pdf-runtime` chunk and the pdf.js worker
+  (`pdf.worker.min-*.mjs`, which must never be referenced by `index.html`).
+  Raise a budget only with a reason.
 
 ## Scope
 

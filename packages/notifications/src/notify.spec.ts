@@ -335,7 +335,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Certificado de calibração disponível",
         message:
-          "O certificado da OS OS-100 está pronto para download no portal.",
+          "O certificado da calibração OS-100 está pronto para download no portal.",
         relatedEntity: { entityType: "job", entityId: 7, jobId: "OS-100" },
         actionUrl: "/portal/certificates",
       },
@@ -352,7 +352,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Ação requerida: avaliar impacto",
         message:
-          'O equipamento TAG1 foi reprovado na condição "como recebido" na calibração OS-100. Avalie o impacto sobre medições anteriores no portal.',
+          'O instrumento TAG1 foi reprovado na condição "como recebido" na calibração OS-100. Avalie o impacto sobre medições anteriores no portal.',
         relatedEntity: { entityType: "asset", entityId: 9 },
         actionUrl: "/portal/assets/9",
       },
@@ -421,7 +421,7 @@ const CASES: readonly {
         type: "ASSET_DUE_FOR_RECALIBRATION",
         organizationId: "org-lab",
         priority: "MEDIUM",
-        title: "Ativo vencendo calibração",
+        title: "Instrumento vencendo calibração",
         message:
           "O instrumento TAG1 está com calibração vencendo em 20 dias (30/06/2026).",
         relatedEntity: { entityType: "asset", entityId: 9 },

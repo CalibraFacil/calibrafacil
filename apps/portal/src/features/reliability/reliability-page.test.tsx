@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-router", () => ({
   }) => <a className={className}>{children}</a>,
 }));
 
-import { ReliabilityPage } from "./reliability-page";
+import { ReliabilityView } from "./reliability-page";
 
 function jsonResponse(body: unknown, init?: ResponseInit): Response {
   return new Response(JSON.stringify(body), {
@@ -102,12 +102,12 @@ function renderPage() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <ReliabilityPage />
+      <ReliabilityView />
     </QueryClientProvider>,
   );
 }
 
-describe("ReliabilityPage", () => {
+describe("ReliabilityView", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
   });

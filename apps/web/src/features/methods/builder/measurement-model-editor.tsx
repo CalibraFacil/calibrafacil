@@ -1,5 +1,4 @@
-import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
@@ -227,7 +226,7 @@ export function MeasurementModelEditor({
             size="sm"
             onClick={addQuantity}
           >
-            <HugeiconsIcon icon={Add01Icon} size={14} />
+            <PlusIcon size={14} />
             Adicionar
           </Button>
         </div>
@@ -265,7 +264,7 @@ export function MeasurementModelEditor({
               })
             }
           >
-            <HugeiconsIcon icon={Add01Icon} size={14} />
+            <PlusIcon size={14} />
             Adicionar
           </Button>
         </div>
@@ -338,7 +337,7 @@ export function MeasurementModelEditor({
               })
             }
           >
-            <HugeiconsIcon icon={Add01Icon} size={14} />
+            <PlusIcon size={14} />
             Adicionar
           </Button>
         </div>
@@ -581,7 +580,7 @@ function MeasurementQuantityEditor({
               })
             }
           >
-            <HugeiconsIcon icon={Add01Icon} size={14} />
+            <PlusIcon size={14} />
             Observação
           </Button>
         </div>
@@ -930,7 +929,7 @@ function RemoveButton({
       aria-label={label}
       onClick={onClick}
     >
-      <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
+      <Trash2Icon className="h-4 w-4" />
     </Button>
   )
 }

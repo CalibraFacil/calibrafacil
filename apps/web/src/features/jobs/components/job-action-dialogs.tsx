@@ -23,11 +23,13 @@ import { OperationUnavailableNotice } from '@/components/availability/action-ava
 import { isJobApprovalBlockedByEnvironment } from '@/features/jobs/approval-model'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { useJobTechniciansData } from '@/features/jobs/queries'
+import { APPROVE_COMMAND } from '../approve-command'
 import type { JobDetailData } from '../job-detail-types'
 
 type MutationHandle = { isPending: boolean; mutate: () => void }
 type StateSetter<T> = Dispatch<SetStateAction<T>>
-type FinalFocus = () => HTMLElement | true
+/** Where focus goes on close; `false` leaves it where the page put it. */
+type FinalFocus = () => HTMLElement | boolean
 
 /**
  * The frame of the job's command dialogs, with the guarantees of the shared
@@ -119,7 +121,7 @@ export function ApproveJobDialog({
       onOpenChange={setApproveDialogOpen}
       pending={approveMutation.isPending}
       finalFocus={finalFocus}
-      title={`Aprovar ${job.jobId} e emitir o certificado?`}
+      title={`${APPROVE_COMMAND} ${job.jobId}?`}
       description="As leituras, os resultados, os padrões e as condições ambientais ficam congelados e o certificado é gerado. Depois disso, qualquer correção só por retificação, que emite um novo certificado."
       action={
         <Button
@@ -132,7 +134,7 @@ export function ApproveJobDialog({
               scopeOverrideJustification.trim().length === 0)
           }
         >
-          {scopeViolationBlocked ? 'Aprovar sem selo' : 'Aprovar e emitir'}
+          {scopeViolationBlocked ? 'Aprovar sem selo' : APPROVE_COMMAND}
         </Button>
       }
     >
@@ -222,6 +224,8 @@ export function RejectJobDialog({
   setRejectReason,
   rejectMutation,
   finalFocus,
+  children,
+  submitDisabled = false,
 }: {
   rejectDialogOpen: boolean
   setRejectDialogOpen: StateSetter<boolean>
@@ -229,6 +233,10 @@ export function RejectJobDialog({
   setRejectReason: StateSetter<string>
   rejectMutation: MutationHandle
   finalFocus: FinalFocus
+  /** Fields above the written reason (the decision queue's reason codes). */
+  children?: ReactNode
+  /** Holds the button while a caller's own required field is empty. */
+  submitDisabled?: boolean
 }) {
   return (
     <JobCommandDialog
@@ -243,14 +251,15 @@ export function RejectJobDialog({
           variant="destructive"
           loading={rejectMutation.isPending}
           onClick={() => rejectMutation.mutate()}
-          disabled={!rejectReason.trim()}
+          disabled={!rejectReason.trim() || submitDisabled}
         >
-          Rejeitar e devolver
+          Devolver para correção
         </Button>
       }
     >
+      {children}
       <Field>
-        <FieldLabel>Motivo da rejeição</FieldLabel>
+        <FieldLabel>Motivo da devolução</FieldLabel>
         <Textarea
           value={rejectReason}
           onChange={(e) => setRejectReason(e.target.value)}

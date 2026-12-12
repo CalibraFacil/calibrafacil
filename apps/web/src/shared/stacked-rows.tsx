@@ -1,6 +1,5 @@
 import { isValidElement, type ReactNode } from 'react'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import { ChevronRightIcon, type LucideIcon } from 'lucide-react'
 
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { cn } from '@calibra-facil/ui/utils'
@@ -69,7 +68,7 @@ function hasContent(fact: ReactNode): boolean {
 
 export function StackedRow({
   link,
-  icon,
+  icon: Icon,
   title,
   subtitle,
   badge,
@@ -80,7 +79,7 @@ export function StackedRow({
    * It receives the row's className and content.
    */
   link: (props: RowLinkProps) => ReactNode
-  icon?: IconSvgElement
+  icon?: LucideIcon
   title: ReactNode
   subtitle?: ReactNode
   /** Right of the title: a `StatusBadge`. */
@@ -96,9 +95,9 @@ export function StackedRow({
           'flex items-start gap-3 px-3.5 py-3 outline-none hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         children: (
           <>
-            {icon ? (
+            {Icon ? (
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <HugeiconsIcon icon={icon} aria-hidden className="size-4.5" />
+                <Icon aria-hidden className="size-4.5" />
               </span>
             ) : null}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -119,8 +118,7 @@ export function StackedRow({
                 </span>
               ) : null}
             </span>
-            <HugeiconsIcon
-              icon={ArrowRight01Icon}
+            <ChevronRightIcon
               aria-hidden
               className="mt-2 size-4 shrink-0 text-muted-foreground/60"
             />

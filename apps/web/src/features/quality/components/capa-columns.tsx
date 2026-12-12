@@ -1,9 +1,14 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Clock01Icon } from '@hugeicons/core-free-icons'
+import { ClockIcon } from 'lucide-react'
 
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { CapaStatusBadge } from '@/features/quality/components/capa-status-badge'
 import {
   CAPA_CATEGORY_LABELS,
@@ -25,24 +30,24 @@ export function CapaSeverityBadge({ severity }: { severity: string }) {
 }
 
 /** The target date of a CAPA; a late one carries an icon and the word, not only the colour. */
-export function CapaDueDate({
+function CapaDueDate({
   dueDate,
   isOverdue,
 }: {
   dueDate: string | null
   isOverdue: boolean | null
 }) {
-  if (!dueDate) return <span className="text-muted-foreground">—</span>
+  if (!dueDate) return <EmptyValue />
   const formatted = formatCalendarDate(dueDate, 'date')
   if (!isOverdue) {
-    return <span className="whitespace-nowrap tabular-nums">{formatted}</span>
+    return <span className="tabular-nums">{formatted}</span>
   }
   return (
     <span
       title="Prazo vencido"
-      className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-destructive-foreground tabular-nums"
+      className="inline-flex items-center gap-1 font-medium text-destructive-foreground tabular-nums"
     >
-      <HugeiconsIcon icon={Clock01Icon} aria-hidden className="size-3.5" />
+      <ClockIcon aria-hidden className="size-3.5" />
       {formatted}
       <span className="font-normal text-xs">atrasada</span>
     </span>
@@ -57,7 +62,10 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
       <Link
         to="/dashboard/capa/$id"
         params={{ id: String(row.original.id) }}
-        className="whitespace-nowrap font-medium font-mono hover:underline"
+        // The row is the tab stop (Enter opens it); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
+        className="font-medium font-mono hover:underline"
       >
         {row.original.capaNumber}
       </Link>
@@ -66,34 +74,38 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
   {
     accessorKey: 'title',
     header: 'Título',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="flex min-w-0 max-w-[20rem] flex-col gap-0.5">
-        <span className="truncate" title={row.original.title}>
-          {row.original.title}
-        </span>
-        <span className="truncate text-muted-foreground text-xs">
-          {[
-            labelOf(CAPA_CATEGORY_LABELS, row.original.category),
-            labelOf(CAPA_SOURCE_LABELS, row.original.source),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
-      </div>
+      <TwoLineCell
+        primary={
+          <TruncatedText className={FLEX_FILL}>
+            {row.original.title}
+          </TruncatedText>
+        }
+        secondary={
+          <TruncatedText className={FLEX_FILL}>
+            {[
+              labelOf(CAPA_CATEGORY_LABELS, row.original.category),
+              labelOf(CAPA_SOURCE_LABELS, row.original.source),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </TruncatedText>
+        }
+      />
     ),
   },
   {
     accessorKey: 'severity',
     header: 'Severidade',
+    meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => <CapaSeverityBadge severity={row.original.severity} />,
   },
   {
     accessorKey: 'responsibleName',
     header: 'Responsável',
-    cell: ({ row }) =>
-      row.original.responsibleName ?? (
-        <span className="text-muted-foreground">—</span>
-      ),
+    meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
+    cell: ({ row }) => row.original.responsibleName ?? <EmptyValue />,
   },
   {
     accessorKey: 'dueDate',
@@ -107,12 +119,9 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
   },
   {
     accessorKey: 'ageDays',
-    header: () => <span className="block text-end">Idade</span>,
-    cell: ({ row }) => (
-      <span className="block whitespace-nowrap text-end tabular-nums">
-        {formatCapaAge(row.original)}
-      </span>
-    ),
+    header: 'Idade',
+    meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
+    cell: ({ row }) => formatCapaAge(row.original),
   },
   {
     accessorKey: 'status',

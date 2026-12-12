@@ -10,7 +10,7 @@ export const Route = createFileRoute('/dashboard/')({
     routeHead('/dashboard', [
       {
         name: 'description',
-        content: 'Painel - Visão geral do laboratório',
+        content: 'Meu trabalho - o que aguarda você no laboratório',
       },
     ]),
   component: DashboardIndex,

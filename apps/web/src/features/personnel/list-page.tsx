@@ -1,13 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from 'nuqs'
-import { UserGroupIcon } from '@hugeicons/core-free-icons'
+import { UsersIcon } from 'lucide-react'
 
 import {
   COMPETENCE_STATUS,
   type CompetenceStatus,
 } from '@calibra-facil/schemas/machines'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
@@ -20,6 +19,7 @@ import {
   ListToolbarEnd,
 } from '@calibra-facil/ui/list-frame'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import {
   PageHeader,
   PageTabs,
@@ -34,13 +34,14 @@ import {
 } from '@calibra-facil/ui/select'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  TableState,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
@@ -187,7 +188,7 @@ export function PersonnelPage() {
   const header = (
     <PageHeader
       title="Competências do pessoal"
-      media={<IconTile icon={UserGroupIcon} />}
+      media={<IconTile icon={UsersIcon} />}
       description={
         meta
           ? undefined
@@ -196,7 +197,7 @@ export function PersonnelPage() {
       meta={meta}
       primaryAction={
         <Button render={<Link to="/dashboard/personnel/new" />}>
-          Nova solicitação
+          Nova solicitação de competência
         </Button>
       }
       tabs={
@@ -214,23 +215,6 @@ export function PersonnelPage() {
       }
     />
   )
-
-  if (listView && error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>Não foi possível carregar as competências</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
 
   if (!listView) {
     return (
@@ -252,7 +236,7 @@ export function PersonnelPage() {
   return (
     <PageContainer>
       {header}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListFilterTabs
             value={statusFilter}
@@ -298,12 +282,18 @@ export function PersonnelPage() {
           </ListToolbarEnd>
         </ListToolbar>
 
-        {!isLoading && clamped.isEmpty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar as competências"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : !isLoading && clamped.isEmpty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
-                icon={UserGroupIcon}
+                icon={UsersIcon}
                 title="Nenhum resultado"
                 description="Nenhuma competência está neste status."
                 actions={
@@ -321,7 +311,7 @@ export function PersonnelPage() {
             ) : (
               <EmptyState
                 size="sm"
-                icon={UserGroupIcon}
+                icon={UsersIcon}
                 title="Nenhuma competência ainda"
                 description="Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui."
                 actions={
@@ -329,12 +319,12 @@ export function PersonnelPage() {
                     variant="outline"
                     render={<Link to="/dashboard/personnel/new" />}
                   >
-                    Nova solicitação
+                    Nova solicitação de competência
                   </Button>
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
             <div className="hidden md:block">
@@ -342,8 +332,6 @@ export function PersonnelPage() {
                 columns={competenceColumns}
                 data={rows}
                 isLoading={isLoading}
-                pagination={data?.pagination}
-                onPageChange={setPage}
                 onRowClick={openCompetence}
                 itemName="competências"
               />
@@ -363,7 +351,7 @@ export function PersonnelPage() {
                           {...props}
                         />
                       )}
-                      icon={UserGroupIcon}
+                      icon={UsersIcon}
                       title={competence.userName}
                       subtitle={competence.assetTypeName || 'Escopo geral'}
                       badge={
@@ -387,19 +375,19 @@ export function PersonnelPage() {
                   ))}
                 </StackedRows>
               )}
-              {data ? (
-                <ListFooter>
-                  <ListPagination
-                    page={page}
-                    pageSize={COMPETENCES_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={setPage}
-                    itemLabel="competências"
-                    label="Paginação de competências"
-                  />
-                </ListFooter>
-              ) : null}
             </div>
+            {data ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={COMPETENCES_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={setPage}
+                  itemLabel="competências"
+                  label="Paginação de competências"
+                />
+              </ListFooter>
+            ) : null}
           </>
         )}
       </ListFrame>
@@ -423,43 +411,60 @@ function MatrixView({
 }) {
   if (isLoading) {
     return (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-label="Carregando a matriz de competências"
-        className="flex flex-col gap-2 rounded-xl border bg-card p-4"
-      >
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
+      <div role="status" aria-label="Carregando a matriz de competências">
+        <TableFrame label="Matriz de competências" aria-busy="true">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Técnico</TableHead>
+              {Array.from({ length: 4 }).map((_, index) => (
+                <TableHead key={index} className="min-w-36">
+                  <Skeleton className="mx-auto h-3.5 w-20" />
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 4 }).map((_, row) => (
+              <TableRow key={row}>
+                <TableCell>
+                  <Skeleton className="h-3.5 w-32" />
+                </TableCell>
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <TableCell key={index}>
+                    <Skeleton className="mx-auto h-5 w-16" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </TableFrame>
       </div>
     )
   }
 
   if (!data || data.technicians.length === 0) {
     return (
-      <div className="rounded-xl border bg-card">
+      <TableState>
         <EmptyState
           size="sm"
-          icon={UserGroupIcon}
+          icon={UsersIcon}
           title="Nenhum técnico encontrado"
           description="Adicione membros com papel de técnico para ver a matriz de competências."
         />
-      </div>
+      </TableState>
     )
   }
 
   if (data.assetTypes.length === 0) {
     return (
-      <div className="rounded-xl border bg-card">
+      <TableState>
         <EmptyState
           size="sm"
-          icon={UserGroupIcon}
+          icon={UsersIcon}
           title="Nenhum tipo de instrumento cadastrado"
           description="Cadastre tipos de instrumento para ver a matriz de competências."
         />
-      </div>
+      </TableState>
     )
   }
 
@@ -470,10 +475,10 @@ function MatrixView({
     cells.get(`${userId}:${assetTypeId}`)
 
   return (
-    <Table variant="card" scrollLabel="Matriz de competências">
+    <TableFrame label="Matriz de competências" pinFirstColumn>
       <TableHeader>
         <TableRow>
-          <TableHead className="sticky left-0 z-10 bg-card">Técnico</TableHead>
+          <TableHead>Técnico</TableHead>
           {data.assetTypes.map((assetType) => (
             <TableHead key={assetType.id} className="min-w-36 text-center">
               {assetType.name}
@@ -484,9 +489,9 @@ function MatrixView({
       <TableBody>
         {data.technicians.map((technician) => (
           <TableRow key={technician.userId}>
-            <TableCell className="sticky left-0 z-10 bg-card font-medium">
+            <TableHead scope="row" className="font-medium text-foreground">
               {technician.userName}
-            </TableCell>
+            </TableHead>
             {data.assetTypes.map((assetType) => {
               const competence = getCell(technician.userId, assetType.id)
               return (
@@ -519,6 +524,6 @@ function MatrixView({
           </TableRow>
         ))}
       </TableBody>
-    </Table>
+    </TableFrame>
   )
 }

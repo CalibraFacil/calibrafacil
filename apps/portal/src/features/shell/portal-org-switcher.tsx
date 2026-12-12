@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { Building02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { Building2Icon, ChevronsUpDownIcon } from "lucide-react";
 
 import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { labHandoffUrl } from "@calibra-facil/shared/lab-handoff";
@@ -110,7 +109,7 @@ export function PortalOrgSwitcher() {
                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
                 <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <HugeiconsIcon icon={Building02Icon} className="size-4" />
+                  <Building2Icon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
@@ -122,7 +121,7 @@ export function PortalOrgSwitcher() {
                       : (activeOrg?.slug ?? "Nenhuma selecionada")}
                   </span>
                 </div>
-                <HugeiconsIcon icon={UnfoldMoreIcon} className="ml-auto" />
+                <ChevronsUpDownIcon className="ml-auto" />
               </SidebarMenuButton>
             }
           />
@@ -145,10 +144,7 @@ export function PortalOrgSwitcher() {
                     className="gap-2 p-2"
                   >
                     <div className="flex size-6 items-center justify-center rounded-md border">
-                      <HugeiconsIcon
-                        icon={Building02Icon}
-                        className="size-3.5 shrink-0"
-                      />
+                      <Building2Icon className="size-3.5 shrink-0" />
                     </div>
                     {org.name}
                     {index < 9 && (
@@ -177,10 +173,7 @@ export function PortalOrgSwitcher() {
                     className="gap-2 p-2"
                   >
                     <div className="flex size-6 items-center justify-center rounded-md border bg-primary/10">
-                      <HugeiconsIcon
-                        icon={Building02Icon}
-                        className="size-3.5 shrink-0 text-primary"
-                      />
+                      <Building2Icon className="size-3.5 shrink-0 text-primary" />
                     </div>
                     <span>{org.name}</span>
                     <span className="ml-auto text-xs text-muted-foreground">

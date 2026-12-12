@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
-import { Calendar03Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
+import { CalendarDaysIcon, UsersIcon } from 'lucide-react'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -103,7 +103,7 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
       ? [
           {
             label: `Qualificada em ${formatCompetenceDate(competence.qualifiedAt)}`,
-            icon: Calendar03Icon,
+            icon: CalendarDaysIcon,
           },
         ]
       : []),
@@ -129,7 +129,7 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
           label: 'Competências do pessoal',
           render: <Link to="/dashboard/personnel" />,
         }}
-        media={<IconTile icon={UserGroupIcon} />}
+        media={<IconTile icon={UsersIcon} />}
         title={competence.userName ?? 'Técnico'}
         titleAdornment={<CompetenceStatusBadge status={competence.status} />}
         meta={meta}

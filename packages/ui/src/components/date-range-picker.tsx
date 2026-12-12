@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Calendar03Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { CalendarDaysIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
 import { cn } from "../lib/utils";
@@ -56,11 +55,7 @@ function DateRangePicker({
           />
         }
       >
-        <HugeiconsIcon
-          icon={Calendar03Icon}
-          strokeWidth={2}
-          className="-ms-0.5 opacity-80"
-        />
+        <CalendarDaysIcon className="-ms-0.5 opacity-80" />
         <span className="truncate">{formatRange(value, placeholder)}</span>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

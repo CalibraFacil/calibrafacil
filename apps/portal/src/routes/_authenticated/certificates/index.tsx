@@ -11,6 +11,7 @@ function positiveInteger(value: unknown, min: number): number | undefined {
 
 export const Route = createFileRoute("/_authenticated/certificates/")({
   validateSearch: (search: Record<string, unknown>): CertificatesSearch => ({
+    tab: search.tab === "packs" ? "packs" : undefined,
     /** Per-instrument archive: deep-link the list scoped to one asset. */
     assetId: positiveInteger(search.assetId, 1),
     q:

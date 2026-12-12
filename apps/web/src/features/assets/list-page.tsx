@@ -1,7 +1,7 @@
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Alert02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { useQueryClient } from '@tanstack/react-query'
+import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   parseAsInteger,
@@ -10,28 +10,41 @@ import {
   useQueryState,
 } from 'nuqs'
 
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
-  ListFilterTabs,
   ListFooter,
   ListFrame,
   ListPagination,
   ListToolbar,
   ListToolbarEnd,
 } from '@calibra-facil/ui/list-frame'
+import {
+  MenuGroup,
+  MenuGroupLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+} from '@calibra-facil/ui/menu'
 import { MeasuringInstrumentIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@calibra-facil/ui/select'
+import { ListErrorState } from '@/components/list/list-states'
 import { formatNumber } from '@calibra-facil/shared/format'
+import { IconTile } from '@/shared/icon-tile'
+import { ListHeader, type ListFact } from '@/components/list/list-header'
+import {
+  SavedViewTabs,
+  type SavedView,
+} from '@/components/list/saved-view-tabs'
+import {
+  FilterChips,
+  ListFilterMenu,
+  type FilterChip,
+} from '@/components/list/list-filters'
+import { usePersonalViews } from '@/components/list/use-personal-views'
+import { useListPeek } from '@/components/list/use-list-peek'
+import { AssetPeek } from '@/features/assets/components/asset-peek'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
@@ -43,7 +56,6 @@ import { assetFamilyIcon } from '@/shared/asset-family-icon'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
-  type Asset,
   type AssetsTableMeta,
   AssetStatusBadge,
   assetDueLabel,
@@ -51,6 +63,7 @@ import {
 } from '@/features/assets/components/columns'
 import {
   ASSETS_LIST_LIMIT,
+  assetDetailQueryOptions,
   useAssetTypesData,
   useAssetsListData,
   useAssetsStatusCounts,
@@ -63,6 +76,7 @@ type StatusTab = 'all' | (typeof ASSET_STATUS.states)[number]
 
 export function AssetsPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const [search, setSearch] = useQueryState(
@@ -102,7 +116,7 @@ export function AssetsPage() {
   const enabled = Boolean(activeOrganizationId) && !isContextSwitching
   const { data: assetTypesData } = useAssetTypesData()
 
-  const { data, isPlaceholderData, error, refetch, isFetching } =
+  const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
     useAssetsListData({
       activeOrganizationId,
       enabled,
@@ -158,15 +172,21 @@ export function AssetsPage() {
     void setPage(1)
   }
 
-  const meta = []
+  const facts: ListFact[] = []
   if (counts.all && !hasFilters) {
-    meta.push({
+    facts.push({
+      id: 'total',
       label: `${formatNumber(counts.all)} ${counts.all === 1 ? 'instrumento' : 'instrumentos'}`,
     })
     if (counts.MAINTENANCE) {
-      meta.push({
+      facts.push({
+        id: 'maintenance',
         label: `${formatNumber(counts.MAINTENANCE)} em manutenção`,
-        tone: 'warning' as const,
+        tone: 'warning',
+        onSelect: () => {
+          setStatusFilter('MAINTENANCE')
+          setPage(1)
+        },
       })
     }
   }
@@ -181,116 +201,138 @@ export function AssetsPage() {
     assetTypeIdParam !== null &&
     assetTypesData !== undefined &&
     selectedAssetType === undefined
+  const filteredCustomerName =
+    customerIdParam === null
+      ? undefined
+      : rows.find((asset) => asset.customerId === customerIdParam)?.customerName
+
+  const personalViews = usePersonalViews({
+    listKey: 'assets',
+    keys: ['status', 'query', 'customerId', 'assetTypeId'],
+    tabKey: 'status',
+  })
+  const assetTypeMenu = (
+    <MenuGroup>
+      <MenuGroupLabel>Tipo de instrumento</MenuGroupLabel>
+      <MenuRadioGroup
+        value={assetTypeIdParam ? String(assetTypeIdParam) : 'all'}
+        onValueChange={(value) => {
+          setAssetTypeIdParam(
+            typeof value === 'string' && value !== 'all' ? Number(value) : null,
+          )
+          setPage(1)
+        }}
+      >
+        <MenuRadioItem value="all">Todos os tipos</MenuRadioItem>
+        {assetTypes.map((type) => (
+          <MenuRadioItem key={type.id} value={String(type.id)}>
+            {type.name}
+          </MenuRadioItem>
+        ))}
+      </MenuRadioGroup>
+    </MenuGroup>
+  )
+  const chips: FilterChip[] = []
+  if (assetTypeIdParam !== null) {
+    const label =
+      selectedAssetType?.name ?? (assetTypeRemoved ? 'Tipo removido' : 'Tipo')
+    chips.push({
+      id: 'type',
+      label: `Tipo: ${label}`,
+      text: `Tipo: ${label}`,
+      onRemove: () => {
+        setAssetTypeIdParam(null)
+        setPage(1)
+      },
+    })
+  }
+  if (customerIdParam !== null) {
+    const label = filteredCustomerName ?? 'cliente selecionado'
+    chips.push({
+      id: 'customer',
+      label: `Cliente: ${label}`,
+      text: `Cliente: ${label}`,
+      onRemove: () => {
+        setCustomerIdParam(null)
+        setPage(1)
+      },
+    })
+  }
+
+  const views: SavedView<StatusTab>[] = [
+    { value: 'all', label: 'Todos', count: counts.all },
+    ...ASSET_STATUS.options
+      .map((option) => ({
+        value: option.value,
+        label: option.label,
+        count: counts[option.value],
+      }))
+      // A status nobody is in is noise in the row: keep it while its count is
+      // unknown or it is the selected one.
+      .filter((item) => item.count !== 0 || item.value === statusFilter),
+  ]
+
+  const openAsset = (id: string) =>
+    navigate({ to: '/dashboard/assets/$id', params: { id } })
+  const { bindList, getRowProps, peekProps, shownId } = useListPeek({
+    rows,
+    getId: assetRouteId,
+    label: 'Instrumentos',
+    onOpenRecord: openAsset,
+    prefetch: (id) =>
+      void queryClient.prefetchQuery(assetDetailQueryOptions(id)),
+  })
 
   return (
     <PageContainer width="wide">
-      <PageHeader
-        title="Ativos"
-        description={
-          meta.length === 0
-            ? 'Os instrumentos dos clientes sob calibração no laboratório.'
-            : undefined
-        }
-        meta={meta}
+      <ListHeader
+        title="Instrumentos"
+        media={<IconTile icon={MeasuringInstrumentIcon} />}
+        description="Os instrumentos dos clientes sob calibração no laboratório."
+        facts={facts}
+        updatedAt={settled ? dataUpdatedAt : undefined}
         primaryAction={
           <Button render={<Link to="/dashboard/assets/new" />}>
-            <HugeiconsIcon icon={PlusSignIcon} />
-            Novo ativo
+            <PlusIcon />
+            Novo instrumento
           </Button>
         }
       />
 
-      {error ? (
-        <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar os ativos.</AlertTitle>
-          <AlertDescription>
-            {error.message}
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : fleetEmpty ? (
-        <div className="rounded-xl border bg-card">
+      {fleetEmpty ? (
+        <TableState>
           <EmptyState
             titleAs="h2"
             icon={MeasuringInstrumentIcon}
-            title="Nenhum ativo cadastrado"
+            title="Nenhum instrumento cadastrado"
             description="Cadastre os instrumentos dos seus clientes para abrir calibrações, acompanhar vencimentos e emitir certificados."
             actions={
               <Button render={<Link to="/dashboard/assets/new" />}>
-                <HugeiconsIcon icon={PlusSignIcon} />
-                Novo ativo
+                <PlusIcon />
+                Novo instrumento
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
-        <ListFrame stickyHeader>
+        <ListFrame>
           <ListToolbar>
             <AssetsSearchBox
               key={searchBoxKey}
               committed={search}
               onCommit={commitSearch}
             />
-            <ListFilterTabs<StatusTab>
+            <SavedViewTabs<StatusTab>
               value={tab}
               onValueChange={(next) => {
                 setStatusFilter(next === 'all' ? '' : next)
                 setPage(1)
               }}
-              items={[
-                { value: 'all', label: 'Todos', count: counts.all },
-                ...ASSET_STATUS.options
-                  .map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                    count: counts[option.value],
-                  }))
-                  // A status nobody is in is noise in the row (and pushes the
-                  // type and customer filters onto a second line): keep it
-                  // while its count is unknown or it is the selected one.
-                  .filter(
-                    (item) => item.count !== 0 || item.value === statusFilter,
-                  ),
-              ]}
+              views={views}
+              label="Filtrar por status"
+              personal={personalViews}
             />
             <ListToolbarEnd className="max-sm:w-full max-sm:flex-col max-sm:items-stretch">
-              <Select
-                value={assetTypeIdParam ? String(assetTypeIdParam) : 'all'}
-                onValueChange={(value) => {
-                  setAssetTypeIdParam(
-                    value && value !== 'all' ? Number(value) : null,
-                  )
-                  setPage(1)
-                }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label="Filtrar por tipo de instrumento"
-                  className="sm:w-44"
-                >
-                  <span className="truncate">
-                    {selectedAssetType?.name ??
-                      (assetTypeRemoved ? 'Tipo removido' : 'Todos os tipos')}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os tipos</SelectItem>
-                  {assetTypes.map((type) => (
-                    <SelectItem key={type.id} value={String(type.id)}>
-                      {type.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
               <div className="sm:w-48">
                 <CustomerSearchCombobox
                   value={customerIdParam}
@@ -303,45 +345,55 @@ export function AssetsPage() {
                   aria-label="Filtrar por cliente"
                 />
               </div>
+              <ListFilterMenu activeCount={assetTypeIdParam !== null ? 1 : 0}>
+                {assetTypeMenu}
+              </ListFilterMenu>
             </ListToolbarEnd>
           </ListToolbar>
+          <FilterChips
+            chips={chips}
+            onClearAll={clearFilters}
+            filterMenu={assetTypeMenu}
+          />
 
-          {!isLoading && rows.length === 0 && hasFilters ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os instrumentos"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isLoading && rows.length === 0 && hasFilters ? (
+            <TableState>
               <EmptyState
                 size="sm"
                 icon={MeasuringInstrumentIcon}
                 title="Nenhum resultado"
-                description="Nenhum ativo corresponde à busca ou aos filtros aplicados."
+                description="Nenhum instrumento corresponde à busca ou aos filtros aplicados."
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
                     Limpar filtros
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
-              <div className="hidden md:block">
+              <div className="hidden md:block" ref={bindList}>
                 <DataTable
                   columns={assetsColumns}
                   data={rows}
                   isLoading={isLoading}
                   meta={tableMeta}
-                  itemName="ativos"
-                  onRowClick={(asset: Asset) =>
-                    navigate({
-                      to: '/dashboard/assets/$id',
-                      params: { id: assetRouteId(asset) },
-                    })
-                  }
+                  density="rich"
+                  itemName="instrumentos"
+                  getRowProps={getRowProps}
                 />
               </div>
               <div className="md:hidden">
                 {isLoading ? (
                   <StackedRowsSkeleton />
                 ) : (
-                  <StackedRows label="Ativos">
+                  <StackedRows label="Instrumentos">
                     {rows.map((asset) => {
                       const due = assetDueLabel(asset)
                       return (
@@ -370,7 +422,7 @@ export function AssetsPage() {
                           facts={[
                             // One signal per row, first in the line so a long
                             // title keeps the whole row width: a status that is
-                            // not "Ativo" wins, otherwise the due signal.
+                            // not "Instrumento" wins, otherwise the due signal.
                             asset.status !== 'ACTIVE' ? (
                               <AssetStatusBadge
                                 key="signal"
@@ -397,21 +449,27 @@ export function AssetsPage() {
             </>
           )}
 
-          {total > 0 ? (
+          {!error && total > 0 ? (
             <ListFooter>
               <ListPagination
                 page={page}
                 pageSize={ASSETS_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="ativos"
-                label="Paginação de ativos"
+                itemLabel="instrumentos"
+                order="ordenados por tag"
+                label="Paginação de instrumentos"
               />
             </ListFooter>
           ) : null}
         </ListFrame>
       )}
       {urlSync}
+      <AssetPeek
+        peek={peekProps}
+        id={shownId}
+        row={rows.find((asset) => assetRouteId(asset) === shownId)}
+      />
     </PageContainer>
   )
 }

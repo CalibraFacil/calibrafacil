@@ -4,15 +4,15 @@ import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { type ColumnDef } from '@tanstack/react-table'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Alert02Icon,
-  Calendar03Icon,
-  MoreHorizontalIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+  EllipsisIcon,
+  EyeIcon,
+  PlayIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 
 import {
+  CUSTOMERS_LIST_LIMIT,
   useCustomerAssetsData,
   useCustomerDetailData,
   useCustomerJobsData,
@@ -44,7 +44,20 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import { TableState } from '@calibra-facil/ui/table'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
+import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
 import { jobRouteId } from '@/lib/route-identifiers'
 import { ClientPanel } from '@/features/customers/components/client-detail-ui'
 import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
@@ -56,6 +69,58 @@ function formatJobDate(job: CustomerJob): string {
   )
 }
 
+/** The execution entry a row offers, by status (none once it left the bench). */
+function executionEntry(status: JobStatus) {
+  if (status === 'DRAFT') return 'Iniciar execução'
+  if (status === 'IN_PROGRESS' || status === 'REJECTED') {
+    return 'Continuar execução'
+  }
+  return null
+}
+
+function CalibrationRowActions({ job }: { job: CustomerJob }) {
+  const execution = executionEntry(job.status)
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={ROW_ACTIONS_TRIGGER_CLASS}
+            aria-label={`Ações de ${job.jobId}`}
+          />
+        }
+      >
+        <EllipsisIcon />
+      </MenuTrigger>
+      <MenuPopup align="end">
+        <MenuItem
+          render={
+            <Link to="/dashboard/jobs/$id" params={{ id: jobRouteId(job) }} />
+          }
+        >
+          <EyeIcon />
+          Abrir calibração
+        </MenuItem>
+        {execution ? (
+          <MenuItem
+            render={
+              <Link
+                to="/dashboard/jobs/$id/execute"
+                params={{ id: jobRouteId(job) }}
+              />
+            }
+          >
+            <PlayIcon />
+            {execution}
+          </MenuItem>
+        ) : null}
+      </MenuPopup>
+    </Menu>
+  )
+}
+
 const calibrationColumns: ColumnDef<CustomerJob>[] = [
   {
     accessorKey: 'jobId',
@@ -64,46 +129,58 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
       <Link
         to="/dashboard/jobs/$id"
         params={{ id: jobRouteId(row.original) }}
-        className="whitespace-nowrap font-medium font-mono hover:underline"
+        // The row is the tab stop (Enter opens); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
+        className="font-medium font-mono hover:underline"
       >
         {row.original.jobId}
       </Link>
     ),
   },
   {
+    // The flexible column: the name truncates first (tooltip), the tag never.
     accessorKey: 'assetName',
-    header: 'Ativo',
+    header: 'Instrumento',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div>
-        <span className="font-medium">{row.original.assetName || '-'}</span>
-        {row.original.assetTag && (
-          <span className="text-sm text-muted-foreground ml-2">
-            ({row.original.assetTag})
-          </span>
-        )}
-      </div>
+      <TwoLineCell
+        primary={
+          <TruncatedText className={cn(FLEX_FILL, 'font-medium')}>
+            {row.original.assetName || 'Instrumento sem nome'}
+          </TruncatedText>
+        }
+        secondary={
+          row.original.assetTag ? (
+            <span className="font-mono">{row.original.assetTag}</span>
+          ) : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'serviceName',
     header: 'Serviço',
+    meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
-      <div>
-        {row.original.serviceName || '-'}
-        {row.original.methodName && (
-          <span className="block text-xs text-muted-foreground">
-            {row.original.methodName} v{row.original.methodVersion}
-          </span>
-        )}
-      </div>
+      <TwoLineCell
+        truncate="sm"
+        primary={row.original.serviceName || <EmptyValue />}
+        secondary={
+          row.original.methodName
+            ? `${row.original.methodName} v${row.original.methodVersion}`
+            : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'technicianName',
     header: 'Técnico',
+    meta: { truncate: 'xs', ...columnFit({ showFrom: '2xl' }) },
     cell: ({ row }) =>
       row.original.technicianName || (
-        <span className="text-muted-foreground italic">Não atribuído</span>
+        <span className="text-muted-foreground">Não atribuído</span>
       ),
   },
   {
@@ -114,77 +191,41 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
   {
     accessorKey: 'status',
     header: 'Status',
-    cell: ({ row }) => {
-      return <JobStatusBadge status={row.original.status} />
-    },
+    cell: ({ row }) => <JobStatusBadge status={row.original.status} />,
   },
   {
     id: 'actions',
-    cell: ({ row }) => (
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button variant="ghost" size="icon" aria-label="Mais ações" />
-          }
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} className="h-4 w-4" />
-        </MenuTrigger>
-        <MenuPopup align="end">
-          <MenuItem
-            render={(props) => (
-              <Link
-                {...props}
-                to="/dashboard/jobs/$id"
-                params={{ id: jobRouteId(row.original) }}
-                className={cn(props.className, 'w-full flex items-center')}
-              >
-                <HugeiconsIcon icon={ViewIcon} className="mr-2 h-4 w-4" />
-                Ver detalhes
-              </Link>
-            )}
-          />
-          {row.original.status === 'DRAFT' && (
-            <MenuItem
-              render={(props) => (
-                <Link
-                  {...props}
-                  to="/dashboard/jobs/$id/execute"
-                  params={{ id: jobRouteId(row.original) }}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon
-                    icon={Calendar03Icon}
-                    className="mr-2 h-4 w-4"
-                  />
-                  Iniciar execução
-                </Link>
-              )}
-            />
-          )}
-          {(row.original.status === 'IN_PROGRESS' ||
-            row.original.status === 'REJECTED') && (
-            <MenuItem
-              render={(props) => (
-                <Link
-                  {...props}
-                  to="/dashboard/jobs/$id/execute"
-                  params={{ id: jobRouteId(row.original) }}
-                  className={cn(props.className, 'w-full flex items-center')}
-                >
-                  <HugeiconsIcon
-                    icon={Calendar03Icon}
-                    className="mr-2 h-4 w-4"
-                  />
-                  Continuar execução
-                </Link>
-              )}
-            />
-          )}
-        </MenuPopup>
-      </Menu>
-    ),
+    meta: { align: 'end' },
+    cell: ({ row }) => <CalibrationRowActions job={row.original} />,
   },
 ]
+
+/** One calibration on a phone: number and status, instrument, date. */
+function CalibrationStackedRow({ job }: { job: CustomerJob }) {
+  return (
+    <StackedRow
+      link={(props) => (
+        <Link
+          to="/dashboard/jobs/$id"
+          params={{ id: jobRouteId(job) }}
+          {...props}
+        />
+      )}
+      title={<span className="font-mono tabular-nums">{job.jobId}</span>}
+      badge={<JobStatusBadge status={job.status} />}
+      subtitle={job.assetName || 'Instrumento sem nome'}
+      facts={[
+        job.assetTag ? (
+          <span key="tag" className="font-mono">
+            {job.assetTag}
+          </span>
+        ) : null,
+        job.serviceName,
+        formatJobDate(job),
+      ]}
+    />
+  )
+}
 
 export function ClientCalibrationsTab({ id }: { id: string }) {
   const navigate = useNavigate()
@@ -199,7 +240,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
     },
   })
 
-  const limit = 20
+  const limit = CUSTOMERS_LIST_LIMIT
 
   const { data: customer } = useCustomerDetailData(id)
 
@@ -241,10 +282,19 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
     <ClientPanel
       title="Histórico de calibrações"
       description="Ordens, certificados e execuções vinculadas a este cliente."
+      action={
+        <Link
+          to="/dashboard/clients/$id/certificates"
+          params={{ id }}
+          className="text-link text-sm hover:underline"
+        >
+          Certificados emitidos
+        </Link>
+      }
     >
       {due.overdue > 0 || due.dueSoon > 0 ? (
         <Alert variant={due.overdue > 0 ? 'error' : 'warning'}>
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             {due.overdue > 0
               ? dueCountPhrase(
@@ -274,7 +324,12 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
               <Button
                 variant="outline"
                 size="sm"
-                render={<Link to="/dashboard/jobs/new" />}
+                render={
+                  <Link
+                    to="/dashboard/jobs/new"
+                    search={customerId ? { customerId } : {}}
+                  />
+                }
               >
                 Nova calibração
               </Button>
@@ -285,7 +340,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
 
       {error ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Não foi possível carregar as calibrações.</AlertTitle>
           <AlertDescription>
             {error.message}
@@ -301,18 +356,25 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
           </AlertDescription>
         </Alert>
       ) : !isLoading && !hasFilters && total === 0 ? (
-        <div className="rounded-xl border bg-card">
+        <TableState>
           <EmptyState
             icon={CalibrationIcon}
             title="Nenhuma calibração ainda"
             description="Este cliente ainda não tem calibrações. Abra a primeira para um dos instrumentos dele."
             actions={
-              <Button render={<Link to="/dashboard/jobs/new" />}>
+              <Button
+                render={
+                  <Link
+                    to="/dashboard/jobs/new"
+                    search={customerId ? { customerId } : {}}
+                  />
+                }
+              >
                 Nova calibração
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
         <ListFrame>
           <ListToolbar>
@@ -351,7 +413,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
           </ListToolbar>
 
           {!isLoading && rows.length === 0 && hasFilters ? (
-            <div className="rounded-xl border bg-card">
+            <TableState>
               <EmptyState
                 size="sm"
                 icon={CalibrationIcon}
@@ -371,20 +433,39 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
-            <DataTable
-              columns={calibrationColumns}
-              data={rows}
-              isLoading={isLoading}
-              itemName="calibrações"
-              onRowClick={(job) =>
-                navigate({
-                  to: '/dashboard/jobs/$id',
-                  params: { id: jobRouteId(job) },
-                })
-              }
-            />
+            <>
+              <div className="hidden md:block">
+                <DataTable
+                  columns={calibrationColumns}
+                  data={rows}
+                  isLoading={isLoading}
+                  density="rich"
+                  itemName="calibrações"
+                  onRowClick={(job) =>
+                    navigate({
+                      to: '/dashboard/jobs/$id',
+                      params: { id: jobRouteId(job) },
+                    })
+                  }
+                />
+              </div>
+              <div className="md:hidden">
+                {isLoading ? (
+                  <StackedRowsSkeleton
+                    rows={5}
+                    label="Carregando calibrações"
+                  />
+                ) : (
+                  <StackedRows label="Calibrações do cliente">
+                    {rows.map((job) => (
+                      <CalibrationStackedRow key={job.id} job={job} />
+                    ))}
+                  </StackedRows>
+                )}
+              </div>
+            </>
           )}
 
           {total > 0 ? (

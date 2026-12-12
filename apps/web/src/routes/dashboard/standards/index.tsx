@@ -6,9 +6,11 @@ import { StandardsListPage } from '@/features/standards/list-page'
 import { loadStandardsIndexData } from '@/features/standards/queries'
 import { routeLocationToUrl } from '@/lib/route-data'
 import { routeHead } from '@/app/router/route-registry'
+import { validatePeekSearch } from '@/components/list/peek-search'
 
 export const Route = createFileRoute('/dashboard/standards/')({
-  validateSearch: validateOnboardingSearch,
+  validateSearch: (search: Record<string, unknown>) =>
+    validatePeekSearch(validateOnboardingSearch(search)),
   loader: ({ context, location }) =>
     loadStandardsIndexData(context.queryClient, routeLocationToUrl(location)),
   head: () => routeHead('/dashboard/standards'),

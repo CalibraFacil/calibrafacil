@@ -14,7 +14,7 @@ import { reportClientError } from "@calibra-facil/shared/client-error";
  * bundle graph. They wear the instrument-panel look through its style
  * constants (`panel-styles`) instead of importing `instrument-panel.tsx`
  * (which pulls `motion` and the tooltip stack), and draw their two glyphs
- * inline: the hugeicons barrel is a 47 KiB chunk that must stay out of
+ * inline (Lucide's `triangle-alert` and `compass`), so no icon module joins
  * first paint.
  */
 
@@ -24,15 +24,15 @@ function AlertGlyph() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className="size-5"
     >
-      <path d="M12 3.5 2.5 20h19L12 3.5Z" />
-      <path d="M12 10v4.5" />
-      <path d="M12 17.25h.01" />
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
     </svg>
   );
 }
@@ -43,14 +43,14 @@ function CompassGlyph() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className="size-5"
     >
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+      <circle cx="12" cy="12" r="10" />
+      <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />
     </svg>
   );
 }

@@ -4,16 +4,16 @@ import {
   type PortalNotificationType,
 } from "@calibra-facil/schemas";
 import {
-  Alert02Icon,
-  Calendar03Icon,
-  CancelCircleIcon,
-  CheckmarkCircle01Icon,
-  File01Icon,
-  FolderLibraryIcon,
-  Notebook01Icon,
-  ToolsIcon,
-} from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
+  CalendarDaysIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  FileIcon,
+  FolderOpenIcon,
+  NotebookIcon,
+  TriangleAlertIcon,
+  WrenchIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * The general in-app notification center, distinct from the
@@ -24,7 +24,7 @@ import type { IconSvgElement } from "@hugeicons/react";
  */
 
 type NotificationTypeMeta = {
-  icon: IconSvgElement;
+  icon: LucideIcon;
   tone: SignalTone;
   /** Short event name for the preferences matrix. */
   label: string;
@@ -34,80 +34,80 @@ type NotificationTypeMeta = {
 
 const TYPE_META: Record<PortalNotificationType, NotificationTypeMeta> = {
   CERTIFICATE_READY: {
-    icon: File01Icon,
+    icon: FileIcon,
     tone: "ok",
     label: "Certificado disponível",
     description: "Um novo certificado de calibração foi liberado.",
   },
   CERTIFICATE_AMENDED: {
-    icon: Alert02Icon,
+    icon: TriangleAlertIcon,
     tone: "warning",
     label: "Certificado retificado",
     description: "Um certificado emitido foi substituído por versão corrigida.",
   },
   AUDIT_PACK_READY: {
-    icon: FolderLibraryIcon,
+    icon: FolderOpenIcon,
     tone: "info",
     label: "Pacote de auditoria pronto",
     description: "O pacote de certificados solicitado está pronto.",
   },
   CALIBRATION_REQUEST_UNDER_REVIEW: {
-    icon: Notebook01Icon,
+    icon: NotebookIcon,
     tone: "info",
     label: "Solicitação em análise",
     description: "O laboratório começou a analisar sua solicitação.",
   },
   CALIBRATION_REQUEST_APPROVED: {
-    icon: CheckmarkCircle01Icon,
+    icon: CircleCheckIcon,
     tone: "ok",
     label: "Solicitação aprovada",
     description: "Sua solicitação de calibração foi aprovada.",
   },
   CALIBRATION_REQUEST_REJECTED: {
-    icon: CancelCircleIcon,
+    icon: CircleXIcon,
     tone: "critical",
     label: "Solicitação recusada",
     description: "Sua solicitação de calibração foi recusada.",
   },
   CALIBRATION_REQUEST_CONVERTED: {
-    icon: ToolsIcon,
+    icon: WrenchIcon,
     tone: "ok",
     label: "Solicitação virou calibrações",
     description: "Sua solicitação foi convertida em calibrações.",
   },
   VISIT_CONFIRMED: {
-    icon: Calendar03Icon,
+    icon: CalendarDaysIcon,
     tone: "ok",
     label: "Visita confirmada",
     description: "Uma visita no local foi confirmada com data e técnico.",
   },
   VISIT_RESCHEDULED: {
-    icon: Calendar03Icon,
+    icon: CalendarDaysIcon,
     tone: "warning",
     label: "Visita remarcada",
     description: "A data de uma visita no local foi alterada.",
   },
   VISIT_CANCELLED: {
-    icon: CancelCircleIcon,
+    icon: CircleXIcon,
     tone: "critical",
     label: "Visita cancelada",
     description: "Uma visita no local foi cancelada.",
   },
   VISIT_REMINDER: {
-    icon: Calendar03Icon,
+    icon: CalendarDaysIcon,
     tone: "info",
     label: "Lembrete de visita",
     description: "Uma visita no local está próxima.",
   },
   VISIT_RESCHEDULE_DECLINED: {
-    icon: CancelCircleIcon,
+    icon: CircleXIcon,
     tone: "warning",
     label: "Reagendamento não atendido",
     description:
       "O laboratório não pôde atender sua solicitação de reagendamento.",
   },
   ASSET_FOUND_OUT_OF_TOLERANCE: {
-    icon: Alert02Icon,
+    icon: TriangleAlertIcon,
     tone: "critical",
     label: "Resultado fora de tolerância",
     description: "Um instrumento seu foi encontrado fora de tolerância.",
@@ -115,7 +115,7 @@ const TYPE_META: Record<PortalNotificationType, NotificationTypeMeta> = {
 };
 
 const FALLBACK_META: NotificationTypeMeta = {
-  icon: File01Icon,
+  icon: FileIcon,
   tone: "neutral",
   label: "Notificação",
   description: "",

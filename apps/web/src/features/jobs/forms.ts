@@ -102,7 +102,7 @@ export function parseJobForm(
 
 function mapJobSchemaError(error: { field: JobFormField; message: string }) {
   if (error.field === 'assetId') {
-    return { ...error, message: 'Selecione um ativo' }
+    return { ...error, message: 'Selecione um instrumento' }
   }
 
   if (error.field === 'serviceId') {

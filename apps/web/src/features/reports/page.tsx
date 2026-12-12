@@ -1,16 +1,14 @@
 import { useIsLabManager } from '@/hooks/use-current-role'
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
+import type { ColumnDef } from '@tanstack/react-table'
 import {
-  Alert02Icon,
-  ArrowDown01Icon,
-  ArrowRight01Icon,
-  ArrowUp01Icon,
-  Building02Icon,
-  ChartBarLineIcon,
-  ShieldKeyIcon,
-} from '@hugeicons/core-free-icons'
+  Building2Icon,
+  ChartNoAxesCombinedIcon,
+  ChevronRightIcon,
+  ShieldUserIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 import { formatNumber, formatPercentPoints } from '@calibra-facil/shared/format'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
@@ -18,7 +16,6 @@ import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { EmptyState } from '@calibra-facil/ui/empty'
-import { Frame } from '@calibra-facil/ui/frame'
 import { Panel } from '@calibra-facil/ui/instrument-panel'
 import {
   Menu,
@@ -35,14 +32,11 @@ import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@calibra-facil/ui/table'
+import { DataTable } from '@calibra-facil/ui/data-table'
+import { DataTableColumnHeader } from '@calibra-facil/ui/data-table-column-header'
+import { TableState } from '@calibra-facil/ui/table'
+import { TruncatedText, TwoLineCell } from '@calibra-facil/ui/table-cells'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { cn } from '@calibra-facil/ui/utils'
 import {
   CloudOnlyOfflineState,
@@ -79,6 +73,21 @@ import {
   StackedRows,
   StackedRowsSkeleton,
 } from '@/shared/stacked-rows'
+
+type ComparisonRow = ComparisonResponse['rows'][number]
+
+/** A sortable comparison column (numeric unless it is the unit name). */
+const sortable = (
+  id: ComparisonSortKey,
+  title: string,
+): ColumnDef<ComparisonRow> => ({
+  id,
+  accessorFn: (row) => row[id],
+  header: ({ column }) => (
+    <DataTableColumnHeader column={column} title={title} />
+  ),
+  meta: id === 'unitName' ? undefined : { numeric: true },
+})
 
 function isReportPeriod(value: string): value is ReportPeriod {
   return REPORT_PERIOD_OPTIONS.some((option) => option === value)
@@ -158,7 +167,7 @@ export function ConsolidatedReportsPage() {
         <div className="rounded-xl border bg-card">
           <EmptyState
             titleAs="h2"
-            icon={ShieldKeyIcon}
+            icon={ShieldUserIcon}
             title="Relatórios consolidados"
             description="Disponíveis apenas para administradores globais da organização."
           />
@@ -254,7 +263,7 @@ export function ConsolidatedReportsPage() {
                 <Button variant="outline" size="sm" className="sm:ms-auto" />
               }
             >
-              <HugeiconsIcon icon={Building02Icon} />
+              <Building2Icon />
               {unitsLabel}
             </MenuTrigger>
             <MenuPopup align="end" className="min-w-56">
@@ -292,7 +301,7 @@ export function ConsolidatedReportsPage() {
 
       {failed ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Falha ao carregar relatórios</AlertTitle>
           <AlertDescription>
             {failed.error instanceof Error
@@ -509,261 +518,201 @@ function ComparisonTable({
   onSort: (key: ComparisonSortKey) => void
   onDrilldown: (unitId: number) => void
 }) {
-  if (isLoading) {
+  if (!isLoading && rows.length === 0) {
     return (
-      <>
-        <div className="hidden md:block">
-          <Skeleton className="h-40 w-full rounded-xl" />
-        </div>
-        <div className="md:hidden">
-          <StackedRowsSkeleton label="Carregando unidades" />
-        </div>
-      </>
-    )
-  }
-
-  if (rows.length === 0) {
-    return (
-      <div className="rounded-xl border bg-card">
+      <TableState>
         <EmptyState
           size="sm"
-          icon={ChartBarLineIcon}
+          icon={ChartNoAxesCombinedIcon}
           title="Nenhuma unidade para comparar"
           description="Nenhuma unidade disponível para o comparativo selecionado."
         />
-      </div>
+      </TableState>
     )
   }
+
+  // Every unit is loaded: the sort orders the whole comparison (the page's
+  // own order, `sortComparisonRows`), never one server page.
+  const count = (
+    id: Exclude<ComparisonSortKey, 'unitName' | 'approvalRate'>,
+    title: string,
+    tone?: (row: ComparisonRow) => string | false,
+    showFrom?: 'xl' | '1440',
+  ): ColumnDef<ComparisonRow> => ({
+    ...sortable(id, title),
+    // Below `showFrom` the column stays in the unit's drill-down panel: the
+    // comparison fits 1024-1440 px with the views panel open.
+    meta: { numeric: true, ...columnFit({ showFrom }) },
+    cell: ({ row }) => (
+      <span className={cn(tone?.(row.original))}>
+        {formatNumber(row.original[id])}
+      </span>
+    ),
+  })
+  const columns: ColumnDef<ComparisonRow>[] = [
+    {
+      ...sortable('unitName', 'Unidade'),
+      cell: ({ row }) => (
+        <TwoLineCell
+          truncate="sm"
+          primary={<span className="font-medium">{row.original.unitName}</span>}
+          secondary={<span className="font-mono">{row.original.unitSlug}</span>}
+        />
+      ),
+    },
+    {
+      // The flexible column: the reason truncates first (tooltip).
+      id: 'health',
+      header: 'Saúde',
+      enableSorting: false,
+      meta: columnFit({ flex: 'full' }),
+      cell: ({ row }) => (
+        <TwoLineCell
+          primary={
+            <StatusBadge tone={getHealthTone(row.original.healthStatus)}>
+              {getHealthLabel(row.original.healthStatus)}
+            </StatusBadge>
+          }
+          secondary={
+            row.original.healthReason ? (
+              <TruncatedText className={FLEX_FILL}>
+                {row.original.healthReason}
+              </TruncatedText>
+            ) : null
+          }
+        />
+      ),
+    },
+    count('jobsCreatedInPeriod', 'Volume'),
+    count('approvedInPeriod', 'Aprovadas', undefined, 'xl'),
+    count(
+      'rejectedInPeriod',
+      'Rejeitadas',
+      (row) => row.rejectedInPeriod > 0 && 'text-destructive-foreground',
+      'xl',
+    ),
+    count('pendingNow', 'Pendentes', undefined, '1440'),
+    count(
+      'overdueNow',
+      'Atrasadas',
+      (row) => row.overdueNow > 0 && 'font-medium text-destructive-foreground',
+    ),
+    {
+      id: 'expiringStandardsSoon',
+      header: 'Padrões',
+      enableSorting: false,
+      meta: { numeric: true, ...columnFit({ showFrom: '1440' }) },
+      cell: ({ row }) => (
+        <span
+          className={cn(
+            row.original.expiringStandardsSoon > 0 && 'text-warning-foreground',
+          )}
+        >
+          {formatNumber(row.original.expiringStandardsSoon)}
+        </span>
+      ),
+    },
+    {
+      ...sortable('approvalRate', 'Aprovação'),
+      cell: ({ row }) =>
+        formatPercentPoints(row.original.approvalRate, { maxDecimals: 1 }),
+    },
+    {
+      id: 'actions',
+      enableSorting: false,
+      meta: { align: 'end' },
+      cell: ({ row }) => (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-label={`Abrir painel de ${row.original.unitName}`}
+          onClick={() => onDrilldown(row.original.unitId)}
+        >
+          Abrir
+          <ChevronRightIcon />
+        </Button>
+      ),
+    },
+  ]
 
   return (
     <>
       <div className="hidden md:block">
-        <Frame className="w-full **:data-[slot=table-head]:h-9 **:data-[slot=table-head]:text-xs">
-          <Table
-            variant="card"
-            scrollLabel="Comparativo por unidade"
-            className="min-w-[56rem] lg:min-w-0"
-          >
-            <TableHeader>
-              <TableRow>
-                <SortableHead
-                  label="Unidade"
-                  column="unitName"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                />
-                <TableHead>Saúde</TableHead>
-                <SortableHead
-                  label="Volume"
-                  column="jobsCreatedInPeriod"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                  align="right"
-                />
-                <SortableHead
-                  label="Aprovadas"
-                  column="approvedInPeriod"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                  align="right"
-                />
-                <SortableHead
-                  label="Rejeitadas"
-                  column="rejectedInPeriod"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                  align="right"
-                />
-                <SortableHead
-                  label="Pendentes"
-                  column="pendingNow"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                  align="right"
-                />
-                <SortableHead
-                  label="Atrasadas"
-                  column="overdueNow"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                  align="right"
-                />
-                <TableHead className="text-end">Padrões</TableHead>
-                <SortableHead
-                  label="Aprovação"
-                  column="approvalRate"
-                  sortKey={sortKey}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                  align="right"
-                />
-                <TableHead>
-                  <span className="sr-only">Ações</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.unitId}>
-                  <TableCell>
-                    <div className="flex flex-col">
-                      <span className="font-medium">{row.unitName}</span>
-                      <span className="font-mono text-muted-foreground text-xs">
-                        {row.unitSlug}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex max-w-60 flex-col items-start gap-1">
-                      <StatusBadge tone={getHealthTone(row.healthStatus)}>
-                        {getHealthLabel(row.healthStatus)}
-                      </StatusBadge>
-                      <span className="whitespace-normal text-muted-foreground text-xs">
-                        {row.healthReason}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    {formatNumber(row.jobsCreatedInPeriod)}
-                  </TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    {formatNumber(row.approvedInPeriod)}
-                  </TableCell>
-                  <TableCell
-                    className={cn(
-                      'text-end tabular-nums',
-                      row.rejectedInPeriod > 0 && 'text-destructive-foreground',
-                    )}
-                  >
-                    {formatNumber(row.rejectedInPeriod)}
-                  </TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    {formatNumber(row.pendingNow)}
-                  </TableCell>
-                  <TableCell
-                    className={cn(
-                      'text-end tabular-nums',
-                      row.overdueNow > 0 &&
-                        'font-medium text-destructive-foreground',
-                    )}
-                  >
-                    {formatNumber(row.overdueNow)}
-                  </TableCell>
-                  <TableCell
-                    className={cn(
-                      'text-end tabular-nums',
-                      row.expiringStandardsSoon > 0 &&
-                        'text-warning-foreground',
-                    )}
-                  >
-                    {formatNumber(row.expiringStandardsSoon)}
-                  </TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    {formatPercentPoints(row.approvalRate, { maxDecimals: 1 })}
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label={`Abrir painel de ${row.unitName}`}
-                      onClick={() => onDrilldown(row.unitId)}
-                    >
-                      Abrir
-                      <HugeiconsIcon icon={ArrowRight01Icon} />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Frame>
+        <DataTable
+          columns={columns}
+          data={rows}
+          isLoading={isLoading}
+          loadingRows={3}
+          density="rich"
+          label="Comparativo por unidade"
+          itemName="unidades"
+          // Every unit on one page: the footer is the summary only.
+          pagination={{
+            page: 1,
+            limit: Math.max(1, rows.length),
+            total: rows.length,
+            totalPages: 1,
+          }}
+          sorting={[{ id: sortKey, desc: sortDirection === 'desc' }]}
+          onSortingChange={(updater) => {
+            const next =
+              typeof updater === 'function'
+                ? updater([{ id: sortKey, desc: sortDirection === 'desc' }])
+                : updater
+            const key = next[0]?.id
+            onSort(isComparisonSortKey(key) ? key : sortKey)
+          }}
+        />
       </div>
       <div className="md:hidden">
-        <StackedRows label="Unidades">
-          {rows.map((row) => (
-            <StackedRow
-              key={row.unitId}
-              link={(props) => (
-                <button
-                  type="button"
-                  onClick={() => onDrilldown(row.unitId)}
-                  {...props}
-                  className={`${props.className} w-full text-start`}
-                />
-              )}
-              icon={Building02Icon}
-              title={row.unitName}
-              subtitle={row.healthReason}
-              badge={
-                <StatusBadge tone={getHealthTone(row.healthStatus)}>
-                  {getHealthLabel(row.healthStatus)}
-                </StatusBadge>
-              }
-              facts={[
-                `${formatNumber(row.jobsCreatedInPeriod)} no período`,
-                pluralize(row.overdueNow, 'atrasada', 'atrasadas'),
-                `${formatPercentPoints(row.approvalRate, { maxDecimals: 1 })} aprovação`,
-              ]}
-            />
-          ))}
-        </StackedRows>
+        {isLoading ? (
+          <StackedRowsSkeleton label="Carregando unidades" />
+        ) : (
+          <StackedRows label="Unidades">
+            {rows.map((row) => (
+              <StackedRow
+                key={row.unitId}
+                link={(props) => (
+                  <button
+                    type="button"
+                    onClick={() => onDrilldown(row.unitId)}
+                    {...props}
+                    className={`${props.className} w-full text-start`}
+                  />
+                )}
+                icon={Building2Icon}
+                title={row.unitName}
+                subtitle={row.healthReason}
+                badge={
+                  <StatusBadge tone={getHealthTone(row.healthStatus)}>
+                    {getHealthLabel(row.healthStatus)}
+                  </StatusBadge>
+                }
+                facts={[
+                  `${formatNumber(row.jobsCreatedInPeriod)} no período`,
+                  pluralize(row.overdueNow, 'atrasada', 'atrasadas'),
+                  `${formatPercentPoints(row.approvalRate, { maxDecimals: 1 })} aprovação`,
+                ]}
+              />
+            ))}
+          </StackedRows>
+        )}
       </div>
     </>
   )
 }
 
-function SortableHead({
-  label,
-  column,
-  sortKey,
-  sortDirection,
-  onSort,
-  align = 'left',
-}: {
-  label: string
-  column: ComparisonSortKey
-  sortKey: ComparisonSortKey
-  sortDirection: 'asc' | 'desc'
-  onSort: (key: ComparisonSortKey) => void
-  align?: 'left' | 'right'
-}) {
-  const isActive = sortKey === column
+const COMPARISON_SORT_KEYS: ReadonlyArray<ComparisonSortKey> = [
+  'unitName',
+  'jobsCreatedInPeriod',
+  'approvedInPeriod',
+  'rejectedInPeriod',
+  'pendingNow',
+  'overdueNow',
+  'approvalRate',
+]
 
-  return (
-    <TableHead
-      className={align === 'right' ? 'text-end' : undefined}
-      aria-sort={
-        isActive
-          ? sortDirection === 'asc'
-            ? 'ascending'
-            : 'descending'
-          : undefined
-      }
-    >
-      <button
-        type="button"
-        className={cn(
-          'inline-flex items-center gap-1 rounded-sm text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-          align === 'right' && 'ms-auto',
-          isActive && 'text-foreground',
-        )}
-        onClick={() => onSort(column)}
-      >
-        <span>{label}</span>
-        {isActive ? (
-          <HugeiconsIcon
-            icon={sortDirection === 'asc' ? ArrowUp01Icon : ArrowDown01Icon}
-            className="size-3.5"
-          />
-        ) : null}
-      </button>
-    </TableHead>
-  )
+function isComparisonSortKey(value: unknown): value is ComparisonSortKey {
+  return COMPARISON_SORT_KEYS.some((key) => key === value)
 }

@@ -1,10 +1,10 @@
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Alert02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, TriangleAlertIcon } from 'lucide-react'
 
 import {
+  CUSTOMERS_LIST_LIMIT,
   useCustomerAssetsData,
   useCustomerDetailData,
 } from '@/features/customers/queries'
@@ -13,15 +13,9 @@ import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { Button } from '@calibra-facil/ui/button'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@calibra-facil/ui/table'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
+import type { ColumnDef } from '@tanstack/react-table'
+import { TableState } from '@calibra-facil/ui/table'
+import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
 import {
   ListFooter,
@@ -32,27 +26,35 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { MeasuringInstrumentIcon } from '@calibra-facil/ui/metrology-icons'
 import { cn } from '@calibra-facil/ui/utils'
-import {
-  ClientPanel,
-  TableFrame,
-} from '@/features/customers/components/client-detail-ui'
+import { ClientPanel } from '@/features/customers/components/client-detail-ui'
 import { AssetFamilyTile } from '@/features/assets/components/asset-family-tile'
 import {
   NextCalibrationCell,
   assetDueLabel,
 } from '@/features/assets/components/columns'
 import { assetFamilyIcon } from '@/shared/asset-family-icon'
-import { StackedRow, StackedRows } from '@/shared/stacked-rows'
+import {
+  StackedRow,
+  StackedRows,
+  StackedRowsSkeleton,
+} from '@/shared/stacked-rows'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
+import { STATUS_HELP } from '@/lib/status-help'
 
 export function ClientEquipmentTab({ id }: { id: string }) {
   const navigate = useNavigate()
 
   const [search, setSearch] = useState('')
   const [requestedPage, setPage] = useState(1)
-  const limit = 20
+  const limit = CUSTOMERS_LIST_LIMIT
   const searchBox = useDebouncedSearch({
     committed: search,
     onCommit: (value) => {
@@ -98,8 +100,8 @@ export function ClientEquipmentTab({ id }: { id: string }) {
     >
       {error ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar os ativos.</AlertTitle>
+          <TriangleAlertIcon />
+          <AlertTitle>Não foi possível carregar os instrumentos.</AlertTitle>
           <AlertDescription>
             {error.message}
             <Button
@@ -114,19 +116,19 @@ export function ClientEquipmentTab({ id }: { id: string }) {
           </AlertDescription>
         </Alert>
       ) : !isLoading && !hasSearch && total === 0 ? (
-        <div className="rounded-xl border bg-card">
+        <TableState>
           <EmptyState
             icon={MeasuringInstrumentIcon}
-            title="Nenhum ativo cadastrado"
+            title="Nenhum instrumento cadastrado"
             description="Este cliente ainda não tem instrumentos. Cadastre o primeiro para abrir calibrações."
             actions={
               <Button render={newAssetLink}>
-                <HugeiconsIcon icon={PlusSignIcon} />
-                Novo ativo
+                <PlusIcon />
+                Novo instrumento
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
         <ListFrame>
           <ListToolbar>
@@ -138,12 +140,12 @@ export function ClientEquipmentTab({ id }: { id: string }) {
           </ListToolbar>
 
           {!isLoading && rows.length === 0 && hasSearch ? (
-            <div className="rounded-xl border bg-card">
+            <TableState>
               <EmptyState
                 size="sm"
                 icon={MeasuringInstrumentIcon}
                 title="Nenhum resultado"
-                description="Nenhum ativo corresponde à busca."
+                description="Nenhum instrumento corresponde à busca."
                 actions={
                   <Button
                     variant="outline"
@@ -157,119 +159,81 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                   </Button>
                 }
               />
-            </div>
-          ) : isLoading ? (
-            <EquipmentTableSkeleton />
+            </TableState>
           ) : (
             <>
               <div className="hidden md:block">
-                <TableFrame>
-                  <Table scrollLabel="Tabela de ativos">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Ativo</TableHead>
-                        <TableHead>Nº de série</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Próx. calibração</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {rows.map((asset) => (
-                        <TableRow
-                          key={asset.id}
-                          className="cursor-pointer"
-                          onClick={() =>
-                            navigate({
-                              to: '/dashboard/assets/$id',
-                              params: { id: assetRouteId(asset) },
-                            })
-                          }
-                        >
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <AssetFamilyTile
-                                slug={textOrNull(asset.assetTypeSlug)}
-                                name={textOrNull(asset.assetTypeName)}
-                              />
-                              <div className="min-w-0">
-                                <Link
-                                  to="/dashboard/assets/$id"
-                                  params={{ id: assetRouteId(asset) }}
-                                  className="block truncate font-medium hover:underline"
-                                >
-                                  {asset.name}
-                                </Link>
-                                <span className="font-mono text-muted-foreground text-xs">
-                                  {asset.tag}
-                                  {asset.manufacturer
-                                    ? ` · ${asset.manufacturer}`
-                                    : ''}
-                                </span>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap font-mono text-[0.8125rem]">
-                            {asset.serialNumber}
-                          </TableCell>
-                          <TableCell>
-                            <StatusBadge tone={ASSET_STATUS.tone(asset.status)}>
-                              {ASSET_STATUS.label(asset.status)}
-                            </StatusBadge>
-                          </TableCell>
-                          <TableCell>
-                            <NextCalibrationCell asset={asset} />
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableFrame>
+                <DataTable
+                  columns={equipmentColumns}
+                  data={rows}
+                  isLoading={isLoading}
+                  density="rich"
+                  label="Instrumentos do cliente"
+                  itemName="instrumentos"
+                  // A mouse and Enter convenience: the row is the tab stop.
+                  onRowClick={(asset) =>
+                    void navigate({
+                      to: '/dashboard/assets/$id',
+                      params: { id: assetRouteId(asset) },
+                    })
+                  }
+                />
               </div>
               <div className="md:hidden">
-                <StackedRows label="Ativos do cliente">
-                  {rows.map((asset) => {
-                    const due = assetDueLabel(asset)
-                    return (
-                      <StackedRow
-                        key={asset.id}
-                        link={(props) => (
-                          <Link
-                            to="/dashboard/assets/$id"
-                            params={{ id: assetRouteId(asset) }}
-                            {...props}
-                          />
-                        )}
-                        icon={assetFamilyIcon(
-                          textOrNull(asset.assetTypeSlug) ??
-                            textOrNull(asset.assetTypeName),
-                        )}
-                        title={asset.name}
-                        subtitle={asset.tag}
-                        badge={
-                          <StatusBadge tone={ASSET_STATUS.tone(asset.status)}>
-                            {ASSET_STATUS.label(asset.status)}
-                          </StatusBadge>
-                        }
-                        facts={[
-                          asset.nextCalibrationDate
-                            ? `Próx. ${formatCalendarDate(asset.nextCalibrationDate)}`
-                            : null,
-                          due ? (
-                            <span
-                              key="due"
-                              className={cn(
-                                'font-medium',
-                                STATUS_TONE[due.tone].text,
-                              )}
+                {isLoading ? (
+                  <StackedRowsSkeleton
+                    rows={5}
+                    label="Carregando instrumentos"
+                  />
+                ) : (
+                  <StackedRows label="Instrumentos do cliente">
+                    {rows.map((asset) => {
+                      const due = assetDueLabel(asset)
+                      return (
+                        <StackedRow
+                          key={asset.id}
+                          link={(props) => (
+                            <Link
+                              to="/dashboard/assets/$id"
+                              params={{ id: assetRouteId(asset) }}
+                              {...props}
+                            />
+                          )}
+                          icon={assetFamilyIcon(
+                            textOrNull(asset.assetTypeSlug) ??
+                              textOrNull(asset.assetTypeName),
+                          )}
+                          title={asset.name}
+                          subtitle={asset.tag}
+                          badge={
+                            <StatusBadge
+                              tone={ASSET_STATUS.tone(asset.status)}
+                              description={STATUS_HELP.asset[asset.status]}
                             >
-                              {due.text}
-                            </span>
-                          ) : null,
-                        ]}
-                      />
-                    )
-                  })}
-                </StackedRows>
+                              {ASSET_STATUS.label(asset.status)}
+                            </StatusBadge>
+                          }
+                          facts={[
+                            asset.nextCalibrationDate
+                              ? `Próx. ${formatCalendarDate(asset.nextCalibrationDate)}`
+                              : null,
+                            due ? (
+                              <span
+                                key="due"
+                                className={cn(
+                                  'font-medium',
+                                  STATUS_TONE[due.tone].text,
+                                )}
+                              >
+                                {due.text}
+                              </span>
+                            ) : null,
+                          ]}
+                        />
+                      )
+                    })}
+                  </StackedRows>
+                )}
               </div>
             </>
           )}
@@ -281,8 +245,8 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                 pageSize={limit}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="ativos"
-                label="Paginação de ativos do cliente"
+                itemLabel="instrumentos"
+                label="Paginação de instrumentos do cliente"
               />
             </ListFooter>
           ) : null}
@@ -293,26 +257,85 @@ export function ClientEquipmentTab({ id }: { id: string }) {
   )
 }
 
+type CustomerAsset = NonNullable<
+  ReturnType<typeof useCustomerAssetsData>['data']
+>['data'][number]
+
+const equipmentColumns: ColumnDef<CustomerAsset>[] = [
+  {
+    // The flexible column: the name truncates first (tooltip), the tag never.
+    accessorKey: 'name',
+    header: 'Instrumento',
+    meta: columnFit({ flex: 'full' }),
+    cell: ({ row }) => {
+      const asset = row.original
+      return (
+        <div className={cn(FLEX_FILL, 'flex items-center gap-3')}>
+          <AssetFamilyTile
+            slug={textOrNull(asset.assetTypeSlug)}
+            name={textOrNull(asset.assetTypeName)}
+          />
+          <TwoLineCell
+            className="flex-1"
+            primary={
+              <TruncatedText text={asset.name} className="max-w-none">
+                <Link
+                  to="/dashboard/assets/$id"
+                  params={{ id: assetRouteId(asset) }}
+                  // The row is the tab stop; the link stays for Cmd/Ctrl-click.
+                  tabIndex={-1}
+                  className="font-medium hover:underline"
+                >
+                  {asset.name}
+                </Link>
+              </TruncatedText>
+            }
+            secondary={
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="shrink-0 font-mono">{asset.tag}</span>
+                {asset.manufacturer ? (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span className="truncate">{asset.manufacturer}</span>
+                  </>
+                ) : null}
+              </span>
+            }
+          />
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: 'serialNumber',
+    header: 'Nº de série',
+    cell: ({ row }) =>
+      row.original.serialNumber ? (
+        <span className="font-mono">{row.original.serialNumber}</span>
+      ) : (
+        <EmptyValue />
+      ),
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => (
+      <StatusBadge
+        tone={ASSET_STATUS.tone(row.original.status)}
+        description={STATUS_HELP.asset[row.original.status]}
+      >
+        {ASSET_STATUS.label(row.original.status)}
+      </StatusBadge>
+    ),
+  },
+  {
+    accessorKey: 'nextCalibrationDate',
+    header: 'Próx. calibração',
+    cell: ({ row }) => <NextCalibrationCell asset={row.original} />,
+  },
+]
+
 /** The customer's asset rows carry the joined type as untyped extras. */
 function textOrNull(value: unknown): string | null {
   return typeof value === 'string' ? value : null
-}
-
-function EquipmentTableSkeleton() {
-  return (
-    <TableFrame>
-      <ul aria-busy="true" className="divide-y">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <li key={i} className="flex items-center gap-3 px-3.5 py-3">
-            <Skeleton className="size-8 rounded-lg" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton className="h-4 w-1/3" />
-              <Skeleton className="h-3.5 w-1/4" />
-            </div>
-            <Skeleton className="h-5 w-16" />
-          </li>
-        ))}
-      </ul>
-    </TableFrame>
-  )
 }

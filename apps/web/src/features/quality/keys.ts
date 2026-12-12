@@ -69,3 +69,16 @@ export const capaKeys = {
   label: (id: string | number) => ['capa', id, 'label'] as const,
   auditLog: (id: string | number) => ['capa-audit-log', id] as const,
 }
+
+/**
+ * The Qualidade overview's own reads. Each sits under the prefix of the list
+ * it counts (`spc-charts`, `capas`), so that list's invalidations refresh it.
+ */
+export const qualityOverviewKeys = {
+  /** `limit=1` total of the SPC charts in one status. */
+  spcSignalCount: (organizationId: string, status: string) =>
+    ['spc-charts', organizationId, 'count', status] as const,
+  /** The CAPAs that name each open chain's CAPA. */
+  capaMap: (organizationId: string) =>
+    ['capas', organizationId, 'overview-map'] as const,
+}

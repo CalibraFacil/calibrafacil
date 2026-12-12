@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  Calendar03Icon,
-  Delete02Icon,
-  PlusSignIcon,
-  RefreshIcon,
-  Settings02Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  CalendarDaysIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SettingsIcon,
+  Trash2Icon,
+} from 'lucide-react'
 
 import { SPC_STATUS } from '@calibra-facil/schemas/machines'
 import { isPartialPtBrMeasurementInput } from '@calibra-facil/shared/calibration-format'
@@ -35,13 +34,17 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  TableState,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { FLEX_FILL } from '@/components/list/column-fit'
+import { cn } from '@calibra-facil/ui/utils'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import {
   CloudOnlyOfflineState,
@@ -212,7 +215,7 @@ export function SpcChartPage({ id }: { id: string }) {
       ? [
           {
             label: `Avaliada em ${formatInstant(chart.lastEvaluatedAt, 'date')}`,
-            icon: Calendar03Icon,
+            icon: CalendarDaysIcon,
           },
         ]
       : []),
@@ -239,7 +242,7 @@ export function SpcChartPage({ id }: { id: string }) {
         actions={[
           {
             label: 'Recalcular',
-            icon: RefreshIcon,
+            icon: RefreshCwIcon,
             onClick: handleRecalculate,
             disabled: recalculateMutation.isPending,
           },
@@ -260,7 +263,7 @@ export function SpcChartPage({ id }: { id: string }) {
         menuActions={[
           {
             label: 'Configurar carta',
-            icon: Settings02Icon,
+            icon: SettingsIcon,
             onClick: () => setDialog('config'),
           },
         ]}
@@ -615,29 +618,30 @@ function ReadingsSection({
             loading={createMutation.isPending}
             className="max-sm:col-span-full"
           >
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Registrar leitura
           </Button>
         </form>
       </div>
 
       {allRows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
+        <TableState className="p-4 text-muted-foreground text-sm">
           Nenhuma leitura registrada para este parâmetro.
-        </p>
+        </TableState>
       ) : (
-        <div className="-mx-1">
+        <div>
           <div className="hidden md:block">
-            <Table
-              variant="card"
-              scrollLabel="Leituras do padrão de verificação"
+            <TableFrame
+              label="Leituras do padrão de verificação"
+              density="default"
             >
               <TableHeader>
                 <TableRow>
                   <TableHead>Medido em</TableHead>
-                  <TableHead className="text-end">Valor</TableHead>
-                  <TableHead className="text-end">Incerteza</TableHead>
-                  <TableHead>Origem</TableHead>
+                  <TableHead numeric>Valor</TableHead>
+                  <TableHead numeric>Incerteza</TableHead>
+                  {/* The flexible column: the source truncates first. */}
+                  <TableHead className="w-full">Origem</TableHead>
                   <TableHead>Avaliação</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
@@ -649,27 +653,29 @@ function ReadingsSection({
                   const signal = signals.get(index)
                   return (
                     <TableRow key={reading.id}>
-                      <TableCell className="whitespace-nowrap tabular-nums">
+                      <TableCell>
                         {formatInstant(reading.measuredAt, 'date-time')}
                       </TableCell>
-                      <TableCell className="text-end font-mono tabular-nums">
+                      <TableCell numeric className="font-mono">
                         {formatNumber(reading.value, { maxDecimals: 6 })}
                       </TableCell>
-                      <TableCell className="text-end font-mono tabular-nums">
+                      <TableCell numeric className="font-mono">
                         {formatNumber(reading.uncertainty, { maxDecimals: 6 })}
                       </TableCell>
-                      <TableCell>
-                        {reading.sourceJobId ? (
-                          <Link
-                            to="/dashboard/jobs/$id"
-                            params={{ id: String(reading.sourceJobId) }}
-                            className="hover:underline"
-                          >
-                            Calibração #{reading.sourceJobId}
-                          </Link>
-                        ) : (
-                          'Manual'
-                        )}
+                      <TableCell className="w-full">
+                        <span className={cn(FLEX_FILL, 'truncate')}>
+                          {reading.sourceJobId ? (
+                            <Link
+                              to="/dashboard/jobs/$id"
+                              params={{ id: String(reading.sourceJobId) }}
+                              className="hover:underline"
+                            >
+                              Calibração #{reading.sourceJobId}
+                            </Link>
+                          ) : (
+                            'Manual'
+                          )}
+                        </span>
                       </TableCell>
                       <TableCell>
                         {signal ? (
@@ -677,7 +683,7 @@ function ReadingsSection({
                             {SPC_STATUS.label(signal)}
                           </StatusBadge>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <EmptyValue />
                         )}
                       </TableCell>
                       <TableCell className="text-end">
@@ -685,17 +691,19 @@ function ReadingsSection({
                           type="button"
                           variant="ghost"
                           size="icon-sm"
+                          // Inside the 40 px row (the density token).
+                          className="-my-1 align-top"
                           onClick={() => setRemoving(reading)}
                           aria-label={`Remover a leitura de ${formatInstant(reading.measuredAt, 'date-time')}`}
                         >
-                          <HugeiconsIcon icon={Delete02Icon} />
+                          <Trash2Icon />
                         </Button>
                       </TableCell>
                     </TableRow>
                   )
                 })}
               </TableBody>
-            </Table>
+            </TableFrame>
           </div>
           {/* A phone cannot scroll the evaluation and the delete button into
               view beside five columns: one card per reading, the verdict in
@@ -749,7 +757,7 @@ function ReadingsSection({
                     onClick={() => setRemoving(reading)}
                     aria-label={`Remover a leitura de ${formatInstant(reading.measuredAt, 'date-time')}`}
                   >
-                    <HugeiconsIcon icon={Delete02Icon} />
+                    <Trash2Icon />
                   </Button>
                 </li>
               )

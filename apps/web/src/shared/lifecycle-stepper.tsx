@@ -1,5 +1,4 @@
-import { Clock01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CheckIcon, ClockIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 
@@ -68,14 +67,12 @@ export function LifecycleStepper<TValue extends string>({
               )}
             >
               {done ? (
-                <HugeiconsIcon
-                  icon={Tick02Icon}
+                <CheckIcon
                   aria-hidden
                   className="size-3.5 shrink-0 text-primary"
                 />
               ) : active ? (
-                <HugeiconsIcon
-                  icon={Clock01Icon}
+                <ClockIcon
                   aria-hidden
                   className="size-3.5 shrink-0 text-primary"
                 />

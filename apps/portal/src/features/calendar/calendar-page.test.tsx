@@ -39,10 +39,10 @@ vi.mock("./queries", () => ({
   useCalendarDues: () => calendar.state,
 }));
 
-import { CalendarPage } from "./calendar-page";
+import { CalendarView } from "./calendar-page";
 
 function renderPage() {
-  return render(<CalendarPage month="2026-12" onMonthChange={() => {}} />);
+  return render(<CalendarView month="2026-12" onMonthChange={() => {}} />);
 }
 
 afterEach(() => {
@@ -55,15 +55,15 @@ afterEach(() => {
   };
 });
 
-describe("CalendarPage — never claims an empty month it has not loaded", () => {
+describe("CalendarView — never claims an empty month it has not loaded", () => {
   it("says 'Nenhum vencimento' only when the month loaded empty", () => {
     calendar.state = { ...calendar.state, data: { data: [] } };
     renderPage();
 
-    expect(screen.getByText(/Nenhum vencimento em/)).toBeDefined();
+    expect(screen.getByText(/Nenhum vencimento no mês/)).toBeDefined();
   });
 
-  it("claims nothing in the header or the day rail while the request is pending", () => {
+  it("claims nothing in the month line or the day rail while the request is pending", () => {
     renderPage();
 
     expect(screen.queryByText(/Nenhum vencimento/)).toBeNull();

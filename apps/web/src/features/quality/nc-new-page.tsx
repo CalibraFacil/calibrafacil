@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import type { CreateNonConformanceInput } from '@calibra-facil/schemas/quality'
 
@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@calibra-facil/ui/select'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { calibraApi } from '@/utils/api'
@@ -28,7 +29,14 @@ import {
   type NonConformanceFormData,
 } from '@/features/quality/forms'
 import { nonConformanceKeys } from '@/features/quality/keys'
+import {
+  assetNcDescription,
+  serviceOrderNcDescription,
+  standardNcDescription,
+  type NewNcSearch,
+} from '@/features/quality/nc-new-search'
 import { useNonConformanceJobsData } from '@/features/quality/queries'
+import { standardDetailQueryOptions } from '@/features/standards/queries'
 import { IconTile } from '@/shared/icon-tile'
 import { RadioOptionList, type RadioOption } from '@/shared/radio-option-list'
 
@@ -58,7 +66,63 @@ const NC_TYPES: ReadonlyArray<RadioOption<NonConformanceFormData['type']>> = [
 const DESCRIPTION_PLACEHOLDER =
   'O que foi observado, onde, como foi detectado e qual o impacto potencial.'
 
-export function NewNCPage() {
+/**
+ * "Registrar NC". Raised from a source record (spec §3.7), the form starts
+ * pre-filled from it: a calibration is selected as the NC's job; a standard,
+ * an instrument or a service order (which the NC row cannot link) is named in
+ * the description. The form waits
+ * for the standard before it mounts, so its defaults are the standard's.
+ */
+const NO_SOURCE: NewNcSearch = {}
+
+export function NewNCPage({ search = NO_SOURCE }: { search?: NewNcSearch }) {
+  const standardQuery = useQuery({
+    ...standardDetailQueryOptions(String(search.standardId ?? '')),
+    enabled: search.standardId !== undefined,
+  })
+  if (search.standardId !== undefined && standardQuery.isPending) {
+    return (
+      <PageContainer width="narrow" aria-busy="true">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </PageContainer>
+    )
+  }
+  const standard = standardQuery.data
+  return (
+    <NewNCForm
+      search={search}
+      initialDescription={
+        standard
+          ? standardNcDescription(standard)
+          : search.assetId !== undefined
+            ? assetNcDescription(search)
+            : serviceOrderNcDescription(search)
+      }
+      sourceLabel={
+        standard
+          ? `Aberta a partir do padrão ${standard.name}.`
+          : search.jobId
+            ? `Aberta a partir da calibração ${search.jobCode ?? search.jobId}.`
+            : search.serviceOrderId
+              ? `Aberta a partir da ordem de serviço ${search.serviceOrderCode ?? `#${search.serviceOrderId}`}.`
+              : search.assetId
+                ? `Aberta a partir do instrumento ${search.assetCode ?? `#${search.assetId}`}.`
+                : null
+      }
+    />
+  )
+}
+
+function NewNCForm({
+  search,
+  initialDescription,
+  sourceLabel,
+}: {
+  search: NewNcSearch
+  initialDescription: string
+  sourceLabel: string | null
+}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const now = new Date()
@@ -75,7 +139,11 @@ export function NewNCPage() {
     watch,
     formState: { errors },
   } = useForm<NonConformanceFormData>({
-    defaultValues: { type: 'work', description: '', jobId: '' },
+    defaultValues: {
+      type: search.type ?? 'work',
+      description: initialDescription,
+      jobId: search.jobId ? String(search.jobId) : '',
+    },
   })
 
   const typeValue = watch('type')
@@ -123,7 +191,11 @@ export function NewNCPage() {
         }}
         media={<IconTile icon={NonconformityIcon} />}
         title="Registrar não conformidade"
-        description="O registro abre o tratamento de um trabalho não conforme: depois dele vêm a disposição e a resolução."
+        description={
+          sourceLabel
+            ? `${sourceLabel} Depois do registro vêm a disposição e a resolução.`
+            : 'O registro abre o tratamento de um trabalho não conforme: depois dele vêm a disposição e a resolução.'
+        }
       />
 
       <form
@@ -178,6 +250,11 @@ export function NewNCPage() {
                 <SelectValue>
                   {selectedJob ? (
                     <span className="font-mono">{selectedJob.jobId}</span>
+                  ) : jobIdValue && jobIdValue === String(search.jobId) ? (
+                    // The source job may be past the first page of the list.
+                    <span className="font-mono">
+                      {search.jobCode ?? `#${jobIdValue}`}
+                    </span>
                   ) : (
                     <span className="text-muted-foreground">
                       Nenhuma calibração vinculada
@@ -187,6 +264,12 @@ export function NewNCPage() {
               </SelectTrigger>
               <SelectContent className="min-w-[280px]">
                 <SelectItem value="">Nenhuma</SelectItem>
+                {search.jobId &&
+                !jobsData?.data.some((job) => job.id === search.jobId) ? (
+                  <SelectItem value={String(search.jobId)}>
+                    {search.jobCode ?? `#${search.jobId}`}
+                  </SelectItem>
+                ) : null}
                 {jobsData?.data.map((job) => (
                   <SelectItem key={job.id} value={String(job.id)}>
                     {job.jobId} ({job.status})

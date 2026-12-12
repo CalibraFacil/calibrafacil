@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Logout01Icon } from "@hugeicons/core-free-icons";
+import { LogOutIcon } from "lucide-react";
 
 import {
   portalSignOut,
@@ -98,7 +97,7 @@ export function ProfileSettingsPage() {
           </p>
         </div>
         <Button variant="outline" onClick={() => void handleSignOut()}>
-          <HugeiconsIcon icon={Logout01Icon} />
+          <LogOutIcon />
           Sair
         </Button>
       </Panel>

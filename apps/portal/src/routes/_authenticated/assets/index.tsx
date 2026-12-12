@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { FleetPage, type FleetSearch } from "@/features/fleet/fleet-page";
+import { isInstrumentView } from "@/features/fleet/types";
 import { isCalibrationFilter } from "@/lib/calibration-status";
+
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function positivePage(value: unknown): number | undefined {
   const page = Number(value);
@@ -10,6 +13,11 @@ function positivePage(value: unknown): number | undefined {
 
 export const Route = createFileRoute("/_authenticated/assets/")({
   validateSearch: (search: Record<string, unknown>): FleetSearch => ({
+    view: isInstrumentView(search.view) ? search.view : undefined,
+    month:
+      typeof search.month === "string" && MONTH_PATTERN.test(search.month)
+        ? search.month
+        : undefined,
     dueStatus: isCalibrationFilter(search.dueStatus)
       ? search.dueStatus
       : undefined,

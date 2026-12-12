@@ -4,14 +4,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type { SsoVerificationRecord } from '@calibra-facil/client-runtime'
 import {
-  AlertCircleIcon,
-  ArrowRight01Icon,
-  Delete02Icon,
-  FingerPrintIcon,
-  Mail01Icon,
-  RefreshIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  ChevronRightIcon,
+  CircleAlertIcon,
+  FingerprintPatternIcon,
+  MailIcon,
+  RefreshCwIcon,
+  Trash2Icon,
+} from 'lucide-react'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import { useSettings } from '@/contexts/settings-context'
@@ -66,12 +65,13 @@ export function AuthenticationSettingsPage() {
     <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
       <div className="flex flex-col">
         <SettingsSection
+          id="metodos-de-acesso"
           title="Métodos de acesso"
           description="Como você entra na sua conta."
         >
           <RowList aria-label="Métodos de acesso">
             <SettingsRow
-              media={<RowIcon icon={Mail01Icon} />}
+              media={<RowIcon icon={MailIcon} />}
               title="Email e código"
               subtitle={user?.email ?? 'Email não disponível'}
               badges={
@@ -81,7 +81,7 @@ export function AuthenticationSettingsPage() {
               }
             />
             <SettingsRow
-              media={<RowIcon icon={FingerPrintIcon} />}
+              media={<RowIcon icon={FingerprintPatternIcon} />}
               title="Passkeys"
               subtitle="Entre sem senha com biometria ou o gerenciador de senhas."
               actions={
@@ -91,7 +91,7 @@ export function AuthenticationSettingsPage() {
                   render={<Link to="/dashboard/settings/passkeys" />}
                 >
                   Gerenciar
-                  <HugeiconsIcon icon={ArrowRight01Icon} />
+                  <ChevronRightIcon />
                 </Button>
               }
             />
@@ -108,6 +108,7 @@ export function AuthenticationSettingsPage() {
           </>
         ) : (
           <SettingsSection
+            id="sso"
             title="SSO corporativo"
             description="O login corporativo está disponível só para organizações do tipo laboratório."
           >
@@ -121,10 +122,10 @@ export function AuthenticationSettingsPage() {
   )
 }
 
-function RowIcon({ icon }: { icon: typeof Mail01Icon }) {
+function RowIcon({ icon: Icon }: { icon: typeof MailIcon }) {
   return (
     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-      <HugeiconsIcon icon={icon} aria-hidden className="size-4.5" />
+      <Icon aria-hidden className="size-4.5" />
     </span>
   )
 }
@@ -192,8 +193,9 @@ function ApiKeysSection() {
 
   return (
     <SettingsSection
+      id="api-keys"
       title="API keys"
-      description="Chaves para integrar sistemas externos à API pública do laboratório. A chave nasce com escopos de leitura para clientes, ativos, ordens e certificados."
+      description="Chaves para integrar sistemas externos à API pública do laboratório. A chave nasce com escopos de leitura para clientes, instrumentos, ordens e certificados."
     >
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
         <p className="min-w-0 text-muted-foreground text-sm">
@@ -218,7 +220,7 @@ function ApiKeysSection() {
 
       {latestSecret ? (
         <Alert variant="warning">
-          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <CircleAlertIcon aria-hidden />
           <AlertTitle>Guarde esta chave agora</AlertTitle>
           <AlertDescription className="space-y-2">
             <p>
@@ -502,6 +504,7 @@ function SsoSettingsSection({
   if (!activeOrganizationKey) {
     return (
       <SettingsSection
+        id="sso"
         title="SSO corporativo"
         description="Login corporativo via OIDC para o laboratório."
       >
@@ -519,6 +522,7 @@ function SsoSettingsSection({
   if (ssoQuery.isError) {
     return (
       <SettingsSection
+        id="sso"
         title="SSO corporativo"
         description="Login corporativo via OIDC para o laboratório."
       >
@@ -544,6 +548,7 @@ function SsoSettingsSection({
   return (
     <>
       <SettingsSection
+        id="sso"
         title="SSO corporativo"
         description="Login corporativo via OIDC para o laboratório. Só o proprietário da organização cadastra, verifica ou remove o provedor."
       >
@@ -678,7 +683,7 @@ function SsoSettingsSection({
                     loading={requestVerificationMutation.isPending}
                     disabled={!canManage}
                   >
-                    <HugeiconsIcon icon={RefreshIcon} />
+                    <RefreshCwIcon />
                     {verificationRecord
                       ? 'Reemitir token DNS'
                       : 'Gerar token DNS'}
@@ -696,7 +701,7 @@ function SsoSettingsSection({
                 }
                 onClick={() => setRemoveOpen(true)}
               >
-                <HugeiconsIcon icon={Delete02Icon} />
+                <Trash2Icon />
                 Remover provedor
               </Button>
             </div>

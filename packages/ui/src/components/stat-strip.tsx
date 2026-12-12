@@ -1,7 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { LucideIcon } from "lucide-react";
 import { Children, type ComponentProps, type ReactNode } from "react";
 
 import { STATUS_TONE } from "../lib/status-tone";
@@ -18,7 +18,7 @@ export type SignalTileProps = Omit<
   /** A change next to the label ("+12", "−3%"), painted by its own tone. */
   delta?: { label: ReactNode; tone?: SignalTone };
   /** Top-right glyph, painted by the tile's tone. Ignored when `delta` is set. */
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   /**
    * Paints the value (and icon). Standalone, a non-neutral tone also tints the
    * tile; inside a `StatStrip` the tile stays plain and a dot marks the tone.
@@ -36,7 +36,7 @@ export function SignalTile({
   value,
   hint,
   delta,
-  icon,
+  icon: Icon,
   tone = "neutral",
   className,
   render,
@@ -82,9 +82,8 @@ export function SignalTile({
             >
               {delta.label}
             </span>
-          ) : icon ? (
-            <HugeiconsIcon
-              icon={icon}
+          ) : Icon ? (
+            <Icon
               aria-hidden
               className={cn("size-4 shrink-0", toneClasses.icon)}
             />

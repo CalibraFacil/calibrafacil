@@ -1,11 +1,5 @@
 import { useTheme } from 'next-themes'
-import {
-  CheckmarkCircle02Icon,
-  Moon01Icon,
-  Settings02Icon,
-  Sun01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleCheckIcon, MoonIcon, SettingsIcon, SunIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { cn } from '@calibra-facil/ui/utils'
@@ -17,13 +11,13 @@ type ThemeValue = 'light' | 'dark' | 'system'
 interface ThemeOption {
   value: ThemeValue
   label: string
-  icon: typeof Sun01Icon
+  icon: typeof SunIcon
 }
 
 const themeOptions: Array<ThemeOption> = [
-  { value: 'light', label: 'Claro', icon: Sun01Icon },
-  { value: 'dark', label: 'Escuro', icon: Moon01Icon },
-  { value: 'system', label: 'Sistema', icon: Settings02Icon },
+  { value: 'light', label: 'Claro', icon: SunIcon },
+  { value: 'dark', label: 'Escuro', icon: MoonIcon },
+  { value: 'system', label: 'Sistema', icon: SettingsIcon },
 ]
 
 /** A miniature window that always renders its OWN theme, not the active one. */
@@ -130,16 +124,11 @@ export function AppearanceSettingsPage() {
                 <ThemeSwatch variant={option.value} />
                 <div className="mt-2.5 flex items-center justify-between gap-2 px-1 pb-1">
                   <span className="flex items-center gap-2 text-sm font-medium">
-                    <HugeiconsIcon
-                      icon={option.icon}
-                      aria-hidden
-                      className="size-4"
-                    />
+                    <option.icon aria-hidden className="size-4" />
                     {option.label}
                   </span>
                   {selected && (
-                    <HugeiconsIcon
-                      icon={CheckmarkCircle02Icon}
+                    <CircleCheckIcon
                       aria-hidden
                       className="size-4 text-primary"
                     />

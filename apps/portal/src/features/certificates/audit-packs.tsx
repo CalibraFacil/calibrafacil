@@ -1,8 +1,7 @@
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { formatFileSize, pluralize } from "@calibra-facil/shared/format";
 import { useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Download04Icon, FolderZipIcon } from "@hugeicons/core-free-icons";
+import { DownloadIcon, FolderArchiveIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { toast } from "@calibra-facil/ui/toast-facade";
 
@@ -100,7 +99,7 @@ function AuditPackDownloadButton({ pack }: { pack: AuditPack }) {
       onClick={() => void handleDownload()}
       loading={isDownloading}
     >
-      <HugeiconsIcon icon={Download04Icon} />
+      <DownloadIcon />
       Baixar ZIP
     </Button>
   );
@@ -159,7 +158,7 @@ function AuditPackDialog() {
       <DialogTrigger
         render={
           <Button variant="outline" size="sm">
-            <HugeiconsIcon icon={FolderZipIcon} />
+            <FolderArchiveIcon />
             Gerar pacote
           </Button>
         }
@@ -321,11 +320,7 @@ export function AuditPacksPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <HugeiconsIcon
-              icon={FolderZipIcon}
-              aria-hidden
-              className="size-[18px]"
-            />
+            <FolderArchiveIcon aria-hidden className="size-[18px]" />
           </span>
           <div className="min-w-0">
             <h2 id="audit-packs-title" className="text-sm font-semibold">

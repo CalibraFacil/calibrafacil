@@ -124,7 +124,7 @@ export const ListServiceOrdersQuerySchema = z.object({
 });
 
 export const AssignServiceOrderTechnicianSchema = z.object({
-  technicianId: z.string().trim().min(1, "Tecnico e obrigatorio"),
+  technicianId: z.string().trim().min(1, "Técnico é obrigatório"),
 });
 
 export const CreateServiceOrderEvaluationSchema = z.object({

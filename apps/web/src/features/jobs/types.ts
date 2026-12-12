@@ -38,6 +38,8 @@ export type JobsListQueryInput = {
   statusFilter: JobsListStatus | ''
   /** Absent means any due date. */
   due?: JobsListDue
+  /** Only the jobs assigned to this user (`?technician=me`); absent = everyone's. */
+  technicianId?: string
 }
 
 export type JobTechniciansData = JobTechniciansResponse

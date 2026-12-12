@@ -9,7 +9,7 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
 }));
 
-import { ReliabilityPage } from "./reliability-page";
+import { ReliabilityView } from "./reliability-page";
 
 const rates = {
   jobs: 6,
@@ -38,7 +38,7 @@ function analyticsPayload() {
   };
 }
 
-describe("ReliabilityPage lazy trend chart", () => {
+describe("ReliabilityView lazy trend chart", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "fetch",
@@ -68,7 +68,7 @@ describe("ReliabilityPage lazy trend chart", () => {
           new QueryClient({ defaultOptions: { queries: { retry: false } } })
         }
       >
-        <ReliabilityPage />
+        <ReliabilityView />
       </QueryClientProvider>,
     );
 

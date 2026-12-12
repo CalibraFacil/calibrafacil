@@ -11,7 +11,7 @@ import {
 import { type CompetencesListQueryInput, type CompetenceStatus } from './types'
 import { competenceKeys, trainingRecordKeys } from '@/features/personnel/keys'
 
-export const COMPETENCES_LIST_LIMIT = 20
+export const COMPETENCES_LIST_LIMIT = 25
 
 function pageFromUrl(url?: URL) {
   const page = Number(url?.searchParams.get('page') ?? 1)

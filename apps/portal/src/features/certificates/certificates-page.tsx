@@ -1,14 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, Download04Icon } from "@hugeicons/core-free-icons";
+import { FolderArchiveIcon, XIcon } from "lucide-react";
 import { CalibrationCertificateIcon } from "@calibra-facil/ui/metrology-icons";
 import type { DateRange } from "react-day-picker";
-import { toast } from "@calibra-facil/ui/toast-facade";
 import { Button } from "@calibra-facil/ui/button";
 import { DataTable } from "@calibra-facil/ui/data-table";
-import { DataTableColumnHeader } from "@calibra-facil/ui/data-table-column-header";
 import { DateRangePicker } from "@calibra-facil/ui/date-range-picker";
 import { EmptyState } from "@calibra-facil/ui/empty";
 import {
@@ -17,18 +14,21 @@ import {
   ListPagination,
   ListToolbar,
 } from "@calibra-facil/ui/list-frame";
-import { PageHeader } from "@calibra-facil/ui/page-header";
+import { PageHeader, PageTabs } from "@calibra-facil/ui/page-header";
+import { TableState } from "@calibra-facil/ui/table";
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from "@calibra-facil/ui/table-cells";
 import { useClampedPage } from "@calibra-facil/ui/use-clamped-page";
 import { useIsMobile } from "@calibra-facil/ui/use-mobile";
 import type { PortalCertificateListItem } from "@calibra-facil/contracts/portal-client";
 import { CertificateLifecyclePill } from "@/components/certificate-lifecycle-pill";
+import { ListLoadError } from "@/components/list-load-error";
 import { ListSearchBox } from "@/components/list-search-box";
 import { PortalPage } from "@/components/portal-page";
-import {
-  QueryErrorAlert,
-  RefetchErrorAlert,
-} from "@/components/query-error-alert";
-import { RecordIconTile } from "@/components/record-icon-tile";
+import { RefetchErrorAlert } from "@/components/query-error-alert";
 import {
   StackedRow,
   StackedRows,
@@ -37,7 +37,10 @@ import {
 import { StatusPill } from "@/components/status-pill";
 import { useOverview } from "@/features/dashboard/queries";
 import { AuditPacksPanel } from "@/features/certificates/audit-packs";
-import { portalApi } from "@/lib/portal-api";
+import {
+  CopyVerificationLinkButton,
+  DownloadCertificateButton,
+} from "./certificate-actions";
 import { useCertificates } from "./queries";
 import { formatInstant, pluralize } from "@calibra-facil/shared/format";
 
@@ -45,6 +48,8 @@ type Certificate = PortalCertificateListItem;
 
 /** The URL state of the list (route search params). */
 export type CertificatesSearch = {
+  /** The view; absent = the certificates. */
+  tab?: "packs";
   /** Per-instrument archive: the list scoped to one asset. */
   assetId?: number;
   /** Committed search text. */
@@ -81,118 +86,106 @@ function CertificateStatus({ certificate }: { certificate: Certificate }) {
   return <CertificateLifecyclePill status="ISSUED" />;
 }
 
-function DownloadButton({ certificate }: { certificate: Certificate }) {
-  const [isDownloading, setIsDownloading] = useState(false);
-
-  const handleDownload = async () => {
-    if (isDownloading || !certificate.certificateUrl) return;
-
-    setIsDownloading(true);
-    try {
-      const { url, filename } = await portalApi.certificates.download({
-        params: { id: certificate.id },
-      });
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch {
-      toast.error("Não foi possível baixar o certificado.", {
-        description: "Tente novamente em instantes.",
-      });
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
-  if (!certificate.certificateUrl) {
-    return certificate.releaseStatus === "PAYMENT_PENDING" ? (
-      <StatusPill tone="warning">Liberação pendente</StatusPill>
-    ) : (
-      <StatusPill tone="neutral">Gerando PDF</StatusPill>
-    );
-  }
-
+/**
+ * The row's actions: the verification link first (what a customer most often
+ * hands on), then the PDF, or why there is no PDF yet.
+ */
+function CertificateRowActions({ certificate }: { certificate: Certificate }) {
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => void handleDownload()}
-      loading={isDownloading}
-      aria-label={`Baixar o PDF do certificado ${certificate.jobId}`}
-    >
-      <HugeiconsIcon icon={Download04Icon} />
-      PDF
-    </Button>
+    <div className="flex items-center justify-end gap-1.5">
+      <CopyVerificationLinkButton
+        token={certificate.verificationToken}
+        jobId={certificate.jobId}
+        short
+      />
+      {certificate.certificateUrl ? (
+        <DownloadCertificateButton
+          id={certificate.id}
+          jobId={certificate.jobId}
+        />
+      ) : certificate.releaseStatus === "PAYMENT_PENDING" ? (
+        <StatusPill tone="warning">Liberação pendente</StatusPill>
+      ) : (
+        <StatusPill tone="neutral">Gerando PDF</StatusPill>
+      )}
+    </div>
   );
 }
 
 // Module-level so the header/cell renderers are stable component types
-// instead of being re-created on every render of the page.
+// instead of being re-created on every render of the page. A `rich` table
+// (two-line rows). The API has no sort for this list, so no header sorts: a
+// client sort over one page of the server's order would pretend to be global.
 const columns: ColumnDef<Certificate>[] = [
   {
     accessorKey: "jobId",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Certificado" />
-    ),
-    // A real link (open in a new tab, copy address); the row click stays.
+    header: "Certificado",
+    // The identity cell holds the row's real link (open in a new tab, copy
+    // address); the row click is a convenience for the mouse. The service
+    // rides here: a separate column pushed Situação and the PDF off the edge
+    // at 1024px with the sidebar open.
     cell: ({ row }) => (
-      <Link
-        to="/certificates/$id"
-        params={{ id: row.original.jobId }}
-        className="font-mono text-[0.8125rem] font-medium whitespace-nowrap hover:underline"
-      >
-        {row.original.jobId}
-      </Link>
+      <TwoLineCell
+        primary={
+          <Link
+            to="/certificates/$id"
+            params={{ id: row.original.jobId }}
+            className="font-mono font-medium hover:underline"
+          >
+            {row.original.jobId}
+          </Link>
+        }
+        secondary={
+          row.original.serviceName ? (
+            <TruncatedText
+              size="sm"
+              text={row.original.serviceName}
+              className="max-xl:max-w-32"
+            >
+              {row.original.serviceName}
+            </TruncatedText>
+          ) : undefined
+        }
+      />
     ),
   },
   {
     accessorKey: "assetName",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Instrumento" />
-    ),
-    cell: ({ row }) => (
-      // Capped below xl so `truncate` can bite: a table cell otherwise grows to
-      // its longest instrument name and pushes the PDF column off the edge.
-      <div className="max-w-52 min-w-0 xl:max-w-md">
-        <div className="truncate font-medium" title={row.original.assetName}>
-          {row.original.assetName}
-        </div>
-        <div className="truncate text-xs text-muted-foreground">
-          <span className="font-mono">{row.original.assetTag}</span>
-          {row.original.assetManufacturer
-            ? ` · ${row.original.assetManufacturer}`
-            : null}
-        </div>
-        {/* The service rides in this cell, not a column of its own: at 1024px
-            with the sidebar open a separate column pushed Situação and the PDF
-            off the edge, and a withdrawn certificate must read so at a glance. */}
-        {row.original.serviceName ? (
-          <div
-            className="truncate text-xs text-muted-foreground"
-            title={row.original.serviceName}
-          >
-            {row.original.serviceName}
-          </div>
-        ) : null}
-      </div>
-    ),
+    header: "Instrumento",
+    // The elastic column: it takes the width the others leave and truncates.
+    meta: { cellClassName: "w-full min-w-40 max-w-0" },
+    cell: ({ row }) => {
+      const { assetName, assetTag, assetManufacturer } = row.original;
+      const detail = assetManufacturer
+        ? `${assetTag} · ${assetManufacturer}`
+        : assetTag;
+      return (
+        <TwoLineCell
+          primary={
+            <TruncatedText size="lg" text={assetName} className="font-medium">
+              {assetName}
+            </TruncatedText>
+          }
+          secondary={
+            <TruncatedText size="lg" text={detail}>
+              <span className="font-mono">{assetTag}</span>
+              {assetManufacturer ? ` · ${assetManufacturer}` : null}
+            </TruncatedText>
+          }
+        />
+      );
+    },
   },
   {
     accessorKey: "approvedAt",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Emitido em" />
-    ),
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-        {formatInstant(row.original.approvedAt, "date")}
-      </span>
-    ),
+    header: "Emitido em",
+    meta: { cellClassName: "text-muted-foreground" },
+    cell: ({ row }) =>
+      row.original.approvedAt ? (
+        formatInstant(row.original.approvedAt, "date")
+      ) : (
+        <EmptyValue />
+      ),
   },
   {
     accessorKey: "status",
@@ -201,12 +194,8 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: "actions",
-    header: () => <span className="sr-only">Baixar</span>,
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        <DownloadButton certificate={row.original} />
-      </div>
-    ),
+    // No header: DataTable names the column "Ações" for screen readers.
+    cell: ({ row }) => <CertificateRowActions certificate={row.original} />,
   },
 ];
 
@@ -218,7 +207,7 @@ export function CertificatesPage({
   onSearchChange: (next: Partial<CertificatesSearch>) => void;
 }) {
   const navigate = useNavigate();
-  const { assetId } = search;
+  const { assetId, tab } = search;
   const committedSearch = search.q?.trim() ?? "";
   const urlPage = search.page ?? 1;
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
@@ -268,8 +257,36 @@ export function CertificatesPage({
 
   const header = (
     <PageHeader
-      title="Certificados"
-      media={<RecordIconTile icon={CalibrationCertificateIcon} />}
+      title="Documentos"
+      actions={
+        tab === "packs"
+          ? undefined
+          : [
+              {
+                label: "Baixar em lote",
+                icon: FolderArchiveIcon,
+                render: <Link to="/certificates" search={{ tab: "packs" }} />,
+              },
+            ]
+      }
+      tabs={
+        <PageTabs
+          value={tab ?? "certificates"}
+          aria-label="Tipos de documento"
+          items={[
+            {
+              value: "certificates",
+              label: "Certificados",
+              render: <Link to="/certificates" search={{}} />,
+            },
+            {
+              value: "packs",
+              label: "Pacotes por período",
+              render: <Link to="/certificates" search={{ tab: "packs" }} />,
+            },
+          ]}
+        />
+      }
       meta={
         available !== undefined
           ? [
@@ -286,7 +303,7 @@ export function CertificatesPage({
       }
       description={
         available === undefined
-          ? "Seus certificados de calibração, para baixar e verificar."
+          ? "Seus certificados de calibração e pacotes por período, para baixar e verificar."
           : undefined
       }
     />
@@ -296,6 +313,45 @@ export function CertificatesPage({
   // so the user can loosen the filter that failed). A failed background
   // refetch keeps the rows and says so above the list.
   const failed = Boolean(error) && !data;
+  const errorState = failed ? (
+    <ListLoadError
+      title="Não foi possível carregar os certificados"
+      onRetry={() => void refetch()}
+      retrying={isFetching}
+    />
+  ) : undefined;
+  const emptyState = filtered ? (
+    <EmptyState
+      size="sm"
+      icon={CalibrationCertificateIcon}
+      title="Nenhum resultado"
+      description="Nenhum certificado combina com a busca e os filtros aplicados."
+      actions={
+        <Button variant="outline" onClick={clearAllFilters}>
+          Limpar filtros
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState
+      size="sm"
+      icon={CalibrationCertificateIcon}
+      title="Nenhum certificado ainda"
+      description="Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar."
+    />
+  );
+  // The pager shows with a list that answered, on one page too (the summary).
+  const showFooter =
+    !failed && !isEmpty && data !== undefined && data.pagination.total > 0;
+
+  if (tab === "packs") {
+    return (
+      <PortalPage>
+        {header}
+        <AuditPacksPanel />
+      </PortalPage>
+    );
+  }
 
   return (
     <PortalPage>
@@ -306,7 +362,7 @@ export function CertificatesPage({
           retrying={isFetching}
         />
       ) : null}
-      <ListFrame stickyHeader>
+      <ListFrame density="rich">
         <ListToolbar>
           <ListSearchBox
             key={searchBoxKey}
@@ -335,107 +391,81 @@ export function CertificatesPage({
               aria-label={`Remover o filtro do instrumento ${assetFilterLabel}`}
             >
               Instrumento <span className="font-mono">{assetFilterLabel}</span>
-              <HugeiconsIcon icon={Cancel01Icon} />
+              <XIcon />
             </Button>
           ) : null}
         </ListToolbar>
 
-        {failed ? (
-          <QueryErrorAlert
-            title="Não foi possível carregar os certificados"
-            onRetry={() => void refetch()}
-            retrying={isFetching}
+        {!isMobile ? (
+          <DataTable
+            columns={columns}
+            data={rows}
+            isLoading={isLoading && !failed}
+            onRowClick={(certificate) =>
+              void navigate({
+                to: "/certificates/$id",
+                params: { id: certificate.jobId },
+              })
+            }
+            // One tab stop per row: the certificate's link (Enter opens it);
+            // the row click is for the mouse.
+            getRowProps={() => ({ tabIndex: -1 })}
+            itemName="certificados"
+            empty={emptyState}
+            error={errorState}
           />
+        ) : errorState ? (
+          <TableState>{errorState}</TableState>
         ) : isEmpty ? (
-          <div className="rounded-xl border bg-card">
-            {filtered ? (
-              <EmptyState
-                size="sm"
-                icon={CalibrationCertificateIcon}
-                title="Nenhum resultado"
-                description="Nenhum certificado combina com a busca e os filtros aplicados."
-                actions={
-                  <Button variant="outline" onClick={clearAllFilters}>
-                    Limpar filtros
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState
-                size="sm"
-                icon={CalibrationCertificateIcon}
-                title="Nenhum certificado ainda"
-                description="Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar."
-              />
-            )}
-          </div>
+          <TableState>{emptyState}</TableState>
+        ) : isLoading ? (
+          <StackedRowsSkeleton label="Carregando certificados" />
         ) : (
-          <>
-            {!isMobile ? (
-              <DataTable
-                columns={columns}
-                data={rows}
-                isLoading={isLoading}
-                onRowClick={(certificate) =>
-                  void navigate({
-                    to: "/certificates/$id",
-                    params: { id: certificate.jobId },
-                  })
-                }
-                itemName="certificados"
-              />
-            ) : isLoading ? (
-              <StackedRowsSkeleton label="Carregando certificados" />
-            ) : (
-              <StackedRows label="Certificados">
-                {rows.map((certificate) => (
-                  <StackedRow
-                    key={certificate.id}
-                    link={(props) => (
-                      <Link
-                        to="/certificates/$id"
-                        params={{ id: certificate.jobId }}
-                        {...props}
-                      />
-                    )}
-                    icon={CalibrationCertificateIcon}
-                    title={
-                      <span className="font-mono whitespace-nowrap">
-                        {certificate.jobId}
-                      </span>
-                    }
-                    subtitle={certificate.assetName}
-                    badge={<CertificateStatus certificate={certificate} />}
-                    facts={[
-                      <span key="tag" className="font-mono">
-                        {certificate.assetTag}
-                      </span>,
-                      `Emitido em ${formatInstant(certificate.approvedAt, "date")}`,
-                    ]}
+          <StackedRows label="Certificados">
+            {rows.map((certificate) => (
+              <StackedRow
+                key={certificate.id}
+                link={(props) => (
+                  <Link
+                    to="/certificates/$id"
+                    params={{ id: certificate.jobId }}
+                    {...props}
                   />
-                ))}
-              </StackedRows>
-            )}
-            {data && data.pagination.total > 0 ? (
-              <ListFooter>
-                <ListPagination
-                  page={page}
-                  pageSize={PAGE_SIZE}
-                  total={data.pagination.total}
-                  onPageChange={(next) =>
-                    onSearchChange({ page: next > 1 ? next : undefined })
-                  }
-                  itemLabel="certificados"
-                  label="Paginação de certificados"
-                />
-              </ListFooter>
-            ) : null}
-          </>
+                )}
+                icon={CalibrationCertificateIcon}
+                title={
+                  <span className="font-mono whitespace-nowrap">
+                    {certificate.jobId}
+                  </span>
+                }
+                subtitle={certificate.assetName}
+                badge={<CertificateStatus certificate={certificate} />}
+                facts={[
+                  <span key="tag" className="font-mono">
+                    {certificate.assetTag}
+                  </span>,
+                  `Emitido em ${formatInstant(certificate.approvedAt, "date")}`,
+                ]}
+              />
+            ))}
+          </StackedRows>
         )}
+        {showFooter && data ? (
+          <ListFooter>
+            <ListPagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={data.pagination.total}
+              onPageChange={(next) =>
+                onSearchChange({ page: next > 1 ? next : undefined })
+              }
+              itemLabel="certificados"
+              label="Paginação de certificados"
+            />
+          </ListFooter>
+        ) : null}
       </ListFrame>
       {urlSync}
-
-      <AuditPacksPanel />
     </PortalPage>
   );
 }

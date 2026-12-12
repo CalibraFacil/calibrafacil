@@ -1,14 +1,13 @@
 import { foldText } from '@calibra-facil/shared/text'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Add01Icon,
-  ArrowDown01Icon,
-  Delete02Icon,
-  MagicWand01Icon,
-  MinusSignIcon,
+  ChevronDownIcon,
+  MinusIcon,
+  PlusIcon,
   RepeatIcon,
-} from '@hugeicons/core-free-icons'
+  Trash2Icon,
+  WandSparklesIcon,
+} from 'lucide-react'
 
 import {
   buildMassCompositionValue,
@@ -125,9 +124,9 @@ function optionSearchText(option: MassCompositionOption): string {
 }
 
 const DELTA_TONE: Record<MassDeltaStatus, string> = {
-  met: 'text-emerald-600 dark:text-emerald-400',
-  short: 'text-amber-600 dark:text-amber-400',
-  over: 'text-destructive',
+  met: 'text-success-foreground',
+  short: 'text-warning-foreground',
+  over: 'text-destructive-foreground',
   unknown: 'text-muted-foreground',
 }
 
@@ -497,7 +496,7 @@ export function MassCompositionCell({
                       size="sm"
                       onClick={copyPrevious}
                     >
-                      <HugeiconsIcon icon={RepeatIcon} className="h-4 w-4" />
+                      <RepeatIcon className="h-4 w-4" />
                       Repetir linha anterior
                     </Button>
                   ) : null}
@@ -513,7 +512,7 @@ export function MassCompositionCell({
                         : 'Informe um alvo para sugerir a composição.'
                     }
                   >
-                    <HugeiconsIcon icon={MagicWand01Icon} className="h-4 w-4" />
+                    <WandSparklesIcon className="h-4 w-4" />
                     Sugerir composição
                   </Button>
                 </div>
@@ -644,7 +643,7 @@ export function MassCompositionCell({
                   </div>
                 )}
                 {lastSuggestionNote ? (
-                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                  <p className="text-warning-foreground text-xs">
                     {lastSuggestionNote}
                   </p>
                 ) : null}
@@ -683,10 +682,7 @@ export function MassCompositionCell({
                               }
                               aria-label="Diminuir quantidade"
                             >
-                              <HugeiconsIcon
-                                icon={MinusSignIcon}
-                                className="h-3.5 w-3.5"
-                              />
+                              <MinusIcon className="h-3.5 w-3.5" />
                             </Button>
                             <Input
                               type="number"
@@ -725,10 +721,7 @@ export function MassCompositionCell({
                               }
                               aria-label="Aumentar quantidade"
                             >
-                              <HugeiconsIcon
-                                icon={Add01Icon}
-                                className="h-3.5 w-3.5"
-                              />
+                              <PlusIcon className="h-3.5 w-3.5" />
                             </Button>
                             <Button
                               type="button"
@@ -741,8 +734,7 @@ export function MassCompositionCell({
                               aria-label="Detalhes do padrão"
                               aria-expanded={isExpanded}
                             >
-                              <HugeiconsIcon
-                                icon={ArrowDown01Icon}
+                              <ChevronDownIcon
                                 className={cn(
                                   'h-4 w-4 transition-transform',
                                   isExpanded && 'rotate-180',
@@ -757,10 +749,7 @@ export function MassCompositionCell({
                               onClick={() => removeItemAt(index)}
                               aria-label="Remover peso"
                             >
-                              <HugeiconsIcon
-                                icon={Delete02Icon}
-                                className="h-4 w-4"
-                              />
+                              <Trash2Icon className="h-4 w-4" />
                             </Button>
                           </div>
                         </div>

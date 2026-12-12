@@ -1,13 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { PlusIcon } from "lucide-react";
 import {
-  Add01Icon,
-  Alert02Icon,
-  Cancel01Icon,
-} from "@hugeicons/core-free-icons";
-import { CalibrationRequestIcon } from "@calibra-facil/ui/metrology-icons";
+  CalibrationCertificateIcon,
+  CalibrationRequestIcon,
+} from "@calibra-facil/ui/metrology-icons";
 import { formatAddress } from "@calibra-facil/shared/address";
-import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
 import { Button } from "@calibra-facil/ui/button";
 import {
   DetailsItem,
@@ -15,24 +12,38 @@ import {
   DetailsSection,
 } from "@calibra-facil/ui/details-list";
 import { EmptyState } from "@calibra-facil/ui/empty";
-import { Panel } from "@calibra-facil/ui/instrument-panel";
 import { PageHeader } from "@calibra-facil/ui/page-header";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@calibra-facil/ui/table";
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from "@calibra-facil/ui/table-cells";
+import { TableFrame } from "@calibra-facil/ui/table-frame";
 import { PortalPage } from "@/components/portal-page";
 import {
   QueryErrorAlert,
   RefetchErrorAlert,
 } from "@/components/query-error-alert";
 import { isPortalNotFound } from "@/lib/api-fetch";
-import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
 import { Timeline, type TimelineItem } from "@/components/timeline";
-import {
-  CALIBRATION_REQUEST_STATUS,
-  VISIT_STATUS,
-} from "@calibra-facil/schemas/machines";
+import { VISIT_STATUS } from "@calibra-facil/schemas/machines";
 import type { PortalRequestDetail } from "@calibra-facil/contracts/portal-client";
 import { useRequestDetail } from "./queries";
+import {
+  convertedProgress,
+  requestStages,
+  requestSummary,
+} from "./order-stages";
+import { OrderStatusCard } from "./order-status-card";
 import {
   formatCalendarDate,
   formatInstant,
@@ -45,68 +56,38 @@ const DELIVERY_LABEL = {
   dropoff: "Entrega no laboratório",
 } as const;
 
-/** The request's lifecycle as the customer follows it, oldest first. */
-function requestTimeline(data: PortalRequestDetail): Array<TimelineItem> {
-  const steps: Array<TimelineItem & { at: string }> = [
-    {
-      at: data.submittedAt,
-      title: "Solicitação enviada",
-      meta: formatInstant(data.submittedAt, "date-time-medium"),
-      tone: "info",
-    },
+/** What happened to the request, newest first (the status card says what comes next). */
+function requestActivity(data: PortalRequestDetail): Array<TimelineItem> {
+  // Recorded in this order; equal times keep it (newest = recorded last).
+  const events: Array<{ at: string; title: string }> = [
+    { at: data.submittedAt, title: "Solicitação enviada" },
   ];
-  if (data.reviewedAt) {
-    steps.push({
-      at: data.reviewedAt,
-      title: "Em análise pelo laboratório",
-      meta: formatInstant(data.reviewedAt, "date-time-medium"),
-      tone: "info",
-    });
-  }
-  if (data.approvedAt) {
-    steps.push({
-      at: data.approvedAt,
-      title: "Aprovada",
-      meta: formatInstant(data.approvedAt, "date-time-medium"),
-      tone: "ok",
-    });
-  }
-  if (data.rejectedAt) {
-    steps.push({
-      at: data.rejectedAt,
-      title: "Recusada",
-      meta: formatInstant(data.rejectedAt, "date-time-medium"),
-      tone: "critical",
-      icon: Cancel01Icon,
-    });
-  }
-  if (data.convertedAt) {
-    steps.push({
-      at: data.convertedAt,
-      title: "Calibrações abertas",
-      description: "Os instrumentos entraram na fila do laboratório.",
-      meta: formatInstant(data.convertedAt, "date-time-medium"),
-      tone: "ok",
-    });
-  }
-  const sorted = steps.sort(
-    (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),
-  );
-  const open = data.status === "PENDING" || data.status === "UNDER_REVIEW";
-  const items: Array<TimelineItem> = sorted.map(
-    ({ at: _at, ...step }, index) => ({
-      ...step,
-      state: open && index === sorted.length - 1 ? "current" : "done",
-    }),
-  );
-  if (open) {
-    items.push({
-      title: "Resposta do laboratório",
-      description: "Você recebe um e-mail quando a solicitação for aprovada.",
-      state: "upcoming",
-    });
-  }
-  return items;
+  if (data.reviewedAt)
+    events.push({ at: data.reviewedAt, title: "Análise iniciada" });
+  if (data.approvedAt) events.push({ at: data.approvedAt, title: "Aprovada" });
+  if (data.rejectedAt) events.push({ at: data.rejectedAt, title: "Recusada" });
+  if (data.convertedAt)
+    events.push({ at: data.convertedAt, title: "Calibrações abertas" });
+  return events
+    .map((event, index) => ({ ...event, index }))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || b.index - a.index)
+    .map((event) => ({
+      title: event.title,
+      meta: formatInstant(event.at, "date-time-medium"),
+      tone: "neutral",
+      state: "done",
+    }));
+}
+
+/** A converted item's calibration in the customer's words. */
+function itemProgress(status: string | null): {
+  label: string;
+  tone: "ok" | "info" | "neutral";
+} {
+  if (status === "APPROVED" || status === "SUPERSEDED")
+    return { label: "Certificado emitido", tone: "ok" };
+  if (status === "CANCELED") return { label: "Cancelada", tone: "neutral" };
+  return { label: "Em calibração", tone: "info" };
 }
 
 export function RequestDetailPage({ id }: { id: string }) {
@@ -152,7 +133,7 @@ export function RequestDetailPage({ id }: { id: string }) {
           description="Esta solicitação não existe ou não está disponível para o seu acesso."
           actions={
             <Button variant="outline" render={<Link to="/requests" />}>
-              Ver solicitações
+              Ver pedidos
             </Button>
           }
         />
@@ -176,21 +157,68 @@ export function RequestDetailPage({ id }: { id: string }) {
       ? DELIVERY_LABEL.onsite
       : DELIVERY_LABEL.dropoff;
   const onsiteAddressText = formatAddress(data.onsiteAddress);
+  // "Calibração" is a column only once an item became one (never a column of dashes).
+  const hasConvertedItems = data.items.some((item) => item.convertedJobCode);
+  const jobs = data.items
+    .filter((item) => item.convertedJobCode)
+    .map((item) => ({ status: item.convertedJobStatus }));
+  const summary = requestSummary(data.status, jobs);
+  const stages = requestStages(data.status, jobs);
+  const issuedItems = data.items.filter(
+    (item) =>
+      item.convertedJobCode &&
+      (item.convertedJobStatus === "APPROVED" ||
+        item.convertedJobStatus === "SUPERSEDED"),
+  );
+  const progress = convertedProgress(jobs);
+
+  // The next step, in place of an estimate the API does not give.
+  const action =
+    data.status === "REJECTED" ? (
+      <Button
+        render={
+          <Link
+            to="/requests/new"
+            search={{ assetIds: data.items.map((item) => item.assetId) }}
+          />
+        }
+      >
+        <PlusIcon />
+        Enviar nova solicitação
+      </Button>
+    ) : issuedItems.length === 1 && issuedItems[0]?.convertedJobCode ? (
+      <Button
+        variant={progress.issued === progress.total ? "default" : "outline"}
+        render={
+          <Link
+            to="/certificates/$id"
+            params={{ id: issuedItems[0].convertedJobCode }}
+          />
+        }
+      >
+        <CalibrationCertificateIcon />
+        Ver certificado
+      </Button>
+    ) : issuedItems.length > 1 ? (
+      <Button
+        variant={progress.issued === progress.total ? "default" : "outline"}
+        render={<Link to="/certificates" />}
+      >
+        <CalibrationCertificateIcon />
+        Ver certificados
+      </Button>
+    ) : null;
+
+  const activity = requestActivity(data);
 
   return (
     <PortalPage>
       <PageHeader
-        back={{ label: "Solicitações", render: <Link to="/requests" /> }}
-        media={<RecordIconTile icon={CalibrationRequestIcon} />}
+        back={{ label: "Pedidos", render: <Link to="/requests" /> }}
         title={
           <>
             Solicitação <span className="font-mono">#{data.id}</span>
           </>
-        }
-        titleAdornment={
-          <StatusPill tone={CALIBRATION_REQUEST_STATUS.tone(data.status)}>
-            {CALIBRATION_REQUEST_STATUS.label(data.status)}
-          </StatusPill>
         }
         meta={[
           {
@@ -201,12 +229,11 @@ export function RequestDetailPage({ id }: { id: string }) {
             id: "submitted",
             label: `Enviada em ${formatInstant(data.submittedAt, "date")}`,
           },
-          { id: "delivery", label: deliveryLabel },
         ]}
         actions={[
           {
             label: "Nova solicitação",
-            icon: Add01Icon,
+            icon: PlusIcon,
             render: <Link to="/requests/new" />,
           },
         ]}
@@ -218,43 +245,28 @@ export function RequestDetailPage({ id }: { id: string }) {
         />
       ) : null}
 
-      {data.status === "REJECTED" ? (
-        <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Solicitação recusada pelo laboratório</AlertTitle>
-          <AlertDescription>
-            <p>
-              {data.rejectionReason?.trim() ||
-                "O laboratório não informou o motivo."}
-            </p>
-            <p>
-              Ajuste o que for preciso e envie uma nova solicitação com os
-              mesmos instrumentos.
-            </p>
-            <div>
-              <Button
-                variant="outline"
-                size="sm"
-                render={
-                  <Link
-                    to="/requests/new"
-                    search={{
-                      assetIds: data.items.map((item) => item.assetId),
-                    }}
-                  />
-                }
-              >
-                Enviar nova solicitação
-              </Button>
-            </div>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <OrderStatusCard
+        summary={summary}
+        stages={stages}
+        trackLabel="Etapas da solicitação"
+        action={action}
+      >
+        {data.status === "REJECTED" ? (
+          <p className="max-w-prose text-sm text-pretty">
+            <span className="text-muted-foreground">Motivo: </span>
+            {data.rejectionReason?.trim() ||
+              "o laboratório não informou o motivo."}
+          </p>
+        ) : null}
+      </OrderStatusCard>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <Panel aria-labelledby="items-title" className="overflow-hidden">
-            <div className="flex items-baseline gap-2 px-5 pt-4 pb-3">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-8">
+          <section
+            aria-labelledby="items-title"
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-baseline gap-2">
               <h2 id="items-title" className="text-sm font-semibold">
                 Instrumentos
               </h2>
@@ -262,56 +274,106 @@ export function RequestDetailPage({ id }: { id: string }) {
                 {data.items.length}
               </span>
             </div>
-            <ul className="divide-y border-t">
-              {data.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {item.assetName}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      <span className="font-mono">{item.assetTag}</span>
-                      {" · Série "}
-                      <span className="font-mono">
-                        {item.assetSerialNumber}
-                      </span>
-                      {item.assetManufacturer
-                        ? ` · ${item.assetManufacturer}`
-                        : ""}
-                    </p>
-                  </div>
-                  {item.convertedJobCode ? (
-                    <p className="shrink-0 text-xs text-muted-foreground">
-                      Calibração{" "}
-                      <span className="font-mono text-foreground">
-                        {item.convertedJobCode}
-                      </span>
-                      {item.convertedServiceName
-                        ? ` · ${item.convertedServiceName}`
-                        : ""}
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </Panel>
+            <TableFrame label="Instrumentos da solicitação" density="rich">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Instrumento</TableHead>
+                  <TableHead>Tag / série</TableHead>
+                  {hasConvertedItems ? <TableHead>Calibração</TableHead> : null}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.items.map((item) => {
+                  const itemState = item.convertedJobCode
+                    ? itemProgress(item.convertedJobStatus)
+                    : null;
+                  return (
+                    <TableRow key={item.id}>
+                      <TableCell className="w-full max-w-0 min-w-32">
+                        <TwoLineCell
+                          primary={
+                            <TruncatedText
+                              size="lg"
+                              text={item.assetName}
+                              className="font-medium"
+                            >
+                              {item.assetName}
+                            </TruncatedText>
+                          }
+                          secondary={
+                            item.assetManufacturer ? (
+                              <TruncatedText
+                                size="lg"
+                                text={item.assetManufacturer}
+                              >
+                                {item.assetManufacturer}
+                              </TruncatedText>
+                            ) : undefined
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <TwoLineCell
+                          primary={
+                            <span className="font-mono">{item.assetTag}</span>
+                          }
+                          secondary={
+                            <span className="font-mono">
+                              {item.assetSerialNumber}
+                            </span>
+                          }
+                        />
+                      </TableCell>
+                      {hasConvertedItems ? (
+                        <TableCell>
+                          {item.convertedJobCode && itemState ? (
+                            <TwoLineCell
+                              primary={
+                                itemState.tone === "ok" ? (
+                                  <Link
+                                    to="/certificates/$id"
+                                    params={{ id: item.convertedJobCode }}
+                                    className="font-mono hover:underline"
+                                  >
+                                    {item.convertedJobCode}
+                                  </Link>
+                                ) : (
+                                  <span className="font-mono">
+                                    {item.convertedJobCode}
+                                  </span>
+                                )
+                              }
+                              secondary={
+                                <StatusPill tone={itemState.tone}>
+                                  {itemState.label}
+                                </StatusPill>
+                              }
+                            />
+                          ) : (
+                            <EmptyValue />
+                          )}
+                        </TableCell>
+                      ) : null}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </TableFrame>
+          </section>
 
           {data.observations?.trim() ? (
-            <Panel className="p-5">
+            <section className="flex flex-col gap-2">
               <h2 className="text-sm font-semibold">Observações</h2>
-              <p className="mt-2 text-sm whitespace-pre-wrap text-pretty text-muted-foreground">
+              <p className="text-sm whitespace-pre-wrap text-pretty text-muted-foreground">
                 {data.observations}
               </p>
-            </Panel>
+            </section>
           ) : null}
 
-          <Panel className="p-5">
-            <h2 className="mb-4 text-sm font-semibold">Andamento</h2>
-            <Timeline items={requestTimeline(data)} />
-          </Panel>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-sm font-semibold">Atividade</h2>
+            <Timeline items={activity} />
+          </section>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
@@ -325,11 +387,6 @@ export function RequestDetailPage({ id }: { id: string }) {
                     {formatCalendarDate(data.requestedDueDate, "date")}
                   </span>
                 ) : null}
-              </DetailsItem>
-              <DetailsItem label="Enviada em">
-                <span className="tabular-nums">
-                  {formatInstant(data.submittedAt, "date")}
-                </span>
               </DetailsItem>
             </DetailsList>
           </DetailsSection>
