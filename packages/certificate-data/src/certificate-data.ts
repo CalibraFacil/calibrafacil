@@ -467,7 +467,11 @@ function formatEffectiveDegreesOfFreedom(value: unknown): unknown {
 
   const numeric = parseNumericValue(value);
   if (numeric === null) return value;
-  return numeric >= 1_000_000_000 ? "infinito" : formatDecimalPtBr(numeric, 0);
+  // Truncated, not rounded: the integer the t table was entered with (GUM
+  // G.4.1; rule 5 of @calibra-facil/shared/measurement-report).
+  return numeric >= 1_000_000_000
+    ? "infinito"
+    : formatDecimalPtBr(Math.trunc(numeric), 0);
 }
 
 function formatAssetMeasurement(

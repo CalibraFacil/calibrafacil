@@ -1,4 +1,5 @@
 import { formatCalibrationValue } from "@calibra-facil/shared";
+import { formatExpandedUncertainty as formatUncertaintyDigits } from "@calibra-facil/shared/measurement-report";
 import { parseNumericValue } from "@calibra-facil/shared/units";
 
 /**
@@ -23,7 +24,11 @@ export type PortalCertificateVerdict = {
   pointsTotal: number;
   /** Points whose post-adjustment margin is within tolerance. */
   pointsWithin: number;
-  /** Pre-formatted expanded uncertainty (e.g. "±0,12 g"), or null. */
+  /**
+   * Pre-formatted expanded uncertainty (e.g. "±0,12 g"), or null: two
+   * significant digits with their zeros ("±0,20 g"), as the certificate and the
+   * lab's record print it (`@calibra-facil/shared/measurement-report`, rule 1).
+   */
   expandedUncertainty: string | null;
 };
 
@@ -63,7 +68,8 @@ function formatExpandedUncertainty(
     if (values.length === 0) continue;
     const max = Math.max(...values.map((value) => Math.abs(value)));
     const unit = unitByOutputKey.get(key);
-    return `±${formatCalibrationValue(max)}${unit ? ` ${unit}` : ""}`;
+    const text = formatUncertaintyDigits(max) ?? formatCalibrationValue(max);
+    return `±${text}${unit ? ` ${unit}` : ""}`;
   }
 
   return null;

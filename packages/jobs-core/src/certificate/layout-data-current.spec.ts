@@ -177,7 +177,7 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
       }),
     ).uncertaintyStatement;
     expect(text).toContain("k = 2,31");
-    expect(text).toContain("ν_eff = 8 graus de liberdade efetivos");
+    expect(text).toContain("ν(eff) = 8 graus de liberdade efetivos");
     expect(text).toContain("distribuição t");
   });
 
@@ -192,7 +192,7 @@ describe("REQ-C1-1: the coverage sentence on the certificate comes from the froz
         },
       }),
     ).uncertaintyStatement;
-    expect(text).toContain("k = 2,58, com ν_eff = ∞");
+    expect(text).toContain("k = 2,58, com ν(eff) = ∞");
   });
 
   it("the probability is the one the frozen calculation recorded, not a constant", () => {

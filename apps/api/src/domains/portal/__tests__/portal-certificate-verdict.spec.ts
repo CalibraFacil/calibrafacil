@@ -56,7 +56,8 @@ describe("buildPortalCertificateVerdict", () => {
       formulas: UNCERTAINTY_FORMULAS,
     });
 
-    expect(verdict.expandedUncertainty).toBe("±0,2 g");
+    // Two significant digits, the zero kept: "0,2" would claim one.
+    expect(verdict.expandedUncertainty).toBe("±0,20 g");
   });
 
   it("tolerates comma decimals and null results", () => {

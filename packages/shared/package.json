@@ -12,6 +12,7 @@
     "./calendar-date": "./src/calendar-date.ts",
     "./fleet-due": "./src/fleet-due.ts",
     "./calibration-format": "./src/calibration-format.ts",
+    "./measurement-report": "./src/measurement-report.ts",
     "./calibration-record": "./src/calibration-record.ts",
     "./cnpj": "./src/cnpj.ts",
     "./mass-units": "./src/mass-units.ts",

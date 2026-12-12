@@ -240,6 +240,20 @@ describe("buildCertificateData", () => {
     expect(resultsDisplay.erro).toBe("0,000000");
   });
 
+  it("truncates a fractional veff (GUM G.4.1), as the engine entered the t table", () => {
+    // CAL-2026-0093, 10 g: ν_eff = 138,74; k came from t at ν = 138, so the
+    // template must say 138, not the rounded 139.
+    const job = goldenJob();
+    const data = buildCertificateData({
+      ...job,
+      results: { ...job.results, veff: [138.741287691084, 241.0325947404267] },
+    });
+    const resultsDisplay = Object.fromEntries(
+      Object.entries(Reflect.get(data, "resultsDisplay") ?? {}),
+    );
+    expect(resultsDisplay.veff).toEqual(["138", "241"]);
+  });
+
   it("joins reference standards with 'e' skipping blank entries", () => {
     const method = section("method");
     expect(method.referenceStandardsText).toBe("OIML R76 e Portaria 157");

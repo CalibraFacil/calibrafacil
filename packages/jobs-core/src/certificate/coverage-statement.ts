@@ -25,7 +25,7 @@ const DEFAULT_COVERAGE_PROBABILITY = 0.95;
 export type CoverageRowFacts = {
   /** The coverage factor as the table prints it ("2,00"), null when none. */
   coverageFactor?: string | null;
-  /** ν_eff as the table prints it ("8", "∞"), null when none. */
+  /** ν_eff as the table prints it ("ν(eff)" column) ("8", "∞"), null when none. */
   effectiveDegreesOfFreedom?: string | null;
 };
 
@@ -137,7 +137,7 @@ export function buildCoverageStatement(params: {
     const finiteDof = dofs.some((dof) => dof !== "∞");
     return finiteDof
       ? `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
-          "para uma distribuição t com os graus de liberdade efetivos ν_eff " +
+          "para uma distribuição t com os graus de liberdade efetivos ν(eff) " +
           `indicados na tabela de resultados corresponde a ${ending}`
       : `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
           `corresponde a ${ending}`;
@@ -155,19 +155,19 @@ export function buildCoverageStatement(params: {
   const [dof] = dofs;
   if (dofs.length === 1 && !someMissingDof && dof === "∞") {
     return (
-      `${BASE} = ${k}, com ν_eff = ∞ graus de liberdade efetivos, o qual ` +
+      `${BASE} = ${k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual ` +
       `para uma distribuição normal corresponde a ${ending}`
     );
   }
   if (dofs.length === 1 && !someMissingDof) {
     return (
-      `${BASE} = ${k}, o qual para uma distribuição t com ν_eff = ${dof} ` +
+      `${BASE} = ${k}, o qual para uma distribuição t com ν(eff) = ${dof} ` +
       `graus de liberdade efetivos corresponde a ${ending}`
     );
   }
   return (
     `${BASE} = ${k}, o qual para uma distribuição t com os graus de ` +
-    "liberdade efetivos ν_eff indicados para cada ponto na tabela de " +
+    "liberdade efetivos ν(eff) indicados para cada ponto na tabela de " +
     `resultados corresponde a ${ending}`
   );
 }
