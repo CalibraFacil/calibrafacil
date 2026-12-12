@@ -1,6 +1,7 @@
 import { readObservabilityConfig } from "@calibra-facil/config";
 import { countQueueJobsByStatus } from "@calibra-facil/db/queue";
 import type { Context, Hono } from "hono";
+import { routePath } from "hono/route";
 import { timingSafeEqual } from "node:crypto";
 import { log } from "../lib/logger";
 import type { Env } from "./env";
@@ -11,8 +12,10 @@ import type { Env } from "./env";
  * - Every response carries `X-Request-Id`: the caller's, when it is a plain
  *   token (a proxy or a client correlating its own logs), else a new one.
  * - One JSON access-log line per request (`log("info", "http_request")`):
- *   method, route path (never the query string, which can carry tokens),
- *   status, duration, request id.
+ *   method, path, status, duration, request id. The path is the route that
+ *   answered (`/api/public/oot-ack/:token`), never the address itself: a
+ *   path segment can be a secret (an acknowledgement or access token), and so
+ *   can the query string, which is never logged.
  * - In-process counters, served by `GET /api/metrics` in the Prometheus text
  *   format to a scraper holding `METRICS_TOKEN` (404 without it).
  */
@@ -30,12 +33,29 @@ export function applyRequestObservability(app: Hono<{ Bindings: Env }>) {
       log("info", "http_request", {
         requestId,
         method: c.req.method,
-        path: new URL(c.req.url).pathname,
+        path: loggedPath(c),
         status,
         durationMs: Math.round(durationMs),
       });
     }
   });
+}
+
+/**
+ * The path for the access log. After `next()`, `routePath(c)` is the pattern
+ * of the handler that answered. A wildcard handler (`/api/auth/*`) or no
+ * handler at all (a 404) has no pattern worth logging, so the address is
+ * logged with every token-like segment (24+ URL-safe characters) replaced.
+ */
+function loggedPath(c: Context): string {
+  const pattern = routePath(c);
+  if (pattern && !pattern.includes("*")) return pattern;
+  return new URL(c.req.url).pathname
+    .split("/")
+    .map((segment) =>
+      /^[A-Za-z0-9_~.-]{24,}$/.test(segment) ? ":redacted" : segment,
+    )
+    .join("/");
 }
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{8,128}$/;
