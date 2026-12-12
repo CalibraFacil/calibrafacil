@@ -15,12 +15,12 @@
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
-      content="#ffffff"
+      content="#fafafa"
     />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: dark)"
-      content="#121212"
+      content="#0a0b0d"
     />
     <meta name="color-scheme" content="light dark" />
 
@@ -59,16 +59,27 @@
       }
     </script>
 
-    <!-- Follows the OS color scheme. Sets .dark before paint so there is no flash. -->
+    <!-- Follows the OS color scheme, unless the reader picked a theme in the
+         footer (kept in localStorage as "cf-theme"). Sets .dark and
+         data-theme before paint, so there is no flash. -->
     <script>
       (function () {
         try {
-          var m = window.matchMedia("(prefers-color-scheme: dark)");
+          var root = document.documentElement;
+          var media = window.matchMedia("(prefers-color-scheme: dark)");
           function apply() {
-            document.documentElement.classList.toggle("dark", m.matches);
+            var chosen = null;
+            try {
+              chosen = window.localStorage.getItem("cf-theme");
+            } catch (e) {}
+            if (chosen !== "light" && chosen !== "dark") chosen = null;
+            var dark = chosen ? chosen === "dark" : media.matches;
+            root.classList.toggle("dark", dark);
+            if (chosen) root.setAttribute("data-theme", chosen);
+            else root.removeAttribute("data-theme");
           }
           apply();
-          m.addEventListener("change", apply);
+          media.addEventListener("change", apply);
         } catch (e) {}
       })();
     </script>

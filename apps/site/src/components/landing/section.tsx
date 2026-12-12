@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
@@ -23,69 +23,78 @@ export function Container({
 }
 
 /**
- * A short mono label above a heading, with a ruler's tick marks running out
- * from it: the page's way of saying "this is a measured, numbered thing".
+ * A section's h2: one short line, 40 → 28 px. Only the hero's h1 runs in two
+ * tones; a section heading says one thing and the paragraph under it says
+ * the rest.
  */
-function Eyebrow({
-  index,
-  children,
+export function SectionTitle({
+  id,
   className,
+  children,
 }: {
-  index?: string;
-  children: ReactNode;
+  id: string;
   className?: string;
+  children: ReactNode;
 }) {
   return (
-    <p
+    <h2
+      id={id}
       className={cn(
-        "flex items-center gap-3 font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase",
+        "max-w-[24ch] text-[clamp(1.75rem,1.25rem+1.9vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.028em] text-tx",
         className,
       )}
     >
-      {index ? (
-        <span className="text-primary tabular-nums">{index}</span>
-      ) : null}
-      <span>{children}</span>
-      <span
-        aria-hidden
-        className="site-ruler hidden max-w-24 flex-1 sm:block"
-      />
-    </p>
+      {children}
+    </h2>
   );
 }
 
-export function SectionHeading({
+/**
+ * A subsection's h3: 20 → 24 px, one step under the h2, so a subsection
+ * reads as one and not as a caption.
+ */
+export function SubTitle({
   id,
-  eyebrow,
-  index,
-  title,
-  lede,
   className,
+  children,
 }: {
-  /** The id of the h2, for the section's aria-labelledby. */
-  id: string;
-  eyebrow: string;
-  index?: string;
-  title: string;
-  lede?: ReactNode;
+  id?: string;
   className?: string;
+  children: ReactNode;
 }) {
   return (
-    <div className={cn("max-w-[44rem]", className)}>
-      <Eyebrow index={index}>{eyebrow}</Eyebrow>
-      <h2
-        id={id}
-        className="mt-4 text-[clamp(1.875rem,1.4rem+1.9vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-foreground"
-      >
-        {title}
-      </h2>
-      {lede ? (
-        <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-muted-foreground sm:text-[1.0625rem]">
-          {lede}
-        </p>
-      ) : null}
-    </div>
+    <h3
+      id={id}
+      className={cn(
+        "text-[1.25rem] leading-[1.2] font-semibold tracking-[-0.02em] text-tx sm:text-2xl",
+        className,
+      )}
+    >
+      {children}
+    </h3>
   );
+}
+
+/**
+ * A link under a claim: the text colour, an underline and an arrow. The
+ * accent is kept for data, so a link never outshouts its heading.
+ */
+export const PROOF_LINK =
+  "group inline-flex min-h-11 items-center gap-1 font-medium text-tx underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-tx sm:min-h-0";
+
+/** Body text under a section heading. */
+export const LEDE = "text-base leading-[1.6] text-tx-2 sm:text-[1.0625rem]";
+
+/**
+ * Marks a block for the entrance on scroll (src/lib/reveal.ts); `index`
+ * staggers the blocks of one group by 55 ms each.
+ */
+export function reveal(index = 0): {
+  "data-reveal": string;
+  style: CSSProperties;
+} {
+  const style: CSSProperties & { "--i": number } = { "--i": index };
+  return { "data-reveal": "", style };
 }
 
 /** Attributes for a link that leaves the site. */

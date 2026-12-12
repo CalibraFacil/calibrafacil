@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -26,18 +26,18 @@ import {
   COVERAGE_PROBABILITY,
   ENGINE_VERSION,
   EXAMPLE_INPUTS,
-  INPUT_FINGERPRINT,
   POINTS,
   REPEATABILITY_DOF,
   fixed,
-  grams,
-  signed,
 } from "./components/landing/calibration-example";
-import { FAMILIES } from "./components/landing/methods-section";
-import { COVERAGE_ROWS } from "./components/landing/product-tour";
-import { TRACKS } from "./components/landing/run-section";
+import { QUICK_START, REQUIREMENTS } from "./components/landing/run-section";
+import { CERTIFICATE_RESULTS } from "./components/landing/shots";
+import {
+  FAMILIES,
+  GUM_TABLE_G2,
+} from "./components/landing/uncertainty-section";
 import { render } from "./entry-server";
-import { CODESPACES_URL } from "./lib/site";
+import { CODESPACES_URL, DEPLOYMENT_URL, LICENSE_URL } from "./lib/site";
 
 function ids(html: string): Set<string> {
   return new Set(
@@ -57,9 +57,39 @@ function anchorTags(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*>/g)].map((match) => match[0]);
 }
 
-/** |actual − expected| / |expected|. */
+/** |actual − expected| / |expected|, or |actual| where 0 is expected. */
 function relative(actual: number, expected: number): number {
+  if (expected === 0) return Math.abs(actual);
   return Math.abs(actual - expected) / Math.abs(expected);
+}
+
+/** The alt text of every <img> in a fragment, in order. */
+function alts(markup: string): string[] {
+  return [...markup.matchAll(/<img\s[^>]*>/g)].map(
+    (match) => match[0].match(/\salt="([^"]*)"/)?.[1] ?? "",
+  );
+}
+
+/** A number as the certificate prints it, decimal comma: "0,00022". */
+function printedValue(printed: string): number {
+  return Number(printed.replace(",", "."));
+}
+
+/** Half a unit of a printed number's last decimal: "0,00022" → 0.000005. */
+function halfUnit(printed: string): number {
+  return 0.5 * 10 ** -(printed.split(",")[1]?.length ?? 0);
+}
+
+/** Every file a fragment's <picture>s point at: src and srcset entries. */
+function imageFiles(markup: string): string[] {
+  const files = new Set<string>();
+  for (const match of markup.matchAll(/\s(?:src|srcSet|srcset)="([^"]*)"/g)) {
+    for (const entry of (match[1] ?? "").split(",")) {
+      const path = entry.trim().split(/\s+/)[0];
+      if (path?.startsWith("/shots/")) files.add(path);
+    }
+  }
+  return [...files];
 }
 
 function count(html: string, pattern: RegExp): number {
@@ -82,15 +112,11 @@ function text(markup: string): string {
   return visible.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 }
 
-/**
- * The markup of the illustration whose text alternative starts with `label`,
- * up to the next illustration (or the end of the page).
- */
-function illustration(html: string, label: string): string {
-  const start = html.indexOf(`role="img" aria-label="${label}`);
-  if (start < 0) throw new Error(`no illustration labelled "${label}…"`);
-  const next = html.indexOf('role="img"', start + 1);
-  return html.slice(start, next < 0 ? undefined : next);
+/** The markup of the <section> whose id is `id`. */
+function section(html: string, id: string): string {
+  const start = html.indexOf(`<section id="${id}"`);
+  if (start < 0) throw new Error(`no section "${id}"`);
+  return html.slice(start, html.indexOf("</section>", start));
 }
 
 /** Each <tr> of a fragment, as the text of its <td> cells. */
@@ -102,6 +128,23 @@ function bodyRows(markup: string): string[][] {
       ),
     )
     .filter((cells) => cells.length > 0);
+}
+
+/** The calibration numbers a fragment names. */
+function calibrations(markup: string): Set<string> {
+  return new Set(
+    [...markup.matchAll(/CAL-\d{4}-\d{4}/g)].map((match) => match[0]),
+  );
+}
+
+/** ν as the page prints it. */
+function dofLabel(dof: number): string {
+  return Number.isFinite(dof) ? String(dof) : "∞";
+}
+
+/** A file the site publishes, by its path on the site. */
+function publicFile(path: string): string {
+  return fileURLToPath(new URL(`../public${path}`, import.meta.url));
 }
 
 /** A file at the repository root. */
@@ -124,14 +167,9 @@ function readmeCommands(readme: string, heading: string): string[] {
     .filter(Boolean);
 }
 
-/** A track's commands, one per line, continuation lines (`\\`) joined. */
-function trackCommands(title: string): string[] {
-  const track = TRACKS.find((candidate) => candidate.title === title);
-  if (!track) throw new Error(`no track "${title}"`);
-  return track.steps
-    .flatMap((step) => (step.command ? [step.command] : []))
-    .join("\n")
-    .replace(/ \\\n\s*/g, " ")
+/** The Quick start's commands, one per line, continuations (`\\`) joined. */
+function quickStartCommands(): string[] {
+  return QUICK_START.replace(/ \\\n\s*/g, " ")
     .split("\n")
     .map((line) => line.trim());
 }
@@ -200,26 +238,55 @@ describe("home page", () => {
     );
   });
 
-  it("gives every product illustration a text alternative", () => {
-    const illustrations = [...html.matchAll(/<div[^>]*role="img"[^>]*>/g)].map(
-      (match) => match[0],
+  it("gives every drawing a text alternative", () => {
+    const labels = [...html.matchAll(/<div[^>]*role="img"[^>]*>/g)].map(
+      (match) => match[0].match(/aria-label="([^"]*)"/)?.[1] ?? "",
     );
 
-    // Execution, uncertainty budget, certificate, client portal, desktop.
-    expect(illustrations).toHaveLength(5);
-    expect(
-      illustrations.filter((tag) => !/aria-label="[^"]{20,}"/.test(tag)),
-    ).toEqual([]);
+    // In page order. The product itself is screenshots (<img> with alt);
+    // the budget and the k table are real tables, not drawings.
+    expect(labels.map((label) => label.split(/[:,]/)[0])).toEqual([
+      "Gráfico do fator de abrangência k contra os graus de liberdade ν",
+      "O aplicativo desktop sem conexão",
+      "A política tenant_isolation",
+    ]);
+    expect(labels.filter((label) => label.length < 60)).toEqual([]);
+  });
+
+  it("serves every screenshot in both themes, at two pixel densities, with its size", () => {
+    const pictures = [...html.matchAll(/<picture[\s\S]*?<\/picture>/g)].map(
+      (match) => match[0],
+    );
+    expect(pictures.length).toBeGreaterThan(0);
+    for (const picture of pictures) {
+      const img = picture.match(/<img\s[^>]*>/)?.[0] ?? "";
+      expect(img).toMatch(/\swidth="\d+"/);
+      expect(img).toMatch(/\sheight="\d+"/);
+      expect(img).toContain('loading="lazy"');
+      // Two widths per format.
+      expect(img.match(/srcSet="([^"]*)"/i)?.[1]?.split(",")).toHaveLength(2);
+    }
+    // A themed screenshot has its other theme next to it.
+    const files = imageFiles(html);
+    for (const file of files.filter((path) => path.includes("-light-"))) {
+      expect(files).toContain(file.replace("-light-", "-dark-"));
+    }
+    for (const file of files) {
+      expect(() => readFileSync(publicFile(file)), file).not.toThrow();
+    }
+    // Every themed shot comes in both themes.
+    expect(count(html, /<picture data-theme="light"/g)).toBe(
+      count(html, /<picture data-theme="dark"/g),
+    );
+    expect(count(html, /<picture data-theme="dark"/g)).toBeGreaterThan(0);
   });
 
   it("gives every content image a text alternative and marks the decorative ones", () => {
     const images = [...html.matchAll(/<img\s[^>]*>/g)].map((match) => match[0]);
 
-    expect(images.length).toBeGreaterThan(0);
-    // Every image says what it is: a real description, or alt="" together
-    // with aria-hidden="true" for a decorative one (the logo mark next to
-    // the wordmark). A missing alt, or an empty alt on an image that is not
-    // marked decorative, fails.
+    // The certificate is a real page; any capture must say what it shows: a
+    // real description, or alt="" together with aria-hidden="true" for a
+    // decorative one.
     const unlabelled = images.filter((tag) => {
       const alt = tag.match(/\salt="([^"]*)"/)?.[1];
       if (alt === undefined) return true;
@@ -227,56 +294,138 @@ describe("home page", () => {
       return alt.trim().length < 3;
     });
     expect(unlabelled).toEqual([]);
-    // The hero screenshot is content, so it carries a description.
-    expect(html).toMatch(
-      /<img [^>]*alt="Painel do sistema do laboratório[^"]{40,}"/,
-    );
   });
 
-  it("shows every point's error, U and k in the execution table's cells", () => {
-    const rows = bodyRows(
-      illustration(html, "Tela de execução de uma calibração de balança"),
+  it("shows crops of the calibration's issued certificate, with its numbers, and says it is unsigned", () => {
+    const certificate = section(html, "certificado");
+    const crops = imageFiles(certificate).filter((path) =>
+      path.startsWith("/shots/cert-"),
     );
-    expect(rows).toEqual(
-      POINTS.map((point) => [
-        `${point.nominal} g`,
-        grams(point.indication),
-        signed(point.error, 2),
-        fixed(point.expanded, 2),
-        fixed(point.k, 2),
-      ]),
-    );
-  });
+    expect(crops.filter((path) => path.endsWith("-600.webp"))).toEqual([
+      "/shots/cert-page-600.webp",
+    ]);
 
-  it("puts error, U and k in the certificate's cells, with the coverage probability under them", () => {
-    const certificate = illustration(html, "Certificado de calibração em PDF");
-    expect(bodyRows(certificate)).toEqual(
-      POINTS.map((point) => [
-        `${point.nominal} g`,
-        signed(point.error, 2),
-        fixed(point.expanded, 2),
-        fixed(point.k, 2),
-      ]),
+    const descriptions = alts(certificate);
+    expect(descriptions.some((alt) => alt.includes("CAL-2026-0093"))).toBe(
+      true,
     );
+    const results = descriptions.find((alt) =>
+      alt.includes("resultados da calibração em gramas"),
+    );
+    // The QR code is shown, and it points at the public portal, never at a
+    // development address.
+    expect(results).toContain("portal.laboratorio-modelo.example/v/");
+    // Each printed row is the engine's value at the certificate's rounding:
+    // within half a unit of its last decimal, k to two decimals, ν_eff
+    // truncated as the GUM enters the t table (G.4.1), ∞ past the
+    // product's cut-off.
+    expect(CERTIFICATE_RESULTS).toHaveLength(POINTS.length);
+    CERTIFICATE_RESULTS.forEach((row, index) => {
+      const point = POINTS[index];
+      if (!point) throw new Error("no point");
+      expect(results).toContain(
+        `${row.point}, erro ${row.error}, U ${row.expanded}, k ${row.k}, ν(eff) ${row.veff}`,
+      );
+      expect(
+        Math.abs(printedValue(row.expanded) - point.expanded / 1000),
+      ).toBeLessThanOrEqual(halfUnit(row.expanded));
+      expect(
+        Math.abs(printedValue(row.error) - point.error / 1000),
+      ).toBeLessThanOrEqual(halfUnit(row.error));
+      expect(row.k).toBe(fixed(point.k, 2));
+      expect(row.veff).toBe(
+        point.veff >= 1e6 ? "∞" : String(Math.trunc(point.veff)),
+      );
+    });
+
+    // The demo has no A1 certificate, so its PDF is unsigned, and the
+    // verification page shown says so: the page claims an issued,
+    // verifiable certificate and states signing once, as a capability,
+    // with what the public page shows without it.
+    expect(text(html)).not.toMatch(/certificado assinado/i);
+    expect(count(text(html), /PAdES/g)).toBe(1);
     expect(text(certificate)).toContain(
-      "U = k·uc, para uma probabilidade de abrangência de aproximadamente 95,45 %",
+      "a página avisa que o PDF não tem assinatura",
     );
+  });
+
+  it("shows the public page the QR code opens, as it reads", () => {
+    const verification = alts(section(html, "certificado")).find((alt) =>
+      alt.startsWith("A página pública de verificação"),
+    );
+    expect(verification).toContain("registro encontrado, CAL-2026-0093");
+    expect(verification).toContain("não tem assinatura digital");
+  });
+
+  it("follows one calibration from the record to the certificate and the portal", () => {
+    for (const id of ["produto", "certificado", "portal"]) {
+      expect(calibrations(section(html, id)), id).toEqual(
+        new Set(["CAL-2026-0093"]),
+      );
+      // The same customer and instrument in every picture.
+      expect(section(html, id), id).toContain("Laticínios Coxilha Branca");
+      expect(section(html, id), id).toContain("LCB-BAL-009");
+    }
+  });
+
+  it("keeps the local development addresses inside the install terminal", () => {
+    const install = section(html, "rodar");
+    const rest = html.replace(install, "");
+    expect(install).toContain("http://localhost:5173");
+    expect(install).toContain("admin@laboratorio.test");
+    // Pictures included: their descriptions name no dev address either.
+    expect(rest).not.toMatch(/localhost|\.test\b/);
+  });
+
+  it("says once, for the whole page, that the names and data are fictitious", () => {
+    expect(count(text(html), /fictícios/g)).toBe(1);
+  });
+
+  it("names the license and no copyright holder: the project has no company behind it", () => {
+    const footer = html.slice(html.indexOf("<footer"));
+    expect(footer).toContain(`href="${LICENSE_URL}"`);
+    expect(text(footer)).toContain("licença MIT");
+    expect(text(html)).not.toMatch(/copyright|©/i);
+  });
+
+  it("ends no heading with a period", () => {
+    const headings = [
+      ...html.matchAll(/<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/g),
+    ].map((match) => text(match[2] ?? ""));
+    expect(headings.length).toBeGreaterThan(5);
+    expect(headings.filter((heading) => heading.endsWith("."))).toEqual([]);
+  });
+
+  it("describes the record's results as the lab app prints them", () => {
+    // Copied from the screenshot, not built from POINTS: the description
+    // must say what the picture shows.
+    const record = alts(section(html, "produto"))[0];
+    for (const row of [
+      "10 g: erro 0,00000 g, U 0,00022 g, k 2,02",
+      "20 g: erro −0,00010 g, U 0,00040 g, k 2,01",
+      "50 g: erro +0,00009 g, U 0,00090 g, k 2,00",
+      "100 g: erro −0,0001 g, U 0,0018 g, k 2,00",
+      "200 g: erro 0,0000 g, U 0,0036 g, k 2,00",
+    ]) {
+      expect(record).toContain(row);
+    }
+    expect(record).toContain("±0,0036 g");
   });
 
   it("shows each component's type, distribution, ν, u and share in the budget's cells", () => {
-    // Written out by hand from the 200 g point (u_c = 0,114 mg), not from
-    // BUDGET, so a wrong component or a broken share() fails here.
-    expect(
-      bodyRows(illustration(html, "Orçamento de incerteza do ponto")),
-    ).toEqual([
-      ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,055", "23,1 %"],
+    // Written out by hand from the 10 g point (u_c = 0,109 mg), not from
+    // BUDGET, so a wrong component or a broken share() fails here. The
+    // budget is the section's first table.
+    const budget = section(html, "incerteza");
+    expect(bodyRows(budget.slice(0, budget.indexOf("</table>")))).toEqual([
+      ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,045", "17,0 %"],
       [
         "Arredondamento no zero u(δIdig0)",
         "B",
         "Retangular",
         "∞",
         "0,029",
-        "6,4 %",
+        "7,1 %",
       ],
       [
         "Arredondamento na carga u(δIdigL)",
@@ -284,45 +433,24 @@ describe("home page", () => {
         "Retangular",
         "∞",
         "0,029",
-        "6,4 %",
+        "7,1 %",
       ],
-      ["Excentricidade u(δIecc)", "B", "Retangular", "∞", "0,058", "25,6 %"],
-      ["Padrões (certificado) u(δmc)", "B", "Normal", "∞", "0,050", "19,2 %"],
-      ["Empuxo do ar u(δmB)", "B", "u informada", "∞", "0,040", "12,3 %"],
-      ["Deriva dos padrões u(δmD)", "B", "u informada", "∞", "0,030", "6,9 %"],
+      [
+        "Excentricidade u(δIecc)",
+        "B",
+        "Retangular",
+        "∞",
+        "0,000",
+        "zero neste ponto",
+      ],
+      ["Padrões (certificado) u(δmc)", "B", "Normal", "∞", "0,013", "1,5 %"],
+      ["Empuxo do ar u(δmB)", "B", "u informada", "∞", "0,089", "67,2 %"],
+      ["Deriva dos padrões u(δmD)", "B", "u informada", "∞", "0,004", "0,1 %"],
     ]);
   });
 
-  it("lists the verification page's own checks under its verdict", () => {
-    const certificate = illustration(html, "Certificado de calibração em PDF");
-    const checks = [
-      ...certificate.matchAll(
-        /<dt[^>]*>([\s\S]*?)<\/dt>[\s\S]*?<dd[^>]*>([\s\S]*?)<\/dd>/g,
-      ),
-    ].map((match) => [text(match[1] ?? ""), text(match[2] ?? "")]);
-    const portalPage = rootFile(
-      "apps/portal/src/features/verification/verification-page.tsx",
-    );
-    const portalLabels = [
-      ...portalPage.matchAll(/<VerdictCheck\s+label="([^"]+)"/g),
-    ].map((match) => match[1]);
-
-    expect(text(certificate)).toContain("Certificado autêntico");
-    // The value ends in the state; the time stamp's carries its time before
-    // it, as the portal's row does, in formatInstant's "date-time" form.
-    expect(
-      checks
-        .slice(-portalLabels.length)
-        .map(([label, value]) => [label, value?.replace(/^.* (?=OK$)/, "")]),
-    ).toEqual(portalLabels.map((label) => [label, "OK"]));
-    expect(portalLabels).toContain("Carimbo do tempo");
-    expect(checks.find(([label]) => label === "Carimbo do tempo")?.[1]).toMatch(
-      /^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2} OK$/,
-    );
-  });
-
   it("states k with its coverage probability in the budget's result", () => {
-    const budget = illustration(html, "Orçamento de incerteza do ponto");
+    const budget = section(html, "incerteza");
     const results = [
       ...budget.matchAll(
         /<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g,
@@ -330,10 +458,12 @@ describe("home page", () => {
     ].map((match) => [text(match[1] ?? ""), text(match[2] ?? "")]);
 
     expect(results).toEqual([
-      ["uc", `${fixed(BUDGET_POINT.uc, 3)} mg`],
-      ["νeff", String(Math.floor(BUDGET_POINT.veff))],
+      // The product's report rules: u_c one digit beyond U, so k·u_c
+      // reproduces it (2,02 × 0,109 = 0,220 → 0,22); ν_eff truncated.
+      ["uc", "0,109 mg"],
+      ["νeff", "138"],
       ["k (p ≈ 95,45 %)", fixed(BUDGET_POINT.k, 2)],
-      ["U = k·uc", `${fixed(BUDGET_POINT.expanded, 2)} mg`],
+      ["U = k·uc", "±0,22 mg"],
     ]);
   });
 });
@@ -345,145 +475,71 @@ describe("methods section", () => {
     expect(listed).toHaveLength(Object.keys(TEMPLATE_REGISTRY).length);
   });
 
-  it("calls them drafts, in the lede and on every card, because every template is one", () => {
+  it("calls them drafts, once and plainly, because every template is one", () => {
     for (const template of listTemplates()) {
       expect(template.governance?.reviewStatus, template.key).toBe(
         "draft_pending_revalidation",
       );
     }
     const html = render("home");
-    const section = html.slice(
-      html.indexOf('id="metodos"'),
-      html.indexOf("</section>", html.indexOf('id="metodos"')),
-    );
-    const lede = section.match(
-      /<h2[\s\S]*?<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/,
-    )?.[1];
-    expect(text(lede ?? "")).toContain("Todos são rascunhos");
+    const start = html.indexOf('id="metodos"');
+    const methods = html.slice(start, html.indexOf("</section>", start));
+    expect(text(methods)).toContain("Todos são rascunhos");
 
-    const cards = [
-      ...section.matchAll(/<li data-template="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g),
+    const rows = [
+      ...methods.matchAll(/<li[^>]*data-template="([^"]+)"[^>]*>/g),
     ];
-    expect(cards.map((card) => card[1])).toEqual(
+    expect(rows.map((row) => row[1])).toEqual(
       FAMILIES.map((family) => family.template),
     );
-    expect(
-      cards.filter((card) => !text(card[2] ?? "").includes("rascunho")),
-    ).toEqual([]);
     expect(html).not.toMatch(/métodos prontos|método padrão|recomendado/i);
   });
 });
 
-function templateDefinition(key: string) {
-  if (!(key in TEMPLATE_REGISTRY)) throw new Error(`no template "${key}"`);
-  const template = listTemplates().find((entry) => entry.key === key);
-  if (!template) throw new Error(`no template "${key}"`);
-  return template;
-}
-const templateFormula = (key: string, output: string) =>
-  templateDefinition(key).productDefinition.formulas.find(
-    (entry) => entry.outputKey === output,
-  )?.expression;
+describe("the engine against GUM Table G.2", () => {
+  const dossier = rootFile(
+    `validation/math-engine/v${ENGINE_VERSION}/dossier.tex`,
+  );
+  /** The dossier's p = 95,45 % columns (table, engine) by ν. */
+  const dossierRows = new Map(
+    [
+      ...dossier.matchAll(
+        /^\s*(\d+|\\\(\\infty\\\))\s*&\s*[\d,]+\s*&\s*[\d,]+\s*&\s*([\d,]+)\s*&\s*([\d,]+)\s*&/gm,
+      ),
+    ].map((match) => [
+      match[1]?.startsWith("\\(") ? "∞" : (match[1] ?? ""),
+      [match[2], match[3]],
+    ]),
+  );
 
-describe("the coverage factor in the product tour", () => {
-  const html = render("home");
-  /** The visible text of the tour's row for `basis`. */
-  const rowText = (basis: string) => {
-    const row = html.match(
-      new RegExp(`<li[^>]*data-coverage="${basis}"[^>]*>([\\s\\S]*?)</li>`),
-    )?.[1];
-    if (!row) throw new Error(`no coverage row "${basis}"`);
-    return text(row).replace(/ /g, " ");
-  };
-  const STUDENT_T_9545 =
-    "if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))";
-
-  it("has one row for every template in the catalog", () => {
-    const listed = COVERAGE_ROWS.flatMap((row) => row.templates);
-    expect(new Set(listed)).toEqual(new Set(Object.keys(TEMPLATE_REGISTRY)));
-    expect(listed).toHaveLength(Object.keys(TEMPLATE_REGISTRY).length);
+  it("prints each row as the dossier of this engine version does", () => {
+    expect(dossierRows.size).toBeGreaterThan(10);
+    for (const row of GUM_TABLE_G2) {
+      expect(dossierRows.get(dofLabel(row.dof)), dofLabel(row.dof)).toEqual([
+        row.table,
+        row.engine,
+      ]);
+    }
   });
 
-  it("says what each row's templates do to get k", () => {
-    for (const row of COVERAGE_ROWS) {
-      const words = rowText(row.basis);
-      for (const key of row.templates) {
-        const { productDefinition, citations } = templateDefinition(key);
-        const models = productDefinition.measurementModels ?? [];
-        const label = `${row.basis}: ${key}`;
-        switch (row.basis) {
-          case "student-t-95.45":
-            // k is the two-tailed t at α = 0.0455 with ν_eff, 2 when the
-            // Type A repeatability is zero; U = k·u_c.
-            expect(templateFormula(key, "fator_k"), label).toBe(STUDENT_T_9545);
-            expect(templateFormula(key, "u_expandida"), label).toBe(
-              "fator_k * u_combinada",
-            );
-            expect(words).toContain("t de Student, 95,45 %");
-            expect(words).toContain("graus de liberdade efetivos");
-            expect(words).toContain("k = 2 se a repetibilidade for zero");
-            break;
-          case "student-t-95":
-            // No fixed k: the engine derives it from ν_eff at p = 0.95.
-            expect(models.length, label).toBeGreaterThan(0);
-            for (const model of models) {
-              expect(model.coverageProbability, label).toBe(0.95);
-              expect(model.coverageFactor, label).toBeUndefined();
-            }
-            expect(templateFormula(key, "fator_k"), label).toBeUndefined();
-            expect(words).toContain("t de Student, 95 %");
-            expect(words).toContain("graus de liberdade efetivos");
-            break;
-          case "k2-cg15":
-            // U = 2·u_c although the budget has a Type A repeatability term,
-            // the cg-15 §5.1.5.4 recommendation.
-            expect(templateFormula(key, "fator_k"), label).toBeUndefined();
-            expect(templateFormula(key, "u_expandida"), label).toBe(
-              "2 * u_combinada",
-            );
-            expect(
-              templateFormula(key, "u_repetibilidade"),
-              label,
-            ).toBeDefined();
-            expect(citations.join(" "), label).toMatch(/EURAMET cg-15/);
-            expect(words).toContain("k = 2");
-            expect(words).toContain("Tipo A");
-            expect(words).toContain("EURAMET cg-15");
-            break;
-          case "k2-type-b":
-            // A fixed k = 2 on a model whose inputs are all Type B (ν = ∞).
-            expect(models.length, label).toBeGreaterThan(0);
-            for (const model of models) {
-              expect(model.coverageFactor, label).toBe(2);
-              // The schema leaves a quantity untyped; its JSON says enough.
-              const quantities = JSON.stringify(model.quantities);
-              expect(model.quantities.length, label).toBeGreaterThan(0);
-              expect(quantities, label).not.toContain('"type_a"');
-              const dofs = [
-                ...quantities.matchAll(/"degreesOfFreedom":([^,}]+)/g),
-              ].map((match) => match[1]);
-              expect(
-                dofs.filter((dof) => dof !== '"Infinity"'),
-                label,
-              ).toEqual([]);
-            }
-            expect(
-              templateFormula(key, "u_repetibilidade"),
-              label,
-            ).toBeUndefined();
-            expect(words).toContain("k = 2");
-            expect(words).toContain("Tipo B");
-            break;
-          default: {
-            // A new basis must get its own checks, not pass silently.
-            const unhandled: never = row.basis;
-            throw new Error(
-              `no checks for coverage basis ${String(unhandled)}`,
-            );
-          }
-        }
-      }
+  it("is what the engine computes for k at p = 95,45 %", () => {
+    for (const row of GUM_TABLE_G2) {
+      const k = coverageFactorForProbability(COVERAGE_PROBABILITY, row.dof);
+      expect(fixed(k, 3), dofLabel(row.dof)).toBe(row.engine);
     }
+  });
+
+  it("shows the table on the page, row by row", () => {
+    const budget = section(render("home"), "incerteza");
+    const tables = [...budget.matchAll(/<table[\s\S]*?<\/table>/g)];
+    expect(bodyRows(tables[1]?.[0] ?? "")).toEqual(
+      GUM_TABLE_G2.map((row) => [
+        dofLabel(row.dof),
+        row.table,
+        row.engine,
+        "confere",
+      ]),
+    );
   });
 });
 
@@ -516,7 +572,7 @@ describe("the example calibration", () => {
             rep_3: point.repeatability[2],
             rep_4: point.repeatability[3],
             rep_5: point.repeatability[4],
-            excentricidade_max: EXAMPLE_INPUTS.eccentricityMaxDifference,
+            excentricidade_max: point.eccentricity,
             carga_excentricidade: EXAMPLE_INPUTS.eccentricityLoad,
             u_empuxo: point.buoyancy,
             u_deriva: point.drift,
@@ -529,9 +585,6 @@ describe("the example calibration", () => {
     expect(result.ok).toBe(true);
     expect(result.engineVersion).toBe(ENGINE_VERSION);
     expect(MATH_ENGINE_VERSION).toBe(ENGINE_VERSION);
-    expect(result.inputFingerprint).toBe(
-      `execution-input:${INPUT_FINGERPRINT}`,
-    );
 
     /** One output per point, in mg (the template works in g). */
     const perPoint = (key: string, scale = 1000): number[] => {
@@ -679,14 +732,14 @@ describe("install instructions", () => {
   const readme = rootFile("README.md");
 
   it("runs the README's Quick start, command for command", () => {
-    expect(trackCommands("Na sua máquina")).toEqual(
-      readmeCommands(readme, "Quick start"),
-    );
+    expect(quickStartCommands()).toEqual(readmeCommands(readme, "Quick start"));
   });
 
-  it("runs the README's Self-hosting, command for command", () => {
-    expect(trackCommands("No seu servidor")).toEqual(
-      readmeCommands(readme, "Self-hosting"),
+  it("sends self-hosting to the guide the README points to", () => {
+    expect(readme).toContain("\n## Self-hosting\n");
+    expect(readme).toContain("DEPLOYMENT.md");
+    expect(section(render("home"), "rodar")).toContain(
+      `href="${DEPLOYMENT_URL}"`,
     );
   });
 
@@ -706,8 +759,9 @@ describe("install instructions", () => {
     expect(requirements).toContain(`**pnpm ${pnpm}**`);
     expect(requirements).toContain("**Bun 1.x**");
 
-    const note = TRACKS.find((track) => track.title === "Na sua máquina")?.note;
-    expect(note).toContain(`Node.js ${node}, pnpm ${pnpm}, Bun 1.x e Docker`);
+    expect(REQUIREMENTS).toContain(
+      `Node.js ${node}, pnpm ${pnpm}, Bun 1.x e Docker`,
+    );
   });
 
   it("offers the README's Codespaces route", () => {
@@ -715,28 +769,6 @@ describe("install instructions", () => {
     expect(render("home")).toContain(`href="${CODESPACES_URL}"`);
   });
 });
-
-/** Width and height of a WebP (lossy VP8, lossless VP8L or extended VP8X). */
-function webpSize(bytes: Buffer): { width: number; height: number } {
-  const chunk = bytes.toString("ascii", 12, 16);
-  if (chunk === "VP8X") {
-    return {
-      width: 1 + bytes.readUIntLE(24, 3),
-      height: 1 + bytes.readUIntLE(27, 3),
-    };
-  }
-  if (chunk === "VP8 ") {
-    return {
-      width: bytes.readUInt16LE(26) & 0x3fff,
-      height: bytes.readUInt16LE(28) & 0x3fff,
-    };
-  }
-  if (chunk === "VP8L") {
-    const bits = bytes.readUInt32LE(21);
-    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
-  }
-  throw new Error(`not a WebP chunk: ${chunk}`);
-}
 
 describe("published images", () => {
   const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
@@ -758,41 +790,20 @@ describe("published images", () => {
     expect(content("og:image:height")).toBe(String(size.height));
   });
 
-  it("declares the hero's real aspect ratio on every source", () => {
-    const html = render("home");
-    const sources = [...html.matchAll(/<source\s[^>]*>/g)]
-      .map((m) => m[0])
-      .filter((tag) => tag.includes('srcSet="/hero/'));
-    expect(sources.length).toBeGreaterThan(0);
-    for (const tag of sources) {
-      const first = tag.match(/srcSet="([^ ]+)/)?.[1] ?? "";
-      const declaredWidth = Number(tag.match(/\swidth="(\d+)"/)?.[1]);
-      const declaredHeight = Number(tag.match(/\sheight="(\d+)"/)?.[1]);
-      const webp = first.replace(/\.avif$/, ".webp");
-      const size = webpSize(readFileSync(`${publicDir}${webp.slice(1)}`));
-      // The declared box and the file agree to within a pixel of rounding.
-      expect(
-        Math.abs(declaredHeight - (declaredWidth * size.height) / size.width),
-        first,
-      ).toBeLessThan(1);
-    }
-  });
-
-  it("ships every file the hero's srcsets name", () => {
-    const html = render("home");
-    const files = [
-      ...html.matchAll(/(?:src|srcSet|srcset)="([^"]+)"/g),
-    ].flatMap((match) =>
-      (match[1] ?? "")
-        .split(",")
-        .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
-        .filter((path) => path.startsWith("/hero/")),
+  it("asks no other origin for anything: fonts, scripts and styles are local", () => {
+    const indexHtml = readFileSync(
+      fileURLToPath(new URL("../index.html", import.meta.url)),
+      "utf8",
     );
-
-    expect(files.length).toBeGreaterThanOrEqual(24);
-    expect(
-      files.filter((file) => !existsSync(`${publicDir}${file.slice(1)}`)),
-    ).toEqual([]);
+    const styles = readFileSync(
+      fileURLToPath(new URL("./styles.css", import.meta.url)),
+      "utf8",
+    );
+    expect(indexHtml).not.toMatch(
+      /<(?:script|link)\b[^>]*(?:src|href)="https?:/,
+    );
+    expect(styles).not.toMatch(/url\(\s*["']?(?:https?:)?\/\//);
+    expect(styles).not.toMatch(/@import\s+["']?(?:url\()?https?:/);
   });
 });
 

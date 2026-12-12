@@ -23,15 +23,19 @@ try {
     throw new Error("dist/index.html has no <!--app-html--> placeholder");
   }
 
+  // Replacer functions, not strings: a string replacement would read "$&",
+  // "$'" and the like in the rendered markup as patterns.
+  const home = render("home");
   await writeFile(
     new URL("index.html", dist),
-    template.replace("<!--app-html-->", render("home")),
+    template.replace("<!--app-html-->", () => home),
   );
 
   // Served by Cloudflare for any unknown path (wrangler.jsonc).
+  const notFoundHtml = render("not-found");
   const notFound = template
     .replace('<div id="root">', '<div id="root" data-page="not-found">')
-    .replace("<!--app-html-->", render("not-found"))
+    .replace("<!--app-html-->", () => notFoundHtml)
     .replace(
       /<title>[^<]*<\/title>/,
       '<title>Página não encontrada · CalibraFácil</title>\n    <meta name="robots" content="noindex" />',

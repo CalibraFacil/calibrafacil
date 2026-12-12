@@ -1,6 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { CheckIcon, CopyIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
@@ -78,15 +77,11 @@ export function CopyButton({
         )}
         onClick={() => void copy()}
       >
-        <HugeiconsIcon
-          icon={state === "copied" ? Tick02Icon : Copy01Icon}
-          className={cn(
-            "size-4",
-            state === "copied"
-              ? "text-success-foreground"
-              : "text-muted-foreground",
-          )}
-        />
+        {state === "copied" ? (
+          <CheckIcon className="size-4 text-success-foreground" />
+        ) : (
+          <CopyIcon className="size-4 text-muted-foreground" />
+        )}
       </Button>
       <span role="status" aria-live="polite" className="sr-only">
         {state === "copied"

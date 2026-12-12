@@ -4,15 +4,17 @@ The project website, at `calibrafacil.com`: a home page about the open-source pr
 with Vite and React and prerendered to HTML at build time, with the user documentation
 (`apps/docs`) published under `/docs`.
 
-The home page, in pt-BR, has five parts: the hero; a tour of the product (execution, the
-uncertainty budget, the signed certificate and its public verification, the client portal and
-the offline desktop), drawn as illustrations rather than screenshots; the catalog of method
-templates; why a lab can trust it (MIT licence, self-hosted, no third-party tracking, row-level
-security, state machines the database enforces, the ICP-Brasil signature, reproducible
-calculations); and how to install and run it. The numbers in the
-illustrations are one real calibration: `src/components/landing/calibration-example.ts` holds the
-weighing-instrument template's inputs and its results on the math engine, and a test recomputes
-them.
+The home page, in pt-BR, follows the "Turno" design (dark graphite with a light theme, one lime
+block, Schibsted Grotesk and IBM Plex Mono, both self-hosted): the hero with one calibration
+record drawn as the lab app shows it; the five stops of the product (execution, the uncertainty
+budget, the signed certificate and its public verification, the client portal and the offline
+desktop) beside a sticky index; the guarantees, each pointing to where the repository implements
+it; the catalog of method templates and the modules; how to install and run it; a short FAQ.
+The product is drawn in HTML, not captured. The numbers in the drawings are one real calibration:
+`src/components/landing/calibration-example.ts` holds the weighing-instrument template's inputs
+and its results on the math engine, and a test recomputes them. The theme follows the OS unless
+the reader picks one in the footer (kept in `localStorage`); blocks fade in once as they scroll
+into view, and nothing moves under `prefers-reduced-motion`.
 
 ```bash
 pnpm --dir apps/site dev       # http://localhost:3002, the home page only
@@ -39,11 +41,12 @@ The canonical URL, the Open Graph tags, `robots.txt` and `sitemap.xml` use `SITE
 `pnpm --dir apps/site test` runs the Vitest suites in `src/`:
 
 - `app.test.tsx` renders the home page on the server and checks its structure (one `h1`,
-  landmarks, labelled sections and illustrations, in-page anchors that resolve, external links
-  that open safely), the numbers each illustration shows against the catalog template run on the
-  math engine, the method list against the template registry, the verification checks against
-  the portal's verification page, and the install commands against the root README, `.nvmrc`
-  and `package.json`.
+  landmarks, labelled sections and drawings, in-page anchors that resolve, external links that
+  open safely, the sticky index of the five stops, the FAQ answers in the prerendered HTML, the
+  copyright line against `LICENSE`, no request to another origin), the numbers each drawing shows
+  against the catalog template run on the math engine, the method list against the template
+  registry, the verification checks against the portal's verification page, and the install
+  commands against the root README, `.nvmrc` and `package.json`.
 - `landing-nav.test.tsx` covers the mobile menu (inert while closed, Escape returns focus to the
   button, a followed link closes it); `run-section.test.tsx` covers the copy buttons (a wrapped
   command is copied as one line).

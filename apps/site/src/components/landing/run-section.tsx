@@ -1,161 +1,32 @@
-import { useRef, type ReactNode } from "react";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import {
-  ArrowUpRight01Icon,
-  Book02Icon,
-  CloudServerIcon,
-  GitForkIcon,
-  GithubIcon,
-  LaptopIcon,
-  UserMultiple02Icon,
-} from "@hugeicons/core-free-icons";
+import { useRef } from "react";
+import { ArrowUpRightIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
+import { cn } from "@calibra-facil/ui/utils";
 
 import {
   CODESPACES_URL,
-  CONTRIBUTING_URL,
   DEPLOYMENT_URL,
-  DISCUSSIONS_URL,
   DOCS_URL,
   REPOSITORY_URL,
 } from "@/lib/site";
 
 import { CopyButton } from "./copy-button";
-import { Container, EXTERNAL, SectionHeading } from "./section";
-
-type Step = {
-  /** Stable within its track, for the list key. */
-  id: string;
-  label: ReactNode;
-  /** What to run, line by line; a step without one is an instruction. */
-  command?: string;
-  /** Names the command for the copy button: "o comando de clonar". */
-  subject?: string;
-};
-
-type Track = {
-  icon: IconSvgElement;
-  title: string;
-  audience: string;
-  steps: Step[];
-  /** What the track needs, under the steps. */
-  note: string;
-  /** Another way to the same result, after the note. */
-  alternative?: ReactNode;
-};
+import { Methods } from "./uncertainty-section";
+import { Container, EXTERNAL, LEDE, PROOF_LINK, reveal } from "./section";
 
 const LOCAL_APP_URL = "http://localhost:5173";
 const LOCAL_INBOX_URL = "http://localhost:8025";
 
-// The README's Quick start and Self-hosting (with deploy/setup.sh), step for
-// step; app.test.tsx compares the commands and the requirements with the
-// README, .nvmrc and the root package.json.
-export const TRACKS: Track[] = [
-  {
-    icon: LaptopIcon,
-    title: "Na sua máquina",
-    audience: "Para avaliar: a TI ou quem vai testar o sistema.",
-    steps: [
-      {
-        id: "clone",
-        label: "Clone o repositório",
-        command: `git clone \\\n  ${REPOSITORY_URL}.git\ncd calibrafacil`,
-        subject: "os comandos de clonar o repositório",
-      },
-      {
-        id: "install",
-        label: "Instale e crie o laboratório de demonstração",
-        command: "pnpm install\npnpm setup:dev",
-        subject: "os comandos de instalação",
-      },
-      {
-        id: "dev",
-        label: "Suba a API, o sistema do laboratório e o portal",
-        command: "pnpm dev",
-        subject: "o comando de subir o sistema",
-      },
-      {
-        id: "open",
-        label: (
-          <>
-            Abra <Code>{LOCAL_APP_URL}</Code> e entre com{" "}
-            <Code>admin@laboratorio.test</Code>, sem senha: o e-mail de acesso
-            chega na caixa de entrada local, em <Code>{LOCAL_INBOX_URL}</Code>.
-          </>
-        ),
-      },
-    ],
-    note: "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker sobe PostgreSQL, armazenamento S3, Gotenberg e a caixa de entrada local. Nenhuma conta na nuvem.",
-    alternative: (
-      <>
-        Sem instalar nada:{" "}
-        <a
-          href={CODESPACES_URL}
-          {...EXTERNAL}
-          className="font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-primary"
-        >
-          abra no GitHub Codespaces
-        </a>
-        , que instala tudo e cria o laboratório de demonstração; depois rode{" "}
-        <Code>pnpm dev</Code> e abra a porta 5173.
-      </>
-    ),
-  },
-  {
-    icon: CloudServerIcon,
-    title: "No seu servidor",
-    audience: "Para usar em produção, com os domínios do laboratório.",
-    steps: [
-      {
-        id: "download",
-        label: "Baixe a configuração de produção",
-        command: `git clone --depth 1 \\\n  ${REPOSITORY_URL}.git\ncd calibrafacil/deploy`,
-        subject: "os comandos de baixar a configuração",
-      },
-      {
-        id: "env",
-        label: "Gere o deploy/.env com segredos novos",
-        command: "./setup.sh",
-        subject: "o comando de gerar o .env",
-      },
-      {
-        id: "edit",
-        label: (
-          <>
-            Edite o <Code>deploy/.env</Code>: <Code>APP_URL</Code>,{" "}
-            <Code>PORTAL_URL</Code>, <Code>FILES_URL</Code>,{" "}
-            <Code>EMAIL_FROM</Code> e <Code>SMTP_*</Code>. Aponte os três
-            domínios para o servidor e abra as portas 80 e 443.
-          </>
-        ),
-      },
-      {
-        id: "up",
-        label: "Suba os serviços, com HTTPS",
-        command: "docker compose up -d",
-        subject: "o comando de subir os serviços",
-      },
-      {
-        id: "lab",
-        label: "Crie o seu laboratório",
-        command:
-          'docker compose exec api bun src/cli/create-lab.ts \\\n  --name "Meu Laboratório" --email voce@example.com',
-        subject: "o comando de criar o laboratório",
-      },
-    ],
-    note: "Um servidor com Docker roda tudo. Atualizações, backups e bancos gerenciados estão no guia de hospedagem.",
-  },
-];
+/**
+ * The README's Quick start, command for command (app.test.tsx compares the
+ * two). A line that starts with two spaces continues the one before it.
+ */
+export const QUICK_START = `git clone \\\n  ${REPOSITORY_URL}.git\ncd calibrafacil\npnpm install\npnpm setup:dev\npnpm dev`;
 
-/** An inline identifier in running text. */
-function Code({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded bg-muted px-1 py-px font-mono text-[0.8125rem] text-foreground [overflow-wrap:anywhere]">
-      {children}
-    </code>
-  );
-}
+/** What the Quick start needs (app.test.tsx checks it against the repo). */
+export const REQUIREMENTS =
+  "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker sobe PostgreSQL, armazenamento S3, Gotenberg e a caixa de entrada local.";
 
 /**
  * The command as one paste runs it: each " \" continuation joined to the
@@ -166,176 +37,154 @@ function oneLine(command: string): string {
   return command.replace(/ \\\n\s*/g, " ");
 }
 
+/** The parts of a URL between its slashes, each keyed by where it starts. */
+function slashParts(text: string): { key: number; part: string }[] {
+  const parts = text.split("/");
+  return parts.map((part, index) => ({
+    key: parts.slice(0, index).join("/").length,
+    part,
+  }));
+}
+
+/** A URL that may break only after a slash, never inside a word. */
+function SlashBreaks({ text }: { text: string }) {
+  const parts = slashParts(text);
+  return (
+    <>
+      {parts.map(({ key, part }, index) => (
+        <span key={key}>
+          {part}
+          {index < parts.length - 1 ? (
+            <>
+              /<wbr />
+            </>
+          ) : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** What the terminal says after the commands: where to look, how to sign in. */
+const AFTER = [
+  `# abra ${LOCAL_APP_URL}`,
+  "# entre como admin@laboratorio.test",
+  `# link de acesso: ${LOCAL_INBOX_URL}`,
+];
+
 /**
- * A command to run. It keeps its lines as written (a URL never breaks in the
- * middle) and scrolls sideways inside its box on a narrow screen, with a
- * shadow at the edge that has more to scroll to. The copy button copies the
- * one-line form.
+ * The terminal: a title bar with the copy button (never over the text), then
+ * the commands. It keeps the page's gutter like every other frame; on a
+ * phone the commands are set small enough that the clone URL fits one line
+ * at 375px, and narrower still it wraps after a slash. The copy button copies the
+ * one-line form. Under the commands, the local addresses, one to a line.
  */
-function CommandBlock({
-  command,
-  subject,
-}: {
-  command: string;
-  subject: string;
-}) {
+function Terminal() {
   const codeRef = useRef<HTMLElement>(null);
   return (
-    <div className="site-code mt-2 flex items-start rounded-lg">
+    <div className="c-term c-frame flex flex-col">
+      <div className="flex items-center justify-between gap-3 border-b border-line py-1.5 pr-1.5 pl-3.5 sm:pl-5">
+        <span className="text-[0.8125rem] text-tx-2">Terminal</span>
+        <CopyButton
+          value={oneLine(QUICK_START)}
+          subject="os comandos de instalação"
+          selectOnFailure={codeRef}
+        />
+      </div>
       <pre
         tabIndex={0}
-        className="site-scroll-x min-w-0 flex-1 content-center overflow-x-auto rounded-lg py-2.5 pl-3.5 font-mono pointer-coarse:min-h-11 text-[0.8125rem] leading-relaxed whitespace-pre text-foreground [font-variant-ligatures:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="px-3.5 pt-4 pb-3 font-mono text-xs leading-[1.9] whitespace-pre-wrap text-tx [font-variant-ligatures:none] sm:px-5 sm:pt-5 sm:text-sm"
       >
-        <code ref={codeRef}>{command}</code>
+        {/* The prompt is a pseudo-element, so it is neither in the text a
+            failed copy selects nor read aloud. A continuation line has none
+            and hangs under the command it continues. */}
+        <code ref={codeRef}>
+          {QUICK_START.split("\n").map((line, index) => (
+            <span key={line}>
+              {index > 0 ? "\n" : null}
+              <span
+                className={
+                  line.startsWith("  ")
+                    ? "inline-block pl-[2ch]"
+                    : "before:mr-2 before:text-tx-3 before:content-['$']"
+                }
+              >
+                <SlashBreaks text={line.trimStart()} />
+              </span>
+            </span>
+          ))}
+        </code>
       </pre>
-      <CopyButton
-        value={oneLine(command)}
-        subject={subject}
-        selectOnFailure={codeRef}
-        className="m-1.5 shrink-0"
-      />
+      <p className="overflow-x-auto border-t border-line px-3.5 py-3 font-mono text-xs leading-[1.8] text-tx-2 sm:px-5">
+        {AFTER.map((line) => (
+          <span key={line} className="block whitespace-nowrap">
+            {line}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }
 
-const COMMUNITY: {
-  icon: IconSvgElement;
-  title: string;
-  body: string;
-  href: string;
-  external: boolean;
-}[] = [
-  {
-    icon: Book02Icon,
-    title: "Documentação",
-    body: "Guia de uso do sistema, em português.",
-    href: DOCS_URL,
-    external: false,
-  },
-  {
-    icon: GitForkIcon,
-    title: "Contribuir",
-    body: "Correções, métodos e documentação entram por pull request.",
-    href: CONTRIBUTING_URL,
-    external: true,
-  },
-  {
-    icon: UserMultiple02Icon,
-    title: "Discussões",
-    body: "Dúvidas e ideias. Sem suporte comercial nem prazo de resposta.",
-    href: DISCUSSIONS_URL,
-    external: true,
-  },
+/** After the one primary action (the hosting guide), the other two ways in. */
+const LINKS: { label: string; href: string; external?: boolean }[] = [
+  { label: "Abrir no GitHub Codespaces", href: CODESPACES_URL, external: true },
+  { label: "Ler a documentação", href: DOCS_URL },
 ];
 
+/**
+ * The close: one statement, set larger than a section heading, then the five
+ * commands beside what they need and one primary action with two quiet
+ * links of one style. Left-aligned like every section.
+ */
 export function RunSection() {
   return (
-    <section
-      id="rodar"
-      aria-labelledby="rodar-title"
-      className="border-t py-20 sm:py-28"
-    >
-      <Container>
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading
+    <section id="rodar" aria-labelledby="rodar-title" className="bg-stage">
+      <Container className="py-16 sm:py-24">
+        <div {...reveal()} className="max-w-[46rem]">
+          <h2
             id="rodar-title"
-            eyebrow="Instalar"
-            title="Instale e rode, com um laboratório de demonstração."
-            lede="Não há demonstração hospedada: o sistema roda numa máquina sua. A instalação local, para a TI avaliar, cria clientes, equipamentos e cerca de 130 calibrações em todas as etapas, para o sistema abrir como um laboratório em funcionamento. Todos os nomes e documentos são fictícios."
-          />
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Button
-              size="lg"
-              className="pointer-coarse:min-h-11"
-              render={<a href={REPOSITORY_URL} {...EXTERNAL} />}
-            >
-              <HugeiconsIcon icon={GithubIcon} strokeWidth={1.75} />
-              Ver no GitHub
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="pointer-coarse:min-h-11"
-              render={<a href={DEPLOYMENT_URL} {...EXTERNAL} />}
-            >
-              Guia de hospedagem
-              <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={1.75} />
-            </Button>
+            className="text-[clamp(2rem,1.3rem+2.8vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-tx"
+          >
+            Seu laboratório, no seu servidor
+          </h2>
+          <p className={cn(LEDE, "mt-4")}>
+            Código aberto sob a licença MIT. Não há versão hospedada: cinco
+            comandos sobem um laboratório de demonstração com cerca de 130
+            calibrações em todas as etapas, como as desta página.
+          </p>
+        </div>
+        <div className="mt-10 grid items-start gap-8 sm:mt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+          <div {...reveal(1)} className="min-w-0">
+            <Terminal />
+          </div>
+          <div {...reveal(2)} className="min-w-0">
+            <p className="text-sm leading-[1.6] text-tx-2">{REQUIREMENTS}</p>
+            <div className="mt-6 flex flex-col items-start gap-3">
+              <Button
+                size="xl"
+                className="group rounded-full px-5 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] max-sm:w-full"
+                render={<a href={DEPLOYMENT_URL} {...EXTERNAL} />}
+              >
+                Guia de hospedagem
+                <ArrowUpRightIcon className="transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Button>
+              {LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  {...(link.external ? EXTERNAL : {})}
+                  className={PROOF_LINK}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+            <div className="mt-8 border-t border-line pt-6">
+              <Methods />
+            </div>
           </div>
         </div>
-
-        <div className="mt-12 grid gap-4 lg:grid-cols-2">
-          {TRACKS.map((track) => (
-            <div
-              key={track.title}
-              className="flex min-w-0 flex-col rounded-2xl border bg-card shadow-xs"
-            >
-              <div className="flex items-start gap-3 border-b px-5 py-4">
-                <HugeiconsIcon
-                  icon={track.icon}
-                  className="mt-0.5 size-5 shrink-0 text-primary"
-                  strokeWidth={1.5}
-                />
-                <div>
-                  <h3 className="text-base font-semibold text-foreground">
-                    {track.title}
-                  </h3>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {track.audience}
-                  </p>
-                </div>
-              </div>
-              <ol className="flex-1 px-5 py-2">
-                {track.steps.map((step, index) => (
-                  <li key={step.id} className="py-3">
-                    <p className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
-                      <span className="mt-px font-mono text-xs text-primary tabular-nums">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0">{step.label}</span>
-                    </p>
-                    {step.command ? (
-                      <CommandBlock
-                        command={step.command}
-                        subject={step.subject ?? "o comando"}
-                      />
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-              <div className="space-y-2 border-t px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-                <p>{track.note}</p>
-                {track.alternative ? <p>{track.alternative}</p> : null}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <ul className="mt-4 grid gap-4 md:grid-cols-3">
-          {COMMUNITY.map((item) => (
-            <li key={item.title}>
-              <a
-                href={item.href}
-                {...(item.external ? EXTERNAL : {})}
-                className="group flex h-full gap-3.5 rounded-2xl border bg-card p-5 shadow-xs transition-colors duration-150 ease-out hover:bg-accent"
-              >
-                <HugeiconsIcon
-                  icon={item.icon}
-                  className="mt-0.5 size-5 shrink-0 text-muted-foreground transition-colors duration-150 ease-out group-hover:text-primary"
-                  strokeWidth={1.5}
-                />
-                <span>
-                  <span className="block text-[0.9375rem] font-semibold text-foreground">
-                    {item.title}
-                  </span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
-                    {item.body}
-                  </span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </Container>
     </section>
   );

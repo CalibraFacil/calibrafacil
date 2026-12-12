@@ -163,8 +163,10 @@ describe("mobile menu", () => {
 
   it("closes when a link in it is followed", () => {
     act(() => toggle().click());
-    const link = menu().querySelector<HTMLAnchorElement>('a[href="/#metodos"]');
-    if (!link) throw new Error("no Métodos link");
+    const link = menu().querySelector<HTMLAnchorElement>(
+      'a[href="/#incerteza"]',
+    );
+    if (!link) throw new Error("no Incerteza link");
 
     act(() => {
       link.dispatchEvent(

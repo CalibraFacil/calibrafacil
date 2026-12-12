@@ -1,20 +1,22 @@
 /*
- * The one calibration every product illustration on the page shows: a
- * 220 g / 0,1 mg analytical balance calibrated with the platform's
+ * The one calibration every picture on the page shows: CAL-2026-0093, the
+ * Marte AUY220 analytical balance (220 g, d = 0,1 mg) of Laticínios Coxilha
+ * Branca in the demo laboratory, calibrated with the platform's
  * weighing-instrument template (packages/method-templates,
- * templates/weighing-instrument.ts: EURAMET cg-18, E = I − m_ref).
+ * templates/weighing-instrument.ts: EURAMET cg-18, E = I − m_ref). The
+ * screenshots in public/shots are that record in the lab app and the portal,
+ * and the certificate crops are its issued PDF.
  *
- * The values are not drawn by hand. Every input the template takes is here
- * (POINTS and EXAMPLE_INPUTS, in grams, as the template reads them), and the
- * outputs are the template's own results on the math engine, copied at full
- * precision; the mocks only round them for display. app.test.tsx compiles the
+ * The values are not typed from the screen. The inputs are the record's
+ * own (its "Leituras brutas", at full precision), and the outputs are what
+ * the template computes from them on the math engine, which equal the
+ * results stored on the record digit for digit. app.test.tsx compiles the
  * template from the catalog, runs it on these inputs with
- * executeCompiledMethod, and compares every point's E, u_c, ν_eff, k and U,
- * the 200 g budget's components, the engine version and the input
- * fingerprint with the values below. A hand edit, or a change to the
- * template or the engine that moves a number, fails that test.
+ * executeCompiledMethod and compares every point's E, u_c, ν_eff, k and U and
+ * the 10 g budget's components with the values below. A hand edit, or a
+ * change to the template or the engine that moves a number, fails that test.
  *
- * Results in mg unless the name says otherwise.
+ * Inputs in g, as the template reads them; results in mg.
  */
 
 /** The coverage probability every point's k is computed for. */
@@ -25,13 +27,12 @@ export const REPEATABILITY_DOF = 4;
 
 /**
  * Inputs every point shares, g: E2 weights whose certificate states k = 2,
- * d = 0,1 mg, and the eccentricity test (largest difference 0,1 mg at 100 g).
+ * d = 0,1 mg, and the eccentricity test's load, 50 g.
  */
 export const EXAMPLE_INPUTS = {
   standardCoverageFactor: 2,
   resolution: 0.0001,
-  eccentricityMaxDifference: 0.0001,
-  eccentricityLoad: 100,
+  eccentricityLoad: 50,
 } as const;
 
 export type ExamplePoint = {
@@ -45,6 +46,8 @@ export type ExamplePoint = {
   repeatability: readonly [number, number, number, number, number];
   /** Expanded uncertainty U of the standards, from their certificate, g. */
   standardExpanded: number;
+  /** Largest difference in the eccentricity test, |ΔI_ecc|max, g. */
+  eccentricity: number;
   /** Air buoyancy u(δm_B), entered as a standard uncertainty, g. */
   buoyancy: number;
   /** Drift of the standards u(δm_D), entered as a standard uncertainty, g. */
@@ -65,54 +68,93 @@ export type ExamplePoint = {
 
 export const POINTS: readonly ExamplePoint[] = [
   {
-    nominal: 50,
-    mRef: 50.00002,
-    indication: 50.0001,
-    repeatability: [50.0001, 50.0001, 50.0002, 50.0001, 50.0001],
-    standardExpanded: 0.00003,
-    buoyancy: 0.00001,
-    drift: 0.000009,
-    error: 0.08,
+    nominal: 10,
+    mRef: 9.9999988,
+    indication: 10,
+    repeatability: [10, 10, 9.9999, 10, 10],
+    standardExpanded: 2.67e-5,
+    eccentricity: 0,
+    buoyancy: 8.9e-5,
+    drift: 3.6e-6,
+    error: 0.0012,
     uRepeatability: 0.044721359549995794,
-    uc: 0.06542935758002034,
-    veff: 18.32696813500783,
-    k: 2.148852323637393,
-    expanded: 0.1405980270699286,
+    uc: 0.10853040664563396,
+    veff: 138.741287691084,
+    k: 2.018280349205883,
+    expanded: 0.2190447870242066,
+  },
+  {
+    nominal: 20,
+    mRef: 20,
+    indication: 19.9999,
+    repeatability: [20, 19.9999, 19.9999, 19.9998, 19.9999],
+    standardExpanded: 3.33e-5,
+    eccentricity: 0.0001,
+    buoyancy: 0.000178,
+    drift: 7.2e-6,
+    error: -0.1,
+    uRepeatability: 0.07071067811865475,
+    uc: 0.19701030725997562,
+    veff: 241.0325947404267,
+    k: 2.010428854013973,
+    expanded: 0.3960752062536134,
+  },
+  {
+    nominal: 50,
+    mRef: 50.000006,
+    indication: 50.0001,
+    repeatability: [50.0001, 50.0001, 50.0001, 50.0001, 50.0002],
+    standardExpanded: 4e-5,
+    eccentricity: 0,
+    buoyancy: 0.000445,
+    drift: 1.8e-5,
+    error: 0.094,
+    uRepeatability: 0.044721359549995794,
+    uc: 0.44990628653828196,
+    veff: 40972.10211211111,
+    k: 2.000063463197792,
+    expanded: 0.8998411255682143,
   },
   {
     nominal: 100,
-    mRef: 99.99997,
-    indication: 100.0002,
-    repeatability: [100.0001, 100.0002, 100.0001, 100.0002, 100.0002],
-    standardExpanded: 0.00005,
-    buoyancy: 0.00002,
-    drift: 0.000015,
-    error: 0.23,
+    mRef: 99.999988,
+    indication: 99.9999,
+    repeatability: [99.9999, 100, 99.9999, 100, 100],
+    standardExpanded: 5.33e-5,
+    eccentricity: 0.0001,
+    buoyancy: 0.00089,
+    drift: 3.6e-5,
+    error: -0.088,
     uRepeatability: 0.05477225575051661,
-    uc: 0.08215840391181335,
-    veff: 20.25002000002494,
-    k: 2.1330283618908914,
-    expanded: 0.17524620571158542,
+    uc: 0.8956038275003835,
+    veff: 285944.169545989,
+    k: 2.0000111869354855,
+    expanded: 1.791217674063006,
   },
   {
     nominal: 200,
-    mRef: 200.00004,
-    indication: 200.0003,
-    repeatability: [200.0002, 200.0003, 200.0003, 200.0002, 200.0003],
+    mRef: 200,
+    indication: 200,
+    repeatability: [200, 200, 199.9999, 200, 200],
     standardExpanded: 0.0001,
-    buoyancy: 0.00004,
-    drift: 0.00003,
-    error: 0.26,
-    uRepeatability: 0.05477225575051661,
-    uc: 0.11401758636283923,
-    veff: 75.11122666679779,
-    k: 2.033887166749484,
-    expanded: 0.23189890568712968,
+    eccentricity: 0,
+    buoyancy: 0.00178,
+    drift: 7.2e-5,
+    error: 0.0,
+    uRepeatability: 0.044721359549995794,
+    uc: 1.7831855390470914,
+    veff: 10110814.30216711,
+    k: 2.0000026911604296,
+    expanded: 3.5663758769325447,
   },
 ];
 
-/** The point the budget and the highlighted row show. */
-export const BUDGET_POINT = POINTS[2];
+/**
+ * The point the budget shows: 10 g, where no single component dominates
+ * (from 50 g up, the air buoyancy entered for the weights is nearly all of
+ * u_c) and ν_eff = 138 gives k = 2,02 rather than 2.
+ */
+export const BUDGET_POINT = POINTS[0];
 
 export type BudgetComponent = {
   /** The template's formula output key for this component. */
@@ -136,9 +178,10 @@ export type BudgetComponent = {
 };
 
 /**
- * The 200 g point's components, in the order the template's u_combinada
+ * The 10 g point's components, in the order the template's u_combinada
  * formula adds them (cg-18 §7.1.1 for the indication, §7.1.2 for the
- * reference mass).
+ * reference mass). The eccentricity term is zero: the test found no
+ * difference at this point.
  */
 export const BUDGET: readonly BudgetComponent[] = [
   {
@@ -148,7 +191,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     type: "A",
     distribution: "Normal",
     dof: REPEATABILITY_DOF,
-    u: 0.05477225575051661,
+    u: 0.044721359549995794,
   },
   {
     key: "u_res_zero",
@@ -175,7 +218,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     type: "B",
     distribution: "Retangular",
     dof: Number.POSITIVE_INFINITY,
-    u: 0.05773511352150296,
+    u: 0,
   },
   {
     key: "u_referencia",
@@ -184,7 +227,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     type: "B",
     distribution: "Normal",
     dof: Number.POSITIVE_INFINITY,
-    u: 0.05,
+    u: 0.01335,
   },
   {
     key: "u_empuxo",
@@ -193,7 +236,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     type: "B",
     distribution: null,
     dof: Number.POSITIVE_INFINITY,
-    u: 0.04,
+    u: 0.089,
   },
   {
     key: "u_deriva",
@@ -202,7 +245,7 @@ export const BUDGET: readonly BudgetComponent[] = [
     type: "B",
     distribution: null,
     dof: Number.POSITIVE_INFINITY,
-    u: 0.03,
+    u: 0.0036,
   },
 ];
 
@@ -210,14 +253,6 @@ export const BUDGET: readonly BudgetComponent[] = [
 export function share(component: BudgetComponent, uc: number): number {
   return ((component.u * component.u) / (uc * uc)) * 100;
 }
-
-/**
- * The SHA-256 of the execution inputs the engine recorded for this run: the
- * hex part of CompiledMethodExecutionResult.inputFingerprint, which reads
- * "execution-input:<hex>".
- */
-export const INPUT_FINGERPRINT =
-  "c77abf7140b9c23a4a5805c64b179840e8e09609cce53efbc3bb46195493620e";
 
 /** The math engine version the run used (packages/math-engine ENGINE_VERSION). */
 export const ENGINE_VERSION = "0.6.0";
@@ -228,15 +263,4 @@ export const ENGINE_VERSION = "0.6.0";
  */
 export function fixed(value: number, digits: number): string {
   return value.toFixed(digits).replace(".", ",");
-}
-
-/** A signed value: 0.26 → "+0,26". */
-export function signed(value: number, digits: number): string {
-  return `${value >= 0 ? "+" : "−"}${fixed(Math.abs(value), digits)}`;
-}
-
-/** A gram value with the last three decimals set apart: 200.0003 → "200,000 3". */
-export function grams(value: number): string {
-  const [whole, fraction = ""] = fixed(value, 4).split(",");
-  return `${whole},${fraction.slice(0, 3)} ${fraction.slice(3)}`;
 }
