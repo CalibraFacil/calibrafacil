@@ -6,8 +6,7 @@
  * cents via CurrencyInput — no raw-cents or free-text parsing at the call site.
  */
 import { useState } from 'react'
-import { Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { CurrencyInput } from '@/components/ui/currency-input'
@@ -127,7 +126,7 @@ export function ServiceTermsEditor({
                 onChange(value.filter((_, entryIndex) => entryIndex !== index))
               }}
             >
-              <HugeiconsIcon icon={Delete02Icon} />
+              <Trash2Icon />
             </Button>
           </li>
         ))}
@@ -140,7 +139,7 @@ export function ServiceTermsEditor({
         className="w-fit"
         onClick={() => onChange([...value, createEmptyServiceTerm()])}
       >
-        <HugeiconsIcon icon={PlusSignIcon} />
+        <PlusIcon />
         Adicionar serviço
       </Button>
     </div>

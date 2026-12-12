@@ -34,6 +34,7 @@ import {
 } from "../../lib/tenant-refs";
 import { conflict, invalid } from "../../lib/domain-errors";
 import { requireScopedServiceOrder } from "./service-order.queries";
+import { assertServiceOrderCalibrationsUnclaimed } from "../finance";
 import {
   serviceOrderInvalidTransition,
   serviceOrderNotFound,
@@ -722,7 +723,11 @@ export async function reopenServiceOrder(
   serviceOrderId: number,
   values: { reason: string },
 ) {
-  const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o);
+  // Locked: the reopen is judged against the calibrations' other claims, and
+  // a link or a billing of the order waits for it (spec §3.6).
+  const order = await requireScopedServiceOrder(serviceOrderId, scope, ctx.o, {
+    lock: true,
+  });
   // Reopening only makes sense for an order that is actually finished. Without
   // this the endpoint reset ANY order — including one mid-repair — back to
   // awaiting_tech_evaluation.
@@ -730,6 +735,18 @@ export async function reopenServiceOrder(
     throw conflict(
       "status_transition_conflict",
       "Apenas uma OS encerrada ou cancelada pode ser reaberta",
+    );
+  }
+
+  // A canceled order claims none of its calibrations; reopened, it claims them
+  // again. Refused while another order took one meanwhile, or it was billed
+  // elsewhere: one calibration is charged by one order. A closed order kept
+  // its claims, so reopening it changes none.
+  if (order.status === "canceled") {
+    await assertServiceOrderCalibrationsUnclaimed(
+      ctx.o,
+      ctx.org,
+      serviceOrderId,
     );
   }
 

@@ -3,6 +3,7 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { formatNumber } from '@calibra-facil/shared/format'
 
+import { ANALYTICS_TABS } from '@/features/finance/analytics-search'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
 import type {
   FinanceOverviewResponse,
@@ -90,7 +91,12 @@ export function ConsoleAttention({
               ? `${plural(leakage, 'ordem parada', 'ordens paradas')} numa etapa`
               : 'nenhum alerta de receita'
         }
-        render={<Link to="/dashboard/finance/revenue-leakage" />}
+        render={
+          <Link
+            to="/dashboard/finance/analytics"
+            search={{ tab: ANALYTICS_TABS.revenueAlerts }}
+          />
+        }
       />
       <SignalTile
         label="Pronto para faturar"

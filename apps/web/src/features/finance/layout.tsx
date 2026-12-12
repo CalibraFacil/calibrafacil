@@ -1,5 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
-import { CreditCardIcon, ShieldKeyIcon } from '@hugeicons/core-free-icons'
+import { CreditCardIcon, ShieldUserIcon } from 'lucide-react'
 
 import { useFinanceAccess } from '@/hooks/use-finance-access'
 import { EmptyState } from '@calibra-facil/ui/empty'
@@ -48,7 +48,7 @@ export function FinanceLayout() {
         <div className="rounded-xl border bg-card">
           <EmptyState
             titleAs="h2"
-            icon={ShieldKeyIcon}
+            icon={ShieldUserIcon}
             title="Seu perfil não opera o financeiro"
             description="O módulo Financeiro é restrito a owners e admins. Técnicos recebem apenas contexto financeiro nas telas operacionais."
           />

@@ -53,8 +53,8 @@ import {
 } from "@calibra-facil/jobs-core/certificate-input";
 import { readCertificateImage } from "../certificates/certificate-input-images";
 import {
-  findServiceOrdersForCalibrationJob,
-  triggerAutomaticSendForMilestone,
+  fireCertificateIssuedMilestone,
+  type IntegrationsEnv,
 } from "../../finance";
 import { orgDb } from "../../../lib/org-db";
 import { reportServerError } from "../../../lib/observability";
@@ -98,21 +98,10 @@ type ApprovalCompletion = {
   /** REVIEW → GENERATING_PDF, the worker renders the certificate. */
   kind: "generate_certificate_pdf";
   /**
-   * Env-bound financial dispatch, injected by the route: the command owns
-   * the "which service orders, which milestone" flow while the transport
-   * to the finance engine stays with the caller.
+   * The route's environment, for the automatic send's ERP export once an
+   * in-process render issued the certificate (the cron uses its own).
    */
-  sendServiceOrdersToFinance: (params: {
-    organizationId: string;
-    serviceOrderIds: number[];
-    actorUserId: string;
-  }) => Promise<ReadonlyArray<FinanceSendResult>>;
-};
-
-type FinanceSendResult = {
-  ok: boolean;
-  billingDocumentId?: number | null;
-  error?: string | null;
+  integrationsEnv: IntegrationsEnv;
 };
 
 export type ApproveJobResult =
@@ -303,8 +292,10 @@ async function evaluateRelease(
  *   customer out-of-tolerance alert) are staged as queue jobs in that same
  *   transaction (outbox) and delivered after the commit with the queue's
  *   retries; a rolled-back approval stages nothing;
- * - the financial automatic-send needs this process (ERP integration, the
- *   member's unit scope) and stays a post-commit step.
+ * - the financial automatic-send ("Certificado aprovado") is not the
+ *   approval's: it fires once the certificate is ISSUED (the render made the
+ *   job APPROVED), from the ISSUED event (`fireCertificateIssuedMilestone`,
+ *   run after an in-process render and by the `automatic-send` cron).
  */
 export async function approveJob(
   input: ApproveJobCommand,
@@ -701,7 +692,23 @@ export async function approveJob(
   // rows committed with it (`staged`): the polling worker claims them.
   if (!staged) {
     try {
-      await enqueueBackgroundJob({ jobId, userId: approverId });
+      await enqueueBackgroundJob(
+        { jobId, userId: approverId },
+        {
+          // In-process render (no database queue): once it settled, the
+          // automatic send on "Certificado aprovado" evaluates the orders of
+          // the issued calibration (nothing when the render failed). Rendered
+          // by the worker instead, the `automatic-send` cron reads the issuance.
+          afterLocalRun: async () => {
+            await fireCertificateIssuedMilestone({
+              organizationId: memberData.organizationId,
+              jobId,
+              actorUserId: approverId,
+              env: completion.integrationsEnv,
+            });
+          },
+        },
+      );
     } catch (error) {
       // Not durable in our database (in-process): nothing
       // would ever pick the job up. Compensate instead of leaving it in
@@ -723,13 +730,6 @@ export async function approveJob(
   // after the certificate job went out; a failure is logged, never fails the
   // approval. In `queue` mode `staged` is set for every one and nothing is left.
   await dispatchUnstagedEffects(effects);
-
-  await runCloudApprovalSideEffects({
-    existing,
-    approverId,
-    organizationId: memberData.organizationId,
-    sendServiceOrdersToFinance: completion.sendServiceOrdersToFinance,
-  });
 
   return {
     status: "approved",
@@ -872,86 +872,4 @@ async function dispatchUnstagedEffects(
         }
       }),
   );
-}
-
-/**
- * Post-commit financial step of a cloud approval: the automatic ERP send of
- * every service order linked to the job. It is awaited (never a floating
- * promise: a rejection nobody observes would vanish) and never throws, so a
- * failure is reported through the redacting reporter and the approval stands;
- * the engine writes one `automatic_send_audit_log` row per attempt, and an
- * order that was not sent stays visible in billing readiness for the manual
- * send. (The notifications and the asset records are not here: they are
- * written / staged in the approval transaction.)
- */
-async function runCloudApprovalSideEffects(params: {
-  existing: JobRow;
-  approverId: string;
-  organizationId: string;
-  sendServiceOrdersToFinance: ApprovalCompletion["sendServiceOrdersToFinance"];
-}): Promise<void> {
-  const { existing, approverId, organizationId } = params;
-  const jobId = existing.id;
-
-  let linkedSoIds: number[];
-  try {
-    linkedSoIds = await orgDb(organizationId).transaction((o) =>
-      findServiceOrdersForCalibrationJob(jobId, organizationId, o),
-    );
-  } catch (error) {
-    reportServerError(error, {
-      surface: "approve-job",
-      tags: { step: "automatic-send-lookup", jobId: String(jobId) },
-    });
-    return;
-  }
-
-  // One order failing (its audit row could not be written) never stops the others.
-  for (const serviceOrderId of linkedSoIds) {
-    try {
-      await triggerAutomaticSendForMilestone({
-        event: {
-          event: "certificate_approved",
-          serviceOrderId,
-          organizationId,
-        },
-        actorUserId: approverId,
-        invoker: async (invokerParams) => {
-          try {
-            const results = await params.sendServiceOrdersToFinance({
-              organizationId: invokerParams.organizationId,
-              serviceOrderIds: [invokerParams.serviceOrderId],
-              actorUserId: invokerParams.actorUserId,
-            });
-            const first = results[0];
-            if (!first) {
-              return { ok: false, reason: "no_result" };
-            }
-            return {
-              ok: first.ok,
-              summary: {
-                ok: first.ok,
-                billingDocumentId: first.billingDocumentId ?? null,
-              },
-              reason: first.ok ? undefined : (first.error ?? "send_failed"),
-            };
-          } catch (error) {
-            return {
-              ok: false,
-              reason: errorMessage(error),
-            };
-          }
-        },
-      });
-    } catch (error) {
-      reportServerError(error, {
-        surface: "approve-job",
-        tags: {
-          step: "automatic-send",
-          jobId: String(jobId),
-          serviceOrderId: String(serviceOrderId),
-        },
-      });
-    }
-  }
 }

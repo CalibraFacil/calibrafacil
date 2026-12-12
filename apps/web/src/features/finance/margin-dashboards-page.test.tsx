@@ -10,7 +10,7 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { finance: { getMarginDashboards: mocks.getMarginDashboards } },
 }))
 
-import { MarginDashboardsPage } from './margin-dashboards-page'
+import { MarginDashboardsContent } from './margin-dashboards-page'
 
 function renderWithClient(ui: React.ReactNode) {
   const client = new QueryClient({
@@ -24,13 +24,13 @@ afterEach(() => {
   mocks.getMarginDashboards.mockReset()
 })
 
-describe('MarginDashboardsPage', () => {
+describe('MarginDashboardsContent', () => {
   it('renders the empty card when there are no rows', async () => {
     mocks.getMarginDashboards.mockResolvedValueOnce({
       byCustomer: [],
       byService: [],
     })
-    renderWithClient(<MarginDashboardsPage />)
+    renderWithClient(<MarginDashboardsContent />)
     expect(await screen.findByText('Sem dados de margem ainda.')).toBeTruthy()
   })
 
@@ -50,7 +50,7 @@ describe('MarginDashboardsPage', () => {
       ],
       byService: [],
     })
-    renderWithClient(<MarginDashboardsPage />)
+    renderWithClient(<MarginDashboardsContent />)
     expect(await screen.findByText('Cliente A')).toBeTruthy()
     // header row + one data row
     expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(2)
@@ -61,7 +61,7 @@ describe('MarginDashboardsPage', () => {
 
   it('renders an error card when the query fails', async () => {
     mocks.getMarginDashboards.mockRejectedValueOnce(new Error('boom'))
-    renderWithClient(<MarginDashboardsPage />)
+    renderWithClient(<MarginDashboardsContent />)
     expect(
       await screen.findByText('Não foi possível carregar o painel de margens.'),
     ).toBeTruthy()
@@ -83,7 +83,7 @@ describe('MarginDashboardsPage', () => {
       ],
       byService: [],
     })
-    const { container } = renderWithClient(<MarginDashboardsPage />)
+    const { container } = renderWithClient(<MarginDashboardsContent />)
     await screen.findByText('Cliente A')
     expect(container.innerHTML).not.toMatch(
       /Conta Azul|ContaAzul|conta_azul|ERP|sale|pessoa|cobrança|release_after|manual_only|HELD_/i,

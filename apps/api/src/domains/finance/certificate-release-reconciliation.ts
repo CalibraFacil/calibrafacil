@@ -9,9 +9,9 @@ import { recomputeCertificateRelease } from "./certificate-release";
 import { orgDb } from "../../lib/org-db";
 
 /**
- * Read every calibration job linked (via service_order_certificate_link)
- * to any service order pointing at the given billing document, then trigger
- * a release-state recompute for each. Read-only with respect to
+ * Read every calibration job of any service order pointing at the given
+ * billing document — opened from the order or linked to it (spec §3.6) —
+ * then trigger a release-state recompute for each. Read-only with respect to
  * `calibration_job.status` and `issued_certificate_snapshot.status` — the
  * recompute only writes `certificate_release` + `certificate_release_audit_log`.
  *
@@ -22,27 +22,46 @@ export async function recomputeCertificateReleasesForBillingDocument(params: {
   organizationId: string;
   billingDocumentId: number;
 }): Promise<{ recomputedJobIds: number[] }> {
-  const linkedJobs = await orgDb(params.organizationId).transaction((o) =>
-    o
-      .select({
-        jobId: calibrationJob.id,
-      })
-      .from(serviceOrderCertificateLink)
-      .innerJoin(
-        serviceOrder,
-        eq(serviceOrder.id, serviceOrderCertificateLink.serviceOrderId),
-      )
-      .innerJoin(
-        calibrationJob,
-        eq(calibrationJob.id, serviceOrderCertificateLink.certificateJobId),
-      )
-      .where(
-        and(
-          eq(serviceOrder.organizationId, params.organizationId),
-          eq(serviceOrder.billingDocumentId, params.billingDocumentId),
-          inArray(calibrationJob.status, CERTIFICATE_ISSUED_JOB_STATUSES),
-        ),
-      ),
+  const linkedJobs = await orgDb(params.organizationId).transaction(
+    async (o) => {
+      const billedOrder = and(
+        eq(serviceOrder.organizationId, params.organizationId),
+        eq(serviceOrder.billingDocumentId, params.billingDocumentId),
+      );
+      const issued = inArray(
+        calibrationJob.status,
+        CERTIFICATE_ISSUED_JOB_STATUSES,
+      );
+      const linked = await o
+        .select({ jobId: calibrationJob.id })
+        .from(serviceOrderCertificateLink)
+        .innerJoin(
+          serviceOrder,
+          eq(serviceOrder.id, serviceOrderCertificateLink.serviceOrderId),
+        )
+        .innerJoin(
+          calibrationJob,
+          eq(calibrationJob.id, serviceOrderCertificateLink.certificateJobId),
+        )
+        .where(and(billedOrder, issued));
+      const opened = await o
+        .select({ jobId: calibrationJob.id })
+        .from(calibrationJob)
+        .innerJoin(
+          serviceOrder,
+          eq(serviceOrder.id, calibrationJob.sourceServiceOrderId),
+        )
+        .where(
+          and(
+            eq(calibrationJob.organizationId, params.organizationId),
+            billedOrder,
+            issued,
+          ),
+        );
+      return [...new Set([...opened, ...linked].map((row) => row.jobId))].map(
+        (jobId) => ({ jobId }),
+      );
+    },
   );
 
   const recomputedJobIds: number[] = [];

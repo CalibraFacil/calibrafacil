@@ -666,6 +666,12 @@ image serves any domain; `VITE_API_URL` is the exception and stays a build argum
 Review the content-security policy in `apps/web/public/_headers` before going live. (The
 Docker setup's Caddy sends the same policy, widened for the file-storage address:
 `deploy/Caddyfile`.)
+The certificate preview fetches the signed PDF from object storage with pdf.js:
+`_headers` lists Cloudflare R2's S3 endpoint (`https://*.r2.cloudflarestorage.com`) in
+`connect-src` and `frame-src`; with another store or a custom `R2_PUBLIC_ENDPOINT`, add its
+origin to both. The bucket needs a CORS rule allowing `GET` from the app's origin (and
+`app://calibra-facil` for the desktop app); without it the preview falls back to the
+browser's PDF frame.
 
 ### Database and first laboratory
 
@@ -696,6 +702,7 @@ from inside the compose network.)
 | `service-order-emails`       | `*/30 * * * *` |
 | `oot-emails`                 | `*/30 * * * *` |
 | `queue-backstop`             | `*/30 * * * *` |
+| `automatic-send`             | `*/5 * * * *`  |
 | `spc-recompute`              | `0 3 * * *`    |
 | `approval-effects-reconcile` | `45 3 * * *`   |
 | `email-domain-health`        | `30 3 * * *`   |
@@ -713,6 +720,26 @@ approvals write the event and the date advance in their own transaction and stag
 as queue jobs, so the sweep mostly finds approvals committed before that change. It only looks at
 approvals from the last 30 days (older gaps are counted and logged, never repaired, so the first run
 does not notify customers about old calibrations) and is idempotent.
+
+`automatic-send` fires the automatic send on "Certificado aprovado": for each certificate the worker
+issued in the last two days, in a laboratory with an active rule on that milestone, it evaluates each
+non-canceled service order of the calibration (one `automatic_send_audit_log` row per order and
+calibration outcome; one send per order for all its calibrations). The certificate is usually issued
+before the order is ready for pickup: such an order (or one with another calibration pending, a quote
+that may repeat the calibration, data a person must fix: the customer's CNPJ, a price, a currency, or a
+transient database error: a deadlock, a lock timeout, a dropped connection) is deferred, not failed, and
+stays open (`automatic_send_open_order`, migrations 0145 and 0146, written in the transaction of its
+audit rows). The same cron evaluates the open orders that are billable with every calibration issued or
+canceled, least recently evaluated first (so one order waiting for review, or one whose evaluation
+fails, never holds the others back), and runs an order's send again only when what it reads changed
+since the last evaluation (a stored fingerprint), after a transient error, or a day after its send last
+ran (a safety net), however long after the issuance; a final outcome (sent, already sent, failed)
+closes the pair and the order, so the order's document is written once. "Enviar" and a close with
+billing settle the order's open automatic send in their own transaction; an open order canceled or
+closed with no revenue is settled by the cron (`skipped_blocked`), and if it is reopened, "Enviar" bills
+it. In-process (`BACKGROUND_JOBS_MODE=local`) the
+evaluation also runs right after the render; the cron covers the worker, retried renders, restarts and
+the orders that become billable later.
 
 Example crontab line:
 

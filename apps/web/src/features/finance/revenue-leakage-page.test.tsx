@@ -26,7 +26,7 @@ vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => () => ({}),
 }))
 
-import { RevenueLeakagePage } from './revenue-leakage-page'
+import { RevenueLeakageContent } from './revenue-leakage-page'
 
 function renderWithClient(ui: React.ReactNode) {
   const client = new QueryClient({
@@ -45,6 +45,23 @@ type LeakageAlert = {
   currency: string
   classes: string[]
   ageInDays: number
+}
+
+function withAlert(envelope: ReturnType<typeof emptyEnvelope>) {
+  envelope.summary.classes.LONG_OVERDUE = { count: 1, totalCents: 50_000 }
+  envelope.summary.totalAlerts = 1
+  envelope.alerts.push({
+    serviceOrderId: 42,
+    serviceOrderPublicId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+    serviceOrderNumber: 'OS-42',
+    customer: { id: 10, name: 'Cliente A' },
+    unit: { id: 1, name: 'Sede' },
+    amountCents: 50_000,
+    currency: 'BRL',
+    classes: ['LONG_OVERDUE'],
+    ageInDays: 22,
+  })
+  return envelope
 }
 
 function emptyEnvelope() {
@@ -69,12 +86,14 @@ afterEach(() => {
   mocks.getRevenueLeakage.mockReset()
 })
 
-describe('RevenueLeakagePage', () => {
+describe('RevenueLeakageContent', () => {
   it('renders all 5 class chips with provider-neutral pt-BR labels', async () => {
-    mocks.getRevenueLeakage.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<RevenueLeakagePage />)
+    mocks.getRevenueLeakage.mockResolvedValueOnce(withAlert(emptyEnvelope()))
+    renderWithClient(<RevenueLeakageContent />)
 
-    expect(await screen.findByText('Vencido há mais de 14 dias')).toBeTruthy()
+    expect(
+      (await screen.findAllByText('Vencido há mais de 14 dias')).length,
+    ).toBeGreaterThan(0)
     expect(screen.getByText('Faturado sem recebimento')).toBeTruthy()
     expect(
       screen.getByText('Enviado ao financeiro sem fatura emitida'),
@@ -85,10 +104,19 @@ describe('RevenueLeakagePage', () => {
 
   it('shows the empty card when there are no alerts', async () => {
     mocks.getRevenueLeakage.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<RevenueLeakagePage />)
+    renderWithClient(<RevenueLeakageContent />)
     expect(
       await screen.findByText('Nenhum alerta de vazamento no momento.'),
     ).toBeTruthy()
+  })
+
+  it('shows only the empty state, no row of zero tiles, when nothing is flagged', async () => {
+    mocks.getRevenueLeakage.mockResolvedValueOnce(emptyEnvelope())
+    renderWithClient(<RevenueLeakageContent />)
+    await screen.findByText('Nenhum alerta de vazamento no momento.')
+    expect(screen.queryByLabelText('Alertas por tipo')).toBeNull()
+    expect(screen.queryByText('nenhuma ordem')).toBeNull()
+    expect(screen.queryByText('Vencido há mais de 14 dias')).toBeNull()
   })
 
   it('renders alert rows with multiple classes', async () => {
@@ -112,7 +140,7 @@ describe('RevenueLeakagePage', () => {
     })
     mocks.getRevenueLeakage.mockResolvedValueOnce(envelope)
 
-    renderWithClient(<RevenueLeakagePage />)
+    renderWithClient(<RevenueLeakageContent />)
     // The row renders once for the table and once for the phone list.
     expect(
       (await screen.findAllByText(/OS-42 · Cliente A/)).length,
@@ -124,16 +152,16 @@ describe('RevenueLeakagePage', () => {
 
   it('renders an error card when the query fails', async () => {
     mocks.getRevenueLeakage.mockRejectedValueOnce(new Error('boom'))
-    renderWithClient(<RevenueLeakagePage />)
+    renderWithClient(<RevenueLeakageContent />)
     expect(
       await screen.findByText('Não foi possível carregar os alertas.'),
     ).toBeTruthy()
   })
 
   it('does not leak provider / ERP / policy vocabulary in the DOM', async () => {
-    mocks.getRevenueLeakage.mockResolvedValueOnce(emptyEnvelope())
-    const { container } = renderWithClient(<RevenueLeakagePage />)
-    await screen.findByText('Vencido há mais de 14 dias')
+    mocks.getRevenueLeakage.mockResolvedValueOnce(withAlert(emptyEnvelope()))
+    const { container } = renderWithClient(<RevenueLeakageContent />)
+    await screen.findAllByText('Vencido há mais de 14 dias')
     expect(container.innerHTML).not.toMatch(
       /Conta Azul|ContaAzul|conta_azul|ERP|sale|pessoa|cobrança|release_after|manual_only|HELD_/i,
     )

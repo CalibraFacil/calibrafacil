@@ -1,30 +1,8 @@
-import type { ReactNode } from 'react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { TriangleAlertIcon } from 'lucide-react'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
-import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-
-/** A standalone analysis route: the page chrome around the same content the Análises hub embeds. */
-export function AnalyticsPageShell({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <PageContainer>
-      <PageHeader title={title} description={description} />
-      {children}
-    </PageContainer>
-  )
-}
 
 export function AnalyticsError({
   title,
@@ -39,7 +17,7 @@ export function AnalyticsError({
 }) {
   return (
     <Alert variant="error">
-      <HugeiconsIcon icon={Alert02Icon} />
+      <TriangleAlertIcon />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
         {message}

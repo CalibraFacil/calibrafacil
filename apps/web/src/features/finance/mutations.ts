@@ -291,6 +291,12 @@ type SendSummary = {
   ok: number
   failed: number
   firstError: string | null
+  /**
+   * Orders sent (their document issued) whose export to the ERP failed after
+   * it: billed, the export FAILED in the ERP queue, which retries it.
+   */
+  exportFailed: number
+  firstExportError: string | null
 }
 
 export type SendOutcome = SendSummary & {
@@ -307,6 +313,8 @@ export function summarizeSendResults(
 ): SendSummary {
   let ok = 0
   let firstError: string | null = null
+  let exportFailed = 0
+  let firstExportError: string | null = null
   for (const result of results) {
     const succeeded =
       typeof result === 'object' &&
@@ -315,6 +323,16 @@ export function summarizeSendResults(
       result.ok === true
     if (succeeded) {
       ok += 1
+      if ('exportStatus' in result && result.exportStatus === 'failed') {
+        exportFailed += 1
+        if (
+          firstExportError === null &&
+          'exportError' in result &&
+          typeof result.exportError === 'string'
+        ) {
+          firstExportError = result.exportError
+        }
+      }
       continue
     }
     if (
@@ -332,6 +350,8 @@ export function summarizeSendResults(
     ok,
     failed: results.length - ok,
     firstError,
+    exportFailed,
+    firstExportError,
   }
 }
 
@@ -401,7 +421,12 @@ export function useSendBillingReadinessMutation() {
       ),
     }),
     onSuccess: ({ outcome }) => {
-      if (outcome.failed === 0) {
+      if (outcome.failed === 0 && outcome.exportFailed > 0) {
+        // Billed (the documents were issued); only the ERP export failed.
+        toast.warning(
+          `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'} ao financeiro, mas a exportação ao ERP falhou${outcome.firstExportError ? `: ${outcome.firstExportError}` : '.'} O documento foi emitido; exporte-o de novo na fila do ERP.`,
+        )
+      } else if (outcome.failed === 0) {
         toast.success(
           `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'} ao financeiro`,
         )

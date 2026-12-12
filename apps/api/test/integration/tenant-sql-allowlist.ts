@@ -274,6 +274,46 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
   },
   {
     category: "cron-queue",
+    file: "apps/api/src/domains/finance/certificate-issued-send.ts",
+    tables: [
+      "issued_certificate_status_event",
+      "calibration_job",
+      "automatic_send_rule",
+      "service_order",
+      "service_order_certificate_link",
+      "automatic_send_audit_log",
+    ],
+    kinds: ["select"],
+    sql: /from "issued_certificate_status_event" inner join "calibration_job"/,
+    reason:
+      "System path (systemDb): the `automatic-send` cron lists, across every laboratory (cron, no request), in laboratories with an active certificate_approved rule, the issued non-amendment calibrations of a non-canceled order issued in its window with no automatic-send audit row for that order (laboratory, job id and the issuing actor only). Each one is evaluated in orgDb(organizationId).transaction and the send's own withOrg transaction, which re-read everything under row-level security.",
+  },
+  {
+    category: "cron-queue",
+    file: "apps/api/src/domains/finance/certificate-issued-send.ts",
+    tables: ["automatic_send_open_order", "service_order"],
+    kinds: ["select"],
+    sql: /^select "automatic_send_open_order"\."organization_id", "automatic_send_open_order"\."service_order_id" from "automatic_send_open_order" inner join "service_order"/,
+    reason:
+      "System path (systemDb): the `automatic-send` cron lists, across every laboratory (cron, no request), the open automatic-send orders whose order is canceled or closed for a no-revenue reason (laboratory and order id only), so they leave the automation. Each one is settled in orgDb(organizationId).transaction, which re-reads the order's status under row-level security (locking its row) before writing the final audit rows and deleting the open row.",
+  },
+  {
+    category: "cron-queue",
+    file: "apps/api/src/domains/finance/certificate-issued-send.ts",
+    tables: [
+      "automatic_send_open_order",
+      "service_order",
+      "automatic_send_rule",
+      "calibration_job",
+      "service_order_certificate_link",
+    ],
+    kinds: ["select"],
+    sql: /"service_order"\."unit_id".* from "automatic_send_open_order" inner join "service_order"/,
+    reason:
+      "System path (systemDb): the `automatic-send` cron lists, across every laboratory (cron, no request), in laboratories with an active certificate_approved rule, the open automatic-send orders (latest evaluation not final) that are billable now with no calibration pending, least recently evaluated first (laboratory, order id, unit, actor, fingerprint and evaluation time only). Each one is re-read and evaluated in orgDb(organizationId).transaction and the send's own withOrg transaction, under row-level security.",
+  },
+  {
+    category: "cron-queue",
     file: "apps/api/src/domains/jobs/oot/oot-email-drain.ts",
     tables: ["oot_email_outbox"],
     kinds: ["select"],

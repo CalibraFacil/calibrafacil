@@ -16,7 +16,7 @@ vi.mock('@/utils/api', () => ({
   },
 }))
 
-import { OperationsToCashPage } from './operations-to-cash-page'
+import { OperationsToCashContent } from './operations-to-cash-page'
 
 function renderWithClient(ui: React.ReactNode) {
   const client = new QueryClient({
@@ -51,10 +51,10 @@ afterEach(() => {
   mocks.getOperationsToCash.mockReset()
 })
 
-describe('OperationsToCashPage', () => {
+describe('OperationsToCashContent', () => {
   it('renders all 5 stage cards with provider-neutral pt-BR labels', async () => {
     mocks.getOperationsToCash.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<OperationsToCashPage />)
+    renderWithClient(<OperationsToCashContent />)
 
     expect(await screen.findByText('Pronto para faturar')).toBeTruthy()
     expect(screen.getByText('Enviado ao financeiro')).toBeTruthy()
@@ -65,7 +65,7 @@ describe('OperationsToCashPage', () => {
 
   it('hides the "needs attention" pane when there are no overdue or blocked SOs', async () => {
     mocks.getOperationsToCash.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<OperationsToCashPage />)
+    renderWithClient(<OperationsToCashContent />)
     await screen.findByText('Pronto para faturar')
     expect(screen.queryByTestId('operations-to-cash-attention')).toBeNull()
   })
@@ -78,7 +78,7 @@ describe('OperationsToCashPage', () => {
     envelope.summary.needsAttention.blockedCents = 10_000
     mocks.getOperationsToCash.mockResolvedValueOnce(envelope)
 
-    renderWithClient(<OperationsToCashPage />)
+    renderWithClient(<OperationsToCashContent />)
     expect(await screen.findByText('Requer atenção')).toBeTruthy()
     expect(screen.getByText(/2 OS/)).toBeTruthy()
     expect(screen.getByText(/Bloqueadas/)).toBeTruthy()
@@ -86,7 +86,7 @@ describe('OperationsToCashPage', () => {
 
   it('shows the empty-state card when there are no billable items', async () => {
     mocks.getOperationsToCash.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<OperationsToCashPage />)
+    renderWithClient(<OperationsToCashContent />)
     expect(
       await screen.findByText('Sem OS faturáveis no momento.'),
     ).toBeTruthy()
@@ -94,7 +94,7 @@ describe('OperationsToCashPage', () => {
 
   it('renders an error card when the query fails', async () => {
     mocks.getOperationsToCash.mockRejectedValueOnce(new Error('boom'))
-    renderWithClient(<OperationsToCashPage />)
+    renderWithClient(<OperationsToCashContent />)
     expect(
       await screen.findByText('Não foi possível carregar o painel.'),
     ).toBeTruthy()
@@ -102,7 +102,7 @@ describe('OperationsToCashPage', () => {
 
   it('does not leak provider/ERP/policy vocabulary in the DOM', async () => {
     mocks.getOperationsToCash.mockResolvedValueOnce(emptyEnvelope())
-    const { container } = renderWithClient(<OperationsToCashPage />)
+    const { container } = renderWithClient(<OperationsToCashContent />)
     await screen.findByText('Pronto para faturar')
     expect(container.innerHTML).not.toMatch(
       /Conta Azul|ContaAzul|conta_azul|ERP|sale|pessoa|cobrança|release_after|manual_only|HELD_/i,

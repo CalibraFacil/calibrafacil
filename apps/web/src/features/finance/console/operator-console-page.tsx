@@ -1,16 +1,18 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
-  Alert02Icon,
-  ArrowRight01Icon,
-  Invoice02Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  ChevronRightIcon,
+  PlusIcon,
+  ReceiptTextIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
+import { EmptyState } from '@calibra-facil/ui/empty'
+import { TwoLineCell } from '@calibra-facil/ui/table-cells'
+import { FinanceDateCell } from '@/features/finance/components/finance-cells'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import { Panel } from '@calibra-facil/ui/instrument-panel'
@@ -59,24 +61,34 @@ const recentDocumentColumns: ColumnDef<RecentDocument, unknown>[] = [
     id: 'documentNumber',
     header: 'Documento',
     cell: ({ row }) => (
-      <div className="flex flex-col">
-        <Link
-          to="/dashboard/finance/documents/$id"
-          params={{ id: row.original.publicId }}
-          className="w-fit whitespace-nowrap font-medium font-mono text-[0.8125rem] hover:underline"
-        >
-          {row.original.documentNumber ?? `Rascunho #${row.original.id}`}
-        </Link>
-        <span className="text-muted-foreground text-xs">
-          {row.original.unitName}
-        </span>
-      </div>
+      <TwoLineCell
+        primary={
+          <Link
+            to="/dashboard/finance/documents/$id"
+            params={{ id: row.original.publicId }}
+            // The row is the tab stop (Enter opens it); the link stays for
+            // Cmd/Ctrl-click and a new tab.
+            tabIndex={-1}
+            className="font-medium font-mono hover:underline"
+          >
+            {row.original.documentNumber ?? `Rascunho #${row.original.id}`}
+          </Link>
+        }
+        secondary={
+          row.original.unitName ? (
+            <span className="block max-w-48 truncate">
+              {row.original.unitName}
+            </span>
+          ) : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'customerName',
     id: 'customerName',
     header: 'Cliente',
+    meta: { truncate: 'md' },
   },
   {
     accessorKey: 'status',
@@ -90,27 +102,22 @@ const recentDocumentColumns: ColumnDef<RecentDocument, unknown>[] = [
     accessorKey: 'dueDate',
     id: 'dueDate',
     header: 'Vencimento',
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatFinanceDate(row.original.dueDate)}
-      </span>
-    ),
+    cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
   },
   {
     accessorKey: 'totalCents',
     id: 'totalCents',
-    header: () => <div className="text-end">Valor</div>,
+    header: 'Valor',
+    meta: { numeric: true },
     cell: ({ row }) => (
-      <div className="text-end">
-        <Money
-          cents={row.original.totalCents}
-          tone={
-            row.original.status === 'OVERDUE'
-              ? billingDocumentToneOf(row.original.status)
-              : 'neutral'
-          }
-        />
-      </div>
+      <Money
+        cents={row.original.totalCents}
+        tone={
+          row.original.status === 'OVERDUE'
+            ? billingDocumentToneOf(row.original.status)
+            : 'neutral'
+        }
+      />
     ),
   },
 ]
@@ -187,13 +194,13 @@ export function FinanceOperatorConsolePage() {
         actions={[
           {
             label: 'Recebíveis',
-            icon: Invoice02Icon,
+            icon: ReceiptTextIcon,
             render: <Link to="/dashboard/finance/receivables" />,
           },
         ]}
         primaryAction={
           <Button render={<Link to="/dashboard/finance/documents/new" />}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Nova cobrança
           </Button>
         }
@@ -201,7 +208,7 @@ export function FinanceOperatorConsolePage() {
 
       {overviewQuery.isError ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             Não foi possível carregar o painel financeiro.
           </AlertTitle>
@@ -261,7 +268,7 @@ export function FinanceOperatorConsolePage() {
                     render={<Link to="/dashboard/finance/receivables" />}
                   >
                     Ver recebíveis
-                    <HugeiconsIcon icon={ArrowRight01Icon} />
+                    <ChevronRightIcon />
                   </Button>
                 </div>
                 <div className="hidden md:block">
@@ -269,7 +276,17 @@ export function FinanceOperatorConsolePage() {
                     columns={recentDocumentColumns}
                     data={recentDocuments}
                     isLoading={overviewQuery.isPending}
+                    density="rich"
                     itemName="documentos"
+                    label="Documentos recentes"
+                    empty={
+                      <EmptyState
+                        size="sm"
+                        icon={ReceiptTextIcon}
+                        title="Nenhum documento recente"
+                        description="Os documentos de cobrança emitidos aparecem aqui."
+                      />
+                    }
                     onRowClick={(row) =>
                       navigate({
                         to: '/dashboard/finance/documents/$id',
@@ -293,7 +310,7 @@ export function FinanceOperatorConsolePage() {
                               {...props}
                             />
                           )}
-                          icon={Invoice02Icon}
+                          icon={ReceiptTextIcon}
                           title={
                             <span className="font-mono text-[0.8125rem]">
                               {doc.documentNumber ?? `Rascunho #${doc.id}`}
@@ -400,7 +417,7 @@ function AgingPanel({
         }
       >
         Ver parcelas em atraso
-        <HugeiconsIcon icon={ArrowRight01Icon} />
+        <ChevronRightIcon />
       </Button>
     </Panel>
   )

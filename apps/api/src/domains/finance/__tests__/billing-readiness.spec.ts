@@ -20,6 +20,10 @@ const mocks = vi.hoisted(() => {
       return this;
     }
 
+    leftJoin(_table?: unknown, _condition?: unknown) {
+      return this;
+    }
+
     where(_condition?: unknown) {
       return this;
     }
@@ -241,13 +245,16 @@ describe("computeBillingReadinessQueue", () => {
           unitId: 7,
           unitName: "Matriz",
           amountApprovedCents: 120_00,
-          amountQuotedCents: 0,
+          evaluationFeeApplied: false,
+          evaluationFeeCents: 0,
           readyAt: null,
           deliveredAt: new Date("2026-05-20T00:00:00.000Z"),
           closedAt: null,
           billingDocumentId: 55,
         },
       ],
+      // the order's calibrations: linked, then opened from it
+      [],
       [],
       // isSaleExportModeActive: no Conta Azul sale-mode connection
       [],
@@ -295,13 +302,16 @@ describe("computeBillingReadinessQueue", () => {
           unitId: 7,
           unitName: "Matriz",
           amountApprovedCents: 120_00,
-          amountQuotedCents: 0,
+          evaluationFeeApplied: false,
+          evaluationFeeCents: 0,
           readyAt: null,
           deliveredAt: new Date("2026-05-20T00:00:00.000Z"),
           closedAt: null,
           billingDocumentId: null,
         },
       ],
+      // the order's calibrations: linked, then opened from it
+      [],
       [],
       // isSaleExportModeActive: active Conta Azul connection in sale mode
       [{ config: { exportMode: "sale" } }],

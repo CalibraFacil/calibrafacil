@@ -8,8 +8,6 @@ import {
   jobCommercialSnapshot,
   receivableInstallment,
   service,
-  serviceOrder,
-  serviceOrderCertificateLink,
 } from "@calibra-facil/db/schema";
 import type {
   BillingDocumentExportStatus,
@@ -24,6 +22,7 @@ import type {
 import { deriveFinancialContinuityStatus } from "@calibra-facil/shared";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { CERTIFICATE_RELEASE_MACHINE } from "@calibra-facil/schemas/machines";
+import { loadServiceOrdersOfJob } from "./job-billing-ownership";
 
 // ---------------------------------------------------------------------------
 // Pure evaluator. Decides target release status from policy mode + payment
@@ -566,9 +565,9 @@ export async function releaseByException(
 }
 
 // ---------------------------------------------------------------------------
-// Payment state assembly for a job. Reads the job's linked SOs, their
-// billing documents and installments, and derives the continuity
-// status. Read-only: never touches calibrationJob or issuedCertificateSnapshot.
+// Payment state assembly for a job. Reads the job's SOs (opened from or
+// linked to), their billing documents and installments, and derives the
+// continuity status. Read-only: never touches calibrationJob or issuedCertificateSnapshot.
 // ---------------------------------------------------------------------------
 
 async function buildPaymentStateForJob(
@@ -579,25 +578,15 @@ async function buildPaymentStateForJob(
   evaluatorInput: CertificateReleaseEvaluatorPaymentState;
   snapshot: CertificateReleasePaymentStateSnapshot;
 }> {
-  const orderLinks = await o
-    .select({
-      serviceOrderId: serviceOrderCertificateLink.serviceOrderId,
-      directBillingDocumentId: serviceOrder.billingDocumentId,
-    })
-    .from(serviceOrderCertificateLink)
-    .innerJoin(
-      serviceOrder,
-      eq(serviceOrder.id, serviceOrderCertificateLink.serviceOrderId),
-    )
-    .where(
-      and(
-        eq(serviceOrderCertificateLink.certificateJobId, calibrationJobId),
-        eq(serviceOrder.organizationId, organizationId),
-      ),
-    );
-
-  const billingDocumentIds = orderLinks
-    .map((link) => link.directBillingDocumentId)
+  // The orders the job belongs to — opened from or linked to (spec §3.6) —
+  // and so the documents that bill it.
+  const orders = await loadServiceOrdersOfJob(
+    o,
+    organizationId,
+    calibrationJobId,
+  );
+  const billingDocumentIds = orders
+    .map((order) => order.billingDocumentId)
     .filter((id): id is number => typeof id === "number");
 
   let billingDoc: {

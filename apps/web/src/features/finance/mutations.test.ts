@@ -11,7 +11,14 @@ describe('summarizeSendResults', () => {
         { serviceOrderId: 1, ok: true, billingDocumentId: 7, error: null },
         { serviceOrderId: 2, ok: true, billingDocumentId: 8, error: null },
       ]),
-    ).toEqual({ total: 2, ok: 2, failed: 0, firstError: null })
+    ).toEqual({
+      total: 2,
+      ok: 2,
+      failed: 0,
+      firstError: null,
+      exportFailed: 0,
+      firstExportError: null,
+    })
   })
 
   it('reads a 200 with failed orders as failures and keeps the first error', () => {
@@ -31,7 +38,14 @@ describe('summarizeSendResults', () => {
           error: 'Serviço sem preço',
         },
       ]),
-    ).toEqual({ total: 3, ok: 1, failed: 2, firstError: 'Cliente sem CNPJ' })
+    ).toEqual({
+      total: 3,
+      ok: 1,
+      failed: 2,
+      firstError: 'Cliente sem CNPJ',
+      exportFailed: 0,
+      firstExportError: null,
+    })
   })
 
   it('treats a malformed result as a failure without an error text', () => {
@@ -40,6 +54,38 @@ describe('summarizeSendResults', () => {
       ok: 0,
       failed: 3,
       firstError: null,
+      exportFailed: 0,
+      firstExportError: null,
+    })
+  })
+
+  it('counts an order billed whose ERP export failed as sent, with the export error apart', () => {
+    expect(
+      summarizeSendResults([
+        {
+          serviceOrderId: 1,
+          ok: true,
+          billingDocumentId: 7,
+          error: null,
+          exportStatus: 'failed',
+          exportError: 'ERP indisponível',
+        },
+        {
+          serviceOrderId: 2,
+          ok: true,
+          billingDocumentId: 8,
+          error: null,
+          exportStatus: 'exported',
+          exportError: null,
+        },
+      ]),
+    ).toEqual({
+      total: 2,
+      ok: 2,
+      failed: 0,
+      firstError: null,
+      exportFailed: 1,
+      firstExportError: 'ERP indisponível',
     })
   })
 })
@@ -77,6 +123,8 @@ describe('sendInBatches', () => {
       failed: 1,
       failedIds: [51],
       firstError: 'Cliente sem CNPJ',
+      exportFailed: 0,
+      firstExportError: null,
     })
   })
 
@@ -94,6 +142,8 @@ describe('sendInBatches', () => {
       failed: 10,
       failedIds: ids.slice(50),
       firstError: 'Sem conexão',
+      exportFailed: 0,
+      firstExportError: null,
     })
   })
 
@@ -105,6 +155,8 @@ describe('sendInBatches', () => {
       failed: 0,
       failedIds: [],
       firstError: null,
+      exportFailed: 0,
+      firstExportError: null,
     })
     expect(send).not.toHaveBeenCalled()
   })

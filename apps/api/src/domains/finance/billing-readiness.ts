@@ -1,13 +1,11 @@
 import type { OrgDb, OrgExecutor } from "@calibra-facil/db/for-org";
 import { orgDb } from "../../lib/org-db";
 import {
-  calibrationJob,
   customer,
   integrationConnection,
   organizationIntegration,
   organizationUnit,
   serviceOrder,
-  serviceOrderCertificateLink,
   serviceOrderQuote,
   serviceOrderQuoteItem,
 } from "@calibra-facil/db/schema";
@@ -26,6 +24,12 @@ import {
   evaluateOrderBlockers,
   resolveServiceOrderBillingDocumentLinks,
 } from "./finance";
+import {
+  loadCalibrationsBilledElsewhere,
+  loadServiceOrderCalibrations,
+  serviceOrderBillingFacts,
+} from "./job-billing-ownership";
+import { loadServiceOrderBillingPreviews } from "./order-billing-preview";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 type UnitScope = Parameters<typeof buildUnitScopeCondition>[1];
@@ -167,7 +171,8 @@ async function readBillingReadinessQueue(
       unitId: organizationUnit.id,
       unitName: organizationUnit.name,
       amountApprovedCents: serviceOrder.totalApprovedCents,
-      amountQuotedCents: serviceOrder.totalQuotedCents,
+      evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
+      evaluationFeeCents: serviceOrder.evaluationFeeCents,
       readyAt: serviceOrder.readyAt,
       deliveredAt: serviceOrder.deliveredAt,
       closedAt: serviceOrder.closedAt,
@@ -186,29 +191,13 @@ async function readBillingReadinessQueue(
 
   const orderIds = billableOrders.map((order) => order.id);
 
-  // Linked certificate jobs per order (for certificate-status blockers + refs).
-  const links = orderIds.length
-    ? await o
-        .select({
-          serviceOrderId: serviceOrderCertificateLink.serviceOrderId,
-          jobId: calibrationJob.id,
-          jobNumber: calibrationJob.jobId,
-          jobStatus: calibrationJob.status,
-        })
-        .from(serviceOrderCertificateLink)
-        .innerJoin(
-          calibrationJob,
-          eq(serviceOrderCertificateLink.certificateJobId, calibrationJob.id),
-        )
-        .where(inArray(serviceOrderCertificateLink.serviceOrderId, orderIds))
-    : [];
-
-  const linksByOrder = new Map<number, typeof links>();
-  for (const link of links) {
-    const list = linksByOrder.get(link.serviceOrderId) ?? [];
-    list.push(link);
-    linksByOrder.set(link.serviceOrderId, list);
-  }
+  // The calibrations of each order, opened from it or linked to it (spec
+  // §3.6): the order's document charges them, so they gate and price it.
+  const calibrationsByOrder = await loadServiceOrderCalibrations(
+    o,
+    organizationId,
+    orderIds,
+  );
   // Unlinked part lines on the approved quote (sale-mode exports only):
   // sale lines must resolve to a remote catalog item, so surface these
   // before the export fails wholesale.
@@ -245,12 +234,31 @@ async function readBillingReadinessQueue(
     billableOrders.map((order) => ({
       serviceOrderId: order.id,
       directBillingDocumentId: order.billingDocumentId,
-      certificateJobIds: (linksByOrder.get(order.id) ?? []).map(
-        (link) => link.jobId,
-      ),
     })),
     organizationId,
     o,
+  );
+  // A calibration billed alone (or by another order) keeps the order from
+  // billing until that document is voided: the order reads BLOCKED naming it.
+  const billedElsewhereByOrder = await loadCalibrationsBilledElsewhere(
+    o,
+    organizationId,
+    calibrationsByOrder,
+  );
+
+  // What each order's document will charge, shown before "Enviar" (the send
+  // issues it with no draft), and the quote-repeats-calibration check.
+  const previews = await loadServiceOrderBillingPreviews(
+    o,
+    organizationId,
+    billableOrders.map((order) => ({
+      id: order.id,
+      serviceOrderNumber: order.number,
+      totalApprovedCents: order.amountApprovedCents,
+      evaluationFeeApplied: order.evaluationFeeApplied,
+      evaluationFeeCents: order.evaluationFeeCents,
+    })),
+    calibrationsByOrder,
   );
 
   const items: BillingReadinessItem[] = [];
@@ -262,11 +270,9 @@ async function readBillingReadinessQueue(
   };
 
   for (const order of billableOrders) {
-    const orderLinks = linksByOrder.get(order.id) ?? [];
-    const amountCents =
-      order.amountApprovedCents > 0
-        ? order.amountApprovedCents
-        : order.amountQuotedCents;
+    const calibrations = calibrationsByOrder.get(order.id) ?? [];
+    const facts = serviceOrderBillingFacts(order, calibrations);
+    const amountCents = facts.amountCents;
 
     const existingDoc = resolvedDocumentLinks.get(order.id) ?? null;
 
@@ -278,9 +284,13 @@ async function readBillingReadinessQueue(
             email: order.email,
             address: order.address,
           },
-          certificateJobStatuses: orderLinks.map((link) => link.jobStatus),
+          certificateJobStatuses: facts.certificateJobStatuses,
           amountCents,
+          unpricedCalibrationCount: facts.unpricedCalibrationCount,
+          calibrationsBilledElsewhere:
+            billedElsewhereByOrder.get(order.id) ?? [],
           unmappedCatalogPartCount: unmappedPartCountByOrder.get(order.id) ?? 0,
+          currencyConflict: facts.currencyConflict,
         });
 
     const readinessStatus = resolveReadinessStatus(existingDoc, blockers);
@@ -300,7 +310,7 @@ async function readBillingReadinessQueue(
       customer: { id: order.customerId, name: order.customerName },
       unit: { id: order.unitId, name: order.unitName },
       amountCents,
-      currency: "BRL",
+      currency: facts.currency,
       completedAt:
         (
           order.closedAt ??
@@ -308,13 +318,15 @@ async function readBillingReadinessQueue(
           order.readyAt ??
           null
         )?.toISOString() ?? null,
-      certificateRefs: orderLinks.map((link) => ({
-        jobId: link.jobId,
-        displayId: link.jobNumber,
-        status: link.jobStatus,
+      certificateRefs: calibrations.map((job) => ({
+        jobId: job.id,
+        displayId: job.jobNumber,
+        status: job.status,
       })),
       readinessStatus,
       blockers,
+      lines: existingDoc ? [] : (previews.get(order.id)?.lines ?? []),
+      warnings: existingDoc ? [] : (previews.get(order.id)?.warnings ?? []),
       existingBillingDocumentId: existingDoc?.documentId ?? null,
     });
   }

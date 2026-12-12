@@ -1,12 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
-  Alert02Icon,
-  Invoice02Icon,
-  PlusSignIcon,
-  SentIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  PlusIcon,
+  ReceiptTextIcon,
+  SendIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
 import {
   type FinancialPaymentMethod,
@@ -30,6 +29,8 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Button } from '@calibra-facil/ui/button'
+import { EmptyValue, TwoLineCell } from '@calibra-facil/ui/table-cells'
+import { FinanceDateCell } from '@/features/finance/components/finance-cells'
 import {
   Dialog,
   DialogDescription,
@@ -169,25 +170,34 @@ const documentColumns: ColumnDef<BillingDocumentListItem, unknown>[] = [
     header: 'Documento',
     enableHiding: false,
     cell: ({ row }) => (
-      <div className="flex flex-col">
-        <Link
-          to="/dashboard/finance/documents/$id"
-          params={{ id: row.original.publicId }}
-          className="w-fit whitespace-nowrap font-medium font-mono text-[0.8125rem] hover:underline"
-        >
-          {row.original.documentNumber ?? `Rascunho #${row.original.id}`}
-        </Link>
-        <span className="text-muted-foreground text-xs">
-          {row.original.unitName}
-        </span>
-      </div>
+      <TwoLineCell
+        primary={
+          <Link
+            to="/dashboard/finance/documents/$id"
+            params={{ id: row.original.publicId }}
+            // The row is the tab stop (Enter opens it); the link stays for
+            // Cmd/Ctrl-click and a new tab.
+            tabIndex={-1}
+            className="font-medium font-mono hover:underline"
+          >
+            {row.original.documentNumber ?? `Rascunho #${row.original.id}`}
+          </Link>
+        }
+        secondary={
+          row.original.unitName ? (
+            <span className="block max-w-48 truncate">
+              {row.original.unitName}
+            </span>
+          ) : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'customerName',
     id: 'customerName',
     header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-    meta: { label: 'Cliente' },
+    meta: { label: 'Cliente', truncate: 'md' },
   },
   {
     accessorKey: 'status',
@@ -207,7 +217,7 @@ const documentColumns: ColumnDef<BillingDocumentListItem, unknown>[] = [
     meta: { label: 'Envio ao ERP' },
     cell: ({ row }) =>
       row.original.status === 'DRAFT' || row.original.status === 'VOID' ? (
-        <span className="text-muted-foreground/72">—</span>
+        <EmptyValue />
       ) : (
         <ExportStatusBadge status={row.original.exportStatus} />
       ),
@@ -217,18 +227,12 @@ const documentColumns: ColumnDef<BillingDocumentListItem, unknown>[] = [
     id: 'dueDate',
     header: ({ column }) => <SortHeader column={column} title="Vencimento" />,
     meta: { label: 'Vencimento' },
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatFinanceDate(row.original.dueDate)}
-      </span>
-    ),
+    cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
   },
   {
     accessorKey: 'totalCents',
     id: 'totalCents',
-    header: ({ column }) => (
-      <SortHeader column={column} title="Valor" numeric />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="Valor" />,
     meta: { label: 'Valor', numeric: true },
     cell: ({ row }) => (
       <Money
@@ -254,7 +258,7 @@ function makeInstallmentColumns(
       header: 'Documento',
       enableHiding: false,
       cell: ({ row }) => (
-        <span className="whitespace-nowrap font-medium font-mono text-[0.8125rem]">
+        <span className="font-medium font-mono">
           {row.original.documentNumber ??
             `Documento #${row.original.documentId}`}
         </span>
@@ -264,7 +268,7 @@ function makeInstallmentColumns(
       accessorKey: 'customerName',
       id: 'customerName',
       header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-      meta: { label: 'Cliente' },
+      meta: { label: 'Cliente', truncate: 'md' },
     },
     {
       accessorKey: 'installmentStatus',
@@ -288,18 +292,12 @@ function makeInstallmentColumns(
       id: 'dueDate',
       header: ({ column }) => <SortHeader column={column} title="Vencimento" />,
       meta: { label: 'Vencimento' },
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {formatFinanceDate(row.original.dueDate)}
-        </span>
-      ),
+      cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
     },
     {
       accessorKey: 'amountCents',
       id: 'amountCents',
-      header: ({ column }) => (
-        <SortHeader column={column} title="Valor" numeric />
-      ),
+      header: ({ column }) => <SortHeader column={column} title="Valor" />,
       meta: { label: 'Valor', numeric: true },
       cell: ({ row }) => (
         <Money
@@ -319,34 +317,33 @@ function makeInstallmentColumns(
       meta: { label: 'Recebimento' },
       cell: ({ row }) =>
         row.original.paidAt ? (
-          <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+          <span className="text-muted-foreground">
             {formatFinanceDate(row.original.paidAt)}
             {row.original.paymentMethod
               ? ` · ${PAYMENT_METHOD_LABELS[row.original.paymentMethod]}`
               : ''}
           </span>
         ) : (
-          <span className="text-muted-foreground/72">—</span>
+          <EmptyValue />
         ),
     },
     {
       id: 'action',
       header: () => <span className="sr-only">Ações</span>,
+      meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {
         const status = row.original.installmentStatus
         if (status !== 'OPEN' && status !== 'OVERDUE') return null
         return (
-          <div className="text-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onReceive(row.original)}
-            >
-              Registrar baixa
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onReceive(row.original)}
+          >
+            Registrar baixa
+          </Button>
         )
       },
     },
@@ -504,7 +501,7 @@ export function FinanceReceivablesPage({
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/finance/documents/new" />}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Nova cobrança
           </Button>
         }
@@ -531,7 +528,7 @@ export function FinanceReceivablesPage({
 
       {activeError ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             {tab === 'documentos'
               ? 'Não foi possível carregar os documentos.'
@@ -556,6 +553,7 @@ export function FinanceReceivablesPage({
           columns={documentColumns}
           data={documents}
           isLoading={documentsQuery.isPending}
+          density="rich"
           getRowId={(row) => String(row.id)}
           searchPlaceholder="Buscar por cliente ou número…"
           search={search.query ?? ''}
@@ -581,12 +579,12 @@ export function FinanceReceivablesPage({
               params: { id: row.publicId },
             })
           }
-          emptyIcon={Invoice02Icon}
+          emptyIcon={ReceiptTextIcon}
           emptyState="Nenhuma cobrança ainda"
           emptyDescription="Emita a primeira cobrança a partir das ordens de serviço prontas para faturar."
           emptyActions={
             <Button render={<Link to="/dashboard/finance/documents/new" />}>
-              <HugeiconsIcon icon={PlusSignIcon} />
+              <PlusIcon />
               Nova cobrança
             </Button>
           }
@@ -599,7 +597,7 @@ export function FinanceReceivablesPage({
                   {...props}
                 />
               )}
-              icon={Invoice02Icon}
+              icon={ReceiptTextIcon}
               title={
                 <span className="font-mono text-[0.8125rem]">
                   {doc.documentNumber ?? `Rascunho #${doc.id}`}
@@ -645,7 +643,7 @@ export function FinanceReceivablesPage({
                     setBulk({ kind: 'export', ids: exportableIds, selection })
                   }
                 >
-                  <HugeiconsIcon icon={SentIcon} />
+                  <SendIcon />
                   Enviar ao ERP ({formatNumber(exportableIds.length)})
                 </Button>
               </>
@@ -673,7 +671,7 @@ export function FinanceReceivablesPage({
           initialSorting={[{ id: 'dueDate', desc: false }]}
           itemNoun={['parcela', 'parcelas']}
           mobileLabel="Parcelas"
-          emptyIcon={Invoice02Icon}
+          emptyIcon={ReceiptTextIcon}
           emptyState="Nenhuma parcela ainda"
           emptyDescription="As parcelas aparecem quando um documento de cobrança é emitido."
           renderMobileRow={(row) => (

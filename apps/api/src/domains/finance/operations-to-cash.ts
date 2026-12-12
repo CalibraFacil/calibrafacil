@@ -1,12 +1,10 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   billingDocument,
-  calibrationJob,
   customer,
   organizationUnit,
   receivableInstallment,
   serviceOrder,
-  serviceOrderCertificateLink,
 } from "@calibra-facil/db/schema";
 import type {
   BillingBlocker,
@@ -20,6 +18,11 @@ import {
   evaluateOrderBlockers,
   resolveServiceOrderBillingDocumentLinks,
 } from "./finance";
+import {
+  loadCalibrationsBilledElsewhere,
+  loadServiceOrderCalibrations,
+  serviceOrderBillingFacts,
+} from "./job-billing-ownership";
 import { buildUnitScopeCondition } from "../../lib/units";
 
 export interface OperationsToCashClassifierInput {
@@ -209,7 +212,8 @@ async function readOperationsToCash(
       unitId: organizationUnit.id,
       unitName: organizationUnit.name,
       amountApprovedCents: serviceOrder.totalApprovedCents,
-      amountQuotedCents: serviceOrder.totalQuotedCents,
+      evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
+      evaluationFeeCents: serviceOrder.evaluationFeeCents,
       billingDocumentId: serviceOrder.billingDocumentId,
     })
     .from(serviceOrder)
@@ -233,36 +237,28 @@ async function readOperationsToCash(
 
   const orderIds = billable.map((row) => row.id);
 
-  const links = await o
-    .select({
-      serviceOrderId: serviceOrderCertificateLink.serviceOrderId,
-      jobId: calibrationJob.id,
-      jobStatus: calibrationJob.status,
-    })
-    .from(serviceOrderCertificateLink)
-    .innerJoin(
-      calibrationJob,
-      eq(serviceOrderCertificateLink.certificateJobId, calibrationJob.id),
-    )
-    .where(inArray(serviceOrderCertificateLink.serviceOrderId, orderIds));
-
-  const linksByOrder = new Map<number, typeof links>();
-  for (const link of links) {
-    const list = linksByOrder.get(link.serviceOrderId) ?? [];
-    list.push(link);
-    linksByOrder.set(link.serviceOrderId, list);
-  }
+  // The calibrations of each order, opened from it or linked to it (spec
+  // §3.6): the order's document charges them, so they gate and price it.
+  const calibrationsByOrder = await loadServiceOrderCalibrations(
+    o,
+    input.organizationId,
+    orderIds,
+  );
 
   const resolvedDocumentLinks = await resolveServiceOrderBillingDocumentLinks(
     billable.map((row) => ({
       serviceOrderId: row.id,
       directBillingDocumentId: row.billingDocumentId,
-      certificateJobIds: (linksByOrder.get(row.id) ?? []).map(
-        (link) => link.jobId,
-      ),
     })),
     input.organizationId,
     o,
+  );
+  // A calibration billed alone (or by another order) keeps the order from
+  // billing until that document is voided: the order reads BLOCKED naming it.
+  const billedElsewhereByOrder = await loadCalibrationsBilledElsewhere(
+    o,
+    input.organizationId,
+    calibrationsByOrder,
   );
 
   const billingDocumentIds = Array.from(
@@ -320,7 +316,10 @@ async function readOperationsToCash(
   const items: ClassifiedServiceOrderItem[] = [];
 
   for (const order of billable) {
-    const orderLinks = linksByOrder.get(order.id) ?? [];
+    const facts = serviceOrderBillingFacts(
+      order,
+      calibrationsByOrder.get(order.id) ?? [],
+    );
     const existingDoc = resolvedDocumentLinks.get(order.id) ?? null;
     const docInfo = existingDoc
       ? (billingDocStatusByDoc.get(existingDoc.documentId) ?? null)
@@ -328,10 +327,7 @@ async function readOperationsToCash(
     const installmentStatuses = existingDoc
       ? (installmentsByDoc.get(existingDoc.documentId) ?? [])
       : [];
-    const amountCents =
-      order.amountApprovedCents > 0
-        ? order.amountApprovedCents
-        : order.amountQuotedCents;
+    const amountCents = facts.amountCents;
 
     const blockers = existingDoc
       ? []
@@ -341,8 +337,12 @@ async function readOperationsToCash(
             email: order.email,
             address: order.address,
           },
-          certificateJobStatuses: orderLinks.map((link) => link.jobStatus),
+          certificateJobStatuses: facts.certificateJobStatuses,
           amountCents,
+          unpricedCalibrationCount: facts.unpricedCalibrationCount,
+          calibrationsBilledElsewhere:
+            billedElsewhereByOrder.get(order.id) ?? [],
+          currencyConflict: facts.currencyConflict,
         });
 
     const classification = classifyServiceOrder({
@@ -364,7 +364,7 @@ async function readOperationsToCash(
       customer: { id: order.customerId, name: order.customerName },
       unit: { id: order.unitId, name: order.unitName },
       amountCents,
-      currency: "BRL",
+      currency: facts.currency,
     });
   }
 

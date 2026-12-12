@@ -17,7 +17,6 @@ import {
   rejectJob,
 } from "../../../jobs";
 import { resolveApiKeyApprover } from "../../api-key-approver";
-import { sendServiceOrdersToFinance } from "../../../finance";
 import { type PublicApiV2Env } from "./env";
 import { resolveExternalResourceId } from "./resolvers";
 import { withIdempotentCommand } from "./idempotency";
@@ -111,14 +110,7 @@ export const jobDecisionRoutes = createRouter<PublicApiV2Env>()
           metadata: { ipAddress: getPublicApiRequestIp(c) },
           completion: {
             kind: "generate_certificate_pdf",
-            sendServiceOrdersToFinance: async (params) =>
-              approver
-                ? sendServiceOrdersToFinance({
-                    ...params,
-                    scope: approver,
-                    env: c.env,
-                  })
-                : [],
+            integrationsEnv: c.env,
           },
         });
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { RevenueLeakageEnvelope } from '@calibra-facil/contracts'
 import { Link } from '@tanstack/react-router'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { CircleCheckIcon } from 'lucide-react'
 import { formatNumber } from '@calibra-facil/shared/format'
 import type { RevenueLeakageClass } from '@calibra-facil/shared'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -11,7 +11,6 @@ import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import {
   AnalyticsError,
-  AnalyticsPageShell,
   AnalyticsSkeleton,
 } from '@/features/finance/components/analytics-shell'
 import {
@@ -20,6 +19,7 @@ import {
 } from '@/features/finance/components/finance-data-table'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
 import { useFinanceRevenueLeakageData } from '@/features/finance/queries'
 
@@ -66,13 +66,19 @@ const alertColumns: ColumnDef<AlertItem, unknown>[] = [
     header: ({ column }) => <SortHeader column={column} title="OS / Cliente" />,
     enableHiding: false,
     cell: ({ row }) => (
-      <Link
-        to="/dashboard/service-orders/$publicId"
-        params={{ publicId: row.original.serviceOrderPublicId }}
-        className="font-medium hover:underline"
+      <TruncatedText
+        size="lg"
+        text={`${row.original.serviceOrderNumber} · ${row.original.customer.name}`}
       >
-        {row.original.serviceOrderNumber} · {row.original.customer.name}
-      </Link>
+        <Link
+          to="/dashboard/service-orders/$publicId"
+          params={{ publicId: row.original.serviceOrderPublicId }}
+          className="font-medium hover:underline"
+        >
+          <span className="font-mono">{row.original.serviceOrderNumber}</span> ·{' '}
+          {row.original.customer.name}
+        </Link>
+      </TruncatedText>
     ),
   },
   {
@@ -83,37 +89,33 @@ const alertColumns: ColumnDef<AlertItem, unknown>[] = [
     enableSorting: false,
     meta: { label: 'Alertas' },
     cell: ({ row }) => (
-      <div className="flex flex-wrap gap-1.5">
+      <span className="flex items-center gap-1.5">
         {row.original.classes.map((cls) => (
           <StatusBadge key={cls} tone={CLASS_TONE[cls]}>
             {CLASS_LABEL[cls]}
           </StatusBadge>
         ))}
-      </div>
+      </span>
     ),
   },
   {
     id: 'age',
     accessorFn: (row) => row.ageInDays ?? -1,
-    header: ({ column }) => (
-      <SortHeader column={column} title="Parada há" numeric />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="Parada há" />,
     meta: { label: 'Tempo na etapa', numeric: true },
     cell: ({ row }) =>
       row.original.ageInDays !== null ? (
-        <span className="whitespace-nowrap text-muted-foreground">
+        <span className="text-muted-foreground">
           Há {row.original.ageInDays} dias
         </span>
       ) : (
-        <span className="text-muted-foreground/72">—</span>
+        <EmptyValue />
       ),
   },
   {
     id: 'amount',
     accessorFn: (row) => row.amountCents,
-    header: ({ column }) => (
-      <SortHeader column={column} title="Valor" numeric />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="Valor" />,
     meta: { label: 'Valor', numeric: true },
     cell: ({ row }) => (
       <Money
@@ -162,37 +164,43 @@ export function RevenueLeakageContent({
 
   const alerts = data.alerts
   const initialFilters: ColumnFiltersState = []
+  // Nothing flagged: the table's empty state says it once, no row of zeros.
+  const hasAlerts =
+    alerts.length > 0 ||
+    CLASS_ORDER.some((cls) => data.summary.classes[cls].count > 0)
 
   return (
     <div className="flex flex-col gap-6">
-      <StatStrip columns={5} aria-label="Alertas por tipo">
-        {CLASS_ORDER.map((cls) => {
-          const bucket = data.summary.classes[cls]
-          const pressed = active === cls
-          return (
-            <SignalTile
-              key={cls}
-              tone={bucket.count > 0 ? CLASS_TONE[cls] : 'neutral'}
-              label={CLASS_LABEL[cls]}
-              value={formatNumber(bucket.count)}
-              hint={
-                bucket.count > 0
-                  ? formatFinanceMoney(bucket.totalCents)
-                  : 'nenhuma ordem'
-              }
-              aria-pressed={pressed}
-              className={cn(pressed && 'bg-accent/60')}
-              render={
-                <button
-                  type="button"
-                  className="text-start"
-                  onClick={() => select(pressed ? undefined : cls)}
-                />
-              }
-            />
-          )
-        })}
-      </StatStrip>
+      {hasAlerts ? (
+        <StatStrip columns={5} aria-label="Alertas por tipo">
+          {CLASS_ORDER.map((cls) => {
+            const bucket = data.summary.classes[cls]
+            const pressed = active === cls
+            return (
+              <SignalTile
+                key={cls}
+                tone={bucket.count > 0 ? CLASS_TONE[cls] : 'neutral'}
+                label={CLASS_LABEL[cls]}
+                value={formatNumber(bucket.count)}
+                hint={
+                  bucket.count > 0
+                    ? formatFinanceMoney(bucket.totalCents)
+                    : 'nenhuma ordem'
+                }
+                aria-pressed={pressed}
+                className={cn(pressed && 'bg-accent/60')}
+                render={
+                  <button
+                    type="button"
+                    className="text-start"
+                    onClick={() => select(pressed ? undefined : cls)}
+                  />
+                }
+              />
+            )
+          })}
+        </StatStrip>
+      ) : null}
 
       <FinanceDataTable
         columns={alertColumns}
@@ -214,7 +222,7 @@ export function RevenueLeakageContent({
         initialSorting={[{ id: 'age', desc: true }]}
         itemNoun={['alerta', 'alertas']}
         mobileLabel="Alertas"
-        emptyIcon={CheckmarkCircle02Icon}
+        emptyIcon={CircleCheckIcon}
         emptyState="Nenhum alerta de vazamento no momento."
         emptyDescription="Nenhuma ordem está parada numa etapa por mais tempo do que o esperado."
         renderMobileRow={(item) => (
@@ -247,25 +255,5 @@ export function RevenueLeakageContent({
         )}
       />
     </div>
-  )
-}
-
-export function RevenueLeakagePage({
-  classFilter,
-  onClassFilterChange,
-}: {
-  classFilter?: string
-  onClassFilterChange?: (value: string | undefined) => void
-} = {}) {
-  return (
-    <AnalyticsPageShell
-      title="Alertas de receita"
-      description="Ordens paradas numa etapa por mais tempo do que o esperado: receita que pode não chegar."
-    >
-      <RevenueLeakageContent
-        classFilter={classFilter}
-        onClassFilterChange={onClassFilterChange}
-      />
-    </AnalyticsPageShell>
   )
 }

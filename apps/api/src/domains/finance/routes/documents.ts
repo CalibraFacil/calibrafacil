@@ -35,6 +35,13 @@ import {
   requireDocumentInUnitScope,
   requireLabDocument,
 } from "../billing-document-access";
+import {
+  assertJobsNotAmendments,
+  assertJobsNotOfServiceOrders,
+  jobHasNoLiveBillingItem,
+  jobIsNotAmendment,
+  jobIsOfNoServiceOrder,
+} from "../job-billing-ownership";
 import { invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { orgDb } from "../../../lib/org-db";
@@ -142,6 +149,11 @@ mount(
 
     // One transaction: the listing and the commercial snapshots it creates for
     // jobs that have none yet (the same writes the single statements made).
+    // The list is the standalone work only (spec §3.6): a job of a service
+    // order is billed through the order, a job with a live document is billed
+    // already, and an amendment is never billed (its original is). All are
+    // left out before the limit, so the rows are the `limit` most recent
+    // approvals that can still be billed on their own.
     const eligibleJobs = await orgDb(member.organizationId).transaction(
       async (o) => {
         const jobs = await o
@@ -165,43 +177,22 @@ mount(
             eq(calibrationJob.unitId, organizationUnit.id),
           )
           .innerJoin(service, eq(calibrationJob.serviceId, service.id))
-          .where(and(...conditions))
+          .where(
+            and(
+              ...conditions,
+              jobIsOfNoServiceOrder(o, member.organizationId),
+              jobHasNoLiveBillingItem(o, member.organizationId),
+              jobIsNotAmendment(),
+            ),
+          )
           .orderBy(
             desc(calibrationJob.approvedAt),
             desc(calibrationJob.createdAt),
           )
           .limit(query.limit);
 
-        const existingLinks = await o
-          .select({
-            jobId: billingDocumentItem.jobId,
-          })
-          .from(billingDocumentItem)
-          .innerJoin(
-            billingDocument,
-            eq(billingDocumentItem.documentId, billingDocument.id),
-          )
-          .where(
-            and(
-              eq(billingDocument.organizationId, member.organizationId),
-              inArray(billingDocument.status, LIVE_BILLING_DOCUMENT_STATUSES),
-              inArray(
-                billingDocumentItem.jobId,
-                jobs.map((job) => job.id),
-              ),
-            ),
-          );
-
-        const blockedJobIds = new Set(
-          existingLinks.flatMap((item) => (item.jobId ? [item.jobId] : [])),
-        );
         const eligible = [];
-
         for (const job of jobs) {
-          if (blockedJobIds.has(job.id)) {
-            continue;
-          }
-
           const snapshot = await ensureJobCommercialSnapshotFromJob(
             {
               jobId: job.id,
@@ -252,7 +243,14 @@ mount(
               buildUnitScopeCondition(calibrationJob.unitId, member),
               inArray(calibrationJob.id, input.jobIds),
             ),
-          );
+          )
+          // Locked (by id, as the order billing locks them): a link of one
+          // of these calibrations to an order, or an order billing it, waits
+          // for this document and then sees it (refused), and this document
+          // waits for them and then sees the order's claim (refused). Never
+          // both: a calibration is charged once (spec §3.6).
+          .orderBy(calibrationJob.id)
+          .for("no key update");
 
         if (jobs.length !== input.jobIds.length) {
           throw notFound(
@@ -260,6 +258,14 @@ mount(
             "Uma ou mais ordens nao foram encontradas",
           );
         }
+
+        // An amendment re-issues the original's certificate for the same
+        // work: the original carries the charge (spec §3.6).
+        await assertJobsNotAmendments(
+          ctx.o,
+          member.organizationId,
+          input.jobIds,
+        );
 
         const invalidJobs = jobs.filter(
           (job) => !isOneOf(CERTIFICATE_ISSUED_JOB_STATUSES, job.status),
@@ -295,6 +301,14 @@ mount(
             `Uma ou mais ordens ja possuem documento ativo (${existingLinks[0]?.documentNumber ?? "sem numero"})`,
           );
         }
+
+        // A calibration of a service order is billed through the order: a
+        // standalone document for it would charge the work twice (spec §3.6).
+        await assertJobsNotOfServiceOrders(
+          ctx.o,
+          member.organizationId,
+          input.jobIds,
+        );
 
         const snapshots: Awaited<
           ReturnType<typeof ensureJobCommercialSnapshotFromJob>

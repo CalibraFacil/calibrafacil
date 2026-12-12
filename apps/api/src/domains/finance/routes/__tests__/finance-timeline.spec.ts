@@ -78,6 +78,8 @@ describe("finance timeline routes", () => {
       description: "Pagamento confirmado",
       readinessStatus: null,
       blockers: [],
+      lines: [],
+      warnings: [],
       amountCents: 10000,
       currency: "BRL",
       billingDocument: null,

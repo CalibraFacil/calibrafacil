@@ -11,8 +11,6 @@ import {
   certificateRelease,
   certificateReleasePolicy,
   customer,
-  serviceOrder,
-  serviceOrderCertificateLink,
   user,
 } from "@calibra-facil/db/schema";
 import { type AuthVariables } from "../../../middleware/permission";
@@ -32,6 +30,7 @@ import {
   recomputeCertificateRelease,
   releaseByException,
 } from "../certificate-release";
+import { loadServiceOrdersOfJob } from "../job-billing-ownership";
 
 /** Partial unique index: one organization-wide default policy (migration 0029). */
 const ORG_DEFAULT_POLICY_INDEX = "certificate_release_policy_org_default_uidx";
@@ -71,24 +70,14 @@ async function loadJobInOrgScope(
     scope: Parameters<typeof buildUnitScopeCondition>[1];
   },
 ) {
-  const [row] = await o
+  const [job] = await o
     .select({
       jobId: calibrationJob.id,
       jobStatus: calibrationJob.status,
       orgId: calibrationJob.organizationId,
       customerId: calibrationJob.customerId,
-      serviceOrderId: serviceOrder.id,
-      serviceOrderUnitId: serviceOrder.unitId,
     })
     .from(calibrationJob)
-    .leftJoin(
-      serviceOrderCertificateLink,
-      eq(serviceOrderCertificateLink.certificateJobId, calibrationJob.id),
-    )
-    .leftJoin(
-      serviceOrder,
-      eq(serviceOrder.id, serviceOrderCertificateLink.serviceOrderId),
-    )
     .where(
       and(
         eq(calibrationJob.organizationId, params.organizationId),
@@ -97,24 +86,32 @@ async function loadJobInOrgScope(
     )
     .limit(1);
 
-  if (!row) return null;
+  if (!job) return null;
 
-  // If the job is linked to a service order, enforce the caller's unit scope
-  // against the SO's unit. A job that is somehow unlinked to any SO must
-  // belong to a unit the caller can reach; here we conservatively require the
-  // link to exist and resolve through it.
-  if (row.serviceOrderUnitId == null) {
-    return null;
-  }
+  // The caller's unit scope is enforced against the job's service order: the
+  // one it was opened from or linked to (spec §3.6; the order it was opened
+  // from first). A job of no service order resolves to nothing:
+  // conservatively, release is reached through an order.
+  const [order] = await loadServiceOrdersOfJob(
+    o,
+    params.organizationId,
+    job.jobId,
+    { includeCanceled: true },
+  );
+  if (!order) return null;
   const unitOk = (() => {
     if (params.scope.selectedUnitScope === "all") {
-      return params.scope.accessibleUnitIds.includes(row.serviceOrderUnitId);
+      return params.scope.accessibleUnitIds.includes(order.unitId);
     }
-    return params.scope.activeUnitId === row.serviceOrderUnitId;
+    return params.scope.activeUnitId === order.unitId;
   })();
   if (!unitOk) return null;
 
-  return row;
+  return {
+    ...job,
+    serviceOrderId: order.serviceOrderId,
+    serviceOrderUnitId: order.unitId,
+  };
 }
 
 async function loadReleaseDto(o: OrgDb, calibrationJobId: number) {

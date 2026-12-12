@@ -147,6 +147,51 @@ describe('FinanceDataTable', () => {
     })
   })
 
+  it('reads the select-all box as mixed, not checked, while some listed rows cannot be selected', () => {
+    render(
+      <FinanceDataTable
+        columns={columns}
+        data={[...data, { id: '3', name: 'Gamma', status: 'OPEN' }]}
+        getRowId={(row) => row.id}
+        enableRowSelection={(row) => row.original.id === '1'}
+        bulkActions={() => null}
+      />,
+    )
+    expect(
+      screen
+        .getByRole('checkbox', { name: 'Selecionar todos' })
+        .getAttribute('aria-checked'),
+    ).toBe('false')
+
+    fireEvent.click(
+      screen.getAllByRole('checkbox', { name: 'Selecionar linha' })[0],
+    )
+    expect(screen.getByText('1 selecionado')).toBeTruthy()
+    // Re-queried: the header cell remounts when the toolbar swaps to the bulk bar.
+    const mixed = screen.getByRole('checkbox', { name: 'Selecionar todos' })
+    expect(mixed.getAttribute('aria-checked')).toBe('mixed')
+    expect(mixed.hasAttribute('data-checked')).toBe(false)
+  })
+
+  it('reads the select-all box as checked once every listed row is selected', () => {
+    render(
+      <FinanceDataTable
+        columns={columns}
+        data={data}
+        getRowId={(row) => row.id}
+        enableRowSelection
+        bulkActions={() => null}
+      />,
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todos' }))
+    expect(
+      screen
+        .getByRole('checkbox', { name: 'Selecionar todos' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(screen.getByText('2 selecionados')).toBeTruthy()
+  })
+
   it('opens a row from its own cells but not from controls inside it', () => {
     const opened: string[] = []
     const withAction: ColumnDef<Row, unknown>[] = [

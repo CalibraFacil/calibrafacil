@@ -995,6 +995,34 @@
       "when": 1794400000000,
       "tag": "0142_platform_event_log_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1794500000000,
+      "tag": "0143_automatic_send_audit_job",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1794600000000,
+      "tag": "0144_issued_certificate_event_occurred_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1794700000000,
+      "tag": "0145_automatic_send_open_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1794800000000,
+      "tag": "0146_automatic_send_full_evaluation",
+      "breakpoints": true
     }
   ]
 }

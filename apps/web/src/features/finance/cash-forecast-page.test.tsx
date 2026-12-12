@@ -21,7 +21,7 @@ vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => () => ({}),
 }))
 
-import { CashForecastPage } from './cash-forecast-page'
+import { CashForecastContent } from './cash-forecast-page'
 
 function renderWithClient(ui: React.ReactNode) {
   const client = new QueryClient({
@@ -49,10 +49,10 @@ afterEach(() => {
   mocks.getCashForecast.mockReset()
 })
 
-describe('CashForecastPage', () => {
+describe('CashForecastContent', () => {
   it('renders all 5 forward bucket cards with provider-neutral labels', async () => {
     mocks.getCashForecast.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<CashForecastPage />)
+    renderWithClient(<CashForecastContent />)
     expect(await screen.findByText('Esta semana')).toBeTruthy()
     expect(screen.getByText('Próxima semana')).toBeTruthy()
     expect(screen.getByText('Em 30 dias')).toBeTruthy()
@@ -62,7 +62,7 @@ describe('CashForecastPage', () => {
 
   it('hides the overdue chip when there are no overdue cents', async () => {
     mocks.getCashForecast.mockResolvedValueOnce(emptyEnvelope())
-    renderWithClient(<CashForecastPage />)
+    renderWithClient(<CashForecastContent />)
     await screen.findByText('Esta semana')
     expect(screen.queryByTestId('cash-forecast-overdue')).toBeNull()
   })
@@ -76,7 +76,7 @@ describe('CashForecastPage', () => {
       confirmedCount: 2,
     }
     mocks.getCashForecast.mockResolvedValueOnce(env)
-    renderWithClient(<CashForecastPage />)
+    renderWithClient(<CashForecastContent />)
     expect(await screen.findByTestId('cash-forecast-overdue')).toBeTruthy()
   })
 
@@ -93,7 +93,7 @@ describe('CashForecastPage', () => {
       overdueCents: 50_000,
     }
     mocks.getCashForecast.mockResolvedValueOnce(env)
-    renderWithClient(<CashForecastPage />)
+    renderWithClient(<CashForecastContent />)
     const tile = await screen.findByTestId('cash-forecast-confirmed')
     expect(tile.textContent).toContain('300,00')
     expect(tile.textContent).not.toContain('800,00')
@@ -104,7 +104,7 @@ describe('CashForecastPage', () => {
 
   it('renders an error card when the query fails', async () => {
     mocks.getCashForecast.mockRejectedValueOnce(new Error('boom'))
-    renderWithClient(<CashForecastPage />)
+    renderWithClient(<CashForecastContent />)
     expect(
       await screen.findByText('Não foi possível carregar a previsão.'),
     ).toBeTruthy()
@@ -112,7 +112,7 @@ describe('CashForecastPage', () => {
 
   it('does not leak provider / ERP / policy vocabulary in the DOM', async () => {
     mocks.getCashForecast.mockResolvedValueOnce(emptyEnvelope())
-    const { container } = renderWithClient(<CashForecastPage />)
+    const { container } = renderWithClient(<CashForecastContent />)
     await screen.findByText('Esta semana')
     expect(container.innerHTML).not.toMatch(
       /Conta Azul|ContaAzul|conta_azul|ERP|sale|pessoa|cobrança|release_after|manual_only|HELD_/i,

@@ -74,6 +74,7 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
  * was before the migration leave them out.
  */
 export const CREATED_AFTER_0118: readonly string[] = [
+  "automatic_send_open_order",
   "certificate_input",
   "issued_certificate_status_event",
   "reference_standard_calibration",

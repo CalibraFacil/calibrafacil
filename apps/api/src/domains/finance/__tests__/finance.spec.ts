@@ -295,11 +295,27 @@ describe("evaluateOrderBlockers — REQ-BLK-*", () => {
     expect(certBlocker?.scope).toBe("order");
   });
 
-  // REQ-BLK-004 HIGH RISK: at least one APPROVED → NOT blocked
-  it("REQ-BLK-004: at least one APPROVED certificate clears the cert gate", () => {
+  // REQ-BLK-004 HIGH RISK: the order's document charges every calibration of
+  // the order (spec §3.6), so one still unapproved blocks it even beside an
+  // approved one.
+  it("REQ-BLK-004: an unapproved calibration blocks the order even beside an approved one", () => {
     const blockers = evaluateOrderBlockers({
       customer: makeCustomer(),
       certificateJobStatuses: ["REVIEW", "APPROVED"],
+      amountCents: 5000,
+    });
+    const certBlocker = blockers.find(
+      (b) => b.code === "BLOCKED_BY_CERTIFICATE_STATUS",
+    );
+    expect(certBlocker?.label).toBe("1 calibração da OS ainda não aprovada");
+    expect(certBlocker?.owner).toBe("lab_ops");
+  });
+
+  // REQ-BLK-004 HIGH RISK: approved, superseded and canceled → NOT blocked
+  it("REQ-BLK-004: approved, superseded and canceled calibrations clear the cert gate", () => {
+    const blockers = evaluateOrderBlockers({
+      customer: makeCustomer(),
+      certificateJobStatuses: ["APPROVED", "SUPERSEDED", "CANCELED"],
       amountCents: 5000,
     });
     expect(
@@ -307,16 +323,19 @@ describe("evaluateOrderBlockers — REQ-BLK-*", () => {
     ).toBe(false);
   });
 
-  // REQ-BLK-004 HIGH RISK: at least one SUPERSEDED → NOT blocked
-  it("REQ-BLK-004: at least one SUPERSEDED certificate clears the cert gate", () => {
+  it("REQ-BLK-004: an approved calibration without a price blocks as an unmapped service", () => {
     const blockers = evaluateOrderBlockers({
       customer: makeCustomer(),
-      certificateJobStatuses: ["DRAFT", "SUPERSEDED"],
+      certificateJobStatuses: ["APPROVED"],
       amountCents: 5000,
+      unpricedCalibrationCount: 1,
     });
-    expect(
-      blockers.some((b) => b.code === "BLOCKED_BY_CERTIFICATE_STATUS"),
-    ).toBe(false);
+    expect(blockers).toEqual([
+      expect.objectContaining({
+        code: "BLOCKED_BY_UNMAPPED_SERVICE",
+        label: "1 calibração da OS sem preço de serviço",
+      }),
+    ]);
   });
 
   // REQ-BLK-004 HIGH RISK: empty list → NOT blocked (no cert gate when no certs linked)

@@ -6,28 +6,29 @@ import { CashForecastContent } from '@/features/finance/cash-forecast-page'
 import { OperationsToCashContent } from '@/features/finance/operations-to-cash-page'
 import { MarginDashboardsContent } from '@/features/finance/margin-dashboards-page'
 import { RevenueLeakageContent } from '@/features/finance/revenue-leakage-page'
+import { ANALYTICS_TABS } from '@/features/finance/analytics-search'
 
 const VIEWS = [
   {
-    key: 'previsao',
+    key: ANALYTICS_TABS.cashForecast,
     label: 'Previsão de caixa',
     description:
       'Quanto deve entrar nos próximos 90 dias, por período de vencimento.',
   },
   {
-    key: 'operacao',
+    key: ANALYTICS_TABS.operationsToCash,
     label: 'Operação ao caixa',
     description:
       'Onde cada ordem concluída está entre o faturamento e o recebimento.',
   },
   {
-    key: 'margens',
+    key: ANALYTICS_TABS.margins,
     label: 'Margens',
     description:
       'Receita contra custos de terceiros e peças, por cliente e por serviço.',
   },
   {
-    key: 'alertas',
+    key: ANALYTICS_TABS.revenueAlerts,
     label: 'Alertas de receita',
     description:
       'Ordens paradas numa etapa por mais tempo do que o esperado: receita que pode não chegar.',
@@ -35,14 +36,15 @@ const VIEWS = [
 ] as const
 
 /**
- * Análises hub: the four operational-finance analyses (cash forecast,
- * operations-to-cash, margins, revenue alerts) under one header. Only the
- * active view's content mounts, so the four analytics queries do not all fire
- * at once.
+ * Análises: the four operational-finance analyses (cash forecast,
+ * operations-to-cash, margins, revenue alerts) as the tabs of one page,
+ * `?tab=`. They have no routes of their own; the old ones redirect here. Only
+ * the active tab's content mounts, so the four analytics queries do not all
+ * fire at once.
  */
 export function FinanceAnalyticsHubPage() {
   const [view, setView] = useQueryState(
-    'view',
+    'tab',
     parseAsString.withDefault(VIEWS[0].key),
   )
   const [classFilter, setClassFilter] = useQueryState('class', parseAsString)
@@ -65,10 +67,16 @@ export function FinanceAnalyticsHubPage() {
           />
         }
       />
-      {active.key === 'previsao' ? <CashForecastContent /> : null}
-      {active.key === 'operacao' ? <OperationsToCashContent /> : null}
-      {active.key === 'margens' ? <MarginDashboardsContent /> : null}
-      {active.key === 'alertas' ? (
+      {active.key === ANALYTICS_TABS.cashForecast ? (
+        <CashForecastContent />
+      ) : null}
+      {active.key === ANALYTICS_TABS.operationsToCash ? (
+        <OperationsToCashContent />
+      ) : null}
+      {active.key === ANALYTICS_TABS.margins ? (
+        <MarginDashboardsContent />
+      ) : null}
+      {active.key === ANALYTICS_TABS.revenueAlerts ? (
         <RevenueLeakageContent
           classFilter={classFilter ?? undefined}
           onClassFilterChange={(value) => void setClassFilter(value ?? null)}

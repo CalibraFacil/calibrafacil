@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { OperationsToCashEnvelope } from '@calibra-facil/contracts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Invoice02Icon } from '@hugeicons/core-free-icons'
+import { ReceiptTextIcon } from 'lucide-react'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import {
@@ -15,7 +15,6 @@ import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import {
   AnalyticsError,
-  AnalyticsPageShell,
   AnalyticsSkeleton,
 } from '@/features/finance/components/analytics-shell'
 import {
@@ -25,6 +24,7 @@ import {
 import { Panel } from '@calibra-facil/ui/instrument-panel'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -67,13 +67,18 @@ const itemColumns: ColumnDef<Item, unknown>[] = [
     header: ({ column }) => <SortHeader column={column} title="Ordem" />,
     enableHiding: false,
     cell: ({ row }) => (
-      <div className="flex flex-col">
-        <span className="font-medium">{row.original.customer.name}</span>
-        <span className="text-muted-foreground text-xs">
-          <span className="font-mono">{row.original.serviceOrderNumber}</span> ·{' '}
-          {row.original.unit.name}
-        </span>
-      </div>
+      <TwoLineCell
+        truncate="md"
+        primary={
+          <span className="font-medium">{row.original.customer.name}</span>
+        }
+        secondary={
+          <>
+            <span className="font-mono">{row.original.serviceOrderNumber}</span>{' '}
+            · {row.original.unit.name}
+          </>
+        }
+      />
     ),
   },
   {
@@ -83,7 +88,7 @@ const itemColumns: ColumnDef<Item, unknown>[] = [
     filterFn: 'arrIncludesSome',
     meta: { label: 'Etapa' },
     cell: ({ row }) => (
-      <div className="flex flex-wrap items-center gap-1.5">
+      <span className="flex items-center gap-1.5">
         <StatusBadge tone={STAGE_TONE[row.original.stage]}>
           {STAGE_LABEL[row.original.stage]}
         </StatusBadge>
@@ -93,15 +98,13 @@ const itemColumns: ColumnDef<Item, unknown>[] = [
         {row.original.isBlocked ? (
           <StatusBadge tone="critical">Bloqueada</StatusBadge>
         ) : null}
-      </div>
+      </span>
     ),
   },
   {
     id: 'amount',
     accessorFn: (row) => row.amountCents,
-    header: ({ column }) => (
-      <SortHeader column={column} title="Valor" numeric />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="Valor" />,
     meta: { label: 'Valor', numeric: true },
     cell: ({ row }) => (
       <Money
@@ -217,6 +220,7 @@ export function OperationsToCashContent() {
 
       <FinanceDataTable
         columns={itemColumns}
+        density="rich"
         data={data.items}
         getRowId={(row) => String(row.serviceOrderId)}
         searchPlaceholder="Buscar por OS ou cliente…"
@@ -233,7 +237,7 @@ export function OperationsToCashContent() {
         initialSorting={[{ id: 'amount', desc: true }]}
         itemNoun={['ordem', 'ordens']}
         mobileLabel="Ordens"
-        emptyIcon={Invoice02Icon}
+        emptyIcon={ReceiptTextIcon}
         emptyState="Sem OS faturáveis no momento."
         emptyDescription="As ordens concluídas aparecem aqui conforme avançam até o recebimento."
         renderMobileRow={(item) => (
@@ -263,16 +267,5 @@ export function OperationsToCashContent() {
         )}
       />
     </div>
-  )
-}
-
-export function OperationsToCashPage() {
-  return (
-    <AnalyticsPageShell
-      title="Operação ao caixa"
-      description="Onde cada ordem concluída está entre o faturamento e o recebimento."
-    >
-      <OperationsToCashContent />
-    </AnalyticsPageShell>
   )
 }
