@@ -853,9 +853,9 @@ export function isPortalManageableMemberRole(
 export const roleLabels: Record<RoleName, string> = {
   member: "Membro",
   operator: "Operador",
-  technician: "Tecnico",
+  technician: "Técnico",
   admin: "Administrador",
-  owner: "Proprietario",
+  owner: "Proprietário",
   client_user: "Cliente",
 };
 
