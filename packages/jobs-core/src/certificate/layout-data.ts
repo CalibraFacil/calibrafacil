@@ -21,7 +21,6 @@
 
 import {
   calibratingBodyAddressText,
-  formatAtDecimals,
   formatDecimalPtBr,
   fractionDigitsOf,
   renderEccentricityIndicatorSvgMarkup,
@@ -43,6 +42,12 @@ import {
   type CertificateResultTable,
   type CertificateStandard,
 } from "@calibra-facil/documents";
+import {
+  formatCoverageFactorValue,
+  formatEffectiveDegreesOfFreedom,
+  formatOnReportGrid,
+  reportGrid,
+} from "@calibra-facil/shared/measurement-report";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import { formatCnpj } from "@calibra-facil/shared/cnpj";
 import {
@@ -252,22 +257,19 @@ function escapeRegExp(value: string): string {
 }
 
 /**
- * ν = ∞ is how a budget with no Type-A term is reported. The engine writes it
- * as a very large finite number (1e9), which must not print as "1000000000".
+ * ν_eff as the t table was entered with: truncated, never rounded (GUM G.4.1;
+ * the methods' `student_t_inverse_2t` truncates before the quantile, so the k
+ * on the same line is the t at this ν). ν = ∞ is how a budget with no Type-A
+ * term is reported: the engine writes 1e9, printed "∞" from 1e6 up. Rule 5 of
+ * `@calibra-facil/shared/measurement-report`, which the lab app's record uses.
  */
-const INFINITE_DOF_THRESHOLD = 1e6;
-
 function formatEffectiveDof(value: unknown): string | null {
-  const parsed = toNumber(value);
-  if (parsed === null) return null;
-  if (parsed >= INFINITE_DOF_THRESHOLD) return "∞";
-  return String(Math.round(parsed));
+  return formatEffectiveDegreesOfFreedom(toNumber(value));
 }
 
+/** k at two decimals (rule 6 of shared/measurement-report). */
 function formatCoverageFactor(value: unknown): string | null {
-  const parsed = toNumber(value);
-  if (parsed === null) return null;
-  return formatNumber(parsed, { decimals: 2 });
+  return formatCoverageFactorValue(toNumber(value));
 }
 
 // ── the points themselves ───────────────────────────────────────────────────
@@ -380,21 +382,24 @@ function buildResultTable(
   for (let index = 0; index < rowCount; index += 1) {
     // The rounding rule is driven by the uncertainty and then applied to every
     // sibling column, so a row never shows an error with more decimals than the
-    // uncertainty that qualifies it (NIT-DICLA-021 A.6.3).
+    // uncertainty that qualifies it (NIT-DICLA-021 A.6.3). Without a U the
+    // numbers keep their own digits; none is padded. The same rules as the lab
+    // app's "Resultados por ponto" (shared/measurement-report, rules 1 and 2).
+    const uncertainty = toNumber(uncertaintyValues[index]);
+    const grid = reportGrid(uncertainty);
     const rounded = roundMeasurementForReport(
       toNumber(errorValues[index]) ?? toNumber(indicationValues[index]),
-      toNumber(uncertaintyValues[index]),
+      uncertainty,
     );
-    const decimals = rounded?.decimals ?? 0;
 
     rows.push({
       point: points[index] ?? `Ponto ${index + 1}`,
-      referenceValue: formatAtDecimals(
+      referenceValue: formatOnReportGrid(
         toNumber(referenceValues[index]),
-        decimals,
+        grid,
       ),
-      indication: formatAtDecimals(toNumber(indicationValues[index]), decimals),
-      error: formatAtDecimals(toNumber(errorValues[index]), decimals),
+      indication: formatOnReportGrid(toNumber(indicationValues[index]), grid),
+      error: formatOnReportGrid(toNumber(errorValues[index]), grid),
       expandedUncertainty: rounded?.uncertainty ?? null,
       coverageFactor: formatCoverageFactor(coverageValues[index]),
       effectiveDegreesOfFreedom: formatEffectiveDof(dofValues[index]),

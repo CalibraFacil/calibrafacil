@@ -238,6 +238,57 @@ describe("buildCertificateLayoutData", () => {
     expect(data.resultTables[0]?.rows[1]?.effectiveDegreesOfFreedom).toBe("12");
   });
 
+  // CAL-2026-0093 (Marte AUY220, d = 0,1 mg), the record a reviewer compared
+  // with the lab app: its 10 g point printed ν(eff) = 139 here while k = 2,02
+  // was the t at ν = 138 (the engine's `student_t_inverse_2t` truncates).
+  it("prints ν_eff truncated (GUM G.4.1), the ν its k was computed with", () => {
+    const job = massJob();
+    const data = unwrap(
+      buildCertificateLayoutData({
+        ...job,
+        results: {
+          ...job.results,
+          media_apos: ["10", "50.0001"],
+          erro_apos: ["0.0000012", "0.000094"],
+          u_apos: ["0.00021904478702420659", "0.0008998411255682143"],
+          veff_apos: ["138.741287691084", "40972.10211211111"],
+          k_apos: ["2.018280349205883", "2.000063463197792"],
+        },
+      }),
+    );
+    const rows = data.resultTables[0]?.rows ?? [];
+    expect(rows.map((row) => row.effectiveDegreesOfFreedom)).toEqual([
+      "138",
+      "40972",
+    ]);
+    expect(rows.map((row) => row.coverageFactor)).toEqual(["2,02", "2,00"]);
+    // U keeps the zero its rounding to two digits produced: "0,00090", not
+    // "0,0009"; the error sits on U's last digit (NIT-DICLA-021 A.6.3).
+    expect(rows.map((row) => row.expandedUncertainty)).toEqual([
+      "0,00022",
+      "0,00090",
+    ]);
+    expect(rows.map((row) => row.error)).toEqual(["0,00000", "0,00009"]);
+  });
+
+  it("never prints a signed zero for an error that rounds to zero", () => {
+    const job = massJob();
+    const data = unwrap(
+      buildCertificateLayoutData({
+        ...job,
+        results: {
+          ...job.results,
+          erro_apos: ["-0.0000012", "-0.0001"],
+          u_apos: ["0.00022", "0.00040"],
+        },
+      }),
+    );
+    expect(data.resultTables[0]?.rows.map((row) => row.error)).toEqual([
+      "0,00000",
+      "-0,00010",
+    ]);
+  });
+
   it("labels rows from the declared reference column", () => {
     const data = unwrap(buildCertificateLayoutData(massJob()));
     // No thousands separator: "1.000" is a pt-BR grouping but reads as a

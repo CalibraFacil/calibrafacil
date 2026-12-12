@@ -1,7 +1,15 @@
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { type ReviewMethodColumn } from './types'
+import {
+  combinedUncertaintyKeys,
+  effectiveDegreesOfFreedomKeys,
+  formatCombinedUncertainty,
+  formatEffectiveDegreesOfFreedom,
+  formatExpandedUncertainty,
+} from '@calibra-facil/shared/measurement-report'
+import { parseNumericValue } from '@calibra-facil/shared/units'
+import { type ReviewFormula, type ReviewMethodColumn } from './types'
 
 export const PHASE_DISPLAY_LABELS: Record<'before' | 'after', string> = {
   before: 'Antes do ajuste',
@@ -62,5 +70,73 @@ export function formatReviewValue(value: unknown, unit?: string): string {
   if (value === null || value === undefined || value === '') return '-'
   if (isMassCompositionValue(value)) return value.label
   const formatted = formatCalibrationValue(value)
+  return unit ? `${formatted} ${unit}` : formatted
+}
+
+/**
+ * The method outputs the record writes by the certificate's rules instead of
+ * with the engine's raw digits, wherever the budget lists them
+ * (`@calibra-facil/shared/measurement-report`):
+ * - `expanded_uncertainty`: U at two significant digits, zeros kept (rule 1);
+ * - `combined_uncertainty`: u_c at one digit more (rule 4), so k·u_c gives
+ *   the U beside it;
+ * - `effective_dof`: ν_eff truncated, the ν its k was computed with (rule 5,
+ *   GUM G.4.1), "∞" for the methods' 10⁹.
+ */
+export type ReportedResultKind =
+  | 'expanded_uncertainty'
+  | 'combined_uncertainty'
+  | 'effective_dof'
+
+/** Which output is which, from the method's declared roles and expressions. */
+export function reportedResultKinds(
+  formulas: ReadonlyArray<ReviewFormula>,
+): ReadonlyMap<string, ReportedResultKind> {
+  const kinds = new Map<string, ReportedResultKind>()
+  for (const formula of formulas) {
+    if (formula.reporting?.role === 'expanded_uncertainty') {
+      kinds.set(formula.outputKey, 'expanded_uncertainty')
+    }
+  }
+  // After U: a method that also files u_c under the U role in its budget is
+  // still u_c when its U multiplies it.
+  for (const key of combinedUncertaintyKeys(formulas)) {
+    kinds.set(key, 'combined_uncertainty')
+  }
+  for (const key of effectiveDegreesOfFreedomKeys(formulas)) {
+    kinds.set(key, 'effective_dof')
+  }
+  return kinds
+}
+
+function formatReportedNumber(
+  value: unknown,
+  kind: ReportedResultKind,
+): string {
+  const parsed = parseNumericValue(value)
+  const text =
+    kind === 'expanded_uncertainty'
+      ? formatExpandedUncertainty(parsed)
+      : kind === 'combined_uncertainty'
+        ? formatCombinedUncertainty(parsed)
+        : formatEffectiveDegreesOfFreedom(parsed)
+  return text ?? formatCalibrationValue(value)
+}
+
+/**
+ * A stored result as the budget lists it: by its kind's rule when it has one
+ * (per point for a per-point result, "; " between them), else the engine's
+ * digits as `formatReviewValue` writes them.
+ */
+export function formatReportedReviewValue(
+  value: unknown,
+  kind: ReportedResultKind | undefined,
+  unit?: string,
+): string {
+  if (!kind) return formatReviewValue(value, unit)
+  if (value === null || value === undefined || value === '') return '-'
+  const formatted = Array.isArray(value)
+    ? value.map((item) => formatReportedNumber(item, kind)).join('; ')
+    : formatReportedNumber(value, kind)
   return unit ? `${formatted} ${unit}` : formatted
 }

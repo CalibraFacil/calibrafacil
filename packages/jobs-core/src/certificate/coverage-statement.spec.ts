@@ -60,7 +60,7 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
         probability: P95,
       }),
     ).toBe(
-      `${BASE} = 2,31, o qual para uma distribuição t com ν_eff = 8 graus de ` +
+      `${BASE} = 2,31, o qual para uma distribuição t com ν(eff) = 8 graus de ` +
         "liberdade efetivos corresponde a uma probabilidade de abrangência de " +
         "aproximadamente 95 %.",
     );
@@ -73,7 +73,7 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
         probability: { kind: "recorded", value: 0.99 },
       }),
     ).toBe(
-      `${BASE} = 2,58, com ν_eff = ∞ graus de liberdade efetivos, o qual ` +
+      `${BASE} = 2,58, com ν(eff) = ∞ graus de liberdade efetivos, o qual ` +
         "para uma distribuição normal corresponde a uma probabilidade de " +
         "abrangência de aproximadamente 99 %.",
     );
@@ -102,7 +102,7 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
       }),
     ).toBe(
       `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
-        "para uma distribuição t com os graus de liberdade efetivos ν_eff " +
+        "para uma distribuição t com os graus de liberdade efetivos ν(eff) " +
         "indicados na tabela de resultados corresponde a uma probabilidade de " +
         "abrangência de aproximadamente 95 %.",
     );
@@ -119,7 +119,7 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
       }),
     ).toBe(
       `${BASE} = 2,10, o qual para uma distribuição t com os graus de ` +
-        "liberdade efetivos ν_eff indicados para cada ponto na tabela de " +
+        "liberdade efetivos ν(eff) indicados para cada ponto na tabela de " +
         "resultados corresponde a uma probabilidade de abrangência de " +
         "aproximadamente 95 %.",
     );
@@ -146,7 +146,7 @@ describe("REQ-C1-1: the coverage sentence (golden)", () => {
       probability: P95,
     });
     expect(text).toContain("k = 2,31");
-    expect(text).not.toContain("ν_eff = 8 ");
+    expect(text).not.toContain("ν(eff) = 8 ");
     expect(text).toContain("indicados para cada ponto na tabela de resultados");
   });
 
