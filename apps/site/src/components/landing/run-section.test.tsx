@@ -45,27 +45,18 @@ describe("command blocks", () => {
     return writeText.mock.calls.at(-1)?.[0];
   }
 
-  /** The text a block shows, by the copy button next to it. */
+  /** The text the terminal shows, by the copy button in its title bar. */
   function shown(subject: string): string {
     const button = host.querySelector(`button[aria-label="Copiar ${subject}"]`);
-    return button?.parentElement?.querySelector("code")?.textContent ?? "";
+    return button?.closest(".c-term")?.querySelector("code")?.textContent ?? "";
   }
 
-  it("shows a long command wrapped but copies it as one line", async () => {
-    expect(shown("os comandos de clonar o repositório")).toBe(
-      `git clone \\\n  ${REPOSITORY_URL}.git\ncd calibrafacil`,
+  it("shows the clone command wrapped but copies it as one line", async () => {
+    expect(shown("os comandos de instalação")).toBe(
+      `git clone \\\n${REPOSITORY_URL}.git\ncd calibrafacil\npnpm install\npnpm setup:dev\npnpm dev`,
     );
-    expect(await copy("os comandos de clonar o repositório")).toBe(
-      `git clone ${REPOSITORY_URL}.git\ncd calibrafacil`,
-    );
-    expect(await copy("o comando de criar o laboratório")).toBe(
-      'docker compose exec api bun src/cli/create-lab.ts --name "Meu Laboratório" --email voce@example.com',
-    );
-  });
-
-  it("copies a command without continuations as written", async () => {
     expect(await copy("os comandos de instalação")).toBe(
-      "pnpm install\npnpm setup:dev",
+      `git clone ${REPOSITORY_URL}.git\ncd calibrafacil\npnpm install\npnpm setup:dev\npnpm dev`,
     );
   });
 
@@ -75,12 +66,19 @@ describe("command blocks", () => {
         'button[aria-label^="Copiar "]',
       ),
     ];
-    expect(buttons.length).toBeGreaterThan(5);
+    expect(buttons.length).toBeGreaterThan(0);
     await act(async () => {
       for (const button of buttons) button.click();
     });
     const copied = writeText.mock.calls.map(([text]) => text);
     expect(copied).toHaveLength(buttons.length);
     expect(copied.filter((text) => text.includes("\\"))).toEqual([]);
+  });
+
+  it("keeps the copy button out of the command text", () => {
+    const button = host.querySelector(
+      'button[aria-label="Copiar os comandos de instalação"]',
+    );
+    expect(button?.closest("pre")).toBeNull();
   });
 });

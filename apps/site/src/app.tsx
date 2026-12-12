@@ -1,24 +1,26 @@
 import type { ReactNode } from "react";
 
+import { CertificateSection } from "@/components/landing/certificate-section";
+import { FieldSection } from "@/components/landing/field-section";
 import { Hero } from "@/components/landing/hero";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingNav } from "@/components/landing/landing-nav";
-import { MethodsSection } from "@/components/landing/methods-section";
 import { NotFound } from "@/components/landing/not-found";
-import { ProductTour } from "@/components/landing/product-tour";
 import { RunSection } from "@/components/landing/run-section";
-import { TrustSection } from "@/components/landing/trust-section";
+import { UncertaintySection } from "@/components/landing/uncertainty-section";
+import { useReveal } from "@/lib/reveal";
 
 function Layout({ children }: { children: ReactNode }) {
+  useReveal();
   return (
     <>
       <a
         href="#conteudo"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-3 focus:text-sm focus:text-background"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-tx focus:px-4 focus:py-3 focus:text-sm focus:text-bg"
       >
         Ir para o conteúdo
       </a>
-      <div className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
+      <div className="flex min-h-screen flex-col overflow-x-clip bg-bg text-tx">
         <LandingNav />
         <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
           {children}
@@ -29,13 +31,16 @@ function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+// The record first; then the budget at full size, the certificate on its
+// own band, the portal and the field together, and install as the close.
+// Each guarantee the code makes sits in the section it belongs to.
 export function HomePage() {
   return (
     <Layout>
       <Hero />
-      <ProductTour />
-      <MethodsSection />
-      <TrustSection />
+      <UncertaintySection />
+      <CertificateSection />
+      <FieldSection />
       <RunSection />
     </Layout>
   );

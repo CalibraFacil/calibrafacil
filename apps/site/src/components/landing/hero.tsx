@@ -1,170 +1,65 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon, GithubIcon } from "@hugeicons/core-free-icons";
+import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 
-import { REPOSITORY_URL, RUN_LOCALLY_LABEL, RUN_LOCALLY_URL } from "@/lib/site";
+import { RUN_LOCALLY_LABEL, RUN_LOCALLY_URL } from "@/lib/site";
 
 import { Nowrap } from "./citation";
-import { Container, EXTERNAL } from "./section";
+import { Container } from "./section";
+import { Frame, Shot } from "./shot";
+import { RECORD_SHOT } from "./shots";
 
+/*
+ * The claim, one sentence of what gets better, the next step, then the
+ * product: the review of one calibration in the lab app, its results and
+ * its uncertainty, at the column's exact width. Everything left-aligned, at
+ * every width.
+ */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate">
-      {/* Squared paper behind the headline, faded out before the product. */}
-      <div
-        aria-hidden
-        className="site-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] [mask-image:radial-gradient(ellipse_70%_75%_at_50%_0%,#000_20%,transparent_100%)]"
-      />
-
-      <Container className="pt-14 pb-4 sm:pt-20 md:pt-24">
-        <div className="mx-auto max-w-[50rem] text-center">
-          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border bg-card px-3 py-1 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-muted-foreground uppercase shadow-xs">
-            <span className="whitespace-nowrap text-primary">
-              ISO/IEC 17025
-            </span>
-            <span aria-hidden className="text-foreground/25">
-              /
-            </span>
-            <span>Código aberto</span>
-            <span aria-hidden className="text-foreground/25">
-              /
-            </span>
-            <span>Licença MIT</span>
-          </p>
-
-          <h1
-            id="hero-title"
-            className="mt-6 text-[clamp(2.25rem,1.6rem+2.9vw,3.625rem)] max-[379px]:text-[2.125rem] leading-[1.03] font-semibold tracking-[-0.032em] text-foreground"
+    <section id="produto" aria-labelledby="hero-title">
+      <Container className="pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24">
+        <h1
+          id="hero-title"
+          className="text-[clamp(2.125rem,1.3rem+3.6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.034em] text-tx"
+        >
+          {/* Two lines on a phone, never a lone last word. */}
+          Do pedido ao{" "}
+          <span className="min-[370px]:whitespace-nowrap">
+            certificado verificável
+          </span>
+        </h1>
+        <p className="mt-4 max-w-[38rem] text-base leading-[1.55] text-tx-2 sm:mt-5 sm:text-lg">
+          Para laboratórios sob a <Nowrap>ISO/IEC 17025</Nowrap>: a incerteza
+          sai calculada, e cada número pode ser refeito numa auditoria.
+        </p>
+        <div className="mt-7 flex flex-col items-start gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-6">
+          <Button
+            size="xl"
+            className="group rounded-full px-5 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] max-sm:w-full"
+            render={<a href={RUN_LOCALLY_URL} />}
           >
-            {/* "do laboratório" stays together, so a narrow screen does not
-                leave "laboratório" alone on its line. */}
-            O sistema do{"\u00a0"}laboratório de calibração, do pedido ao
-            certificado assinado.
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-[36rem] text-[1.0625rem] leading-relaxed text-muted-foreground sm:text-lg">
-            Para laboratórios no Brasil acreditados pela Cgcre ou a caminho da{" "}
-            <Nowrap>ISO/IEC 17025</Nowrap>. Incerteza conforme o GUM,
-            certificados assinados em <Nowrap>ICP-Brasil</Nowrap>, portal do
-            cliente e trabalho em campo sem internet.
-          </p>
-
-          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <Button size="xl" render={<a href={RUN_LOCALLY_URL} />}>
-              {RUN_LOCALLY_LABEL}
-              <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
-            </Button>
-            <Button
-              size="xl"
-              variant="outline"
-              render={<a href={REPOSITORY_URL} {...EXTERNAL} />}
-            >
-              <HugeiconsIcon icon={GithubIcon} strokeWidth={1.75} />
-              Ver o código no GitHub
-            </Button>
-          </div>
-          <p className="mt-4 font-mono text-xs text-muted-foreground">
-            Instalação local com Docker, para a TI avaliar. Não há demonstração
-            hospedada nem conta na nuvem.
-          </p>
+            {RUN_LOCALLY_LABEL}
+            <ArrowRightIcon className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+          </Button>
+          <a
+            href="#incerteza"
+            className="group inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium text-tx transition-colors duration-150 ease-out hover:text-tx-2"
+          >
+            Ver como funciona
+            <ArrowDownIcon
+              aria-hidden
+              className="size-4 text-tx-2 transition-transform duration-150 ease-out group-hover:translate-y-0.5"
+            />
+          </a>
         </div>
 
-        <HeroShot />
+        <figure className="c-enter m-0 mt-12 sm:mt-16">
+          <Frame>
+            <Shot spec={RECORD_SHOT} />
+          </Frame>
+        </figure>
       </Container>
     </section>
-  );
-}
-
-const DESKTOP_WIDTHS = [800, 1200, 1600, 2400];
-const MOBILE_WIDTHS = [390, 780];
-
-/** "/hero/dashboard-desktop-dark-800.avif 800w, …" */
-function srcSet(
-  kind: "desktop" | "mobile",
-  scheme: "light" | "dark",
-  format: "avif" | "webp",
-): string {
-  const widths = kind === "desktop" ? DESKTOP_WIDTHS : MOBILE_WIDTHS;
-  return widths
-    .map(
-      (width) =>
-        `/hero/dashboard-${kind}-${scheme}-${width}.${format} ${width}w`,
-    )
-    .join(", ");
-}
-
-// The frame is the 1200px column less its gutters and the bench padding on a
-// desktop, and 400px at most on a phone.
-const DESKTOP_SIZES = "(min-width: 1200px) 1100px, calc(100vw - 4rem)";
-const MOBILE_SIZES = "min(calc(100vw - 3rem), 380px)";
-
-// The order of the sources is the order the browser tries them: the form
-// factor and the theme first, AVIF before WebP within each.
-const SOURCES: {
-  media: string;
-  kind: "desktop" | "mobile";
-  scheme: "light" | "dark";
-}[] = [
-  {
-    media: "(max-width: 767px) and (prefers-color-scheme: dark)",
-    kind: "mobile",
-    scheme: "dark",
-  },
-  { media: "(max-width: 767px)", kind: "mobile", scheme: "light" },
-  { media: "(prefers-color-scheme: dark)", kind: "desktop", scheme: "dark" },
-  { media: "all", kind: "desktop", scheme: "light" },
-];
-
-// The captures end at a card edge: the desktop one under the "Em andamento"
-// card, the phone one under the third row of the work queue.
-const SIZE = {
-  desktop: { width: 1600, height: 994 },
-  mobile: { width: 390, height: 751 },
-} as const;
-
-/**
- * The real product: the lab app's dashboard, captured from the demo
- * laboratory the setup seeds. The picture element picks the form factor, the
- * theme and the width, so the browser downloads exactly one image.
- */
-function HeroShot() {
-  return (
-    <figure className="mx-auto mt-14 max-w-[1120px] sm:mt-16">
-      <div className="site-bench mx-auto max-w-[400px] p-2 sm:p-2.5 md:max-w-none">
-        <div className="site-window rounded-[calc(var(--radius)+4px)]">
-          <picture>
-            {SOURCES.flatMap((source) =>
-              (["avif", "webp"] as const).map((format) => (
-                <source
-                  key={`${source.kind}-${source.scheme}-${format}`}
-                  type={`image/${format}`}
-                  media={source.media}
-                  srcSet={srcSet(source.kind, source.scheme, format)}
-                  sizes={
-                    source.kind === "desktop" ? DESKTOP_SIZES : MOBILE_SIZES
-                  }
-                  width={SIZE[source.kind].width}
-                  height={SIZE[source.kind].height}
-                />
-              )),
-            )}
-            <img
-              src="/hero/dashboard-desktop-light-1600.webp"
-              alt="Painel do sistema do laboratório: calibrações atrasadas, que vencem hoje, em revisão e padrões a vencer; fila de trabalho com prazos; sistema da qualidade (não conformidades, CAPA, competências, proficiência) e decisões de revisão por dia."
-              width={SIZE.desktop.width}
-              height={SIZE.desktop.height}
-              fetchPriority="high"
-              draggable={false}
-              className="block h-auto w-full"
-            />
-          </picture>
-        </div>
-      </div>
-      <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
-        O painel do laboratório de demonstração que o setup cria. Nomes e dados
-        fictícios.
-      </figcaption>
-    </figure>
   );
 }

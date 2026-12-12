@@ -1,22 +1,260 @@
 @import "tailwindcss";
 @import "@calibra-facil/ui/tokens.css";
 /* tokens.css registers the whole ui package as a Tailwind source. The site
-   renders only button, badge, status-badge and spinner (plus the libs and the
+   renders only accordion, badge, button and spinner (plus the libs and the
    icons), so every other component stays out of the scan and its utilities
    out of the stylesheet. */
-@source not "../../../packages/ui/src/components/{accordion,accreditation-seal,alert-dialog,alert,autocomplete,avatar,breadcrumb,calendar,card,chart,checkbox-group,checkbox,collapsible,combobox,command,context-menu,data-table-column-header,data-table-faceted-filter,data-table-pagination,data-table-view-options,data-table,date-picker,date-range-picker,details-list,dialog,drawer,empty,fieldset,field,form-actions,form-section,form,frame,group,input-group,input,instrument-panel,kbd,label,list-frame,menu,meter,native-select,number-field,page-container,page-header,pagination,popover,preview-card,progress,radio-group,scroll-area,segmented-control,select,separator,sheet,sidebar,skeleton,slider,stat-strip,switch,table,tabs,textarea,toast,toggle-group,toggle,toolbar,tooltip}.tsx";
+@source not "../../../packages/ui/src/components/{accreditation-seal,alert-dialog,alert,autocomplete,avatar,breadcrumb,calendar,card,chart,checkbox-group,checkbox,collapsible,combobox,command,context-menu,data-table-column-header,data-table-faceted-filter,data-table-pagination,data-table-view-options,data-table,date-picker,date-range-picker,details-list,dialog,drawer,empty,fieldset,field,form-actions,form-section,form,frame,group,input-group,input,instrument-panel,kbd,label,list-frame,menu,meter,native-select,number-field,page-container,page-header,pagination,popover,preview-card,progress,radio-group,scroll-area,segmented-control,select,separator,sheet,sidebar,skeleton,slider,stat-strip,status-badge,switch,table,table-cells,table-frame,tabs,textarea,toast,toggle-group,toggle,toolbar,tooltip}.tsx";
 @source not "../../../packages/ui/src/hooks";
-@import "@fontsource-variable/figtree";
-@import "@fontsource-variable/geist-mono";
+
+/* ------------------------------------------------------------------ *
+ * Type: Schibsted Grotesk for display and text, IBM Plex Mono for numbers
+ * and commands, both self-hosted (the page makes no third-party request).
+ * Latin covers every pt-BR diacritic; Latin Extended is fetched only when a
+ * name needs it (unicode-range).
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Schibsted Grotesk Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Local fallbacks sized to the web fonts' metrics, so the swap moves no line
+   (no layout shift). Measured with fontTools from the woff2 files above and
+   the metric-compatible Liberation faces: average advance of a pt-BR sample
+   for size-adjust, hhea ascent/descent for the overrides. */
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 103.83%;
+  ascent-override: 94.05%;
+  descent-override: 24.83%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono"), local("Courier");
+  size-adjust: 99.98%;
+  ascent-override: 102.52%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
 
 @custom-variant dark (&:is(.dark *));
 
+/* ------------------------------------------------------------------ *
+ * Palette "Turno" (DESIGN.md §2.3, C): flat graphite surfaces, 1px lines and
+ * one accent, the product's own brand blue (packages/ui tokens.css), set at
+ * the same perceived lightness in both themes. The accent is for data only:
+ * the share bars, the chart's point. Links are the text colour with an
+ * underline and an arrow; "ok" stays the product's green.
+ *
+ * Bands: one surface step, in both themes, on alternate sections (the
+ * uncertainty statement and the portal band), so each change of
+ * composition is also a change of surface. One step only: two greys read as
+ * dirt, and a single white field read as unstyled.
+ *
+ * Depth: a frame is its 1px border plus a soft shadow that reads on light,
+ * and a 1px top highlight on dark. Never a pattern, a wash or a glow.
+ * Light is the default block and dark the .dark one, because index.html
+ * sets .dark from the OS scheme (or the reader's choice in the footer).
+ * ------------------------------------------------------------------ */
+:root {
+  --c-bg: #ffffff;
+  --c-band: #f3f4f6;
+  --c-stage: #ffffff;
+  --c-s1: #ffffff;
+  --c-s2: #f4f5f7;
+  --c-s3: #e9ebef;
+  --c-well: #f9fafb;
+  --c-line: #dcdfe4;
+  --c-line-2: #d3d6dc;
+  --c-tx: #0b0c0e;
+  --c-tx-2: #4f555f;
+  --c-tx-3: #676d77;
+  --c-signal: oklch(0.6 0.19 259);
+  --c-signal-ink: oklch(0.5 0.2 262);
+  --c-signal-soft: oklch(0.6 0.19 259 / 0.1);
+  --c-focus: oklch(0.5 0.2 262);
+  --c-ok: oklch(0.596 0.145 163.225);
+  --c-warn: #d99a06;
+  --c-crit: #d1332b;
+  /* The one elevation: a soft shadow under the 1px ring, never more. */
+  --c-frame-shadow:
+    0 1px 2px rgb(16 18 22 / 6%), 0 8px 24px -12px rgb(16 18 22 / 16%);
+  --c-frame-highlight: transparent;
+  --c-frame-ring: #ccd0d7;
+}
+
+.dark {
+  --c-bg: #0a0b0d;
+  --c-band: #121418;
+  --c-stage: #0a0b0d;
+  --c-s1: #121418;
+  --c-s2: #181b20;
+  --c-s3: #21242b;
+  --c-well: #0e1013;
+  --c-line: #23262d;
+  --c-line-2: #30343c;
+  --c-tx: #eef0f2;
+  --c-tx-2: #a6acb5;
+  --c-tx-3: #8a909a;
+  --c-signal: oklch(0.66 0.17 257);
+  --c-signal-ink: oklch(0.74 0.14 254);
+  --c-signal-soft: oklch(0.66 0.17 257 / 0.16);
+  --c-focus: oklch(0.74 0.14 254);
+  --c-ok: oklch(0.765 0.177 163.223);
+  --c-warn: #f0b347;
+  --c-crit: #f26d6d;
+  --c-frame-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  --c-frame-highlight: rgb(255 255 255 / 7%);
+  --c-frame-ring: #363b44;
+}
+
+/* The coss/ui tokens the shared components read, pointed at the palette, so
+   Button, Badge and Accordion take the page's colours. */
+:root,
+.dark {
+  --background: var(--c-bg);
+  --foreground: var(--c-tx);
+  --card: var(--c-s1);
+  --card-foreground: var(--c-tx);
+  --popover: var(--c-s2);
+  --popover-foreground: var(--c-tx);
+  --muted: var(--c-s2);
+  --muted-foreground: var(--c-tx-2);
+  --accent: var(--c-s2);
+  --accent-foreground: var(--c-tx);
+  --secondary: var(--c-s2);
+  --secondary-foreground: var(--c-tx);
+  --border: var(--c-line);
+  --input: var(--c-line-2);
+  /* Primary action: ink on the light page, near-white on the dark one. */
+  --primary: var(--c-tx);
+  --primary-foreground: var(--c-bg);
+  --ring: var(--c-focus);
+  --success: var(--c-ok);
+  --warning: var(--c-warn);
+  --destructive: var(--c-crit);
+}
+
+/* Status text on a tinted pill, tuned per theme: deep green, amber-brown
+   and red on the light page (4.5:1 on their tints), the palette's own
+   colours on the dark one. */
+:root {
+  --success-foreground: oklch(0.508 0.118 165.612);
+  --warning-foreground: #7a5200;
+  --destructive-foreground: #b42318;
+}
+.dark {
+  --success-foreground: var(--c-ok);
+  --warning-foreground: var(--c-warn);
+  --destructive-foreground: var(--c-crit);
+}
+
 @theme inline {
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "Schibsted Grotesk Variable", "Schibsted Grotesk Fallback", ui-sans-serif,
+    sans-serif;
+  --font-heading:
+    "Schibsted Grotesk Variable", "Schibsted Grotesk Fallback", ui-sans-serif,
+    sans-serif;
   --font-mono:
-    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+    "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
+
+  --color-bg: var(--c-bg);
+  --color-s1: var(--c-s1);
+  --color-s2: var(--c-s2);
+  --color-s3: var(--c-s3);
+  --color-well: var(--c-well);
+  --color-band: var(--c-band);
+  --color-stage: var(--c-stage);
+  --color-line: var(--c-line);
+  --color-line-2: var(--c-line-2);
+  --color-tx: var(--c-tx);
+  --color-tx-2: var(--c-tx-2);
+  --color-tx-3: var(--c-tx-3);
+  --color-signal: var(--c-signal);
+  --color-signal-ink: var(--c-signal-ink);
+  --color-signal-soft: var(--c-signal-soft);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-crit: var(--c-crit);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -43,142 +281,116 @@
   --radius-3xl: calc(var(--radius) + 12px);
 }
 
-/* The site's own surfaces, all mixed from the shared tokens so they follow
-   the theme. Only two depths exist: the "bench" a product mock sits on, and
-   the mock itself. */
 @layer components {
-  /* The page's one ornament: a measurement grid, the squared paper a
-     metrologist sketches on, faded out toward the edges. */
-  .site-grid {
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 32px 32px;
-  }
-
-  /* A ruler's tick marks: short every 8px, long every 40px. Used as a hairline
-     under section eyebrows and as the bench's top edge. */
-  .site-ruler {
-    height: 9px;
-    background-image:
-      linear-gradient(
-        color-mix(in oklab, var(--foreground) 18%, transparent),
-        color-mix(in oklab, var(--foreground) 18%, transparent)
-      ),
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--foreground) 30%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--foreground) 18%, transparent) 1px,
-        transparent 1px
-      );
-    background-size:
-      100% 1px,
-      40px 9px,
-      8px 4px;
-    background-repeat: no-repeat, repeat-x, repeat-x;
-    background-position:
-      0 100%,
-      0 100%,
-      0 100%;
-  }
-
-  /* The surface a mock rests on: a tinted panel with the grid inside. */
-  .site-bench {
+  /* The one frame for every product picture, the paper and the budget:
+     a 1px ring and the soft shadow, one corner radius, and on dark a 1px
+     highlight along the top edge. The ring is a box-shadow, so a picture
+     inside keeps the exact width it was captured at. */
+  .c-frame,
+  .c-sheet {
     position: relative;
-    isolation: isolate;
+    border-radius: 12px;
     overflow: hidden;
-    border-radius: calc(var(--radius) + 12px);
-    background: color-mix(in oklab, var(--foreground) 3%, var(--background));
-    box-shadow: inset 0 0 0 1px var(--border);
+    box-shadow:
+      0 0 0 1px var(--c-frame-ring),
+      var(--c-frame-shadow);
   }
-  .site-bench::before {
+  .c-frame::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--foreground) 5%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--foreground) 5%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 24px 24px;
-    mask-image: radial-gradient(
-      ellipse 80% 80% at 50% 40%,
-      #000 30%,
-      transparent 100%
-    );
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 var(--c-frame-highlight);
+    pointer-events: none;
   }
 
-  /* A product window: card surface, hairline ring, a soft two-step shadow. */
-  .site-window {
+  /* A share bar in the uncertainty budget: a track and a bar whose width is
+     the share, drawn by CSS alone. */
+  .c-track {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 2.5rem;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--c-s3);
     overflow: hidden;
-    border-radius: calc(var(--radius) + 4px);
-    background: var(--card);
-    box-shadow:
-      0 0 0 1px var(--border),
-      0 1px 2px color-mix(in oklab, var(--color-black) 6%, transparent),
-      0 16px 40px -16px color-mix(in oklab, var(--color-black) 18%, transparent);
   }
-  /* A command block's surface: the shared muted tint (4 % black, or white in
-     dark mode) composited onto the card, as one opaque colour, so the
-     scroll covers below can match it exactly. */
-  .site-code {
-    --site-code: color-mix(in srgb, var(--card) 96%, var(--color-black));
-    --site-scroll-shadow: color-mix(
-      in srgb,
-      var(--color-black) 12%,
-      transparent
-    );
-    background-color: var(--site-code);
-  }
-  .dark .site-code {
-    --site-code: color-mix(in srgb, var(--card) 96%, var(--color-white));
-    --site-scroll-shadow: color-mix(
-      in srgb,
-      var(--color-black) 55%,
-      transparent
-    );
+  .c-bar {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--c-signal);
   }
 
-  /* A box inside .site-code that scrolls sideways: a shadow on the edge that
-     has more to scroll to. The two covers scroll with the content and hide
-     the shadow at either end, so a block that fits shows none. Backgrounds
-     only, so the text stays on top. */
-  .site-scroll-x {
-    background:
-      linear-gradient(to right, var(--site-code) 50%, transparent) left /
-        1.75rem 100% no-repeat local,
-      linear-gradient(to left, var(--site-code) 50%, transparent) right /
-        1.75rem 100% no-repeat local,
-      linear-gradient(to right, var(--site-scroll-shadow), transparent) left /
-        0.75rem 100% no-repeat scroll,
-      linear-gradient(to left, var(--site-scroll-shadow), transparent) right /
-        0.75rem 100% no-repeat scroll;
+  /* The certificate: paper, in the frame's ring and shadow. On the dark
+     page the paper is off-white, so it is a sheet and not the brightest
+     light on the screen; the crops' white multiplies into it (nothing above
+     them may isolate the blend). */
+  .c-sheet {
+    background: #ffffff;
+    color: #0b0c0e;
+  }
+  .dark .c-sheet {
+    background: #e9e7e1;
+  }
+  .dark .c-sheet img {
+    mix-blend-mode: multiply;
   }
 
-  .dark .site-window {
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--color-white) 9%, transparent),
-      0 1px 2px color-mix(in oklab, var(--color-black) 40%, transparent),
-      0 20px 48px -16px color-mix(in oklab, var(--color-black) 70%, transparent);
+  /* The terminal: a frame on the install band, in the page's own colours;
+     the copy button takes them too. */
+  .c-term {
+    background: var(--c-s1);
+    border-color: var(--c-line);
+    --muted-foreground: var(--c-tx-2);
+    --accent: var(--c-s3);
+    --accent-foreground: var(--c-tx);
+  }
+  .c-term pre:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion (DESIGN.md §2.7): an entrance once per block, and nothing at all
+ * under prefers-reduced-motion. `html.reveal` is set by
+ * src/lib/reveal.ts only when the observer runs, so without JavaScript every
+ * block is simply there.
+ * ------------------------------------------------------------------ */
+@keyframes c-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .c-enter {
+    animation: c-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
+  }
+
+  .reveal [data-reveal] {
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  .reveal [data-reveal]:not([data-in]) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -188,13 +400,12 @@
   }
   html {
     @apply font-sans;
-    scrollbar-gutter: stable;
     /* Anchor targets clear the 64px sticky header. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-bg font-sans text-tx antialiased;
     text-rendering: optimizeLegibility;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -206,23 +417,24 @@
   p {
     text-wrap: pretty;
   }
+  ::selection {
+    background: color-mix(in srgb, var(--c-signal) 40%, transparent);
+    color: var(--c-tx);
+  }
   /* One visible focus ring for every link and control the package does not
      style itself. Its colour is set at rest too: links transition their
      colours (outline-color among them), and a ring that started from the
      resting grey would fade in from grey instead of appearing. */
   a,
-  summary {
-    outline-color: var(--primary);
+  summary,
+  pre[tabindex] {
+    outline-color: var(--c-focus);
   }
   a:focus-visible,
-  summary:focus-visible {
-    outline: 2px solid var(--primary);
+  summary:focus-visible,
+  pre[tabindex]:focus-visible {
+    outline: 2px solid var(--c-focus);
     outline-offset: 2px;
     border-radius: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
   }
 }
