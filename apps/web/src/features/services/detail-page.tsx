@@ -1,12 +1,11 @@
 import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Alert02Icon,
-  Clock01Icon,
-  DollarCircleIcon,
-  Edit02Icon,
-} from '@hugeicons/core-free-icons'
+  CircleDollarSignIcon,
+  ClockIcon,
+  PencilIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 
 import {
   useServiceAuditLogData,
@@ -75,7 +74,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
           title="Serviço"
         />
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             {error
               ? 'Não foi possível carregar o serviço.'
@@ -102,7 +101,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
         }}
         media={
           <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-primary">
-            <HugeiconsIcon icon={CalibrationIcon} className="size-5" />
+            <CalibrationIcon className="size-5" />
           </span>
         }
         title={service.name}
@@ -110,7 +109,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
         description={service.description}
         primaryAction={
           <Button render={editLink}>
-            <HugeiconsIcon icon={Edit02Icon} />
+            <PencilIcon />
             Editar
           </Button>
         }
@@ -118,7 +117,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
 
       <StatStrip columns={3} aria-label="Condições do serviço">
         <SignalTile
-          icon={DollarCircleIcon}
+          icon={CircleDollarSignIcon}
           label="Preço"
           value={
             service.price === null
@@ -128,7 +127,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
           hint="valor de referência"
         />
         <SignalTile
-          icon={Clock01Icon}
+          icon={ClockIcon}
           label="Prazo"
           value={service.tat === null ? '—' : String(service.tat)}
           hint={
@@ -154,7 +153,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
             <DetailsSection title="Método de calibração">
               <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 shadow-xs/5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
-                  <HugeiconsIcon icon={CalibrationMethodIcon} />
+                  <CalibrationMethodIcon />
                 </span>
                 <div className="min-w-0 flex-1">
                   <Link
@@ -175,7 +174,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
             </DetailsSection>
           ) : (
             <Alert variant="warning">
-              <HugeiconsIcon icon={Alert02Icon} />
+              <TriangleAlertIcon />
               <AlertTitle>Serviço sem método vinculado</AlertTitle>
               <AlertDescription>
                 Vincular um método permite cálculo automatizado de incerteza e

@@ -24,7 +24,7 @@ import { requestKeys } from '@/features/requests/keys'
 import { serviceKeys } from '@/features/services/keys'
 import { jobKeys } from '@/features/jobs/keys'
 
-export const CALIBRATION_REQUESTS_LIST_LIMIT = 20
+export const CALIBRATION_REQUESTS_LIST_LIMIT = 25
 
 function statusFromUrl(url?: URL): CalibrationRequestStatus | '' {
   return optionFromUrl(

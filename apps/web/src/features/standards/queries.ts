@@ -32,7 +32,7 @@ import {
 import { standardKeys } from '@/features/standards/keys'
 import { STANDARD_EXPIRING_DAYS } from '@/features/standards/validity'
 
-export const STANDARDS_LIST_LIMIT = 20
+export const STANDARDS_LIST_LIMIT = 25
 
 export const STANDARDS_LIST_FILTERS = [
   ...REFERENCE_STANDARD_STATUS.states,

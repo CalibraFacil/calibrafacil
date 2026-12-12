@@ -1,5 +1,4 @@
-import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
@@ -571,7 +570,7 @@ function TableColumnsEditor({
             ])
           }
         >
-          <HugeiconsIcon icon={Add01Icon} className="mr-2 h-4 w-4" />
+          <PlusIcon className="mr-2 h-4 w-4" />
           Coluna
         </Button>
       </div>
@@ -840,7 +839,7 @@ function RemoveButton({
       aria-label={label}
       onClick={onClick}
     >
-      <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
+      <Trash2Icon className="h-4 w-4" />
     </Button>
   )
 }

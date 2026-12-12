@@ -72,6 +72,15 @@ export const customerKeys = {
     ] as const,
   jobsPageScope: (customerId: number | null | undefined) =>
     ['jobs', 'customer', customerId] as const,
+  /** One page of the customer's approved calibrations (Certificados tab), rooted at `jobs`. */
+  certificatesPage: (customerId: number, page: number, search: string) =>
+    ['jobs', 'customer', customerId, 'certificates', page, search] as const,
+  /** The customer's service orders (Pedidos tab), rooted at `service-orders`. */
+  serviceOrdersPage: (customerId: number, page: number) =>
+    ['service-orders', 'customer', customerId, page] as const,
+  /** The customer's portal requests (Pedidos tab), rooted at `calibration-requests`. */
+  requestsPage: (customerId: number, page: number) =>
+    ['calibration-requests', 'customer', customerId, page] as const,
   /** Every customer's out-of-tolerance events. */
   ootEventsAll: ['customer-oot-events'] as const,
   ootEvents: (customerId: string | number) =>

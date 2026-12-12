@@ -1,5 +1,6 @@
 import {
   type ColumnDef,
+  type Header,
   type SortingState,
   type OnChangeFn,
   type ColumnFiltersState,
@@ -10,7 +11,13 @@ import {
   getFilteredRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useState } from "react";
+import {
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import {
   Table,
   TableBody,
@@ -18,10 +25,37 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableState,
+  type TableDensity,
 } from "./table";
-import { Frame, FrameFooter } from "./frame";
+import { Frame } from "./frame";
 import { Skeleton } from "./skeleton";
 import { DataTablePagination } from "./data-table-pagination";
+import { TruncatedText } from "./table-cells";
+import type { DataTableColumnMeta } from "./data-table-meta";
+import { cn } from "../lib/utils";
+
+function alignClassName(meta: DataTableColumnMeta | undefined) {
+  if (!meta || meta.numeric) return undefined;
+  if (meta.align === "end") return "text-end";
+  if (meta.align === "center") return "text-center";
+  return undefined;
+}
+
+function minWidthStyle(
+  meta: DataTableColumnMeta | undefined,
+): CSSProperties | undefined {
+  return meta?.minWidth === undefined ? undefined : { minWidth: meta.minWidth };
+}
+
+function ariaSort<TData>(
+  header: Header<TData, unknown>,
+): "ascending" | "descending" | undefined {
+  const sorted = header.column.getIsSorted();
+  if (sorted === "asc") return "ascending";
+  if (sorted === "desc") return "descending";
+  return undefined;
+}
 
 interface PaginationInfo {
   page: number;
@@ -29,6 +63,15 @@ interface PaginationInfo {
   total: number;
   limit: number;
 }
+
+/**
+ * Extra props for one body row (`getRowProps`): selection state, a roving tab
+ * stop and the list keys of `useListNavigation`, a hover prefetch. A returned
+ * `onKeyDown` replaces the built-in Enter/Space → `onRowClick`, a returned
+ * `tabIndex` the default tab stop, and `className` joins the row's own. A
+ * returned `onClick` runs before `onRowClick`, on the row's own clicks only.
+ */
+export type DataTableRowProps = Omit<ComponentProps<"tr">, "children">;
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -47,6 +90,27 @@ interface DataTableProps<TData, TValue> {
    */
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
+  /** Per-row props; see {@link DataTableRowProps}. */
+  getRowProps?: (row: TData) => DataTableRowProps;
+  /**
+   * Row height token (`compact` 32, `default` 40, `rich` 56 for two-line
+   * rows); omit to inherit the enclosing `ListFrame`'s.
+   */
+  density?: TableDensity;
+  /**
+   * The table's accessible name. Defaults to `itemName` ("Ordens de
+   * serviço"); give one when there is no `itemName`.
+   */
+  label?: string;
+  /** Skeleton rows while `isLoading` (default 5). */
+  loadingRows?: number;
+  /**
+   * Replaces the table when there are no rows (an `EmptyState` with the
+   * page's copy and action). Rendered in the same card the rows would be.
+   */
+  empty?: ReactNode;
+  /** Replaces the table when the list failed to load (message + retry). */
+  error?: ReactNode;
 }
 
 export function DataTable<TData, TValue>({
@@ -60,6 +124,12 @@ export function DataTable<TData, TValue>({
   itemName,
   sorting,
   onSortingChange,
+  getRowProps,
+  density,
+  label,
+  loadingRows = 5,
+  empty,
+  error,
 }: DataTableProps<TData, TValue>) {
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
   const sortingIsControlled = sorting !== undefined;
@@ -84,30 +154,72 @@ export function DataTable<TData, TValue>({
     meta,
   });
 
-  // Wider tables keep a readable width on a phone and scroll sideways inside
-  // the frame, instead of squeezing every column to a word per line.
-  const tableClassName =
-    columns.length > 4 ? "min-w-[48rem] lg:min-w-0" : undefined;
+  const tableLabel = label ?? (itemName ? capitalize(itemName) : undefined);
+  const scrollLabel = itemName ? `Tabela de ${itemName}` : undefined;
+
+  // Inside a ListFrame (at any depth: a `hidden md:block` wrapper does not
+  // matter) the table draws no frame of its own (tables.css): the list
+  // frame's tray is the only one, and the toolbar, the rows and the pager
+  // read as one object.
+  const frameClassName = "w-full min-w-0";
+
+  const headerRow = table.getHeaderGroups().map((headerGroup) => (
+    <TableRow key={headerGroup.id}>
+      {headerGroup.headers.map((header) => {
+        const columnMeta = header.column.columnDef.meta;
+        return (
+          <TableHead
+            key={header.id}
+            numeric={columnMeta?.numeric}
+            aria-sort={ariaSort(header)}
+            style={minWidthStyle(columnMeta)}
+            className={cn(
+              alignClassName(columnMeta),
+              columnMeta?.headerClassName,
+            )}
+          >
+            {header.isPlaceholder ? null : header.column.columnDef.header ? (
+              flexRender(header.column.columnDef.header, header.getContext())
+            ) : header.column.id === "actions" ? (
+              // A row-actions column still needs a header name.
+              <span className="sr-only">Ações</span>
+            ) : null}
+          </TableHead>
+        );
+      })}
+    </TableRow>
+  ));
 
   if (isLoading) {
+    const visibleColumns = table.getVisibleLeafColumns();
     return (
-      <Frame data-slot="data-table" aria-busy="true" className="w-full">
-        <Table variant="card" className={tableClassName}>
-          <TableHeader>
-            <TableRow>
-              {columns.map((_, i) => (
-                <TableHead key={i}>
-                  <Skeleton className="h-3.5 w-20" />
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+      <Frame
+        data-slot="data-table"
+        data-density={density}
+        aria-busy="true"
+        className={frameClassName}
+      >
+        <span role="status" className="sr-only">
+          {itemName ? `Carregando ${itemName}…` : "Carregando…"}
+        </span>
+        <Table variant="card" aria-label={tableLabel} scrollLabel={scrollLabel}>
+          <TableHeader>{headerRow}</TableHeader>
           <TableBody>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <TableRow key={i}>
-                {columns.map((_, j) => (
-                  <TableCell key={j} className="h-12">
-                    <Skeleton className="h-4 w-full max-w-48" />
+            {Array.from({ length: loadingRows }).map((_, i) => (
+              <TableRow key={i} data-slot="table-skeleton-row">
+                {visibleColumns.map((column) => (
+                  <TableCell
+                    key={column.id}
+                    numeric={column.columnDef.meta?.numeric}
+                    // The real cells' classes too: a column hidden below a
+                    // breakpoint (`hidden xl:table-cell`) is hidden here as
+                    // well, so the skeleton has the header's column count.
+                    className={cn(
+                      alignClassName(column.columnDef.meta),
+                      column.columnDef.meta?.cellClassName,
+                    )}
+                  >
+                    <Skeleton className="inline-block h-4 w-full max-w-48 align-middle" />
                   </TableCell>
                 ))}
               </TableRow>
@@ -118,62 +230,77 @@ export function DataTable<TData, TValue>({
     );
   }
 
-  const showPagination = Boolean(
-    pagination && pagination.totalPages > 1 && onPageChange,
-  );
+  const rows = table.getRowModel().rows;
+  const footer =
+    pagination && pagination.total > 0 ? (
+      <DataTablePagination
+        page={pagination.page}
+        total={pagination.total}
+        limit={pagination.limit}
+        onPageChange={onPageChange}
+        itemName={itemName}
+      />
+    ) : null;
+
+  if (error || rows.length === 0) {
+    return (
+      <Frame
+        data-slot="data-table"
+        data-density={density}
+        className={frameClassName}
+      >
+        <TableState>
+          {error ?? empty ?? (
+            <p className="px-6 py-10 text-center text-muted-foreground text-sm">
+              Nenhum resultado encontrado.
+            </p>
+          )}
+        </TableState>
+      </Frame>
+    );
+  }
 
   return (
-    <Frame data-slot="data-table" className="w-full">
-      <Table
-        variant="card"
-        scrollLabel={itemName ? `Tabela de ${itemName}` : undefined}
-        className={
-          table.getVisibleLeafColumns().length > 4
-            ? "min-w-[48rem] lg:min-w-0"
-            : undefined
-        }
-      >
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder ? null : header.column.columnDef
-                      .header ? (
-                    flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )
-                  ) : header.column.id === "actions" ? (
-                    // A row-actions column still needs a header name.
-                    <span className="sr-only">Ações</span>
-                  ) : null}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
+    <Frame
+      data-slot="data-table"
+      data-density={density}
+      className={frameClassName}
+    >
+      <Table variant="card" aria-label={tableLabel} scrollLabel={scrollLabel}>
+        <TableHeader>{headerRow}</TableHeader>
         <TableBody>
-          {table.getRowModel().rows?.length ? (
-            table.getRowModel().rows.map((row) => (
+          {rows.map((row) => {
+            const {
+              className: extraClassName,
+              onClick: extraOnClick,
+              onKeyDown: extraOnKeyDown,
+              tabIndex: extraTabIndex,
+              ...extraProps
+            } = getRowProps?.(row.original) ?? {};
+            const clickable = Boolean(onRowClick || extraOnClick);
+            return (
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
-                className={
-                  onRowClick
-                    ? // A <tr> takes no ring in a collapsed-border table: the
-                      // focused row is tinted and framed by inset shadows on
-                      // its cells (top/bottom on each, the side on the ends).
-                      "cursor-pointer outline-none [&:focus-visible>td]:bg-accent [&:focus-visible>td]:shadow-[inset_0_2px_0_var(--primary),inset_0_-2px_0_var(--primary)] [&:focus-visible>td:first-child]:shadow-[inset_2px_0_0_var(--primary),inset_0_2px_0_var(--primary),inset_0_-2px_0_var(--primary)] [&:focus-visible>td:last-child]:shadow-[inset_-2px_0_0_var(--primary),inset_0_2px_0_var(--primary),inset_0_-2px_0_var(--primary)]"
-                    : ""
-                }
-                tabIndex={onRowClick ? 0 : undefined}
-                onClick={(event) => {
+                {...extraProps}
+                className={cn(
+                  // The focused row's ring (inset shadows on its cells: a <tr>
+                  // takes no ring in a separated-border table) is in
+                  // tables.css.
+                  clickable && "cursor-pointer outline-none",
+                  extraClassName,
+                )}
+                tabIndex={extraTabIndex ?? (onRowClick ? 0 : undefined)}
+                onClick={(event: MouseEvent<HTMLTableRowElement>) => {
                   if (!isRowOwnEvent(event)) return;
-
+                  extraOnClick?.(event);
                   onRowClick?.(row.original);
                 }}
                 onKeyDown={(event) => {
+                  if (extraOnKeyDown) {
+                    extraOnKeyDown(event);
+                    return;
+                  }
                   if (!onRowClick || !isRowOwnEvent(event)) {
                     return;
                   }
@@ -184,39 +311,49 @@ export function DataTable<TData, TValue>({
                   }
                 }}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const columnMeta = cell.column.columnDef.meta;
+                  const content = flexRender(
+                    cell.column.columnDef.cell,
+                    cell.getContext(),
+                  );
+                  const truncate = columnMeta?.truncate;
+                  const value = cell.getValue();
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      numeric={columnMeta?.numeric}
+                      className={cn(
+                        alignClassName(columnMeta),
+                        columnMeta?.cellClassName,
+                      )}
+                    >
+                      {truncate ? (
+                        <TruncatedText
+                          size={truncate === true ? "md" : truncate}
+                          text={typeof value === "string" ? value : undefined}
+                        >
+                          {content}
+                        </TruncatedText>
+                      ) : (
+                        content
+                      )}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell
-                colSpan={columns.length}
-                className="h-24 text-center text-muted-foreground"
-              >
-                Nenhum resultado encontrado.
-              </TableCell>
-            </TableRow>
-          )}
+            );
+          })}
         </TableBody>
       </Table>
 
-      {showPagination && pagination && onPageChange ? (
-        <FrameFooter className="px-2 py-2">
-          <DataTablePagination
-            page={pagination.page}
-            total={pagination.total}
-            limit={pagination.limit}
-            onPageChange={onPageChange}
-            itemName={itemName}
-          />
-        </FrameFooter>
-      ) : null}
+      {footer}
     </Frame>
   );
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function isInteractiveEventTarget(target: EventTarget | null) {

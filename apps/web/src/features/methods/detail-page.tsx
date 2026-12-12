@@ -1,37 +1,46 @@
-import { Link } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
+import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  METHOD_MACHINE,
-  METHOD_STATUS,
-  type MethodStatus,
-} from '@calibra-facil/schemas/machines'
-import { useRef, useState, type ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  AlertCircleIcon,
-  CheckmarkCircle02Icon,
-  Edit02Icon,
-  RefreshIcon,
-  Tick02Icon,
-} from '@hugeicons/core-free-icons'
-import {
-  AccreditationSealIcon,
-  CalibrationMethodIcon,
-} from '@calibra-facil/ui/metrology-icons'
+  ArchiveIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  PencilIcon,
+  PlusIcon,
+  RefreshCwIcon,
+} from 'lucide-react'
+import type { OperationAvailability } from '@calibra-facil/client-runtime'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { calibraApi } from '@/utils/api'
 import {
+  methodsListQueryOptions,
   useMethodAuditLogData,
   useMethodDetailData,
 } from '@/features/methods/queries'
 import type { MethodDetail } from '@/features/methods/types'
 import { MethodStatusBadge } from '@/features/methods/components/method-status-badge'
+import {
+  MethodProperties,
+  MethodRecordHeader,
+} from '@/features/methods/components/method-record-header'
+import { NextActionCard } from '@/components/record/next-action-card'
+import { Property } from '@/components/record/properties-list'
+import { RecordLayout } from '@/components/record/record-layout'
+import {
+  RecordActivity,
+  RecordItem,
+  RecordItemList,
+  RecordSection,
+} from '@/components/record/record-section'
 import { MethodSpecPreview } from '@/features/methods/components/method-spec-preview'
 import {
-  AuditTimeline,
-  buildAuditTimelineEvents,
-} from '@/components/audit-timeline'
+  buildMethodTimelineEvents,
+  methodPrimaryCommand,
+  methodStageSentence,
+} from '@/features/methods/record-model'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import {
   AlertDialog,
@@ -43,184 +52,93 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from '@calibra-facil/ui/alert-dialog'
-import { useIsLabManager } from '@/hooks/use-current-role'
+import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { Button } from '@calibra-facil/ui/button'
 import {
-  DetailsItem,
-  DetailsList,
-  DetailsSection,
-} from '@calibra-facil/ui/details-list'
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@calibra-facil/ui/collapsible'
 import { Field } from '@calibra-facil/ui/field'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Textarea } from '@calibra-facil/ui/textarea'
-import { RoleGate } from '@/components/permission-gate'
-import { ActionAvailabilityGate } from '@/components/availability/action-availability-gate'
+import { usePeekCan } from '@/components/list/peek-access'
+import { PrimaryCommandButton } from '@/components/record/primary-command-button'
+import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
+import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
+import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { useOperationAvailability } from '@/runtime/use-operation-availability'
-import { cn } from '@calibra-facil/ui/utils'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { methodKeys } from '@/features/methods/keys'
+import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 
-type VoidMethodMutation = { mutate: () => void; isPending: boolean }
 type ReturnToDraftMutation = {
   mutate: (reason: string, options?: { onSuccess?: () => void }) => void
   isPending: boolean
 }
 
-const LIFECYCLE = [
-  'DRAFT',
-  'PENDING_APPROVAL',
-  'TECHNICAL_REVIEWED',
-  'PUBLISHED',
-] as const satisfies readonly MethodStatus[]
-
-type FlowStep = {
-  stage: (typeof LIFECYCLE)[number]
-  /** Who did it and when, when the record says. */
-  detail: ReactNode
+/** Why the cloud-only command cannot run right now (nothing when it can). */
+function offline(availability: OperationAvailability): string | undefined {
+  return availability.available ? undefined : availability.message
 }
 
-function approvalFlowSteps(method: MethodDetail): FlowStep[] {
-  const created = [
-    method.createdByName,
-    method.createdAt ? formatInstant(method.createdAt, 'date-time') : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const published = [
-    method.approvedByName,
-    method.publishedAt ? formatInstant(method.publishedAt, 'date-time') : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  return [
-    { stage: 'DRAFT', detail: created },
-    { stage: 'PENDING_APPROVAL', detail: null },
-    { stage: 'TECHNICAL_REVIEWED', detail: method.technicalReviewedByName },
-    { stage: 'PUBLISHED', detail: published },
-  ]
-}
-
-/**
- * The approval lifecycle as a vertical list: who signed each step and when.
- * Done steps get a check, the current one a ring, the rest stay quiet. An
- * archived method keeps every step done and closes with its archive date.
- */
-function ApprovalFlow({ method }: { method: MethodDetail }) {
-  const archived = method.status === 'ARCHIVED'
-  const currentIndex = archived
-    ? LIFECYCLE.length - 1
-    : LIFECYCLE.findIndex((stage) => stage === method.status)
-  const steps = approvalFlowSteps(method)
-
-  return (
-    <ol className="rounded-xl border bg-card px-3.5 py-3 shadow-xs/5">
-      {steps.map((step, index) => {
-        const complete = archived || method.status === 'PUBLISHED'
-        const done =
-          index < currentIndex || (complete && index === currentIndex)
-        const active = index === currentIndex && !complete
-        const isLast = index === steps.length - 1 && !archived
-        return (
-          <li
-            key={step.stage}
-            aria-current={active ? 'step' : undefined}
-            className="relative flex gap-3 pb-4 last:pb-0"
-          >
-            {!isLast || archived ? (
-              <span
-                aria-hidden
-                className={cn(
-                  'absolute start-2.5 top-6 bottom-0 w-px -translate-x-1/2',
-                  index < currentIndex ? 'bg-primary/48' : 'bg-border',
-                )}
-              />
-            ) : null}
-            <span
-              className={cn(
-                'relative flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold tabular-nums',
-                done
-                  ? 'bg-primary text-primary-foreground'
-                  : active
-                    ? 'bg-background text-primary ring-2 ring-primary'
-                    : 'bg-muted text-muted-foreground',
-              )}
-            >
-              {done ? (
-                <>
-                  <HugeiconsIcon
-                    icon={Tick02Icon}
-                    className="size-3"
-                    strokeWidth={2.5}
-                    aria-hidden
-                  />
-                  <span className="sr-only">concluída</span>
-                </>
-              ) : (
-                index + 1
-              )}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p
-                className={cn(
-                  'text-sm',
-                  active ? 'font-medium' : done ? '' : 'text-muted-foreground',
-                )}
-              >
-                {METHOD_STATUS.label(step.stage)}
-                {active ? (
-                  <span className="ms-2 font-normal text-muted-foreground text-xs">
-                    etapa atual
-                  </span>
-                ) : null}
-              </p>
-              {step.detail ? (
-                <p className="text-muted-foreground text-xs tabular-nums">
-                  {step.detail}
-                </p>
-              ) : null}
-            </div>
-          </li>
-        )
-      })}
-      {archived ? (
-        <li className="relative flex gap-3">
-          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-muted-foreground" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm">Arquivado</p>
-            {method.archivedAt ? (
-              <p className="text-muted-foreground text-xs tabular-nums">
-                {formatInstant(method.archivedAt, 'date-time')}
-              </p>
-            ) : null}
-          </div>
-        </li>
-      ) : null}
-    </ol>
-  )
-}
+/** The signed step that is pending, confirmed before it runs. */
+type PendingSign = 'technical-review' | 'quality-approve' | 'archive'
 
 export function MethodDetailPage({ id }: { id: string }) {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const { data: method, isLoading, error } = useMethodDetailData(id)
   const { data: auditLogData } = useMethodAuditLogData(id)
   const isManager = useIsLabManager()
+  const role = useCurrentRole()
+  const can = usePeekCan()
+  const { activeOrganizationId } = useDashboardContextState()
+  const [pendingSign, setPendingSign] = useState<{
+    step: PendingSign
+    open: boolean
+  } | null>(null)
+  const closePendingSign = () =>
+    setPendingSign((current) => (current ? { ...current, open: false } : null))
   // Return-to-draft confirmation: the page owns it so the header action and
   // the dialog share one state, and the typed reason survives a failed request.
   const [returnOpen, setReturnOpen] = useState(false)
   const [returnReason, setReturnReason] = useState('')
-  // The method name (the h1) is where focus lands once the method is a draft:
-  // the "Retornar para rascunho" button that opened the dialog is gone by then.
-  const titleRef = useRef<HTMLSpanElement | null>(null)
+  // Once the method is a draft the command that opened the dialog is gone:
+  // focus lands on the page header (the way back).
   const focusTitleOnClose = useRef(false)
   const returnToDraftAvailability = useOperationAvailability(
     'methods',
     'returnToDraft',
   )
+  const technicalReviewAvailability = useOperationAvailability(
+    'methods',
+    'technicalReview',
+  )
+  const qualityApproveAvailability = useOperationAvailability(
+    'methods',
+    'qualityApprove',
+  )
+  const newVersionAvailability = useOperationAvailability(
+    'methods',
+    'createNewVersion',
+  )
+  const archiveAvailability = useOperationAvailability('methods', 'archive')
+
+  // The other revisions of this method: same name, any status. Found through
+  // the list's search (there is no revisions endpoint).
+  const revisionsQuery = useQuery({
+    ...methodsListQueryOptions({
+      organizationId: activeOrganizationId ?? 'no-org',
+      page: 1,
+      limit: 25,
+      search: method?.name ?? '',
+      statusFilter: '',
+    }),
+    enabled: Boolean(activeOrganizationId) && Boolean(method?.name),
+  })
 
   const technicalReviewMutation = useMutation({
     mutationFn: async () =>
@@ -229,8 +147,9 @@ export function MethodDetailPage({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
       toast.success('Revisão técnica registrada')
+      closePendingSign()
     },
-    onError: (error) => toast.error(error.message),
+    onError: (mutationError) => toast.error(mutationError.message),
   })
 
   const qualityApproveMutation = useMutation({
@@ -245,8 +164,9 @@ export function MethodDetailPage({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
       toast.success('Método aprovado e publicado')
+      closePendingSign()
     },
-    onError: (error) => toast.error(error.message),
+    onError: (mutationError) => toast.error(mutationError.message),
   })
 
   const returnToDraftMutation = useMutation({
@@ -260,7 +180,38 @@ export function MethodDetailPage({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
       toast.success('Método retornou para rascunho')
     },
-    onError: (error) => toast.error(error.message),
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+
+  const archiveMutation = useMutation({
+    mutationFn: async () => {
+      if (!method?.id) throw new Error('Método não carregado')
+      return calibraApi.methods.archive({ params: { id: method.id } })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: methodKeys.all })
+      toast.success('Método arquivado')
+      closePendingSign()
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+
+  // A new revision is a new draft: it opens in the editor once the API made it.
+  const newVersionMutation = useMutation({
+    mutationFn: async () => {
+      if (!method?.id) throw new Error('Método não carregado')
+      return calibraApi.methods.createNewVersion({ params: { id: method.id } })
+    },
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: methodKeys.all })
+      toast.success('Nova revisão criada')
+      void navigate({
+        to: '/dashboard/methods/$id/edit',
+        params: { id: methodRouteId(created) },
+      })
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
   })
 
   if (isLoading) {
@@ -271,7 +222,7 @@ export function MethodDetailPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
+          <CircleAlertIcon />
           <AlertTitle>
             {error
               ? 'Não foi possível carregar o método'
@@ -298,62 +249,253 @@ export function MethodDetailPage({ id }: { id: string }) {
     )
   }
 
-  const auditEvents = auditLogData?.data?.length
-    ? buildAuditTimelineEvents(auditLogData.data)
-    : []
+  const timelineEvents = buildMethodTimelineEvents(auditLogData?.data ?? [])
   const hasEvidence = Boolean(
     method.methodFingerprint || method.publicationEvidence,
   )
+  const command = methodPrimaryCommand(method.status, role, can)
+  const revisions = (revisionsQuery.data?.data ?? [])
+    .filter((row) => row.name === method.name)
+    .sort((a, b) => b.version - a.version)
+
+  const editLink = <Link to="/dashboard/methods/$id/edit" params={{ id }} />
+  const primary = (() => {
+    if (!command) return null
+    // A command held back for the role keeps its reason; otherwise the cloud
+    // being unreachable explains the disabled button.
+    switch (command.kind) {
+      case 'edit':
+        return (
+          <PrimaryCommandButton
+            disabledReason={command.disabledReason}
+            render={editLink}
+          >
+            <PencilIcon />
+            {command.label}
+          </PrimaryCommandButton>
+        )
+      case 'technical-review':
+        return (
+          <PrimaryCommandButton
+            disabledReason={
+              command.disabledReason ?? offline(technicalReviewAvailability)
+            }
+            pending={technicalReviewMutation.isPending}
+            onClick={() =>
+              setPendingSign({ step: 'technical-review', open: true })
+            }
+          >
+            <CircleCheckIcon />
+            {technicalReviewMutation.isPending ? 'Revisando…' : command.label}
+          </PrimaryCommandButton>
+        )
+      case 'quality-approve':
+        return (
+          <PrimaryCommandButton
+            disabledReason={
+              command.disabledReason ?? offline(qualityApproveAvailability)
+            }
+            pending={qualityApproveMutation.isPending}
+            onClick={() =>
+              setPendingSign({ step: 'quality-approve', open: true })
+            }
+          >
+            <CircleCheckIcon />
+            {qualityApproveMutation.isPending ? 'Aprovando…' : command.label}
+          </PrimaryCommandButton>
+        )
+      case 'new-version':
+        return (
+          <PrimaryCommandButton
+            disabledReason={
+              command.disabledReason ?? offline(newVersionAvailability)
+            }
+            pending={newVersionMutation.isPending}
+            onClick={() => newVersionMutation.mutate()}
+          >
+            <PlusIcon />
+            {command.label}
+          </PrimaryCommandButton>
+        )
+    }
+  })()
+
+  const actions: ActionPanelAction[] = []
+  if (command) {
+    const reason =
+      command.disabledReason ??
+      (command.kind === 'technical-review'
+        ? offline(technicalReviewAvailability)
+        : command.kind === 'quality-approve'
+          ? offline(qualityApproveAvailability)
+          : command.kind === 'new-version'
+            ? offline(newVersionAvailability)
+            : undefined)
+    actions.push({
+      id: command.kind,
+      label: command.label,
+      icon:
+        command.kind === 'edit' ? (
+          <PencilIcon />
+        ) : command.kind === 'new-version' ? (
+          <PlusIcon />
+        ) : (
+          <CircleCheckIcon />
+        ),
+      onSelect: () => {
+        if (command.kind === 'edit') {
+          void navigate({ to: '/dashboard/methods/$id/edit', params: { id } })
+        } else if (command.kind === 'new-version') {
+          newVersionMutation.mutate()
+        } else {
+          setPendingSign({ step: command.kind, open: true })
+        }
+      },
+      ...(reason ? { disabledReason: reason } : {}),
+    })
+  }
+  if (
+    isManager &&
+    METHOD_MACHINE.canTransition(method.status, 'return_to_draft')
+  ) {
+    actions.push({
+      id: 'return-to-draft',
+      label: 'Retornar para rascunho',
+      icon: <RefreshCwIcon />,
+      onSelect: () => setReturnOpen(true),
+      ...(returnToDraftAvailability.available
+        ? {}
+        : { disabledReason: returnToDraftAvailability.message }),
+    })
+  }
+  if (METHOD_MACHINE.canTransition(method.status, 'archive')) {
+    actions.push({
+      id: 'archive',
+      label: 'Arquivar método',
+      icon: <ArchiveIcon />,
+      destructive: true,
+      onSelect: () => setPendingSign({ step: 'archive', open: true }),
+      ...(!can({ template: ['update'] })
+        ? { disabledReason: 'Seu papel não permite arquivar métodos.' }
+        : archiveAvailability.available
+          ? {}
+          : { disabledReason: archiveAvailability.message }),
+    })
+  }
+
+  const card = (() => {
+    switch (method.status) {
+      case 'PUBLISHED':
+        return (
+          <NextActionCard
+            title="Método vigente"
+            description="Oferecido em novas calibrações. Mudanças só por uma nova revisão, que passa de novo pela aprovação."
+            primary={primary}
+          />
+        )
+      case 'ARCHIVED':
+        return (
+          <NextActionCard
+            title="Método arquivado"
+            description="Não é mais oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam."
+            primary={primary}
+          />
+        )
+      case 'PENDING_APPROVAL':
+      case 'TECHNICAL_REVIEWED':
+        return (
+          <NextActionCard
+            title={
+              method.status === 'PENDING_APPROVAL'
+                ? 'Revisão técnica'
+                : 'Aprovação da qualidade'
+            }
+            description={methodStageSentence(method)}
+            primary={primary}
+            note="A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
+          />
+        )
+      default:
+        return (
+          <NextActionCard
+            title="Próximo passo"
+            description={methodStageSentence(method)}
+            primary={primary}
+          />
+        )
+    }
+  })()
 
   return (
-    <PageContainer>
-      <PageHeader
-        back={{
-          label: 'Métodos de calibração',
-          render: <Link to="/dashboard/methods" />,
-        }}
-        title={
-          <span ref={titleRef} tabIndex={-1} className="outline-none">
-            {method.name}
-          </span>
-        }
-        titleAdornment={<MethodStatusBadge status={method.status} />}
-        meta={[
-          {
-            icon: CalibrationMethodIcon,
-            label: <span className="font-mono">v{method.version}</span>,
-          },
-          ...(method.assetTypeName ? [{ label: method.assetTypeName }] : []),
-          ...(method.accreditedScope
-            ? [{ icon: AccreditationSealIcon, label: 'Escopo acreditado' }]
-            : []),
-        ]}
-        actions={
-          isManager &&
-          METHOD_MACHINE.canTransition(method.status, 'return_to_draft')
-            ? [
-                {
-                  label: returnToDraftMutation.isPending
-                    ? 'Retornando…'
-                    : 'Retornar para rascunho',
-                  icon: RefreshIcon,
-                  onClick: () => setReturnOpen(true),
-                  disabled:
-                    !returnToDraftAvailability.available ||
-                    returnToDraftMutation.isPending,
-                },
-              ]
-            : undefined
-        }
-        primaryAction={
-          <MethodPrimaryAction
+    <>
+      <RecordLayout
+        header={
+          <MethodRecordHeader
             method={method}
-            id={id}
-            technicalReviewMutation={technicalReviewMutation}
-            qualityApproveMutation={qualityApproveMutation}
+            primaryId={command?.kind}
+            actions={actions}
           />
         }
-      />
+        rail={
+          <>
+            {card}
+            <MethodProperties method={method} />
+          </>
+        }
+        phoneBar
+      >
+        {method.description ? (
+          <RecordSection title="Escopo">
+            <p className="max-w-3xl text-pretty text-sm leading-6">
+              {method.description}
+            </p>
+          </RecordSection>
+        ) : null}
+
+        <RecordSection title="Especificação">
+          <div className="@container min-w-0">
+            <MethodSpecPreview method={method} />
+          </div>
+        </RecordSection>
+
+        {revisions.length > 1 ? (
+          <RecordSection title="Revisões">
+            <RecordItemList label="Revisões do método">
+              {revisions.map((revision) => {
+                const current = revision.version === method.version
+                return (
+                  <RecordItem
+                    key={revision.id}
+                    title={
+                      current ? (
+                        <span className="font-mono tabular-nums">
+                          rev. {revision.version}{' '}
+                          <span className="font-normal font-sans text-muted-foreground">
+                            (esta)
+                          </span>
+                        </span>
+                      ) : (
+                        <Link
+                          to="/dashboard/methods/$id"
+                          params={{ id: methodRouteId(revision) }}
+                          className="font-mono text-link tabular-nums hover:underline"
+                        >
+                          rev. {revision.version}
+                        </Link>
+                      )
+                    }
+                    trailing={<MethodStatusBadge status={revision.status} />}
+                  />
+                )
+              })}
+            </RecordItemList>
+          </RecordSection>
+        ) : null}
+
+        {hasEvidence ? <PublicationEvidence method={method} /> : null}
+
+        <RecordActivity label="Atividade do método" events={timelineEvents} />
+      </RecordLayout>
 
       <ReturnToDraftDialog
         method={method}
@@ -370,238 +512,50 @@ export function MethodDetailPage({ id }: { id: string }) {
         finalFocus={() => {
           if (!focusTitleOnClose.current) return true
           focusTitleOnClose.current = false
-          return titleRef.current
+          return pageHeaderFocusTarget()
         }}
       />
 
-      <PendingStepNotice method={method} />
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {method.description ? (
-            <section aria-labelledby="method-scope" className="space-y-1.5">
-              <h2
-                id="method-scope"
-                className="font-medium text-muted-foreground text-sm"
-              >
-                Escopo
-              </h2>
-              <p className="max-w-3xl text-pretty text-sm leading-6">
-                {method.description}
-              </p>
-            </section>
-          ) : null}
-          <MethodSpecPreview method={method} />
-        </div>
-
-        <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
-            <DetailsList>
-              <DetailsItem label="Versão" mono>
-                v{method.version}
-              </DetailsItem>
-              <DetailsItem label="Status">
-                <MethodStatusBadge status={method.status} />
-              </DetailsItem>
-              <DetailsItem label="Tipo de instrumento">
-                {method.assetTypeName}
-              </DetailsItem>
-              <DetailsItem label="Escopo acreditado">
-                {method.accreditedScope ? 'Sim (RBC)' : 'Não'}
-              </DetailsItem>
-              <DetailsItem label="Criado por">
-                {method.createdByName}
-              </DetailsItem>
-              <DetailsItem label="Criado em" mono>
-                {formatInstant(method.createdAt, 'date-time')}
-              </DetailsItem>
-            </DetailsList>
-          </DetailsSection>
-
-          <DetailsSection title="Aprovação">
-            <ApprovalFlow method={method} />
-          </DetailsSection>
-
-          {hasEvidence ? (
-            <DetailsSection title="Evidência de publicação">
-              <DetailsList>
-                <DetailsItem label="Fingerprint do método" mono>
-                  <span className="break-all">{method.methodFingerprint}</span>
-                </DetailsItem>
-                <DetailsItem label="Fingerprint da publicação" mono>
-                  <span className="break-all">
-                    {method.publicationEvidence?.publicationFingerprint}
-                  </span>
-                </DetailsItem>
-                <DetailsItem label="Motor de cálculo" mono>
-                  {method.methodEngine?.version ||
-                    method.publicationEvidence?.engineVersion}
-                </DetailsItem>
-                <DetailsItem label="Compilado em" mono>
-                  {method.methodCompiledAt ||
-                  method.publicationEvidence?.compiledAt
-                    ? formatInstant(
-                        method.methodCompiledAt ||
-                          method.publicationEvidence?.compiledAt,
-                        'date-time',
-                      )
-                    : null}
-                </DetailsItem>
-                <DetailsItem label="Previews / diagnósticos" mono>
-                  {method.publicationEvidence?.previewResults?.length ?? 0}
-                  {' / '}
-                  {method.publicationEvidence?.diagnostics?.length ?? 0}
-                </DetailsItem>
-              </DetailsList>
-            </DetailsSection>
-          ) : null}
-
-          {auditEvents.length > 0 ? (
-            <DetailsSection title="Histórico">
-              <div className="rounded-xl border bg-card p-3.5 shadow-xs/5">
-                <AuditTimeline events={auditEvents} showCard={false} />
-              </div>
-            </DetailsSection>
-          ) : null}
-        </aside>
-      </div>
-    </PageContainer>
-  )
-}
-
-/**
- * Why the pending lifecycle step shows no button for this user.
- *
- * The two-person rule of the method lifecycle is enforced by the API:
- * `technical-review` accepts only `admin` and `quality-approve` only `owner`,
- * and it rejects an approval signed by the same user who reviewed. Gating the
- * buttons alone left an owner staring at a method "Em aprovação" with nothing
- * to click and no explanation — and the row menu in the list was empty too.
- */
-function PendingStepHint({ children }: { children: ReactNode }) {
-  return (
-    <Alert variant="info">
-      <HugeiconsIcon icon={AlertCircleIcon} />
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
-  )
-}
-
-function PendingStepNotice({ method }: { method: MethodDetail }) {
-  if (METHOD_MACHINE.canTransition(method.status, 'technical_review')) {
-    return (
-      <RoleGate
-        roles={['admin']}
-        fallback={
-          <PendingStepHint>
-            A revisão técnica precisa ser registrada por um usuário com perfil
-            Administrador. Quem revisa tecnicamente não pode ser quem aprova a
-            qualidade, por isso o proprietário da conta não executa esta etapa.
-          </PendingStepHint>
+      <ConfirmActionDialog
+        open={
+          pendingSign?.open === true && pendingSign.step === 'technical-review'
         }
-      >
-        {null}
-      </RoleGate>
-    )
-  }
-  if (METHOD_MACHINE.canTransition(method.status, 'publish')) {
-    return (
-      <RoleGate
-        roles={['owner']}
-        fallback={
-          <PendingStepHint>
-            A aprovação da qualidade é feita pelo proprietário da conta, em
-            usuário diferente de quem registrou a revisão técnica.
-          </PendingStepHint>
+        onOpenChange={(open) => {
+          if (!open) closePendingSign()
+        }}
+        title={`Registrar a revisão técnica de ${method.name}?`}
+        description="A revisão fica registrada com o seu nome e a data. Depois dela, só o proprietário da conta, em outro usuário, pode aprovar a qualidade e publicar a revisão."
+        confirmLabel="Registrar revisão técnica"
+        pending={technicalReviewMutation.isPending}
+        onConfirm={() => technicalReviewMutation.mutate()}
+      />
+      <ConfirmActionDialog
+        open={
+          pendingSign?.open === true && pendingSign.step === 'quality-approve'
         }
-      >
-        {null}
-      </RoleGate>
-    )
-  }
-  return null
-}
-
-/**
- * The ONE primary action of the header for the method's current step: edit a
- * draft, sign the technical review, or sign the quality approval. Who may press
- * each is decided by the role gates and by the API.
- */
-function MethodPrimaryAction({
-  method,
-  id,
-  technicalReviewMutation,
-  qualityApproveMutation,
-}: {
-  method: MethodDetail
-  id: string
-  technicalReviewMutation: VoidMethodMutation
-  qualityApproveMutation: VoidMethodMutation
-}) {
-  // The review workflow is online-only. This only disables the buttons
-  // while the cloud is unreachable; who may press them is still decided by the
-  // role gates below and by the API.
-  const technicalReviewAvailability = useOperationAvailability(
-    'methods',
-    'technicalReview',
+        onOpenChange={(open) => {
+          if (!open) closePendingSign()
+        }}
+        title={`Aprovar a qualidade e publicar ${method.name}?`}
+        description={`A revisão v${method.version} é publicada e passa a ser oferecida em novas calibrações. Ela deixa de poder ser editada: mudanças exigem uma nova revisão. A aprovação fica registrada com o seu nome e a data.`}
+        confirmLabel="Aprovar e publicar"
+        pending={qualityApproveMutation.isPending}
+        onConfirm={() => qualityApproveMutation.mutate()}
+      />
+      <ConfirmActionDialog
+        open={pendingSign?.open === true && pendingSign.step === 'archive'}
+        onOpenChange={(open) => {
+          if (!open) closePendingSign()
+        }}
+        title={`Arquivar ${method.name}?`}
+        description="O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois."
+        confirmLabel="Arquivar método"
+        destructive
+        pending={archiveMutation.isPending}
+        onConfirm={() => archiveMutation.mutate()}
+      />
+    </>
   )
-  const qualityApproveAvailability = useOperationAvailability(
-    'methods',
-    'qualityApprove',
-  )
-
-  if (METHOD_MACHINE.canTransition(method.status, 'request_approval')) {
-    return (
-      <Button
-        render={<Link to="/dashboard/methods/$id/edit" params={{ id }} />}
-      >
-        <HugeiconsIcon icon={Edit02Icon} />
-        Editar
-      </Button>
-    )
-  }
-
-  if (METHOD_MACHINE.canTransition(method.status, 'technical_review')) {
-    return (
-      <RoleGate roles={['admin']}>
-        <ActionAvailabilityGate availability={technicalReviewAvailability}>
-          {({ disabled }) => (
-            <Button
-              onClick={() => technicalReviewMutation.mutate()}
-              disabled={disabled || technicalReviewMutation.isPending}
-            >
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} />
-              {technicalReviewMutation.isPending
-                ? 'Revisando…'
-                : 'Revisar tecnicamente'}
-            </Button>
-          )}
-        </ActionAvailabilityGate>
-      </RoleGate>
-    )
-  }
-
-  if (METHOD_MACHINE.canTransition(method.status, 'publish')) {
-    return (
-      <RoleGate roles={['owner']}>
-        <ActionAvailabilityGate availability={qualityApproveAvailability}>
-          {({ disabled }) => (
-            <Button
-              onClick={() => qualityApproveMutation.mutate()}
-              disabled={disabled || qualityApproveMutation.isPending}
-            >
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} />
-              {qualityApproveMutation.isPending
-                ? 'Aprovando…'
-                : 'Aprovar qualidade'}
-            </Button>
-          )}
-        </ActionAvailabilityGate>
-      </RoleGate>
-    )
-  }
-
-  return null
 }
 
 /**
@@ -672,15 +626,83 @@ function ReturnToDraftDialog({
   )
 }
 
+function countOf(count: number, singular: string, plural: string) {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
+/** When the revision was compiled and what its publication checked. */
+function publicationSummary(method: MethodDetail): string {
+  const compiledAt =
+    method.methodCompiledAt || method.publicationEvidence?.compiledAt
+  const previews = method.publicationEvidence?.previewResults?.length ?? 0
+  const diagnostics = method.publicationEvidence?.diagnostics?.length ?? 0
+  return [
+    compiledAt
+      ? `Compilado em ${formatInstant(compiledAt, 'date-time')}`
+      : null,
+    countOf(previews, 'prévia', 'prévias'),
+    countOf(diagnostics, 'diagnóstico', 'diagnósticos'),
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' · ')
+}
+
+/**
+ * The publication evidence as ONE quiet line, no section of its own: when the
+ * revision was compiled and what its publication checked, then the two
+ * fingerprints that fix it behind a disclosure (an auditor opens them;
+ * nobody reads 64 hex characters on the way past).
+ */
+function PublicationEvidence({ method }: { method: MethodDetail }) {
+  const [open, setOpen] = useState(false)
+  const publication = method.publicationEvidence?.publicationFingerprint
+  const hasFingerprints = Boolean(method.methodFingerprint || publication)
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      data-slot="publication-evidence"
+    >
+      <p className="flex flex-wrap items-baseline gap-x-2 text-muted-foreground text-sm">
+        <span>Publicação: {publicationSummary(method)}</span>
+        {hasFingerprints ? (
+          <CollapsibleTrigger className="rounded-sm text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+            {open ? 'Ocultar impressões digitais' : 'Ver impressões digitais'}
+          </CollapsibleTrigger>
+        ) : null}
+      </p>
+      {hasFingerprints ? (
+        <CollapsiblePanel hiddenUntilFound>
+          <dl className="grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 pt-2 text-sm">
+            <Property label="Método">
+              {method.methodFingerprint ? (
+                <span className="break-all font-mono text-[0.8125rem]">
+                  {method.methodFingerprint}
+                </span>
+              ) : null}
+            </Property>
+            <Property label="Publicação">
+              {publication ? (
+                <span className="break-all font-mono text-[0.8125rem]">
+                  {publication}
+                </span>
+              ) : null}
+            </Property>
+          </dl>
+        </CollapsiblePanel>
+      ) : null}
+    </Collapsible>
+  )
+}
+
 function MethodDetailSkeleton() {
   return (
-    <PageContainer aria-busy="true">
-      <div className="flex flex-col gap-3">
+    <PageContainer width="wide" aria-busy="true">
+      <div className="flex flex-col gap-4">
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-8 w-96 max-w-full" />
-        <Skeleton className="h-4 w-56 max-w-full" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Skeleton className="h-[32rem] rounded-2xl" />
         <Skeleton className="h-96 rounded-2xl" />
       </div>

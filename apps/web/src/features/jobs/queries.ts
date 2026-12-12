@@ -8,6 +8,7 @@ import {
 } from '@/lib/route-data'
 import { keepPreviousDataInScope } from '@calibra-facil/shared/query-scope'
 import { optionFromUrl, pageFromUrl } from '@/lib/url-search'
+import { technicianScopeFromUrl } from '@/lib/technician-scope'
 import {
   JOBS_LIST_DUE_FILTERS,
   JOBS_LIST_STATUSES,
@@ -25,7 +26,7 @@ import { assetKeys } from '@/features/assets/keys'
 import { serviceKeys } from '@/features/services/keys'
 import { standardKeys } from '@/features/standards/keys'
 
-const JOBS_LIST_LIMIT = 20
+const JOBS_LIST_LIMIT = 25
 
 async function fetchJobsList(input: JobsListQueryInput): Promise<JobsListData> {
   return calibraApi.jobs.list({
@@ -36,6 +37,7 @@ async function fetchJobsList(input: JobsListQueryInput): Promise<JobsListData> {
       status: input.statusFilter || undefined,
       overdue: input.due === 'overdue' ? true : undefined,
       dueSoon: input.due === 'soon' ? true : undefined,
+      technicianId: input.technicianId || undefined,
     },
   })
 }
@@ -191,6 +193,9 @@ export function jobsListQueryInputFromUrl(
 async function getJobsIndexEssentialQueries(url?: URL) {
   const organizationId = await getStableDashboardOrganizationIdForRouteData()
   if (!organizationId) return []
+  // `?technician=me` needs the session user, which the page resolves: a
+  // prefetch here would warm the lab-wide list nobody asked for.
+  if (technicianScopeFromUrl(url)) return []
 
   return [jobsListQueryOptions(jobsListQueryInputFromUrl(organizationId, url))]
 }

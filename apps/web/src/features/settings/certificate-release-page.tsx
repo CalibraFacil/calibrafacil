@@ -10,8 +10,7 @@ import {
   MODE_HOLDS_FOR_PAYMENT,
   type CertificateReleasePolicyMode,
 } from '@calibra-facil/shared'
-import { Add01Icon, Archive02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, PlusIcon } from 'lucide-react'
 import { calibraApi } from '@/utils/api'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -299,7 +298,7 @@ export function CertificateReleasePolicyPage({
       primaryAction={
         embedded ? undefined : (
           <Button onClick={() => openCreate('exception')}>
-            <HugeiconsIcon icon={Add01Icon} />
+            <PlusIcon />
             Nova exceção
           </Button>
         )
@@ -307,6 +306,7 @@ export function CertificateReleasePolicyPage({
     >
       <div className="flex flex-col">
         <SettingsSection
+          id="politica-padrao"
           title="Política padrão"
           description="Aplica-se a todos os certificados sem exceção configurada."
         >
@@ -340,6 +340,7 @@ export function CertificateReleasePolicyPage({
         </SettingsSection>
 
         <SettingsSection
+          id="excecoes"
           title="Exceções"
           description={
             embedded
@@ -436,7 +437,7 @@ export function CertificateReleasePolicyPage({
                             setArchiveOpen(true)
                           }}
                         >
-                          <HugeiconsIcon icon={Archive02Icon} />
+                          <ArchiveIcon />
                           Arquivar
                         </Button>
                       )}
@@ -449,7 +450,7 @@ export function CertificateReleasePolicyPage({
           {embedded && overrides.length > 0 ? (
             <div>
               <Button variant="outline" onClick={() => openCreate('exception')}>
-                <HugeiconsIcon icon={Add01Icon} />
+                <PlusIcon />
                 Nova exceção
               </Button>
             </div>

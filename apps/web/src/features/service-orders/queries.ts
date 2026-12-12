@@ -12,6 +12,7 @@ import {
   routeData,
 } from '@/lib/route-data'
 import { optionFromUrl, pageFromUrl } from '@/lib/url-search'
+import { technicianScopeFromUrl } from '@/lib/technician-scope'
 import {
   type NewServiceOrderAssetsData,
   type NewServiceOrderCustomersData,
@@ -22,7 +23,7 @@ import { customerKeys } from '@/features/customers/keys'
 import { assetKeys } from '@/features/assets/keys'
 import { materialKeys } from '@/features/materials/keys'
 
-export const SERVICE_ORDERS_LIST_LIMIT = 20
+export const SERVICE_ORDERS_LIST_LIMIT = 25
 
 function statusFromUrl(url?: URL): ServiceOrderStatus | '' {
   return optionFromUrl(
@@ -56,6 +57,7 @@ export function serviceOrdersListQueryOptions(
           limit: input.limit,
           query: input.search || undefined,
           status: input.statusFilter || undefined,
+          technicianId: input.technicianId || undefined,
         },
       }),
     placeholderData: keepPreviousDataInScope(
@@ -69,9 +71,16 @@ export function serviceOrderCountQueryOptions(
   organizationId: string,
   search: string,
   statusFilter: ServiceOrderStatus | '',
+  /** Only the orders assigned to this user (`?technician=me`). */
+  technicianId?: string,
 ) {
   return queryOptions({
-    queryKey: serviceOrderKeys.count(organizationId, search, statusFilter),
+    queryKey: serviceOrderKeys.count(
+      organizationId,
+      search,
+      statusFilter,
+      technicianId,
+    ),
     queryFn: async () => {
       const result = await calibraApi.serviceOrders.list({
         query: {
@@ -79,6 +88,7 @@ export function serviceOrderCountQueryOptions(
           limit: 1,
           query: search || undefined,
           status: statusFilter || undefined,
+          technicianId: technicianId || undefined,
         },
       })
       return result.pagination.total
@@ -101,16 +111,23 @@ export function useServiceOrderStatusCounts({
   enabled,
   search,
   statuses,
+  technicianId,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
   search: string
   statuses: ReadonlyArray<ServiceOrderStatus | ''>
+  technicianId?: string
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'
   const results = useQueries({
     queries: statuses.map((status) => ({
-      ...serviceOrderCountQueryOptions(organizationId, search, status),
+      ...serviceOrderCountQueryOptions(
+        organizationId,
+        search,
+        status,
+        technicianId,
+      ),
       enabled: Boolean(activeOrganizationId) && enabled,
     })),
   })
@@ -258,6 +275,8 @@ export async function getServiceOrderDeliveryDocumentUrl(id: string) {
 async function getServiceOrdersIndexEssentialQueries(url?: URL) {
   const organizationId = await getStableDashboardOrganizationIdForRouteData()
   if (!organizationId) return []
+  // `?technician=me` needs the session user, which the page resolves.
+  if (technicianScopeFromUrl(url)) return []
 
   return [
     serviceOrdersListQueryOptions(
@@ -291,6 +310,7 @@ export function useServiceOrdersListData({
   limit,
   search,
   statusFilter,
+  technicianId,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
@@ -298,6 +318,7 @@ export function useServiceOrdersListData({
   limit: number
   search: string
   statusFilter: ServiceOrderStatus | ''
+  technicianId?: string
 }) {
   return useQuery({
     ...serviceOrdersListQueryOptions({
@@ -306,6 +327,7 @@ export function useServiceOrdersListData({
       limit,
       search,
       statusFilter,
+      ...(technicianId ? { technicianId } : {}),
     }),
     enabled: Boolean(activeOrganizationId) && enabled,
   })

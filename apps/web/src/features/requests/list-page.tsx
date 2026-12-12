@@ -1,4 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   parseAsInteger,
   parseAsString,
@@ -6,17 +7,13 @@ import {
   useQueryState,
 } from 'nuqs'
 import type { ColumnDef } from '@tanstack/react-table'
-import { PlusSignIcon } from '@hugeicons/core-free-icons'
+import { PlusIcon } from 'lucide-react'
 
-import {
-  CALIBRATION_REQUEST_STATUS,
-  OPEN_CALIBRATION_REQUEST_STATUSES,
-} from '@calibra-facil/schemas/machines'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
+import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
 import { Button } from '@calibra-facil/ui/button'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
-  ListFilterTabs,
   ListFooter,
   ListFrame,
   ListPagination,
@@ -26,8 +23,22 @@ import {
 import { CalibrationRequestIcon } from '@calibra-facil/ui/metrology-icons'
 import { RecordIconTile } from '@/shared/related-records'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
+import { ListErrorState } from '@/components/list/list-states'
+import { ListHeader, type ListFact } from '@/components/list/list-header'
+import {
+  SavedViewTabs,
+  type SavedView,
+} from '@/components/list/saved-view-tabs'
+import { useListPeek } from '@/components/list/use-list-peek'
+import { RequestPeek } from '@/features/requests/components/request-peek'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
+import { cn } from '@calibra-facil/ui/utils'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -37,10 +48,14 @@ import {
 } from '@/runtime/sync-status'
 import {
   CALIBRATION_REQUESTS_LIST_LIMIT,
+  calibrationRequestDetailQueryOptions,
   useCalibrationRequestStatusCounts,
   useCalibrationRequestsListData,
 } from '@/features/requests/queries'
-import type { CalibrationRequestListItem } from '@/features/requests/types'
+import type {
+  CalibrationRequestListItem,
+  CalibrationRequestStatus,
+} from '@/features/requests/types'
 import {
   StackedRow,
   StackedRows,
@@ -48,8 +63,16 @@ import {
 } from '@/shared/stacked-rows'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
+import { STATUS_HELP } from '@/lib/status-help'
 
-const STATUS_FILTERS = ['', ...CALIBRATION_REQUEST_STATUS.states] as const
+/** View labels name the rows (plural), the badge one request's state. */
+const VIEW_LABEL: Record<CalibrationRequestStatus, string> = {
+  PENDING: 'Pendentes',
+  UNDER_REVIEW: 'Em análise',
+  APPROVED: 'Aprovadas',
+  REJECTED: 'Recusadas',
+  CONVERTED: 'Convertidas',
+}
 
 // Module-level so the header/cell renderers are stable component types
 // instead of being re-created on every render of the page.
@@ -61,7 +84,10 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
       <Link
         to="/dashboard/requests/$id"
         params={{ id: String(row.original.id) }}
-        className="font-medium font-mono whitespace-nowrap hover:underline"
+        // The row is the list's tab stop (peek); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
+        className="font-medium font-mono hover:underline"
       >
         #{row.original.id}
       </Link>
@@ -70,51 +96,53 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
   {
     accessorKey: 'customerName',
     header: 'Cliente',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate font-medium">
-          {row.original.customerName}
-        </span>
-        {row.original.submittedByName ? (
-          <span className="truncate text-muted-foreground text-xs">
-            {row.original.submittedByName}
-          </span>
-        ) : null}
-      </div>
+      <TwoLineCell
+        primary={
+          <TruncatedText className={cn(FLEX_FILL, 'font-medium')}>
+            {row.original.customerName}
+          </TruncatedText>
+        }
+        secondary={
+          row.original.submittedByName ? (
+            <TruncatedText className={FLEX_FILL}>
+              {row.original.submittedByName}
+            </TruncatedText>
+          ) : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'itemCount',
-    header: () => <span className="block text-end">Instrumentos</span>,
-    cell: ({ row }) => (
-      <span className="block text-end tabular-nums">
-        {row.original.itemCount}
-      </span>
-    ),
+    header: 'Instrumentos',
+    meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
   },
   {
     accessorKey: 'requestedDueDate',
     header: 'Prazo pedido',
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatCalendarDate(row.original.requestedDueDate, 'date')}
-      </span>
-    ),
+    cell: ({ row }) =>
+      row.original.requestedDueDate ? (
+        formatCalendarDate(row.original.requestedDueDate, 'date')
+      ) : (
+        <EmptyValue />
+      ),
   },
   {
     accessorKey: 'submittedAt',
     header: 'Enviada em',
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatInstant(row.original.submittedAt, 'date')}
-      </span>
-    ),
+    meta: columnFit({ showFrom: 'xl' }),
+    cell: ({ row }) => formatInstant(row.original.submittedAt, 'date'),
   },
   {
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => (
-      <StatusBadge tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}>
+      <StatusBadge
+        tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}
+        description={STATUS_HELP.calibrationRequest[row.original.status]}
+      >
         {CALIBRATION_REQUEST_STATUS.label(row.original.status)}
       </StatusBadge>
     ),
@@ -123,6 +151,7 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
 
 export function RequestsPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
@@ -156,7 +185,7 @@ export function RequestsPage() {
     !isContextSwitching &&
     !cloudOnlyUnavailable
 
-  const { data, isPlaceholderData, error, refetch } =
+  const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
     useCalibrationRequestsListData({
       activeOrganizationId,
       enabled,
@@ -189,15 +218,30 @@ export function RequestsPage() {
   })
   const { page, urlSync } = clamped
   const isLoading = !enabled || clamped.isLoading
+  const openRequest = (id: string) =>
+    navigate({ to: '/dashboard/requests/$id', params: { id } })
+  const { bindList, getRowProps, peekProps, shownId } = useListPeek({
+    rows,
+    getId: (request) => String(request.id),
+    label: 'Solicitações',
+    onOpenRecord: openRequest,
+    prefetch: (id) => {
+      if (activeOrganizationId)
+        void queryClient.prefetchQuery(
+          calibrationRequestDetailQueryOptions(activeOrganizationId, id),
+        )
+    },
+  })
 
   if (cloudOnlyUnavailable) {
     return <CloudOnlyOfflineState title="Solicitações indisponíveis offline" />
   }
 
-  const awaitingTriage = OPEN_CALIBRATION_REQUEST_STATUSES.reduce(
-    (sum, status) => sum + (headerCounts[status] ?? 0),
-    0,
-  )
+  // Triage is the PENDING requests (spec §2.3 `pendingCalibrationRequests`),
+  // the same rows as the views panel's "Entrada · triagem" and the home's
+  // "Solicitações para triar". One already in analysis is its own fact.
+  const awaitingTriage = headerCounts.PENDING ?? 0
+  const underReview = headerCounts.UNDER_REVIEW ?? 0
   const hasCounts = headerCounts.all !== undefined
   const filtered = Boolean(committedSearch || statusFilter)
   const clearFilters = () => {
@@ -206,90 +250,93 @@ export function RequestsPage() {
     void setStatusFilter('')
     void setPage(1)
   }
-  const openRequest = (request: CalibrationRequestListItem) =>
-    navigate({
-      to: '/dashboard/requests/$id',
-      params: { id: String(request.id) },
-    })
-
-  const header = (
-    <PageHeader
-      title="Solicitações"
-      media={<RecordIconTile kind="request" />}
-      meta={
-        hasCounts
+  const changeStatus = (value: CalibrationRequestStatus | '') => {
+    void setStatusFilter(value)
+    void setPage(1)
+  }
+  // A header fact narrows to exactly the rows it counts: no search, its status.
+  const showOnly = (status: CalibrationRequestStatus) => {
+    searchBox.reset()
+    void setSearch('')
+    changeStatus(status)
+  }
+  const views: SavedView<CalibrationRequestStatus | ''>[] = [
+    { value: '', label: 'Todas', count: counts.all },
+    ...CALIBRATION_REQUEST_STATUS.states.map((status) => ({
+      value: status,
+      label: VIEW_LABEL[status],
+      count: counts[status],
+    })),
+  ]
+  const facts: ListFact[] = hasCounts
+    ? [
+        {
+          id: 'triage',
+          label:
+            awaitingTriage > 0
+              ? `${awaitingTriage} ${awaitingTriage === 1 ? 'aguarda' : 'aguardam'} triagem`
+              : 'Nenhuma aguarda triagem',
+          tone: awaitingTriage > 0 ? 'warning' : undefined,
+          onSelect: awaitingTriage > 0 ? () => showOnly('PENDING') : undefined,
+        },
+        ...(underReview > 0
           ? [
               {
-                label:
-                  awaitingTriage > 0
-                    ? `${awaitingTriage} ${awaitingTriage === 1 ? 'aguarda' : 'aguardam'} triagem`
-                    : 'Nenhuma aguarda triagem',
-                tone: awaitingTriage > 0 ? 'warning' : undefined,
+                id: 'under-review',
+                label: `${underReview} em análise`,
+                onSelect: () => showOnly('UNDER_REVIEW'),
               },
-              { label: `${headerCounts.all} no total` },
             ]
-          : undefined
-      }
-      description={
-        hasCounts
-          ? undefined
-          : 'Pedidos de calibração enviados pelos clientes, para triar e converter em ordens de serviço.'
-      }
-      actions={[
+          : []),
+        { id: 'total', label: `${headerCounts.all} no total` },
+      ]
+    : []
+
+  const header = (
+    <ListHeader
+      title="Solicitações"
+      media={<RecordIconTile kind="request" />}
+      facts={facts}
+      updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
+      description="Pedidos de calibração enviados pelos clientes, para triar e converter em calibrações."
+      secondaryActions={[
         {
           label: 'Nova calibração',
-          icon: PlusSignIcon,
+          icon: PlusIcon,
           render: <Link to="/dashboard/jobs/new" />,
         },
       ]}
     />
   )
 
-  if (error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>Não foi possível carregar as solicitações</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
   const empty = !isLoading && rows.length === 0
 
   return (
     <PageContainer>
       {header}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
             placeholder="Buscar por cliente ou observação…"
           />
-          <ListFilterTabs
+          <SavedViewTabs
             value={statusFilter}
-            onValueChange={(value) => {
-              void setStatusFilter(value)
-              void setPage(1)
-            }}
-            items={STATUS_FILTERS.map((value) => ({
-              value,
-              label: value ? CALIBRATION_REQUEST_STATUS.label(value) : 'Todas',
-              count: counts[value || 'all'],
-            }))}
+            onValueChange={changeStatus}
+            views={views}
+            label="Filtrar por status"
           />
         </ListToolbar>
 
-        {empty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar as solicitações"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : empty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
@@ -311,24 +358,23 @@ export function RequestsPage() {
                 actions={
                   <Button
                     variant="outline"
-                    render={<Link to="/dashboard/jobs/new" />}
+                    render={<Link to="/dashboard/service-orders/new" />}
                   >
-                    Nova calibração
+                    Nova OS
                   </Button>
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
-            <div className="hidden md:block">
+            <div className="hidden md:block" ref={bindList}>
               <DataTable
                 columns={columns}
                 data={rows}
                 isLoading={isLoading}
-                pagination={data?.pagination}
-                onPageChange={setPage}
-                onRowClick={openRequest}
+                density="rich"
+                getRowProps={getRowProps}
                 itemName="solicitações"
               />
             </div>
@@ -353,6 +399,9 @@ export function RequestsPage() {
                       badge={
                         <StatusBadge
                           tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
+                          description={
+                            STATUS_HELP.calibrationRequest[request.status]
+                          }
                         >
                           {CALIBRATION_REQUEST_STATUS.label(request.status)}
                         </StatusBadge>
@@ -365,23 +414,30 @@ export function RequestsPage() {
                   ))}
                 </StackedRows>
               )}
-              {data ? (
-                <ListFooter>
-                  <ListPagination
-                    page={page}
-                    pageSize={CALIBRATION_REQUESTS_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={setPage}
-                    itemLabel="solicitações"
-                    label="Paginação de solicitações"
-                  />
-                </ListFooter>
-              ) : null}
             </div>
+            {data ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={CALIBRATION_REQUESTS_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={setPage}
+                  itemLabel="solicitações"
+                  order="enviadas mais recentemente primeiro"
+                  label="Paginação de solicitações"
+                />
+              </ListFooter>
+            ) : null}
           </>
         )}
       </ListFrame>
       {urlSync}
+      <RequestPeek
+        peek={peekProps}
+        organizationId={activeOrganizationId}
+        id={shownId}
+        row={rows.find((request) => String(request.id) === shownId)}
+      />
     </PageContainer>
   )
 }

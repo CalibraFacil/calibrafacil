@@ -3,8 +3,7 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
-import { FingerPrintIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { FingerprintPatternIcon, XIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 
@@ -41,13 +40,20 @@ function writeDismissed(userId: string): void {
 }
 
 /**
- * Discovery surface for passkeys: an inline, dismissible banner on the
- * dashboard home, shown ONLY when the signed-in user has no passkey yet and
- * the browser supports WebAuthn. Inline on purpose: a floating card covered
- * the KPI tiles. Creating a passkey here clears the list query and the banner
- * self-hides; "Agora não" snoozes it for 30 days.
+ * Discovery surface for passkeys: an inline, dismissible nudge, shown ONLY
+ * when the signed-in user has no passkey yet and the browser supports
+ * WebAuthn. Creating a passkey here clears the list query and the nudge
+ * self-hides; "Agora não" (×) snoozes it for 30 days.
+ *
+ * `variant="foot"` is the compact strip at the foot of the lab app's views
+ * panel (spec §2.4: out of the home's main column); `banner` is the full-width
+ * row.
  */
-export function PasskeyNudgeBanner() {
+export function PasskeyNudgeBanner({
+  variant = 'banner',
+}: {
+  variant?: 'banner' | 'foot'
+} = {}) {
   const { data: session } = useSession()
   const userId = session?.user?.id
   const webAuthnSupported = isWebAuthnSupported()
@@ -84,6 +90,46 @@ export function PasskeyNudgeBanner() {
     setLocallyDismissed(true)
   }
 
+  if (variant === 'foot') {
+    return (
+      <section
+        aria-label="Configurar passkey"
+        className="flex flex-col gap-2 rounded-lg bg-sidebar-accent p-2.5"
+      >
+        <div className="flex items-start gap-2">
+          <FingerprintPatternIcon
+            aria-hidden
+            className="mt-px size-4 shrink-0 text-muted-foreground"
+          />
+          <p className="min-w-0 flex-1 text-xs">
+            Entre mais rápido com uma passkey, sem código por e-mail.
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="-my-1 -me-1 text-muted-foreground"
+            aria-label="Agora não"
+            onClick={handleDismiss}
+            disabled={addPasskey.isPending}
+          >
+            <XIcon aria-hidden />
+          </Button>
+        </div>
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          className="self-start"
+          onClick={handleCreate}
+          loading={addPasskey.isPending}
+        >
+          Criar passkey
+        </Button>
+      </section>
+    )
+  }
+
   return (
     <section
       aria-label="Configurar passkey"
@@ -91,11 +137,7 @@ export function PasskeyNudgeBanner() {
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary dark:bg-primary/16">
-          <HugeiconsIcon
-            icon={FingerPrintIcon}
-            aria-hidden
-            className="size-5"
-          />
+          <FingerprintPatternIcon aria-hidden className="size-5" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium">

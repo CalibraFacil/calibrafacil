@@ -90,7 +90,7 @@ function request(id: number) {
 }
 
 function pagination(total: number, page = 1) {
-  return { page, limit: 20, total, totalPages: Math.ceil(total / 20) }
+  return { page, limit: 25, total, totalPages: Math.ceil(total / 25) }
 }
 
 describe('requests list page states', () => {
@@ -119,7 +119,7 @@ describe('requests list page states', () => {
     }
     listMock.mockResolvedValue({
       data: [],
-      pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+      pagination: { page: 1, limit: 25, total: 0, totalPages: 0 },
     })
     renderPage()
 
@@ -176,7 +176,7 @@ describe('requests list page states', () => {
       expect(listMock).toHaveBeenCalledWith({
         query: {
           page: 2,
-          limit: 20,
+          limit: 25,
           query: undefined,
           status: 'UNDER_REVIEW',
         },
@@ -197,9 +197,47 @@ describe('requests list page states', () => {
       expect(searchParams?.has('page')).toBe(false)
       await waitFor(() =>
         expect(listMock).toHaveBeenCalledWith({
-          query: { page: 1, limit: 20, query: undefined, status: 'PENDING' },
+          query: { page: 1, limit: 25, query: undefined, status: 'PENDING' },
         }),
       )
+    })
+  })
+
+  describe('header facts count the rows they open', () => {
+    beforeEach(() => {
+      dashboard.current = {
+        activeOrganizationId: 'org-1',
+        isContextSwitching: false,
+      }
+      // Counts per status: 1 pending, 1 in analysis, 5 in all.
+      const totals: Record<string, number> = { PENDING: 1, UNDER_REVIEW: 1 }
+      listMock.mockImplementation(
+        async ({ query }: { query: { limit: number; status?: string } }) =>
+          query.limit === 1
+            ? {
+                data: [],
+                pagination: pagination(
+                  query.status ? (totals[query.status] ?? 0) : 5,
+                ),
+              }
+            : { data: [request(1)], pagination: pagination(1) },
+      )
+    })
+
+    it('says triage is the pending requests, the same rows as the views panel and the home', async () => {
+      const onUrlUpdate = vi.fn()
+      renderPage('', onUrlUpdate)
+
+      // Not "2 aguardam triagem": the one in analysis is its own fact.
+      const triage = await screen.findByRole('button', {
+        name: '1 aguarda triagem',
+      })
+      expect(screen.getByRole('button', { name: '1 em análise' })).toBeTruthy()
+
+      fireEvent.click(triage)
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+      const { searchParams } = onUrlUpdate.mock.calls.at(-1)?.[0] ?? {}
+      expect(searchParams?.get('status')).toBe('PENDING')
     })
   })
 })

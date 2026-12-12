@@ -9,6 +9,7 @@ import {
   type PtRound,
 } from '@/features/proficiency-tests/types'
 import { formatInstant } from '@calibra-facil/shared/format'
+import { EmptyValue, TwoLineCell } from '@calibra-facil/ui/table-cells'
 
 export function PtResultBadge({
   status,
@@ -30,7 +31,10 @@ export const ptColumns: ColumnDef<PtRound>[] = [
       <Link
         to="/dashboard/proficiency-tests/$id"
         params={{ id: String(row.original.id) }}
-        className="whitespace-nowrap font-medium font-mono hover:underline"
+        // The row is the tab stop (Enter opens it); the link stays for
+        // Cmd/Ctrl-click and a new tab.
+        tabIndex={-1}
+        className="font-medium font-mono hover:underline"
       >
         {row.original.ptRound}
       </Link>
@@ -40,17 +44,11 @@ export const ptColumns: ColumnDef<PtRound>[] = [
     accessorKey: 'provider',
     header: 'Provedor e escopo',
     cell: ({ row }) => (
-      <div className="flex min-w-0 max-w-[22rem] flex-col gap-0.5">
-        <span className="truncate" title={row.original.provider}>
-          {row.original.provider}
-        </span>
-        <span
-          className="truncate text-muted-foreground text-xs"
-          title={row.original.scopePart}
-        >
-          {row.original.scopePart}
-        </span>
-      </div>
+      <TwoLineCell
+        truncate="lg"
+        primary={row.original.provider}
+        secondary={row.original.scopePart}
+      />
     ),
   },
   {
@@ -67,11 +65,7 @@ export const ptColumns: ColumnDef<PtRound>[] = [
   {
     accessorKey: 'participationDate',
     header: 'Participação',
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatInstant(row.original.participationDate, 'date')}
-      </span>
-    ),
+    cell: ({ row }) => formatInstant(row.original.participationDate, 'date'),
   },
   {
     accessorKey: 'overallStatus',
@@ -86,12 +80,13 @@ export const ptColumns: ColumnDef<PtRound>[] = [
         <Link
           to="/dashboard/capa/$id"
           params={{ id: String(row.original.capaId) }}
-          className="whitespace-nowrap font-medium hover:underline"
+          tabIndex={-1}
+          className="font-medium font-mono hover:underline"
         >
           CAPA #{row.original.capaId}
         </Link>
       ) : (
-        <span className="text-muted-foreground">—</span>
+        <EmptyValue />
       ),
   },
 ]

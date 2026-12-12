@@ -2,8 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { format, isValid, parse } from 'date-fns'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { Building06Icon, CloudUploadIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Building2Icon, CloudUploadIcon } from 'lucide-react'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
@@ -34,7 +33,7 @@ import {
 } from '@/lib/unsaved-changes-gate'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { formValuesEqual } from '@/shared/forms/form-equality'
-import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
+import { PropertiesList, Property } from '@/components/record/properties-list'
 import { Field } from '@calibra-facil/ui/field'
 import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@calibra-facil/ui/input'
@@ -60,6 +59,7 @@ import { SettingsLeaveGuard } from '../leave-guard'
 import {
   keepFocusWhenDisabled,
   SettingsFormActions,
+  useSavedAt,
   SettingsFormRow,
   SettingsSection,
 } from '../settings-page'
@@ -141,29 +141,29 @@ function ScopeSection({
         </div>
       ) : (
         <>
-          <DetailsList>
-            <DetailsItem label="Escopo ativo">
+          <PropertiesList title="Seu escopo" hideTitle>
+            <Property label="Escopo ativo">
               {summary?.label ?? 'Escopo ativo'}
-            </DetailsItem>
-            <DetailsItem label="Seu papel">
+            </Property>
+            <Property label="Seu papel">
               {summary?.effectiveRoleLabel ?? 'Sem papel operacional'}
-            </DetailsItem>
-            <DetailsItem label="Unidades acessíveis">
+            </Property>
+            <Property label="Unidades acessíveis">
               <span className="tabular-nums">
                 {summary?.accessibleUnitsCount ?? 0}
               </span>
-            </DetailsItem>
-            <DetailsItem label="Sob sua gestão">
+            </Property>
+            <Property label="Sob sua gestão">
               <span className="tabular-nums">{pluralUnits(managedUnits)}</span>
-            </DetailsItem>
-            <DetailsItem label="Visão consolidada">
+            </Property>
+            <Property label="Visão consolidada">
               {governanceViewer?.canAccessConsolidatedView ? (
                 <StatusBadge tone="ok">Disponível</StatusBadge>
               ) : (
                 <StatusBadge tone="neutral">Só administradores</StatusBadge>
               )}
-            </DetailsItem>
-          </DetailsList>
+            </Property>
+          </PropertiesList>
           <p className="text-pretty text-muted-foreground text-sm">
             {governanceViewer?.isGlobalManager
               ? 'Você opera como administrador global da organização.'
@@ -277,6 +277,7 @@ function OrganizationForms({
   const identityDirty = !formValuesEqual({ name, slug }, baseline.identity)
   const isoDirty = !formValuesEqual(iso, baseline.iso)
   const dirty = identityDirty || isoDirty
+  const [savedAt, markSaved] = useSavedAt()
   const logoBusy = logoUploadMutation.isPending || logoDeleteMutation.isPending
 
   const discard = () => {
@@ -345,6 +346,7 @@ function OrganizationForms({
 
     const failure = describeOrganizationSaveFailure(outcome)
     if (outcome.status === 'saved' || failure === null) {
+      markSaved()
       toast.success('Organização atualizada')
     } else {
       if (outcome.failed === 'identity') setNameError(failure)
@@ -369,6 +371,7 @@ function OrganizationForms({
     <>
       <form onSubmit={handleSubmit} className="flex flex-col">
         <SettingsSection
+          id="identificacao"
           title="Identificação"
           description="O nome aparece no cabeçalho dos certificados, no portal e nos emails."
         >
@@ -396,6 +399,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="logotipo"
           title="Logotipo"
           description="Aparece no laboratório, no portal e nos certificados. PNG, JPG ou WebP, até 2 MB."
         >
@@ -408,8 +412,7 @@ function OrganizationForms({
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <HugeiconsIcon
-                  icon={Building06Icon}
+                <Building2Icon
                   aria-hidden
                   className="size-8 text-muted-foreground"
                 />
@@ -435,7 +438,7 @@ function OrganizationForms({
                 )}
                 onClick={() => logoInputRef.current?.click()}
               >
-                <HugeiconsIcon icon={CloudUploadIcon} />
+                <CloudUploadIcon />
                 {organizationLogo ? 'Trocar logo' : 'Enviar logo'}
               </Button>
               <Button
@@ -451,6 +454,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="dados-fiscais"
           title="Dados fiscais"
           description="CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato."
         >
@@ -483,6 +487,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="acreditacao"
           title="Acreditação"
           description="Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
         >
@@ -571,6 +576,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="autorizacao-de-reparo"
           title="Autorização de reparo"
           description="Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
         >
@@ -605,6 +611,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="endereco"
           title="Endereço"
           description="Sai no cabeçalho dos certificados."
         >
@@ -669,6 +676,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="contato"
           title="Contato"
           description="Como o cliente fala com o laboratório."
         >
@@ -703,6 +711,7 @@ function OrganizationForms({
         </SettingsSection>
 
         <SettingsSection
+          id="responsavel-tecnico"
           title="Responsável técnico"
           description="Nome e cargo que aparecem nos certificados de calibração."
         >
@@ -732,6 +741,7 @@ function OrganizationForms({
           dirty={dirty}
           pending={isSaving}
           submitLabel="Salvar alterações"
+          savedAt={savedAt}
           onDiscard={discard}
         />
       </form>

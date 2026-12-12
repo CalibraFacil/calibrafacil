@@ -1,5 +1,5 @@
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -37,14 +37,14 @@ export function AuthShell({
  * one or two sentences of what happens next, and the way forward.
  */
 export function AuthStatusCard({
-  icon,
+  icon: Icon,
   tone = 'neutral',
   title,
   description,
   children,
   className,
 }: {
-  icon: IconSvgElement
+  icon: LucideIcon
   tone?: SignalTone
   title: ReactNode
   description?: ReactNode
@@ -67,7 +67,7 @@ export function AuthStatusCard({
             : STATUS_TONE[tone].surface,
         )}
       >
-        <HugeiconsIcon icon={icon} aria-hidden className="size-5" />
+        <Icon aria-hidden className="size-5" />
       </span>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-lg font-semibold tracking-tight text-balance">

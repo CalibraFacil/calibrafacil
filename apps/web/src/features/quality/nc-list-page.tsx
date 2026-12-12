@@ -8,10 +8,10 @@ import {
 
 import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -23,6 +23,7 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { NonconformityIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
@@ -46,13 +47,13 @@ import {
 } from '@/shared/stacked-rows'
 import {
   isAgeingNc,
-  NC_AGEING_DAYS,
   NC_OPEN_LABEL,
   NcStatusBadge,
   ncColumns,
 } from '@/features/quality/components/nc-columns'
 import {
   formatAgeDays,
+  NC_AGEING_DAYS,
   labelOf,
   NC_TYPE_LABELS,
 } from '@/features/quality/labels'
@@ -66,7 +67,7 @@ import {
   type NonConformanceStatus,
 } from '@/features/quality/types'
 
-const NC_LIST_LIMIT = 20
+const NC_LIST_LIMIT = 25
 
 // "Sem disposição" is the `open` status: the first disposition moves an NC to
 // `under_review`, and only a disposition lets it be resolved. The sidebar badge
@@ -222,32 +223,13 @@ export function NCListPage() {
     />
   )
 
-  if (error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>
-            Não foi possível carregar as não conformidades
-          </AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
   const openNc = (nc: NonConformanceRow) =>
     navigate({ to: '/dashboard/nc/$id', params: { id: String(nc.id) } })
 
   return (
     <PageContainer>
       {header}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListSearch
             value={searchBox.value}
@@ -298,8 +280,14 @@ export function NCListPage() {
           </ListToolbarEnd>
         </ListToolbar>
 
-        {!isLoading && clamped.isEmpty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar as não conformidades"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : !isLoading && clamped.isEmpty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
@@ -328,16 +316,15 @@ export function NCListPage() {
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
             <div className="hidden md:block">
               <DataTable
                 columns={ncColumns}
+                density="rich"
                 data={rows}
                 isLoading={isLoading}
-                pagination={data?.pagination}
-                onPageChange={setPage}
                 onRowClick={openNc}
                 itemName="não conformidades"
               />
@@ -372,19 +359,20 @@ export function NCListPage() {
                   ))}
                 </StackedRows>
               )}
-              {data ? (
-                <ListFooter>
-                  <ListPagination
-                    page={page}
-                    pageSize={NC_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={setPage}
-                    itemLabel="não conformidades"
-                    label="Paginação de não conformidades"
-                  />
-                </ListFooter>
-              ) : null}
             </div>
+            {data ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={NC_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={setPage}
+                  itemLabel="não conformidades"
+                  order="detectadas mais recentemente primeiro"
+                  label="Paginação de não conformidades"
+                />
+              </ListFooter>
+            ) : null}
           </>
         )}
       </ListFrame>

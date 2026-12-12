@@ -9,10 +9,10 @@ import {
 
 import { CORRECTIVE_ACTION_STATUS } from '@calibra-facil/schemas/machines'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -24,6 +24,7 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { CorrectiveActionIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
@@ -63,7 +64,7 @@ import {
   type CapaRow,
 } from '@/features/quality/types'
 
-const CAPA_LIST_LIMIT = 20
+const CAPA_LIST_LIMIT = 25
 
 const STATUS_TABS = [
   { value: '', label: 'Todas' },
@@ -207,30 +208,13 @@ export function CAPAListPage() {
     />
   )
 
-  if (error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>Não foi possível carregar as ações corretivas</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
   const openCapa = (capa: CapaRow) =>
     navigate({ to: '/dashboard/capa/$id', params: { id: String(capa.id) } })
 
   return (
     <PageContainer>
       {header}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListSearch
             value={searchBox.value}
@@ -325,8 +309,14 @@ export function CAPAListPage() {
           </ListToolbarEnd>
         </ListToolbar>
 
-        {!isLoading && clamped.isEmpty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar as ações corretivas"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : !isLoading && clamped.isEmpty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
@@ -355,16 +345,15 @@ export function CAPAListPage() {
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
             <div className="hidden md:block">
               <DataTable
                 columns={capaColumns}
+                density="rich"
                 data={rows}
                 isLoading={isLoading}
-                pagination={data?.pagination}
-                onPageChange={setPage}
                 onRowClick={openCapa}
                 itemName="ações corretivas"
               />
@@ -405,19 +394,19 @@ export function CAPAListPage() {
                   ))}
                 </StackedRows>
               )}
-              {data ? (
-                <ListFooter>
-                  <ListPagination
-                    page={page}
-                    pageSize={CAPA_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={setPage}
-                    itemLabel="ações corretivas"
-                    label="Paginação de ações corretivas"
-                  />
-                </ListFooter>
-              ) : null}
             </div>
+            {data ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={CAPA_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={setPage}
+                  itemLabel="ações corretivas"
+                  label="Paginação de ações corretivas"
+                />
+              </ListFooter>
+            ) : null}
           </>
         )}
       </ListFrame>

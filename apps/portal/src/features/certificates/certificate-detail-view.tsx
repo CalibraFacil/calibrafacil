@@ -1,28 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Suspense, lazy, useState, type ReactNode } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Alert02Icon,
-  ArrowDown01Icon,
-  ArrowRight01Icon,
-  Calendar03Icon,
-  Call02Icon,
-  CheckmarkCircle02Icon,
-  Download04Icon,
-  Link01Icon,
-  Mail01Icon,
-  SecurityCheckIcon,
-} from "@hugeicons/core-free-icons";
+  CalendarDaysIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CircleCheckIcon,
+  DownloadIcon,
+  MailIcon,
+  PhoneIcon,
+  ShieldCheckIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import {
-  CalibrationCertificateIcon,
-  CalibrationIntervalIcon,
   DecisionRuleIcon,
   InToleranceIcon,
-  OnSiteVisitIcon,
   OutOfToleranceIcon,
   ReferenceStandardIcon,
-  TraceabilityChainIcon,
 } from "@calibra-facil/ui/metrology-icons";
 
 import { cn } from "@calibra-facil/ui/utils";
@@ -50,10 +44,9 @@ import {
   type SignalTone,
 } from "@calibra-facil/ui/instrument-panel";
 import { PageHeader } from "@calibra-facil/ui/page-header";
-import { SignalTile, StatStrip } from "@calibra-facil/ui/stat-strip";
+import { Card, CardPanel } from "@calibra-facil/ui/card";
 import { AccreditationSeal } from "@calibra-facil/ui/accreditation-seal";
 import { PortalPage } from "@/components/portal-page";
-import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
 import { CertificateLifecyclePill } from "@/components/certificate-lifecycle-pill";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
@@ -74,7 +67,10 @@ import {
   formatInstant,
 } from "@calibra-facil/shared/format";
 import { portalApi } from "@/lib/portal-api";
-import { useIsWideScreen } from "@/hooks/use-large-screen";
+import {
+  CopyVerificationLinkButton,
+  useCertificateDownload,
+} from "./certificate-actions";
 
 /**
  * Amendment chain info (ISO/IEC 17025 §7.8.8) attached by
@@ -138,12 +134,12 @@ function CheckItem({
 }) {
   const tone: SignalTone =
     state === null ? "neutral" : state ? "ok" : falseTone;
-  const icon =
-    state === null ? undefined : state ? CheckmarkCircle02Icon : Alert02Icon;
+  const Icon =
+    state === null ? undefined : state ? CircleCheckIcon : TriangleAlertIcon;
   const inner = (
     <>
-      {icon ? (
-        <HugeiconsIcon icon={icon} className="size-3.5" />
+      {Icon ? (
+        <Icon className="size-3.5" />
       ) : (
         <span className="text-muted-foreground">—</span>
       )}
@@ -257,7 +253,7 @@ function SignatureStrip({ token }: { token: string }) {
           render={<Link to="/v/$token" params={{ token }} />}
         >
           Abrir verificação
-          <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
+          <ChevronRightIcon className="size-3.5" />
         </Button>
       </>
     );
@@ -267,7 +263,7 @@ function SignatureStrip({ token }: { token: string }) {
     <Panel className="px-4 py-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm">
-          <HugeiconsIcon icon={SecurityCheckIcon} className="size-4" />
+          <ShieldCheckIcon className="size-4" />
           Autenticidade
         </span>
         {body}
@@ -286,7 +282,7 @@ function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
     const replacement = amendment.supersededBy;
     return (
       <Alert variant="warning">
-        <HugeiconsIcon icon={Alert02Icon} />
+        <TriangleAlertIcon />
         <AlertTitle>Certificado substituído</AlertTitle>
         <AlertDescription>
           <p>
@@ -325,7 +321,7 @@ function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
     const original = amendment.supersedes;
     return (
       <Alert variant="info">
-        <HugeiconsIcon icon={SecurityCheckIcon} />
+        <ShieldCheckIcon />
         <AlertTitle>
           Retificação
           {amendment.amendmentNumber ? ` nº ${amendment.amendmentNumber}` : ""}
@@ -352,7 +348,7 @@ function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
               className="mt-2 inline-flex items-center gap-1 font-medium underline underline-offset-2"
             >
               Ver certificado substituído
-              <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
+              <ChevronRightIcon className="size-3.5" />
             </Link>
           ) : null}
         </AlertDescription>
@@ -438,15 +434,23 @@ function AmendmentChainTimeline({
   );
 }
 
+const CertificatePdfPreview = lazy(() =>
+  import("./certificate-pdf-preview").then((module) => ({
+    default: module.CertificatePdfPreview,
+  })),
+);
+
 /**
  * Presentational certificate detail. The route adapter fetches the certificate
  * and passes it in.
  *
  * Reading order: a withdrawal or supersession notice first (§7.10, §7.8.8),
- * then the header (what this certificate is, its verdict, the download), the
- * three facts a customer opens it for (conformity, next calibration,
- * traceability), the authenticity check, and the record itself: results and
- * standards in the main column, instrument and calibration facts in the rail.
+ * then a one-line header (the number, its lifecycle when it is not in force,
+ * the instrument and the issue date). The evidence on the left: the result
+ * (the verdict a customer opens it for), the authenticity check, the
+ * traceability. The rail on the right: the document itself (a pdf.js preview,
+ * loaded on demand) with the download and the verification link, then the
+ * properties. Each fact has one home.
  */
 export function CertificateDetailView({
   certificate,
@@ -456,50 +460,22 @@ export function CertificateDetailView({
   certificate: Certificate;
   /**
    * The instrument's next calibration (see `instrumentNextCalibration`); null
-   * hides the tile. Never derived from `certificate.dueDate`, which is the
-   * lab's job deadline.
+   * hides it. Never derived from `certificate.dueDate`, which is the lab's
+   * job deadline.
    */
   nextCalibration?: InstrumentNextCalibration | null;
   /** Page-level notice right under the header (a failed refetch). */
   notice?: ReactNode;
 }) {
-  const [isDownloading, setIsDownloading] = useState(false);
+  const { download, isDownloading } = useCertificateDownload(certificate.jobId);
   const [downloadingStandardId, setDownloadingStandardId] = useState<
     number | null
   >(null);
-  const [copied, setCopied] = useState(false);
   const [techOpen, setTechOpen] = useState(false);
 
   const referenceStandards = certificate.referenceStandards ?? [];
   const isPaymentPending = certificate.releaseStatus === "PAYMENT_PENDING";
   const canDownload = Boolean(certificate.certificateUrl);
-
-  const handleDownload = async () => {
-    if (isDownloading || !certificate.certificateUrl) return;
-    setIsDownloading(true);
-    try {
-      const { url, filename } = await portalApi.certificates.download({
-        params: { id: certificate.jobId },
-      });
-      await downloadFromUrl(url, filename);
-    } catch {
-      toast.error("Não foi possível baixar o certificado");
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
-  const handleCopyLink = async () => {
-    const verifyUrl = `${window.location.origin}/v/${certificate.verificationToken}`;
-    try {
-      await navigator.clipboard.writeText(verifyUrl);
-      setCopied(true);
-      toast.success("Link de verificação copiado");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Não foi possível copiar o link");
-    }
-  };
 
   const handleStandardCertificateDownload = async (standardId: number) => {
     if (downloadingStandardId) return;
@@ -527,16 +503,12 @@ export function CertificateDetailView({
     certificate.methodSnapshot,
     certificate.results,
   );
-  const dueState =
-    nextCalibration?.state === "ready"
-      ? describeDueDate(nextCalibration.date)
-      : null;
   const conformity = summarizeConformity(verdict);
-  const {
-    tone: conformityTone,
-    label: conformityLabel,
-    pointsHint,
-  } = conformity;
+  const ConformityIcon = !conformity.declared
+    ? DecisionRuleIcon
+    : verdict?.conformity === "NON_CONFORMING"
+      ? OutOfToleranceIcon
+      : InToleranceIcon;
   const amendment = certificate.amendment ?? null;
   // A withdrawn or superseded certificate is kept for the record, but nothing
   // on the page may invite the customer to rely on it: the download steps
@@ -552,46 +524,25 @@ export function CertificateDetailView({
     : isSuperseded
       ? "Baixar PDF (substituído)"
       : "Baixar PDF";
-  const isWide = useIsWideScreen();
-  const secondaryActions = [
-    {
-      label: copied ? "Link copiado" : "Copiar link de verificação",
-      icon: copied ? CheckmarkCircle02Icon : Link01Icon,
-      onClick: () => void handleCopyLink(),
-    },
-    ...(isInForce
-      ? [
-          {
-            label: "Agendar próxima calibração",
-            icon: Calendar03Icon,
-            render: (
-              <Link
-                to="/requests/new"
-                search={{ assetIds: [certificate.assetId] }}
-              />
-            ),
-          },
-        ]
-      : []),
-  ];
-  const downloadButton = (
-    <Button
-      variant={isInForce ? "default" : "outline"}
-      onClick={() => void handleDownload()}
-      disabled={!canDownload}
-      loading={isDownloading}
-    >
-      <HugeiconsIcon icon={Download04Icon} />
-      {downloadLabel}
-    </Button>
-  );
+  const dueState =
+    isInForce && nextCalibration?.state === "ready"
+      ? describeDueDate(nextCalibration.date)
+      : null;
+
+  const resultSentence = !conformity.declared
+    ? "O certificado registra os valores medidos e a incerteza, sem declarar se o instrumento atende a uma tolerância."
+    : verdict && verdict.pointsTotal > 0
+      ? verdict.conformity === "CONFORMING"
+        ? `Todos os ${verdict.pointsTotal} pontos avaliados estão dentro da tolerância.`
+        : `${verdict.pointsWithin} de ${verdict.pointsTotal} pontos dentro da tolerância.`
+      : "Calibração aprovada e registrada como documento de qualidade.";
 
   return (
     <PortalPage>
       {/* §7.10 — a withdrawn certificate must not be relied on. */}
-      {certificate.certificateStatus === "WITHDRAWN" ? (
+      {isWithdrawn ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Certificado retirado</AlertTitle>
           <AlertDescription>
             <p>
@@ -612,7 +563,7 @@ export function CertificateDetailView({
       ) : null}
 
       <PageHeader
-        back={{ label: "Certificados", render: <Link to="/certificates" /> }}
+        back={{ label: "Documentos", render: <Link to="/certificates" /> }}
         media={
           accredited ? (
             <span title="Calibração acreditada ABNT NBR ISO/IEC 17025">
@@ -621,34 +572,19 @@ export function CertificateDetailView({
                 width={40}
               />
             </span>
-          ) : (
-            <RecordIconTile icon={CalibrationCertificateIcon} />
-          )
+          ) : undefined
         }
         title={<span className="font-mono">{certificate.jobId}</span>}
         titleAdornment={
-          <>
-            {/* Verdict-derived, and only when the certificate states one: no
-                pill reads like a verdict when there is none. */}
-            {conformity.declared ? (
-              <StatusPill tone={conformityTone}>{conformityLabel}</StatusPill>
-            ) : null}
-            {certificate.certificateStatus === "WITHDRAWN" ? (
-              <CertificateLifecyclePill status="WITHDRAWN" />
-            ) : amendment?.isSuperseded ? (
-              <CertificateLifecyclePill status="SUPERSEDED" />
-            ) : amendment?.isAmendment ? (
-              <StatusPill tone="info">
-                Retificação nº {amendment.amendmentNumber ?? 1}
-              </StatusPill>
-            ) : null}
-            {accredited ? (
-              <StatusPill tone="info">Acreditado RBC</StatusPill>
-            ) : null}
-            {isPaymentPending ? (
-              <StatusPill tone="warning">Liberação pendente</StatusPill>
-            ) : null}
-          </>
+          isWithdrawn ? (
+            <CertificateLifecyclePill status="WITHDRAWN" />
+          ) : amendment?.isSuperseded ? (
+            <CertificateLifecyclePill status="SUPERSEDED" />
+          ) : amendment?.isAmendment ? (
+            <StatusPill tone="info">
+              Retificação nº {amendment.amendmentNumber ?? 1}
+            </StatusPill>
+          ) : null
         }
         meta={[
           { id: "asset", label: certificate.assetName },
@@ -658,145 +594,106 @@ export function CertificateDetailView({
           },
           { id: "lab", label: `por ${certificate.labName}` },
         ]}
-        // Below xl the page column is narrow (sidebar open): the secondary
-        // actions fold into the overflow menu so the title keeps its room.
-        {...(isWide
-          ? { actions: secondaryActions }
-          : { menuActions: secondaryActions })}
-        primaryAction={
-          replacement ? (
-            <>
-              {downloadButton}
-              <Button
-                render={
-                  <Link
-                    to="/certificates/$id"
-                    params={{ id: replacement.jobId }}
-                  />
-                }
-              >
-                Ver versão vigente
-                <HugeiconsIcon icon={ArrowRight01Icon} />
-              </Button>
-            </>
-          ) : (
-            downloadButton
-          )
-        }
       />
 
       {notice}
 
-      {/* The facts a customer actually opens this page for. Colour is
-          reserved for exceptions — only conformity + a due/overdue date tint. */}
-      <StatStrip columns={4} aria-label="Resumo do certificado">
-        <SignalTile
-          icon={DecisionRuleIcon}
-          label="Conformidade"
-          value={conformity.shortLabel}
-          hint={
-            conformity.declared
-              ? pointsHint
-              : "o certificado traz os resultados, sem veredito"
-          }
-          tone={conformityTone === "ok" ? "neutral" : conformityTone}
-        />
-        {nextCalibration?.state === "loading" && isInForce ? (
-          <SignalTile
-            icon={CalibrationIntervalIcon}
-            label="Próxima calibração"
-            value={<Skeleton className="h-7 w-24" />}
-            hint="do instrumento"
-            aria-busy="true"
-          />
-        ) : null}
-        {nextCalibration?.state === "ready" && dueState && isInForce ? (
-          <SignalTile
-            icon={CalibrationIntervalIcon}
-            label="Próxima calibração"
-            value={formatCalendarDate(nextCalibration.date, "date")}
-            hint={dueState.hint}
-            tone={dueState.tone === "ok" ? "neutral" : dueState.tone}
-          />
-        ) : null}
-        <SignalTile
-          icon={TraceabilityChainIcon}
-          label="Rastreabilidade"
-          value={String(referenceStandards.length)}
-          hint={
-            referenceStandards.length === 1
-              ? "padrão rastreável"
-              : "padrões rastreáveis"
-          }
-          tone="neutral"
-        />
-        {certificate.onSite?.executedOnSite ? (
-          <SignalTile
-            icon={OnSiteVisitIcon}
-            label="Local da calibração"
-            value="No local"
-            hint={
-              certificate.onSite.addressText ?? "nas instalações do cliente"
-            }
-            tone="neutral"
-          />
-        ) : null}
-      </StatStrip>
-
-      {/* Authenticity — one-line status strip */}
-      <SignatureStrip token={certificate.verificationToken} />
-
-      {isPaymentPending ? (
-        <Alert variant="warning">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Liberação pendente</AlertTitle>
-          <AlertDescription>
-            O download deste certificado será liberado após a confirmação do
-            pagamento junto ao laboratório. O documento já está aprovado e
-            válido.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {/* Calibration results — the operational outcome */}
-          <Panel className="p-5">
-            <PanelHeader
-              title="Resultado da calibração"
-              description="Veredito de conformidade registrado na data de aprovação."
-            />
-            <div
-              className={cn(
-                "mt-4 flex items-start gap-3 rounded-xl border p-4",
-                STATUS_TONE[conformityTone].alert,
+      {/* Phone: the document first, then the evidence, then the properties.
+          From lg: evidence left, document and properties in the rail. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <Card size="sm">
+            <CardPanel className="flex flex-col gap-3">
+              {canDownload ? (
+                <Suspense
+                  fallback={
+                    <Skeleton className="aspect-[210/297] w-full rounded-lg" />
+                  }
+                >
+                  <CertificatePdfPreview
+                    jobId={certificate.jobId}
+                    onDownload={() => void download()}
+                  />
+                </Suspense>
+              ) : (
+                <p className="text-sm text-muted-foreground text-pretty">
+                  {isPaymentPending
+                    ? "O PDF é liberado depois da confirmação do pagamento junto ao laboratório. O certificado já está aprovado e válido."
+                    : "O PDF está sendo gerado e aparece aqui em instantes."}
+                </p>
               )}
-            >
-              <HugeiconsIcon
-                icon={
-                  !conformity.declared
-                    ? DecisionRuleIcon
-                    : verdict?.conformity === "NON_CONFORMING"
-                      ? OutOfToleranceIcon
-                      : InToleranceIcon
-                }
+              <Button
+                variant={isInForce && !replacement ? "default" : "outline"}
+                className="w-full"
+                onClick={() => void download()}
+                disabled={!canDownload}
+                loading={isDownloading}
+              >
+                <DownloadIcon />
+                {downloadLabel}
+              </Button>
+              {replacement ? (
+                <Button
+                  className="w-full"
+                  render={
+                    <Link
+                      to="/certificates/$id"
+                      params={{ id: replacement.jobId }}
+                    />
+                  }
+                >
+                  Ver versão vigente
+                  <ChevronRightIcon />
+                </Button>
+              ) : null}
+              <CopyVerificationLinkButton
+                token={certificate.verificationToken}
+                jobId={certificate.jobId}
+              />
+              {isInForce ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  render={
+                    <Link
+                      to="/requests/new"
+                      search={{ assetIds: [certificate.assetId] }}
+                    />
+                  }
+                >
+                  <CalendarDaysIcon />
+                  Agendar próxima calibração
+                </Button>
+              ) : null}
+            </CardPanel>
+          </Card>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          {/* The result: the verdict a customer opens this page for. */}
+          <section
+            aria-labelledby="result-title"
+            className="flex flex-col gap-3"
+          >
+            <h2 id="result-title" className="font-semibold text-base">
+              Resultado
+            </h2>
+            <div className="flex items-start gap-3">
+              <ConformityIcon
                 aria-hidden
-                className="mt-0.5 size-5 shrink-0"
+                className={cn(
+                  "mt-0.5 size-5 shrink-0",
+                  STATUS_TONE[conformity.tone].icon,
+                )}
               />
               <div className="min-w-0">
                 <p className="font-medium">
                   {conformity.declared
-                    ? `Resultado: ${conformityLabel}`
-                    : conformityLabel}
+                    ? conformity.label
+                    : "Sem declaração de conformidade"}
                 </p>
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  {!conformity.declared
-                    ? "O certificado registra os valores medidos e a incerteza, sem declarar se o instrumento atende a uma tolerância."
-                    : verdict && verdict.pointsTotal > 0
-                      ? verdict.conformity === "CONFORMING"
-                        ? `Todos os ${verdict.pointsTotal} pontos avaliados estão dentro da tolerância.`
-                        : `${verdict.pointsWithin} de ${verdict.pointsTotal} pontos dentro da tolerância.`
-                      : "Calibração aprovada e registrada como documento de qualidade."}
+                <p className="mt-0.5 text-sm text-muted-foreground text-pretty">
+                  {resultSentence}
                   {verdict?.expandedUncertainty
                     ? ` Incerteza expandida máxima ${verdict.expandedUncertainty}.`
                     : ""}
@@ -804,11 +701,7 @@ export function CertificateDetailView({
               </div>
             </div>
             {scalarResults.length > 0 ? (
-              <Collapsible
-                open={techOpen}
-                onOpenChange={setTechOpen}
-                className="mt-4"
-              >
+              <Collapsible open={techOpen} onOpenChange={setTechOpen}>
                 <CollapsibleTrigger
                   render={
                     <Button
@@ -818,8 +711,7 @@ export function CertificateDetailView({
                     />
                   }
                 >
-                  <HugeiconsIcon
-                    icon={ArrowDown01Icon}
+                  <ChevronDownIcon
                     className={cn(
                       "transition-transform duration-150",
                       techOpen && "rotate-180",
@@ -838,7 +730,10 @@ export function CertificateDetailView({
                 </CollapsibleContent>
               </Collapsible>
             ) : null}
-          </Panel>
+          </section>
+
+          {/* Authenticity — one-line status strip */}
+          <SignatureStrip token={certificate.verificationToken} />
 
           {/* Re-amended chains get the full emission history. */}
           {amendment && amendment.chain.length > 2 ? (
@@ -852,8 +747,17 @@ export function CertificateDetailView({
           <Panel aria-labelledby="standards-title" className="overflow-hidden">
             <div className="px-5 pt-5 pb-4">
               <PanelHeader
-                title={<span id="standards-title">Padrões de referência</span>}
-                description="Os padrões usados nesta calibração e seus certificados de rastreabilidade."
+                title={
+                  <span id="standards-title">
+                    Rastreabilidade
+                    <span className="font-normal text-muted-foreground tabular-nums">
+                      {" "}
+                      · {referenceStandards.length}{" "}
+                      {referenceStandards.length === 1 ? "padrão" : "padrões"}
+                    </span>
+                  </span>
+                }
+                description="Os padrões usados nesta calibração e seus certificados."
               />
             </div>
             {referenceStandards.length > 0 ? (
@@ -865,8 +769,7 @@ export function CertificateDetailView({
                   >
                     <div className="flex min-w-48 flex-1 items-start gap-3">
                       <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                        <HugeiconsIcon
-                          icon={ReferenceStandardIcon}
+                        <ReferenceStandardIcon
                           aria-hidden
                           className="size-4.5"
                         />
@@ -900,7 +803,7 @@ export function CertificateDetailView({
                         }
                         loading={downloadingStandardId === standard.id}
                       >
-                        <HugeiconsIcon icon={Download04Icon} />
+                        <DownloadIcon />
                         Certificado do padrão
                       </Button>
                     ) : (
@@ -919,9 +822,9 @@ export function CertificateDetailView({
           </Panel>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-6">
+        <aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-2">
           <DetailsSection
-            title="Equipamento calibrado"
+            title="Instrumento"
             action={
               <Button
                 variant="ghost"
@@ -932,7 +835,7 @@ export function CertificateDetailView({
                     params={{ id: certificate.assetPublicId }}
                   />
                 }
-                aria-label={`Abrir o equipamento ${certificate.assetName}`}
+                aria-label={`Abrir o instrumento ${certificate.assetName}`}
               >
                 Abrir
               </Button>
@@ -952,6 +855,25 @@ export function CertificateDetailView({
               <DetailsItem label="Nº de série" mono>
                 {certificate.assetSerialNumber}
               </DetailsItem>
+              {isInForce && nextCalibration?.state === "loading" ? (
+                <DetailsItem label="Próxima calibração">
+                  <Skeleton className="h-4 w-20" />
+                </DetailsItem>
+              ) : null}
+              {dueState && nextCalibration?.state === "ready" ? (
+                <DetailsItem label="Próxima calibração">
+                  <span
+                    className={cn(
+                      "tabular-nums",
+                      dueState.tone === "ok"
+                        ? undefined
+                        : STATUS_TONE[dueState.tone].text,
+                    )}
+                  >
+                    {formatCalendarDate(nextCalibration.date, "date")}
+                  </span>
+                </DetailsItem>
+              ) : null}
             </DetailsList>
           </DetailsSection>
 
@@ -971,6 +893,17 @@ export function CertificateDetailView({
                   {formatInstant(certificate.approvedAt, "date")}
                 </span>
               </DetailsItem>
+              {certificate.onSite?.executedOnSite ? (
+                <DetailsItem label="Local">
+                  {certificate.onSite.addressText ??
+                    "Nas instalações do cliente"}
+                </DetailsItem>
+              ) : null}
+              <DetailsItem label="Acreditação">
+                {accredited
+                  ? `RBC${certificate.accreditation?.number ? ` · ${certificate.accreditation.number}` : ""}`
+                  : "Não acreditada"}
+              </DetailsItem>
               <DetailsItem label="Laboratório">
                 {certificate.labName}
               </DetailsItem>
@@ -988,7 +921,7 @@ export function CertificateDetailView({
                     className="justify-start"
                     render={<a href={`mailto:${certificate.labEmail}`} />}
                   >
-                    <HugeiconsIcon icon={Mail01Icon} />
+                    <MailIcon />
                     <span className="truncate">{certificate.labEmail}</span>
                   </Button>
                 ) : null}
@@ -1003,7 +936,7 @@ export function CertificateDetailView({
                       />
                     }
                   >
-                    <HugeiconsIcon icon={Call02Icon} />
+                    <PhoneIcon />
                     <span className="tabular-nums">{certificate.labPhone}</span>
                   </Button>
                 ) : null}

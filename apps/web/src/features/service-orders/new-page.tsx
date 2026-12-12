@@ -3,11 +3,10 @@ import {
   clientRouteId,
 } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo, useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { PencilEdit02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { PencilLineIcon, PlusIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import { getPortalBaseUrl } from '@/app/config/runtime'
@@ -16,11 +15,16 @@ import {
   useNewServiceOrderCustomersData,
 } from '@/features/service-orders/queries'
 import type { NewServiceOrderCustomer } from '@/features/service-orders/types'
+import type { NewServiceOrderSearch } from '@/features/service-orders/new-order-prefill'
+import { customerDetailQueryOptions } from '@/features/customers/queries'
 import {
+  nextInstrumentFormData,
   parseServiceOrderForm,
+  submitIntentFromKey,
   type ServiceOrderCreatePayload,
   type ServiceOrderFormData,
   type ServiceOrderFormField,
+  type ServiceOrderSubmitIntent,
 } from '@/features/service-orders/forms'
 import {
   CustomerCreateForm,
@@ -40,6 +44,7 @@ import {
 } from '@/features/service-orders/components/entity-edit-sheet-bodies'
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
+import { Kbd, KbdGroup } from '@calibra-facil/ui/kbd'
 import {
   NativeSelect,
   NativeSelectOption,
@@ -66,6 +71,7 @@ import {
   FieldError,
   FieldLabel,
 } from '@calibra-facil/ui/field'
+import { useIsMacPlatform } from '@/app/shell/use-mac-platform'
 import { serviceOrderKeys } from '@/features/service-orders/keys'
 import { customerKeys } from '@/features/customers/keys'
 import { assetKeys } from '@/features/assets/keys'
@@ -134,11 +140,21 @@ function parseDeliveryMethod(
   }
 }
 
-export function NewServiceOrderPage() {
+const NO_PREFILL: NewServiceOrderSearch = {}
+
+export function NewServiceOrderPage({
+  prefill = NO_PREFILL,
+}: {
+  /** Customer and instrument chosen by the record that opened the form. */
+  prefill?: NewServiceOrderSearch
+} = {}) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [formData, setFormData] =
-    useState<ServiceOrderFormData>(initialFormData)
+  const [formData, setFormData] = useState<ServiceOrderFormData>(() => ({
+    ...initialFormData,
+    customerId: prefill.customerId ?? null,
+    assetId: prefill.assetId ?? null,
+  }))
   const [customerSearch, setCustomerSearch] = useState('')
   const [assetSearch, setAssetSearch] = useState('')
   const [errors, setErrors] = useState<
@@ -152,6 +168,16 @@ export function NewServiceOrderPage() {
   const [pendingAssetOption, setPendingAssetOption] = useState<
     CreatedAsset | UpdatedAsset | null
   >(null)
+  // "Salvar e abrir outra" remounts the instrument field (a fresh `key`, so its
+  // typed text and open list reset) and asks for focus on it. The section is
+  // a disabled fieldset while the save is pending, so the focus waits for the
+  // field to be enabled again.
+  const [instrumentFieldKey, setInstrumentFieldKey] = useState(0)
+  const instrumentInputRef = useRef<HTMLInputElement>(null)
+  // Orders created in this sitting, newest first, so the counter can reach
+  // each receipt without leaving the form.
+  const [createdOrders, setCreatedOrders] = useState<CreatedOrderLink[]>([])
+  const isMac = useIsMacPlatform()
 
   const { data: customersData, isLoading: customersLoading } =
     useNewServiceOrderCustomersData(customerSearch)
@@ -161,8 +187,35 @@ export function NewServiceOrderPage() {
       search: assetSearch,
     })
 
+  // A prefilled customer beyond the picker's first page: read it so the
+  // field shows its name.
+  const prefillMissing =
+    prefill.customerId !== undefined &&
+    customersData !== undefined &&
+    !customersData.data.some((item) => item.id === prefill.customerId)
+  const { data: prefillCustomer } = useQuery({
+    ...customerDetailQueryOptions(String(prefill.customerId ?? 0)),
+    enabled: prefillMissing,
+  })
+
   const customerOptions = useMemo(() => {
     const base = customersData?.data ?? []
+    if (
+      prefillCustomer &&
+      !base.some((item) => item.id === prefillCustomer.id)
+    ) {
+      return [
+        {
+          id: prefillCustomer.id,
+          name: prefillCustomer.name,
+          taxId: prefillCustomer.taxId,
+          email: prefillCustomer.email,
+          phone: prefillCustomer.phone,
+          compliance: prefillCustomer.compliance,
+        },
+        ...base,
+      ]
+    }
     if (
       pendingCustomerOption &&
       !base.some((item) => item.id === pendingCustomerOption.id)
@@ -170,7 +223,7 @@ export function NewServiceOrderPage() {
       return [pendingCustomerOption, ...base]
     }
     return base
-  }, [customersData?.data, pendingCustomerOption])
+  }, [customersData?.data, pendingCustomerOption, prefillCustomer])
 
   const assetOptions = useMemo(() => {
     const base = assetsData?.data ?? []
@@ -204,14 +257,45 @@ export function NewServiceOrderPage() {
     selectedCustomer?.compliance?.qualificationStatus === 'suspended'
 
   const createMutation = useMutation({
-    mutationFn: async (data: ServiceOrderCreatePayload) =>
-      calibraApi.serviceOrders.create({ body: data }),
-    onSuccess: (result) => {
+    mutationFn: async ({
+      payload,
+    }: {
+      payload: ServiceOrderCreatePayload
+      intent: ServiceOrderSubmitIntent
+    }) => calibraApi.serviceOrders.create({ body: payload }),
+    // Nothing is shown as created until the server answers: the toast, the
+    // link and the cleared instrument all wait for it.
+    onSuccess: (result, { intent }) => {
       queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all })
-      toast.success('OS criada com comprovante e etiqueta em processamento')
-      navigate({
-        to: '/dashboard/service-orders/$publicId',
-        params: { publicId: result.data.publicId },
+      const { publicId, serviceOrderNumber } = result.data
+      if (intent === 'save') {
+        toast.success('OS criada com comprovante e etiqueta em processamento')
+        navigate({
+          to: '/dashboard/service-orders/$publicId',
+          params: { publicId },
+        })
+        return
+      }
+      setCreatedOrders((current) => [
+        { publicId, serviceOrderNumber },
+        ...current,
+      ])
+      setFormData(nextInstrumentFormData)
+      setAssetSearch('')
+      setPendingAssetOption(null)
+      setErrors({})
+      setInstrumentFieldKey((key) => key + 1)
+      focusWhenEnabled(() => instrumentInputRef.current)
+      toast.success(`${serviceOrderNumber} criada`, {
+        description: 'Comprovante e etiqueta em processamento.',
+        action: {
+          label: 'Abrir OS',
+          onClick: () =>
+            navigate({
+              to: '/dashboard/service-orders/$publicId',
+              params: { publicId },
+            }),
+        },
       })
     },
     onError: (error) => toast.error(error.message),
@@ -328,9 +412,8 @@ export function NewServiceOrderPage() {
     queryClient.invalidateQueries({ queryKey: assetKeys.all })
   }
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault()
-    if (selectedCustomerIsSuspended) return
+  const submit = (intent: ServiceOrderSubmitIntent) => {
+    if (selectedCustomerIsSuspended || createMutation.isPending) return
 
     // The marca de selagem only applies to instruments subject to legal metrology — never
     // carry a typed value into the payload if the chosen asset isn't subject.
@@ -352,8 +435,28 @@ export function NewServiceOrderPage() {
     }
 
     setErrors({})
-    createMutation.mutate(parsed.data)
+    createMutation.mutate({ payload: parsed.data, intent })
   }
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
+    submit('save')
+  }
+
+  // Ctrl/⌘+Enter works from any field (a textarea keeps a plain Enter);
+  // adding Shift is "Salvar e abrir outra".
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
+    const intent = submitIntentFromKey(event)
+    if (!intent) return
+    event.preventDefault()
+    submit(intent)
+  }
+
+  const submitBlocked =
+    selectedCustomerIsSuspended ||
+    !formData.customerId ||
+    !formData.assetId ||
+    createMutation.isPending
 
   const assetDetail = selectedAsset
     ? [
@@ -381,6 +484,7 @@ export function NewServiceOrderPage() {
       <form
         id="service-order-form"
         onSubmit={handleSubmit}
+        onKeyDown={handleKeyDown}
         className="flex flex-col"
       >
         <FormSection
@@ -399,7 +503,7 @@ export function NewServiceOrderPage() {
                     size="xs"
                     onClick={() => setSheetKind('customer-edit')}
                   >
-                    <HugeiconsIcon icon={PencilEdit02Icon} />
+                    <PencilLineIcon />
                     Editar
                   </Button>
                 ) : null}
@@ -409,7 +513,7 @@ export function NewServiceOrderPage() {
                   size="xs"
                   onClick={() => setSheetKind('customer-create')}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} />
+                  <PlusIcon />
                   Novo cliente
                 </Button>
               </div>
@@ -475,7 +579,7 @@ export function NewServiceOrderPage() {
                     size="xs"
                     onClick={() => setSheetKind('asset-edit')}
                   >
-                    <HugeiconsIcon icon={PencilEdit02Icon} />
+                    <PencilLineIcon />
                     Editar
                   </Button>
                 ) : null}
@@ -486,12 +590,13 @@ export function NewServiceOrderPage() {
                   disabled={!formData.customerId}
                   onClick={() => setSheetKind('asset-create')}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} />
+                  <PlusIcon />
                   Novo instrumento
                 </Button>
               </div>
             </div>
             <Combobox
+              key={instrumentFieldKey}
               value={formData.assetId ? String(formData.assetId) : ''}
               onValueChange={(value) => {
                 updateField('assetId', value ? Number(value) : null)
@@ -500,6 +605,7 @@ export function NewServiceOrderPage() {
               disabled={!formData.customerId || createMutation.isPending}
             >
               <ComboboxInput
+                ref={instrumentInputRef}
                 placeholder={
                   formData.customerId
                     ? 'Buscar por nome, patrimônio, série ou modelo'
@@ -581,7 +687,7 @@ export function NewServiceOrderPage() {
           {formData.isExternalService ? (
             <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-3.5 text-sm">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background text-primary shadow-xs/5">
-                <HugeiconsIcon icon={OnSiteVisitIcon} className="size-4.5" />
+                <OnSiteVisitIcon className="size-4.5" />
               </span>
               <div className="flex flex-col gap-0.5">
                 <p>O técnico atende no endereço cadastrado do cliente.</p>
@@ -874,20 +980,51 @@ export function NewServiceOrderPage() {
         </FormSection>
 
         <FormActions
-          onCancel={() => navigate({ to: '/dashboard/service-orders' })}
-          submitLabel="Criar OS e emitir comprovante"
-          pending={createMutation.isPending}
-          submitDisabled={
-            selectedCustomerIsSuspended ||
-            !formData.customerId ||
-            !formData.assetId
-          }
           status={
-            !formData.customerId || !formData.assetId
-              ? 'Escolha o cliente e o instrumento para criar a OS.'
-              : 'Gera o número da OS, o comprovante de recebimento e a etiqueta.'
+            <CounterStatus
+              ready={Boolean(formData.customerId && formData.assetId)}
+              created={createdOrders}
+            />
           }
-        />
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => navigate({ to: '/dashboard/service-orders' })}
+            disabled={createMutation.isPending}
+            className="max-sm:flex-1"
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => submit('save-and-another')}
+            disabled={submitBlocked}
+            loading={
+              createMutation.isPending &&
+              createMutation.variables?.intent === 'save-and-another'
+            }
+            title={`Salvar e abrir outra (${isMac ? '⌘' : 'Ctrl'}+Shift+Enter)`}
+            className="max-sm:flex-1"
+          >
+            Salvar e abrir outra
+            <ShortcutHint mac={isMac} shift />
+          </Button>
+          <Button
+            type="submit"
+            disabled={submitBlocked}
+            loading={
+              createMutation.isPending &&
+              createMutation.variables?.intent === 'save'
+            }
+            title={`Salvar (${isMac ? '⌘' : 'Ctrl'}+Enter)`}
+            className="max-sm:flex-1"
+          >
+            Salvar
+            <ShortcutHint mac={isMac} />
+          </Button>
+        </FormActions>
       </form>
 
       <EntityFormSheet
@@ -962,5 +1099,75 @@ export function NewServiceOrderPage() {
         ) : null}
       </EntityFormSheet>
     </PageContainer>
+  )
+}
+
+/**
+ * Focuses the field as soon as it is enabled (it sits in a `<fieldset
+ * disabled>` while a save is pending, and focus on a disabled control is
+ * ignored), checking once per frame for about half a second.
+ */
+function focusWhenEnabled(read: () => HTMLInputElement | null, triesLeft = 30) {
+  requestAnimationFrame(() => {
+    const node = read()
+    if (node && !node.matches(':disabled')) node.focus()
+    else if (triesLeft > 0) focusWhenEnabled(read, triesLeft - 1)
+  })
+}
+
+type CreatedOrderLink = { publicId: string; serviceOrderNumber: string }
+
+/** The key hint of a submit button; hidden on touch-width screens. */
+function ShortcutHint({
+  mac,
+  shift = false,
+}: {
+  mac: boolean
+  shift?: boolean
+}) {
+  return (
+    <KbdGroup aria-hidden="true" className="max-sm:hidden">
+      <Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd>
+      {shift ? <Kbd>⇧</Kbd> : null}
+      <Kbd>↵</Kbd>
+    </KbdGroup>
+  )
+}
+
+/**
+ * The left of the save bar: what is missing, or what the save does, then the
+ * orders already created in this sitting (newest first, capped) as links.
+ */
+function CounterStatus({
+  ready,
+  created,
+}: {
+  ready: boolean
+  created: CreatedOrderLink[]
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span>
+        {ready
+          ? 'Gera o número da OS, o comprovante de recebimento e a etiqueta.'
+          : 'Escolha o cliente e o instrumento para criar a OS.'}
+      </span>
+      {created.length > 0 ? (
+        <span className="flex flex-wrap items-center gap-x-1.5 text-xs">
+          Criadas agora:
+          {created.slice(0, 5).map((order) => (
+            <Link
+              key={order.publicId}
+              to="/dashboard/service-orders/$publicId"
+              params={{ publicId: order.publicId }}
+              className="font-mono text-link hover:underline"
+            >
+              {order.serviceOrderNumber}
+            </Link>
+          ))}
+          {created.length > 5 ? <span>+{created.length - 5}</span> : null}
+        </span>
+      ) : null}
+    </div>
   )
 }

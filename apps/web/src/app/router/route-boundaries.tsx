@@ -1,6 +1,5 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import { Alert02Icon, Compass01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CompassIcon, TriangleAlertIcon } from 'lucide-react'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -32,7 +31,7 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
       <Empty className="max-w-md border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Alert02Icon} />
+            <TriangleAlertIcon />
           </EmptyMedia>
           <EmptyTitle>Algo deu errado ao carregar esta página</EmptyTitle>
           <EmptyDescription>
@@ -82,7 +81,7 @@ function RouteNotFoundFallback() {
       <Empty className="max-w-md border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Compass01Icon} />
+            <CompassIcon />
           </EmptyMedia>
           <EmptyTitle>Página não encontrada</EmptyTitle>
           <EmptyDescription>

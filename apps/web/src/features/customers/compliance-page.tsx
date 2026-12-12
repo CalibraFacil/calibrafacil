@@ -2,14 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Alert02Icon,
-  CheckmarkBadge01Icon,
-  Clock01Icon,
-  LegalDocument01Icon,
-  Shield01Icon,
-} from '@hugeicons/core-free-icons'
+  BadgeCheckIcon,
+  ClockIcon,
+  ScrollTextIcon,
+  ShieldIcon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import { CustomerOotEventsPanel } from '@/features/customers/components/oot-events-panel'
@@ -23,13 +22,21 @@ import type {
   CustomerDetail,
 } from '@/features/customers/types'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  TableState,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { FLEX_FILL } from '@/components/list/column-fit'
+import { cn } from '@calibra-facil/ui/utils'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -75,7 +82,6 @@ import {
   ClientPanel,
   ClientPanelBody,
   ClientSection,
-  TableFrame,
 } from '@/features/customers/components/client-detail-ui'
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
 import { customerKeys } from '@/features/customers/keys'
@@ -239,7 +245,7 @@ function ClientComplianceForm({
     >
       {validity.level === 'expired' || validity.level === 'due_soon' ? (
         <Alert variant={validity.level === 'expired' ? 'error' : 'warning'}>
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             {validity.level === 'expired'
               ? 'Qualificação vencida'
@@ -254,7 +260,7 @@ function ClientComplianceForm({
 
       <ClientMetricStrip columns={4}>
         <ClientMetric
-          icon={CheckmarkBadge01Icon}
+          icon={BadgeCheckIcon}
           label="Situação"
           value={getStatusLabel(qualificationStatus)}
           tone={
@@ -262,7 +268,7 @@ function ClientComplianceForm({
           }
         />
         <ClientMetric
-          icon={Clock01Icon}
+          icon={ClockIcon}
           label="Válida até"
           value={
             qualificationExpiresAt
@@ -273,7 +279,7 @@ function ClientComplianceForm({
           hint={validity.hint ?? 'sem data de validade'}
         />
         <ClientMetric
-          icon={LegalDocument01Icon}
+          icon={ScrollTextIcon}
           label="Contrato ativo"
           value={activeCommercialAgreement ? 'Sim' : 'Não'}
           hint={
@@ -285,7 +291,7 @@ function ClientComplianceForm({
           }
         />
         <ClientMetric
-          icon={Shield01Icon}
+          icon={ShieldIcon}
           label="Registros"
           value={String(auditLogData?.data.length ?? 0)}
           hint="alterações de conformidade"
@@ -294,9 +300,7 @@ function ClientComplianceForm({
 
       <ClientPanelBody className="space-y-8">
         <ClientSection
-          icon={
-            <HugeiconsIcon icon={CheckmarkBadge01Icon} className="size-4" />
-          }
+          icon={<BadgeCheckIcon className="size-4" />}
           title="Status de qualificação"
           description="Gerenciamento do status de qualificação conforme ISO 17025:2017."
         >
@@ -521,56 +525,71 @@ function ClientComplianceForm({
           {auditLoading ? (
             <AuditLogSkeleton />
           ) : !auditLogData?.data.length ? (
-            <Empty className="rounded-none border-x-0 border-y border-solid border-border/70 py-10">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HugeiconsIcon icon={Clock01Icon} />
-                </EmptyMedia>
-                <EmptyTitle>Nenhum registro</EmptyTitle>
-                <EmptyDescription>
-                  O histórico de alterações aparecerá aqui.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <TableState>
+              <Empty className="py-10">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <ClockIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>Nenhum registro</EmptyTitle>
+                  <EmptyDescription>
+                    O histórico de alterações aparecerá aqui.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </TableState>
           ) : (
-            <TableFrame>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Usuário</TableHead>
-                    <TableHead>Ação</TableHead>
-                    <TableHead>Motivo</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {auditLogData.data.map((entry) => (
-                    <TableRow key={entry.id}>
-                      <TableCell className="whitespace-nowrap">
-                        {formatInstant(entry.performedAt, 'date-time')}
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">
+            <TableFrame
+              label="Log de alterações de conformidade"
+              density="rich"
+            >
+              <TableHeader>
+                <AuditLogHeaderRow />
+              </TableHeader>
+              <TableBody>
+                {auditLogData.data.map((entry) => (
+                  <TableRow key={entry.id}>
+                    <TableCell>
+                      <TwoLineCell
+                        primary={formatInstant(entry.performedAt, 'date')}
+                        secondary={formatInstant(entry.performedAt, 'time')}
+                      />
+                    </TableCell>
+                    <TableCell className="w-1/2">
+                      <TwoLineCell
+                        primary={
+                          <TruncatedText
+                            className={cn(FLEX_FILL, 'font-medium')}
+                          >
                             {entry.performedByName}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {entry.performedByEmail}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {formatAction(entry.action)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="max-w-50 truncate">
-                        {entry.reason || '-'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                          </TruncatedText>
+                        }
+                        secondary={
+                          entry.performedByEmail ? (
+                            <TruncatedText className={FLEX_FILL}>
+                              {entry.performedByEmail}
+                            </TruncatedText>
+                          ) : null
+                        }
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">
+                        {formatAction(entry.action)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="w-1/2">
+                      {entry.reason ? (
+                        <TruncatedText className={FLEX_FILL}>
+                          {entry.reason}
+                        </TruncatedText>
+                      ) : (
+                        <EmptyValue />
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
             </TableFrame>
           )}
         </ClientSection>
@@ -610,40 +629,45 @@ function ComplianceSkeleton() {
   )
 }
 
+/** User and reason share the width the date and the action leave. */
+function AuditLogHeaderRow() {
+  return (
+    <TableRow>
+      <TableHead>Data</TableHead>
+      <TableHead className="w-1/2">Usuário</TableHead>
+      <TableHead>Ação</TableHead>
+      <TableHead className="w-1/2">Motivo</TableHead>
+    </TableRow>
+  )
+}
+
 function AuditLogSkeleton() {
   return (
-    <TableFrame>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Data</TableHead>
-            <TableHead>Usuário</TableHead>
-            <TableHead>Ação</TableHead>
-            <TableHead>Motivo</TableHead>
+    <TableFrame label="Log de alterações de conformidade" density="rich">
+      <TableHeader>
+        <AuditLogHeaderRow />
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <TableRow key={i}>
+            <TableCell>
+              <Skeleton className="h-4 w-32" />
+            </TableCell>
+            <TableCell>
+              <div className="space-y-1">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-5 w-28" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-40" />
+            </TableCell>
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <TableRow key={i}>
-              <TableCell>
-                <Skeleton className="h-4 w-32" />
-              </TableCell>
-              <TableCell>
-                <div className="space-y-1">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-3 w-32" />
-                </div>
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-5 w-28" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-40" />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+        ))}
+      </TableBody>
     </TableFrame>
   )
 }

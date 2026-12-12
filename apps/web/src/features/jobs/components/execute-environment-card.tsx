@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon, DropletIcon } from '@hugeicons/core-free-icons'
+import { DropletIcon, TriangleAlertIcon } from 'lucide-react'
 import { GaugeIcon, ThermometerIcon } from '@phosphor-icons/react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -50,7 +49,7 @@ export function ExecuteEnvironmentCard({
     >
       {envWarnings.length > 0 && (
         <Alert variant="warning">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>Ambiente fora dos limites do método</AlertTitle>
           <AlertDescription>
             <ul className="flex flex-col gap-0.5">
@@ -92,10 +91,7 @@ export function ExecuteEnvironmentCard({
         </Field>
         <Field>
           <FieldLabel className="flex items-center gap-1.5">
-            <HugeiconsIcon
-              icon={DropletIcon}
-              className="h-3.5 w-3.5 text-muted-foreground"
-            />
+            <DropletIcon className="h-3.5 w-3.5 text-muted-foreground" />
             Umidade
           </FieldLabel>
           <div className="flex">

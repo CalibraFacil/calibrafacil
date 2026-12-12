@@ -11,6 +11,7 @@ export function useJobsListData({
   search,
   statusFilter,
   due,
+  technicianId,
 }: {
   activeOrganizationId: string | null
   enabled: boolean
@@ -18,6 +19,7 @@ export function useJobsListData({
   search: string
   statusFilter: JobsListStatus | ''
   due?: JobsListDue | ''
+  technicianId?: string
 }) {
   const organizationId = activeOrganizationId ?? 'no-org'
   const queryInput = useMemo(
@@ -27,8 +29,9 @@ export function useJobsListData({
       search,
       statusFilter,
       ...(due ? { due } : {}),
+      ...(technicianId ? { technicianId } : {}),
     }),
-    [organizationId, page, search, statusFilter, due],
+    [organizationId, page, search, statusFilter, due, technicianId],
   )
 
   // The list options keep the previous page's rows as placeholder data, so

@@ -1,5 +1,5 @@
 import { useIsLabManager } from '@/hooks/use-current-role'
-import { Building06Icon } from '@hugeicons/core-free-icons'
+import { Building2Icon } from 'lucide-react'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import {
@@ -58,7 +58,7 @@ export function OrganizationSettingsRoute({
     return (
       <SettingsPage {...SECTION_HEADER[section]}>
         <SettingsEmpty
-          icon={Building06Icon}
+          icon={Building2Icon}
           title="Nenhuma organização selecionada"
           description="Selecione ou crie uma organização para gerenciar suas configurações."
         />

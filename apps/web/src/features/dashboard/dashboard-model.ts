@@ -1,9 +1,14 @@
-import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
-import type { IN_FLIGHT_JOB_STATUSES } from '@calibra-facil/schemas'
+import { JOB_STATUS, type JobStatus } from '@calibra-facil/schemas'
 import { getLabCalendarDay } from '@calibra-facil/shared/calendar-date'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+
 import type { DashboardJob, DashboardStats } from '@/features/dashboard/queries'
+import {
+  BOARD_COLUMNS,
+  OPEN_BOARD_STATUSES,
+} from '@/features/jobs/board/board-model'
 import { dateOnlyDaysBetween } from '@calibra-facil/shared/calendar-date'
 
 /**
@@ -15,48 +20,77 @@ import { dateOnlyDaysBetween } from '@calibra-facil/shared/calendar-date'
 
 // — Pipeline —
 
-type PipelineStageStatus = (typeof IN_FLIGHT_JOB_STATUSES)[number]
-
 export type PipelineStage = {
-  status: PipelineStageStatus
+  status: JobStatus
+  /** The board's column name for an open state, else the status label. */
   label: string
+  /** The status vocabulary's tone: the bar, its legend and the badges agree. */
+  tone: SignalTone
   count: number
-  /** Share of open work, 0–1. */
+  /** Share of open work, 0–1 (0 for the issuing states, outside the base). */
   share: number
 }
 
-const PIPELINE_STAGES: ReadonlyArray<{
-  status: PipelineStageStatus
-  label: string
-}> = [
-  { status: 'DRAFT', label: 'Preparação' },
-  { status: 'IN_PROGRESS', label: 'Em execução' },
-  { status: 'REVIEW', label: 'Revisão' },
-  { status: 'GENERATING_PDF', label: 'Emitindo' },
-  { status: 'RENDER_FAILED', label: 'Falha na emissão' },
+/**
+ * The open work is what the board counts as open (`OPEN_BOARD_STATUSES`:
+ * Rascunho, Em execução, Em revisão, Devolvidas), so the home's "Em aberto"
+ * and the board's "N em aberto" are one number. The issuing states follow
+ * the approval: listed, never part of the base.
+ */
+const OPEN_STAGES = OPEN_BOARD_STATUSES.map((status) => ({
+  status,
+  label:
+    BOARD_COLUMNS.find((column) => column.statuses.includes(status))?.label ??
+    JOB_STATUS.label(status),
+}))
+
+const ISSUING_STAGES: ReadonlyArray<JobStatus> = [
+  'GENERATING_PDF',
+  'RENDER_FAILED',
 ]
 
 export function buildPipeline(
   breakdown: DashboardStats['statusBreakdown'] | undefined,
-): { stages: PipelineStage[]; open: number } {
+  /**
+   * The returned calibrations (REJECTED), from the jobs list's own total: the
+   * aggregate's breakdown holds only the in-flight states, so it never has
+   * them. Unknown (`undefined`) while that count loads.
+   */
+  returned: number | undefined,
+): {
+  stages: PipelineStage[]
+  issuing: PipelineStage[]
+  open: number
+  /** False until the returned count is known: `open` would be short. */
+  complete: boolean
+} {
   const counts = new Map<string, number>()
   for (const item of breakdown ?? []) counts.set(item.status, item.count)
+  if (returned !== undefined) counts.set('REJECTED', returned)
 
-  const open = PIPELINE_STAGES.reduce(
+  const open = OPEN_STAGES.reduce(
     (total, stage) => total + (counts.get(stage.status) ?? 0),
     0,
   )
 
-  const stages = PIPELINE_STAGES.map((stage) => {
+  const stages = OPEN_STAGES.map((stage) => {
     const count = counts.get(stage.status) ?? 0
     return {
       ...stage,
+      tone: JOB_STATUS.tone(stage.status),
       count,
       share: open > 0 ? count / open : 0,
     }
   })
+  const issuing = ISSUING_STAGES.map((status) => ({
+    status,
+    label: JOB_STATUS.label(status),
+    tone: JOB_STATUS.tone(status),
+    count: counts.get(status) ?? 0,
+    share: 0,
+  }))
 
-  return { stages, open }
+  return { stages, issuing, open, complete: returned !== undefined }
 }
 
 // — Shared counts (dashboard and sidebar read the same numbers) —
@@ -105,148 +139,6 @@ export function qualityDecisionsPending(stats: DashboardStats) {
       parts.capas +
       parts.controlCharts +
       parts.proficiencyPlan,
-  }
-}
-
-// — Health signals —
-
-export type HealthSignalKey =
-  | 'nc'
-  | 'capa'
-  | 'standards'
-  | 'competences'
-  | 'validity'
-
-export type HealthSignal = {
-  key: HealthSignalKey
-  label: string
-  value: number
-  hint: string
-  tone: SignalTone
-}
-
-function plural(count: number, singular: string, pluralForm: string) {
-  return `${count} ${count === 1 ? singular : pluralForm}`
-}
-
-export function buildHealthSignals(data: DashboardStats): HealthSignal[] {
-  const awaiting = data.nonConformancesAwaitingDisposition
-  const ptIssues = data.ptPlanOverdue + data.spcChartsWithSignals
-
-  return [
-    {
-      key: 'nc',
-      label: 'NC abertas',
-      value: data.openNonConformances,
-      hint:
-        awaiting > 0
-          ? `${awaiting} sem disposição`
-          : data.openNonConformances > 0
-            ? 'em tratamento'
-            : 'nenhuma pendente',
-      tone:
-        awaiting > 0
-          ? 'critical'
-          : data.openNonConformances > 0
-            ? 'warning'
-            : 'ok',
-    },
-    {
-      key: 'capa',
-      label: 'CAPA abertas',
-      value: data.capasOpen,
-      hint:
-        data.capasOverdue > 0
-          ? plural(data.capasOverdue, 'atrasada', 'atrasadas')
-          : data.capasOpen > 0
-            ? 'dentro do prazo'
-            : 'nenhuma aberta',
-      tone:
-        data.capasOverdue > 0 ? 'critical' : data.capasOpen > 0 ? 'info' : 'ok',
-    },
-    {
-      key: 'standards',
-      label: 'Padrões a vencer',
-      value: data.expiringStandards,
-      hint: data.expiringStandards > 0 ? 'em 30 dias' : 'rastreabilidade ok',
-      tone: data.expiringStandards > 0 ? 'warning' : 'ok',
-    },
-    {
-      key: 'competences',
-      label: 'Competências',
-      value: data.competencesExpiring,
-      hint:
-        data.competencesPendingEvaluation > 0
-          ? `${plural(data.competencesPendingEvaluation, 'avaliação', 'avaliações')} pendentes`
-          : data.competencesExpiring > 0
-            ? 'expiram em 30 dias'
-            : 'equipe em dia',
-      tone:
-        data.competencesExpiring > 0 || data.competencesPendingEvaluation > 0
-          ? 'warning'
-          : 'ok',
-    },
-    {
-      key: 'validity',
-      label: 'Proficiência · CEP',
-      value: ptIssues,
-      hint:
-        ptIssues > 0
-          ? [
-              data.spcChartsWithSignals > 0
-                ? plural(
-                    data.spcChartsWithSignals,
-                    'carta com sinal',
-                    'cartas com sinal',
-                  )
-                : null,
-              data.ptPlanOverdue > 0 ? 'plano de proficiência atrasado' : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          : data.ptRoundsPending > 0
-            ? `${plural(data.ptRoundsPending, 'rodada pendente', 'rodadas pendentes')}`
-            : 'resultados válidos',
-      tone:
-        ptIssues > 0 ? 'critical' : data.ptRoundsPending > 0 ? 'warning' : 'ok',
-    },
-  ]
-}
-
-// — Work queue —
-
-export type QueueView = 'due' | 'review' | 'recent'
-
-export const QUEUE_VIEWS: ReadonlyArray<{ value: QueueView; label: string }> = [
-  { value: 'due', label: 'Prazo' },
-  { value: 'review', label: 'Revisão' },
-  { value: 'recent', label: 'Recentes' },
-]
-
-/**
- * Managers approve, so their queue opens on what is waiting for them; everyone
- * else opens on deadlines. Falls back to deadlines when nothing awaits review.
- */
-export function defaultQueueView(
-  data: DashboardStats | undefined,
-  isManager: boolean,
-): QueueView {
-  if (isManager && (data?.reviewQueue.length ?? 0) > 0) return 'review'
-  return 'due'
-}
-
-export function selectQueueJobs(
-  data: DashboardStats | undefined,
-  view: QueueView,
-): DashboardJob[] {
-  if (!data) return []
-  switch (view) {
-    case 'due':
-      return data.dueSoonJobs
-    case 'review':
-      return data.reviewQueue
-    case 'recent':
-      return data.recentJobs
   }
 }
 

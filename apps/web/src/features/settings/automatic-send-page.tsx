@@ -10,8 +10,7 @@ import {
   AUTOMATIC_SEND_MILESTONE_FIRES,
   type AutomaticSendMilestone,
 } from '@calibra-facil/shared'
-import { Add01Icon, Archive02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, PlusIcon } from 'lucide-react'
 import { calibraApi } from '@/utils/api'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -308,7 +307,7 @@ export function AutomaticSendSettingsPage({
       primaryAction={
         embedded ? undefined : (
           <Button onClick={() => openCreate('exception')}>
-            <HugeiconsIcon icon={Add01Icon} />
+            <PlusIcon />
             Nova exceção
           </Button>
         )
@@ -316,6 +315,7 @@ export function AutomaticSendSettingsPage({
     >
       <div className="flex flex-col">
         <SettingsSection
+          id="regra-padrao"
           title="Regra padrão da organização"
           description="Aplica-se a todas as OS sem exceção configurada."
         >
@@ -352,6 +352,7 @@ export function AutomaticSendSettingsPage({
         </SettingsSection>
 
         <SettingsSection
+          id="excecoes"
           title="Exceções"
           description={
             embedded
@@ -455,7 +456,7 @@ export function AutomaticSendSettingsPage({
                             setArchiveOpen(true)
                           }}
                         >
-                          <HugeiconsIcon icon={Archive02Icon} />
+                          <ArchiveIcon />
                           Arquivar
                         </Button>
                       )}
@@ -468,7 +469,7 @@ export function AutomaticSendSettingsPage({
           {embedded && overrides.length > 0 ? (
             <div>
               <Button variant="outline" onClick={() => openCreate('exception')}>
-                <HugeiconsIcon icon={Add01Icon} />
+                <PlusIcon />
                 Nova exceção
               </Button>
             </div>

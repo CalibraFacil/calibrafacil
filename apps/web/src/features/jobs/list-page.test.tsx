@@ -23,6 +23,7 @@ const dashboard = vi.hoisted(
 )
 const listMock = vi.hoisted(() => vi.fn())
 const statsMock = vi.hoisted(() => vi.fn())
+const getMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -46,6 +47,16 @@ vi.mock('@/contexts/dashboard-context', () => ({
 
 vi.mock('@/runtime/desktop', () => ({ isDesktopRuntime: () => false }))
 
+vi.mock('@calibra-facil/auth/client', async (importOriginal) => ({
+  // The real permission table: the peek gates its next step by role.
+  ...(await importOriginal<typeof import('@calibra-facil/auth/client')>()),
+  useSession: () => ({ data: { user: { id: 'user-1' } } }),
+}))
+
+vi.mock('@/hooks/use-current-role', () => ({
+  useCurrentRole: () => 'admin',
+}))
+
 vi.mock('@/runtime/sync-status', () => ({
   useDesktopCloudOnlyUnavailable: () => false,
 }))
@@ -56,7 +67,7 @@ vi.mock('@/lib/use-route-prewarm-intent', () => ({
 
 vi.mock('@/utils/api', () => ({
   calibraApi: {
-    jobs: { list: listMock },
+    jobs: { list: listMock, get: getMock },
     dashboard: { getStats: statsMock },
   },
 }))
@@ -70,11 +81,13 @@ type ListQuery = {
   status?: string
   overdue?: boolean
   dueSoon?: boolean
+  technicianId?: string
 }
 
 function renderPage(
   searchParams = '',
   onUrlUpdate?: (event: UrlUpdateEvent) => void,
+  technician?: 'me',
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -86,7 +99,7 @@ function renderPage(
         onUrlUpdate={onUrlUpdate}
         hasMemory
       >
-        <JobsListPage />
+        <JobsListPage technician={technician} />
       </NuqsTestingAdapter>
     </QueryClientProvider>,
   )
@@ -122,9 +135,9 @@ function page(rows: ReturnType<typeof job>[], current: number, total: number) {
     data: rows,
     pagination: {
       page: current,
-      limit: 20,
+      limit: 25,
       total,
-      totalPages: Math.ceil(total / 20),
+      totalPages: Math.ceil(total / 25),
     },
   }
 }
@@ -143,9 +156,9 @@ function sentQueries(): ListQuery[] {
     .map((input) => input.query)
 }
 
-/** The row requests (limit 20), not the status counts (limit 1). */
+/** The row requests (limit 25), not the status counts (limit 1). */
 function rowRequests(): ListQuery[] {
-  return sentQueries().filter((query) => query.limit === 20)
+  return sentQueries().filter((query) => query.limit === 25)
 }
 
 describe('jobs list page states', () => {
@@ -179,16 +192,16 @@ describe('jobs list page states', () => {
     listMock.mockImplementation(({ query }: { query: ListQuery }) =>
       Promise.resolve(
         query.limit === 1
-          ? page([], 1, 25)
+          ? page([], 1, 45)
           : query.page === 2
-            ? page([job(21)], 2, 25)
-            : page([], query.page, 25),
+            ? page([job(26)], 2, 45)
+            : page([], query.page, 45),
       ),
     )
     const urlUpdates: string[] = []
     renderPage('?page=9', (event) => urlUpdates.push(event.queryString))
 
-    expect(await screen.findAllByText('CAL-2026-0021')).not.toHaveLength(0)
+    expect(await screen.findAllByText('CAL-2026-0026')).not.toHaveLength(0)
     expect(screen.queryByText('Nenhum resultado')).toBeNull()
     expect(rowRequests().map((query) => query.page)).toContain(2)
     await waitFor(() => expect(urlUpdates).toContain('?page=2'))
@@ -302,7 +315,7 @@ describe('jobs list page states', () => {
     expect(
       await screen.findByRole('button', { name: /Aprovadas\s*0/ }),
     ).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Rejeitadas\s*0/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Devolvidas\s*0/ })).toBeTruthy()
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: /Rascunhos\s*1/ }),
@@ -326,5 +339,54 @@ describe('jobs list page states', () => {
         (query) => query.limit === 1 && query.status === 'DRAFT',
       ),
     ).toEqual([expect.objectContaining({ overdue: true })])
+  })
+
+  it('shows the applied filters as chips; removing one drops only its param', async () => {
+    dashboard.current = ORG
+    listMock.mockResolvedValue(page([job(1)], 1, 1))
+    const urlUpdates: UrlUpdateEvent[] = []
+    renderPage(
+      '?technician=me&due=overdue',
+      (event) => urlUpdates.push(event),
+      'me',
+    )
+
+    expect(await screen.findAllByText('CAL-2026-0001')).not.toHaveLength(0)
+    expect(rowRequests().at(-1)).toMatchObject({
+      technicianId: 'user-1',
+      overdue: true,
+    })
+    const chips = screen.getByRole('group', { name: 'Filtros aplicados' })
+    expect(chips.textContent).toContain('Atribuídas a mim')
+    expect(chips.textContent).toContain('Atrasadas')
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Atribuídas a mim: remover filtro' }),
+    )
+    await waitFor(() =>
+      expect(urlUpdates.at(-1)?.searchParams.has('technician')).toBe(false),
+    )
+    expect(urlUpdates.at(-1)?.searchParams.get('due')).toBe('overdue')
+  })
+
+  it('a row click opens the peek in the URL instead of leaving the list', async () => {
+    dashboard.current = ORG
+    listMock.mockResolvedValue(page([job(7)], 1, 1))
+    getMock.mockReturnValue(new Promise(() => {}))
+    const urlUpdates: UrlUpdateEvent[] = []
+    renderPage('', (event) => urlUpdates.push(event))
+
+    const [cell] = await screen.findAllByText('Balança 7')
+    const tableRow = cell?.closest('tr')
+    if (!tableRow) throw new Error('row not found')
+    fireEvent.click(tableRow)
+    await waitFor(() =>
+      expect(urlUpdates.at(-1)?.searchParams.get('peek')).toBe('CAL-2026-0007'),
+    )
+    expect(urlUpdates.at(-1)?.options.history).toBe('push')
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(getMock).toHaveBeenCalledWith({
+      params: { id: 'CAL-2026-0007' },
+    })
   })
 })

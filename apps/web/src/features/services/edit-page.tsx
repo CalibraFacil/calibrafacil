@@ -2,8 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import type { UpdateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -64,7 +63,7 @@ export function EditServicePage({ id }: { id: string }) {
           title="Editar serviço"
         />
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             {serviceError
               ? 'Não foi possível carregar o serviço.'

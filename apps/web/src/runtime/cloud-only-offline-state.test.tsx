@@ -59,7 +59,7 @@ describe('CloudOnlyOfflineState (REQ-OFF-4)', () => {
     ).toEqual([
       ['Calibrações', '/dashboard/jobs'],
       ['Ordens de serviço', '/dashboard/service-orders'],
-      ['Ativos', '/dashboard/assets'],
+      ['Instrumentos', '/dashboard/assets'],
       ['Clientes', '/dashboard/clients'],
     ])
     // Never point a user at an area that is not available offline either.

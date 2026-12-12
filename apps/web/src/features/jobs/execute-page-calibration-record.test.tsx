@@ -175,7 +175,7 @@ describe('ExecuteJobPage on a desktop-shaped job: the calibration record', () =>
     expect(submit.hasAttribute('disabled')).toBe(true)
 
     fireEvent.change(
-      screen.getByPlaceholderText('Ex.: equipamento em manutenção'),
+      screen.getByPlaceholderText('Ex.: instrumento em manutenção'),
       { target: { value: 'Sem acesso ao ponto' } },
     )
     expect(submit.hasAttribute('disabled')).toBe(false)

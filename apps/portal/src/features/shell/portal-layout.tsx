@@ -15,7 +15,7 @@ import { CrossTabOrgSync } from "@/features/shell/cross-tab-org-sync";
 import { SidebarInset, SidebarProvider } from "@calibra-facil/ui/sidebar";
 import { Spinner } from "@calibra-facil/ui/spinner";
 import { getWebAppUrl } from "@/lib/runtime-env";
-import { LockKeyIcon } from "@hugeicons/core-free-icons";
+import { LockKeyholeIcon } from "lucide-react";
 import {
   PublicShell,
   PublicStatusCard,
@@ -170,7 +170,7 @@ export function PortalLayout({
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={LockKeyIcon}
+          icon={LockKeyholeIcon}
           title="Acesso não disponível"
           description="Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
         >

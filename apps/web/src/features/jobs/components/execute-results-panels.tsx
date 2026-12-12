@@ -1,10 +1,5 @@
 import { useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  CheckmarkCircle02Icon,
-  Alert02Icon,
-  Clock01Icon,
-} from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, ClockIcon, TriangleAlertIcon } from 'lucide-react'
 import { Badge } from '@calibra-facil/ui/badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
@@ -202,11 +197,7 @@ export function ExecuteResultsCard({
               </div>
               {awaiting ? (
                 <p className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
-                  <HugeiconsIcon
-                    icon={Clock01Icon}
-                    aria-hidden
-                    className="size-3.5"
-                  />
+                  <ClockIcon aria-hidden className="size-3.5" />
                   Aguardando leituras
                 </p>
               ) : result?.error ? (
@@ -280,13 +271,11 @@ export function ExecuteValidationsCard({
             {result.error ? (
               <Badge variant="outline">Erro</Badge>
             ) : result.passed ? (
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
+              <CircleCheckIcon
                 className={cn('size-4 shrink-0', STATUS_TONE.ok.icon)}
               />
             ) : (
-              <HugeiconsIcon
-                icon={Alert02Icon}
+              <TriangleAlertIcon
                 className={cn(
                   'size-4 shrink-0',
                   STATUS_TONE[

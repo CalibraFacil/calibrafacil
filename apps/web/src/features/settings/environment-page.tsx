@@ -3,15 +3,14 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { EnvironmentalLimit } from '@calibra-facil/client-runtime'
 import {
-  ThermometerIcon,
-  Add01Icon,
-  Delete02Icon,
-  DropletIcon,
   CompassIcon,
-  PencilEdit02Icon,
-} from '@hugeicons/core-free-icons'
-import type { IconSvgElement } from '@hugeicons/react'
-import { HugeiconsIcon } from '@hugeicons/react'
+  DropletIcon,
+  PencilLineIcon,
+  PlusIcon,
+  ThermometerIcon,
+  Trash2Icon,
+  type LucideIcon,
+} from 'lucide-react'
 import { EnvironmentalConditionsIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -211,12 +210,12 @@ export function EnvironmentSettingsPage() {
     availableAssetTypes.length > 0
       ? null
       : assetTypesFailed
-        ? 'Não foi possível carregar os tipos de equipamento.'
+        ? 'Não foi possível carregar os tipos de instrumento.'
         : assetTypesData === undefined
-          ? 'Carregando os tipos de equipamento…'
+          ? 'Carregando os tipos de instrumento…'
           : assetTypes.length === 0
-            ? 'Cadastre um tipo de equipamento para criar uma exceção.'
-            : 'Todos os tipos de equipamento já têm exceção.'
+            ? 'Cadastre um tipo de instrumento para criar uma exceção.'
+            : 'Todos os tipos de instrumento já têm exceção.'
 
   if (isCheckingAccess) {
     return (
@@ -281,7 +280,7 @@ export function EnvironmentSettingsPage() {
   const dialogTitle = editingId
     ? 'Editar limites ambientais'
     : dialogMode === 'override'
-      ? 'Nova exceção por tipo de equipamento'
+      ? 'Nova exceção por tipo de instrumento'
       : 'Limites padrão da unidade'
 
   return (
@@ -292,8 +291,9 @@ export function EnvironmentSettingsPage() {
     >
       <div className="flex flex-col">
         <SettingsSection
+          id="limites-padrao"
           title="Limites padrão"
-          description="Valem para todas as calibrações da unidade, exceto os tipos de equipamento com exceção."
+          description="Valem para todas as calibrações da unidade, exceto os tipos de instrumento com exceção."
         >
           {isLoading ? (
             <Skeleton className="h-24 w-full rounded-xl" />
@@ -324,7 +324,7 @@ export function EnvironmentSettingsPage() {
               </StatStrip>
               <div>
                 <Button variant="outline" onClick={openDefaultDialog}>
-                  <HugeiconsIcon icon={PencilEdit02Icon} />
+                  <PencilLineIcon />
                   Editar limites padrão
                 </Button>
               </div>
@@ -344,6 +344,7 @@ export function EnvironmentSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
+          id="excecoes"
           title="Exceções por tipo"
           description="Um tipo de instrumento que precisa de uma faixa própria substitui o padrão da unidade."
         >
@@ -356,7 +357,7 @@ export function EnvironmentSettingsPage() {
             <SettingsEmpty
               icon={ThermometerIcon}
               title="Nenhuma exceção"
-              description="Todos os tipos de equipamento seguem os limites padrão da unidade."
+              description="Todos os tipos de instrumento seguem os limites padrão da unidade."
               actions={
                 <AddOverrideButton
                   onClick={openNewOverrideDialog}
@@ -366,7 +367,7 @@ export function EnvironmentSettingsPage() {
             />
           ) : (
             <>
-              <RowList aria-label="Exceções por tipo de equipamento">
+              <RowList aria-label="Exceções por tipo de instrumento">
                 {overrides.map((override) => (
                   <SettingsRow
                     key={override.id}
@@ -418,10 +419,7 @@ export function EnvironmentSettingsPage() {
                             setDeleteOpen(true)
                           }}
                         >
-                          <HugeiconsIcon
-                            icon={Delete02Icon}
-                            className="text-destructive-foreground"
-                          />
+                          <Trash2Icon className="text-destructive-foreground" />
                         </Button>
                       </>
                     }
@@ -465,7 +463,7 @@ export function EnvironmentSettingsPage() {
             <div className="flex flex-col gap-5">
               {isNewOverride && (
                 <Field
-                  label="Tipo de equipamento"
+                  label="Tipo de instrumento"
                   description={
                     form.assetTypeId == null
                       ? 'Escolha o tipo para poder salvar.'
@@ -595,7 +593,7 @@ export function EnvironmentSettingsPage() {
         destructive
         pending={deleteMutation.isPending}
         title={`Remover a exceção de ${deleteTarget?.name ?? 'este tipo'}?`}
-        description="A partir da próxima execução, esse tipo de equipamento volta a usar os limites padrão da unidade. Calibrações já feitas não mudam."
+        description="A partir da próxima execução, esse tipo de instrumento volta a usar os limites padrão da unidade. Calibrações já feitas não mudam."
         confirmLabel="Remover exceção"
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
@@ -626,7 +624,7 @@ function AddOverrideButton({
         {...keepFocusWhenDisabled(blockedReason !== null)}
         aria-describedby={blockedReason ? reasonId : undefined}
       >
-        <HugeiconsIcon icon={Add01Icon} />
+        <PlusIcon />
         Adicionar exceção
       </Button>
       {blockedReason ? (
@@ -645,7 +643,7 @@ function LimitTile({
   max,
   unit,
 }: {
-  icon: IconSvgElement
+  icon: LucideIcon
   label: string
   min: number | null
   max: number | null
@@ -670,7 +668,7 @@ function LimitTile({
 }
 
 function LimitField({
-  icon,
+  icon: Icon,
   label,
   minValue,
   maxValue,
@@ -680,7 +678,7 @@ function LimitField({
   onMin,
   onMax,
 }: {
-  icon: IconSvgElement
+  icon: LucideIcon
   label: string
   minValue: string
   maxValue: string
@@ -693,11 +691,7 @@ function LimitField({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 flex items-center gap-1.5 font-medium text-sm">
-        <HugeiconsIcon
-          icon={icon}
-          aria-hidden
-          className="size-4 text-muted-foreground"
-        />
+        <Icon aria-hidden className="size-4 text-muted-foreground" />
         {label}
       </legend>
       <FormRow>

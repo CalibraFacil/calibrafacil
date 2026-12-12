@@ -1,4 +1,4 @@
-import { Certificate01Icon } from '@hugeicons/core-free-icons'
+import { FileBadgeIcon } from 'lucide-react'
 
 import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -35,7 +35,7 @@ export function TrainingTab({ id }: { id: string }) {
       <div className="rounded-xl border bg-card">
         <EmptyState
           size="sm"
-          icon={Certificate01Icon}
+          icon={FileBadgeIcon}
           title="Nenhum treinamento vinculado"
           description={
             competenceStatus === 'REQUESTED'

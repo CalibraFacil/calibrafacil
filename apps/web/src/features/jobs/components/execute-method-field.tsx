@@ -82,7 +82,11 @@ export function renderExecuteMethodField(
       ? (calibrationPhases.blocks[blockKey]?.mode ?? DEFAULT_PHASE_MODE)
       : DEFAULT_PHASE_MODE
     const tableRenderer = (
-      <Field key={field.key}>
+      <Field
+        key={field.key}
+        data-bench-field-wrapper={field.key}
+        className="scroll-mt-4"
+      >
         <FieldLabel>
           {field.label}
           {field.required && <RequiredMark />}
@@ -130,13 +134,13 @@ export function renderExecuteMethodField(
                   disabled={!isEditable}
                   placeholder={
                     blockMode === 'not_performed'
-                      ? 'Ex.: equipamento em manutenção'
-                      : 'Ex.: equipamento já estava conforme'
+                      ? 'Ex.: instrumento em manutenção'
+                      : 'Ex.: instrumento já estava conforme'
                   }
                 />
                 {blockMode === 'not_performed' &&
                   !calibrationPhases.blocks[blockKey]?.reason?.trim() && (
-                    <p className="text-xs text-red-600">
+                    <p className="text-destructive-foreground text-xs">
                       Motivo obrigatório para enviar à revisão.
                     </p>
                   )}
@@ -187,7 +191,11 @@ export function renderExecuteMethodField(
 
   if (field.type === 'select' && field.options) {
     return (
-      <Field key={field.key}>
+      <Field
+        key={field.key}
+        data-bench-field-wrapper={field.key}
+        className="scroll-mt-4"
+      >
         <FieldLabel>
           {field.label}
           {field.required && <RequiredMark />}
@@ -213,7 +221,11 @@ export function renderExecuteMethodField(
 
   if (field.type === 'number') {
     return (
-      <Field key={field.key}>
+      <Field
+        key={field.key}
+        data-bench-field-wrapper={field.key}
+        className="scroll-mt-4"
+      >
         <FieldLabel>
           {field.label}
           {field.required && <RequiredMark />}
@@ -235,7 +247,11 @@ export function renderExecuteMethodField(
   }
 
   return (
-    <Field key={field.key}>
+    <Field
+      key={field.key}
+      data-bench-field-wrapper={field.key}
+      className="scroll-mt-4"
+    >
       <FieldLabel>
         {field.label}
         {field.required && <RequiredMark />}

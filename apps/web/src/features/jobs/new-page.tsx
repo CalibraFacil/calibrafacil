@@ -2,8 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { InformationCircleIcon } from '@hugeicons/core-free-icons'
+import { InfoIcon } from 'lucide-react'
 import type { CreateJobInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -192,7 +191,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
       complete: Boolean(formData.customerId),
     },
     {
-      label: 'Ativo',
+      label: 'Instrumento',
       value: selectedAsset
         ? `${selectedAsset.name} (${selectedAsset.tag})`
         : 'Pendente',
@@ -301,7 +300,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="asset">Ativo *</FieldLabel>
+                  <FieldLabel htmlFor="asset">Instrumento *</FieldLabel>
                   <Combobox
                     value={formData.assetId ? String(formData.assetId) : ''}
                     onValueChange={(value) =>
@@ -314,7 +313,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       name="assetId"
                       placeholder={
                         formData.customerId
-                          ? 'Selecionar ativo...'
+                          ? 'Selecionar instrumento...'
                           : 'Selecione um cliente primeiro'
                       }
                       value={selectedAssetDisplayName}
@@ -326,7 +325,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                         <ComboboxEmpty>
                           {assetsLoading
                             ? 'Carregando...'
-                            : 'Nenhum ativo encontrado para este cliente'}
+                            : 'Nenhum instrumento encontrado para este cliente'}
                         </ComboboxEmpty>
                         {assetsData?.data?.map((asset) => (
                           <ComboboxItem key={asset.id} value={String(asset.id)}>
@@ -349,7 +348,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     </ComboboxContent>
                   </Combobox>
                   <FieldDescription>
-                    A seleção do ativo filtra os serviços compatíveis.
+                    A seleção do instrumento filtra os serviços compatíveis.
                   </FieldDescription>
                   {errors.assetId && <FieldError>{errors.assetId}</FieldError>}
                 </Field>
@@ -376,7 +375,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                     placeholder={
                       formData.assetId
                         ? 'Selecionar serviço...'
-                        : 'Selecione um ativo primeiro'
+                        : 'Selecione um instrumento primeiro'
                     }
                     value={selectedServiceName}
                     autoComplete="off"
@@ -388,7 +387,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                         {servicesLoading
                           ? 'Carregando...'
                           : selectedAsset?.assetTypeId
-                            ? 'Nenhum serviço encontrado para este tipo de ativo'
+                            ? 'Nenhum serviço encontrado para este tipo de instrumento'
                             : 'Nenhum serviço encontrado'}
                       </ComboboxEmpty>
                       {servicesData?.data?.map((service) => (
@@ -514,11 +513,10 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   />
                   {selectedService?.tat && (
                     <FieldDescription>
-                      <HugeiconsIcon
-                        icon={InformationCircleIcon}
-                        className="mr-1 inline size-3"
-                      />
-                      Sugerido com base no TAT do serviço ({selectedService.tat}{' '}
+                      <InfoIcon className="mr-1 inline size-3" />
+                      Sugerido com base no TAT do serviço ({
+                        selectedService.tat
+                      }{' '}
                       dias).
                     </FieldDescription>
                   )}
@@ -574,7 +572,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                   <dt className="text-muted-foreground text-xs">
                     Prazo de entrega
                   </dt>
-                  <dd className="font-mono text-sm tabular-nums">
+                  <dd className="text-sm tabular-nums">
                     {selectedService.tat ? `${selectedService.tat} dias` : '—'}
                   </dd>
                 </div>

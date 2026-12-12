@@ -14,7 +14,7 @@ import {
 describe('dashboard route registry', () => {
   describe('titles', () => {
     it('serves a crumb for a route id, index or not', () => {
-      expect(getDashboardRouteTitle('/dashboard/')).toBe('Painel')
+      expect(getDashboardRouteTitle('/dashboard/')).toBe('Meu trabalho')
       expect(getDashboardRouteTitle('/dashboard/jobs/')).toBe('Calibrações')
       expect(getDashboardRouteTitle('/dashboard/jobs/$id')).toBe('Calibração')
     })
@@ -36,9 +36,11 @@ describe('dashboard route registry', () => {
     })
 
     it('lets a route word its tab differently from its crumb', () => {
-      expect(getDashboardRouteTitle('/dashboard/assets/$id')).toBe('Ativo')
+      expect(getDashboardRouteTitle('/dashboard/assets/$id')).toBe(
+        'Instrumento',
+      )
       expect(routeHead('/dashboard/assets/$id').meta[0]).toEqual({
-        title: 'Detalhes do ativo | CalibraFácil',
+        title: 'Detalhes do instrumento | CalibraFácil',
       })
     })
 
@@ -84,6 +86,20 @@ describe('dashboard route registry', () => {
       expect(getDashboardRedirectTarget('/dashboard/finance/documents')).toBe(
         '/dashboard/finance/receivables',
       )
+      expect(getDashboardRedirectTarget('/dashboard/finance/automation')).toBe(
+        '/dashboard/settings/certificate-release',
+      )
+      for (const analysis of [
+        '/dashboard/finance/cash-forecast',
+        '/dashboard/finance/margin-dashboards',
+        '/dashboard/finance/operations-to-cash',
+        '/dashboard/finance/revenue-leakage',
+      ] as const) {
+        expect(getDashboardRedirectTarget(analysis)).toBe(
+          '/dashboard/finance/analytics',
+        )
+        expect(getDashboardRouteTitle(analysis)).toBe(undefined)
+      }
     })
 
     it('never sends the user to another redirect', () => {

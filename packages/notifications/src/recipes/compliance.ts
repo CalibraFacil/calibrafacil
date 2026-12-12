@@ -80,7 +80,7 @@ export const complianceRecipes = {
         organizationId,
         type: "ASSET_DUE_FOR_RECALIBRATION",
         priority: daysRemaining <= 3 ? "HIGH" : "MEDIUM",
-        title: "Ativo vencendo calibração",
+        title: "Instrumento vencendo calibração",
         message: `O instrumento ${assetIdentifier} está com calibração vencendo em ${daysRemaining} dias (${dueDate}).`,
         relatedEntity: {
           entityType: "asset",

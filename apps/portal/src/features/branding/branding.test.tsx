@@ -128,13 +128,13 @@ describe("portal branding", () => {
 
     rerender(
       <QueryClientProvider client={queryClient}>
-        <BrandingProvider pageTitle="Equipamentos">
+        <BrandingProvider pageTitle="Instrumentos">
           <BrandName />
         </BrandingProvider>
       </QueryClientProvider>,
     );
     await waitFor(() =>
-      expect(document.title).toBe("Equipamentos | Lab Metrologia"),
+      expect(document.title).toBe("Instrumentos | Lab Metrologia"),
     );
   });
 });

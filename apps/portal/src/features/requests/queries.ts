@@ -5,12 +5,26 @@ import type {
   PortalRequestsResponse,
 } from "@calibra-facil/contracts/portal-client";
 import { keepPreviousDataInScope } from "@calibra-facil/shared/query-scope";
-import type { CalibrationRequestStatus } from "@calibra-facil/schemas/machines";
+import {
+  CALIBRATION_REQUEST_STATUS,
+  type CalibrationRequestStatus,
+} from "@calibra-facil/schemas/machines";
+import { SERVICE_ORDER_STATUS } from "@calibra-facil/shared/service-orders";
 
 import { PortalApiError } from "@/lib/api-fetch";
 import { usePortalKeys } from "@/lib/portal-keys";
 import { retryUnlessClientError } from "@/lib/api-fetch";
 import { portalApi } from "@/lib/portal-api";
+import { useServiceOrders } from "@/features/service-orders/queries";
+import {
+  MERGED_ROW_CAP,
+  mergedFetchLimit,
+  mergePedidos,
+  requestRow,
+  serviceOrderRow,
+  type PedidoKind,
+  type PedidoRow,
+} from "./pedidos";
 
 export type RequestsFilters = {
   page: number;
@@ -47,10 +61,14 @@ export class RequestsRefusedError extends Error {
 }
 
 /** One page of the customer's calibration requests; the previous page stays while the next loads. */
-export function useRequests(filters: RequestsFilters) {
+function useRequests(
+  filters: RequestsFilters,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const keys = usePortalKeys();
   return useQuery({
     queryKey: keys.requestsPage(filters),
+    enabled,
     queryFn: async (): Promise<PortalRequestsResponse> => {
       try {
         return await portalApi.requests.list({
@@ -127,22 +145,31 @@ export function useRequestableAssets(
   });
 }
 
-/** The API's page-size ceiling: "marcar vencidos" fetches at most this many. */
+/** The API's page-size ceiling: the overdue list holds at most this many. */
 const OVERDUE_PICK_LIMIT = 100;
 
+const OVERDUE_QUERY = {
+  page: 1,
+  limit: OVERDUE_PICK_LIMIT,
+  dueStatus: "overdue",
+  sortBy: "nextCalibrationDate",
+  sortDir: "asc",
+} as const;
+
 /**
- * Every overdue instrument (up to {@link OVERDUE_PICK_LIMIT}), across pages:
- * what "Marcar vencidos" adds to the selection. Fetched on click, not kept.
+ * The overdue instruments (up to {@link OVERDUE_PICK_LIMIT}, the oldest
+ * first), each with its `inLab` flag. One list, one cache entry: Início's
+ * "Solicitar os N vencidos" count, the preselection it opens and "Marcar os
+ * N vencidos" all split it with `splitOverdue`, so the three agree.
  */
-export function fetchOverdueAssets() {
-  return portalApi.assets.list({
-    query: {
-      page: 1,
-      limit: OVERDUE_PICK_LIMIT,
-      dueStatus: "overdue",
-      sortBy: "nextCalibrationDate",
-      sortDir: "asc",
-    },
+export function useOverdueAssets(enabled = true) {
+  const keys = usePortalKeys();
+  return useQuery({
+    queryKey: keys.fleetAssetsPage(OVERDUE_QUERY),
+    enabled,
+    staleTime: 60_000,
+    queryFn: () => portalApi.assets.list({ query: OVERDUE_QUERY }),
+    retry: retryUnlessClientError,
   });
 }
 
@@ -206,4 +233,84 @@ export function useCreateRequests(callbacks: {
     },
     onError: callbacks.onError,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Pedidos: requests and service orders in one list
+// ---------------------------------------------------------------------------
+
+export type PedidosFilters = {
+  /** Absent = both kinds, merged newest first. */
+  kind: PedidoKind | undefined;
+  /** A status of `kind` (ignored without one). */
+  status: string | undefined;
+  page: number;
+  pageSize: number;
+  search: string;
+};
+
+/**
+ * One page of Pedidos. A single kind pages on the server; both kinds fetch
+ * the first `page × size` rows of each list and merge them (`pedidos.ts`).
+ * `pageableTotal` is what the pager can reach: the merged view stops at the
+ * API's page ceiling.
+ */
+export function usePedidos(filters: PedidosFilters) {
+  const merged = filters.kind === undefined;
+  const limit = merged
+    ? mergedFetchLimit(filters.page, filters.pageSize)
+    : filters.pageSize;
+  const page = merged ? 1 : filters.page;
+  const requestStatus =
+    filters.kind === "solicitacao"
+      ? (CALIBRATION_REQUEST_STATUS.parse(filters.status) ?? "")
+      : "";
+  const orderStatus =
+    filters.kind === "os"
+      ? (SERVICE_ORDER_STATUS.parse(filters.status) ?? "")
+      : "";
+
+  const requests = useRequests(
+    { page, limit, search: filters.search, statusFilter: requestStatus },
+    { enabled: filters.kind !== "os" },
+  );
+  const orders = useServiceOrders(
+    { page, limit, search: filters.search, statusFilter: orderStatus },
+    { enabled: filters.kind !== "solicitacao" },
+  );
+
+  const parts =
+    filters.kind === "solicitacao"
+      ? [requests]
+      : filters.kind === "os"
+        ? [orders]
+        : [requests, orders];
+  const ready = parts.every((part) => part.data !== undefined);
+  const requestRows = requests.data?.data ?? [];
+  const orderRows = orders.data?.data ?? [];
+
+  const rows: Array<PedidoRow> = !ready
+    ? []
+    : filters.kind === "solicitacao"
+      ? requestRows.map(requestRow)
+      : filters.kind === "os"
+        ? orderRows.map(serviceOrderRow)
+        : mergePedidos(requestRows, orderRows, filters.page, filters.pageSize);
+
+  const total = parts.reduce(
+    (sum, part) => sum + (part.data?.pagination.total ?? 0),
+    0,
+  );
+
+  return {
+    rows,
+    total,
+    pageableTotal: merged ? Math.min(total, MERGED_ROW_CAP) : total,
+    /** Defined once every list the view needs has answered. */
+    data: ready ? { rows } : undefined,
+    isPlaceholderData: parts.some((part) => part.isPlaceholderData),
+    error: parts.find((part) => part.error)?.error ?? null,
+    isFetching: parts.some((part) => part.isFetching),
+    refetch: () => Promise.all(parts.map((part) => part.refetch())),
+  };
 }

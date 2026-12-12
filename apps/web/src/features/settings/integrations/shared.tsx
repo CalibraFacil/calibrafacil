@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
-import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, type LucideIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 
@@ -47,18 +46,18 @@ export function MetricTile({
 
 export function SectionTitle({
   description,
-  icon,
+  icon: Icon,
   title,
 }: {
   description?: string
-  icon?: IconSvgElement
+  icon?: LucideIcon
   title: string
 }) {
   return (
     <div className="flex items-start gap-2.5">
-      {icon ? (
+      {Icon ? (
         <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground ring-1 ring-inset ring-border/60">
-          <HugeiconsIcon icon={icon} className="size-4" />
+          <Icon className="size-4" />
         </span>
       ) : null}
       <div className="space-y-0.5">
@@ -94,9 +93,7 @@ export function ChecklistRow({
             : 'border border-dashed border-muted-foreground/40 text-transparent',
         )}
       >
-        {done ? (
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4" />
-        ) : null}
+        {done ? <CircleCheckIcon className="size-4" /> : null}
       </span>
       <div className="min-w-0 space-y-0.5">
         <p

@@ -18,6 +18,11 @@ const repoRoot = dirname(
   dirname(dirname(dirname(fileURLToPath(import.meta.url)))),
 );
 
+/** `n` raw palette classes in one string. */
+function paletteClasses(n: number): string {
+  return Array.from({ length: n }, () => "text-red-500").join(" ");
+}
+
 describe("calibra/no-raw-palette-color-classes (real oxlint)", () => {
   it("REQ-UI-4: reports a raw palette class in an unlisted web feature file", async () => {
     const output = await expectViolation(RULE, {
@@ -61,13 +66,15 @@ describe("calibra/no-raw-palette-color-classes (real oxlint)", () => {
   });
 
   it("REQ-UI-4: grandfathers the exact baseline count and fails above it", async () => {
-    const [entry] = [...PALETTE_BASELINE].filter(([, count]) => count === 1);
-    if (!entry) throw new Error("expected a baselined file with a single use");
-    const [path] = entry;
+    const [entry] = [...PALETTE_BASELINE];
+    if (!entry) throw new Error("expected a baselined file");
+    const [path, count] = entry;
 
-    await expectClean(RULE, { [path]: 'export const c = "text-red-500";\n' });
+    await expectClean(RULE, {
+      [path]: `export const c = "${paletteClasses(count)}";\n`,
+    });
     await expectViolation(RULE, {
-      [path]: 'export const c = "text-red-500 bg-red-500";\n',
+      [path]: `export const c = "${paletteClasses(count + 1)}";\n`,
     });
   });
 });

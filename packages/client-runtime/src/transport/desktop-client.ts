@@ -971,11 +971,11 @@ function roleLabel(role: string) {
     case "owner":
       return "Administrador";
     case "technical_manager":
-      return "Responsavel tecnico";
+      return "Responsável técnico";
     case "unit_admin":
       return "Admin. da unidade";
     case "technician":
-      return "Tecnico";
+      return "Técnico";
     default:
       return "Membro";
   }

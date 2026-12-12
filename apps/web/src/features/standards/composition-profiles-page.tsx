@@ -1,12 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  AlertCircleIcon,
-  Delete02Icon,
-  Edit02Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
+import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { MassStandardSetIcon } from '@calibra-facil/ui/metrology-icons'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { MassCompositionProfileCreateSchema } from '@calibra-facil/schemas'
@@ -36,7 +30,13 @@ import {
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
-import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
+import {
+  NUMERIC_CELL,
+  ValueTable,
+  headingWithUnit,
+  sharedValue,
+} from '@/shared/value-table'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import {
   Dialog,
   DialogContent,
@@ -128,7 +128,7 @@ export function StandardsCompositionProfilesPage() {
         }
         primaryAction={
           <Button onClick={() => setDialog({ mode: 'new' })}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Novo perfil
           </Button>
         }
@@ -136,7 +136,7 @@ export function StandardsCompositionProfilesPage() {
 
       {error ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
+          <CircleAlertIcon />
           <AlertTitle>Não foi possível carregar o catálogo</AlertTitle>
           <AlertDescription>
             <p>{error.message}</p>
@@ -158,7 +158,7 @@ export function StandardsCompositionProfilesPage() {
             description="Cadastre os pesos de cada classe (M1, F1…) uma vez; as calibrações de massa usam o catálogo para montar a referência."
             actions={
               <Button onClick={() => setDialog({ mode: 'new' })}>
-                <HugeiconsIcon icon={PlusSignIcon} />
+                <PlusIcon />
                 Novo perfil
               </Button>
             }
@@ -251,23 +251,28 @@ function ProfileTable({
   onEdit: (profile: MassCompositionProfileDto) => void
   onDelete: (profile: MassCompositionProfileDto) => void
 }) {
+  // A unit (and k) every profile shares goes once in the header.
+  const unit = sharedValue(rows.map((profile) => profile.unit))
+  const k = sharedValue(rows.map((profile) => profile.coverageFactor))
+  const kLabel = k === undefined ? undefined : fmtNum(k)
   return (
     <ValueTable
       label={`Perfis da classe ${profileClass}`}
       minWidth="min-w-[52rem]"
-      className="shadow-xs/5"
     >
       <TableHeader>
         <TableRow>
           <TableHead>Perfil</TableHead>
-          <TableHead className="text-end">Valor</TableHead>
-          <TableHead className="text-end">Incerteza (U)</TableHead>
-          <TableHead>Unidade</TableHead>
-          <TableHead className="text-end">Erro máx.</TableHead>
-          <TableHead className="text-end">Deriva</TableHead>
-          <TableHead className="text-end">Empuxo</TableHead>
-          <TableHead className="text-end">k</TableHead>
-          <TableHead className="text-end">Qtd.</TableHead>
+          <TableHead numeric>{headingWithUnit('Valor', unit)}</TableHead>
+          <TableHead numeric>
+            {headingWithUnit('Incerteza U', unit, kLabel)}
+          </TableHead>
+          {unit === undefined ? <TableHead>Unidade</TableHead> : null}
+          <TableHead numeric>{headingWithUnit('Erro máx.', unit)}</TableHead>
+          <TableHead numeric>{headingWithUnit('Deriva', unit)}</TableHead>
+          <TableHead numeric>{headingWithUnit('Empuxo', unit)}</TableHead>
+          {kLabel === undefined ? <TableHead numeric>k</TableHead> : null}
+          <TableHead numeric>Qtd.</TableHead>
           <TableHead className="w-24">
             <span className="sr-only">Ações</span>
           </TableHead>
@@ -276,51 +281,55 @@ function ProfileTable({
       <TableBody>
         {rows.map((profile) => (
           <TableRow key={profile.id}>
-            <TableCell className="font-medium font-mono text-[0.8125rem]">
+            <TableCell className="font-medium font-mono">
               {profile.profileKey}
             </TableCell>
-            <TableCell className={NUMERIC_CELL}>
+            <TableCell numeric className={NUMERIC_CELL}>
               {fmtNum(profile.value)}
             </TableCell>
-            <TableCell className={NUMERIC_CELL}>
-              ±{fmtNum(profile.uncertainty)}
+            <TableCell numeric className={NUMERIC_CELL}>
+              {fmtNum(profile.uncertainty)}
             </TableCell>
-            <TableCell className="text-muted-foreground">
-              {profile.unit}
-            </TableCell>
-            <TableCell className={NUMERIC_CELL}>
+            {unit === undefined ? (
+              <TableCell className="text-muted-foreground">
+                {profile.unit || <EmptyValue />}
+              </TableCell>
+            ) : null}
+            <TableCell numeric className={NUMERIC_CELL}>
               {fmtNum(profile.maxError)}
             </TableCell>
-            <TableCell className={NUMERIC_CELL}>
+            <TableCell numeric className={NUMERIC_CELL}>
               {fmtNum(profile.drift)}
             </TableCell>
-            <TableCell className={NUMERIC_CELL}>
+            <TableCell numeric className={NUMERIC_CELL}>
               {fmtNum(profile.buoyancy)}
             </TableCell>
-            <TableCell className={NUMERIC_CELL}>
-              {fmtNum(profile.coverageFactor)}
-            </TableCell>
-            <TableCell className={NUMERIC_CELL}>
-              {profile.quantityAvailable ?? '—'}
+            {kLabel === undefined ? (
+              <TableCell numeric className={NUMERIC_CELL}>
+                {fmtNum(profile.coverageFactor)}
+              </TableCell>
+            ) : null}
+            <TableCell numeric className={NUMERIC_CELL}>
+              {profile.quantityAvailable ?? <EmptyValue />}
             </TableCell>
             <TableCell>
               <div className="flex items-center justify-end gap-1">
                 <Button
                   variant="ghost"
-                  size="icon"
+                  size="icon-sm"
                   aria-label={`Editar ${profile.profileKey}`}
                   onClick={() => onEdit(profile)}
                 >
-                  <HugeiconsIcon icon={Edit02Icon} className="size-4" />
+                  <PencilIcon className="size-4" />
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon"
+                  size="icon-sm"
                   aria-label={`Remover ${profile.profileKey}`}
                   className="text-muted-foreground hover:text-destructive-foreground"
                   onClick={() => onDelete(profile)}
                 >
-                  <HugeiconsIcon icon={Delete02Icon} className="size-4" />
+                  <Trash2Icon className="size-4" />
                 </Button>
               </div>
             </TableCell>

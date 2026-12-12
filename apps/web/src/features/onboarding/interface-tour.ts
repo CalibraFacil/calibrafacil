@@ -15,7 +15,7 @@ export const INTERFACE_TOUR: TourStep[] = [
     target: 'nav-customers',
     title: 'Clientes',
     description:
-      'Cada cliente com seus equipamentos, contatos e o acesso ao portal, onde ele acompanha prazos e baixa os certificados.',
+      'Cada cliente com seus instrumentos, contatos e o acesso ao portal, onde ele acompanha prazos e baixa os certificados.',
   },
   {
     target: 'nav-methods',
@@ -33,7 +33,7 @@ export const INTERFACE_TOUR: TourStep[] = [
     target: 'nav-serviceOrders',
     title: 'Ordens de serviço',
     description:
-      'Do pedido do cliente à devolução do equipamento: recebimento, orçamento e entrega.',
+      'Do pedido do cliente à devolução do instrumento: recebimento, orçamento e entrega.',
   },
   {
     target: 'nav-quality',
@@ -45,12 +45,12 @@ export const INTERFACE_TOUR: TourStep[] = [
     target: 'search',
     title: 'Busca',
     description:
-      'Encontre clientes, equipamentos e calibrações de qualquer tela, também pelo atalho Ctrl+K (⌘K no Mac).',
+      'Encontre clientes, instrumentos e calibrações de qualquer tela, também pelo atalho Ctrl+K (⌘K no Mac).',
   },
   {
     target: 'new-calibration',
     title: 'Nova calibração',
-    description: 'Abre uma calibração para um equipamento de cliente.',
+    description: 'Abre uma calibração para um instrumento de cliente.',
     side: 'bottom',
     align: 'end',
   },

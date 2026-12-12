@@ -6,15 +6,14 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { Cancel01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { XIcon } from 'lucide-react'
 
 import { SPC_STATUS, type SpcStatus } from '@calibra-facil/schemas/machines'
 import { formatInstant } from '@calibra-facil/shared/format'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import { Field } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
@@ -27,6 +26,7 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { ControlChartIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import {
   Select,
@@ -236,32 +236,13 @@ export function SpcOverviewPage() {
     />
   )
 
-  if (error) {
-    return (
-      <PageContainer>
-        {header}
-        <Alert variant="error">
-          <AlertTitle>
-            Não foi possível carregar as cartas de controle
-          </AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
   const openChart = (chart: SpcChart) =>
     navigate({ to: '/dashboard/spc/$id', params: { id: String(chart.id) } })
 
   return (
     <PageContainer>
       {header}
-      <ListFrame stickyHeader>
+      <ListFrame>
         <ListToolbar>
           <ListFilterTabs
             value={statusFilter}
@@ -286,15 +267,21 @@ export function SpcOverviewPage() {
                 }}
               >
                 Padrão #{standardId}
-                <HugeiconsIcon icon={Cancel01Icon} />
+                <XIcon />
                 <span className="sr-only">Limpar filtro de padrão</span>
               </Button>
             </ListToolbarEnd>
           ) : null}
         </ListToolbar>
 
-        {!isLoading && clamped.isEmpty ? (
-          <div className="rounded-xl border bg-card">
+        {error ? (
+          <ListErrorState
+            title="Não foi possível carregar as cartas de controle"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : !isLoading && clamped.isEmpty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
@@ -320,16 +307,15 @@ export function SpcOverviewPage() {
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
             <div className="hidden md:block">
               <DataTable
                 columns={spcChartColumns}
+                density="rich"
                 data={rows}
                 isLoading={isLoading}
-                pagination={data?.pagination}
-                onPageChange={setPage}
                 onRowClick={openChart}
                 itemName="cartas"
               />
@@ -367,19 +353,19 @@ export function SpcOverviewPage() {
                   ))}
                 </StackedRows>
               )}
-              {data ? (
-                <ListFooter>
-                  <ListPagination
-                    page={page}
-                    pageSize={SPC_LIST_LIMIT}
-                    total={data.pagination.total}
-                    onPageChange={setPage}
-                    itemLabel="cartas"
-                    label="Paginação de cartas"
-                  />
-                </ListFooter>
-              ) : null}
             </div>
+            {data ? (
+              <ListFooter>
+                <ListPagination
+                  page={page}
+                  pageSize={SPC_LIST_LIMIT}
+                  total={data.pagination.total}
+                  onPageChange={setPage}
+                  itemLabel="cartas"
+                  label="Paginação de cartas"
+                />
+              </ListFooter>
+            ) : null}
           </>
         )}
       </ListFrame>

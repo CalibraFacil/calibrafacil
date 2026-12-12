@@ -4,14 +4,13 @@ import {
 } from '@calibra-facil/shared/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Edit02Icon,
-  MoreHorizontalIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+  CircleCheckIcon,
+  EllipsisIcon,
+  EyeIcon,
+  PencilIcon,
+  XIcon,
+} from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -22,6 +21,9 @@ import {
   MenuTrigger,
 } from '@calibra-facil/ui/menu'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
+import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import type { ServiceListItem } from '@/features/services/types'
 import { formatPrice } from '@calibra-facil/shared/format'
 
@@ -50,44 +52,49 @@ export function ServiceStatusBadge({ isActive }: { isActive: boolean }) {
 
 export const servicesColumns: ColumnDef<Service>[] = [
   {
+    // One line per service (a register); the description is on its page.
     accessorKey: 'name',
     header: 'Serviço',
+    meta: columnFit({ flex: 'half' }),
     cell: ({ row }) => (
-      <div className="min-w-0">
+      <TruncatedText className={FLEX_FILL} text={row.original.name}>
         <Link
           to="/dashboard/services/$id"
           params={{ id: serviceRouteId(row.original) }}
+          // The row is the tab stop (Enter opens it); the link stays for
+          // Cmd/Ctrl-click and a new tab.
+          tabIndex={-1}
           className="font-medium hover:underline"
         >
           {row.original.name}
         </Link>
-        {row.original.description ? (
-          <p className="max-w-xs truncate text-muted-foreground text-xs">
-            {row.original.description}
-          </p>
-        ) : null}
-      </div>
+      </TruncatedText>
     ),
   },
   {
     accessorKey: 'methodName',
     header: 'Método',
+    // A badge off the text baseline keeps the 40 px row.
+    meta: { cellClassName: '*:align-top' },
     cell: ({ row }) =>
       row.original.methodName ? (
-        <Link
-          to="/dashboard/methods/$id"
-          params={{
-            id: row.original.methodVersion
-              ? methodRouteId({
-                  name: row.original.methodName,
-                  version: row.original.methodVersion,
-                })
-              : String(row.original.methodId),
-          }}
-          className="text-primary hover:underline"
-        >
-          {row.original.methodName}
-        </Link>
+        <TruncatedText size="sm" text={row.original.methodName}>
+          <Link
+            to="/dashboard/methods/$id"
+            params={{
+              id: row.original.methodVersion
+                ? methodRouteId({
+                    name: row.original.methodName,
+                    version: row.original.methodVersion,
+                  })
+                : String(row.original.methodId),
+            }}
+            tabIndex={-1}
+            className="hover:underline"
+          >
+            {row.original.methodName}
+          </Link>
+        </TruncatedText>
       ) : (
         <StatusBadge tone="warning">Sem método</StatusBadge>
       ),
@@ -95,6 +102,7 @@ export const servicesColumns: ColumnDef<Service>[] = [
   {
     accessorKey: 'assetTypeName',
     header: 'Instrumento',
+    meta: { truncate: 'sm', ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) =>
       row.original.assetTypeName || (
         <span className="text-muted-foreground">Qualquer</span>
@@ -102,90 +110,83 @@ export const servicesColumns: ColumnDef<Service>[] = [
   },
   {
     accessorKey: 'price',
-    header: () => <span className="block text-end">Preço</span>,
-    cell: ({ row }) => (
-      <span className="block whitespace-nowrap text-end font-medium tabular-nums">
-        {formatPrice(row.original.price, row.original.currency)}
-      </span>
-    ),
+    header: 'Preço',
+    meta: { numeric: true },
+    cell: ({ row }) => formatPrice(row.original.price, row.original.currency),
   },
   {
     accessorKey: 'tat',
-    header: () => <span className="block text-end">Prazo</span>,
-    cell: ({ row }) => {
-      const tat = formatTat(row.original.tat)
-      return (
-        <span className="block whitespace-nowrap text-end tabular-nums">
-          {tat ?? <span className="text-muted-foreground/72">—</span>}
-        </span>
-      )
-    },
+    header: 'Prazo',
+    meta: { numeric: true },
+    cell: ({ row }) => formatTat(row.original.tat) ?? <EmptyValue />,
   },
   {
     accessorKey: 'isActive',
     header: 'Status',
+    // A badge off the text baseline keeps the 40 px row.
+    meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <ServiceStatusBadge isActive={row.original.isActive} />,
   },
   {
     id: 'actions',
+    meta: { align: 'end' },
     cell: ({ row, table }) => {
       const meta = servicesTableMeta(table.options.meta)
 
       return (
-        <div className="flex justify-end">
-          <Menu>
-            <MenuTrigger
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className={ROW_ACTIONS_TRIGGER_CLASS}
+                aria-label={`Mais ações de ${row.original.name}`}
+              />
+            }
+          >
+            <EllipsisIcon />
+          </MenuTrigger>
+          <MenuPopup align="end">
+            <MenuItem
               render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Mais ações de ${row.original.name}`}
+                <Link
+                  to="/dashboard/services/$id"
+                  params={{ id: serviceRouteId(row.original) }}
                 />
               }
             >
-              <HugeiconsIcon icon={MoreHorizontalIcon} />
-            </MenuTrigger>
-            <MenuPopup align="end">
+              <EyeIcon />
+              Visualizar
+            </MenuItem>
+            <MenuItem
+              render={
+                <Link
+                  to="/dashboard/services/$id/edit"
+                  params={{ id: serviceRouteId(row.original) }}
+                />
+              }
+            >
+              <PencilIcon />
+              Editar
+            </MenuItem>
+            <MenuSeparator />
+            {row.original.isActive ? (
               <MenuItem
-                render={
-                  <Link
-                    to="/dashboard/services/$id"
-                    params={{ id: serviceRouteId(row.original) }}
-                  />
-                }
+                variant="destructive"
+                onClick={() => meta.onDeactivate?.(row.original)}
               >
-                <HugeiconsIcon icon={ViewIcon} />
-                Visualizar
+                <XIcon />
+                Desativar
               </MenuItem>
-              <MenuItem
-                render={
-                  <Link
-                    to="/dashboard/services/$id/edit"
-                    params={{ id: serviceRouteId(row.original) }}
-                  />
-                }
-              >
-                <HugeiconsIcon icon={Edit02Icon} />
-                Editar
+            ) : (
+              <MenuItem onClick={() => meta.onReactivate?.(row.original)}>
+                <CircleCheckIcon />
+                Reativar
               </MenuItem>
-              <MenuSeparator />
-              {row.original.isActive ? (
-                <MenuItem
-                  variant="destructive"
-                  onClick={() => meta.onDeactivate?.(row.original)}
-                >
-                  <HugeiconsIcon icon={Cancel01Icon} />
-                  Desativar
-                </MenuItem>
-              ) : (
-                <MenuItem onClick={() => meta.onReactivate?.(row.original)}>
-                  <HugeiconsIcon icon={CheckmarkCircle02Icon} />
-                  Reativar
-                </MenuItem>
-              )}
-            </MenuPopup>
-          </Menu>
-        </div>
+            )}
+          </MenuPopup>
+        </Menu>
       )
     },
   },

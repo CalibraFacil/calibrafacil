@@ -1,6 +1,13 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
 import { SyncStateBadge } from '@/components/sync-state-badge'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
+import { cn } from '@calibra-facil/ui/utils'
 import { qualificationPresentation } from '@/features/customers/due-model'
 import type { CustomerListItem } from '@/features/customers/types'
 
@@ -8,9 +15,7 @@ export type Client = CustomerListItem
 
 function QualificationBadge({ status }: { status: string | null | undefined }) {
   const qualification = qualificationPresentation(status)
-  if (!qualification) {
-    return <span className="text-muted-foreground/72">—</span>
-  }
+  if (!qualification) return <EmptyValue />
   return (
     <StatusBadge tone={qualification.tone}>{qualification.label}</StatusBadge>
   )
@@ -28,18 +33,25 @@ export const clientsColumns: ColumnDef<Client>[] = [
   {
     accessorKey: 'name',
     header: 'Cliente',
+    meta: columnFit({ flex: 'half-from-xl' }),
     cell: ({ row }) => (
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="flex items-center gap-2">
-          <span className="truncate font-medium">{row.original.name}</span>
-          <SyncStateBadge syncState={row.original.syncState} />
-        </div>
-        {row.original.tradeName ? (
-          <span className="truncate text-muted-foreground text-xs">
-            {row.original.tradeName}
+      <TwoLineCell
+        primary={
+          <span className={cn(FLEX_FILL, 'flex items-center gap-2')}>
+            <TruncatedText className="max-w-none font-medium">
+              {row.original.name}
+            </TruncatedText>
+            <SyncStateBadge syncState={row.original.syncState} />
           </span>
-        ) : null}
-      </div>
+        }
+        secondary={
+          row.original.tradeName ? (
+            <TruncatedText className={FLEX_FILL}>
+              {row.original.tradeName}
+            </TruncatedText>
+          ) : null
+        }
+      />
     ),
   },
   {
@@ -47,37 +59,38 @@ export const clientsColumns: ColumnDef<Client>[] = [
     header: 'CNPJ/CPF',
     cell: ({ row }) =>
       row.original.taxId ? (
-        <span className="whitespace-nowrap font-mono text-[0.8125rem]">
-          {row.original.taxId}
-        </span>
+        <span className="font-mono">{row.original.taxId}</span>
       ) : (
-        <span className="text-muted-foreground/72">—</span>
+        <EmptyValue />
       ),
   },
   {
     accessorKey: 'email',
     header: 'Contato',
+    meta: columnFit({ flex: 'half', showFrom: 'xl' }),
     cell: ({ row }) =>
       row.original.email || row.original.phone ? (
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate">{row.original.email ?? '—'}</span>
-          {row.original.phone ? (
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {row.original.phone}
-            </span>
-          ) : null}
-        </div>
+        <TwoLineCell
+          primary={
+            row.original.email ? (
+              <TruncatedText className={FLEX_FILL}>
+                {row.original.email}
+              </TruncatedText>
+            ) : (
+              <EmptyValue />
+            )
+          }
+          secondary={row.original.phone}
+        />
       ) : (
-        <span className="text-muted-foreground/72">—</span>
+        <EmptyValue />
       ),
   },
   {
     accessorKey: 'groupName',
     header: 'Grupo',
-    cell: ({ row }) =>
-      row.original.groupName ?? (
-        <span className="text-muted-foreground/72">—</span>
-      ),
+    meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
+    cell: ({ row }) => row.original.groupName ?? <EmptyValue />,
   },
   {
     id: 'qualification',

@@ -8,6 +8,7 @@ import {
   clampListPage,
   formatListRange,
   ListFilterTabs,
+  ListFrame,
   ListPagination,
   ListSearch,
 } from "./list-frame";
@@ -164,5 +165,89 @@ describe("ListSearch", () => {
     fireEvent.change(input, { target: { value: "x" } });
     fireEvent.keyDown(input, { key: "Escape" });
     expect(onChange).toHaveBeenLastCalledWith("");
+  });
+});
+
+describe("ListFrame", () => {
+  it("is the only frame: no descendant overrides and no sticky scroller", () => {
+    const { container } = render(
+      <ListFrame stickyHeader density="rich">
+        <div />
+      </ListFrame>,
+    );
+    const frame = container.querySelector('[data-slot="list-frame"]');
+    expect(frame?.getAttribute("data-density")).toBe("rich");
+    // stickyHeader is a deprecated no-op: the page scrolls a paginated list.
+    expect(frame?.className).not.toContain("overflow-auto");
+    expect(frame?.className).not.toContain("max-h");
+    expect(frame?.className).not.toContain("**:");
+    expect(frame?.className).not.toContain("*:data-[slot=data-table]");
+  });
+});
+
+describe("ListPagination summary", () => {
+  it("shows the summary alone on a single page", () => {
+    render(
+      <ListPagination
+        page={1}
+        pageSize={25}
+        total={12}
+        onPageChange={vi.fn()}
+        itemLabel="padrões"
+      />,
+    );
+    expect(screen.getByText("1–12 de 12 padrões")).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+});
+
+describe("ListFilterTabs overflow", () => {
+  it("marks the edges the options continue past, for the fade", () => {
+    const widths = { scrollWidth: 600, clientWidth: 300 };
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get() {
+        return this.getAttribute("data-slot") === "list-filter"
+          ? widths.scrollWidth
+          : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get() {
+        return this.getAttribute("data-slot") === "list-filter"
+          ? widths.clientWidth
+          : 0;
+      },
+    });
+    try {
+      const { container } = render(
+        <ListFilterTabs
+          value="all"
+          onValueChange={vi.fn()}
+          items={[
+            { value: "all", label: "Todas", count: 134 },
+            { value: "REVIEW", label: "Em revisão", count: 7 },
+          ]}
+        />,
+      );
+      const scroller = container.querySelector<HTMLElement>(
+        '[data-slot="list-filter"]',
+      );
+      expect(scroller?.hasAttribute("data-overflow-end")).toBe(true);
+      expect(scroller?.hasAttribute("data-overflow-start")).toBe(false);
+      // The scroller is the rounded track, so its rounded ends stay visible.
+      expect(scroller?.className).toContain("rounded-lg");
+      expect(scroller?.className).toContain("bg-muted");
+
+      scroller!.scrollLeft = 300;
+      fireEvent.scroll(scroller!);
+      expect(scroller?.hasAttribute("data-overflow-end")).toBe(false);
+      expect(scroller?.hasAttribute("data-overflow-start")).toBe(true);
+    } finally {
+      // Restore jsdom's own (zero) layout getters.
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollWidth");
+      Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+    }
   });
 });

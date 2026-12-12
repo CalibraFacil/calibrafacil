@@ -1,6 +1,5 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Analytics01Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
@@ -11,26 +10,25 @@ import {
   SelectTrigger,
 } from "@calibra-facil/ui/select";
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@calibra-facil/ui/table";
+import { TableFrame } from "@calibra-facil/ui/table-frame";
+import { EmptyValue, TruncatedText } from "@calibra-facil/ui/table-cells";
 import {
   Panel,
   PanelHeader,
   type SignalTone,
 } from "@calibra-facil/ui/instrument-panel";
-import { PageHeader } from "@calibra-facil/ui/page-header";
-import { SignalTile, StatStrip } from "@calibra-facil/ui/stat-strip";
-import { PortalPage } from "@/components/portal-page";
+import { Card, CardPanel } from "@calibra-facil/ui/card";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import {
   QueryErrorAlert,
   RefetchErrorAlert,
 } from "@/components/query-error-alert";
-import { RecordIconTile } from "@/components/record-icon-tile";
 import { usePortalUnits } from "@/features/fleet/queries";
 import { useFleetAnalytics } from "./queries";
 import type {
@@ -75,7 +73,12 @@ const BUCKET_OPTIONS: Array<{ value: FleetAnalyticsBucket; label: string }> = [
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
 
-export function ReliabilityPage() {
+/**
+ * The Confiabilidade view of Instrumentos: how the customer's instruments
+ * arrive at the laboratory (out of tolerance "como recebido"), by period, by
+ * type and by instrument. The lab's verdicts, never recomputed.
+ */
+export function ReliabilityView() {
   const [periodMonths, setPeriodMonths] = useState("24");
   const [bucket, setBucket] = useState<FleetAnalyticsBucket>("quarter");
   const [unitId, setUnitId] = useState("all");
@@ -103,18 +106,16 @@ export function ReliabilityPage() {
       : (units.find((unit) => String(unit.id) === unitId)?.name ?? "Unidade");
 
   return (
-    <PortalPage>
-      <PageHeader
-        title="Confiabilidade"
-        media={<RecordIconTile icon={Analytics01Icon} />}
-        description="Como seus instrumentos chegam ao laboratório: quantos estavam fora de tolerância na condição “como recebido” e quais reincidem."
-      />
-
+    <>
       <div
         role="group"
         aria-label="Filtros dos indicadores"
         className="flex flex-wrap items-center gap-2"
       >
+        <p className="me-auto basis-full text-sm text-muted-foreground text-pretty lg:basis-auto">
+          Quantos instrumentos chegaram ao laboratório fora de tolerância, na
+          condição “como recebido”, e quais reincidem.
+        </p>
         <Select
           value={periodMonths}
           onValueChange={(value) => setPeriodMonths(String(value))}
@@ -186,11 +187,51 @@ export function ReliabilityPage() {
           <ReliabilityContent data={data} />
         </>
       )}
-    </PortalPage>
+    </>
   );
 }
 
 const NO_VERDICT_HINT = "sem dados com parecer “como recebido”";
+
+/**
+ * One figure of the period, as plain text (the portal's "counts, no tiles"
+ * rule, like Início's fleet counts): a muted label with a tone dot, the
+ * number, and one line of context. No cell borders between figures.
+ */
+function PeriodFigure({
+  label,
+  value,
+  hint,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  hint: string;
+  tone: SignalTone;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span
+          aria-hidden
+          className={cn(
+            "size-1.5 shrink-0 rounded-full",
+            tone === "neutral"
+              ? "bg-muted-foreground/32"
+              : STATUS_TONE[tone].dot,
+          )}
+        />
+        {label}
+      </dt>
+      <dd className="flex flex-col gap-0.5">
+        <span className="text-2xl font-semibold tabular-nums">{value}</span>
+        <span className="text-xs text-muted-foreground text-pretty">
+          {hint}
+        </span>
+      </dd>
+    </div>
+  );
+}
 
 function ReliabilityContent({ data }: { data: FleetAnalytics }) {
   const { totals } = data;
@@ -202,36 +243,45 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
     <>
       {/* Vitals */}
       <div className="flex flex-col gap-2">
-        <StatStrip columns={4} aria-label="Indicadores do período">
-          <SignalTile
-            label="Fora de tolerância"
-            value={
-              noVerdicts
-                ? "—"
-                : formatPercentPoints(totals.ootRatePct, { maxDecimals: 1 })
-            }
-            hint={noVerdicts ? NO_VERDICT_HINT : "na condição “como recebido”"}
-            tone={noVerdicts ? "neutral" : ootRateTone(totals.ootRatePct)}
-          />
-          <SignalTile
-            label="Calibrações no período"
-            value={totals.jobs}
-            hint="aprovadas pelo laboratório"
-            tone="neutral"
-          />
-          <SignalTile
-            label="Com parecer"
-            value={formatPercentPoints(totals.coveragePct, { maxDecimals: 1 })}
-            hint="dos ciclos têm parecer “como recebido”"
-            tone={coverageTone(totals.coveragePct)}
-          />
-          <SignalTile
-            label="Sem parecer"
-            value={totals.unknown}
-            hint="ciclos sem parecer “como recebido”"
-            tone="neutral"
-          />
-        </StatStrip>
+        <Card>
+          <CardPanel
+            render={<dl aria-label="Indicadores do período" />}
+            className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4"
+          >
+            <PeriodFigure
+              label="Fora de tolerância"
+              value={
+                noVerdicts
+                  ? "—"
+                  : formatPercentPoints(totals.ootRatePct, { maxDecimals: 1 })
+              }
+              hint={
+                noVerdicts ? NO_VERDICT_HINT : "na condição “como recebido”"
+              }
+              tone={noVerdicts ? "neutral" : ootRateTone(totals.ootRatePct)}
+            />
+            <PeriodFigure
+              label="Calibrações no período"
+              value={totals.jobs}
+              hint="aprovadas pelo laboratório"
+              tone="neutral"
+            />
+            <PeriodFigure
+              label="Com parecer"
+              value={formatPercentPoints(totals.coveragePct, {
+                maxDecimals: 1,
+              })}
+              hint="dos ciclos têm parecer “como recebido”"
+              tone={coverageTone(totals.coveragePct)}
+            />
+            <PeriodFigure
+              label="Sem parecer"
+              value={totals.unknown}
+              hint="ciclos sem parecer “como recebido”"
+              tone="neutral"
+            />
+          </CardPanel>
+        </Card>
         {/* Coverage honesty line — always visible so nothing is overstated */}
         <p className="px-1 text-xs text-muted-foreground text-pretty">
           {totals.unknown} de {totals.jobs} calibrações sem parecer “como
@@ -259,50 +309,50 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
           title="Por tipo de instrumento"
           description="Fora de tolerância na condição “como recebido”, por família de instrumento."
         />
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           {data.byAssetType.length > 0 ? (
-            <Table>
+            <TableFrame label="Fora de tolerância por tipo de instrumento">
               <TableHeader>
                 <TableRow>
                   <TableHead>Tipo</TableHead>
-                  <TableHead className="text-right">Calibrações</TableHead>
-                  <TableHead className="text-right">
-                    Fora de tolerância
-                  </TableHead>
-                  <TableHead className="text-right">Taxa (%)</TableHead>
+                  <TableHead numeric>Calibrações</TableHead>
+                  <TableHead numeric>Fora de tolerância</TableHead>
+                  <TableHead numeric>Taxa</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.byAssetType.map((row) => (
                   <TableRow key={row.assetTypeId ?? row.assetTypeName}>
                     <TableCell className="font-medium">
-                      {row.assetTypeName}
+                      <TruncatedText size="md">
+                        {row.assetTypeName}
+                      </TruncatedText>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.jobs}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.known === 0 ? "—" : row.nonConforming}
+                    <TableCell numeric>{row.jobs}</TableCell>
+                    <TableCell numeric>
+                      {row.known === 0 ? <EmptyValue /> : row.nonConforming}
                     </TableCell>
                     <TableCell
+                      numeric
                       className={cn(
-                        "text-right tabular-nums",
                         row.known > 0 &&
                           row.ootRatePct !== null &&
                           row.ootRatePct > 0 &&
                           "font-medium text-destructive-foreground",
                       )}
                     >
-                      {row.known === 0
-                        ? "—"
-                        : formatPercentPoints(row.ootRatePct, {
-                            maxDecimals: 1,
-                          })}
+                      {row.known === 0 ? (
+                        <EmptyValue />
+                      ) : (
+                        formatPercentPoints(row.ootRatePct, {
+                          maxDecimals: 1,
+                        })
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </TableFrame>
           ) : (
             <p className="text-muted-foreground text-sm">
               Nenhuma calibração no período.
@@ -317,21 +367,17 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
           title="Instrumentos que mais reincidem"
           description="Os que mais chegaram fora de tolerância. Investigue primeiro estes: encurtar a periodicidade ou substituir pode ser necessário."
         />
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           {data.worstOffenders.length > 0 ? (
-            <Table>
+            <TableFrame label="Instrumentos que mais reincidem">
               <TableHeader>
                 <TableRow>
                   <TableHead>Tag</TableHead>
                   <TableHead>Nome</TableHead>
                   <TableHead>Tipo</TableHead>
-                  <TableHead className="text-right">
-                    Fora / com parecer
-                  </TableHead>
-                  <TableHead className="text-right">Taxa</TableHead>
-                  <TableHead className="text-right">
-                    Última reprovação
-                  </TableHead>
+                  <TableHead numeric>Fora / com parecer</TableHead>
+                  <TableHead numeric>Taxa</TableHead>
+                  <TableHead numeric>Última reprovação</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -341,35 +387,44 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
                       <Link
                         to="/assets/$id"
                         params={{ id: offender.assetPublicId }}
-                        className="font-mono whitespace-nowrap hover:underline"
+                        className="font-mono hover:underline"
                       >
                         {offender.tag}
                       </Link>
                     </TableCell>
-                    <TableCell className="max-w-56 truncate font-medium">
-                      {offender.name}
+                    <TableCell className="font-medium">
+                      <TruncatedText size="md">{offender.name}</TruncatedText>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {offender.assetTypeName}
+                      <TruncatedText size="sm">
+                        {offender.assetTypeName}
+                      </TruncatedText>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
+                    <TableCell numeric>
                       {offender.nonConforming}/{offender.known}
                     </TableCell>
-                    <TableCell className="text-right font-medium text-destructive-foreground tabular-nums">
+                    <TableCell
+                      numeric
+                      className="font-medium text-destructive-foreground"
+                    >
                       {formatPercentPoints(offender.failureRatePct, {
                         maxDecimals: 1,
                       })}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatInstant(
-                        offender.lastNonConformingAt,
-                        "date-medium",
+                    <TableCell numeric>
+                      {offender.lastNonConformingAt ? (
+                        formatInstant(
+                          offender.lastNonConformingAt,
+                          "date-medium",
+                        )
+                      ) : (
+                        <EmptyValue />
                       )}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </TableFrame>
           ) : (
             <p className="text-muted-foreground text-sm">
               {noVerdicts

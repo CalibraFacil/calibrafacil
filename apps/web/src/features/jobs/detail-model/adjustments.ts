@@ -6,13 +6,27 @@ import {
 } from './types'
 import { arrayValueAt, numericValues } from './job-values'
 
+/**
+ * One row per calibration point: readings, error and conformity margin of each
+ * phase, and the phase's expanded uncertainty U when it is in the margin's
+ * unit (`uncertaintyComparable`; a guard band compares the two).
+ */
 export function buildAdjustmentSummaryRows({
   indicationRows,
   displayReviewResults,
+  uncertaintyComparable = { before: true, after: true },
 }: {
   indicationRows: Array<Record<string, unknown>>
   displayReviewResults: Record<string, unknown> | null | undefined
+  uncertaintyComparable?: { before: boolean; after: boolean }
 }): AdjustmentSummaryRow[] {
+  const uncertaintyAt = (key: string, comparable: boolean, index: number) => {
+    if (!comparable) return null
+    const value = parseNumericValue(
+      arrayValueAt(displayReviewResults?.[key], index),
+    )
+    return value == null || !Number.isFinite(value) ? null : value
+  }
   return indicationRows.map((row, index) => {
     const beforeMargin = parseNumericValue(
       arrayValueAt(displayReviewResults?.margem_conformidade_antes, index),
@@ -43,6 +57,16 @@ export function buildAdjustmentSummaryRows({
       ),
       beforeMargin,
       afterMargin,
+      beforeUncertainty: uncertaintyAt(
+        'incerteza_expandida_antes',
+        uncertaintyComparable.before,
+        index,
+      ),
+      afterUncertainty: uncertaintyAt(
+        'incerteza_expandida_apos',
+        uncertaintyComparable.after,
+        index,
+      ),
     }
   })
 }

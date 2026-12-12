@@ -3,12 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type { EmailDomainResponse } from '@calibra-facil/client-runtime'
-import {
-  AlertCircleIcon,
-  Delete02Icon,
-  RefreshIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleAlertIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import { calibraApi } from '@/utils/api'
@@ -32,9 +27,11 @@ import { settingsKeys } from '@/features/settings/keys'
 import { DnsRecordList, SetupSteps, type SetupStep } from './domain-setup'
 import { settingsFocusTarget } from './focus'
 import {
+  SaveStatus,
   SettingsLoadError,
   SettingsPage,
   SettingsSection,
+  useSavedAt,
 } from './settings-page'
 
 type Status = EmailDomainResponse['statusSummary']['status']
@@ -100,6 +97,7 @@ export function EmailDomainSettingsPage() {
   const [fromLocalPart, setFromLocalPart] = useState<string | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
   const [activateOpen, setActivateOpen] = useState(false)
+  const [savedAt, markSaved] = useSavedAt()
   const savedDomain = domainQuery.data?.domain
   const sendingHostname = savedDomain?.hostname ?? hostname
   const savedLocalPart = savedDomain?.fromAddress.split('@')[0] ?? 'contato'
@@ -118,6 +116,7 @@ export function EmailDomainSettingsPage() {
         },
       }),
     onSuccess: async () => {
+      if (savedDomain) markSaved()
       toast.success(
         savedDomain
           ? 'Remetente salvo'
@@ -220,6 +219,7 @@ export function EmailDomainSettingsPage() {
     <>
       {domain?.mode !== 'byok' ? (
         <SettingsSection
+          id="remetente"
           title="Remetente"
           description="Use um subdomínio dedicado, como certificados.seulaboratorio.com.br. Para trocar de domínio, remova a configuração atual e crie outra."
         >
@@ -286,9 +286,9 @@ export function EmailDomainSettingsPage() {
               >
                 {domain ? 'Salvar remetente' : 'Gerar registros DNS'}
               </Button>
-              {domain && senderDirty ? (
+              {domain ? (
                 <span className="text-muted-foreground text-sm">
-                  Alterações não salvas
+                  <SaveStatus dirty={senderDirty} savedAt={savedAt} />
                 </span>
               ) : null}
             </div>
@@ -296,6 +296,7 @@ export function EmailDomainSettingsPage() {
         </SettingsSection>
       ) : (
         <SettingsSection
+          id="remetente"
           title="Remetente"
           description="Esta configuração usa a sua própria conta do serviço de envio."
         >
@@ -358,7 +359,7 @@ export function EmailDomainSettingsPage() {
           ? [
               {
                 label: 'Verificar novamente',
-                icon: RefreshIcon,
+                icon: RefreshCwIcon,
                 onClick: () => verifyMutation.mutate(),
                 disabled: verifyMutation.isPending,
               },
@@ -370,7 +371,7 @@ export function EmailDomainSettingsPage() {
           ? [
               {
                 label: 'Remover configuração',
-                icon: Delete02Icon,
+                icon: Trash2Icon,
                 destructive: true,
                 onClick: () => setRemoveOpen(true),
                 disabled: deleteMutation.isPending,
@@ -381,7 +382,7 @@ export function EmailDomainSettingsPage() {
     >
       {!payload.replyToEmail ? (
         <Alert variant="warning">
-          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <CircleAlertIcon aria-hidden />
           <AlertDescription>
             Defina o e-mail de contato do laboratório em{' '}
             <Link
@@ -397,7 +398,7 @@ export function EmailDomainSettingsPage() {
 
       {keyHealth.status !== 'ok' && domain ? (
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+          <CircleAlertIcon aria-hidden />
           <AlertTitle>
             {keyHealth.status === 'invalid'
               ? 'O acesso ao serviço de envio foi recusado. Contate o suporte.'

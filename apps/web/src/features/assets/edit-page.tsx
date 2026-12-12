@@ -1,7 +1,6 @@
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 
 import { useAssetDetailData } from '@/features/assets/queries'
 import { AssetEditForm } from '@/features/assets/components/asset-edit-form'
@@ -28,7 +27,7 @@ export function EditAssetPage({
   if (isLoading) {
     return (
       <PageContainer aria-busy="true">
-        <PageHeader title="Editar ativo" />
+        <PageHeader title="Editar instrumento" />
         {Array.from({ length: 3 }).map((_section, sectionIndex) => (
           <Skeleton key={sectionIndex} className="h-40 rounded-xl" />
         ))}
@@ -40,12 +39,15 @@ export function EditAssetPage({
     return (
       <PageContainer>
         <PageHeader
-          back={{ label: 'Ativos', render: <Link to="/dashboard/assets" /> }}
-          title="Editar ativo"
+          back={{
+            label: 'Instrumentos',
+            render: <Link to="/dashboard/assets" />,
+          }}
+          title="Editar instrumento"
         />
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar o ativo.</AlertTitle>
+          <TriangleAlertIcon />
+          <AlertTitle>Não foi possível carregar o instrumento.</AlertTitle>
           {fetchError ? (
             <AlertDescription>{fetchError.message}</AlertDescription>
           ) : null}
@@ -63,7 +65,7 @@ export function EditAssetPage({
           label: asset.name,
           render: <Link to="/dashboard/assets/$id" params={{ id }} />,
         }}
-        title="Editar ativo"
+        title="Editar instrumento"
         meta={[{ label: <span className="font-mono">{asset.tag}</span> }]}
       />
 

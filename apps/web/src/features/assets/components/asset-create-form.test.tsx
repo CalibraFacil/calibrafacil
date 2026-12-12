@@ -175,7 +175,9 @@ describe('AssetCreateForm', () => {
       screen.getByText('Faltam 5 campos obrigatórios').parentElement
         ?.textContent,
     ).toContain('Tipo de instrumento, Cliente, Nome +2')
-    expect(screen.getByRole('button', { name: /Criar ativo/ })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: /Criar instrumento/ }),
+    ).toBeTruthy()
   })
 
   it('reveals the type-specific specifications once a type is chosen', () => {
@@ -207,7 +209,7 @@ describe('AssetCreateForm', () => {
     fireEvent.change(selectContaining(/Ambiental Modelo/), {
       target: { value: '10' },
     })
-    fireEvent.change(screen.getByLabelText('Nome do ativo *'), {
+    fireEvent.change(screen.getByLabelText('Nome do instrumento *'), {
       target: { value: 'Manômetro 0–10 bar' },
     })
     fireEvent.change(screen.getByLabelText('Tag / ID interno *'), {
@@ -222,7 +224,7 @@ describe('AssetCreateForm', () => {
 
     expect(screen.getByText('Pronto para criar')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /Criar ativo/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Criar instrumento/ }))
 
     expect(mocks.toastError).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
@@ -242,7 +244,7 @@ describe('AssetCreateForm', () => {
   it('blocks an incomplete submit with inline errors instead of a step jump', () => {
     renderForm()
 
-    fireEvent.click(screen.getByRole('button', { name: /Criar ativo/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Criar instrumento/ }))
 
     expect(mocks.create).not.toHaveBeenCalled()
     expect(mocks.toastError).toHaveBeenCalledWith('Cliente é obrigatório')

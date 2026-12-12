@@ -7,6 +7,8 @@ import { parseSyncConflictReturnSearch } from '@/runtime/sync-conflict-return'
 import { routeHead } from '@/app/router/route-registry'
 
 export const Route = createFileRoute('/dashboard/jobs/$id/execute')({
+  // Bench mode: a focus surface, rendered without the app shell.
+  staticData: { focus: true },
   validateSearch: parseSyncConflictReturnSearch,
   head: () => routeHead('/dashboard/jobs/$id/execute'),
   component: ExecuteJobRoute,

@@ -14,17 +14,38 @@ type QualificationStatus = 'qualified' | 'pending' | 'suspended' | 'expired'
 
 const QUALIFICATION: Record<
   QualificationStatus,
-  { label: string; tone: SignalTone }
+  { label: string; tone: SignalTone; description: string }
 > = {
-  qualified: { label: 'Qualificado', tone: 'ok' },
-  pending: { label: 'Pendente', tone: 'warning' },
-  suspended: { label: 'Suspenso', tone: 'critical' },
-  expired: { label: 'Expirado', tone: 'critical' },
+  qualified: {
+    label: 'Qualificado',
+    tone: 'ok',
+    description:
+      'Cliente qualificado (ISO/IEC 17025 §7.1) e dentro da validade.',
+  },
+  pending: {
+    label: 'Pendente',
+    tone: 'warning',
+    description:
+      'Qualificação ainda não concluída. A qualidade conclui a análise do cliente.',
+  },
+  suspended: {
+    label: 'Suspenso',
+    tone: 'critical',
+    description: 'Qualificação suspensa. A qualidade decide quando reativá-la.',
+  },
+  expired: {
+    label: 'Expirado',
+    tone: 'critical',
+    description:
+      'A validade da qualificação passou. A qualidade renova a qualificação do cliente.',
+  },
 }
 
 export function qualificationPresentation(status: string | null | undefined): {
   label: string
   tone: SignalTone
+  /** What the state means and who acts next (the badge's tooltip). */
+  description?: string
 } | null {
   if (!status) return null
   return isQualificationStatus(status)

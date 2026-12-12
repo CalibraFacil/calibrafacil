@@ -2,14 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Alert02Icon,
-  Building03Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
+import { BuildingIcon, PlusIcon } from 'lucide-react'
 
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
 import { Field } from '@calibra-facil/ui/field'
@@ -23,8 +17,11 @@ import {
 } from '@calibra-facil/ui/dialog'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
+  ListFooter,
   ListFrame,
+  ListPagination,
   ListSearch,
   ListToolbar,
 } from '@calibra-facil/ui/list-frame'
@@ -33,6 +30,7 @@ import { PageHeader } from '@calibra-facil/ui/page-header'
 import { foldText } from '@calibra-facil/shared/text'
 import { formatNumber } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
+import { ListErrorState } from '@/components/list/list-states'
 import {
   StackedRow,
   StackedRows,
@@ -52,7 +50,7 @@ export function CustomerGroupsPage() {
   const [search, setSearch] = useState('')
 
   const {
-    query: { data, error, refetch, isFetching },
+    query: { data, error, refetch },
   } = useCustomerGroupsList(activeOrganizationId, !isContextSwitching)
   const groups = data?.data ?? []
   // `data` is undefined until the first answer (a disabled query too): that,
@@ -89,44 +87,27 @@ export function CustomerGroupsPage() {
         }
         primaryAction={
           <Button onClick={() => setCreateOpen(true)}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Novo grupo
           </Button>
         }
       />
 
-      {error ? (
-        <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar os grupos.</AlertTitle>
-          <AlertDescription>
-            {error.message}
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : !isPending && groups.length === 0 ? (
-        <div className="rounded-xl border bg-card">
+      {!error && !isPending && groups.length === 0 ? (
+        <TableState>
           <EmptyState
             titleAs="h2"
-            icon={Building03Icon}
+            icon={BuildingIcon}
             title="Nenhum grupo cadastrado"
             description="Crie um grupo para reunir as unidades de uma rede de clientes e dar ao gestor uma visão consolidada no portal."
             actions={
               <Button onClick={() => setCreateOpen(true)}>
-                <HugeiconsIcon icon={PlusSignIcon} />
+                <PlusIcon />
                 Novo grupo
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
         <ListFrame>
           <ListToolbar>
@@ -136,11 +117,17 @@ export function CustomerGroupsPage() {
               placeholder="Buscar grupo…"
             />
           </ListToolbar>
-          {!isPending && visibleGroups.length === 0 ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os grupos"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isPending && visibleGroups.length === 0 ? (
+            <TableState>
               <EmptyState
                 size="sm"
-                icon={Building03Icon}
+                icon={BuildingIcon}
                 title="Nenhum resultado"
                 description="Nenhum grupo corresponde à busca."
                 actions={
@@ -149,7 +136,7 @@ export function CustomerGroupsPage() {
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
               <div className="hidden md:block">
@@ -157,6 +144,7 @@ export function CustomerGroupsPage() {
                   columns={customerGroupsColumns}
                   data={visibleGroups}
                   isLoading={isPending}
+                  loadingRows={3}
                   itemName="grupos"
                   onRowClick={(group) =>
                     navigate({
@@ -181,7 +169,7 @@ export function CustomerGroupsPage() {
                             {...props}
                           />
                         )}
-                        icon={Building03Icon}
+                        icon={BuildingIcon}
                         title={group.name}
                         facts={[
                           `${group.branchCount} ${group.branchCount === 1 ? 'unidade' : 'unidades'}`,
@@ -191,6 +179,16 @@ export function CustomerGroupsPage() {
                   </StackedRows>
                 )}
               </div>
+              {isPending ? null : (
+                <ListFooter>
+                  <ListPagination
+                    page={1}
+                    pageSize={Math.max(1, visibleGroups.length)}
+                    total={visibleGroups.length}
+                    itemLabel="grupos"
+                  />
+                </ListFooter>
+              )}
             </>
           )}
         </ListFrame>

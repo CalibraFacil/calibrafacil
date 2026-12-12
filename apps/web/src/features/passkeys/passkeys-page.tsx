@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
-import { FingerPrintIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { FingerprintPatternIcon, PlusIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -121,7 +120,7 @@ export function PasskeysSettingsPage() {
             disabled={!webAuthnSupported}
             loading={addPasskey.isPending}
           >
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Adicionar passkey
           </Button>
         ) : undefined
@@ -152,7 +151,7 @@ export function PasskeysSettingsPage() {
           />
         ) : passkeys.length === 0 ? (
           <SettingsEmpty
-            icon={FingerPrintIcon}
+            icon={FingerprintPatternIcon}
             title="Nenhuma passkey ainda"
             description="Crie uma passkey para entrar mais rápido e com mais segurança, sem precisar de senha ou código por email."
             actions={
@@ -179,10 +178,7 @@ export function PasskeysSettingsPage() {
                 >
                   <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
-                      <HugeiconsIcon
-                        icon={FingerPrintIcon}
-                        className="size-5"
-                      />
+                      <FingerprintPatternIcon className="size-5" />
                     </span>
                     <div className="space-y-1">
                       <p className="text-sm font-medium leading-none">

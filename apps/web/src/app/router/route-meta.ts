@@ -1,126 +1,232 @@
 import {
-  dashboardNavGroups,
-  dashboardNavSectionLabels,
+  dashboardModulePrefixes,
+  dashboardNavModules,
+  dashboardNavViews,
   getDashboardNavTitle,
+  getSettingsNavGroups,
   listTitledDashboardRoutes,
+  toRouteTo,
+  type DashboardAudience,
   type DashboardIconId,
-  type DashboardNavGroupId,
-  type DashboardNavSectionId,
+  type DashboardModuleId,
+  type DashboardNavCountSource,
+  type DashboardNavViewKind,
+  type DashboardRouteId,
 } from './route-registry'
 
-export type { DashboardIconId }
+export type { DashboardAudience, DashboardIconId, DashboardModuleId }
 
-export type DashboardNavItem = {
-  title: string
-  url: string
-  icon: DashboardIconId
-  items?: DashboardNavItem[]
-  requiredModule?: 'finance'
-  requiredRole?: 'admin-or-owner'
+/** What the signed-in user may see in the navigation (it only hides). */
+export type NavAccess = {
+  audience: DashboardAudience
+  canAccessFinance: boolean
 }
 
-export type DashboardNavSection = {
-  /** No label for the home entry at the top. */
-  label?: string
-  items: DashboardNavItem[]
+export type NavModule = {
+  id: DashboardModuleId
+  label: string
+  railLabel: string
+  icon: DashboardIconId
+  chord: string
+  home: DashboardRouteId
+  foot: boolean
+}
+
+export type NavView = {
+  id: string
+  module: DashboardModuleId
+  kind: DashboardNavViewKind
+  to: DashboardRouteId
+  search: Readonly<Record<string, string>>
+  label: string
+  icon: DashboardIconId
+  count?: DashboardNavCountSource
+  urgency?: 'critical' | 'warning'
+}
+
+type Gate = {
+  audience?: readonly DashboardAudience[]
+  requiredModule?: 'finance'
+}
+
+function allows(gate: Gate, access: NavAccess, fallback: Gate = {}): boolean {
+  const audience = gate.audience ?? fallback.audience
+  if (audience && !audience.includes(access.audience)) return false
+  const requiredModule = gate.requiredModule ?? fallback.requiredModule
+  if (requiredModule === 'finance' && !access.canAccessFinance) return false
+  return true
+}
+
+const titleByRoute = new Map<string, string>(
+  listTitledDashboardRoutes().map(([to, def]) => [
+    to,
+    getDashboardNavTitle(def),
+  ]),
+)
+
+const moduleIds = Object.keys(dashboardNavModules).filter(isModuleId)
+
+function isModuleId(value: string): value is DashboardModuleId {
+  return Object.hasOwn(dashboardNavModules, value)
+}
+
+/** Every module, rail order, with nothing filtered. */
+export function listNavModules(): NavModule[] {
+  return moduleIds.map((id) => {
+    const def = dashboardNavModules[id]
+    return {
+      id,
+      label: def.label,
+      railLabel: def.railLabel,
+      icon: def.icon,
+      chord: def.chord,
+      home: def.home,
+      foot: 'foot' in def,
+    }
+  })
+}
+
+/** The modules this user's rail shows (spec §2.5), rail order. */
+export function resolveNavModules(access: NavAccess): NavModule[] {
+  return listNavModules().filter((module) =>
+    allows(dashboardNavModules[module.id], access),
+  )
+}
+
+/** Every view, panel order, with nothing filtered. */
+export function listNavViews(): NavView[] {
+  return dashboardNavViews.map((def) => {
+    const search: Readonly<Record<string, string>> =
+      'search' in def ? def.search : {}
+    return {
+      id: def.id,
+      module: def.module,
+      kind: def.kind,
+      to: def.to,
+      search,
+      label:
+        ('label' in def ? def.label : undefined) ??
+        titleByRoute.get(def.to) ??
+        def.to,
+      icon: def.icon,
+      ...('count' in def ? { count: def.count } : {}),
+      ...('urgency' in def ? { urgency: def.urgency } : {}),
+    }
+  })
+}
+
+const viewGates = new Map<string, Gate>(
+  dashboardNavViews.map((def): [string, Gate] => [
+    def.id,
+    'audience' in def ? { audience: def.audience } : {},
+  ]),
+)
+
+/** The views panel of one module for this user, panel order. */
+export function resolveNavViews(
+  moduleId: DashboardModuleId,
+  access: NavAccess,
+): NavView[] {
+  const moduleGate = dashboardNavModules[moduleId]
+  if (!allows(moduleGate, access)) return []
+  return listNavViews().filter(
+    (view) =>
+      view.module === moduleId &&
+      allows(viewGates.get(view.id) ?? {}, access, moduleGate),
+  )
+}
+
+/** The module a route belongs to: the longest matching path prefix. */
+export function moduleForRoute(routeIdOrPath: string): DashboardModuleId {
+  const path = toRouteTo(routeIdOrPath)
+  let best: { length: number; module: DashboardModuleId } | null = null
+  for (const [prefix, module] of dashboardModulePrefixes) {
+    if (path !== prefix && !path.startsWith(`${prefix}/`)) continue
+    if (!best || prefix.length > best.length) {
+      best = { length: prefix.length, module }
+    }
+  }
+  return best?.module ?? 'work'
+}
+
+/** The URL a view opens: its route plus its list filter. */
+export function navViewHref(view: Pick<NavView, 'to' | 'search'>): string {
+  const params = new URLSearchParams(Object.entries(view.search))
+  const query = params.toString()
+  return query ? `${view.to}?${query}` : view.to
 }
 
 /**
- * The sidebar, derived from the route registry: each route that declares a
- * `nav` lands in its section, in registry order, and a group's header sits
- * where its first member does.
+ * The view to highlight for the current route and search. A view whose route
+ * and every filter match wins (the one with most filters); otherwise the
+ * unfiltered view whose route is the longest prefix of the current one, so a
+ * record page (`/dashboard/jobs/$id`) lights its register; otherwise the
+ * module's home, when the route sits under it (`/dashboard/finance/documents`
+ * lights Financeiro's home).
  */
-function buildDashboardNavSections(): DashboardNavSection[] {
-  const sections = new Map<DashboardNavSectionId, DashboardNavSection>()
-  for (const [id, label] of Object.entries(dashboardNavSectionLabels)) {
-    if (isSectionId(id)) sections.set(id, { label, items: [] })
+export function findActiveNavView(
+  views: readonly NavView[],
+  location: { routeId: string; search: Readonly<Record<string, unknown>> },
+): NavView | undefined {
+  const path = toRouteTo(location.routeId)
+  let exact: NavView | undefined
+  for (const view of views) {
+    if (view.to !== path) continue
+    const filters = Object.entries(view.search)
+    const matches = filters.every(
+      ([key, value]) => String(location.search[key] ?? '') === value,
+    )
+    if (!matches) continue
+    if (!exact || filters.length > Object.keys(exact.search).length) {
+      exact = view
+    }
   }
-  const groups = new Map<DashboardNavGroupId, DashboardNavItem>()
-
-  for (const [to, def] of listTitledDashboardRoutes()) {
-    if (!def.nav) continue
-    const section = sections.get(def.nav.section)
-    if (!section) continue
-
-    const item: DashboardNavItem = {
-      title: getDashboardNavTitle(def),
-      url: to,
-      icon: def.nav.icon,
-      ...(def.nav.requiredRole ? { requiredRole: def.nav.requiredRole } : {}),
-    }
-    if (!def.nav.group) {
-      section.items.push(item)
-      continue
-    }
-
-    let group = groups.get(def.nav.group)
-    if (!group) {
-      const meta: NavGroupMeta = dashboardNavGroups[def.nav.group]
-      group = {
-        title: meta.title,
-        url: meta.to ?? '#',
-        icon: meta.icon,
-        ...(meta.requiredModule ? { requiredModule: meta.requiredModule } : {}),
-        ...(meta.requiredRole ? { requiredRole: meta.requiredRole } : {}),
-        items: [],
-      }
-      groups.set(def.nav.group, group)
-      section.items.push(group)
-    }
-    group.items?.push(item)
+  if (exact) {
+    // A filtered list with more filters than the view (a search box, a page)
+    // still belongs to that view.
+    return exact
   }
 
-  return [...sections.values()]
+  let prefix: NavView | undefined
+  for (const view of views) {
+    if (Object.keys(view.search).length > 0) continue
+    if (view.kind === 'home') continue
+    if (!path.startsWith(`${view.to}/`)) continue
+    if (!prefix || view.to.length > prefix.to.length) prefix = view
+  }
+  if (prefix) return prefix
+  // Only a route of the home's own module: `/dashboard/jobs` is under
+  // `/dashboard` by path but belongs to Operação.
+  return views.find(
+    (view) =>
+      view.kind === 'home' &&
+      Object.keys(view.search).length === 0 &&
+      path.startsWith(`${view.to}/`) &&
+      moduleForRoute(path) === view.module,
+  )
 }
 
-type NavGroupMeta = {
-  title: string
-  icon: DashboardIconId
-  to?: string
-  requiredModule?: 'finance'
-  requiredRole?: 'admin-or-owner'
+/**
+ * The navigation audience of a role. Owner and admin (whoever may update the
+ * settings) see the manager rail; technician and operator their own; every
+ * other role (member, and any role added later) the read-only one.
+ */
+export function navAudienceFor(
+  role: string,
+  isLabManager: boolean,
+): DashboardAudience {
+  if (isLabManager) return 'manager'
+  if (role === 'technician' || role === 'operator') return role
+  return 'member'
 }
 
-function isSectionId(value: string): value is DashboardNavSectionId {
-  return Object.hasOwn(dashboardNavSectionLabels, value)
-}
-
-export const dashboardNavSections = buildDashboardNavSections()
-
-export const dashboardSecondaryNavItems = [
-  {
-    title: 'Documentação',
-    url: 'https://calibrafacil.com/docs',
-    icon: 'documentation',
-  },
-] satisfies DashboardNavItem[]
-
-export function filterDashboardNavItems(
-  items: readonly DashboardNavItem[],
-  access: {
-    canAccessFinance: boolean
-    canAccessAdminOrOwner: boolean
-  },
-): DashboardNavItem[] {
-  return items
-    .filter((item) => {
-      if (item.requiredModule === 'finance' && !access.canAccessFinance) {
-        return false
-      }
-
-      if (
-        item.requiredRole === 'admin-or-owner' &&
-        !access.canAccessAdminOrOwner
-      ) {
-        return false
-      }
-
-      return true
-    })
-    .map((item) => ({
-      ...item,
-      items: item.items
-        ? filterDashboardNavItems(item.items, access)
-        : undefined,
-    }))
+/**
+ * The settings pages a user is shown (spec §2.5): every group for whoever
+ * manages the laboratory, only the personal one ("Conta") for everyone else.
+ * It only hides: each page stays guarded on the server as before.
+ */
+export function settingsNavGroupsFor(isLabManager: boolean) {
+  return getSettingsNavGroups().filter(
+    (group) => isLabManager || group.id === 'account',
+  )
 }

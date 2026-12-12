@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Logout01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { LogOutIcon } from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Button } from '@calibra-facil/ui/button'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
@@ -58,7 +57,7 @@ export function DangerSettingsPage() {
               disabled={isUpdating}
               onClick={() => setSignOutDialogOpen(true)}
             >
-              <HugeiconsIcon icon={Logout01Icon} />
+              <LogOutIcon />
               Sair de todos os dispositivos
             </Button>
           }

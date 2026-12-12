@@ -1,121 +1,107 @@
 import { buildDashboardStats } from '@calibra-facil/contracts/fixtures'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { JOB_STATUS } from '@calibra-facil/schemas'
+
 import type { DashboardStats } from '@/features/dashboard/queries'
 import {
-  buildHealthSignals,
+  BOARD_COLUMNS,
+  OPEN_BOARD_COLUMN_IDS,
+} from '@/features/jobs/board/board-model'
+import {
   buildPipeline,
   buildTrendSeries,
   daysUntil,
-  defaultQueueView,
   dueTodayCount,
   formatDueDate,
   formatShortDate,
   formatStandardDue,
-  selectQueueJobs,
   sumTrend,
 } from './dashboard-model'
 
 const emptyStats: DashboardStats = buildDashboardStats()
 
-const job = (
-  id: number,
-  status: DashboardStats['recentJobs'][number]['status'],
-) => ({
-  id,
-  jobId: `CAL-${id}`,
-  customerName: null,
-  assetName: null,
-  serviceName: null,
-  technicianName: null,
-  status,
-  dueDate: null,
-  isOverdue: false,
-  createdAt: '2026-09-01T00:00:00.000Z',
-})
-
 describe('buildPipeline', () => {
-  it('always yields the five open stages, even with no data', () => {
-    const { stages, open } = buildPipeline(undefined)
-    expect(stages.map((stage) => stage.status)).toEqual([
-      'DRAFT',
-      'IN_PROGRESS',
-      'REVIEW',
+  it('always yields the open stages and the issuing ones, even with no data', () => {
+    const { stages, issuing, open, complete } = buildPipeline(undefined, 0)
+    expect(stages.map((stage) => [stage.status, stage.label])).toEqual([
+      ['DRAFT', 'Rascunho'],
+      ['IN_PROGRESS', 'Em execução'],
+      ['REVIEW', 'Em revisão'],
+      ['REJECTED', 'Devolvidas'],
+    ])
+    expect(issuing.map((stage) => stage.status)).toEqual([
       'GENERATING_PDF',
       'RENDER_FAILED',
     ])
     expect(open).toBe(0)
+    expect(complete).toBe(true)
     expect(
       stages.every((stage) => stage.count === 0 && stage.share === 0),
     ).toBe(true)
   })
 
   it('computes each stage share of the open work and ignores closed statuses', () => {
-    const { stages, open } = buildPipeline([
-      { status: 'DRAFT', count: 3 },
-      { status: 'REVIEW', count: 1 },
-      { status: 'APPROVED', count: 40 },
-    ])
+    const { stages, open } = buildPipeline(
+      [
+        { status: 'DRAFT', count: 3 },
+        { status: 'REVIEW', count: 1 },
+        { status: 'APPROVED', count: 40 },
+      ],
+      0,
+    )
     expect(open).toBe(4)
     expect(stages.find((stage) => stage.status === 'DRAFT')?.share).toBe(0.75)
     expect(stages.find((stage) => stage.status === 'REVIEW')?.share).toBe(0.25)
   })
-})
 
-describe('buildHealthSignals', () => {
-  it('renders a healthy lab as five ok tiles instead of hiding them', () => {
-    const signals = buildHealthSignals(emptyStats)
-    expect(signals).toHaveLength(5)
-    expect(signals.map((signal) => signal.tone)).toEqual([
-      'ok',
-      'ok',
-      'ok',
-      'ok',
-      'ok',
+  it('counts returned work as open: the base is the board\'s "N em aberto"', () => {
+    const breakdown: DashboardStats['statusBreakdown'] = [
+      { status: 'DRAFT', count: 5 },
+      { status: 'IN_PROGRESS', count: 8 },
+      { status: 'REVIEW', count: 6 },
+      { status: 'GENERATING_PDF', count: 2 },
+      { status: 'RENDER_FAILED', count: 1 },
+    ]
+    // Every status's total, as the board's columns read them (one jobs.list
+    // total each); the aggregate's breakdown holds only the in-flight ones.
+    const totals = new Map<string, number>([
+      ...breakdown.map((item): [string, number] => [item.status, item.count]),
+      ['REJECTED', 3],
+      ['APPROVED', 40],
+      ['CANCELED', 4],
+    ])
+    // The board's header sums its open columns' totals.
+    const boardOpen = OPEN_BOARD_COLUMN_IDS.flatMap(
+      (id) => BOARD_COLUMNS.find((column) => column.id === id)?.statuses ?? [],
+    ).reduce((sum, status) => sum + (totals.get(status) ?? 0), 0)
+    const { open, stages, issuing, complete } = buildPipeline(
+      breakdown,
+      totals.get('REJECTED'),
+    )
+    expect(complete).toBe(true)
+    expect(open).toBe(22)
+    expect(open).toBe(boardOpen)
+    expect(stages.reduce((sum, stage) => sum + stage.count, 0)).toBe(open)
+    expect(issuing.map((stage) => [stage.status, stage.count])).toEqual([
+      ['GENERATING_PDF', 2],
+      ['RENDER_FAILED', 1],
     ])
   })
 
-  it('leaves the request intake out: requests are not quality signals', () => {
-    const signals = buildHealthSignals({
-      ...emptyStats,
-      pendingCalibrationRequests: 4,
-    })
-    expect(signals.map((signal) => signal.key)).toEqual([
-      'nc',
-      'capa',
-      'standards',
-      'competences',
-      'validity',
-    ])
+  it('is incomplete, never short, until the returned count is known', () => {
+    const pipeline = buildPipeline([{ status: 'DRAFT', count: 2 }], undefined)
+    expect(pipeline.complete).toBe(false)
   })
 
-  it('escalates NC to critical only when a disposition is pending', () => {
-    const open = buildHealthSignals({ ...emptyStats, openNonConformances: 2 })
-    expect(open[0]).toMatchObject({ value: 2, tone: 'warning' })
-
-    const awaiting = buildHealthSignals({
-      ...emptyStats,
-      openNonConformances: 2,
-      nonConformancesAwaitingDisposition: 1,
-    })
-    expect(awaiting[0]).toMatchObject({
-      tone: 'critical',
-      hint: '1 sem disposição',
-    })
-  })
-
-  it('folds PT plan and SPC signals into one validity-of-results tile', () => {
-    const [, , , , validity] = buildHealthSignals({
-      ...emptyStats,
-      ptPlanOverdue: 1,
-      spcChartsWithSignals: 2,
-    })
-    expect(validity).toMatchObject({
-      key: 'validity',
-      value: 3,
-      tone: 'critical',
-      hint: '2 cartas com sinal · plano de proficiência atrasado',
-    })
+  it("paints each stage in its status badge's tone, never the ink primary", () => {
+    const { stages, issuing } = buildPipeline(undefined, 0)
+    for (const stage of [...stages, ...issuing]) {
+      expect(stage.tone, stage.status).toBe(JOB_STATUS.tone(stage.status))
+    }
+    expect(stages.find((stage) => stage.status === 'REVIEW')?.tone).toBe(
+      'warning',
+    )
   })
 })
 
@@ -137,28 +123,6 @@ describe('dueTodayCount', () => {
     expect(dueTodayCount({ ...emptyStats, dueToday: 0, overdueJobs: 2 })).toBe(
       0,
     )
-  })
-})
-
-describe('work queue', () => {
-  it('opens managers on the review queue when something awaits them', () => {
-    const stats = { ...emptyStats, reviewQueue: [job(1, 'REVIEW')] }
-    expect(defaultQueueView(stats, true)).toBe('review')
-    expect(defaultQueueView(stats, false)).toBe('due')
-    expect(defaultQueueView(emptyStats, true)).toBe('due')
-  })
-
-  it('selects the list backing each view', () => {
-    const stats = {
-      ...emptyStats,
-      dueSoonJobs: [job(1, 'DRAFT')],
-      reviewQueue: [job(2, 'REVIEW')],
-      recentJobs: [job(3, 'APPROVED')],
-    }
-    expect(selectQueueJobs(stats, 'due').map((item) => item.id)).toEqual([1])
-    expect(selectQueueJobs(stats, 'review').map((item) => item.id)).toEqual([2])
-    expect(selectQueueJobs(stats, 'recent').map((item) => item.id)).toEqual([3])
-    expect(selectQueueJobs(undefined, 'due')).toEqual([])
   })
 })
 

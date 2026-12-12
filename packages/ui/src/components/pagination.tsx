@@ -1,11 +1,6 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  MoreHorizontalIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import type React from "react";
 
 import { cn } from "../lib/utils";
@@ -90,11 +85,7 @@ export function PaginationPrevious({
       size="default"
       {...props}
     >
-      <HugeiconsIcon
-        className="sm:-ms-1 rtl:rotate-180"
-        icon={ArrowLeft01Icon}
-        strokeWidth={2}
-      />
+      <ChevronLeftIcon className="sm:-ms-1 rtl:rotate-180" />
       <span className="max-sm:hidden">Anterior</span>
     </PaginationLink>
   );
@@ -112,11 +103,7 @@ export function PaginationNext({
       {...props}
     >
       <span className="max-sm:hidden">Próxima</span>
-      <HugeiconsIcon
-        className="sm:-me-1 rtl:rotate-180"
-        icon={ArrowRight01Icon}
-        strokeWidth={2}
-      />
+      <ChevronRightIcon className="sm:-me-1 rtl:rotate-180" />
     </PaginationLink>
   );
 }
@@ -132,11 +119,7 @@ export function PaginationEllipsis({
       data-slot="pagination-ellipsis"
       {...props}
     >
-      <HugeiconsIcon
-        className="size-5 sm:size-4"
-        icon={MoreHorizontalIcon}
-        strokeWidth={2}
-      />
+      <EllipsisIcon className="size-5 sm:size-4" />
       <span className="sr-only">Mais páginas</span>
     </span>
   );

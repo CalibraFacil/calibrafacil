@@ -1,20 +1,17 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,
+  Link: ({ children, to }: { children?: ReactNode; to?: string }) => (
+    <a href={to ?? "/"}>{children}</a>
+  ),
 }));
 
-import { createPortalKeys } from "@/lib/portal-keys";
-import { portalQueryKey } from "@/lib/portal-query-keys";
 import { ServiceOrderDetailPage } from "./service-order-detail-page";
-
-// Rendered without an organization provider: keys are scoped to "no organization".
-const keys = createPortalKeys((...parts) => portalQueryKey(null, ...parts));
 
 function json(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -23,53 +20,48 @@ function json(body: unknown): Response {
   });
 }
 
+const QUOTE = {
+  id: 3,
+  quoteNumber: "ORC-3",
+  version: 1,
+  status: "sent",
+  totalCents: 12000,
+  validUntil: null,
+  clientMessage: null,
+  warrantyTerms: null,
+  items: [],
+};
+
 const ORDER = {
   id: 7,
   serviceOrderNumber: "OS-7",
-  status: "quote_sent",
+  status: "awaiting_quote_approval",
   openedAt: "2026-06-01T12:00:00.000Z",
   claimedDefect: null,
   intakeCondition: null,
   accessories: null,
   clientVisibleNotes: null,
-  quotes: [
-    {
-      id: 3,
-      quoteNumber: "ORC-3",
-      version: 1,
-      status: "sent",
-      totalCents: 12000,
-      validUntil: null,
-      clientMessage: null,
-      warrantyTerms: null,
-      items: [],
-    },
-  ],
+  quotes: [QUOTE],
 };
 
-function stubFetch(validUntil: string | null = null) {
-  const order = {
-    ...ORDER,
-    quotes: ORDER.quotes.map((quote) => ({ ...quote, validUntil })),
-  };
+const NO_FINANCE = {
+  data: {
+    state: null,
+    visible: false,
+    dueDate: null,
+    paidAt: null,
+    openAmountCents: 0,
+    overdueAmountCents: 0,
+    lastUpdatedAt: null,
+    freshness: "unknown",
+    documents: [],
+  },
+};
+
+function stubOrder(order: Record<string, unknown>) {
   vi.mocked(fetch).mockImplementation(async (input) => {
     const url = String(input);
-    if (url.endsWith("/financial-summary")) {
-      return json({
-        data: {
-          state: null,
-          visible: false,
-          dueDate: null,
-          paidAt: null,
-          openAmountCents: 0,
-          overdueAmountCents: 0,
-          lastUpdatedAt: null,
-          freshness: "unknown",
-          documents: [],
-        },
-      });
-    }
-    if (url.includes("/quotes/")) return json({ ok: true });
+    if (url.endsWith("/financial-summary")) return json(NO_FINANCE);
     return json({ data: order });
   });
 }
@@ -78,25 +70,25 @@ function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  const list = keys.serviceOrdersPage({
-    page: 1,
-    limit: 10,
-    search: "",
-    statusFilter: "",
-  });
-  queryClient.setQueryData(list, { data: [] });
   render(
     <QueryClientProvider client={queryClient}>
       <ServiceOrderDetailPage id="so-7" />
     </QueryClientProvider>,
   );
-  return { queryClient, list };
 }
 
-describe("ServiceOrderDetailPage quote decisions", () => {
+describe("ServiceOrderDetailPage status card", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
-    stubFetch();
+    // A desktop viewport: the status card draws the horizontal track.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })),
+    );
   });
 
   afterEach(() => {
@@ -104,75 +96,68 @@ describe("ServiceOrderDetailPage quote decisions", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([
-    ["approving", ["Aprovar orçamento"]],
-    // A refusal is confirmed in a dialog that names what is lost.
-    ["rejecting", ["Recusar orçamento", "Confirmar recusa"]],
-  ])(
-    "%s a quote refreshes the service-order list the customer returns to",
-    async (_name, buttonLabels) => {
-      const { queryClient, list } = renderPage();
+  it("says a quote waits on the customer and leads to the approval page, never deciding here", async () => {
+    stubOrder(ORDER);
+    renderPage();
 
-      for (const buttonLabel of buttonLabels) {
-        fireEvent.click(
-          await screen.findByRole("button", { name: buttonLabel }),
-        );
-      }
+    expect(
+      await screen.findByRole("heading", { name: "Aguardando sua aprovação" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Com você")).toBeTruthy();
+    const review = screen.getByRole("link", { name: /Revisar orçamento/ });
+    expect(review.getAttribute("href")).toBe("/service-orders/$id/quote");
+    expect(screen.queryByRole("button", { name: /Aprovar/ })).toBeNull();
+  });
 
-      await vi.waitFor(() => {
-        expect(queryClient.getQueryState(list)?.isInvalidated).toBe(true);
-      });
-    },
-  );
+  it("a quote sent on an order under way says the service goes on, never that it starts after approval", async () => {
+    stubOrder({ ...ORDER, status: "repair_in_progress" });
+    renderPage();
 
-  it("disables both decisions, with the reason, while the last refresh failed", async () => {
-    const { queryClient } = renderPage();
-    const approve = await screen.findByRole("button", {
-      name: "Aprovar orçamento",
+    expect(
+      await screen.findByRole("heading", {
+        name: "Orçamento adicional aguardando sua aprovação",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/O serviço começa depois/)).toBeNull();
+    expect(screen.getByText("Com você")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: /Revisar orçamento/ })
+        .getAttribute("href"),
+    ).toBe("/service-orders/$id/quote");
+  });
+
+  it("drops the Orçamento stage of an order that never had a quote", async () => {
+    stubOrder({ ...ORDER, status: "repair_in_progress", quotes: [] });
+    renderPage();
+
+    const track = await screen.findByRole("group", {
+      name: "Etapas da ordem de serviço",
     });
-    expect(approve.hasAttribute("disabled")).toBe(false);
-
-    // The next read of the order is refused (a 404 is not retried).
-    vi.mocked(fetch).mockImplementation(
-      async () => new Response("{}", { status: 404 }),
-    );
-    await queryClient.refetchQueries({ queryKey: keys.serviceOrder("so-7") });
-
-    expect(
-      await screen.findByText(/Você está vendo as últimas informações/),
-    ).toBeTruthy();
-    expect(
-      screen
-        .getByRole("button", { name: "Aprovar orçamento" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
-    expect(
-      screen
-        .getByRole("button", { name: "Recusar orçamento" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
-    expect(screen.getByText(/Tente atualizar antes de decidir/)).toBeTruthy();
+    expect(track.textContent).not.toContain("Orçamento");
+    expect(track.textContent).toContain("Em serviço");
   });
 
-  it("notes an expired quote but leaves the decision to the API", async () => {
-    stubFetch("2020-01-10T12:00:00.000Z");
+  it("turns the status line into the certificate action once ready", async () => {
+    stubOrder({
+      ...ORDER,
+      status: "ready_for_pickup",
+      quotes: [{ ...QUOTE, status: "approved" }],
+      readyAt: "2026-06-10T12:00:00.000Z",
+      certificateLinks: [{ id: 1, certificateJobId: 44, jobId: "CAL-44" }],
+    });
     renderPage();
 
     expect(
-      await screen.findByText(/A validade deste orçamento passou/),
+      await screen.findByRole("heading", { name: "Pronto para retirada" }),
     ).toBeTruthy();
     expect(
       screen
-        .getByRole("button", { name: "Aprovar orçamento" })
-        .hasAttribute("disabled"),
-    ).toBe(false);
-  });
-
-  it("shows no expiry note for a quote still in date", async () => {
-    stubFetch("2999-01-10T12:00:00.000Z");
-    renderPage();
-
-    await screen.findByRole("button", { name: "Aprovar orçamento" });
-    expect(screen.queryByText(/Orçamento expirado/)).toBeNull();
+        .getByRole("link", { name: /Ver certificado/ })
+        .getAttribute("href"),
+    ).toBe("/certificates/$id");
+    expect(
+      screen.getByText(/Retire o instrumento no laboratório/),
+    ).toBeTruthy();
   });
 });

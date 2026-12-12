@@ -34,9 +34,11 @@ import {
   type AssetsListQueryInput,
 } from './types'
 import { assetKeys } from '@/features/assets/keys'
+import { customerKeys } from '@/features/customers/keys'
 import { customerPickerQueryOptions } from '@/features/customers/queries'
+import { RECORD_OPEN_JOB_STATUSES } from './record-model'
 
-export const ASSETS_LIST_LIMIT = 20
+export const ASSETS_LIST_LIMIT = 25
 
 function statusFromUrl(url?: URL): AssetStatus | '' {
   return optionFromUrl(ASSET_STATUS.states, url?.searchParams.get('status'))
@@ -353,4 +355,113 @@ export function useAssetTypesData() {
 
 export function useNewAssetCustomersData(search = '') {
   return useQuery(newAssetCustomersQueryOptions(search))
+}
+
+/** Rows per page of the instrument's calibration history. */
+export const ASSET_HISTORY_LIMIT = 10
+
+/** One page of the instrument's calibrations, newest first (`jobs.list assetId`). */
+function assetJobsQueryOptions(assetId: number, page: number) {
+  return queryOptions({
+    queryKey: assetKeys.jobsPage(assetId, page, ASSET_HISTORY_LIMIT),
+    queryFn: () =>
+      calibraApi.jobs.list({
+        query: { page, limit: ASSET_HISTORY_LIMIT, assetId },
+      }),
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useAssetJobsData({
+  assetId,
+  page,
+}: {
+  assetId: number | undefined
+  page: number
+}) {
+  return useQuery({
+    ...assetJobsQueryOptions(assetId ?? 0, page),
+    enabled: assetId !== undefined,
+  })
+}
+
+/** The instrument's service orders, newest first (`serviceOrders.list assetId`). */
+export function useAssetServiceOrdersData(assetId: number | undefined) {
+  return useQuery({
+    queryKey: assetKeys.serviceOrders(assetId ?? 0),
+    queryFn: () =>
+      calibraApi.serviceOrders.list({
+        query: { page: 1, limit: 50, assetId },
+      }),
+    enabled: assetId !== undefined,
+  })
+}
+
+/**
+ * The exact number of open calibrations of an instrument or a customer, for
+ * a relation that lists only the latest page. When that page already holds
+ * every calibration the count comes from its rows; otherwise one `limit=1`
+ * read per open status (the list filters one status at a time) sums the
+ * totals. `total` stays undefined while loading or after a failure, so the
+ * panel falls back to saying its list is partial, never to a smaller number.
+ */
+export function useOpenJobsTotal({
+  scope,
+  page,
+}: {
+  scope: { assetId: number } | { customerId: number } | undefined
+  page:
+    | {
+        rows: ReadonlyArray<{ status: string }>
+        total: number
+      }
+    | undefined
+}): { total: number | undefined; isError: boolean } {
+  const complete = page !== undefined && page.rows.length >= page.total
+  const results = useQueries({
+    queries: RECORD_OPEN_JOB_STATUSES.map((status) => ({
+      queryKey: assetKeys.openJobsCount(scope ?? null, status),
+      queryFn: async () => {
+        const result = await calibraApi.jobs.list({
+          query: { page: 1, limit: 1, status, ...scope },
+        })
+        return result.pagination.total
+      },
+      enabled: scope !== undefined && page !== undefined && !complete,
+      staleTime: 30_000,
+    })),
+  })
+  if (page === undefined) return { total: undefined, isError: false }
+  if (complete) {
+    const open = new Set<string>(RECORD_OPEN_JOB_STATUSES)
+    return {
+      total: page.rows.filter((row) => open.has(row.status)).length,
+      isError: false,
+    }
+  }
+  let sum = 0
+  for (const result of results) {
+    if (result.data === undefined) {
+      return { total: undefined, isError: results.some((r) => r.isError) }
+    }
+    sum += result.data
+  }
+  return { total: sum, isError: false }
+}
+
+/**
+ * The out-of-tolerance events of the instrument's customer; the record keeps
+ * this instrument's. Cloud-only: offline the query fails and the record shows
+ * none.
+ */
+export function useAssetCustomerOotEventsData(customerId: number | undefined) {
+  return useQuery({
+    queryKey: customerKeys.ootEvents(String(customerId ?? 0)),
+    queryFn: () =>
+      calibraApi.customers.ootEvents({
+        params: { id: String(customerId ?? 0) },
+      }),
+    enabled: customerId !== undefined,
+    retry: false,
+  })
 }

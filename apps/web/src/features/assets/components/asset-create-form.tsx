@@ -4,11 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  CheckmarkCircle02Icon,
-  SquareLock02Icon,
-} from '@hugeicons/core-free-icons'
+import { CircleCheckIcon, LockIcon } from 'lucide-react'
 
 import {
   Combobox,
@@ -394,10 +390,7 @@ export function AssetCreateForm({
         {lockCustomer ? (
           <>
             <div className={CHIP_CLASS}>
-              <HugeiconsIcon
-                icon={SquareLock02Icon}
-                className="size-3.5 shrink-0 text-muted-foreground/70"
-              />
+              <LockIcon className="size-3.5 shrink-0 text-muted-foreground/70" />
               <span className="text-muted-foreground">Cliente</span>
               <span className="truncate font-medium">
                 {selectedCustomerName || '—'}
@@ -465,7 +458,7 @@ export function AssetCreateForm({
         disabled={isSaving}
       >
         <Field>
-          <FieldLabel htmlFor="name">Nome do ativo *</FieldLabel>
+          <FieldLabel htmlFor="name">Nome do instrumento *</FieldLabel>
           <Input
             id="name"
             name="name"
@@ -547,7 +540,7 @@ export function AssetCreateForm({
           variant={variant}
           key={selectedAssetType.id}
           title="Especificações técnicas"
-          description={`Dados de ${selectedAssetType.name.toLocaleLowerCase('pt-BR')} que acompanham o ativo nas calibrações e certificados.`}
+          description={`Dados de ${selectedAssetType.name.toLocaleLowerCase('pt-BR')} que acompanham o instrumento nas calibrações e certificados.`}
           disabled={isSaving}
         >
           {offersBaseUnit ? (
@@ -583,8 +576,8 @@ export function AssetCreateForm({
                 </SelectContent>
               </Select>
               <FieldDescription>
-                Usada em todo o ciclo do ativo; não pode ser alterada após o
-                cadastro.
+                Usada em todo o ciclo do instrumento; não pode ser alterada após
+                o cadastro.
               </FieldDescription>
               {errors.baseMeasurementUnit && (
                 <FieldError>{errors.baseMeasurementUnit}</FieldError>
@@ -707,7 +700,7 @@ export function AssetCreateForm({
             name="comments"
             value={formData.comments}
             onChange={(e) => updateField('comments', e.target.value)}
-            placeholder="Observações adicionais sobre o ativo…"
+            placeholder="Observações adicionais sobre o instrumento…"
             rows={3}
           />
         </Field>
@@ -715,7 +708,7 @@ export function AssetCreateForm({
 
       <FormActions
         onCancel={onCancel}
-        submitLabel="Criar ativo"
+        submitLabel="Criar instrumento"
         pending={isSaving}
         status={
           <ReadinessSummary missing={missingRequirements.map((i) => i.label)} />
@@ -737,7 +730,7 @@ function ReadinessSummary({ missing }: { missing: string[] }) {
         aria-live="polite"
         className="flex items-center gap-1.5 text-success-foreground text-xs"
       >
-        <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-3.5" />
+        <CircleCheckIcon className="size-3.5" />
         Pronto para criar
       </p>
     )

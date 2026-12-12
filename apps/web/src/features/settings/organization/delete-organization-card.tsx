@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { Delete02Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Trash2Icon } from 'lucide-react'
 
 import { signOut } from '@calibra-facil/auth/client'
 import { calibraApi } from '@/utils/api'
@@ -97,7 +96,7 @@ export function DeleteOrganizationCard({
           <AlertDialogTrigger
             render={
               <Button variant="destructive-outline">
-                <HugeiconsIcon icon={Delete02Icon} />
+                <Trash2Icon />
                 Excluir organização
               </Button>
             }

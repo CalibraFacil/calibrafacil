@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon, Alert02Icon } from '@hugeicons/core-free-icons'
+import { ChevronDownIcon, TriangleAlertIcon } from 'lucide-react'
 
 import type {
   IntegrationRunMode,
@@ -108,16 +107,13 @@ export function IntegrationTargetList({
                   }
                 >
                   {scheduleStatusProblem ? (
-                    <HugeiconsIcon
-                      icon={Alert02Icon}
-                      className="size-3.5 text-destructive-foreground"
-                    />
+                    <TriangleAlertIcon className="size-3.5 text-destructive-foreground" />
                   ) : null}
                   {activeScheduleLabel(
                     summary.schedule.mode,
                     summary.schedule.frequency,
                   )}
-                  <HugeiconsIcon icon={ArrowDown01Icon} className="size-3.5" />
+                  <ChevronDownIcon className="size-3.5" />
                 </MenuTrigger>
                 <MenuPopup align="end" className="w-44">
                   <MenuGroup>
@@ -191,10 +187,7 @@ export function IntegrationTargetList({
                         : 'text-warning-foreground',
                     )}
                   >
-                    <HugeiconsIcon
-                      icon={Alert02Icon}
-                      className="mt-0.5 size-3.5 shrink-0"
-                    />
+                    <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
                     <span>{warning.message}</span>
                   </li>
                 ))}

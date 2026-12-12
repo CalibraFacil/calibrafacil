@@ -1,6 +1,5 @@
 import type { Table } from "@tanstack/react-table";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Settings02Icon } from "@hugeicons/core-free-icons";
+import { SettingsIcon } from "lucide-react";
 
 import { Button } from "./button";
 import {
@@ -41,7 +40,7 @@ export function DataTableViewOptions<TData>({
       <MenuTrigger
         render={<Button variant="outline" size="sm" className="ml-auto" />}
       >
-        <HugeiconsIcon icon={Settings02Icon} className="size-4" />
+        <SettingsIcon className="size-4" />
         Colunas
       </MenuTrigger>
       <MenuPopup align="end" className="w-44">

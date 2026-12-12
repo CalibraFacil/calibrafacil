@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   isServiceStartDirty,
+  nextInstrumentFormData,
   parseServiceOrderForm,
   serviceOrderCloudCommandTarget,
   serviceStartDraftFromIso,
   serviceStartDraftToIso,
+  submitIntentFromKey,
   type ServiceOrderFormData,
 } from './forms'
 
@@ -242,5 +244,93 @@ describe('serviceOrderCloudCommandTarget', () => {
       synced: true,
       hasPendingLocalChanges: false,
     })
+  })
+})
+
+function key(init: {
+  key?: string
+  ctrlKey?: boolean
+  metaKey?: boolean
+  shiftKey?: boolean
+}) {
+  return submitIntentFromKey({
+    key: 'Enter',
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    ...init,
+  })
+}
+
+describe('counter flow: "Salvar e abrir outra"', () => {
+  const filled: ServiceOrderFormData = {
+    ...validServiceOrderForm(),
+    intakeType: 'carrier',
+    carrierName: 'Transportes ACME',
+    carrierDocument: '12.345.678/0001-90',
+    priority: 'urgent',
+    deliveryMethod: 'ship_to_client',
+    invoiceRemittanceNumber: '9001',
+    accessories: 'Fonte e cabo',
+    removedSealingMarkNumber: 'LACRE-1',
+    evaluationFeeCents: '50,00',
+    clientVisibleNotes: 'Ligar antes',
+    internalNotes: 'Cliente antigo',
+  }
+
+  it('keeps the customer and clears the instrument', () => {
+    const next = nextInstrumentFormData(filled)
+
+    expect(next.customerId).toBe(filled.customerId)
+    expect(next.assetId).toBeNull()
+  })
+
+  it('keeps how the delivery arrived: channel, carrier, return, priority, remittance', () => {
+    const next = nextInstrumentFormData(filled)
+
+    expect(next).toMatchObject({
+      intakeType: 'carrier',
+      carrierName: 'Transportes ACME',
+      carrierDocument: '12.345.678/0001-90',
+      priority: 'urgent',
+      deliveryMethod: 'ship_to_client',
+      invoiceRemittanceNumber: '9001',
+      isExternalService: filled.isExternalService,
+    })
+  })
+
+  it('clears everything that describes one instrument', () => {
+    const next = nextInstrumentFormData(filled)
+
+    expect(next).toMatchObject({
+      claimedDefect: '',
+      intakeCondition: '',
+      accessories: '',
+      removedSealingMarkNumber: '',
+      evaluationFeeCents: '',
+      clientVisibleNotes: '',
+      internalNotes: '',
+    })
+  })
+
+  it('does not let the next order submit with the previous instrument', () => {
+    const result = parseServiceOrderForm(nextInstrumentFormData(filled))
+
+    expect(result.success).toBe(false)
+    if (result.success) return
+    expect(result.fieldErrors.map((error) => error.field)).toEqual(
+      expect.arrayContaining(['assetId', 'claimedDefect', 'intakeCondition']),
+    )
+  })
+
+  it('maps keys to the submit intent', () => {
+    expect(key({ ctrlKey: true })).toBe('save')
+    expect(key({ metaKey: true })).toBe('save')
+    expect(key({ ctrlKey: true, shiftKey: true })).toBe('save-and-another')
+    expect(key({ metaKey: true, shiftKey: true })).toBe('save-and-another')
+    // A bare Enter is the browser's implicit submit, not ours.
+    expect(key({})).toBeNull()
+    expect(key({ shiftKey: true })).toBeNull()
+    expect(key({ key: 'a', ctrlKey: true })).toBeNull()
   })
 })

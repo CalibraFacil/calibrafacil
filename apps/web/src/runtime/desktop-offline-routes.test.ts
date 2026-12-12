@@ -28,6 +28,8 @@ function listRouterTargets(): string[] {
 }
 
 const Q13_OFFLINE_ROUTES = [
+  // Meu trabalho, from the device's calibrations and service orders (D14)
+  '/dashboard',
   // field capture
   '/dashboard/jobs',
   '/dashboard/jobs/$id',
@@ -83,7 +85,8 @@ describe('desktop offline route availability', () => {
 
   it('accepts TanStack index route ids, which end with a slash', () => {
     expect(isDesktopOfflineRoute('/dashboard/jobs/')).toBe(true)
-    expect(isDesktopOfflineRoute('/dashboard/')).toBe(false)
+    expect(isDesktopOfflineRoute('/dashboard/')).toBe(true)
+    expect(isDesktopOfflineRoute('/dashboard/visits/')).toBe(false)
   })
 
   it('REQ-OFF-1: derives availability from the registry, not from a second list', async () => {

@@ -1,6 +1,5 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
-import { MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { MinusIcon, PlusIcon } from "lucide-react";
 import { createContext, useContext, useId, useMemo } from "react";
 import type { ComponentProps, Context, ReactElement } from "react";
 import { cn } from "../lib/utils";
@@ -66,7 +65,7 @@ export function NumberFieldDecrement({
       data-slot="number-field-decrement"
       {...props}
     >
-      <HugeiconsIcon icon={MinusSignIcon} strokeWidth={2} />
+      <MinusIcon />
     </NumberFieldPrimitive.Decrement>
   );
 }
@@ -84,7 +83,7 @@ export function NumberFieldIncrement({
       data-slot="number-field-increment"
       {...props}
     >
-      <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
+      <PlusIcon />
     </NumberFieldPrimitive.Increment>
   );
 }

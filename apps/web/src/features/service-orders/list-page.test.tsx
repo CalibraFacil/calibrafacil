@@ -48,6 +48,15 @@ vi.mock('@/utils/api', () => ({
   calibraApi: { serviceOrders: { list: listMock } },
 }))
 
+// The list reads the signed-in user for `?technician=me`. The real better-auth
+// session store schedules a cleanup timer that can fire after jsdom tears down
+// ("window is not defined", an unhandled error that fails the run), so the
+// session is a fixed stub here, as in the jobs list test.
+vi.mock('@calibra-facil/auth/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@calibra-facil/auth/client')>()),
+  useSession: () => ({ data: { user: { id: 'user-1' } } }),
+}))
+
 import { ServiceOrdersPage } from './list-page'
 
 function renderPage(searchParams = '') {

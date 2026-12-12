@@ -18,6 +18,8 @@ export type ServiceOrdersListQueryInput = {
   limit: number
   search: string
   statusFilter: ServiceOrderStatus | ''
+  /** Only the orders assigned to this user (`?technician=me`). */
+  technicianId?: string
 }
 
 export type ServiceOrderItemType =

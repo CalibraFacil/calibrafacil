@@ -1,40 +1,20 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { RevenueLeakagePage } from '@/features/finance/revenue-leakage-page'
-import { routeHead } from '@/app/router/route-registry'
+import {
+  ANALYTICS_TABS,
+  validateAnalyticsSearch,
+} from '@/features/finance/analytics-search'
+import { getDashboardRedirectTarget } from '@/app/router/route-registry'
 
-type RevenueLeakageSearch = { class?: string }
-
-function parseRevenueLeakageSearch(
-  input: Record<string, unknown>,
-): RevenueLeakageSearch {
-  return {
-    class:
-      typeof input.class === 'string' && input.class.length > 0
-        ? input.class
-        : undefined,
-  }
-}
-
+// Folded into the Análises page; the old URL keeps working, and so does its
+// `?class=` filter.
 export const Route = createFileRoute('/dashboard/finance/revenue-leakage')({
-  validateSearch: parseRevenueLeakageSearch,
-  head: () => routeHead('/dashboard/finance/revenue-leakage'),
-  component: RevenueLeakageRoute,
+  validateSearch: validateAnalyticsSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({
+      to: getDashboardRedirectTarget('/dashboard/finance/revenue-leakage'),
+      search: { tab: ANALYTICS_TABS.revenueAlerts, class: search.class },
+      replace: true,
+    })
+  },
 })
-
-function RevenueLeakageRoute() {
-  const search = Route.useSearch()
-  const navigate = useNavigate()
-  return (
-    <RevenueLeakagePage
-      classFilter={search.class}
-      onClassFilterChange={(value) =>
-        void navigate({
-          to: '/dashboard/finance/revenue-leakage',
-          search: { class: value },
-          replace: true,
-        })
-      }
-    />
-  )
-}

@@ -3,14 +3,13 @@ import { InvitationStatusBadge } from '@/components/invitation-status-badge'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import {
-  Add01Icon,
-  Delete02Icon,
   LockIcon,
-  Mail01Icon,
-  SentIcon,
-  UserGroupIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  MailIcon,
+  PlusIcon,
+  SendIcon,
+  Trash2Icon,
+  UsersIcon,
+} from 'lucide-react'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
@@ -349,7 +348,7 @@ export function OrganizationMembersSection({
                 setInviteOpen(true)
               }}
             >
-              <HugeiconsIcon icon={Add01Icon} />
+              <PlusIcon />
               Convidar membro
             </Button>
           }
@@ -365,7 +364,7 @@ export function OrganizationMembersSection({
           />
         ) : members.length === 0 ? (
           <SettingsEmpty
-            icon={UserGroupIcon}
+            icon={UsersIcon}
             title="Nenhum membro encontrado"
             description="Convide a primeira pessoa da equipe por email."
             actions={
@@ -439,10 +438,7 @@ export function OrganizationMembersSection({
                             setRemoveOpen(true)
                           }}
                         >
-                          <HugeiconsIcon
-                            icon={Delete02Icon}
-                            className="text-destructive-foreground"
-                          />
+                          <Trash2Icon className="text-destructive-foreground" />
                         </Button>
                       </>
                     )}
@@ -484,11 +480,11 @@ export function OrganizationMembersSection({
                     key={invitation.id}
                     media={
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                        <HugeiconsIcon
-                          icon={isPending ? SentIcon : Mail01Icon}
-                          aria-hidden
-                          className="size-4"
-                        />
+                        {isPending ? (
+                          <SendIcon aria-hidden className="size-4" />
+                        ) : (
+                          <MailIcon aria-hidden className="size-4" />
+                        )}
                       </span>
                     }
                     title={invitation.email}
@@ -604,7 +600,7 @@ export function OrganizationMembersSection({
                 Cancelar
               </Button>
               <Button type="submit" loading={isInviting}>
-                <HugeiconsIcon icon={Mail01Icon} />
+                <MailIcon />
                 Enviar convite
               </Button>
             </DialogFooter>

@@ -40,7 +40,7 @@ describe('standards feature queries', () => {
     ).toEqual({
       organizationId: 'org-1',
       page: 4,
-      limit: 20,
+      limit: 25,
       search: 'M1',
       statusFilter: 'OUT_OF_TOLERANCE',
     })
@@ -57,7 +57,7 @@ describe('standards feature queries', () => {
     ).toEqual({
       organizationId: 'org-1',
       page: 1,
-      limit: 20,
+      limit: 25,
       search: '',
       statusFilter: '',
     })

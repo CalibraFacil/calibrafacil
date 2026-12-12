@@ -1,4 +1,5 @@
 import { configure } from '@testing-library/react'
+import { afterAll } from 'vitest'
 
 // Shared vitest setup (jsdom + node suites).
 //
@@ -52,3 +53,37 @@ if (
 // Waiting longer costs nothing when a test passes, so findBy* and waitFor get
 // 5 s, as in the portal's setup.
 configure({ asyncUtilTimeout: 5_000 })
+
+// better-auth's session hooks are nanostores atoms: when the last component
+// using one unmounts, nanostores runs its cleanup on a 1 s timer, and that
+// cleanup calls `window.removeEventListener('storage', …)`. A suite that ends
+// inside that second has its jsdom torn down first, so the timer throws
+// "window is not defined" as an unhandled error that fails the whole run (seen
+// at random under load). The session store's only window listener is that
+// `storage` one: count it, and before a jsdom file tears down wait (≤ 1.5 s)
+// until the store has removed it. Files that never mounted it don't wait.
+if (typeof window !== 'undefined') {
+  // The real clock and timer, captured now: a suite that leaves fake timers on
+  // must not turn this wait into a hang.
+  const realSetTimeout = globalThis.setTimeout
+  const realNow = Date.now
+  const storageListeners = new Set()
+  const add = window.addEventListener.bind(window)
+  const remove = window.removeEventListener.bind(window)
+  window.addEventListener = (type, listener, options) => {
+    if (type === 'storage') storageListeners.add(listener)
+    return add(type, listener, options)
+  }
+  window.removeEventListener = (type, listener, options) => {
+    if (type === 'storage') storageListeners.delete(listener)
+    return remove(type, listener, options)
+  }
+  // Polls every 50 ms until the store has removed its listener or 1.5 s pass.
+  const settle = (deadline) =>
+    storageListeners.size === 0 || realNow() >= deadline
+      ? Promise.resolve()
+      : new Promise((resolve) => realSetTimeout(resolve, 50)).then(() =>
+          settle(deadline),
+        )
+  afterAll(() => settle(realNow() + 1_500))
+}

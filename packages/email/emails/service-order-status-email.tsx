@@ -94,10 +94,10 @@ const STATUS_EMAIL_COPY = {
     previewText: ({ serviceOrderNumber }) =>
       `OS ${serviceOrderNumber} — aguardando avaliação técnica.`,
     badge: "Aguardando avaliação",
-    title: () => "Equipamento aguarda avaliação técnica",
+    title: () => "Instrumento aguarda avaliação técnica",
     intro: ({ customerName, serviceOrderNumber, labName }) => (
       <Paragraph>
-        Olá, {customerName}! Seu equipamento na ordem de serviço{" "}
+        Olá, {customerName}! Seu instrumento na ordem de serviço{" "}
         {serviceOrderNumber} está aguardando avaliação técnica pela equipe
         especializada de {labName}.
       </Paragraph>
@@ -119,7 +119,7 @@ const STATUS_EMAIL_COPY = {
     intro: ({ customerName, serviceOrderNumber, labName }) => (
       <Paragraph>
         Olá, {customerName}! A equipe técnica de {labName} está realizando a
-        avaliação do equipamento da ordem de serviço {serviceOrderNumber}.
+        avaliação do instrumento da ordem de serviço {serviceOrderNumber}.
       </Paragraph>
     ),
     outro: ({ labName }) => (
@@ -140,7 +140,7 @@ const STATUS_EMAIL_COPY = {
       <Paragraph>
         Olá, {customerName}! {labName} iniciou a execução do serviço na sua
         ordem de serviço. Nossa equipe técnica está trabalhando no seu
-        equipamento.
+        instrumento.
       </Paragraph>
     ),
     outro: ({ labName }) => (
@@ -157,7 +157,7 @@ const STATUS_EMAIL_COPY = {
     outro: ({ labName }) => (
       <>
         <Paragraph>
-          O serviço técnico foi concluído e o equipamento aguarda o processo de
+          O serviço técnico foi concluído e o instrumento aguarda o processo de
           calibração.
         </Paragraph>
         <StageUpdateClosing labName={labName} />
@@ -169,7 +169,7 @@ const STATUS_EMAIL_COPY = {
     outro: ({ labName }) => (
       <>
         <Paragraph>
-          O equipamento está sendo submetido ao processo de calibração pela
+          O instrumento está sendo submetido ao processo de calibração pela
           equipe especializada.
         </Paragraph>
         <StageUpdateClosing labName={labName} />
@@ -192,7 +192,7 @@ const STATUS_EMAIL_COPY = {
     outro: ({ labName }) => (
       <Paragraph>
         Estamos quase concluindo! Em breve você será notificado sobre a
-        disponibilidade do equipamento. Obrigado pela paciência e pela confiança
+        disponibilidade do instrumento. Obrigado pela paciência e pela confiança
         em {labName}!
       </Paragraph>
     ),
@@ -203,31 +203,31 @@ const STATUS_EMAIL_COPY = {
     previewText: ({ serviceOrderNumber }) =>
       `OS ${serviceOrderNumber} — pronto para retirada.`,
     badge: "Pronto para retirada",
-    title: () => "Seu equipamento está pronto para retirada",
+    title: () => "Seu instrumento está pronto para retirada",
     intro: ({ customerName, serviceOrderNumber, labName }) => (
       <Paragraph>
         Olá, {customerName}! O serviço da sua ordem de serviço{" "}
-        {serviceOrderNumber} foi concluído e o equipamento está pronto para
+        {serviceOrderNumber} foi concluído e o instrumento está pronto para
         retirada em {labName}.
       </Paragraph>
     ),
     outro: ({ labName }) => (
       <Paragraph>
         Por favor, entre em contato com {labName} para combinar a retirada do
-        equipamento. Obrigado pela confiança!
+        instrumento. Obrigado pela confiança!
       </Paragraph>
     ),
   },
   delivered: {
     req: "REQ-SOEMAIL-052",
-    subject: (n) => `OS ${n} — equipamento entregue`,
+    subject: (n) => `OS ${n} — instrumento entregue`,
     previewText: ({ serviceOrderNumber }) =>
-      `OS ${serviceOrderNumber} — equipamento entregue.`,
-    badge: "Equipamento entregue",
+      `OS ${serviceOrderNumber} — instrumento entregue.`,
+    badge: "Instrumento entregue",
     title: () => "Confirmação de entrega",
     intro: ({ customerName, serviceOrderNumber }) => (
       <Paragraph>
-        Olá, {customerName}! Confirmamos que o equipamento da ordem de serviço{" "}
+        Olá, {customerName}! Confirmamos que o instrumento da ordem de serviço{" "}
         {serviceOrderNumber} foi entregue com sucesso. Este é o seu comprovante
         de entrega.
       </Paragraph>
@@ -295,7 +295,7 @@ const STATUS_EMAIL_COPY = {
     ),
     outro: ({ labName }) => (
       <Paragraph>
-        Nossa equipe irá avaliar o equipamento e entrar em contato com você em
+        Nossa equipe irá avaliar o instrumento e entrar em contato com você em
         breve. Se tiver dúvidas, entre em contato com {labName}.
       </Paragraph>
     ),

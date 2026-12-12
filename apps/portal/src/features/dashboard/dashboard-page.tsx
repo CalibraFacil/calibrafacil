@@ -1,144 +1,94 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactElement, ReactNode } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
+import type { ReactNode } from "react";
 import {
-  Add01Icon,
-  Alert02Icon,
-  ArrowRight01Icon,
-  CheckmarkCircle02Icon,
-  Download04Icon,
-  RefreshIcon,
-} from "@hugeicons/core-free-icons";
-import {
-  CalibrationCertificateIcon,
-  CalibrationRequestIcon,
-  ServiceOrderIcon,
-} from "@calibra-facil/ui/metrology-icons";
-
+  ChevronRightIcon,
+  CircleCheckIcon,
+  PlusIcon,
+  RefreshCwIcon,
+} from "lucide-react";
+import { Badge } from "@calibra-facil/ui/badge";
+import { Button } from "@calibra-facil/ui/button";
+import { buttonVariants } from "@calibra-facil/ui/button-variants";
+import { Card, CardHeader, CardPanel, CardTitle } from "@calibra-facil/ui/card";
+import { PageHeader } from "@calibra-facil/ui/page-header";
+import { Skeleton } from "@calibra-facil/ui/skeleton";
+import { StatusBadge } from "@calibra-facil/ui/status-badge";
+import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { cn } from "@calibra-facil/ui/utils";
-import type { CalibrationFilter } from "@/lib/calibration-status";
+import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import {
-  CALIBRATION_REQUEST_STATUS,
-  OPEN_CALIBRATION_REQUEST_STATUSES,
-} from "@calibra-facil/schemas/machines";
-import {
-  isOneOf,
-  type SignalTone,
-} from "@calibra-facil/shared/status-vocabulary";
-import { getServiceOrderStatus } from "@/lib/status-labels";
-import { StatusPill } from "@/components/status-pill";
+  formatCalendarDate,
+  formatNumber,
+  pluralize,
+} from "@calibra-facil/shared/format";
 import { PortalPage } from "@/components/portal-page";
 import {
   QueryErrorAlert,
   RefetchErrorAlert,
 } from "@/components/query-error-alert";
-import { Button } from "@calibra-facil/ui/button";
-import { EmptyState } from "@calibra-facil/ui/empty";
-import { Panel } from "@calibra-facil/ui/instrument-panel";
-import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
-import { Skeleton } from "@calibra-facil/ui/skeleton";
-import { SignalTile, StatStrip } from "@calibra-facil/ui/stat-strip";
-import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
+import type { CalibrationFilter } from "@/lib/calibration-status";
+import { getCalibrationStatus } from "@/lib/calibration-status";
+import { useOotNotifications } from "@/features/out-of-tolerance/queries";
 import { useOotEvents } from "@/features/reliability/queries";
-import { actionItems } from "./attention";
-import type { OotEvent } from "@/features/reliability/types";
+import { useOverdueAssets } from "@/features/requests/queries";
+import { splitOverdue } from "@/features/requests/overdue";
 import {
+  labItems,
+  outOfToleranceCount,
+  yourItems,
+  type ChecklistItem,
+} from "./attention";
+import {
+  UPCOMING_LIMIT,
   useOverview,
   useUnitSummary,
-  type OverviewCertificate,
+  useUpcomingDue,
   type PortalOverview,
-  type UnitSummaryItem,
 } from "./queries";
-import {
-  formatInstant,
-  formatNumber,
-  pluralize,
-} from "@calibra-facil/shared/format";
 
 /**
- * The customer's home. It answers, in this order: what needs me now (an
- * out-of-tolerance impact assessment, an overdue instrument, a quote waiting
- * for my answer, a refused request), how my instruments stand, then the
- * latest certificates and the work in progress at the laboratory.
+ * Início, decision first (spec §3.9): what needs the customer, each step
+ * tagged with its owner; what the laboratory is doing for them; how the
+ * fleet stands (plain counts, each opening the list it counts); the next
+ * instruments to fall due. Certificates and the full order history live in
+ * Documentos and Pedidos, not here.
  */
 export function DashboardPage() {
   const { data, isLoading, isError, isFetching, refetch } = useOverview();
-  // Out-of-tolerance events awaiting the customer's §7.1.5.2 impact assessment.
-  const ootQuery = useOotEvents("OPEN");
-  const ootOpen = ootQuery.data ?? [];
-  // `[]` while the query loads or after it fails is not "none open": the
-  // attention panel must tell the three apart before it can say all is clear.
-  const oot: OotFeed = ootQuery.data
-    ? { state: "ready", retrying: ootQuery.isFetching }
-    : ootQuery.isError
-      ? {
-          state: "failed",
-          retrying: ootQuery.isFetching,
-          retry: () => void ootQuery.refetch(),
-        }
-      : { state: "loading", retrying: false };
-
-  const meta: Array<PageMetaItem> | undefined = data
-    ? [
-        {
-          id: "total",
-          label: pluralize(data.equipment.total, "instrumento", "instrumentos"),
-        },
-        data.equipment.overdue > 0
-          ? {
-              id: "overdue",
-              tone: "critical",
-              label: pluralize(data.equipment.overdue, "vencido", "vencidos"),
-            }
-          : { id: "overdue", tone: "ok", label: "nenhum vencido" },
-        ...(data.serviceOrders.awaitingQuoteApproval > 0
-          ? [
-              {
-                id: "quotes",
-                tone: "warning" as const,
-                label:
-                  data.serviceOrders.awaitingQuoteApproval === 1
-                    ? "1 orçamento para aprovar"
-                    : `${formatNumber(data.serviceOrders.awaitingQuoteApproval)} orçamentos para aprovar`,
-              },
-            ]
-          : []),
-        ...(ootOpen.length > 0
-          ? [
-              {
-                id: "oot",
-                tone: "critical" as const,
-                label:
-                  ootOpen.length === 1
-                    ? "1 avaliação de impacto pendente"
-                    : `${formatNumber(ootOpen.length)} avaliações de impacto pendentes`,
-              },
-            ]
-          : []),
-      ]
-    : undefined;
+  // Out-of-tolerance events awaiting the customer's §7.1.5.2 impact assessment
+  // and §7.10 notices awaiting acknowledgement: inputs of the checklist.
+  const ootEvents = useOotEvents("OPEN");
+  const ootNotices = useOotNotifications();
+  // Which overdue instruments are already at the laboratory: the overview
+  // only counts them, the fleet list says `inLab` (fetched only when any is
+  // overdue).
+  const overdueAssets = useOverdueAssets((data?.equipment.overdue ?? 0) > 0);
+  const overdue = overdueAssets.data
+    ? splitOverdue(overdueAssets.data.data)
+    : null;
+  const ootFailed =
+    (ootEvents.isError && !ootEvents.data) ||
+    (ootNotices.isError && !ootNotices.data);
+  const overdueFailed = overdueAssets.isError && !overdueAssets.data;
+  const sideFeedsLoading =
+    ootEvents.isLoading || ootNotices.isLoading || overdueAssets.isLoading;
 
   return (
     <PortalPage>
       <PageHeader
-        title="Painel"
-        description={
-          data
-            ? undefined
-            : "A situação dos seus instrumentos e o que precisa de você."
-        }
-        meta={meta}
+        title="Início"
+        description="O que precisa de você, o que está com o laboratório e como estão seus instrumentos."
         actions={[
           {
             label: isFetching ? "Atualizando…" : "Atualizar",
-            icon: RefreshIcon,
+            icon: RefreshCwIcon,
             onClick: () => void refetch(),
             disabled: isFetching,
           },
         ]}
         primaryAction={
           <Button render={<Link to="/requests/new" />}>
-            <HugeiconsIcon icon={Add01Icon} />
+            <PlusIcon />
             Solicitar calibração
           </Button>
         }
@@ -148,7 +98,7 @@ export function DashboardPage() {
         <DashboardSkeleton />
       ) : !data ? (
         <QueryErrorAlert
-          title="Não foi possível carregar o painel"
+          title="Não foi possível carregar o início"
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
@@ -160,14 +110,45 @@ export function DashboardPage() {
               retrying={isFetching}
             />
           ) : null}
-          <AttentionPanel data={data} ootOpen={ootOpen} oot={oot} />
-          <FleetStatus equipment={data.equipment} />
-          <UnitBreakdown />
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-            <RecentCertificates certificates={data.certificates} />
-            <div className="flex min-w-0 flex-col gap-6">
-              <OpenRequests requests={data.requests} />
-              <ActiveServiceOrders serviceOrders={data.serviceOrders} />
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-start">
+            <div className="flex min-w-0 flex-col gap-8">
+              <YourChecklist
+                items={yourItems(data, {
+                  ootEvents: ootEvents.data ?? [],
+                  ootNoticesPending: ootNotices.data?.counts.pending ?? 0,
+                  overdue,
+                })}
+                loading={sideFeedsLoading}
+                failedFeeds={[
+                  ...(ootFailed
+                    ? ["os avisos e as avaliações de fora de tolerância"]
+                    : []),
+                  ...(overdueFailed ? ["os instrumentos vencidos"] : []),
+                ]}
+                retrying={
+                  ootEvents.isFetching ||
+                  ootNotices.isFetching ||
+                  overdueAssets.isFetching
+                }
+                onRetry={() => {
+                  if (ootFailed) {
+                    void ootEvents.refetch();
+                    void ootNotices.refetch();
+                  }
+                  if (overdueFailed) void overdueAssets.refetch();
+                }}
+              />
+              <LabChecklist items={labItems(data, overdue)} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-8">
+              <FleetStrip
+                equipment={data.equipment}
+                outOfTolerance={
+                  ootEvents.data ? outOfToleranceCount(ootEvents.data) : null
+                }
+              />
+              <UpcomingDue total={data.equipment.dueSoon} />
+              <UnitBreakdown />
             </div>
           </div>
         </>
@@ -177,28 +158,28 @@ export function DashboardPage() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Panel parts (the lab dashboard's convention)                               */
+/* Checklist                                                                  */
 /* -------------------------------------------------------------------------- */
 
-function PanelTitleRow({
+function SectionTitle({
+  id,
   title,
   meta,
   action,
-  id,
 }: {
+  id: string;
   title: string;
   meta?: ReactNode;
   action?: ReactNode;
-  id?: string;
 }) {
   return (
-    <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
-      <div className="flex min-w-0 flex-col gap-x-2 gap-y-0.5 sm:flex-row sm:items-baseline">
-        <h2 id={id} className="text-sm font-semibold">
+    <div className="flex min-h-8 items-center justify-between gap-3">
+      <div className="flex min-w-0 items-baseline gap-2">
+        <h2 id={id} className="text-base font-semibold">
           {title}
         </h2>
-        {meta ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
+        {meta !== undefined ? (
+          <span className="text-sm text-muted-foreground tabular-nums">
             {meta}
           </span>
         ) : null}
@@ -208,357 +189,410 @@ function PanelTitleRow({
   );
 }
 
-function PanelFooterLink({
-  children,
-  render,
-}: {
-  children: ReactNode;
-  render: ReactElement;
-}) {
-  return (
-    <div className="flex justify-end border-t px-2 py-1.5">
-      <Button
-        variant="ghost"
-        size="xs"
-        className="text-xs text-muted-foreground hover:text-foreground"
-        render={render}
-      >
-        {children}
-        <HugeiconsIcon icon={ArrowRight01Icon} />
-      </Button>
-    </div>
+const ROW_CLASS =
+  "group flex min-h-16 items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+
+function OwnerTag({ item }: { item: ChecklistItem }) {
+  return item.owner === "you" ? (
+    <StatusBadge tone={item.tone}>Você</StatusBadge>
+  ) : (
+    <Badge variant="outline" className="font-normal text-muted-foreground">
+      Laboratório
+    </Badge>
   );
 }
 
-const ROW_LINK_CLASS =
-  "group flex min-h-14 items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/48 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
-
-function RowChevron() {
+function ChecklistRow({ item }: { item: ChecklistItem }) {
   return (
-    <HugeiconsIcon
-      icon={ArrowRight01Icon}
-      aria-hidden
-      className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
-    />
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* What needs the customer now                                                */
-/* -------------------------------------------------------------------------- */
-
-/** Where the out-of-tolerance events (an input of the attention list) stand. */
-type OotFeed =
-  | { state: "loading"; retrying: false }
-  | { state: "ready"; retrying: boolean }
-  | { state: "failed"; retrying: boolean; retry: () => void };
-
-function OotFailedNote({
-  feed,
-  className,
-}: {
-  feed: Extract<OotFeed, { state: "failed" }>;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
-        className,
-      )}
-    >
-      <p className={cn("text-sm text-pretty", STATUS_TONE.warning.text)}>
-        Não foi possível carregar as avaliações de impacto pendentes.
-      </p>
-      <Button
-        variant="outline"
-        size="sm"
-        loading={feed.retrying}
-        onClick={feed.retry}
-      >
-        Tentar novamente
-      </Button>
-    </div>
-  );
-}
-
-function AttentionPanel({
-  data,
-  ootOpen,
-  oot,
-}: {
-  data: PortalOverview;
-  ootOpen: ReadonlyArray<OotEvent>;
-  oot: OotFeed;
-}) {
-  const items = actionItems(data, ootOpen);
-
-  // The all-clear needs every input: with the out-of-tolerance events still
-  // loading, or failed, "nothing pending" would be a claim nobody checked.
-  if (items.length === 0 && oot.state === "loading") {
-    return (
-      <Panel
-        role="status"
-        aria-busy="true"
-        aria-label="Verificando o que precisa de você"
-        className="flex items-center gap-4 p-4"
-      >
-        <Skeleton className="size-10 shrink-0 rounded-xl" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-3 w-72 max-w-full" />
-        </div>
-      </Panel>
-    );
-  }
-
-  if (items.length === 0 && oot.state === "failed") {
-    return (
-      <Panel className="flex items-start gap-4 p-4">
-        <span
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-xl",
-            STATUS_TONE.warning.surface,
-          )}
-        >
-          <HugeiconsIcon icon={Alert02Icon} aria-hidden className="size-5" />
+    <li>
+      <Link {...item.link} className={ROW_CLASS}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-foreground">
+          <item.icon aria-hidden className="size-4.5" />
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="text-sm font-semibold">
-            Não deu para confirmar o que precisa de você
-          </h2>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Não há instrumento vencido nem orçamento para responder.
-          </p>
-          <OotFailedNote feed={oot} />
-        </div>
-      </Panel>
-    );
-  }
-
-  if (items.length === 0) {
-    return (
-      <Panel className="flex items-center gap-4 p-4">
-        <span
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-xl",
-            STATUS_TONE.ok.surface,
-          )}
-        >
-          <HugeiconsIcon
-            icon={CheckmarkCircle02Icon}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex min-w-0 items-center gap-2">
+            <OwnerTag item={item} />
+            <span className="truncate text-sm font-medium">{item.title}</span>
+          </span>
+          <span className="truncate text-xs text-muted-foreground">
+            {item.subtitle}
+          </span>
+        </span>
+        {item.owner === "you" ? (
+          // Looks like a button; the whole row is the one link.
+          <span
             aria-hidden
-            className="size-5"
-          />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold">Nada pendente com você</h2>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Nenhum instrumento vencido, orçamento para responder ou avaliação de
-            impacto em aberto.
-          </p>
-        </div>
-      </Panel>
-    );
-  }
-
-  return (
-    <Panel aria-labelledby="attention-title" className="overflow-hidden">
-      <PanelTitleRow
-        id="attention-title"
-        title="Precisa de você"
-        meta={
-          items.length === 1 ? "1 item" : `${formatNumber(items.length)} itens`
-        }
-      />
-      <ul className="divide-y border-t">
-        {items.map((item) => (
-          <li key={item.key}>
-            <Link {...item.link} className={ROW_LINK_CLASS}>
-              <span
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                  STATUS_TONE[item.tone].surface,
-                )}
-              >
-                <HugeiconsIcon
-                  icon={item.icon}
-                  aria-hidden
-                  className="size-[18px]"
-                />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">
-                  {item.title}
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {item.subtitle}
-                </span>
-              </span>
-              <span
-                className={cn(
-                  "hidden shrink-0 text-xs font-medium sm:inline",
-                  STATUS_TONE[item.tone].text,
-                )}
-              >
-                {item.cta}
-              </span>
-              <RowChevron />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {oot.state === "failed" ? (
-        <OotFailedNote feed={oot} className="border-t px-4 py-3" />
-      ) : null}
-    </Panel>
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "hidden shrink-0 sm:inline-flex",
+            )}
+          >
+            {item.cta}
+          </span>
+        ) : null}
+        <ChevronRightIcon
+          aria-hidden
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground",
+            item.owner === "you" && "sm:hidden",
+          )}
+        />
+      </Link>
+    </li>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Instrument status — the 5-second "am I compliant?" read                    */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The bar's segments partition the active fleet by due date, so they always
- * add up to `total`. "No laboratório" is not one of them: the API counts it
- * over the same instruments (an instrument at the lab is also overdue, due or
- * in date), so it is a subset shown as a note, never a fifth bucket.
- */
-const FLEET_SEGMENTS: Array<{
-  key: "overdue" | "dueSoon" | "scheduled" | "unscheduled";
-  tone: SignalTone;
-}> = [
-  { key: "overdue", tone: "critical" },
-  { key: "dueSoon", tone: "warning" },
-  { key: "scheduled", tone: "ok" },
-  { key: "unscheduled", tone: "neutral" },
-];
-
-function FleetStatus({
-  equipment,
+function YourChecklist({
+  items,
+  loading,
+  failedFeeds,
+  retrying,
+  onRetry,
 }: {
-  equipment: PortalOverview["equipment"];
+  items: Array<ChecklistItem>;
+  loading: boolean;
+  /** What could not be checked, in words ("os instrumentos vencidos"). */
+  failedFeeds: Array<string>;
+  retrying: boolean;
+  onRetry: () => void;
 }) {
-  const total = equipment.total;
-  const compliantPct =
-    total > 0 ? Math.round(((total - equipment.overdue) / total) * 100) : null;
-
   return (
-    <section aria-labelledby="fleet-title" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-x-3">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 id="fleet-title" className="text-sm font-semibold">
-            Seus instrumentos
-          </h2>
-          {compliantPct !== null ? (
-            <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
-              {compliantPct}% dentro do prazo de calibração
+    <section aria-labelledby="needs-you-title" className="flex flex-col gap-3">
+      <SectionTitle
+        id="needs-you-title"
+        title="Precisa de você"
+        meta={loading ? undefined : formatNumber(items.length)}
+      />
+      {items.length === 0 && loading ? (
+        <Card aria-busy="true" aria-label="Verificando o que precisa de você">
+          <CardPanel className="flex items-center gap-3">
+            <Skeleton className="size-9 rounded-lg" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-3 w-72 max-w-full" />
+            </div>
+          </CardPanel>
+        </Card>
+      ) : items.length === 0 && failedFeeds.length === 0 ? (
+        <Card>
+          <CardPanel className="flex items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-foreground">
+              <CircleCheckIcon aria-hidden className="size-4.5" />
             </span>
-          ) : null}
-        </div>
-        <Button
-          variant="ghost"
-          size="xs"
-          className="-me-1.5 text-xs text-muted-foreground hover:text-foreground"
-          render={<Link to="/assets" />}
-        >
-          Ver equipamentos
-          <HugeiconsIcon icon={ArrowRight01Icon} />
-        </Button>
-      </div>
-      {total > 0 ? (
-        <div
-          aria-hidden
-          className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-muted"
-        >
-          {FLEET_SEGMENTS.map((segment) =>
-            equipment[segment.key] > 0 ? (
-              <div
-                key={segment.key}
-                className={cn(
-                  "h-full transition-[width] duration-300 ease-out",
-                  STATUS_TONE[segment.tone].dot,
-                )}
-                style={{
-                  width: `${(equipment[segment.key] / total) * 100}%`,
-                }}
-              />
-            ) : null,
-          )}
-        </div>
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Nada pendente com você</p>
+              <p className="text-sm text-muted-foreground text-pretty">
+                Nenhum orçamento para aprovar, aviso para confirmar ou
+                instrumento vencido.
+              </p>
+            </div>
+          </CardPanel>
+        </Card>
+      ) : items.length > 0 ? (
+        <Card className="overflow-hidden">
+          <ul className="divide-y">
+            {items.map((item) => (
+              <ChecklistRow key={item.key} item={item} />
+            ))}
+          </ul>
+        </Card>
       ) : null}
-      <StatStrip columns={4} aria-label="Situação dos instrumentos">
-        <FleetTile
-          label="Vencidos"
-          value={equipment.overdue}
-          tone={equipment.overdue > 0 ? "critical" : "neutral"}
-          hint={
-            equipment.overdue > 0 ? "calibração em atraso" : "nenhum em atraso"
-          }
-          dueStatus="overdue"
-        />
-        <FleetTile
-          label="Vencem em 30 dias"
-          value={equipment.dueSoon}
-          tone={equipment.dueSoon > 0 ? "warning" : "neutral"}
-          hint={equipment.dueSoon > 0 ? "planeje o envio" : "nenhum a vencer"}
-          dueStatus="due_soon"
-        />
-        <FleetTile
-          label="Em dia"
-          value={equipment.scheduled}
-          tone={equipment.scheduled > 0 ? "ok" : "neutral"}
-          hint="calibração válida"
-          dueStatus="scheduled"
-        />
-        <FleetTile
-          label="Sem data"
-          value={equipment.unscheduled}
-          tone="neutral"
-          hint="sem próxima calibração"
-          dueStatus="unscheduled"
-        />
-      </StatStrip>
-      {equipment.inLab > 0 ? (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          <Link
-            to="/assets"
-            search={{ dueStatus: "in_lab" }}
-            className="rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      {failedFeeds.length > 0 ? (
+        // The all-clear needs every input: with a feed failed, "nothing
+        // pending" would be a claim nobody checked.
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+          <p className={cn("text-sm text-pretty", STATUS_TONE.warning.text)}>
+            Não foi possível carregar {failedFeeds.join(" nem ")}.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            loading={retrying}
+            onClick={onRetry}
           >
-            {equipment.inLab === 1
-              ? "1 destes está no laboratório"
-              : `${formatNumber(equipment.inLab)} destes estão no laboratório`}
-          </Link>{" "}
-          agora, em calibração ou reparo.
-        </p>
+            Tentar novamente
+          </Button>
+        </div>
       ) : null}
     </section>
   );
 }
 
-function FleetTile({
-  dueStatus,
-  ...tile
-}: {
-  label: string;
-  value: number;
-  tone: SignalTone;
-  hint: string;
-  dueStatus: CalibrationFilter;
-}) {
+function LabChecklist({ items }: { items: Array<ChecklistItem> }) {
+  if (items.length === 0) return null;
   return (
-    <SignalTile
-      {...tile}
-      value={formatNumber(tile.value)}
-      render={<Link to="/assets" search={{ dueStatus }} />}
-    />
+    <section aria-labelledby="with-lab-title" className="flex flex-col gap-3">
+      <SectionTitle
+        id="with-lab-title"
+        title="Com o laboratório"
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-me-2 text-muted-foreground hover:text-foreground"
+            render={<Link to="/requests" />}
+          >
+            Ver pedidos
+            <ChevronRightIcon />
+          </Button>
+        }
+      />
+      <Card className="overflow-hidden">
+        <ul className="divide-y">
+          {items.map((item) => (
+            <ChecklistRow key={item.key} item={item} />
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Per-unit breakdown — only meaningful for a consolidated (group) view       */
+/* Fleet strip: plain counts                                                  */
+/* -------------------------------------------------------------------------- */
+
+function FleetCount({
+  label,
+  value,
+  tone,
+  dueStatus,
+}: {
+  label: string;
+  value: number | null;
+  tone: SignalTone;
+  dueStatus?: CalibrationFilter;
+}) {
+  const content = (
+    <>
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span
+          aria-hidden
+          className={cn(
+            "size-1.5 shrink-0 rounded-full",
+            value ? STATUS_TONE[tone].dot : "bg-muted-foreground/32",
+          )}
+        />
+        {label}
+      </span>
+      <span className="text-2xl font-semibold tabular-nums">
+        {value === null ? "—" : formatNumber(value)}
+      </span>
+    </>
+  );
+  const className =
+    "flex min-w-0 flex-col gap-1 rounded-lg p-2 -m-2 outline-none transition-colors";
+  return dueStatus ? (
+    <Link
+      to="/assets"
+      search={{ dueStatus }}
+      className={cn(
+        className,
+        "hover:bg-accent/48 focus-visible:ring-2 focus-visible:ring-ring",
+      )}
+    >
+      {content}
+    </Link>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
+
+/**
+ * The fleet in four plain counts. The three due buckets partition the
+ * dated fleet (with "sem data" they add up to the total, said below), each
+ * opening Instrumentos on the same filter. "Fora de tolerância" counts the
+ * instruments with an open out-of-tolerance event (a different axis, not a
+ * fourth bucket); no list filters by it, so it is not a link, and the
+ * instruments are the "Avaliar o impacto" steps of the checklist.
+ */
+function FleetStrip({
+  equipment,
+  outOfTolerance,
+}: {
+  equipment: PortalOverview["equipment"];
+  outOfTolerance: number | null;
+}) {
+  const notes = [
+    pluralize(equipment.total, "instrumento ativo", "instrumentos ativos"),
+    equipment.unscheduled > 0
+      ? `${formatNumber(equipment.unscheduled)} sem data de calibração`
+      : null,
+    equipment.inLab > 0
+      ? `${formatNumber(equipment.inLab)} no laboratório agora`
+      : null,
+  ].filter((note) => note !== null);
+
+  return (
+    <section aria-labelledby="fleet-title" className="flex flex-col gap-3">
+      <SectionTitle
+        id="fleet-title"
+        title="Seus instrumentos"
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-me-2 text-muted-foreground hover:text-foreground"
+            render={<Link to="/assets" />}
+          >
+            Ver instrumentos
+            <ChevronRightIcon />
+          </Button>
+        }
+      />
+      <Card>
+        <CardPanel className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <FleetCount
+              label="Em dia"
+              value={equipment.scheduled}
+              tone="ok"
+              dueStatus="scheduled"
+            />
+            <FleetCount
+              label="Vencem em 30 dias"
+              value={equipment.dueSoon}
+              tone="warning"
+              dueStatus="due_soon"
+            />
+            <FleetCount
+              label="Vencidos"
+              value={equipment.overdue}
+              tone="critical"
+              dueStatus="overdue"
+            />
+            <FleetCount
+              label="Fora de tolerância"
+              value={outOfTolerance}
+              tone="critical"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {notes.join(" · ")}
+          </p>
+        </CardPanel>
+      </Card>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Upcoming dues                                                              */
+/* -------------------------------------------------------------------------- */
+
+function UpcomingDue({ total }: { total: number }) {
+  const { data, isLoading, isError, refetch, isFetching } = useUpcomingDue();
+  const rows = data?.data ?? [];
+
+  return (
+    <section aria-labelledby="upcoming-title" className="flex flex-col gap-3">
+      <SectionTitle
+        id="upcoming-title"
+        title="Próximos vencimentos"
+        action={
+          total > UPCOMING_LIMIT ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-me-2 text-muted-foreground hover:text-foreground"
+              render={<Link to="/assets" search={{ dueStatus: "due_soon" }} />}
+            >
+              Ver os {formatNumber(total)}
+              <ChevronRightIcon />
+            </Button>
+          ) : undefined
+        }
+      />
+      <Card className="overflow-hidden">
+        {isLoading ? (
+          <CardPanel className="flex flex-col gap-3" aria-busy="true">
+            {[0, 1, 2].map((key) => (
+              <Skeleton key={key} className="h-9 w-full" />
+            ))}
+          </CardPanel>
+        ) : isError && !data ? (
+          <CardPanel className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Não foi possível carregar os vencimentos.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              loading={isFetching}
+              onClick={() => void refetch()}
+            >
+              Tentar novamente
+            </Button>
+          </CardPanel>
+        ) : rows.length === 0 ? (
+          <CardPanel>
+            <p className="text-sm text-muted-foreground">
+              Nenhum instrumento vence nos próximos 30 dias.
+            </p>
+          </CardPanel>
+        ) : (
+          <ul className="divide-y">
+            {rows.map((asset) => {
+              const status = getCalibrationStatus(asset.nextCalibrationDate);
+              return (
+                <li
+                  key={asset.id}
+                  className="flex min-h-14 items-center gap-3 px-4 py-2.5"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <Link
+                      to="/assets/$id"
+                      params={{ id: asset.publicId }}
+                      className="truncate text-sm font-medium outline-none hover:underline focus-visible:underline"
+                    >
+                      {asset.name}
+                    </Link>
+                    <span className="truncate font-mono text-xs text-muted-foreground">
+                      {asset.tag}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end">
+                    <span className="text-sm tabular-nums">
+                      {asset.nextCalibrationDate
+                        ? formatCalendarDate(asset.nextCalibrationDate, "date")
+                        : "—"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {status.description}
+                    </span>
+                  </div>
+                  {asset.inLab ? (
+                    <span className="w-20 shrink-0 text-end text-xs text-muted-foreground">
+                      No laboratório
+                    </span>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-20 shrink-0"
+                      render={
+                        <Link
+                          to="/requests/new"
+                          search={{ assetIds: [asset.id] }}
+                          aria-label={`Solicitar calibração de ${asset.name}`}
+                        />
+                      }
+                    >
+                      Solicitar
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Per-unit breakdown: only for a consolidated (group) view                   */
 /* -------------------------------------------------------------------------- */
 
 function UnitBreakdown() {
@@ -568,321 +602,57 @@ function UnitBreakdown() {
   if (units.length <= 1) return null;
 
   return (
-    <Panel aria-labelledby="units-title" className="overflow-hidden">
-      <PanelTitleRow
-        id="units-title"
-        title="Por unidade"
-        meta="da mais crítica para a menos"
-      />
-      <ul className="divide-y border-t">
-        {units.map((unit) => (
-          <UnitRow key={unit.id} unit={unit} />
-        ))}
-      </ul>
-    </Panel>
+    <Card render={<section aria-labelledby="units-title" />}>
+      <CardHeader>
+        <CardTitle id="units-title" render={<h2 />}>
+          Por unidade
+        </CardTitle>
+      </CardHeader>
+      <CardPanel>
+        <ul className="flex flex-col gap-3">
+          {units.map((unit) => (
+            <li
+              key={unit.id}
+              className="flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{unit.name}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {pluralize(unit.total, "instrumento", "instrumentos")}
+                </p>
+              </div>
+              {unit.overdue > 0 ? (
+                <StatusBadge tone="critical">
+                  {pluralize(unit.overdue, "vencido", "vencidos")}
+                </StatusBadge>
+              ) : unit.dueSoon > 0 ? (
+                <StatusBadge tone="warning">
+                  {formatNumber(unit.dueSoon)} a vencer
+                </StatusBadge>
+              ) : (
+                <StatusBadge tone="ok">Em dia</StatusBadge>
+              )}
+            </li>
+          ))}
+        </ul>
+      </CardPanel>
+    </Card>
   );
 }
-
-function UnitRow({ unit }: { unit: UnitSummaryItem }) {
-  return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{unit.name}</p>
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {pluralize(unit.total, "instrumento", "instrumentos")}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-1.5">
-        {unit.overdue > 0 ? (
-          <StatusPill tone="critical">
-            {pluralize(unit.overdue, "vencido", "vencidos")}
-          </StatusPill>
-        ) : null}
-        {unit.dueSoon > 0 ? (
-          <StatusPill tone="warning">{unit.dueSoon} a vencer</StatusPill>
-        ) : null}
-        {unit.overdue === 0 && unit.dueSoon === 0 ? (
-          <StatusPill tone="ok">Em dia</StatusPill>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Recent certificates                                                        */
-/* -------------------------------------------------------------------------- */
-
-function certificateState(certificate: OverviewCertificate): {
-  tone: SignalTone;
-  label: string;
-} {
-  if (certificate.ready) return { tone: "ok", label: "Disponível" };
-  if (certificate.releaseStatus === "PAYMENT_PENDING")
-    return { tone: "warning", label: "Liberação pendente" };
-  return { tone: "neutral", label: "Gerando PDF" };
-}
-
-function RecentCertificates({
-  certificates,
-}: {
-  certificates: PortalOverview["certificates"];
-}) {
-  return (
-    <Panel aria-labelledby="certificates-title" className="overflow-hidden">
-      <PanelTitleRow
-        id="certificates-title"
-        title="Certificados recentes"
-        meta={
-          certificates.available > 0
-            ? pluralize(certificates.available, "disponível", "disponíveis")
-            : undefined
-        }
-      />
-      {certificates.recent.length > 0 ? (
-        <>
-          <ul className="divide-y border-t">
-            {certificates.recent.map((certificate) => {
-              const state = certificateState(certificate);
-              return (
-                <li key={certificate.id}>
-                  <Link
-                    to="/certificates/$id"
-                    params={{ id: certificate.jobId }}
-                    className={ROW_LINK_CLASS}
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <HugeiconsIcon
-                        icon={CalibrationCertificateIcon}
-                        aria-hidden
-                        className="size-[18px]"
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
-                        {certificate.assetName}
-                      </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        <span className="font-mono">{certificate.jobId}</span>
-                        {" · "}
-                        <span className="font-mono">
-                          {certificate.assetTag}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {formatInstant(certificate.approvedAt, "date-medium")}
-                      </span>
-                      {certificate.ready ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                          <HugeiconsIcon
-                            icon={Download04Icon}
-                            aria-hidden
-                            className="size-3.5"
-                          />
-                          PDF pronto
-                        </span>
-                      ) : (
-                        <StatusPill tone={state.tone}>{state.label}</StatusPill>
-                      )}
-                    </span>
-                    <RowChevron />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <PanelFooterLink render={<Link to="/certificates" />}>
-            Ver todos os certificados
-          </PanelFooterLink>
-        </>
-      ) : (
-        <div className="border-t">
-          <EmptyState
-            size="sm"
-            icon={CalibrationCertificateIcon}
-            title="Nenhum certificado ainda"
-            description="Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar."
-          />
-        </div>
-      )}
-    </Panel>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* In progress: requests + service orders                                     */
-/* -------------------------------------------------------------------------- */
-
-function OpenRequests({ requests }: { requests: PortalOverview["requests"] }) {
-  const open = requests.recent
-    .filter((request) =>
-      isOneOf(OPEN_CALIBRATION_REQUEST_STATUSES, request.status),
-    )
-    .slice(0, 4);
-
-  return (
-    <Panel aria-labelledby="requests-title" className="overflow-hidden">
-      <PanelTitleRow
-        id="requests-title"
-        title="Solicitações abertas"
-        meta={
-          requests.open > 0
-            ? pluralize(
-                requests.open,
-                "aguarda o laboratório",
-                "aguardam o laboratório",
-              )
-            : undefined
-        }
-      />
-      {open.length > 0 ? (
-        <>
-          <ul className="divide-y border-t">
-            {open.map((request) => (
-              <li key={request.id}>
-                <Link
-                  to="/requests/$id"
-                  params={{ id: String(request.id) }}
-                  className={ROW_LINK_CLASS}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">
-                      Solicitação{" "}
-                      <span className="font-mono">#{request.id}</span>
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground tabular-nums">
-                      {pluralize(
-                        request.itemCount,
-                        "instrumento",
-                        "instrumentos",
-                      )}{" "}
-                      · enviada em{" "}
-                      {formatInstant(request.submittedAt, "date-medium")}
-                    </span>
-                  </span>
-                  <StatusPill
-                    tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
-                  >
-                    {CALIBRATION_REQUEST_STATUS.label(request.status)}
-                  </StatusPill>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <PanelFooterLink render={<Link to="/requests" />}>
-            Ver solicitações
-          </PanelFooterLink>
-        </>
-      ) : (
-        <div className="border-t">
-          <EmptyState
-            size="sm"
-            icon={CalibrationRequestIcon}
-            title="Nenhuma solicitação aberta"
-            description="Peça uma calibração para enviar instrumentos ao laboratório."
-            actions={
-              <Button
-                variant="outline"
-                size="sm"
-                render={<Link to="/requests/new" />}
-              >
-                Solicitar calibração
-              </Button>
-            }
-          />
-        </div>
-      )}
-    </Panel>
-  );
-}
-
-function ActiveServiceOrders({
-  serviceOrders,
-}: {
-  serviceOrders: PortalOverview["serviceOrders"];
-}) {
-  const recent = serviceOrders.recent.slice(0, 4);
-
-  return (
-    <Panel aria-labelledby="orders-title" className="overflow-hidden">
-      <PanelTitleRow
-        id="orders-title"
-        title="Ordens de serviço"
-        meta={
-          serviceOrders.inProgress > 0
-            ? `${formatNumber(serviceOrders.inProgress)} em andamento`
-            : undefined
-        }
-      />
-      {recent.length > 0 ? (
-        <>
-          <ul className="divide-y border-t">
-            {recent.map((order) => {
-              const status = getServiceOrderStatus(order.status);
-              return (
-                <li key={order.id}>
-                  <Link
-                    to="/service-orders/$id"
-                    params={{ id: order.publicId }}
-                    className={ROW_LINK_CLASS}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-mono text-sm font-medium">
-                        {order.serviceOrderNumber}
-                      </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {order.assetName ?? "Instrumento"}
-                      </span>
-                    </span>
-                    <StatusPill tone={status.tone}>{status.label}</StatusPill>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <PanelFooterLink render={<Link to="/service-orders" />}>
-            Ver ordens de serviço
-          </PanelFooterLink>
-        </>
-      ) : (
-        <div className="border-t">
-          <EmptyState
-            size="sm"
-            icon={ServiceOrderIcon}
-            title="Nenhuma ordem de serviço"
-            description="Instrumentos recebidos pelo laboratório para reparo aparecem aqui."
-          />
-        </div>
-      )}
-    </Panel>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Loading                                                                    */
-/* -------------------------------------------------------------------------- */
 
 function DashboardSkeleton() {
   return (
-    <div aria-busy="true" className="flex flex-col gap-6">
-      <Skeleton className="h-40 w-full rounded-2xl" />
-      <StatStrip columns={4}>
-        {[0, 1, 2, 3].map((key) => (
-          <div key={key} className="flex flex-col gap-2.5 bg-card p-4">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-6 w-10" />
-            <Skeleton className="h-3 w-28" />
-          </div>
-        ))}
-      </StatStrip>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-        <Skeleton className="h-72 w-full rounded-2xl" />
-        <div className="flex flex-col gap-6">
-          <Skeleton className="h-36 w-full rounded-2xl" />
-          <Skeleton className="h-36 w-full rounded-2xl" />
-        </div>
+    <div
+      aria-busy="true"
+      className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]"
+    >
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-56 w-full rounded-2xl" />
+      </div>
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
     </div>
   );

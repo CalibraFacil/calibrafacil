@@ -57,7 +57,7 @@ describe('job feature forms', () => {
       message: 'Selecione um cliente',
       fieldErrors: [
         { field: 'customerId', message: 'Selecione um cliente' },
-        { field: 'assetId', message: 'Selecione um ativo' },
+        { field: 'assetId', message: 'Selecione um instrumento' },
         { field: 'serviceId', message: 'Selecione um serviço' },
       ],
     })

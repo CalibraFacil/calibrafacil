@@ -1,5 +1,4 @@
-import { Logout01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 
 import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
 
@@ -82,7 +81,7 @@ export function PortalNavUser() {
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs">{user.email}</span>
               </div>
-              <HugeiconsIcon icon={UnfoldMoreIcon} className="ml-auto size-4" />
+              <ChevronsUpDownIcon className="ml-auto size-4" />
             </div>
           </MenuTrigger>
           <MenuPopup
@@ -109,7 +108,7 @@ export function PortalNavUser() {
             </MenuGroup>
             <MenuSeparator />
             <MenuItem onClick={handleSignOut}>
-              <HugeiconsIcon icon={Logout01Icon} />
+              <LogOutIcon />
               Sair
             </MenuItem>
           </MenuPopup>

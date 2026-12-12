@@ -12,8 +12,13 @@ const dashboardRoutesDir = join(
 const redirectOnlyDashboardRoutes = new Set([
   'clients/$id/index.tsx',
   'clients/groups/$groupId/index.tsx',
+  'finance/automation.tsx',
+  'finance/cash-forecast.tsx',
   'finance/documents/index.tsx',
+  'finance/margin-dashboards.tsx',
+  'finance/operations-to-cash.tsx',
   'finance/receipts.tsx',
+  'finance/revenue-leakage.tsx',
   'settings/branding.tsx',
 ])
 
@@ -25,6 +30,17 @@ describe('dashboard route head metadata', () => {
       .map(relativeDashboardRoute)
 
     expect(missingHeadRoutes).toEqual([])
+  })
+
+  it('lists only routes that really redirect', () => {
+    const notRedirecting = [...redirectOnlyDashboardRoutes].filter(
+      (route) =>
+        !/throw redirect\(/.test(
+          readFileSync(join(dashboardRoutesDir, route), 'utf8'),
+        ),
+    )
+
+    expect(notRedirecting).toEqual([])
   })
 
   it('takes every tab title from the route registry, not from a literal', () => {

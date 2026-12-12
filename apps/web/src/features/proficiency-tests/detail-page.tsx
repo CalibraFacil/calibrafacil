@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import {
-  Alert02Icon,
-  Calendar03Icon,
-  CheckmarkCircle02Icon,
-  Delete02Icon,
-  PlusSignIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+  CalendarDaysIcon,
+  CircleCheckIcon,
+  EyeIcon,
+  PlusIcon,
+  Trash2Icon,
+  TriangleAlertIcon,
+} from 'lucide-react'
 
 import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
 import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
@@ -28,13 +28,14 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import {
   EventTimeline,
   type EventTimelineItem,
@@ -66,14 +67,14 @@ const AUDIT_ACTIONS: Record<
   string,
   { label: string; icon: EventTimelineItem['icon'] }
 > = {
-  create: { label: 'Ensaio registrado', icon: PlusSignIcon },
-  update: { label: 'Registro atualizado', icon: ViewIcon },
+  create: { label: 'Ensaio registrado', icon: PlusIcon },
+  update: { label: 'Registro atualizado', icon: EyeIcon },
   record_results: {
     label: 'Resultados registrados',
-    icon: CheckmarkCircle02Icon,
+    icon: CircleCheckIcon,
   },
   escalate: { label: 'Escalada para CAPA', icon: CorrectiveActionIcon },
-  delete: { label: 'Registro removido', icon: Delete02Icon },
+  delete: { label: 'Registro removido', icon: Trash2Icon },
 }
 
 export function ProficiencyTestDetailPage({ id }: { id: string }) {
@@ -143,7 +144,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
     },
     {
       label: `Participação em ${formatInstant(pt.participationDate, 'date')}`,
-      icon: Calendar03Icon,
+      icon: CalendarDaysIcon,
     },
     pt.resultReportedAt
       ? { label: `Relatório em ${formatInstant(pt.resultReportedAt, 'date')}` }
@@ -158,7 +159,7 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
       timestamp: log.performedAt,
       description: log.reason,
       actor: log.performedByName ?? log.performedBy,
-      icon: known?.icon ?? Alert02Icon,
+      icon: known?.icon ?? TriangleAlertIcon,
     }
   })
 
@@ -248,15 +249,15 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                 </p>
               </div>
               <div className="hidden md:block">
-                <Table variant="card" scrollLabel="Resultados avaliados">
+                <TableFrame label="Resultados avaliados" headerTint>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Ponto</TableHead>
-                      <TableHead className="text-end">Laboratório</TableHead>
-                      <TableHead className="text-end">Referência</TableHead>
+                      <TableHead numeric>Laboratório</TableHead>
+                      <TableHead numeric>Referência</TableHead>
                       <TableHead>Unidade</TableHead>
                       <TableHead>Tipo</TableHead>
-                      <TableHead className="text-end">Escore</TableHead>
+                      <TableHead numeric>Escore</TableHead>
                       <TableHead>Veredito</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -266,17 +267,17 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                         <TableCell className="font-medium">
                           {point.label}
                         </TableCell>
-                        <TableCell className="text-end font-mono tabular-nums">
+                        <TableCell numeric className="font-mono">
                           {formatLabResult(point, false)}
                         </TableCell>
-                        <TableCell className="text-end font-mono tabular-nums">
+                        <TableCell numeric className="font-mono">
                           {formatReferenceResult(point, false)}
                         </TableCell>
-                        <TableCell>{point.unit ?? '—'}</TableCell>
+                        <TableCell>{point.unit ?? <EmptyValue />}</TableCell>
                         <TableCell className="font-mono">
                           {SCORE_TYPE_LABELS[point.scoreType]}
                         </TableCell>
-                        <TableCell className="text-end font-mono tabular-nums">
+                        <TableCell numeric className="font-mono">
                           {formatNumber(point.score, { decimals: 2 })}
                         </TableCell>
                         <TableCell>
@@ -287,13 +288,13 @@ export function ProficiencyTestDetailPage({ id }: { id: string }) {
                               {PT_OVERALL_STATUS.label(point.verdict)}
                             </StatusBadge>
                           ) : (
-                            '—'
+                            <EmptyValue />
                           )}
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
+                </TableFrame>
               </div>
               {/* On a phone the score and the verdict come with the point, not
                   columns away: one card per point. */}

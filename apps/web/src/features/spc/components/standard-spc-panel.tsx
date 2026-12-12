@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { PlusSignIcon } from '@hugeicons/core-free-icons'
+import { PlusIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
@@ -43,7 +42,7 @@ export function StandardSpcPanel({ standardId }: { standardId: string }) {
               <Link to="/dashboard/spc" search={{ standardId: standardId }} />
             }
           >
-            <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+            <PlusIcon className="mr-2 size-4" />
             Nova carta
           </Button>
         }
@@ -54,9 +53,9 @@ export function StandardSpcPanel({ standardId }: { standardId: string }) {
             Carregando...
           </p>
         ) : charts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Nenhuma carta de controle para este padrão ainda.
-          </div>
+          </p>
         ) : (
           <div className="space-y-2">
             {charts.map((chart) => (

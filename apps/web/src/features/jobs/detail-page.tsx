@@ -12,13 +12,25 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useCallback, useMemo } from 'react'
+import { useCallback, type ReactNode } from 'react'
+import {
+  CircleCheckIcon,
+  PlayIcon,
+  RefreshCwIcon,
+  Undo2Icon,
+  UserPlusIcon,
+  XIcon,
+} from 'lucide-react'
+import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { calibraApi } from '@/utils/api'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { usePeekCan } from '@/components/list/peek-access'
+import { registerNcAction } from '@/features/quality/register-nc-action'
+import { PrimaryCommandButton } from '@/components/record/primary-command-button'
 import { ApprovedJobRecord } from '@/features/jobs/components/approved-job-record'
 import { apiRouteParam } from '@/lib/route-identifiers'
 import {
@@ -30,29 +42,48 @@ import {
   describeReconcileLag,
   reconcileAfterCloudCommand,
 } from '@/runtime/reconcile-cloud-command'
+import { jobCloudCommandTarget } from '@/features/jobs/detail-model'
 import {
-  buildJobReviewModel,
-  jobCloudCommandTarget,
-} from '@/features/jobs/detail-model'
+  buildJobStageTabs,
+  defaultJobRecordTab,
+  jobRecordEvents,
+  jobStageOf,
+} from '@/features/jobs/detail-model/record'
 import {
   buildJobApprovalInput,
   isScopeViolationError,
 } from '@/features/jobs/approval-model'
+import { jobNextStep } from './peek-model'
 import { JobAmendmentBanner } from './components/job-amendment-banner'
-import { JobVerdictBand } from './components/job-verdict-band'
-import { ReviewEvidenceMain } from './components/review-evidence-main'
-import { ReviewEvidenceAside } from './components/review-evidence-aside'
-import { JobDetailHeader } from './components/job-detail-header'
-import { JobDetailsRail } from './components/job-details-rail'
-import { ExecutionPreparationView } from './components/execution-preparation-view'
+import { APPROVE_COMMAND } from './approve-command'
+import { CertificateProgressButton } from './components/certificate-progress-button'
+import { JobCertificateRendering } from './components/job-certificate-panel'
+import { JobProperties, JobRecordHeader } from './components/job-record-frame'
+import {
+  JobDecisionEvidence,
+  JobExecutionDone,
+  JobExecutionInWork,
+  useJobRecordModel,
+} from './components/job-record-panels'
+import { JobStatusBadge } from './components/job-status-badge'
+import { NextActionCard } from '@/components/record/next-action-card'
+import { RecordActivity } from '@/components/record/record-section'
+import { RecordLayout, RecordStages } from '@/components/record/record-layout'
 import {
   ApproveJobDialog,
   RejectJobDialog,
   CancelJobDialog,
   AssignTechnicianDialog,
 } from './components/job-action-dialogs'
-import { isApprovedJobRecordData, toFinancialStatus } from './job-detail-guards'
+import { isApprovedJobRecordData } from './job-detail-guards'
 import { jobKeys } from '@/features/jobs/keys'
+
+type Availability = ReturnType<typeof useOperationAvailability>
+
+/** A command that cannot run right now carries the reason (connectivity, outbox). */
+function unavailable(availability: Availability) {
+  return availability.available ? {} : { disabledReason: availability.message }
+}
 
 type JobDetailPageProps = {
   id: string
@@ -62,6 +93,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   const apiJobId = apiRouteParam(id)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const can = usePeekCan()
 
   // The action dialogs: one state, one dialog open at a time, each opened
   // fresh (job-dialog-state.ts).
@@ -89,7 +121,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     setScopeOverrideJustification,
   } = useJobDialogs()
 
-  // Stable callback for refreshing job data (used by ApprovedJobRecord for label polling)
+  // Refreshes the job (the approved record's label polling uses it).
   const refreshJob = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: jobKeys.detail(id) })
   }, [queryClient, id])
@@ -259,14 +291,13 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
   })
 
-  const reviewModel = useMemo(() => buildJobReviewModel(job), [job])
-  const { verdict } = reviewModel
+  const model = useJobRecordModel(job)
 
   if (isLoading) {
     return <JobDetailSkeleton />
   }
 
-  if (error || !job) {
+  if (error || !job || !model) {
     return (
       <PageContainer>
         <Alert variant="error">
@@ -288,8 +319,15 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     )
   }
 
+  // APPROVED or SUPERSEDED: the immutable quality record, same grammar.
+  if (
+    (job.status === 'APPROVED' || job.status === 'SUPERSEDED') &&
+    isApprovedJobRecordData(job)
+  ) {
+    return <ApprovedJobRecord job={job} onRefresh={refreshJob} />
+  }
+
   const isGeneratingPdf = job.status === 'GENERATING_PDF'
-  const canExecute = ['DRAFT', 'IN_PROGRESS', 'REJECTED'].includes(job.status)
   // Status decides whether the action exists at this point in the lifecycle;
   // availability decides whether it can run right now. Keeping them apart is
   // what lets the desktop show the review evidence — and the reason — instead
@@ -314,7 +352,6 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   const approvalBlocked = inReview
     ? approvalBlockedMessage(job.allowedActions)
     : null
-  const canShowReviewEvidence = inReview || isGeneratingPdf || renderFailed
   const canCancel = serverAllows(
     job.allowedActions,
     'cancel',
@@ -327,101 +364,259 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     'assign',
     canTransition(job.status, 'assign'),
   )
-  const normalizedFinancialStatus = toFinancialStatus(job.financialStatus)
+  const nextStep = jobNextStep(job, can)
+  const returnButton = (
+    <PrimaryCommandButton
+      variant="outline"
+      onClick={() => setRejectDialogOpen(true)}
+      {...unavailable(rejectAvailability)}
+    >
+      <Undo2Icon />
+      {/* "Devolver" in the phone bar; the full name everywhere else. */}
+      <span>
+        Devolver <span className="max-md:hidden">para correção</span>
+      </span>
+    </PrimaryCommandButton>
+  )
 
-  // APPROVED or SUPERSEDED status: Show immutable Quality Record view
-  if (
-    (job.status === 'APPROVED' || job.status === 'SUPERSEDED') &&
-    isApprovedJobRecordData(job)
-  ) {
-    return (
-      <ApprovedJobRecord
-        job={job}
-        onBack={() => navigate({ to: '/dashboard/jobs' })}
-        onRefresh={refreshJob}
+  // The rail's next action: the ONE primary the machine makes legal now for
+  // this member, the visible secondary outcome in review, and why.
+  let card: ReactNode
+  if (isGeneratingPdf) {
+    card = (
+      <NextActionCard
+        title="Emitindo o certificado"
+        description="A aprovação foi registrada e os dados estão congelados. O certificado aparece aqui quando o PDF ficar pronto."
+        primary={<CertificateProgressButton status="running" />}
+        phoneBar={false}
+      />
+    )
+  } else if (renderFailed) {
+    card = (
+      <NextActionCard
+        title="A emissão falhou"
+        description={
+          job.rejectionReason ??
+          'O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção.'
+        }
+        primary={
+          canRetryRender ? (
+            <PrimaryCommandButton
+              pending={retryRenderMutation.isPending}
+              onClick={() => retryRenderMutation.mutate()}
+              {...unavailable(retryRenderAvailability)}
+            >
+              <RefreshCwIcon />
+              Tentar emitir de novo
+            </PrimaryCommandButton>
+          ) : null
+        }
+        secondary={canReject ? returnButton : null}
+        note={canReject ? 'Devolver exige motivo.' : undefined}
+      />
+    )
+  } else if (inReview) {
+    card = (
+      <NextActionCard
+        title={canApprove ? 'Sua decisão' : 'Aguardando aprovação'}
+        description={
+          canApprove ? (
+            <>
+              Aprovar congela a evidência{' '}
+              {/* Where the evidence is depends on the layout: beside the
+                      rail from xl, below the card in one column. */}
+              <span className="max-xl:hidden">ao lado</span>
+              <span className="xl:hidden">abaixo</span> e gera o certificado.
+              Depois, correção só por retificação.
+            </>
+          ) : (
+            nextStep.sentence
+          )
+        }
+        checks={model.checks}
+        primary={
+          canApprove ? (
+            // Unavailable right now (offline): the reason is on the page.
+            <PrimaryCommandButton
+              onClick={() => setApproveDialogOpen(true)}
+              {...unavailable(approveAvailability)}
+            >
+              <CircleCheckIcon />
+              {APPROVE_COMMAND}
+            </PrimaryCommandButton>
+          ) : approvalBlocked ? (
+            // Never hidden: the command stays with the reason it is not
+            // this member's to run (separation of duties, role).
+            <PrimaryCommandButton disabledReason={approvalBlocked}>
+              <CircleCheckIcon />
+              {APPROVE_COMMAND}
+            </PrimaryCommandButton>
+          ) : null
+        }
+        secondary={canReject ? returnButton : null}
+        note={
+          canApprove && canReject
+            ? 'Devolver exige motivo. As duas decisões pedem confirmação.'
+            : canReject
+              ? 'Devolver exige motivo.'
+              : undefined
+        }
+      />
+    )
+  } else {
+    const execute =
+      nextStep.action?.target === 'execute' ? nextStep.action : null
+    card = (
+      <NextActionCard
+        title={
+          job.status === 'CANCELED' ? 'Calibração cancelada' : 'Próximo passo'
+        }
+        description={stepSentence(nextStep.sentence)}
+        primary={
+          execute ? (
+            <PrimaryCommandButton
+              render={<Link to="/dashboard/jobs/$id/execute" params={{ id }} />}
+            >
+              <PlayIcon />
+              {execute.label}
+            </PrimaryCommandButton>
+          ) : null
+        }
       />
     )
   }
 
+  // Everything that is legal now, in the "⋯" panel; the primary is listed
+  // first there too, so Enter in the panel runs it (spec §4). A command
+  // behind a dialog (approve, return) still only opens its dialog.
+  const secondary: ActionPanelAction[] = []
+  let primaryId: string | undefined
+  if (!isGeneratingPdf && renderFailed && canRetryRender) {
+    primaryId = 'retry-render'
+    secondary.push({
+      id: primaryId,
+      label: 'Tentar emitir de novo',
+      icon: <RefreshCwIcon />,
+      keywords: ['reemitir', 'certificado'],
+      onSelect: () => retryRenderMutation.mutate(),
+      ...unavailable(retryRenderAvailability),
+    })
+  } else if (inReview && canApprove) {
+    primaryId = 'approve'
+    secondary.push({
+      id: primaryId,
+      label: `${APPROVE_COMMAND} ${job.jobId}`,
+      icon: <CircleCheckIcon />,
+      onSelect: () => setApproveDialogOpen(true),
+      ...unavailable(approveAvailability),
+    })
+  } else if (nextStep.action?.target === 'execute') {
+    primaryId = 'execute'
+    secondary.push({
+      id: primaryId,
+      label: nextStep.action.label,
+      icon: <PlayIcon />,
+      onSelect: () =>
+        void navigate({ to: '/dashboard/jobs/$id/execute', params: { id } }),
+    })
+  }
+  if (canReject) {
+    secondary.push({
+      id: 'reject',
+      label: 'Devolver para correção',
+      icon: <Undo2Icon />,
+      keywords: ['rejeitar', 'devolver', 'corrigir'],
+      onSelect: () => setRejectDialogOpen(true),
+      ...unavailable(rejectAvailability),
+    })
+  }
+  secondary.push(
+    registerNcAction(
+      { kind: 'job', id: job.id, code: job.jobId },
+      { navigate, can },
+    ),
+  )
+  if (canAssign) {
+    secondary.push({
+      id: 'assign',
+      label: job.technicianName ? 'Trocar técnico' : 'Atribuir técnico',
+      icon: <UserPlusIcon />,
+      onSelect: () => setAssignDialogOpen(true),
+      ...unavailable(assignAvailability),
+    })
+  }
+  if (canCancel) {
+    secondary.push({
+      id: 'cancel',
+      label: 'Cancelar calibração',
+      icon: <XIcon />,
+      destructive: true,
+      // Not disabled when it cannot run right now: the dialog it opens says
+      // why (and offers the sync that clears it) and holds the command.
+      onSelect: () => setCancelDialogOpen(true),
+    })
+  }
+
+  const stage = jobStageOf(job.status)
+  const decisionStage = inReview || isGeneratingPdf || renderFailed
+
   return (
-    <PageContainer width="wide">
-      <JobDetailHeader
-        job={job}
-        id={id}
-        isGeneratingPdf={isGeneratingPdf}
-        inReview={inReview}
-        canApprove={canApprove}
-        canReject={canReject}
-        canExecute={canExecute}
-        canAssign={canAssign}
-        canCancel={canCancel}
-        renderFailure={
-          renderFailed
-            ? {
-                canRetry: canRetryRender,
-                retrying: retryRenderMutation.isPending,
-                availability: retryRenderAvailability,
-                onRetry: () => retryRenderMutation.mutate(),
-              }
-            : null
-        }
-        approveAvailability={approveAvailability}
-        rejectAvailability={rejectAvailability}
-        assignAvailability={assignAvailability}
-        onOpenApprove={() => setApproveDialogOpen(true)}
-        onOpenReject={() => setRejectDialogOpen(true)}
-        onOpenAssign={() => setAssignDialogOpen(true)}
-        onOpenCancel={() => setCancelDialogOpen(true)}
-      />
-
-      {/* Amendment Info Banner - ISO 17025 Clause 7.8.4.1 */}
-      {job.supersedesId && <JobAmendmentBanner job={job} />}
-
-      {renderFailed ? (
-        <Alert variant="error">
-          <AlertTitle>A emissão do certificado falhou</AlertTitle>
-          <AlertDescription>
-            {job.rejectionReason ??
-              'O PDF não foi gerado. A aprovação continua registrada: reemita o certificado ou rejeite a calibração para correção.'}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {isGeneratingPdf ? (
-        <Alert variant="info">
-          <AlertTitle>Aprovada · gerando o certificado</AlertTitle>
-          <AlertDescription>
-            A aprovação foi registrada e os dados estão congelados. O
-            certificado aparece aqui quando o PDF ficar pronto.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {approvalBlocked ? (
-        <Alert variant="info">
-          <AlertTitle>Aprovação por outra pessoa</AlertTitle>
-          <AlertDescription>{approvalBlocked}</AlertDescription>
-        </Alert>
-      ) : null}
-
-      <JobVerdictBand verdict={verdict} />
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0">
-          {canShowReviewEvidence ? (
-            <ReviewEvidenceMain review={reviewModel} />
-          ) : (
-            <ExecutionPreparationView job={job} review={reviewModel} />
-          )}
-        </div>
-        <aside className="flex min-w-0 flex-col gap-6">
-          {canShowReviewEvidence ? (
-            <ReviewEvidenceAside review={reviewModel} />
-          ) : null}
-          <JobDetailsRail
+    <>
+      <RecordLayout
+        header={
+          <JobRecordHeader
             job={job}
-            financialStatus={normalizedFinancialStatus}
+            status={<JobStatusBadge status={job.status} />}
+            actions={secondary}
+            primaryId={primaryId}
           />
-        </aside>
-      </div>
+        }
+        notices={
+          // Amendment Info Banner - ISO 17025 Clause 7.8.4.1
+          job.supersedesId ? <JobAmendmentBanner job={job} /> : null
+        }
+        rail={
+          <>
+            {card}
+            <JobProperties job={job} />
+          </>
+        }
+        phoneBar
+      >
+        <RecordStages
+          // A status change opens the stage the job moved to.
+          key={job.status}
+          label="Etapas da calibração"
+          stages={buildJobStageTabs({
+            ...job,
+            pointsRecorded: model.pointsRecorded,
+          })}
+          defaultValue={defaultJobRecordTab(job.status)}
+          panels={{
+            execution:
+              stage === 'execution' || stage === null ? (
+                <JobExecutionInWork job={job} model={model} />
+              ) : (
+                <JobExecutionDone job={job} review={model.review} />
+              ),
+            review: decisionStage ? (
+              <JobDecisionEvidence job={job} model={model} />
+            ) : null,
+            certificate: isGeneratingPdf ? (
+              <>
+                <JobCertificateRendering />
+                <JobDecisionEvidence job={job} model={model} />
+              </>
+            ) : renderFailed ? (
+              <JobDecisionEvidence job={job} model={model} />
+            ) : null,
+          }}
+        />
+        <RecordActivity
+          label="Atividade da calibração"
+          events={jobRecordEvents(job)}
+        />
+      </RecordLayout>
 
       {/* Approve Dialog */}
       <ApproveJobDialog
@@ -468,8 +663,14 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         assignMutation={assignMutation}
         finalFocus={dialogFinalFocus}
       />
-    </PageContainer>
+    </>
   )
+}
+
+/** "Próximo: concluir as leituras…" → "Concluir as leituras…" (the card says "Próximo passo"). */
+function stepSentence(sentence: string): string {
+  const text = sentence.replace(/^Próximo: /, '')
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 function JobDetailSkeleton() {

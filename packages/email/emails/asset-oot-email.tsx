@@ -40,21 +40,21 @@ export function AssetOotEmail({
   logoSrc,
   brand,
 }: AssetOotEmailProps) {
-  const previewText = `Ação requerida: equipamento ${assetTag} reprovado na condição como recebido`;
+  const previewText = `Ação requerida: instrumento ${assetTag} reprovado na condição como recebido`;
   return (
     <EmailLayout previewText={previewText} logoSrc={logoSrc} brand={brand}>
       <EmailCard logoSrc={logoSrc} brand={brand}>
         <Eyebrow>Ação requerida</Eyebrow>
-        <Title>Equipamento reprovado na condição "como recebido"</Title>
+        <Title>Instrumento reprovado na condição "como recebido"</Title>
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          O equipamento abaixo foi reprovado na condição "como recebido" durante
+          O instrumento abaixo foi reprovado na condição "como recebido" durante
           a calibração, conforme a regra de decisão aplicada pelo laboratório no
           certificado.
         </Paragraph>
         <DetailBox>
           <DetailRow
-            label="Equipamento"
+            label="Instrumento"
             value={<HighlightValue>{assetTag}</HighlightValue>}
           />
           {assetName && <DetailRow label="Descrição" value={assetName} />}

@@ -19,6 +19,8 @@ export type ReviewMethodColumn = {
   type: 'text' | 'number'
   unit?: string | null
   phase?: string | null
+  /** What the column holds ("indication", "reference", "resolution"…). */
+  quantityKind?: string | null
 }
 
 export type ReviewMethodField = {
@@ -40,6 +42,8 @@ export type ReviewFormula = {
   expression?: string
   label?: string | null
   unit?: string | null
+  /** The method's declared role (U, k, a budget component…), when it has one. */
+  reporting?: { role?: string | null } | null
 }
 
 export type ReviewMethodSnapshot = {
@@ -58,6 +62,8 @@ export type ReviewStandardSnapshot = {
   type?: string | null
   certificateNumber: string
   calibrationDate: string
+  /** When the standard's own calibration expires (its validity). */
+  nextCalibrationDate?: string | null
   uncertainty: number | null
   uncertaintyUnit: string | null
   coverageFactor: number
@@ -97,6 +103,12 @@ export type ApprovedJobRecordData = {
   performedAt: string | null
   createdAt: string
   certificateUrl?: string | null
+  /**
+   * Whether the certificate PDF carries an ICP-Brasil signature (false when it
+   * was issued without an A1 certificate); absent when the source does not say
+   * (the desktop local server).
+   */
+  certificateSigned?: boolean
   labelUrl?: string | null
   supersededById?: number | null
   supersedesId?: number | null
@@ -145,6 +157,9 @@ export type AdjustmentSummaryRow = {
   afterError: unknown
   beforeMargin: number | null
   afterMargin: number | null
+  /** U of the same phase, when it shares the margin's unit (else null/absent). */
+  beforeUncertainty?: number | null
+  afterUncertainty?: number | null
 }
 
 export type AcceptanceItem = {

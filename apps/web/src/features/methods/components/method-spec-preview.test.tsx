@@ -88,8 +88,15 @@ describe('MethodSpecPreview', () => {
     expect(screen.getByText('Campos de entrada')).toBeTruthy()
     expect(screen.getByText('Massa de referência')).toBeTruthy()
     expect(screen.getByText('Fórmulas')).toBeTruthy()
-    expect(screen.getByText('Erro de indicação')).toBeTruthy()
+    // The summary names the result; the list sits behind one disclosure,
+    // closed until asked for (still in the page, found by Ctrl+F).
+    expect(screen.getAllByText('Erro de indicação').length).toBeGreaterThan(0)
+    expect(screen.getByText(/Resultado:/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Ver fórmulas' })).toBeTruthy()
     expect(screen.getByText('indicacao - m_ref')).toBeTruthy()
+    // Units, roles and field types are plain text, not chips: the only badge
+    // left is the criterion's severity (a status).
+    expect(document.querySelectorAll('[data-slot="badge"]')).toHaveLength(1)
     expect(screen.getByText('Critérios de aceitação')).toBeTruthy()
     expect(screen.getByText('Componentes de incerteza (tipo B)')).toBeTruthy()
     expect(screen.getByText('Conteúdo do certificado')).toBeTruthy()

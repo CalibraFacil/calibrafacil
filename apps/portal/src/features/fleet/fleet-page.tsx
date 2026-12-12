@@ -1,8 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { type OnChangeFn, type SortingState } from "@tanstack/react-table";
-import { Add01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { PlusIcon } from "lucide-react";
 import { MeasuringInstrumentIcon } from "@calibra-facil/ui/metrology-icons";
 
 import { Button } from "@calibra-facil/ui/button";
@@ -20,40 +19,49 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@calibra-facil/ui/native-select";
-import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
+import {
+  PageHeader,
+  PageTabs,
+  type PageMetaItem,
+} from "@calibra-facil/ui/page-header";
+import { TableState } from "@calibra-facil/ui/table";
 import { useClampedPage } from "@calibra-facil/ui/use-clamped-page";
 import { useIsMobile } from "@calibra-facil/ui/use-mobile";
+import { ListLoadError } from "@/components/list-load-error";
 import { ListSearchBox } from "@/components/list-search-box";
 import { PortalPage } from "@/components/portal-page";
-import {
-  QueryErrorAlert,
-  RefetchErrorAlert,
-} from "@/components/query-error-alert";
-import { RecordIconTile } from "@/components/record-icon-tile";
+import { RefetchErrorAlert } from "@/components/query-error-alert";
 import { StatusPill } from "@/components/status-pill";
 import {
   StackedRow,
   StackedRows,
   StackedRowsSkeleton,
 } from "@/components/stacked-rows";
+import type { PortalOverviewResponse } from "@calibra-facil/contracts/portal-client";
 import { useOverview } from "@/features/dashboard/queries";
+import { CalendarView } from "@/features/calendar/calendar-page";
+import { ReliabilityView } from "@/features/reliability/reliability-page";
 import {
   getInstrumentStatus,
   type CalibrationFilter,
 } from "@/lib/calibration-status";
 import { assetFamilyIcon } from "@/lib/asset-family-icon";
-import { fleetColumns } from "./columns";
+import { useIsWideScreen } from "@/hooks/use-large-screen";
+import { fleetColumns, fleetColumnsNarrow } from "./columns";
 import { useFleetAssets, usePortalUnits } from "./queries";
-import { isFleetSortBy } from "./types";
+import { isFleetSortBy, type InstrumentView } from "./types";
 import {
   formatCalendarDate,
-  formatInstant,
   formatNumber,
   pluralize,
 } from "@calibra-facil/shared/format";
 
-/** The URL state of the list (route search params). */
+/** The URL state of Instrumentos (route search params). */
 export type FleetSearch = {
+  /** The view; absent = the list. */
+  view?: InstrumentView;
+  /** Calendário: the visible month, "YYYY-MM"; absent = this month. */
+  month?: string;
   dueStatus?: CalibrationFilter;
   /** Committed search text. */
   q?: string;
@@ -75,12 +83,119 @@ const FILTERS: ReadonlyArray<{ value: FilterValue; label: string }> = [
 const PAGE_SIZE = 20;
 const DEFAULT_SORT: SortingState = [{ id: "tag", desc: false }];
 
+/**
+ * Instrumentos: one header over three views of the same fleet (spec §2.7):
+ * the list, the due-date calendar (was /calendar) and the as-found
+ * reliability analytics (was /reliability). The view is a URL (`view`), so
+ * the old routes redirect here.
+ */
 export function FleetPage({
   search,
   onSearchChange,
 }: {
   search: FleetSearch;
   onSearchChange: (next: Partial<FleetSearch>) => void;
+}) {
+  const view = search.view;
+  // The counts describe the whole fleet; the sidebar and the home read the
+  // same numbers.
+  const overviewQuery = useOverview();
+  const equipment = overviewQuery.data?.equipment;
+
+  const meta: Array<PageMetaItem> | undefined = equipment
+    ? [
+        {
+          id: "total",
+          label: pluralize(equipment.total, "instrumento", "instrumentos"),
+        },
+        ...(equipment.overdue > 0
+          ? [
+              {
+                id: "overdue",
+                tone: "critical" as const,
+                label: pluralize(equipment.overdue, "vencido", "vencidos"),
+              },
+            ]
+          : []),
+        ...(equipment.dueSoon > 0
+          ? [
+              {
+                id: "due-soon",
+                tone: "warning" as const,
+                label: `${formatNumber(equipment.dueSoon)} ${equipment.dueSoon === 1 ? "vence" : "vencem"} em 30 dias`,
+              },
+            ]
+          : []),
+      ]
+    : undefined;
+
+  return (
+    <PortalPage>
+      <PageHeader
+        title="Instrumentos"
+        meta={meta}
+        description={
+          meta
+            ? undefined
+            : "A situação de calibração de cada instrumento da sua empresa."
+        }
+        primaryAction={
+          <Button render={<Link to="/requests/new" />}>
+            <PlusIcon />
+            Solicitar calibração
+          </Button>
+        }
+        tabs={
+          <PageTabs
+            value={view ?? "list"}
+            aria-label="Visões dos instrumentos"
+            items={[
+              {
+                value: "list",
+                label: "Lista",
+                render: <Link to="/assets" search={{}} />,
+              },
+              {
+                value: "calendar",
+                label: "Calendário",
+                render: <Link to="/assets" search={{ view: "calendar" }} />,
+              },
+              {
+                value: "reliability",
+                label: "Confiabilidade",
+                render: <Link to="/assets" search={{ view: "reliability" }} />,
+              },
+            ]}
+          />
+        }
+      />
+      {view === "calendar" ? (
+        <CalendarView
+          month={search.month}
+          onMonthChange={(month) => onSearchChange({ month })}
+        />
+      ) : view === "reliability" ? (
+        <ReliabilityView />
+      ) : (
+        <FleetListView
+          search={search}
+          onSearchChange={onSearchChange}
+          counts={equipment}
+        />
+      )}
+    </PortalPage>
+  );
+}
+
+function FleetListView({
+  search,
+  onSearchChange,
+  counts: equipment,
+}: {
+  search: FleetSearch;
+  onSearchChange: (next: Partial<FleetSearch>) => void;
+  /** The overview's fleet counts (the filter tabs), once loaded. */
+  counts: PortalOverviewResponse["equipment"] | undefined;
 }) {
   const navigate = useNavigate();
   const { dueStatus } = search;
@@ -93,6 +208,7 @@ export function FleetPage({
   const [searchBoxKey, setSearchBoxKey] = useState(0);
   // One layout at a time: the table and the phone rows never both render.
   const isMobile = useIsMobile();
+  const isWide = useIsWideScreen();
 
   const unitsQuery = usePortalUnits();
   const units = unitsQuery.data?.units ?? [];
@@ -102,8 +218,6 @@ export function FleetPage({
   // The tab counts are the overview's (the sidebar badge and the dashboard
   // tiles read the same numbers). They describe the whole fleet, so they show
   // only while the list is not narrowed by a search or a unit.
-  const overviewQuery = useOverview();
-  const equipment = overviewQuery.data?.equipment;
   const countsApply = !committedSearch && unitId === null;
   const counts: Record<FilterValue, number | undefined> = {
     all: equipment?.total,
@@ -118,7 +232,7 @@ export function FleetPage({
   const sortBy = isFleetSortBy(primarySort.id) ? primarySort.id : "tag";
   const sortDir = primarySort.desc ? "desc" : "asc";
 
-  const { data, isPlaceholderData, error, refetch, isFetching, dataUpdatedAt } =
+  const { data, isPlaceholderData, error, refetch, isFetching } =
     useFleetAssets({
       page: urlPage,
       limit: PAGE_SIZE,
@@ -152,75 +266,50 @@ export function FleetPage({
     onSearchChange({ q: undefined, dueStatus: undefined, page: undefined });
   }
 
-  const meta: Array<PageMetaItem> | undefined = equipment
-    ? [
-        {
-          id: "total",
-          label: pluralize(equipment.total, "instrumento", "instrumentos"),
-        },
-        ...(equipment.overdue > 0
-          ? [
-              {
-                id: "overdue",
-                tone: "critical" as const,
-                label: pluralize(equipment.overdue, "vencido", "vencidos"),
-              },
-            ]
-          : []),
-        ...(equipment.dueSoon > 0
-          ? [
-              {
-                id: "due-soon",
-                tone: "warning" as const,
-                label: `${formatNumber(equipment.dueSoon)} ${equipment.dueSoon === 1 ? "vence" : "vencem"} em 30 dias`,
-              },
-            ]
-          : []),
-        ...(data
-          ? [
-              {
-                id: "updated",
-                label: `Atualizado às ${formatInstant(new Date(dataUpdatedAt), "time")}`,
-              },
-            ]
-          : []),
-      ]
-    : undefined;
-
-  const header = (
-    <PageHeader
-      title="Equipamentos"
-      media={<RecordIconTile icon={MeasuringInstrumentIcon} />}
-      meta={meta}
-      description={
-        meta
-          ? undefined
-          : "A situação de calibração de cada instrumento da sua empresa."
-      }
-      primaryAction={
-        <Button render={<Link to="/requests/new" />}>
-          <HugeiconsIcon icon={Add01Icon} />
-          Solicitar calibração
-        </Button>
-      }
-    />
-  );
-
   // A failed request with nothing to show replaces the rows (the toolbar stays,
   // so the user can loosen the filter that failed). A failed background
   // refetch keeps the rows and says so above the list.
   const failed = Boolean(error) && !data;
+  const errorState = failed ? (
+    <ListLoadError
+      title="Não foi possível carregar os instrumentos"
+      onRetry={() => void refetch()}
+      retrying={isFetching}
+    />
+  ) : undefined;
+  const emptyState = filtered ? (
+    <EmptyState
+      size="sm"
+      icon={MeasuringInstrumentIcon}
+      title="Nenhum resultado"
+      description="Nenhum instrumento combina com a busca e os filtros aplicados."
+      actions={
+        <Button variant="outline" onClick={clearFilters}>
+          Limpar filtros
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState
+      size="sm"
+      icon={MeasuringInstrumentIcon}
+      title="Nenhum instrumento ainda"
+      description="Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui."
+    />
+  );
+  // The pager shows with a list that answered, on one page too (the summary).
+  const showFooter =
+    !failed && !isEmpty && data !== undefined && data.pagination.total > 0;
 
   return (
-    <PortalPage>
-      {header}
+    <>
       {error && data ? (
         <RefetchErrorAlert
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
       ) : null}
-      <ListFrame stickyHeader>
+      <ListFrame density="rich">
         <ListToolbar>
           <ListSearchBox
             key={searchBoxKey}
@@ -270,105 +359,79 @@ export function FleetPage({
           ) : null}
         </ListToolbar>
 
-        {failed ? (
-          <QueryErrorAlert
-            title="Não foi possível carregar os equipamentos"
-            onRetry={() => void refetch()}
-            retrying={isFetching}
+        {!isMobile ? (
+          <DataTable
+            columns={isWide ? fleetColumns : fleetColumnsNarrow}
+            data={rows}
+            isLoading={isLoading && !failed}
+            sorting={sorting}
+            onSortingChange={handleSortingChange}
+            onRowClick={(asset) => {
+              void navigate({
+                to: "/assets/$id",
+                params: { id: asset.publicId },
+              });
+            }}
+            // One tab stop per row: the name's link (Enter opens it); the row
+            // click is for the mouse.
+            getRowProps={() => ({ tabIndex: -1 })}
+            itemName="instrumentos"
+            empty={emptyState}
+            error={errorState}
           />
+        ) : errorState ? (
+          <TableState>{errorState}</TableState>
         ) : isEmpty ? (
-          <div className="rounded-xl border bg-card">
-            {filtered ? (
-              <EmptyState
-                size="sm"
-                icon={MeasuringInstrumentIcon}
-                title="Nenhum resultado"
-                description="Nenhum equipamento combina com a busca e os filtros aplicados."
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState
-                size="sm"
-                icon={MeasuringInstrumentIcon}
-                title="Nenhum equipamento ainda"
-                description="Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui."
-              />
-            )}
-          </div>
+          <TableState>{emptyState}</TableState>
+        ) : isLoading ? (
+          <StackedRowsSkeleton label="Carregando instrumentos" />
         ) : (
-          <>
-            {!isMobile ? (
-              <DataTable
-                columns={fleetColumns}
-                data={rows}
-                isLoading={isLoading}
-                sorting={sorting}
-                onSortingChange={handleSortingChange}
-                onRowClick={(asset) => {
-                  void navigate({
-                    to: "/assets/$id",
-                    params: { id: asset.publicId },
-                  });
-                }}
-                itemName="equipamentos"
-              />
-            ) : isLoading ? (
-              <StackedRowsSkeleton label="Carregando equipamentos" />
-            ) : (
-              <StackedRows label="Equipamentos">
-                {rows.map((asset) => {
-                  const status = getInstrumentStatus(asset);
-                  return (
-                    <StackedRow
-                      key={asset.id}
-                      link={(props) => (
-                        <Link
-                          to="/assets/$id"
-                          params={{ id: asset.publicId }}
-                          {...props}
-                        />
-                      )}
-                      icon={assetFamilyIcon(asset.assetTypeSlug)}
-                      title={asset.name}
-                      subtitle={<span className="font-mono">{asset.tag}</span>}
-                      badge={
-                        <StatusPill tone={status.tone}>
-                          {status.label}
-                        </StatusPill>
-                      }
-                      facts={[
-                        asset.nextCalibrationDate
-                          ? `Próxima ${formatCalendarDate(asset.nextCalibrationDate, "date")}`
-                          : null,
-                        status.daysDelta !== null ? status.description : null,
-                      ]}
+          <StackedRows label="Instrumentos">
+            {rows.map((asset) => {
+              const status = getInstrumentStatus(asset);
+              return (
+                <StackedRow
+                  key={asset.id}
+                  link={(props) => (
+                    <Link
+                      to="/assets/$id"
+                      params={{ id: asset.publicId }}
+                      {...props}
                     />
-                  );
-                })}
-              </StackedRows>
-            )}
-            {data && data.pagination.total > 0 ? (
-              <ListFooter>
-                <ListPagination
-                  page={page}
-                  pageSize={PAGE_SIZE}
-                  total={data.pagination.total}
-                  onPageChange={(next) =>
-                    onSearchChange({ page: next > 1 ? next : undefined })
+                  )}
+                  icon={assetFamilyIcon(asset.assetTypeSlug)}
+                  title={asset.name}
+                  subtitle={<span className="font-mono">{asset.tag}</span>}
+                  badge={
+                    <StatusPill tone={status.tone}>{status.label}</StatusPill>
                   }
-                  itemLabel="equipamentos"
-                  label="Paginação de equipamentos"
+                  facts={[
+                    asset.nextCalibrationDate
+                      ? `Próxima ${formatCalendarDate(asset.nextCalibrationDate, "date")}`
+                      : null,
+                    status.daysDelta !== null ? status.description : null,
+                  ]}
                 />
-              </ListFooter>
-            ) : null}
-          </>
+              );
+            })}
+          </StackedRows>
         )}
+        {showFooter && data ? (
+          <ListFooter>
+            <ListPagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={data.pagination.total}
+              onPageChange={(next) =>
+                onSearchChange({ page: next > 1 ? next : undefined })
+              }
+              itemLabel="instrumentos"
+              label="Paginação de instrumentos"
+            />
+          </ListFooter>
+        ) : null}
       </ListFrame>
       {urlSync}
-    </PortalPage>
+    </>
   );
 }

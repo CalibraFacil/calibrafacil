@@ -13,13 +13,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import {
-  Add01Icon,
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-} from "@hugeicons/core-free-icons";
-import { CalibrationIntervalIcon } from "@calibra-facil/ui/metrology-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import {
@@ -31,13 +25,10 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@calibra-facil/ui/native-select";
-import { PageHeader } from "@calibra-facil/ui/page-header";
-import { PortalPage } from "@/components/portal-page";
 import {
   QueryErrorAlert,
   RefetchErrorAlert,
 } from "@/components/query-error-alert";
-import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { getInstrumentStatus } from "@/lib/calibration-status";
@@ -68,7 +59,12 @@ function worstTone(dues: Array<CalendarDueAsset>): SignalTone {
   return tone;
 }
 
-export function CalendarPage({
+/**
+ * The Calendário view of Instrumentos: the month grid of calibration due
+ * dates (same data as the list), the selected day's instruments with a
+ * one-click request for all of them, and the scheduled on-site visits.
+ */
+export function CalendarView({
   month,
   onMonthChange,
 }: {
@@ -132,58 +128,25 @@ export function CalendarPage({
 
   const monthTitle = formatLocalDay(monthStart, "month-year");
 
-  return (
-    <PortalPage>
-      <PageHeader
-        title="Calendário"
-        media={<RecordIconTile icon={CalibrationIntervalIcon} />}
-        meta={
-          // Counts only once the data is here: while it loads or after a
-          // failed load, "Nenhum vencimento" would be a claim about data we
-          // do not have.
-          !data
-            ? undefined
-            : [
-                {
-                  id: "month",
-                  label:
-                    monthDues.length === 0
-                      ? `Nenhum vencimento em ${monthTitle}`
-                      : `${pluralize(monthDues.length, "vencimento", "vencimentos")} em ${monthTitle}`,
-                },
-                ...(monthOverdue > 0
-                  ? [
-                      {
-                        id: "overdue",
-                        tone: "critical" as const,
-                        label: pluralize(monthOverdue, "vencido", "vencidos"),
-                      },
-                    ]
-                  : []),
-                ...(monthInLab > 0
-                  ? [
-                      {
-                        id: "lab",
-                        tone: "info" as const,
-                        label: `${monthInLab} no laboratório`,
-                      },
-                    ]
-                  : []),
-              ]
-        }
-        description={
-          !data
-            ? "Os vencimentos de calibração dos seus instrumentos, dia a dia."
-            : undefined
-        }
-        primaryAction={
-          <Button render={<Link to="/requests/new" />}>
-            <HugeiconsIcon icon={Add01Icon} />
-            Solicitar calibração
-          </Button>
-        }
-      />
+  // The month's summary, only once the data is here: while it loads or
+  // after a failed load, "Nenhum vencimento" would be a claim about data we
+  // do not have.
+  const monthSummary = !data
+    ? null
+    : [
+        monthDues.length === 0
+          ? "Nenhum vencimento no mês"
+          : pluralize(monthDues.length, "vencimento", "vencimentos"),
+        monthOverdue > 0
+          ? pluralize(monthOverdue, "vencido", "vencidos")
+          : null,
+        monthInLab > 0 ? `${monthInLab} no laboratório` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
 
+  return (
+    <>
       {showUnitFilter ? (
         <div className="flex items-center gap-2">
           <NativeSelect
@@ -207,9 +170,16 @@ export function CalendarPage({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <Panel className="p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold tracking-tight first-letter:uppercase">
-              {monthTitle}
-            </h2>
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold first-letter:uppercase">
+                {monthTitle}
+              </h2>
+              {monthSummary ? (
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {monthSummary}
+                </p>
+              ) : null}
+            </div>
             <div className="flex items-center gap-1">
               <Button
                 variant="outline"
@@ -224,7 +194,7 @@ export function CalendarPage({
                 onClick={() => goToMonth(addMonths(monthStart, -1))}
                 aria-label="Mês anterior"
               >
-                <HugeiconsIcon icon={ArrowLeft01Icon} />
+                <ChevronLeftIcon />
               </Button>
               <Button
                 variant="ghost"
@@ -232,7 +202,7 @@ export function CalendarPage({
                 onClick={() => goToMonth(addMonths(monthStart, 1))}
                 aria-label="Próximo mês"
               >
-                <HugeiconsIcon icon={ArrowRight01Icon} />
+                <ChevronRightIcon />
               </Button>
             </div>
           </div>
@@ -385,7 +355,7 @@ export function CalendarPage({
                   />
                 }
               >
-                <HugeiconsIcon icon={Add01Icon} />
+                <PlusIcon />
                 Solicitar calibração destes ({selectedDues.length})
               </Button>
             </div>
@@ -394,6 +364,6 @@ export function CalendarPage({
       </div>
 
       <PortalVisitsPanel />
-    </PortalPage>
+    </>
   );
 }

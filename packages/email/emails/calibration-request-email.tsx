@@ -131,7 +131,7 @@ export function CalibrationRequestEmail({
             }
           />
           <DetailRow
-            label="Ativos"
+            label="Instrumentos"
             value={`${itemCount} ${itemCount === 1 ? "item" : "itens"}`}
           />
           {requestedDueDate && (

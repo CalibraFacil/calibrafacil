@@ -2,6 +2,8 @@ import { cn } from '@calibra-facil/ui/utils'
 import { JOB_STATUS, type JobStatus } from '@calibra-facil/schemas'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
+import { STATUS_HELP } from '@/lib/status-help'
+
 function LoadingDots() {
   return (
     <span className="inline-flex" aria-hidden="true">
@@ -37,7 +39,11 @@ export function JobStatusBadge({
 }) {
   if (status !== 'GENERATING_PDF') {
     return (
-      <StatusBadge tone={JOB_STATUS.tone(status)} className={className}>
+      <StatusBadge
+        tone={JOB_STATUS.tone(status)}
+        description={STATUS_HELP.job[status]}
+        className={className}
+      >
         {JOB_STATUS.label(status)}
       </StatusBadge>
     )
@@ -45,6 +51,8 @@ export function JobStatusBadge({
   return (
     <StatusBadge
       tone={JOB_STATUS.tone(status)}
+      description={STATUS_HELP.job[status]}
+      descriptionLabel={JOB_STATUS.label(status)}
       className={cn('animate-pulse', className)}
     >
       <span className="inline-flex">

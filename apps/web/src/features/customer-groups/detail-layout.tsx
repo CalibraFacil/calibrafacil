@@ -1,6 +1,5 @@
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
-import { Building03Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { BuildingIcon } from 'lucide-react'
 
 import { useCustomerGroupDetailData } from '@/features/customer-groups/queries'
 import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
@@ -77,7 +76,7 @@ export function CustomerGroupDetailLayout({
         }}
         media={
           <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-primary">
-            <HugeiconsIcon icon={Building03Icon} className="size-5" />
+            <BuildingIcon className="size-5" />
           </span>
         }
         title={group.name}

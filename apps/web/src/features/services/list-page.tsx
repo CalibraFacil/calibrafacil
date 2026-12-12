@@ -9,14 +9,13 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { PlusIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -27,6 +26,7 @@ import {
 } from '@calibra-facil/ui/list-frame'
 import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader } from '@calibra-facil/ui/page-header'
 import { formatNumber, formatPrice } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -85,15 +85,14 @@ export function ServicesListPage() {
   const [toDeactivate, setToDeactivate] = useState<Service | null>(null)
 
   const enabled = Boolean(activeOrganizationId) && !isContextSwitching
-  const { data, isPlaceholderData, error, refetch, isFetching } =
-    useServicesListData({
-      activeOrganizationId,
-      enabled,
-      page: urlPage,
-      limit: SERVICES_LIST_LIMIT,
-      search,
-      statusFilter,
-    })
+  const { data, isPlaceholderData, error, refetch } = useServicesListData({
+    activeOrganizationId,
+    enabled,
+    page: urlPage,
+    limit: SERVICES_LIST_LIMIT,
+    search,
+    statusFilter,
+  })
 
   const deactivateMutation = useMutation({
     mutationFn: (id: number) =>
@@ -181,31 +180,14 @@ export function ServicesListPage() {
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/services/new" />}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Novo serviço
           </Button>
         }
       />
 
-      {error ? (
-        <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar os serviços.</AlertTitle>
-          <AlertDescription>
-            {error.message}
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : catalogEmpty ? (
-        <div className="rounded-xl border bg-card">
+      {catalogEmpty ? (
+        <TableState>
           <EmptyState
             titleAs="h2"
             icon={CalibrationIcon}
@@ -213,14 +195,14 @@ export function ServicesListPage() {
             description="Cadastre os serviços que o laboratório oferece, ligando cada um a um método e a um tipo de instrumento, para usá-los em orçamentos e ordens de serviço."
             actions={
               <Button render={<Link to="/dashboard/services/new" />}>
-                <HugeiconsIcon icon={PlusSignIcon} />
+                <PlusIcon />
                 Novo serviço
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
-        <ListFrame stickyHeader>
+        <ListFrame>
           <ListToolbar>
             <ListSearch
               value={searchBox.value}
@@ -245,8 +227,14 @@ export function ServicesListPage() {
             />
           </ListToolbar>
 
-          {!isLoading && rows.length === 0 && hasFilters ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os serviços"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isLoading && rows.length === 0 && hasFilters ? (
+            <TableState>
               <EmptyState
                 size="sm"
                 icon={CalibrationIcon}
@@ -258,7 +246,7 @@ export function ServicesListPage() {
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
               <div className="hidden md:block">
@@ -310,7 +298,7 @@ export function ServicesListPage() {
             </>
           )}
 
-          {total > 0 ? (
+          {!error && total > 0 ? (
             <ListFooter>
               <ListPagination
                 page={page}

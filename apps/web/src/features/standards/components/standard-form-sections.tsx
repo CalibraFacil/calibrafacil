@@ -1,10 +1,5 @@
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  AlertCircleIcon,
-  Delete02Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
+import { CircleAlertIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import type { ReferenceStandardKind } from '@calibra-facil/schemas'
 import { REFERENCE_STANDARD_STATUS } from '@calibra-facil/schemas/machines'
 
@@ -29,13 +24,14 @@ import {
   NativeSelectOption,
 } from '@calibra-facil/ui/native-select'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { cn } from '@calibra-facil/ui/utils'
 import {
   createChannelsForKind,
   createStandardCertifiedValueDraft,
@@ -402,7 +398,7 @@ export function StandardFormSections({
         </FormRow>
         {warnings.length > 0 && (
           <Alert variant="warning">
-            <HugeiconsIcon icon={AlertCircleIcon} />
+            <CircleAlertIcon />
             <AlertTitle>Confira antes de salvar</AlertTitle>
             <AlertDescription>
               <ul className="space-y-1">
@@ -455,102 +451,108 @@ export function StandardFormSections({
 
         {definition.mode === 'channels' && (
           <div className="space-y-5">
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="min-w-32">Canal</TableHead>
-                    <TableHead className="min-w-28">Chave</TableHead>
-                    <TableHead className="min-w-28">Valor</TableHead>
-                    <TableHead className="min-w-28">Correção</TableHead>
-                    <TableHead className="min-w-28">Incerteza</TableHead>
-                    <TableHead className="w-24">Unid.</TableHead>
-                    <TableHead className="w-24">k</TableHead>
-                    <TableHead className="w-24">Deriva</TableHead>
-                    <TableHead className="w-10" />
+            <TableFrame
+              label="Canais metrológicos"
+              density="entry"
+              pinFirstColumn
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-32">Canal</TableHead>
+                  <TableHead className="min-w-28">Chave</TableHead>
+                  <TableHead numeric className="min-w-28">
+                    Valor
+                  </TableHead>
+                  <TableHead numeric className="min-w-28">
+                    Correção
+                  </TableHead>
+                  <TableHead numeric className="min-w-28">
+                    Incerteza
+                  </TableHead>
+                  <TableHead className="w-24">Unid.</TableHead>
+                  <TableHead numeric className="w-24">
+                    k
+                  </TableHead>
+                  <TableHead numeric className="w-24">
+                    Deriva
+                  </TableHead>
+                  <TableHead className="w-10">
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {formData.channels.map((channel, index) => (
+                  <TableRow key={`${channel.key}-${index}`}>
+                    <EditableCell
+                      value={channel.label}
+                      onChange={(value) => updateChannel(index, 'label', value)}
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      value={channel.key}
+                      onChange={(value) => updateChannel(index, 'key', value)}
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      type="number"
+                      value={channel.value}
+                      onChange={(value) => updateChannel(index, 'value', value)}
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      type="number"
+                      value={channel.correction}
+                      onChange={(value) =>
+                        updateChannel(index, 'correction', value)
+                      }
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      type="number"
+                      value={channel.uncertainty}
+                      onChange={(value) =>
+                        updateChannel(index, 'uncertainty', value)
+                      }
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      value={channel.unit}
+                      onChange={(value) => updateChannel(index, 'unit', value)}
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      type="number"
+                      value={channel.coverageFactor}
+                      onChange={(value) =>
+                        updateChannel(index, 'coverageFactor', value)
+                      }
+                      disabled={disabled}
+                    />
+                    <EditableCell
+                      type="number"
+                      value={channel.drift}
+                      onChange={(value) => updateChannel(index, 'drift', value)}
+                      disabled={disabled}
+                    />
+                    <TableCell>
+                      <RemoveRowButton
+                        label="Remover canal"
+                        disabled={disabled || formData.channels.length <= 1}
+                        onClick={() =>
+                          updateField(
+                            'channels',
+                            formData.channels.filter(
+                              (_, itemIndex) => itemIndex !== index,
+                            ),
+                          )
+                        }
+                      />
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {formData.channels.map((channel, index) => (
-                    <TableRow key={`${channel.key}-${index}`}>
-                      <EditableCell
-                        value={channel.label}
-                        onChange={(value) =>
-                          updateChannel(index, 'label', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        value={channel.key}
-                        onChange={(value) => updateChannel(index, 'key', value)}
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        type="number"
-                        value={channel.value}
-                        onChange={(value) =>
-                          updateChannel(index, 'value', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        type="number"
-                        value={channel.correction}
-                        onChange={(value) =>
-                          updateChannel(index, 'correction', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        type="number"
-                        value={channel.uncertainty}
-                        onChange={(value) =>
-                          updateChannel(index, 'uncertainty', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        value={channel.unit}
-                        onChange={(value) =>
-                          updateChannel(index, 'unit', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        type="number"
-                        value={channel.coverageFactor}
-                        onChange={(value) =>
-                          updateChannel(index, 'coverageFactor', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <EditableCell
-                        type="number"
-                        value={channel.drift}
-                        onChange={(value) =>
-                          updateChannel(index, 'drift', value)
-                        }
-                        disabled={disabled}
-                      />
-                      <TableCell>
-                        <RemoveRowButton
-                          label="Remover canal"
-                          disabled={disabled || formData.channels.length <= 1}
-                          onClick={() =>
-                            updateField(
-                              'channels',
-                              formData.channels.filter(
-                                (_, itemIndex) => itemIndex !== index,
-                              ),
-                            )
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </TableFrame>
             <Button
               type="button"
               size="sm"
@@ -567,7 +569,7 @@ export function StandardFormSections({
                 ])
               }
             >
-              <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+              <PlusIcon className="mr-2 size-4" />
               Adicionar canal
             </Button>
             {errors.channels && <FieldError>{errors.channels}</FieldError>}
@@ -599,10 +601,7 @@ export function StandardFormSections({
                     disabled={disabled}
                     onClick={() => addChannelPoint(channelIndex)}
                   >
-                    <HugeiconsIcon
-                      icon={PlusSignIcon}
-                      className="mr-2 size-4"
-                    />
+                    <PlusIcon className="mr-2 size-4" />
                     Adicionar ponto em {channel.label}
                   </Button>
                 ),
@@ -618,142 +617,140 @@ export function StandardFormSections({
                 Cole a seleção da planilha do certificado direto na tabela. As
                 linhas necessárias são criadas automaticamente.
               </p>
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="min-w-28">Nominal</TableHead>
-                      <TableHead className="min-w-32">Autenticação</TableHead>
-                      <TableHead className="min-w-28">Valor</TableHead>
-                      <TableHead className="min-w-28">Incerteza</TableHead>
-                      <TableHead className="w-24">Unid.</TableHead>
-                      <TableHead className="w-24">Erro</TableHead>
-                      <TableHead className="w-24">Deriva</TableHead>
-                      <TableHead className="w-24">Empuxo</TableHead>
-                      <TableHead className="w-20">k</TableHead>
-                      <TableHead className="w-10" />
+              <TableFrame
+                label="Valores certificados de massa"
+                density="entry"
+                pinFirstColumn
+              >
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="min-w-28">Nominal</TableHead>
+                    <TableHead className="min-w-32">Autenticação</TableHead>
+                    <TableHead numeric className="min-w-28">
+                      Valor
+                    </TableHead>
+                    <TableHead numeric className="min-w-28">
+                      Incerteza
+                    </TableHead>
+                    <TableHead className="w-24">Unid.</TableHead>
+                    <TableHead numeric className="w-24">
+                      Erro
+                    </TableHead>
+                    <TableHead numeric className="w-24">
+                      Deriva
+                    </TableHead>
+                    <TableHead numeric className="w-24">
+                      Empuxo
+                    </TableHead>
+                    <TableHead numeric className="w-20">
+                      k
+                    </TableHead>
+                    <TableHead className="w-10">
+                      <span className="sr-only">Ações</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {formData.certifiedValues.map((value, index) => (
+                    <TableRow key={`${value.nominal}-${index}`}>
+                      <EditableCell
+                        value={value.nominal}
+                        onChange={(next) =>
+                          updateMassValue(index, 'nominal', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 0, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        value={value.authentication}
+                        onChange={(next) =>
+                          updateMassValue(index, 'authentication', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 1, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        type="number"
+                        value={value.value}
+                        onChange={(next) =>
+                          updateMassValue(index, 'value', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 2, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        type="number"
+                        value={value.uncertainty}
+                        onChange={(next) =>
+                          updateMassValue(index, 'uncertainty', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 3, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        value={value.unit}
+                        onChange={(next) =>
+                          updateMassValue(index, 'unit', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 4, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        type="number"
+                        value={value.maxError}
+                        onChange={(next) =>
+                          updateMassValue(index, 'maxError', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 5, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        type="number"
+                        value={value.drift}
+                        onChange={(next) =>
+                          updateMassValue(index, 'drift', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 6, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        type="number"
+                        value={value.buoyancy}
+                        onChange={(next) =>
+                          updateMassValue(index, 'buoyancy', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 7, text)}
+                        disabled={disabled}
+                      />
+                      <EditableCell
+                        type="number"
+                        value={value.coverageFactor}
+                        onChange={(next) =>
+                          updateMassValue(index, 'coverageFactor', next)
+                        }
+                        onPasteBlock={(text) => pasteMassValues(index, 8, text)}
+                        disabled={disabled}
+                      />
+                      <TableCell>
+                        <RemoveRowButton
+                          label="Remover valor de massa"
+                          disabled={
+                            disabled || formData.certifiedValues.length <= 1
+                          }
+                          onClick={() =>
+                            updateField(
+                              'certifiedValues',
+                              formData.certifiedValues.filter(
+                                (_, itemIndex) => itemIndex !== index,
+                              ),
+                            )
+                          }
+                        />
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {formData.certifiedValues.map((value, index) => (
-                      <TableRow key={`${value.nominal}-${index}`}>
-                        <EditableCell
-                          value={value.nominal}
-                          onChange={(next) =>
-                            updateMassValue(index, 'nominal', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 0, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          value={value.authentication}
-                          onChange={(next) =>
-                            updateMassValue(index, 'authentication', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 1, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          type="number"
-                          value={value.value}
-                          onChange={(next) =>
-                            updateMassValue(index, 'value', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 2, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          type="number"
-                          value={value.uncertainty}
-                          onChange={(next) =>
-                            updateMassValue(index, 'uncertainty', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 3, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          value={value.unit}
-                          onChange={(next) =>
-                            updateMassValue(index, 'unit', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 4, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          type="number"
-                          value={value.maxError}
-                          onChange={(next) =>
-                            updateMassValue(index, 'maxError', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 5, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          type="number"
-                          value={value.drift}
-                          onChange={(next) =>
-                            updateMassValue(index, 'drift', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 6, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          type="number"
-                          value={value.buoyancy}
-                          onChange={(next) =>
-                            updateMassValue(index, 'buoyancy', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 7, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <EditableCell
-                          type="number"
-                          value={value.coverageFactor}
-                          onChange={(next) =>
-                            updateMassValue(index, 'coverageFactor', next)
-                          }
-                          onPasteBlock={(text) =>
-                            pasteMassValues(index, 8, text)
-                          }
-                          disabled={disabled}
-                        />
-                        <TableCell>
-                          <RemoveRowButton
-                            label="Remover valor de massa"
-                            disabled={
-                              disabled || formData.certifiedValues.length <= 1
-                            }
-                            onClick={() =>
-                              updateField(
-                                'certifiedValues',
-                                formData.certifiedValues.filter(
-                                  (_, itemIndex) => itemIndex !== index,
-                                ),
-                              )
-                            }
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                  ))}
+                </TableBody>
+              </TableFrame>
               <Button
                 type="button"
                 size="sm"
@@ -766,7 +763,7 @@ export function StandardFormSections({
                   ])
                 }
               >
-                <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+                <PlusIcon className="mr-2 size-4" />
                 Adicionar valor
               </Button>
               {errors.certifiedValues && (
@@ -966,7 +963,10 @@ function EditableCell({
             : undefined
         }
         disabled={disabled}
-        className="h-8 min-w-28 tabular-nums"
+        className={cn(
+          'h-8 min-w-28 tabular-nums pointer-coarse:h-11',
+          type === 'number' && 'text-end font-mono',
+        )}
       />
     </TableCell>
   )
@@ -985,12 +985,12 @@ function RemoveRowButton({
     <Button
       type="button"
       variant="ghost"
-      size="icon"
+      size="icon-sm"
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
     >
-      <HugeiconsIcon icon={Delete02Icon} className="size-4" />
+      <Trash2Icon className="size-4" />
     </Button>
   )
 }
@@ -1026,122 +1026,133 @@ function ChannelPointsTable({
           disabled={disabled}
           onClick={() => onAddPoint(channelIndex)}
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="mr-2 size-4" />
+          <PlusIcon className="mr-2 size-4" />
           Adicionar ponto
         </Button>
       </div>
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="min-w-28 text-right">Referência</TableHead>
-              <TableHead className="min-w-28 text-right">Indicação</TableHead>
-              <TableHead className="min-w-28 text-right">Média</TableHead>
-              <TableHead className="min-w-28 text-right">Tendência</TableHead>
-              <TableHead className="min-w-24 text-right">U</TableHead>
-              <TableHead className="w-24">Unid.</TableHead>
-              <TableHead className="w-20 text-right">k</TableHead>
-              <TableHead className="w-28">Operador</TableHead>
-              <TableHead className="w-36 text-right">
-                Graus de liberdade
-              </TableHead>
-              <TableHead className="w-10" />
+      <TableFrame
+        label={`${channel.label}: pontos calibrados`}
+        density="entry"
+        pinFirstColumn
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead numeric className="min-w-28">
+              Referência
+            </TableHead>
+            <TableHead numeric className="min-w-28">
+              Indicação
+            </TableHead>
+            <TableHead numeric className="min-w-28">
+              Média
+            </TableHead>
+            <TableHead numeric className="min-w-28">
+              Tendência
+            </TableHead>
+            <TableHead numeric className="min-w-24">
+              U
+            </TableHead>
+            <TableHead className="w-24">Unid.</TableHead>
+            <TableHead numeric className="w-20">
+              k
+            </TableHead>
+            <TableHead className="w-28">Operador</TableHead>
+            <TableHead numeric className="w-36">
+              Graus de liberdade
+            </TableHead>
+            <TableHead className="w-10">
+              <span className="sr-only">Ações</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {channel.points.map((point, index) => (
+            <TableRow key={`${channel.key}-point-${index}`}>
+              <PointCell
+                value={point.reference}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'reference', value)
+                }
+              />
+              <PointCell
+                value={point.indication}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'indication', value)
+                }
+              />
+              <PointCell
+                value={point.meanReading}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'meanReading', value)
+                }
+              />
+              <PointCell
+                value={point.correction}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'correction', value)
+                }
+              />
+              <PointCell
+                value={point.uncertainty}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'uncertainty', value)
+                }
+              />
+              <PointCell
+                value={point.unit}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'unit', value)
+                }
+              />
+              <PointCell
+                value={point.coverageFactor}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'coverageFactor', value)
+                }
+              />
+              <PointOperatorCell
+                value={point.degreesOfFreedomOperator}
+                disabled={disabled}
+                onChange={(value) =>
+                  onPointChange(
+                    channelIndex,
+                    index,
+                    'degreesOfFreedomOperator',
+                    value,
+                  )
+                }
+              />
+              <PointCell
+                value={
+                  point.degreesOfFreedomOperator === 'infinity'
+                    ? ''
+                    : point.degreesOfFreedom
+                }
+                disabled={
+                  disabled || point.degreesOfFreedomOperator === 'infinity'
+                }
+                onChange={(value) =>
+                  onPointChange(channelIndex, index, 'degreesOfFreedom', value)
+                }
+              />
+              <TableCell>
+                <RemoveRowButton
+                  label="Remover ponto"
+                  disabled={disabled}
+                  onClick={() => onRemovePoint(channelIndex, index)}
+                />
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {channel.points.map((point, index) => (
-              <TableRow key={`${channel.key}-point-${index}`}>
-                <PointCell
-                  value={point.reference}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'reference', value)
-                  }
-                />
-                <PointCell
-                  value={point.indication}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'indication', value)
-                  }
-                />
-                <PointCell
-                  value={point.meanReading}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'meanReading', value)
-                  }
-                />
-                <PointCell
-                  value={point.correction}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'correction', value)
-                  }
-                />
-                <PointCell
-                  value={point.uncertainty}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'uncertainty', value)
-                  }
-                />
-                <PointCell
-                  value={point.unit}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'unit', value)
-                  }
-                />
-                <PointCell
-                  value={point.coverageFactor}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(channelIndex, index, 'coverageFactor', value)
-                  }
-                />
-                <PointOperatorCell
-                  value={point.degreesOfFreedomOperator}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onPointChange(
-                      channelIndex,
-                      index,
-                      'degreesOfFreedomOperator',
-                      value,
-                    )
-                  }
-                />
-                <PointCell
-                  value={
-                    point.degreesOfFreedomOperator === 'infinity'
-                      ? ''
-                      : point.degreesOfFreedom
-                  }
-                  disabled={
-                    disabled || point.degreesOfFreedomOperator === 'infinity'
-                  }
-                  onChange={(value) =>
-                    onPointChange(
-                      channelIndex,
-                      index,
-                      'degreesOfFreedom',
-                      value,
-                    )
-                  }
-                />
-                <TableCell>
-                  <RemoveRowButton
-                    label="Remover ponto"
-                    disabled={disabled}
-                    onClick={() => onRemovePoint(channelIndex, index)}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          ))}
+        </TableBody>
+      </TableFrame>
     </div>
   )
 }
@@ -1161,7 +1172,7 @@ function PointCell({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="h-8 min-w-24 text-right font-mono tabular-nums"
+        className="h-8 min-w-24 text-end font-mono tabular-nums pointer-coarse:h-11"
       />
     </TableCell>
   )
@@ -1186,7 +1197,7 @@ function PointOperatorCell({
           onChange(parseDegreesOfFreedomOperator(event.target.value))
         }
         disabled={disabled}
-        className="h-8 min-w-20"
+        className="h-8 min-w-20 pointer-coarse:h-11"
       >
         <NativeSelectOption value="exact">=</NativeSelectOption>
         <NativeSelectOption value="greater_than">&gt;</NativeSelectOption>

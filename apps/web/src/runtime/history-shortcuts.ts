@@ -1,3 +1,5 @@
+import { isTextEntryTarget } from '@/lib/keyboard-targets'
+
 /**
  * Back/forward keyboard shortcuts for the desktop shell.
  *
@@ -51,23 +53,8 @@ export function matchHistoryShortcut(
   return null
 }
 
-/**
- * Whether a keystroke is destined for something the user is typing into.
- *
- * Uses `closest` rather than inspecting the target directly, because a
- * keystroke inside a `contenteditable` region reports the *inner* node as the
- * target — a `<span>` mid-paragraph, not the editable container. Matching on
- * the attribute rather than `isContentEditable` also keeps this honest under
- * jsdom, which does not implement that property.
- */
-const EDITABLE_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], [contenteditable=""]'
-
-export function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-
-  return target.closest(EDITABLE_SELECTOR) !== null
-}
+/** Whether a keystroke is destined for something the user is typing into. */
+export const isEditableTarget = isTextEntryTarget
 
 /**
  * Map the host's own platform string onto a keybinding convention.

@@ -1,10 +1,10 @@
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  Clock01Icon,
-  DatabaseSyncIcon,
-} from '@hugeicons/core-free-icons'
+  CircleCheckIcon,
+  ClockIcon,
+  CloudSyncIcon,
+  TriangleAlertIcon,
+  type LucideIcon,
+} from 'lucide-react'
 
 import type { ContaAzulConfigInput } from '@calibra-facil/contracts'
 import type { ContaAzulConnectionConfig } from '@calibra-facil/shared'
@@ -130,7 +130,7 @@ export function ContaAzulOverviewTab({
           <AutomaticSyncPanel scheduleState={scheduleState} />
 
           <SectionTitle
-            icon={DatabaseSyncIcon}
+            icon={CloudSyncIcon}
             title="Reconciliação"
             description="Consultas sob demanda quando não há webhooks ativos."
           />
@@ -198,7 +198,7 @@ function PollButton({
       {mutation.isPending ? (
         <Spinner className="mr-1.5 size-4" />
       ) : (
-        <HugeiconsIcon icon={DatabaseSyncIcon} className="mr-1.5 size-4" />
+        <CloudSyncIcon className="mr-1.5 size-4" />
       )}
       {mutation.isPending ? busyLabel : label}
     </Button>
@@ -218,7 +218,7 @@ export function AutomaticSyncPanel({
   return (
     <div className="space-y-3 rounded-xl bg-card p-4 ring-1 ring-inset ring-border/70">
       <SectionTitle
-        icon={DatabaseSyncIcon}
+        icon={CloudSyncIcon}
         title="Sincronização automática"
         description="A integração é consultada em segundo plano porque não há webhooks ativos."
       />
@@ -309,7 +309,7 @@ function AutomaticSyncRow({
           aria-label={`${label}: ${meta.ariaLabel}`}
           className="shrink-0"
         >
-          <HugeiconsIcon icon={meta.icon} className="size-3" />
+          <meta.icon className="size-3" />
           {meta.label}
         </Badge>
       </div>
@@ -344,31 +344,31 @@ type AutomaticSyncState =
 const automaticSyncStateMeta = {
   disabled: {
     ariaLabel: 'desabilitada',
-    icon: Clock01Icon,
+    icon: ClockIcon,
     label: 'Desabilitado',
     variant: 'secondary',
   },
   awaiting_first_run: {
     ariaLabel: 'aguardando primeira execução',
-    icon: Clock01Icon,
+    icon: ClockIcon,
     label: 'Aguardando',
     variant: 'outline',
   },
   healthy: {
     ariaLabel: 'execução automática saudável',
-    icon: CheckmarkCircle02Icon,
+    icon: CircleCheckIcon,
     label: 'OK',
     variant: 'secondary',
   },
   failed: {
     ariaLabel: 'última execução falhou',
-    icon: Alert02Icon,
+    icon: TriangleAlertIcon,
     label: 'Falhou',
     variant: 'error',
   },
   stuck: {
     ariaLabel: 'execução automática atrasada',
-    icon: Alert02Icon,
+    icon: TriangleAlertIcon,
     label: 'Atrasado',
     variant: 'outline',
   },
@@ -376,7 +376,7 @@ const automaticSyncStateMeta = {
   AutomaticSyncState,
   {
     ariaLabel: string
-    icon: IconSvgElement
+    icon: LucideIcon
     label: string
     variant: 'secondary' | 'outline' | 'error'
   }
@@ -470,10 +470,7 @@ export function ContaAzulSyncTab({
               <AccordionItem key={group.title} value={group.title}>
                 <AccordionTrigger>
                   <span className="flex items-center gap-2.5">
-                    <HugeiconsIcon
-                      icon={group.icon}
-                      className="size-4 text-muted-foreground"
-                    />
+                    <group.icon className="size-4 text-muted-foreground" />
                     <span className="font-medium">{group.title}</span>
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {enabledCount}/{group.domains.length}

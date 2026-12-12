@@ -1,21 +1,26 @@
-import { useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
+import { type KeyboardEvent, useRef, useState } from 'react'
+import { ChevronDownIcon } from 'lucide-react'
 
 import {
   isPartialMeasurementInput,
   parseMeasurementInput,
-  withDecimalComma,
 } from '@calibra-facil/shared/calibration-format'
 import { convertUnitValue, unitKind } from '@calibra-facil/shared/units'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
+import { cn } from '@calibra-facil/ui/utils'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@calibra-facil/ui/popover'
+
+import {
+  measurementDisplayText,
+  parseCanonical,
+  shownNumber,
+} from './measurement-display'
 
 export interface MeasurementPickerOption {
   label: string
@@ -39,23 +44,18 @@ interface MeasurementNumberCellProps {
   disabled?: boolean
   className?: string
   title?: string
+  /**
+   * Esc while editing puts back the value the cell had when it took focus,
+   * exactly as stored (no re-parse). Without it, Esc only resets the text.
+   */
+  onRestore?: (value: unknown) => void
+  /**
+   * `field`: a card field on a phone, 44 px controls below `sm` (a grid row
+   * keeps its entry height and gets 44 px on touch only).
+   */
+  presentation?: 'cell' | 'field'
   /** When provided, renders a certified-value picker beside the input. */
   certifiedValueOptions?: MeasurementPickerOption[]
-}
-
-function parseCanonical(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
-  if (typeof value === 'string' && value.trim() !== '') {
-    return parseMeasurementInput(value)
-  }
-  return null
-}
-
-function trimNumber(value: number, maxDecimals: number | null): string {
-  if (maxDecimals != null) {
-    return withDecimalComma(String(Number(value.toFixed(maxDecimals))))
-  }
-  return withDecimalComma(String(Number(value.toPrecision(12))))
 }
 
 function fractionalDigits(text: string): number {
@@ -72,6 +72,8 @@ export function MeasurementNumberCell({
   disabled = false,
   className,
   title,
+  onRestore,
+  presentation = 'cell',
   certifiedValueOptions,
 }: MeasurementNumberCellProps) {
   const [focused, setFocused] = useState(false)
@@ -81,16 +83,10 @@ export function MeasurementNumberCell({
   // unedited would overwrite the stored canonical value with a lossy copy.
   const [focusSeed, setFocusSeed] = useState('')
   const [open, setOpen] = useState(false)
-
-  const conversionActive =
-    unitKind(displayUnit) != null &&
-    unitKind(columnUnit) === unitKind(displayUnit) &&
-    displayUnit !== columnUnit
-
-  const toDisplay = (canonical: number): number => {
-    if (!conversionActive) return canonical
-    return convertUnitValue(canonical, columnUnit, displayUnit) ?? canonical
-  }
+  // The stored value when the field took focus, for Esc.
+  const focusValue = useRef<unknown>(undefined)
+  // The number the field showed at focus (display unit, rounded), or null.
+  const focusShown = useRef<number | null>(null)
 
   const toCanonical = (display: number, fromUnit?: string | null): number => {
     const sourceUnit = fromUnit ?? displayUnit
@@ -105,13 +101,25 @@ export function MeasurementNumberCell({
     return Number(converted.toPrecision(12))
   }
 
-  const formatCanonicalForDisplay = (canonical: number | null): string => {
-    if (canonical == null) return ''
-    return trimNumber(toDisplay(canonical), maxDecimals)
+  const units = { columnUnit, displayUnit, maxDecimals }
+  const inputValue = focused
+    ? draft
+    : measurementDisplayText({ value, ...units })
+
+  // Puts back the exact stored value from focus time (no re-parse).
+  const restoreFocusValue = () => {
+    if (onRestore) onRestore(focusValue.current)
+    else onCommit(parseCanonical(focusValue.current))
   }
 
-  const canonicalValue = parseCanonical(value)
-  const inputValue = focused ? draft : formatCanonicalForDisplay(canonicalValue)
+  /**
+   * Whether `parsed` is the number the field showed at focus. The shown text
+   * is rounded (the resolution) or converted, so typing it back (deleting a
+   * digit and retyping it, "1.235" for "1,235") is not a new reading: the
+   * stored, more precise value stays.
+   */
+  const isShownNumber = (parsed: number | null) =>
+    parsed !== null && parsed === focusShown.current
 
   const handleChange = (raw: string) => {
     if (raw !== '' && !isPartialMeasurementInput(raw)) return
@@ -124,6 +132,10 @@ export function MeasurementNumberCell({
     setDraft(raw)
 
     const parsed = parseMeasurementInput(raw)
+    if (isShownNumber(parsed)) {
+      restoreFocusValue()
+      return
+    }
     onCommit(parsed === null ? null : toCanonical(parsed))
   }
 
@@ -137,6 +149,8 @@ export function MeasurementNumberCell({
     }
     const display =
       maxDecimals != null ? Number(parsed.toFixed(maxDecimals)) : parsed
+    // The number shown at focus: the stored value stays as it is.
+    if (isShownNumber(display)) return
     onCommit(toCanonical(display))
   }
 
@@ -145,21 +159,47 @@ export function MeasurementNumberCell({
     setOpen(false)
   }
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Escape' || !focused) return
+    // Nothing to cancel: the text and the stored value are as at focus.
+    if (
+      draft === focusSeed &&
+      parseCanonical(value) === parseCanonical(focusValue.current)
+    ) {
+      return
+    }
+    // Cancel the edit: the text and the stored value go back to focus time.
+    // `preventDefault` tells the grid the Esc was used up.
+    event.preventDefault()
+    setDraft(focusSeed)
+    restoreFocusValue()
+  }
+
   const renderInput = (inputClassName: string) => (
     <Input
       type="text"
       inputMode="decimal"
       value={inputValue}
       onFocus={() => {
-        const seed = formatCanonicalForDisplay(canonicalValue)
+        const seed = measurementDisplayText({ value, ...units })
+        const canonical = parseCanonical(value)
         setDraft(seed)
         setFocusSeed(seed)
         setFocused(true)
+        focusValue.current = value
+        focusShown.current =
+          canonical == null ? null : shownNumber(canonical, units)
       }}
       onChange={(event) => handleChange(event.target.value)}
       onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
       disabled={disabled}
-      className={inputClassName}
+      // A reading: right-aligned tabular mono, 44 px on touch (entry rows).
+      className={cn(
+        inputClassName,
+        'text-end font-mono tabular-nums pointer-coarse:h-11',
+        presentation === 'field' && 'max-sm:h-11',
+      )}
       title={title}
     />
   )
@@ -178,7 +218,7 @@ export function MeasurementNumberCell({
 
   return (
     <div className="flex gap-1">
-      {renderInput('h-8 flex-1')}
+      {renderInput(cn(className ?? 'h-8', 'flex-1'))}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={(props) => (
@@ -188,10 +228,13 @@ export function MeasurementNumberCell({
               size="icon"
               aria-label="Inserir valor certificado"
               disabled={disabled}
-              className="h-8 w-8 shrink-0"
+              className={cn(
+                'h-8 w-8 shrink-0 pointer-coarse:size-11',
+                presentation === 'field' && 'max-sm:size-11',
+              )}
               title="Inserir valor certificado"
             >
-              <HugeiconsIcon icon={ArrowDown01Icon} className="h-4 w-4" />
+              <ChevronDownIcon className="h-4 w-4" />
             </Button>
           )}
         />

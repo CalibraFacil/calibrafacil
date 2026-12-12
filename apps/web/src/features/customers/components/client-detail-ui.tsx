@@ -1,14 +1,14 @@
-import type { ReactNode } from 'react'
-import type { IconSvgElement } from '@hugeicons/react'
+import { Children, type ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
+import { SignalTile } from '@calibra-facil/ui/stat-strip'
 import { cn } from '@calibra-facil/ui/utils'
 
 /**
  * Shared building blocks of the customer detail tabs (and the customer-group
  * pages), on the shared page patterns: open sections with a heading row,
- * hairline-separated sub-sections, a `StatStrip` for the numbers that matter.
+ * hairline-separated sub-sections, separate tiles for the numbers that matter.
  */
 
 /** A titled block of a tab: heading row (title, description, action) above its content. */
@@ -57,19 +57,57 @@ function ClientPanelBody({
   return <div className={className}>{children}</div>
 }
 
+// Whole class strings, so Tailwind's scanner sees every one. Container
+// queries: the tiles follow the tab's own width, not the viewport.
+type MetricColumns = 2 | 3 | 4 | 5 | 6
+
+const METRIC_STEPS: ReadonlyArray<MetricColumns> = [2, 3, 4, 5, 6]
+
+const METRIC_COLUMNS_CLASS: Record<MetricColumns, string> = {
+  2: '',
+  3: '@md:grid-cols-3',
+  4: '@3xl:grid-cols-4',
+  5: '@md:grid-cols-3 @4xl:grid-cols-5',
+  6: '@md:grid-cols-3 @4xl:grid-cols-6',
+}
+
+/**
+ * The numbers of a tab as separate stock coss tiles (`SignalTile` cards with
+ * a gap), never one bordered strip with inner dividers. `columns` is a
+ * maximum: fewer tiles use one column each.
+ */
 function ClientMetricStrip({
   children,
   columns = 4,
+  label,
   className,
 }: {
   children: ReactNode
-  columns?: 2 | 3 | 4 | 5 | 6
+  columns?: MetricColumns
+  /** Accessible name of the group of tiles ("Situação do cliente"). */
+  label?: string
   className?: string
 }) {
+  const count = Children.toArray(children).length
+  const fitting = METRIC_STEPS.filter(
+    (step) => step <= Math.min(columns, Math.max(count, 2)),
+  )
+  const effective = fitting[fitting.length - 1] ?? 2
   return (
-    <StatStrip columns={columns} className={className}>
-      {children}
-    </StatStrip>
+    <div
+      role={label ? 'group' : undefined}
+      aria-label={label}
+      className={cn('@container min-w-0', className)}
+    >
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-3 *:min-w-0',
+          METRIC_COLUMNS_CLASS[effective],
+        )}
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -81,7 +119,7 @@ function ClientMetric({
   hint,
   tone = 'neutral',
 }: {
-  icon?: IconSvgElement
+  icon?: LucideIcon
   label: string
   value: string
   hint?: ReactNode
@@ -118,7 +156,9 @@ function ClientSection({
     <section
       className={cn(
         'grid gap-x-10 gap-y-4 border-border py-8 first:pt-0 not-first:border-t',
-        layout === 'split' && 'lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]',
+        // Side by side from 1280 px: below it the title stacks, so a table
+        // in the section gets the full width (no sideways scroll at 1024).
+        layout === 'split' && 'xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]',
         className,
       )}
     >
@@ -137,8 +177,11 @@ function ClientSection({
   )
 }
 
-/** Card surface for a table or list nested in a tab. */
-function TableFrame({
+/**
+ * Card surface for a row list (`ul.divide-y`) nested in a tab. A table uses
+ * `TableFrame` from `@calibra-facil/ui/table-frame` instead.
+ */
+function ClientRowList({
   children,
   className,
 }: {
@@ -162,6 +205,6 @@ export {
   ClientMetricStrip,
   ClientPanel,
   ClientPanelBody,
+  ClientRowList,
   ClientSection,
-  TableFrame,
 }

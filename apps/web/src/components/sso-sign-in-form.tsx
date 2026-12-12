@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronLeftIcon } from 'lucide-react'
 import { calibraApi } from '@/utils/api'
 import { clearDesktopSignedOut } from '@/runtime/desktop-auth'
 import { cn } from '@calibra-facil/ui/utils'
@@ -125,7 +124,7 @@ export function SsoSignInForm({
         {onBack ? (
           <Field>
             <Button type="button" variant="ghost" onClick={onBack}>
-              <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" />
+              <ChevronLeftIcon className="size-4" />
               Voltar para passkey ou email
             </Button>
           </Field>

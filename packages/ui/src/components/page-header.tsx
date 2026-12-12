@@ -1,8 +1,4 @@
-import {
-  ArrowLeft01Icon,
-  MoreHorizontalIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { ChevronLeftIcon, EllipsisIcon, type LucideIcon } from "lucide-react";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
@@ -20,7 +16,7 @@ import { Tabs, TabsList, TabsTab } from "./tabs";
  */
 export type PageAction = {
   label: string;
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   onClick?: () => void;
   render?: ReactElement;
   disabled?: boolean;
@@ -33,7 +29,7 @@ export type PageAction = {
 /** One item of the meta row under the title: icon + text, or a tone dot. */
 export type PageMetaItem = {
   label: ReactNode;
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   /** Colours the text (and draws a dot when there is no icon). */
   tone?: SignalTone;
   id?: string;
@@ -83,7 +79,7 @@ function PageActionMenuItem({
       render={action.render}
       variant={action.destructive ? "destructive" : "default"}
     >
-      {action.icon ? <HugeiconsIcon icon={action.icon} /> : null}
+      {action.icon ? <action.icon /> : null}
       {action.label}
     </MenuItem>
   );
@@ -129,7 +125,7 @@ export function PageHeader({
           render={back.render}
           className="-ms-0.5 h-auto w-fit gap-1 p-0 text-muted-foreground hover:text-foreground sm:h-auto"
         >
-          <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden />
+          <ChevronLeftIcon aria-hidden />
           {back.label}
         </Button>
       ) : null}
@@ -169,7 +165,7 @@ export function PageHeader({
                 onClick={action.onClick}
                 render={action.render}
               >
-                {action.icon ? <HugeiconsIcon icon={action.icon} /> : null}
+                {action.icon ? <action.icon /> : null}
                 {action.label}
               </Button>
             ))}
@@ -187,7 +183,7 @@ export function PageHeader({
                     />
                   }
                 >
-                  <HugeiconsIcon icon={MoreHorizontalIcon} />
+                  <EllipsisIcon />
                 </MenuTrigger>
                 <MenuPopup align="end">
                   {actions.map((action) => (
@@ -261,11 +257,7 @@ export function PageMeta({
             </span>
             <span className="inline-flex min-w-0 items-center gap-1.5">
               {item.icon ? (
-                <HugeiconsIcon
-                  icon={item.icon}
-                  aria-hidden
-                  className="size-4 shrink-0 opacity-80"
-                />
+                <item.icon aria-hidden className="size-4 shrink-0 opacity-80" />
               ) : item.tone ? (
                 <span
                   aria-hidden
@@ -352,7 +344,10 @@ export function PageTabs({
               item.render && item.value === value ? "page" : undefined
             }
             // Inset ring: the scroll container clips anything drawn outside.
-            className="h-10! grow-0 px-2.5 hover:bg-transparent! hover:text-foreground focus-visible:ring-inset data-active:text-foreground sm:h-10!"
+            // 14 px on phones too (the coss 16 px tab text is for touch
+            // targets, which this 40 px row keeps): two long labels with
+            // two-digit counts then still fit 390 px without a clipped count.
+            className="h-10! grow-0 px-2 text-sm hover:bg-transparent! hover:text-foreground focus-visible:ring-inset data-active:text-foreground sm:h-10! sm:px-2.5"
           >
             {item.label}
             {/* Collapsed by flex; keeps "Revisão 7" apart in the accessible name. */}

@@ -1,6 +1,5 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
-import { Cancel01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronsUpDownIcon, XIcon } from "lucide-react";
 import type React from "react";
 
 import { cn } from "../lib/utils";
@@ -85,7 +84,7 @@ export function AutocompleteInput({
           {...triggerProps}
         >
           <AutocompletePrimitive.Icon data-slot="autocomplete-icon">
-            <HugeiconsIcon icon={UnfoldMoreIcon} strokeWidth={2} />
+            <ChevronsUpDownIcon />
           </AutocompletePrimitive.Icon>
         </AutocompleteTrigger>
       )}
@@ -99,7 +98,7 @@ export function AutocompleteInput({
           disabled={disabled}
           {...clearProps}
         >
-          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+          <XIcon />
         </AutocompleteClear>
       )}
     </AutocompletePrimitive.InputGroup>
@@ -278,7 +277,7 @@ export function AutocompleteClear({
       data-slot="autocomplete-clear"
       {...props}
     >
-      <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+      <XIcon />
     </AutocompletePrimitive.Clear>
   );
 }

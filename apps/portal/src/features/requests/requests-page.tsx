@@ -1,9 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { PlusIcon, XIcon } from "lucide-react";
 import { CalibrationRequestIcon } from "@calibra-facil/ui/metrology-icons";
+import { Badge } from "@calibra-facil/ui/badge";
 import { Button } from "@calibra-facil/ui/button";
 import { DataTable } from "@calibra-facil/ui/data-table";
 import { EmptyState } from "@calibra-facil/ui/empty";
@@ -14,41 +14,47 @@ import {
   ListPagination,
   ListToolbar,
 } from "@calibra-facil/ui/list-frame";
-import { PageHeader, type PageMetaItem } from "@calibra-facil/ui/page-header";
+import { PageHeader } from "@calibra-facil/ui/page-header";
+import { StageTracker, type Stage } from "@calibra-facil/ui/stage-tracker";
+import { StatusBadge } from "@calibra-facil/ui/status-badge";
+import { TableState } from "@calibra-facil/ui/table";
+import { TwoLineCell, TruncatedText } from "@calibra-facil/ui/table-cells";
 import { useClampedPage } from "@calibra-facil/ui/use-clamped-page";
 import { useIsMobile } from "@calibra-facil/ui/use-mobile";
+import {
+  CALIBRATION_REQUEST_STATUS,
+  type CalibrationRequestStatus,
+} from "@calibra-facil/schemas/machines";
+import type { ServiceOrderStatus } from "@calibra-facil/shared/service-orders";
+import { formatInstant, pluralize } from "@calibra-facil/shared/format";
+import { ListLoadError } from "@/components/list-load-error";
 import { ListSearchBox } from "@/components/list-search-box";
 import { PortalPage } from "@/components/portal-page";
-import {
-  QueryErrorAlert,
-  RefetchErrorAlert,
-} from "@/components/query-error-alert";
-import { RecordIconTile } from "@/components/record-icon-tile";
+import { RefetchErrorAlert } from "@/components/query-error-alert";
 import {
   StackedRow,
   StackedRows,
   StackedRowsSkeleton,
 } from "@/components/stacked-rows";
-import { StatusPill } from "@/components/status-pill";
 import { useOverview } from "@/features/dashboard/queries";
-import type { PortalRequestsResponse } from "@calibra-facil/contracts/portal-client";
-import { RequestsRefusedError, useRequests } from "./queries";
+import { getServiceOrderStatus } from "@/lib/status-labels";
 import {
-  CALIBRATION_REQUEST_STATUS,
-  type CalibrationRequestStatus,
-} from "@calibra-facil/schemas/machines";
-import {
-  formatCalendarDate,
-  formatInstant,
-  formatNumber,
-  pluralize,
-} from "@calibra-facil/shared/format";
-
-type CalibrationRequest = PortalRequestsResponse["data"][number];
+  currentStage,
+  requestStages,
+  requestSummary,
+  serviceOrderStages,
+  serviceOrderSummary,
+  type OrderStatusSummary,
+} from "./order-stages";
+import { MERGED_ROW_CAP, type PedidoKind, type PedidoRow } from "./pedidos";
+import { RequestsRefusedError, usePedidos } from "./queries";
 
 /** The URL state of the list (route search params). */
 export type RequestsSearch = {
-  status?: CalibrationRequestStatus;
+  /** Absent = both kinds. */
+  tipo?: PedidoKind;
+  /** A status of the chosen kind (set by links: "Ver todos os orçamentos"). */
+  status?: CalibrationRequestStatus | ServiceOrderStatus;
   /** Committed search text. */
   q?: string;
   /** 1-based page; absent = 1. */
@@ -57,65 +63,170 @@ export type RequestsSearch = {
 
 const PAGE_SIZE = 20;
 
-const STATUS_FILTERS: ReadonlyArray<CalibrationRequestStatus | "all"> = [
-  "all",
-  ...CALIBRATION_REQUEST_STATUS.states,
+type KindFilter = PedidoKind | "todos";
+
+const KIND_LABEL: Record<PedidoKind, string> = {
+  solicitacao: "Solicitação",
+  os: "OS",
+};
+
+/** The row as the customer reads it: code, subject, stages and who acts. */
+type PedidoView = {
+  code: ReactNode;
+  subject: string;
+  dateLabel: string;
+  stages: Array<Stage>;
+  summary: OrderStatusSummary;
+};
+
+function view(row: PedidoRow): PedidoView {
+  if (row.kind === "solicitacao") {
+    const { request } = row;
+    return {
+      code: <span className="font-mono">#{request.id}</span>,
+      subject:
+        request.observations?.trim() ||
+        pluralize(request.itemCount, "instrumento", "instrumentos"),
+      dateLabel: `Enviada em ${formatInstant(request.submittedAt, "date")}`,
+      stages: requestStages(request.status),
+      summary: requestSummary(request.status),
+    };
+  }
+  const { order } = row;
+  return {
+    code: <span className="font-mono">{order.serviceOrderNumber}</span>,
+    subject: order.assetName,
+    dateLabel: `Entrada em ${formatInstant(order.openedAt, "date")}`,
+    stages: serviceOrderStages(order.status),
+    summary: serviceOrderSummary(order.status),
+  };
+}
+
+/** The list's compact track names the current stage by the customer's words for it. */
+function rowStages(item: PedidoView): Array<Stage> {
+  return item.stages.map((stage) =>
+    stage.state === "current" || stage.state === "blocked"
+      ? { ...stage, label: item.summary.title }
+      : stage,
+  );
+}
+
+function PedidoLink({
+  row,
+  ...props
+}: {
+  row: PedidoRow;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return row.kind === "solicitacao" ? (
+    <Link
+      to="/requests/$id"
+      params={{ id: String(row.request.id) }}
+      {...props}
+    />
+  ) : (
+    <Link
+      to="/service-orders/$id"
+      params={{ id: row.order.publicId }}
+      {...props}
+    />
+  );
+}
+
+function KindChip({ kind }: { kind: PedidoKind }) {
+  return (
+    <Badge variant="outline" className="shrink-0 font-normal">
+      {KIND_LABEL[kind]}
+    </Badge>
+  );
+}
+
+function OwnerCell({ summary }: { summary: OrderStatusSummary }) {
+  if (summary.owner === "you")
+    return <StatusBadge tone={summary.tone}>Você</StatusBadge>;
+  if (summary.owner === "lab")
+    return <span className="text-muted-foreground">Laboratório</span>;
+  return <span className="text-muted-foreground">—</span>;
+}
+
+// Module-level so the renderers are stable component types. A `rich` table:
+// the code over the subject, then the date, the stages and who acts.
+const columns: Array<ColumnDef<PedidoRow>> = [
+  {
+    id: "pedido",
+    header: "Pedido",
+    meta: { cellClassName: "w-full min-w-48 max-w-0" },
+    cell: ({ row }) => {
+      const item = view(row.original);
+      return (
+        <TwoLineCell
+          primary={
+            <span className="flex min-w-0 items-center gap-2">
+              <KindChip kind={row.original.kind} />
+              <PedidoLink
+                row={row.original}
+                className="font-medium hover:underline"
+              >
+                {item.code}
+              </PedidoLink>
+            </span>
+          }
+          secondary={
+            <TruncatedText size="lg" text={item.subject}>
+              {item.subject}
+            </TruncatedText>
+          }
+        />
+      );
+    },
+  },
+  {
+    id: "date",
+    header: "Data",
+    meta: { cellClassName: "text-muted-foreground whitespace-nowrap" },
+    cell: ({ row }) =>
+      formatInstant(
+        row.original.kind === "solicitacao"
+          ? row.original.request.submittedAt
+          : row.original.order.openedAt,
+        "date",
+      ),
+  },
+  {
+    id: "stage",
+    header: "Andamento",
+    meta: { cellClassName: "min-w-56" },
+    cell: ({ row }) => {
+      const item = view(row.original);
+      return (
+        <StageTracker
+          variant="compact"
+          label="Etapas do pedido"
+          stages={rowStages(item)}
+          className="w-56"
+        />
+      );
+    },
+  },
+  {
+    id: "owner",
+    header: "Com quem",
+    cell: ({ row }) => <OwnerCell summary={view(row.original).summary} />,
+  },
 ];
 
-// Module-level so the header/cell renderers are stable component types
-// instead of being re-created on every render of the page.
-const columns: Array<ColumnDef<CalibrationRequest>> = [
-  {
-    accessorKey: "id",
-    header: "Solicitação",
-    // A real link (open in a new tab, copy address); the row click stays.
-    cell: ({ row }) => (
-      <Link
-        to="/requests/$id"
-        params={{ id: String(row.original.id) }}
-        className="font-mono font-medium whitespace-nowrap hover:underline"
-      >
-        #{row.original.id}
-      </Link>
-    ),
-  },
-  {
-    accessorKey: "itemCount",
-    header: () => <span className="block text-end">Instrumentos</span>,
-    cell: ({ row }) => (
-      <span className="block text-end tabular-nums">
-        {formatNumber(row.original.itemCount)}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "submittedAt",
-    header: "Enviada em",
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-        {formatInstant(row.original.submittedAt, "date")}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "requestedDueDate",
-    header: "Prazo desejado",
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-        {formatCalendarDate(row.original.requestedDueDate, "date")}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "status",
-    header: "Situação",
-    cell: ({ row }) => (
-      <StatusPill tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}>
-        {CALIBRATION_REQUEST_STATUS.label(row.original.status)}
-      </StatusPill>
-    ),
-  },
-];
+function statusChipLabel(
+  tipo: PedidoKind | undefined,
+  status: RequestsSearch["status"],
+): string | null {
+  if (!status || !tipo) return null;
+  if (tipo === "solicitacao") {
+    const known = CALIBRATION_REQUEST_STATUS.parse(status);
+    return known ? CALIBRATION_REQUEST_STATUS.label(known) : null;
+  }
+  return getServiceOrderStatus(status).label;
+}
 
 export function RequestsPage({
   search,
@@ -125,7 +236,7 @@ export function RequestsPage({
   onSearchChange: (next: Partial<RequestsSearch>) => void;
 }) {
   const navigate = useNavigate();
-  const statusFilter = search.status ?? "";
+  const kind: KindFilter = search.tipo ?? "todos";
   const committedSearch = search.q?.trim() ?? "";
   const urlPage = search.page ?? 1;
 
@@ -134,95 +245,114 @@ export function RequestsPage({
   // One layout at a time: the table and the phone rows never both render.
   const isMobile = useIsMobile();
 
-  // Header facts are about all the customer's requests (the dashboard reads
-  // the same numbers), not about the search.
-  const overview = useOverview();
-  const requestStats = overview.data?.requests;
+  // The tab counts are the overview's (the dashboard and the sidebar read the
+  // same numbers): every request and order, so only while nothing narrows.
+  const overview = useOverview().data;
 
-  const { data, isPlaceholderData, error, refetch, isFetching } = useRequests({
+  const pedidos = usePedidos({
+    kind: search.tipo,
+    status: search.status,
     page: urlPage,
-    limit: PAGE_SIZE,
+    pageSize: PAGE_SIZE,
     search: committedSearch,
-    statusFilter,
   });
-  const rows = data?.data ?? [];
+  const { rows, total, error, refetch, isFetching } = pedidos;
   const { page, urlSync, isLoading, isEmpty } = useClampedPage({
     page: urlPage,
     pageSize: PAGE_SIZE,
-    total: data?.pagination.total ?? 0,
-    query: { data, isPlaceholderData },
+    total: pedidos.pageableTotal,
+    query: { data: pedidos.data, isPlaceholderData: pedidos.isPlaceholderData },
     rowCount: rows.length,
     onPageChange: (next) =>
       onSearchChange({ page: next > 1 ? next : undefined }),
   });
 
-  const filtered = Boolean(committedSearch || statusFilter);
+  const statusChip = statusChipLabel(search.tipo, search.status);
+  const filtered = Boolean(committedSearch || statusChip);
 
   function clearFilters() {
     setSearchBoxKey((key) => key + 1);
     onSearchChange({ q: undefined, status: undefined, page: undefined });
   }
 
-  const meta: Array<PageMetaItem> | undefined = requestStats
-    ? [
-        {
-          id: "open",
-          label:
-            requestStats.open > 0
-              ? `${pluralize(requestStats.open, "aberta", "abertas")} no laboratório`
-              : "Nenhuma aberta",
-        },
-        ...(requestStats.rejected > 0
-          ? [
-              {
-                id: "rejected",
-                tone: "critical" as const,
-                label: pluralize(
-                  requestStats.rejected,
-                  "recusada",
-                  "recusadas",
-                ),
-              },
-            ]
-          : []),
-        { id: "total", label: `${formatNumber(requestStats.total)} no total` },
-      ]
-    : undefined;
+  const counts =
+    overview && !committedSearch && !statusChip
+      ? {
+          todos: overview.requests.total + overview.serviceOrders.total,
+          solicitacao: overview.requests.total,
+          os: overview.serviceOrders.total,
+        }
+      : undefined;
 
   const header = (
     <PageHeader
-      title="Solicitações"
-      media={<RecordIconTile icon={CalibrationRequestIcon} />}
-      meta={meta}
-      description={
-        meta
-          ? undefined
-          : "Os pedidos de calibração que você enviou ao laboratório."
-      }
+      title="Pedidos"
+      description="Suas solicitações de calibração e as ordens de serviço do laboratório, com a etapa de cada uma."
       primaryAction={
         <Button render={<Link to="/requests/new" />}>
-          <HugeiconsIcon icon={Add01Icon} />
+          <PlusIcon />
           Nova solicitação
         </Button>
       }
     />
   );
 
-  // A failed request with nothing to show replaces the rows (the toolbar stays,
-  // so the user can loosen the filter that failed). A failed background
-  // refetch keeps the rows and says so above the list.
-  const failed = Boolean(error) && !data;
+  const failed = Boolean(error) && !pedidos.data;
+  const errorState = failed ? (
+    <ListLoadError
+      title="Não foi possível carregar os pedidos"
+      message={
+        error instanceof RequestsRefusedError ? error.message : undefined
+      }
+      onRetry={() => void refetch()}
+      retrying={isFetching}
+    />
+  ) : undefined;
+  const emptyState = filtered ? (
+    <EmptyState
+      size="sm"
+      icon={CalibrationRequestIcon}
+      title="Nenhum resultado"
+      description="Nenhum pedido combina com a busca e o filtro aplicados."
+      actions={
+        <Button variant="outline" onClick={clearFilters}>
+          Limpar filtros
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState
+      size="sm"
+      icon={CalibrationRequestIcon}
+      title={
+        kind === "os" ? "Nenhuma ordem de serviço ainda" : "Nenhum pedido ainda"
+      }
+      description={
+        kind === "os"
+          ? "Quando o laboratório receber um instrumento seu para avaliação ou reparo, a ordem aparece aqui."
+          : "Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
+      }
+      actions={
+        <Button render={<Link to="/requests/new" />}>
+          <PlusIcon />
+          Nova solicitação
+        </Button>
+      }
+    />
+  );
+  const showFooter = !failed && !isEmpty && pedidos.data !== undefined;
+  const capped = kind === "todos" && total > MERGED_ROW_CAP;
 
   return (
     <PortalPage>
       {header}
-      {error && data ? (
+      {error && pedidos.data ? (
         <RefetchErrorAlert
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
       ) : null}
-      <ListFrame stickyHeader>
+      <ListFrame density="rich">
         <ListToolbar>
           <ListSearchBox
             key={searchBoxKey}
@@ -230,139 +360,125 @@ export function RequestsPage({
             onCommit={(value) =>
               onSearchChange({ q: value || undefined, page: undefined })
             }
-            placeholder="Buscar por número ou observação…"
+            placeholder="Buscar por número ou instrumento…"
           />
           <ListFilterTabs
-            value={statusFilter || "all"}
+            value={kind}
             onValueChange={(value) =>
               onSearchChange({
-                status: value === "all" ? undefined : value,
+                tipo: value === "todos" ? undefined : value,
+                status: undefined,
                 page: undefined,
               })
             }
-            aria-label="Filtrar por situação"
-            items={STATUS_FILTERS.map((value) => ({
-              value,
-              label:
-                value === "all"
-                  ? "Todas"
-                  : CALIBRATION_REQUEST_STATUS.label(value),
-            }))}
+            aria-label="Filtrar por tipo"
+            items={[
+              { value: "todos", label: "Todos", count: counts?.todos },
+              {
+                value: "solicitacao",
+                label: "Solicitações",
+                count: counts?.solicitacao,
+              },
+              { value: "os", label: "Ordens de serviço", count: counts?.os },
+            ]}
           />
+          {statusChip ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                onSearchChange({ status: undefined, page: undefined })
+              }
+              aria-label={`Remover o filtro ${statusChip}`}
+            >
+              {statusChip}
+              <XIcon />
+            </Button>
+          ) : null}
         </ListToolbar>
 
-        {failed ? (
-          <QueryErrorAlert
-            title="Não foi possível carregar as solicitações"
-            message={
-              error instanceof RequestsRefusedError ? error.message : undefined
-            }
-            onRetry={() => void refetch()}
-            retrying={isFetching}
-          />
-        ) : isEmpty ? (
-          <div className="rounded-xl border bg-card">
-            {filtered ? (
-              <EmptyState
-                size="sm"
-                icon={CalibrationRequestIcon}
-                title="Nenhum resultado"
-                description="Nenhuma solicitação combina com a busca e o filtro aplicados."
-                actions={
-                  <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState
-                size="sm"
-                icon={CalibrationRequestIcon}
-                title="Nenhuma solicitação ainda"
-                description="Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
-                actions={
-                  <Button render={<Link to="/requests/new" />}>
-                    <HugeiconsIcon icon={Add01Icon} />
-                    Nova solicitação
-                  </Button>
-                }
-              />
-            )}
-          </div>
-        ) : (
-          <>
-            {!isMobile ? (
-              <DataTable
-                columns={columns}
-                data={rows}
-                isLoading={isLoading}
-                onRowClick={(request) =>
-                  void navigate({
+        {!isMobile ? (
+          <DataTable
+            columns={columns}
+            data={rows}
+            isLoading={isLoading && !failed}
+            onRowClick={(row) =>
+              void (row.kind === "solicitacao"
+                ? navigate({
                     to: "/requests/$id",
-                    params: { id: String(request.id) },
+                    params: { id: String(row.request.id) },
                   })
-                }
-                itemName="solicitações"
-              />
-            ) : isLoading ? (
-              <StackedRowsSkeleton label="Carregando solicitações" />
-            ) : (
-              <StackedRows label="Solicitações">
-                {rows.map((request) => (
-                  <StackedRow
-                    key={request.id}
-                    link={(props) => (
-                      <Link
-                        to="/requests/$id"
-                        params={{ id: String(request.id) }}
-                        {...props}
-                      />
-                    )}
-                    icon={CalibrationRequestIcon}
-                    title={
-                      <span className="font-mono whitespace-nowrap">
-                        #{request.id}
-                      </span>
-                    }
-                    subtitle={pluralize(
-                      request.itemCount,
-                      "instrumento",
-                      "instrumentos",
-                    )}
-                    badge={
-                      <StatusPill
-                        tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
-                      >
-                        {CALIBRATION_REQUEST_STATUS.label(request.status)}
-                      </StatusPill>
-                    }
-                    facts={[
-                      `Enviada em ${formatInstant(request.submittedAt, "date")}`,
-                      request.requestedDueDate
-                        ? `Prazo ${formatCalendarDate(request.requestedDueDate, "date")}`
-                        : null,
-                    ]}
-                  />
-                ))}
-              </StackedRows>
-            )}
-            {data && data.pagination.total > 0 ? (
-              <ListFooter>
-                <ListPagination
-                  page={page}
-                  pageSize={PAGE_SIZE}
-                  total={data.pagination.total}
-                  onPageChange={(next) =>
-                    onSearchChange({ page: next > 1 ? next : undefined })
+                : navigate({
+                    to: "/service-orders/$id",
+                    params: { id: row.order.publicId },
+                  }))
+            }
+            // One tab stop per row: the pedido's link; the row click is for the mouse.
+            getRowProps={() => ({ tabIndex: -1 })}
+            itemName="pedidos"
+            empty={emptyState}
+            error={errorState}
+          />
+        ) : errorState ? (
+          <TableState>{errorState}</TableState>
+        ) : isEmpty ? (
+          <TableState>{emptyState}</TableState>
+        ) : isLoading ? (
+          <StackedRowsSkeleton label="Carregando pedidos" />
+        ) : (
+          <StackedRows label="Pedidos">
+            {rows.map((row) => {
+              const item = view(row);
+              const stage = currentStage(item.stages);
+              const position = stage ? item.stages.indexOf(stage) + 1 : null;
+              return (
+                <StackedRow
+                  key={row.key}
+                  link={(props) => <PedidoLink row={row} {...props} />}
+                  title={
+                    <span className="flex items-center gap-2 whitespace-nowrap">
+                      <KindChip kind={row.kind} />
+                      {item.code}
+                    </span>
                   }
-                  itemLabel="solicitações"
-                  label="Paginação de solicitações"
+                  subtitle={item.subject}
+                  badge={
+                    <StatusBadge tone={item.summary.tone}>
+                      {item.summary.title}
+                    </StatusBadge>
+                  }
+                  facts={[
+                    item.dateLabel,
+                    position
+                      ? `Etapa ${position} de ${item.stages.length}`
+                      : "Concluído",
+                  ]}
                 />
-              </ListFooter>
-            ) : null}
-          </>
+              );
+            })}
+          </StackedRows>
         )}
+        {showFooter ? (
+          <ListFooter>
+            <ListPagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={pedidos.pageableTotal}
+              onPageChange={(next) =>
+                onSearchChange({ page: next > 1 ? next : undefined })
+              }
+              itemLabel="pedidos"
+              label="Paginação de pedidos"
+            />
+          </ListFooter>
+        ) : null}
       </ListFrame>
+      {capped ? (
+        <p className="px-1 text-xs text-muted-foreground text-pretty">
+          Em “Todos” aparecem os {MERGED_ROW_CAP} pedidos mais recentes. Filtre
+          por solicitações ou por ordens de serviço para ver os anteriores.
+        </p>
+      ) : null}
       {urlSync}
     </PortalPage>
   );

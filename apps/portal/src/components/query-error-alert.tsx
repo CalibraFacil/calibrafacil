@@ -4,8 +4,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@calibra-facil/ui/alert";
-import { Alert02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { TriangleAlertIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 
@@ -63,7 +62,7 @@ export function RefetchErrorAlert({
     <Alert variant="warning">
       {/* The icon gives the grid its leading column, so on a phone the action
           stacks under the text instead of squeezing the title beside it. */}
-      <HugeiconsIcon icon={Alert02Icon} aria-hidden />
+      <TriangleAlertIcon aria-hidden />
       <AlertTitle>Não foi possível atualizar agora</AlertTitle>
       <AlertDescription>
         Você está vendo as últimas informações carregadas.

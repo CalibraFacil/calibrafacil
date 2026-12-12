@@ -2,8 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { InformationCircleIcon } from '@hugeicons/core-free-icons'
+import { InfoIcon } from 'lucide-react'
 import type { CreateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -341,10 +340,7 @@ export function ServiceFormFields({
             </Combobox>
             {isAssetTypeLocked ? (
               <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <HugeiconsIcon
-                  icon={InformationCircleIcon}
-                  className="size-3"
-                />
+                <InfoIcon className="size-3" />
                 Acompanha o método selecionado.
               </p>
             ) : (

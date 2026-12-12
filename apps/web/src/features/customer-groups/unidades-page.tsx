@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Building03Icon, Unlink01Icon } from '@hugeicons/core-free-icons'
+import { BuildingIcon, UnlinkIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -14,7 +13,7 @@ import {
   ClientPanel,
   ClientPanelBody,
   ClientSection,
-  TableFrame,
+  ClientRowList,
 } from '@/features/customers/components/client-detail-ui'
 import { CustomerSearchCombobox } from '@/features/customers/components/customer-search-combobox'
 import {
@@ -67,7 +66,7 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
     >
       <ClientPanelBody className="space-y-6">
         <ClientSection
-          icon={<HugeiconsIcon icon={Building03Icon} className="size-4" />}
+          icon={<BuildingIcon className="size-4" />}
           title="Vincular unidade"
           description="Apenas clientes deste laboratório podem ser vinculados."
         >
@@ -98,12 +97,12 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
         </ClientSection>
 
         <ClientSection
-          icon={<HugeiconsIcon icon={Building03Icon} className="size-4" />}
+          icon={<BuildingIcon className="size-4" />}
           title="Unidades vinculadas"
           description="Remover uma unidade não a exclui — apenas a desvincula do grupo."
         >
           {detailQuery.isLoading ? (
-            <TableFrame>
+            <ClientRowList>
               <ul
                 aria-busy="true"
                 aria-label="Carregando unidades"
@@ -122,18 +121,18 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
                   </li>
                 ))}
               </ul>
-            </TableFrame>
+            </ClientRowList>
           ) : !group || group.branches.length === 0 ? (
             <div className="rounded-xl border bg-card">
               <EmptyState
                 size="sm"
-                icon={Building03Icon}
+                icon={BuildingIcon}
                 title="Nenhuma unidade neste grupo"
                 description="Vincule clientes acima para montar a rede."
               />
             </div>
           ) : (
-            <TableFrame>
+            <ClientRowList>
               <ul className="divide-y">
                 {group.branches.map((branch) => (
                   <li
@@ -167,12 +166,12 @@ export function CustomerGroupUnidadesTab({ groupId }: { groupId: number }) {
                         setBranchToRemove({ id: branch.id, name: branch.name })
                       }
                     >
-                      <HugeiconsIcon icon={Unlink01Icon} strokeWidth={1.5} />
+                      <UnlinkIcon />
                     </Button>
                   </li>
                 ))}
               </ul>
-            </TableFrame>
+            </ClientRowList>
           )}
         </ClientSection>
       </ClientPanelBody>

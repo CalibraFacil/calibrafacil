@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import { Button } from '@calibra-facil/ui/button'
 import { standardWarningItems } from '@/features/jobs/standard-warnings'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -20,7 +19,7 @@ export function ExecuteStaleStandardsAlert({
     >
       {items.map((item) => (
         <div key={item.standardId} className="flex items-center gap-2 text-sm">
-          <HugeiconsIcon icon={Alert02Icon} className="h-4 w-4 shrink-0" />
+          <TriangleAlertIcon className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-pretty">{item.message}</span>
           {isEditable && (
             <Button

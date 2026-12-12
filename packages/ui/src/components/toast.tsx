@@ -11,7 +11,7 @@ import { cn } from "../lib/utils";
  *
  * The default icons are inline SVG rather than an icon component: the portal
  * mounts the provider at its root, so an icon runtime imported here would land
- * in its initial bundle. The lab app passes its Hugeicons set through `icons`.
+ * in its initial bundle. The lab app passes its Lucide set through `icons`.
  */
 
 const TOAST_TYPES: readonly ToastType[] = [

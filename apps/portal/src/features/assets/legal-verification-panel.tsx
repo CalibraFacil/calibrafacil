@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Calendar03Icon } from "@hugeicons/core-free-icons";
+import { CalendarDaysIcon } from "lucide-react";
 
 import { portalRegulatedIntervalSchema } from "@calibra-facil/contracts/portal-client";
 import { Panel, PanelHeader } from "@calibra-facil/ui/instrument-panel";
@@ -31,10 +30,7 @@ export function LegalVerificationPanel({ asset }: { asset: AssetDetail }) {
       />
       <div className="mt-4 space-y-3">
         <div className="flex items-center gap-2">
-          <HugeiconsIcon
-            icon={Calendar03Icon}
-            className="text-muted-foreground size-4 shrink-0"
-          />
+          <CalendarDaysIcon className="text-muted-foreground size-4 shrink-0" />
           <span className="text-sm">
             Próxima verificação:{" "}
             <span className="font-mono tabular-nums">

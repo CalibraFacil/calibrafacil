@@ -68,7 +68,7 @@ export function QuoteRejectedEmail({
 QuoteRejectedEmail.PreviewProps = {
   serviceOrderNumber: "OS-2026-042",
   customerName: "Maria Silva",
-  rejectionReason: "Custo de reparo acima do valor de um equipamento novo.",
+  rejectionReason: "Custo de reparo acima do valor de um instrumento novo.",
 } satisfies QuoteRejectedEmailProps;
 
 export default QuoteRejectedEmail;

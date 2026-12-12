@@ -115,7 +115,7 @@ describe('visits list page', () => {
             ? { data: [], pagination: { page: 1, limit: 1, total: 0 } }
             : {
                 data: [visit(1, 'Acme Ltda'), visit(2, 'Beta SA')],
-                pagination: { page: 1, limit: 20, total: 45, totalPages: 3 },
+                pagination: { page: 1, limit: 25, total: 45, totalPages: 2 },
               },
       )
     })
@@ -129,7 +129,10 @@ describe('visits list page', () => {
         { target: { value: 'acme' } },
       )
 
-      expect(await screen.findByText('1 de 2 nesta página')).toBeTruthy()
+      // The one pager: the page's range, then how many of its rows match.
+      expect(
+        await screen.findByText(/^1–25 de 45 visitas · 1 de 2 nesta página$/),
+      ).toBeTruthy()
     })
 
     it('offers the next page when nothing on this one matches', async () => {
@@ -163,9 +166,9 @@ describe('visits list page', () => {
         data: [visit(1, 'Acme Ltda'), visit(2, 'Beta SA'), visit(3, 'Gama')],
         pagination: {
           page,
-          limit: 20,
+          limit: 25,
           total,
-          totalPages: Math.max(1, Math.ceil(total / 20)),
+          totalPages: Math.max(1, Math.ceil(total / 25)),
         },
       }
     }
@@ -183,7 +186,7 @@ describe('visits list page', () => {
       expect(listMock).toHaveBeenCalledWith({
         query: {
           page: 2,
-          limit: 20,
+          limit: 25,
           status: 'PROPOSED',
           mine: undefined,
           rescheduleRequested: undefined,

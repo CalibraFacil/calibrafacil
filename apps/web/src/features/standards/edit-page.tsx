@@ -2,8 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { AlertCircleIcon, RefreshIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CircleAlertIcon, RefreshCwIcon } from 'lucide-react'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -25,6 +24,7 @@ import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { calibraApi } from '@/utils/api'
 import { StandardFormSections } from '@/features/standards/components/standard-form-sections'
+import { StandardStatusBadge } from '@/features/standards/components/columns'
 import { StandardCertificateDocumentPanel } from '@/features/standards/components/standard-certificate-document-panel'
 import {
   createStandardFormData,
@@ -70,7 +70,7 @@ export function EditStandardPage({
     return (
       <PageContainer>
         <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
+          <CircleAlertIcon />
           <AlertTitle>Não foi possível carregar o padrão</AlertTitle>
           <AlertDescription>
             <p>Ele pode ter sido removido ou a conexão falhou.</p>
@@ -229,11 +229,12 @@ function EditStandardForm({
           ),
         }}
         title="Editar padrão"
+        titleAdornment={<StandardStatusBadge status={standard.status} />}
         description={`Nº de série ${standard.serialNumber} · certificado ${standard.certificateNumber}`}
         actions={[
           {
             label: 'Renovar certificado',
-            icon: RefreshIcon,
+            icon: RefreshCwIcon,
             onClick: openRenewDialog,
           },
         ]}

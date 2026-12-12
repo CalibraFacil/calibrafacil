@@ -1,16 +1,20 @@
-import { type ReactNode } from 'react'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { useState, type ReactNode } from 'react'
 import {
-  FunctionIcon,
-  TaskDone01Icon,
-  TextFontIcon,
-} from '@hugeicons/core-free-icons'
+  ClipboardCheckIcon,
+  SquareFunctionIcon,
+  TypeIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import {
   CalibrationCertificateIcon,
   UncertaintyBudgetIcon,
 } from '@calibra-facil/ui/metrology-icons'
 
-import { Badge } from '@calibra-facil/ui/badge'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@calibra-facil/ui/collapsible'
 import { Panel } from '@calibra-facil/ui/instrument-panel'
 import { DetailsItem, DetailsList } from '@calibra-facil/ui/details-list'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
@@ -23,6 +27,7 @@ import {
 } from '@calibra-facil/ui/table'
 import { cn } from '@calibra-facil/ui/utils'
 import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { reportingRoleLabel } from '@/features/methods/reporting-roles'
 
 /**
@@ -110,7 +115,7 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
     <Panel className="divide-y">
       <SpecBlock
         number={1}
-        icon={TextFontIcon}
+        icon={TypeIcon}
         title="Campos de entrada"
         description="O que o técnico informa ou o sistema lê a cada ponto."
         count={method.dataFields.length}
@@ -132,20 +137,19 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
               {method.dataFields.map((field) => (
                 <TableRow key={field.key}>
                   <TableCell className="font-medium">{field.label}</TableCell>
-                  <TableCell className="font-mono text-[0.8125rem] text-muted-foreground">
+                  <TableCell className="font-mono text-muted-foreground">
                     {field.key}
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{field.type}</Badge>
+                  <TableCell className="font-mono text-muted-foreground text-xs">
+                    {field.type}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {field.unit || '—'}
+                    {field.unit || <EmptyValue />}
                   </TableCell>
                   <TableCell>
+                    {/* A property of the field, not a fault: plain text. */}
                     {field.required ? (
-                      // Required is a property of the field, not a fault: a
-                      // quiet badge, not an error-red one.
-                      <Badge variant="outline">obrigatório</Badge>
+                      'obrigatório'
                     ) : (
                       <span className="text-muted-foreground">opcional</span>
                     )}
@@ -159,7 +163,7 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
 
       <SpecBlock
         number={2}
-        icon={FunctionIcon}
+        icon={SquareFunctionIcon}
         title="Fórmulas"
         description="Cálculo do resultado, em ordem de avaliação."
         count={method.formulas.length}
@@ -171,40 +175,13 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
               : 'Nenhuma fórmula definida.'}
           </EmptyNote>
         ) : (
-          <ol className="space-y-3">
-            {method.formulas.map((formula, index) => (
-              <li key={formula.outputKey} className="flex gap-3">
-                <span className="mt-0.5 w-5 shrink-0 text-end font-mono text-muted-foreground text-xs tabular-nums">
-                  {index + 1}.
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-sm">
-                      {formula.label || formula.outputKey}
-                    </span>
-                    <span className="font-mono text-muted-foreground text-xs">
-                      {formula.outputKey}
-                    </span>
-                    {formula.unit ? (
-                      <Badge variant="secondary">{formula.unit}</Badge>
-                    ) : null}
-                    {formula.reporting?.role ? (
-                      <Badge variant="outline">
-                        {reportingRoleLabel(formula.reporting.role)}
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <Expression>{formula.expression}</Expression>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <FormulaList formulas={method.formulas} />
         )}
       </SpecBlock>
 
       <SpecBlock
         number={3}
-        icon={TaskDone01Icon}
+        icon={ClipboardCheckIcon}
         title="Critérios de aceitação"
         description="Condições avaliadas antes de aprovar o resultado."
         count={method.validations.length}
@@ -271,7 +248,9 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                           </span>
                         ) : null}
                         {model.outputUnit ? (
-                          <Badge variant="secondary">{model.outputUnit}</Badge>
+                          <span className="text-muted-foreground text-xs">
+                            {model.outputUnit}
+                          </span>
                         ) : null}
                       </div>
                       {model.expression ? (
@@ -295,9 +274,9 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Componente</TableHead>
-                      <TableHead className="text-end">Valor</TableHead>
+                      <TableHead numeric>Valor</TableHead>
                       <TableHead>Distribuição</TableHead>
-                      <TableHead className="text-end">ν efetivo</TableHead>
+                      <TableHead numeric>ν efetivo</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -306,16 +285,14 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                         <TableCell className="font-medium">
                           {component.name}
                         </TableCell>
-                        <TableCell className={NUMERIC_CELL}>
+                        <TableCell numeric className={NUMERIC_CELL}>
                           {component.value}
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
-                            {component.distribution}
-                          </Badge>
+                        <TableCell className="text-muted-foreground">
+                          {component.distribution}
                         </TableCell>
-                        <TableCell className={NUMERIC_CELL}>
-                          {component.degreesOfFreedom || '—'}
+                        <TableCell numeric className={NUMERIC_CELL}>
+                          {component.degreesOfFreedom || <EmptyValue />}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -361,16 +338,122 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
   )
 }
 
+/** The value most rows share, when one does (the legend states it once). */
+function commonValue(
+  values: ReadonlyArray<string | null | undefined>,
+): string | null {
+  const counts = new Map<string, number>()
+  for (const value of values) {
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
+  let best: string | null = null
+  let bestCount = 1
+  for (const [value, count] of counts) {
+    if (count > bestCount) {
+      best = value
+      bestCount = count
+    }
+  }
+  return best
+}
+
+/**
+ * The formulas, collapsed behind ONE disclosure: the summary line says how
+ * many there are and what the result is; the list opens on demand. The unit
+ * and the role most formulas share are stated once, in a legend; a formula
+ * shows its own only when it differs, as muted text (no chips).
+ */
+function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
+  const [open, setOpen] = useState(false)
+  const unit = commonValue(formulas.map((formula) => formula.unit))
+  const role = commonValue(formulas.map((formula) => formula.reporting?.role))
+  const result = formulas.find(
+    (formula) => formula.reporting?.role === 'primary_result',
+  )
+  const legend = [
+    unit ? `unidade ${unit}` : null,
+    role ? `papel “${reportingRoleLabel(role).toLowerCase()}”` : null,
+  ].filter((part): part is string => part !== null)
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen} data-slot="method-formulas">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+        <span className="min-w-0 text-pretty">
+          {/* The count is the block's; the line names the result. */}
+          {result ? (
+            <>
+              Resultado:{' '}
+              <span className="font-medium">
+                {result.label || result.outputKey}
+              </span>
+              {result.unit ? ` (${result.unit})` : null}
+            </>
+          ) : (
+            <span className="text-muted-foreground">
+              Nenhuma fórmula marcada como resultado principal.
+            </span>
+          )}
+        </span>
+        <CollapsibleTrigger className="shrink-0 rounded-sm text-link text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+          {open ? 'Ocultar fórmulas' : 'Ver fórmulas'}
+        </CollapsibleTrigger>
+      </div>
+      <CollapsiblePanel hiddenUntilFound>
+        <div className="flex flex-col gap-3 pt-4">
+          {legend.length > 0 ? (
+            <p className="text-muted-foreground text-xs">
+              {`Salvo indicação, ${legend.join(' e ')}.`}
+            </p>
+          ) : null}
+          <ol className="space-y-3">
+            {formulas.map((formula, index) => {
+              const ownUnit =
+                formula.unit && formula.unit !== unit ? formula.unit : null
+              const ownRole =
+                formula.reporting?.role && formula.reporting.role !== role
+                  ? reportingRoleLabel(formula.reporting.role)
+                  : null
+              return (
+                <li key={formula.outputKey} className="flex gap-3">
+                  <span className="mt-0.5 w-5 shrink-0 text-end font-mono text-muted-foreground text-xs tabular-nums">
+                    {index + 1}.
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="font-medium text-sm">
+                        {formula.label || formula.outputKey}
+                      </span>
+                      <span className="font-mono text-muted-foreground text-xs">
+                        {formula.outputKey}
+                      </span>
+                      {ownUnit || ownRole ? (
+                        <span className="text-muted-foreground text-xs">
+                          {[ownUnit, ownRole].filter(Boolean).join(' · ')}
+                        </span>
+                      ) : null}
+                    </div>
+                    <Expression>{formula.expression}</Expression>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      </CollapsiblePanel>
+    </Collapsible>
+  )
+}
+
 function SpecBlock({
   number,
-  icon,
+  icon: Icon,
   title,
   description,
   count,
   children,
 }: {
   number: number
-  icon: IconSvgElement
+  icon: LucideIcon
   title: string
   description?: string
   count?: number
@@ -380,7 +463,7 @@ function SpecBlock({
     <section className="p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <HugeiconsIcon icon={icon} aria-hidden className="size-4.5" />
+          <Icon aria-hidden className="size-4.5" />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="flex items-baseline gap-2 font-semibold text-sm">
@@ -394,7 +477,7 @@ function SpecBlock({
           ) : null}
         </div>
         {count !== undefined ? (
-          <span className="font-mono text-muted-foreground text-xs tabular-nums">
+          <span className="text-muted-foreground text-xs tabular-nums">
             {count}
           </span>
         ) : null}

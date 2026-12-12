@@ -1,7 +1,9 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 
-import { AlertCircleIcon, LockIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CheckIcon, CircleAlertIcon, LockIcon } from 'lucide-react'
+
+import { formatInstant } from '@calibra-facil/shared/format'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 
 import {
   Alert,
@@ -66,7 +68,9 @@ export function SettingsSection({
     <FormSection
       {...props}
       className={cn(
-        'lg:grid-cols-1 @3xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]',
+        // `scroll-mt-*`: a settings-search result lands on the section's top
+        // (below the phone's 48px sticky bar).
+        'scroll-mt-16 md:scroll-mt-4 lg:grid-cols-1 @3xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]',
         className,
       )}
     />
@@ -98,7 +102,73 @@ export function SettingsFormRow({
 }
 
 /** The "Alterações não salvas" marker of a sticky save bar. */
-export const UNSAVED_STATUS = 'Alterações não salvas'
+const UNSAVED_STATUS = 'Alterações não salvas'
+
+/**
+ * When a settings form last saved, for the save bar's "Salvo às 17:18". Call
+ * `markSaved` from the mutation's `onSuccess`, once the server accepted the
+ * change (never optimistically: these are regulated settings).
+ */
+export function useSavedAt() {
+  const [savedAt, setSavedAt] = useState<Date | null>(null)
+  return [savedAt, () => setSavedAt(new Date())] as const
+}
+
+/**
+ * The status line left of the save buttons: "Alterações não salvas" with a
+ * warning dot while the form differs from what is saved, "Salvo às 17:18"
+ * (muted, with a check) after a save, and nothing in between. Editing again
+ * after a save drops the "Salvo" line, and discarding does not bring it back.
+ * The live region stays mounted so a screen reader hears the change.
+ */
+export function SaveStatus({
+  dirty,
+  savedAt,
+}: {
+  dirty: boolean
+  savedAt: Date | null
+}) {
+  const [shownSavedAt, setShownSavedAt] = useState(savedAt)
+  const [seenSavedAt, setSeenSavedAt] = useState(savedAt)
+  const [wasDirty, setWasDirty] = useState(dirty)
+  // Adjusted while rendering (no effect): a new save shows its time, the next
+  // edit after it hides it.
+  if (savedAt !== seenSavedAt) {
+    setSeenSavedAt(savedAt)
+    setShownSavedAt(savedAt)
+  }
+  if (dirty !== wasDirty) {
+    setWasDirty(dirty)
+    if (dirty && shownSavedAt) setShownSavedAt(null)
+  }
+
+  return (
+    <span role="status" aria-live="polite" className="flex items-center gap-2">
+      {dirty ? (
+        <>
+          <span
+            aria-hidden
+            className={cn(
+              'size-1.5 shrink-0 rounded-full',
+              STATUS_TONE.warning.dot,
+            )}
+          />
+          {UNSAVED_STATUS}
+        </>
+      ) : shownSavedAt ? (
+        <>
+          <CheckIcon
+            aria-hidden
+            className={cn('size-4 shrink-0', STATUS_TONE.ok.icon)}
+          />
+          <span className="tabular-nums">
+            Salvo às {formatInstant(shownSavedAt, 'time')}
+          </span>
+        </>
+      ) : null}
+    </span>
+  )
+}
 
 /**
  * Props for a button that looks and announces as disabled but keeps focus
@@ -127,6 +197,7 @@ export function SettingsFormActions({
   onDiscard,
   submitLabel,
   submitDisabled = false,
+  savedAt = null,
 }: {
   dirty: boolean
   pending: boolean
@@ -134,9 +205,11 @@ export function SettingsFormActions({
   submitLabel: string
   /** Extra reasons not to save (an upload in flight). */
   submitDisabled?: boolean
+  /** When the last save landed (`useSavedAt`), for "Salvo às 17:18". */
+  savedAt?: Date | null
 }) {
   return (
-    <FormActions status={dirty ? UNSAVED_STATUS : undefined}>
+    <FormActions status={<SaveStatus dirty={dirty} savedAt={savedAt} />}>
       <Button
         type="button"
         variant="ghost"
@@ -282,7 +355,7 @@ export function SettingsLoadError({
   if (errorStatus(error) === 403) {
     return (
       <Alert variant="info">
-        <HugeiconsIcon icon={LockIcon} aria-hidden />
+        <LockIcon aria-hidden />
         <AlertTitle>Sem acesso</AlertTitle>
         <AlertDescription>
           Sua função não permite consultar {what}. Peça a um administrador da
@@ -293,7 +366,7 @@ export function SettingsLoadError({
   }
   return (
     <Alert variant="error">
-      <HugeiconsIcon icon={AlertCircleIcon} aria-hidden />
+      <CircleAlertIcon aria-hidden />
       <AlertTitle>Não foi possível carregar {what}</AlertTitle>
       <AlertDescription>
         {(errorStatus(error) ?? 0) >= 500

@@ -33,7 +33,7 @@ describe('customers feature queries', () => {
     ).toEqual({
       organizationId: 'org-1',
       page: 3,
-      limit: 20,
+      limit: 25,
       search: 'Acme',
     })
   })
@@ -47,7 +47,7 @@ describe('customers feature queries', () => {
     ).toEqual({
       organizationId: 'org-1',
       page: 1,
-      limit: 20,
+      limit: 25,
       search: '',
     })
   })

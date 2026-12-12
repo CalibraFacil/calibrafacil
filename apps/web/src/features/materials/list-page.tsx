@@ -8,14 +8,13 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon, BoxIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { BoxIcon, PlusIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFilterTabs,
   ListFooter,
@@ -25,6 +24,7 @@ import {
   ListToolbar,
 } from '@calibra-facil/ui/list-frame'
 import { PageContainer } from '@calibra-facil/ui/page-container'
+import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader } from '@calibra-facil/ui/page-header'
 import { formatNumber } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
@@ -84,15 +84,14 @@ export function MaterialsListPage() {
   const [toDeactivate, setToDeactivate] = useState<Material | null>(null)
 
   const enabled = Boolean(activeOrganizationId) && !isContextSwitching
-  const { data, isPlaceholderData, error, refetch, isFetching } =
-    useMaterialsListData({
-      activeOrganizationId,
-      enabled,
-      page: urlPage,
-      limit: MATERIALS_LIST_LIMIT,
-      search,
-      statusFilter,
-    })
+  const { data, isPlaceholderData, error, refetch } = useMaterialsListData({
+    activeOrganizationId,
+    enabled,
+    page: urlPage,
+    limit: MATERIALS_LIST_LIMIT,
+    search,
+    statusFilter,
+  })
 
   const deactivateMutation = useMutation({
     mutationFn: (id: number) =>
@@ -180,31 +179,14 @@ export function MaterialsListPage() {
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/materials/new" />}>
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Novo material
           </Button>
         }
       />
 
-      {error ? (
-        <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar os materiais.</AlertTitle>
-          <AlertDescription>
-            {error.message}
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : catalogEmpty ? (
-        <div className="rounded-xl border bg-card">
+      {catalogEmpty ? (
+        <TableState>
           <EmptyState
             titleAs="h2"
             icon={BoxIcon}
@@ -212,14 +194,14 @@ export function MaterialsListPage() {
             description="Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque."
             actions={
               <Button render={<Link to="/dashboard/materials/new" />}>
-                <HugeiconsIcon icon={PlusSignIcon} />
+                <PlusIcon />
                 Novo material
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
-        <ListFrame stickyHeader>
+        <ListFrame>
           <ListToolbar>
             <ListSearch
               value={searchBox.value}
@@ -244,8 +226,14 @@ export function MaterialsListPage() {
             />
           </ListToolbar>
 
-          {!isLoading && rows.length === 0 && hasFilters ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os materiais"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isLoading && rows.length === 0 && hasFilters ? (
+            <TableState>
               <EmptyState
                 size="sm"
                 icon={BoxIcon}
@@ -257,7 +245,7 @@ export function MaterialsListPage() {
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
               <div className="hidden md:block">
@@ -312,7 +300,7 @@ export function MaterialsListPage() {
             </>
           )}
 
-          {total > 0 ? (
+          {!error && total > 0 ? (
             <ListFooter>
               <ListPagination
                 page={page}

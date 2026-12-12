@@ -24,7 +24,7 @@ import {
 import { capaKeys, nonConformanceKeys } from '@/features/quality/keys'
 import { jobKeys } from '@/features/jobs/keys'
 
-const QUALITY_LIST_LIMIT = 20
+const QUALITY_LIST_LIMIT = 25
 
 export function nonConformanceListInputFromUrl(
   organizationId: string,

@@ -16,7 +16,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as OnboardingOrganizationRouteImport } from './routes/onboarding/organization'
+import { Route as DashboardSearchRouteImport } from './routes/dashboard/search'
+import { Route as DashboardReviewRouteImport } from './routes/dashboard/review'
 import { Route as DashboardReportsRouteImport } from './routes/dashboard/reports'
+import { Route as DashboardQualityRouteImport } from './routes/dashboard/quality'
+import { Route as DashboardIntakeRouteImport } from './routes/dashboard/intake'
 import { Route as AcceptInvitationIdRouteImport } from './routes/accept-invitation/$id'
 import { Route as DashboardStandardsRouteRouteImport } from './routes/dashboard/standards/route'
 import { Route as DashboardSpcRouteRouteImport } from './routes/dashboard/spc/route'
@@ -48,6 +52,7 @@ import { Route as DashboardMaterialsIndexRouteImport } from './routes/dashboard/
 import { Route as DashboardJobsIndexRouteImport } from './routes/dashboard/jobs/index'
 import { Route as DashboardFinanceIndexRouteImport } from './routes/dashboard/finance/index'
 import { Route as DashboardClientsIndexRouteImport } from './routes/dashboard/clients/index'
+import { Route as DashboardCertificatesIndexRouteImport } from './routes/dashboard/certificates/index'
 import { Route as DashboardCapaIndexRouteImport } from './routes/dashboard/capa/index'
 import { Route as DashboardAssetsIndexRouteImport } from './routes/dashboard/assets/index'
 import { Route as DashboardSyncConflictsRouteImport } from './routes/dashboard/sync/conflicts'
@@ -95,6 +100,7 @@ import { Route as DashboardFinanceBillingReadinessRouteImport } from './routes/d
 import { Route as DashboardFinanceAutomationRouteImport } from './routes/dashboard/finance/automation'
 import { Route as DashboardFinanceAnalyticsRouteImport } from './routes/dashboard/finance/analytics'
 import { Route as DashboardClientsNewRouteImport } from './routes/dashboard/clients/new'
+import { Route as DashboardCertificatesIdRouteImport } from './routes/dashboard/certificates/$id'
 import { Route as DashboardCapaNewRouteImport } from './routes/dashboard/capa/new'
 import { Route as DashboardAssetsNewRouteImport } from './routes/dashboard/assets/new'
 import { Route as DashboardPersonnelIdRouteRouteImport } from './routes/dashboard/personnel/$id/route'
@@ -133,8 +139,10 @@ import { Route as DashboardFinanceContractsNewRouteImport } from './routes/dashb
 import { Route as DashboardFinanceContractsIdRouteImport } from './routes/dashboard/finance/contracts/$id'
 import { Route as DashboardClientsIdUsersRouteImport } from './routes/dashboard/clients/$id/users'
 import { Route as DashboardClientsIdOverviewRouteImport } from './routes/dashboard/clients/$id/overview'
+import { Route as DashboardClientsIdOrdersRouteImport } from './routes/dashboard/clients/$id/orders'
 import { Route as DashboardClientsIdInfoRouteImport } from './routes/dashboard/clients/$id/info'
 import { Route as DashboardClientsIdComplianceRouteImport } from './routes/dashboard/clients/$id/compliance'
+import { Route as DashboardClientsIdCertificatesRouteImport } from './routes/dashboard/clients/$id/certificates'
 import { Route as DashboardClientsIdCalibrationsRouteImport } from './routes/dashboard/clients/$id/calibrations'
 import { Route as DashboardClientsIdAssetsRouteImport } from './routes/dashboard/clients/$id/assets'
 import { Route as DashboardAssetsIdEditRouteImport } from './routes/dashboard/assets/$id/edit'
@@ -179,9 +187,29 @@ const OnboardingOrganizationRoute = OnboardingOrganizationRouteImport.update({
   path: '/onboarding/organization',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardSearchRoute = DashboardSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardReviewRoute = DashboardReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardReportsRoute = DashboardReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardQualityRoute = DashboardQualityRouteImport.update({
+  id: '/quality',
+  path: '/quality',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardIntakeRoute = DashboardIntakeRouteImport.update({
+  id: '/intake',
+  path: '/intake',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const AcceptInvitationIdRoute = AcceptInvitationIdRouteImport.update({
@@ -343,6 +371,12 @@ const DashboardClientsIndexRoute = DashboardClientsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardClientsRouteRoute,
 } as any)
+const DashboardCertificatesIndexRoute =
+  DashboardCertificatesIndexRouteImport.update({
+    id: '/certificates/',
+    path: '/certificates/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardCapaIndexRoute = DashboardCapaIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -611,6 +645,11 @@ const DashboardClientsNewRoute = DashboardClientsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => DashboardClientsRouteRoute,
 } as any)
+const DashboardCertificatesIdRoute = DashboardCertificatesIdRouteImport.update({
+  id: '/certificates/$id',
+  path: '/certificates/$id',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardCapaNewRoute = DashboardCapaNewRouteImport.update({
   id: '/new',
   path: '/new',
@@ -823,6 +862,12 @@ const DashboardClientsIdOverviewRoute =
     path: '/overview',
     getParentRoute: () => DashboardClientsIdRouteRoute,
   } as any)
+const DashboardClientsIdOrdersRoute =
+  DashboardClientsIdOrdersRouteImport.update({
+    id: '/orders',
+    path: '/orders',
+    getParentRoute: () => DashboardClientsIdRouteRoute,
+  } as any)
 const DashboardClientsIdInfoRoute = DashboardClientsIdInfoRouteImport.update({
   id: '/info',
   path: '/info',
@@ -832,6 +877,12 @@ const DashboardClientsIdComplianceRoute =
   DashboardClientsIdComplianceRouteImport.update({
     id: '/compliance',
     path: '/compliance',
+    getParentRoute: () => DashboardClientsIdRouteRoute,
+  } as any)
+const DashboardClientsIdCertificatesRoute =
+  DashboardClientsIdCertificatesRouteImport.update({
+    id: '/certificates',
+    path: '/certificates',
     getParentRoute: () => DashboardClientsIdRouteRoute,
   } as any)
 const DashboardClientsIdCalibrationsRoute =
@@ -904,7 +955,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/spc': typeof DashboardSpcRouteRouteWithChildren
   '/dashboard/standards': typeof DashboardStandardsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/dashboard/intake': typeof DashboardIntakeRoute
+  '/dashboard/quality': typeof DashboardQualityRoute
   '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/review': typeof DashboardReviewRoute
+  '/dashboard/search': typeof DashboardSearchRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/sign-in/': typeof SignInIndexRoute
@@ -915,6 +970,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/personnel/$id': typeof DashboardPersonnelIdRouteRouteWithChildren
   '/dashboard/assets/new': typeof DashboardAssetsNewRoute
   '/dashboard/capa/new': typeof DashboardCapaNewRoute
+  '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
   '/dashboard/finance/analytics': typeof DashboardFinanceAnalyticsRoute
   '/dashboard/finance/automation': typeof DashboardFinanceAutomationRoute
@@ -962,6 +1018,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/sync/conflicts': typeof DashboardSyncConflictsRoute
   '/dashboard/assets/': typeof DashboardAssetsIndexRoute
   '/dashboard/capa/': typeof DashboardCapaIndexRoute
+  '/dashboard/certificates/': typeof DashboardCertificatesIndexRoute
   '/dashboard/clients/': typeof DashboardClientsIndexRoute
   '/dashboard/finance/': typeof DashboardFinanceIndexRoute
   '/dashboard/jobs/': typeof DashboardJobsIndexRoute
@@ -980,8 +1037,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/assets/$id/edit': typeof DashboardAssetsIdEditRoute
   '/dashboard/clients/$id/assets': typeof DashboardClientsIdAssetsRoute
   '/dashboard/clients/$id/calibrations': typeof DashboardClientsIdCalibrationsRoute
+  '/dashboard/clients/$id/certificates': typeof DashboardClientsIdCertificatesRoute
   '/dashboard/clients/$id/compliance': typeof DashboardClientsIdComplianceRoute
   '/dashboard/clients/$id/info': typeof DashboardClientsIdInfoRoute
+  '/dashboard/clients/$id/orders': typeof DashboardClientsIdOrdersRoute
   '/dashboard/clients/$id/overview': typeof DashboardClientsIdOverviewRoute
   '/dashboard/clients/$id/users': typeof DashboardClientsIdUsersRoute
   '/dashboard/finance/contracts/$id': typeof DashboardFinanceContractsIdRoute
@@ -1024,12 +1083,17 @@ export interface FileRoutesByTo {
   '/magic-link': typeof MagicLinkRoute
   '/dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/dashboard/intake': typeof DashboardIntakeRoute
+  '/dashboard/quality': typeof DashboardQualityRoute
   '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/review': typeof DashboardReviewRoute
+  '/dashboard/search': typeof DashboardSearchRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/dashboard': typeof DashboardIndexRoute
   '/sign-in': typeof SignInIndexRoute
   '/dashboard/assets/new': typeof DashboardAssetsNewRoute
   '/dashboard/capa/new': typeof DashboardCapaNewRoute
+  '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
   '/dashboard/finance/analytics': typeof DashboardFinanceAnalyticsRoute
   '/dashboard/finance/automation': typeof DashboardFinanceAutomationRoute
@@ -1077,6 +1141,7 @@ export interface FileRoutesByTo {
   '/dashboard/sync/conflicts': typeof DashboardSyncConflictsRoute
   '/dashboard/assets': typeof DashboardAssetsIndexRoute
   '/dashboard/capa': typeof DashboardCapaIndexRoute
+  '/dashboard/certificates': typeof DashboardCertificatesIndexRoute
   '/dashboard/clients': typeof DashboardClientsIndexRoute
   '/dashboard/finance': typeof DashboardFinanceIndexRoute
   '/dashboard/jobs': typeof DashboardJobsIndexRoute
@@ -1094,8 +1159,10 @@ export interface FileRoutesByTo {
   '/dashboard/assets/$id/edit': typeof DashboardAssetsIdEditRoute
   '/dashboard/clients/$id/assets': typeof DashboardClientsIdAssetsRoute
   '/dashboard/clients/$id/calibrations': typeof DashboardClientsIdCalibrationsRoute
+  '/dashboard/clients/$id/certificates': typeof DashboardClientsIdCertificatesRoute
   '/dashboard/clients/$id/compliance': typeof DashboardClientsIdComplianceRoute
   '/dashboard/clients/$id/info': typeof DashboardClientsIdInfoRoute
+  '/dashboard/clients/$id/orders': typeof DashboardClientsIdOrdersRoute
   '/dashboard/clients/$id/overview': typeof DashboardClientsIdOverviewRoute
   '/dashboard/clients/$id/users': typeof DashboardClientsIdUsersRoute
   '/dashboard/finance/contracts/$id': typeof DashboardFinanceContractsIdRoute
@@ -1155,7 +1222,11 @@ export interface FileRoutesById {
   '/dashboard/spc': typeof DashboardSpcRouteRouteWithChildren
   '/dashboard/standards': typeof DashboardStandardsRouteRouteWithChildren
   '/accept-invitation/$id': typeof AcceptInvitationIdRoute
+  '/dashboard/intake': typeof DashboardIntakeRoute
+  '/dashboard/quality': typeof DashboardQualityRoute
   '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/review': typeof DashboardReviewRoute
+  '/dashboard/search': typeof DashboardSearchRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/sign-in/': typeof SignInIndexRoute
@@ -1166,6 +1237,7 @@ export interface FileRoutesById {
   '/dashboard/personnel/$id': typeof DashboardPersonnelIdRouteRouteWithChildren
   '/dashboard/assets/new': typeof DashboardAssetsNewRoute
   '/dashboard/capa/new': typeof DashboardCapaNewRoute
+  '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
   '/dashboard/finance/analytics': typeof DashboardFinanceAnalyticsRoute
   '/dashboard/finance/automation': typeof DashboardFinanceAutomationRoute
@@ -1213,6 +1285,7 @@ export interface FileRoutesById {
   '/dashboard/sync/conflicts': typeof DashboardSyncConflictsRoute
   '/dashboard/assets/': typeof DashboardAssetsIndexRoute
   '/dashboard/capa/': typeof DashboardCapaIndexRoute
+  '/dashboard/certificates/': typeof DashboardCertificatesIndexRoute
   '/dashboard/clients/': typeof DashboardClientsIndexRoute
   '/dashboard/finance/': typeof DashboardFinanceIndexRoute
   '/dashboard/jobs/': typeof DashboardJobsIndexRoute
@@ -1231,8 +1304,10 @@ export interface FileRoutesById {
   '/dashboard/assets/$id/edit': typeof DashboardAssetsIdEditRoute
   '/dashboard/clients/$id/assets': typeof DashboardClientsIdAssetsRoute
   '/dashboard/clients/$id/calibrations': typeof DashboardClientsIdCalibrationsRoute
+  '/dashboard/clients/$id/certificates': typeof DashboardClientsIdCertificatesRoute
   '/dashboard/clients/$id/compliance': typeof DashboardClientsIdComplianceRoute
   '/dashboard/clients/$id/info': typeof DashboardClientsIdInfoRoute
+  '/dashboard/clients/$id/orders': typeof DashboardClientsIdOrdersRoute
   '/dashboard/clients/$id/overview': typeof DashboardClientsIdOverviewRoute
   '/dashboard/clients/$id/users': typeof DashboardClientsIdUsersRoute
   '/dashboard/finance/contracts/$id': typeof DashboardFinanceContractsIdRoute
@@ -1293,7 +1368,11 @@ export interface FileRouteTypes {
     | '/dashboard/spc'
     | '/dashboard/standards'
     | '/accept-invitation/$id'
+    | '/dashboard/intake'
+    | '/dashboard/quality'
     | '/dashboard/reports'
+    | '/dashboard/review'
+    | '/dashboard/search'
     | '/onboarding/organization'
     | '/dashboard/'
     | '/sign-in/'
@@ -1304,6 +1383,7 @@ export interface FileRouteTypes {
     | '/dashboard/personnel/$id'
     | '/dashboard/assets/new'
     | '/dashboard/capa/new'
+    | '/dashboard/certificates/$id'
     | '/dashboard/clients/new'
     | '/dashboard/finance/analytics'
     | '/dashboard/finance/automation'
@@ -1351,6 +1431,7 @@ export interface FileRouteTypes {
     | '/dashboard/sync/conflicts'
     | '/dashboard/assets/'
     | '/dashboard/capa/'
+    | '/dashboard/certificates/'
     | '/dashboard/clients/'
     | '/dashboard/finance/'
     | '/dashboard/jobs/'
@@ -1369,8 +1450,10 @@ export interface FileRouteTypes {
     | '/dashboard/assets/$id/edit'
     | '/dashboard/clients/$id/assets'
     | '/dashboard/clients/$id/calibrations'
+    | '/dashboard/clients/$id/certificates'
     | '/dashboard/clients/$id/compliance'
     | '/dashboard/clients/$id/info'
+    | '/dashboard/clients/$id/orders'
     | '/dashboard/clients/$id/overview'
     | '/dashboard/clients/$id/users'
     | '/dashboard/finance/contracts/$id'
@@ -1413,12 +1496,17 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/dashboard/settings'
     | '/accept-invitation/$id'
+    | '/dashboard/intake'
+    | '/dashboard/quality'
     | '/dashboard/reports'
+    | '/dashboard/review'
+    | '/dashboard/search'
     | '/onboarding/organization'
     | '/dashboard'
     | '/sign-in'
     | '/dashboard/assets/new'
     | '/dashboard/capa/new'
+    | '/dashboard/certificates/$id'
     | '/dashboard/clients/new'
     | '/dashboard/finance/analytics'
     | '/dashboard/finance/automation'
@@ -1466,6 +1554,7 @@ export interface FileRouteTypes {
     | '/dashboard/sync/conflicts'
     | '/dashboard/assets'
     | '/dashboard/capa'
+    | '/dashboard/certificates'
     | '/dashboard/clients'
     | '/dashboard/finance'
     | '/dashboard/jobs'
@@ -1483,8 +1572,10 @@ export interface FileRouteTypes {
     | '/dashboard/assets/$id/edit'
     | '/dashboard/clients/$id/assets'
     | '/dashboard/clients/$id/calibrations'
+    | '/dashboard/clients/$id/certificates'
     | '/dashboard/clients/$id/compliance'
     | '/dashboard/clients/$id/info'
+    | '/dashboard/clients/$id/orders'
     | '/dashboard/clients/$id/overview'
     | '/dashboard/clients/$id/users'
     | '/dashboard/finance/contracts/$id'
@@ -1543,7 +1634,11 @@ export interface FileRouteTypes {
     | '/dashboard/spc'
     | '/dashboard/standards'
     | '/accept-invitation/$id'
+    | '/dashboard/intake'
+    | '/dashboard/quality'
     | '/dashboard/reports'
+    | '/dashboard/review'
+    | '/dashboard/search'
     | '/onboarding/organization'
     | '/dashboard/'
     | '/sign-in/'
@@ -1554,6 +1649,7 @@ export interface FileRouteTypes {
     | '/dashboard/personnel/$id'
     | '/dashboard/assets/new'
     | '/dashboard/capa/new'
+    | '/dashboard/certificates/$id'
     | '/dashboard/clients/new'
     | '/dashboard/finance/analytics'
     | '/dashboard/finance/automation'
@@ -1601,6 +1697,7 @@ export interface FileRouteTypes {
     | '/dashboard/sync/conflicts'
     | '/dashboard/assets/'
     | '/dashboard/capa/'
+    | '/dashboard/certificates/'
     | '/dashboard/clients/'
     | '/dashboard/finance/'
     | '/dashboard/jobs/'
@@ -1619,8 +1716,10 @@ export interface FileRouteTypes {
     | '/dashboard/assets/$id/edit'
     | '/dashboard/clients/$id/assets'
     | '/dashboard/clients/$id/calibrations'
+    | '/dashboard/clients/$id/certificates'
     | '/dashboard/clients/$id/compliance'
     | '/dashboard/clients/$id/info'
+    | '/dashboard/clients/$id/orders'
     | '/dashboard/clients/$id/overview'
     | '/dashboard/clients/$id/users'
     | '/dashboard/finance/contracts/$id'
@@ -1719,11 +1818,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingOrganizationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/search': {
+      id: '/dashboard/search'
+      path: '/search'
+      fullPath: '/dashboard/search'
+      preLoaderRoute: typeof DashboardSearchRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/review': {
+      id: '/dashboard/review'
+      path: '/review'
+      fullPath: '/dashboard/review'
+      preLoaderRoute: typeof DashboardReviewRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/reports': {
       id: '/dashboard/reports'
       path: '/reports'
       fullPath: '/dashboard/reports'
       preLoaderRoute: typeof DashboardReportsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/quality': {
+      id: '/dashboard/quality'
+      path: '/quality'
+      fullPath: '/dashboard/quality'
+      preLoaderRoute: typeof DashboardQualityRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/intake': {
+      id: '/dashboard/intake'
+      path: '/intake'
+      fullPath: '/dashboard/intake'
+      preLoaderRoute: typeof DashboardIntakeRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/accept-invitation/$id': {
@@ -1942,6 +2069,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/clients/'
       preLoaderRoute: typeof DashboardClientsIndexRouteImport
       parentRoute: typeof DashboardClientsRouteRoute
+    }
+    '/dashboard/certificates/': {
+      id: '/dashboard/certificates/'
+      path: '/certificates'
+      fullPath: '/dashboard/certificates/'
+      preLoaderRoute: typeof DashboardCertificatesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/capa/': {
       id: '/dashboard/capa/'
@@ -2272,6 +2406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardClientsNewRouteImport
       parentRoute: typeof DashboardClientsRouteRoute
     }
+    '/dashboard/certificates/$id': {
+      id: '/dashboard/certificates/$id'
+      path: '/certificates/$id'
+      fullPath: '/dashboard/certificates/$id'
+      preLoaderRoute: typeof DashboardCertificatesIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/capa/new': {
       id: '/dashboard/capa/new'
       path: '/new'
@@ -2538,6 +2679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardClientsIdOverviewRouteImport
       parentRoute: typeof DashboardClientsIdRouteRoute
     }
+    '/dashboard/clients/$id/orders': {
+      id: '/dashboard/clients/$id/orders'
+      path: '/orders'
+      fullPath: '/dashboard/clients/$id/orders'
+      preLoaderRoute: typeof DashboardClientsIdOrdersRouteImport
+      parentRoute: typeof DashboardClientsIdRouteRoute
+    }
     '/dashboard/clients/$id/info': {
       id: '/dashboard/clients/$id/info'
       path: '/info'
@@ -2550,6 +2698,13 @@ declare module '@tanstack/react-router' {
       path: '/compliance'
       fullPath: '/dashboard/clients/$id/compliance'
       preLoaderRoute: typeof DashboardClientsIdComplianceRouteImport
+      parentRoute: typeof DashboardClientsIdRouteRoute
+    }
+    '/dashboard/clients/$id/certificates': {
+      id: '/dashboard/clients/$id/certificates'
+      path: '/certificates'
+      fullPath: '/dashboard/clients/$id/certificates'
+      preLoaderRoute: typeof DashboardClientsIdCertificatesRouteImport
       parentRoute: typeof DashboardClientsIdRouteRoute
     }
     '/dashboard/clients/$id/calibrations': {
@@ -2660,8 +2815,10 @@ const DashboardCapaRouteRouteWithChildren =
 interface DashboardClientsIdRouteRouteChildren {
   DashboardClientsIdAssetsRoute: typeof DashboardClientsIdAssetsRoute
   DashboardClientsIdCalibrationsRoute: typeof DashboardClientsIdCalibrationsRoute
+  DashboardClientsIdCertificatesRoute: typeof DashboardClientsIdCertificatesRoute
   DashboardClientsIdComplianceRoute: typeof DashboardClientsIdComplianceRoute
   DashboardClientsIdInfoRoute: typeof DashboardClientsIdInfoRoute
+  DashboardClientsIdOrdersRoute: typeof DashboardClientsIdOrdersRoute
   DashboardClientsIdOverviewRoute: typeof DashboardClientsIdOverviewRoute
   DashboardClientsIdUsersRoute: typeof DashboardClientsIdUsersRoute
   DashboardClientsIdIndexRoute: typeof DashboardClientsIdIndexRoute
@@ -2671,8 +2828,10 @@ const DashboardClientsIdRouteRouteChildren: DashboardClientsIdRouteRouteChildren
   {
     DashboardClientsIdAssetsRoute: DashboardClientsIdAssetsRoute,
     DashboardClientsIdCalibrationsRoute: DashboardClientsIdCalibrationsRoute,
+    DashboardClientsIdCertificatesRoute: DashboardClientsIdCertificatesRoute,
     DashboardClientsIdComplianceRoute: DashboardClientsIdComplianceRoute,
     DashboardClientsIdInfoRoute: DashboardClientsIdInfoRoute,
+    DashboardClientsIdOrdersRoute: DashboardClientsIdOrdersRoute,
     DashboardClientsIdOverviewRoute: DashboardClientsIdOverviewRoute,
     DashboardClientsIdUsersRoute: DashboardClientsIdUsersRoute,
     DashboardClientsIdIndexRoute: DashboardClientsIdIndexRoute,
@@ -3112,9 +3271,15 @@ interface DashboardRouteRouteChildren {
   DashboardSettingsRouteRoute: typeof DashboardSettingsRouteRouteWithChildren
   DashboardSpcRouteRoute: typeof DashboardSpcRouteRouteWithChildren
   DashboardStandardsRouteRoute: typeof DashboardStandardsRouteRouteWithChildren
+  DashboardIntakeRoute: typeof DashboardIntakeRoute
+  DashboardQualityRoute: typeof DashboardQualityRoute
   DashboardReportsRoute: typeof DashboardReportsRoute
+  DashboardReviewRoute: typeof DashboardReviewRoute
+  DashboardSearchRoute: typeof DashboardSearchRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardCertificatesIdRoute: typeof DashboardCertificatesIdRoute
   DashboardSyncConflictsRoute: typeof DashboardSyncConflictsRoute
+  DashboardCertificatesIndexRoute: typeof DashboardCertificatesIndexRoute
   DashboardVisitsIndexRoute: typeof DashboardVisitsIndexRoute
   DashboardVisitsIdIndexRoute: typeof DashboardVisitsIdIndexRoute
 }
@@ -3138,9 +3303,15 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardSettingsRouteRoute: DashboardSettingsRouteRouteWithChildren,
   DashboardSpcRouteRoute: DashboardSpcRouteRouteWithChildren,
   DashboardStandardsRouteRoute: DashboardStandardsRouteRouteWithChildren,
+  DashboardIntakeRoute: DashboardIntakeRoute,
+  DashboardQualityRoute: DashboardQualityRoute,
   DashboardReportsRoute: DashboardReportsRoute,
+  DashboardReviewRoute: DashboardReviewRoute,
+  DashboardSearchRoute: DashboardSearchRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardCertificatesIdRoute: DashboardCertificatesIdRoute,
   DashboardSyncConflictsRoute: DashboardSyncConflictsRoute,
+  DashboardCertificatesIndexRoute: DashboardCertificatesIndexRoute,
   DashboardVisitsIndexRoute: DashboardVisitsIndexRoute,
   DashboardVisitsIdIndexRoute: DashboardVisitsIdIndexRoute,
 }

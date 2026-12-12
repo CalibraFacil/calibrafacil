@@ -1,18 +1,17 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ArrowDown01Icon,
-  CheckmarkBadge01Icon,
+  BadgeCheckIcon,
+  ChevronDownIcon,
   CloudDownloadIcon,
-  Key01Icon,
-  LinkForwardIcon,
-  Logout03Icon,
-  MoreHorizontalIcon,
-  PowerSocket02Icon,
-  RefreshDotIcon,
-} from '@hugeicons/core-free-icons'
+  EllipsisIcon,
+  ExternalLinkIcon,
+  KeyRoundIcon,
+  LogOutIcon,
+  PlugIcon,
+  RefreshCwIcon,
+} from 'lucide-react'
 
 import {
   INTEGRATION_STATUS,
@@ -176,7 +175,7 @@ function ContaAzulConnect({
       onClick={() => oauthMutation.mutate()}
       loading={oauthMutation.isPending}
     >
-      <HugeiconsIcon icon={LinkForwardIcon} />
+      <ExternalLinkIcon />
       Conectar Conta Azul
     </Button>
   )
@@ -210,8 +209,7 @@ function ContaAzulConnect({
               key={capability.label}
               className="flex items-start gap-2.5 rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60"
             >
-              <HugeiconsIcon
-                icon={capability.icon}
+              <capability.icon
                 aria-hidden
                 className="mt-0.5 size-4 shrink-0 text-muted-foreground"
               />
@@ -236,11 +234,7 @@ function ContaAzulConnect({
             <div className="flex flex-wrap items-center gap-3">
               {connectButton}
               <span className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
-                <HugeiconsIcon
-                  icon={CheckmarkBadge01Icon}
-                  aria-hidden
-                  className="size-3.5"
-                />
+                <BadgeCheckIcon aria-hidden className="size-3.5" />
                 OAuth 2.0 oficial
               </span>
             </div>
@@ -375,14 +369,14 @@ function ContaAzulPanel({
                     />
                   }
                 >
-                  <HugeiconsIcon icon={MoreHorizontalIcon} className="size-4" />
+                  <EllipsisIcon className="size-4" />
                 </MenuTrigger>
                 <MenuPopup align="end" className="w-52">
                   <MenuItem
                     onClick={() => connector.validate.mutate()}
                     disabled={disabled}
                   >
-                    <HugeiconsIcon icon={CheckmarkBadge01Icon} />
+                    <BadgeCheckIcon />
                     Validar conexão
                   </MenuItem>
                   <MenuItem
@@ -395,7 +389,7 @@ function ContaAzulPanel({
                       disabled || integration.status === 'ACTION_REQUIRED'
                     }
                   >
-                    <HugeiconsIcon icon={PowerSocket02Icon} />
+                    <PlugIcon />
                     {integration.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
                   </MenuItem>
                   <MenuSeparator />
@@ -403,18 +397,18 @@ function ContaAzulPanel({
                     onClick={() => native.refreshToken.mutate()}
                     disabled={disabled}
                   >
-                    <HugeiconsIcon icon={RefreshDotIcon} />
+                    <RefreshCwIcon />
                     Renovar token
                   </MenuItem>
                   <MenuItem
                     onClick={() => refreshCatalogs()}
                     disabled={disabled}
                   >
-                    <HugeiconsIcon icon={CloudDownloadIcon} />
+                    <CloudDownloadIcon />
                     Recarregar catálogos
                   </MenuItem>
                   <MenuItem onClick={() => setAppDialogOpen(true)}>
-                    <HugeiconsIcon icon={Key01Icon} />
+                    <KeyRoundIcon />
                     Aplicativo Conta Azul
                   </MenuItem>
                   <MenuSeparator />
@@ -423,7 +417,7 @@ function ContaAzulPanel({
                     onClick={() => native.disconnect.mutate()}
                     disabled={disabled}
                   >
-                    <HugeiconsIcon icon={Logout03Icon} />
+                    <LogOutIcon />
                     Desconectar
                   </MenuItem>
                 </MenuPopup>
@@ -444,10 +438,7 @@ function ContaAzulPanel({
                   />
                 }
               >
-                <HugeiconsIcon
-                  icon={ArrowDown01Icon}
-                  className="size-4 transition-transform group-aria-expanded/cachev:rotate-180"
-                />
+                <ChevronDownIcon className="size-4 transition-transform group-aria-expanded/cachev:rotate-180" />
               </CollapsibleTrigger>
             </div>
           </div>
@@ -483,10 +474,7 @@ function ContaAzulPanel({
                   key={capability.label}
                   className="flex items-start gap-2.5 rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60"
                 >
-                  <HugeiconsIcon
-                    icon={capability.icon}
-                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                  />
+                  <capability.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium leading-none">
                       {capability.label}

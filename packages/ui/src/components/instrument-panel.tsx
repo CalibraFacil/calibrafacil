@@ -11,8 +11,7 @@
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { motion, type Variants } from "motion/react";
 import type { ComponentProps, ReactNode } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { InformationCircleIcon } from "@hugeicons/core-free-icons";
+import { InfoIcon } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { cn } from "../lib/utils";
@@ -123,7 +122,7 @@ export function InfoHint({
           />
         }
       >
-        <HugeiconsIcon icon={InformationCircleIcon} className="size-3.5" />
+        <InfoIcon className="size-3.5" />
       </TooltipTrigger>
       <TooltipContent side={side} className="max-w-xs leading-relaxed">
         {children}

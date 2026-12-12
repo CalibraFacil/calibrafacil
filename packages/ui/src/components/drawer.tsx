@@ -5,8 +5,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { useRender } from "@base-ui/react/use-render";
-import { ArrowRight01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ChevronRightIcon, XIcon } from "lucide-react";
 import type React from "react";
 import { createContext, useContext, useMemo } from "react";
 
@@ -234,7 +233,7 @@ export function DrawerPopup({
                 <Button aria-label="Fechar" size="icon" variant="ghost" />
               }
             >
-              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+              <XIcon />
             </DrawerPrimitive.Close>
           )}
           {showBar && <DrawerBar />}
@@ -522,11 +521,7 @@ export function DrawerMenuTrigger({
       {...props}
     >
       {children}
-      <HugeiconsIcon
-        className="ms-auto -me-0.5 opacity-80 rtl:rotate-180"
-        icon={ArrowRight01Icon}
-        strokeWidth={2}
-      />
+      <ChevronRightIcon className="ms-auto -me-0.5 opacity-80 rtl:rotate-180" />
     </DrawerTrigger>
   );
 }

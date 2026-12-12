@@ -49,7 +49,7 @@ export const portalRecipes = {
         type: "CERTIFICATE_READY",
         priority: "HIGH",
         title: "Certificado de calibração disponível",
-        message: `O certificado da OS ${job.jobIdentifier} está pronto para download no portal.`,
+        message: `O certificado da calibração ${job.jobIdentifier} está pronto para download no portal.`,
         relatedEntity: {
           entityType: "job",
           entityId: jobId,
@@ -103,7 +103,7 @@ export const portalRecipes = {
         type: "ASSET_FOUND_OUT_OF_TOLERANCE",
         priority: "HIGH",
         title: "Ação requerida: avaliar impacto",
-        message: `O equipamento ${assetTag} foi reprovado na condição "como recebido" na calibração ${job.jobIdentifier}. Avalie o impacto sobre medições anteriores no portal.`,
+        message: `O instrumento ${assetTag} foi reprovado na condição "como recebido" na calibração ${job.jobIdentifier}. Avalie o impacto sobre medições anteriores no portal.`,
         relatedEntity: {
           entityType: "asset",
           entityId: job.assetId,

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { Add01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
@@ -32,7 +31,7 @@ export function SectionCard({
           <span className="flex items-baseline gap-2">
             {title}
             {count !== undefined ? (
-              <span className="font-mono font-normal text-muted-foreground text-xs tabular-nums">
+              <span className="font-normal text-muted-foreground text-xs tabular-nums">
                 {count}
               </span>
             ) : null}
@@ -41,7 +40,7 @@ export function SectionCard({
         description={description}
         action={
           <Button type="button" variant="outline" size="sm" onClick={onAction}>
-            <HugeiconsIcon icon={Add01Icon} />
+            <PlusIcon />
             {actionLabel}
           </Button>
         }

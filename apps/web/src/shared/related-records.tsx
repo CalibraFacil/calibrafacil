@@ -1,6 +1,5 @@
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { ChevronRightIcon, type LucideIcon } from 'lucide-react'
 
 import {
   CalibrationIcon,
@@ -19,13 +18,12 @@ import { IconTile } from './icon-tile'
  */
 export type RecordKind = 'request' | 'service-order' | 'visit' | 'calibration'
 
-const RECORD_KIND: Record<RecordKind, { label: string; icon: IconSvgElement }> =
-  {
-    request: { label: 'Solicitação', icon: CalibrationRequestIcon },
-    'service-order': { label: 'Ordem de serviço', icon: ServiceOrderIcon },
-    visit: { label: 'Visita', icon: OnSiteVisitIcon },
-    calibration: { label: 'Calibração', icon: CalibrationIcon },
-  }
+const RECORD_KIND: Record<RecordKind, { label: string; icon: LucideIcon }> = {
+  request: { label: 'Solicitação', icon: CalibrationRequestIcon },
+  'service-order': { label: 'Ordem de serviço', icon: ServiceOrderIcon },
+  visit: { label: 'Visita', icon: OnSiteVisitIcon },
+  calibration: { label: 'Calibração', icon: CalibrationIcon },
+}
 
 /** The stage's icon on a tile: the `media` of a page header, 40px. */
 export function RecordIconTile({ kind }: { kind: RecordKind }) {
@@ -74,7 +72,7 @@ export function RelatedRecords({
                   aria-hidden
                   className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"
                 >
-                  <HugeiconsIcon icon={kind.icon} className="size-4.5" />
+                  <kind.icon className="size-4.5" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-muted-foreground text-xs">
@@ -95,8 +93,7 @@ export function RelatedRecords({
                   ) : null}
                 </span>
                 {record.status}
-                <HugeiconsIcon
-                  icon={ArrowRight01Icon}
+                <ChevronRightIcon
                   aria-hidden
                   className="size-4 shrink-0 text-muted-foreground"
                 />

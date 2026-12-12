@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
-  CheckmarkCircle02Icon,
-  File02Icon,
-  Mail01Icon,
-  PackageProcessIcon,
-  UserCheck01Icon,
-  ViewIcon,
-  Wrench01Icon,
-} from '@hugeicons/core-free-icons'
+  CircleCheckIcon,
+  EyeIcon,
+  FileTextIcon,
+  MailIcon,
+  PackageSearchIcon,
+  UserCheckIcon,
+  WrenchIcon,
+} from 'lucide-react'
 
 import { ServiceOrderIntakeDocumentHtml } from '@calibra-facil/documents'
 import {
@@ -99,26 +99,26 @@ export const DELIVERY_METHOD_LABELS = {
   third_party_pickup: 'Retirada por terceiro',
 } as const
 
-export const WORKFLOW_TABS = [
+const WORKFLOW_TABS = [
   {
     value: 'evaluation',
     label: 'Avaliação técnica',
-    icon: CheckmarkCircle02Icon,
+    icon: CircleCheckIcon,
   },
   {
     value: 'quote',
     label: 'Orçamento',
-    icon: File02Icon,
+    icon: FileTextIcon,
   },
   {
     value: 'execution',
     label: 'Execução',
-    icon: Wrench01Icon,
+    icon: WrenchIcon,
   },
   {
     value: 'delivery',
     label: 'Entrega',
-    icon: PackageProcessIcon,
+    icon: PackageSearchIcon,
   },
 ] as const
 
@@ -516,7 +516,7 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
         stage: null,
         title: 'Aguardando a calibração do instrumento',
         description:
-          'Abra a calibração desta OS pelo botão no topo da página; ela segue quando a calibração for concluída.',
+          'Abra a calibração desta OS; a OS segue quando a calibração for concluída.',
         actionLabel: null,
       }
     case 'repair_in_progress':
@@ -555,7 +555,7 @@ function nextStepForStatus(order: NextStepInput): ServiceOrderNextStep {
           tone: 'waiting',
           stage: 'quote',
           title: 'Aguardando o cliente decidir o orçamento',
-          description: `O orçamento v${latestQuote.version} foi enviado; a OS segue quando ele aprovar ou recusar.`,
+          description: `O orçamento v${latestQuote.version} foi enviado; a OS segue quando o cliente aprovar ou recusar.`,
           actionLabel: 'Abrir orçamento',
         }
       }
@@ -619,30 +619,6 @@ export function buildServiceOrderNextStep(
  */
 export function initialWorkflowTab(order: NextStepInput): WorkflowTabValue {
   return currentWorkflowStage(order)
-}
-
-/** Why a locked stage is locked, in pt-BR, for its empty state. */
-export const STAGE_LOCKED_REASONS: Record<
-  WorkflowTabValue,
-  { title: string; description: string }
-> = {
-  evaluation: {
-    title: 'Avaliação ainda não disponível',
-    description: 'Esta etapa é o início do fluxo desta OS.',
-  },
-  quote: {
-    title: 'Orçamento ainda não disponível',
-    description: 'Registre a avaliação técnica para montar o orçamento.',
-  },
-  execution: {
-    title: 'Execução ainda não disponível',
-    description: 'A execução é liberada após a aprovação do orçamento.',
-  },
-  delivery: {
-    title: 'Entrega ainda não disponível',
-    description:
-      'A entrega é liberada quando a OS estiver pronta para retirada.',
-  },
 }
 
 // Keyed by the canonical event list in @calibra-facil/shared, NOT by
@@ -733,7 +709,7 @@ const COMMUNICATION_STATUS_EMAIL_LABELS: Record<string, string> = {
   awaiting_tech_evaluation: 'Aguardando avaliação técnica',
   under_evaluation: 'Em avaliação técnica',
   ready_for_pickup: 'Pronto para retirada',
-  delivered: 'Equipamento entregue',
+  delivered: 'Instrumento entregue',
   closed: 'OS encerrada',
   awaiting_final_review: 'Em revisão final',
   canceled: 'OS cancelada',
@@ -1027,18 +1003,18 @@ export function buildServiceOrderTimelineItems(
               ? 'Link público'
               : null),
       icon: isCustomerView
-        ? ViewIcon
+        ? EyeIcon
         : isEmail
-          ? Mail01Icon
+          ? MailIcon
           : isDocument
-            ? File02Icon
+            ? FileTextIcon
             : isExecution
-              ? Wrench01Icon
+              ? WrenchIcon
               : isApproval
-                ? UserCheck01Icon
+                ? UserCheckIcon
                 : isDelivery
-                  ? PackageProcessIcon
-                  : CheckmarkCircle02Icon,
+                  ? PackageSearchIcon
+                  : CircleCheckIcon,
       dotClassName:
         'border-primary/20 bg-background text-primary shadow-[inset_0_0_0_0.5rem_color-mix(in_oklab,var(--primary)_12%,transparent)]',
       status: 'completed' as const,

@@ -167,7 +167,7 @@ export function EccentricityIndicator({
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {readOnly
-              ? 'Definido no cadastro do ativo; esta posição não é alterada durante a execução.'
+              ? 'Definido no cadastro do instrumento; esta posição não é alterada durante a execução.'
               : 'Informe onde o módulo de display/indicador está localizado no instrumento.'}
           </p>
         </div>

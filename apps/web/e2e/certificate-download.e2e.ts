@@ -61,7 +61,10 @@ test.describe('certificate distribution', () => {
 
     await page.goto('/dashboard/jobs/CAL-0007')
 
-    await expect(page.getByRole('heading', { name: 'CAL-0007' })).toBeVisible()
+    // The record heading: the instrument as the title, the code beside it.
+    await expect(
+      page.getByRole('region', { name: 'Dados da calibração' }),
+    ).toContainText('CAL-0007')
     // The certificate lifecycle badge in the record header ("Vigente" while
     // nothing replaced or withdrew it); the history list below has its own
     // "Aprovado" entry, so match the badge itself.
@@ -69,10 +72,20 @@ test.describe('certificate distribution', () => {
       page.locator('[data-slot="badge"]', { hasText: /^Vigente$/ }),
     ).toBeVisible()
 
-    const downloadButton = page.getByRole('button', {
+    // The download is the issued record's one primary, in the rail's
+    // next-action card; the amendment is not a page button (it is in ⋯).
+    const nextAction = page.locator('[data-slot="next-action-card"]')
+    await expect(nextAction).toContainText('Certificado emitido')
+    const downloadButton = nextAction.getByRole('button', {
       name: /baixar certificado/i,
     })
     await expect(downloadButton).toBeEnabled()
+    await expect(
+      page.getByRole('button', { name: /baixar certificado/i }),
+    ).toHaveCount(1)
+    await expect(
+      page.getByRole('button', { name: /retificar certificado/i }),
+    ).toHaveCount(0)
     await expect.poll(() => downloadRequests.length).toBeGreaterThan(0)
 
     await downloadButton.click()

@@ -6,6 +6,8 @@ import {
 } from '@calibra-facil/shared'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
+import { STATUS_HELP } from '@/lib/status-help'
+
 /** A service order's status pill. */
 export function ServiceOrderStatusBadge({
   status,
@@ -15,7 +17,11 @@ export function ServiceOrderStatusBadge({
   className?: string
 }) {
   return (
-    <StatusBadge tone={SERVICE_ORDER_STATUS.tone(status)} className={className}>
+    <StatusBadge
+      tone={SERVICE_ORDER_STATUS.tone(status)}
+      description={STATUS_HELP.serviceOrder[status]}
+      className={className}
+    >
       {SERVICE_ORDER_STATUS.label(status)}
     </StatusBadge>
   )
@@ -32,6 +38,7 @@ export function ServiceOrderQuoteStatusBadge({
   return (
     <StatusBadge
       tone={SERVICE_ORDER_QUOTE_STATUS.tone(status)}
+      description={STATUS_HELP.serviceOrderQuote[status]}
       className={className}
     >
       {SERVICE_ORDER_QUOTE_STATUS.label(status)}

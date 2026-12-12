@@ -1,62 +1,119 @@
-import { Link, Outlet, useLocation } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
+import { CircleUserIcon, CopyIcon, PencilIcon, PlusIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+import { formatMoney } from '@calibra-facil/shared'
+import { formatNumber } from '@calibra-facil/shared/format'
+import { FLEET_DUE_SOON_DAYS } from '@calibra-facil/shared/fleet-due'
+import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
+import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
 import {
-  Building02Icon,
-  Edit02Icon,
-  PlusSignIcon,
-  UserBlock01Icon,
-  UserCheck01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  CalibrationIcon,
+  ServiceOrderIcon,
+} from '@calibra-facil/ui/metrology-icons'
+import { PageContainer } from '@calibra-facil/ui/page-container'
+import { PageHeader, PageTabs } from '@calibra-facil/ui/page-header'
+import { Skeleton } from '@calibra-facil/ui/skeleton'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import { toast } from '@calibra-facil/ui/toast-facade'
 
 import {
   useCustomerAssetsData,
   useCustomerDetailData,
+  useCustomerInvitationsData,
+  useCustomerMembersData,
 } from '@/features/customers/queries'
 import {
   dueCountPhrase,
   qualificationPresentation,
+  qualificationValidity,
   summarizeAssetDue,
 } from '@/features/customers/due-model'
-import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
-import { PageContainer } from '@calibra-facil/ui/page-container'
 import {
-  PageHeader,
-  PageTabs,
-  type PageMetaItem,
-} from '@calibra-facil/ui/page-header'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { StatusBadge } from '@calibra-facil/ui/status-badge'
-import { Button } from '@calibra-facil/ui/button'
-import { FLEET_DUE_SOON_DAYS } from '@calibra-facil/shared/fleet-due'
+  openWorkSummary,
+  useCustomerOpenWork,
+} from '@/features/customers/open-work'
+import {
+  CUSTOMER_TABS,
+  customerPrimaryCommand,
+  customerSecondaryCommands,
+  customerTabFor,
+  customerTabOfView,
+  type CustomerCommandId,
+  type CustomerTab,
+} from '@/features/customers/record-model'
+import type { CustomerDetail } from '@/features/customers/types'
+import { formatDate } from '@/features/assets/detail-model'
+import { usePeekCan } from '@/components/list/peek-access'
+import { NextActionCard } from '@/components/record/next-action-card'
+import { PrimaryCommandButton } from '@/components/record/primary-command-button'
+import { Property, PropertiesList } from '@/components/record/properties-list'
+import { RecordHeader } from '@/components/record/record-header'
+import { RecordLayout } from '@/components/record/record-layout'
+import { EmailText } from '@/shared/email-text'
 
-const TAB_VALUES = [
-  'overview',
-  'info',
-  'users',
-  'assets',
-  'calibrations',
-  'compliance',
-] as const
-
-type TabValue = (typeof TAB_VALUES)[number]
-
-function activeTabFor(pathname: string, id: string): TabValue {
-  const base = `/dashboard/clients/${id}/`
-  return (
-    TAB_VALUES.find((value) => pathname.startsWith(`${base}${value}`)) ??
-    'overview'
-  )
+const COMMAND_ICON: Record<CustomerCommandId, LucideIcon> = {
+  'new-service-order': ServiceOrderIcon,
+  'new-asset': PlusIcon,
+  'new-calibration': CalibrationIcon,
+  edit: PencilIcon,
+  portal: CircleUserIcon,
+  'copy-tax-id': CopyIcon,
 }
 
-type ClientDetailLayoutProps = {
-  id: string
+/** The router link of a tab (one route per tab). */
+function tabLink(tab: CustomerTab, id: string) {
+  switch (tab) {
+    case 'overview':
+      return (
+        <Link
+          to="/dashboard/clients/$id/overview"
+          params={{ id }}
+          preload="intent"
+        />
+      )
+    case 'assets':
+      return (
+        <Link
+          to="/dashboard/clients/$id/assets"
+          params={{ id }}
+          preload="intent"
+        />
+      )
+    case 'calibrations':
+      return (
+        <Link
+          to="/dashboard/clients/$id/calibrations"
+          params={{ id }}
+          preload="intent"
+        />
+      )
+    case 'orders':
+      return (
+        <Link
+          to="/dashboard/clients/$id/orders"
+          params={{ id }}
+          preload="intent"
+        />
+      )
+  }
 }
 
-export function ClientDetailLayout({ id }: ClientDetailLayoutProps) {
+/**
+ * The customer record (direction B, identity object): the header, then the
+ * customer's sets as section tabs (one route each: Visão geral ·
+ * Instrumentos · Calibrações · Pedidos; the issued certificates and the
+ * qualification are views reached from Calibrações and the properties) beside
+ * the rail (the open work and Nova OS, then the properties). The portal
+ * access and the edit form are their own routes, reached from `⋯` and the
+ * properties, not tabs.
+ */
+export function ClientDetailLayout({ id }: { id: string }) {
   const location = useLocation()
   const { data: customer, isLoading } = useCustomerDetailData(id)
-  // Same query as the overview tab (one request, cached): the header keeps
-  // what is overdue visible on every tab.
+  // Same query as the overview and the instruments tab (one request,
+  // cached): the properties keep what is overdue visible on every tab.
   const { data: assetsData } = useCustomerAssetsData({
     customerId: customer?.id,
     page: 1,
@@ -64,102 +121,27 @@ export function ClientDetailLayout({ id }: ClientDetailLayoutProps) {
     search: '',
   })
 
-  const activeTab = activeTabFor(location.pathname, id)
-  const qualification = qualificationPresentation(
-    customer?.compliance?.qualificationStatus,
-  )
-  const due = summarizeAssetDue(
-    assetsData?.data ?? [],
-    new Date(),
-    assetsData?.pagination?.total,
-  )
-
+  const view = customerTabOfView(customerTabFor(location.pathname, id))
   const tabs = (
     <PageTabs
-      value={activeTab}
+      value={view}
       aria-label="Seções do cliente"
-      items={[
-        {
-          value: 'overview',
-          label: 'Visão geral',
-          render: (
-            <Link
-              to="/dashboard/clients/$id/overview"
-              params={{ id }}
-              preload="intent"
-            />
-          ),
-        },
-        {
-          value: 'info',
-          label: 'Informações',
-          render: (
-            <Link
-              to="/dashboard/clients/$id/info"
-              params={{ id }}
-              preload="intent"
-            />
-          ),
-        },
-        {
-          value: 'users',
-          label: 'Portal',
-          render: (
-            <Link
-              to="/dashboard/clients/$id/users"
-              params={{ id }}
-              preload="intent"
-            />
-          ),
-        },
-        {
-          value: 'assets',
-          label: 'Ativos',
-          count: assetsData?.pagination?.total,
-          render: (
-            <Link
-              to="/dashboard/clients/$id/assets"
-              params={{ id }}
-              preload="intent"
-            />
-          ),
-        },
-        {
-          value: 'calibrations',
-          label: 'Calibrações',
-          render: (
-            <Link
-              to="/dashboard/clients/$id/calibrations"
-              params={{ id }}
-              preload="intent"
-            />
-          ),
-        },
-        {
-          value: 'compliance',
-          label: 'Conformidade',
-          render: (
-            <Link
-              to="/dashboard/clients/$id/compliance"
-              params={{ id }}
-              preload="intent"
-            />
-          ),
-        },
-      ]}
+      // Four tabs on a 390 px phone: tighter padding; the last one peeks at the edge (scrolls).
+      className="max-sm:[&_[role=tab]]:px-2!"
+      // No counts on the tabs: the instrument total is a property.
+      items={CUSTOMER_TABS.map((tab) => ({
+        value: tab.value,
+        label: tab.label,
+        render: tabLink(tab.value, id),
+      }))}
     />
   )
 
   if (isLoading) {
     return (
-      <PageContainer aria-busy="true">
-        <div className="flex items-start gap-3">
-          <Skeleton className="size-10 rounded-xl" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-7 w-64" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-        </div>
+      <PageContainer width="wide" aria-busy="true">
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-14 w-2/3" />
         {tabs}
         <Outlet />
       </PageContainer>
@@ -182,81 +164,317 @@ export function ClientDetailLayout({ id }: ClientDetailLayoutProps) {
     )
   }
 
-  const meta: PageMetaItem[] = []
-  if (customer.tradeName) meta.push({ label: customer.tradeName })
-  if (customer.taxId) {
-    meta.push({
-      label: <span className="font-mono tabular-nums">{customer.taxId}</span>,
-    })
-  }
-  if (customer.groupName) meta.push({ label: customer.groupName })
-  meta.push({
-    icon: customer.authOrganizationId ? UserCheck01Icon : UserBlock01Icon,
-    label: customer.authOrganizationId
-      ? 'Portal vinculado'
-      : 'Sem acesso ao portal',
-  })
-  if (due.overdue > 0) {
-    meta.push({
-      tone: 'critical',
-      label: dueCountPhrase(
-        due.overdue,
-        due,
-        'instrumento vencido',
-        'instrumentos vencidos',
-      ),
-    })
-  }
-  if (due.dueSoon > 0) {
-    meta.push({
-      tone: 'warning',
-      label: `${dueCountPhrase(due.dueSoon, due, 'a vencer', 'a vencer')} em ${FLEET_DUE_SOON_DAYS} dias`,
-    })
-  }
+  const due = summarizeAssetDue(
+    assetsData?.data ?? [],
+    new Date(),
+    assetsData?.pagination?.total,
+  )
 
   return (
-    <PageContainer>
-      <PageHeader
-        back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
-        media={
-          <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-primary">
-            <HugeiconsIcon icon={Building02Icon} className="size-5" />
-          </span>
-        }
-        title={customer.name}
-        titleAdornment={
-          qualification ? (
-            <StatusBadge tone={qualification.tone}>
-              {qualification.label}
-            </StatusBadge>
-          ) : null
-        }
-        meta={meta}
-        actions={[
-          {
-            label: 'Editar cliente',
-            icon: Edit02Icon,
-            render: <Link to="/dashboard/clients/$id/info" params={{ id }} />,
-          },
-        ]}
-        primaryAction={
-          <Button
-            render={
-              <Link
-                to="/dashboard/assets/new"
-                search={{ customerId: customer.id }}
-              />
+    <CustomerRecord
+      customer={customer}
+      routeId={id}
+      assetTotal={assetsData?.pagination?.total}
+      due={due}
+      tabs={tabs}
+    />
+  )
+}
+
+function CustomerRecord({
+  customer,
+  routeId,
+  assetTotal,
+  due,
+  tabs,
+}: {
+  customer: CustomerDetail
+  routeId: string
+  assetTotal: number | undefined
+  due: ReturnType<typeof summarizeAssetDue>
+  tabs: ReactNode
+}) {
+  const navigate = useNavigate()
+  const can = usePeekCan()
+  const openWork = useCustomerOpenWork(customer.id)
+  const primary = customerPrimaryCommand(can, customer)
+  const secondary = customerSecondaryCommands(can, customer, primary)
+  const qualification = qualificationPresentation(
+    customer.compliance?.qualificationStatus,
+  )
+  const prefill = { customerId: customer.id }
+
+  const run = (commandId: CustomerCommandId) => {
+    switch (commandId) {
+      case 'new-service-order':
+        void navigate({ to: '/dashboard/service-orders/new', search: prefill })
+        return
+      case 'new-asset':
+        void navigate({ to: '/dashboard/assets/new', search: prefill })
+        return
+      case 'new-calibration':
+        void navigate({ to: '/dashboard/jobs/new', search: prefill })
+        return
+      case 'edit':
+        void navigate({
+          to: '/dashboard/clients/$id/info',
+          params: { id: routeId },
+        })
+        return
+      case 'portal':
+        void navigate({
+          to: '/dashboard/clients/$id/users',
+          params: { id: routeId },
+        })
+        return
+      case 'copy-tax-id':
+        void navigator.clipboard
+          ?.writeText(customer.taxId ?? '')
+          .then(() => toast.success('CNPJ copiado'))
+          .catch(() => toast.error('Não foi possível copiar'))
+    }
+  }
+
+  // The primary is listed first in ⋯ too, so Enter there runs it (spec §4).
+  const actions: ActionPanelAction[] = (primary ? [primary] : [])
+    .concat(secondary)
+    .map((command) => {
+      const Icon = COMMAND_ICON[command.id]
+      return {
+        id: command.id,
+        label: command.label,
+        icon: <Icon />,
+        onSelect: () => run(command.id),
+        ...(command.disabledReason
+          ? { disabledReason: command.disabledReason }
+          : {}),
+      }
+    })
+
+  const primaryLink =
+    primary?.id === 'new-asset' ? (
+      <Link to="/dashboard/assets/new" search={prefill} />
+    ) : primary?.id === 'new-calibration' ? (
+      <Link to="/dashboard/jobs/new" search={prefill} />
+    ) : (
+      <Link to="/dashboard/service-orders/new" search={prefill} />
+    )
+
+  const identity: Array<{ key: string; node: ReactNode }> = []
+  if (customer.tradeName && customer.tradeName !== customer.name) {
+    identity.push({ key: 'trade-name', node: customer.tradeName })
+  }
+  const group = customer.group?.name ?? customer.groupName
+  if (group) identity.push({ key: 'group', node: group })
+  const address = customer.address
+  const city = [address?.city, address?.state].filter(Boolean).join(' · ')
+  if (city) identity.push({ key: 'city', node: city })
+
+  return (
+    <RecordLayout
+      header={
+        <RecordHeader
+          label="Dados do cliente"
+          back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
+          title={customer.name}
+          code={customer.taxId}
+          status={
+            qualification ? (
+              <StatusBadge
+                tone={qualification.tone}
+                description={qualification.description}
+              >
+                {qualification.label}
+              </StatusBadge>
+            ) : null
+          }
+          identity={identity}
+          actions={actions}
+          actionsLabel="Ações do cliente"
+          primaryId={primary?.id}
+        />
+      }
+      rail={
+        <>
+          <NextActionCard
+            title="Trabalho em aberto"
+            description={
+              openWork.loading
+                ? 'Carregando o trabalho em aberto…'
+                : openWorkSummary(openWork.counts)
             }
-          >
-            <HugeiconsIcon icon={PlusSignIcon} />
-            Novo ativo
-          </Button>
-        }
-        tabs={tabs}
-      />
+            primary={
+              primary ? (
+                <PrimaryCommandButton render={primaryLink}>
+                  <PlusIcon />
+                  {primary.label}
+                </PrimaryCommandButton>
+              ) : null
+            }
+          />
+          <CustomerProperties
+            customer={customer}
+            routeId={routeId}
+            assetTotal={assetTotal}
+            due={due}
+          />
+        </>
+      }
+      phoneBar
+    >
+      {tabs}
       <div className="min-w-0">
         <Outlet />
       </div>
-    </PageContainer>
+    </RecordLayout>
+  )
+}
+
+/**
+ * The customer's properties, each fact once: how to reach them, their
+ * instruments (and what is overdue), their qualification's validity and
+ * contract, their billing and their portal access. The trade name, the group
+ * and the city are in the header's identity line; the qualification status
+ * is its badge.
+ */
+function CustomerProperties({
+  customer,
+  routeId,
+  assetTotal,
+  due,
+}: {
+  customer: CustomerDetail
+  routeId: string
+  assetTotal: number | undefined
+  due: ReturnType<typeof summarizeAssetDue>
+}) {
+  const compliance = customer.compliance
+  const validity = qualificationValidity(compliance?.qualificationExpiresAt)
+  const financial = customer.financialSummary
+  const { data: members } = useCustomerMembersData(routeId)
+  const { data: invitations } = useCustomerInvitationsData(routeId)
+  const memberCount = members?.length ?? 0
+  const pendingInvites =
+    invitations?.filter((invite) => invite.status === 'pending').length ?? 0
+  const instrumentsDetail =
+    due.overdue > 0
+      ? dueCountPhrase(due.overdue, due, 'vencido', 'vencidos')
+      : due.dueSoon > 0
+        ? `${dueCountPhrase(due.dueSoon, due, 'a vencer', 'a vencer')} em ${FLEET_DUE_SOON_DAYS} dias`
+        : null
+
+  return (
+    <PropertiesList>
+      <Property label="E-mail">
+        {customer.email ? (
+          <a
+            href={`mailto:${customer.email}`}
+            className="text-link [overflow-wrap:normal] hover:underline"
+            title={customer.email}
+          >
+            <EmailText email={customer.email} />
+          </a>
+        ) : null}
+      </Property>
+      <Property label="Telefone">
+        {customer.phone ? (
+          <span className="tabular-nums">{customer.phone}</span>
+        ) : null}
+      </Property>
+      <Property
+        label="Instrumentos"
+        detail={instrumentsDetail}
+        detailTone={
+          due.overdue > 0 ? 'critical' : due.dueSoon > 0 ? 'warning' : undefined
+        }
+      >
+        {assetTotal === undefined ? null : (
+          <span className="tabular-nums">{formatNumber(assetTotal)}</span>
+        )}
+      </Property>
+      <Property
+        label="Qualificação"
+        detail={
+          [
+            validity.level === 'due_soon' || validity.level === 'expired'
+              ? validity.hint
+              : null,
+            compliance?.contractNumber
+              ? `Contrato ${compliance.contractNumber}`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' · ') || null
+        }
+        detailTone={
+          validity.level === 'due_soon' || validity.level === 'expired'
+            ? validity.tone
+            : undefined
+        }
+      >
+        {/* The qualification view (Conformidade) opens from here: it is not a tab. */}
+        <Link
+          to="/dashboard/clients/$id/compliance"
+          params={{ id: routeId }}
+          className="text-link hover:underline"
+        >
+          {compliance?.qualificationExpiresAt ? (
+            <>
+              válida até{' '}
+              <span className="tabular-nums">
+                {formatDate(compliance.qualificationExpiresAt)}
+              </span>
+            </>
+          ) : compliance?.qualificationStatus ? (
+            'Sem validade informada'
+          ) : (
+            'Não informada'
+          )}
+        </Link>
+      </Property>
+      <Property label="Certificados">
+        {/* Issued certificates are a view of Calibrações, not a tab: one visible link from every tab. */}
+        <Link
+          to="/dashboard/clients/$id/certificates"
+          params={{ id: routeId }}
+          className="text-link hover:underline"
+        >
+          Ver emitidos
+        </Link>
+      </Property>
+      <Property
+        label="Faturamento"
+        detail={
+          financial?.overdueBalanceFlag
+            ? `${formatMoney(financial.overdueBalanceCents)} vencido`
+            : `${formatNumber(financial?.openDocumentsCount ?? 0)} documentos em aberto`
+        }
+        detailTone={financial?.overdueBalanceFlag ? 'critical' : undefined}
+      >
+        <span className="tabular-nums">
+          {formatMoney(financial?.openBalanceCents ?? 0)} em aberto
+        </span>
+      </Property>
+      <Property
+        label="Portal"
+        detail={
+          pendingInvites > 0
+            ? `${pendingInvites} ${pendingInvites === 1 ? 'convite pendente' : 'convites pendentes'}`
+            : customer.authOrganizationId
+              ? null
+              : 'sem acesso ao portal'
+        }
+      >
+        <Link
+          to="/dashboard/clients/$id/users"
+          params={{ id: routeId }}
+          className="text-link hover:underline"
+        >
+          {memberCount === 1
+            ? '1 usuário ativo'
+            : `${formatNumber(memberCount)} usuários ativos`}
+        </Link>
+      </Property>
+    </PropertiesList>
   )
 }

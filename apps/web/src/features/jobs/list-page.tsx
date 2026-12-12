@@ -1,49 +1,39 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { lazy, Suspense, useState } from 'react'
 import {
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  ArrowDown01Icon,
-  Calendar03Icon,
-  PlusSignIcon,
-} from '@hugeicons/core-free-icons'
+import { PlusIcon } from 'lucide-react'
 
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
-  ListFilterTabs,
   ListFooter,
   ListFrame,
   ListPagination,
   ListSearch,
   ListToolbar,
   ListToolbarEnd,
-  type ListFilterItem,
 } from '@calibra-facil/ui/list-frame'
 import {
-  Menu,
   MenuGroup,
   MenuGroupLabel,
-  MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
-  MenuSeparator,
-  MenuTrigger,
 } from '@calibra-facil/ui/menu'
 import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader, type PageMetaItem } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
+import { ListErrorState } from '@/components/list/list-states'
 import { jobRouteId } from '@/lib/route-identifiers'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import {
@@ -67,9 +57,39 @@ import { jobDueSignal } from '@/features/jobs/due-signal'
 import { jobsColumns } from '@/features/jobs/components/columns'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
 import { formatCalendarDate, pluralize } from '@calibra-facil/shared/format'
-import type { ReactNode } from 'react'
+import { useSession } from '@calibra-facil/auth/client'
+import {
+  technicianIdForScope,
+  type TechnicianScope,
+} from '@/lib/technician-scope'
+import { IconTile } from '@/shared/icon-tile'
+import { ListHeader, type ListFact } from '@/components/list/list-header'
+import {
+  SavedViewTabs,
+  type SavedView,
+} from '@/components/list/saved-view-tabs'
+import {
+  FilterChips,
+  ListFilterMenu,
+  type FilterChip,
+} from '@/components/list/list-filters'
+import { useListPeek } from '@/components/list/use-list-peek'
+import { usePersonalViews } from '@/components/list/use-personal-views'
+import {
+  JobPeek,
+  jobPeekQueryOptions,
+} from '@/features/jobs/components/job-peek'
+import { JobsViewSwitch } from '@/features/jobs/board/jobs-view-switch'
+import type { JobsView } from '@/features/jobs/board/board-search'
 
-const JOBS_PAGE_SIZE = 20
+// The pipeline board (`?view=board`, spec §3.2) loads only when chosen.
+const JobsBoardPage = lazy(() =>
+  import('@/features/jobs/board/jobs-board-page').then((module) => ({
+    default: module.JobsBoardPage,
+  })),
+)
+
+const JOBS_PAGE_SIZE = 25
 
 /**
  * The statuses with their own segment, in lifecycle order. The rest
@@ -95,7 +115,11 @@ const DUE_LABEL: Record<JobsListDue, string> = {
 
 type StatusFilterValue = JobsListStatus | 'all'
 
-/** Filter labels name the rows ("Aprovadas"), not one job's state ("Aprovado"). */
+/**
+ * View labels name the rows ("Aprovadas"), the badge one calibração's state
+ * ("Aprovada"): both feminine, agreeing with the noun. The views panel uses
+ * the same words (REJECTED is "Devolvidas" there and here).
+ */
 const FILTER_LABEL: Record<JobsListStatus, string> = {
   DRAFT: 'Rascunhos',
   IN_PROGRESS: 'Em execução',
@@ -103,12 +127,67 @@ const FILTER_LABEL: Record<JobsListStatus, string> = {
   GENERATING_PDF: 'Gerando PDF',
   RENDER_FAILED: 'Falha na emissão',
   APPROVED: 'Aprovadas',
-  REJECTED: 'Rejeitadas',
+  REJECTED: 'Devolvidas',
   CANCELED: 'Canceladas',
 }
 
-export function JobsListPage() {
+/**
+ * The calibrations page: the list, or the pipeline board with `?view=board`
+ * ("Lista · Quadro" in the toolbar). Switching drops what only the other
+ * view reads (the list's status tab and page, the board's grouping) and the
+ * open peek.
+ */
+export function JobsListPage({
+  technician,
+}: {
+  /** `me`: only the jobs assigned to the signed-in user (the route's validated `?technician=`). */
+  technician?: TechnicianScope
+} = {}) {
+  const [view, setView] = useQueryState('view', parseAsStringLiteral(['board']))
+  const [, setStatus] = useQueryState('status')
+  const [, setPage] = useQueryState('page')
+  const [, setGroup] = useQueryState('group')
+  const [, setPeek] = useQueryState('peek')
+  const changeView = (next: JobsView) => {
+    if ((view ?? 'list') === next) return
+    void setPeek(null)
+    if (next === 'board') {
+      void setStatus(null)
+      void setPage(null)
+      void setView('board')
+    } else {
+      void setGroup(null)
+      void setView(null)
+    }
+  }
+  if (view === 'board') {
+    return (
+      <Suspense
+        fallback={
+          <PageContainer width="wide">
+            <Skeleton className="h-9 w-72" />
+            <Skeleton className="h-96 w-full rounded-2xl" />
+          </PageContainer>
+        }
+      >
+        <JobsBoardPage technician={technician} onViewChange={changeView} />
+      </Suspense>
+    )
+  }
+  return <JobsList technician={technician} onViewChange={changeView} />
+}
+
+function JobsList({
+  technician,
+  onViewChange,
+}: {
+  technician?: TechnicianScope
+  onViewChange: (view: JobsView) => void
+}) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { data: session } = useSession()
+  const scope = technicianIdForScope(technician, session?.user.id)
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const [urlPage, setPage] = useQueryState(
@@ -127,6 +206,8 @@ export function JobsListPage() {
     'due',
     parseAsStringLiteral([...JOBS_LIST_DUE_FILTERS, '']).withDefault(''),
   )
+  // Written only to drop the scope; the value itself comes from the route.
+  const [, setTechnicianParam] = useQueryState('technician')
   // The box follows the keys; the list and its counts follow the committed
   // (URL) value, which trails the last key by the debounce.
   const searchBox = useDebouncedSearch({
@@ -146,8 +227,9 @@ export function JobsListPage() {
   // lists them.
   const [filtersMenuOpened, setFiltersMenuOpened] = useState(false)
 
-  const enabled = !isContextSwitching
-  const { data, isPlaceholderData, error, refetch, isFetching } =
+  // A scoped list waits for the session rather than flash everyone's jobs.
+  const enabled = !isContextSwitching && scope.ready
+  const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
     useJobsListData({
       activeOrganizationId,
       enabled,
@@ -155,6 +237,7 @@ export function JobsListPage() {
       search: committedSearch,
       statusFilter,
       due,
+      ...(scope.technicianId ? { technicianId: scope.technicianId } : {}),
     })
   const total = data?.pagination.total ?? 0
   const rows = data?.data ?? []
@@ -183,6 +266,7 @@ export function JobsListPage() {
       attention?.breakdown ?? (attentionPending ? 'pending' : undefined),
     rare: SECONDARY_STATUSES,
     includeRare: filtersMenuOpened,
+    ...(scope.technicianId ? { technicianId: scope.technicianId } : {}),
   })
 
   const changeStatus = (value: StatusFilterValue) => {
@@ -199,6 +283,11 @@ export function JobsListPage() {
     void setSearch('')
     void setStatusFilter('')
     void setDueFilter('')
+    void setTechnicianParam(null)
+    void setPage(1)
+  }
+  const clearTechnician = () => {
+    void setTechnicianParam(null)
     void setPage(1)
   }
   // A header fact shows exactly what it counts: its own filter, nothing the
@@ -210,65 +299,85 @@ export function JobsListPage() {
     void setDueFilter(filter.due ?? '')
     void setPage(1)
   }
-  const openJob = (job: Job) =>
-    navigate({ to: '/dashboard/jobs/$id', params: { id: jobRouteId(job) } })
+  const openJob = (id: string) =>
+    navigate({ to: '/dashboard/jobs/$id', params: { id } })
+  const { bindList, getRowProps, peekProps, shownId } = useListPeek({
+    rows,
+    getId: jobRouteId,
+    label: 'Calibrações',
+    onOpenRecord: openJob,
+    prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
+  })
 
-  const countItem = (value: StatusFilterValue, label: string) => ({
+  const personalViews = usePersonalViews({
+    listKey: 'jobs',
+    keys: ['status', 'query', 'due', 'technician'],
+    tabKey: 'status',
+  })
+
+  const view = (value: StatusFilterValue, label: string) => ({
     value,
     label,
     count: counts[value],
   })
-  const statusItems: ListFilterItem<StatusFilterValue>[] = [
-    countItem('all', 'Todas'),
-    ...PRIMARY_STATUSES.map((status) =>
-      countItem(status, FILTER_LABEL[status]),
-    ),
-    // A status from the menu joins the segments while it is the filter.
-    ...SECONDARY_STATUSES.filter((status) => status === statusFilter).map(
-      (status) => countItem(status, FILTER_LABEL[status]),
-    ),
+  const views: SavedView<StatusFilterValue>[] = [
+    view('all', 'Todas'),
+    ...PRIMARY_STATUSES.map((status) => view(status, FILTER_LABEL[status])),
   ]
+  const moreViews: SavedView<StatusFilterValue>[] = SECONDARY_STATUSES.map(
+    (status) => view(status, FILTER_LABEL[status]),
+  )
+
+  // The applied filters beyond the view and the search, each removable.
+  const chips: FilterChip[] = []
+  if (technician) {
+    chips.push({
+      id: 'technician',
+      label: 'Atribuídas a mim',
+      text: 'Atribuídas a mim',
+      onRemove: clearTechnician,
+    })
+  }
+  if (due) {
+    chips.push({
+      id: 'due',
+      label: DUE_LABEL[due],
+      text: DUE_LABEL[due],
+      onRemove: () => changeDue(''),
+    })
+  }
 
   // The header names what needs someone; each fact shows only its rows.
-  const headerMeta: PageMetaItem[] = []
-  if (attention) {
+  const facts: ListFact[] = []
+  // The facts count the whole lab: a list scoped to one technician leaves
+  // them out rather than mix two scopes in one header.
+  if (attention && !technician) {
     if (attention.overdue > 0 && dueFilterAvailable) {
-      headerMeta.push({
+      facts.push({
         id: 'overdue',
         tone: 'critical',
-        label: (
-          <MetaFilterButton onClick={() => showOnly({ due: 'overdue' })}>
-            {pluralize(attention.overdue, 'atrasada', 'atrasadas')}
-          </MetaFilterButton>
-        ),
+        label: pluralize(attention.overdue, 'atrasada', 'atrasadas'),
+        onSelect: () => showOnly({ due: 'overdue' }),
       })
     }
     if (attention.inReview > 0) {
-      headerMeta.push({
+      facts.push({
         id: 'review',
         tone: 'warning',
-        label: (
-          <MetaFilterButton onClick={() => showOnly({ status: 'REVIEW' })}>
-            {attention.inReview} aguardando revisão
-          </MetaFilterButton>
-        ),
+        label: `${attention.inReview} aguardando revisão`,
+        onSelect: () => showOnly({ status: 'REVIEW' }),
       })
     }
     if (attention.renderFailed > 0) {
-      headerMeta.push({
+      facts.push({
         id: 'render-failed',
         tone: 'critical',
-        label: (
-          <MetaFilterButton
-            onClick={() => showOnly({ status: 'RENDER_FAILED' })}
-          >
-            {attention.renderFailed} com falha na emissão
-          </MetaFilterButton>
-        ),
+        label: `${attention.renderFailed} com falha na emissão`,
+        onSelect: () => showOnly({ status: 'RENDER_FAILED' }),
       })
     }
-    if (headerMeta.length === 0) {
-      headerMeta.push({
+    if (facts.length === 0) {
+      facts.push({
         id: 'clear',
         label: 'Nada atrasado nem aguardando revisão',
       })
@@ -276,147 +385,103 @@ export function JobsListPage() {
   }
 
   const header = (
-    <PageHeader
+    <ListHeader
       title="Calibrações"
+      media={<IconTile icon={CalibrationIcon} />}
+      facts={facts}
+      updatedAt={settled ? dataUpdatedAt : undefined}
       description={
-        headerMeta.length > 0
-          ? undefined
-          : 'Ordens de calibração, da execução à emissão do certificado.'
+        technician
+          ? 'Calibrações atribuídas a você.'
+          : 'Da execução à emissão do certificado.'
       }
-      meta={headerMeta.length > 0 ? headerMeta : undefined}
       primaryAction={
         <Button render={<Link to="/dashboard/jobs/new" />}>
-          <HugeiconsIcon icon={PlusSignIcon} />
+          <PlusIcon />
           Nova calibração
         </Button>
       }
     />
   )
 
-  if (isContextSwitching) {
-    return (
-      <PageContainer width="wide">
-        {header}
-        <ListSkeleton />
-      </PageContainer>
-    )
-  }
+  const filterMenu = (
+    <MenuGroup>
+      <MenuGroupLabel>Prazo</MenuGroupLabel>
+      <MenuRadioGroup value={due} onValueChange={changeDue}>
+        <MenuRadioItem value="">Qualquer prazo</MenuRadioItem>
+        {JOBS_LIST_DUE_FILTERS.map((option) => (
+          <MenuRadioItem key={option} value={option}>
+            {DUE_LABEL[option]}
+          </MenuRadioItem>
+        ))}
+      </MenuRadioGroup>
+    </MenuGroup>
+  )
 
-  if (error) {
-    return (
-      <PageContainer width="wide">
-        {header}
-        <Alert variant="error">
-          <AlertTitle>Não foi possível carregar as calibrações</AlertTitle>
-          <AlertDescription>{error.message}</AlertDescription>
-          <div className="mt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        </Alert>
-      </PageContainer>
-    )
-  }
-
-  const filtered = Boolean(committedSearch || statusFilter || due)
-  const empty = !isLoading && rows.length === 0
+  const filtered = Boolean(committedSearch || statusFilter || due || technician)
+  // A switch of laboratory shows the table's own skeleton, not the last
+  // laboratory's rows.
+  const loading = isLoading || isContextSwitching
+  const empty = !loading && rows.length === 0
 
   return (
     <PageContainer width="wide">
       {urlSync}
       {header}
-      <ListFrame stickyHeader>
-        <ListToolbar>
+      <ListFrame>
+        {/* One row at 1440 with the views panel open: a narrower search, the
+            filter as an icon (in the chips row once filters apply), "Salvar
+            visão" as an icon and only once the list is narrowed. */}
+        <ListToolbar className="gap-1.5">
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
             placeholder={
               desktop
                 ? 'Buscar por número, cliente, instrumento ou nº de série…'
-                : 'Buscar por número ou certificado…'
+                : 'Nº ou certificado…'
             }
+            aria-label={
+              desktop
+                ? 'Buscar por número, cliente, instrumento ou nº de série'
+                : 'Buscar por número ou certificado'
+            }
+            className="sm:w-44"
           />
-          <ListFilterTabs
+          <SavedViewTabs
             value={statusFilter || 'all'}
             onValueChange={changeStatus}
-            items={statusItems}
+            views={views}
+            moreViews={moreViews}
+            onMoreOpen={() => setFiltersMenuOpened(true)}
+            label="Filtrar por status"
+            personal={personalViews}
           />
-          <ListToolbarEnd>
-            <Menu
-              onOpenChange={(open) => {
-                if (open) setFiltersMenuOpened(true)
-              }}
-            >
-              <MenuTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={cn(
-                      due && 'border-current/24',
-                      due === 'overdue' && STATUS_TONE.critical.text,
-                      due === 'soon' && STATUS_TONE.warning.text,
-                    )}
-                  />
-                }
-              >
-                <HugeiconsIcon icon={Calendar03Icon} />
-                {due ? DUE_LABEL[due] : 'Filtros'}
-                <HugeiconsIcon icon={ArrowDown01Icon} className="opacity-72" />
-              </MenuTrigger>
-              <MenuPopup align="end" className="min-w-56">
-                {dueFilterAvailable ? (
-                  <>
-                    <MenuGroup>
-                      <MenuGroupLabel>Prazo</MenuGroupLabel>
-                      <MenuRadioGroup value={due} onValueChange={changeDue}>
-                        <MenuRadioItem value="">Qualquer prazo</MenuRadioItem>
-                        {JOBS_LIST_DUE_FILTERS.map((option) => (
-                          <MenuRadioItem key={option} value={option}>
-                            {DUE_LABEL[option]}
-                          </MenuRadioItem>
-                        ))}
-                      </MenuRadioGroup>
-                    </MenuGroup>
-                    <MenuSeparator />
-                  </>
-                ) : null}
-                <MenuGroup>
-                  <MenuGroupLabel>Mais status</MenuGroupLabel>
-                  <MenuRadioGroup
-                    value={statusFilter}
-                    onValueChange={(value) => {
-                      const next = SECONDARY_STATUSES.find(
-                        (status) => status === value,
-                      )
-                      if (next) changeStatus(next)
-                    }}
-                  >
-                    {SECONDARY_STATUSES.map((status) => (
-                      <MenuRadioItem key={status} value={status}>
-                        <span className="flex-1">{FILTER_LABEL[status]}</span>
-                        {counts[status] !== undefined ? (
-                          <span className="text-muted-foreground text-xs tabular-nums">
-                            {counts[status]}
-                          </span>
-                        ) : null}
-                      </MenuRadioItem>
-                    ))}
-                  </MenuRadioGroup>
-                </MenuGroup>
-              </MenuPopup>
-            </Menu>
-          </ListToolbarEnd>
+          <JobsViewSwitch value="list" onValueChange={onViewChange} />
+          {/* With filters applied, "+ Filtro" in the chips row opens the
+              same menu, so the toolbar keeps its row. */}
+          {dueFilterAvailable && chips.length === 0 ? (
+            <ListToolbarEnd>
+              <ListFilterMenu activeCount={due ? 1 : 0} compact>
+                {filterMenu}
+              </ListFilterMenu>
+            </ListToolbarEnd>
+          ) : null}
         </ListToolbar>
+        <FilterChips
+          chips={chips}
+          onClearAll={clearFilters}
+          filterMenu={dueFilterAvailable ? filterMenu : undefined}
+        />
 
-        {empty ? (
-          <div className="rounded-xl border bg-card">
+        {error && !isContextSwitching ? (
+          <ListErrorState
+            title="Não foi possível carregar as calibrações"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : empty ? (
+          <TableState>
             {filtered ? (
               <EmptyState
                 size="sm"
@@ -437,26 +502,27 @@ export function JobsListPage() {
                 description="Abra uma calibração para um instrumento de cliente; ela segue da execução à emissão do certificado."
                 actions={
                   <Button render={<Link to="/dashboard/jobs/new" />}>
-                    <HugeiconsIcon icon={PlusSignIcon} />
+                    <PlusIcon />
                     Nova calibração
                   </Button>
                 }
               />
             )}
-          </div>
+          </TableState>
         ) : (
           <>
-            <div className="hidden md:block">
+            <div className="hidden md:block" ref={bindList}>
               <DataTable
                 columns={jobsColumns}
                 data={rows}
-                isLoading={isLoading}
-                onRowClick={openJob}
+                isLoading={loading}
+                density="rich"
+                getRowProps={getRowProps}
                 itemName="calibrações"
               />
             </div>
             <div className="md:hidden">
-              {isLoading ? (
+              {loading ? (
                 <StackedRowsSkeleton rows={5} label="Carregando calibrações" />
               ) : (
                 <StackedRows label="Calibrações">
@@ -466,7 +532,7 @@ export function JobsListPage() {
                 </StackedRows>
               )}
             </div>
-            {!isLoading && total > 0 ? (
+            {!loading && total > 0 ? (
               <ListFooter>
                 <ListPagination
                   page={page}
@@ -474,6 +540,7 @@ export function JobsListPage() {
                   total={total}
                   onPageChange={(next) => void setPage(next)}
                   itemLabel="calibrações"
+                  order="mais recentes primeiro"
                   label="Paginação de calibrações"
                 />
               </ListFooter>
@@ -481,26 +548,12 @@ export function JobsListPage() {
           </>
         )}
       </ListFrame>
+      <JobPeek
+        peek={peekProps}
+        id={shownId}
+        row={rows.find((job) => jobRouteId(job) === shownId)}
+      />
     </PageContainer>
-  )
-}
-
-/** A header fact that narrows the list to what it counts. */
-function MetaFilterButton({
-  onClick,
-  children,
-}: {
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-sm underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {children}
-    </button>
   )
 }
 
@@ -522,15 +575,14 @@ function JobStackedRow({ job }: { job: Job }) {
         </span>
       }
       badge={<JobStatusBadge status={job.status} />}
-      subtitle={
-        <>
-          {job.assetName || 'Instrumento sem nome'}
-          {job.assetTag ? (
-            <span className="ms-1.5 font-mono text-xs">{job.assetTag}</span>
-          ) : null}
-        </>
-      }
+      subtitle={job.assetName || 'Instrumento sem nome'}
       facts={[
+        // The tag is an identifier: its own fact, never cut with the name.
+        job.assetTag ? (
+          <span key="tag" className="font-mono">
+            {job.assetTag}
+          </span>
+        ) : null,
         job.customerName || 'Cliente não informado',
         job.technicianName ?? 'Sem técnico',
         <>
@@ -550,26 +602,5 @@ function JobStackedRow({ job }: { job: Job }) {
         </>,
       ]}
     />
-  )
-}
-
-function ListSkeleton() {
-  return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-muted/72 p-1">
-      <div className="flex gap-2 px-1 pt-1 pb-2">
-        <Skeleton className="h-8 w-72" />
-        <Skeleton className="h-8 w-96 max-md:hidden" />
-      </div>
-      <div className="flex flex-col gap-px overflow-hidden rounded-xl border bg-card">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="flex items-center gap-6 px-4 py-3.5">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-4 flex-1" />
-            <Skeleton className="h-4 w-24 max-md:hidden" />
-            <Skeleton className="h-5 w-20 rounded-full" />
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }

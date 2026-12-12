@@ -11,7 +11,7 @@ export function NewAssetPage() {
 
   // Read customerId from query params (e.g., /dashboard/assets/new?customerId=123)
   const [customerIdParam] = useQueryState('customerId', parseAsInteger)
-  // Started from a customer ("Novo ativo" on the customer page): go back to
+  // Started from a customer ("Novo instrumento" on the customer page): go back to
   // that customer's instruments, not the lab-wide list. The detail route
   // accepts the numeric id.
   const fromCustomerId =
@@ -29,9 +29,9 @@ export function NewAssetPage() {
       <PageHeader
         back={
           fromCustomerId === null
-            ? { label: 'Ativos', render: <Link to="/dashboard/assets" /> }
+            ? { label: 'Instrumentos', render: <Link to="/dashboard/assets" /> }
             : {
-                label: 'Ativos do cliente',
+                label: 'Instrumentos do cliente',
                 render: (
                   <Link
                     to="/dashboard/clients/$id/assets"
@@ -40,14 +40,14 @@ export function NewAssetPage() {
                 ),
               }
         }
-        title="Novo ativo"
+        title="Novo instrumento"
         description="Escolha o tipo de instrumento e o cliente; as especificações necessárias para calibração aparecem conforme o tipo."
       />
 
       <AssetCreateForm
         defaultCustomerId={fromCustomerId}
         onSaved={() => {
-          toast.success('Ativo criado com sucesso!')
+          toast.success('Instrumento criado com sucesso!')
           goBack()
         }}
         onCancel={goBack}

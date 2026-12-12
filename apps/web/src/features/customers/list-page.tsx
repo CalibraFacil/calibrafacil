@@ -1,20 +1,15 @@
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
 import { OnboardingStepHint } from '@/features/onboarding/step-hint'
-import {
-  Alert02Icon,
-  Building02Icon,
-  PlusSignIcon,
-  UserGroupIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Building2Icon, PlusIcon, UsersIcon } from 'lucide-react'
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs'
 
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
   ListFooter,
   ListFrame,
@@ -23,7 +18,11 @@ import {
   ListToolbar,
 } from '@calibra-facil/ui/list-frame'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
+import { ListErrorState } from '@/components/list/list-states'
+import { IconTile } from '@/shared/icon-tile'
+import { ListHeader } from '@/components/list/list-header'
+import { useListPeek } from '@/components/list/use-list-peek'
+import { CustomerPeek } from '@/features/customers/components/customer-peek'
 import { formatNumber } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
@@ -35,10 +34,10 @@ import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import {
   CUSTOMERS_LIST_LIMIT,
+  customerDetailQueryOptions,
   useCustomersListData,
 } from '@/features/customers/queries'
 import {
-  type Client,
   PortalBadge,
   clientsColumns,
 } from '@/features/customers/components/columns'
@@ -50,6 +49,7 @@ export function ClientsPage({
   onboardingStep?: ActivationStepId
 } = {}) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { activeOrganizationId, isContextSwitching } =
     useDashboardContextState()
   const [search, setSearch] = useQueryState(
@@ -70,7 +70,7 @@ export function ClientsPage({
     },
   })
 
-  const { data, isPlaceholderData, error, refetch, isFetching } =
+  const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
     useCustomersListData({
       activeOrganizationId,
       enabled: !isContextSwitching,
@@ -79,13 +79,17 @@ export function ClientsPage({
       search,
     })
 
-  const openClient = (client: Client) =>
-    navigate({
-      to: '/dashboard/clients/$id',
-      params: { id: clientRouteId(client) },
-    })
-
   const rows = data?.data ?? []
+  const openClient = (id: string) =>
+    navigate({ to: '/dashboard/clients/$id', params: { id } })
+  const { bindList, getRowProps, peekProps, shownId } = useListPeek({
+    rows,
+    getId: clientRouteId,
+    label: 'Clientes',
+    onOpenRecord: openClient,
+    prefetch: (id) =>
+      void queryClient.prefetchQuery(customerDetailQueryOptions(id)),
+  })
   const total = data?.pagination.total ?? 0
   const { page, urlSync, isLoading } = useClampedPage({
     page: urlPage,
@@ -101,26 +105,27 @@ export function ClientsPage({
   return (
     <PageContainer>
       <OnboardingStepHint step={onboardingStep} expected="customer" />
-      <PageHeader
+      <ListHeader
         title="Clientes"
-        description={
-          total > 0 && !hasSearch
-            ? undefined
-            : 'As empresas que enviam instrumentos para calibração.'
-        }
-        meta={
+        media={<IconTile icon={Building2Icon} />}
+        description="As empresas que enviam instrumentos para calibração."
+        facts={
           total > 0 && !hasSearch
             ? [
                 {
+                  id: 'total',
                   label: `${formatNumber(total)} ${total === 1 ? 'cliente' : 'clientes'}`,
                 },
               ]
-            : undefined
+            : []
         }
-        actions={[
+        updatedAt={
+          data && !isPlaceholderData && !hasSearch ? dataUpdatedAt : undefined
+        }
+        secondaryActions={[
           {
-            label: 'Grupos',
-            icon: UserGroupIcon,
+            label: 'Grupos de clientes',
+            icon: UsersIcon,
             render: <Link to="/dashboard/clients/groups" />,
           },
         ]}
@@ -129,46 +134,29 @@ export function ClientsPage({
             render={<Link to="/dashboard/clients/new" />}
             data-tour="customers-new"
           >
-            <HugeiconsIcon icon={PlusSignIcon} />
+            <PlusIcon />
             Novo cliente
           </Button>
         }
       />
 
-      {error ? (
-        <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
-          <AlertTitle>Não foi possível carregar os clientes.</AlertTitle>
-          <AlertDescription>
-            {error.message}
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : customersEmpty ? (
-        <div className="rounded-xl border bg-card">
+      {customersEmpty ? (
+        <TableState>
           <EmptyState
             titleAs="h2"
-            icon={Building02Icon}
+            icon={Building2Icon}
             title="Nenhum cliente ainda"
             description="Cadastre o primeiro cliente para registrar seus instrumentos, abrir calibrações e dar acesso ao portal."
             actions={
               <Button render={<Link to="/dashboard/clients/new" />}>
-                <HugeiconsIcon icon={PlusSignIcon} />
+                <PlusIcon />
                 Novo cliente
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
-        <ListFrame stickyHeader>
+        <ListFrame>
           <ListToolbar>
             <ListSearch
               value={searchBox.value}
@@ -178,11 +166,17 @@ export function ClientsPage({
             />
           </ListToolbar>
 
-          {!isLoading && rows.length === 0 && hasSearch ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os clientes"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isLoading && rows.length === 0 && hasSearch ? (
+            <TableState>
               <EmptyState
                 size="sm"
-                icon={Building02Icon}
+                icon={Building2Icon}
                 title="Nenhum resultado"
                 description="Nenhum cliente corresponde à busca."
                 actions={
@@ -198,16 +192,17 @@ export function ClientsPage({
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
-              <div className="hidden md:block">
+              <div className="hidden md:block" ref={bindList}>
                 <DataTable
                   columns={clientsColumns}
                   data={rows}
                   isLoading={isLoading}
+                  density="rich"
                   itemName="clientes"
-                  onRowClick={openClient}
+                  getRowProps={getRowProps}
                 />
               </div>
               <div className="md:hidden">
@@ -225,7 +220,7 @@ export function ClientsPage({
                             {...props}
                           />
                         )}
-                        icon={Building02Icon}
+                        icon={Building2Icon}
                         title={client.name}
                         subtitle={client.tradeName ?? client.email}
                         badge={
@@ -242,7 +237,7 @@ export function ClientsPage({
             </>
           )}
 
-          {total > 0 ? (
+          {!error && total > 0 ? (
             <ListFooter>
               <ListPagination
                 page={page}
@@ -250,6 +245,7 @@ export function ClientsPage({
                 total={total}
                 onPageChange={setPage}
                 itemLabel="clientes"
+                order="ordenados por nome"
                 label="Paginação de clientes"
               />
             </ListFooter>
@@ -257,6 +253,11 @@ export function ClientsPage({
         </ListFrame>
       )}
       {urlSync}
+      <CustomerPeek
+        peek={peekProps}
+        id={shownId}
+        row={rows.find((client) => clientRouteId(client) === shownId)}
+      />
     </PageContainer>
   )
 }

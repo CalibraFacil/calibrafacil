@@ -2,8 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Alert02Icon } from '@hugeicons/core-free-icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import type { UpdateMaterialInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -51,7 +50,7 @@ export function EditMaterialPage({ id }: { id: string }) {
           title="Editar material"
         />
         <Alert variant="error">
-          <HugeiconsIcon icon={Alert02Icon} />
+          <TriangleAlertIcon />
           <AlertTitle>
             {materialError
               ? 'Não foi possível carregar o material.'

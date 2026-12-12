@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const routerMocks = vi.hoisted(() => ({
   pathname: '/dashboard',
   routeId: '/dashboard/',
+  /** The leaf route's `staticData.focus` (a focus surface, e.g. the bench). */
+  focus: false,
 }))
 
 const authMocks = vi.hoisted(() => ({
@@ -26,12 +28,17 @@ vi.mock('@tanstack/react-router', () => ({
   useMatches: ({
     select,
   }: {
-    select: (matches: Array<{ routeId: string }>) => string
+    select: (
+      matches: Array<{ routeId: string; staticData?: { focus?: boolean } }>,
+    ) => unknown
   }) =>
     select([
       { routeId: '__root__' },
       { routeId: '/dashboard' },
-      { routeId: routerMocks.routeId },
+      {
+        routeId: routerMocks.routeId,
+        staticData: routerMocks.focus ? { focus: true } : {},
+      },
     ]),
 }))
 
@@ -44,12 +51,13 @@ vi.mock('@calibra-facil/auth/client', () => ({
   useSession: authMocks.useSession,
 }))
 
-vi.mock('@/features/dashboard/components/app-sidebar', () => ({
-  AppSidebar: () => <aside>sidebar</aside>,
-}))
-
-vi.mock('@/features/dashboard/components/sidebar-mobile-autoclose', () => ({
-  SidebarMobileAutoClose: () => null,
+vi.mock('@/app/shell/app-shell', () => ({
+  AppShell: ({ children }: { children: React.ReactNode }) => (
+    <div>
+      <nav>shell</nav>
+      <main>{children}</main>
+    </div>
+  ),
 }))
 
 vi.mock('@/features/command-palette/command-context', () => ({
@@ -60,23 +68,6 @@ vi.mock('@/features/command-palette/command-context', () => ({
 
 vi.mock('@/features/command-palette/command-palette', () => ({
   CommandPalette: () => <div>command palette</div>,
-}))
-
-vi.mock('@/features/dashboard/components/dashboard-header', () => ({
-  DashboardHeader: ({
-    suspendEntityQueries,
-  }: {
-    suspendEntityQueries?: boolean
-  }) => <header>{suspendEntityQueries ? 'header suspended' : 'header'}</header>,
-}))
-
-vi.mock('@calibra-facil/ui/sidebar', () => ({
-  SidebarInset: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
-  SidebarProvider: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
 }))
 
 vi.mock('@/runtime/sync-status', () => ({
@@ -117,6 +108,7 @@ describe('DashboardLayout bootstrap workflow', () => {
     localStorage.clear()
     routerMocks.pathname = '/dashboard'
     routerMocks.routeId = '/dashboard/'
+    routerMocks.focus = false
     syncMocks.cloudOnlyUnavailable = false
     authMocks.setActive.mockResolvedValue({ data: {} })
     authMocks.useListOrganizations.mockReturnValue({
@@ -148,7 +140,8 @@ describe('DashboardLayout bootstrap workflow', () => {
 
     renderDashboard()
 
-    expect(screen.getByText('header suspended')).toBeTruthy()
+    expect(screen.getByText('shell')).toBeTruthy()
+    expect(document.querySelector('[aria-busy="true"]')).toBeTruthy()
     expect(screen.queryByText('dashboard outlet')).toBeNull()
     await waitFor(() => {
       expect(authMocks.setActive).toHaveBeenCalledWith({
@@ -190,6 +183,30 @@ describe('DashboardLayout bootstrap workflow', () => {
 
     expect(screen.getByText('dashboard outlet')).toBeTruthy()
     expect(screen.queryByText('Disponível apenas online')).toBeNull()
+  })
+
+  it('renders a focus surface (bench mode) without the app shell', () => {
+    routerMocks.pathname = '/dashboard/jobs/42/execute'
+    routerMocks.routeId = '/dashboard/jobs/$id/execute'
+    routerMocks.focus = true
+
+    renderDashboard()
+
+    expect(screen.getByText('dashboard outlet')).toBeTruthy()
+    expect(screen.queryByText('shell')).toBeNull()
+  })
+
+  it('keeps the offline gate on a focus surface', () => {
+    routerMocks.pathname = '/dashboard/jobs/42/execute'
+    routerMocks.routeId = '/dashboard/jobs/$id/execute'
+    routerMocks.focus = true
+    syncMocks.cloudOnlyUnavailable = true
+
+    renderDashboard()
+
+    // The bench is field capture: it stays available offline.
+    expect(screen.getByText('dashboard outlet')).toBeTruthy()
+    expect(screen.queryByText('shell')).toBeNull()
   })
 
   it('shows online-only areas normally while connected', () => {

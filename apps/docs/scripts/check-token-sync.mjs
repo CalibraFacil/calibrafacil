@@ -33,16 +33,10 @@ if (!existsSync(sourcePath)) {
   process.exit(0);
 }
 
-// Properties of the UI package the docs deliberately do not copy: the brand
-// palette and the ink colour of the product's own screens, the signal aliases
-// the instrument-panel components read, the sidebar accent in the dark scheme
-// (the docs sidebar is fumadocs'), and the Tailwind theme namespaces, which the
-// docs declare in their own @theme block. [scheme or null for both, pattern].
+// Properties of the UI package the docs deliberately do not copy: the
+// Tailwind theme namespaces, which the docs declare in their own @theme block.
+// [scheme or null for both, pattern].
 const SOURCE_ONLY = [
-  [null, /^--brand(-|$)/],
-  [null, /^--ink$/],
-  [null, /^--signal-/],
-  [".dark", /^--sidebar-primary(-|$)/],
   [null, /^--color-/],
   [null, /^--animate-/],
 ];

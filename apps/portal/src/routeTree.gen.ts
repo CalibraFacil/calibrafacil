@@ -38,6 +38,7 @@ import { Route as AuthenticatedRequestsNewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedRequestsIdRouteImport } from './routes/_authenticated/requests/$id'
 import { Route as AuthenticatedCertificatesIdRouteImport } from './routes/_authenticated/certificates/$id'
 import { Route as AuthenticatedAssetsIdRouteImport } from './routes/_authenticated/assets/$id'
+import { Route as AuthenticatedServiceOrdersIdQuoteRouteImport } from './routes/_authenticated/service-orders/$id_.quote'
 
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
@@ -202,6 +203,12 @@ const AuthenticatedAssetsIdRoute = AuthenticatedAssetsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AuthenticatedAssetsRouteRoute,
 } as any)
+const AuthenticatedServiceOrdersIdQuoteRoute =
+  AuthenticatedServiceOrdersIdQuoteRouteImport.update({
+    id: '/$id_/quote',
+    path: '/$id/quote',
+    getParentRoute: () => AuthenticatedServiceOrdersRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/requests/': typeof AuthenticatedRequestsIndexRoute
   '/service-orders/': typeof AuthenticatedServiceOrdersIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/service-orders/$id/quote': typeof AuthenticatedServiceOrdersIdQuoteRoute
 }
 export interface FileRoutesByTo {
   '/accept-invite': typeof AcceptInviteRoute
@@ -258,6 +266,7 @@ export interface FileRoutesByTo {
   '/requests': typeof AuthenticatedRequestsIndexRoute
   '/service-orders': typeof AuthenticatedServiceOrdersIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
+  '/service-orders/$id/quote': typeof AuthenticatedServiceOrdersIdQuoteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -290,6 +299,7 @@ export interface FileRoutesById {
   '/_authenticated/requests/': typeof AuthenticatedRequestsIndexRoute
   '/_authenticated/service-orders/': typeof AuthenticatedServiceOrdersIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
+  '/_authenticated/service-orders/$id_/quote': typeof AuthenticatedServiceOrdersIdQuoteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/requests/'
     | '/service-orders/'
     | '/settings/'
+    | '/service-orders/$id/quote'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/accept-invite'
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/requests'
     | '/service-orders'
     | '/settings'
+    | '/service-orders/$id/quote'
   id:
     | '__root__'
     | '/_authenticated'
@@ -379,6 +391,7 @@ export interface FileRouteTypes {
     | '/_authenticated/requests/'
     | '/_authenticated/service-orders/'
     | '/_authenticated/settings/'
+    | '/_authenticated/service-orders/$id_/quote'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -596,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssetsIdRouteImport
       parentRoute: typeof AuthenticatedAssetsRouteRoute
     }
+    '/_authenticated/service-orders/$id_/quote': {
+      id: '/_authenticated/service-orders/$id_/quote'
+      path: '/$id/quote'
+      fullPath: '/service-orders/$id/quote'
+      preLoaderRoute: typeof AuthenticatedServiceOrdersIdQuoteRouteImport
+      parentRoute: typeof AuthenticatedServiceOrdersRouteRoute
+    }
   }
 }
 
@@ -636,12 +656,15 @@ const AuthenticatedRequestsRouteRouteWithChildren =
 interface AuthenticatedServiceOrdersRouteRouteChildren {
   AuthenticatedServiceOrdersIdRoute: typeof AuthenticatedServiceOrdersIdRoute
   AuthenticatedServiceOrdersIndexRoute: typeof AuthenticatedServiceOrdersIndexRoute
+  AuthenticatedServiceOrdersIdQuoteRoute: typeof AuthenticatedServiceOrdersIdQuoteRoute
 }
 
 const AuthenticatedServiceOrdersRouteRouteChildren: AuthenticatedServiceOrdersRouteRouteChildren =
   {
     AuthenticatedServiceOrdersIdRoute: AuthenticatedServiceOrdersIdRoute,
     AuthenticatedServiceOrdersIndexRoute: AuthenticatedServiceOrdersIndexRoute,
+    AuthenticatedServiceOrdersIdQuoteRoute:
+      AuthenticatedServiceOrdersIdQuoteRoute,
   }
 
 const AuthenticatedServiceOrdersRouteRouteWithChildren =

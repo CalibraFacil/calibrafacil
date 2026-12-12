@@ -1,12 +1,22 @@
 import { foldText } from '@calibra-facil/shared/text'
-import { type ClipboardEvent, useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
+import { type ClipboardEvent, type FocusEvent, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type { MethodInputField } from './types'
 
-import { applyPastedReadings, parsePastedReadings } from './paste'
+import {
+  applyPastedReadings,
+  type GridPasteReading,
+  planGridPaste,
+} from './paste'
+import { Alert, AlertAction, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Input } from '@calibra-facil/ui/input'
 import { MassCompositionCell } from './mass-composition-cell'
@@ -29,6 +39,7 @@ import {
   type WeighingRangeResolverTargetColumns,
 } from '@/lib/weighing-range-utils'
 import { MeasurementNumberCell } from './measurement-number-cell'
+import { measurementDisplayText } from './measurement-display'
 import {
   normalizeMassUnit,
   type CalibrationPhaseMode,
@@ -41,13 +52,31 @@ import {
   unitKind,
 } from '@calibra-facil/shared/units'
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@calibra-facil/ui/table'
+import { TableFrame } from '@calibra-facil/ui/table-frame'
+import { TruncatedText } from '@calibra-facil/ui/table-cells'
+import { SegmentedControl } from '@calibra-facil/ui/segmented-control'
+import { cn } from '@calibra-facil/ui/utils'
+
+import {
+  clampPointWindowStart,
+  ENTRY_CARDS_BELOW,
+  ENTRY_TABLE_FIXED_WIDTH,
+  entryColumnWidth,
+  entryValueColumnWidth,
+  planColumnFit,
+  planPointWindow,
+} from './entry-grid-fit'
+import { useEntryGrid, useMeasuredWidth } from './use-entry-grid'
+import {
+  focusBenchPoint,
+  useReportBenchActivePoint,
+} from '@/features/jobs/bench/active-point'
 
 export interface CertifiedValueOption {
   label: string // e.g., "100g"
@@ -70,6 +99,54 @@ interface TableInputRendererProps {
   assetBaseMeasurementUnit?: string | null
   phaseMode?: CalibrationPhaseMode
 }
+
+/**
+ * The active cell: the focused input draws a crisp 2 px ring in the focus
+ * colour (brand blue in both themes) instead of the soft input halo, so the
+ * cell the keyboard is on reads at a glance.
+ */
+const ENTRY_CELL_CLASS =
+  '[&_input:focus-visible]:border-ring [&_input:focus-visible]:ring-2 [&_input:focus-visible]:ring-ring'
+
+type PhaseView = 'both' | 'before' | 'after'
+
+/** What the last paste did, so the grid can say it and offer the other way. */
+type PasteNotice = {
+  /** The rows before the paste (Desfazer). */
+  before: Array<Record<string, unknown>>
+  /** The rows the paste produced: the notice shows while they are current. */
+  after: Array<Record<string, unknown>>
+  reading: GridPasteReading
+  alternative: GridPasteReading | null
+  startRowIndex: number
+}
+
+function pointRangeText(start: number, count: number) {
+  return count === 1
+    ? `Ponto ${start + 1}`
+    : `Pontos ${start + 1}–${start + count}`
+}
+
+function columnRangeText(columns: ReadonlyArray<{ label: string }>) {
+  const first = columns[0]?.label ?? ''
+  const last = columns[columns.length - 1]?.label ?? ''
+  return columns.length <= 1 ? first : `${first} a ${last}`
+}
+
+function hasCellValue(value: unknown) {
+  return value !== undefined && value !== null && value !== ''
+}
+
+const PHASE_VIEW_OPTIONS = [
+  { value: 'both', label: 'Antes e após' },
+  { value: 'before', label: 'Antes do ajuste' },
+  { value: 'after', label: 'Após o ajuste' },
+] as const satisfies ReadonlyArray<{ value: PhaseView; label: string }>
+
+const LAYOUT_OPTIONS = [
+  { value: 'grid', label: 'Grade' },
+  { value: 'cards', label: 'Cartões' },
+] as const satisfies ReadonlyArray<{ value: 'grid' | 'cards'; label: string }>
 
 /**
  * Check if a column should show the certified values picker based on naming convention.
@@ -577,6 +654,29 @@ export function TableInputRenderer({
       : 'cards',
   )
   const usesWorksheetGrid = shouldUsePanelRows && panelLayout === 'grid'
+  // The width the grid has, so it fits instead of scrolling sideways
+  // (`entry-grid-fit.ts`). Unmeasured (jsdom), the layout is the natural one.
+  const [measuredWidth, measureRef] = useMeasuredWidth()
+  // The table's own room: the measured width less the frame's 1 px borders.
+  const availableWidth = measuredWidth == null ? null : measuredWidth - 2
+  // A narrow table (≤ 5 columns) on a phone: one card per point.
+  const usesPointCards =
+    !shouldUsePanelRows &&
+    availableWidth != null &&
+    availableWidth < ENTRY_CARDS_BELOW
+  const usesCards = shouldUsePanelRows ? !usesWorksheetGrid : usesPointCards
+  const [phaseView, setPhaseView] = useState<PhaseView>('both')
+  const [pointWindowStart, setPointWindowStart] = useState(0)
+  // The point that has the focus, so a window that narrows (a longer value
+  // widens the columns) keeps it on screen.
+  const [focusedPoint, setFocusedPoint] = useState<number | null>(null)
+  const [pasteNotice, setPasteNotice] = useState<PasteNotice | null>(null)
+  // Esc on a plain (text, date) cell puts back the value it had at focus.
+  const plainFocusValue = useRef<{
+    rowIndex: number
+    colKey: string
+    value: unknown
+  } | null>(null)
   const panelColumnGroups = {
     primary: columns.filter(
       (column) => getMeasurementColumnGroup(column) === 'other',
@@ -613,12 +713,63 @@ export function TableInputRenderer({
     !panelHiddenColumnKeys.has(column.key)
   const hasCertifiedValues = certifiedValueOptions.length > 0
 
+  // The worksheet grid's sections. As found / as left: with both phases
+  // performed, one of them can be shown alone. A view only: every value stays
+  // in the row, and nothing is written, pasted or jumped to out of sight.
+  const showPhaseView = shouldGroupReadings && phaseMode === 'before_and_after'
+  const activePhaseView: PhaseView = showPhaseView ? phaseView : 'both'
+  const gridSections: Array<{
+    title: string | null
+    /** The quantities (rows) it shows: panel-visible columns. */
+    columns: TableColumn[]
+    /** Out of the current view. */
+    hidden: boolean
+  }> = (
+    shouldGroupReadings
+      ? [
+          { title: null, columns: panelColumnGroups.primary, hidden: false },
+          {
+            title: 'Antes do ajuste',
+            columns: panelColumnGroups.before,
+            hidden: activePhaseView === 'after',
+          },
+          {
+            title: 'Após o ajuste',
+            columns: panelColumnGroups.after,
+            hidden: activePhaseView === 'before',
+          },
+        ]
+      : [{ title: null, columns, hidden: false }]
+  ).map((section) => ({
+    ...section,
+    columns: section.columns.filter(isPanelVisibleColumn),
+  }))
+  const gridQuantities = gridSections.flatMap((section) =>
+    section.hidden ? [] : section.columns,
+  )
+  const phaseHiddenSection = (key: string) =>
+    gridSections.find(
+      (section) =>
+        section.hidden && section.columns.some((column) => column.key === key),
+    ) ?? null
+
+  const showsColumn = (
+    layout: 'grid' | 'cards' | 'table',
+    column: TableColumn,
+  ) => {
+    if (layout === 'table') return true
+    if (!isPanelVisibleColumn(column)) return false
+    return layout === 'cards' || phaseHiddenSection(column.key) === null
+  }
+
   const addRow = () => {
     const newRow: Record<string, unknown> = {}
     for (const col of columns) {
       newRow[col.key] = col.type === 'number' ? null : ''
     }
     onChange([...rows, newRow])
+    // A windowed worksheet grid scrolls to the new point.
+    setPointWindowStart(rows.length)
   }
 
   const removeRow = (index: number) => {
@@ -626,15 +777,38 @@ export function TableInputRenderer({
     onChange(rows.filter((_, i) => i !== index))
   }
 
+  const applyPasteReading = (
+    base: Array<Record<string, unknown>>,
+    reading: GridPasteReading,
+    startRowIndex: number,
+  ) =>
+    applyTableWeighingRangeResolvers(
+      field,
+      applyPastedReadings({
+        existingRows: base,
+        parsedRows: reading.rows,
+        startRowIndex,
+        columns,
+      }),
+      assetSpecifications,
+    )
+
   // Bulk paste (REQ-DOM-INP-001/002): parse a tab / pt-BR-CSV matrix from the
   // clipboard against the method's column schema and fill rows/columns from the
   // pasted cell. Rejected pastes are flagged (toast) and leave readings intact.
-  // All parsing lives in the pure `parsePastedReadings`/`applyPastedReadings`
-  // helpers (REQ-DOM-INP-003) — this handler only wires clipboard I/O.
+  // All parsing lives in the pure `paste.ts` helpers (REQ-DOM-INP-003): this
+  // handler only wires clipboard I/O.
+  //
+  // A paste writes only into columns on screen: one the layout hides (a phase
+  // out of the view, a value filled automatically) refuses it. In the
+  // worksheet grid (points across) a shape that reads both ways is applied
+  // one spreadsheet row per point and the grid says so, with the other way
+  // one click away (`PasteNotice`): never a silent transposition.
   const handleCellPaste = (
     event: ClipboardEvent<HTMLElement>,
     rowIndex: number,
     colKey: string,
+    layout: 'grid' | 'cards' | 'table',
   ) => {
     if (disabled) return
 
@@ -643,34 +817,79 @@ export function TableInputRenderer({
     // native input paste (with its own numeric parsing/validation).
     if (!/[\t\n\r]/.test(text)) return
 
-    const startColumnIndex = columns.findIndex(
-      (column) => column.key === colKey,
-    )
-    if (startColumnIndex < 0) return
+    if (!columns.some((column) => column.key === colKey)) return
 
     event.preventDefault()
 
-    const parsed = parsePastedReadings({ text, columns, startColumnIndex })
-    if (!parsed.ok) {
-      toast.error(parsed.error)
+    const planned = planGridPaste({
+      text,
+      columns,
+      quantities: layout === 'grid' ? gridQuantities : [],
+      startKey: colKey,
+      isShown: (column) => showsColumn(layout, column),
+    })
+    if (!planned.ok) {
+      const section = planned.hiddenColumn
+        ? phaseHiddenSection(planned.hiddenColumn.key)
+        : null
+      if (layout === 'grid' && section?.title) {
+        toast.error(
+          `A colagem chegaria às leituras "${section.title}", fora desta visualização. Nada foi colado.`,
+          {
+            action: {
+              label: 'Mostrar antes e após',
+              onClick: () => setPhaseView('both'),
+            },
+          },
+        )
+        return
+      }
+      toast.error(planned.error)
       return
     }
 
-    const merged = applyPastedReadings({
-      existingRows: rows,
-      parsedRows: parsed.rows,
-      startRowIndex: rowIndex,
-      columns,
-    })
-
-    onChange(
-      applyTableWeighingRangeResolvers(field, merged, assetSpecifications),
-    )
+    const merged = applyPasteReading(rows, planned.reading, rowIndex)
+    onChange(merged)
+    if (
+      layout === 'grid' &&
+      (planned.alternative || planned.reading.orientation === 'pointColumns')
+    ) {
+      setPasteNotice({
+        before: rows,
+        after: merged,
+        reading: planned.reading,
+        alternative: planned.alternative,
+        startRowIndex: rowIndex,
+      })
+      return
+    }
+    setPasteNotice(null)
     toast.success(
-      parsed.rowCount === 1
+      planned.reading.pointCount === 1
         ? '1 linha colada.'
-        : `${parsed.rowCount} linhas coladas.`,
+        : `${planned.reading.pointCount} linhas coladas.`,
     )
+  }
+
+  const readPasteTheOtherWay = (notice: PasteNotice) => {
+    if (!notice.alternative) return
+    const merged = applyPasteReading(
+      notice.before,
+      notice.alternative,
+      notice.startRowIndex,
+    )
+    onChange(merged)
+    setPasteNotice({
+      ...notice,
+      after: merged,
+      reading: notice.alternative,
+      alternative: notice.reading,
+    })
+  }
+
+  const undoPaste = (notice: PasteNotice) => {
+    onChange(notice.before)
+    setPasteNotice(null)
   }
 
   const updateCell = (rowIndex: number, colKey: string, cellValue: unknown) => {
@@ -826,6 +1045,139 @@ export function TableInputRenderer({
     return targets
   }
 
+  // Whether a cell has the certified-value picker beside its input.
+  const columnHasPicker = (col: TableColumn) =>
+    col.role === 'standard_value' ||
+    (col.type === 'number' &&
+      hasCertifiedValues &&
+      isStandardRefColumn(col.key, col.label))
+  // The text a number cell shows for each point, to size the columns to the
+  // longest value (a reading is never cut).
+  const columnValueWidth = (col: TableColumn) => {
+    if (col.type !== 'number' || col.role === 'mass_standard_composition') {
+      return 0
+    }
+    const displayUnit = resolveDisplayUnit(assetBaseUnit, col.unit)
+    const texts = rows.map((row) =>
+      measurementDisplayText({
+        value: row[col.key],
+        columnUnit: col.unit,
+        displayUnit,
+        maxDecimals:
+          col.role !== 'standard_value' &&
+          isResolutionConstrainedColumn(field, col)
+            ? resolveRowResolutionDecimals(
+                field,
+                row,
+                assetSpecifications,
+                displayUnit,
+              )
+            : null,
+      }),
+    )
+    return entryValueColumnWidth({ texts, hasPicker: columnHasPicker(col) })
+  }
+
+  // The worksheet grid's point window (null: every point fits, or unmeasured).
+  // Every point column is as wide as the widest quantity needs, whichever
+  // phase is in view, so the view does not move the layout.
+  const pointPlan = usesWorksheetGrid
+    ? planPointWindow({
+        availableWidth,
+        pointCount: rows.length,
+        pointMinWidth: Math.max(
+          0,
+          ...gridSections.flatMap((section) =>
+            section.columns.map(columnValueWidth),
+          ),
+        ),
+      })
+    : null
+  const visiblePointCount = pointPlan?.visibleCount ?? rows.length
+  // A longer value can narrow the window: keep the focused point on screen
+  // (state from the previous render, the React "adjust state" pattern).
+  const [windowCount, setWindowCount] = useState(visiblePointCount)
+  if (windowCount !== visiblePointCount) {
+    setWindowCount(visiblePointCount)
+    setPointWindowStart((start) =>
+      clampPointWindowStart(
+        start,
+        visiblePointCount,
+        rows.length,
+        focusedPoint,
+      ),
+    )
+  }
+  const windowStart = clampPointWindowStart(
+    pointWindowStart,
+    visiblePointCount,
+    rows.length,
+  )
+  const pointWindowed = visiblePointCount < rows.length
+  const revealPoint = (index: number) =>
+    setPointWindowStart((start) =>
+      clampPointWindowStart(start, visiblePointCount, rows.length, index),
+    )
+
+  // Grid rows are numbered over every section, shown or not, so a row keeps
+  // its position when the view changes (the keyboard reads positions).
+  const sectionRowStart: number[] = []
+  let quantityRowCount = 0
+  for (const section of gridSections) {
+    sectionRowStart.push(quantityRowCount + 1)
+    quantityRowCount += section.columns.length
+  }
+  const hiddenRowPositions = gridSections.flatMap((section, index) =>
+    section.hidden
+      ? section.columns.map(
+          (_, offset) => (sectionRowStart[index] ?? 0) + offset,
+        )
+      : [],
+  )
+
+  // The bench follows the point the technician is on (a no-op elsewhere).
+  const reportActivePoint = useReportBenchActivePoint()
+  const grid = useEntryGrid({
+    fieldKey: field.key,
+    onActivePoint: reportActivePoint,
+    pointWindow: pointWindowed
+      ? {
+          start: windowStart,
+          visibleCount: visiblePointCount,
+          total: rows.length,
+          reveal: revealPoint,
+        }
+      : null,
+    hiddenRows:
+      usesWorksheetGrid && hiddenRowPositions.length > 0
+        ? { rows: hiddenRowPositions, reveal: () => setPhaseView('both') }
+        : null,
+    onEscape: (input) => {
+      const focusValue = plainFocusValue.current
+      if (!focusValue || input.dataset.entryPlain == null) return false
+      const current = rows[focusValue.rowIndex]?.[focusValue.colKey]
+      if (valuesAreEqual(current, focusValue.value)) return false
+      updateCell(focusValue.rowIndex, focusValue.colKey, focusValue.value)
+      return true
+    },
+  })
+
+  const rootProps = {
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      grid.rootProps.onFocus(event)
+      const host = event.target.closest('[data-entry-point]')
+      const point = Number(host?.getAttribute('data-entry-point'))
+      setFocusedPoint(host && Number.isInteger(point) ? point : null)
+    },
+    onBlur: (event: FocusEvent<HTMLElement>) => {
+      grid.rootProps.onBlur(event)
+      const next = event.relatedTarget
+      if (!(next instanceof Node && event.currentTarget.contains(next))) {
+        setFocusedPoint(null)
+      }
+    },
+  }
+
   if (columns.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -836,7 +1188,7 @@ export function TableInputRenderer({
 
   if (phaseMode === 'not_performed') {
     return (
-      <div className="rounded-md border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground">
+      <div className="rounded-xl border p-4 text-sm text-muted-foreground">
         Bloco marcado como não executado. As leituras deste bloco não são
         necessárias.
       </div>
@@ -871,10 +1223,12 @@ export function TableInputRenderer({
               ? EMPTY_STANDARD_CERTIFIED_VALUE_OPTIONS
               : standardCertifiedValueOptions
           }
+          onRestore={(val) => updateCell(rowIndex, col.key, val)}
           columnUnit={col.unit}
           displayUnit={displayUnit}
           disabled={disabled || isInactivePhaseColumn}
           className="h-8 w-full"
+          presentation={usesCards ? 'field' : 'cell'}
         />
       )
     }
@@ -901,9 +1255,7 @@ export function TableInputRenderer({
           options={massCompositionOptions}
           config={col.massComposition}
           disabled={disabled || isInactivePhaseColumn}
-          presentation={
-            shouldUsePanelRows && !usesWorksheetGrid ? 'field' : 'cell'
-          }
+          presentation={usesCards ? 'field' : 'cell'}
           target={resolveMassCompositionTarget(field, row)}
           previousComposition={previousComposition}
           displayUnit={resolveDisplayUnit(
@@ -928,7 +1280,10 @@ export function TableInputRenderer({
           type="text"
           value="x"
           disabled
-          className="h-8 w-full bg-muted/60 text-center text-muted-foreground"
+          className={cn(
+            'h-8 w-full bg-muted/60 text-center text-muted-foreground',
+            usesCards && 'max-sm:h-11',
+          )}
           title="Etapa não aplicável para esta calibração"
         />
       )
@@ -950,6 +1305,8 @@ export function TableInputRenderer({
         <MeasurementNumberCell
           value={row[col.key]}
           onCommit={(val) => updateCell(rowIndex, col.key, val)}
+          onRestore={(val) => updateCell(rowIndex, col.key, val)}
+          presentation={usesCards ? 'field' : 'cell'}
           columnUnit={col.unit}
           displayUnit={displayUnit}
           maxDecimals={maxDecimals}
@@ -980,8 +1337,20 @@ export function TableInputRenderer({
               : ''
         }
         onChange={(e) => updateCell(rowIndex, col.key, e.target.value)}
+        onFocus={() => {
+          plainFocusValue.current = {
+            rowIndex,
+            colKey: col.key,
+            value: row[col.key],
+          }
+        }}
+        data-entry-plain=""
         disabled={disabled || isCalculatedTarget || isFixedLoadPoint}
-        className={`h-8 w-full ${isCalculatedTarget || isFixedLoadPoint ? 'bg-muted/50' : ''}`}
+        className={cn(
+          'h-8 w-full',
+          (isCalculatedTarget || isFixedLoadPoint) && 'bg-muted/50',
+          usesCards && 'max-sm:h-11',
+        )}
         title={
           isFixedLoadPoint
             ? 'Ponto de carga definido pelo método'
@@ -1009,7 +1378,7 @@ export function TableInputRenderer({
             ? 'min-w-0 space-y-1 md:col-span-2 xl:col-span-3'
             : 'min-w-0 space-y-1'
         }
-        onPaste={(event) => handleCellPaste(event, rowIndex, col.key)}
+        onPaste={(event) => handleCellPaste(event, rowIndex, col.key, 'cards')}
       >
         <label className="text-xs font-medium text-muted-foreground">
           {col.label}
@@ -1030,8 +1399,8 @@ export function TableInputRenderer({
     if (groupColumns.length === 0) return null
 
     return (
-      <div className="rounded-xl bg-muted/30 p-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)]">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="rounded-xl border p-3">
+        <p className="mb-3 font-medium text-muted-foreground text-sm">
           {title}
         </p>
         <div className="grid gap-2">
@@ -1044,43 +1413,31 @@ export function TableInputRenderer({
   }
 
   const layoutToggle = shouldUsePanelRows ? (
-    <div
-      role="group"
-      aria-label="Forma de preenchimento"
-      className="inline-flex rounded-lg bg-muted p-0.5 text-xs"
-    >
-      {(
-        [
-          ['grid', 'Grade'],
-          ['cards', 'Cartões'],
-        ] as const
-      ).map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={panelLayout === value}
-          onClick={() => setPanelLayout(value)}
-          className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-            panelLayout === value
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <>
+      <span id={`${field.key}-layout-label`} className="sr-only">
+        Forma de preenchimento
+      </span>
+      <SegmentedControl
+        name={`${field.key}-layout`}
+        aria-labelledby={`${field.key}-layout-label`}
+        size="sm"
+        value={panelLayout}
+        onValueChange={setPanelLayout}
+        options={LAYOUT_OPTIONS}
+      />
+    </>
   ) : null
 
   const addRowFooter = !hasFixedLoadPoints ? (
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="outline" size="sm" onClick={addRow} disabled={disabled}>
-        <HugeiconsIcon icon={Add01Icon} className="mr-2 h-4 w-4" />
+        <PlusIcon className="mr-2 h-4 w-4" />
         Adicionar ponto
       </Button>
       <span className="text-xs text-muted-foreground">
         Dica: cole (Ctrl+V) uma matriz da planilha, uma linha por ponto, para
-        preencher vários pontos de uma vez.
+        preencher vários pontos de uma vez. Com os pontos em colunas, como na
+        grade, a colagem oferece essa leitura.
       </span>
     </div>
   ) : null
@@ -1093,123 +1450,336 @@ export function TableInputRenderer({
       return loadPoint ? `Ponto ${loadPoint}` : `Ponto ${rowIndex + 1}`
     }
     const calculatedTargetsByRow = rows.map((row) => getCalculatedTargets(row))
-    const gridSections: Array<{
-      title: string | null
-      columns: TableColumn[]
-    }> = shouldGroupReadings
-      ? [
-          { title: null, columns: panelColumnGroups.primary },
-          { title: 'Antes do ajuste', columns: panelColumnGroups.before },
-          { title: 'Após o ajuste', columns: panelColumnGroups.after },
-        ]
-      : [{ title: null, columns }]
+    // Empty readings in the phase out of view, per point: the view never hides
+    // where data is missing (a hint, and bench jumps show them again).
+    const hiddenSection = gridSections.find((section) => section.hidden) ?? null
+    const hiddenGapsByPoint = rows.map((row, rowIndex) =>
+      hiddenSection
+        ? hiddenSection.columns.filter(
+            (col) =>
+              col.type === 'number' &&
+              !hasCellValue(row[col.key]) &&
+              !(calculatedTargetsByRow[rowIndex]?.has(col.key) ?? false),
+          ).length
+        : 0,
+    )
+    const hiddenGapCount = hiddenGapsByPoint.reduce((sum, n) => sum + n, 0)
+    const visiblePoints = rows
+      .map((row, rowIndex) => ({ row, rowIndex }))
+      .slice(windowStart, windowStart + visiblePointCount)
+    const firstVisible = windowStart + 1
+    const lastVisible = windowStart + visiblePoints.length
+    const pager = pointWindowed ? (
+      <div className="flex items-center gap-1">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Pontos anteriores"
+          disabled={windowStart === 0}
+          onClick={() =>
+            setPointWindowStart(Math.max(0, windowStart - visiblePointCount))
+          }
+        >
+          <ChevronLeftIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Próximos pontos"
+          disabled={lastVisible >= rows.length}
+          onClick={() => setPointWindowStart(windowStart + visiblePointCount)}
+        >
+          <ChevronRightIcon />
+        </Button>
+        <span
+          className="text-muted-foreground text-sm tabular-nums"
+          aria-live="polite"
+        >
+          {firstVisible === lastVisible
+            ? `Ponto ${firstVisible} de ${rows.length}`
+            : `Pontos ${firstVisible}–${lastVisible} de ${rows.length}`}
+        </span>
+      </div>
+    ) : null
+    const phaseViewControl = showPhaseView ? (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span id={`${field.key}-phase-view-label`} className="sr-only">
+          Leituras mostradas
+        </span>
+        <SegmentedControl
+          name={`${field.key}-phase-view`}
+          aria-labelledby={`${field.key}-phase-view-label`}
+          size="sm"
+          value={phaseView}
+          onValueChange={setPhaseView}
+          options={PHASE_VIEW_OPTIONS}
+        />
+        {hiddenSection && hiddenGapCount > 0 ? (
+          <span className="text-muted-foreground text-sm">
+            {hiddenGapCount === 1
+              ? `1 leitura vazia em "${hiddenSection.title}", fora desta visualização`
+              : `${hiddenGapCount} leituras vazias em "${hiddenSection.title}", fora desta visualização`}
+          </span>
+        ) : null}
+      </div>
+    ) : null
+    const notice =
+      pasteNotice && !disabled && rowsAreEqual(rows, pasteNotice.after)
+        ? pasteNotice
+        : null
+    const pasteNoticeAlert = notice ? (
+      <Alert role="status">
+        <AlertDescription>
+          <p>
+            {notice.reading.orientation === 'pointRows'
+              ? 'Colado com um ponto por linha da planilha: '
+              : 'Colado com um ponto por coluna da planilha, como na grade: '}
+            {pointRangeText(notice.startRowIndex, notice.reading.pointCount)} ·{' '}
+            {columnRangeText(notice.reading.columns)}.
+            {notice.alternative
+              ? notice.alternative.orientation === 'pointColumns'
+                ? ' Se a planilha tem os pontos em colunas, como a grade, cole desse jeito.'
+                : ' Se a planilha tem um ponto por linha, cole desse jeito.'
+              : null}
+          </p>
+        </AlertDescription>
+        <AlertAction>
+          {notice.alternative ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => readPasteTheOtherWay(notice)}
+            >
+              {notice.alternative.orientation === 'pointColumns'
+                ? 'Pontos em colunas'
+                : 'Pontos em linhas'}
+            </Button>
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={() => undoPaste(notice)}>
+            Desfazer
+          </Button>
+        </AlertAction>
+      </Alert>
+    ) : null
 
     return (
-      <div className="space-y-2">
-        <div className="flex justify-end">{layoutToggle}</div>
+      <div
+        ref={measureRef}
+        data-entry-root=""
+        className="min-w-0 space-y-2"
+        {...rootProps}
+      >
+        {/* One row: the as-found/as-left view (or the pager) and the layout.
+            With both, the pager gets its own row above the points. */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {phaseViewControl ?? pager ?? <span />}
+          {layoutToggle}
+        </div>
+        {phaseViewControl && pager ? pager : null}
+        {pasteNoticeAlert}
         {rows.length === 0 ? (
-          <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border p-4 text-center text-sm text-muted-foreground">
             Nenhum ponto adicionado
           </div>
         ) : (
-          <div className="rounded-md border">
-            <Table className="min-w-max">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="sticky left-0 z-10 min-w-44 bg-background">
-                    Grandeza
+          <TableFrame
+            label={`${field.label}: leituras por ponto`}
+            density="entry"
+            pinFirstColumn
+            className={pointPlan ? 'table-fixed' : 'min-w-max'}
+            style={
+              pointPlan
+                ? {
+                    width:
+                      pointPlan.labelWidth +
+                      pointPlan.pointWidth * visiblePoints.length,
+                  }
+                : undefined
+            }
+            {...grid.tableProps}
+          >
+            {pointPlan ? (
+              <colgroup>
+                <col style={{ width: pointPlan.labelWidth }} />
+                {visiblePoints.map(({ rowIndex }) => (
+                  <col key={rowIndex} style={{ width: pointPlan.pointWidth }} />
+                ))}
+              </colgroup>
+            ) : null}
+            <TableHeader>
+              <TableRow>
+                <TableHead className={pointPlan ? undefined : 'min-w-44'}>
+                  Grandeza
+                </TableHead>
+                {visiblePoints.map(({ row, rowIndex }) => (
+                  <TableHead
+                    key={rowIndex}
+                    className={cn('text-center', !pointPlan && 'min-w-32')}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      {pointLabel(row, rowIndex)}
+                      {!hasFixedLoadPoints && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remover ${pointLabel(row, rowIndex)}`}
+                          onClick={() => removeRow(rowIndex)}
+                          disabled={disabled}
+                          className="h-7 w-7 pointer-coarse:size-11"
+                        >
+                          <Trash2Icon className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </span>
                   </TableHead>
-                  {rows.map((row, rowIndex) => (
-                    <TableHead key={rowIndex} className="min-w-32 text-center">
-                      <span className="inline-flex items-center gap-1">
-                        {pointLabel(row, rowIndex)}
-                        {!hasFixedLoadPoints && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Remover ${pointLabel(row, rowIndex)}`}
-                            onClick={() => removeRow(rowIndex)}
-                            disabled={disabled}
-                            className="h-7 w-7"
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {gridSections.map((section, sectionIndex) =>
+                section.hidden || section.columns.length === 0
+                  ? null
+                  : [
+                      section.title ? (
+                        <TableRow key={`section-${section.title}`}>
+                          <TableCell
+                            colSpan={visiblePoints.length + 1}
+                            className="bg-muted/40 font-medium text-muted-foreground text-xs"
                           >
-                            <HugeiconsIcon
-                              icon={Delete02Icon}
-                              className="h-3.5 w-3.5"
-                            />
-                          </Button>
-                        )}
-                      </span>
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {gridSections.map((section) =>
-                  section.columns.filter(isPanelVisibleColumn).length === 0
-                    ? null
-                    : [
-                        section.title ? (
-                          <TableRow key={`section-${section.title}`}>
-                            <TableCell
-                              colSpan={rows.length + 1}
-                              className="bg-muted/40 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                            >
+                            {/* Stays in view while the points scroll. */}
+                            <span className="sticky start-2.5">
                               {section.title}
-                            </TableCell>
-                          </TableRow>
-                        ) : null,
-                        ...section.columns
-                          .filter(isPanelVisibleColumn)
-                          .map((col) => (
-                            <TableRow key={col.key}>
-                              <TableHead
-                                scope="row"
-                                className="sticky left-0 z-10 h-auto min-w-44 max-w-56 whitespace-normal bg-background py-1.5 text-xs font-medium"
-                              >
-                                {col.label}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ) : null,
+                      ...section.columns.map((col, offset) => {
+                        const rowPosition =
+                          (sectionRowStart[sectionIndex] ?? 1) + offset
+                        return (
+                          <TableRow key={col.key}>
+                            <TableHead
+                              scope="row"
+                              className={cn(
+                                'font-medium text-xs',
+                                !pointPlan && 'min-w-44',
+                              )}
+                            >
+                              {/* One line, so every row keeps the entry
+                                  height: the name truncates (full name in
+                                  the tooltip), the unit always shows. */}
+                              <span className="flex items-baseline gap-1">
+                                <TruncatedText className="max-w-48">
+                                  {col.label}
+                                </TruncatedText>
                                 {col.unit ? (
-                                  <span className="font-normal">
-                                    {' '}
+                                  <span className="shrink-0 font-normal">
                                     ({col.unit})
                                   </span>
                                 ) : null}
-                              </TableHead>
-                              {rows.map((row, rowIndex) => (
-                                <TableCell
-                                  key={rowIndex}
-                                  className="min-w-32 p-1"
-                                  onPaste={(event) =>
-                                    handleCellPaste(event, rowIndex, col.key)
-                                  }
-                                >
-                                  {renderCellInput(
-                                    row,
+                              </span>
+                            </TableHead>
+                            {visiblePoints.map(({ row, rowIndex }) => (
+                              <TableCell
+                                key={rowIndex}
+                                numeric={col.type === 'number'}
+                                data-entry-cell=""
+                                data-entry-row={rowPosition}
+                                data-entry-col={rowIndex}
+                                data-entry-point={rowIndex}
+                                data-bench-field={field.key}
+                                data-bench-row={rowIndex}
+                                className={cn(
+                                  'px-1',
+                                  !pointPlan && 'min-w-32',
+                                  ENTRY_CELL_CLASS,
+                                )}
+                                onPaste={(event) =>
+                                  handleCellPaste(
+                                    event,
                                     rowIndex,
-                                    col,
-                                    calculatedTargetsByRow[rowIndex] ??
-                                      new Set<string>(),
-                                  )}
-                                </TableCell>
-                              ))}
-                            </TableRow>
-                          )),
-                      ],
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                                    col.key,
+                                    'grid',
+                                  )
+                                }
+                              >
+                                {renderCellInput(
+                                  row,
+                                  rowIndex,
+                                  col,
+                                  calculatedTargetsByRow[rowIndex] ??
+                                    new Set<string>(),
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        )
+                      }),
+                    ],
+              )}
+            </TableBody>
+          </TableFrame>
         )}
+        {/* The bench jumps to a point by focusing its inputs
+            (`focusBenchPoint`: its first empty input, else its first). A
+            point the grid cannot show that way gets a stand-in that shows it
+            and passes the focus on:
+            - a point outside the window: the stand-in brings it into view;
+            - a point whose only empty readings are in the phase out of view:
+              the stand-in (empty, after the point's shown cells) shows both
+              phases again, so a jump never lands on a filled cell while the
+              gap stays hidden. */}
+        <div className="sr-only">
+          {rows.map((_, rowIndex) => {
+            const offWindow =
+              pointWindowed &&
+              (rowIndex < windowStart ||
+                rowIndex >= windowStart + visiblePointCount)
+            const hiddenGap = (hiddenGapsByPoint[rowIndex] ?? 0) > 0
+            if (!offWindow && !hiddenGap) return null
+            return (
+              <input
+                // Its own key per kind: once the window shows the point, the
+                // phase stand-in is a new (unfocused) input, so focusing it
+                // runs the second step.
+                key={`${offWindow ? 'window' : 'phase'}-${rowIndex}`}
+                type="text"
+                tabIndex={-1}
+                aria-hidden="true"
+                readOnly
+                value=""
+                data-bench-field={field.key}
+                data-bench-row={rowIndex}
+                onFocus={(event) => {
+                  const root = event.currentTarget.closest('[data-entry-root]')
+                  flushSync(() => {
+                    if (offWindow) revealPoint(rowIndex)
+                    else setPhaseView('both')
+                  })
+                  if (root) focusBenchPoint(field.key, rowIndex, root)
+                }}
+              />
+            )
+          })}
+        </div>
         {addRowFooter}
       </div>
     )
   }
 
-  if (shouldUsePanelRows) {
+  if (usesCards) {
     return (
-      <div className="space-y-2">
-        <div className="flex justify-end">{layoutToggle}</div>
+      <div
+        ref={measureRef}
+        data-entry-root=""
+        className="min-w-0 space-y-2"
+        {...rootProps}
+      >
+        {layoutToggle ? (
+          <div className="flex justify-end">{layoutToggle}</div>
+        ) : null}
         {rows.length === 0 ? (
-          <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border p-4 text-center text-sm text-muted-foreground">
             Nenhuma linha adicionada
           </div>
         ) : (
@@ -1223,7 +1793,10 @@ export function TableInputRenderer({
               return (
                 <div
                   key={rowIndex}
-                  className="rounded-xl bg-background p-4 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.09)]"
+                  data-entry-point={rowIndex}
+                  data-bench-field={field.key}
+                  data-bench-row={rowIndex}
+                  className="rounded-xl border bg-card p-4 shadow-xs/5"
                 >
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
@@ -1243,12 +1816,9 @@ export function TableInputRenderer({
                         aria-label="Remover linha"
                         onClick={() => removeRow(rowIndex)}
                         disabled={disabled}
-                        className="h-10 w-10 active:scale-[0.96]"
+                        className="h-10 w-10 active:scale-[0.96] max-sm:size-11"
                       >
-                        <HugeiconsIcon
-                          icon={Delete02Icon}
-                          className="h-4 w-4"
-                        />
+                        <Trash2Icon className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
@@ -1312,11 +1882,11 @@ export function TableInputRenderer({
               onClick={addRow}
               disabled={disabled}
             >
-              <HugeiconsIcon icon={Add01Icon} className="h-4 w-4 mr-2" />
-              Adicionar Linha
+              <PlusIcon className="h-4 w-4 mr-2" />
+              Adicionar linha
             </Button>
             <span className="text-xs text-muted-foreground">
-              Dica: cole (Ctrl+V) uma matriz da planilha para preencher varias
+              Dica: cole (Ctrl+V) uma matriz da planilha para preencher várias
               linhas de uma vez.
             </span>
           </div>
@@ -1325,87 +1895,230 @@ export function TableInputRenderer({
     )
   }
 
-  return (
-    <div className="space-y-2">
-      <div className="rounded-md border">
-        <Table className="min-w-max">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12 text-center">#</TableHead>
-              {columns.map((col) => (
-                <TableHead key={col.key} className="min-w-32 whitespace-nowrap">
-                  {col.label}
-                  {col.unit && (
-                    <span className="text-muted-foreground font-normal ml-1">
-                      ({col.unit})
-                    </span>
-                  )}
-                </TableHead>
-              ))}
-              <TableHead className="w-12"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length + 2}
-                  className="text-center text-muted-foreground py-4"
-                >
-                  Nenhuma linha adicionada
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row, rowIndex) => {
-                const calculatedTargets = getCalculatedTargets(row)
+  // The point table: one row per point. Measured, it fits its width: the
+  // leading columns stay in the row and the rest collapse into a sub-row under
+  // each point (usually the last readings: "Leitura 4…n").
+  // Each column as wide as its control and its longest value need.
+  const columnWidths = columns.map((col) =>
+    Math.max(
+      entryColumnWidth({
+        type: col.type,
+        role: col.role,
+        hasPicker: columnHasPicker(col),
+      }),
+      columnValueWidth(col),
+    ),
+  )
+  const fittedCount =
+    availableWidth == null
+      ? columns.length
+      : planColumnFit({ availableWidth, columnWidths })
+  const rowColumns = columns.slice(0, fittedCount)
+  const subRowColumns = columns.slice(fittedCount)
+  const subRowLabel = subRowColumns.every((col) =>
+    foldText(col.label).includes('leitura'),
+  )
+    ? 'mais leituras'
+    : 'mais campos'
+  // Measured: a fixed layout whose columns share the width by their need.
+  const fittedWidths = (() => {
+    if (availableWidth == null) return null
+    const needed = columnWidths.slice(0, fittedCount)
+    const total = needed.reduce((sum, width) => sum + width, 0)
+    const room = Math.max(0, availableWidth - ENTRY_TABLE_FIXED_WIDTH)
+    const grow = total > 0 && room > total ? room / total : 1
+    return needed.map((width) => Math.floor(width * grow))
+  })()
 
-                return (
-                  <TableRow key={rowIndex}>
-                    <TableCell className="text-center text-muted-foreground">
-                      {rowIndex + 1}
-                    </TableCell>
-                    {columns.map((col) => {
-                      return (
-                        <TableCell
+  return (
+    <div
+      ref={measureRef}
+      data-entry-root=""
+      className="min-w-0 space-y-2"
+      {...rootProps}
+    >
+      <TableFrame
+        label={field.label}
+        density="entry"
+        pinFirstColumn
+        className={fittedWidths ? 'table-fixed' : 'min-w-max'}
+        {...grid.tableProps}
+      >
+        {fittedWidths ? (
+          <colgroup>
+            <col style={{ width: 48 }} />
+            {rowColumns.map((col, index) => (
+              <col key={col.key} style={{ width: fittedWidths[index] }} />
+            ))}
+            <col style={{ width: 48 }} />
+          </colgroup>
+        ) : null}
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12 text-center">#</TableHead>
+            {rowColumns.map((col) => (
+              <TableHead
+                key={col.key}
+                numeric={col.type === 'number'}
+                className={fittedWidths ? undefined : 'min-w-32'}
+              >
+                {fittedWidths ? (
+                  // Fitted: the name truncates (full name in the tooltip) so
+                  // the header keeps one line; the unit always shows.
+                  <span
+                    className={cn(
+                      'flex items-baseline gap-1',
+                      col.type === 'number' && 'justify-end',
+                    )}
+                  >
+                    <TruncatedText className="max-w-none">
+                      {col.label}
+                    </TruncatedText>
+                    {col.unit && (
+                      <span className="shrink-0 font-normal text-muted-foreground">
+                        ({col.unit})
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <>
+                    {col.label}
+                    {col.unit && (
+                      <span className="text-muted-foreground font-normal ml-1">
+                        ({col.unit})
+                      </span>
+                    )}
+                  </>
+                )}
+              </TableHead>
+            ))}
+            <TableHead className="w-12">
+              <span className="sr-only">Ações</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={rowColumns.length + 2}
+                className="text-center text-muted-foreground py-4"
+              >
+                Nenhuma linha adicionada
+              </TableCell>
+            </TableRow>
+          ) : (
+            rows.flatMap((row, rowIndex) => {
+              const calculatedTargets = getCalculatedTargets(row)
+
+              const mainRow = (
+                <TableRow
+                  key={rowIndex}
+                  data-bench-field={field.key}
+                  data-bench-row={rowIndex}
+                >
+                  <TableCell className="text-center text-muted-foreground">
+                    {rowIndex + 1}
+                  </TableCell>
+                  {rowColumns.map((col, colIndex) => {
+                    return (
+                      <TableCell
+                        key={col.key}
+                        numeric={col.type === 'number'}
+                        data-entry-cell=""
+                        data-entry-row={rowIndex * 2}
+                        data-entry-col={colIndex}
+                        data-entry-point={rowIndex}
+                        className={cn(
+                          'px-1',
+                          !fittedWidths && 'min-w-32',
+                          ENTRY_CELL_CLASS,
+                        )}
+                        onPaste={(event) =>
+                          handleCellPaste(event, rowIndex, col.key, 'table')
+                        }
+                      >
+                        {renderCellInput(row, rowIndex, col, calculatedTargets)}
+                      </TableCell>
+                    )
+                  })}
+                  <TableCell className="px-1">
+                    {!hasFixedLoadPoints && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Remover linha"
+                        onClick={() => removeRow(rowIndex)}
+                        disabled={disabled}
+                        className="h-8 w-8 pointer-coarse:size-11"
+                      >
+                        <Trash2Icon className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              )
+              if (subRowColumns.length === 0) return [mainRow]
+
+              return [
+                mainRow,
+                <TableRow
+                  key={`${rowIndex}-more`}
+                  data-entry-subrow=""
+                  data-bench-field={field.key}
+                  data-bench-row={rowIndex}
+                >
+                  <TableCell>
+                    <span className="sr-only">
+                      Ponto {rowIndex + 1}, {subRowLabel}
+                    </span>
+                  </TableCell>
+                  <TableCell colSpan={rowColumns.length + 1} className="px-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      {subRowColumns.map((col, index) => (
+                        <label
                           key={col.key}
-                          className="min-w-32 p-1"
+                          data-entry-cell=""
+                          data-entry-row={rowIndex * 2 + 1}
+                          data-entry-col={fittedCount + index}
+                          data-entry-point={rowIndex}
+                          className={cn(
+                            'flex items-center gap-2',
+                            ENTRY_CELL_CLASS,
+                          )}
                           onPaste={(event) =>
-                            handleCellPaste(event, rowIndex, col.key)
+                            handleCellPaste(event, rowIndex, col.key, 'table')
                           }
                         >
-                          {renderCellInput(
-                            row,
-                            rowIndex,
-                            col,
-                            calculatedTargets,
-                          )}
-                        </TableCell>
-                      )
-                    })}
-                    <TableCell className="p-1">
-                      {!hasFixedLoadPoints && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label="Remover linha"
-                          onClick={() => removeRow(rowIndex)}
-                          disabled={disabled}
-                          className="h-8 w-8"
-                        >
-                          <HugeiconsIcon
-                            icon={Delete02Icon}
-                            className="h-4 w-4"
-                          />
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                          <span className="whitespace-nowrap text-muted-foreground text-xs">
+                            {col.label}
+                            {col.unit ? ` (${col.unit})` : ''}
+                          </span>
+                          <span
+                            className="shrink-0"
+                            // The cell's need less its own `px-1`.
+                            style={{
+                              width:
+                                (columnWidths[fittedCount + index] ?? 136) - 8,
+                            }}
+                          >
+                            {renderCellInput(
+                              row,
+                              rowIndex,
+                              col,
+                              calculatedTargets,
+                            )}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </TableCell>
+                </TableRow>,
+              ]
+            })
+          )}
+        </TableBody>
+      </TableFrame>
       {!hasFixedLoadPoints && (
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -1414,11 +2127,11 @@ export function TableInputRenderer({
             onClick={addRow}
             disabled={disabled}
           >
-            <HugeiconsIcon icon={Add01Icon} className="h-4 w-4 mr-2" />
-            Adicionar Linha
+            <PlusIcon className="h-4 w-4 mr-2" />
+            Adicionar linha
           </Button>
           <span className="text-xs text-muted-foreground">
-            Dica: cole (Ctrl+V) uma matriz da planilha para preencher varias
+            Dica: cole (Ctrl+V) uma matriz da planilha para preencher várias
             linhas de uma vez.
           </span>
         </div>

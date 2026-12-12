@@ -5,12 +5,12 @@ import { portalAuthClient, usePortalSession } from "@calibra-facil/auth/client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  Clock01Icon,
-  LinkSquare02Icon,
-  Mail01Icon,
-} from "@hugeicons/core-free-icons";
+  CircleCheckIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  MailIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
 import {
   PublicShell,
@@ -58,7 +58,7 @@ function LoggedInInviteAcceptance({
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Mail01Icon}
+          icon={MailIcon}
           title="Verificando o convite…"
           description="Só um instante: estamos conferindo o seu acesso."
         >
@@ -90,7 +90,7 @@ function InviteMemberRedirectOnMount() {
   return (
     <PublicShell>
       <PublicStatusCard
-        icon={CheckmarkCircle02Icon}
+        icon={CircleCheckIcon}
         tone="ok"
         title="Você já tem acesso"
         description="Você já faz parte desta empresa no portal. Abrindo o painel…"
@@ -172,7 +172,7 @@ function InviteAutoAcceptOnMount({
   return (
     <PublicShell>
       <PublicStatusCard
-        icon={error ? Alert02Icon : Mail01Icon}
+        icon={error ? TriangleAlertIcon : MailIcon}
         tone={error ? "critical" : "neutral"}
         title={
           error ? "Não foi possível aceitar o convite" : "Aceitando o convite…"
@@ -286,7 +286,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={LinkSquare02Icon}
+          icon={ExternalLinkIcon}
           tone="critical"
           title="Link de convite incompleto"
           description="O link não traz o código do convite. Abra o link do e-mail inteiro ou peça um novo convite ao laboratório."
@@ -311,7 +311,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={LinkSquare02Icon}
+          icon={ExternalLinkIcon}
           title="Convite não encontrado"
           description="O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
         />
@@ -325,7 +325,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           tone="warning"
           title="Não foi possível carregar o convite"
           description="O serviço não respondeu. Isso não diz nada sobre o convite: tente de novo em instantes."
@@ -346,7 +346,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Alert02Icon}
+          icon={TriangleAlertIcon}
           tone="critical"
           title="Convite indisponível"
           description={lookupFailure.message}
@@ -363,7 +363,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={LinkSquare02Icon}
+          icon={ExternalLinkIcon}
           title="Convite não encontrado"
           description="O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
         />
@@ -375,7 +375,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={CheckmarkCircle02Icon}
+          icon={CircleCheckIcon}
           title="Convite já utilizado"
           description="Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
         >
@@ -389,7 +389,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
     return (
       <PublicShell>
         <PublicStatusCard
-          icon={Clock01Icon}
+          icon={ClockIcon}
           tone="warning"
           title="Convite expirado"
           description="Este convite expirou. Peça um novo convite ao laboratório."
@@ -407,7 +407,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       return (
         <PublicShell>
           <PublicStatusCard
-            icon={Alert02Icon}
+            icon={TriangleAlertIcon}
             tone="warning"
             title="Este convite é para outro e-mail"
             description={`O convite foi enviado para ${invitation.email}, mas você entrou como ${session.user.email}. Saia e entre com o e-mail do convite.`}

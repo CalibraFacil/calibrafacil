@@ -1,10 +1,7 @@
+import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
 import { useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  AlertDiamondIcon,
-  CheckmarkCircle02Icon,
-} from "@hugeicons/core-free-icons";
+import { CircleCheckIcon, OctagonAlertIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import { Checkbox } from "@calibra-facil/ui/checkbox";
@@ -22,8 +19,6 @@ import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { cn } from "@calibra-facil/ui/utils";
 import {
   ACTION_BUTTON_CLASS,
-  BlueprintField,
-  BlueprintGrid,
   Panel,
   PanelHeader,
   type SignalTone,
@@ -65,10 +60,21 @@ function toDateInputValue(value: string | null): string {
  * the auditable record. OPEN events render the assessment form; ASSESSED events
  * render the recorded decision read-only.
  */
-export function OotAssessmentPanel({ assetId }: { assetId: number }) {
+export function OotAssessmentPanel({
+  assetId,
+  openOnly = false,
+}: {
+  assetId: number;
+  /**
+   * Only the events that still wait for an assessment (the instrument page,
+   * whose timeline already lists the recorded ones).
+   */
+  openOnly?: boolean;
+}) {
   const query = useOotEvents();
   const events = (query.data ?? []).filter(
-    (event) => event.assetId === assetId,
+    (event) =>
+      event.assetId === assetId && (!openOnly || event.status === "OPEN"),
   );
   if (events.length === 0) return null;
 
@@ -132,7 +138,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
               STATUS_TONE.warning.surface,
             )}
           >
-            <HugeiconsIcon icon={AlertDiamondIcon} className="size-3.5" />
+            <OctagonAlertIcon className="size-3.5" />
             Ação requerida
           </span>
         }
@@ -268,7 +274,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
           disabled={!canSubmit}
           className={ACTION_BUTTON_CLASS}
         >
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+          <CircleCheckIcon />
           {mutation.isPending ? "Registrando…" : "Registrar avaliação"}
         </Button>
       </form>
@@ -309,20 +315,20 @@ function OotAssessmentRecord({ event }: { event: OotEvent }) {
           </p>
         ) : null}
 
-        <BlueprintGrid className="sm:grid-cols-2">
-          <BlueprintField label="Período afetado" mono>
+        <DetailsList>
+          <DetailsItem label="Período afetado" mono>
             {period}
-          </BlueprintField>
-          <BlueprintField label="Produto suspeito expedido">
+          </DetailsItem>
+          <DetailsItem label="Produto suspeito expedido">
             {yesNo(event.assessmentSuspectShipped)}
-          </BlueprintField>
-          <BlueprintField label="Clientes notificados">
+          </DetailsItem>
+          <DetailsItem label="Clientes notificados">
             {yesNo(event.assessmentCustomerNotified)}
-          </BlueprintField>
-          <BlueprintField label="Registro" mono>
+          </DetailsItem>
+          <DetailsItem label="Registro" mono>
             {formatInstant(event.assessmentCreatedAt, "date-medium")}
-          </BlueprintField>
-        </BlueprintGrid>
+          </DetailsItem>
+        </DetailsList>
 
         <p className="text-muted-foreground text-xs">
           Registrado por {event.assessmentBy ?? "—"} em{" "}

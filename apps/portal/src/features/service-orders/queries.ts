@@ -15,10 +15,14 @@ export type ServiceOrdersFilters = {
 };
 
 /** One page of the customer's service orders; the previous page stays while the next loads. */
-export function useServiceOrders(filters: ServiceOrdersFilters) {
+export function useServiceOrders(
+  filters: ServiceOrdersFilters,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const keys = usePortalKeys();
   return useQuery({
     queryKey: keys.serviceOrdersPage(filters),
+    enabled,
     queryFn: () =>
       portalApi.serviceOrders.list({
         query: {
@@ -81,10 +85,18 @@ export function useApproveQuote(
 ) {
   const invalidate = useInvalidateAfterQuoteDecision(id);
   return useMutation({
-    mutationFn: (quoteId: number) =>
+    // `acceptedTerms` is the customer's explicit acknowledgement (the
+    // checkbox of the approval page), sent as it was ticked.
+    mutationFn: ({
+      quoteId,
+      acceptedTerms,
+    }: {
+      quoteId: number;
+      acceptedTerms: boolean;
+    }) =>
       portalApi.serviceOrders.approveQuote({
         params: { id, quoteId },
-        body: {},
+        body: { acceptedTerms },
       }),
     onSuccess: async () => {
       onSuccess();

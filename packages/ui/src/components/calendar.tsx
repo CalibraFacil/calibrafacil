@@ -1,10 +1,9 @@
 import { formatLocalDay } from "@calibra-facil/shared/format";
 import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  UnfoldMoreIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsUpDownIcon,
+} from "lucide-react";
 import { ptBR } from "date-fns/locale";
 import type { ComponentProps, ReactElement } from "react";
 import {
@@ -18,7 +17,7 @@ import { cn } from "../lib/utils";
 
 /*
  * coss/ui calendar on react-day-picker v10 (coss targets `@daypicker/react`;
- * the repo keeps react-day-picker). Adapted: pt-BR by default, Hugeicons
+ * the repo keeps react-day-picker). Adapted: pt-BR by default, Lucide
  * chevrons, and stable module-level components.
  */
 
@@ -94,24 +93,20 @@ function CalendarChevron({
   orientation,
 }: ComponentProps<CustomComponents["Chevron"]>): ReactElement {
   if (orientation === "left" || orientation === "right") {
-    return (
-      <HugeiconsIcon
+    return orientation === "left" ? (
+      <ChevronLeftIcon
         aria-hidden="true"
         className={cn(className, "rtl:rotate-180")}
-        icon={orientation === "left" ? ArrowLeft01Icon : ArrowRight01Icon}
-        strokeWidth={2}
+      />
+    ) : (
+      <ChevronRightIcon
+        aria-hidden="true"
+        className={cn(className, "rtl:rotate-180")}
       />
     );
   }
 
-  return (
-    <HugeiconsIcon
-      aria-hidden="true"
-      className={className}
-      icon={UnfoldMoreIcon}
-      strokeWidth={2}
-    />
-  );
+  return <ChevronsUpDownIcon aria-hidden="true" className={className} />;
 }
 
 function Calendar({

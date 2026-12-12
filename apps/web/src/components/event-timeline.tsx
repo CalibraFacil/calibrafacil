@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons'
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -37,7 +37,7 @@ export type EventTimelineItem = {
   timestamp: string | null
   description?: string | null
   actor?: string | null
-  icon: Parameters<typeof HugeiconsIcon>[0]['icon']
+  icon: LucideIcon
   dotClassName?: string
   status?: 'completed' | 'active' | 'pending'
   badges?: EventTimelineBadge[]
@@ -108,10 +108,7 @@ function EventTimelineContent({
                 'border-border bg-muted text-muted-foreground'
               }
             >
-              <HugeiconsIcon
-                icon={item.icon}
-                className={compact ? 'size-3.5' : 'size-4.5'}
-              />
+              <item.icon className={compact ? 'size-3.5' : 'size-4.5'} />
             </TimelineDot>
             <TimelineConnector />
             <TimelineContent className={cn(compact && 'min-w-0 pt-0.5')}>
@@ -158,10 +155,11 @@ function EventTimelineContent({
           className="w-full justify-center text-muted-foreground transition-transform active:scale-[0.96]"
           onClick={() => setExpanded((value) => !value)}
         >
-          <HugeiconsIcon
-            icon={expanded ? ArrowUp01Icon : ArrowDown01Icon}
-            className="mr-1.5 size-4"
-          />
+          {expanded ? (
+            <ChevronUpIcon className="mr-1.5 size-4" />
+          ) : (
+            <ChevronDownIcon className="mr-1.5 size-4" />
+          )}
           {expanded
             ? 'Mostrar menos'
             : `Mostrar mais ${hiddenCount} ${

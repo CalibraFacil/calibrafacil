@@ -32,10 +32,10 @@ const getTypeConfig = (type: ComplianceAlertType) => {
   switch (type) {
     case "asset":
       return {
-        title: "Ativo vencendo calibração",
-        previewText: "Um ativo está próximo da data de recalibração",
+        title: "Instrumento vencendo calibração",
+        previewText: "Um instrumento está próximo da data de recalibração",
         itemLabel: "Instrumento",
-        actionLabel: "Ver ativo",
+        actionLabel: "Ver instrumento",
       };
     case "standard":
       return {

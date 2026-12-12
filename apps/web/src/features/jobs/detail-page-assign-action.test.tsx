@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -46,6 +46,22 @@ vi.mock('@/runtime/use-operation-availability', () => ({
 
 import { JobDetailPage } from './detail-page'
 
+// cmdk (the "⋯" action panel) measures items and scrolls the active one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Element.prototype.scrollIntoView ??= function scrollIntoView() {}
+// Base UI waits for a popup's exit animations; jsdom has none to wait for.
+Element.prototype.getAnimations ??= () => []
+
+/** The secondary commands live in the record's "⋯" panel: open it. */
+function openActions() {
+  const trigger = screen.queryByRole('button', { name: 'Ações da calibração' })
+  if (trigger) fireEvent.click(trigger)
+}
+
 // "Trocar técnico" once someone is assigned (the fixture has a technician).
 const ASSIGN_ACTION = /^(Atribuir|Trocar) técnico$/
 
@@ -76,16 +92,27 @@ describe('JobDetailPage assign action', () => {
   it('shows the assign action for a job under review, next to approve and reject', () => {
     renderDetail('REVIEW')
 
-    expect(screen.getAllByText(ASSIGN_ACTION).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Rejeitar').length).toBeGreaterThan(0)
+    // Approve is the one primary and the return its visible secondary, both
+    // in the decision card; assign (and the return again) in the "⋯" panel.
+    expect(screen.getByRole('button', { name: /Aprovar/ })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Devolver para correção' }),
+    ).toBeTruthy()
+    openActions()
+    expect(screen.getByRole('option', { name: ASSIGN_ACTION })).toBeTruthy()
+    expect(
+      screen.getByRole('option', { name: 'Devolver para correção' }),
+    ).toBeTruthy()
   })
 
   it.each(JobStatusSchema.options)(
     'shows the assign action for %s exactly when the transition table allows assign',
     (status) => {
       renderDetail(status)
+      openActions()
 
-      const shown = screen.queryAllByText(ASSIGN_ACTION).length > 0
+      const shown =
+        screen.queryAllByRole('option', { name: ASSIGN_ACTION }).length > 0
       expect(shown).toBe(allowedFrom('assign').includes(status))
     },
   )

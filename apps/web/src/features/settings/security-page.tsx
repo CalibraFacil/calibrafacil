@@ -1,10 +1,5 @@
 import { useState } from 'react'
-import {
-  ComputerIcon,
-  LogoutSquare01Icon,
-  SmartPhone01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { LogOutIcon, MonitorIcon, SmartphoneIcon } from 'lucide-react'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -128,7 +123,7 @@ export function SecuritySettingsPage() {
           ? [
               {
                 label: 'Encerrar outras sessões',
-                icon: LogoutSquare01Icon,
+                icon: LogOutIcon,
                 onClick: () => open({ kind: 'others' }),
                 disabled: isUpdating,
               },
@@ -147,7 +142,7 @@ export function SecuritySettingsPage() {
         />
       ) : sessions.length === 0 ? (
         <SettingsEmpty
-          icon={ComputerIcon}
+          icon={MonitorIcon}
           title="Nenhuma sessão ativa"
           description="Não encontramos sessões abertas para esta conta."
         />
@@ -167,15 +162,11 @@ export function SecuritySettingsPage() {
                   key={s.id}
                   media={
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <HugeiconsIcon
-                        icon={
-                          isMobileAgent(s.userAgent)
-                            ? SmartPhone01Icon
-                            : ComputerIcon
-                        }
-                        aria-hidden
-                        className="size-4.5"
-                      />
+                      {isMobileAgent(s.userAgent) ? (
+                        <SmartphoneIcon aria-hidden className="size-4.5" />
+                      ) : (
+                        <MonitorIcon aria-hidden className="size-4.5" />
+                      )}
                     </span>
                   }
                   title={sessionLabel(s)}

@@ -1,18 +1,18 @@
 import {
-  Clock01Icon,
-  Edit02Icon,
-  CheckmarkCircle02Icon,
-  Cancel01Icon,
-  SentIcon,
-  UserAdd01Icon,
-  AlertCircleIcon,
-  PlusSignIcon,
-  RefreshIcon,
-  Delete02Icon,
-  Archive02Icon,
+  ArchiveIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  PencilIcon,
+  PlusIcon,
+  RefreshCwIcon,
   RocketIcon,
-  Settings02Icon,
-} from '@hugeicons/core-free-icons'
+  SendIcon,
+  SettingsIcon,
+  Trash2Icon,
+  UserPlusIcon,
+  XIcon,
+} from 'lucide-react'
 
 import { isRecord } from '@calibra-facil/shared/record'
 
@@ -22,7 +22,7 @@ import {
 } from '@/components/event-timeline'
 
 // Use the type of an actual icon for the icon prop
-type IconComponent = typeof Clock01Icon
+type IconComponent = typeof ClockIcon
 
 export interface TimelineEvent {
   id: string
@@ -67,57 +67,57 @@ const eventConfig: Record<
   { icon: IconComponent; bgColor: string; iconColor: string }
 > = {
   created: {
-    icon: PlusSignIcon,
+    icon: PlusIcon,
     bgColor: 'bg-green-100',
     iconColor: 'text-green-600',
   },
   assigned: {
-    icon: UserAdd01Icon,
+    icon: UserPlusIcon,
     bgColor: 'bg-blue-100',
     iconColor: 'text-blue-600',
   },
   executed: {
-    icon: Edit02Icon,
+    icon: PencilIcon,
     bgColor: 'bg-blue-100',
     iconColor: 'text-blue-600',
   },
   submitted: {
-    icon: SentIcon,
+    icon: SendIcon,
     bgColor: 'bg-amber-100',
     iconColor: 'text-amber-600',
   },
   approved: {
-    icon: CheckmarkCircle02Icon,
+    icon: CircleCheckIcon,
     bgColor: 'bg-green-100',
     iconColor: 'text-green-600',
   },
   rejected: {
-    icon: AlertCircleIcon,
+    icon: CircleAlertIcon,
     bgColor: 'bg-red-100',
     iconColor: 'text-red-600',
   },
   canceled: {
-    icon: Cancel01Icon,
+    icon: XIcon,
     bgColor: 'bg-gray-100',
     iconColor: 'text-gray-600',
   },
   updated: {
-    icon: Edit02Icon,
+    icon: PencilIcon,
     bgColor: 'bg-blue-100',
     iconColor: 'text-blue-600',
   },
   deleted: {
-    icon: Delete02Icon,
+    icon: Trash2Icon,
     bgColor: 'bg-red-100',
     iconColor: 'text-red-600',
   },
   status_change: {
-    icon: Settings02Icon,
+    icon: SettingsIcon,
     bgColor: 'bg-amber-100',
     iconColor: 'text-amber-600',
   },
   renewed: {
-    icon: RefreshIcon,
+    icon: RefreshCwIcon,
     bgColor: 'bg-green-100',
     iconColor: 'text-green-600',
   },
@@ -127,52 +127,52 @@ const eventConfig: Record<
     iconColor: 'text-green-600',
   },
   archived: {
-    icon: Archive02Icon,
+    icon: ArchiveIcon,
     bgColor: 'bg-gray-100',
     iconColor: 'text-gray-600',
   },
   new_version: {
-    icon: PlusSignIcon,
+    icon: PlusIcon,
     bgColor: 'bg-purple-100',
     iconColor: 'text-purple-600',
   },
   deactivate: {
-    icon: Cancel01Icon,
+    icon: XIcon,
     bgColor: 'bg-gray-100',
     iconColor: 'text-gray-600',
   },
   superseded: {
-    icon: RefreshIcon,
+    icon: RefreshCwIcon,
     bgColor: 'bg-amber-100',
     iconColor: 'text-amber-600',
   },
   amendment_created: {
-    icon: PlusSignIcon,
+    icon: PlusIcon,
     bgColor: 'bg-amber-100',
     iconColor: 'text-amber-600',
   },
   request_approval: {
-    icon: SentIcon,
+    icon: SendIcon,
     bgColor: 'bg-amber-100',
     iconColor: 'text-amber-600',
   },
   technical_review: {
-    icon: Settings02Icon,
+    icon: SettingsIcon,
     bgColor: 'bg-blue-100',
     iconColor: 'text-blue-600',
   },
   quality_approve: {
-    icon: CheckmarkCircle02Icon,
+    icon: CircleCheckIcon,
     bgColor: 'bg-green-100',
     iconColor: 'text-green-600',
   },
   return_to_draft: {
-    icon: RefreshIcon,
+    icon: RefreshCwIcon,
     bgColor: 'bg-gray-100',
     iconColor: 'text-gray-600',
   },
   custom: {
-    icon: Clock01Icon,
+    icon: ClockIcon,
     bgColor: 'bg-muted',
     iconColor: 'text-muted-foreground',
   },
@@ -209,84 +209,6 @@ export function AuditTimeline({
       showCard={showCard}
     />
   )
-}
-
-/**
- * Helper to build timeline events from a job object
- */
-export function buildJobTimelineEvents(job: {
-  createdAt: string
-  performedAt?: string | null
-  approvedAt?: string | null
-  rejectedAt?: string | null
-  supersededAt?: string | null
-  technicianName?: string | null
-  approverName?: string | null
-  rejectorName?: string | null
-  rejectionReason?: string | null
-  amendmentReason?: string | null
-  supersedesId?: number | null
-}): TimelineEvent[] {
-  const events: TimelineEvent[] = []
-
-  if (job.supersedesId) {
-    events.push({
-      id: 'amendment_created',
-      type: 'amendment_created',
-      label: 'Retificação criada',
-      timestamp: job.createdAt,
-      details: job.amendmentReason,
-    })
-  } else {
-    events.push({
-      id: 'created',
-      type: 'created',
-      label: 'Criado',
-      timestamp: job.createdAt,
-    })
-  }
-
-  if (job.performedAt) {
-    events.push({
-      id: 'executed',
-      type: 'executed',
-      label: 'Executado',
-      timestamp: job.performedAt,
-      actor: job.technicianName,
-    })
-  }
-
-  if (job.approvedAt) {
-    events.push({
-      id: 'approved',
-      type: 'approved',
-      label: 'Aprovado',
-      timestamp: job.approvedAt,
-      actor: job.approverName,
-    })
-  }
-
-  if (job.rejectedAt) {
-    events.push({
-      id: 'rejected',
-      type: 'rejected',
-      label: 'Rejeitado',
-      timestamp: job.rejectedAt,
-      actor: job.rejectorName,
-      details: job.rejectionReason,
-    })
-  }
-
-  if (job.supersededAt) {
-    events.push({
-      id: 'superseded',
-      type: 'superseded',
-      label: 'Certificado retificado',
-      timestamp: job.supersededAt,
-    })
-  }
-
-  return events
 }
 
 /**

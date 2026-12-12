@@ -30,6 +30,7 @@ import {
   numericValues,
   reviewColumnDisplayLabel,
 } from './detail-model'
+import { formatCoverageFactor } from './detail-model/verdict'
 
 describe('job detail model', () => {
   it('formats dates', () => {
@@ -79,7 +80,11 @@ describe('job detail model', () => {
           erro_indicacao_apos: [0.05],
           margem_conformidade_antes: ['-0,1'],
           margem_conformidade_apos: ['0,2'],
+          incerteza_expandida_antes: [0.03],
+          incerteza_expandida_apos: ['0,02'],
         },
+        // The as-found U is in another unit than its margin: not paired.
+        uncertaintyComparable: { before: false, after: true },
       }),
     ).toEqual([
       {
@@ -91,6 +96,8 @@ describe('job detail model', () => {
         afterError: 0.05,
         beforeMargin: -0.1,
         afterMargin: 0.2,
+        beforeUncertainty: null,
+        afterUncertainty: 0.02,
       },
     ])
   })
@@ -328,7 +335,8 @@ describe('job detail model', () => {
         [{ outputKey: 'incerteza_expandida_apos', unit: 'mg' }],
         () => 'mg',
       ),
-    ).toBe('±0,9 mg')
+      // Two significant digits, the zero kept (rule 1 of measurement-report).
+    ).toBe('±0,90 mg')
     expect(
       formatExpandedUncertainty(
         { incerteza_expandida_antes: [1.5] },
@@ -337,6 +345,21 @@ describe('job detail model', () => {
       ),
     ).toBe('±1,5')
     expect(formatExpandedUncertainty({}, [], () => undefined)).toBeNull()
+  })
+
+  it('reads U and k of the compiled catalog methods (u_expandida, fator_k)', () => {
+    const results = {
+      u_expandida: ['0.0012', '0.0031'],
+      fator_k: ['2.00', '2.00'],
+    }
+    expect(
+      formatExpandedUncertainty(
+        results,
+        [{ outputKey: 'u_expandida', unit: 'kg' }],
+        (unit) => unit ?? undefined,
+      ),
+    ).toBe('±0,0031 kg')
+    expect(formatCoverageFactor(results)).toBe('k = 2,00')
   })
 
   it('derives the approval verdict from criteria and tolerance margins', () => {
@@ -349,6 +372,8 @@ describe('job detail model', () => {
       afterError: null,
       beforeMargin,
       afterMargin,
+      beforeUncertainty: null,
+      afterUncertainty: null,
     })
     const base = {
       acceptanceItems: [],

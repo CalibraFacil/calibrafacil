@@ -4,6 +4,7 @@ export type ServiceOrderListKeyInput = {
   page: number
   search: string
   statusFilter: string
+  technicianId?: string
 }
 
 export const serviceOrderKeys = {
@@ -19,12 +20,26 @@ export const serviceOrderKeys = {
       input.page,
       input.search,
       input.statusFilter,
+      // Appended only when set, so the lab-wide keys keep their shape.
+      ...(input.technicianId ? [{ technicianId: input.technicianId }] : []),
     ] as const,
   listScope: (organizationId: string) =>
     ['service-orders', organizationId] as const,
   /** Row totals behind the status tabs; under `listScope`, so list invalidation refreshes them. */
-  count: (organizationId: string, search: string, statusFilter: string) =>
-    ['service-orders', organizationId, 'count', search, statusFilter] as const,
+  count: (
+    organizationId: string,
+    search: string,
+    statusFilter: string,
+    technicianId?: string,
+  ) =>
+    [
+      'service-orders',
+      organizationId,
+      'count',
+      search,
+      statusFilter,
+      ...(technicianId ? [technicianId] : []),
+    ] as const,
   label: (id: string | number) => ['service-orders', id, 'label'] as const,
   /** Keyed by the opaque publicId the dashboard routes with. */
   detail: (publicId: string) => ['service-order', publicId] as const,

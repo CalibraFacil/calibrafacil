@@ -1,4 +1,4 @@
-import type { IconSvgElement } from "@hugeicons/react";
+import type { LucideIcon } from "lucide-react";
 import {
   AnalyticalBalanceIcon,
   ClimaticChamberIcon,
@@ -25,7 +25,7 @@ import {
  * The portal's copy of the lab app's `shared/asset-family-icon.ts`, which the
  * portal cannot import: keep the two lists in step.
  */
-const FAMILY_ICONS: ReadonlyArray<readonly [string, IconSvgElement]> = [
+const FAMILY_ICONS: ReadonlyArray<readonly [string, LucideIcon]> = [
   ["analitica", AnalyticalBalanceIcon],
   ["balanca", WeighingScaleIcon],
   ["peso", MassStandardIcon],
@@ -66,7 +66,7 @@ function normalizeSlug(value: string): string {
 /** The icon of an instrument family, from its type slug or name. */
 export function assetFamilyIcon(
   slugOrName: string | null | undefined,
-): IconSvgElement {
+): LucideIcon {
   if (!slugOrName) return MeasuringInstrumentIcon;
   const slug = normalizeSlug(slugOrName);
   return (

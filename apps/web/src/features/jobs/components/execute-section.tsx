@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import {
   Collapsible,
   CollapsibleContent,
@@ -52,11 +51,7 @@ export function ExecuteSection({
             : 'bg-background text-muted-foreground',
         )}
       >
-        {complete ? (
-          <HugeiconsIcon icon={Tick02Icon} className="size-4" />
-        ) : (
-          step
-        )}
+        {complete ? <CheckIcon className="size-4" /> : step}
       </span>
     ) : null
   const titleText = (
@@ -132,8 +127,7 @@ export function ExecuteSection({
               {descriptionNode}
             </div>
           </div>
-          <HugeiconsIcon
-            icon={ArrowDown01Icon}
+          <ChevronDownIcon
             aria-hidden
             className={cn(
               'mt-1.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',

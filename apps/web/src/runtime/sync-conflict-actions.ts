@@ -246,7 +246,7 @@ function getEntityConflictFields(entityType: string): ConflictField[] {
         field('quoteNumber', 'Orçamento'),
         field('documentNumber', 'Documento'),
         field('customerName', 'Cliente'),
-        field('assetTag', 'Ativo'),
+        field('assetTag', 'Instrumento'),
         field('status', 'Status'),
         field('updatedAt', 'Atualizado em'),
       ]

@@ -32,6 +32,8 @@ import { Textarea } from "@calibra-facil/ui/textarea";
  * The text latches the quote number it opened with, so it does not flicker
  * to a generic noun while the dialog animates out.
  */
+const REASON_REQUIRED = "Informe o motivo da recusa para o laboratório.";
+
 export function QuoteRejectDialog({
   open,
   onOpenChange,
@@ -43,6 +45,7 @@ export function QuoteRejectDialog({
   onConfirm,
   closesLink = false,
   midJob = false,
+  reasonRequired = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -57,8 +60,18 @@ export function QuoteRejectDialog({
   closesLink?: boolean;
   /** A re-quote answered while the order is already in progress. */
   midJob?: boolean;
+  /**
+   * Both approval paths (the signed-in quote page and the public e-mail link)
+   * ask why: a refusal without a reason is not sent (§7.2).
+   */
+  reasonRequired?: boolean;
 }) {
   const [shownNumber, setShownNumber] = useState(quoteNumber);
+  // "Informe o motivo" shows after a confirm with an empty field, and clears
+  // as soon as something is typed.
+  const [missingReason, setMissingReason] = useState(false);
+  const reasonMissing = reasonRequired && reason.trim() === "";
+  const shownError = missingReason && reasonMissing ? REASON_REQUIRED : error;
   if (open && quoteNumber && quoteNumber !== shownNumber) {
     setShownNumber(quoteNumber);
   }
@@ -94,7 +107,9 @@ export function QuoteRejectDialog({
         <DialogPanel className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
             <Label htmlFor="quote-reject-reason">Motivo da recusa</Label>
-            <span className="text-xs text-muted-foreground">opcional</span>
+            <span className="text-xs text-muted-foreground">
+              {reasonRequired ? "obrigatório" : "opcional"}
+            </span>
           </div>
           <Textarea
             id="quote-reject-reason"
@@ -102,15 +117,17 @@ export function QuoteRejectDialog({
             onChange={(event) => onReasonChange(event.target.value)}
             placeholder="Ex.: valor acima do esperado, prazo, vamos substituir o instrumento…"
             readOnly={pending}
-            aria-describedby={error ? "quote-reject-error" : undefined}
+            required={reasonRequired}
+            aria-invalid={missingReason && reasonMissing ? true : undefined}
+            aria-describedby={shownError ? "quote-reject-error" : undefined}
           />
-          {error ? (
+          {shownError ? (
             <p
               id="quote-reject-error"
               role="alert"
               className="text-sm text-destructive-foreground"
             >
-              {error}
+              {shownError}
             </p>
           ) : null}
         </DialogPanel>
@@ -126,7 +143,13 @@ export function QuoteRejectDialog({
           <Button
             variant="destructive"
             onClick={() => {
-              if (!pending) onConfirm();
+              if (pending) return;
+              if (reasonMissing) {
+                setMissingReason(true);
+                return;
+              }
+              setMissingReason(false);
+              onConfirm();
             }}
             loading={pending}
             focusableWhenDisabled

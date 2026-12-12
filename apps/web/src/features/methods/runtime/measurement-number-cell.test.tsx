@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
@@ -330,5 +331,140 @@ describe('MeasurementNumberCell', () => {
     fireEvent.click(screen.getByTitle('Inserir valor certificado'))
     fireEvent.click(screen.getByText('500 kg'))
     expect(onCommit).toHaveBeenLastCalledWith(500000)
+  })
+})
+
+/** What the cell last stored (its commits and restores). */
+function store(initial: unknown) {
+  const stored = {
+    value: initial,
+    set: (next: unknown) => {
+      stored.value = next
+    },
+  }
+  return stored
+}
+
+/** A cell whose stored value follows its commits, as in the readings table. */
+function StoredCell({
+  initial,
+  onStore,
+  maxDecimals = null,
+  columnUnit = 'g',
+  displayUnit = 'g',
+}: {
+  initial: unknown
+  onStore: (value: unknown) => void
+  maxDecimals?: number | null
+  columnUnit?: string
+  displayUnit?: string
+}) {
+  const [value, setValue] = useState<unknown>(initial)
+  const update = (next: unknown) => {
+    onStore(next)
+    setValue(next)
+  }
+  return (
+    <MeasurementNumberCell
+      value={value}
+      onCommit={update}
+      onRestore={update}
+      columnUnit={columnUnit}
+      displayUnit={displayUnit}
+      maxDecimals={maxDecimals}
+    />
+  )
+}
+
+describe('MeasurementNumberCell never stores the rounded text over the precise value', () => {
+  it('deleting back to the shown text keeps the stored value (blur)', () => {
+    const stored = store(1.23456)
+    render(
+      <StoredCell initial={1.23456} onStore={stored.set} maxDecimals={3} />,
+    )
+    const input = getInput()
+    expect(input.value).toBe('1,235')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,23' } })
+    expect(stored.value).toBe(1.23)
+    fireEvent.change(input, { target: { value: '1,235' } })
+    expect(stored.value).toBe(1.23456)
+    fireEvent.blur(input)
+    expect(stored.value).toBe(1.23456)
+    expect(input.value).toBe('1,235')
+  })
+
+  it('the same number typed another way ("1.235") is not a new reading', () => {
+    const stored = store(1.23456)
+    render(
+      <StoredCell initial={1.23456} onStore={stored.set} maxDecimals={3} />,
+    )
+    const input = getInput()
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '' } })
+    expect(stored.value).toBeNull()
+    fireEvent.change(input, { target: { value: '1.235' } })
+    fireEvent.blur(input)
+    expect(stored.value).toBe(1.23456)
+  })
+
+  it('keeps the stored value through a unit conversion', () => {
+    const stored = store(1234.56789)
+    render(
+      <StoredCell
+        initial={1234.56789}
+        onStore={stored.set}
+        maxDecimals={4}
+        displayUnit="kg"
+      />,
+    )
+    const input = getInput()
+    expect(input.value).toBe('1,2346')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,234' } })
+    fireEvent.change(input, { target: { value: '1,2346' } })
+    fireEvent.blur(input)
+    expect(stored.value).toBe(1234.56789)
+  })
+
+  it('Esc after typing back to the shown text restores the exact stored value', () => {
+    const stored = store(1.23456)
+    render(
+      <StoredCell initial={1.23456} onStore={stored.set} maxDecimals={3} />,
+    )
+    const input = getInput()
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,23' } })
+    fireEvent.change(input, { target: { value: '1,235' } })
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(stored.value).toBe(1.23456)
+    fireEvent.blur(input)
+    expect(stored.value).toBe(1.23456)
+  })
+
+  it('Esc restores the stored value after a real edit', () => {
+    const stored = store(1.23456)
+    render(
+      <StoredCell initial={1.23456} onStore={stored.set} maxDecimals={3} />,
+    )
+    const input = getInput()
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,236' } })
+    expect(stored.value).toBe(1.236)
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(stored.value).toBe(1.23456)
+    expect(input.value).toBe('1,235')
+  })
+
+  it('a different number is stored as typed', () => {
+    const stored = store(1.23456)
+    render(
+      <StoredCell initial={1.23456} onStore={stored.set} maxDecimals={3} />,
+    )
+    const input = getInput()
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1,236' } })
+    fireEvent.blur(input)
+    expect(stored.value).toBe(1.236)
   })
 })

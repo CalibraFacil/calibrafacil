@@ -1,22 +1,23 @@
 'use client'
 
-import { ComponentProps, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion, type Transition } from 'motion/react'
 import {
-  Certificate01Icon,
-  CheckmarkBadge02Icon,
-  CheckmarkCircle02Icon,
-  File02Icon,
-  SentIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  BadgeCheckIcon,
+  CircleCheckIcon,
+  FileBadgeIcon,
+  FileTextIcon,
+  SendIcon,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 
+import { APPROVE_COMMAND } from '@/features/jobs/approve-command'
+
 type ProgressStatus = 'idle' | 'running' | 'done'
-type IconSvg = ComponentProps<typeof HugeiconsIcon>['icon']
-type ProgressStep = { label: string; icon: IconSvg }
+type ProgressStep = { label: string; icon: LucideIcon }
 
 const spring: Transition = {
   type: 'spring',
@@ -31,10 +32,10 @@ const spring: Transition = {
  * reassure the user; real completion is driven by the `status` prop.
  */
 const DEFAULT_STEPS: ProgressStep[] = [
-  { label: 'Aprovando', icon: CheckmarkCircle02Icon },
-  { label: 'Gerando certificado', icon: Certificate01Icon },
-  { label: 'Renderizando PDF', icon: File02Icon },
-  { label: 'Finalizando', icon: SentIcon },
+  { label: 'Aprovando', icon: CircleCheckIcon },
+  { label: 'Gerando certificado', icon: FileBadgeIcon },
+  { label: 'Renderizando PDF', icon: FileTextIcon },
+  { label: 'Finalizando', icon: SendIcon },
 ]
 
 /** Per-character spring reveal, used for the rotating step labels. */
@@ -111,7 +112,7 @@ function RunningSteps({
           transition={spring}
           className="flex shrink-0"
         >
-          <HugeiconsIcon icon={step.icon} className="size-5 text-foreground" />
+          <step.icon className="size-5 text-foreground" />
         </motion.span>
       </AnimatePresence>
       <AnimatedText
@@ -129,6 +130,8 @@ interface CertificateProgressButtonProps {
   onApprove?: () => void
   disabled?: boolean
   idleLabel?: string
+  /** The object after the idle label ("CAL-2026-0117"); dropped below 640 px. */
+  idleObject?: string
   doneLabel?: string
   steps?: ProgressStep[]
   stepIntervalMs?: number
@@ -144,14 +147,16 @@ function CertificateProgressButton({
   status,
   onApprove,
   disabled = false,
-  idleLabel = 'Aprovar certificado',
+  idleLabel = APPROVE_COMMAND,
+  idleObject,
   doneLabel = 'Certificado pronto',
   steps = DEFAULT_STEPS,
   stepIntervalMs = 1500,
   className,
 }: CertificateProgressButtonProps) {
-  const widths: Record<ProgressStatus, number> = {
-    idle: 208,
+  // The idle width follows its label (the object hides on a phone).
+  const widths: Record<ProgressStatus, number | 'auto'> = {
+    idle: 'auto',
     running: 268,
     done: 216,
   }
@@ -177,15 +182,20 @@ function CertificateProgressButton({
             onClick={onApprove}
             disabled={disabled}
             // The label animates one letter per span; name the button whole.
-            aria-label={idleLabel}
+            aria-label={idleObject ? `${idleLabel} ${idleObject}` : idleLabel}
             initial={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
             transition={spring}
             className="flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-primary-foreground shadow-xs transition-[filter] outline-none hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-64"
           >
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4.5" />
+            <CircleCheckIcon className="size-4.5" />
             <AnimatedText text={idleLabel} className="text-sm font-medium" />
+            {idleObject ? (
+              <span className="text-sm font-medium max-sm:hidden">
+                {idleObject}
+              </span>
+            ) : null}
           </motion.button>
         )}
 
@@ -213,7 +223,7 @@ function CertificateProgressButton({
             transition={spring}
             className="flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-primary-foreground"
           >
-            <HugeiconsIcon icon={CheckmarkBadge02Icon} className="size-5" />
+            <BadgeCheckIcon className="size-5" />
             <AnimatedText text={doneLabel} className="text-sm font-semibold" />
           </motion.div>
         )}

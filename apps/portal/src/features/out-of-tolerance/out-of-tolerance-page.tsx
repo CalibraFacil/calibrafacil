@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
+import { CircleCheckIcon } from "lucide-react";
 import {
   InToleranceIcon,
   OutOfToleranceIcon,
@@ -21,7 +20,7 @@ import {
 } from "@/components/query-error-alert";
 import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
-import { OOT_NOTIFICATION_CUSTOMER_STATUS } from "./status";
+import { OOT_NOTIFICATION_CUSTOMER_STATUS, ootNoticeAnchor } from "./status";
 import {
   useAcknowledgeOotNotification,
   useOotNotifications,
@@ -128,7 +127,10 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
     : null;
 
   return (
-    <Panel className="overflow-hidden">
+    <Panel
+      id={ootNoticeAnchor(notification)}
+      className="scroll-mt-20 overflow-hidden"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
         <div className="flex min-w-0 items-start gap-3">
           <span
@@ -139,11 +141,7 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
                 : STATUS_TONE.critical.surface,
             )}
           >
-            <HugeiconsIcon
-              icon={OutOfToleranceIcon}
-              aria-hidden
-              className="size-[18px]"
-            />
+            <OutOfToleranceIcon aria-hidden className="size-[18px]" />
           </span>
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold">
@@ -212,7 +210,7 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
               });
             }}
           >
-            <HugeiconsIcon icon={CheckmarkCircle01Icon} />
+            <CircleCheckIcon />
             Confirmar recebimento
           </Button>
         ) : null}

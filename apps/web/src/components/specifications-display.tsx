@@ -2,8 +2,10 @@ import type { SpecFieldDefinition } from './dynamic-specs-form'
 import {
   formatWeighingRangeSpec,
   isWeighingRangeSpecArray,
+  type WeighingRangeSpec,
 } from '@/lib/weighing-range-utils'
 import { resolveMassDisplayUnit, type MassUnit } from '@calibra-facil/shared'
+import { formatNumber } from '@calibra-facil/shared/format'
 
 interface SpecificationsDisplayProps {
   /** The field definitions from the asset type */
@@ -11,6 +13,35 @@ interface SpecificationsDisplayProps {
   /** Current specification values */
   specifications: Record<string, unknown> | null | undefined
   activeMassUnit?: MassUnit | null
+}
+
+/**
+ * A number exactly as stored, in pt-BR ("0,01", "3.200"): every digit kept,
+ * never rounded, so a resolution of 0,0001 g still reads 0,0001.
+ */
+function ptBrNumber(value: number): string {
+  return formatNumber(value, { maxDecimals: 20 })
+}
+
+/**
+ * The asset type's labels come as typed by whoever defined the type
+ * ("Capacidade Máxima"); the record reads them in sentence case like every
+ * other label ("Capacidade máxima"). Acronyms and units stay as they are.
+ */
+function sentenceCase(label: string): string {
+  return label
+    .split(' ')
+    .map((word, index) =>
+      index > 0 && /^\p{Lu}\p{Ll}+$/u.test(word) ? word.toLowerCase() : word,
+    )
+    .join(' ')
+}
+
+function weighingRangeText(range: WeighingRangeSpec): string {
+  // pt-BR decimal comma on the numbers the shared formatter prints.
+  return formatWeighingRangeSpec(range).replace(/\d+\.\d+/g, (number) =>
+    number.replace('.', ','),
+  )
 }
 
 /**
@@ -53,10 +84,12 @@ export function SpecificationsDisplay({
           field.type === 'weighing_ranges' &&
           isWeighingRangeSpecArray(value)
         ) {
-          displayValue = value.map(formatWeighingRangeSpec).join('\n')
+          displayValue = value.map(weighingRangeText).join('\n')
         } else if (field.type === 'number' && typeof value === 'number') {
           const displayUnit = resolveMassDisplayUnit(activeMassUnit, field.unit)
-          displayValue = displayUnit ? `${value} ${displayUnit}` : String(value)
+          displayValue = displayUnit
+            ? `${ptBrNumber(value)} ${displayUnit}`
+            : ptBrNumber(value)
         } else {
           displayValue = String(value)
         }
@@ -66,10 +99,12 @@ export function SpecificationsDisplay({
             key={field.key}
             className={field.type === 'weighing_ranges' ? 'sm:col-span-2' : ''}
           >
-            <label className="text-sm font-medium text-muted-foreground">
-              {field.label}
-            </label>
-            <p className="whitespace-pre-line text-sm">{displayValue}</p>
+            <p className="text-muted-foreground text-sm">
+              {sentenceCase(field.label)}
+            </p>
+            <p className="whitespace-pre-line text-sm tabular-nums">
+              {displayValue}
+            </p>
           </div>
         )
       })}

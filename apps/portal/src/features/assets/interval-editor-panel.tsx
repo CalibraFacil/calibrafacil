@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Calendar03Icon,
-  CheckmarkCircle02Icon,
-} from "@hugeicons/core-free-icons";
+import { CalendarDaysIcon, CircleCheckIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import { Input } from "@calibra-facil/ui/input";
@@ -64,10 +60,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
       />
       <div className="mt-4 space-y-4">
         <div className="flex items-center gap-2">
-          <HugeiconsIcon
-            icon={Calendar03Icon}
-            className="text-muted-foreground size-4 shrink-0"
-          />
+          <CalendarDaysIcon className="text-muted-foreground size-4 shrink-0" />
           <span className="text-sm">
             Atual:{" "}
             <span className="font-mono tabular-nums">{currentLabel}</span>
@@ -108,7 +101,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
               rows={3}
             />
             <p className="text-muted-foreground text-xs text-pretty">
-              A justificativa fica registrada no histórico do equipamento.
+              A justificativa fica registrada no histórico do instrumento.
             </p>
           </div>
           <Button
@@ -116,7 +109,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
             disabled={!canSubmit}
             className={ACTION_BUTTON_CLASS}
           >
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} />
+            <CircleCheckIcon />
             {mutation.isPending ? "Salvando…" : "Salvar periodicidade"}
           </Button>
         </form>

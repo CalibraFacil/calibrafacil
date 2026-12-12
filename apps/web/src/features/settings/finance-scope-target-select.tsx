@@ -6,8 +6,7 @@
  * agreement scopes, and the service name for service scope.
  */
 import { useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Tick02Icon, UnfoldMoreIcon } from '@hugeicons/core-free-icons'
+import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
 import { Button } from '@calibra-facil/ui/button'
@@ -90,10 +89,7 @@ export function ScopeTargetSelect({
         <span className="truncate">
           {selectedLabel ?? (loading ? 'Carregando…' : placeholder)}
         </span>
-        <HugeiconsIcon
-          icon={UnfoldMoreIcon}
-          className="ml-2 size-4 shrink-0 text-muted-foreground"
-        />
+        <ChevronsUpDownIcon className="ml-2 size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent className="w-72 p-0" align="start">
         <Command>
@@ -112,8 +108,7 @@ export function ScopeTargetSelect({
                     setOpen(false)
                   }}
                 >
-                  <HugeiconsIcon
-                    icon={Tick02Icon}
+                  <CheckIcon
                     className={cn(
                       'mr-2 size-4',
                       value === option.value ? 'opacity-100' : 'opacity-0',

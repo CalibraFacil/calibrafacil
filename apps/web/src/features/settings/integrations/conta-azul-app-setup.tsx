@@ -7,12 +7,7 @@ import {
 } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Delete02Icon,
-  Key01Icon,
-  LinkSquare02Icon,
-} from '@hugeicons/core-free-icons'
+import { ExternalLinkIcon, KeyRoundIcon, Trash2Icon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -92,7 +87,7 @@ export function ContaAzulAppSetup({
             rel="noreferrer"
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
-            <HugeiconsIcon icon={LinkSquare02Icon} />
+            <ExternalLinkIcon />
             Abrir o portal
           </a>
         </SetupStep>
@@ -127,7 +122,7 @@ export function ContaAzulAppStatus({
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-      <HugeiconsIcon icon={Key01Icon} className="size-3.5" />
+      <KeyRoundIcon className="size-3.5" />
       {app.source === 'organization' ? (
         <span>
           Aplicativo do laboratório ·{' '}
@@ -425,7 +420,7 @@ function RemoveContaAzulApp({
         className="text-destructive-foreground hover:text-destructive-foreground"
         onClick={() => setConfirmOpen(true)}
       >
-        <HugeiconsIcon icon={Delete02Icon} />
+        <Trash2Icon />
         Remover aplicativo
       </Button>
       <AlertDialogContent>

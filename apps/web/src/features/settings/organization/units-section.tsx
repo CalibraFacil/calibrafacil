@@ -2,13 +2,12 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import {
-  Add01Icon,
-  Archive02Icon,
-  HierarchyIcon,
-  PencilEdit02Icon,
-  UserGroupIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  ArchiveIcon,
+  NetworkIcon,
+  PencilLineIcon,
+  PlusIcon,
+  UsersIcon,
+} from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import { isLabManagerRole } from '@/hooks/use-current-role'
@@ -63,6 +62,7 @@ import { cn } from '@calibra-facil/ui/utils'
 
 import {
   RowList,
+  SaveStatus,
   SettingsEmpty,
   SettingsLoadError,
   SettingsRow,
@@ -318,7 +318,7 @@ export function OrganizationUnitsSection({
           action={
             canManageOrganizationUnits ? (
               <Button onClick={openCreate}>
-                <HugeiconsIcon icon={Add01Icon} />
+                <PlusIcon />
                 Nova unidade
               </Button>
             ) : null
@@ -354,7 +354,7 @@ export function OrganizationUnitsSection({
           />
         ) : units.length === 0 ? (
           <SettingsEmpty
-            icon={HierarchyIcon}
+            icon={NetworkIcon}
             title="Nenhuma unidade ainda"
             description="Crie a primeira unidade para separar a operação do laboratório por local."
             actions={
@@ -397,7 +397,7 @@ export function OrganizationUnitsSection({
                           disabled={busy}
                           onClick={() => openRename(unit)}
                         >
-                          <HugeiconsIcon icon={PencilEdit02Icon} />
+                          <PencilLineIcon />
                           Renomear
                         </Button>
                         {unit.isDefault ? null : (
@@ -414,7 +414,7 @@ export function OrganizationUnitsSection({
                           >
                             {unit.status === 'ACTIVE' ? (
                               <>
-                                <HugeiconsIcon icon={Archive02Icon} />
+                                <ArchiveIcon />
                                 Arquivar
                               </>
                             ) : (
@@ -456,7 +456,7 @@ export function OrganizationUnitsSection({
           ) : governanceMembers.length === 0 ? (
             <SettingsEmpty
               size="sm"
-              icon={UserGroupIcon}
+              icon={UsersIcon}
               title="Nenhum membro no seu escopo"
               description="Quando houver membros nas unidades que você governa, as atribuições aparecem aqui."
             />
@@ -545,16 +545,18 @@ export function OrganizationUnitsSection({
                           )}
                         >
                           <p className="text-muted-foreground text-xs">
-                            {changed
-                              ? 'Alterações não salvas'
-                              : member.assignments.length > 0
-                                ? `Atual: ${member.assignments
-                                    .map(
-                                      (assignment) =>
-                                        `${assignment.unitName} (${getUnitAssignmentRoleLabel(assignment.role)})`,
-                                    )
-                                    .join(', ')}`
-                                : 'Sem atribuições ativas neste escopo.'}
+                            {changed ? (
+                              <SaveStatus dirty savedAt={null} />
+                            ) : member.assignments.length > 0 ? (
+                              `Atual: ${member.assignments
+                                .map(
+                                  (assignment) =>
+                                    `${assignment.unitName} (${getUnitAssignmentRoleLabel(assignment.role)})`,
+                                )
+                                .join(', ')}`
+                            ) : (
+                              'Sem atribuições ativas neste escopo.'
+                            )}
                           </p>
                           <Button
                             type="button"

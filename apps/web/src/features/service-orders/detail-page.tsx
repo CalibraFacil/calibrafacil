@@ -1,26 +1,16 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Calendar03Icon,
-  CheckmarkCircle02Icon,
-  Delete02Icon,
-  File02Icon,
-  PlusSignIcon,
-  SentIcon,
-  Tick02Icon,
-  UserIcon,
-  Wrench01Icon,
-} from '@hugeicons/core-free-icons'
+  CircleCheckIcon,
+  FileTextIcon,
+  PlusIcon,
+  SendIcon,
+  WrenchIcon,
+} from 'lucide-react'
 
-import { isServiceOrderFinalStatus } from '@calibra-facil/shared'
 import { SERVICE_ORDER_MACHINE } from '@calibra-facil/schemas/machines'
-import {
-  assetRouteId,
-  clientRouteId,
-} from '@calibra-facil/shared/route-identifiers'
 import { calibraApi } from '@/utils/api'
 import {
   getServiceOrderDeliveryDocumentUrl,
@@ -33,26 +23,18 @@ import {
 import type {
   ServiceOrderDetail,
   ServiceOrderExecutionResult,
-  ServiceOrderItemType,
   ServiceOrderRecommendedAction,
 } from '@/features/service-orders/types'
 import {
   buildServiceOrderDetailFormKey,
-  buildServiceOrderNextStep,
   buildServiceOrderIntakeHtml,
-  buildServiceOrderTimelineItems,
   buildServiceOrderStageAffordances,
-  buildServiceOrderWorkflowStages,
   evaluationRevisionNeedsReason,
   isExecutionSkipped,
   isServiceOrderLifecycleError,
-  COMMUNICATION_STATUS_LABELS,
-  communicationEventLabel,
-  communicationStatusBadgeVariant,
   createEmptyQuoteItem,
   DELIVERY_METHOD_LABELS,
   EXECUTION_RESULT_LABELS,
-  formatDate,
   formatDateTime,
   getPublicUrl,
   initialWorkflowTab,
@@ -60,16 +42,12 @@ import {
   materialToQuoteItemPatch,
   money,
   quoteDraftItemFromApiItem,
-  quoteItemLineTotal,
   quoteItemsTotal,
   quoteItemTypeChangePatch,
   RECOMMENDED_ACTION_LABELS,
-  STAGE_LOCKED_REASONS,
   serviceOrderActionErrorMessage,
   serviceOrderFinancialStatusSummary,
-  stageStateLabel,
   toApiItems,
-  WORKFLOW_TABS,
   type MaterialOption,
   type QuoteDraftItem,
 } from '@/features/service-orders/detail-model'
@@ -80,64 +58,54 @@ import {
   serviceOrderCloudCommandTarget,
   type ServiceStartDraft,
 } from '@/features/service-orders/forms'
-import { QuoteItemMaterialPicker } from '@/features/service-orders/components/quote-item-material-picker'
+import { QuoteItemsTable } from '@/features/service-orders/components/quote-items-table'
+import {
+  ServiceOrderProperties,
+  ServiceOrderRecordHeader,
+} from '@/features/service-orders/components/record-header'
+import {
+  buildServiceOrderCommunications,
+  buildServiceOrderPrimaryAction,
+  buildServiceOrderTimelineEvents,
+  mergeServiceOrderActivity,
+  buildServiceOrderStageTabs,
+  serviceOrderNextAction,
+} from '@/features/service-orders/record-model'
 import { EvaluationRevisionDialog } from '@/features/service-orders/components/evaluation-revision-dialog'
 import {
-  StageLocked,
-  StageRecordAction,
   StageRecordField,
   StageRecordGrid,
-  StageRecordStrip,
 } from '@/features/service-orders/components/stage-state'
 import { DatePicker } from '@calibra-facil/ui/date-picker'
-import { EventTimeline } from '@/components/event-timeline'
-import { moneyFieldError } from '@/lib/finance-formatters'
+import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
+import { usePeekCan } from '@/components/list/peek-access'
+import { NextActionCard } from '@/components/record/next-action-card'
+import { PrimaryCommandButton } from '@/components/record/primary-command-button'
+import { Property } from '@/components/record/properties-list'
+import { RecordLayout, RecordStages } from '@/components/record/record-layout'
+import {
+  RecordActivity,
+  RecordSection,
+} from '@/components/record/record-section'
+import { registerNcAction } from '@/features/quality/register-nc-action'
+import { EmailText } from '@/shared/email-text'
 import { cn } from '@calibra-facil/ui/utils'
 import { Button } from '@calibra-facil/ui/button'
 import {
   operation,
   type OperationAvailability,
 } from '@calibra-facil/client-runtime'
-import { Badge } from '@calibra-facil/ui/badge'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Input } from '@calibra-facil/ui/input'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@calibra-facil/ui/card'
-import {
-  DetailsItem,
-  DetailsList,
-  DetailsSection,
-} from '@calibra-facil/ui/details-list'
-import {
-  CalibrationIcon,
-  MeasuringInstrumentIcon,
-} from '@calibra-facil/ui/metrology-icons'
-import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader, type PageAction } from '@calibra-facil/ui/page-header'
-import { NextStepCard } from '@/features/service-orders/components/next-step-card'
-import { RecordIconTile } from '@/shared/related-records'
+import { Card, CardContent } from '@calibra-facil/ui/card'
+import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { Label } from '@calibra-facil/ui/label'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@calibra-facil/ui/native-select'
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@calibra-facil/ui/tabs'
-import {
-  ActionAvailabilityGate,
-  OperationUnavailableNotice,
-} from '@/components/availability/action-availability-gate'
+import { ActionAvailabilityGate } from '@/components/availability/action-availability-gate'
 import {
   useAvailability,
   useOperationAvailability,
@@ -146,15 +114,10 @@ import {
   describeReconcileLag,
   reconcileAfterCloudCommand,
 } from '@/runtime/reconcile-cloud-command'
-import {
-  SERVICE_ORDER_QUOTE_STATUS,
-  type ServiceOrderFinancialStatus,
-} from '@calibra-facil/shared'
-import {
-  ServiceOrderQuoteStatusBadge,
-  ServiceOrderStatusBadge,
-} from './components/service-order-status-badge'
+import { type ServiceOrderFinancialStatus } from '@calibra-facil/shared'
+import { ServiceOrderQuoteStatusBadge } from './components/service-order-status-badge'
 import { InstallmentsBlock } from '@/features/finance/installments-block'
+import { BillingLinesList } from '@/features/finance/billing-lines'
 import {
   shouldReturnToSyncConflicts,
   SyncConflictReturnNotice,
@@ -192,25 +155,9 @@ type ServiceOrderDetailPageProps = {
   conflictReturn: SyncConflictReturnSearch
 }
 
-type WorkflowTabValue = (typeof WORKFLOW_TABS)[number]['value']
 type DeliveryMethod = keyof typeof DELIVERY_METHOD_LABELS
-// Shared column template for the quote editor: the header row and every item
-// row use it so the labels above line up with the fields below. Collapses to a
-// stacked single column below `lg`, where seven columns stop fitting.
-const QUOTE_ROW_GRID =
-  '@[900px]:grid-cols-[136px_minmax(0,1fr)_84px_72px_140px_112px_40px]'
 
-function toWorkflowTabValue(value: string): WorkflowTabValue {
-  switch (value) {
-    case 'quote':
-    case 'execution':
-    case 'delivery':
-    case 'evaluation':
-      return value
-    default:
-      return 'evaluation'
-  }
-}
+const DIAGNOSIS_MISSING = 'Preencha o diagnóstico da avaliação técnica.'
 
 function toRecommendedAction(value: string): ServiceOrderRecommendedAction {
   switch (value) {
@@ -223,21 +170,6 @@ function toRecommendedAction(value: string): ServiceOrderRecommendedAction {
       return value
     default:
       return 'repair'
-  }
-}
-
-function toServiceOrderItemType(value: string): ServiceOrderItemType {
-  switch (value) {
-    case 'part':
-    case 'external_service':
-    case 'freight':
-    case 'discount':
-    case 'evaluation_fee':
-    case 'other':
-    case 'service':
-      return value
-    default:
-      return 'service'
   }
 }
 
@@ -265,50 +197,9 @@ function toDeliveryMethod(value: string): DeliveryMethod {
   }
 }
 
-export function ServiceOrderFinancialStatusBlock({
-  status,
-  loading,
-  error,
-  onRetry,
-}: {
-  status: ServiceOrderFinancialStatus | null
-  loading: boolean
-  error: Error | null
-  onRetry: () => void
-}) {
-  if (loading) {
-    return (
-      <Card aria-live="polite">
-        <span className="sr-only">Carregando status financeiro...</span>
-        <CardHeader>
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-4 w-64" />
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-16 w-full" />
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (error) {
-    return (
-      <Card size="sm" aria-live="polite">
-        <CardContent className="flex flex-col gap-3 text-muted-foreground text-sm sm:flex-row sm:items-center sm:justify-between">
-          <span>Status financeiro indisponível no momento.</span>
-          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-            Tentar novamente
-          </Button>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (!status) return null
-
-  const summary = serviceOrderFinancialStatusSummary(status)
-  const mainBlocker = status.blockers[0]
-  const shouldShowMetrics =
+/** Billing figures of an order that has a billing document. */
+function hasFinancialMetrics(status: ServiceOrderFinancialStatus) {
+  return (
     status.billingDocument !== null &&
     ![
       'NOT_CONFIGURED',
@@ -317,228 +208,165 @@ export function ServiceOrderFinancialStatusBlock({
       'BLOCKED',
       'STATUS_UNAVAILABLE',
     ].includes(status.status)
-
-  const detail = mainBlocker?.label ?? status.description
-  // The badge already says it; repeating the same words underneath was how
-  // "Pronto para faturar / Pronto para faturar" happened.
-  const showDetail = Boolean(detail) && detail !== status.label
-  const evidence = summary.evidenceReconnectPath ? (
-    <Button
-      render={<Link to={summary.evidenceReconnectPath} />}
-      variant="link"
-      size="xs"
-      className="h-auto p-0 text-xs"
-    >
-      {summary.evidenceLabel}
-    </Button>
-  ) : (
-    summary.evidenceLabel
-  )
-
-  // With nothing to put in the metrics grid — an order merely ready to be
-  // billed has no document yet — a full card is a lot of chrome around one
-  // badge. Collapse to a single compact row and keep the card for when there
-  // are actually figures.
-  if (!shouldShowMetrics) {
-    return (
-      <Card size="sm" aria-live="polite">
-        <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h3 className="font-semibold text-sm leading-none tracking-tight">
-            Status financeiro
-          </h3>
-          <Badge variant={summary.badgeVariant}>{status.label}</Badge>
-          {showDetail ? (
-            <p className="min-w-0 text-pretty text-muted-foreground text-sm">
-              {detail}
-            </p>
-          ) : null}
-          <div className="ms-auto text-muted-foreground text-xs">
-            {evidence}
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  return (
-    <Card className="@container overflow-hidden">
-      <CardHeader>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h3 className="flex flex-wrap items-center gap-2 font-semibold text-base leading-none tracking-tight">
-              Status financeiro
-              <Badge variant={summary.badgeVariant}>{status.label}</Badge>
-            </h3>
-            {showDetail ? (
-              <CardDescription className="mt-1.5 text-pretty">
-                {detail}
-              </CardDescription>
-            ) : null}
-          </div>
-          <div className="text-muted-foreground text-xs sm:text-right">
-            {evidence}
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        <dl className="grid grid-cols-2 gap-px border-t bg-border @2xl:grid-cols-4">
-          <div className="bg-card px-4 py-3.5">
-            <dt className="text-muted-foreground text-xs">Em aberto</dt>
-            <dd className="mt-1 font-semibold text-lg tabular-nums">
-              {summary.openLabel}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3.5">
-            <dt className="text-muted-foreground text-xs">Vencido</dt>
-            <dd
-              className={cn(
-                'mt-1 font-semibold text-lg tabular-nums',
-                summary.overdueCents > 0 && 'text-destructive-foreground',
-              )}
-            >
-              {summary.overdueLabel}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3.5">
-            <dt className="text-muted-foreground text-xs">Recebido</dt>
-            <dd className="mt-1 font-semibold text-lg tabular-nums">
-              {summary.receivedLabel}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3.5">
-            <dt className="text-muted-foreground text-xs">
-              Última atualização
-            </dt>
-            <dd className="mt-1 text-sm tabular-nums">
-              {summary.lastUpdateLabel}
-            </dd>
-          </div>
-        </dl>
-      </CardContent>
-    </Card>
   )
 }
 
-// Per-OS customer notification log. Answers "we told customer X on
-// date Y via channel Z" from the email ledger/outbox; printable via the
-// browser as the dispute-proof trail.
-const COMMUNICATIONS_FOLDED_COUNT = 4
+/**
+ * Where billing stands, as ONE property in the rail ("Faturamento"), like
+ * the calibration record: the status in plain text, the blocker or the
+ * provider note as its detail. Neutral while the order is still in the lab's
+ * hands (an order under evaluation has no price yet, so "Bloqueado" is
+ * expected, not an alarm); toned only once billing is what the order waits
+ * on (`matters`). The figures, once there is a billing document, are the
+ * evidence's `ServiceOrderFinancialStatusBlock`.
+ */
+export function ServiceOrderFinancialProperty({
+  status,
+  loading,
+  error,
+  onRetry,
+  matters,
+}: {
+  status: ServiceOrderFinancialStatus | null
+  loading: boolean
+  error: Error | null
+  onRetry: () => void
+  matters: boolean
+}) {
+  if (loading) {
+    return (
+      <Property label="Faturamento">
+        <span aria-live="polite" className="text-muted-foreground">
+          Carregando…
+        </span>
+      </Property>
+    )
+  }
+  if (error) {
+    return (
+      <Property
+        label="Faturamento"
+        detail={
+          <Button
+            type="button"
+            variant="link"
+            size="xs"
+            className="h-auto p-0 text-xs"
+            onClick={onRetry}
+          >
+            Tentar novamente
+          </Button>
+        }
+      >
+        <span className="text-muted-foreground">Indisponível no momento</span>
+      </Property>
+    )
+  }
+  if (!status) return null
 
-function ServiceOrderCommunicationsBlock({ id }: { id: string }) {
-  // The ledger lives in the cloud, so this is unavailable when the cloud is —
-  // not when the app happens to be Electron. A connected desktop reads it.
-  const availability = useOperationAvailability(
-    'serviceOrders',
-    'listCommunications',
-  )
-  const communicationsQuery = useServiceOrderCommunicationsData({
-    enabled: availability.available,
-    id,
-  })
-  const entries = communicationsQuery.data?.data ?? []
-  const [expanded, setExpanded] = useState(false)
-  const visible = expanded
-    ? entries
-    : entries.slice(0, COMMUNICATIONS_FOLDED_COUNT)
-
+  const summary = serviceOrderFinancialStatusSummary(status)
+  const detail = status.blockers[0]?.label ?? status.description
+  // The status already says it; repeating the same words under it was how
+  // "Pronto para faturar / Pronto para faturar" happened.
+  const showDetail = Boolean(detail) && detail !== status.label
+  const alarm =
+    matters &&
+    (status.status === 'BLOCKED' ||
+      status.status === 'OVERDUE' ||
+      summary.overdueCents > 0)
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle render={<h3 />}>
-          Comunicações{' '}
-          {entries.length ? (
-            <span className="font-normal text-muted-foreground tabular-nums">
-              {entries.length}
-            </span>
-          ) : null}
-        </CardTitle>
-        <CardDescription>
-          E-mails enviados ao cliente sobre esta OS, com data e destinatário.
-        </CardDescription>
-      </CardHeader>
-      <CardContent aria-live="polite">
-        {!availability.available ? (
-          <OperationUnavailableNotice availability={availability} />
-        ) : communicationsQuery.isPending ? (
-          <div className="flex flex-col gap-3">
-            <span className="sr-only">Carregando comunicações...</span>
-            <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-4 w-36" />
-          </div>
-        ) : communicationsQuery.isError ? (
-          <div className="flex flex-col items-start gap-3 text-muted-foreground text-sm">
-            <span>Comunicações indisponíveis no momento.</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => communicationsQuery.refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        ) : entries.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            Nenhuma comunicação registrada para esta OS
-          </p>
-        ) : (
+    <Property
+      label="Faturamento"
+      detail={
+        summary.evidenceReconnectPath ? (
           <>
-            <ul className="flex flex-col divide-y rounded-xl border">
-              {visible.map((entry) => (
-                <li
-                  key={entry.eventKey}
-                  className="flex flex-col gap-1 px-4 py-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="font-medium text-sm">
-                      {communicationEventLabel(entry.eventKey)}
-                    </span>
-                    <Badge
-                      variant={communicationStatusBadgeVariant(entry.status)}
-                      className="shrink-0"
-                    >
-                      {COMMUNICATION_STATUS_LABELS[entry.status]}
-                    </Badge>
-                  </div>
-                  <p className="break-words text-muted-foreground text-xs">
-                    <span className="tabular-nums">
-                      {formatDateTime(entry.sentAt ?? entry.queuedAt)}
-                    </span>{' '}
-                    · E-mail
-                    {entry.recipientEmail ? (
-                      <> · {entry.recipientEmail}</>
-                    ) : null}
-                  </p>
-                  {entry.recipientSuppressed ? (
-                    <p className="text-destructive-foreground text-xs">
-                      Endereço com falha de entrega registrada (devolução ou
-                      reclamação de spam)
-                    </p>
-                  ) : null}
-                  {entry.status === 'retrying' || entry.status === 'failed' ? (
-                    <p className="text-muted-foreground text-xs">
-                      Tentativas de envio: {entry.attempts}
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            {entries.length > COMMUNICATIONS_FOLDED_COUNT ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="mt-2 w-full justify-center text-muted-foreground"
-                onClick={() => setExpanded((value) => !value)}
-              >
-                {expanded
-                  ? 'Mostrar menos'
-                  : `Mostrar todas (${entries.length})`}
-              </Button>
-            ) : null}
+            {showDetail ? <>{detail} · </> : null}
+            <Link
+              to={summary.evidenceReconnectPath}
+              className="text-link hover:underline"
+            >
+              {summary.evidenceLabel}
+            </Link>
           </>
-        )}
-      </CardContent>
-    </Card>
+        ) : showDetail ? (
+          detail
+        ) : null
+      }
+      {...(alarm ? { detailTone: 'critical' as const } : {})}
+    >
+      {status.label}
+    </Property>
+  )
+}
+
+/**
+ * What the order's document will charge, before it is billed: the quote's
+ * items and each calibration at its price, with the warning when the quote may
+ * already charge a calibration. "Enviar" issues the document with no draft, so
+ * this is where the lab sees the lines. Nothing once the order is billed.
+ */
+export function ServiceOrderBillingPreviewBlock({
+  status,
+}: {
+  status: ServiceOrderFinancialStatus | null
+}) {
+  if (!status || status.billingDocument !== null) return null
+  if (status.lines.length === 0 && status.warnings.length === 0) return null
+  return (
+    <RecordSection
+      title="O que será cobrado"
+      description="Os itens do documento de cobrança desta OS, enviados juntos ao financeiro."
+    >
+      <BillingLinesList lines={status.lines} warnings={status.warnings} />
+    </RecordSection>
+  )
+}
+
+/**
+ * The billing figures (em aberto, vencido, recebido), only once the order has
+ * a billing document to count. Without one there is nothing to show beyond
+ * the rail's "Faturamento" property.
+ */
+export function ServiceOrderFinancialStatusBlock({
+  status,
+}: {
+  status: ServiceOrderFinancialStatus | null
+}) {
+  if (!status || !hasFinancialMetrics(status)) return null
+
+  const summary = serviceOrderFinancialStatusSummary(status)
+  return (
+    <RecordSection
+      title="Cobrança"
+      description={`Atualizado em ${summary.lastUpdateLabel}.`}
+    >
+      {/* Three readouts, flat: no boxed cells. */}
+      <dl className="flex flex-wrap gap-x-10 gap-y-3">
+        <div>
+          <dt className="text-muted-foreground text-sm">Em aberto</dt>
+          <dd className="font-medium text-base tabular-nums">
+            {summary.openLabel}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground text-sm">Vencido</dt>
+          <dd
+            className={cn(
+              'font-medium text-base tabular-nums',
+              summary.overdueCents > 0 && 'text-destructive-foreground',
+            )}
+          >
+            {summary.overdueLabel}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground text-sm">Recebido</dt>
+          <dd className="font-medium text-base tabular-nums">
+            {summary.receivedLabel}
+          </dd>
+        </div>
+      </dl>
+    </RecordSection>
   )
 }
 
@@ -782,6 +610,23 @@ function ServiceOrderDetailContent({
     serviceStart,
     order.serviceStartedAt,
   )
+  // "Registrar avaliação" with no diagnosis points at the field instead of
+  // refusing: the field is far from the rail, so it is focused and flagged.
+  const diagnosisRef = useRef<HTMLTextAreaElement>(null)
+  const [diagnosisFlagged, setDiagnosisFlagged] = useState(false)
+  const pointAtDiagnosis = () => {
+    setDiagnosisFlagged(true)
+    diagnosisRef.current?.focus()
+  }
+  // The e-mail log lives in the cloud: unavailable when the cloud is.
+  const communicationsAvailability = useOperationAvailability(
+    'serviceOrders',
+    'listCommunications',
+  )
+  const communicationsQuery = useServiceOrderCommunicationsData({
+    enabled: communicationsAvailability.available,
+    id,
+  })
   // The repair seal (Marca de Reparo) + marca de selagem only apply to instruments
   // subject to legal metrology. Show the editor only for those; for others,
   // surface any already-recorded value read-only so history never disappears.
@@ -791,18 +636,7 @@ function ServiceOrderDetailContent({
     order.inmetroRepairMarkNotes ||
     order.inmetroRepairMarkAppliedAt,
   )
-  const [activeTab, setActiveTab] = useState<
-    (typeof WORKFLOW_TABS)[number]['value']
-  >(
-    // Open on the stage the lab works on next (never a locked one); an order
-    // with no next stage opens where it rests.
-    () => initialWorkflowTab(order),
-  )
   const quoteTotal = useMemo(() => quoteItemsTotal(quoteItems), [quoteItems])
-  const workflowStages = useMemo(
-    () => buildServiceOrderWorkflowStages(order),
-    [order],
-  )
   const stageAffordances = useMemo(
     () => buildServiceOrderStageAffordances(order),
     [order],
@@ -829,6 +663,15 @@ function ServiceOrderDetailContent({
     stageAffordances.quote !== 'editable' &&
     stageAffordances.quote !== 'locked' &&
     !revisingQuote
+  // While the customer decides, the sent version is the stage's evidence: a
+  // new version is a deliberate step, not a blank form beside it.
+  const quoteAwaitingCustomer =
+    stageAffordances.quote === 'editable' && latestQuote?.status === 'sent'
+  const showQuoteEditor =
+    !quoteIsRecord && (!quoteAwaitingCustomer || revisingQuote)
+  const canStartQuoteVersion =
+    !showQuoteEditor &&
+    (stageAffordances.quote === 'record-revisable' || quoteAwaitingCustomer)
 
   /**
    * A new version starts as a copy of the one it replaces, never blank.
@@ -1192,33 +1035,156 @@ function ServiceOrderDetailContent({
 
   const execution = order.execution
 
-  const customerRoute = clientRouteId({
-    name: order.customerName,
-    taxId: order.customerTaxId,
-  })
-  const nextStep = buildServiceOrderNextStep(order)
   // The machine decides: only an order ready for pickup can be delivered, so
   // delivered, closed and canceled orders all disable "Registrar entrega".
   const canDeliverOrder = SERVICE_ORDER_MACHINE.canTransition(
     order.status,
     'deliver',
   )
-  const priority = order.priority
-  const isOnSite = order.isExternalService === true
-  const calibrationAfterRepair = execution?.calibrationRequiredAfterRepair
-  // The one primary button: the calibration this order is waiting for.
-  // Product gap: the order carries no linked-job data, so while it is
-  // awaiting_calibration this stays offered after a job was already opened and
-  // can create a duplicate.
-  const showOpenCalibration =
-    order.status === 'awaiting_calibration' ||
-    (Boolean(calibrationAfterRepair) &&
-      !isServiceOrderFinalStatus(order.status) &&
-      order.status !== 'delivered')
+  const can = usePeekCan()
+  const stageTabs = useMemo(() => buildServiceOrderStageTabs(order), [order])
+  const communications = useMemo(
+    () => buildServiceOrderCommunications(communicationsQuery.data?.data ?? []),
+    [communicationsQuery.data],
+  )
+  // One list: the order's events and the e-mails sent to the customer.
+  const timelineEvents = useMemo(
+    () =>
+      mergeServiceOrderActivity(
+        buildServiceOrderTimelineEvents(order.events),
+        new Map(
+          order.events.map((event) => [String(event.id), event.eventType]),
+        ),
+        communicationsQuery.data ? communications.events : null,
+      ),
+    [order.events, communicationsQuery.data, communications.events],
+  )
+  // Billing is what the order waits on once the work is done.
+  const billingMatters =
+    order.status === 'ready_for_pickup' ||
+    order.status === 'delivered' ||
+    order.status === 'closed'
+  // The one primary: the command legal now for this role (the machine bounds
+  // it, the role's permissions gate it). A stage command commits the form of
+  // its stage, which the page opens on.
+  const primaryAction = buildServiceOrderPrimaryAction(order, can)
+  const railCommand =
+    primaryAction.kind === 'stage-command' ? primaryAction.command : null
+  const next = serviceOrderNextAction(order)
+
+  const primaryButton = (() => {
+    switch (primaryAction.kind) {
+      case 'none':
+        return null
+      case 'open-calibration':
+        // DOM-02 — REQ-DOM-REP-001/002: this order waits for a calibration (or
+        // its repair needs one afterward). Open it pre-filled with the OS's
+        // customer + asset (and record the back-link on the job).
+        return (
+          <PrimaryCommandButton
+            {...blockedBy(primaryAction.disabledReason)}
+            onClick={() =>
+              navigate({
+                to: '/dashboard/jobs/new',
+                search: {
+                  customerId: order.customerId,
+                  assetId: order.assetId,
+                  serviceOrderId: order.id,
+                },
+              })
+            }
+          >
+            <CalibrationIcon />
+            {primaryAction.label}
+          </PrimaryCommandButton>
+        )
+      case 'start-execution':
+        return (
+          <RailCommand
+            availability={executionAvailability}
+            disabledReason={primaryAction.disabledReason}
+            pending={startExecution.isPending}
+            onClick={() => startExecution.mutate()}
+          >
+            <WrenchIcon />
+            {primaryAction.label}
+          </RailCommand>
+        )
+      case 'stage-command':
+        switch (primaryAction.command) {
+          case 'evaluate':
+            return (
+              <RailCommand
+                availability={evaluationAvailability}
+                disabledReason={primaryAction.disabledReason}
+                // A missing diagnosis is an input to give, not a refusal.
+                {...(diagnosis.trim()
+                  ? {}
+                  : {
+                      missingInput: {
+                        reason: DIAGNOSIS_MISSING,
+                        onPoint: pointAtDiagnosis,
+                      },
+                    })}
+                pending={saveEvaluation.isPending}
+                onClick={() => saveEvaluation.mutate(undefined)}
+              >
+                <CircleCheckIcon />
+                {primaryAction.label}
+              </RailCommand>
+            )
+          case 'send-quote': {
+            const quoteId = primaryAction.quoteId
+            return (
+              <RailCommand
+                availability={sendQuoteAvailability}
+                disabledReason={
+                  primaryAction.disabledReason ?? primaryAction.needs
+                }
+                pending={sendQuote.isPending}
+                onClick={() => {
+                  if (quoteId !== undefined) sendQuote.mutate(quoteId)
+                }}
+              >
+                <SendIcon />
+                {primaryAction.label}
+              </RailCommand>
+            )
+          }
+          case 'finish-execution':
+            return (
+              <RailCommand
+                availability={executionAvailability}
+                disabledReason={primaryAction.disabledReason}
+                pending={finishExecution.isPending}
+                onClick={() => finishExecution.mutate()}
+              >
+                <CircleCheckIcon />
+                {primaryAction.label}
+              </RailCommand>
+            )
+          case 'deliver':
+            return (
+              <RailCommand
+                availability={deliverAvailability}
+                disabledReason={
+                  primaryAction.disabledReason ??
+                  (canDeliverOrder
+                    ? undefined
+                    : 'A OS não está pronta para retirada.')
+                }
+                pending={deliverOrder.isPending}
+                onClick={() => deliverOrder.mutate()}
+              >
+                {primaryAction.label}
+              </RailCommand>
+            )
+        }
+    }
+  })()
 
   return (
-    <PageContainer width="wide">
-      <SyncConflictReturnNotice search={conflictReturn} />
+    <>
       <EvaluationRevisionDialog
         open={evaluationRevisionOpen}
         onOpenChange={setEvaluationRevisionOpen}
@@ -1226,1401 +1192,1010 @@ function ServiceOrderDetailContent({
         reasonRequired={evaluationReasonRequired}
         onConfirm={(reason) => saveEvaluation.mutate(reason)}
       />
-      <PageHeader
-        back={{
-          label: 'Ordens de serviço',
-          render: <Link to="/dashboard/service-orders" />,
-        }}
-        media={<RecordIconTile kind="service-order" />}
-        title={<span className="font-mono">{order.serviceOrderNumber}</span>}
-        titleAdornment={
+      <RecordLayout
+        header={
+          <ServiceOrderRecordHeader
+            order={order}
+            // The documents (receipt, tag) and "Registrar NC" are secondary:
+            // they live in the "⋯" panel; the primary is in the rail.
+            actions={[
+              ...documentActions([
+                {
+                  label: 'Pré-visualizar comprovante de recebimento',
+                  onSelect: () => openServiceOrderIntakePreview(order),
+                },
+                {
+                  label: 'Gerar comprovante de recebimento',
+                  availability: generateIntakeAvailability,
+                  pending: generateIntakeDocument.isPending,
+                  onSelect: () => generateIntakeDocument.mutate(),
+                },
+                {
+                  label: 'Abrir comprovante de recebimento',
+                  availability: openIntakeAvailability,
+                  pending: openIntakeDocument.isPending,
+                  onSelect: () => openIntakeDocument.mutate(),
+                },
+                {
+                  label: 'Gerar etiqueta do instrumento',
+                  availability: generateTagAvailability,
+                  pending: generateTag.isPending,
+                  onSelect: () => generateTag.mutate(),
+                },
+                {
+                  label: 'Abrir etiqueta do instrumento',
+                  availability: openTagAvailability,
+                  pending: openTag.isPending,
+                  onSelect: () => openTag.mutate(),
+                },
+              ]),
+              registerNcAction(
+                {
+                  kind: 'service_order',
+                  id: order.id,
+                  code: order.serviceOrderNumber,
+                },
+                { navigate, can },
+              ),
+            ]}
+          />
+        }
+        notices={<SyncConflictReturnNotice search={conflictReturn} />}
+        rail={
           <>
-            <ServiceOrderStatusBadge status={order.status} />
-            {priority === 'urgent' ? (
-              <Badge variant="warning">Urgente</Badge>
-            ) : priority === 'warranty' ? (
-              <Badge variant="info">Garantia</Badge>
-            ) : priority === 'contract' ? (
-              <Badge variant="outline">Contrato</Badge>
-            ) : null}
-            {isOnSite ? <Badge variant="outline">No cliente</Badge> : null}
+            <NextActionCard
+              title={next.title}
+              description={next.description}
+              primary={primaryButton}
+            />
+            <ServiceOrderProperties order={order}>
+              {showFinancialStatus ? (
+                <ServiceOrderFinancialProperty
+                  status={financialStatus}
+                  loading={financialStatusLoading}
+                  error={financialStatusError}
+                  onRetry={financialStatusRetry}
+                  matters={billingMatters}
+                />
+              ) : null}
+              <Property label="E-mails" detail={communications.summary}>
+                {communications.recipient ? (
+                  <span
+                    className="[overflow-wrap:normal]"
+                    title={communications.recipient}
+                  >
+                    <EmailText email={communications.recipient} />
+                  </span>
+                ) : null}
+              </Property>
+            </ServiceOrderProperties>
           </>
         }
-        meta={[
-          {
-            icon: UserIcon,
-            label: (
-              <Link
-                to="/dashboard/clients/$id/overview"
-                params={{ id: customerRoute }}
-                className="hover:text-foreground hover:underline"
-              >
-                {order.customerName}
-              </Link>
-            ),
-          },
-          {
-            icon: MeasuringInstrumentIcon,
-            label: order.assetTag ? (
-              <Link
-                to="/dashboard/assets/$id"
-                params={{ id: assetRouteId({ tag: order.assetTag }) }}
-                className="hover:text-foreground hover:underline"
-              >
-                {order.assetName}
-              </Link>
-            ) : (
-              order.assetName
-            ),
-          },
-          {
-            icon: Calendar03Icon,
-            label: `Entrada ${formatDate(order.openedAt)}`,
-          },
-        ]}
-        // The documents (receipt, tag) are secondary: they live in the "…"
-        // menu so the header keeps at most one primary button.
-        menuActions={documentMenuActions([
-          {
-            label: 'Pré-visualizar comprovante de recebimento',
-            onSelect: () => openServiceOrderIntakePreview(order),
-          },
-          {
-            label: 'Gerar comprovante de recebimento',
-            availability: generateIntakeAvailability,
-            pending: generateIntakeDocument.isPending,
-            onSelect: () => generateIntakeDocument.mutate(),
-          },
-          {
-            label: 'Abrir comprovante de recebimento',
-            availability: openIntakeAvailability,
-            pending: openIntakeDocument.isPending,
-            onSelect: () => openIntakeDocument.mutate(),
-          },
-          {
-            label: 'Gerar etiqueta do instrumento',
-            availability: generateTagAvailability,
-            pending: generateTag.isPending,
-            onSelect: () => generateTag.mutate(),
-          },
-          {
-            label: 'Abrir etiqueta do instrumento',
-            availability: openTagAvailability,
-            pending: openTag.isPending,
-            onSelect: () => openTag.mutate(),
-          },
-        ])}
-        primaryAction={
-          showOpenCalibration ? (
-            // DOM-02 — REQ-DOM-REP-001/002: this order waits for a calibration
-            // (or its repair needs one afterward). Open it pre-filled with the
-            // OS's customer + asset (and record the back-link on the job).
-            <Button
-              onClick={() =>
-                navigate({
-                  to: '/dashboard/jobs/new',
-                  search: {
-                    customerId: order.customerId,
-                    assetId: order.assetId,
-                    serviceOrderId: order.id,
-                  },
-                })
-              }
-            >
-              <HugeiconsIcon icon={CalibrationIcon} />
-              Abrir calibração
-            </Button>
-          ) : undefined
-        }
-      />
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <NextStepCard
-            step={nextStep}
-            activeStage={activeTab}
-            onOpenStage={setActiveTab}
-          />
-
-          <Tabs
-            value={activeTab}
-            onValueChange={(value) => setActiveTab(toWorkflowTabValue(value))}
-            className="@container min-w-0 gap-4"
-          >
-            {/* The four tabs are workflow stages, so each trigger carries its own
-              state (done / current / pending) and a one-line status. Wrapping to
-              2×2 keeps every stage visible on narrow viewports instead of
-              hiding half of them behind a horizontal scroll. */}
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:grid-cols-4">
-              {workflowStages.map((stage, index) => (
-                <TabsTrigger
-                  key={stage.value}
-                  value={stage.value}
-                  aria-current={stage.current ? 'step' : undefined}
-                  className="flex h-auto min-h-14 flex-col items-start justify-center gap-1 whitespace-normal rounded-lg px-2.5 py-2 text-start transition-transform active:scale-[0.96]"
-                >
-                  <span className="flex w-full items-center gap-2">
-                    <span
-                      className={cn(
-                        'flex size-5 shrink-0 items-center justify-center rounded-full font-semibold text-[11px] tabular-nums',
-                        stage.state === 'done' &&
-                          'bg-success/16 text-success-foreground',
-                        stage.state === 'current' &&
-                          'bg-primary text-primary-foreground',
-                        stage.state === 'pending' &&
-                          'bg-foreground/8 text-muted-foreground',
-                        stage.state === 'skipped' &&
-                          'border border-dashed text-muted-foreground',
-                      )}
+        phoneBar={primaryButton !== null}
+      >
+        <RecordStages
+          // A status change opens the stage the order moved to.
+          key={order.status}
+          label="Etapas da OS"
+          stages={stageTabs}
+          // Open on the stage the lab works on next (never a locked one); an
+          // order with no next stage opens where it rests.
+          defaultValue={initialWorkflowTab(order)}
+          panels={{
+            evaluation: evaluationIsRecord ? (
+              <RecordSection
+                description={`Registrada em ${formatDateTime(
+                  latestEvaluation?.evaluatedAt,
+                )}.${
+                  evaluationReasonRequired
+                    ? ' O orçamento enviado ao cliente se baseia nela.'
+                    : ''
+                }`}
+                action={
+                  stageAffordances.evaluation === 'record-revisable' ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setRevisingEvaluation(true)}
                     >
-                      {stage.state === 'done' ? (
-                        <HugeiconsIcon icon={Tick02Icon} className="size-3" />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                    <span className="truncate font-medium text-sm">
-                      {stage.label}
-                    </span>
-                    <span className="sr-only">
-                      {`, ${stageStateLabel(stage.state, stageAffordances[stage.value])}`}
-                    </span>
-                  </span>
-                  <span className="w-full truncate ps-7 text-muted-foreground text-xs">
-                    {stage.hint}
-                  </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            <TabsContent value="evaluation" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <CardTitle render={<h2 />}>Avaliação técnica</CardTitle>
-                  <CardDescription>
-                    {!latestEvaluation
-                      ? 'Registre o diagnóstico e a decisão técnica antes do orçamento.'
-                      : evaluationIsRecord
-                        ? 'Diagnóstico e decisão técnica registrados para esta OS.'
-                        : 'Edite a avaliação já registrada para esta OS.'}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {evaluationIsRecord ? (
-                    <>
-                      <StageRecordStrip
-                        summary={`Avaliação registrada em ${formatDateTime(
-                          latestEvaluation?.evaluatedAt,
-                        )}.${
-                          evaluationReasonRequired
-                            ? ' O orçamento enviado ao cliente se baseia nela.'
-                            : ''
-                        }`}
-                        action={
-                          stageAffordances.evaluation === 'record-revisable' ? (
-                            <StageRecordAction
-                              onClick={() => setRevisingEvaluation(true)}
-                            >
-                              Revisar avaliação
-                            </StageRecordAction>
-                          ) : null
-                        }
-                      />
-                      <StageRecordGrid>
-                        <StageRecordField label="Diagnóstico">
-                          {latestEvaluation?.diagnosis || '—'}
-                        </StageRecordField>
-                        <StageRecordField label="Ação recomendada">
-                          {latestEvaluation
-                            ? (RECOMMENDED_ACTION_LABELS[
-                                latestEvaluation.recommendedAction
-                              ] ?? latestEvaluation.recommendedAction)
-                            : '—'}
-                        </StageRecordField>
-                        <StageRecordField label="Problemas detectados">
-                          {latestEvaluation?.detectedIssues || '—'}
-                        </StageRecordField>
-                        <StageRecordField label="Observação para o cliente">
-                          {latestEvaluation?.clientVisibleNotes || '—'}
-                        </StageRecordField>
-                      </StageRecordGrid>
-                    </>
+                      Revisar avaliação
+                    </Button>
+                  ) : null
+                }
+              >
+                <StageRecordGrid>
+                  <StageRecordField label="Diagnóstico">
+                    {latestEvaluation?.diagnosis || '—'}
+                  </StageRecordField>
+                  <StageRecordField label="Ação recomendada">
+                    {latestEvaluation
+                      ? (RECOMMENDED_ACTION_LABELS[
+                          latestEvaluation.recommendedAction
+                        ] ?? latestEvaluation.recommendedAction)
+                      : '—'}
+                  </StageRecordField>
+                  <StageRecordField label="Problemas detectados">
+                    {latestEvaluation?.detectedIssues || '—'}
+                  </StageRecordField>
+                  <StageRecordField label="Observação para o cliente">
+                    {latestEvaluation?.clientVisibleNotes || '—'}
+                  </StageRecordField>
+                  {order.serviceStartedAt ? (
+                    <StageRecordField label="Início da avaliação">
+                      <span className="tabular-nums">
+                        {formatDateTime(order.serviceStartedAt)}
+                      </span>
+                    </StageRecordField>
                   ) : null}
-                  {evaluationIsRecord ? null : (
-                    <>
-                      {/* The stored timestamp (serviceOrder.serviceStartedAt) lives
-                    here rather than in the header: inside "Avaliação técnica",
-                    "Início da avaliação" needs no prose to tell it apart from
-                    the Execução tab's own start. */}
-                      {/* items-start, not items-end: the fields must line up on
-                    their labels, and neither may move when its neighbour
-                    changes height. The save button opts into the bottom edge
-                    with self-end so it sits on the control row. */}
-                      <div className="flex flex-wrap items-start gap-3">
-                        <div className="w-[220px] space-y-2">
-                          <Label htmlFor="service-start-date">
-                            Início da avaliação
-                          </Label>
-                          <DatePicker
-                            id="service-start-date"
-                            value={serviceStart.date}
-                            onChange={(date) =>
-                              setServiceStart((draft) => ({ ...draft, date }))
-                            }
-                            placeholder="Selecione a data"
-                            className="w-full"
-                          />
-                        </div>
-                        <div className="w-28 space-y-2">
-                          <Label htmlFor="service-start-time">Hora</Label>
-                          <Input
-                            type="time"
-                            id="service-start-time"
-                            value={serviceStart.time}
-                            onChange={(event) =>
-                              setServiceStart((draft) => ({
-                                ...draft,
-                                time: event.target.value,
-                              }))
-                            }
-                            className="bg-background tabular-nums appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
-                          />
-                        </div>
-                        {/* Its own endpoint, so its own save — shown only once the
-                      value actually differs from what is stored. */}
-                        {serviceStartDirty ? (
-                          <ActionAvailabilityGate
-                            availability={serviceStartAvailability}
-                            className="self-end"
-                          >
-                            {({ disabled }) => (
-                              <Button
-                                variant="outline"
-                                className="self-end transition-transform active:scale-[0.96]"
-                                onClick={() => updateServiceStart.mutate()}
-                                disabled={
-                                  disabled || updateServiceStart.isPending
-                                }
-                              >
-                                Salvar início
-                              </Button>
-                            )}
-                          </ActionAvailabilityGate>
-                        ) : null}
-                      </div>
-                      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_240px]">
-                        <div className="space-y-2">
-                          <Label>Diagnóstico</Label>
-                          <Textarea
-                            className="min-h-28 resize-y"
-                            value={diagnosis}
-                            onChange={(event) =>
-                              setDiagnosis(event.target.value)
-                            }
-                            placeholder="Descreva a causa provável, condição encontrada e limitações técnicas."
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Ação recomendada</Label>
-                          <NativeSelect
-                            className="w-full"
-                            value={recommendedAction}
-                            onChange={(event) =>
-                              setRecommendedAction(
-                                toRecommendedAction(event.target.value),
-                              )
-                            }
-                          >
-                            {Object.entries(RECOMMENDED_ACTION_LABELS).map(
-                              ([value, label]) => (
-                                <NativeSelectOption key={value} value={value}>
-                                  {label}
-                                </NativeSelectOption>
-                              ),
-                            )}
-                          </NativeSelect>
-                        </div>
-                      </div>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label>Problemas detectados</Label>
-                          <Textarea
-                            className="min-h-24 resize-y"
-                            value={detectedIssues}
-                            onChange={(event) =>
-                              setDetectedIssues(event.target.value)
-                            }
-                            placeholder="Falhas, componentes comprometidos ou evidências observadas."
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Observação para o cliente</Label>
-                          <Textarea
-                            className="min-h-24 resize-y"
-                            value={evaluationClientNotes}
-                            onChange={(event) =>
-                              setEvaluationClientNotes(event.target.value)
-                            }
-                            placeholder="Resumo objetivo que pode aparecer na comunicação com o cliente."
-                          />
-                        </div>
-                      </div>
-                      <div className="grid gap-3 rounded-lg bg-muted/40 p-4 md:grid-cols-3">
-                        <label className="flex min-h-10 items-center gap-3 text-sm">
-                          <Checkbox
-                            checked={requiresQuote}
-                            onCheckedChange={(checked) =>
-                              setRequiresQuote(Boolean(checked))
-                            }
-                          />
-                          Requer orçamento
-                        </label>
-                        <label className="flex min-h-10 items-center gap-3 text-sm">
-                          <Checkbox
-                            checked={requiresClientApproval}
-                            onCheckedChange={(checked) =>
-                              setRequiresClientApproval(Boolean(checked))
-                            }
-                          />
-                          Requer aprovação
-                        </label>
-                        <label className="flex min-h-10 items-center gap-3 text-sm">
-                          <Checkbox
-                            checked={calibrationRecommended}
-                            onCheckedChange={(checked) =>
-                              setCalibrationRecommended(Boolean(checked))
-                            }
-                          />
-                          Calibração após reparo
-                        </label>
-                      </div>
-                      <div className="flex flex-wrap justify-end gap-2">
-                        {revisingEvaluation ? (
-                          <Button
-                            variant="outline"
-                            className="transition-transform active:scale-[0.96]"
-                            onClick={() => setRevisingEvaluation(false)}
-                            disabled={saveEvaluation.isPending}
-                          >
-                            Cancelar revisão
-                          </Button>
-                        ) : null}
-                        <ActionAvailabilityGate
-                          availability={evaluationAvailability}
-                        >
-                          {({ disabled }) => (
-                            <Button
-                              className="active:scale-[0.96] transition-transform"
-                              onClick={() => {
-                                if (evaluationIsRevision) {
-                                  setEvaluationRevisionOpen(true)
-                                  return
-                                }
-                                saveEvaluation.mutate(undefined)
-                              }}
-                              disabled={disabled || saveEvaluation.isPending}
-                            >
-                              <HugeiconsIcon
-                                icon={CheckmarkCircle02Icon}
-                                className="mr-2 size-4"
-                              />
-                              {evaluationIsRevision
-                                ? 'Salvar revisão'
-                                : latestEvaluation
-                                  ? 'Salvar avaliação'
-                                  : 'Registrar avaliação'}
-                            </Button>
-                          )}
-                        </ActionAvailabilityGate>
-                      </div>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="quote" className="mt-0 space-y-6">
-              {stageAffordances.quote === 'locked' ? (
-                <Card>
-                  <CardContent className="pt-6">
-                    <StageLocked {...STAGE_LOCKED_REASONS.quote} />
-                  </CardContent>
-                </Card>
-              ) : quoteIsRecord ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle render={<h2 />}>Orçamento</CardTitle>
-                    <CardDescription>
-                      {latestQuote
-                        ? quoteRecordDescription(latestQuote.status)
-                        : 'Esta OS não precisou de orçamento.'}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <StageRecordStrip
-                      summary={
-                        latestQuote
-                          ? `Orçamento v${latestQuote.version} ${SERVICE_ORDER_QUOTE_STATUS.label(latestQuote.status)} · ${money(latestQuote.totalCents)}`
-                          : 'A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa.'
-                      }
-                      action={
-                        stageAffordances.quote === 'record-revisable' ? (
-                          <StageRecordAction onClick={startQuoteRevision}>
-                            Nova versão do orçamento
-                          </StageRecordAction>
-                        ) : null
-                      }
-                    />
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card>
-                  <CardHeader>
-                    <CardTitle render={<h2 />}>Novo orçamento</CardTitle>
-                    <CardDescription>
-                      Monte serviços, peças e prazo no mesmo formato usado pelo
-                      PDF.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {/* Column headers are rendered once on wide viewports; each row
-                      keeps its own labels for screen readers and for the stacked
-                      layout below the breakpoint. */}
-                    <div className="space-y-2">
-                      <div
-                        className={cn(
-                          'hidden gap-3 px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground',
-                          QUOTE_ROW_GRID,
-                          '@[900px]:grid',
-                        )}
-                      >
-                        <span>Tipo</span>
-                        <span>Descrição</span>
-                        <span className="text-end">Qtd.</span>
-                        <span>Un.</span>
-                        <span className="text-end">Valor unit.</span>
-                        <span className="text-end">Total</span>
-                        <span className="sr-only">Ações</span>
-                      </div>
-                      {quoteItems.map((item, index) => {
-                        const lineTotal = quoteItemLineTotal(item)
-                        const unitPriceError = moneyFieldError(item.unitPrice)
-                        return (
-                          <div
-                            key={item.id}
-                            className={cn(
-                              'grid grid-cols-2 @md:grid-cols-6 gap-3 rounded-lg bg-muted/40 p-3 @[900px]:items-start',
-                              QUOTE_ROW_GRID,
-                            )}
-                          >
-                            <div className="col-span-2 space-y-2 @md:col-span-2 @[900px]:col-span-1">
-                              <Label className="@[900px]:sr-only">Tipo</Label>
-                              <NativeSelect
-                                className="w-full"
-                                value={item.type}
-                                onChange={(event) =>
-                                  changeQuoteItemType(
-                                    item.id,
-                                    toServiceOrderItemType(event.target.value),
-                                  )
-                                }
-                              >
-                                {Object.entries(ITEM_TYPE_LABELS).map(
-                                  ([value, label]) => (
-                                    <NativeSelectOption
-                                      key={value}
-                                      value={value}
-                                    >
-                                      {label}
-                                    </NativeSelectOption>
-                                  ),
-                                )}
-                              </NativeSelect>
-                            </div>
-                            <div className="col-span-2 space-y-2 @md:col-span-4 @[900px]:col-span-1">
-                              <Label className="@[900px]:sr-only">
-                                Descrição
-                              </Label>
-                              {item.type === 'part' ? (
-                                <div className="space-y-1">
-                                  <QuoteItemMaterialPicker
-                                    materialId={item.materialId ?? null}
-                                    disabled={
-                                      !materialCatalogAvailability.available
-                                    }
-                                    onSelectMaterial={(material) =>
-                                      selectQuoteItemMaterial(item.id, material)
-                                    }
-                                    onClearMaterial={() =>
-                                      clearQuoteItemMaterial(item.id)
-                                    }
-                                  />
-                                  <p className="text-xs text-muted-foreground">
-                                    Buscar no catálogo preenche descrição,
-                                    unidade e valor — ou escreva livremente
-                                    abaixo.
-                                  </p>
-                                </div>
-                              ) : null}
-                              <Input
-                                value={item.description}
-                                onChange={(event) =>
-                                  updateQuoteItem(item.id, {
-                                    description: event.target.value,
-                                  })
-                                }
-                                placeholder={
-                                  item.type === 'part'
-                                    ? 'Peça utilizada'
-                                    : index === 0
-                                      ? 'Serviço executado'
-                                      : 'Descrição do item'
-                                }
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <Label className="@[900px]:sr-only">Qtd.</Label>
-                              <Input
-                                className="text-end tabular-nums"
-                                inputMode="decimal"
-                                value={item.quantity}
-                                onChange={(event) =>
-                                  updateQuoteItem(item.id, {
-                                    quantity: event.target.value,
-                                  })
-                                }
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <Label className="@[900px]:sr-only">Un.</Label>
-                              <Input
-                                value={item.unit}
-                                onChange={(event) =>
-                                  updateQuoteItem(item.id, {
-                                    unit: event.target.value,
-                                  })
-                                }
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <Label className="@[900px]:sr-only">
-                                Valor unit.
-                              </Label>
-                              <div className="relative">
-                                <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-sm font-medium text-muted-foreground">
-                                  R$
-                                </span>
-                                <Input
-                                  className="ps-9 text-end tabular-nums"
-                                  inputMode="decimal"
-                                  value={item.unitPrice}
-                                  onChange={(event) =>
-                                    updateQuoteItem(item.id, {
-                                      unitPrice: event.target.value,
-                                    })
-                                  }
-                                  placeholder="0,00"
-                                  aria-invalid={unitPriceError !== null}
-                                />
-                              </div>
-                              {unitPriceError ? (
-                                <p
-                                  role="alert"
-                                  className="text-xs text-destructive"
-                                >
-                                  {unitPriceError}
-                                </p>
-                              ) : null}
-                            </div>
-                            <div className="space-y-2">
-                              <Label className="@[900px]:sr-only">Total</Label>
-                              <p className="flex min-h-9 items-center text-sm font-medium tabular-nums @[900px]:justify-end">
-                                {lineTotal === null ? (
-                                  <span className="text-muted-foreground">
-                                    —
-                                  </span>
-                                ) : (
-                                  money(lineTotal)
-                                )}
-                              </p>
-                            </div>
-                            <div className="col-span-2 flex justify-end @md:col-span-1 @[900px]:pt-0.5">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-muted-foreground transition-[color,transform] hover:text-destructive active:scale-[0.96]"
-                                onClick={() => removeQuoteItem(item.id)}
-                                disabled={quoteItems.length === 1}
-                                aria-label={`Remover item ${index + 1}`}
-                              >
-                                <HugeiconsIcon
-                                  icon={Delete02Icon}
-                                  className="size-4"
-                                />
-                              </Button>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <Button
-                        variant="outline"
-                        className="active:scale-[0.96] transition-transform"
-                        onClick={() =>
-                          setQuoteItems((items) => [
-                            ...items,
-                            createEmptyQuoteItem(),
-                          ])
+                </StageRecordGrid>
+              </RecordSection>
+            ) : (
+              <RecordSection
+                // The tab is the heading and the rail says what to do: only a
+                // re-edit needs a word of its own.
+                description={
+                  latestEvaluation
+                    ? 'Edite a avaliação já registrada para esta OS.'
+                    : undefined
+                }
+              >
+                <div className="flex flex-col gap-4">
+                  {/* items-start, not items-end: the fields line up on their
+                      labels; the save button opts into the bottom edge. */}
+                  <div className="flex flex-wrap items-start gap-3">
+                    <div className="w-[220px] space-y-2">
+                      <Label htmlFor="service-start-date">
+                        Início da avaliação
+                      </Label>
+                      <DatePicker
+                        id="service-start-date"
+                        value={serviceStart.date}
+                        onChange={(date) =>
+                          setServiceStart((draft) => ({ ...draft, date }))
                         }
-                      >
-                        <HugeiconsIcon
-                          icon={PlusSignIcon}
-                          className="mr-2 size-4"
-                        />
-                        Adicionar item
-                      </Button>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          Total previsto
-                        </span>
-                        <span className="text-lg font-semibold tabular-nums">
-                          {money(quoteTotal)}
-                        </span>
-                      </div>
+                        placeholder="Selecione a data"
+                        className="w-full"
+                      />
                     </div>
-                    <div className="grid gap-4 md:grid-cols-3">
-                      <div className="space-y-2">
-                        <Label>Prazo do serviço</Label>
-                        <Input
-                          value={deliveryEstimate}
-                          onChange={(event) =>
-                            setDeliveryEstimate(event.target.value)
-                          }
-                          placeholder="Ex.: 5 dias úteis após aprovação"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Condições de pagamento</Label>
-                        <Input
-                          value={paymentTerms}
-                          onChange={(event) =>
-                            setPaymentTerms(event.target.value)
-                          }
-                          placeholder="Ex.: à vista"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Mensagem ao cliente</Label>
-                        <Input
-                          value={quoteClientMessage}
-                          onChange={(event) =>
-                            setQuoteClientMessage(event.target.value)
-                          }
-                          placeholder="Opcional"
-                        />
-                      </div>
+                    <div className="w-28 space-y-2">
+                      <Label htmlFor="service-start-time">Hora</Label>
+                      <Input
+                        type="time"
+                        id="service-start-time"
+                        value={serviceStart.time}
+                        onChange={(event) =>
+                          setServiceStart((draft) => ({
+                            ...draft,
+                            time: event.target.value,
+                          }))
+                        }
+                        className="bg-background tabular-nums appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                      />
                     </div>
-                    <div className="flex flex-wrap justify-end gap-2">
+                    {/* Its own endpoint, so its own save — shown only once
+                        the value differs from what is stored. */}
+                    {serviceStartDirty ? (
                       <ActionAvailabilityGate
-                        availability={saveQuoteAvailability}
+                        availability={serviceStartAvailability}
+                        className="self-end"
                       >
                         {({ disabled }) => (
                           <Button
                             variant="outline"
-                            className="active:scale-[0.96] transition-transform"
-                            onClick={() => createQuote.mutate()}
-                            disabled={disabled || createQuote.isPending}
+                            className="self-end"
+                            onClick={() => updateServiceStart.mutate()}
+                            disabled={disabled || updateServiceStart.isPending}
                           >
-                            Salvar rascunho
+                            Salvar início
                           </Button>
                         )}
                       </ActionAvailabilityGate>
-                      {draftQuotes.map((quote) => (
+                    ) : null}
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_240px]">
+                    <div className="space-y-2">
+                      <Label htmlFor="evaluation-diagnosis">Diagnóstico</Label>
+                      <Textarea
+                        id="evaluation-diagnosis"
+                        ref={diagnosisRef}
+                        className="min-h-28 resize-y"
+                        value={diagnosis}
+                        aria-invalid={diagnosisFlagged && !diagnosis.trim()}
+                        aria-describedby={
+                          diagnosisFlagged && !diagnosis.trim()
+                            ? 'evaluation-diagnosis-error'
+                            : undefined
+                        }
+                        onChange={(event) => setDiagnosis(event.target.value)}
+                        placeholder="Descreva a causa provável, condição encontrada e limitações técnicas."
+                      />
+                      {diagnosisFlagged && !diagnosis.trim() ? (
+                        <p
+                          id="evaluation-diagnosis-error"
+                          className="text-destructive-foreground text-sm"
+                        >
+                          {DIAGNOSIS_MISSING}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="evaluation-action">
+                        Ação recomendada
+                      </Label>
+                      <NativeSelect
+                        id="evaluation-action"
+                        className="w-full"
+                        value={recommendedAction}
+                        onChange={(event) =>
+                          setRecommendedAction(
+                            toRecommendedAction(event.target.value),
+                          )
+                        }
+                      >
+                        {Object.entries(RECOMMENDED_ACTION_LABELS).map(
+                          ([value, label]) => (
+                            <NativeSelectOption key={value} value={value}>
+                              {label}
+                            </NativeSelectOption>
+                          ),
+                        )}
+                      </NativeSelect>
+                    </div>
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="evaluation-issues">
+                        Problemas detectados
+                      </Label>
+                      <Textarea
+                        id="evaluation-issues"
+                        className="min-h-24 resize-y"
+                        value={detectedIssues}
+                        onChange={(event) =>
+                          setDetectedIssues(event.target.value)
+                        }
+                        placeholder="Falhas, componentes comprometidos ou evidências observadas."
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="evaluation-client-notes">
+                        Observação para o cliente
+                      </Label>
+                      <Textarea
+                        id="evaluation-client-notes"
+                        className="min-h-24 resize-y"
+                        value={evaluationClientNotes}
+                        onChange={(event) =>
+                          setEvaluationClientNotes(event.target.value)
+                        }
+                        placeholder="Resumo objetivo que pode aparecer na comunicação com o cliente."
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-x-6 gap-y-1">
+                    <label className="flex min-h-10 items-center gap-3 text-sm">
+                      <Checkbox
+                        checked={requiresQuote}
+                        onCheckedChange={(checked) =>
+                          setRequiresQuote(Boolean(checked))
+                        }
+                      />
+                      Requer orçamento
+                    </label>
+                    <label className="flex min-h-10 items-center gap-3 text-sm">
+                      <Checkbox
+                        checked={requiresClientApproval}
+                        onCheckedChange={(checked) =>
+                          setRequiresClientApproval(Boolean(checked))
+                        }
+                      />
+                      Requer aprovação
+                    </label>
+                    <label className="flex min-h-10 items-center gap-3 text-sm">
+                      <Checkbox
+                        checked={calibrationRecommended}
+                        onCheckedChange={(checked) =>
+                          setCalibrationRecommended(Boolean(checked))
+                        }
+                      />
+                      Calibração após reparo
+                    </label>
+                  </div>
+                  {/* The first evaluation is the page's next step: its
+                      command is the rail's primary. A later save (or a
+                      revision) keeps its button here. */}
+                  {railCommand === 'evaluate' ? null : (
+                    <div className="flex flex-wrap justify-end gap-2">
+                      {revisingEvaluation ? (
+                        <Button
+                          variant="outline"
+                          onClick={() => setRevisingEvaluation(false)}
+                          disabled={saveEvaluation.isPending}
+                        >
+                          Cancelar revisão
+                        </Button>
+                      ) : null}
+                      <ActionAvailabilityGate
+                        availability={evaluationAvailability}
+                      >
+                        {({ disabled }) => (
+                          <Button
+                            onClick={() => {
+                              if (evaluationIsRevision) {
+                                setEvaluationRevisionOpen(true)
+                                return
+                              }
+                              saveEvaluation.mutate(undefined)
+                            }}
+                            disabled={disabled || saveEvaluation.isPending}
+                          >
+                            <CircleCheckIcon />
+                            {evaluationIsRevision
+                              ? 'Salvar revisão'
+                              : 'Salvar avaliação'}
+                          </Button>
+                        )}
+                      </ActionAvailabilityGate>
+                    </div>
+                  )}
+                </div>
+              </RecordSection>
+            ),
+            quote: (
+              <>
+                {showQuoteEditor ? (
+                  <RecordSection
+                    // "Orçamento" is the tab; a new version says so.
+                    title={
+                      revisingQuote ? 'Nova versão do orçamento' : undefined
+                    }
+                    description="Serviços, peças e prazo, no mesmo formato do PDF enviado ao cliente."
+                  >
+                    <div className="flex flex-col gap-4">
+                      <QuoteItemsTable
+                        items={quoteItems}
+                        total={quoteTotal}
+                        catalogAvailable={materialCatalogAvailability.available}
+                        onChange={updateQuoteItem}
+                        onChangeType={changeQuoteItemType}
+                        onRemove={removeQuoteItem}
+                        onSelectMaterial={selectQuoteItemMaterial}
+                        onClearMaterial={clearQuoteItemMaterial}
+                      />
+                      <div>
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            setQuoteItems((items) => [
+                              ...items,
+                              createEmptyQuoteItem(),
+                            ])
+                          }
+                        >
+                          <PlusIcon />
+                          Adicionar item
+                        </Button>
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <div className="space-y-2">
+                          <Label htmlFor="quote-delivery-estimate">
+                            Prazo do serviço
+                          </Label>
+                          <Input
+                            id="quote-delivery-estimate"
+                            value={deliveryEstimate}
+                            onChange={(event) =>
+                              setDeliveryEstimate(event.target.value)
+                            }
+                            placeholder="Ex.: 5 dias úteis após aprovação"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="quote-payment-terms">
+                            Condições de pagamento
+                          </Label>
+                          <Input
+                            id="quote-payment-terms"
+                            value={paymentTerms}
+                            onChange={(event) =>
+                              setPaymentTerms(event.target.value)
+                            }
+                            placeholder="Ex.: à vista"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="quote-client-message">
+                            Mensagem ao cliente
+                          </Label>
+                          <Input
+                            id="quote-client-message"
+                            value={quoteClientMessage}
+                            onChange={(event) =>
+                              setQuoteClientMessage(event.target.value)
+                            }
+                            placeholder="Opcional"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {revisingQuote ? (
+                          <Button
+                            variant="outline"
+                            onClick={() => setRevisingQuote(false)}
+                            disabled={createQuote.isPending}
+                          >
+                            Cancelar
+                          </Button>
+                        ) : null}
                         <ActionAvailabilityGate
-                          key={quote.id}
-                          availability={sendQuoteAvailability}
+                          availability={saveQuoteAvailability}
                         >
                           {({ disabled }) => (
                             <Button
-                              className="active:scale-[0.96] transition-transform"
-                              onClick={() => sendQuote.mutate(quote.id)}
-                              disabled={disabled || sendQuote.isPending}
+                              variant="outline"
+                              onClick={() => createQuote.mutate()}
+                              disabled={disabled || createQuote.isPending}
                             >
-                              <HugeiconsIcon
-                                icon={SentIcon}
-                                className="mr-2 size-4"
-                              />
-                              Emitir v{quote.version}
+                              Salvar rascunho
                             </Button>
                           )}
                         </ActionAvailabilityGate>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-3">
-                    <CardTitle render={<h2 />}>Orçamentos salvos</CardTitle>
-                    {order.quotes.length ? (
-                      <Badge variant="outline" className="tabular-nums">
-                        {order.quotes.length}
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <CardDescription>
-                    Cada emissão gera uma nova versão; a mais recente aparece
-                    primeiro.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {order.quotes.length ? (
-                    order.quotes.map((quote) => (
-                      <div
-                        key={quote.id}
-                        className="rounded-lg bg-muted/40 p-4"
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium tabular-nums">
-                              v{quote.version}
-                            </p>
-                            <ServiceOrderQuoteStatusBadge
-                              status={quote.status}
-                            />
-                          </div>
-                          <p className="text-base font-semibold tabular-nums">
-                            {money(quote.totalCents)}
-                          </p>
-                        </div>
-                        <div className="mt-3 space-y-1.5">
-                          {quote.items.map((item) => (
-                            <div
-                              key={item.id}
-                              className="flex items-start justify-between gap-3 text-xs"
-                            >
-                              <span className="text-pretty text-muted-foreground">
-                                <span className="text-foreground">
-                                  {item.description}
-                                </span>{' '}
-                                · {ITEM_TYPE_LABELS[item.type]} ·{' '}
-                                <span className="tabular-nums">
-                                  {item.quantity} {item.unit}
-                                </span>
-                              </span>
-                              <span className="shrink-0 tabular-nums">
-                                {money(item.totalPriceCents)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                        {quote.deliveryEstimate || quote.paymentTerms ? (
-                          <p className="mt-3 text-pretty text-xs text-muted-foreground">
-                            {[
-                              quote.deliveryEstimate
-                                ? `Prazo: ${quote.deliveryEstimate}`
-                                : null,
-                              quote.paymentTerms
-                                ? `Pagamento: ${quote.paymentTerms}`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </p>
-                        ) : null}
+                        {/* Sending the draft is the rail's primary when it is
+                            the page's next step; otherwise it stays here. */}
+                        {railCommand === 'send-quote'
+                          ? null
+                          : draftQuotes.map((quote) => (
+                              <ActionAvailabilityGate
+                                key={quote.id}
+                                availability={sendQuoteAvailability}
+                              >
+                                {({ disabled }) => (
+                                  <Button
+                                    onClick={() => sendQuote.mutate(quote.id)}
+                                    disabled={disabled || sendQuote.isPending}
+                                  >
+                                    <SendIcon />
+                                    Emitir v{quote.version}
+                                  </Button>
+                                )}
+                              </ActionAvailabilityGate>
+                            ))}
                       </div>
-                    ))
+                    </div>
+                  </RecordSection>
+                ) : null}
+                <RecordSection
+                  title="Versões do orçamento"
+                  description={
+                    quoteIsRecord
+                      ? latestQuote
+                        ? quoteRecordDescription(latestQuote.status)
+                        : 'A avaliação não exigiu orçamento: a OS seguiu direto para a próxima etapa.'
+                      : 'Cada emissão gera uma nova versão; a mais recente aparece primeiro.'
+                  }
+                  action={
+                    canStartQuoteVersion ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={startQuoteRevision}
+                      >
+                        Nova versão do orçamento
+                      </Button>
+                    ) : null
+                  }
+                >
+                  {order.quotes.length ? (
+                    <Card
+                      render={<ul aria-label="Versões do orçamento" />}
+                      className="divide-y px-5 py-0.5"
+                    >
+                      {order.quotes.map((quote) => (
+                        <li
+                          key={quote.id}
+                          className="flex flex-col gap-2 py-3.5"
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium font-mono text-sm tabular-nums">
+                                v{quote.version}
+                              </span>
+                              <ServiceOrderQuoteStatusBadge
+                                status={quote.status}
+                              />
+                            </div>
+                            <span className="font-semibold text-sm tabular-nums">
+                              {money(quote.totalCents)}
+                            </span>
+                          </div>
+                          {quote.items.length ? (
+                            <ul className="flex flex-col gap-1">
+                              {quote.items.map((item) => (
+                                <li
+                                  key={item.id}
+                                  className="flex items-start justify-between gap-3 text-xs"
+                                >
+                                  <span className="text-pretty text-muted-foreground">
+                                    <span className="text-foreground">
+                                      {item.description}
+                                    </span>{' '}
+                                    · {ITEM_TYPE_LABELS[item.type]} ·{' '}
+                                    <span className="tabular-nums">
+                                      {item.quantity} {item.unit}
+                                    </span>
+                                  </span>
+                                  <span className="shrink-0 tabular-nums">
+                                    {money(item.totalPriceCents)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {quote.deliveryEstimate || quote.paymentTerms ? (
+                            <p className="text-pretty text-muted-foreground text-xs">
+                              {[
+                                quote.deliveryEstimate
+                                  ? `Prazo: ${quote.deliveryEstimate}`
+                                  : null,
+                                quote.paymentTerms
+                                  ? `Pagamento: ${quote.paymentTerms}`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </Card>
                   ) : (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                       Nenhum orçamento registrado para esta OS.
                     </p>
                   )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="execution" className="mt-0">
-              {isExecutionSkipped(order) ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle render={<h2 />}>Execução</CardTitle>
-                    <CardDescription>
-                      Esta OS não precisou de execução.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <StageRecordStrip summary="A OS seguiu para a etapa seguinte sem registro de execução." />
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card>
-                  <CardHeader>
-                    <CardTitle render={<h2 />}>Execução</CardTitle>
-                    <CardDescription>
-                      Feche a etapa com serviço executado e peças utilizadas.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {stageAffordances.execution === 'locked' ? (
-                      <StageLocked {...STAGE_LOCKED_REASONS.execution} />
-                    ) : (
-                      <>
-                        {execution ? (
-                          <div className="rounded-lg bg-muted/40 p-4 text-sm">
-                            <div className="grid gap-3 md:grid-cols-3">
-                              <div>
-                                <p className="text-muted-foreground">
-                                  Início da execução
-                                </p>
-                                <p className="tabular-nums">
-                                  {formatDateTime(execution.startedAt)}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-muted-foreground">
-                                  Resultado
-                                </p>
-                                <p>
-                                  {execution.result
-                                    ? (EXECUTION_RESULT_LABELS[
-                                        execution.result
-                                      ] ?? execution.result)
-                                    : 'Em andamento'}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-muted-foreground">
-                                  Fim da execução
-                                </p>
-                                <p className="tabular-nums">
-                                  {formatDateTime(execution.finishedAt)}
-                                </p>
-                              </div>
-                            </div>
-                            {order.serviceStartedAt ? (
-                              <p className="mt-3 text-xs text-muted-foreground">
-                                Avaliação iniciada em{' '}
-                                {formatDateTime(order.serviceStartedAt)}.
-                              </p>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/40 p-4">
-                            <p className="text-pretty text-sm text-muted-foreground">
-                              Inicie a execução após a aprovação do orçamento. A
-                              OS passa para “Em execução” e a data é registrada
-                              automaticamente.
-                            </p>
-                            <ActionAvailabilityGate
-                              availability={executionAvailability}
-                            >
-                              {({ disabled }) => (
-                                <Button
-                                  variant="outline"
-                                  className="active:scale-[0.96] transition-transform"
-                                  onClick={() => startExecution.mutate()}
-                                  disabled={
-                                    disabled || startExecution.isPending
-                                  }
-                                >
-                                  <HugeiconsIcon
-                                    icon={Wrench01Icon}
-                                    className="mr-2 size-4"
-                                  />
-                                  Iniciar execução
-                                </Button>
-                              )}
-                            </ActionAvailabilityGate>
-                          </div>
+                </RecordSection>
+              </>
+            ),
+            execution: isExecutionSkipped(order) ? (
+              <RecordSection description="Esta OS não precisou de execução: seguiu para a etapa seguinte sem registro.">
+                {null}
+              </RecordSection>
+            ) : (
+              // The tab names the stage and the rail says what to do next.
+              <RecordSection>
+                <div className="flex flex-col gap-4">
+                  {execution ? (
+                    <StageRecordGrid>
+                      <StageRecordField label="Início da execução">
+                        <span className="tabular-nums">
+                          {formatDateTime(execution.startedAt)}
+                        </span>
+                      </StageRecordField>
+                      {/* An open execution has no result yet: the tab's
+                          caption already says "Em andamento". */}
+                      {execution.result && execution.finishedAt ? (
+                        <StageRecordField label="Resultado">
+                          {EXECUTION_RESULT_LABELS[execution.result] ??
+                            execution.result}
+                        </StageRecordField>
+                      ) : null}
+                      {execution.finishedAt ? (
+                        <StageRecordField label="Fim da execução">
+                          <span className="tabular-nums">
+                            {formatDateTime(execution.finishedAt)}
+                          </span>
+                        </StageRecordField>
+                      ) : null}
+                    </StageRecordGrid>
+                  ) : null}
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="execution-service">
+                        Serviço executado
+                      </Label>
+                      <Textarea
+                        id="execution-service"
+                        className="min-h-28 resize-y"
+                        value={
+                          executionServicePerformed ||
+                          execution?.servicePerformed ||
+                          ''
+                        }
+                        onChange={(event) =>
+                          setExecutionServicePerformed(event.target.value)
+                        }
+                        placeholder="Descreva o reparo, ajuste ou procedimento realizado."
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="execution-parts">Peças utilizadas</Label>
+                      <Textarea
+                        id="execution-parts"
+                        className="min-h-28 resize-y"
+                        value={
+                          executionPartsUsedSummary ||
+                          execution?.partsUsedSummary ||
+                          ''
+                        }
+                        onChange={(event) =>
+                          setExecutionPartsUsedSummary(event.target.value)
+                        }
+                        placeholder="Liste peças substituídas, códigos e quantidades."
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
+                    <div className="space-y-2">
+                      <Label htmlFor="execution-result">Resultado</Label>
+                      <NativeSelect
+                        id="execution-result"
+                        className="w-full"
+                        value={executionResult}
+                        onChange={(event) =>
+                          setExecutionResult(
+                            toExecutionResult(event.target.value),
+                          )
+                        }
+                      >
+                        {Object.entries(EXECUTION_RESULT_LABELS).map(
+                          ([value, label]) => (
+                            <NativeSelectOption key={value} value={value}>
+                              {label}
+                            </NativeSelectOption>
+                          ),
                         )}
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <div className="space-y-2">
-                            <Label>Serviço executado</Label>
-                            <Textarea
-                              className="min-h-28 resize-y"
-                              value={
-                                executionServicePerformed ||
-                                execution?.servicePerformed ||
-                                ''
-                              }
-                              onChange={(event) =>
-                                setExecutionServicePerformed(event.target.value)
-                              }
-                              placeholder="Descreva o reparo, ajuste ou procedimento realizado."
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Peças utilizadas</Label>
-                            <Textarea
-                              className="min-h-28 resize-y"
-                              value={
-                                executionPartsUsedSummary ||
-                                execution?.partsUsedSummary ||
-                                ''
-                              }
-                              onChange={(event) =>
-                                setExecutionPartsUsedSummary(event.target.value)
-                              }
-                              placeholder="Liste peças substituídas, códigos e quantidades."
-                            />
-                          </div>
+                      </NativeSelect>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="execution-notes">
+                        Notas técnicas internas
+                      </Label>
+                      <Input
+                        id="execution-notes"
+                        value={
+                          executionTechnicalNotes ||
+                          execution?.technicalNotes ||
+                          ''
+                        }
+                        onChange={(event) =>
+                          setExecutionTechnicalNotes(event.target.value)
+                        }
+                        placeholder="Opcional"
+                      />
+                    </div>
+                  </div>
+                  <label className="flex min-h-10 items-center gap-3 text-sm">
+                    <Checkbox
+                      checked={executionRequiresCalibration}
+                      onCheckedChange={(checked) =>
+                        setExecutionRequiresCalibration(Boolean(checked))
+                      }
+                    />
+                    Encaminhar para calibração após o reparo
+                  </label>
+                  {/* Finishing is the rail's primary when it is the page's
+                      next step; a repair that also waits on its calibration
+                      (the rail opens the calibration) finishes here. */}
+                  {railCommand === 'finish-execution' ||
+                  !execution ||
+                  execution.finishedAt ? null : (
+                    <div className="flex justify-end">
+                      <ActionAvailabilityGate
+                        availability={executionAvailability}
+                      >
+                        {({ disabled }) => (
+                          <Button
+                            onClick={() => finishExecution.mutate()}
+                            disabled={disabled || finishExecution.isPending}
+                          >
+                            <CircleCheckIcon />
+                            Finalizar execução
+                          </Button>
+                        )}
+                      </ActionAvailabilityGate>
+                    </div>
+                  )}
+                </div>
+              </RecordSection>
+            ),
+            delivery: (
+              <RecordSection
+                description={
+                  order.deliveredAt
+                    ? `Entregue em ${formatDateTime(order.deliveredAt)}.`
+                    : 'O recebedor é o cliente da OS.'
+                }
+              >
+                <div className="flex flex-col gap-5">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="delivery-method">Forma de entrega</Label>
+                      <NativeSelect
+                        id="delivery-method"
+                        className="w-full"
+                        value={deliveryMethod}
+                        onChange={(event) =>
+                          setDeliveryMethod(
+                            toDeliveryMethod(event.target.value),
+                          )
+                        }
+                      >
+                        {Object.entries(DELIVERY_METHOD_LABELS).map(
+                          ([value, label]) => (
+                            <NativeSelectOption key={value} value={value}>
+                              {label}
+                            </NativeSelectOption>
+                          ),
+                        )}
+                      </NativeSelect>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="delivery-document">
+                        Documento do recebedor
+                      </Label>
+                      <Input
+                        id="delivery-document"
+                        value={deliveredToDocument}
+                        onChange={(event) =>
+                          setDeliveredToDocument(event.target.value)
+                        }
+                        placeholder="CPF, RG ou documento interno"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="delivery-notes">
+                      Observações da entrega
+                    </Label>
+                    <Textarea
+                      id="delivery-notes"
+                      className="min-h-24 resize-y"
+                      value={deliveryNotes}
+                      onChange={(event) => setDeliveryNotes(event.target.value)}
+                      placeholder="Conferência, acessórios devolvidos ou observações do cliente."
+                    />
+                  </div>
+
+                  {isSubjectToLegalMetrology ? (
+                    <fieldset className="flex min-w-0 flex-col gap-4 border-t pt-4">
+                      <legend className="sr-only">
+                        Marca de Reparo (Inmetro)
+                      </legend>
+                      <p aria-hidden className="font-medium text-sm">
+                        Marca de Reparo (Inmetro)
+                      </p>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label htmlFor="repair-mark-number">
+                            Nº da Marca de Reparo
+                          </Label>
+                          <Input
+                            id="repair-mark-number"
+                            className="tabular-nums"
+                            value={repairMarkNumber}
+                            onChange={(event) =>
+                              setRepairMarkNumber(event.target.value)
+                            }
+                            placeholder="Número digitado que irá na via do cliente"
+                          />
                         </div>
-                        <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-                          <div className="space-y-2">
-                            <Label>Resultado</Label>
-                            <NativeSelect
-                              className="w-full"
-                              value={executionResult}
-                              onChange={(event) =>
-                                setExecutionResult(
-                                  toExecutionResult(event.target.value),
-                                )
-                              }
-                            >
-                              {Object.entries(EXECUTION_RESULT_LABELS).map(
-                                ([value, label]) => (
-                                  <NativeSelectOption key={value} value={value}>
-                                    {label}
-                                  </NativeSelectOption>
-                                ),
-                              )}
-                            </NativeSelect>
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Notas técnicas internas</Label>
-                            <Input
-                              value={
-                                executionTechnicalNotes ||
-                                execution?.technicalNotes ||
-                                ''
-                              }
-                              onChange={(event) =>
-                                setExecutionTechnicalNotes(event.target.value)
-                              }
-                              placeholder="Opcional"
-                            />
-                          </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="repair-mark-notes">
+                            Observações da Marca de Reparo
+                          </Label>
+                          <Input
+                            id="repair-mark-notes"
+                            value={repairMarkNotes}
+                            onChange={(event) =>
+                              setRepairMarkNotes(event.target.value)
+                            }
+                            placeholder="Ex.: colada na via do laboratório após conferência."
+                          />
                         </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <label className="flex min-h-10 items-center gap-3 text-sm">
                           <Checkbox
-                            checked={executionRequiresCalibration}
+                            checked={repairMarkApplied}
                             onCheckedChange={(checked) =>
-                              setExecutionRequiresCalibration(Boolean(checked))
+                              setRepairMarkApplied(Boolean(checked))
                             }
                           />
-                          Encaminhar para calibração após o reparo
+                          Marca física aposta na via do laboratório
                         </label>
-                        <div className="flex justify-end">
-                          <ActionAvailabilityGate
-                            availability={executionAvailability}
-                          >
-                            {({ disabled }) => (
-                              <Button
-                                className="active:scale-[0.96] transition-transform"
-                                onClick={() => finishExecution.mutate()}
-                                disabled={
-                                  disabled ||
-                                  !execution ||
-                                  finishExecution.isPending
-                                }
-                              >
-                                <HugeiconsIcon
-                                  icon={CheckmarkCircle02Icon}
-                                  className="mr-2 size-4"
-                                />
-                                Finalizar execução
-                              </Button>
-                            )}
-                          </ActionAvailabilityGate>
-                        </div>
-                      </>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-
-            <TabsContent value="delivery" className="mt-0">
-              <Card>
-                <CardHeader>
-                  <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                      <CardTitle render={<h2 />}>
-                        Entrega e Marca de Reparo
-                      </CardTitle>
-                      <CardDescription>
-                        Gere as duas vias do comprovante com valores,
-                        assinaturas e a Marca de Reparo do Inmetro.
-                      </CardDescription>
-                    </div>
-                    {latestDeliveryDocument ? (
-                      <Badge variant="outline" className="w-fit tabular-nums">
-                        {latestDeliveryDocument.documentNumber} v
-                        {latestDeliveryDocument.version}
-                      </Badge>
-                    ) : null}
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  {stageAffordances.delivery === 'locked' ? (
-                    <StageLocked {...STAGE_LOCKED_REASONS.delivery} />
-                  ) : (
-                    <>
-                      <div className="grid gap-4 md:grid-cols-3">
-                        <div className="space-y-2">
-                          <Label>Forma de entrega</Label>
-                          <NativeSelect
-                            className="w-full"
-                            value={deliveryMethod}
-                            onChange={(event) =>
-                              setDeliveryMethod(
-                                toDeliveryMethod(event.target.value),
-                              )
-                            }
-                          >
-                            {Object.entries(DELIVERY_METHOD_LABELS).map(
-                              ([value, label]) => (
-                                <NativeSelectOption key={value} value={value}>
-                                  {label}
-                                </NativeSelectOption>
-                              ),
-                            )}
-                          </NativeSelect>
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Recebedor</Label>
-                          <div className="flex min-h-10 items-center rounded-md bg-muted/40 px-3 text-sm font-medium">
-                            {order.customerName}
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Documento do recebedor</Label>
-                          <Input
-                            value={deliveredToDocument}
-                            onChange={(event) =>
-                              setDeliveredToDocument(event.target.value)
-                            }
-                            placeholder="CPF, RG ou documento interno"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
-                        <div className="space-y-2">
-                          <Label>Observações da entrega</Label>
-                          <Textarea
-                            className="min-h-24 resize-y"
-                            value={deliveryNotes}
-                            onChange={(event) =>
-                              setDeliveryNotes(event.target.value)
-                            }
-                            placeholder="Conferência, acessórios devolvidos ou observações do cliente."
-                          />
-                        </div>
-                        <div className="rounded-lg bg-muted/40 p-4 text-sm">
-                          <p className="text-muted-foreground">
-                            Status da entrega
-                          </p>
-                          <p className="mt-1 font-medium">
-                            {order.deliveredAt
-                              ? `Entregue em ${formatDateTime(order.deliveredAt)}`
-                              : 'Ainda não entregue'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {isSubjectToLegalMetrology ? (
-                        <div className="grid gap-4 rounded-lg bg-muted/40 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                          <div className="space-y-2 md:col-span-2">
-                            <p className="text-sm font-medium">
-                              Marca de Reparo (Inmetro)
-                            </p>
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Nº da Marca de Reparo</Label>
-                            <Input
-                              className="tabular-nums"
-                              value={repairMarkNumber}
-                              onChange={(event) =>
-                                setRepairMarkNumber(event.target.value)
-                              }
-                              placeholder="Número digitado que irá na via do cliente"
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Status da marca física</Label>
-                            <div className="flex min-h-10 items-center rounded-md bg-background px-3 text-sm shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]">
-                              {repairMarkApplied
-                                ? 'Aposta na via do laboratório'
-                                : 'Pendente de aposição física'}
-                            </div>
-                          </div>
-                          <div className="space-y-2 md:col-span-2">
-                            <Label>Observações da Marca de Reparo</Label>
-                            <Input
-                              value={repairMarkNotes}
-                              onChange={(event) =>
-                                setRepairMarkNotes(event.target.value)
-                              }
-                              placeholder="Ex.: Marca de Reparo será colada na via do laboratório após conferência."
-                            />
-                          </div>
-                          <label className="flex min-h-10 items-center gap-3 text-sm">
-                            <Checkbox
-                              checked={repairMarkApplied}
-                              onCheckedChange={(checked) =>
-                                setRepairMarkApplied(Boolean(checked))
-                              }
-                            />
-                            Marca física aposta
-                          </label>
-                          <div className="flex flex-wrap justify-end gap-2">
-                            <ActionAvailabilityGate
-                              availability={repairMarkAvailability}
+                        <ActionAvailabilityGate
+                          availability={repairMarkAvailability}
+                        >
+                          {({ disabled }) => (
+                            <Button
+                              variant="outline"
+                              onClick={() => updateRepairMark.mutate()}
+                              disabled={disabled || updateRepairMark.isPending}
                             >
-                              {({ disabled }) => (
-                                <Button
-                                  variant="outline"
-                                  className="active:scale-[0.96] transition-transform"
-                                  onClick={() => updateRepairMark.mutate()}
-                                  disabled={
-                                    disabled || updateRepairMark.isPending
-                                  }
-                                >
-                                  Salvar Marca de Reparo
-                                </Button>
-                              )}
-                            </ActionAvailabilityGate>
-                          </div>
-                        </div>
-                      ) : hasRepairMarkRecord ? (
-                        <div className="grid gap-3 rounded-lg bg-muted/40 p-4 text-sm md:grid-cols-2">
-                          <div className="space-y-1 md:col-span-2">
-                            <p className="font-medium">
-                              Marca de Reparo (registro existente)
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              Instrumento não está marcado como sujeito a
-                              metrologia legal — exibindo apenas o registro já
-                              gravado.
-                            </p>
-                          </div>
-                          {order.inmetroRepairMarkNumber ? (
-                            <div className="space-y-1">
-                              <p className="text-muted-foreground">
-                                Nº da marca
-                              </p>
-                              <p className="font-medium tabular-nums">
-                                {order.inmetroRepairMarkNumber}
-                              </p>
-                            </div>
-                          ) : null}
-                          {order.inmetroRepairMarkAppliedAt ? (
-                            <div className="space-y-1">
-                              <p className="text-muted-foreground">
-                                Marca física
-                              </p>
-                              <p className="font-medium">Aposta</p>
-                            </div>
-                          ) : null}
-                          {order.inmetroRepairMarkNotes ? (
-                            <div className="space-y-1 md:col-span-2">
-                              <p className="text-muted-foreground">
-                                Observações
-                              </p>
-                              <p className="font-medium">
-                                {order.inmetroRepairMarkNotes}
-                              </p>
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : null}
+                              Salvar Marca de Reparo
+                            </Button>
+                          )}
+                        </ActionAvailabilityGate>
+                      </div>
+                    </fieldset>
+                  ) : hasRepairMarkRecord ? (
+                    <div className="flex flex-col gap-3 border-t pt-4">
+                      <div>
+                        <p className="font-medium text-sm">
+                          Marca de Reparo (registro existente)
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          Instrumento não está marcado como sujeito a metrologia
+                          legal — exibindo apenas o registro já gravado.
+                        </p>
+                      </div>
+                      <StageRecordGrid>
+                        {order.inmetroRepairMarkNumber ? (
+                          <StageRecordField label="Nº da marca">
+                            <span className="tabular-nums">
+                              {order.inmetroRepairMarkNumber}
+                            </span>
+                          </StageRecordField>
+                        ) : null}
+                        {order.inmetroRepairMarkAppliedAt ? (
+                          <StageRecordField label="Marca física">
+                            Aposta
+                          </StageRecordField>
+                        ) : null}
+                        {order.inmetroRepairMarkNotes ? (
+                          <StageRecordField label="Observações">
+                            {order.inmetroRepairMarkNotes}
+                          </StageRecordField>
+                        ) : null}
+                      </StageRecordGrid>
+                    </div>
+                  ) : null}
 
-                      <div className="flex flex-wrap justify-end gap-2">
+                  <div className="flex flex-col gap-2 border-t pt-4">
+                    <p className="text-muted-foreground text-sm">
+                      {latestDeliveryDocument ? (
+                        <>
+                          Comprovante de entrega{' '}
+                          <span className="font-mono text-foreground tabular-nums">
+                            {latestDeliveryDocument.documentNumber} v
+                            {latestDeliveryDocument.version}
+                          </span>
+                        </>
+                      ) : (
+                        'Nenhum comprovante de entrega gerado.'
+                      )}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {/* Registering the delivery is the rail's primary. */}
+                      {railCommand === 'deliver' || !canDeliverOrder ? null : (
                         <ActionAvailabilityGate
                           availability={deliverAvailability}
                         >
                           {({ disabled }) => (
                             <Button
-                              className="active:scale-[0.96] transition-transform"
                               onClick={() => deliverOrder.mutate()}
-                              disabled={
-                                disabled ||
-                                deliverOrder.isPending ||
-                                !canDeliverOrder
-                              }
+                              disabled={disabled || deliverOrder.isPending}
                             >
                               Registrar entrega
                             </Button>
                           )}
                         </ActionAvailabilityGate>
-                        <ActionAvailabilityGate
-                          availability={issueDeliveryDocumentAvailability}
-                        >
-                          {({ disabled }) => (
-                            <Button
-                              variant="outline"
-                              className="active:scale-[0.96] transition-transform"
-                              onClick={() => issueDeliveryDocument.mutate()}
-                              disabled={
-                                disabled || issueDeliveryDocument.isPending
-                              }
-                            >
-                              <HugeiconsIcon
-                                icon={File02Icon}
-                                className="mr-2 size-4"
-                              />
-                              Gerar comprovante de entrega
-                            </Button>
-                          )}
-                        </ActionAvailabilityGate>
-                        <ActionAvailabilityGate
-                          availability={openDeliveryDocumentAvailability}
-                        >
-                          {({ disabled }) => (
-                            <Button
-                              variant="outline"
-                              className="active:scale-[0.96] transition-transform"
-                              onClick={() => openDeliveryDocument.mutate()}
-                              disabled={
-                                disabled || openDeliveryDocument.isPending
-                              }
-                            >
-                              Abrir comprovante
-                            </Button>
-                          )}
-                        </ActionAvailabilityGate>
-                      </div>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+                      )}
+                      <ActionAvailabilityGate
+                        availability={issueDeliveryDocumentAvailability}
+                      >
+                        {({ disabled }) => (
+                          <Button
+                            variant="outline"
+                            onClick={() => issueDeliveryDocument.mutate()}
+                            disabled={
+                              disabled || issueDeliveryDocument.isPending
+                            }
+                          >
+                            <FileTextIcon />
+                            Gerar comprovante de entrega
+                          </Button>
+                        )}
+                      </ActionAvailabilityGate>
+                      <ActionAvailabilityGate
+                        availability={openDeliveryDocumentAvailability}
+                      >
+                        {({ disabled }) => (
+                          <Button
+                            variant="outline"
+                            onClick={() => openDeliveryDocument.mutate()}
+                            disabled={
+                              disabled || openDeliveryDocument.isPending
+                            }
+                          >
+                            Abrir comprovante
+                          </Button>
+                        )}
+                      </ActionAvailabilityGate>
+                    </div>
+                  </div>
+                </div>
+              </RecordSection>
+            ),
+          }}
+        />
 
-          {showFinancialStatus ? (
-            <ServiceOrderFinancialStatusBlock
-              status={financialStatus}
-              loading={financialStatusLoading}
-              error={financialStatusError}
-              onRetry={financialStatusRetry}
-            />
-          ) : null}
+        {showFinancialStatus ? (
+          <ServiceOrderFinancialStatusBlock status={financialStatus} />
+        ) : null}
 
-          {showFinancialStatus &&
-          financialStatus?.installmentsSummary?.total ? (
-            <InstallmentsBlock
-              installments={financialStatus.installments}
-              summary={financialStatus.installmentsSummary}
-            />
-          ) : null}
+        {showFinancialStatus ? (
+          <ServiceOrderBillingPreviewBlock status={financialStatus} />
+        ) : null}
 
-          <ServiceOrderCommunicationsBlock id={id} />
-        </div>
+        {showFinancialStatus && financialStatus?.installmentsSummary?.total ? (
+          <InstallmentsBlock
+            installments={financialStatus.installments}
+            summary={financialStatus.installmentsSummary}
+          />
+        ) : null}
 
-        <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
-            <DetailsList>
-              <DetailsItem label="Cliente">
-                <Link
-                  to="/dashboard/clients/$id/overview"
-                  params={{ id: customerRoute }}
-                  className="hover:underline"
-                >
-                  {order.customerName}
-                </Link>
-              </DetailsItem>
-              <DetailsItem label="Instrumento">
-                {order.assetTag ? (
-                  <Link
-                    to="/dashboard/assets/$id"
-                    params={{ id: assetRouteId({ tag: order.assetTag }) }}
-                    className="hover:underline"
-                  >
-                    {order.assetName}
-                  </Link>
-                ) : (
-                  order.assetName
-                )}
-              </DetailsItem>
-              <DetailsItem label="Nº de série" mono>
-                {order.assetSerialNumber}
-              </DetailsItem>
-              <DetailsItem label="Patrimônio" mono>
-                {order.assetTag}
-              </DetailsItem>
-              <DetailsItem label="Unidade">{order.unitName}</DetailsItem>
-              <DetailsItem label="Prioridade">
-                {PRIORITY_LABELS[order.priority]}
-              </DetailsItem>
-              <DetailsItem label="Entrada">
-                <span className="tabular-nums">
-                  {formatDateTime(order.openedAt)}
-                </span>
-              </DetailsItem>
-              <DetailsItem label="Orçamento">
-                {latestQuote ? (
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-medium tabular-nums">
-                      {money(latestQuote.totalCents)}
-                    </span>
-                    <ServiceOrderQuoteStatusBadge status={latestQuote.status} />
-                  </span>
-                ) : null}
-              </DetailsItem>
-              <DetailsItem label="Entrega">
-                {order.deliveredAt ? (
-                  <span className="tabular-nums">
-                    {formatDateTime(order.deliveredAt)}
-                  </span>
-                ) : null}
-              </DetailsItem>
-            </DetailsList>
-          </DetailsSection>
+        {communicationsQuery.isError ? (
+          <p className="text-muted-foreground text-sm">
+            Os e-mails enviados ao cliente não puderam ser lidos agora.{' '}
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0"
+              onClick={() => void communicationsQuery.refetch()}
+            >
+              Tentar novamente
+            </Button>
+          </p>
+        ) : null}
 
-          <DetailsSection title="Recebimento">
-            <div className="flex flex-col divide-y rounded-xl border bg-card px-3.5 text-sm shadow-xs/5">
-              <ReceptionField label="Defeito reclamado">
-                {order.claimedDefect}
-              </ReceptionField>
-              <ReceptionField label="Condição aparente">
-                {order.intakeCondition}
-              </ReceptionField>
-              {order.accessories ? (
-                <ReceptionField label="Acessórios">
-                  {order.accessories}
-                </ReceptionField>
-              ) : null}
-            </div>
-          </DetailsSection>
+        <RecordActivity label="Atividade da OS" events={timelineEvents} />
+      </RecordLayout>
+    </>
+  )
+}
 
-          <DetailsSection
-            title="Histórico"
-            action={
-              order.events.length ? (
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {order.events.length}
-                </span>
-              ) : undefined
-            }
-          >
-            <div className="rounded-xl border bg-card p-4 shadow-xs/5">
-              {/* Newest first, folded to the last few events: a long-running OS
-                  otherwise grows this column far past the workflow it annotates. */}
-              <EventTimeline
-                items={buildServiceOrderTimelineItems(order.events)}
-                emptyMessage="Nenhum evento registrado para esta OS"
-                compact
-                initialVisibleCount={5}
-              />
-            </div>
-          </DetailsSection>
-        </aside>
-      </div>
-    </PageContainer>
+/** A blocked command carries its reason (role, missing input). */
+function blockedBy(disabledReason: string | undefined) {
+  return disabledReason ? { disabledReason } : {}
+}
+
+/**
+ * The rail's primary for a cloud command: blocked with its reason (role,
+ * missing input) or, when the command cannot run right now (connectivity,
+ * this order's sync state), disabled with the availability tooltip.
+ */
+function RailCommand({
+  availability,
+  disabledReason,
+  missingInput,
+  pending,
+  onClick,
+  children,
+}: {
+  availability: OperationAvailability
+  disabledReason: string | undefined
+  /** The command waits for an input on the page; a click points at it. */
+  missingInput?: { reason: string; onPoint: () => void }
+  pending: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <ActionAvailabilityGate availability={availability} className="*:w-full">
+      {({ disabled }) => (
+        <PrimaryCommandButton
+          disabled={disabled}
+          pending={pending}
+          onClick={onClick}
+          {...blockedBy(disabledReason)}
+          {...(missingInput ? { missingInput } : {})}
+        >
+          {children}
+        </PrimaryCommandButton>
+      )}
+    </ActionAvailabilityGate>
   )
 }
 
@@ -2632,28 +2207,6 @@ function quoteRecordDescription(
     : 'O orçamento desta OS não pode mais ser alterado neste estágio.'
 }
 
-const PRIORITY_LABELS: Record<ServiceOrderDetail['priority'], string> = {
-  normal: 'Normal',
-  urgent: 'Urgente',
-  contract: 'Contrato',
-  warranty: 'Garantia',
-}
-
-function ReceptionField({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-0.5 py-2.5">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="text-pretty">{children}</p>
-    </div>
-  )
-}
-
 type ServiceOrderDocumentAction = {
   label: string
   availability?: OperationAvailability
@@ -2662,23 +2215,25 @@ type ServiceOrderDocumentAction = {
 }
 
 /**
- * The intake receipt and the instrument tag as "…" menu items of the page
- * header. An unavailable action stays listed, disabled, with the reason after
- * its name.
+ * The intake receipt and the instrument tag as items of the header's "⋯"
+ * panel. An unavailable action stays listed, dimmed, with the reason read
+ * after its name.
  */
-function documentMenuActions(
+function documentActions(
   actions: ServiceOrderDocumentAction[],
-): PageAction[] {
+): ActionPanelAction[] {
   return actions.map((action) => {
     const unavailable =
       action.availability && !action.availability.available
         ? action.availability.message
         : null
+    const reason = unavailable ?? (action.pending ? 'Em andamento' : null)
     return {
-      label: unavailable ? `${action.label} (${unavailable})` : action.label,
       id: action.label,
-      disabled: Boolean(unavailable) || action.pending,
-      onClick: action.onSelect,
+      label: action.label,
+      section: 'Documentos',
+      onSelect: action.onSelect,
+      ...(reason ? { disabledReason: reason } : {}),
     }
   })
 }

@@ -1,25 +1,18 @@
-import { toRecordArray } from '@calibra-facil/shared/record'
 import { Badge } from '@calibra-facil/ui/badge'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@calibra-facil/ui/table'
+import { StatusBadge } from '@calibra-facil/ui/status-badge'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import { formatCalibrationValue } from '@calibra-facil/shared'
 import { RepeatabilityTable } from '@/features/jobs/components/repeatability-table'
-import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
+import { ReviewReadingsTable } from '@/features/jobs/components/review-readings-table'
 import {
   buildJobReviewModel,
   formatReviewValue,
-  reviewColumnDisplayLabel,
   type ReviewFormula,
   type ReviewMethodField,
 } from '@/features/jobs/detail-model'
-import { cn } from '@calibra-facil/ui/utils'
 
+import { formatReportedReviewValue } from '@/features/jobs/detail-model/display'
 import { findValidationFor } from '@/features/jobs/detail-model/validation-targets'
 
 export type JobReviewModel = ReturnType<typeof buildJobReviewModel>
@@ -31,7 +24,10 @@ type ReviewValueContext = Pick<
 >
 type ReviewResultContext = Pick<
   JobReviewModel,
-  'displayReviewResults' | 'reviewValidations' | 'displayUnitForReview'
+  | 'displayReviewResults'
+  | 'reviewValidations'
+  | 'displayUnitForReview'
+  | 'reportedResultKinds'
 >
 
 export function renderReviewFieldValue(
@@ -56,61 +52,20 @@ export function renderReviewFieldValue(
   }
 
   if (field.type === 'table' && field.columns && Array.isArray(value)) {
-    const columns = field.columns
     return (
-      <div className="max-w-full overflow-x-auto rounded-lg bg-background shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
-        <Table className="min-w-max text-[13px]">
-          <TableHeader className="bg-muted/50">
-            <TableRow>
-              {field.columns.map((column) => (
-                <TableHead
-                  key={column.key}
-                  className="h-11 whitespace-nowrap px-3 text-xs"
-                >
-                  {reviewColumnDisplayLabel(column)}
-                  {displayUnitForReview(column.unit) && (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      ({displayUnitForReview(column.unit)})
-                    </span>
-                  )}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {toRecordArray(value).map((row, index) => (
-              <TableRow key={index} className="hover:bg-muted/30">
-                {columns.map((column) => {
-                  const cellValue = row[column.key]
-                  const isComposition = isMassCompositionValue(cellValue)
-                  return (
-                    <TableCell
-                      key={column.key}
-                      className={
-                        isComposition
-                          ? 'min-w-44 max-w-72 whitespace-normal px-3 font-sans text-sm leading-snug'
-                          : 'whitespace-nowrap px-3 font-mono tabular-nums'
-                      }
-                    >
-                      {formatReviewValue(
-                        cellValue,
-                        displayUnitForReview(column.unit),
-                      )}
-                    </TableCell>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ReviewReadingsTable
+        label={field.label}
+        columns={field.columns}
+        value={value}
+        displayUnit={displayUnitForReview}
+      />
     )
   }
 
   return (
-    <div className="rounded-lg bg-background p-3 font-mono text-sm tabular-nums shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
+    <p className="font-mono text-sm tabular-nums">
       {formatReviewValue(value, displayUnitForReview(field.unit))}
-    </div>
+    </p>
   )
 }
 
@@ -120,6 +75,7 @@ export function renderReviewResult(
     displayReviewResults,
     reviewValidations,
     displayUnitForReview,
+    reportedResultKinds,
   }: ReviewResultContext,
 ) {
   const value = displayReviewResults?.[formula.outputKey]
@@ -127,7 +83,8 @@ export function renderReviewResult(
   const hasValue = value !== undefined && value !== null
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-background p-3 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] transition-[background-color,box-shadow] hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between">
+    // One hairline row of the results list (the list is the only frame).
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="text-sm font-medium text-balance">
           {formula.label || formula.outputKey}
@@ -139,8 +96,12 @@ export function renderReviewResult(
         )}
       </div>
       <div className="flex items-center gap-2">
-        <span className="break-all font-mono text-base tabular-nums sm:text-lg">
-          {formatReviewValue(value, displayUnitForReview(formula.unit))}
+        <span className="break-all font-mono text-base tabular-nums">
+          {formatReportedReviewValue(
+            value,
+            reportedResultKinds.get(formula.outputKey),
+            displayUnitForReview(formula.unit),
+          )}
         </span>
         {validation && hasValue && (
           <Badge
@@ -157,54 +118,39 @@ export function renderReviewResult(
 
 export function renderMarginBadge(margin: number | null, unit?: string) {
   if (margin == null) {
-    return <span className="text-muted-foreground">-</span>
+    return <EmptyValue />
   }
 
   const isInside = margin >= 0
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 font-mono text-xs font-medium tabular-nums shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]',
-        isInside
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-destructive/10 text-destructive-foreground',
-      )}
+    <StatusBadge
+      tone={isInside ? 'ok' : 'critical'}
+      className="font-mono tabular-nums"
     >
       {isInside ? '+' : ''}
       {formatCalibrationValue(margin)}
       {unit ? ` ${unit}` : ''}
-    </span>
+    </StatusBadge>
   )
+}
+
+const ACCEPTANCE_PRESENTATION: Record<
+  'ok' | 'error' | 'warning' | 'unknown',
+  { label: string; tone: SignalTone }
+> = {
+  ok: { label: 'OK', tone: 'ok' },
+  error: { label: 'Atenção', tone: 'critical' },
+  warning: { label: 'Aviso', tone: 'warning' },
+  unknown: { label: 'Verificar', tone: 'neutral' },
 }
 
 export function renderAcceptanceBadge(
   status: 'ok' | 'error' | 'warning' | 'unknown',
 ) {
-  const presentation: Record<typeof status, { label: string; cls: string }> = {
-    ok: {
-      label: 'OK',
-      cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-    },
-    error: {
-      label: 'Atenção',
-      cls: 'bg-destructive/10 text-destructive-foreground',
-    },
-    warning: {
-      label: 'Aviso',
-      cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-    },
-    unknown: { label: 'Verificar', cls: 'bg-muted text-muted-foreground' },
-  }
-  const item = presentation[status]
-
+  const item = ACCEPTANCE_PRESENTATION[status]
   return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]',
-        item.cls,
-      )}
-    >
+    <StatusBadge tone={item.tone} className="shrink-0">
       {item.label}
-    </span>
+    </StatusBadge>
   )
 }

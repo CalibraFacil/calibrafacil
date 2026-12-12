@@ -1,26 +1,49 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The page's only router dependency is <Link>. Stub it to a plain anchor so
-// the component renders without a RouterProvider.
+// the component renders without a RouterProvider; the href is the route with
+// its params and hash, so a test can check where a link goes.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
     className,
+    to,
+    params,
+    hash,
     "aria-label": ariaLabel,
   }: {
     children?: ReactNode;
     className?: string;
+    to?: string;
+    params?: Record<string, string>;
+    hash?: string;
     "aria-label"?: string;
-  }) => (
-    <a className={className} aria-label={ariaLabel}>
-      {children}
-    </a>
-  ),
+  }) => {
+    const path = Object.entries(params ?? {}).reduce(
+      (route, [name, value]) => route.replace(`$${name}`, value),
+      to ?? "",
+    );
+    return (
+      <a
+        className={className}
+        aria-label={ariaLabel}
+        href={`${path}${hash ? `#${hash}` : ""}`}
+      >
+        {children}
+      </a>
+    );
+  },
 }));
 
 import { AssetDetailPage } from "./asset-detail-page";
@@ -97,14 +120,30 @@ function driftingInsight(): IntervalInsight {
   };
 }
 
-/** Route the mocked fetch by URL suffix. */
-function stubFetch(asset: AssetDetail, insight: IntervalInsight) {
+type StubOptions = {
+  requests?: Array<Record<string, unknown>>;
+  requestDetails?: Record<string, Record<string, unknown>>;
+  ootNotices?: Array<Record<string, unknown>>;
+};
+
+const emptyPage = { page: 1, limit: 20, total: 0, totalPages: 0 };
+
+/** Route the mocked fetch by URL path. */
+function stubFetch(
+  asset: AssetDetail,
+  insight: IntervalInsight,
+  options: StubOptions = {},
+) {
   vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
-    const url = typeof input === "string" ? input : String(input);
-    if (url.includes("/interval-insight")) {
+    const url = new URL(
+      typeof input === "string" ? input : String(input),
+      "http://portal.test",
+    );
+    const path = url.pathname;
+    if (path.endsWith("/interval-insight")) {
       return Promise.resolve(jsonResponse(insight));
     }
-    if (url.includes("/drift-series")) {
+    if (path.endsWith("/drift-series")) {
       return Promise.resolve(
         jsonResponse({
           coverage: { cyclesWithMargins: 2, totalCycles: 6 },
@@ -115,22 +154,105 @@ function stubFetch(asset: AssetDetail, insight: IntervalInsight) {
         }),
       );
     }
-    if (url.includes("/oot-events")) {
+    if (path.endsWith("/oot-events")) {
       return Promise.resolve(jsonResponse({ data: [] }));
+    }
+    if (path.endsWith("/oot-notifications")) {
+      const data = options.ootNotices ?? [];
+      return Promise.resolve(
+        jsonResponse({
+          data,
+          counts: {
+            total: data.length,
+            pending: data.filter((notice) => notice.status === "SENT").length,
+          },
+        }),
+      );
+    }
+    if (path.endsWith("/api/portal/requests")) {
+      const data = options.requests ?? [];
+      return Promise.resolve(
+        jsonResponse({
+          data,
+          pagination: { ...emptyPage, total: data.length, totalPages: 1 },
+        }),
+      );
+    }
+    const requestMatch = /\/api\/portal\/requests\/(\d+)$/.exec(path);
+    if (requestMatch?.[1]) {
+      const detail = options.requestDetails?.[requestMatch[1]];
+      return Promise.resolve(
+        detail
+          ? jsonResponse(detail)
+          : jsonResponse({ error: "not found" }, { status: 404 }),
+      );
+    }
+    if (path.endsWith("/api/portal/service-orders")) {
+      return Promise.resolve(jsonResponse({ data: [], pagination: emptyPage }));
+    }
+    if (path.includes("/api/portal/certificates/")) {
+      return Promise.resolve(
+        jsonResponse({ error: "not found" }, { status: 404 }),
+      );
     }
     return Promise.resolve(jsonResponse({ data: asset }));
   });
 }
 
-function renderPage() {
+function renderPage(tab?: "interval" | "drift") {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <AssetDetailPage assetId="11" />
+      <AssetDetailPage assetId="11" tab={tab} />
     </QueryClientProvider>,
   );
+}
+
+const sentRequest = {
+  id: 41,
+  status: "PENDING",
+  observations: null,
+  requestedDueDate: null,
+  submittedAt: "2026-11-20T12:00:00.000Z",
+  reviewedAt: null,
+  approvedAt: null,
+  convertedAt: null,
+  customerName: "Indústria de Alimentos Modelo Ltda.",
+  itemCount: 1,
+};
+
+function requestDetail(assetId: number) {
+  return {
+    ...sentRequest,
+    deliveryMethod: "dropoff",
+    invoiceRemittanceNumber: null,
+    invoiceRemittanceKey: null,
+    invoiceRemittanceIssuedAt: null,
+    carrierName: null,
+    onsiteAddress: null,
+    preferredVisitDate: null,
+    visit: null,
+    rejectedAt: null,
+    rejectionReason: null,
+    items: [
+      {
+        id: 1,
+        assetId,
+        assetName: "Balança",
+        assetTag: "BAL-002",
+        assetSerialNumber: "SHM-88213",
+        assetManufacturer: null,
+        assetModel: null,
+        assetTypeName: null,
+        convertedJobId: null,
+        convertedJobCode: null,
+        convertedJobStatus: null,
+        convertedServiceName: null,
+      },
+    ],
+  };
 }
 
 describe("AssetDetailPage", () => {
@@ -143,7 +265,7 @@ describe("AssetDetailPage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders the hero, vitals and history, without the removed filler panel", async () => {
+  it("heads the page with the name, the tag and one status, and lists the certificate in the timeline", async () => {
     stubFetch(assetPayload(), driftingInsight());
 
     renderPage();
@@ -151,94 +273,113 @@ describe("AssetDetailPage", () => {
     expect(
       await screen.findByText("Balança semianalítica da expedição"),
     ).toBeTruthy();
-    // Certificate id shows twice: the vitals tile hint and the history link.
-    expect((await screen.findAllByText("CAL-2026-9006")).length).toBe(2);
-    // The redundant "Resumo operacional" panel is gone.
-    expect(screen.queryByText("Resumo operacional")).toBeNull();
-    // Empty specifications no longer render a placeholder panel.
-    expect(screen.queryByText("Nenhuma especificação registrada.")).toBeNull();
-    // Situação folded into Identificação.
-    expect(screen.getByText("Situação")).toBeTruthy();
-    expect(screen.getByText("Ativo")).toBeTruthy();
-  });
-
-  it("surfaces the drift verdict above the fold when the engine says DRIFTING", async () => {
-    stubFetch(assetPayload(), driftingInsight());
-
-    renderPage();
-
-    expect(
-      await screen.findByText("Deriva detectada no histórico de calibração"),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(/encurtar a periodicidade para 2 meses/),
-    ).toBeTruthy();
-  });
-
-  it("asks for confirmation with the current → proposed delta before applying the suggestion", async () => {
-    stubFetch(assetPayload(), driftingInsight());
-
-    renderPage();
-
-    const applyButton = await screen.findByRole("button", {
-      name: /Aplicar sugestão/,
+    expect(screen.getByText("BAL-002")).toBeTruthy();
+    const timeline = await screen.findByRole("list", {
+      name: "Linha do tempo do instrumento",
     });
-    fireEvent.click(applyButton);
-
+    expect(within(timeline).getByText("CAL-2026-9006")).toBeTruthy();
+    expect(within(timeline).getByText(/Certificado emitido/)).toBeTruthy();
+    // Each event names who acted.
+    expect(within(timeline).getByText("Laboratório")).toBeTruthy();
+    // The certificate offers its verification link in the row.
     expect(
-      await screen.findByText("Aplicar a sugestão do motor?"),
+      within(timeline).getByRole("button", {
+        name: /Copiar link de verificação do certificado CAL-2026-9006/,
+      }),
     ).toBeTruthy();
-    expect(screen.getByText("12 meses")).toBeTruthy();
-    expect(screen.getByText("2 meses")).toBeTruthy();
-    // Nothing was written yet — confirmation only.
-    const putCalls = vi
-      .mocked(fetch)
-      .mock.calls.filter(
-        (call) => typeof call[1] === "object" && call[1]?.method === "PUT",
-      );
-    expect(putCalls.length).toBe(0);
   });
 
-  it("labels the history row date as the issue date", async () => {
+  it("names the customer as the owner of a request that holds this instrument, and skips requests for other instruments", async () => {
+    stubFetch(assetPayload(), driftingInsight(), {
+      requests: [sentRequest, { ...sentRequest, id: 42 }],
+      requestDetails: { "41": requestDetail(11), "42": requestDetail(99) },
+    });
+
+    renderPage();
+
+    const timeline = await screen.findByRole("list", {
+      name: "Linha do tempo do instrumento",
+    });
+    expect(
+      await within(timeline).findByText(/Solicitação de calibração enviada/),
+    ).toBeTruthy();
+    expect(within(timeline).getByText("#41")).toBeTruthy();
+    expect(within(timeline).queryByText("#42")).toBeNull();
+    expect(within(timeline).getByText("Você")).toBeTruthy();
+  });
+
+  it("offers 'Solicitar calibração' as the next action of an instrument that waits on nobody", async () => {
     stubFetch(assetPayload(), driftingInsight());
 
     renderPage();
 
-    expect(await screen.findByText(/^Emitido em /)).toBeTruthy();
+    expect(await screen.findByText("Nada pendente com você")).toBeTruthy();
+    expect(screen.getByText("Solicitar calibração")).toBeTruthy();
   });
 
-  it("an instrument in the lab without certificates says the certificate will appear, not to request a calibration", async () => {
-    stubFetch(
-      assetPayload({ inLab: true, certificates: [], certificateCount: 0 }),
-      driftingInsight(),
-    );
+  it("puts a pending out-of-tolerance notice first, linking to that notice instead of confirming it", async () => {
+    stubFetch(assetPayload(), driftingInsight(), {
+      ootNotices: [
+        {
+          id: "tok-1",
+          ncNumber: "NC-2026-0007",
+          certificateNumber: "CAL-2026-9006",
+          affectedScope: "Medições de 01/09 a 03/12/2026",
+          status: "SENT",
+          sentAt: "2026-12-03T12:00:00.000Z",
+          acknowledgedAt: null,
+          acknowledgedVia: null,
+          createdAt: "2026-12-03T12:00:00.000Z",
+          assetName: "Balança semianalítica da expedição",
+          assetTag: "BAL-002",
+          unitName: null,
+        },
+      ],
+    });
 
     renderPage();
 
     expect(
-      await screen.findByText(
-        "O certificado aparece aqui quando a calibração for aprovada.",
+      await screen.findByText("Aviso de fora de tolerância para confirmar"),
+    ).toBeTruthy();
+    // The card states what the notice covers before the customer opens it.
+    expect(
+      screen.getByText(
+        /aviso NC-2026-0007, certificado CAL-2026-9006\)\. Escopo afetado: Medições de 01\/09 a 03\/12\/2026\./,
       ),
     ).toBeTruthy();
+    // The acknowledgement lives only on Fora de tolerância: the rail links to
+    // that notice's card and has no confirm button of its own.
+    const link = screen.getByRole("link", { name: /Ler o aviso/ });
+    // Never the acknowledgement token (`id`): a copied address must not carry it.
+    expect(link.getAttribute("href")).toBe(
+      "/out-of-tolerance#aviso-NC-2026-0007-CAL-2026-9006",
+    );
+    expect(link.getAttribute("href")).not.toContain("tok-1");
     expect(
-      screen.queryByText(/Solicite uma calibração para enviar/),
+      screen.queryByRole("button", { name: /Confirmar (ciência|recebimento)/ }),
     ).toBeNull();
+    // Nothing is acknowledged by rendering.
+    const posts = vi
+      .mocked(fetch)
+      .mock.calls.filter(
+        (call) => typeof call[1] === "object" && call[1]?.method === "POST",
+      );
+    expect(posts.length).toBe(0);
   });
 
-  it("an instrument at the customer without certificates still invites a request", async () => {
-    stubFetch(
-      assetPayload({ inLab: false, certificates: [], certificateCount: 0 }),
-      driftingInsight(),
-    );
+  it("flags a drift in the rail, linking to the Deriva view", async () => {
+    stubFetch(assetPayload(), driftingInsight());
 
     renderPage();
 
     expect(
-      await screen.findByText(/Solicite uma calibração para enviar/),
+      await screen.findByText(/Deriva detectada no histórico/),
     ).toBeTruthy();
+    expect(screen.getByText("Ver análise")).toBeTruthy();
   });
 
-  it("does not render the attention strip for a stable instrument", async () => {
+  it("does not flag a drift for a stable instrument", async () => {
     stubFetch(assetPayload(), {
       ...driftingInsight(),
       classification: "STABLE",
@@ -255,8 +396,61 @@ describe("AssetDetailPage", () => {
     expect(
       await screen.findByText("Balança semianalítica da expedição"),
     ).toBeTruthy();
+    expect(screen.queryByText(/Deriva detectada no histórico/)).toBeNull();
+  });
+
+  it("Periodicidade: asks for confirmation with the current → proposed delta before applying the suggestion", async () => {
+    stubFetch(assetPayload(), driftingInsight());
+
+    renderPage("interval");
+
+    const applyButton = await screen.findByRole("button", {
+      name: /Aplicar sugestão/,
+    });
+    fireEvent.click(applyButton);
+
     expect(
-      screen.queryByText("Deriva detectada no histórico de calibração"),
+      await screen.findByText("Aplicar a sugestão do motor?"),
+    ).toBeTruthy();
+    expect(screen.getAllByText("12 meses").length).toBeGreaterThan(0);
+    expect(screen.getByText("2 meses")).toBeTruthy();
+    // Nothing was written yet — confirmation only.
+    const putCalls = vi
+      .mocked(fetch)
+      .mock.calls.filter(
+        (call) => typeof call[1] === "object" && call[1]?.method === "PUT",
+      );
+    expect(putCalls.length).toBe(0);
+  });
+
+  it("an instrument in the lab without history says the certificate will appear, not to request a calibration", async () => {
+    stubFetch(
+      assetPayload({ inLab: true, certificates: [], certificateCount: 0 }),
+      driftingInsight(),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        /O certificado aparece aqui quando a calibração for aprovada/,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(/Solicite uma calibração para enviar/),
     ).toBeNull();
+  });
+
+  it("an instrument at the customer without history still invites a request", async () => {
+    stubFetch(
+      assetPayload({ inLab: false, certificates: [], certificateCount: 0 }),
+      driftingInsight(),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(/Solicite uma calibração para enviar/),
+    ).toBeTruthy();
   });
 });

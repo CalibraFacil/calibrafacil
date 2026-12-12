@@ -5,6 +5,7 @@ export type JobListKeyInput = {
   search: string
   statusFilter: string
   due?: string
+  technicianId?: string
 }
 
 export const jobKeys = {
@@ -19,6 +20,7 @@ export const jobKeys = {
       input.statusFilter,
       // Appended only when set, so the unfiltered key keeps its shape.
       ...(input.due ? [input.due] : []),
+      ...(input.technicianId ? [{ technicianId: input.technicianId }] : []),
     ] as const,
   listScope: (organizationId: string) => ['jobs', organizationId] as const,
   /** A filter's total (the list status filter's counts); under `listScope`. */
@@ -27,6 +29,7 @@ export const jobKeys = {
     search: string
     statusFilter: string
     due: string
+    technicianId?: string
   }) =>
     [
       'jobs',
@@ -35,6 +38,8 @@ export const jobKeys = {
       input.search,
       input.statusFilter,
       input.due,
+      // Appended only when set, so the lab-wide keys keep their shape.
+      ...(input.technicianId ? [input.technicianId] : []),
     ] as const,
   detail: (id: string | number) => ['jobs', id] as const,
   label: (id: string | number) => ['jobs', id, 'label'] as const,
@@ -46,4 +51,23 @@ export const jobKeys = {
     ['jobs', organizationId, 'technicians'] as const,
   /** Jobs a non-conformance can be raised against. */
   forNonConformance: ['jobs-for-nc'] as const,
+  /** One status column of the pipeline board (`board/use-board-data.ts`); under `listScope`. */
+  boardColumn: (input: {
+    organizationId: string
+    status: string
+    search: string
+    due: string
+    technicianId: string
+    customerId: number | ''
+  }) =>
+    [
+      'jobs',
+      input.organizationId,
+      'board',
+      input.status,
+      input.search,
+      input.due,
+      input.technicianId,
+      input.customerId,
+    ] as const,
 }

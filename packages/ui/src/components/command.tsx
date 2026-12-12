@@ -1,6 +1,5 @@
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { SearchIcon } from "lucide-react";
 import { Command as CommandPrimitive } from "cmdk";
 import type React from "react";
 
@@ -144,7 +143,7 @@ export function CommandInput({
       className="flex items-center gap-2 border-b px-3.5 [&_svg]:pointer-events-none [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:opacity-80 sm:[&_svg]:size-4"
       data-slot="command-input-wrapper"
     >
-      <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
+      <SearchIcon />
       <CommandPrimitive.Input
         className={cn(
           "h-11 w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/72 disabled:cursor-not-allowed disabled:opacity-64 sm:h-10 sm:text-sm",

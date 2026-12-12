@@ -109,7 +109,7 @@ describe('EnvironmentSettingsPage', () => {
     renderPage()
 
     expect(
-      screen.getByText('Todos os tipos de equipamento já têm exceção.'),
+      screen.getByText('Todos os tipos de instrumento já têm exceção.'),
     ).toBeTruthy()
     const add = screen.getByRole('button', { name: 'Adicionar exceção' })
     expect(add.getAttribute('aria-disabled')).toBe('true')

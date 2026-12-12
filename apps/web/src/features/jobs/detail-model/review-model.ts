@@ -5,6 +5,7 @@ import {
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
 import { normalizeMethodValidations } from '@/features/methods/runtime/math-runtime'
+import { decisionRuleKindOf } from '@/features/jobs/bench/bench-model'
 import { type AcceptanceItem, type ReviewJobDetailData } from './types'
 import {
   buildReviewAssetSpecDefinitions,
@@ -14,6 +15,7 @@ import {
 import {
   PRIORITY_REVIEW_FIELD_KEYS,
   PRIORITY_REVIEW_FORMULA_KEYS,
+  reportedResultKinds,
 } from './display'
 import { buildAcceptanceItems, buildAdjustmentSummaryRows } from './adjustments'
 import {
@@ -209,9 +211,22 @@ export function buildJobReviewModel(
           : [],
       )
     : []
+  // A margin and its U are compared only in the same unit (as the bench does).
+  const unitOfOutput = (key: string) =>
+    displayUnitForReview(
+      reviewFormulas.find((formula) => formula.outputKey === key)?.unit,
+    )
   const adjustmentSummaryRows = buildAdjustmentSummaryRows({
     indicationRows,
     displayReviewResults,
+    uncertaintyComparable: {
+      before:
+        unitOfOutput('margem_conformidade_antes') ===
+        unitOfOutput('incerteza_expandida_antes'),
+      after:
+        unitOfOutput('margem_conformidade_apos') ===
+        unitOfOutput('incerteza_expandida_apos'),
+    },
   })
   const acceptanceItems = buildAcceptanceItems({
     validations: reviewValidations,
@@ -251,6 +266,7 @@ export function buildJobReviewModel(
     environmentWithinLimits: job?.environmentalSnapshot?.withinLimits ?? null,
     expandedUncertainty,
     coverageFactor: formatCoverageFactor(displayReviewResults),
+    decisionRule: decisionRuleKindOf(methodSnapshot),
   })
 
   return {
@@ -265,7 +281,11 @@ export function buildJobReviewModel(
     reviewHasResults,
     criticalReviewFields,
     reviewContextItems,
+    equipmentSpecItems,
+    supportContextItems,
     orderedReviewFormulas,
+    /** U, u_c and ν_eff of the budget, written by the certificate's rules. */
+    reportedResultKinds: reportedResultKinds(reviewFormulas),
     adjustmentSummaryRows,
     acceptanceItems,
     quickAlertItems,

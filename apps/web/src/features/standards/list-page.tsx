@@ -11,24 +11,18 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from 'nuqs'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  Add01Icon,
-  AlertCircleIcon,
-  Search01Icon,
-} from '@hugeicons/core-free-icons'
+import { PlusIcon, SearchIcon } from 'lucide-react'
 import {
   MassStandardSetIcon,
   ReferenceStandardIcon,
 } from '@calibra-facil/ui/metrology-icons'
 
 import { calibraApi } from '@/utils/api'
-import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { EmptyState } from '@calibra-facil/ui/empty'
+import { TableState } from '@calibra-facil/ui/table'
 import {
-  ListFilterTabs,
   ListFooter,
   ListFrame,
   ListPagination,
@@ -36,15 +30,22 @@ import {
   ListToolbar,
 } from '@calibra-facil/ui/list-frame'
 import { PageContainer } from '@calibra-facil/ui/page-container'
-import { PageHeader } from '@calibra-facil/ui/page-header'
+import { ListErrorState } from '@/components/list/list-states'
+import { IconTile } from '@/shared/icon-tile'
+import { ListHeader, type ListFact } from '@/components/list/list-header'
+import {
+  SavedViewTabs,
+  type SavedView,
+} from '@/components/list/saved-view-tabs'
+import { useListPeek } from '@/components/list/use-list-peek'
+import { StandardPeek } from '@/features/standards/components/standard-peek'
 import {
   ConfirmActionDialog,
   focusListSearch,
 } from '@/shared/confirm-action-dialog'
-import { StackedRows } from '@/shared/stacked-rows'
+import { StackedRows, StackedRowsSkeleton } from '@/shared/stacked-rows'
 import { useClampedPage } from '@calibra-facil/ui/use-clamped-page'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
-import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   type ReferenceStandard,
@@ -57,6 +58,7 @@ import {
 import {
   STANDARDS_LIST_FILTERS,
   STANDARDS_LIST_LIMIT,
+  standardDetailQueryOptions,
   useStandardsFilterCounts,
   useStandardsListData,
 } from '@/features/standards/queries'
@@ -112,14 +114,15 @@ export function StandardsListPage({
   })
   const listEnabled = Boolean(activeOrganizationId) && !isContextSwitching
 
-  const { data, isPlaceholderData, error, refetch } = useStandardsListData({
-    activeOrganizationId,
-    enabled: listEnabled,
-    page,
-    limit: STANDARDS_LIST_LIMIT,
-    search,
-    statusFilter,
-  })
+  const { data, isPlaceholderData, error, refetch, dataUpdatedAt } =
+    useStandardsListData({
+      activeOrganizationId,
+      enabled: listEnabled,
+      page,
+      limit: STANDARDS_LIST_LIMIT,
+      search,
+      statusFilter,
+    })
   const counts = useStandardsFilterCounts({
     activeOrganizationId,
     enabled: listEnabled,
@@ -171,11 +174,7 @@ export function StandardsListPage({
     onDelete: (standard) => openAction({ kind: 'delete', standard }),
   }
 
-  const filterItems: Array<{
-    value: Exclude<StandardsListFilter, ''> | 'all'
-    label: string
-    count: number | undefined
-  }> = [
+  const filterItems: SavedView<Exclude<StandardsListFilter, ''> | 'all'>[] = [
     { value: 'all', label: 'Todos', count: counts[''] },
     {
       value: 'ACTIVE',
@@ -184,7 +183,8 @@ export function StandardsListPage({
     },
     {
       value: 'EXPIRING',
-      label: `Vencem em ${STANDARD_EXPIRING_DAYS} dias`,
+      // The views panel's word ("Padrões a vencer"); the window is in the hint.
+      label: 'A vencer',
       count: counts.EXPIRING,
     },
     {
@@ -224,7 +224,7 @@ export function StandardsListPage({
   // Only a real answer says "nothing registered": a disabled query (the org is
   // still resolving or switching) has no data yet and shows the skeleton.
   const hasNothingAtAll =
-    !isLoading && !isPlaceholderData && total === 0 && !isFiltered
+    !error && !isLoading && !isPlaceholderData && total === 0 && !isFiltered
 
   function clearFilters() {
     searchBox.reset()
@@ -233,11 +233,54 @@ export function StandardsListPage({
     void setPage(1)
   }
 
+  const changeFilter = (value: Exclude<StandardsListFilter, ''> | 'all') => {
+    void setStatusFilter(value === 'all' ? '' : value)
+    void setPage(1)
+  }
+  // The facts state the laboratory's standards, so they wait for an empty
+  // search (the counts follow the box).
+  const facts: ListFact[] = []
+  if (!search && counts[''] !== undefined) {
+    facts.push({
+      id: 'total',
+      label: `${counts['']} ${counts[''] === 1 ? 'padrão' : 'padrões'}`,
+    })
+    if (counts.EXPIRING) {
+      facts.push({
+        id: 'expiring',
+        tone: 'warning',
+        label: `${counts.EXPIRING} a vencer em ${STANDARD_EXPIRING_DAYS} dias`,
+        onSelect: () => changeFilter('EXPIRING'),
+      })
+    }
+    if (counts.OUT_OF_TOLERANCE) {
+      facts.push({
+        id: 'out-of-tolerance',
+        tone: 'critical',
+        label: `${counts.OUT_OF_TOLERANCE} fora de tolerância`,
+        onSelect: () => changeFilter('OUT_OF_TOLERANCE'),
+      })
+    }
+  }
+  const openStandard = (id: string) =>
+    navigate({ to: '/dashboard/standards/$id', params: { id } })
+  const { bindList, getRowProps, peekProps, shownId } = useListPeek({
+    rows,
+    getId: standardRouteId,
+    label: 'Padrões de referência',
+    onOpenRecord: openStandard,
+    prefetch: (id) =>
+      void queryClient.prefetchQuery(standardDetailQueryOptions(id)),
+  })
+
   const header = (
-    <PageHeader
+    <ListHeader
       title="Padrões de referência"
+      media={<IconTile icon={ReferenceStandardIcon} />}
       description="Padrões e equipamentos de referência do laboratório, com validade do certificado e rastreabilidade."
-      actions={[
+      facts={facts}
+      updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
+      secondaryActions={[
         {
           label: 'Perfis de composição',
           icon: MassStandardSetIcon,
@@ -249,32 +292,12 @@ export function StandardsListPage({
           render={<Link to="/dashboard/standards/new" />}
           data-tour="standards-new"
         >
-          <HugeiconsIcon icon={Add01Icon} />
+          <PlusIcon />
           Novo padrão
         </Button>
       }
     />
   )
-
-  if (error) {
-    return (
-      <PageContainer width="wide">
-        {header}
-        <Alert variant="error">
-          <HugeiconsIcon icon={AlertCircleIcon} />
-          <AlertTitle>Não foi possível carregar os padrões</AlertTitle>
-          <AlertDescription>
-            <p>{error.message}</p>
-            <div>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
-                Tentar novamente
-              </Button>
-            </div>
-          </AlertDescription>
-        </Alert>
-      </PageContainer>
-    )
-  }
 
   return (
     <PageContainer width="wide">
@@ -283,7 +306,7 @@ export function StandardsListPage({
       {urlSync}
 
       {hasNothingAtAll ? (
-        <div className="rounded-xl border bg-card">
+        <TableState>
           <EmptyState
             titleAs="h2"
             icon={ReferenceStandardIcon}
@@ -291,14 +314,14 @@ export function StandardsListPage({
             description="Cadastre os padrões e equipamentos de referência com o certificado de calibração. É a partir deles que cada calibração fica rastreável."
             actions={
               <Button render={<Link to="/dashboard/standards/new" />}>
-                <HugeiconsIcon icon={Add01Icon} />
+                <PlusIcon />
                 Novo padrão
               </Button>
             }
           />
-        </div>
+        </TableState>
       ) : (
-        <ListFrame stickyHeader>
+        <ListFrame>
           <ListToolbar>
             <ListSearch
               value={searchBox.value}
@@ -306,22 +329,25 @@ export function StandardsListPage({
               placeholder="Buscar por nome, série ou certificado…"
               className="sm:w-80"
             />
-            <ListFilterTabs
+            <SavedViewTabs
               value={statusFilter || 'all'}
-              onValueChange={(value) => {
-                void setStatusFilter(value === 'all' ? '' : value)
-                void setPage(1)
-              }}
-              items={filterItems}
-              aria-label="Filtrar padrões"
+              onValueChange={changeFilter}
+              views={filterItems}
+              label="Filtrar padrões"
             />
           </ListToolbar>
 
-          {!isLoading && rows.length === 0 ? (
-            <div className="rounded-xl border bg-card">
+          {error ? (
+            <ListErrorState
+              title="Não foi possível carregar os padrões"
+              error={error}
+              onRetry={() => void refetch()}
+            />
+          ) : !isLoading && rows.length === 0 ? (
+            <TableState>
               <EmptyState
                 size="sm"
-                icon={Search01Icon}
+                icon={SearchIcon}
                 title="Nenhum resultado"
                 description="Nenhum padrão corresponde à busca e ao filtro escolhidos."
                 actions={
@@ -330,22 +356,18 @@ export function StandardsListPage({
                   </Button>
                 }
               />
-            </div>
+            </TableState>
           ) : (
             <>
-              <div className="hidden md:block">
+              <div className="hidden md:block" ref={bindList}>
                 <DataTable
                   columns={standardsColumns}
                   data={rows}
                   isLoading={isLoading}
+                  density="rich"
                   meta={tableMeta}
                   itemName="padrões"
-                  onRowClick={(standard) =>
-                    navigate({
-                      to: '/dashboard/standards/$id',
-                      params: { id: standardRouteId(standard) },
-                    })
-                  }
+                  getRowProps={getRowProps}
                 />
               </div>
               <StandardsMobileList
@@ -356,19 +378,26 @@ export function StandardsListPage({
             </>
           )}
 
-          <ListFooter>
-            <ListPagination
-              page={currentPage}
-              pageSize={STANDARDS_LIST_LIMIT}
-              total={total}
-              onPageChange={setPage}
-              itemLabel="padrões"
-              label="Paginação de padrões"
-            />
-          </ListFooter>
+          {error ? null : (
+            <ListFooter>
+              <ListPagination
+                page={currentPage}
+                pageSize={STANDARDS_LIST_LIMIT}
+                total={total}
+                onPageChange={setPage}
+                itemLabel="padrões"
+                label="Paginação de padrões"
+              />
+            </ListFooter>
+          )}
         </ListFrame>
       )}
 
+      <StandardPeek
+        peek={peekProps}
+        id={shownId}
+        row={rows.find((standard) => standardRouteId(standard) === shownId)}
+      />
       <ConfirmActionDialog
         open={pending?.open === true && pending.action.kind === 'delete'}
         onOpenChange={(open) => {
@@ -425,7 +454,7 @@ function StandardsMobileList({
   if (isLoading) {
     return (
       <div className="md:hidden">
-        <StandardsMobileSkeleton />
+        <StackedRowsSkeleton />
       </div>
     )
   }
@@ -474,26 +503,5 @@ function StandardsMobileList({
         </li>
       ))}
     </StackedRows>
-  )
-}
-
-/** Placeholder rows with the shape of a real phone row. */
-function StandardsMobileSkeleton() {
-  return (
-    <div
-      aria-busy="true"
-      className="divide-y overflow-hidden rounded-xl border bg-card"
-    >
-      {Array.from({ length: 4 }).map((_row, index) => (
-        <div key={index} className="flex flex-col gap-2 px-3.5 py-3">
-          <div className="flex items-center justify-between gap-3">
-            <Skeleton className="h-4 w-2/5" />
-            <Skeleton className="h-5 w-16 rounded-full" />
-          </div>
-          <Skeleton className="h-3.5 w-4/5" />
-          <Skeleton className="h-3.5 w-1/3" />
-        </div>
-      ))}
-    </div>
   )
 }

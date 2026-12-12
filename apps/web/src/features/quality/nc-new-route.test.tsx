@@ -15,6 +15,7 @@ const navigate = vi.fn()
 
 const apiMocks = vi.hoisted(() => ({
   createNonConformance: vi.fn(),
+  getStandard: vi.fn(),
 }))
 
 const toastMocks = vi.hoisted(() => ({
@@ -36,6 +37,9 @@ vi.mock('@/utils/api', () => ({
   calibraApi: {
     nonConformances: {
       create: apiMocks.createNonConformance,
+    },
+    standards: {
+      get: apiMocks.getStandard,
     },
   },
 }))
@@ -101,6 +105,8 @@ vi.mock('@calibra-facil/ui/select', () => ({
 }))
 
 import { NewNCPage } from '@/features/quality/nc-new-page'
+import { parseNewNcSearch, type NewNcSearch } from './nc-new-search'
+import { registerNcSearch } from './register-nc-action'
 
 describe('new NC route workflow', () => {
   beforeEach(() => {
@@ -186,7 +192,139 @@ describe('new NC route workflow', () => {
   })
 })
 
-function renderRoute() {
+describe('"Registrar NC" from a source record (spec §3.7)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    apiMocks.createNonConformance.mockResolvedValue({
+      id: 12,
+      ncNumber: 'NC-12',
+    })
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('parses the source search tolerantly', () => {
+    expect(
+      parseNewNcSearch({ jobId: '77', jobCode: 'CAL-77', type: 'bogus' }),
+    ).toEqual({ jobId: 77, jobCode: 'CAL-77' })
+    expect(parseNewNcSearch({ jobId: '-1', standardId: 'x' })).toEqual({})
+    expect(registerNcSearch({ kind: 'standard', id: 5 })).toEqual({
+      standardId: 5,
+      type: 'equipment',
+    })
+  })
+
+  it('links the source calibration, even one past the first page of jobs', async () => {
+    renderRoute(registerNcSearch({ kind: 'job', id: 77, code: 'CAL-77' }))
+
+    expect(
+      screen.getByText(/Aberta a partir da calibração CAL-77/),
+    ).toBeTruthy()
+    fireEvent.change(
+      screen.getByPlaceholderText(
+        'O que foi observado, onde, como foi detectado e qual o impacto potencial.',
+      ),
+      { target: { value: 'Leitura como encontrado fora da tolerância' } },
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar NC' }))
+
+    await waitFor(() =>
+      expect(apiMocks.createNonConformance).toHaveBeenCalledWith({
+        body: expect.objectContaining({ jobId: 77, type: 'work' }),
+      }),
+    )
+  })
+
+  it('names the source standard in the description and starts as equipment', async () => {
+    apiMocks.getStandard.mockResolvedValue({
+      id: 5,
+      name: 'Bloco padrão 100 mm',
+      serialNumber: 'BP-9',
+      certificateNumber: 'LRM-123',
+    })
+    renderRoute(registerNcSearch({ kind: 'standard', id: 5 }))
+
+    const description = await screen.findByPlaceholderText(
+      'O que foi observado, onde, como foi detectado e qual o impacto potencial.',
+    )
+    expect(descriptionValue(description)).toBe(
+      'Padrão de referência Bloco padrão 100 mm, nº de série BP-9, certificado LRM-123: ',
+    )
+    fireEvent.change(description, {
+      target: { value: `${descriptionValue(description)}desvio de 3 µm` },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar NC' }))
+    await waitFor(() =>
+      expect(apiMocks.createNonConformance).toHaveBeenCalledWith({
+        body: expect.objectContaining({ type: 'equipment' }),
+      }),
+    )
+    expect(
+      apiMocks.createNonConformance.mock.calls[0]?.[0].body.jobId,
+    ).toBeUndefined()
+  })
+
+  it('names the source service order in the description (the NC cannot link it)', async () => {
+    expect(
+      parseNewNcSearch({ serviceOrderId: '9', serviceOrderCode: 'OS-0009' }),
+    ).toEqual({ serviceOrderId: 9, serviceOrderCode: 'OS-0009' })
+    renderRoute(
+      registerNcSearch({ kind: 'service_order', id: 9, code: 'OS-0009' }),
+    )
+
+    expect(
+      screen.getByText(/Aberta a partir da ordem de serviço OS-0009/),
+    ).toBeTruthy()
+    const description = screen.getByPlaceholderText(
+      'O que foi observado, onde, como foi detectado e qual o impacto potencial.',
+    )
+    expect(descriptionValue(description)).toBe('Ordem de serviço OS-0009: ')
+    fireEvent.change(description, {
+      target: { value: `${descriptionValue(description)}lacre rompido` },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar NC' }))
+    await waitFor(() =>
+      expect(apiMocks.createNonConformance).toHaveBeenCalledWith({
+        body: expect.objectContaining({ type: 'work' }),
+      }),
+    )
+    expect(
+      apiMocks.createNonConformance.mock.calls[0]?.[0].body.jobId,
+    ).toBeUndefined()
+  })
+
+  it('names the source instrument in the description and starts as instrument', async () => {
+    expect(
+      parseNewNcSearch({ assetId: '3', assetCode: 'LCB-BAL-005', jobId: '0' }),
+    ).toEqual({ assetId: 3, assetCode: 'LCB-BAL-005' })
+    renderRoute(registerNcSearch({ kind: 'asset', id: 3, code: 'LCB-BAL-005' }))
+
+    expect(
+      screen.getByText(/Aberta a partir do instrumento LCB-BAL-005/),
+    ).toBeTruthy()
+    const description = screen.getByPlaceholderText(
+      'O que foi observado, onde, como foi detectado e qual o impacto potencial.',
+    )
+    expect(descriptionValue(description)).toBe('Instrumento LCB-BAL-005: ')
+    fireEvent.change(description, {
+      target: { value: `${descriptionValue(description)}visor trincado` },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar NC' }))
+    await waitFor(() =>
+      expect(apiMocks.createNonConformance).toHaveBeenCalledWith({
+        body: expect.objectContaining({ type: 'equipment' }),
+      }),
+    )
+  })
+})
+
+function descriptionValue(element: HTMLElement): string {
+  return element instanceof HTMLTextAreaElement ? element.value : ''
+}
+
+function renderRoute(search?: NewNcSearch) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -196,7 +334,7 @@ function renderRoute() {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <NewNCPage />
+      <NewNCPage search={search} />
     </QueryClientProvider>,
   )
   return queryClient

@@ -1,0 +1,166 @@
+import { PlusIcon, type LucideIcon } from 'lucide-react'
+import { useRouter } from '@tanstack/react-router'
+
+import type { RoleName } from '@calibra-facil/auth/access'
+import { checkRolePermission } from '@calibra-facil/auth/client'
+import { Button } from '@calibra-facil/ui/button'
+import { Kbd } from '@calibra-facil/ui/kbd'
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from '@calibra-facil/ui/menu'
+
+import type { DashboardRouteId } from '@/app/router/route-registry'
+import { isDesktopOfflineRoute } from '@/runtime/desktop-offline-routes'
+import { navIcons } from './icons'
+
+type Permission = Parameters<typeof checkRolePermission>[1]
+
+type CreateItem = {
+  label: string
+  to: DashboardRouteId
+  icon: LucideIcon
+  permission: Permission
+}
+
+// Intake first (spec §7.1: "Nova OS" leads; a stand-alone calibration is the
+// exception), then registers, then the quality and lab records.
+const CREATE_ITEMS = [
+  {
+    label: 'Ordem de serviço',
+    to: '/dashboard/service-orders/new',
+    icon: navIcons.serviceOrders,
+    permission: { service_order: ['create'] },
+  },
+  {
+    label: 'Calibração avulsa',
+    to: '/dashboard/jobs/new',
+    icon: navIcons.jobs,
+    permission: { calibration: ['create'] },
+  },
+  {
+    label: 'Cliente',
+    to: '/dashboard/clients/new',
+    icon: navIcons.customers,
+    permission: { client: ['create'] },
+  },
+  {
+    label: 'Instrumento',
+    to: '/dashboard/assets/new',
+    icon: navIcons.assets,
+    permission: { equipment: ['create'] },
+  },
+  {
+    label: 'Não conformidade',
+    to: '/dashboard/nc/new',
+    icon: navIcons.nonconformity,
+    permission: { non_conformance: ['create'] },
+  },
+  {
+    label: 'CAPA',
+    to: '/dashboard/capa/new',
+    icon: navIcons.capa,
+    permission: { capa: ['create'] },
+  },
+  {
+    label: 'Padrão',
+    to: '/dashboard/standards/new',
+    icon: navIcons.standards,
+    permission: { standard: ['create'] },
+  },
+  {
+    label: 'Método',
+    to: '/dashboard/methods/new',
+    icon: navIcons.methods,
+    permission: { template: ['create'] },
+  },
+] as const satisfies readonly CreateItem[]
+
+/** What the role may create (RBAC still checks on the page and the server). */
+function createItemsFor(role: RoleName) {
+  return CREATE_ITEMS.filter((item) =>
+    checkRolePermission(role, item.permission),
+  )
+}
+
+/**
+ * The "+" next to the search field; `C` opens it (spec §2.1). `compact` is the
+ * rail's copy while the panel is hidden (collapsed, or on settings pages), so
+ * the menu always has a trigger to open from.
+ */
+export function CreateMenu({
+  role,
+  open,
+  onOpenChange,
+  offline,
+  compact = false,
+  singleKeyShortcuts = true,
+}: {
+  role: RoleName
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** On a disconnected desktop, only the offline intake screens stay on. */
+  offline: boolean
+  compact?: boolean
+  /** Whether `C` opens it (off with the single-key shortcuts). */
+  singleKeyShortcuts?: boolean
+}) {
+  const router = useRouter()
+  const items = createItemsFor(role)
+  if (items.length === 0) return null
+
+  return (
+    <Menu open={open} onOpenChange={onOpenChange}>
+      <MenuTrigger
+        render={
+          <Button
+            type="button"
+            variant={compact ? 'ghost' : 'outline'}
+            size="icon"
+            aria-label="Novo"
+            aria-keyshortcuts={singleKeyShortcuts ? 'C' : undefined}
+            title={singleKeyShortcuts ? 'Novo (C)' : 'Novo'}
+            className={compact ? 'text-sidebar-foreground' : undefined}
+          />
+        }
+      >
+        <PlusIcon aria-hidden />
+      </MenuTrigger>
+      <MenuPopup
+        className="min-w-56"
+        align="start"
+        side={compact ? 'right' : 'bottom'}
+        sideOffset={6}
+      >
+        <MenuGroup>
+          <MenuGroupLabel className="flex items-center justify-between">
+            Novo
+            {singleKeyShortcuts ? <Kbd>C</Kbd> : null}
+          </MenuGroupLabel>
+          {items.map((item) => {
+            const unavailable = offline && !isDesktopOfflineRoute(item.to)
+            return (
+              <MenuItem
+                key={item.to}
+                disabled={unavailable}
+                onClick={() => void router.navigate({ to: item.to })}
+              >
+                <item.icon />
+                {item.label}
+                {unavailable ? (
+                  <span className="ms-auto text-xs text-muted-foreground">
+                    Online
+                  </span>
+                ) : null}
+              </MenuItem>
+            )
+          })}
+        </MenuGroup>
+      </MenuPopup>
+    </Menu>
+  )
+}

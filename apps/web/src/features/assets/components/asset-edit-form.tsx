@@ -3,8 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { ASSET_STATUS } from '@calibra-facil/schemas/machines'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { SquareLock02Icon } from '@hugeicons/core-free-icons'
+import { LockIcon } from 'lucide-react'
 
 import { calibraApi } from '@/utils/api'
 import { dateOnlyToLocalDate } from '@calibra-facil/shared/calendar-date'
@@ -65,11 +64,7 @@ function LockedField({
     <div className="rounded-lg border bg-muted/40 p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted-foreground text-xs">{label}</span>
-        <HugeiconsIcon
-          icon={SquareLock02Icon}
-          aria-hidden
-          className="size-3.5 text-muted-foreground/60"
-        />
+        <LockIcon aria-hidden className="size-3.5 text-muted-foreground/60" />
       </div>
       <p className="mt-0.5 font-medium text-sm">{value || '—'}</p>
       {hint ? (
@@ -153,7 +148,7 @@ export function AssetEditForm({
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: assetKeys.all })
       queryClient.invalidateQueries({ queryKey: assetKeys.detail(assetId) })
-      toast.success('Ativo atualizado com sucesso!')
+      toast.success('Instrumento atualizado com sucesso!')
       // The API answers with the bare stored row: keep the joined names the
       // form already has so callers can show the asset right away.
       onSaved({
@@ -259,7 +254,7 @@ export function AssetEditForm({
         disabled={isSaving}
       >
         <Field>
-          <FieldLabel htmlFor="name">Nome do equipamento *</FieldLabel>
+          <FieldLabel htmlFor="name">Nome do instrumento *</FieldLabel>
           <Input
             id="name"
             value={formData.name}
@@ -424,7 +419,7 @@ export function AssetEditForm({
             id="comments"
             value={formData.comments}
             onChange={(e) => updateField('comments', e.target.value)}
-            placeholder="Observações adicionais sobre o equipamento..."
+            placeholder="Observações adicionais sobre o instrumento..."
             rows={3}
           />
         </Field>

@@ -5,17 +5,16 @@ import {
   REFERENCE_STANDARD_STATUS,
 } from '@calibra-facil/schemas/machines'
 import { Link } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  AlertCircleIcon,
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Edit02Icon,
-  MoreHorizontalIcon,
-  RefreshIcon,
-  SentIcon,
-  ViewIcon,
-} from '@hugeicons/core-free-icons'
+  CircleAlertIcon,
+  CircleCheckIcon,
+  EllipsisIcon,
+  EyeIcon,
+  PencilIcon,
+  RefreshCwIcon,
+  SendIcon,
+  XIcon,
+} from 'lucide-react'
 
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -34,7 +33,16 @@ import { formatStandardDate } from '@/features/standards/dates'
 import { formatCertifiedNumber } from '@/features/standards/uncertainty'
 import { pluralize } from '@/features/standards/plural'
 import { describeStandardValidity } from '@/features/standards/validity'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+import {
+  EmptyValue,
+  TruncatedText,
+  TwoLineCell,
+} from '@calibra-facil/ui/table-cells'
+import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { cn } from '@calibra-facil/ui/utils'
+import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
+import { STATUS_HELP } from '@/lib/status-help'
 
 export type ReferenceStandard = StandardListItem
 
@@ -123,9 +131,45 @@ export function StandardDueDate({
   )
 }
 
+/**
+ * The list's due cell: the date over the verdict, as a status dot and word
+ * (not a pill), so the row stays two lines.
+ */
+function StandardDueCell({ standard }: { standard: ReferenceStandard }) {
+  const validity = describeStandardValidity(
+    standard.daysUntilExpiry,
+    standard.isExpired,
+  )
+  return (
+    <TwoLineCell
+      primary={formatStandardDate(standard.nextCalibrationDate)}
+      secondary={
+        validity.needsAttention ? (
+          // Inline (not inline-flex), so the line keeps the cell's 16 px.
+          <span className={cn('font-medium', STATUS_TONE[validity.tone].text)}>
+            <span
+              aria-hidden
+              className={cn(
+                'me-1.5 inline-block size-1.5 rounded-full align-middle',
+                STATUS_TONE[validity.tone].dot,
+              )}
+            />
+            {validity.label}
+          </span>
+        ) : (
+          validity.label
+        )
+      }
+    />
+  )
+}
+
 export function StandardStatusBadge({ status }: { status: StandardStatus }) {
   return (
-    <StatusBadge tone={REFERENCE_STANDARD_STATUS.tone(status)}>
+    <StatusBadge
+      tone={REFERENCE_STANDARD_STATUS.tone(status)}
+      description={STATUS_HELP.referenceStandard[status]}
+    >
       {REFERENCE_STANDARD_STATUS.label(status)}
     </StatusBadge>
   )
@@ -146,12 +190,13 @@ export function StandardRowActions({
         render={
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
+            className={ROW_ACTIONS_TRIGGER_CLASS}
             aria-label={`Mais ações para ${standard.name}`}
           />
         }
       >
-        <HugeiconsIcon icon={MoreHorizontalIcon} className="size-4" />
+        <EllipsisIcon className="size-4" />
       </MenuTrigger>
       <MenuPopup align="end">
         <MenuItem
@@ -162,7 +207,7 @@ export function StandardRowActions({
               params={{ id }}
               className={cn(props.className, 'flex w-full items-center')}
             >
-              <HugeiconsIcon icon={ViewIcon} className="mr-2 size-4" />
+              <EyeIcon className="mr-2 size-4" />
               Ver detalhes
             </Link>
           )}
@@ -175,7 +220,7 @@ export function StandardRowActions({
               params={{ id }}
               className={cn(props.className, 'flex w-full items-center')}
             >
-              <HugeiconsIcon icon={Edit02Icon} className="mr-2 size-4" />
+              <PencilIcon className="mr-2 size-4" />
               Editar
             </Link>
           )}
@@ -189,7 +234,7 @@ export function StandardRowActions({
               search={{ renew: true }}
               className={cn(props.className, 'flex w-full items-center')}
             >
-              <HugeiconsIcon icon={RefreshIcon} className="mr-2 size-4" />
+              <RefreshCwIcon className="mr-2 size-4" />
               Renovar certificado
             </Link>
           )}
@@ -202,7 +247,7 @@ export function StandardRowActions({
                 meta?.onStatusChange?.(standard, 'SENT_FOR_CALIBRATION')
               }
             >
-              <HugeiconsIcon icon={SentIcon} className="mr-2 size-4" />
+              <SendIcon className="mr-2 size-4" />
               Enviar para calibração
             </MenuItem>
             <MenuItem
@@ -210,7 +255,7 @@ export function StandardRowActions({
                 meta?.onStatusChange?.(standard, 'OUT_OF_TOLERANCE')
               }
             >
-              <HugeiconsIcon icon={AlertCircleIcon} className="mr-2 size-4" />
+              <CircleAlertIcon className="mr-2 size-4" />
               Marcar fora de tolerância
             </MenuItem>
           </>
@@ -226,10 +271,7 @@ export function StandardRowActions({
             <MenuItem
               onClick={() => meta?.onStatusChange?.(standard, 'ACTIVE')}
             >
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                className="mr-2 size-4"
-              />
+              <CircleCheckIcon className="mr-2 size-4" />
               Reativar
             </MenuItem>
           )}
@@ -238,7 +280,7 @@ export function StandardRowActions({
           onClick={() => meta?.onDelete?.(standard)}
           className="text-destructive-foreground"
         >
-          <HugeiconsIcon icon={Cancel01Icon} className="mr-2 size-4" />
+          <XIcon className="mr-2 size-4" />
           Remover
         </MenuItem>
       </MenuPopup>
@@ -250,59 +292,73 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   {
     accessorKey: 'name',
     header: 'Padrão',
+    meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
-      <div className="min-w-0">
-        <Link
-          to="/dashboard/standards/$id"
-          params={{ id: standardRouteId(row.original) }}
-          className="font-medium hover:underline"
-        >
-          {row.original.name}
-        </Link>
-        {row.original.type && (
-          <p className="text-muted-foreground text-xs">{row.original.type}</p>
-        )}
-      </div>
+      <TwoLineCell
+        primary={
+          <TruncatedText className={FLEX_FILL} text={row.original.name}>
+            <Link
+              to="/dashboard/standards/$id"
+              params={{ id: standardRouteId(row.original) }}
+              // The row is the list's tab stop (peek); the link stays for
+              // Cmd/Ctrl-click and a new tab.
+              tabIndex={-1}
+              className="font-medium hover:underline"
+            >
+              {row.original.name}
+            </Link>
+          </TruncatedText>
+        }
+        secondary={
+          row.original.type ? (
+            <TruncatedText className={FLEX_FILL}>
+              {row.original.type}
+            </TruncatedText>
+          ) : null
+        }
+      />
     ),
   },
   {
     accessorKey: 'serialNumber',
     header: 'Nº de série',
+    meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
-      <span className="font-mono text-[0.8125rem] whitespace-nowrap">
-        {row.original.serialNumber}
-      </span>
+      <span className="font-mono">{row.original.serialNumber}</span>
     ),
   },
   {
     accessorKey: 'certificateNumber',
     header: 'Certificado',
+    meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => (
-      <div className="min-w-0">
-        <span className="font-mono text-[0.8125rem] whitespace-nowrap">
-          {row.original.certificateNumber}
-        </span>
-        {row.original.calibratedBy && (
-          <p className="max-w-56 truncate text-muted-foreground text-xs">
-            {row.original.calibratedBy}
-          </p>
-        )}
-      </div>
+      <TwoLineCell
+        primary={
+          <span className="font-mono">{row.original.certificateNumber}</span>
+        }
+        secondary={
+          row.original.calibratedBy ? (
+            <span className="block max-w-48 truncate">
+              {row.original.calibratedBy}
+            </span>
+          ) : null
+        }
+      />
     ),
   },
   {
     id: 'metrology',
     header: 'Metrologia',
-    cell: ({ row }) => (
-      <span className="text-sm tabular-nums whitespace-nowrap">
-        {formatStandardMetrology(row.original)}
-      </span>
-    ),
+    meta: columnFit({ showFrom: '1440' }),
+    cell: ({ row }) => {
+      const metrology = formatStandardMetrology(row.original)
+      return metrology === '—' ? <EmptyValue /> : metrology
+    },
   },
   {
     accessorKey: 'nextCalibrationDate',
     header: 'Próxima calibração',
-    cell: ({ row }) => <StandardDueDate standard={row.original} />,
+    cell: ({ row }) => <StandardDueCell standard={row.original} />,
   },
   {
     accessorKey: 'status',
@@ -311,6 +367,7 @@ export const standardsColumns: ColumnDef<ReferenceStandard>[] = [
   },
   {
     id: 'actions',
+    meta: { align: 'end' },
     cell: ({ row, table }) => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- TanStack table meta is supplied by this table instance.
       const meta = table.options.meta as StandardsTableMeta | undefined

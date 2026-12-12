@@ -9,150 +9,162 @@
  * overriding the variables in its own :root / .dark blocks — nothing in the
  * components hard-codes a colour.
  *
- * The palette follows coss/ui (https://coss.com/ui): alpha hairline borders,
- * neutral surfaces, the Calibra brand blue as `--primary`, and four status
- * tokens with a `-foreground` text step each. This file owns every core token
- * (`--background`, `--primary`, `--border`, ...); the apps add only their
- * chart series.
+ * The palette is stock coss/ui (https://coss.com/ui): white surfaces, alpha
+ * hairline borders, neutral text, 10px radius, four status tokens with a
+ * `-foreground` text step each, the coss dark neutrals. Two changes from stock
+ * coss (decisions D1 and D2 of the restructure): the primary action is ink
+ * (near-black; near-white in dark) and the text face is Geist Sans (the apps
+ * load the font). The Calibra blue is kept for the focus ring, selection,
+ * links and the logo. `<html data-primary="brand">` switches the primary back
+ * to the blue. --ink, --ink-2, --hairline, --hairline-2 and --hover are short
+ * names for the coss neutrals that the record and queue primitives read.
  */
 
 /* shadcn's Tailwind layer: data-* variants, accordion keyframes, no-scrollbar. */
 @import "./shadcn.css";
 @import "./accreditation-seal.css";
+/* The table system: density tokens, the embedded recipe, the filter fade. */
+@import "./tables.css";
 
 /* Tailwind v4 scans the app's own sources only; the package's classes live in
    a workspace dependency, so register it (path is relative to this file). */
 @source "../";
 @source not "../**/*.test.{ts,tsx}";
 
-/* Core coss tokens (https://coss.com/ui), shared by the lab app and the portal. */
+/* ------------------------------------------------------------------ *
+ * Palette (light): the coss/ui neutrals (white surfaces, alpha hairlines,
+ * neutral-800 text). --ink, --ink-2, --hairline, --hairline-2 and --hover are
+ * short names for those values, not a second palette.
+ * ------------------------------------------------------------------ */
 :root {
+  color-scheme: light;
+
   --background: var(--color-white);
-  --foreground: var(--color-neutral-800);
   --card: var(--color-white);
-  --card-foreground: var(--color-neutral-800);
   --popover: var(--color-white);
-  --popover-foreground: var(--color-neutral-800);
-  /* The Calibra brand blue is the primary: default buttons, links, selected
-     and active states, the logo mark. Everything else is coss neutral. */
-  --primary: oklch(0.488 0.243 264.376);
-  --primary-foreground: var(--color-white);
-  --secondary: --alpha(var(--color-black) / 4%);
-  --secondary-foreground: var(--color-neutral-800);
-  --muted: --alpha(var(--color-black) / 4%);
-  --muted-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-500) 90%,
-    var(--color-black)
-  );
-  --accent: --alpha(var(--color-black) / 4%);
-  --accent-foreground: var(--color-neutral-800);
-  /* red-600, not coss's red-500: white on it and it on white both reach
-     4.5:1, and ~175 call sites use `text-destructive` as body text. */
-  --destructive: var(--color-red-600);
-  --border: --alpha(var(--color-black) / 8%);
-  --input: --alpha(var(--color-black) / 10%);
-  /* neutral-500: a 2px focus ring needs 3:1 on white (WCAG 1.4.11); 400 was ~2.5:1. */
-  --ring: var(--color-neutral-500);
-  --radius: 0.625rem;
   --sidebar: var(--color-neutral-50);
-  /* 70%, not coss's 64%: 5.5:1 on the sidebar and 5.1:1 on its hover fill
-     (64% gave 4.6:1 and 4.2:1). Sidebar text uses this token at full
-     strength; alpha steps of it fall below AA in light mode. */
-  --sidebar-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-800) 70%,
-    var(--sidebar)
-  );
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: --alpha(var(--color-black) / 4%);
-  --sidebar-accent-foreground: var(--color-neutral-800);
-  --sidebar-border: --alpha(var(--color-black) / 6%);
-  --sidebar-ring: var(--color-neutral-400);
+
+  --ink: var(--color-neutral-800);
+  --ink-2: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-black));
+
+  --hairline: --alpha(var(--color-black) / 8%);
+  --hairline-2: --alpha(var(--color-black) / 10%);
+  --hover: --alpha(var(--color-black) / 4%);
+
+  /* The Calibra blue: focus ring, selection, links, the logo. */
+  --brand: oklch(0.488 0.243 264.376);
+  --brand-soft: oklch(0.488 0.243 264.376 / 0.08);
+  --brand-foreground: var(--color-white);
+
+  /* coss status tokens: the solid colour (dots, icons, borders, tints) and a
+     darker `-foreground` step that reads as text on a tinted surface.
+     red-600, not coss's red-500: white on it and it on white both reach 4.5:1. */
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
+  --destructive: var(--color-red-600);
+  --destructive-foreground: var(--color-red-700);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+
+  /* Primary action (decision D1): an ink fill with a white label. */
+  --primary-foreground: var(--color-white);
+
+  /* coss radius: controls rounded-lg (10px), cards rounded-xl/2xl. */
+  --radius: 0.625rem;
 }
 
+/* ------------------------------------------------------------------ *
+ * Palette (dark): the coss dark neutrals.
+ * ------------------------------------------------------------------ */
 .dark {
+  color-scheme: dark;
+
   --background: color-mix(
     in srgb,
     var(--color-neutral-950) 95%,
     var(--color-white)
   );
-  --foreground: var(--color-neutral-100);
   --card: color-mix(in srgb, var(--background) 98%, var(--color-white));
-  --card-foreground: var(--color-neutral-100);
   --popover: color-mix(in srgb, var(--background) 98%, var(--color-white));
-  --popover-foreground: var(--color-neutral-100);
-  /* Dark mode follows the coss pattern: a light fill with dark text, so the
-     same token reads as text (links, active nav) at >= 7:1 on the page. */
-  --primary: var(--color-blue-400);
-  --primary-foreground: var(--color-neutral-950);
-  --secondary: --alpha(var(--color-white) / 4%);
-  --secondary-foreground: var(--color-neutral-100);
-  --muted: --alpha(var(--color-white) / 4%);
-  /* 84% (coss uses 90%) so small muted hints reach 4.5:1 on dark cards. */
-  --muted-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-500) 84%,
-    var(--color-white)
-  );
-  --accent: --alpha(var(--color-white) / 4%);
-  --accent-foreground: var(--color-neutral-100);
-  /* Bright enough to read as text on the dark page; too light for a white
-     label, so the solid Button and Badge `destructive` variants switch to
-     red-700 in dark mode. Pair a destructive fill with white only through them. */
-  --destructive: color-mix(
-    in srgb,
-    var(--color-red-500) 90%,
-    var(--color-white)
-  );
-  --border: --alpha(var(--color-white) / 6%);
-  --input: --alpha(var(--color-white) / 8%);
-  --ring: var(--color-neutral-500);
   --sidebar: color-mix(
     in srgb,
     var(--color-neutral-950) 97%,
     var(--color-white)
   );
-  --sidebar-foreground: color-mix(
+
+  --ink: var(--color-neutral-100);
+  /* 84% (coss uses 90%) so small muted hints reach 4.5:1 on dark cards. */
+  --ink-2: color-mix(in srgb, var(--color-neutral-500) 84%, var(--color-white));
+
+  --hairline: --alpha(var(--color-white) / 6%);
+  --hairline-2: --alpha(var(--color-white) / 8%);
+  --hover: --alpha(var(--color-white) / 4%);
+
+  --brand: var(--color-blue-400);
+  --brand-soft: oklch(0.707 0.165 254.6 / 0.14);
+  --brand-foreground: var(--color-neutral-950);
+
+  --success-foreground: var(--color-emerald-400);
+  --warning-foreground: var(--color-amber-400);
+  /* Bright enough to read as text on the dark page; the solid Button and Badge
+     `destructive` variants switch to red-700 for a white label. */
+  --destructive: color-mix(
     in srgb,
-    var(--color-neutral-100) 64%,
-    var(--sidebar)
+    var(--color-red-500) 90%,
+    var(--color-white)
   );
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: --alpha(var(--color-white) / 4%);
-  --sidebar-accent-foreground: var(--color-neutral-100);
-  --sidebar-border: --alpha(var(--color-white) / 5%);
-  --sidebar-ring: var(--color-neutral-400);
+  --destructive-foreground: var(--color-red-400);
+  --info-foreground: var(--color-blue-400);
+
+  /* Primary action in dark: a near-white fill with a near-black label. */
+  --primary-foreground: var(--color-neutral-950);
 }
 
-:root {
-  /* coss status tokens: the solid colour (dots, icons, borders, tints) and a
-     darker `-foreground` step that reads as text on a tinted surface. */
-  --destructive-foreground: var(--color-red-700);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
-  --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-700);
-  --warning: var(--color-amber-500);
-  --warning-foreground: var(--color-amber-700);
+/* ------------------------------------------------------------------ *
+ * Aliases: the coss/ui names the components read, and the selection and
+ * status shorthands. (--background, --card, --popover and --sidebar are
+ * palette values, set per scheme above.) Declared for :root and .dark both, so a nested `.dark`
+ * subtree re-resolves them against its own palette.
+ * ------------------------------------------------------------------ */
+:root,
+.dark {
+  --link: var(--brand);
+  --focus: var(--brand);
 
-  /* Alias of the brand-blue primary, for places that mean "the brand" rather
-     than "the primary action". */
-  --brand: var(--primary);
-  --brand-foreground: var(--primary-foreground);
+  /* Primary action: ink fill (variant A). */
+  --primary: var(--ink);
+  /* Selection: the selected row bar, active tab underline, active rail marker. */
+  --select: var(--brand);
+  --select-bg: var(--brand-soft);
 
-  /* Neutral "ink" the console shadows are mixed from; dark mode mixes them
-     from --foreground instead. */
-  --ink: var(--color-neutral-800);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover-foreground: var(--ink);
+  --secondary: var(--hover);
+  --secondary-foreground: var(--ink);
+  --muted: var(--hover);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--hover);
+  --accent-foreground: var(--ink);
+  --border: var(--hairline);
+  --input: var(--hairline-2);
+  /* The focus ring is the brand blue: 3:1 is the non-text minimum on the
+     surface (WCAG 1.4.11); both schemes measure above it. */
+  --ring: var(--brand);
+  --sidebar-foreground: var(--ink-2);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--hover);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--brand);
 
-  /*
-   * Signal tokens, kept as aliases of the coss status tokens for code that
-   * still names them. `STATUS_TONE` (status-tone.ts) reads the coss tokens
-   * directly: ok = success, warning = warning, info = info,
-   * critical = destructive, neutral = muted.
-   */
+  /* Signal tokens, kept as aliases of the status tokens for code that still
+     names them. `STATUS_TONE` (status-tone.ts) reads the status tokens
+     directly: ok = success, warning = warning, info = info,
+     critical = destructive, neutral = muted. */
   --signal-ok: var(--success);
   --signal-ok-text: var(--success-foreground);
   --signal-ok-icon: var(--success);
@@ -163,14 +175,38 @@
   --signal-warning-dot: var(--warning);
 }
 
-.dark {
-  --destructive-foreground: var(--color-red-400);
-  --info-foreground: var(--color-blue-400);
-  --success-foreground: var(--color-emerald-400);
-  --warning-foreground: var(--color-amber-400);
+/* ------------------------------------------------------------------ *
+ * Primary-action variant B: a brand-blue primary (the decision of PR #423).
+ * Opt in with `<html data-primary="brand">`. Selection then moves to a
+ * neutral fill and an ink bar, so it does not collide with the buttons.
+ * ------------------------------------------------------------------ */
+:root[data-primary="brand"] {
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --select: var(--ink);
+  --select-bg: --alpha(var(--color-black) / 4%);
+}
+
+.dark[data-primary="brand"] {
+  /* The light blue-400 fill with dark text, as before. */
+  --primary: var(--color-blue-400);
+  --primary-foreground: var(--color-neutral-950);
+  --select-bg: oklch(1 0 0 / 0.07);
 }
 
 @theme inline {
+  /* The short names as utilities (text-ink-2, border-hairline, bg-hover, ...). */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-hairline: var(--hairline);
+  --color-hairline-2: var(--hairline-2);
+  --color-hover: var(--hover);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-select: var(--select);
+  --color-select-bg: var(--select-bg);
+  --color-brand-soft: var(--brand-soft);
+
   --color-destructive-foreground: var(--destructive-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
@@ -190,12 +226,46 @@
   --color-signal-warning-dot: var(--signal-warning-dot);
 }
 
+/* ------------------------------------------------------------------ *
+ * Type: Geist Sans for text, Geist Mono for codes and readings (the apps load
+ * both fonts). Body text uses Tailwind's own sizes (`text-sm`, `text-base`); the
+ * two utilities below are the only presets, because a record screen needs a
+ * field label and one hero number.
+ * ------------------------------------------------------------------ */
+
+/* A field label (sentence case, sans): the key over a value in record
+   headers, column heads and small section titles. */
+@utility text-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+/* The one hero number per screen: Geist Sans with tabular figures. */
+@utility text-readout {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
 @layer base {
   code,
   kbd,
   samp,
   pre {
     font-family: var(--font-mono);
+  }
+
+  /* Numbers line up in tables, readouts and plates. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Selection is brand blue. */
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
   }
 
   /* A page with a sticky FormActions save bar: focus scrolling (Tab,
