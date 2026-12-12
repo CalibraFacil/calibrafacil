@@ -36,12 +36,13 @@ describe("buildContentSecurityPolicy", () => {
     expect(parsed.get("form-action")).toEqual(["'self'"]);
   });
 
-  it("limits connections to the app, the local server, the cloud API and ViaCEP", () => {
+  it("limits connections to the app, the local server, the cloud API, ViaCEP and R2 (certificate preview)", () => {
     expect(parsed.get("connect-src")).toEqual([
       "'self'",
       "http://127.0.0.1:*",
       "https://api.lab.example",
       "https://viacep.com.br",
+      "https://*.r2.cloudflarestorage.com",
     ]);
   });
 
@@ -82,6 +83,7 @@ describe("buildContentSecurityPolicy", () => {
       "'self'",
       "http://127.0.0.1:*",
       "https://viacep.com.br",
+      "https://*.r2.cloudflarestorage.com",
     ]);
   });
 

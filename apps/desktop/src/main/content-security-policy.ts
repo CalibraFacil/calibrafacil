@@ -8,8 +8,11 @@
  *
  * - `connect-src` adds the local server (a loopback port the host picks at
  *   run time, hence `:*`), the cloud API origin(s) the build points at, and
- *   the ViaCEP lookup the customer forms call directly. Authenticated cloud
- *   calls themselves go through the `authFetch` IPC, not the renderer.
+ *   the ViaCEP lookup the customer forms call directly, and R2's S3 endpoint
+ *   (the certificate preview fetches the signed PDF with pdf.js; another
+ *   store falls back to the browser's PDF frame, which `frame-src https:`
+ *   allows). Authenticated cloud calls themselves go through the `authFetch`
+ *   IPC, not the renderer.
  * - `img-src` and `frame-src` keep `https:` because organization logos,
  *   signatures and the certificate preview are signed storage URLs on a host
  *   the build does not know. `script-src` stays `'self'`: the production
@@ -20,6 +23,11 @@
 
 const fallbackLocalHost = "127.0.0.1";
 const viaCepOrigin = "https://viacep.com.br";
+/**
+ * Cloudflare R2's S3 endpoint, where signed certificate links point: the
+ * certificate preview (pdf.js) fetches the file, as in the hosted policy.
+ */
+const r2StorageSource = "https://*.r2.cloudflarestorage.com";
 
 export type ContentSecurityPolicyInput = {
   /** Host the local server binds (`CALIBRA_LOCAL_HOST`), without a port. */
@@ -40,7 +48,10 @@ export function buildContentSecurityPolicy(
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", "https:", ...cloudOrigins]],
     ["font-src", ["'self'", "data:"]],
-    ["connect-src", ["'self'", localOrigin, ...cloudOrigins, viaCepOrigin]],
+    [
+      "connect-src",
+      ["'self'", localOrigin, ...cloudOrigins, viaCepOrigin, r2StorageSource],
+    ],
     ["frame-src", ["https:", "blob:", ...cloudOrigins]],
     ["object-src", ["'none'"]],
     ["base-uri", ["'self'"]],

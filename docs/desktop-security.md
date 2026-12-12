@@ -47,7 +47,9 @@ response (assets get `nosniff` only). It mirrors the hosted policy in
 `connect-src` adds the local server's loopback port (`http://<CALIBRA_LOCAL_HOST>:*`,
 the port is picked at run time), the cloud API origin(s) from the build-time
 `VITE_DESKTOP_AUTH_API_URL` default and the runtime `CALIBRA_DESKTOP_AUTH_API_URL`
-override, and ViaCEP (called directly by the customer forms). The dev server serves its
+override, ViaCEP (called directly by the customer forms) and Cloudflare R2's S3 endpoint
+(`https://*.r2.cloudflarestorage.com`, where the certificate preview's pdf.js fetches the
+signed PDF; the bucket's CORS rule must allow `app://calibra-facil`). The dev server serves its
 own headers; the policy applies to packaged builds only.
 
 ## Permissions
