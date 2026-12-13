@@ -50,8 +50,17 @@ prices, quotes and charges the laboratory creates. The default is **Brazilian Re
 offers the real, the US dollar, the Canadian dollar, the euro, the pound sterling and the Mexican,
 Argentine, Chilean and Colombian pesos; through the API, any other ISO 4217 code is accepted.
 
-Pick the currency and select **Save currency**. The system asks for confirmation (**Change
-currency**), because the change only applies to what is created after it:
+![The Currency section in Settings → Organization with the list open: Brazilian Real (BRL) checked, then US Dollar, Canadian Dollar, Euro, British Pound and Mexican Peso](./moeda-select.en.webp)
+
+When you pick another currency, the section shows how an amount will read and, if the currency is
+not the real, warns that Conta Azul only takes reais.
+
+![The Currency section with Canadian Dollar (CAD) picked: the sample CA$1,234.56, the Conta Azul warning and the Save currency button](./moeda-cad.en.webp)
+
+Select **Save currency**. The system asks for confirmation (**Change currency**), because the
+change only applies to what is created after it:
+
+![The Change the currency to Canadian Dollar (CAD)? confirmation, which says no amount is converted, with the Cancel and Change currency buttons](./moeda-confirm.en.webp)
 
 - new services, materials, commercial contracts and service orders are in the new currency;
 - what already exists keeps the currency it was created in. **No amount is converted**;
@@ -63,6 +72,8 @@ Each amount shows the symbol of its own currency, in the format of the reader's 
 `R$1,234.56`, `$1,234.56` and `CA$1,234.56` in English; `R$ 1.234,56`, `US$ 1.234,56` and
 `CA$ 1.234,56` in Portuguese. The symbol always tells one dollar from another. Money fields show the
 symbol of the record's currency (the laboratory's, on a new record).
+
+![The new service form in a CAD laboratory: the Price field with the CA$ symbol and the amount 1250.00](./moeda-input.en.webp)
 
 <Aside type="caution">
   Conta Azul only takes amounts in reais. In another currency, documents are not sent to it: the

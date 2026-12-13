@@ -213,5 +213,10 @@ apagam os vínculos da empresa anterior.
 | _Desative a integração … antes de conectar o Omie_                                             | Há outro ERP financeiro ativo. Desative-o e conecte o Omie.                                                                                                                            |
 | _O Omie recebe valores em reais (BRL), e este registro está em CAD_                             | O serviço ou o documento está em outra moeda (veja [Moeda](../plataforma/organizacao-e-membros.mdx#moeda)). Ele não foi enviado e nenhum valor é convertido: lance-o no Omie à mão. |
 
+Um documento em outra moeda aparece na aba **Atividade** como item que falhou, com o código
+`erp_currency_unsupported` e o motivo; os documentos em reais da mesma execução seguem normalmente.
+
+![Aba Atividade do cartão Omie: uma execução Parcial de documentos financeiros em que billing_document:64 falhou com erp_currency_unsupported (está em CAD) e os documentos 63 e 62 foram concluídos](./omie-moeda.webp)
+
 O CalibraFácil espaça as chamadas ao Omie (uma por vez, por aplicativo), dentro dos limites que o
 Omie publica.
