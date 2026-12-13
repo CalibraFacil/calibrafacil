@@ -17,7 +17,8 @@ for the dashboard rules — this doc covers what is **specific to the portal**.
 - Keep the portal a thin, cookie-authenticated client over a narrow `/api/portal/*`
   surface, with no dependency on API server implementation files.
 - Move page implementations into feature modules as they grow, mirroring `apps/web`.
-- Speak the customer's language: copy is pt-BR, status is shown through a single
+- Speak the customer's language: copy is written in pt-BR and translated with Lingui
+  (`docs/architecture/i18n.md`), status is shown through a single
   semantic tone vocabulary, and identifiers in URLs are opaque.
 
 ## Directory Responsibilities

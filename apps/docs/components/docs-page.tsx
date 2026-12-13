@@ -39,9 +39,9 @@ const tocSlots = { provider: TOCProvider, main: TOC, popover: PageTocPopover };
  * carries it (`metodos/formulas.en.mdx`, the "dot" convention of lib/i18n.ts).
  */
 function contentFile(path: string, lang: Lang): string {
-  return lang === defaultLanguage
-    ? path
-    : path.replace(/\.mdx$/, `.${lang}.mdx`);
+  // An English page's path already names its file (`page.en.mdx`).
+  if (lang === defaultLanguage || path.endsWith(`.${lang}.mdx`)) return path;
+  return path.replace(/\.mdx$/, `.${lang}.mdx`);
 }
 
 export function DocsPageView({ lang, slug }: { lang: Lang; slug?: string[] }) {

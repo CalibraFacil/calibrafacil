@@ -95,7 +95,7 @@ over another migration).
   imports the TypeScript compiler _API_, which the native `typescript@7` package does not ship.
   The API `dev`/`start` and worker run under **Bun**; the web/portal/local-server run under
   Node + Vite/tsx.
-- `pnpm.overrides` and `scripts/check-blocked-deps.mjs` pin/forbid specific dependency versions
+- The `overrides` in `pnpm-workspace.yaml` and `scripts/check-blocked-deps.mjs` pin/forbid specific dependency versions
   after supply-chain incidents (TanStack, axios). Don't loosen these; `check-blocked-deps`
   fails the build if a blocked version reappears in the lockfile.
 
@@ -171,17 +171,18 @@ See `docs/architecture/web-frontend-architecture.md`.
 
 See `docs/architecture/portal-frontend.md`. `apps/portal` is the cloud-only client portal.
 
-- **Reuse the `instrument-panel` design system** (from `@calibra-facil/ui/instrument-panel`,
-  shared with `apps/web`) — `Panel`/`PanelHeader`/`SignalTile`/
-  `BlueprintGrid`/`StaggerGroup` + the `SignalTone` vocabulary (ok/critical/warning/info/neutral) +
-  Geist Mono numerics. Not plain shadcn `Card`/`Badge`.
+- **Compose stock coss/ui** from `@calibra-facil/ui` (Card, Badge/StatusBadge,
+  ListFrame/DataTable/TableFrame, StageTracker, Readout), the same look as the lab app, with status
+  through the `SignalTone` vocabulary (ok/critical/warning/info/neutral). The older
+  `instrument-panel` kit is legacy; do not start new screens on it.
 - **Transport is its own narrow surface:** raw `fetch` to `/api/portal/*` with
   `credentials: "include"`, wrapped in TanStack Query — the portal does not use
   `@calibra-facil/client-runtime` and (like all frontend) must never import `@calibra-facil/api`.
 - Partially feature-first: extract pages into `apps/portal/src/features/<domain>/` as they grow
   (`dashboard`, `service-orders` already are). Status maps through `lib/calibration-status.ts` +
   `lib/status-labels.ts`. Customer-facing ids should be opaque (service orders route by `public_id`).
-- Page roots use the `.portal-shell` / `.portal-shell-sm` shells; copy is pt-BR. Same `useEffect`/
+- Page roots use the `.portal-shell` / `.portal-shell-sm` shells; copy is written in pt-BR and
+  translated with Lingui (`docs/architecture/i18n.md`). Same `useEffect`/
   `as`-assertion bans apply.
 
 ## Other guards to be aware of
@@ -233,6 +234,6 @@ compiler), `method-templates` (catalog of calibration methods), `certificate-dat
 `jobs-core` (background-job dispatcher + handlers, shared by `apps/api` and `apps/worker`),
 `label-rendering` (ZPL/TSPL thermal labels), `ui` (shared coss/ui primitives on Base UI,
 instrument-panel and status-tone for web and portal; see `docs/architecture/shared-ui-package.md`), `email` (React Email), `email-sender` (transport + mail-header helpers; no database), `lab-email-domain` (a lab's own sending-domain state and its audit),
-`notifications`, `interval-analysis` (calibration intervals), `local-db` (SQLite offline
+`notifications`, `i18n` (UI locales, Lingui catalog activation, the shared vocabulary catalog; see `docs/architecture/i18n.md`), `interval-analysis` (calibration intervals), `local-db` (SQLite offline
 store), `shared` (domain vocabularies, units, public URLs, storage endpoints), `oxlint-plugin-calibra`
 (architecture lint rules).
