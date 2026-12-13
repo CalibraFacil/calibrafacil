@@ -5,6 +5,8 @@
  * count is exact only when the page held every row (or, for calibrations,
  * the per-status totals answered); otherwise it is a floor and said as one.
  */
+import { plural, t } from '@lingui/core/macro'
+
 import {
   useCustomerJobsData,
   useCustomerRequestsData,
@@ -89,24 +91,26 @@ export type OpenCount = {
   partialPage: boolean
 }
 
+/** The phrases of one source: its exact count, and its "at least" floor. */
+type PartPhrases = {
+  exact: (count: number) => string
+  floor: (count: number) => string
+}
+
 function part(
   count: OpenCount,
-  one: string,
-  many: string,
+  phrases: PartPhrases,
 ): { text: string | null; floor: boolean } {
   // A page that held every row counts exactly too.
   const exact = count.exact ?? (count.partialPage ? undefined : count.listed)
   if (exact !== undefined) {
     return {
-      text: exact > 0 ? `${exact} ${exact === 1 ? one : many}` : null,
+      text: exact > 0 ? phrases.exact(exact) : null,
       floor: false,
     }
   }
   return {
-    text:
-      count.listed > 0
-        ? `ao menos ${count.listed} ${count.listed === 1 ? one : many}`
-        : null,
+    text: count.listed > 0 ? phrases.floor(count.listed) : null,
     floor: true,
   }
 }
@@ -123,20 +127,49 @@ export function openWorkSummary(counts: {
   requests: OpenCount
 }): string {
   const parts = [
-    part(counts.jobs, 'calibração aberta', 'calibrações abertas'),
-    part(counts.orders, 'OS aberta', 'OS abertas'),
-    part(counts.requests, 'solicitação pendente', 'solicitações pendentes'),
+    part(counts.jobs, {
+      exact: (n) =>
+        plural(n, {
+          one: '# calibração aberta',
+          other: '# calibrações abertas',
+        }),
+      floor: (n) =>
+        plural(n, {
+          one: 'ao menos # calibração aberta',
+          other: 'ao menos # calibrações abertas',
+        }),
+    }),
+    part(counts.orders, {
+      exact: (n) => plural(n, { one: '# OS aberta', other: '# OS abertas' }),
+      floor: (n) =>
+        plural(n, {
+          one: 'ao menos # OS aberta',
+          other: 'ao menos # OS abertas',
+        }),
+    }),
+    part(counts.requests, {
+      exact: (n) =>
+        plural(n, {
+          one: '# solicitação pendente',
+          other: '# solicitações pendentes',
+        }),
+      floor: (n) =>
+        plural(n, {
+          one: 'ao menos # solicitação pendente',
+          other: 'ao menos # solicitações pendentes',
+        }),
+    }),
   ]
   const texts = parts.flatMap((item) => (item.text ? [item.text] : []))
   const floor = parts.some((item) => item.floor)
   if (texts.length === 0) {
     return floor
-      ? 'Nada em aberto entre os registros mais recentes; pode haver mais antigos.'
-      : 'Nada em aberto para este cliente.'
+      ? t`Nada em aberto entre os registros mais recentes; pode haver mais antigos.`
+      : t`Nada em aberto para este cliente.`
   }
   const sentence = texts.join(' · ')
   const capitalized = sentence.charAt(0).toUpperCase() + sentence.slice(1)
   return floor
-    ? `${capitalized}; pode haver mais entre os registros antigos.`
-    : `${capitalized}.`
+    ? t`${capitalized}; pode haver mais entre os registros antigos.`
+    : t`${capitalized}.`
 }

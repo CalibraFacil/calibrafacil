@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -39,7 +40,7 @@ export function NewClientPage() {
     const url = getInviteUrl()
     await navigator.clipboard.writeText(url)
     setCopied(true)
-    toast.success('Link copiado!')
+    toast.success(t`Link copiado!`)
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -54,7 +55,7 @@ export function NewClientPage() {
       setInvitationId(newInvitationId)
       setShowInviteDialog(true)
     } else {
-      toast.success('Cliente criado com sucesso!')
+      toast.success(t`Cliente criado com sucesso!`)
       navigate({ to: '/dashboard/clients' })
     }
   }
@@ -62,9 +63,9 @@ export function NewClientPage() {
   return (
     <PageContainer>
       <PageHeader
-        back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
-        title="Novo cliente"
-        description="Cadastre os dados do cliente. Quando um e-mail é informado, o convite para o portal é enviado automaticamente."
+        back={{ label: t`Clientes`, render: <Link to="/dashboard/clients" /> }}
+        title={t`Novo cliente`}
+        description={t`Cadastre os dados do cliente. Quando um e-mail é informado, o convite para o portal é enviado automaticamente.`}
       />
 
       <CustomerCreateForm
@@ -76,16 +77,15 @@ export function NewClientPage() {
       <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Cliente criado com sucesso</DialogTitle>
+            <DialogTitle>{t`Cliente criado com sucesso`}</DialogTitle>
             <DialogDescription>
-              Um link de convite foi gerado para o cliente acessar o portal.
-              Copie e envie para o cliente.
+              {t`Um link de convite foi gerado para o cliente acessar o portal. Copie e envie para o cliente.`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <Field>
-              <FieldLabel htmlFor="invite-link">Link de convite</FieldLabel>
+              <FieldLabel htmlFor="invite-link">{t`Link de convite`}</FieldLabel>
               <div className="flex min-w-0 gap-2">
                 <Input
                   id="invite-link"
@@ -100,7 +100,7 @@ export function NewClientPage() {
                   variant="outline"
                   size="icon"
                   onClick={handleCopyLink}
-                  aria-label="Copiar link de convite"
+                  aria-label={t`Copiar link de convite`}
                 >
                   {copied ? (
                     <CheckIcon className="size-4" aria-hidden="true" />
@@ -111,14 +111,14 @@ export function NewClientPage() {
               </div>
               <FieldDescription id="invite-link-description" aria-live="polite">
                 {copied
-                  ? 'Link copiado.'
-                  : 'Este link permite que o cliente crie uma conta e acesse o portal.'}
+                  ? t`Link copiado.`
+                  : t`Este link permite que o cliente crie uma conta e acesse o portal.`}
               </FieldDescription>
             </Field>
           </div>
 
           <DialogFooter>
-            <Button onClick={handleCloseDialog}>Concluir</Button>
+            <Button onClick={handleCloseDialog}>{t`Concluir`}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

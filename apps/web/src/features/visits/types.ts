@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import type { VisitReschedulePreferredWindow } from '@calibra-facil/contracts'
 
 // The visit DTOs are the contract's (`@calibra-facil/contracts`,
@@ -10,11 +13,18 @@ export type {
   VisitStatus,
 } from '@calibra-facil/contracts'
 
-export const PREFERRED_PERIOD_LABELS: Record<
+const PREFERRED_PERIOD_LABELS: Record<
   VisitReschedulePreferredWindow['period'],
-  string
+  MessageDescriptor
 > = {
-  MORNING: 'Manhã',
-  AFTERNOON: 'Tarde',
-  ANY: 'Qualquer horário',
+  MORNING: msg`Manhã`,
+  AFTERNOON: msg`Tarde`,
+  ANY: msg`Qualquer horário`,
+}
+
+/** The period of a preferred reschedule window, in the active language. */
+export function preferredPeriodLabel(
+  period: VisitReschedulePreferredWindow['period'],
+): string {
+  return i18n._(PREFERRED_PERIOD_LABELS[period])
 }

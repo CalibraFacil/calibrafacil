@@ -5,6 +5,8 @@
  * returns (the customer's audit log, calibrations, service orders and
  * requests). Pure and tested; the layout and the tabs only render it.
  */
+import { plural, t } from '@lingui/core/macro'
+
 import type {
   CalibrationRequestListItem,
   ServiceOrdersListResponse,
@@ -34,10 +36,30 @@ import {
  * those pages, and light up the tab they belong to.
  */
 export const CUSTOMER_TABS = [
-  { value: 'overview', label: 'Visão geral' },
-  { value: 'assets', label: 'Instrumentos' },
-  { value: 'calibrations', label: 'Calibrações' },
-  { value: 'orders', label: 'Pedidos' },
+  {
+    value: 'overview',
+    get label() {
+      return t`Visão geral`
+    },
+  },
+  {
+    value: 'assets',
+    get label() {
+      return t`Instrumentos`
+    },
+  },
+  {
+    value: 'calibrations',
+    get label() {
+      return t`Calibrações`
+    },
+  },
+  {
+    value: 'orders',
+    get label() {
+      return t`Pedidos`
+    },
+  },
 ] as const
 
 export type CustomerTab = (typeof CUSTOMER_TABS)[number]['value']
@@ -105,36 +127,37 @@ function allCommands(
   const commands: CustomerCommand[] = [
     gated(
       'new-service-order',
-      'Nova OS',
+      t`Nova OS`,
       can({ service_order: ['create'] }),
-      'Seu papel não abre ordens de serviço.',
+      t`Seu papel não abre ordens de serviço.`,
     ),
     gated(
       'new-asset',
-      'Novo instrumento',
+      t`Novo instrumento`,
       can({ equipment: ['create'] }),
-      'Seu papel não cadastra instrumentos.',
+      t`Seu papel não cadastra instrumentos.`,
     ),
     gated(
       'new-calibration',
-      'Nova calibração',
+      t`Nova calibração`,
       can({ calibration: ['create'] }),
-      'Seu papel não abre calibrações.',
+      t`Seu papel não abre calibrações.`,
     ),
     gated(
       'edit',
-      'Editar dados',
+      t`Editar dados`,
       can({ client: ['update'] }),
-      'Seu papel não edita clientes.',
+      t`Seu papel não edita clientes.`,
     ),
     gated(
       'portal',
-      'Gerenciar acesso ao portal',
+      t`Gerenciar acesso ao portal`,
       can({ client: ['manage_portal'] }),
-      'Seu papel não gerencia o portal do cliente.',
+      t`Seu papel não gerencia o portal do cliente.`,
     ),
   ]
-  if (customer.taxId) commands.push({ id: 'copy-tax-id', label: 'Copiar CNPJ' })
+  if (customer.taxId)
+    commands.push({ id: 'copy-tax-id', label: t`Copiar CNPJ` })
   return commands
 }
 
@@ -228,61 +251,66 @@ export function customerWorkInProgress<TJob extends RecordJob>({
 
 // — Timeline —
 
-const CUSTOMER_AUDIT_VOCABULARY: AuditEventVocabulary = {
-  actions: {
-    create: { title: 'Cliente cadastrado', type: 'created' },
-    update: { title: 'Dados alterados', type: 'edited' },
-    delete: { title: 'Registro excluído', type: 'alert', tone: 'critical' },
-    group_assignment: { title: 'Vinculado a um grupo', type: 'edited' },
-    group_removal: { title: 'Removido do grupo', type: 'edited' },
-    user_invited: { title: 'Usuário convidado para o portal', type: 'other' },
-    invitation_canceled: {
-      title: 'Convite do portal cancelado',
-      type: 'other',
+function customerAuditVocabulary(): AuditEventVocabulary {
+  return {
+    actions: {
+      create: { title: t`Cliente cadastrado`, type: 'created' },
+      update: { title: t`Dados alterados`, type: 'edited' },
+      delete: { title: t`Registro excluído`, type: 'alert', tone: 'critical' },
+      group_assignment: { title: t`Vinculado a um grupo`, type: 'edited' },
+      group_removal: { title: t`Removido do grupo`, type: 'edited' },
+      user_invited: {
+        title: t`Usuário convidado para o portal`,
+        type: 'other',
+      },
+      invitation_canceled: {
+        title: t`Convite do portal cancelado`,
+        type: 'other',
+      },
+      user_removed: { title: t`Usuário removido do portal`, type: 'other' },
+      compliance_change: { title: t`Qualificação alterada`, type: 'status' },
     },
-    user_removed: { title: 'Usuário removido do portal', type: 'other' },
-    compliance_change: { title: 'Qualificação alterada', type: 'status' },
-  },
-  fields: {
-    name: 'Razão social',
-    tradeName: 'Nome fantasia',
-    taxId: 'CNPJ',
-    email: 'E-mail',
-    phone: 'Telefone',
-    address: 'Endereço',
-  },
+    fields: {
+      name: t`Razão social`,
+      tradeName: t`Nome fantasia`,
+      taxId: 'CNPJ',
+      email: t`E-mail`,
+      phone: t`Telefone`,
+      address: t`Endereço`,
+    },
+  }
 }
 
 function jobEvents(job: RecordJob): TimelineEvent[] {
+  const jobId = job.jobId
   if (job.status === 'APPROVED' && job.approvedAt) {
     return [
       {
         id: `job-${job.id}-approved`,
         type: 'signed',
         tone: 'ok',
-        title: `Calibração ${job.jobId} aprovada`,
+        title: t`Calibração ${jobId} aprovada`,
         at: job.approvedAt,
-        meta: ['certificado emitido', job.assetName]
+        meta: [t`certificado emitido`, job.assetName]
           .filter(Boolean)
           .join(' · '),
       },
     ]
   }
+  const statusLabel = JOB_STATUS.label(job.status).toLowerCase()
+  const technician = job.technicianName
   return [
     {
       id: `job-${job.id}`,
       type: job.status === 'DRAFT' ? 'created' : 'status',
       tone: JOB_STATUS.tone(job.status),
-      title: `Calibração ${job.jobId}: ${JOB_STATUS.label(job.status).toLowerCase()}`,
+      title: t`Calibração ${jobId}: ${statusLabel}`,
       at: job.updatedAt ?? job.createdAt,
       // The list names no actor for the status change; it names the job's
       // technician, shown as who holds it (not as who moved it).
       ...(job.assetName || job.technicianName
         ? {
-            meta: [
-              job.assetName,
-              job.technicianName ? `técnico: ${job.technicianName}` : null,
-            ]
+            meta: [job.assetName, technician ? t`técnico: ${technician}` : null]
               .filter(Boolean)
               .join(' · '),
           }
@@ -292,22 +320,30 @@ function jobEvents(job: RecordJob): TimelineEvent[] {
 }
 
 function requestEvent(request: CalibrationRequestListItem): TimelineEvent {
-  const items = `${request.itemCount} ${request.itemCount === 1 ? 'instrumento' : 'instrumentos'}`
+  const items = plural(request.itemCount, {
+    one: '# instrumento',
+    other: '# instrumentos',
+  })
+  const requestId = request.id
+  const statusLabel = CALIBRATION_REQUEST_STATUS.label(
+    request.status,
+  ).toLowerCase()
   return {
     id: `request-${request.id}`,
     type: 'created',
-    title: `Solicitação nº ${request.id} enviada pelo portal`,
+    title: t`Solicitação nº ${requestId} enviada pelo portal`,
     at: request.submittedAt,
     ...(request.submittedByName ? { actor: request.submittedByName } : {}),
-    meta: `${items} · ${CALIBRATION_REQUEST_STATUS.label(request.status).toLowerCase()}`,
+    meta: `${items} · ${statusLabel}`,
   }
 }
 
 function serviceOrderEvent(order: ServiceOrderRow): TimelineEvent {
+  const orderNumber = order.serviceOrderNumber
   return {
     id: `so-${order.id}`,
     type: 'created',
-    title: `OS ${order.serviceOrderNumber} aberta`,
+    title: t`OS ${orderNumber} aberta`,
     at: order.openedAt,
     meta: `${order.assetName} · ${order.statusLabel.toLowerCase()}`,
   }
@@ -331,7 +367,7 @@ export function buildCustomerTimeline({
   requests: ReadonlyArray<CalibrationRequestListItem>
 }): TimelineEvent[] {
   const events = [
-    ...buildRecordTimelineEvents(auditLog, CUSTOMER_AUDIT_VOCABULARY),
+    ...buildRecordTimelineEvents(auditLog, customerAuditVocabulary()),
     ...jobs.flatMap(jobEvents),
     ...serviceOrders.map(serviceOrderEvent),
     ...requests.map(requestEvent),

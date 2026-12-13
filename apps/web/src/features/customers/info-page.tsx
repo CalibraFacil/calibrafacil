@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 
@@ -51,7 +52,7 @@ export function ClientInfoTab({
   if (!customer) {
     return (
       <Alert variant="error">
-        <AlertTitle>Cliente não encontrado</AlertTitle>
+        <AlertTitle>{t`Cliente não encontrado`}</AlertTitle>
       </Alert>
     )
   }
@@ -81,6 +82,9 @@ export function CustomerFinancialTimelineBlock({
   error: Error | null
   onRetry: () => void
 }) {
+  const scopeLabel = summary?.scopeLabel
+  const shownDocuments = summary?.documents ?? 0
+  const totalDocuments = summary?.totalDocuments ?? 0
   if (loading) {
     return (
       <ClientPanelBody>
@@ -88,7 +92,7 @@ export function CustomerFinancialTimelineBlock({
           aria-live="polite"
           className="border-b border-border/70 py-5 text-sm text-muted-foreground"
         >
-          Carregando linha do tempo financeira...
+          {t`Carregando linha do tempo financeira...`}
         </div>
       </ClientPanelBody>
     )
@@ -101,9 +105,9 @@ export function CustomerFinancialTimelineBlock({
           aria-live="polite"
           className="flex flex-col gap-3 border-b border-border/70 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
         >
-          <span>Linha do tempo financeira indisponível no momento.</span>
+          <span>{t`Linha do tempo financeira indisponível no momento.`}</span>
           <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-            Tentar novamente
+            {t`Tentar novamente`}
           </Button>
         </div>
       </ClientPanelBody>
@@ -121,13 +125,15 @@ export function CustomerFinancialTimelineBlock({
             <ReceiptIcon className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-medium">Linha do tempo financeira</h3>
+            <h3 className="text-sm font-medium">
+              {t`Linha do tempo financeira`}
+            </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               {customerTimelineFreshnessLabel(freshness)}
             </p>
             {documents.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">
-                Nenhum documento financeiro registrado para este cliente.
+                {t`Nenhum documento financeiro registrado para este cliente.`}
               </p>
             ) : (
               <>
@@ -135,22 +141,26 @@ export function CustomerFinancialTimelineBlock({
                   <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5">
                       <p className="text-xs text-muted-foreground">
-                        Documentos
+                        {t`Documentos`}
                       </p>
                       <p className="mt-1 text-sm font-medium tabular-nums">
                         {summary.totalDocuments === summary.documents
                           ? summary.documents
-                          : `${summary.documents} de ${summary.totalDocuments}`}
+                          : t`${shownDocuments} de ${totalDocuments}`}
                       </p>
                     </div>
                     <div className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5">
-                      <p className="text-xs text-muted-foreground">Em aberto</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t`Em aberto`}
+                      </p>
                       <p className="mt-1 text-sm font-medium tabular-nums">
                         {formatMoney(summary.openCents)}
                       </p>
                     </div>
                     <div className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5">
-                      <p className="text-xs text-muted-foreground">Vencido</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t`Vencido`}
+                      </p>
                       <p
                         className={`mt-1 text-sm font-medium tabular-nums ${
                           summary.overdueCents > 0
@@ -162,16 +172,18 @@ export function CustomerFinancialTimelineBlock({
                       </p>
                     </div>
                     <div className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5">
-                      <p className="text-xs text-muted-foreground">Recebido</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t`Recebido`}
+                      </p>
                       <p className="mt-1 text-sm font-medium tabular-nums">
                         {formatMoney(summary.receivedCents)}
                       </p>
                     </div>
                   </div>
                 ) : null}
-                {summary?.scopeLabel ? (
+                {scopeLabel ? (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Resumo financeiro: {summary.scopeLabel}.
+                    {t`Resumo financeiro: ${scopeLabel}.`}
                   </p>
                 ) : null}
                 <div className="mt-4 divide-y divide-border/70 border-y border-border/70">
@@ -208,11 +220,11 @@ export function CustomerFinancialTimelineBlock({
                           ) : null}
                         </div>
                         <div className="text-sm tabular-nums">
-                          <p className="text-muted-foreground">Vencimento</p>
+                          <p className="text-muted-foreground">{t`Vencimento`}</p>
                           <p>{row.dueDateLabel}</p>
                         </div>
                         <div className="text-sm tabular-nums">
-                          <p className="text-muted-foreground">Total / pago</p>
+                          <p className="text-muted-foreground">{t`Total / pago`}</p>
                           <p>
                             {row.amountLabel} / {row.paidLabel}
                           </p>
@@ -223,8 +235,7 @@ export function CustomerFinancialTimelineBlock({
                 </div>
                 {summary?.isTruncated ? (
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Mostrando os {summary.documents} de {summary.totalDocuments}{' '}
-                    documentos financeiros mais recentes.
+                    {t`Mostrando os ${shownDocuments} de ${totalDocuments} documentos financeiros mais recentes.`}
                   </p>
                 ) : null}
               </>
@@ -260,18 +271,18 @@ function ClientInfoForm({
     <div className="space-y-6">
       <SyncConflictReturnNotice search={conflictReturn} />
       <ClientPanel
-        title="Informações do cliente"
-        description="Dados cadastrais, contato principal e endereço usados no atendimento, nas ordens de serviço e nos documentos financeiros."
+        title={t`Informações do cliente`}
+        description={t`Dados cadastrais, contato principal e endereço usados no atendimento, nas ordens de serviço e nos documentos financeiros.`}
       >
         <ClientMetricStrip>
           <ClientMetric
             icon={ReceiptIcon}
-            label="Documentos em aberto"
+            label={t`Documentos em aberto`}
             value={String(financialSummary?.openDocumentsCount ?? 0)}
           />
           <ClientMetric
             icon={ReceiptIcon}
-            label="Documentos vencidos"
+            label={t`Documentos vencidos`}
             tone={
               (financialSummary?.overdueDocumentsCount ?? 0) > 0
                 ? 'critical'
@@ -281,12 +292,12 @@ function ClientInfoForm({
           />
           <ClientMetric
             icon={CircleDollarSignIcon}
-            label="Saldo em aberto"
+            label={t`Saldo em aberto`}
             value={formatMoney(financialSummary?.openBalanceCents ?? 0)}
           />
           <ClientMetric
             icon={CircleDollarSignIcon}
-            label="Saldo vencido"
+            label={t`Saldo vencido`}
             tone={financialSummary?.overdueBalanceFlag ? 'critical' : 'neutral'}
             value={formatMoney(financialSummary?.overdueBalanceCents ?? 0)}
           />

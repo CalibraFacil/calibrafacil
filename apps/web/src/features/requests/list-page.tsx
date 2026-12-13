@@ -1,3 +1,5 @@
+import { msg, plural, t } from '@lingui/core/macro'
+import { i18n, type MessageDescriptor } from '@lingui/core'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -66,12 +68,24 @@ import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
 import { STATUS_HELP } from '@/lib/status-help'
 
 /** View labels name the rows (plural), the badge one request's state. */
-const VIEW_LABEL: Record<CalibrationRequestStatus, string> = {
-  PENDING: 'Pendentes',
-  UNDER_REVIEW: 'Em análise',
-  APPROVED: 'Aprovadas',
-  REJECTED: 'Recusadas',
-  CONVERTED: 'Convertidas',
+const VIEW_LABEL: Record<CalibrationRequestStatus, MessageDescriptor> = {
+  PENDING: msg`Pendentes`,
+  UNDER_REVIEW: msg`Em análise`,
+  APPROVED: msg`Aprovadas`,
+  REJECTED: msg`Recusadas`,
+  CONVERTED: msg`Convertidas`,
+}
+
+/** The two facts a request shows on a phone: its instruments and its date. */
+function requestStackedFacts(request: CalibrationRequestListItem) {
+  const submittedOn = formatInstant(request.submittedAt, 'date')
+  return [
+    plural(request.itemCount, {
+      one: '# instrumento',
+      other: '# instrumentos',
+    }),
+    t`Enviada em ${submittedOn}`,
+  ]
 }
 
 // Module-level so the header/cell renderers are stable component types
@@ -79,7 +93,7 @@ const VIEW_LABEL: Record<CalibrationRequestStatus, string> = {
 const columns: ColumnDef<CalibrationRequestListItem>[] = [
   {
     accessorKey: 'id',
-    header: 'Solicitação',
+    header: () => t`Solicitação`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/requests/$id"
@@ -95,7 +109,7 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
   },
   {
     accessorKey: 'customerName',
-    header: 'Cliente',
+    header: () => t`Cliente`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -116,12 +130,12 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
   },
   {
     accessorKey: 'itemCount',
-    header: 'Instrumentos',
+    header: () => t`Instrumentos`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
   },
   {
     accessorKey: 'requestedDueDate',
-    header: 'Prazo pedido',
+    header: () => t`Prazo pedido`,
     cell: ({ row }) =>
       row.original.requestedDueDate ? (
         formatCalendarDate(row.original.requestedDueDate, 'date')
@@ -131,13 +145,13 @@ const columns: ColumnDef<CalibrationRequestListItem>[] = [
   },
   {
     accessorKey: 'submittedAt',
-    header: 'Enviada em',
+    header: () => t`Enviada em`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => formatInstant(row.original.submittedAt, 'date'),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => (
       <StatusBadge
         tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}
@@ -223,7 +237,7 @@ export function RequestsPage() {
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: (request) => String(request.id),
-    label: 'Solicitações',
+    label: t`Solicitações`,
     onOpenRecord: openRequest,
     prefetch: (id) => {
       if (activeOrganizationId)
@@ -234,7 +248,9 @@ export function RequestsPage() {
   })
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="Solicitações indisponíveis offline" />
+    return (
+      <CloudOnlyOfflineState title={t`Solicitações indisponíveis offline`} />
+    )
   }
 
   // Triage is the PENDING requests (spec §2.3 `pendingCalibrationRequests`),
@@ -243,6 +259,7 @@ export function RequestsPage() {
   const awaitingTriage = headerCounts.PENDING ?? 0
   const underReview = headerCounts.UNDER_REVIEW ?? 0
   const hasCounts = headerCounts.all !== undefined
+  const totalCount = headerCounts.all ?? 0
   const filtered = Boolean(committedSearch || statusFilter)
   const clearFilters = () => {
     searchBox.reset()
@@ -261,10 +278,10 @@ export function RequestsPage() {
     changeStatus(status)
   }
   const views: SavedView<CalibrationRequestStatus | ''>[] = [
-    { value: '', label: 'Todas', count: counts.all },
+    { value: '', label: t`Todas`, count: counts.all },
     ...CALIBRATION_REQUEST_STATUS.states.map((status) => ({
       value: status,
-      label: VIEW_LABEL[status],
+      label: i18n._(VIEW_LABEL[status]),
       count: counts[status],
     })),
   ]
@@ -274,8 +291,11 @@ export function RequestsPage() {
           id: 'triage',
           label:
             awaitingTriage > 0
-              ? `${awaitingTriage} ${awaitingTriage === 1 ? 'aguarda' : 'aguardam'} triagem`
-              : 'Nenhuma aguarda triagem',
+              ? plural(awaitingTriage, {
+                  one: '# aguarda triagem',
+                  other: '# aguardam triagem',
+                })
+              : t`Nenhuma aguarda triagem`,
           tone: awaitingTriage > 0 ? 'warning' : undefined,
           onSelect: awaitingTriage > 0 ? () => showOnly('PENDING') : undefined,
         },
@@ -283,25 +303,25 @@ export function RequestsPage() {
           ? [
               {
                 id: 'under-review',
-                label: `${underReview} em análise`,
+                label: t`${underReview} em análise`,
                 onSelect: () => showOnly('UNDER_REVIEW'),
               },
             ]
           : []),
-        { id: 'total', label: `${headerCounts.all} no total` },
+        { id: 'total', label: t`${totalCount} no total` },
       ]
     : []
 
   const header = (
     <ListHeader
-      title="Solicitações"
+      title={t`Solicitações`}
       media={<RecordIconTile kind="request" />}
       facts={facts}
       updatedAt={data && !isPlaceholderData ? dataUpdatedAt : undefined}
-      description="Pedidos de calibração enviados pelos clientes, para triar e converter em calibrações."
+      description={t`Pedidos de calibração enviados pelos clientes, para triar e converter em calibrações.`}
       secondaryActions={[
         {
-          label: 'Nova calibração',
+          label: t`Nova calibração`,
           icon: PlusIcon,
           render: <Link to="/dashboard/jobs/new" />,
         },
@@ -319,19 +339,19 @@ export function RequestsPage() {
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar por cliente ou observação…"
+            placeholder={t`Buscar por cliente ou observação…`}
           />
           <SavedViewTabs
             value={statusFilter}
             onValueChange={changeStatus}
             views={views}
-            label="Filtrar por status"
+            label={t`Filtrar por status`}
           />
         </ListToolbar>
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as solicitações"
+            title={t`Não foi possível carregar as solicitações`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -341,11 +361,11 @@ export function RequestsPage() {
               <EmptyState
                 size="sm"
                 icon={CalibrationRequestIcon}
-                title="Nenhum resultado"
-                description="Nenhuma solicitação combina com a busca e o filtro aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma solicitação combina com a busca e o filtro aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -353,14 +373,14 @@ export function RequestsPage() {
               <EmptyState
                 size="sm"
                 icon={CalibrationRequestIcon}
-                title="Nenhuma solicitação ainda"
-                description="Os pedidos enviados pelos clientes pelo portal aparecem aqui, prontos para triagem."
+                title={t`Nenhuma solicitação ainda`}
+                description={t`Os pedidos enviados pelos clientes pelo portal aparecem aqui, prontos para triagem.`}
                 actions={
                   <Button
                     variant="outline"
                     render={<Link to="/dashboard/service-orders/new" />}
                   >
-                    Nova OS
+                    {t`Nova OS`}
                   </Button>
                 }
               />
@@ -375,14 +395,14 @@ export function RequestsPage() {
                 isLoading={isLoading}
                 density="rich"
                 getRowProps={getRowProps}
-                itemName="solicitações"
+                itemName={t`solicitações`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
                 <StackedRowsSkeleton />
               ) : (
-                <StackedRows label="Solicitações">
+                <StackedRows label={t`Solicitações`}>
                   {rows.map((request) => (
                     <StackedRow
                       key={request.id}
@@ -406,10 +426,7 @@ export function RequestsPage() {
                           {CALIBRATION_REQUEST_STATUS.label(request.status)}
                         </StatusBadge>
                       }
-                      facts={[
-                        `${request.itemCount} ${request.itemCount === 1 ? 'instrumento' : 'instrumentos'}`,
-                        `Enviada em ${formatInstant(request.submittedAt, 'date')}`,
-                      ]}
+                      facts={requestStackedFacts(request)}
                     />
                   ))}
                 </StackedRows>
@@ -422,9 +439,9 @@ export function RequestsPage() {
                   pageSize={CALIBRATION_REQUESTS_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="solicitações"
-                  order="enviadas mais recentemente primeiro"
-                  label="Paginação de solicitações"
+                  itemLabel={t`solicitações`}
+                  order={t`enviadas mais recentemente primeiro`}
+                  label={t`Paginação de solicitações`}
                 />
               </ListFooter>
             ) : null}

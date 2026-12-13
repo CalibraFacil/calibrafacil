@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import {
   CALIBRATION_REQUEST_STATUS,
   type CalibrationRequestStatus,
@@ -24,6 +26,7 @@ export function requestStages(
   request: Pick<CalibrationRequestDetail, 'status' | 'rejectionReason'>,
 ): Stage[] {
   const rejected = request.status === 'REJECTED'
+  const rejectionReason = request.rejectionReason
   const current = rejected
     ? REQUEST_STAGE_ORDER.indexOf('APPROVED')
     : REQUEST_STAGE_ORDER.findIndex((status) => status === request.status)
@@ -39,9 +42,7 @@ export function requestStages(
         id: status,
         label: CALIBRATION_REQUEST_STATUS.label('REJECTED'),
         state: 'blocked',
-        reason: request.rejectionReason
-          ? `Recusada: ${request.rejectionReason}`
-          : 'Recusada',
+        reason: rejectionReason ? t`Recusada: ${rejectionReason}` : t`Recusada`,
       }
     }
     return { id: status, label, state: 'current' }
@@ -70,37 +71,40 @@ export function requestNextStep(
       ? step
       : {
           sentence: step.sentence,
-          blockedReason: 'Seu papel não permite triar solicitações.',
+          blockedReason: t`Seu papel não permite triar solicitações.`,
         }
   switch (request.status) {
     case 'PENDING':
       return triage({
-        sentence: 'Próximo: analisar o pedido e os instrumentos.',
-        actionLabel: 'Analisar solicitação',
+        sentence: t`Próximo: analisar o pedido e os instrumentos.`,
+        actionLabel: t`Analisar solicitação`,
       })
     case 'UNDER_REVIEW':
       return triage({
-        sentence: 'Próximo: aprovar ou recusar, com o motivo.',
-        actionLabel: 'Decidir',
+        sentence: t`Próximo: aprovar ou recusar, com o motivo.`,
+        actionLabel: t`Decidir`,
       })
     case 'APPROVED':
       return can({ request: ['convert'] })
         ? {
-            sentence: 'Próximo: converter os instrumentos em calibrações.',
-            actionLabel: 'Converter em calibrações',
+            sentence: t`Próximo: converter os instrumentos em calibrações.`,
+            actionLabel: t`Converter em calibrações`,
           }
         : {
-            sentence: 'Próximo: converter os instrumentos em calibrações.',
-            blockedReason: 'Seu papel não permite converter solicitações.',
+            sentence: t`Próximo: converter os instrumentos em calibrações.`,
+            blockedReason: t`Seu papel não permite converter solicitações.`,
           }
     case 'REJECTED':
-      return { sentence: 'Solicitação recusada.' }
+      return { sentence: t`Solicitação recusada.` }
     case 'CONVERTED': {
       const converted = request.items.filter(
         (item) => item.convertedJobId !== null,
       ).length
       return {
-        sentence: `Convertida em ${converted} ${converted === 1 ? 'calibração' : 'calibrações'}.`,
+        sentence: plural(converted, {
+          one: 'Convertida em # calibração.',
+          other: 'Convertida em # calibrações.',
+        }),
       }
     }
   }
@@ -114,7 +118,7 @@ export function requestPeekEvents(
     {
       id: 'submitted',
       type: 'created',
-      title: 'Solicitação enviada',
+      title: t`Solicitação enviada`,
       actor: request.submittedByName ?? undefined,
       at: request.submittedAt,
     },
@@ -123,7 +127,7 @@ export function requestPeekEvents(
     events.push({
       id: 'reviewed',
       type: 'status',
-      title: 'Em análise',
+      title: t`Em análise`,
       actor: request.reviewedByName ?? undefined,
       at: request.reviewedAt,
     })
@@ -132,7 +136,7 @@ export function requestPeekEvents(
     events.push({
       id: 'approved',
       type: 'status',
-      title: 'Aprovada',
+      title: t`Aprovada`,
       actor: request.approvedByName ?? undefined,
       at: request.approvedAt,
       tone: 'ok',
@@ -142,7 +146,7 @@ export function requestPeekEvents(
     events.push({
       id: 'rejected',
       type: 'status',
-      title: 'Recusada',
+      title: t`Recusada`,
       actor: request.rejectedByName ?? undefined,
       meta: request.rejectionReason ?? undefined,
       at: request.rejectedAt,
@@ -153,7 +157,7 @@ export function requestPeekEvents(
     events.push({
       id: 'converted',
       type: 'status',
-      title: 'Convertida em calibrações',
+      title: t`Convertida em calibrações`,
       actor: request.convertedByName ?? undefined,
       at: request.convertedAt,
     })

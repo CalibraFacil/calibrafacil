@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useCallback, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -125,11 +126,11 @@ export function CustomerEditForm({
       // The customer's group membership changed — refresh group rollups too.
       queryClient.invalidateQueries({ queryKey: customerGroupKeys.details })
       queryClient.invalidateQueries({ queryKey: customerGroupKeys.all })
-      toast.success('Cliente atualizado com sucesso!')
+      toast.success(t`Cliente atualizado com sucesso!`)
       onSaved(updated)
     },
     onError: (error) => {
-      toast.error(error.message || 'Erro ao atualizar cliente')
+      toast.error(error.message || t`Erro ao atualizar cliente`)
     },
   })
 
@@ -138,7 +139,7 @@ export function CustomerEditForm({
     setFormError(null)
 
     if (!name.trim()) {
-      setFormError('Informe o nome ou razão social do cliente.')
+      setFormError(t`Informe o nome ou razão social do cliente.`)
       return
     }
 
@@ -215,12 +216,12 @@ export function CustomerEditForm({
       <VariantSection
         variant={variant}
         disabled={isSaving}
-        title="Identificação"
-        description="Dados que identificam o cliente em propostas, ordens e certificados."
+        title={t`Identificação`}
+        description={t`Dados que identificam o cliente em propostas, ordens e certificados.`}
       >
         <FieldGroup className="gap-5">
           <Field>
-            <FieldLabel htmlFor="name">Nome / Razão Social</FieldLabel>
+            <FieldLabel htmlFor="name">{t`Nome / Razão Social`}</FieldLabel>
             <Input
               id="name"
               name="name"
@@ -231,14 +232,14 @@ export function CustomerEditForm({
                 setFormError(null)
               }}
               disabled={isSaving}
-              placeholder="Ex.: Empresa Modelo Ltda.…"
+              placeholder={t`Ex.: Empresa Modelo Ltda.…`}
               aria-invalid={formError ? true : undefined}
             />
             {formError && <FieldError>{formError}</FieldError>}
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="tradeName">Nome fantasia</FieldLabel>
+            <FieldLabel htmlFor="tradeName">{t`Nome fantasia`}</FieldLabel>
             <Input
               id="tradeName"
               name="tradeName"
@@ -246,11 +247,10 @@ export function CustomerEditForm({
               value={tradeName}
               onChange={(e) => setTradeName(e.target.value)}
               disabled={isSaving}
-              placeholder="Ex.: ACME…"
+              placeholder={t`Ex.: ACME…`}
             />
             <FieldDescription>
-              Opcional. A razão social continua sendo o nome oficial em
-              certificados e documentos.
+              {t`Opcional. A razão social continua sendo o nome oficial em certificados e documentos.`}
             </FieldDescription>
           </Field>
 
@@ -268,7 +268,7 @@ export function CustomerEditForm({
                 cnpjLookup.lookupCnpj(nextTaxId)
               }}
               disabled={isSaving}
-              placeholder="Ex.: 00.000.000/0000-00…"
+              placeholder={t`Ex.: 00.000.000/0000-00…`}
               spellCheck={false}
               aria-describedby={
                 cnpjLookup.message
@@ -278,7 +278,7 @@ export function CustomerEditForm({
             />
             {invalidCnpjHint ? (
               <FieldDescription className="text-warning-foreground">
-                CNPJ inválido — verifique os dígitos. Você ainda pode salvar.
+                {t`CNPJ inválido — verifique os dígitos. Você ainda pode salvar.`}
               </FieldDescription>
             ) : cnpjLookup.message ? (
               <FieldDescription
@@ -298,7 +298,7 @@ export function CustomerEditForm({
               </FieldDescription>
             ) : (
               <FieldDescription>
-                Documento de identificação fiscal.
+                {t`Documento de identificação fiscal.`}
               </FieldDescription>
             )}
           </Field>
@@ -308,12 +308,12 @@ export function CustomerEditForm({
       <VariantSection
         variant={variant}
         disabled={isSaving}
-        title="Contato"
-        description="Canal principal para atendimento e acesso ao portal do cliente."
+        title={t`Contato`}
+        description={t`Canal principal para atendimento e acesso ao portal do cliente.`}
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor="email">E-mail</FieldLabel>
+            <FieldLabel htmlFor="email">{t`E-mail`}</FieldLabel>
             <Input
               id="email"
               name="email"
@@ -322,13 +322,13 @@ export function CustomerEditForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isSaving}
-              placeholder="Ex.: contato@empresa.com…"
+              placeholder={t`Ex.: contato@empresa.com…`}
               spellCheck={false}
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="phone">Telefone</FieldLabel>
+            <FieldLabel htmlFor="phone">{t`Telefone`}</FieldLabel>
             <MaskedInput
               id="phone"
               name="tel"
@@ -339,7 +339,7 @@ export function CustomerEditForm({
               value={phone}
               onInput={(e) => setPhone(e.currentTarget.value)}
               disabled={isSaving}
-              placeholder="Ex.: (11) 99999-9999…"
+              placeholder={t`Ex.: (11) 99999-9999…`}
             />
           </Field>
         </div>
@@ -349,11 +349,11 @@ export function CustomerEditForm({
         <VariantSection
           variant={variant}
           disabled={isSaving}
-          title="Grupo / Rede"
-          description="Vincule este cliente a um grupo para dar ao gestor da rede uma visão consolidada de todas as unidades no portal."
+          title={t`Grupo / Rede`}
+          description={t`Vincule este cliente a um grupo para dar ao gestor da rede uma visão consolidada de todas as unidades no portal.`}
         >
           <Field>
-            <FieldLabel htmlFor="customer-group">Grupo</FieldLabel>
+            <FieldLabel htmlFor="customer-group">{t`Grupo`}</FieldLabel>
             <Select
               value={groupId === null ? NO_GROUP_VALUE : String(groupId)}
               onValueChange={(value) =>
@@ -367,11 +367,11 @@ export function CustomerEditForm({
                   className={groupId === null ? 'text-muted-foreground' : ''}
                 >
                   {groups.find((group) => group.id === groupId)?.name ??
-                    'Sem grupo'}
+                    t`Sem grupo`}
                 </span>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_GROUP_VALUE}>Sem grupo</SelectItem>
+                <SelectItem value={NO_GROUP_VALUE}>{t`Sem grupo`}</SelectItem>
                 {groups.map((group) => (
                   <SelectItem key={group.id} value={String(group.id)}>
                     {group.name}
@@ -380,7 +380,7 @@ export function CustomerEditForm({
               </SelectContent>
             </Select>
             <FieldDescription>
-              Apenas grupos deste laboratório podem ser selecionados.
+              {t`Apenas grupos deste laboratório podem ser selecionados.`}
             </FieldDescription>
           </Field>
         </VariantSection>
@@ -389,8 +389,8 @@ export function CustomerEditForm({
       <VariantSection
         variant={variant}
         disabled={isSaving}
-        title="Endereço"
-        description="CEP, logradouro e localização para coleta, entrega e emissão de documentos."
+        title={t`Endereço`}
+        description={t`CEP, logradouro e localização para coleta, entrega e emissão de documentos.`}
       >
         <div className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
@@ -409,7 +409,7 @@ export function CustomerEditForm({
                   cepLookup.lookupCep(nextCep)
                 }}
                 disabled={isSaving}
-                placeholder="Ex.: 00000-000…"
+                placeholder={t`Ex.: 00000-000…`}
                 aria-describedby={
                   cepLookup.message
                     ? 'client-info-cep-lookup-description'
@@ -436,7 +436,7 @@ export function CustomerEditForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="number">Número</FieldLabel>
+              <FieldLabel htmlFor="number">{t`Número`}</FieldLabel>
               <Input
                 id="number"
                 name="address-line2"
@@ -444,12 +444,12 @@ export function CustomerEditForm({
                 value={address.number || ''}
                 onChange={(e) => updateAddress('number', e.target.value)}
                 disabled={isSaving}
-                placeholder="Ex.: 123…"
+                placeholder={t`Ex.: 123…`}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="complement">Complemento</FieldLabel>
+              <FieldLabel htmlFor="complement">{t`Complemento`}</FieldLabel>
               <Input
                 id="complement"
                 name="address-complement"
@@ -457,13 +457,13 @@ export function CustomerEditForm({
                 value={address.complement || ''}
                 onChange={(e) => updateAddress('complement', e.target.value)}
                 disabled={isSaving}
-                placeholder="Ex.: Sala 4, bloco B…"
+                placeholder={t`Ex.: Sala 4, bloco B…`}
               />
             </Field>
           </div>
 
           <Field>
-            <FieldLabel htmlFor="street">Rua</FieldLabel>
+            <FieldLabel htmlFor="street">{t`Rua`}</FieldLabel>
             <Input
               id="street"
               name="street-address"
@@ -471,13 +471,13 @@ export function CustomerEditForm({
               value={address.street || ''}
               onChange={(e) => updateAddress('street', e.target.value)}
               disabled={isSaving}
-              placeholder="Ex.: Rua das Calibrações…"
+              placeholder={t`Ex.: Rua das Calibrações…`}
             />
           </Field>
 
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem]">
             <Field>
-              <FieldLabel htmlFor="neighbourhood">Bairro</FieldLabel>
+              <FieldLabel htmlFor="neighbourhood">{t`Bairro`}</FieldLabel>
               <Input
                 id="neighbourhood"
                 name="address-level3"
@@ -485,12 +485,12 @@ export function CustomerEditForm({
                 value={address.neighbourhood || ''}
                 onChange={(e) => updateAddress('neighbourhood', e.target.value)}
                 disabled={isSaving}
-                placeholder="Ex.: Centro…"
+                placeholder={t`Ex.: Centro…`}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="city">Cidade</FieldLabel>
+              <FieldLabel htmlFor="city">{t`Cidade`}</FieldLabel>
               <Input
                 id="city"
                 name="address-level2"
@@ -498,12 +498,12 @@ export function CustomerEditForm({
                 value={address.city || ''}
                 onChange={(e) => updateAddress('city', e.target.value)}
                 disabled={isSaving}
-                placeholder="Ex.: São Paulo…"
+                placeholder={t`Ex.: São Paulo…`}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="state">Estado</FieldLabel>
+              <FieldLabel htmlFor="state">{t`Estado`}</FieldLabel>
               <Input
                 id="state"
                 name="address-level1"
@@ -513,7 +513,7 @@ export function CustomerEditForm({
                   updateAddress('state', e.target.value.toUpperCase())
                 }
                 disabled={isSaving}
-                placeholder="Ex.: SP…"
+                placeholder={t`Ex.: SP…`}
                 maxLength={2}
               />
             </Field>
@@ -524,10 +524,10 @@ export function CustomerEditForm({
       <FormActions
         sticky={variant === 'page'}
         onCancel={onCancel}
-        submitLabel="Salvar alterações"
+        submitLabel={t`Salvar alterações`}
         pending={isSaving}
         submitDisabled={!isDirty}
-        status={isDirty ? 'Alterações não salvas' : undefined}
+        status={isDirty ? t`Alterações não salvas` : undefined}
       />
     </form>
   )

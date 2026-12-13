@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import type {
   CustomerFinancialTimelineDocument,
   FinancialFreshness,
@@ -10,7 +12,7 @@ import {
 
 export function formatTimelineDate(value?: string | null) {
   // A due date is a calendar date (a Postgres date): the day it names.
-  return formatCalendarDate(value, 'date', { empty: 'Não informado' })
+  return formatCalendarDate(value, 'date', { empty: t`Não informado` })
 }
 
 export function customerFinancialTimelineRow(
@@ -21,11 +23,13 @@ export function customerFinancialTimelineRow(
     0,
   )
   const fiscalLabel = document.fiscalDocuments[0]?.label ?? null
+  const documentNumber = document.documentNumber
+  const documentId = document.id
 
   return {
-    title: document.documentNumber
-      ? `Documento ${document.documentNumber}`
-      : `Documento #${document.id}`,
+    title: documentNumber
+      ? t`Documento ${documentNumber}`
+      : t`Documento #${documentId}`,
     statusLabel: document.label,
     amountLabel: formatMoney(document.totalCents, document.currency),
     dueDateLabel: formatTimelineDate(document.dueDate),
@@ -34,7 +38,7 @@ export function customerFinancialTimelineRow(
     evidenceLabel: document.providerEvidence?.label ?? document.freshness.label,
     evidenceReconnectPath: document.providerEvidence?.reconnectPath ?? null,
     evidenceReconnectLabel: document.providerEvidence?.reconnectPath
-      ? 'Reconectar'
+      ? t`Reconectar`
       : null,
   }
 }
@@ -42,11 +46,10 @@ export function customerFinancialTimelineRow(
 export function customerTimelineFreshnessLabel(
   freshness: FinancialFreshness | null,
 ) {
-  if (!freshness) return 'Status local'
+  if (!freshness) return t`Status local`
   if (!freshness.lastSyncedAt) return freshness.label
 
-  return `${freshness.label} em ${formatInstant(
-    freshness.lastSyncedAt,
-    'date-time',
-  )}`
+  const label = freshness.label
+  const syncedAt = formatInstant(freshness.lastSyncedAt, 'date-time')
+  return t`${label} em ${syncedAt}`
 }

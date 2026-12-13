@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Building2Icon } from 'lucide-react'
@@ -40,16 +41,16 @@ export function CustomerPeek({
     ? [
         {
           id: 'assets',
-          label: 'Instrumentos',
-          value: 'Ver instrumentos',
+          label: t`Instrumentos`,
+          value: t`Ver instrumentos`,
           render: (
             <Link to="/dashboard/clients/$id/assets" params={{ id: routeId }} />
           ),
         },
         {
           id: 'calibrations',
-          label: 'Calibrações',
-          value: 'Ver calibrações',
+          label: t`Calibrações`,
+          value: t`Ver calibrações`,
           render: (
             <Link
               to="/dashboard/clients/$id/calibrations"
@@ -82,13 +83,13 @@ export function CustomerPeek({
             }
           : undefined,
       }}
-      fieldsLabel="Dados do cliente"
+      fieldsLabel={t`Dados do cliente`}
       fields={
         customer
           ? [
-              { id: 'email', label: 'E-mail', value: customer.email },
-              { id: 'group', label: 'Grupo', value: customer.groupName },
-              { id: 'city', label: 'Cidade', value: address },
+              { id: 'email', label: t`E-mail`, value: customer.email },
+              { id: 'group', label: t`Grupo`, value: customer.groupName },
+              { id: 'city', label: t`Cidade`, value: address },
               {
                 id: 'tax-id',
                 label: 'CNPJ',
@@ -98,7 +99,7 @@ export function CustomerPeek({
               },
               {
                 id: 'phone',
-                label: 'Telefone',
+                label: t`Telefone`,
                 value: customer.phone,
                 short: true,
               },

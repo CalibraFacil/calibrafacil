@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { BuildingIcon } from 'lucide-react'
 
@@ -6,7 +7,6 @@ import { Alert, AlertTitle } from '@calibra-facil/ui/alert'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader, PageTabs } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
-import { formatNumber } from '@calibra-facil/shared/format'
 
 const TAB_VALUES = ['overview', 'unidades', 'gestor'] as const
 type TabValue = (typeof TAB_VALUES)[number]
@@ -55,13 +55,13 @@ export function CustomerGroupDetailLayout({
       <PageContainer>
         <PageHeader
           back={{
-            label: 'Grupos',
+            label: t`Grupos`,
             render: <Link to="/dashboard/clients/groups" />,
           }}
-          title="Grupo não encontrado"
+          title={t`Grupo não encontrado`}
         />
         <Alert variant="error">
-          <AlertTitle>Este grupo não existe ou foi removido.</AlertTitle>
+          <AlertTitle>{t`Este grupo não existe ou foi removido.`}</AlertTitle>
         </Alert>
       </PageContainer>
     )
@@ -71,7 +71,7 @@ export function CustomerGroupDetailLayout({
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Grupos de clientes',
+          label: t`Grupos de clientes`,
           render: <Link to="/dashboard/clients/groups" />,
         }}
         media={
@@ -82,13 +82,19 @@ export function CustomerGroupDetailLayout({
         title={group.name}
         meta={[
           {
-            label: `${formatNumber(branches.length)} ${branches.length === 1 ? 'unidade' : 'unidades'}`,
+            label: plural(branches.length, {
+              one: '# unidade',
+              other: '# unidades',
+            }),
           },
           ...(overdue > 0
             ? [
                 {
                   tone: 'critical' as const,
-                  label: `${formatNumber(overdue)} ${overdue === 1 ? 'instrumento vencido' : 'instrumentos vencidos'}`,
+                  label: plural(overdue, {
+                    one: '# instrumento vencido',
+                    other: '# instrumentos vencidos',
+                  }),
                 },
               ]
             : []),
@@ -96,7 +102,7 @@ export function CustomerGroupDetailLayout({
             ? [
                 {
                   tone: 'warning' as const,
-                  label: `${formatNumber(dueSoon)} a vencer em 30 dias`,
+                  label: t`${dueSoon} a vencer em 30 dias`,
                 },
               ]
             : []),
@@ -104,11 +110,11 @@ export function CustomerGroupDetailLayout({
         tabs={
           <PageTabs
             value={activeTab}
-            aria-label="Seções do grupo"
+            aria-label={t`Seções do grupo`}
             items={[
               {
                 value: 'overview',
-                label: 'Visão geral',
+                label: t`Visão geral`,
                 render: (
                   <Link
                     to="/dashboard/clients/groups/$groupId/overview"
@@ -119,7 +125,7 @@ export function CustomerGroupDetailLayout({
               },
               {
                 value: 'unidades',
-                label: 'Unidades',
+                label: t`Unidades`,
                 count: branches.length,
                 render: (
                   <Link
@@ -131,7 +137,7 @@ export function CustomerGroupDetailLayout({
               },
               {
                 value: 'gestor',
-                label: 'Gestor',
+                label: t`Gestor`,
                 render: (
                   <Link
                     to="/dashboard/clients/groups/$groupId/gestor"

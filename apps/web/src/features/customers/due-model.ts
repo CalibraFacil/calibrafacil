@@ -4,6 +4,8 @@
  * instruments (next calibration dates). Kept out of JSX so the tabs, the header
  * and the tests share one definition.
  */
+import { plural, t } from '@lingui/core/macro'
+
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { dateOnlyDaysBetween } from '@calibra-facil/shared/calendar-date'
 import { FLEET_DUE_SOON_DAYS } from '@calibra-facil/shared/fleet-due'
@@ -12,33 +14,39 @@ import { buildAssetCalibrationStatus } from '@/features/assets/detail-model'
 
 type QualificationStatus = 'qualified' | 'pending' | 'suspended' | 'expired'
 
-const QUALIFICATION: Record<
+const QUALIFICATION_STATUSES: readonly QualificationStatus[] = [
+  'qualified',
+  'pending',
+  'suspended',
+  'expired',
+]
+
+function qualificationPresentations(): Record<
   QualificationStatus,
   { label: string; tone: SignalTone; description: string }
-> = {
-  qualified: {
-    label: 'Qualificado',
-    tone: 'ok',
-    description:
-      'Cliente qualificado (ISO/IEC 17025 §7.1) e dentro da validade.',
-  },
-  pending: {
-    label: 'Pendente',
-    tone: 'warning',
-    description:
-      'Qualificação ainda não concluída. A qualidade conclui a análise do cliente.',
-  },
-  suspended: {
-    label: 'Suspenso',
-    tone: 'critical',
-    description: 'Qualificação suspensa. A qualidade decide quando reativá-la.',
-  },
-  expired: {
-    label: 'Expirado',
-    tone: 'critical',
-    description:
-      'A validade da qualificação passou. A qualidade renova a qualificação do cliente.',
-  },
+> {
+  return {
+    qualified: {
+      label: t`Qualificado`,
+      tone: 'ok',
+      description: t`Cliente qualificado (ISO/IEC 17025 §7.1) e dentro da validade.`,
+    },
+    pending: {
+      label: t`Pendente`,
+      tone: 'warning',
+      description: t`Qualificação ainda não concluída. A qualidade conclui a análise do cliente.`,
+    },
+    suspended: {
+      label: t`Suspenso`,
+      tone: 'critical',
+      description: t`Qualificação suspensa. A qualidade decide quando reativá-la.`,
+    },
+    expired: {
+      label: t`Expirado`,
+      tone: 'critical',
+      description: t`A validade da qualificação passou. A qualidade renova a qualificação do cliente.`,
+    },
+  }
 }
 
 export function qualificationPresentation(status: string | null | undefined): {
@@ -49,12 +57,12 @@ export function qualificationPresentation(status: string | null | undefined): {
 } | null {
   if (!status) return null
   return isQualificationStatus(status)
-    ? QUALIFICATION[status]
+    ? qualificationPresentations()[status]
     : { label: status, tone: 'neutral' }
 }
 
 function isQualificationStatus(value: string): value is QualificationStatus {
-  return Object.hasOwn(QUALIFICATION, value)
+  return QUALIFICATION_STATUSES.some((status) => status === value)
 }
 
 type ValidityLevel = 'none' | 'valid' | 'due_soon' | 'expired'
@@ -78,13 +86,15 @@ export function qualificationValidity(
     return { level: 'none', tone: 'neutral', days: null, hint: null }
   }
   const days = dateOnlyDaysBetween(now, date)
-  const unit = (n: number) => (n === 1 ? 'dia' : 'dias')
   if (days < 0) {
     return {
       level: 'expired',
       tone: 'critical',
       days,
-      hint: `expirou há ${Math.abs(days)} ${unit(Math.abs(days))}`,
+      hint: plural(Math.abs(days), {
+        one: 'expirou há # dia',
+        other: 'expirou há # dias',
+      }),
     }
   }
   if (days <= FLEET_DUE_SOON_DAYS) {
@@ -92,14 +102,17 @@ export function qualificationValidity(
       level: 'due_soon',
       tone: 'warning',
       days,
-      hint: days === 0 ? 'vence hoje' : `vence em ${days} ${unit(days)}`,
+      hint:
+        days === 0
+          ? t`vence hoje`
+          : plural(days, { one: 'vence em # dia', other: 'vence em # dias' }),
     }
   }
   return {
     level: 'valid',
     tone: 'ok',
     days,
-    hint: `vence em ${days} dias`,
+    hint: plural(days, { one: 'vence em # dia', other: 'vence em # dias' }),
   }
 }
 
@@ -175,8 +188,8 @@ export function dueCountPhrase(
   count: number,
   summary: AssetDueSummary,
   singular: string,
-  plural: string,
+  pluralNoun: string,
 ): string {
-  const noun = count === 1 ? singular : plural
-  return summary.complete ? `${count} ${noun}` : `ao menos ${count} ${noun}`
+  const noun = count === 1 ? singular : pluralNoun
+  return summary.complete ? t`${count} ${noun}` : t`ao menos ${count} ${noun}`
 }

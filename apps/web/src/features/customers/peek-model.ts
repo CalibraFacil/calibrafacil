@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   gatePeekStep,
   type PeekCan,
@@ -10,8 +12,8 @@ import {
  */
 export function customerPeekNextStep(can: PeekCan): PeekStepModel {
   return gatePeekStep(
-    { actionLabel: 'Nova OS' },
+    { actionLabel: t`Nova OS` },
     can({ service_order: ['create'] }),
-    'Seu papel não permite abrir ordens de serviço.',
+    t`Seu papel não permite abrir ordens de serviço.`,
   )
 }

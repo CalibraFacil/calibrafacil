@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import {
@@ -32,7 +33,7 @@ import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { EmptyValue, TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { Toggle } from '@calibra-facil/ui/toggle'
 import { formatAddress } from '@calibra-facil/shared/address'
-import { formatNumber } from '@calibra-facil/shared/format'
+import { formatLocale, formatNumber } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   CloudOnlyOfflineState,
@@ -65,12 +66,12 @@ function VisitSignals({ visit }: { visit: VisitRow }) {
     return (
       <StatusBadge tone="warning">
         <RefreshCwIcon className="size-3" />
-        Reagendamento pedido
+        {t`Reagendamento pedido`}
       </StatusBadge>
     )
   }
   if (visit.customerConfirmedAt && visit.status === 'CONFIRMED') {
-    return <Badge variant="outline">Cliente confirmou</Badge>
+    return <Badge variant="outline">{t`Cliente confirmou`}</Badge>
   }
   return null
 }
@@ -78,7 +79,7 @@ function VisitSignals({ visit }: { visit: VisitRow }) {
 const columns: ColumnDef<VisitRow>[] = [
   {
     id: 'scheduledAt',
-    header: 'Data',
+    header: () => t`Data`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/visits/$id"
@@ -94,7 +95,7 @@ const columns: ColumnDef<VisitRow>[] = [
   },
   {
     accessorKey: 'customerName',
-    header: 'Cliente',
+    header: () => t`Cliente`,
     cell: ({ row }) => (
       <TwoLineCell
         truncate="lg"
@@ -107,18 +108,18 @@ const columns: ColumnDef<VisitRow>[] = [
   },
   {
     accessorKey: 'technicianName',
-    header: 'Técnico',
+    header: () => t`Técnico`,
     meta: { truncate: 'sm' },
     cell: ({ row }) => row.original.technicianName ?? <EmptyValue />,
   },
   {
     accessorKey: 'assetCount',
-    header: 'Instrumentos',
+    header: () => t`Instrumentos`,
     meta: { numeric: true },
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => (
       <span className="flex items-center gap-1.5">
         <StatusBadge
@@ -142,8 +143,8 @@ function matchesSearch(visit: VisitRow, query: string) {
   ]
     .filter(Boolean)
     .join(' ')
-    .toLocaleLowerCase('pt-BR')
-  return haystack.includes(query.toLocaleLowerCase('pt-BR'))
+    .toLocaleLowerCase(formatLocale())
+  return haystack.includes(query.toLocaleLowerCase(formatLocale()))
 }
 
 export function VisitsPage() {
@@ -206,11 +207,13 @@ export function VisitsPage() {
   const isLoading = !enabled || clamped.isLoading
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="Visitas indisponíveis offline" />
+    return <CloudOnlyOfflineState title={t`Visitas indisponíveis offline`} />
   }
 
   const pageRows = data?.data ?? []
   const visits = pageRows.filter((visit) => matchesSearch(visit, query))
+  const pageRowCount = formatNumber(pageRows.length)
+  const visibleCount = formatNumber(visits.length)
   const filtered = Boolean(query || status || rescheduleRequested)
   const pageCount = data?.pagination.totalPages ?? 1
   const hasNextPage = page < pageCount
@@ -228,17 +231,28 @@ export function VisitsPage() {
     counts.all === undefined
       ? null
       : {
-          label: `${counts.all} ${counts.all === 1 ? 'visita' : 'visitas'}${mine ? ' atribuídas a você' : ' na unidade'}`,
+          label: mine
+            ? plural(counts.all, {
+                one: '# visita atribuída a você',
+                other: '# visitas atribuídas a você',
+              })
+            : plural(counts.all, {
+                one: '# visita na unidade',
+                other: '# visitas na unidade',
+              }),
         },
     proposed > 0
       ? {
-          label: `${proposed} ${proposed === 1 ? 'aguarda' : 'aguardam'} confirmação`,
+          label: plural(proposed, {
+            one: '# aguarda confirmação',
+            other: '# aguardam confirmação',
+          }),
           tone: 'warning' as const,
         }
       : null,
     rescheduleCount
       ? {
-          label: `${rescheduleCount} com reagendamento pedido`,
+          label: t`${rescheduleCount} com reagendamento pedido`,
           tone: 'warning' as const,
         }
       : null,
@@ -246,13 +260,13 @@ export function VisitsPage() {
 
   const header = (
     <PageHeader
-      title="Visitas"
+      title={t`Visitas`}
       media={<RecordIconTile kind="visit" />}
       meta={metaItems.length > 0 ? metaItems : undefined}
       description={
         metaItems.length > 0
           ? undefined
-          : 'Visitas técnicas no local do cliente, com os instrumentos de cada viagem.'
+          : t`Visitas técnicas no local do cliente, com os instrumentos de cada viagem.`
       }
     />
   )
@@ -268,8 +282,8 @@ export function VisitsPage() {
           <ListSearch
             value={search}
             onValueChange={setSearch}
-            placeholder="Filtrar nesta página…"
-            aria-label="Filtrar as visitas desta página por cliente, técnico ou endereço"
+            placeholder={t`Filtrar nesta página…`}
+            aria-label={t`Filtrar as visitas desta página por cliente, técnico ou endereço`}
             className="sm:w-60"
           />
           <ListFilterTabs
@@ -280,7 +294,7 @@ export function VisitsPage() {
             }}
             items={STATUS_FILTERS.map((value) => ({
               value,
-              label: value ? VISIT_STATUS.label(value) : 'Todas',
+              label: value ? VISIT_STATUS.label(value) : t`Todas`,
               count: counts[value || 'all'],
             }))}
           />
@@ -297,7 +311,7 @@ export function VisitsPage() {
                 }}
               >
                 <RefreshCwIcon />
-                Reagendamento pedido
+                {t`Reagendamento pedido`}
                 {rescheduleCount ? (
                   <span className="font-normal text-muted-foreground text-xs tabular-nums">
                     {rescheduleCount}
@@ -306,15 +320,15 @@ export function VisitsPage() {
               </Toggle>
             ) : null}
             <ListFilterTabs
-              aria-label="Escopo das visitas"
+              aria-label={t`Escopo das visitas`}
               value={scope}
               onValueChange={(value) => {
                 void setScope(value)
                 void setPage(1)
               }}
               items={[
-                { value: 'mine', label: 'Minhas' },
-                { value: 'unit', label: 'Da unidade' },
+                { value: 'mine', label: t`Minhas` },
+                { value: 'unit', label: t`Da unidade` },
               ]}
             />
           </ListToolbarEnd>
@@ -322,7 +336,7 @@ export function VisitsPage() {
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as visitas"
+            title={t`Não foi possível carregar as visitas`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -333,30 +347,30 @@ export function VisitsPage() {
               icon={OnSiteVisitIcon}
               title={
                 query
-                  ? 'Nenhum resultado nesta página'
+                  ? t`Nenhum resultado nesta página`
                   : filtered
-                    ? 'Nenhum resultado'
-                    : 'Nenhuma visita'
+                    ? t`Nenhum resultado`
+                    : t`Nenhuma visita`
               }
               description={
                 query
-                  ? `Nenhuma das ${formatNumber(pageRows.length)} visitas desta página combina com “${query}”. A busca filtra só a página aberta.`
+                  ? t`Nenhuma das ${pageRowCount} visitas desta página combina com “${query}”. A busca filtra só a página aberta.`
                   : filtered
-                    ? 'Nenhuma visita combina com os filtros aplicados.'
+                    ? t`Nenhuma visita combina com os filtros aplicados.`
                     : mine
-                      ? 'Você não tem visitas atribuídas. Veja as da unidade para encontrar as que ainda não têm técnico.'
-                      : 'As visitas nascem da conversão de solicitações no local do cliente.'
+                      ? t`Você não tem visitas atribuídas. Veja as da unidade para encontrar as que ainda não têm técnico.`
+                      : t`As visitas nascem da conversão de solicitações no local do cliente.`
               }
               actions={
                 filtered ? (
                   <>
                     {query && hasNextPage ? (
                       <Button onClick={() => void setPage(page + 1)}>
-                        Próxima página
+                        {t`Próxima página`}
                       </Button>
                     ) : null}
                     <Button variant="outline" onClick={clearFilters}>
-                      Limpar filtros
+                      {t`Limpar filtros`}
                     </Button>
                   </>
                 ) : mine ? (
@@ -367,14 +381,14 @@ export function VisitsPage() {
                       void setPage(1)
                     }}
                   >
-                    Ver visitas da unidade
+                    {t`Ver visitas da unidade`}
                   </Button>
                 ) : (
                   <Button
                     variant="outline"
                     render={<Link to="/dashboard/requests" />}
                   >
-                    Ver solicitações
+                    {t`Ver solicitações`}
                   </Button>
                 )
               }
@@ -389,14 +403,14 @@ export function VisitsPage() {
                 isLoading={isLoading}
                 density="rich"
                 onRowClick={openVisit}
-                itemName="visitas"
+                itemName={t`visitas`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
                 <StackedRowsSkeleton />
               ) : (
-                <StackedRows label="Visitas">
+                <StackedRows label={t`Visitas`}>
                   {visits.map((visit) => (
                     <StackedRow
                       key={visit.id}
@@ -426,8 +440,11 @@ export function VisitsPage() {
                         </span>
                       }
                       facts={[
-                        `${visit.assetCount} ${visit.assetCount === 1 ? 'instrumento' : 'instrumentos'}`,
-                        visit.technicianName ?? 'Sem técnico',
+                        plural(visit.assetCount, {
+                          one: '# instrumento',
+                          other: '# instrumentos',
+                        }),
+                        visit.technicianName ?? t`Sem técnico`,
                       ]}
                     />
                   ))}
@@ -445,10 +462,10 @@ export function VisitsPage() {
                   // has no search): say how many of its rows match.
                   itemLabel={
                     query
-                      ? `visitas · ${formatNumber(visits.length)} de ${formatNumber(pageRows.length)} nesta página`
-                      : 'visitas'
+                      ? t`visitas · ${visibleCount} de ${pageRowCount} nesta página`
+                      : t`visitas`
                   }
-                  label="Paginação de visitas"
+                  label={t`Paginação de visitas`}
                 />
               </ListFooter>
             ) : null}

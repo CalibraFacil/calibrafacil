@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -32,7 +33,7 @@ import { jobRouteId } from '@/lib/route-identifiers'
 const columns: ColumnDef<JobListItem>[] = [
   {
     accessorKey: 'certificateName',
-    header: 'Certificado',
+    header: () => t`Certificado`,
     // The row opens the certificate's own record (the issued document).
     cell: ({ row }) =>
       row.original.certificateName ? (
@@ -51,7 +52,7 @@ const columns: ColumnDef<JobListItem>[] = [
   },
   {
     accessorKey: 'assetName',
-    header: 'Instrumento',
+    header: () => t`Instrumento`,
     meta: { truncate: 'md' },
     cell: ({ row }) => (
       <TwoLineCell
@@ -80,7 +81,7 @@ const columns: ColumnDef<JobListItem>[] = [
   },
   {
     accessorKey: 'jobId',
-    header: 'Calibração',
+    header: () => t`Calibração`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/jobs/$id"
@@ -95,7 +96,7 @@ const columns: ColumnDef<JobListItem>[] = [
   },
   {
     id: 'approvedAt',
-    header: 'Emitido em',
+    header: () => t`Emitido em`,
     cell: ({ row }) => (
       <span className="tabular-nums">
         {formatInstant(row.original.approvedAt, 'date')}
@@ -104,10 +105,10 @@ const columns: ColumnDef<JobListItem>[] = [
   },
   {
     id: 'download',
-    header: 'PDF',
+    header: () => t`PDF`,
     meta: { align: 'end' },
     cell: ({ row }) => (
-      <CertificateDownloadButton job={row.original} label="Baixar" />
+      <CertificateDownloadButton job={row.original} label={t`Baixar`} />
     ),
   },
 ]
@@ -140,15 +141,15 @@ export function ClientCertificatesTab({ id }: { id: string }) {
 
   return (
     <ClientPanel
-      title="Certificados emitidos"
-      description="Calibrações aprovadas deste cliente, da mais recente para a mais antiga."
+      title={t`Certificados emitidos`}
+      description={t`Calibrações aprovadas deste cliente, da mais recente para a mais antiga.`}
       action={
         <Link
           to="/dashboard/clients/$id/calibrations"
           params={{ id }}
           className="text-link text-sm hover:underline"
         >
-          Todas as calibrações
+          {t`Todas as calibrações`}
         </Link>
       }
     >
@@ -157,15 +158,15 @@ export function ClientCertificatesTab({ id }: { id: string }) {
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar por número do certificado ou da calibração…"
+            placeholder={t`Buscar por número do certificado ou da calibração…`}
           />
         </ListToolbar>
         <DataTable
           columns={columns}
           data={data?.data ?? []}
           isLoading={customerId === undefined || isLoading}
-          itemName="certificados"
-          label="Certificados do cliente"
+          itemName={t`certificados`}
+          label={t`Certificados do cliente`}
           onRowClick={(job) =>
             void navigate({
               to: '/dashboard/certificates/$id',
@@ -188,7 +189,7 @@ export function ClientCertificatesTab({ id }: { id: string }) {
               <EmptyState
                 size="sm"
                 icon={CalibrationCertificateIcon}
-                title="Não foi possível carregar os certificados"
+                title={t`Não foi possível carregar os certificados`}
                 description={error.message}
               />
             ) : undefined
@@ -197,11 +198,13 @@ export function ClientCertificatesTab({ id }: { id: string }) {
             <EmptyState
               size="sm"
               icon={CalibrationCertificateIcon}
-              title={search ? 'Nenhum resultado' : 'Nenhum certificado emitido'}
+              title={
+                search ? t`Nenhum resultado` : t`Nenhum certificado emitido`
+              }
               description={
                 search
-                  ? 'Nenhum certificado corresponde à busca.'
-                  : 'Os certificados aparecem aqui quando uma calibração deste cliente é aprovada.'
+                  ? t`Nenhum certificado corresponde à busca.`
+                  : t`Os certificados aparecem aqui quando uma calibração deste cliente é aprovada.`
               }
             />
           }

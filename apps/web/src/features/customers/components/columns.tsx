@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
@@ -24,7 +25,7 @@ function QualificationBadge({ status }: { status: string | null | undefined }) {
 export function PortalBadge({ linked }: { linked: boolean }) {
   return (
     <StatusBadge tone={linked ? 'ok' : 'neutral'}>
-      {linked ? 'Vinculado' : 'Sem acesso'}
+      {linked ? t`Vinculado` : t`Sem acesso`}
     </StatusBadge>
   )
 }
@@ -32,7 +33,7 @@ export function PortalBadge({ linked }: { linked: boolean }) {
 export const clientsColumns: ColumnDef<Client>[] = [
   {
     accessorKey: 'name',
-    header: 'Cliente',
+    header: () => t`Cliente`,
     meta: columnFit({ flex: 'half-from-xl' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -56,7 +57,7 @@ export const clientsColumns: ColumnDef<Client>[] = [
   },
   {
     accessorKey: 'taxId',
-    header: 'CNPJ/CPF',
+    header: () => t`CNPJ/CPF`,
     cell: ({ row }) =>
       row.original.taxId ? (
         <span className="font-mono">{row.original.taxId}</span>
@@ -66,7 +67,7 @@ export const clientsColumns: ColumnDef<Client>[] = [
   },
   {
     accessorKey: 'email',
-    header: 'Contato',
+    header: () => t`Contato`,
     meta: columnFit({ flex: 'half', showFrom: 'xl' }),
     cell: ({ row }) =>
       row.original.email || row.original.phone ? (
@@ -88,13 +89,13 @@ export const clientsColumns: ColumnDef<Client>[] = [
   },
   {
     accessorKey: 'groupName',
-    header: 'Grupo',
+    header: () => t`Grupo`,
     meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
     cell: ({ row }) => row.original.groupName ?? <EmptyValue />,
   },
   {
     id: 'qualification',
-    header: 'Qualificação',
+    header: () => t`Qualificação`,
     cell: ({ row }) => (
       <QualificationBadge
         status={row.original.compliance?.qualificationStatus}
@@ -103,7 +104,7 @@ export const clientsColumns: ColumnDef<Client>[] = [
   },
   {
     accessorKey: 'authOrganizationId',
-    header: 'Portal',
+    header: () => t`Portal`,
     cell: ({ row }) => (
       <PortalBadge linked={Boolean(row.original.authOrganizationId)} />
     ),

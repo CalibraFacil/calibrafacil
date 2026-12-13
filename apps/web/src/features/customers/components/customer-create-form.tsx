@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -194,19 +195,19 @@ export function CustomerCreateForm({
       <div className="flex flex-col">
         <VariantSection
           variant={variant}
-          title="Dados do cliente"
-          description="Nome público e documento usados em ordens, instrumentos e certificados."
+          title={t`Dados do cliente`}
+          description={t`Nome público e documento usados em ordens, instrumentos e certificados.`}
           disabled={isSaving}
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="name">Nome / Razão social *</FieldLabel>
+              <FieldLabel htmlFor="name">{t`Nome / Razão social *`}</FieldLabel>
               <Input
                 id="name"
                 name="name"
                 value={formData.name}
                 onChange={(e) => updateField('name', e.target.value)}
-                placeholder="Ex.: Empresa ACME…"
+                placeholder={t`Ex.: Empresa ACME…`}
                 disabled={isSaving}
                 autoComplete="organization"
                 aria-invalid={errors.name ? true : undefined}
@@ -218,19 +219,18 @@ export function CustomerCreateForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="tradeName">Nome fantasia</FieldLabel>
+              <FieldLabel htmlFor="tradeName">{t`Nome fantasia`}</FieldLabel>
               <Input
                 id="tradeName"
                 name="tradeName"
                 value={formData.tradeName}
                 onChange={(e) => updateField('tradeName', e.target.value)}
-                placeholder="Ex.: ACME…"
+                placeholder={t`Ex.: ACME…`}
                 disabled={isSaving}
                 autoComplete="off"
               />
               <FieldDescription>
-                Opcional. A razão social continua sendo o nome oficial em
-                certificados e documentos.
+                {t`Opcional. A razão social continua sendo o nome oficial em certificados e documentos.`}
               </FieldDescription>
             </Field>
 
@@ -246,7 +246,7 @@ export function CustomerCreateForm({
                   updateField('taxId', nextTaxId)
                   cnpjLookup.lookupCnpj(nextTaxId)
                 }}
-                placeholder="Ex.: 00.000.000/0000-00…"
+                placeholder={t`Ex.: 00.000.000/0000-00…`}
                 disabled={isSaving}
                 className="font-mono"
                 autoComplete="off"
@@ -257,7 +257,7 @@ export function CustomerCreateForm({
               />
               {invalidCnpjHint && (
                 <FieldDescription className="text-warning-foreground">
-                  CNPJ inválido — verifique os dígitos. Você ainda pode salvar.
+                  {t`CNPJ inválido — verifique os dígitos. Você ainda pode salvar.`}
                 </FieldDescription>
               )}
               {cnpjLookup.message && (
@@ -282,20 +282,20 @@ export function CustomerCreateForm({
         </VariantSection>
         <VariantSection
           variant={variant}
-          title="Contato e portal"
-          description="Canal principal de atendimento e convite de acesso do cliente."
+          title={t`Contato e portal`}
+          description={t`Canal principal de atendimento e convite de acesso do cliente.`}
           disabled={isSaving}
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <FieldLabel htmlFor="email">{t`Email`}</FieldLabel>
               <Input
                 id="email"
                 name="email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => updateField('email', e.target.value)}
-                placeholder="Ex.: contato@empresa.com…"
+                placeholder={t`Ex.: contato@empresa.com…`}
                 disabled={isSaving}
                 autoComplete="email"
                 spellCheck={false}
@@ -305,7 +305,7 @@ export function CustomerCreateForm({
                 }
               />
               <FieldDescription id="email-description">
-                Enviaremos o convite do portal para este endereço.
+                {t`Enviaremos o convite do portal para este endereço.`}
               </FieldDescription>
               {errors.email && (
                 <FieldError id="email-error">{errors.email}</FieldError>
@@ -313,7 +313,7 @@ export function CustomerCreateForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="phone">Telefone</FieldLabel>
+              <FieldLabel htmlFor="phone">{t`Telefone`}</FieldLabel>
               <MaskedInput
                 id="phone"
                 name="phone"
@@ -322,7 +322,7 @@ export function CustomerCreateForm({
                 maskOptions={brazilPhoneMask}
                 value={formData.phone}
                 onInput={(e) => updateField('phone', e.currentTarget.value)}
-                placeholder="Ex.: (11) 99999-9999…"
+                placeholder={t`Ex.: (11) 99999-9999…`}
                 disabled={isSaving}
                 autoComplete="tel"
               />
@@ -331,8 +331,8 @@ export function CustomerCreateForm({
         </VariantSection>
         <VariantSection
           variant={variant}
-          title="Endereço"
-          description="Opcional, mas útil para documentos comerciais e entregas."
+          title={t`Endereço`}
+          description={t`Opcional, mas útil para documentos comerciais e entregas.`}
           disabled={isSaving}
         >
           <div className="grid gap-5 sm:grid-cols-2">
@@ -348,7 +348,7 @@ export function CustomerCreateForm({
                   updateAddressField('cep', nextCep)
                   cepLookup.lookupCep(nextCep)
                 }}
-                placeholder="Ex.: 00000-000…"
+                placeholder={t`Ex.: 00000-000…`}
                 disabled={isSaving}
                 autoComplete="postal-code"
                 spellCheck={false}
@@ -376,33 +376,33 @@ export function CustomerCreateForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="number">Número</FieldLabel>
+              <FieldLabel htmlFor="number">{t`Número`}</FieldLabel>
               <Input
                 id="number"
                 name="addressNumber"
                 value={formData.address.number}
                 onChange={(e) => updateAddressField('number', e.target.value)}
-                placeholder="Ex.: 123…"
+                placeholder={t`Ex.: 123…`}
                 disabled={isSaving}
                 autoComplete="address-line2"
               />
             </Field>
 
             <Field className="md:col-span-2">
-              <FieldLabel htmlFor="street">Rua</FieldLabel>
+              <FieldLabel htmlFor="street">{t`Rua`}</FieldLabel>
               <Input
                 id="street"
                 name="street"
                 value={formData.address.street}
                 onChange={(e) => updateAddressField('street', e.target.value)}
-                placeholder="Ex.: Rua das Flores…"
+                placeholder={t`Ex.: Rua das Flores…`}
                 disabled={isSaving}
                 autoComplete="address-line1"
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="complement">Complemento</FieldLabel>
+              <FieldLabel htmlFor="complement">{t`Complemento`}</FieldLabel>
               <Input
                 id="complement"
                 name="addressComplement"
@@ -410,14 +410,14 @@ export function CustomerCreateForm({
                 onChange={(e) =>
                   updateAddressField('complement', e.target.value)
                 }
-                placeholder="Ex.: Sala 4, bloco B…"
+                placeholder={t`Ex.: Sala 4, bloco B…`}
                 disabled={isSaving}
                 autoComplete="address-line2"
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="neighbourhood">Bairro</FieldLabel>
+              <FieldLabel htmlFor="neighbourhood">{t`Bairro`}</FieldLabel>
               <Input
                 id="neighbourhood"
                 name="neighbourhood"
@@ -425,27 +425,27 @@ export function CustomerCreateForm({
                 onChange={(e) =>
                   updateAddressField('neighbourhood', e.target.value)
                 }
-                placeholder="Ex.: Centro…"
+                placeholder={t`Ex.: Centro…`}
                 disabled={isSaving}
                 autoComplete="address-level3"
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="city">Cidade</FieldLabel>
+              <FieldLabel htmlFor="city">{t`Cidade`}</FieldLabel>
               <Input
                 id="city"
                 name="city"
                 value={formData.address.city}
                 onChange={(e) => updateAddressField('city', e.target.value)}
-                placeholder="Ex.: São Paulo…"
+                placeholder={t`Ex.: São Paulo…`}
                 disabled={isSaving}
                 autoComplete="address-level2"
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="state">Estado</FieldLabel>
+              <FieldLabel htmlFor="state">{t`Estado`}</FieldLabel>
               <Input
                 id="state"
                 name="state"
@@ -453,7 +453,7 @@ export function CustomerCreateForm({
                 onChange={(e) =>
                   updateAddressField('state', e.target.value.toUpperCase())
                 }
-                placeholder="Ex.: SP…"
+                placeholder={t`Ex.: SP…`}
                 disabled={isSaving}
                 autoComplete="address-level1"
                 spellCheck={false}
@@ -479,9 +479,9 @@ function CustomerCreateActions({
   return (
     <FormActions
       onCancel={onCancel}
-      submitLabel="Criar cliente"
+      submitLabel={t`Criar cliente`}
       pending={isSaving}
-      status="Com e-mail informado, o convite do portal é enviado automaticamente."
+      status={t`Com e-mail informado, o convite do portal é enviado automaticamente.`}
     />
   )
 }

@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
@@ -134,16 +136,10 @@ function buildInitialConversionDrafts(
   return drafts
 }
 
-const DELIVERY_LABELS = {
-  carrier: 'Transportadora',
-  onsite: 'No local do cliente',
-  lab: 'Levar ao laboratório',
-} as const
-
 function deliveryLabel(method: CalibrationRequestDetail['deliveryMethod']) {
-  if (method === 'carrier') return DELIVERY_LABELS.carrier
-  if (method === 'onsite') return DELIVERY_LABELS.onsite
-  return DELIVERY_LABELS.lab
+  if (method === 'carrier') return t`Transportadora`
+  if (method === 'onsite') return t`No local do cliente`
+  return t`Levar ao laboratório`
 }
 
 /** What happened to the request, newest first, from the stamps on the record. */
@@ -153,35 +149,35 @@ function buildRequestTimeline(
   const items: EventTimelineItem[] = [
     {
       id: 'submitted',
-      title: 'Solicitação enviada',
+      title: t`Solicitação enviada`,
       timestamp: request.submittedAt,
       actor: request.submittedByName,
       icon: SendIcon,
     },
     {
       id: 'reviewed',
-      title: 'Em análise',
+      title: t`Em análise`,
       timestamp: request.reviewedAt,
       actor: request.reviewedByName,
       icon: EyeIcon,
     },
     {
       id: 'approved',
-      title: 'Aprovada',
+      title: t`Aprovada`,
       timestamp: request.approvedAt,
       actor: request.approvedByName,
       icon: CheckIcon,
     },
     {
       id: 'rejected',
-      title: 'Recusada',
+      title: t`Recusada`,
       timestamp: request.rejectedAt,
       actor: request.rejectedByName,
       icon: XIcon,
     },
     {
       id: 'converted',
-      title: 'Convertida em calibrações',
+      title: t`Convertida em calibrações`,
       timestamp: request.convertedAt,
       actor: request.convertedByName,
       icon: CircleCheckIcon,
@@ -256,7 +252,7 @@ function RequestWorkbench({
     },
     onSuccess: async () => {
       await onInvalidate()
-      toast.success('Solicitação movida para análise')
+      toast.success(t`Solicitação movida para análise`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -270,7 +266,7 @@ function RequestWorkbench({
     },
     onSuccess: async () => {
       await onInvalidate()
-      toast.success('Solicitação aprovada')
+      toast.success(t`Solicitação aprovada`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -293,7 +289,7 @@ function RequestWorkbench({
       // workbench together with the dialog (and its `finalFocus`): park focus on
       // the page header explicitly so it never falls to <body>.
       focusPageHeaderAfterRender()
-      toast.success('Solicitação recusada')
+      toast.success(t`Solicitação recusada`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -330,19 +326,19 @@ function RequestWorkbench({
     },
     onSuccess: async () => {
       await onInvalidate()
-      toast.success('Solicitação convertida em calibrações')
+      toast.success(t`Solicitação convertida em calibrações`)
     },
     onError: (error) => toast.error(error.message),
   })
 
-  const conversionBlockedReason = useMemo(() => {
+  const conversionBlockedReason = (() => {
     if (!CALIBRATION_REQUEST_MACHINE.canTransition(request.status, 'convert'))
       return null
     if (pendingConversionItems.length === 0) {
-      return 'Todos os instrumentos desta solicitação já foram convertidos.'
+      return t`Todos os instrumentos desta solicitação já foram convertidos.`
     }
     if (servicesLoading) {
-      return 'Carregando serviços compatíveis para conversão.'
+      return t`Carregando serviços compatíveis para conversão.`
     }
 
     const itemsWithoutService = pendingConversionItems.filter((item) => {
@@ -358,23 +354,16 @@ function RequestWorkbench({
     })
 
     if (itemsWithoutCompatibleService.length > 0) {
-      return 'Há instrumentos sem serviço compatível publicado. Ajuste os serviços cadastrados antes de converter.'
+      return t`Há instrumentos sem serviço compatível publicado. Ajuste os serviços cadastrados antes de converter.`
     }
 
-    return 'Escolha um serviço para cada instrumento para liberar a conversão.'
-  }, [
-    conversionDrafts,
-    pendingConversionItems,
-    request.status,
-    services,
-    servicesLoading,
-  ])
+    return t`Escolha um serviço para cada instrumento para liberar a conversão.`
+  })()
 
-  const canConvert = useMemo(() => {
-    if (!CALIBRATION_REQUEST_MACHINE.canTransition(request.status, 'convert'))
-      return false
-    return pendingConversionItems.length > 0 && !conversionBlockedReason
-  }, [conversionBlockedReason, pendingConversionItems.length, request.status])
+  const canConvert =
+    CALIBRATION_REQUEST_MACHINE.canTransition(request.status, 'convert') &&
+    pendingConversionItems.length > 0 &&
+    !conversionBlockedReason
 
   const isSubmitting =
     reviewMutation.isPending ||
@@ -399,17 +388,20 @@ function RequestWorkbench({
       [itemId]: { ...current[itemId], ...patch },
     }))
 
-  const rejectSubject =
-    request.items.length === 1
-      ? 'o instrumento'
-      : `os ${request.items.length} instrumentos`
+  const itemCount = request.items.length
+  const customerName = request.customerName
+  const requestNumber = request.id
   const rejectConsequence = isApproved
-    ? `A aprovação é desfeita e ${rejectSubject}`
-    : `${rejectSubject.charAt(0).toUpperCase()}${rejectSubject.slice(1)}`
+    ? itemCount === 1
+      ? t`A aprovação é desfeita e o instrumento não será convertido em calibração.`
+      : t`A aprovação é desfeita e os ${itemCount} instrumentos não serão convertidos em calibração.`
+    : itemCount === 1
+      ? t`O instrumento não será convertido em calibração.`
+      : t`Os ${itemCount} instrumentos não serão convertidos em calibração.`
 
   const reasonError =
     reasonTouched && !rejectReady
-      ? 'Informe o motivo da recusa (mínimo de 3 caracteres).'
+      ? t`Informe o motivo da recusa (mínimo de 3 caracteres).`
       : undefined
   const rejectButton = canReject ? (
     <Button
@@ -420,26 +412,21 @@ function RequestWorkbench({
         setRejectOpen(true)
       }}
     >
-      Recusar
+      {t`Recusar`}
     </Button>
   ) : null
   const rejectDialog = canReject ? (
     <ConfirmActionDialog
       open={rejectOpen}
       onOpenChange={setRejectOpen}
-      title={`Recusar a solicitação #${request.id}?`}
+      title={t`Recusar a solicitação #${requestNumber}?`}
       description={
         <>
           {rejectConsequence}{' '}
-          {request.items.length === 1
-            ? 'não será convertido'
-            : 'não serão convertidos'}{' '}
-          em calibração. A recusa é definitiva: para atender{' '}
-          {request.customerName} depois, será preciso uma nova solicitação ou
-          uma calibração manual.
+          {t`A recusa é definitiva: para atender ${customerName} depois, será preciso uma nova solicitação ou uma calibração manual.`}
         </>
       }
-      confirmLabel="Recusar solicitação"
+      confirmLabel={t`Recusar solicitação`}
       destructive
       pending={rejectMutation.isPending}
       finalFocus={() => (rejected.current ? pageHeaderFocusTarget() : true)}
@@ -454,15 +441,15 @@ function RequestWorkbench({
       }}
     >
       <Field
-        label="Motivo da recusa"
-        description="Obrigatório. Fica registrado no histórico."
+        label={t`Motivo da recusa`}
+        description={t`Obrigatório. Fica registrado no histórico.`}
         error={reasonError}
       >
         <Textarea
           value={rejectionReason}
           onChange={(event) => setRejectionReason(event.target.value)}
           onBlur={() => setReasonTouched(rejectionReason.length > 0)}
-          placeholder="Ex.: instrumento sem uso declarado."
+          placeholder={t`Ex.: instrumento sem uso declarado.`}
         />
       </Field>
     </ConfirmActionDialog>
@@ -474,21 +461,20 @@ function RequestWorkbench({
       {canDecide ? (
         <Card>
           <CardHeader>
-            <CardTitle render={<h2 />}>Triar solicitação</CardTitle>
+            <CardTitle render={<h2 />}>{t`Triar solicitação`}</CardTitle>
             <CardDescription>
-              Revise o pedido e decida. Aprovar libera a conversão dos
-              instrumentos em calibrações.
+              {t`Revise o pedido e decida. Aprovar libera a conversão dos instrumentos em calibrações.`}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Field
-              label="Notas internas"
-              description="Visíveis só para a equipe do laboratório."
+              label={t`Notas internas`}
+              description={t`Visíveis só para a equipe do laboratório.`}
             >
               <Textarea
                 value={internalNotes}
                 onChange={(event) => setInternalNotes(event.target.value)}
-                placeholder="Ex.: confirmar faixa de medição com o cliente."
+                placeholder={t`Ex.: confirmar faixa de medição com o cliente.`}
               />
             </Field>
           </CardContent>
@@ -499,14 +485,14 @@ function RequestWorkbench({
               onClick={() => reviewMutation.mutate()}
               disabled={isSubmitting}
             >
-              Marcar em análise
+              {t`Marcar em análise`}
             </Button>
             <Button
               onClick={() => approveMutation.mutate()}
               disabled={isSubmitting}
             >
               <CheckIcon />
-              Aprovar
+              {t`Aprovar`}
             </Button>
           </CardFooter>
         </Card>
@@ -515,15 +501,15 @@ function RequestWorkbench({
       <Card>
         <CardHeader>
           <CardTitle render={<h2 />}>
-            Instrumentos{' '}
+            {t`Instrumentos`}{' '}
             <span className="font-normal text-muted-foreground tabular-nums">
               {request.items.length}
             </span>
           </CardTitle>
           <CardDescription>
             {isApproved
-              ? 'Escolha o serviço, o técnico e o prazo de cada calibração.'
-              : 'Os instrumentos que o cliente pediu para calibrar.'}
+              ? t`Escolha o serviço, o técnico e o prazo de cada calibração.`
+              : t`Os instrumentos que o cliente pediu para calibrar.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -532,14 +518,14 @@ function RequestWorkbench({
               <div>
                 <p className="flex items-center gap-2 font-medium text-sm">
                   <MapPinIcon className="size-4 text-primary" />
-                  Visita no cliente
+                  {t`Visita no cliente`}
                 </p>
                 <p className="mt-0.5 text-muted-foreground text-xs">
-                  Os instrumentos abaixo viram calibrações da mesma visita.
+                  {t`Os instrumentos abaixo viram calibrações da mesma visita.`}
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Data da visita">
+                <Field label={t`Data da visita`}>
                   <Input
                     type="date"
                     value={visitScheduledAt}
@@ -548,7 +534,7 @@ function RequestWorkbench({
                     }
                   />
                 </Field>
-                <Field label="Técnico da visita">
+                <Field label={t`Técnico da visita`}>
                   <Select
                     value={visitTechnicianId || 'unassigned'}
                     onValueChange={(value) =>
@@ -563,12 +549,12 @@ function RequestWorkbench({
                           ? technicians.find(
                               (technician) =>
                                 technician.id === visitTechnicianId,
-                            )?.name || 'Selecione'
-                          : 'A definir'}
+                            )?.name || t`Selecione`
+                          : t`A definir`}
                       </span>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unassigned">A definir</SelectItem>
+                      <SelectItem value="unassigned">{t`A definir`}</SelectItem>
                       {technicians.map((technician) => (
                         <SelectItem key={technician.id} value={technician.id}>
                           {technician.name}
@@ -589,6 +575,8 @@ function RequestWorkbench({
                 dueDate: '',
               }
               const compatibleServices = getCompatibleServices(services, item)
+              const serialNumber = item.assetSerialNumber
+              const convertedServiceName = item.convertedServiceName ?? ''
 
               return (
                 <li key={item.id} className="flex flex-col gap-4 p-4">
@@ -607,10 +595,10 @@ function RequestWorkbench({
                         </span>
                       </p>
                       <p className="text-muted-foreground text-xs">
-                        Série{' '}
-                        <span className="font-mono">
-                          {item.assetSerialNumber}
-                        </span>
+                        <Trans>
+                          Série{' '}
+                          <span className="font-mono">{serialNumber}</span>
+                        </Trans>
                         {item.assetManufacturer
                           ? ` · ${item.assetManufacturer}`
                           : ''}
@@ -637,13 +625,13 @@ function RequestWorkbench({
 
                   {item.convertedJobCode && item.convertedServiceName ? (
                     <p className="text-muted-foreground text-xs">
-                      Convertido em calibração · {item.convertedServiceName}
+                      {t`Convertido em calibração · ${convertedServiceName}`}
                     </p>
                   ) : null}
 
                   {isApproved && !item.convertedJobId ? (
                     <div className="grid gap-3 sm:grid-cols-3">
-                      <Field label="Serviço">
+                      <Field label={t`Serviço`}>
                         <Select
                           value={draft.serviceId || 'placeholder'}
                           onValueChange={(value) =>
@@ -659,15 +647,15 @@ function RequestWorkbench({
                                 ? compatibleServices.find(
                                     (service) =>
                                       String(service.id) === draft.serviceId,
-                                  )?.name || 'Selecione'
+                                  )?.name || t`Selecione`
                                 : servicesLoading
-                                  ? 'Carregando…'
-                                  : 'Selecione'}
+                                  ? t`Carregando…`
+                                  : t`Selecione`}
                             </span>
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="placeholder">
-                              Selecione
+                              {t`Selecione`}
                             </SelectItem>
                             {compatibleServices.map((service) => (
                               <SelectItem
@@ -680,7 +668,7 @@ function RequestWorkbench({
                           </SelectContent>
                         </Select>
                       </Field>
-                      <Field label="Técnico">
+                      <Field label={t`Técnico`}>
                         <Select
                           value={draft.technicianId || 'unassigned'}
                           onValueChange={(value) =>
@@ -696,13 +684,13 @@ function RequestWorkbench({
                                 ? technicians.find(
                                     (technician) =>
                                       technician.id === draft.technicianId,
-                                  )?.name || 'Selecione'
-                                : 'Não atribuído'}
+                                  )?.name || t`Selecione`
+                                : t`Não atribuído`}
                             </span>
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="unassigned">
-                              Não atribuído
+                              {t`Não atribuído`}
                             </SelectItem>
                             {technicians.map((technician) => (
                               <SelectItem
@@ -715,7 +703,7 @@ function RequestWorkbench({
                           </SelectContent>
                         </Select>
                       </Field>
-                      <Field label="Prazo">
+                      <Field label={t`Prazo`}>
                         <Input
                           type="date"
                           value={draft.dueDate}
@@ -738,11 +726,16 @@ function RequestWorkbench({
           <CardFooter className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-0 flex-1 text-pretty text-muted-foreground text-sm">
               {conversionBlockedReason ??
-                `${pendingConversionItems.length} ${
-                  pendingConversionItems.length === 1
-                    ? 'calibração será criada'
-                    : 'calibrações serão criadas'
-                }${isOnsiteRequest ? ' e agrupadas em uma visita' : ''}.`}
+                (isOnsiteRequest
+                  ? plural(pendingConversionItems.length, {
+                      one: '# calibração será criada e agrupada em uma visita.',
+                      other:
+                        '# calibrações serão criadas e agrupadas em uma visita.',
+                    })
+                  : plural(pendingConversionItems.length, {
+                      one: '# calibração será criada.',
+                      other: '# calibrações serão criadas.',
+                    }))}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {rejectButton}
@@ -750,7 +743,7 @@ function RequestWorkbench({
                 onClick={() => convertMutation.mutate()}
                 disabled={!canConvert || isSubmitting}
               >
-                Converter em calibrações
+                {t`Converter em calibrações`}
               </Button>
             </div>
           </CardFooter>
@@ -805,7 +798,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
   }
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="Solicitação indisponível offline" />
+    return <CloudOnlyOfflineState title={t`Solicitação indisponível offline`} />
   }
 
   if (detailQuery.isLoading) {
@@ -816,16 +809,16 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          title="Solicitação"
+          title={t`Solicitação`}
           back={{
-            label: 'Solicitações',
+            label: t`Solicitações`,
             render: <Link to="/dashboard/requests" />,
           }}
         />
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar a solicitação</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a solicitação`}</AlertTitle>
           <AlertDescription>
-            Ela pode ter sido removida ou você não tem acesso a ela.
+            {t`Ela pode ter sido removida ou você não tem acesso a ela.`}
           </AlertDescription>
           <div className="mt-2">
             <Button
@@ -833,7 +826,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
               size="sm"
               onClick={() => void detailQuery.refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         </Alert>
@@ -850,29 +843,42 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
   const convertedItems = request.items.filter(
     (item) => item.convertedJobId !== null,
   )
-  const related: RelatedRecord[] = convertedItems.map((item) => ({
-    key: `job-${item.convertedJobId}`,
-    kind: 'calibration',
-    title: item.convertedJobCode ?? `Calibração ${item.convertedJobId}`,
-    mono: true,
-    subtitle: item.assetName,
-    render: (
-      <Link
-        to="/dashboard/jobs/$id"
-        params={{ id: String(item.convertedJobId) }}
-      />
-    ),
-  }))
+  const related: RelatedRecord[] = convertedItems.map((item) => {
+    const jobId = item.convertedJobId ?? ''
+    return {
+      key: `job-${item.convertedJobId}`,
+      kind: 'calibration',
+      title: item.convertedJobCode ?? t`Calibração ${jobId}`,
+      mono: true,
+      subtitle: item.assetName,
+      render: (
+        <Link
+          to="/dashboard/jobs/$id"
+          params={{ id: String(item.convertedJobId) }}
+        />
+      ),
+    }
+  })
+  const requestNumber = request.id
+  const submittedOn = formatInstant(request.submittedAt, 'date')
+  const itemsLabel = plural(itemsTotal, {
+    one: '# instrumento',
+    other: '# instrumentos',
+  })
+  const convertedLabel = plural(convertedItems.length, {
+    one: '# convertido',
+    other: '# convertidos',
+  })
 
   return (
     <PageContainer width="wide">
       <PageHeader
         back={{
-          label: 'Solicitações',
+          label: t`Solicitações`,
           render: <Link to="/dashboard/requests" />,
         }}
         media={<RecordIconTile kind="request" />}
-        title={`Solicitação #${request.id}`}
+        title={t`Solicitação #${requestNumber}`}
         titleAdornment={
           <StatusBadge
             tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
@@ -896,14 +902,13 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
           },
           {
             icon: CalendarDaysIcon,
-            label: `Enviada em ${formatInstant(request.submittedAt, 'date')}`,
+            label: t`Enviada em ${submittedOn}`,
           },
           {
-            label: `${itemsTotal} ${itemsTotal === 1 ? 'instrumento' : 'instrumentos'}${
+            label:
               convertedItems.length > 0
-                ? ` · ${convertedItems.length} convertido${convertedItems.length === 1 ? '' : 's'}`
-                : ''
-            }`,
+                ? t`${itemsLabel} · ${convertedLabel}`
+                : itemsLabel,
           },
         ]}
       />
@@ -912,7 +917,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
         <div className="flex min-w-0 flex-col gap-6">
           {request.status === 'REJECTED' && request.rejectionReason ? (
             <Alert variant="error">
-              <AlertTitle>Solicitação recusada</AlertTitle>
+              <AlertTitle>{t`Solicitação recusada`}</AlertTitle>
               <AlertDescription>{request.rejectionReason}</AlertDescription>
             </Alert>
           ) : null}
@@ -926,7 +931,7 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
                 id="request-observations"
                 className="font-medium text-muted-foreground text-sm"
               >
-                Observações do cliente
+                {t`Observações do cliente`}
               </h2>
               <p className="mt-1.5 text-pretty text-sm">
                 {request.observations.trim()}
@@ -946,38 +951,38 @@ export function CalibrationRequestDetailPage({ id }: { id: string }) {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
+          <DetailsSection title={t`Detalhes`}>
             <DetailsList>
-              <DetailsItem label="Prazo pedido">
+              <DetailsItem label={t`Prazo pedido`}>
                 {formatCalendarDate(request.requestedDueDate, 'date')}
               </DetailsItem>
-              <DetailsItem label="Envio">
+              <DetailsItem label={t`Envio`}>
                 {deliveryLabel(request.deliveryMethod)}
               </DetailsItem>
               {request.deliveryMethod === 'onsite' ? (
                 <>
-                  <DetailsItem label="Visita preferida">
+                  <DetailsItem label={t`Visita preferida`}>
                     {formatCalendarDate(request.preferredVisitDate, 'date')}
                   </DetailsItem>
-                  <DetailsItem label="Endereço">
-                    {onsiteAddressText || 'Cadastro do cliente'}
+                  <DetailsItem label={t`Endereço`}>
+                    {onsiteAddressText || t`Cadastro do cliente`}
                   </DetailsItem>
                 </>
               ) : null}
-              <DetailsItem label="Solicitado por">
+              <DetailsItem label={t`Solicitado por`}>
                 {request.submittedByName}
               </DetailsItem>
             </DetailsList>
           </DetailsSection>
 
-          <RelatedRecords records={related} title="Calibrações geradas" />
+          <RelatedRecords records={related} title={t`Calibrações geradas`} />
 
-          <DetailsSection title="Histórico">
+          <DetailsSection title={t`Histórico`}>
             <div className="rounded-xl border bg-card p-4 shadow-xs/5">
               <EventTimeline
                 items={buildRequestTimeline(request)}
                 compact
-                emptyMessage="Nenhum evento registrado"
+                emptyMessage={t`Nenhum evento registrado`}
               />
             </div>
           </DetailsSection>

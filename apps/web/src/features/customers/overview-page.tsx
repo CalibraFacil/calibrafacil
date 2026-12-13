@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -98,7 +100,9 @@ function WorkLine({
 }) {
   if (!line) return null
   const label =
-    tab === 'calibrations' ? 'Ver todas as calibrações' : 'Ver todos os pedidos'
+    tab === 'calibrations'
+      ? t`Ver todas as calibrações`
+      : t`Ver todos os pedidos`
   const link =
     tab === 'calibrations' ? (
       <Link
@@ -122,7 +126,7 @@ function WorkLine({
       {more && total !== undefined ? (
         // The rail card says "6 abertas": the list says how many it shows.
         <>
-          Mostrando {shown} de {total} · {link}
+          {t`Mostrando ${shown} de ${total}`} · {link}
         </>
       ) : more ? (
         link
@@ -190,7 +194,7 @@ export function ClientOverviewTab({ id }: { id: string }) {
   if (!customer) {
     return (
       <Alert variant="error">
-        <AlertTitle>Cliente não encontrado.</AlertTitle>
+        <AlertTitle>{t`Cliente não encontrado.`}</AlertTitle>
       </Alert>
     )
   }
@@ -236,6 +240,10 @@ export function ClientOverviewTab({ id }: { id: string }) {
       complete: auditRows.length >= (audit.data?.pagination?.total ?? 0),
     },
   ])
+  const cutoffDate =
+    timelineCutoff === null
+      ? ''
+      : formatInstant(new Date(timelineCutoff).toISOString(), 'date')
   const shownJobs = work.jobs.slice(0, 3)
   const shownOrders = work.serviceOrders.slice(0, 3)
   const shownRequests = work.requests.slice(0, 3)
@@ -252,16 +260,16 @@ export function ClientOverviewTab({ id }: { id: string }) {
     timelineCutoff,
   ).kept.filter((event) => !listedIds.has(event.id))
   const jobsLine = disclosure(counts.jobs, shownJobs.length, {
-    one: 'calibração',
-    many: 'calibrações',
+    one: t`calibração`,
+    many: t`calibrações`,
   })
   const ordersLine = disclosure(counts.orders, shownOrders.length, {
-    one: 'OS',
-    many: 'OS',
+    one: t`OS`,
+    many: t`OS`,
   })
   const requestsLine = disclosure(counts.requests, shownRequests.length, {
-    one: 'solicitação',
-    many: 'solicitações',
+    one: t`solicitação`,
+    many: t`solicitações`,
   })
   const nothingListed =
     shownJobs.length + shownOrders.length + shownRequests.length === 0 &&
@@ -273,20 +281,20 @@ export function ClientOverviewTab({ id }: { id: string }) {
     <div className="flex min-w-0 flex-col gap-8">
       {attentionAssets.length > 0 ? (
         <RecordSection
-          title="Instrumentos que precisam de atenção"
+          title={t`Instrumentos que precisam de atenção`}
           action={
             <Link
               to="/dashboard/clients/$id/assets"
               params={{ id }}
               className="text-link text-sm hover:underline"
             >
-              Ver todos
+              {t`Ver todos`}
             </Link>
           }
         >
           <Card className="overflow-hidden py-0">
             <ul
-              aria-label="Instrumentos que precisam de atenção"
+              aria-label={t`Instrumentos que precisam de atenção`}
               className="divide-y"
             >
               {attentionAssets.map((asset) => {
@@ -339,16 +347,16 @@ export function ClientOverviewTab({ id }: { id: string }) {
         </RecordSection>
       ) : null}
 
-      <RecordSection title="Em aberto">
+      <RecordSection title={t`Em aberto`}>
         {workLoading ? (
           <Skeleton className="h-24 w-full rounded-xl" />
         ) : nothingListed ? (
           <p className="text-muted-foreground text-sm">
-            Nenhuma calibração, OS ou solicitação em aberto.
+            {t`Nenhuma calibração, OS ou solicitação em aberto.`}
           </p>
         ) : (
           <Card className="px-5 py-0.5">
-            <ul aria-label="Trabalho em andamento" className="divide-y">
+            <ul aria-label={t`Trabalho em andamento`} className="divide-y">
               {shownJobs.map((job) => (
                 <WorkRow
                   key={`job-${job.id}`}
@@ -396,30 +404,33 @@ export function ClientOverviewTab({ id }: { id: string }) {
                 customerRouteId={id}
                 tab="orders"
               />
-              {shownRequests.map((request) => (
-                <WorkRow
-                  key={`request-${request.id}`}
-                  code={
-                    <Link
-                      to="/dashboard/requests/$id"
-                      params={{ id: String(request.id) }}
-                      className="font-sans text-link text-sm hover:underline"
-                    >
-                      Solicitação nº {request.id}
-                    </Link>
-                  }
-                  status={
-                    <StatusBadge
-                      tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
-                      description={
-                        STATUS_HELP.calibrationRequest[request.status]
-                      }
-                    >
-                      {CALIBRATION_REQUEST_STATUS.label(request.status)}
-                    </StatusBadge>
-                  }
-                />
-              ))}
+              {shownRequests.map((request) => {
+                const requestId = request.id
+                return (
+                  <WorkRow
+                    key={`request-${request.id}`}
+                    code={
+                      <Link
+                        to="/dashboard/requests/$id"
+                        params={{ id: String(request.id) }}
+                        className="font-sans text-link text-sm hover:underline"
+                      >
+                        {t`Solicitação nº ${requestId}`}
+                      </Link>
+                    }
+                    status={
+                      <StatusBadge
+                        tone={CALIBRATION_REQUEST_STATUS.tone(request.status)}
+                        description={
+                          STATUS_HELP.calibrationRequest[request.status]
+                        }
+                      >
+                        {CALIBRATION_REQUEST_STATUS.label(request.status)}
+                      </StatusBadge>
+                    }
+                  />
+                )
+              })}
               <WorkLine
                 line={requestsLine}
                 more={exceeds(counts.requests, shownRequests.length)}
@@ -433,7 +444,7 @@ export function ClientOverviewTab({ id }: { id: string }) {
         )}
       </RecordSection>
 
-      <RecordSection title="Atividade">
+      <RecordSection title={t`Atividade`}>
         {workLoading ? (
           <div className="flex flex-col gap-3" aria-busy="true">
             <Skeleton className="h-8 w-full" />
@@ -441,47 +452,45 @@ export function ClientOverviewTab({ id }: { id: string }) {
           </div>
         ) : (
           <Timeline
-            label="Atividade do cliente"
+            label={t`Atividade do cliente`}
             events={shownTimeline}
             density="rows"
             empty={
               <p className="py-3 text-muted-foreground text-sm">
                 {timelineCutoff === null
-                  ? 'Nenhum evento registrado para este cliente.'
-                  : 'Nenhum evento no período mostrado.'}
+                  ? t`Nenhum evento registrado para este cliente.`
+                  : t`Nenhum evento no período mostrado.`}
               </p>
             }
           />
         )}
         {timelineCutoff === null ? null : (
           <p className="text-muted-foreground text-xs">
-            Mostrando desde{' '}
-            <span className="tabular-nums">
-              {formatInstant(new Date(timelineCutoff).toISOString(), 'date')}
-            </span>
-            . Eventos anteriores: veja as abas{' '}
-            <Link
-              to="/dashboard/clients/$id/calibrations"
-              params={{ id }}
-              className="text-link hover:underline"
-            >
-              Calibrações
-            </Link>{' '}
-            e{' '}
-            <Link
-              to="/dashboard/clients/$id/orders"
-              params={{ id }}
-              className="text-link hover:underline"
-            >
-              Pedidos
-            </Link>
-            .
+            <Trans>
+              Mostrando desde <span className="tabular-nums">{cutoffDate}</span>
+              . Eventos anteriores: veja as abas{' '}
+              <Link
+                to="/dashboard/clients/$id/calibrations"
+                params={{ id }}
+                className="text-link hover:underline"
+              >
+                Calibrações
+              </Link>{' '}
+              e{' '}
+              <Link
+                to="/dashboard/clients/$id/orders"
+                params={{ id }}
+                className="text-link hover:underline"
+              >
+                Pedidos
+              </Link>
+              .
+            </Trans>
           </p>
         )}
         {canReadAudit ? null : (
           <p className="text-muted-foreground text-xs">
-            As alterações do cadastro aparecem para quem gerencia o portal do
-            cliente.
+            {t`As alterações do cadastro aparecem para quem gerencia o portal do cliente.`}
           </p>
         )}
       </RecordSection>
