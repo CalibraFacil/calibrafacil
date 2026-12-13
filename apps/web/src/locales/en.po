@@ -15193,6 +15193,10 @@ msgstr "Generate delivery receipt"
 msgid "Gerar comprovante de recebimento"
 msgstr "Generate intake receipt"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Gerar DANFSe"
+msgstr "Generate DANFSe"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Gerar etiqueta do instrumento"
 msgstr "Generate instrument tag"
@@ -20849,6 +20853,10 @@ msgstr "The contract becomes Canceled and the customer's new calibrations stop u
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado."
 msgstr "The contract takes effect from its start date: the customer's new calibrations use the negotiated prices and the customer's compliance record is updated."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O DANFSe está sendo gerado e aparece aqui em instantes"
+msgstr "The DANFSe is being generated and will appear here shortly"
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está atualizando o cache local com os dados da nuvem."

@@ -41,3 +41,8 @@ export type {
   CertificateResultTable,
   CertificateStandard,
 } from "./certificate/types.js";
+export {
+  DanfseHtml,
+  type DanfseDocumentData,
+  type DanfseProps,
+} from "./DanfseHtml.js";

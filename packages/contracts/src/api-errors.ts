@@ -299,6 +299,7 @@ export const API_ERROR_CODES = [
   "nfse_not_sent",
   "nfse_not_cancelable",
   "nfse_cancel_refused",
+  "nfse_danfse_unavailable",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

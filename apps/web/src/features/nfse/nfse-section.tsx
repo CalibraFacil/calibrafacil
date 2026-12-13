@@ -27,6 +27,14 @@ import { nfseKeys, nfseOfBillingDocumentQueryOptions } from './queries'
 /** How often the list is read again while a note waits on the national system. */
 const SENT_POLL_MS = 4000
 
+/** How long the list keeps being read again after a DANFSe was asked for. */
+const DANFSE_WAIT_MS = 60_000
+
+/** Statuses of a record that stands for a note the national system issued. */
+function hasNote(status: string): boolean {
+  return ['AUTHORIZED', 'CANCELED', 'SUBSTITUTED'].includes(status)
+}
+
 /**
  * The NFS-e of a billing document: the notes linked to it or issued for it,
  * with their files. Shown once the document is issued; a draft or a void
@@ -43,12 +51,22 @@ export function NfseSection({
   canManage: boolean
 }) {
   const queryClient = useQueryClient()
+  // When the DANFSe of each note was asked for, by note id.
+  const [danfseRequests, setDanfseRequests] = useState<Record<number, number>>(
+    {},
+  )
   const notes = useQuery({
     ...nfseOfBillingDocumentQueryOptions(billingDocumentId),
     // A note waiting on the national system is settled by the worker: the
     // list is read again until none waits.
     refetchInterval: (query) =>
-      query.state.data?.data.some((note) => note.status === 'SENT')
+      query.state.data?.data.some(
+        (note) =>
+          note.status === 'SENT' ||
+          // A DANFSe that was asked for is drawn by the worker.
+          (!note.hasPdf &&
+            Date.now() - (danfseRequests[note.id] ?? 0) < DANFSE_WAIT_MS),
+      )
         ? SENT_POLL_MS
         : false,
   })
@@ -78,6 +96,19 @@ export function NfseSection({
             ? t`Rascunho descartado`
             : t`Nota de teste removida`,
       )
+    },
+  })
+
+  const danfseMutation = useMutation({
+    mutationFn: (id: number) =>
+      calibraApi.nfse.requestDanfse({ params: { id } }),
+    onSuccess: (_result, id) => {
+      setDanfseRequests((previous) => ({ ...previous, [id]: Date.now() }))
+      void invalidate()
+      toast.success(t`O DANFSe está sendo gerado e aparece aqui em instantes`)
+    },
+    onError: (error) => {
+      toast.error(error.message)
     },
   })
 
@@ -185,6 +216,10 @@ export function NfseSection({
                 resendMutation.isPending && resendMutation.variables === note.id
               }
               onResend={() => resendMutation.mutate(note.id)}
+              drawing={
+                danfseMutation.isPending && danfseMutation.variables === note.id
+              }
+              onDrawDanfse={() => danfseMutation.mutate(note.id)}
               onConfirm={() => setConfirming(note)}
               onCancelNote={() => setCanceling(note)}
               onRemove={() => setRemoving(note)}
@@ -310,9 +345,11 @@ function NfseCard({
   opening,
   importing,
   resending,
+  drawing,
   onOpenFile,
   onImport,
   onResend,
+  onDrawDanfse,
   onConfirm,
   onCancelNote,
   onRemove,
@@ -323,9 +360,11 @@ function NfseCard({
   opening: boolean
   importing: boolean
   resending: boolean
+  drawing: boolean
   onOpenFile: (kind: 'xml' | 'pdf') => void
   onImport: () => void
   onResend: () => void
+  onDrawDanfse: () => void
   onConfirm: () => void
   onCancelNote: () => void
   onRemove: () => void
@@ -458,6 +497,17 @@ function NfseCard({
             onClick={() => onOpenFile('pdf')}
           >
             {t`Baixar DANFSe`}
+          </Button>
+        ) : null}
+        {canManage && note.hasXml && !note.hasPdf && hasNote(note.status) ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={drawing}
+            onClick={onDrawDanfse}
+          >
+            {t`Gerar DANFSe`}
           </Button>
         ) : null}
         {note.consultUrl ? (

@@ -82,6 +82,29 @@ function at(node: unknown, ...path: string[]): unknown {
   return current;
 }
 
+/** The trimmed text of the element at `path` under `node`, or null. */
+export function xmlText(node: unknown, ...path: string[]): string | null {
+  return text(node, ...path);
+}
+
+/** The element at `path` under `node` (undefined when it is not there). */
+export function xmlNode(node: unknown, ...path: string[]): unknown {
+  return at(node, ...path);
+}
+
+/**
+ * The `infNFSe` and `infDPS` elements of an NFS-e XML, for readers that need
+ * more of the note than {@link parseNfseXml} keeps (the DANFSe). Null when the
+ * text is not an NFS-e; the same refusals as the parser apply.
+ */
+export function readNfseElements(
+  xml: string,
+): { info: Record<string, unknown>; dps: unknown } | null {
+  if (!parseNfseXml(xml).ok) return null;
+  const info = at(parser.parse(xml), "NFSe", "infNFSe");
+  return isRecord(info) ? { info, dps: at(info, "DPS", "infDPS") } : null;
+}
+
 function text(node: unknown, ...path: string[]): string | null {
   const value = at(node, ...path);
   if (typeof value === "string") return value.trim() || null;

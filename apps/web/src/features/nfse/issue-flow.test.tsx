@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   confirmIssue: vi.fn(),
   resendIssue: vi.fn(),
   cancelDocument: vi.fn(),
+  requestDanfse: vi.fn(),
 }))
 
 const toasts = vi.hoisted(() => ({
@@ -334,6 +335,36 @@ describe('issuing an NFS-e', () => {
           text: 'Valor do serviço informado errado.',
         },
       }),
+    )
+  })
+
+  it('offers to generate the DANFSe of a note that has its XML and no PDF yet', async () => {
+    mocks.listDocuments.mockResolvedValue({
+      data: [
+        note({
+          status: 'AUTHORIZED',
+          draft: null,
+          accessKey: KEY,
+          nfseNumber: '12',
+          hasXml: true,
+          hasPdf: false,
+        }),
+      ],
+    })
+    mocks.requestDanfse.mockResolvedValue({ data: note() })
+    renderSection()
+    const card = await screen.findByTestId('nfse-9')
+    expect(
+      within(card).queryByRole('button', { name: 'Baixar DANFSe' }),
+    ).toBeNull()
+    fireEvent.click(within(card).getByRole('button', { name: 'Gerar DANFSe' }))
+    await waitFor(() =>
+      expect(mocks.requestDanfse).toHaveBeenCalledWith({ params: { id: 9 } }),
+    )
+    await waitFor(() =>
+      expect(toasts.success).toHaveBeenCalledWith(
+        'O DANFSe está sendo gerado e aparece aqui em instantes',
+      ),
     )
   })
 

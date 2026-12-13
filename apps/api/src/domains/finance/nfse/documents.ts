@@ -387,7 +387,7 @@ export async function storeLinkedNfseFiles(
 }
 
 export async function insertLinkedNfse(
-  ctx: Pick<OrgContext, "o" | "org" | "actor">,
+  ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   prepared: PreparedNfseLink,
   files: Awaited<ReturnType<typeof storeLinkedNfseFiles>>,
 ) {
@@ -455,6 +455,15 @@ export async function insertLinkedNfse(
     },
     performedBy: ctx.actor.userId,
   });
+  // Linked with its XML and no PDF of its own: the DANFSe is drawn from it.
+  if (files.xmlObjectKey && !files.pdfObjectKey) {
+    await ctx.emit({
+      type: "NFSE_DANFSE",
+      nfseDocumentId: row.id,
+      organizationId: ctx.org,
+      userId: ctx.actor.userId,
+    });
+  }
   return row;
 }
 
@@ -547,4 +556,55 @@ export async function hasLiveLinkedNfse(
     )
     .limit(1);
   return Boolean(row);
+}
+
+/**
+ * Queues the drawing of a record's DANFSe from its stored XML. The PDF it
+ * has, if any, is dropped first, so the next one is of the note as it is now.
+ */
+export async function requestNfseDanfse(
+  ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
+  member: MemberData,
+  id: number,
+) {
+  const [row] = await ctx.o
+    .select()
+    .from(nfseDocument)
+    .where(
+      and(eq(nfseDocument.id, id), eq(nfseDocument.organizationId, ctx.org)),
+    )
+    .limit(1)
+    .for("update");
+  if (!row) throw notFound("nfse_document_not_found", "NFS-e não encontrada");
+  requireDocumentInUnitScope(member, row.unitId);
+  const drawable =
+    row.xmlObjectKey !== null &&
+    row.accessKey !== null &&
+    ["AUTHORIZED", "CANCELED", "SUBSTITUTED"].includes(row.status);
+  if (!drawable) {
+    throw conflict(
+      "nfse_danfse_unavailable",
+      "O DANFSe é desenhado a partir do XML da nota autorizada, que este registro não tem. Confira a nota no sistema nacional ou envie o XML.",
+    );
+  }
+  const [updated] = await ctx.o
+    .update(nfseDocument)
+    .set({ pdfObjectKey: null })
+    .where(
+      and(
+        eq(nfseDocument.id, row.id),
+        eq(nfseDocument.organizationId, ctx.org),
+      ),
+    )
+    .returning();
+  await ctx.emit({
+    type: "NFSE_DANFSE",
+    nfseDocumentId: row.id,
+    organizationId: ctx.org,
+    userId: ctx.actor.userId,
+  });
+  return toNfseDocumentDto(
+    updated ?? row,
+    (await linesOf(ctx.o, ctx.org, [row.id])).get(row.id) ?? [],
+  );
 }

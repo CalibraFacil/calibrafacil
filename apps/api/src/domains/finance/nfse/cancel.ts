@@ -125,7 +125,7 @@ export async function registerNfseCancellation(
 
 /** Writes the cancellation: AUTHORIZED → CANCELED, the reason, the lines released. */
 export async function applyNfseCancellation(
-  ctx: Pick<OrgContext, "o" | "org" | "actor">,
+  ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,
   target: CancelTarget,
   input: CancelNfseInput,
@@ -162,6 +162,9 @@ export async function applyNfseCancellation(
         cancelReason: input.text,
         canceledAt: now,
         canceledBy: ctx.actor.userId,
+        // The stored DANFSe shows an authorised note: it is drawn again,
+        // with the "CANCELADA" watermark, from the XML.
+        ...(row.xmlObjectKey ? { pdfObjectKey: null } : {}),
       })
       .where(
         and(
@@ -180,6 +183,14 @@ export async function applyNfseCancellation(
           isNull(nfseDocumentLine.releasedAt),
         ),
       );
+    if (row.xmlObjectKey) {
+      await ctx.emit({
+        type: "NFSE_DANFSE",
+        nfseDocumentId: row.id,
+        organizationId: ctx.org,
+        userId: ctx.actor.userId,
+      });
+    }
     await ctx.o.insert(financialAuditLog).values({
       organizationId: ctx.org,
       entityType: "nfse_document",

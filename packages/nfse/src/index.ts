@@ -101,3 +101,7 @@ export type {
   PlannedNfse,
 } from "./plan";
 export { DPS_SIGNATURE_PROFILE } from "./signature";
+
+export { DANFSE_CONSULT_URL, DANFSE_EMPTY, readDanfseFields } from "./danfse";
+export type { DanfseFields, DanfseParty } from "./danfse";
+export { nfseLogoDataUrl } from "./danfse-logo";

@@ -52,6 +52,7 @@ import {
   loadOrganizationRef,
   prepareNfseLink,
   removeNfseRecord,
+  requestNfseDanfse,
   requireNfseDocument,
   storeLinkedNfseFiles,
   toNfseDocumentDto,
@@ -648,6 +649,19 @@ mount(
       (ctx) => applyNfseCancellation(ctx, member, target, input, outcome),
     );
     return { data: toNfseDocumentDto(applied.row, applied.lines) };
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.requestDanfse,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
+      requestNfseDanfse(ctx, member, params.id),
+    );
+    return { data };
   },
 );
 
