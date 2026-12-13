@@ -3,4 +3,105 @@ title: "Math engine: versions and dossiers"
 description: "Why the engine's code is pinned by hash and how to release a new version with its dossier."
 ---
 
-{/* TODO(D2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, desenvolvimento/motor-matematico). */}
+`packages/math-engine` evaluates method formulas and propagates uncertainty following the GUM.
+Its results end up in calibration certificates, so every engine version has a validation
+dossier and every version's code is pinned by hash. This page is for people who change the
+package. What the engine computes, from the lab's point of view, is in
+[Uncertainty calculations](../incerteza/motor-matematico.mdx) and
+[Validation and references](../incerteza/validacao.mdx).
+
+The current version is <EngineVersion /> (<EngineDossierLink>this version's dossier</EngineDossierLink>).
+
+## Version and dossier
+
+- `ENGINE_VERSION` (`packages/math-engine/src/engine/options.ts`) and the package's
+  `package.json` `version` are always equal. Certificates and dossiers cite that version, so
+  it is not derived from the hash.
+- Each version has a
+  [`validation/math-engine/v<version>/`](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/math-engine)
+  directory with the `dossier.tex` (the dossier's LaTeX source, in Portuguese; the PDF is not
+  committed, build it with `make`), a `Makefile`, a `README.md` and the `manifest.json` the
+  tests read.
+- A dossier also has a **revision** (`\docRevision`), separate from the version: a revision
+  records document changes that alter no validated result. Any change to a result needs a new
+  version and a new directory.
+
+The `manifest.json` holds:
+
+| Field                | What it is                                                                                      |
+| :------------------- | :---------------------------------------------------------------------------------------------- |
+| `engineVersion`      | the validated version                                                                           |
+| `referenceFormula`   | a reference formula and the `fingerprint` it produces with the engine options                   |
+| `engineOptions`      | the production options that fingerprint authenticates                                           |
+| `sourcePin`          | the SHA-256 of every engine source file and the hash of the whole listing                       |
+| `propagationGoldens` | five measurement models with value, `u_c`, `ν_eff`, `k`, `U`, sensitivities and fingerprint     |
+
+## The tests that pin the engine
+
+In `packages/math-engine/src/audit/` and `src/gum/`:
+
+- **`engine-dossier-gate.spec.ts`**: `ENGINE_VERSION` equals the latest dossier's
+  `\docVersion` and the manifest's `engineVersion`, and the reference formula reproduces the
+  pinned fingerprint.
+- **`engine-source-pin.spec.ts`**: `ENGINE_VERSION` equals the package `version`; the SHA-256
+  of every `.ts` file in `src/` (except the tests and the gate's own machinery) equals the
+  manifest's `sourcePin` (line endings normalized; the per-file list names the files that
+  changed); and the five reference models reproduce the recorded results to the last digit.
+- **`gum/ea-4-02-examples.spec.ts`**: the worked examples of EA-4/02 M:2022 as an external
+  oracle, compared at half a unit of the last published digit.
+
+<Aside type="caution">
+  Any byte change to the engine's code fails `engine-source-pin.spec.ts`: a comment, a blank
+  line, a reformat. Never include `packages/math-engine` in a formatting or lint sweep across
+  packages.
+</Aside>
+
+## Releasing a new version
+
+When a change alters the engine's code on purpose:
+
+<Steps>
+
+1. **The version.** Bump `ENGINE_VERSION` in `src/engine/options.ts` and the `version` in
+   `packages/math-engine/package.json`, together.
+
+2. **The dossier directory.** Create `validation/math-engine/v<new>/` with the `dossier.tex`
+   (`\docVersion` set to the new version), the `Makefile`, the `README.md` and a
+   `manifest.json` copied from the previous version **without** its `sourcePin` and
+   `propagationGoldens` members, with `engineVersion` and `fingerprint` updated.
+
+3. **The pin.** Record the code hash and the reference results in the new manifest:
+
+   ```bash title="Terminal"
+   pnpm --filter @calibra-facil/math-engine run engine:pin
+   ```
+
+   The script writes to the latest dossier's manifest. A manifest that already has a pin is
+   immutable: if the code no longer matches it, the script refuses and tells you to bump the
+   version. `engine:pin:check` only checks and writes nothing.
+
+4. **The review.** Compare the numerical results with the previous version's and record the
+   difference and its reason in the dossier. Run the package tests
+   (`pnpm --filter @calibra-facil/math-engine test`).
+
+</Steps>
+
+The engine gets one of the strictest reviews in the project
+([Contributing](./contribuindo.mdx#areas-that-need-extra-care)). Explain in the pull request
+what changes in the results and why.
+
+## What is exact and what is float64
+
+In `decimal` mode these are exact (arbitrary-precision rationals over `BigInt`): evaluating
+formulas with `+ − × ÷` and integer powers, symbolic sensitivity coefficients, the Type A mean
+and sum of squared deviations, and the canonical text of every value.
+
+Everything computed after a square root or a quantile is **IEEE-754 binary64**: the Type A
+standard deviation and the uncertainty of the mean, the Type B divisors (√3, √6, √2), the
+combined variance `u_c²`, `u_c`, the Welch–Satterthwaite `ν_eff`, the Student's t coverage
+factor `k` and `U = k·u_c`. The last digit of those results reflects double precision, and the
+dossier declares it as a limitation. Transcendental functions and numerical differentiation
+also use JavaScript's `Math`, whose last digit may differ between JavaScript engines.
+
+The full numeric model is in the
+[package README](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/math-engine/README.md).

@@ -3,4 +3,164 @@ title: "The API/client contract"
 description: "Why the frontends never import the API, and how contracts and client-runtime bridge them."
 ---
 
-{/* TODO(D2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, desenvolvimento/contrato-api-cliente). */}
+This is the most important rule in the repository: **frontend code (`apps/web`,
+`apps/portal`) never imports `@calibra-facil/api` or `apps/api/*`**. Not even an
+`import type`. The full reference is
+[`docs/architecture/api-client-contract.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/api-client-contract.md);
+this page is the summary.
+
+## Why
+
+Hono RPC examples export the server app's type and import it in the client. In a monorepo
+like this one, even a type-only import makes TypeScript resolve the API's route modules and
+everything they pull in: database access, email configuration, worker code, server runtime
+assumptions. The right direction is the other way round: the server depends on the contract,
+and the contract never depends on the server.
+
+## The three packages
+
+| Package                   | Owns                                                                                  |
+| :------------------------ | :------------------------------------------------------------------------------------ |
+| `apps/api`                | the Hono server, middleware, handlers, auth, database, runtime                        |
+| `packages/contracts`      | stable client-facing DTOs, the endpoint definitions and the error-code registry       |
+| `packages/client-runtime` | cloud and desktop transport, response handling, runtime switching and the SDK methods |
+
+`packages/contracts` never imports `apps/api/*` either. The HTTP transport (the generic
+endpoint client, `readJson`, `ensureOk`, the form-data helpers) stays inside
+`client-runtime`: shared helpers in `src/transport/*`, and `src/modules/*` only for a domain
+whose client adds logic to its definition.
+
+## The endpoint definition
+
+Every endpoint a client calls is declared **once**, in
+`packages/contracts/src/endpoints/<domain>.ts`:
+
+```ts title="packages/contracts/src/endpoints/customers.ts"
+list: endpoint({
+  method: "get",
+  path: "/api/customers",
+  query: ListCustomersQuerySchema,           // the same schema the server validates with
+  response: customersListResponseSchema,     // the body as the handler returns it
+  failure: uiText("Falha ao carregar clientes"),
+  policy: "local-first-read-through-sync",   // the data policy (cloud or desktop)
+  permission: { client: ["read"] },          // what a lab member must hold
+}),
+```
+
+The groups are collected in `ENDPOINT_GROUPS` (`endpoints/index.ts`), one per SDK namespace.
+The portal routes (`/api/portal/*`) are declared the same way in `PORTAL_ENDPOINT_GROUPS`,
+kept apart because the lab SDK, the policy registry and the desktop stubs never call them.
+
+Everything else derives from the definition:
+
+- **The API route.** `mount(router, prefix, def, handler)` (`apps/api/src/lib/endpoint-mount.ts`)
+  registers method and path, validates `params`, `query` and `body`, applies the `permission`
+  and hands the handler typed input. The handler returns a plain value, checked against
+  `response` at compile time.
+- **The SDK method.** `endpointClient` (`client-runtime/src/transport/endpoint-client.ts`)
+  turns it into `(input) => Promise<response>`; a non-2xx answer is a `CalibraApiError`, and a
+  2xx body is validated with `response`.
+- **The data policy.** The registry in `client-runtime/src/data-policy.ts` reads every
+  definition's `policy`. It is the single source of truth for what works offline on the
+  desktop ([Architecture](./arquitetura.mdx#the-offline-scope)).
+- **The desktop stubs.** On the desktop, every `cloud-only` endpoint becomes a method that
+  refuses with the definition's `desktopLabel`; local methods go through the local server's
+  transport, which answers with the same schema.
+- **The route check.** `apps/api/src/server/api-app-routes.spec.ts` checks that every
+  definition in `ENDPOINT_GROUPS` and `PORTAL_ENDPOINT_GROUPS` is served at its method and
+  path. A route renamed on the server fails that spec instead of returning 404 in a client.
+
+## Calling the API from a frontend
+
+In the lab app, call the product-level method, never an HTTP path:
+
+```ts title="apps/web/src/features/*/queries.ts"
+calibraApi.assets.list({ query: { page, limit } })
+calibraApi.customers.get({ params: { id } })
+```
+
+The input is one object, `{ params, query, body }` (each key only when the endpoint has it),
+and the response type comes from the schema, with no generic. The same `calibraApi` talks to
+the cloud or to the desktop's local server: `client-runtime` makes the switch.
+
+The portal has its own transport (`portalApi`, in `apps/portal/src/lib/portal-api.ts`) over
+the same kind of definitions, and does not depend on `client-runtime`. Both build the request
+with `buildEndpointRequest` from `@calibra-facil/contracts`.
+
+## Errors with stable codes
+
+A client decides what to do with a failure by its **code**, never by the Portuguese text.
+
+- The registry is `API_ERROR_CODES` in `packages/contracts/src/api-errors.ts`: snake_case
+  codes, never reused for another meaning.
+- On the server, a handler **throws** a `DomainError` (`invalid`, `unauthenticated`,
+  `forbidden`, `notFound`, `conflict`, `unprocessable`, in `apps/api/src/lib/domain-errors.ts`).
+  The body goes out as `{ error, code, details? }`, with `error` in Portuguese. Never
+  `c.json({ error })` for a domain failure.
+- On the client, `CalibraApiError.code` carries the code. Compare `error.code`, never
+  `error.message`.
+- Public API v2 keeps its `{ error: { code, message, details } }` envelope and uses the same
+  registry.
+
+## Validated responses
+
+Response schemas describe what the handler returns today: they only validate (no
+`.default()`, `.transform()` or `.coerce`), allow unknown keys and carry dates as ISO strings.
+One schema backs three guards:
+
+1. **Compile time.** The handler declares `body satisfies ServerShape<Type>`, so a change that
+   breaks the shape fails `pnpm check-types`.
+2. **Run time.** `client-runtime` and the portal transport validate every response. In
+   development and tests a mismatch throws (`strict`); in production it becomes a structured
+   warning, with no response values in it, and the payload is returned as received (`warn`),
+   so the screen does not break.
+3. **CI.** An integration test calls the real route (real middleware, real Postgres) and
+   validates the body with the same schema.
+
+Tests in other packages build valid bodies with the contract fixtures
+(`@calibra-facil/contracts/fixtures`), which are validated against the schemas too.
+
+## Adding an endpoint, end to end
+
+<Steps>
+
+1. **The definition.** In `packages/contracts/src/endpoints/<domain>.ts`, write the
+   `endpoint({...})` with the request schemas from `@calibra-facil/schemas`, the response
+   schema, the `failure` message, the `policy` (plus `desktopLabel` when it is `cloud-only`)
+   and the `permission`. A new group goes into `ENDPOINT_GROUPS`. A path parameter that is not
+   a string gets a `params` schema: the handler receives the parsed value and never calls
+   `parseInt`.
+
+2. **The route.** In the API, register the handler with `mount(...)` on the domain's router
+   and return a plain value typed with `satisfies ServerShape<...>`. Failures are thrown
+   `DomainError`s; a new code goes into `API_ERROR_CODES`. Anything that is not a permission
+   (`requireRole`, a fresh session, the portal guards) goes in the `middleware` argument.
+
+3. **The client.** Nothing to wire: the group already is a `calibraApi` namespace, with its
+   client, its policies and its desktop stubs. Add `client-runtime/src/modules/<domain>.ts`
+   only when the client needs logic the definition cannot express (a 404 that is a result, a
+   multipart upload).
+
+4. **The desktop.** If the endpoint is not `cloud-only`, implement it in `apps/local-server`
+   and `packages/local-db`, and have `apps/local-server/src/contract.test.ts` validate the
+   local response with the same schema.
+
+5. **The tests.** An integration test of the real route validates the body with the schema.
+   Run `pnpm --filter @calibra-facil/contracts check-types` and `pnpm check-types` before you
+   push.
+
+</Steps>
+
+## How the rule is enforced
+
+- `calibra/no-api-import-in-frontend` (oxlint, in `pnpm lint`) refuses any import of
+  `@calibra-facil/api` or `apps/api/*` in the frontends.
+- `calibra/no-json-error-body-in-routes` refuses `c.json({ error })` in API routes; older sites
+  are frozen per file, and no file may gain one.
+- `calibra/no-unparsed-portal-fetch` refuses `fetch(...)` and `.json()` in the portal outside
+  its transport module.
+- `api-app-routes.spec.ts` checks that every definition is served.
+
+The lint rules live in
+[`packages/oxlint-plugin-calibra`](https://github.com/CalibraFacil/calibrafacil/tree/main/packages/oxlint-plugin-calibra);
+the full list is in [Contributing](./contribuindo.mdx#the-repository-rules).

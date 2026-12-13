@@ -1,87 +1,184 @@
 ---
 title: "Mudanças da API"
-description: Registro datado das mudanças de comportamento da API pública v2 que exigem atenção das integrações.
+description: "Registro datado das mudanças de comportamento da API pública v2 que pedem atenção das integrações."
 ---
 
-{/* TODO(D2): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, integracoes/api/mudancas). */}
-Mudanças aditivas (campos novos) são descritas em [Conceitos](/integracoes/api/conceitos). Esta página registra mudanças de **comportamento** que podem fazer uma chamada que antes passava ser recusada.
+Esta página registra as mudanças de **comportamento** da API pública v2 que podem fazer uma
+chamada que antes passava ser recusada, ou mudar o que ela devolve. Campos novos numa resposta
+não entram aqui: a API acrescenta campos sem aviso, e uma integração deve ignorar o que não
+conhece ([Conceitos da API](./conceitos.mdx)).
 
-## 2026-10-22: `POST /jobs/{id}/results` não perde mais os dados quando um padrão já salvo deixa de ser válido
+Cada entrada traz a data da mudança e a primeira versão do Calibra Fácil que a contém (as
+versões e as notas completas estão no
+[`CHANGELOG.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md) e nos
+[releases](https://github.com/CalibraFacil/calibrafacil/releases)). Como cada laboratório roda
+a sua instância, o que vale para a sua integração é a versão instalada nela. A entrada mais
+recente vem primeiro.
 
-Um padrão de referência que era válido quando foi escolhido pode vencer, ser inativado ou ser excluído no meio da execução. Antes, qualquer salvamento da calibração que citasse esse padrão em `selectedStandardIds` era recusado (`standard_expired`, `standard_inactive` ou `standard_deleted`) e as leituras enviadas se perdiam.
+## 2026-11-08 (v0.5.0): `POST /jobs` devolve a recusa com o código certo
 
-### O que mudou
+Antes, algumas recusas da criação de calibração, que a API reconhecia pelo texto da mensagem,
+respondiam 500 quando o texto não estava na lista. Agora cada recusa mantém o status e o
+`error.code` da regra que a causou, como na aplicação. Uma falha inesperada responde 500 com
+uma mensagem fixa, sem o texto da consulta que falhou.
 
-- **Padrão que a calibração já tem salvo.** Se `POST /jobs/{id}/results` reenvia, sem alteração, um padrão que já faz parte do snapshot de padrões salvo na calibração e esse padrão deixou de ser válido, o salvamento é **aceito**: os dados e os resultados são gravados e o padrão continua congelado no snapshot como estava.
-- **Campo `warnings` na resposta.** A resposta passa a trazer `warnings`, uma lista (vazia quando não há nada a avisar) com um item por motivo:
+## 2026-10-27 (v0.4.0): aprovação, limites de requisição e de corpo
 
-```json
-{
-  "data": { "...": "..." },
-  "warnings": [
-    {
-      "code": "standard_no_longer_valid",
-      "reason": "standard_expired",
-      "standardIds": [11],
-      "standardNames": ["Massa Padrão 10 g"]
-    }
-  ]
-}
-```
+### `POST /jobs/{id}/approve`
 
-`reason` é `standard_expired` (certificado vencido), `standard_inactive` ou `standard_deleted`. `standardNames` segue a ordem de `standardIds`. O aviso também fica registrado na trilha de auditoria do salvamento.
+- **Separação de responsabilidades também sobre quem submeteu.** Além de quem executou e de
+  quem criou a calibração, quem a submeteu para revisão não pode aprová-la, nem por chave de
+  API: 403 `self_approval_blocked`.
+- **Laboratório acreditado sem signatários.** Se o laboratório é acreditado e não tem nenhum
+  signatário autorizado ativo, ninguém aprova: 403 `approval_requires_signatory`.
+- **Padrões julgados de novo na aprovação.** Os padrões de referência da calibração são
+  julgados outra vez na data de execução. Um padrão excluído, em recall ou que já estava
+  vencido naquela data recusa a aprovação: 422 com o código do padrão (`standard_expired`,
+  `standard_deleted`...) e `error.details.standardIds`. Substitua o padrão e submeta de novo.
 
-- **Padrão novo continua recusado.** Um padrão que o salvamento **acrescenta** à calibração (ou que troca um já salvo) e que está vencido, inativo ou excluído continua sendo recusado com o mesmo `error.code`, sem gravar nada. Um padrão inexistente ou de outra organização também continua recusado (`standard_not_found`).
-- **`POST /jobs/{id}/submit` não mudou.** A submissão continua recusando qualquer padrão inválido, inclusive um que o salvamento aceitou com aviso. Substitua o padrão (reenviando `selectedStandardIds` sem ele) antes de submeter.
+### Toda a API
 
-## 2026-10-22: `PATCH /jobs/{id}`, `POST /jobs/{id}/reject` e `DELETE /jobs/{id}` seguem as regras da aplicação
+- **Limite de requisições:** por padrão 600 por minuto por chave de API (configurável pelo
+  operador em `API_RATE_LIMIT_PER_MINUTE`). Acima disso, 429 com `Retry-After`.
+- **Limite de corpo:** por padrão 25 MiB (`API_MAX_BODY_BYTES`). Acima disso, 413.
 
-Editar, rejeitar e cancelar uma calibração pela API agora passam pelos mesmos comandos da aplicação web.
+## 2026-10-26 (v0.4.0): webhooks entregues por fila, com novas tentativas
 
-### O que mudou
+- **Endereço do webhook.** `targetUrl` precisa ser `https` (em produção), sem credenciais na
+  URL e sem ser um IP de rede privada, loopback ou link-local. Um nome de host é conferido de
+  novo no momento da entrega, e um nome que passe a apontar para dentro da rede é recusado
+  então.
+- **Entrega pela fila.** A entrega é gravada na mesma transação do evento que a gerou: uma
+  mudança desfeita não envia nada. O worker entrega com novas tentativas e intervalo crescente,
+  até 5 tentativas por entrega, e registra cada tentativa na entrega.
+- **Desligamento automático.** Depois de 10 entregas seguidas que esgotam as tentativas, a
+  assinatura é desligada (`disabledAt`, com o motivo `consecutive_failures`).
+  `PATCH /webhooks/{id}` com `status: "ACTIVE"` religa.
+- **Resposta do assinante.** Só os primeiros 512 bytes da resposta são guardados e devolvidos
+  nas entregas.
 
-- **Técnico responsável.** `PATCH /jobs/{id}` com `technicianId` exige que a pessoa tenha atribuição de técnico (ou administrador da unidade) na unidade da calibração, ou seja administradora da organização; e, quando o laboratório mantém competências, competência ativa para o tipo de instrumento.
-- **Edição sem mudança não grava nada.** Um `PATCH` que não altera nenhum campo (inclusive um prazo no mesmo dia em outro horário) responde com a calibração e não gera registro de auditoria.
-- **Auditoria por campo.** O registro de auditoria de um `PATCH` passa a listar só os campos alterados (`{ technicianId: { old, new }, dueDate: { old, new } }`) com a chave usada, em vez da calibração inteira antes e depois.
-- **Concorrência.** Se o status da calibração mudar entre a leitura e a gravação, a chamada responde 409 `job_status_conflict` em vez de gravar.
-- **Atribuição de técnico** é recusada para calibrações canceladas ou com certificado em geração (`job_not_assignable`), além de aprovadas e substituídas.
+Detalhes em [Webhooks](./webhooks.mdx).
 
-### Novas recusas
+## 2026-10-24 (v0.3.0): `Idempotency-Key` mais estrita; relatórios consolidados
 
-| Status | `error.code`                    | Quando                                                                                      |
-| ------ | ------------------------------- | ------------------------------------------------------------------------------------------- |
-| 400    | `technician_not_found`          | `technicianId` sem atribuição na unidade da calibração, de outra organização ou inexistente |
-| 422    | `technician_competence_missing` | técnico sem competência ativa para o tipo de instrumento                                    |
-| 409    | `job_status_conflict`           | o status da calibração mudou durante a chamada                                              |
+- **Duas chamadas ao mesmo tempo com a mesma chave:** a segunda recebe 409
+  `idempotency_in_progress` em vez de executar a mudança uma segunda vez.
+- **Uma repetição devolve o status guardado.** Antes, uma resposta 404 ou 409 guardada era
+  repetida como 200.
+- **Falha 5xx não é guardada:** a chave é liberada, e uma nova tentativa com a mesma chave
+  roda a mudança de novo.
+- **Mudança e registro juntos.** O registro de idempotência é gravado na mesma transação da
+  mudança: uma falha no meio não deixa nem a mudança nem o registro.
+- `GET /reports/consolidated/executive-overview` e `GET /reports/consolidated/comparison`
+  respondiam 500 em toda chamada. Agora respondem, com a mesma forma de antes.
 
-## 2026-10-21: `POST /jobs/{id}/results` e `POST /jobs/{id}/submit` seguem as mesmas regras da aplicação
+## 2026-10-22 (v0.3.0): `POST /jobs/{id}/results` não perde mais os dados quando um padrão já salvo deixa de ser válido
 
-Salvar resultados e submeter uma calibração para revisão agora passam pela mesma lógica usada pela aplicação web e pelo aplicativo desktop. Antes, a API gravava o que recebia, sem recalcular nem validar. Isso podia deixar `results` fora de sincronia com `data` em uma calibração em revisão.
+Um padrão de referência válido quando foi escolhido pode vencer, ser inativado ou ser excluído
+no meio da execução. Antes, qualquer salvamento da calibração que citasse esse padrão em
+`selectedStandardIds` era recusado (`standard_expired`, `standard_inactive` ou
+`standard_deleted`) e as leituras enviadas se perdiam.
 
-### O que mudou
+- **Padrão que a calibração já tem salvo.** Se `POST /jobs/{id}/results` reenvia, sem
+  alteração, um padrão que já está no snapshot de padrões da calibração e que deixou de ser
+  válido, o salvamento é **aceito**: os dados e os resultados são gravados e o padrão continua
+  congelado no snapshot como estava.
+- **Campo `warnings` na resposta.** A resposta traz `warnings`, uma lista (vazia quando não
+  há nada a avisar) com um item por motivo:
 
-- **`results` é calculado pelo servidor.** O campo `results` enviado no corpo é ignorado: o servidor recalcula os resultados a partir de `data` com o método compilado congelado na calibração. O objeto `results` da resposta inclui o bloco `__compiledExecution` (versão do método e do engine, fingerprints de entrada e de resultado, resultados das fórmulas e dos modelos de medição). O valor enviado fica apenas na trilha de auditoria.
-- **Uma calibração rejeitada continua rejeitada ao salvar.** `POST /jobs/{id}/results` em uma calibração `REJECTED` mantém o status `REJECTED`; antes ela passava para `IN_PROGRESS`. Somente `POST /jobs/{id}/submit` leva a calibração adiante, para `REVIEW`.
-- **`data` é normalizado.** Os valores são convertidos para a unidade base do ativo e as chaves que vêm da especificação do ativo não são gravadas em `data`, como na aplicação.
-- **Campos agora respeitados.** Em ambos os endpoints: `selectedStandardIds`, `environment`, `calibrationLocation`, `calibrationPhases` e `performedAt`. Em `results`: também `methodDeviations`. Em `submit`: também `backdateReason`. Antes eles eram aceitos e ignorados. Em `submit`, sem `performedAt` o trabalho continua sendo registrado como realizado no momento da chamada.
-- **Padrões de referência** são julgados na data de execução: vencido, inativo, excluído ou fora da organização é recusado. Um padrão que só é válido porque a data foi retroativa exige `backdateReason`.
-- **Competência.** Quando o laboratório mantém competências, o técnico responsável pela calibração precisa ter competência ativa para o tipo de instrumento na data de execução para submeter.
-- **Escopo acreditado (CMC).** A classificação é calculada e gravada na calibração ao submeter, sem bloquear.
+  ```json title="Resposta"
+  {
+    "data": { "...": "..." },
+    "warnings": [
+      {
+        "code": "standard_no_longer_valid",
+        "reason": "standard_expired",
+        "standardIds": [11],
+        "standardNames": ["Massa Padrão 10 g"]
+      }
+    ]
+  }
+  ```
+
+  `reason` é `standard_expired` (certificado vencido), `standard_inactive` ou
+  `standard_deleted`. `standardNames` segue a ordem de `standardIds`. O aviso também fica na
+  trilha de auditoria do salvamento.
+
+- **Padrão novo continua recusado.** Um padrão que o salvamento **acrescenta** à calibração
+  (ou que troca um já salvo) e que está vencido, inativo ou excluído continua recusado com o
+  mesmo `error.code`, sem gravar nada. Um padrão inexistente ou de outra organização também
+  (`standard_not_found`).
+- **`POST /jobs/{id}/submit` não mudou.** A submissão continua recusando qualquer padrão
+  inválido, inclusive um que o salvamento aceitou com aviso. Substitua o padrão (reenviando
+  `selectedStandardIds` sem ele) antes de submeter.
+
+## 2026-10-22 (v0.3.0): `PATCH /jobs/{id}`, `POST /jobs/{id}/reject` e `DELETE /jobs/{id}` seguem as regras da aplicação
+
+Editar, rejeitar e cancelar uma calibração pela API passam pelos mesmos comandos da aplicação.
+
+- **Técnico responsável.** `PATCH /jobs/{id}` com `technicianId` exige que a pessoa tenha
+  atribuição de técnico (ou de administrador da unidade) na unidade da calibração, ou seja
+  administradora da organização; e, quando o laboratório mantém competências, competência
+  ativa para o tipo de instrumento.
+- **Edição sem mudança não grava nada.** Um `PATCH` que não altera nenhum campo (inclusive um
+  prazo no mesmo dia em outro horário) responde com a calibração e não gera registro de
+  auditoria.
+- **Auditoria por campo.** O registro de auditoria de um `PATCH` lista só os campos alterados
+  (`{ technicianId: { old, new }, dueDate: { old, new } }`) e a chave usada, em vez da
+  calibração inteira antes e depois.
+- **Concorrência.** Se o status da calibração mudar entre a leitura e a gravação, a chamada
+  responde 409 `job_status_conflict` em vez de gravar.
+- **Atribuição de técnico** é recusada para calibrações canceladas ou com certificado em
+  geração (`job_not_assignable`), além de aprovadas e substituídas.
+
+| Status | `error.code`                    | Quando                                                                                       |
+| :----- | :------------------------------ | :------------------------------------------------------------------------------------------- |
+| 400    | `technician_not_found`          | `technicianId` sem atribuição na unidade da calibração, de outra organização ou inexistente  |
+| 422    | `technician_competence_missing` | técnico sem competência ativa para o tipo de instrumento                                     |
+| 409    | `job_status_conflict`           | o status da calibração mudou durante a chamada                                               |
+
+## 2026-10-21 (v0.3.0): `POST /jobs/{id}/results` e `POST /jobs/{id}/submit` seguem as regras da aplicação
+
+Salvar resultados e submeter uma calibração para revisão passam pela mesma lógica da
+aplicação web e do aplicativo desktop. Antes, a API gravava o que recebia, sem recalcular nem
+validar, o que podia deixar `results` fora de sincronia com `data` numa calibração em revisão.
+
+- **`results` é calculado pelo servidor.** O `results` enviado no corpo é ignorado: o servidor
+  recalcula os resultados a partir de `data` com o método compilado congelado na calibração.
+  O `results` da resposta inclui o bloco `__compiledExecution` (versão do método e do motor,
+  fingerprints de entrada e de resultado, resultados das fórmulas e dos modelos de medição). O
+  valor enviado fica só na trilha de auditoria.
+- **Uma calibração rejeitada continua rejeitada ao salvar.** `POST /jobs/{id}/results` numa
+  calibração `REJECTED` mantém o status `REJECTED`; antes ela passava para `IN_PROGRESS`. Só
+  `POST /jobs/{id}/submit` leva a calibração adiante, para `REVIEW`.
+- **`data` é normalizado.** Os valores são convertidos para a unidade base do instrumento, e
+  as chaves que vêm da especificação do instrumento não são gravadas em `data`, como na
+  aplicação.
+- **Campos agora respeitados.** Nos dois endpoints: `selectedStandardIds`, `environment`,
+  `calibrationLocation`, `calibrationPhases` e `performedAt`. Em `results`, também
+  `methodDeviations`; em `submit`, também `backdateReason`. Antes eram aceitos e ignorados. Em
+  `submit`, sem `performedAt` o trabalho é registrado como realizado no momento da chamada.
+- **Padrões de referência** são julgados na data de execução: vencido, inativo, excluído ou de
+  fora da organização é recusado. Um padrão que só é válido porque a data foi retroativa exige
+  `backdateReason`.
+- **Competência.** Quando o laboratório mantém competências, o técnico responsável precisa ter
+  competência ativa para o tipo de instrumento na data de execução para submeter.
+- **Escopo acreditado (CMC).** A classificação é calculada e gravada na calibração ao
+  submeter, sem bloquear.
 - **Auditoria.** A trilha registra o criador da chave (responsável) e a chave usada.
 
-### Novas recusas
+| Status | `error.code`                                                                                                           | Quando                                                                                                                                  |
+| :----- | :--------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `performed_at_invalid`                                                                                                 | `performedAt` não é uma data válida                                                                                                     |
+| 400    | `performed_at_future`                                                                                                  | `performedAt` está no futuro                                                                                                            |
+| 400    | `backdate_reason_required`                                                                                             | `performedAt` com mais de 7 dias sem `backdateReason`                                                                                   |
+| 400    | `calibration_record_incomplete`                                                                                        | `submit` sem local da calibração, ou bloco de fases "não executado" sem motivo                                                          |
+| 400    | `asset_specification_missing`                                                                                          | o instrumento não tem uma especificação que o método exige                                                                              |
+| 409    | `job_not_submittable` / `job_not_executable`                                                                           | a calibração não está num status que aceite a operação (já existia)                                                                     |
+| 409    | `job_status_conflict`                                                                                                  | a calibração mudou de status durante a operação (já existia)                                                                            |
+| 422    | `official_execution_failed`                                                                                            | a calibração não tem método compilado utilizável, ou (em `submit`) o cálculo oficial falhou; `error.details.diagnostics` traz o detalhe |
+| 422    | `technician_competence_missing`                                                                                        | o técnico responsável não tem competência ativa para o instrumento                                                                      |
+| 422    | `standard_expired`, `standard_inactive`, `standard_deleted`, `standard_not_found`, `standard_backdate_reason_required` | padrão de referência recusado                                                                                                           |
 
-| Status | `error.code`                                                                                                           | Quando                                                                                                                                    |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 400    | `performed_at_invalid`                                                                                                 | `performedAt` não é uma data válida                                                                                                       |
-| 400    | `performed_at_future`                                                                                                  | `performedAt` está no futuro                                                                                                              |
-| 400    | `backdate_reason_required`                                                                                             | `performedAt` com mais de 7 dias sem `backdateReason`                                                                                     |
-| 400    | `calibration_record_incomplete`                                                                                        | `submit` sem local da calibração, ou bloco de fases "não executado" sem motivo                                                            |
-| 400    | `asset_specification_missing`                                                                                          | o ativo não tem uma especificação exigida pelo método                                                                                     |
-| 409    | `job_not_submittable` / `job_not_executable`                                                                           | a calibração não está em um status que aceite a operação (já existia)                                                                     |
-| 409    | `job_status_conflict`                                                                                                  | a calibração mudou de status durante a operação (já existia)                                                                              |
-| 422    | `official_execution_failed`                                                                                            | a calibração não tem método compilado utilizável, ou (em `submit`) o cálculo oficial falhou; `error.details.diagnostics` traz os detalhes |
-| 422    | `technician_competence_missing`                                                                                        | o técnico responsável não tem competência ativa para o instrumento                                                                        |
-| 422    | `standard_expired`, `standard_inactive`, `standard_deleted`, `standard_not_found`, `standard_backdate_reason_required` | padrão de referência recusado                                                                                                             |
-
-Para continuar funcionando, envie em `submit` os dados do método em `data` e o `calibrationLocation`, e não dependa de `results` enviado pelo cliente.
+Para continuar funcionando, envie em `submit` os dados do método em `data` e o
+`calibrationLocation`, e não dependa do `results` enviado pelo cliente.

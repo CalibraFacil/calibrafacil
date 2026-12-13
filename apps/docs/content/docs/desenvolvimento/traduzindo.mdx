@@ -1,6 +1,230 @@
 ---
 title: "Tradução"
-description: "Como a interface é traduzida com Lingui: catálogos, o glossário e como adicionar um idioma."
+description: "Como a interface é traduzida com Lingui: corrigir uma tradução, escrever texto novo, o glossário e como adicionar um idioma."
 ---
 
-{/* TODO(D2): write this page (docs/docs-rewrite-plan.md, desenvolvimento/traduzindo). */}
+O app do laboratório, o portal do cliente e os componentes compartilhados são traduzidos com
+[Lingui](https://lingui.dev) 6. Esta página serve a quem traduz (corrigir uma tradução,
+traduzir um idioma novo) e a quem escreve código com texto de interface. A referência técnica é
+[`docs/architecture/i18n.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/i18n.md).
+
+## Como funciona
+
+- **O português do Brasil é a origem, o padrão e a reserva.** O código traz o texto em
+  português; o Lingui o extrai como mensagem. Uma mensagem que um idioma ainda não traduziu
+  aparece em português, nunca como um código.
+- **Idiomas:** `pt-BR` e `en` (`packages/i18n/src/locales.ts`).
+- **A escolha do idioma.** A pessoa escolhe em **Idioma** (no menu da conta e na tela de
+  entrada). A escolha fica guardada no navegador e a página recarrega no idioma novo. Sem
+  escolha, vale o primeiro idioma do navegador que o app oferece (`en-US` e `en-CA` contam
+  como `en`); sem nenhum, português. Veja
+  [Idioma e preferências](../primeiros-passos/idioma-e-preferencias.mdx).
+- **Datas e números** seguem o idioma: `1.234,5` em português, `1,234.5` em inglês.
+- **O que não é traduzido:** o certificado em PDF e os e-mails, que são gerados no servidor e
+  saem sempre em português, e as mensagens de erro da API, que ainda são em português.
+
+## Os catálogos
+
+Cada pacote tem os seus catálogos em `src/locales/`: `pt-BR.po` (a origem) e `en.po` (a
+tradução). Quem traduz edita só o `en.po` (ou o arquivo do idioma novo).
+
+| Catálogo                               | O que tem                                                                    |
+| :------------------------------------- | :--------------------------------------------------------------------------- |
+| `apps/web/src/locales/en.po`           | o app do laboratório                                                         |
+| `apps/portal/src/locales/en.po`        | o portal do cliente                                                          |
+| `packages/ui/src/locales/en.po`        | os componentes compartilhados (tabelas, diálogos, o menu de idioma...)       |
+| `packages/i18n/src/locales/en.po`      | o vocabulário comum: status, papéis, unidades e mensagens de validação       |
+
+Cada entrada tem o texto em português (`msgid`) e a tradução (`msgstr`). Uma linha `#:` diz em
+que arquivo a mensagem aparece, uma linha `#.` explica um marcador, e `msgctxt`, quando
+existe, distingue duas mensagens com o mesmo texto e sentidos diferentes:
+
+```po title="apps/web/src/locales/en.po"
+#: apps/web/src/features/quality/capa-record-model.ts
+msgctxt "stage caption: opens at the start"
+msgid "Início"
+msgstr "At the start"
+
+#. placeholder {0}: conflicts.length
+#: apps/web/src/features/sync/conflicts-page.tsx
+msgid "{0, plural, =0 {0 abertos} one {# aberto} other {# abertos}}"
+msgstr "{0, plural, one {# open} other {# open}}"
+```
+
+Não há passo de compilação: os `.po` são compilados quando o app os importa.
+
+## Corrigir uma tradução
+
+<Steps>
+
+1. **Ache a mensagem.** Procure o texto que está errado (o `msgstr`) ou o texto em português
+   (o `msgid`) no `en.po` do catálogo certo. Uma tela do laboratório está em `apps/web`, uma do
+   portal em `apps/portal`; um nome de status ou de papel está no vocabulário
+   (`packages/i18n`); um rótulo de componente genérico (paginação, diálogo), em `packages/ui`.
+
+2. **Edite só o `msgstr`.** Nunca mude o `msgid` nem o `msgctxt`: eles vêm do código.
+   Mantenha os marcadores (`{name}`, `{0}`) com os mesmos nomes e mantenha a estrutura de
+   plural e de seleção do ICU. As formas de plural são as do idioma: o inglês não precisa da
+   forma `=0`, que o português exige.
+
+3. **Siga o glossário** (abaixo) e as regras de estilo.
+
+4. **Confira.** Com o ambiente local
+   ([Ambiente de desenvolvimento](./ambiente-local.mdx)), rode o teste dos catálogos:
+
+   ```bash title="Terminal"
+   pnpm --filter @calibra-facil/i18n test
+   ```
+
+   Para ver na tela, rode `pnpm dev`, escolha **English** em **Idioma** e recarregue a
+   página.
+
+5. **Envie.** Um commit `fix(i18n): …` e um pull request
+   ([Como contribuir](./contribuindo.mdx)). Sem ambiente local, dá para editar o `en.po`
+   direto no GitHub: a CI roda o mesmo teste no pull request.
+
+</Steps>
+
+## O glossário e o estilo
+
+O [`docs/i18n-glossary.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/i18n-glossary.md)
+fixa os termos em inglês do domínio, para que uma palavra se leia igual em todas as telas
+(Service order, Reference standard, Calibration request, Customer portal, Amendment, Ready to
+bill...). Os termos de metrologia seguem o VIM (JCGM 200), o GUM (JCGM 100) e a ISO/IEC
+17025:2017. Um termo novo ou uma troca de termo entra no glossário no mesmo pull request.
+
+- Inglês americano, só a primeira letra maiúscula nos títulos ("Service orders"), frases
+  curtas, sem exclamação, sem "please" em rótulos. Botões são verbos ("Save", "Issue
+  certificate").
+- **Fica como está escrito:** o nome do produto, nomes de pessoas e empresas, nomes de normas
+  e documentos (ISO/IEC 17025, NIT-DICLA-021, o GUM), os órgãos brasileiros (Cgcre, RBC,
+  Inmetro), CNPJ, CPF, CEP, NF-e, ICP-Brasil, unidades e símbolos (kgf, °C, U, k, ν(eff)),
+  códigos, números, e-mails e URLs. O texto em volta deles é traduzido ("Informe o CNPJ" vira
+  "Enter the CNPJ").
+- Nunca ponha um formato de data, número ou moeda numa tradução: o código formata.
+
+## Escrever texto de interface
+
+Para quem escreve código em `apps/web`, `apps/portal` ou `packages/ui`: o texto novo é escrito
+em português, com as macros do Lingui.
+
+```tsx title="Texto de interface"
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
+<Button>{t`Salvar certificado`}</Button>
+<input aria-label={t`Buscar instrumento`} placeholder={t`Nome ou série`} />
+toast.error(t`Não foi possível salvar.`)
+
+// Texto com marcação dentro: <Trans>, que mantém os elementos.
+<Trans>O certificado <strong>{number}</strong> foi emitido.</Trans>
+
+// Contagens: plural, nunca um ternário. O português põe 0 em "one",
+// então nomeie o 0 exatamente; um teste dos catálogos exige.
+plural(count, { 0: '0 instrumentos', one: '# instrumento', other: '# instrumentos' })
+```
+
+- **Dê nome aos marcadores.** `` t`Conta de ${user.name}` `` chega ao tradutor como
+  `Conta de {0}`. Ponha o valor numa variável antes (`const name = user.name`) para ele ler
+  `Conta de {name}`.
+- **Nunca `t` no nível do módulo.** Uma constante de módulo roda uma vez, antes de haver
+  idioma, e congela o português. Declare com `msg` e traduza onde renderiza
+  (`i18n._(LABELS[status])`), ou faça da constante uma função. Um schema Zod de módulo recebe
+  a mensagem como função: `` { error: () => t`Informe o nome` } ``.
+- **Frases inteiras.** Nunca cole fragmentos traduzidos: a ordem das palavras muda entre
+  idiomas. Uma mensagem por frase, com marcadores.
+- **Mesmo texto, sentido diferente:** acrescente um contexto,
+  `t({ message: 'Início', context: 'start date' })`. Sem contexto, mensagens iguais são uma
+  só em todo o catálogo.
+- **Não é texto de interface:** linhas de `console`, erros internos que ninguém lê, chaves de
+  query, caminhos de rota, ids de teste, classes CSS.
+- **Datas e números** passam sempre por `@calibra-facil/shared/format`. Nunca escreva `'R$'`,
+  vírgula decimal ou `'pt-BR'` à mão.
+
+### Texto dos pacotes compartilhados
+
+`packages/shared`, `schemas`, `auth` e `contracts` também rodam no servidor, sob Bun, sem as
+macros. O texto de interface deles (rótulos de status, nomes de papel, mensagens de validação
+que um formulário mostra) é marcado com `uiText("Rascunho")`, que devolve o texto sem mudar. Um
+segundo argumento é o contexto. Texto com marcador não pode ser marcado: monte-o no app com
+`t`. Depois de acrescentar um `uiText`, rode
+`pnpm --filter @calibra-facil/i18n gen:ui-text`, que leva o texto ao catálogo do vocabulário.
+No servidor a tradução é a identidade, por isso o PDF e os e-mails saem em português.
+
+### Extrair e traduzir
+
+```bash title="Terminal"
+pnpm i18n:extract   # gen:ui-text + lingui extract: atualiza todos os catálogos a partir do código
+```
+
+Um texto novo em português vai junto com a sua tradução: rode `pnpm i18n:extract`, preencha
+os `msgstr` novos no `en.po` e faça commit dos dois.
+
+## Como isso é garantido
+
+- O lint `calibra/no-unlocalized-strings` aponta texto em português fora do Lingui em
+  `apps/web/src`, `apps/portal/src` e `packages/ui/src`: texto em JSX, atributos de texto
+  (`aria-label`, `placeholder`, `title`, `alt`, props terminadas em `Label` ou `Description`),
+  literais renderizados, literais passados a um `toast` e `t` no nível do módulo. Siglas,
+  unidades e o nome do produto passam. O que precisa ficar como está leva um comentário
+  `oxlint-disable-next-line calibra/no-unlocalized-strings` com o motivo.
+- O `packages/i18n/scripts/catalogs.test.ts` falha quando um catálogo traduzido está velho ou
+  falta mensagem, quando uma tradução está vazia, não é ICU válido ou muda os marcadores, e
+  quando um plural em português não tem a forma exata de 0.
+- Um teste falha quando o `ui-text.generated.ts` está velho.
+- O lint `calibra/no-raw-locale-formatting` recusa `toLocale*String` e `Intl.*Format` fora do
+  módulo de formatação.
+
+Os testes renderizam em português, sem catálogo: fora de produção as macros guardam o texto em
+português ao lado do id. Nos testes, compare com o texto em português.
+
+## Adicionar um idioma
+
+Um idioma novo é um pull request grande. Abra uma
+[discussão](https://github.com/CalibraFacil/calibrafacil/discussions) antes, para combinar
+o código do idioma e quem revisa as traduções. Os passos, com `fr-CA` como exemplo:
+
+<Steps>
+
+1. **Declare o idioma** em `packages/i18n/src/locales.ts`: acrescente-o a `LOCALES` e a
+   `LOCALE_NAMES`, com o nome do idioma escrito nele mesmo (`"Français (Canada)"`), para que
+   quem não lê o idioma atual ache o seu no menu.
+
+2. **Acrescente-o ao `lingui.config.ts`**, na lista `locales`.
+
+3. **Ligue os carregadores** dos quatro catálogos: `packages/i18n/src/locales/index.ts`,
+   `packages/ui/src/locales/index.ts`, `apps/web/src/app/i18n.ts` e
+   `apps/portal/src/lib/i18n.ts`. Cada um é um `Record<Locale, ...>`, então
+   `pnpm check-types` aponta o que falta.
+
+4. **Gere os catálogos** com `pnpm i18n:extract`, que cria o `.po` do idioma em cada pacote.
+
+5. **Traduza** todos os `msgstr`, com um glossário do idioma (no formato do
+   `docs/i18n-glossary.md`).
+
+6. **Ligue o teste**: acrescente o idioma a `TRANSLATED_LOCALES` em
+   `packages/i18n/scripts/catalogs.test.ts`. A partir daí uma mensagem sem tradução falha a CI.
+
+7. **Confira na tela**: datas e números passam a usar o formato do idioma, e o navegador
+   naquele idioma passa a abrir nele.
+
+</Steps>
+
+## Traduzir esta documentação
+
+Esta documentação tem português e inglês. Cada página tem dois arquivos em
+`apps/docs/content/docs/`: `pagina.mdx` (português) e `pagina.en.mdx` (inglês), com o mesmo
+slug; a barra lateral vem de `meta.json` e `meta.en.json`. Os textos fixos do site (busca,
+navegação, rótulos dos avisos) ficam em `apps/docs/lib/translations.ts` e nos componentes
+(`apps/docs/components/`), não nas páginas.
+
+- Escreva a página em inglês **de forma nativa**, a partir dos fatos, não frase por frase do
+  português. As duas dizem as mesmas coisas, com as mesmas seções.
+- Use os termos do glossário e os rótulos exatos da tela em cada idioma, tirados do `en.po`.
+- Uma mudança numa página muda as duas, no mesmo pull request.
+- Onde a tela não é traduzida (o PDF do certificado, os e-mails, as mensagens de erro da API),
+  a página em inglês diz isso e cita o texto em português que o leitor vai ver.
+
+As regras de escrita e de build estão em [Como contribuir](./contribuindo.mdx#esta-documentação).
+Um terceiro idioma na documentação precisa de mais que páginas (as rotas do site, a busca e os
+textos fixos): combine numa discussão antes.

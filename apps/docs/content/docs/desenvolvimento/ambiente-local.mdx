@@ -1,6 +1,164 @@
 ---
 title: "Ambiente de desenvolvimento"
-description: "Preparar a máquina para desenvolver: pnpm setup:dev, os serviços do Docker, os comandos e os testes."
+description: "Preparar a máquina para mexer no código: pnpm setup:dev, os serviços do Docker, o laboratório de demonstração, os comandos e os testes."
 ---
 
-{/* TODO(D2): write this page (docs/docs-rewrite-plan.md, desenvolvimento/ambiente-local). */}
+Esta página é para quem vai alterar o código do Calibra Fácil. Para instalar e operar uma
+instância, veja [Início rápido com Docker](../auto-hospedagem/inicio-rapido.mdx).
+
+O ambiente local não precisa de nenhuma conta em nuvem: o `docker-compose.yml` da raiz do
+repositório sobe tudo de que a aplicação depende.
+
+## Requisitos
+
+- **Node.js 24** e **pnpm 11** (`corepack enable` ativa a versão fixada em `package.json`).
+- **Bun 1.x**: a API e o worker rodam sob Bun; o app do laboratório, o portal e o servidor
+  local rodam sob Node.
+- **Docker** com o plugin Compose.
+
+Se preferir não instalar nada, abra o repositório no GitHub Codespaces (ou em qualquer
+ferramenta de Dev Containers). O
+[`.devcontainer/`](https://github.com/CalibraFacil/calibrafacil/tree/main/.devcontainer)
+instala as ferramentas e cria o laboratório de demonstração; depois rode `pnpm dev` e abra a
+porta 5173.
+
+## Primeira execução
+
+```bash title="Terminal"
+git clone https://github.com/CalibraFacil/calibrafacil.git
+cd calibrafacil
+pnpm install
+pnpm setup:dev   # arquivos .env, serviços do Docker, banco, laboratório de demonstração
+pnpm dev         # API :3000, app do laboratório :5173, portal :5174
+```
+
+O `pnpm setup:dev`
+([`scripts/dev-setup.mjs`](https://github.com/CalibraFacil/calibrafacil/blob/main/scripts/dev-setup.mjs))
+faz, nesta ordem:
+
+1. confere as ferramentas (Node 24+, pnpm, Bun, Docker Compose);
+2. cria `apps/api/.env`, `apps/worker/.env` e `packages/db/.env` a partir dos `.env.example`,
+   com segredos novos (um arquivo que já existe nunca é sobrescrito);
+3. sobe os serviços do `docker-compose.yml`;
+4. cria o banco a partir do schema (banco novo) ou aplica as migrações pendentes (banco
+   existente), como dono das tabelas, e cria o login `calibra_app` que a aplicação usa;
+5. cria os buckets do armazenamento de objetos;
+6. carrega os catálogos e um laboratório de demonstração.
+
+Pode rodar de novo quando quiser: cada passo é idempotente. `pnpm setup:dev --reset` apaga os
+volumes e começa do zero; `pnpm setup:dev --no-demo` pula o laboratório de demonstração.
+
+### Os serviços do Docker
+
+| Serviço     | Faz o papel de                        | Endereço local                            |
+| :---------- | :------------------------------------ | :---------------------------------------- |
+| `postgres`  | PostgreSQL 17                         | `localhost:55432`                         |
+| `s3`        | armazenamento de objetos (API S3)     | `http://localhost:59000`                  |
+| `mailpit`   | servidor SMTP e caixa de entrada      | `http://localhost:8025` (SMTP na `:1025`) |
+| `gotenberg` | geração de PDF (HTML para PDF)        | `http://localhost:3001`                   |
+
+As portas são incomuns de propósito, para não colidir com serviços que você já tenha. Cada uma
+pode ser trocada por variável (`CALIBRA_POSTGRES_PORT`, `CALIBRA_S3_PORT`,
+`CALIBRA_MAILPIT_PORT`, `CALIBRA_MAILPIT_SMTP_PORT`, `CALIBRA_GOTENBERG_PORT`), por exemplo
+num `.env` na raiz que o Docker Compose lê. `pnpm services:up`, `pnpm services:down` e
+`pnpm services:logs` controlam os contêineres sem mexer nos dados.
+
+O Postgres local tem dois papéis, como em produção: `calibra` é o dono das tabelas
+(migrações, seeds, `DATABASE_OWNER_URL`) e a aplicação conecta como `calibra_app`
+(`DATABASE_URL`), que a segurança por linha (RLS) restringe. Veja
+[Isolamento por laboratório](./isolamento-por-laboratorio.mdx).
+
+## O laboratório de demonstração
+
+O seed cria um laboratório com clientes, instrumentos, cerca de 130 calibrações em todas as
+etapas, registros da qualidade, ordens de serviço, solicitações e visitas. As 40 aprovações
+mais recentes têm o PDF do certificado. Tudo é fictício. Leva uns dois minutos;
+`pnpm --dir apps/api seed:demo` roda de novo mais tarde (`--quick` gera um histórico menor).
+
+Abra http://localhost:5173 e entre como `admin@laboratorio.test`. Não há senha: a tela de
+entrada envia um código por e-mail ou um link de acesso, e todo e-mail que a aplicação manda
+chega ao Mailpit, em http://localhost:8025. O seed também cria `revisor@laboratorio.test`
+(administrador) e `tecnico@laboratorio.test` (técnico), para exercitar a revisão e a
+aprovação, que exigem duas pessoas. No portal (http://localhost:5174), cada contato de cliente
+de demonstração entra do mesmo jeito, por exemplo `qualidade@coxilhabranca.example`.
+
+## Rodar as aplicações
+
+| Comando             | O que sobe                                                                 |
+| :------------------ | :------------------------------------------------------------------------- |
+| `pnpm dev`          | API (:3000), app do laboratório (:5173) e portal (:5174)                   |
+| `pnpm dev:isolated` | os mesmos três, nas portas próprias desta cópia do repositório             |
+| `pnpm dev:all`      | todo app com script `dev` (e-mail, worker, docs, site, desktop...)         |
+| `pnpm dev:desktop`  | app do laboratório e o aplicativo desktop (Electron)                       |
+| `pnpm dev:docs`     | esta documentação, em http://localhost:4321/docs                           |
+
+Para um app só: `pnpm turbo dev --filter=@calibra-facil/api` (ou o nome de outro pacote).
+
+`pnpm dev:isolated`
+([`scripts/dev-runner.mjs`](https://github.com/CalibraFacil/calibrafacil/blob/main/scripts/dev-runner.mjs))
+serve para quem trabalha em vários `git worktree` ao mesmo tempo: cada cópia ganha uma faixa
+de portas fixa (API, app e portal deslocados de 10 em 10), e o script monta as URLs locais
+certas para essa faixa. A cópia principal fica nas portas padrão.
+`pnpm dev:isolated --print-env` só mostra as variáveis.
+
+No desenvolvimento, os trabalhos em segundo plano (PDF de certificado, e-mails,
+sincronizações) rodam dentro do processo da API (`BACKGROUND_JOBS_MODE=local`); em produção
+quem os executa é o `apps/worker`, a partir da fila no banco.
+
+## Banco de dados
+
+```bash title="Terminal"
+cd packages/db
+pnpm db:bootstrap   # banco novo: schema + sql/schema-extras.sql; banco existente: migrações
+pnpm db:migrate     # só as migrações pendentes
+pnpm db:studio      # Drizzle Studio em :4000
+```
+
+Os dois primeiros rodam como dono das tabelas (`DATABASE_OWNER_URL`, senão `DATABASE_URL`).
+As migrações são escritas à mão; as regras estão em
+[Como contribuir](./contribuindo.mdx#migrações-de-banco).
+
+## Verificações
+
+Rode da raiz do repositório:
+
+| Comando             | O que verifica                                                                                  |
+| :------------------ | :---------------------------------------------------------------------------------------------- |
+| `pnpm lint`         | oxlint em todo o monorepo, incluindo as regras de arquitetura do plugin `calibra`               |
+| `pnpm format`       | Prettier em `**/*.{ts,tsx,md}` (`pnpm format:check` só confere)                                 |
+| `pnpm check-types`  | tipos de todos os pacotes com `tsrs`                                                            |
+| `pnpm knip`         | arquivos e dependências sem uso, dependências não declaradas e imports que não resolvem         |
+| `pnpm check:cycles` | ciclos de import (`madge --circular`) no `src` de cada pacote                                   |
+
+`pnpm check-types` usa o `tsrs`, a versão em Rust do compilador do TypeScript 7, com as mesmas
+opções e mensagens do `tsc` e bem mais rápido. Em sistemas sem binário do `tsrs` (Windows,
+macOS Intel), o script cai para o `tsc` nativo. `pnpm check-types:tsc` força o `tsc`; se os
+dois discordarem, vale o `tsc`. A exceção é `apps/docs`, que continua no TypeScript 6 e no
+`tsc` clássico, porque o Next.js usa a API do compilador.
+
+## Testes
+
+Os testes usam **Vitest** e rodam por pacote. Não há script `test` na raiz.
+
+```bash title="Terminal"
+TZ=UTC pnpm turbo test                                   # todos os testes unitários
+pnpm --dir apps/api test:run                             # um pacote, sem modo watch
+pnpm --dir apps/api test:run caminho/do/arquivo.test.ts -t "nome"   # um teste
+pnpm --dir apps/api test:integration                     # integração com Postgres real (Docker)
+pnpm --dir apps/worker test:integration                  # o mesmo para o worker
+pnpm --dir apps/web test:e2e                             # Playwright (apps/web/e2e)
+pnpm --dir apps/web test:stack                           # navegador contra um `pnpm dev` rodando
+```
+
+Use `TZ=UTC` nos testes unitários, como a CI. Os testes de integração sobem um Postgres
+descartável e fazem cada requisição como `calibra_app`, sob as políticas de RLS: uma consulta
+que esquece a organização falha o teste.
+
+## Esta documentação
+
+A documentação é o app `apps/docs` (Fumadocs sobre Next.js), publicado junto com o site do
+projeto. `pnpm dev:docs` abre http://localhost:4321/docs (português) e
+http://localhost:4321/docs/en (inglês). Antes de enviar uma mudança nas páginas, rode
+`pnpm --filter @calibra-facil/docs build` e `pnpm --dir apps/docs test`. Como as páginas são
+escritas nas duas línguas está em [Como contribuir](./contribuindo.mdx#esta-documentação) e
+em [Tradução](./traduzindo.mdx#traduzir-esta-documentação).

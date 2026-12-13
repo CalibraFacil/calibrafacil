@@ -1,6 +1,182 @@
 ---
 title: "Arquitetura"
-description: "O mapa do monorepo, a nuvem e o desktop, e como as peças conversam."
+description: "O mapa do monorepo, os caminhos da nuvem e do desktop, e as regras que mantêm as peças separadas."
 ---
 
-{/* TODO(D2): write this page (docs/docs-rewrite-plan.md, desenvolvimento/arquitetura). */}
+O Calibra Fácil é um monorepo Turborepo com pnpm. Os apps implantáveis ficam em `apps/`, o
+código compartilhado em `packages/`. Um app nunca depende de outro app
+([`scripts/check-app-boundaries.mjs`](https://github.com/CalibraFacil/calibrafacil/blob/main/scripts/check-app-boundaries.mjs)):
+o que dois apps usam vira um pacote.
+
+Esta página dá a visão geral e aponta para os documentos de arquitetura do repositório, que
+têm os detalhes.
+
+```text title="Diagrama: os apps e os serviços"
+            ┌───────────────┐   ┌───────────────┐   ┌──────────────────────────┐
+navegador ─▶│  apps/web     │   │  apps/portal  │   │  apps/desktop            │
+            │  laboratório  │   │  portal       │   │  Electron + local-server │
+            └───────┬───────┘   └───────┬───────┘   │  (SQLite, sincronização) │
+                    │                   │           └────────────┬─────────────┘
+                    └─────────┬─────────┴────────────────────────┘
+                              ▼
+                    ┌───────────────────┐        ┌──────────────────────┐
+                    │  apps/api (Hono)  │ ─────▶ │  apps/worker         │
+                    │  REST + auth      │  fila  │  PDFs, e-mails, sync │
+                    └─────────┬─────────┘        └──────────┬───────────┘
+                              │                             │
+          ┌───────────────────┼───────────────┬─────────────┴──────┐
+          ▼                   ▼               ▼                    ▼
+     PostgreSQL       armazenamento      Gotenberg            SMTP ou Resend
+     (Drizzle)        compatível S3      (HTML → PDF)         (e-mail)
+```
+
+## Os apps
+
+| App                 | Papel                                                                                       |
+| :------------------ | :------------------------------------------------------------------------------------------ |
+| `apps/api`          | API Hono: rotas REST, autenticação (Better Auth), rotas de cron; roda sob Bun               |
+| `apps/worker`       | executor dos trabalhos em segundo plano: lê a fila do banco e chama `packages/jobs-core`    |
+| `apps/web`          | app do laboratório (React 19, Vite, TanStack Router e Query, Tailwind 4)                    |
+| `apps/portal`       | portal do cliente, só na nuvem                                                              |
+| `apps/desktop`      | casca Electron do app do laboratório                                                        |
+| `apps/local-server` | API local do desktop, sobre SQLite                                                          |
+| `apps/docs`         | esta documentação (Fumadocs sobre Next.js)                                                  |
+| `apps/site`         | site do projeto (build estático com Vite), que publica a documentação junto                 |
+
+## Os pacotes
+
+| Pacote                  | Papel                                                                                      |
+| :---------------------- | :----------------------------------------------------------------------------------------- |
+| `db`                    | schema Drizzle, migrações SQL, seeds, `forOrg`, guardas de status e políticas de RLS      |
+| `schemas`               | schemas Zod e as máquinas de estado (`src/machines`)                                       |
+| `contracts`             | DTOs do cliente, definições de endpoint (`ENDPOINT_GROUPS`) e códigos de erro              |
+| `client-runtime`        | SDK dos frontends: transporte, troca nuvem/desktop, registro de políticas de dados         |
+| `auth`                  | Better Auth, papéis e permissões                                                           |
+| `config`                | as variáveis de ambiente de cada runtime, validadas e tipadas                              |
+| `math-engine`           | motor de incerteza do GUM, versionado com dossiês em `validation/`                         |
+| `method-definition`     | compilador de métodos de calibração                                                        |
+| `method-templates`      | catálogo de modelos de método                                                              |
+| `certificate-data`      | dados do certificado e da etiqueta                                                         |
+| `documents`             | modelos de documento (certificado em PDF e outros)                                         |
+| `signing`               | assinatura PAdES com certificado ICP-Brasil                                                |
+| `jobs-core`             | despachante e handlers dos trabalhos em segundo plano, usados pela API e pelo worker       |
+| `label-rendering`       | etiquetas térmicas (ZPL, TSPL)                                                             |
+| `interval-analysis`     | análise de intervalo de calibração                                                         |
+| `notifications`         | notificações no app e por e-mail                                                           |
+| `email`                 | modelos de e-mail (React Email)                                                            |
+| `email-sender`          | transporte de e-mail (SMTP ou Resend), sem banco                                           |
+| `lab-email-domain`      | o domínio de envio próprio de um laboratório                                               |
+| `accreditation-seal`    | a arte do selo de acreditação                                                              |
+| `local-db`              | banco SQLite do desktop, com outbox e registros de conflito                                |
+| `ui`                    | componentes compartilhados (coss/ui sobre Base UI) e o vocabulário de status               |
+| `i18n`                  | idiomas, escolha do idioma e catálogos de tradução                                         |
+| `shared`                | vocabulários do domínio, unidades, formatação, URLs públicas                               |
+| `oxlint-plugin-calibra` | as regras de arquitetura do lint                                                           |
+
+## O caminho da nuvem
+
+O navegador fala com `apps/api`, que usa PostgreSQL, um armazenamento de objetos compatível
+com S3, o Gotenberg para gerar PDF e SMTP ou Resend para e-mail. Endereços, CORS e origens de
+autenticação vêm de variáveis de ambiente
+([Referência de configuração](../auto-hospedagem/configuracao.mdx)).
+
+- **A API por domínio.** O app Hono é montado em `apps/api/src/app.ts`, que monta os routers de
+  cada domínio (`server/route-mounts.ts`). O código fica em `apps/api/src/domains/<domínio>/`
+  (rotas, comandos, consultas, tarefas); `lib/` guarda só a infraestrutura comum. Um domínio
+  só é alcançado pelo seu `index.ts`, e os domínios formam um grafo sem ciclos. O lint
+  `calibra/no-api-domain-boundary-violations` garante isso
+  ([`docs/architecture/api-domains.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/api-domains.md)).
+- **Trabalhos em segundo plano.** PDF de certificado, assinatura, e-mails, sincronização com
+  ERP, verificações de conformidade e afins estão em `packages/jobs-core`. Em produção
+  (`BACKGROUND_JOBS_MODE=queue`) a API grava o trabalho na fila do banco (`app_queue_job`) e o
+  `apps/worker`, sempre ligado, a esvazia; no desenvolvimento (`local`) a própria API os executa.
+- **Cron.** A API é só auto-hospedada: `apps/api/src/bun.ts` serve o app e as rotas
+  `/api/cron/*`, e `lib/cron-scheduler.ts` as agenda no próprio processo
+  (`CRON_SCHEDULER=internal`).
+- **Banco.** Cada transação da aplicação nomeia o laboratório e roda como `calibra_app`, sob
+  RLS ([Isolamento por laboratório](./isolamento-por-laboratorio.mdx)). Cada coluna de status
+  é dona de uma máquina de estado, protegida por gatilho no Postgres
+  ([Máquinas de estado](./maquinas-de-estado.mdx)).
+- **Erros.** Nada é enviado para fora do servidor ou do aparelho. Erros do servidor viram uma
+  linha JSON sem dados sensíveis no stderr (`createLogErrorReporter`, em
+  `packages/shared/src/telemetry`); erros de rota no navegador vão para o console. Não adicione
+  SDK de rastreamento de erros, gravação de sessão nem coleta de dados pessoais.
+
+## O caminho do desktop
+
+`apps/desktop` (Electron) embute o mesmo frontend `apps/web` e conversa com
+`apps/local-server`, um servidor Hono local sobre SQLite (`packages/local-db`). O banco local
+guarda um **outbox** com as mudanças feitas offline e os registros de conflito;
+`apps/local-server/src/sync.ts`, com as rotas `/api/sync` da API, reconcilia os dois lados
+quando há conexão. O desktop puxa as mudanças pelo log de alterações do servidor
+([`docs/architecture/sync-change-seq.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/sync-change-seq.md)).
+`apps/web/src/runtime/` concentra a lógica nuvem-ou-desktop do lado do cliente: bloqueio de
+rotas só da nuvem, autenticação do desktop e a interface de conflitos.
+
+### O escopo offline
+
+O modo offline é estreito de propósito: execução em campo de uma calibração atribuída (com
+um pacote somente leitura de método e padrões), entrada (uma ordem de serviço ou um cadastro
+mínimo de instrumento) e consultas de referência (clientes, instrumentos, padrões, métodos).
+O resto só funciona online. O que o usuário vê está em
+[Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx).
+
+A fonte única dessa divisão é o registro de políticas de dados
+([`packages/client-runtime/src/data-policy.ts`](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/client-runtime/src/data-policy.ts)),
+montado a partir do `policy` de cada definição de endpoint: `cloud-only`,
+`local-first-read-through-sync`, `local-command-sync` ou `local-only`. Um método que não é
+`cloud-only` precisa de implementação local (`apps/local-server`, `packages/local-db`, o
+cliente desktop). As rotas disponíveis no desktop são uma lista única em
+`apps/web/src/runtime/desktop-offline-routes.ts`: uma rota funciona offline só se todo método
+de que ela precisa para renderizar não for `cloud-only`, e uma rota nova é só online por
+padrão.
+
+## O contrato entre API e clientes
+
+Os frontends nunca importam `@calibra-facil/api` nem `apps/api/*`. Cada endpoint é declarado
+uma vez em `packages/contracts`; a API monta o handler sobre a definição e o
+`packages/client-runtime` gera o cliente a partir dela. Detalhes em
+[Contrato entre API e clientes](./contrato-api-cliente.mdx).
+
+## O app do laboratório
+
+`apps/web` é organizado por funcionalidade
+([`docs/architecture/web-frontend-architecture.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/web-frontend-architecture.md)):
+
+- `src/routes/` tem só adaptadores finos do TanStack Router: `createFileRoute`, loaders,
+  metadados `head`, validação de busca e pequenos wrappers que passam parâmetros como props.
+  Nada de interface do produto, colunas de tabela, fluxos de mutação ou schemas de formulário.
+- `src/features/<domínio>/` tem a implementação (`*-page.tsx`, `queries.ts`, `forms.ts`,
+  `types.ts`, `components/`, testes). Um módulo de feature não chama `createFileRoute`,
+  `Route.use*`, `useParams` nem `useSearch`: recebe parâmetros e busca como props.
+- `components/`, `lib/`, `utils/` e `hooks/` são camadas baixas e nunca importam `features/*`.
+- Toda rota de página do painel define o título em `head` (um teste confere).
+- Fluxos regulados (não conformidade e CAPA, calibração, certificados, faturamento) validam os
+  dados com `@calibra-facil/schemas`, e a conversão fica em `forms.ts`, testável, não no JSX.
+
+## O portal do cliente
+
+`apps/portal` é o portal do cliente, só na nuvem
+([`docs/architecture/portal-frontend.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/portal-frontend.md)).
+Usa os mesmos componentes coss/ui de `@calibra-facil/ui` que o app do laboratório. Não usa o
+`client-runtime`: tem o próprio transporte (`portalApi`, em `lib/portal-api.ts`), que chama
+as definições de `PORTAL_ENDPOINT_GROUPS` com `fetch` e cookie de sessão, dentro do TanStack
+Query, e valida cada resposta com o schema do contrato. Identificadores visíveis ao cliente
+são opacos (ordens de serviço usam o `public_id` na URL).
+
+## O pacote de interface
+
+`packages/ui` é a casa única dos componentes coss/ui (sobre Base UI), do vocabulário de status
+e dos tokens de tema que os dois frontends compartilham. Cada componente é importado pelo seu
+subcaminho (`@calibra-facil/ui/button`), nunca por um barrel. O lint
+`calibra/no-app-ui-primitive-recreation` impede que um app recrie localmente um componente
+que já existe no pacote
+([`docs/architecture/shared-ui-package.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/architecture/shared-ui-package.md)).
+
+## Leia também
+
+- [Contrato entre API e clientes](./contrato-api-cliente.mdx)
+- [Máquinas de estado](./maquinas-de-estado.mdx)
+- [Isolamento por laboratório (RLS)](./isolamento-por-laboratorio.mdx)
+- [Motor matemático: versões e dossiês](./motor-matematico.mdx)
+- [Tradução](./traduzindo.mdx)
