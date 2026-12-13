@@ -112,6 +112,10 @@ msgid "“{typed}” é ambíguo: quis dizer {first}? Use o ponto como separador
 msgstr "“{typed}” es ambiguo: ¿quiso decir {first}? Use el punto como separador decimal"
 
 #: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: use a vírgula como separador decimal e o espaço só para milhares"
+msgstr "“{typed}” es ambiguo: use la coma como separador decimal y el espacio solo para los miles"
+
+#: apps/web/src/lib/number-input.ts
 msgid "“{typed}” é ambíguo: use a vírgula como separador decimal e o ponto só para milhares"
 msgstr "“{typed}” es ambiguo: use la coma como separador decimal y el punto solo para los miles"
 

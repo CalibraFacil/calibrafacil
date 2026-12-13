@@ -139,15 +139,20 @@ describe("English home page", () => {
     expect(verification).toContain("calibration of 12/03/2026");
   });
 
-  it("links to the pt-BR page, named in Portuguese", () => {
+  it("links to the other languages' pages, each named in itself", () => {
     const links = languageLinks(HOME);
-    expect(links.length).toBeGreaterThanOrEqual(2);
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    expect(
+      [...new Set(links.map((link) => attribute(link, "href")))].sort(),
+    ).toEqual(["/", "/es/", "/fr/"]);
     for (const link of links) {
-      expect(attribute(link, "href")).toBe("/");
-      expect(attribute(link, "hrefLang")).toBe("pt-BR");
-      expect(attribute(link, "lang")).toBe("pt-BR");
+      const href = attribute(link, "href");
+      const expected = { "/": "pt-BR", "/fr/": "fr", "/es/": "es" }[href ?? ""];
+      expect(attribute(link, "hrefLang")).toBe(expected);
     }
     expect(text(HOME)).toContain("Português");
+    expect(text(HOME)).toContain("Français");
+    expect(text(HOME)).toContain("Español");
   });
 
   it("keeps its in-page links on the English page", () => {
@@ -224,14 +229,18 @@ describe("the pages' heads", () => {
 });
 
 describe("pt-BR pages", () => {
-  it("link to the English page, named in English", () => {
+  it("link to the English, French and Spanish pages, each named in itself", () => {
     const links = languageLinks(PT_HOME);
-    expect(links.length).toBeGreaterThanOrEqual(2);
-    for (const link of links) {
-      expect(attribute(link, "href")).toBe("/en/");
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    const english = links.filter((link) => attribute(link, "href") === "/en/");
+    expect(english.length).toBeGreaterThanOrEqual(2);
+    for (const link of english) {
       expect(attribute(link, "hrefLang")).toBe("en");
       expect(attribute(link, "lang")).toBe("en");
     }
+    expect(
+      [...new Set(links.map((link) => attribute(link, "href")))].sort(),
+    ).toEqual(["/en/", "/es/", "/fr/"]);
   });
 
   it("keep the 404 page in pt-BR with a way to the English page", () => {

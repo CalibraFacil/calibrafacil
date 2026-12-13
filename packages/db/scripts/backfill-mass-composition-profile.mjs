@@ -23,7 +23,8 @@ const DUMP_PATH = "/tmp/orig-mass-profiles.json";
 const UNIT_TO_G = { mg: 1e-3, g: 1, kg: 1e3 };
 const toGrams = (value, unit) =>
   Number(value) * (UNIT_TO_G[String(unit ?? "g").toLowerCase()] ?? 1);
-const norm = (x) => (x == null ? null : Number.parseFloat(Number(x).toPrecision(10)));
+const norm = (x) =>
+  x == null ? null : Number.parseFloat(Number(x).toPrecision(10));
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 const sql = postgres(process.env.DATABASE_URL, { max: 1, ssl: "require" });
@@ -72,9 +73,23 @@ try {
       const existing = byKey.get(key);
       if (!existing) byKey.set(key, candidate);
       else {
-        for (const f of ["value", "uncertainty", "maxError", "drift", "buoyancy", "coverageFactor", "quantityAvailable"]) {
+        for (const f of [
+          "value",
+          "uncertainty",
+          "maxError",
+          "drift",
+          "buoyancy",
+          "coverageFactor",
+          "quantityAvailable",
+        ]) {
           if (norm(existing[f]) !== norm(candidate[f])) {
-            divergences.push({ key, field: f, kept: existing[f], other: candidate[f], otherStandard: r.id });
+            divergences.push({
+              key,
+              field: f,
+              kept: existing[f],
+              other: candidate[f],
+              otherStandard: r.id,
+            });
           }
         }
       }
@@ -84,14 +99,26 @@ try {
   const catalog = [...byKey.values()];
   writeFileSync(DUMP_PATH, JSON.stringify(catalog, null, 2));
 
-  console.log(`Scanned ${rows.length} standards; ${profileEntries} compositionProfile entries → ${catalog.length} unique (org, class, nominal_g).`);
+  console.log(
+    `Scanned ${rows.length} standards; ${profileEntries} compositionProfile entries → ${catalog.length} unique (org, class, nominal_g).`,
+  );
   console.log(`Dumped catalog candidates → ${DUMP_PATH}`);
-  if (skippedNoClass.length) console.log(`⚠ ${skippedNoClass.length} profile entries skipped (no profileClass).`);
+  if (skippedNoClass.length)
+    console.log(
+      `⚠ ${skippedNoClass.length} profile entries skipped (no profileClass).`,
+    );
   if (divergences.length) {
-    console.log(`⚠ ${divergences.length} cross-standard value divergences for the same key (kept first/lowest-id source):`);
-    for (const d of divergences.slice(0, 20)) console.log(`   ${d.key} ${d.field}: ${d.kept} vs ${d.other} (std ${d.otherStandard})`);
+    console.log(
+      `⚠ ${divergences.length} cross-standard value divergences for the same key (kept first/lowest-id source):`,
+    );
+    for (const d of divergences.slice(0, 20))
+      console.log(
+        `   ${d.key} ${d.field}: ${d.kept} vs ${d.other} (std ${d.otherStandard})`,
+      );
   } else {
-    console.log("✓ no divergences — every (org, class, nominal_g) was identical across standards (the denormalized copies were in sync).");
+    console.log(
+      "✓ no divergences — every (org, class, nominal_g) was identical across standards (the denormalized copies were in sync).",
+    );
   }
 
   if (!APPLY) {
@@ -121,7 +148,9 @@ try {
         await tx`update reference_standard set certified_values = ${tx.json(real)}, updated_at = now() where id = ${r.id}`;
         stripped++;
       }
-      console.log(`\nAPPLIED: upserted ${catalog.length} catalog rows; stripped compositionProfile entries from ${stripped} standards.`);
+      console.log(
+        `\nAPPLIED: upserted ${catalog.length} catalog rows; stripped compositionProfile entries from ${stripped} standards.`,
+      );
     });
   }
 } finally {

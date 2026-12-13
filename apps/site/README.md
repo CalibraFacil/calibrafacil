@@ -4,7 +4,8 @@ The project website, at `calibrafacil.com`: a home page about the open-source pr
 with Vite and React and prerendered to HTML at build time, with the user documentation
 (`apps/docs`) published under `/docs`.
 
-The home page is published in pt-BR at `/` and in English at `/en/` (see "Languages" below). It follows the "Turno" design (dark graphite with a light theme, one lime
+The home page is published in pt-BR at `/`, in English at `/en/`, in Canadian French at `/fr/`
+and in Spanish at `/es/` (see "Languages" below). It follows the "Turno" design (dark graphite with a light theme, one lime
 block, Schibsted Grotesk and IBM Plex Mono, both self-hosted): the hero with one calibration
 record drawn as the lab app shows it; the five stops of the product (execution, the uncertainty
 budget, the signed certificate and its public verification, the client portal and the offline
@@ -41,24 +42,29 @@ The canonical URL, the Open Graph tags, `robots.txt` and `sitemap.xml` use `SITE
 
 ## Languages
 
-The URL decides the language: `/` is pt-BR (the default and `x-default`), `/en/` is English.
-Nothing redirects by `Accept-Language`; each page links to the other from the nav and the footer,
-each language named in itself. The copy is in Lingui (`src/locales/{pt-BR,en}.po`, in the root
-`lingui.config.ts`; `pnpm i18n:extract` refreshes it, and the translator fills `en.po`). The
+The URL decides the language: `/` is pt-BR (the default and `x-default`), `/en/` English, `/fr/`
+Canadian French and `/es/` Spanish; the `hreflang` of the last two is the whole language (`fr`,
+`es`). Nothing redirects by `Accept-Language`; each page links to the others from the nav (a
+menu), the phone menu and the footer, each language named in itself. The copy is in Lingui
+(`src/locales/{pt-BR,en,fr-CA,es}.po`, in the root `lingui.config.ts`; `pnpm i18n:extract`
+refreshes it, and the translators fill the translations). The
 prerender activates each page's catalog before rendering it, and writes its `<html lang>`, which
 is what `main.tsx` reads to activate the same catalog before hydrating; the shared number
-formatters follow (`1,5` in pt-BR, `1.5` in English). The user documentation (`/docs`) is pt-BR
-only, and the English page says so where it links to it. The issued certificate is pt-BR in every
+formatters follow (`1,5` in pt-BR and French, `1.5` in English and in Spanish, written as
+`es-419`). The user documentation (`/docs`) is in pt-BR and English: the French and Spanish
+pages link to the English one. The issued certificate is pt-BR in every
 language, so its crops are shared and the English page notes it.
 
-The one `404.html` (Cloudflare serves it for every missing path, `/en/...` included) is the pt-BR
-page with a line in English that leads to `/en/`: a static page cannot know which language the
+The one `404.html` (Cloudflare serves it for every missing path, `/en/...`, `/fr/...` and `/es/...`
+included) is the pt-BR page with a line in English, French and Spanish that leads to each home
+page: a static page cannot know which language the
 reader came from, and it never guesses from the browser.
 
 ## Screenshots
 
 `public/shots` holds the app as the pt-BR page shows it and `public/shots/en` as the English page
-shows it, under the same names (`src/components/landing/shots.ts`). `scripts/capture-shots.mjs`
+shows it, under the same names (`src/components/landing/shots.ts`); the French and Spanish pages
+show the English captures until they have their own. `scripts/capture-shots.mjs`
 captures them from the running dev stack, read-only (see the comment at its top):
 
 ```bash

@@ -112,6 +112,10 @@ msgid "“{typed}” é ambíguo: quis dizer {first}? Use o ponto como separador
 msgstr "« {typed} » est ambigu : vouliez-vous dire {first}? Utilisez le point comme séparateur décimal"
 
 #: apps/web/src/lib/number-input.ts
+msgid "“{typed}” é ambíguo: use a vírgula como separador decimal e o espaço só para milhares"
+msgstr "« {typed} » est ambigu : utilisez la virgule comme séparateur décimal et l’espace seulement pour les milliers"
+
+#: apps/web/src/lib/number-input.ts
 msgid "“{typed}” é ambíguo: use a vírgula como separador decimal e o ponto só para milhares"
 msgstr "« {typed} » est ambigu : utilisez la virgule comme séparateur décimal et le point seulement pour les milliers"
 

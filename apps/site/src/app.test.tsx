@@ -203,8 +203,10 @@ describe("home page", () => {
         href.startsWith("/") &&
         !href.startsWith("/#") &&
         href !== "/" &&
-        // The same page in English (language-link.tsx).
+        // The same page in English, French and Spanish (language-link.tsx).
         href !== "/en/" &&
+        href !== "/fr/" &&
+        href !== "/es/" &&
         // apps/docs, published at /docs by scripts/build-docs.mjs.
         href !== "/docs/",
     );

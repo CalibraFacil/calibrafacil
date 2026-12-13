@@ -2,8 +2,9 @@
 // index.html, so the site reads without JavaScript and crawlers see the
 // content. main.tsx then hydrates the same markup in the browser.
 //
-// The home page is published once per language: pt-BR at /index.html and
-// English at /en/index.html. Each is rendered with its own catalog activated
+// The home page is published once per language: pt-BR at /index.html,
+// English at /en/index.html, Canadian French at /fr/index.html and Spanish at
+// /es/index.html. Each is rendered with its own catalog activated
 // (production builds keep only message IDs, so pt-BR needs its catalog too)
 // and carries its <html lang>, which is what the browser bundle reads to pick
 // the same language. One 404.html serves every missing path (wrangler.jsonc);
@@ -27,7 +28,12 @@ const vite = await createServer({
 });
 
 /** Where each language's home page is written, under dist/. */
-const HOME_FILES = { "pt-BR": "index.html", en: "en/index.html" };
+const HOME_FILES = {
+  "pt-BR": "index.html",
+  en: "en/index.html",
+  "fr-CA": "fr/index.html",
+  es: "es/index.html",
+};
 
 try {
   const { render, renderHead } = await vite.ssrLoadModule(

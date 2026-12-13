@@ -12,7 +12,8 @@ import { pageLocale } from "@/i18n";
  * than a lossy AVIF and keeps every edge (no chroma subsampling).
  *
  * The app speaks the page's language: the English page's captures are in
- * public/shots/en, under the same names (scripts/capture-shots.mjs). A shot
+ * public/shots/en, under the same names (scripts/capture-shots.mjs), and the
+ * French and Spanish pages show them too until they have their own. A shot
  * of the issued certificate, which is pt-BR in every language, is shared.
  *
  * A themed shot renders one <picture> per theme and the page's own `.dark`
@@ -54,7 +55,7 @@ const PHONE_MEDIA = "(max-width: 639px)";
 const TABLET_MEDIA = "(min-width: 640px) and (max-width: 1023px)";
 
 function english(spec: ShotSpec): boolean {
-  return spec.localized !== false && pageLocale() === "en";
+  return spec.localized !== false && pageLocale() !== "pt-BR";
 }
 
 /** The folder of a shot's files: one per page language, unless shared. */

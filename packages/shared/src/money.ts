@@ -11,8 +11,8 @@ import { translateUiText, uiText, uiTextRecord } from "./ui-text.js";
  * fraction part and joined as a digit string, so "0,29" is exactly 29 cents
  * (not `0.29 * 100 = 28.999...`).
  *
- * Accepted (after trimming whitespace, an optional "R$" prefix and an optional
- * leading "-" that the caller must allow):
+ * Accepted (after trimming whitespace, an optional "R$" prefix, or suffix as
+ * fr-CA writes it, and an optional leading "-" that the caller must allow):
  *
  * - pt-BR: "1234", "1234,5", "1234,56", "1.234,56", "1.234.567,89".
  *   The decimal mark is the single comma; dots are thousands separators and
@@ -155,6 +155,8 @@ const POINT_DECIMAL_AMOUNT = /^\d+\.\d{1,2}$/;
 const PLAIN_DIGITS = /^\d+$/;
 const MARK_FRACTION = /^\d{1,2}$/;
 const CURRENCY_PREFIX = /^R\$/i;
+/** fr-CA writes the symbol after the amount: "1 234,56 R$". */
+const CURRENCY_SUFFIX = /\s*R\$$/i;
 
 function fail(reason: MoneyParseFailure): MoneyParseResult {
   return { ok: false, reason };
@@ -249,6 +251,8 @@ export function parseMoneyToCents(
       negative = true;
       text = text.slice(1).trimStart();
     }
+  } else if (CURRENCY_SUFFIX.test(text)) {
+    text = text.replace(CURRENCY_SUFFIX, "");
   }
 
   if (text === "") return fail(negative ? "malformed" : "empty");
