@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { useCompetenceAuditLogData } from '@/features/personnel/queries'
 import {
   AuditTimeline,
@@ -14,7 +16,7 @@ export function AuditTab({ id }: { id: string }) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Carregando o histórico"
+        aria-label={t`Carregando o histórico`}
         className="flex flex-col gap-3"
       >
         <Skeleton className="h-16 w-full rounded-xl" />
@@ -28,8 +30,8 @@ export function AuditTab({ id }: { id: string }) {
 
   return (
     <RecordSection
-      title="Histórico de alterações"
-      description="Cada solicitação, treinamento, avaliação, suspensão e renovação desta competência, com autor e data."
+      title={t`Histórico de alterações`}
+      description={t`Cada solicitação, treinamento, avaliação, suspensão e renovação desta competência, com autor e data.`}
     >
       <AuditTimeline events={timelineEvents} showCard={false} />
     </RecordSection>

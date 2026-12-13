@@ -1,4 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { plural, t } from '@lingui/core/macro'
 import {
   parseAsInteger,
   parseAsString,
@@ -60,14 +61,26 @@ import {
 } from '@/features/proficiency-tests/queries'
 import {
   PT_ACTIVITY_TYPES,
-  PT_ACTIVITY_TYPE_LABELS,
+  ptActivityTypeLabel,
   type PtRound,
 } from '@/features/proficiency-tests/types'
 
-const STATUS_TABS = [
-  { value: '', label: 'Todos' },
-  ...PT_OVERALL_STATUS.options,
-] as const
+function statusTabs(): ReadonlyArray<{
+  value: PtOverallStatus | ''
+  label: string
+}> {
+  return [{ value: '', label: t`Todos` }, ...PT_OVERALL_STATUS.options]
+}
+
+function roundFacts(round: PtRound) {
+  const participatedOn = formatInstant(round.participationDate, 'date')
+  const capaId = round.capaId
+  return [
+    round.scopePart,
+    t`Participação em ${participatedOn}`,
+    capaId ? t`CAPA #${capaId}` : null,
+  ]
+}
 
 export function ProficiencyTestListPage() {
   const navigate = useNavigate()
@@ -133,7 +146,9 @@ export function ProficiencyTestListPage() {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Ensaios de proficiência indisponíveis offline" />
+      <CloudOnlyOfflineState
+        title={t`Ensaios de proficiência indisponíveis offline`}
+      />
     )
   }
 
@@ -160,18 +175,28 @@ export function ProficiencyTestListPage() {
     void setPage(1)
   }
 
+  const planOverdue = summary?.planOverdue ?? 0
+  const unsatisfactory = summary?.unsatisfactory ?? 0
+  const pendingCount = summary?.pending ?? 0
+
   const meta: PageMetaItem[] | undefined = summary
     ? [
         summary.planOverdue > 0
           ? {
-              label: `${summary.planOverdue} ${summary.planOverdue === 1 ? 'item do plano atrasado' : 'itens do plano atrasados'}`,
+              label: plural(planOverdue, {
+                one: '# item do plano atrasado',
+                other: '# itens do plano atrasados',
+              }),
               tone: 'critical',
             }
-          : { label: 'Plano em dia' },
+          : { label: t`Plano em dia` },
         ...(summary.unsatisfactory > 0
           ? [
               {
-                label: `${summary.unsatisfactory} ${summary.unsatisfactory === 1 ? 'resultado insatisfatório' : 'resultados insatisfatórios'}`,
+                label: plural(unsatisfactory, {
+                  one: '# resultado insatisfatório',
+                  other: '# resultados insatisfatórios',
+                }),
                 tone: 'critical' as const,
               },
             ]
@@ -179,35 +204,38 @@ export function ProficiencyTestListPage() {
         ...(summary.pending > 0
           ? [
               {
-                label: `${summary.pending} ${summary.pending === 1 ? 'aguarda' : 'aguardam'} relatório final`,
+                label: plural(pendingCount, {
+                  one: '# aguarda relatório final',
+                  other: '# aguardam relatório final',
+                }),
                 tone: 'info' as const,
               },
             ]
           : []),
-        { label: `${totalCount} no total` },
+        { label: t`${totalCount} no total` },
       ]
     : undefined
 
   const header = (
     <PageHeader
-      title="Ensaios de proficiência"
+      title={t`Ensaios de proficiência`}
       media={<IconTile icon={ProficiencyTestIcon} />}
       description={
         meta
           ? undefined
-          : 'Participações em ensaios de proficiência e comparações interlaboratoriais (ISO/IEC 17025, 7.7.2).'
+          : t`Participações em ensaios de proficiência e comparações interlaboratoriais (ISO/IEC 17025, 7.7.2).`
       }
       meta={meta}
       actions={[
         {
-          label: 'Plano de participação',
+          label: t`Plano de participação`,
           icon: NotebookIcon,
           render: <Link to="/dashboard/proficiency-tests/plan" />,
         },
       ]}
       primaryAction={
         <Button render={<Link to="/dashboard/proficiency-tests/new" />}>
-          Novo ensaio
+          {t`Novo ensaio`}
         </Button>
       }
     />
@@ -227,16 +255,16 @@ export function ProficiencyTestListPage() {
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar rodada, provedor ou escopo…"
+            placeholder={t`Buscar rodada, provedor ou escopo…`}
           />
           <ListFilterTabs
-            aria-label="Filtrar por resultado"
+            aria-label={t`Filtrar por resultado`}
             value={statusFilter}
             onValueChange={(value) => {
               void setStatusFilter(value)
               void setPage(1)
             }}
-            items={STATUS_TABS.map((tab) => ({
+            items={statusTabs().map((tab) => ({
               value: tab.value,
               label: tab.label,
               count: tabCount(tab.value),
@@ -253,20 +281,20 @@ export function ProficiencyTestListPage() {
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Filtrar por atividade"
+                aria-label={t`Filtrar por atividade`}
                 className="w-56"
               >
                 <SelectValue>
                   {activityTypeFilter
-                    ? PT_ACTIVITY_TYPE_LABELS[activityTypeFilter]
-                    : 'Todas as atividades'}
+                    ? ptActivityTypeLabel(activityTypeFilter)
+                    : t`Todas as atividades`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas as atividades</SelectItem>
+                <SelectItem value="">{t`Todas as atividades`}</SelectItem>
                 {PT_ACTIVITY_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {PT_ACTIVITY_TYPE_LABELS[type]}
+                    {ptActivityTypeLabel(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -276,7 +304,7 @@ export function ProficiencyTestListPage() {
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar os ensaios"
+            title={t`Não foi possível carregar os ensaios`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -286,11 +314,11 @@ export function ProficiencyTestListPage() {
               <EmptyState
                 size="sm"
                 icon={ProficiencyTestIcon}
-                title="Nenhum resultado"
-                description="Nenhum ensaio combina com a busca e os filtros aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum ensaio combina com a busca e os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -298,14 +326,14 @@ export function ProficiencyTestListPage() {
               <EmptyState
                 size="sm"
                 icon={ProficiencyTestIcon}
-                title="Nenhum ensaio ainda"
-                description="Registre a participação do laboratório em um ensaio de proficiência ou comparação interlaboratorial para acompanhar os escores."
+                title={t`Nenhum ensaio ainda`}
+                description={t`Registre a participação do laboratório em um ensaio de proficiência ou comparação interlaboratorial para acompanhar os escores.`}
                 actions={
                   <Button
                     variant="outline"
                     render={<Link to="/dashboard/proficiency-tests/new" />}
                   >
-                    Novo ensaio
+                    {t`Novo ensaio`}
                   </Button>
                 }
               />
@@ -320,14 +348,14 @@ export function ProficiencyTestListPage() {
                 data={rows}
                 isLoading={isLoading}
                 onRowClick={openRound}
-                itemName="ensaios"
+                itemName={t`ensaios`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
-                <StackedRowsSkeleton label="Carregando ensaios" />
+                <StackedRowsSkeleton label={t`Carregando ensaios`} />
               ) : (
-                <StackedRows label="Ensaios de proficiência">
+                <StackedRows label={t`Ensaios de proficiência`}>
                   {rows.map((round) => (
                     <StackedRow
                       key={round.id}
@@ -342,11 +370,7 @@ export function ProficiencyTestListPage() {
                       title={<span className="font-mono">{round.ptRound}</span>}
                       subtitle={round.provider}
                       badge={<PtResultBadge status={round.overallStatus} />}
-                      facts={[
-                        round.scopePart,
-                        `Participação em ${formatInstant(round.participationDate, 'date')}`,
-                        round.capaId ? `CAPA #${round.capaId}` : null,
-                      ]}
+                      facts={roundFacts(round)}
                     />
                   ))}
                 </StackedRows>
@@ -359,8 +383,8 @@ export function ProficiencyTestListPage() {
                   pageSize={PT_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="ensaios"
-                  label="Paginação de ensaios"
+                  itemLabel={t`ensaios`}
+                  label={t`Paginação de ensaios`}
                 />
               </ListFooter>
             ) : null}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Field } from '@calibra-facil/ui/field'
@@ -74,9 +75,9 @@ export function VerifyDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Verificar eficácia"
-      description="Registre o resultado da verificação. Confirmar a eficácia leva a CAPA ao fechamento, que continua sendo um passo à parte. Registrar como ineficaz a devolve para “Implementação” para um novo ciclo: a evidência de implementação sai do registro ativo (permanece no histórico) e uma nova precisa ser registrada. Uma CAPA nunca é fechada com verificação ineficaz."
-      submitLabel="Confirmar eficácia"
+      title={t`Verificar eficácia`}
+      description={t`Registre o resultado da verificação. Confirmar a eficácia leva a CAPA ao fechamento, que continua sendo um passo à parte. Registrar como ineficaz a devolve para “Implementação” para um novo ciclo: a evidência de implementação sai do registro ativo (permanece no histórico) e uma nova precisa ser registrada. Uma CAPA nunca é fechada com verificação ineficaz.`}
+      submitLabel={t`Confirmar eficácia`}
       submitOnEnter={false}
       pending={pending}
       submitLoading={pending && outcome === 'effective'}
@@ -94,30 +95,30 @@ export function VerifyDialog({
           disabled={incomplete || pending}
           onClick={() => submit(false)}
         >
-          Registrar como ineficaz
+          {t`Registrar como ineficaz`}
         </Button>
       }
     >
       <Field
-        label="Notas da verificação"
+        label={t`Notas da verificação`}
         description={minTextDescription(
           notes,
-          'Como a eficácia foi verificada e o que foi observado.',
+          t`Como a eficácia foi verificada e o que foi observado.`,
         )}
       >
         <Textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="Descreva a verificação e os resultados observados…"
+          placeholder={t`Descreva a verificação e os resultados observados…`}
           rows={4}
         />
       </Field>
       {waiverOffered ? (
         <Field
-          label="Justificativa para verificar sem independência"
+          label={t`Justificativa para verificar sem independência`}
           description={minTextDescription(
             justification,
-            'Você é o único verificador habilitado do laboratório. Explique por que a verificação é feita sem independência.',
+            t`Você é o único verificador habilitado do laboratório. Explique por que a verificação é feita sem independência.`,
             30,
           )}
         >

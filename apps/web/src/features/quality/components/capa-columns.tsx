@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { ClockIcon } from 'lucide-react'
@@ -44,12 +45,12 @@ function CapaDueDate({
   }
   return (
     <span
-      title="Prazo vencido"
+      title={t`Prazo vencido`}
       className="inline-flex items-center gap-1 font-medium text-destructive-foreground tabular-nums"
     >
       <ClockIcon aria-hidden className="size-3.5" />
       {formatted}
-      <span className="font-normal text-xs">atrasada</span>
+      <span className="font-normal text-xs">{t`atrasada`}</span>
     </span>
   )
 }
@@ -57,7 +58,7 @@ function CapaDueDate({
 export const capaColumns: ColumnDef<CapaRow>[] = [
   {
     accessorKey: 'capaNumber',
-    header: 'CAPA',
+    header: () => t`CAPA`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/capa/$id"
@@ -73,7 +74,7 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Título',
+    header: () => t`Título`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -97,19 +98,19 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
   },
   {
     accessorKey: 'severity',
-    header: 'Severidade',
+    header: () => t`Severidade`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => <CapaSeverityBadge severity={row.original.severity} />,
   },
   {
     accessorKey: 'responsibleName',
-    header: 'Responsável',
+    header: () => t`Responsável`,
     meta: { truncate: 'sm', ...columnFit({ showFrom: '1440' }) },
     cell: ({ row }) => row.original.responsibleName ?? <EmptyValue />,
   },
   {
     accessorKey: 'dueDate',
-    header: 'Prazo',
+    header: () => t`Prazo`,
     cell: ({ row }) => (
       <CapaDueDate
         dueDate={row.original.dueDate}
@@ -119,13 +120,13 @@ export const capaColumns: ColumnDef<CapaRow>[] = [
   },
   {
     accessorKey: 'ageDays',
-    header: 'Idade',
+    header: () => t`Idade`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => formatCapaAge(row.original),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => <CapaStatusBadge status={row.original.status} />,
   },
 ]

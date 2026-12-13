@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type { UpdateMaterialInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -31,7 +32,7 @@ export function EditMaterialPage({ id }: { id: string }) {
   if (materialLoading) {
     return (
       <PageContainer aria-busy="true">
-        <PageHeader title="Editar material" />
+        <PageHeader title={t`Editar material`} />
         {Array.from({ length: 2 }).map((_section, index) => (
           <Skeleton key={index} className="h-40 rounded-xl" />
         ))}
@@ -44,17 +45,17 @@ export function EditMaterialPage({ id }: { id: string }) {
       <PageContainer>
         <PageHeader
           back={{
-            label: 'Peças e materiais',
+            label: t`Peças e materiais`,
             render: <Link to="/dashboard/materials" />,
           }}
-          title="Editar material"
+          title={t`Editar material`}
         />
         <Alert variant="error">
           <TriangleAlertIcon />
           <AlertTitle>
             {materialError
-              ? 'Não foi possível carregar o material.'
-              : 'Material não encontrado.'}
+              ? t`Não foi possível carregar o material.`
+              : t`Material não encontrado.`}
           </AlertTitle>
           {materialError ? (
             <AlertDescription>{materialError.message}</AlertDescription>
@@ -104,7 +105,7 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
       queryClient.invalidateQueries({
         queryKey: materialKeys.detail(String(materialData.id)),
       })
-      toast.success('Material atualizado com sucesso!')
+      toast.success(t`Material atualizado com sucesso!`)
       navigate({ to: '/dashboard/materials' })
     },
     onError: (error) => {
@@ -145,10 +146,10 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Peças e materiais',
+          label: t`Peças e materiais`,
           render: <Link to="/dashboard/materials" />,
         }}
-        title="Editar material"
+        title={t`Editar material`}
         description={materialData.name}
       />
 
@@ -162,10 +163,10 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
 
         <FormActions
           onCancel={() => navigate({ to: '/dashboard/materials' })}
-          submitLabel="Salvar alterações"
+          submitLabel={t`Salvar alterações`}
           pending={isSaving}
           submitDisabled={!isDirty}
-          status={isDirty ? 'Alterações não salvas' : undefined}
+          status={isDirty ? t`Alterações não salvas` : undefined}
         />
       </form>
     </PageContainer>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { useNavigate } from '@tanstack/react-router'
 
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
@@ -62,10 +63,10 @@ export function registerNcAction(
 ): ActionPanelAction {
   return {
     id: 'register-nc',
-    label: 'Registrar NC',
-    section: 'Qualidade',
+    label: t`Registrar NC`,
+    section: t`Qualidade`,
     icon: <NonconformityIcon />,
-    keywords: ['não conformidade', 'nc', 'qualidade'],
+    keywords: [t`não conformidade`, 'nc', t`qualidade`],
     onSelect: () =>
       void navigate({
         to: '/dashboard/nc/new',
@@ -74,7 +75,7 @@ export function registerNcAction(
     ...(can({ non_conformance: ['create'] })
       ? {}
       : {
-          disabledReason: 'Seu papel não permite registrar não conformidades.',
+          disabledReason: t`Seu papel não permite registrar não conformidades.`,
         }),
   }
 }

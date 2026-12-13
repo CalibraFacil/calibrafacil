@@ -1,3 +1,7 @@
+import { i18n } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+
 import { formatInstant } from '@calibra-facil/shared/format'
 
 import {
@@ -13,24 +17,24 @@ import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
  * value instead of hiding it.
  */
 
-export const NC_TYPE_LABELS: Record<string, string> = {
-  work: 'Trabalho',
-  equipment: 'Instrumento',
-  documentation: 'Documentação',
-  out_of_tolerance: 'Fora de tolerância',
+export const NC_TYPE_LABELS: Record<string, MessageDescriptor> = {
+  work: msg`Trabalho`,
+  equipment: msg`Instrumento`,
+  documentation: msg`Documentação`,
+  out_of_tolerance: msg`Fora de tolerância`,
 }
 
-export const NC_DISPOSITION_LABELS: Record<string, string> = {
-  rework: 'Retrabalho',
-  scrap: 'Sucata',
-  use_as_is: 'Uso como está',
-  concession: 'Concessão',
+export const NC_DISPOSITION_LABELS: Record<string, MessageDescriptor> = {
+  rework: msg`Retrabalho`,
+  scrap: msg`Sucata`,
+  use_as_is: msg`Uso como está`,
+  concession: msg`Concessão`,
 }
 
-export const CAPA_SEVERITY_LABELS: Record<string, string> = {
-  minor: 'Menor',
-  major: 'Maior',
-  critical: 'Crítica',
+export const CAPA_SEVERITY_LABELS: Record<string, MessageDescriptor> = {
+  minor: msg`Menor`,
+  major: msg`Maior`,
+  critical: msg`Crítica`,
 }
 
 export const CAPA_SEVERITY_TONES: Record<string, SignalTone> = {
@@ -39,43 +43,48 @@ export const CAPA_SEVERITY_TONES: Record<string, SignalTone> = {
   critical: 'critical',
 }
 
-export const CAPA_CATEGORY_LABELS: Record<string, string> = {
-  method: 'Método',
-  equipment: 'Instrumento',
-  personnel: 'Pessoal',
-  procedure: 'Procedimento',
-  environment: 'Ambiente',
-  other: 'Outro',
+export const CAPA_CATEGORY_LABELS: Record<string, MessageDescriptor> = {
+  method: msg`Método`,
+  equipment: msg`Instrumento`,
+  personnel: msg`Pessoal`,
+  procedure: msg`Procedimento`,
+  environment: msg`Ambiente`,
+  other: msg`Outro`,
 }
 
-export const CAPA_SOURCE_LABELS: Record<string, string> = {
-  internal_audit: 'Auditoria interna',
-  customer_complaint: 'Reclamação de cliente',
-  nc_detection: 'Detecção de NC',
-  external_audit: 'Auditoria externa',
-  management_review: 'Revisão gerencial',
+export const CAPA_SOURCE_LABELS: Record<string, MessageDescriptor> = {
+  internal_audit: msg`Auditoria interna`,
+  customer_complaint: msg`Reclamação de cliente`,
+  nc_detection: msg`Detecção de NC`,
+  external_audit: msg`Auditoria externa`,
+  management_review: msg`Revisão gerencial`,
 }
 
-export const CAPA_TYPE_LABELS: Record<string, string> = {
-  corrective: 'Corretiva',
-  preventive: 'Preventiva',
+export const CAPA_TYPE_LABELS: Record<string, MessageDescriptor> = {
+  corrective: msg`Corretiva`,
+  preventive: msg`Preventiva`,
 }
 
-export const RCA_METHOD_LABELS: Record<string, string> = {
-  '5_whys': '5 porquês',
-  fishbone: 'Diagrama de Ishikawa',
-  pareto: 'Análise de Pareto',
-  other: 'Outro',
+export const RCA_METHOD_LABELS: Record<string, MessageDescriptor> = {
+  '5_whys': msg`5 porquês`,
+  fishbone: msg`Diagrama de Ishikawa`,
+  pareto: msg`Análise de Pareto`,
+  other: msg`Outro`,
 }
 
-export function labelOf(map: Record<string, string>, value: string | null) {
+export function labelOf(
+  map: Record<string, MessageDescriptor>,
+  value: string | null,
+) {
   if (!value) return null
-  return map[value] ?? value
+  const descriptor = map[value]
+  return descriptor ? i18n._(descriptor) : value
 }
 
 /** "1 dia" / "12 dias": the age of a record in days. */
 export function formatAgeDays(days: number) {
-  return `${days} ${days === 1 ? 'dia' : 'dias'}`
+  // CLDR puts 0 in pt-BR's "one" category; the screen always said "0 dias".
+  return plural(days, { 0: '# dias', one: '# dia', other: '# dias' })
 }
 
 /**
@@ -87,9 +96,11 @@ export function formatCapaAge(capa: {
   closedAt: string | null
   ageDays: number
 }) {
-  return capa.status === 'CLOSED' && capa.closedAt
-    ? `Fechada em ${formatInstant(capa.closedAt, 'date')}`
-    : formatAgeDays(capa.ageDays)
+  if (capa.status === 'CLOSED' && capa.closedAt) {
+    const closedOn = formatInstant(capa.closedAt, 'date')
+    return t`Fechada em ${closedOn}`
+  }
+  return formatAgeDays(capa.ageDays)
 }
 
 /** The least a justification or an evidence text may have (the API's rule). */
@@ -106,7 +117,11 @@ export function minTextDescription(
 ) {
   const missing = min - text.trim().length
   if (missing <= 0) return base
-  return `${base} Escreva ao menos ${min} caracteres${missing < min ? ` (${missing === 1 ? 'falta 1' : `faltam ${missing}`})` : ''}.`
+  if (missing >= min) return t`${base} Escreva ao menos ${min} caracteres.`
+  return plural(missing, {
+    one: `${base} Escreva ao menos ${min} caracteres (falta #).`,
+    other: `${base} Escreva ao menos ${min} caracteres (faltam #).`,
+  })
 }
 
 /**

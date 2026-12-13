@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { t } from '@lingui/core/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import type {
@@ -66,36 +68,49 @@ const CATEGORIES = [
 
 const RCA_METHODS = ['5_whys', 'fishbone', 'pareto', 'other'] as const
 
-const CAPA_TYPES: ReadonlyArray<RadioOption<string>> = [
-  {
-    value: 'corrective',
-    label: 'Corretiva',
-    hint: 'Corrige um problema que já ocorreu.',
-  },
-  {
-    value: 'preventive',
-    label: 'Preventiva',
-    hint: 'Evita um problema que pode ocorrer.',
-  },
-]
+function capaTypes(): ReadonlyArray<RadioOption<string>> {
+  return [
+    {
+      value: 'corrective',
+      label: t`Corretiva`,
+      hint: t`Corrige um problema que já ocorreu.`,
+    },
+    {
+      value: 'preventive',
+      label: t`Preventiva`,
+      hint: t`Evita um problema que pode ocorrer.`,
+    },
+  ]
+}
 
-const SEVERITIES: ReadonlyArray<RadioOption<string>> = [
-  {
-    value: 'minor',
-    label: 'Menor',
-    hint: 'Desvio isolado, sem risco aos resultados já emitidos.',
-  },
-  {
-    value: 'major',
-    label: 'Maior',
-    hint: 'Pode ter afetado resultados ou o cumprimento de requisitos.',
-  },
-  {
-    value: 'critical',
-    label: 'Crítica',
-    hint: 'Compromete a validade de resultados emitidos ou a imparcialidade.',
-  },
-]
+function severities(): ReadonlyArray<RadioOption<string>> {
+  return [
+    {
+      value: 'minor',
+      label: t`Menor`,
+      hint: t`Desvio isolado, sem risco aos resultados já emitidos.`,
+    },
+    {
+      value: 'major',
+      label: t`Maior`,
+      hint: t`Pode ter afetado resultados ou o cumprimento de requisitos.`,
+    },
+    {
+      value: 'critical',
+      label: t`Crítica`,
+      hint: t`Compromete a validade de resultados emitidos ou a imparcialidade.`,
+    },
+  ]
+}
+
+/** The label of a known key, or null (the caller shows its own placeholder). */
+function knownLabel(
+  map: Record<string, MessageDescriptor>,
+  key: string,
+): string | null {
+  const descriptor = map[key]
+  return descriptor ? i18n._(descriptor) : null
+}
 
 type CapaCreateInput = EndpointClientInput<typeof capaEndpoints.create>['body']
 
@@ -189,7 +204,8 @@ export function NewCAPAPage() {
       void queryClient.invalidateQueries({ queryKey: capaKeys.all })
       void queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      toast.success(`${result.capaNumber} criada com sucesso`)
+      const capaNumber = result.capaNumber
+      toast.success(t`${capaNumber} criada com sucesso`)
       void navigate({
         to: '/dashboard/capa/$id',
         params: { id: String(result.id) },
@@ -244,7 +260,7 @@ export function NewCAPAPage() {
 
     const { source } = parsed.data
     if (source === 'proficiency_test' || source === 'spc_signal') {
-      toast.error('Origem inválida para criação manual de CAPA')
+      toast.error(t`Origem inválida para criação manual de CAPA`)
       return
     }
 
@@ -253,7 +269,7 @@ export function NewCAPAPage() {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Criação de CAPA indisponível offline" />
+      <CloudOnlyOfflineState title={t`Criação de CAPA indisponível offline`} />
     )
   }
 
@@ -263,12 +279,12 @@ export function NewCAPAPage() {
     <PageContainer width="narrow">
       <PageHeader
         back={{
-          label: 'Ações corretivas',
+          label: t`Ações corretivas`,
           render: <Link to="/dashboard/capa" />,
         }}
         media={<IconTile icon={CorrectiveActionIcon} />}
-        title="Nova ação corretiva (CAPA)"
-        description="Registre o problema e o plano de tratamento. A investigação, a implementação, a verificação de eficácia e o fechamento seguem na página da CAPA."
+        title={t`Nova ação corretiva (CAPA)`}
+        description={t`Registre o problema e o plano de tratamento. A investigação, a implementação, a verificação de eficácia e o fechamento seguem na página da CAPA.`}
       />
 
       <form
@@ -277,43 +293,43 @@ export function NewCAPAPage() {
         noValidate
       >
         <FormSection
-          title="Identificação"
-          description="O que aconteceu e de onde veio."
+          title={t`Identificação`}
+          description={t`O que aconteceu e de onde veio.`}
           disabled={pending}
         >
-          <Field label="Título" error={errors.title?.message}>
+          <Field label={t`Título`} error={errors.title?.message}>
             <Input
               id={inputId('title')}
               {...register('title', {
-                required: 'Título é obrigatório',
+                required: t`Título é obrigatório`,
                 minLength: {
                   value: 5,
-                  message: 'Título deve ter pelo menos 5 caracteres',
+                  message: t`Título deve ter pelo menos 5 caracteres`,
                 },
               })}
-              placeholder="Título resumido da ação corretiva"
+              placeholder={t`Título resumido da ação corretiva`}
             />
           </Field>
           <Field
-            label="Descrição"
-            description="Inclua evidências e impacto."
+            label={t`Descrição`}
+            description={t`Inclua evidências e impacto.`}
             error={errors.description?.message}
           >
             <Textarea
               id={inputId('description')}
               {...register('description', {
-                required: 'Descrição é obrigatória',
+                required: t`Descrição é obrigatória`,
                 minLength: {
                   value: 10,
-                  message: 'Descrição deve ter pelo menos 10 caracteres',
+                  message: t`Descrição deve ter pelo menos 10 caracteres`,
                 },
               })}
-              placeholder="Descreva detalhadamente o problema encontrado, incluindo evidências e impacto..."
+              placeholder={t`Descreva detalhadamente o problema encontrado, incluindo evidências e impacto...`}
               rows={4}
             />
           </Field>
           <FormRow>
-            <Field label="Data de detecção" error={dayErrors.detectionDate}>
+            <Field label={t`Data de detecção`} error={dayErrors.detectionDate}>
               <DatePicker
                 id={inputId('detectionDate')}
                 value={detectionDate}
@@ -324,10 +340,10 @@ export function NewCAPAPage() {
                   }))
                   setDetectionDate(date)
                 }}
-                placeholder="Selecione a data"
+                placeholder={t`Selecione a data`}
               />
             </Field>
-            <Field label="Origem">
+            <Field label={t`Origem`}>
               <Select
                 id={inputId('source')}
                 value={sourceValue}
@@ -335,13 +351,14 @@ export function NewCAPAPage() {
               >
                 <SelectTrigger>
                   <SelectValue>
-                    {CAPA_SOURCE_LABELS[sourceValue] ?? 'Selecione a origem'}
+                    {knownLabel(CAPA_SOURCE_LABELS, sourceValue) ??
+                      t`Selecione a origem`}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {MANUAL_SOURCES.map((source) => (
                     <SelectItem key={source} value={source}>
-                      {CAPA_SOURCE_LABELS[source]}
+                      {knownLabel(CAPA_SOURCE_LABELS, source)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -349,52 +366,52 @@ export function NewCAPAPage() {
             </Field>
           </FormRow>
           <Field
-            label="Referência da origem (opcional)"
-            description="Número da NC, calibração, reclamação ou auditoria que originou esta CAPA."
+            label={t`Referência da origem (opcional)`}
+            description={t`Número da NC, calibração, reclamação ou auditoria que originou esta CAPA.`}
           >
             <Input
               {...register('sourceReference')}
-              placeholder="Ex.: NC-2026-0001"
+              placeholder={t`Ex.: NC-2026-0001`}
             />
           </Field>
         </FormSection>
 
         <FormSection
-          title="Classificação"
-          description="Define a prioridade e como a CAPA será acompanhada."
+          title={t`Classificação`}
+          description={t`Define a prioridade e como a CAPA será acompanhada.`}
           disabled={pending}
         >
-          <Field label="Tipo">
+          <Field label={t`Tipo`}>
             <RadioOptionList
-              aria-label="Tipo da CAPA"
+              aria-label={t`Tipo da CAPA`}
               value={typeValue}
               onValueChange={(value) => setValue('type', value)}
-              options={CAPA_TYPES}
+              options={capaTypes()}
             />
           </Field>
-          <Field label="Severidade">
+          <Field label={t`Severidade`}>
             <RadioOptionList
-              aria-label="Severidade"
+              aria-label={t`Severidade`}
               value={severityValue}
               onValueChange={(value) => setValue('severity', value)}
-              options={SEVERITIES}
+              options={severities()}
             />
           </Field>
-          <Field label="Categoria">
+          <Field label={t`Categoria`}>
             <Select
               value={categoryValue}
               onValueChange={(value) => setValue('category', value ?? '')}
             >
               <SelectTrigger>
                 <SelectValue>
-                  {CAPA_CATEGORY_LABELS[categoryValue] ??
-                    'Selecione a categoria'}
+                  {knownLabel(CAPA_CATEGORY_LABELS, categoryValue) ??
+                    t`Selecione a categoria`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {CATEGORIES.map((category) => (
                   <SelectItem key={category} value={category}>
-                    {CAPA_CATEGORY_LABELS[category]}
+                    {knownLabel(CAPA_CATEGORY_LABELS, category)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -403,11 +420,11 @@ export function NewCAPAPage() {
         </FormSection>
 
         <FormSection
-          title="Causa raiz"
-          description="Opcional agora: pode ser preenchida depois, durante a investigação."
+          title={t`Causa raiz`}
+          description={t`Opcional agora: pode ser preenchida depois, durante a investigação.`}
           disabled={pending}
         >
-          <Field label="Método de análise">
+          <Field label={t`Método de análise`}>
             <Select
               value={rcaMethodValue}
               onValueChange={(value) =>
@@ -416,28 +433,28 @@ export function NewCAPAPage() {
             >
               <SelectTrigger>
                 <SelectValue>
-                  {RCA_METHOD_LABELS[rcaMethodValue] ?? 'Nenhum'}
+                  {knownLabel(RCA_METHOD_LABELS, rcaMethodValue) ?? t`Nenhum`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Nenhum</SelectItem>
+                <SelectItem value="">{t`Nenhum`}</SelectItem>
                 {RCA_METHODS.map((method) => (
                   <SelectItem key={method} value={method}>
-                    {RCA_METHOD_LABELS[method]}
+                    {knownLabel(RCA_METHOD_LABELS, method)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Análise de causa raiz">
+          <Field label={t`Análise de causa raiz`}>
             <Textarea
               {...register('rootCauseAnalysis')}
               placeholder={
                 rcaMethodValue === '5_whys'
-                  ? '1. Por quê? ...\n2. Por quê? ...\n3. Por quê? ...\n4. Por quê? ...\n5. Por quê? (causa raiz) ...'
+                  ? t`1. Por quê? ...\n2. Por quê? ...\n3. Por quê? ...\n4. Por quê? ...\n5. Por quê? (causa raiz) ...`
                   : rcaMethodValue === 'fishbone'
-                    ? 'Mão de obra:\nMétodo:\nMáquina:\nMaterial:\nMeio ambiente:\nMedição:'
-                    : 'Descreva a análise de causa raiz...'
+                    ? t`Mão de obra:\nMétodo:\nMáquina:\nMaterial:\nMeio ambiente:\nMedição:`
+                    : t`Descreva a análise de causa raiz...`
               }
               rows={6}
             />
@@ -445,37 +462,37 @@ export function NewCAPAPage() {
         </FormSection>
 
         <FormSection
-          title="Plano de ação"
-          description="O que será feito, por quem e até quando."
+          title={t`Plano de ação`}
+          description={t`O que será feito, por quem e até quando.`}
           disabled={pending}
         >
           <Field
-            label="Plano de ação corretiva"
-            description="Mínimo de 10 caracteres."
+            label={t`Plano de ação corretiva`}
+            description={t`Mínimo de 10 caracteres.`}
             error={errors.actionPlan?.message}
           >
             <Textarea
               id={inputId('actionPlan')}
               {...register('actionPlan', {
-                required: 'Plano de ação é obrigatório',
+                required: t`Plano de ação é obrigatório`,
                 minLength: {
                   value: 10,
-                  message: 'Plano de ação deve ter pelo menos 10 caracteres',
+                  message: t`Plano de ação deve ter pelo menos 10 caracteres`,
                 },
               })}
-              placeholder="Descreva as ações a serem tomadas para corrigir o problema e prevenir recorrência..."
+              placeholder={t`Descreva as ações a serem tomadas para corrigir o problema e prevenir recorrência...`}
               rows={4}
             />
           </Field>
-          <Field label="Medidas preventivas (opcional)">
+          <Field label={t`Medidas preventivas (opcional)`}>
             <Textarea
               {...register('preventiveMeasures')}
-              placeholder="Descreva medidas para prevenir que o problema ocorra novamente..."
+              placeholder={t`Descreva medidas para prevenir que o problema ocorra novamente...`}
               rows={3}
             />
           </Field>
           <FormRow>
-            <Field label="Responsável" error={errors.responsibleId?.message}>
+            <Field label={t`Responsável`} error={errors.responsibleId?.message}>
               <Select
                 id={inputId('responsibleId')}
                 value={responsibleIdValue}
@@ -492,7 +509,7 @@ export function NewCAPAPage() {
                       selectedMember.name
                     ) : (
                       <span className="text-muted-foreground">
-                        Selecione o responsável
+                        {t`Selecione o responsável`}
                       </span>
                     )}
                   </SelectValue>
@@ -506,7 +523,7 @@ export function NewCAPAPage() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Prazo" error={dayErrors.dueDate}>
+            <Field label={t`Prazo`} error={dayErrors.dueDate}>
               <DatePicker
                 id={inputId('dueDate')}
                 value={dueDate}
@@ -517,7 +534,7 @@ export function NewCAPAPage() {
                   }))
                   setDueDate(date)
                 }}
-                placeholder="Selecione a data alvo"
+                placeholder={t`Selecione a data alvo`}
                 // A target day already past is no target: today is the first.
                 calendarProps={{ disabled: { before: startOfToday() } }}
               />
@@ -527,7 +544,7 @@ export function NewCAPAPage() {
 
         <FormActions
           onCancel={() => void navigate({ to: '/dashboard/capa' })}
-          submitLabel="Criar CAPA"
+          submitLabel={t`Criar CAPA`}
           pending={pending}
         />
       </form>

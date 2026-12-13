@@ -1,4 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { i18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
 import {
   parseAsInteger,
   parseAsString,
@@ -72,18 +74,30 @@ const NC_LIST_LIMIT = 25
 // "Sem disposição" is the `open` status: the first disposition moves an NC to
 // `under_review`, and only a disposition lets it be resolved. The sidebar badge
 // counts the same records (open, no disposition decided).
-const STATUS_TABS: ReadonlyArray<{
+function statusTabs(): ReadonlyArray<{
   value: NonConformanceStatus | ''
   label: string
-}> = [
-  { value: '', label: 'Todas' },
-  { value: 'open', label: NC_OPEN_LABEL },
-  {
-    value: 'under_review',
-    label: NON_CONFORMANCE_STATUS.label('under_review'),
-  },
-  { value: 'resolved', label: 'Resolvidas' },
-]
+}> {
+  return [
+    { value: '', label: t`Todas` },
+    { value: 'open', label: i18n._(NC_OPEN_LABEL) },
+    {
+      value: 'under_review',
+      label: NON_CONFORMANCE_STATUS.label('under_review'),
+    },
+    { value: 'resolved', label: t`Resolvidas` },
+  ]
+}
+
+function ncFacts(nc: NonConformanceRow) {
+  const detectedOn = formatInstant(nc.detectedAt, 'date')
+  const age = formatAgeDays(nc.ageDays)
+  return [
+    labelOf(NC_TYPE_LABELS, nc.type),
+    t`Detectada em ${detectedOn}`,
+    isAgeingNc(nc) ? t`Detectada há ${age}` : null,
+  ]
+}
 
 export function NCListPage() {
   const navigate = useNavigate()
@@ -154,7 +168,9 @@ export function NCListPage() {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Não conformidades indisponíveis offline" />
+      <CloudOnlyOfflineState
+        title={t`Não conformidades indisponíveis offline`}
+      />
     )
   }
 
@@ -188,37 +204,44 @@ export function NCListPage() {
     ? [
         openCount > 0
           ? {
-              label: `${openCount} sem disposição`,
+              label: t`${openCount} sem disposição`,
               tone: 'critical',
             }
-          : { label: 'Nenhuma sem disposição' },
+          : { label: t`Nenhuma sem disposição` },
         ...(reviewCount > 0
-          ? [{ label: `${reviewCount} em análise`, tone: 'warning' as const }]
-          : []),
-        ...(ageing > 0
           ? [
               {
-                label: `${ageing} sem disposição há mais de ${NC_AGEING_DAYS} dias`,
+                label: t`${reviewCount} em análise`,
                 tone: 'warning' as const,
               },
             ]
           : []),
-        { label: `${totalCount} no total` },
+        ...(ageing > 0
+          ? [
+              {
+                label: t`${ageing} sem disposição há mais de ${NC_AGEING_DAYS} dias`,
+                tone: 'warning' as const,
+              },
+            ]
+          : []),
+        { label: t`${totalCount} no total` },
       ]
     : undefined
 
   const header = (
     <PageHeader
-      title="Não conformidades"
+      title={t`Não conformidades`}
       media={<IconTile icon={NonconformityIcon} />}
       description={
         meta
           ? undefined
-          : 'Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução.'
+          : t`Trabalho não conforme (ISO/IEC 17025, 7.10): registro, disposição e resolução.`
       }
       meta={meta}
       primaryAction={
-        <Button render={<Link to="/dashboard/nc/new" />}>Registrar NC</Button>
+        <Button render={<Link to="/dashboard/nc/new" />}>
+          {t`Registrar NC`}
+        </Button>
       }
     />
   )
@@ -234,7 +257,7 @@ export function NCListPage() {
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar por número ou descrição…"
+            placeholder={t`Buscar por número ou descrição…`}
           />
           <ListFilterTabs
             value={statusFilter}
@@ -242,7 +265,7 @@ export function NCListPage() {
               void setStatusFilter(value)
               void setPage(1)
             }}
-            items={STATUS_TABS.map((tab) => ({
+            items={statusTabs().map((tab) => ({
               value: tab.value,
               label: tab.label,
               count: tabCount(tab.value),
@@ -252,24 +275,26 @@ export function NCListPage() {
             <Select
               value={typeFilter}
               onValueChange={(value) => {
-                const next = NON_CONFORMANCE_TYPES.find((t) => t === value)
+                const next = NON_CONFORMANCE_TYPES.find(
+                  (item) => item === value,
+                )
                 void setTypeFilter(next ?? '')
                 void setPage(1)
               }}
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Filtrar por tipo"
+                aria-label={t`Filtrar por tipo`}
                 className="w-44"
               >
                 <SelectValue>
                   {typeFilter
                     ? labelOf(NC_TYPE_LABELS, typeFilter)
-                    : 'Todos os tipos'}
+                    : t`Todos os tipos`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todos os tipos</SelectItem>
+                <SelectItem value="">{t`Todos os tipos`}</SelectItem>
                 {NON_CONFORMANCE_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
                     {labelOf(NC_TYPE_LABELS, type)}
@@ -282,7 +307,7 @@ export function NCListPage() {
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as não conformidades"
+            title={t`Não foi possível carregar as não conformidades`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -292,11 +317,11 @@ export function NCListPage() {
               <EmptyState
                 size="sm"
                 icon={NonconformityIcon}
-                title="Nenhum resultado"
-                description="Nenhuma não conformidade combina com a busca e os filtros aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma não conformidade combina com a busca e os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -304,14 +329,14 @@ export function NCListPage() {
               <EmptyState
                 size="sm"
                 icon={NonconformityIcon}
-                title="Nenhuma não conformidade ainda"
-                description="Registre aqui o trabalho não conforme detectado no laboratório: da disposição à resolução, tudo fica no histórico."
+                title={t`Nenhuma não conformidade ainda`}
+                description={t`Registre aqui o trabalho não conforme detectado no laboratório: da disposição à resolução, tudo fica no histórico.`}
                 actions={
                   <Button
                     variant="outline"
                     render={<Link to="/dashboard/nc/new" />}
                   >
-                    Registrar NC
+                    {t`Registrar NC`}
                   </Button>
                 }
               />
@@ -326,14 +351,14 @@ export function NCListPage() {
                 data={rows}
                 isLoading={isLoading}
                 onRowClick={openNc}
-                itemName="não conformidades"
+                itemName={t`não conformidades`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
-                <StackedRowsSkeleton label="Carregando não conformidades" />
+                <StackedRowsSkeleton label={t`Carregando não conformidades`} />
               ) : (
-                <StackedRows label="Não conformidades">
+                <StackedRows label={t`Não conformidades`}>
                   {rows.map((nc) => (
                     <StackedRow
                       key={nc.id}
@@ -348,13 +373,7 @@ export function NCListPage() {
                       title={<span className="font-mono">{nc.ncNumber}</span>}
                       subtitle={nc.description}
                       badge={<NcStatusBadge nc={nc} />}
-                      facts={[
-                        labelOf(NC_TYPE_LABELS, nc.type),
-                        `Detectada em ${formatInstant(nc.detectedAt, 'date')}`,
-                        isAgeingNc(nc)
-                          ? `Detectada há ${formatAgeDays(nc.ageDays)}`
-                          : null,
-                      ]}
+                      facts={ncFacts(nc)}
                     />
                   ))}
                 </StackedRows>
@@ -367,9 +386,9 @@ export function NCListPage() {
                   pageSize={NC_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="não conformidades"
-                  order="detectadas mais recentemente primeiro"
-                  label="Paginação de não conformidades"
+                  itemLabel={t`não conformidades`}
+                  order={t`detectadas mais recentemente primeiro`}
+                  label={t`Paginação de não conformidades`}
                 />
               </ListFooter>
             ) : null}

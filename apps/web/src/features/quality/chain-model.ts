@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import type {
   CapaDetail,
   CorrectiveActionRow,
@@ -13,7 +16,7 @@ import {
   OOT_NOTIFICATION_STATUS,
   STANDARD_RECALL_STATUS,
 } from '@calibra-facil/schemas/machines'
-import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatLocale } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import {
@@ -98,12 +101,12 @@ export function splitChain(nodes: ReadonlyArray<ChainNode>): {
 }
 
 const STEP = {
-  source: 'Origem',
-  nc: 'NC',
-  impact: 'Impacto',
-  capa: 'CAPA',
-  effectiveness: 'Eficácia',
-} as const satisfies Record<ChainNodeId, string>
+  source: msg`Origem`,
+  nc: msg`NC`,
+  impact: msg`Impacto`,
+  capa: msg`CAPA`,
+  effectiveness: msg`Eficácia`,
+} as const satisfies Record<ChainNodeId, MessageDescriptor>
 
 /**
  * The reference standard an NC was opened for. The NC row has no standard
@@ -169,27 +172,28 @@ function sourceNode(input: NcChainInput): ChainNode {
   if (nc.job) {
     return {
       id: 'source',
-      step: STEP.source,
+      step: i18n._(STEP.source),
       title: nc.job.jobId,
       mono: true,
       detail:
         nc.triggerSource === 'as_found_verdict'
-          ? 'Calibração · fora de tolerância (como encontrado)'
-          : 'Calibração',
+          ? t`Calibração · fora de tolerância (como encontrado)`
+          : t`Calibração`,
       state: 'done',
       link: { kind: 'job', id: String(nc.job.id) },
     }
   }
   if (nc.triggerSource === 'standard_recall') {
     const standardId = input.standard?.id ?? input.standardId ?? null
+    const serialNumber = input.standard?.serialNumber
     return {
       id: 'source',
-      step: STEP.source,
-      title: input.standard?.name ?? 'Padrão de referência',
+      step: i18n._(STEP.source),
+      title: input.standard?.name ?? t`Padrão de referência`,
       mono: false,
-      detail: input.standard?.serialNumber
-        ? `Padrão · nº de série ${input.standard.serialNumber}`
-        : 'Padrão fora de tolerância',
+      detail: serialNumber
+        ? t`Padrão · nº de série ${serialNumber}`
+        : t`Padrão fora de tolerância`,
       state: 'done',
       ...(standardId
         ? { link: { kind: 'standard', id: String(standardId) } }
@@ -198,8 +202,8 @@ function sourceNode(input: NcChainInput): ChainNode {
   }
   return {
     id: 'source',
-    step: STEP.source,
-    title: 'Registro manual',
+    step: i18n._(STEP.source),
+    title: t`Registro manual`,
     mono: false,
     // The NC's type is a property of the record page, not repeated here.
     state: 'done',
@@ -209,19 +213,22 @@ function sourceNode(input: NcChainInput): ChainNode {
 function ncNode(input: NcChainInput, self: boolean): ChainNode {
   const { nc } = input
   const disposition = labelOf(NC_DISPOSITION_LABELS, nc.disposition)
+  const dispositionLower = disposition?.toLocaleLowerCase(formatLocale()) ?? ''
   return {
     id: 'nc',
-    step: STEP.nc,
+    step: i18n._(STEP.nc),
     title: nc.ncNumber,
     mono: true,
     // Without one, the status badge already says "Sem disposição".
     ...(disposition
-      ? { detail: `Disposição: ${disposition.toLowerCase()}` }
+      ? {
+          detail: t`Disposição: ${dispositionLower}`,
+        }
       : {}),
     status: {
       label:
         nc.status === 'open'
-          ? 'Sem disposição'
+          ? t`Sem disposição`
           : NON_CONFORMANCE_STATUS.label(nc.status),
       tone: ncStatusTone(nc),
     },
@@ -232,15 +239,18 @@ function ncNode(input: NcChainInput, self: boolean): ChainNode {
 
 function impactNode(input: NcChainInput): ChainNode {
   const { nc } = input
-  const base = { id: 'impact', step: STEP.impact, mono: false } as const
+  const base = {
+    id: 'impact',
+    step: i18n._(STEP.impact),
+    mono: false,
+  } as const
   if (nc.type !== 'out_of_tolerance') {
     return {
       ...base,
-      title: 'Não se aplica',
-      detail:
-        'Só um resultado fora de tolerância exige avaliar o impacto (7.10).',
+      title: t`Não se aplica`,
+      detail: t`Só um resultado fora de tolerância exige avaliar o impacto (7.10).`,
       state: 'none',
-      absent: 'impacto 7.10 não se aplica',
+      absent: t`impacto 7.10 não se aplica`,
     }
   }
   if (nc.triggerSource === 'standard_recall') {
@@ -249,8 +259,8 @@ function impactNode(input: NcChainInput): ChainNode {
     if (!recall) {
       return {
         ...base,
-        title: 'Recall do padrão',
-        detail: 'Avalie os certificados emitidos com o padrão.',
+        title: t`Recall do padrão`,
+        detail: t`Avalie os certificados emitidos com o padrão.`,
         state: 'current',
         ...(input.standard?.id || input.standardId
           ? {
@@ -263,14 +273,16 @@ function impactNode(input: NcChainInput): ChainNode {
       }
     }
     const { counts } = recall
+    const acknowledged = counts.acknowledged
+    const total = counts.total
     return {
       ...base,
-      title: 'Recall do padrão',
+      title: t`Recall do padrão`,
       // The notifications exist only once the recall is sent.
       detail:
         recall.status === 'SENT'
-          ? `${counts.acknowledged} de ${counts.total} clientes confirmaram`
-          : 'Avalie os certificados afetados e envie o recall.',
+          ? t`${acknowledged} de ${total} clientes confirmaram`
+          : t`Avalie os certificados afetados e envie o recall.`,
       status: {
         label: STANDARD_RECALL_STATUS.label(recall.status),
         tone: STANDARD_RECALL_STATUS.tone(recall.status),
@@ -293,16 +305,16 @@ function impactNode(input: NcChainInput): ChainNode {
   if (!notification) {
     return {
       ...base,
-      title: 'Notificação ao cliente',
-      detail: 'Nenhuma notificação gerada.',
+      title: t`Notificação ao cliente`,
+      detail: t`Nenhuma notificação gerada.`,
       state: nc.status === 'resolved' ? 'none' : 'pending',
       link: { kind: 'tab', tab: 'impact' },
     }
   }
   return {
     ...base,
-    title: 'Notificação ao cliente',
-    detail: 'Aviso 7.10 e avaliação de impacto',
+    title: t`Notificação ao cliente`,
+    detail: t`Aviso 7.10 e avaliação de impacto`,
     status: {
       label: OOT_NOTIFICATION_STATUS.label(notification.status),
       tone: OOT_NOTIFICATION_STATUS.tone(notification.status),
@@ -328,22 +340,25 @@ function capaNode(
   self: boolean,
   overdue: boolean,
 ): ChainNode {
-  const base = { id: 'capa', step: STEP.capa } as const
+  const base = { id: 'capa', step: i18n._(STEP.capa) } as const
   if (!capa) {
     return {
       ...base,
-      title: 'Sem CAPA',
+      title: t`Sem CAPA`,
       mono: false,
       detail: ncResolved
-        ? 'A NC foi tratada sem ação corretiva.'
-        : 'Escale para CAPA se a causa precisar de ação corretiva.',
+        ? t`A NC foi tratada sem ação corretiva.`
+        : t`Escale para CAPA se a causa precisar de ação corretiva.`,
       state: ncResolved ? 'none' : 'pending',
-      absent: ncResolved ? 'tratada sem CAPA' : 'sem CAPA vinculada',
+      absent: ncResolved ? t`tratada sem CAPA` : t`sem CAPA vinculada`,
     }
   }
-  const due = capa.dueDate
-    ? `Prazo ${formatCalendarDate(capa.dueDate, 'date')}${overdue ? ' · atrasada' : ''}`
-    : 'Sem prazo definido'
+  const dueDate = capa.dueDate ? formatCalendarDate(capa.dueDate, 'date') : null
+  const due = dueDate
+    ? overdue
+      ? t`Prazo ${dueDate} · atrasada`
+      : t`Prazo ${dueDate}`
+    : t`Sem prazo definido`
   return {
     ...base,
     title: capa.capaNumber,
@@ -363,25 +378,26 @@ function capaNode(
 function effectivenessNode(capa: ChainCapa | null): ChainNode {
   const base = {
     id: 'effectiveness',
-    step: STEP.effectiveness,
+    step: i18n._(STEP.effectiveness),
     mono: false,
   } as const
   if (!capa) {
     return {
       ...base,
-      title: 'Não se aplica',
-      detail: 'Sem CAPA, sem verificação.',
+      title: t`Não se aplica`,
+      detail: t`Sem CAPA, sem verificação.`,
       state: 'none',
       // Implied by the absent CAPA.
       absent: '',
     }
   }
   if (capa.verifiedAt && capa.effectivenessConfirmed === true) {
+    const verifiedOn = formatCalendarDate(capa.verifiedAt, 'date')
     return {
       ...base,
-      title: 'Eficaz',
-      detail: `Verificada em ${formatCalendarDate(capa.verifiedAt, 'date')}`,
-      status: { label: 'Confirmada', tone: 'ok' },
+      title: t`Eficaz`,
+      detail: t`Verificada em ${verifiedOn}`,
+      status: { label: t`Confirmada`, tone: 'ok' },
       state: 'done',
     }
   }
@@ -392,16 +408,16 @@ function effectivenessNode(capa: ChainCapa | null): ChainNode {
     // A failed check sends the CAPA back to implementation (§8.7.1 e).
     return {
       ...base,
-      title: 'Não eficaz',
-      detail: 'A CAPA voltou para implementação.',
-      status: { label: 'Reprovada', tone: 'critical' },
+      title: t`Não eficaz`,
+      detail: t`A CAPA voltou para implementação.`,
+      status: { label: t`Reprovada`, tone: 'critical' },
       state: 'current',
     }
   }
   return {
     ...base,
-    title: 'Aguardando verificação',
-    detail: 'Verificada depois da implementação.',
+    title: t`Aguardando verificação`,
+    detail: t`Verificada depois da implementação.`,
     state: 'pending',
     // The CAPA's own status says it; nothing to open yet.
     absent: '',
@@ -458,7 +474,7 @@ export function buildCapaChain(
   )
   const source: ChainNode = {
     id: 'source',
-    step: STEP.source,
+    step: i18n._(STEP.source),
     title: labelOf(CAPA_SOURCE_LABELS, capa.source) ?? capa.source,
     mono: false,
     ...(capa.sourceReference && !referenceIsLinkedNc
@@ -469,23 +485,23 @@ export function buildCapaChain(
     ...(capa.source === 'nc_detection' && first ? { absent: '' } : {}),
   }
   const ncStatus = first ? NON_CONFORMANCE_STATUS.parse(first.status) : null
+  const linkedCount = capa.linkedNCs.length
+  const restNumbers = rest.map((item) => item.ncNumber).join(', ')
   const nc: ChainNode = first
     ? {
         id: 'nc',
-        step: rest.length > 0 ? `NCs (${capa.linkedNCs.length})` : STEP.nc,
+        step: rest.length > 0 ? t`NCs (${linkedCount})` : i18n._(STEP.nc),
         title: first.ncNumber,
         mono: true,
         // The NC's description is its own page's (and the CAPA's own
         // description says the problem): not repeated in the chain.
-        ...(rest.length > 0
-          ? { detail: `e ${rest.map((item) => item.ncNumber).join(', ')}` }
-          : {}),
+        ...(rest.length > 0 ? { detail: t`e ${restNumbers}` } : {}),
         ...(ncStatus
           ? {
               status: {
                 label:
                   ncStatus === 'open'
-                    ? 'Sem disposição'
+                    ? t`Sem disposição`
                     : NON_CONFORMANCE_STATUS.label(ncStatus),
                 tone: ncStatusTone({ status: ncStatus }),
               },
@@ -496,12 +512,12 @@ export function buildCapaChain(
       }
     : {
         id: 'nc',
-        step: STEP.nc,
-        title: 'Sem NC vinculada',
+        step: i18n._(STEP.nc),
+        title: t`Sem NC vinculada`,
         mono: false,
-        detail: 'A CAPA foi aberta direto da origem.',
+        detail: t`A CAPA foi aberta direto da origem.`,
         state: 'none',
-        absent: 'sem NC vinculada',
+        absent: t`sem NC vinculada`,
       }
   return [
     source,

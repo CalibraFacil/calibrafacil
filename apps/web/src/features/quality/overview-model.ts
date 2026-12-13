@@ -1,4 +1,9 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import type { NonConformanceListItem } from '@calibra-facil/contracts'
+
+import { formatLocale } from '@calibra-facil/shared/format'
 
 import type { NavView } from '@/app/router/route-meta'
 import { labelOf, NC_TYPE_LABELS } from '@/features/quality/labels'
@@ -21,8 +26,8 @@ export const QUALITY_OVERVIEW_VIEW_IDS = [
 ] as const
 
 /** A clearer figure label where the panel's row is terse. */
-const FIGURE_LABELS: Partial<Record<string, string>> = {
-  'q-pt-plan': 'Plano de EP atrasado',
+const FIGURE_LABELS: Partial<Record<string, MessageDescriptor>> = {
+  'q-pt-plan': msg`Plano de EP atrasado`,
 }
 
 export type QualityFigure = NavView & { figureLabel: string }
@@ -37,9 +42,11 @@ export function qualityOverviewFigures(
 ): QualityFigure[] {
   return QUALITY_OVERVIEW_VIEW_IDS.flatMap((id) => {
     const view = visibleViews.find((item) => item.id === id)
-    return view
-      ? [{ ...view, figureLabel: FIGURE_LABELS[id] ?? view.label }]
-      : []
+    if (!view) return []
+    const figureLabel = FIGURE_LABELS[id]
+    return [
+      { ...view, figureLabel: figureLabel ? i18n._(figureLabel) : view.label },
+    ]
   })
 }
 
@@ -50,8 +57,8 @@ export function qualityOverviewFigures(
  * total under `status=<status>`, linking to the same filter.
  */
 export const SPC_SIGNAL_FIGURES = [
-  { status: 'out_of_control', label: 'fora de controle' },
-  { status: 'trending', label: 'em tendência' },
+  { status: 'out_of_control', label: msg`fora de controle` },
+  { status: 'trending', label: msg`em tendência` },
 ] as const
 
 export type SpcSignalStatus = (typeof SPC_SIGNAL_FIGURES)[number]['status']
@@ -98,5 +105,6 @@ export function chainOriginLabel(
   row: Pick<NonConformanceListItem, 'jobId' | 'type'>,
 ): string {
   const type = labelOf(NC_TYPE_LABELS, row.type) ?? row.type
-  return row.jobId ? `Calibração · ${type.toLowerCase()}` : type
+  const typeLower = type.toLocaleLowerCase(formatLocale())
+  return row.jobId ? t`Calibração · ${typeLower}` : type
 }

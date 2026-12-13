@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import type { CapaAuditLogEntry, CapaDetail } from '@calibra-facil/contracts'
 import { formatInstant } from '@calibra-facil/shared/format'
 import {
@@ -23,30 +26,30 @@ import type { StageTab } from '@calibra-facil/ui/stage-tabs'
  * legal primary command for this role and the timeline. Pure and tested.
  */
 
-const CAPA_STAGE_LABELS: Record<CorrectiveActionStatus, string> = {
-  OPEN: 'Abertura',
-  INVESTIGATION: 'Investigação',
-  IMPLEMENTATION: 'Implementação',
-  VERIFICATION: 'Verificação',
-  CLOSED: 'Encerramento',
+const CAPA_STAGE_LABELS: Record<CorrectiveActionStatus, MessageDescriptor> = {
+  OPEN: msg`Abertura`,
+  INVESTIGATION: msg`Investigação`,
+  IMPLEMENTATION: msg`Implementação`,
+  VERIFICATION: msg`Verificação`,
+  CLOSED: msg`Encerramento`,
 }
 
 /** The caption of a stage not reachable yet: when it opens. */
-const CAPA_LOCKED_CAPTION: Record<CorrectiveActionStatus, string> = {
-  OPEN: 'Início',
-  INVESTIGATION: 'Com a CAPA aberta',
-  IMPLEMENTATION: 'Após a investigação',
-  VERIFICATION: 'Após a implementação',
-  CLOSED: 'Após a verificação',
+const CAPA_LOCKED_CAPTION: Record<CorrectiveActionStatus, MessageDescriptor> = {
+  OPEN: msg`Início`,
+  INVESTIGATION: msg`Com a CAPA aberta`,
+  IMPLEMENTATION: msg`Após a investigação`,
+  VERIFICATION: msg`Após a implementação`,
+  CLOSED: msg`Após a verificação`,
 }
 
 /** What unlocks a stage that is not reachable yet. */
-const CAPA_UNLOCK_REASON: Record<CorrectiveActionStatus, string> = {
-  OPEN: 'Esta etapa é o início da CAPA.',
-  INVESTIGATION: 'Disponível com a CAPA aberta.',
-  IMPLEMENTATION: 'Disponível depois da investigação da causa.',
-  VERIFICATION: 'Disponível depois de registrada a implementação.',
-  CLOSED: 'Disponível depois da verificação de eficácia.',
+const CAPA_UNLOCK_REASON: Record<CorrectiveActionStatus, MessageDescriptor> = {
+  OPEN: msg`Esta etapa é o início da CAPA.`,
+  INVESTIGATION: msg`Disponível com a CAPA aberta.`,
+  IMPLEMENTATION: msg`Disponível depois da investigação da causa.`,
+  VERIFICATION: msg`Disponível depois de registrada a implementação.`,
+  CLOSED: msg`Disponível depois da verificação de eficácia.`,
 }
 
 type CapaStageInput = Pick<
@@ -58,7 +61,7 @@ type CapaStageInput = Pick<
 /** "Ana Souza" → "Com Ana": who acts on the current stage. */
 function withResponsible(name: string | null | undefined): string {
   const first = name?.trim().split(/\s+/)[0]
-  return first ? `Com ${first}` : 'Com o responsável'
+  return first ? t`Com ${first}` : t`Com o responsável`
 }
 
 /** The stage each command moves the CAPA's work into. */
@@ -83,9 +86,9 @@ export function capaActiveStage(capa: CapaStageInput): CorrectiveActionStatus {
 
 /** The last tab of a closed CAPA: when it was closed. */
 function closedCaption(closedAt: string | null | undefined): string {
-  return closedAt
-    ? `Encerrada em ${formatInstant(closedAt, 'date')}`
-    : 'Encerrada'
+  if (!closedAt) return t`Encerrada`
+  const closedOn = formatInstant(closedAt, 'date')
+  return t`Encerrada em ${closedOn}`
 }
 
 /** The caption of the stage the work is in: who acts. */
@@ -95,9 +98,9 @@ function activeCaption(
 ): string {
   switch (stage) {
     case 'VERIFICATION':
-      return 'Aguardando verificação'
+      return t`Aguardando verificação`
     case 'CLOSED':
-      return capa.status === 'CLOSED' ? 'Concluída' : 'Aguardando fechamento'
+      return capa.status === 'CLOSED' ? t`Concluída` : t`Aguardando fechamento`
     default:
       return withResponsible(capa.responsibleName)
   }
@@ -123,12 +126,12 @@ export function buildCapaStageTabs(
   return states.map((stage, index) => {
     const base = {
       value: stage,
-      label: CAPA_STAGE_LABELS[stage],
+      label: i18n._(CAPA_STAGE_LABELS[stage]),
       current: stage === active,
     }
     if (status === 'CLOSED' || index < activeIndex) {
       if (stage === 'INVESTIGATION' && !capa.rootCauseAnalysis) {
-        return { ...base, state: 'skipped', caption: 'Não registrada' }
+        return { ...base, state: 'skipped', caption: t`Não registrada` }
       }
       if (status === 'CLOSED') {
         // A closed CAPA has every stage done: the check says so on each tab,
@@ -137,7 +140,7 @@ export function buildCapaStageTabs(
           ? { ...base, state: 'done', caption: closedCaption(capa.closedAt) }
           : { ...base, state: 'done', caption: '' }
       }
-      return { ...base, state: 'done', caption: 'Concluída' }
+      return { ...base, state: 'done', caption: t`Concluída` }
     }
     if (index === activeIndex) {
       return { ...base, state: 'current', caption: activeCaption(stage, capa) }
@@ -149,13 +152,17 @@ export function buildCapaStageTabs(
     // machine lists IMPLEMENTATION → VERIFICATION.
     const waitsOnEvidence = stage === 'VERIFICATION' && !capa.implementedAt
     if (reachable && !waitsOnEvidence) {
-      return { ...base, state: 'next', caption: CAPA_LOCKED_CAPTION[stage] }
+      return {
+        ...base,
+        state: 'next',
+        caption: i18n._(CAPA_LOCKED_CAPTION[stage]),
+      }
     }
     return {
       ...base,
       state: 'blocked',
-      caption: CAPA_LOCKED_CAPTION[stage],
-      reason: CAPA_UNLOCK_REASON[stage],
+      caption: i18n._(CAPA_LOCKED_CAPTION[stage]),
+      reason: i18n._(CAPA_UNLOCK_REASON[stage]),
     }
   })
 }
@@ -175,40 +182,36 @@ export function capaNextAction(
       // An analysis already typed in (a draft saved on the open CAPA) is not
       // "to investigate": the next step is to register it.
       return {
-        title: 'Próximo passo',
+        title: t`Próximo passo`,
         description:
           capa.rootCauseAnalysis || capa.actionPlan
-            ? 'A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data.'
-            : 'Investigue a causa raiz e defina o plano de ação. A análise entra no registro com autor e data.',
+            ? t`A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data.`
+            : t`Investigue a causa raiz e defina o plano de ação. A análise entra no registro com autor e data.`,
       }
     case 'INVESTIGATION':
       return {
-        title: 'Próximo passo',
-        description:
-          'Execute o plano e registre a implementação com as evidências.',
+        title: t`Próximo passo`,
+        description: t`Execute o plano e registre a implementação com as evidências.`,
       }
     case 'IMPLEMENTATION':
       return capa.implementedAt
         ? {
-            title: 'Próximo passo',
-            description:
-              'Verificação de eficácia por um gerente técnico, independente de quem implementou. Não eficaz, a CAPA volta para implementação.',
+            title: t`Próximo passo`,
+            description: t`Verificação de eficácia por um gerente técnico, independente de quem implementou. Não eficaz, a CAPA volta para implementação.`,
           }
         : {
-            title: 'Próximo passo',
-            description: 'Registre a implementação com as evidências.',
+            title: t`Próximo passo`,
+            description: t`Registre a implementação com as evidências.`,
           }
     case 'VERIFICATION':
       return {
-        title: 'Próximo passo',
-        description:
-          'Eficácia confirmada. Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta.',
+        title: t`Próximo passo`,
+        description: t`Eficácia confirmada. Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta.`,
       }
     default:
       return {
-        title: 'Registro fechado',
-        description:
-          'O ciclo, as evidências e a verificação estão congelados no registro.',
+        title: t`Registro fechado`,
+        description: t`O ciclo, as evidências e a verificação estão congelados no registro.`,
       }
   }
 }
@@ -238,19 +241,19 @@ export function capaLegalCommands(capa: CapaCommandInput): CapaCommand[] {
 }
 
 /** The command's name (the rail's button, the `⋯` panel). */
-export const CAPA_COMMAND_LABELS: Record<CapaCommand, string> = {
-  investigate: 'Registrar investigação',
-  implement: 'Registrar implementação',
-  verify: 'Verificar eficácia',
-  close: 'Fechar CAPA',
+export const CAPA_COMMAND_LABELS: Record<CapaCommand, MessageDescriptor> = {
+  investigate: msg`Registrar investigação`,
+  implement: msg`Registrar implementação`,
+  verify: msg`Verificar eficácia`,
+  close: msg`Fechar CAPA`,
 }
 
 /** The primary's label with the CAPA's number: verb + object (≤ 40 chars). */
 const PRIMARY_LABELS: Record<CapaCommand, (code: string) => string> = {
-  investigate: (code) => `Registrar investigação da ${code}`,
-  implement: (code) => `Registrar implementação da ${code}`,
-  verify: (code) => `Verificar eficácia da ${code}`,
-  close: (code) => `Fechar ${code}`,
+  investigate: (code) => t`Registrar investigação da ${code}`,
+  implement: (code) => t`Registrar implementação da ${code}`,
+  verify: (code) => t`Verificar eficácia da ${code}`,
+  close: (code) => t`Fechar ${code}`,
 }
 
 const COMMAND_PERMISSION: Record<CapaCommand, PermissionCheck> = {
@@ -260,11 +263,11 @@ const COMMAND_PERMISSION: Record<CapaCommand, PermissionCheck> = {
   close: { capa: ['close'] },
 }
 
-const COMMAND_REFUSED: Record<CapaCommand, string> = {
-  investigate: 'Seu papel não permite editar CAPAs.',
-  implement: 'Seu papel não permite registrar a implementação.',
-  verify: 'Só um gerente técnico verifica a eficácia.',
-  close: 'Só um gerente técnico fecha a CAPA.',
+const COMMAND_REFUSED: Record<CapaCommand, MessageDescriptor> = {
+  investigate: msg`Seu papel não permite editar CAPAs.`,
+  implement: msg`Seu papel não permite registrar a implementação.`,
+  verify: msg`Só um gerente técnico verifica a eficácia.`,
+  close: msg`Só um gerente técnico fecha a CAPA.`,
 }
 
 export type CapaCommandItem = {
@@ -276,10 +279,10 @@ export type CapaCommandItem = {
 function item(command: CapaCommand, can: PeekCan): CapaCommandItem {
   return {
     command,
-    label: CAPA_COMMAND_LABELS[command],
+    label: i18n._(CAPA_COMMAND_LABELS[command]),
     ...(can(COMMAND_PERMISSION[command])
       ? {}
-      : { disabledReason: COMMAND_REFUSED[command] }),
+      : { disabledReason: i18n._(COMMAND_REFUSED[command]) }),
   }
 }
 
@@ -309,20 +312,22 @@ export function buildCapaCommands(
 // Timeline
 // ---------------------------------------------------------------------------
 
-const CAPA_AUDIT_VOCABULARY: AuditEventVocabulary = {
-  actions: {
-    create: { title: 'CAPA aberta', type: 'created' },
-    update: { title: 'Registro atualizado', type: 'edited' },
-    implement: { title: 'Implementação registrada', type: 'status' },
-    verify: { title: 'Verificação de eficácia', type: 'signed' },
-    close: { title: 'CAPA fechada', type: 'status', tone: 'ok' },
-  },
-  fields: { status: 'Situação' },
-  formatValue: (field, value) => {
-    const status =
-      field === 'status' ? CORRECTIVE_ACTION_STATUS.parse(value) : null
-    return status ? CORRECTIVE_ACTION_STATUS.label(status) : undefined
-  },
+function capaAuditVocabulary(): AuditEventVocabulary {
+  return {
+    actions: {
+      create: { title: t`CAPA aberta`, type: 'created' },
+      update: { title: t`Registro atualizado`, type: 'edited' },
+      implement: { title: t`Implementação registrada`, type: 'status' },
+      verify: { title: t`Verificação de eficácia`, type: 'signed' },
+      close: { title: t`CAPA fechada`, type: 'status', tone: 'ok' },
+    },
+    fields: { status: t`Situação` },
+    formatValue: (field, value) => {
+      const status =
+        field === 'status' ? CORRECTIVE_ACTION_STATUS.parse(value) : null
+      return status ? CORRECTIVE_ACTION_STATUS.label(status) : undefined
+    },
+  }
 }
 
 /**
@@ -343,5 +348,5 @@ export function buildCapaTimelineEvents(
       Partial<Pick<CapaAuditLogEntry, 'changes'>>
   >,
 ): TimelineEvent[] {
-  return buildRecordTimelineEvents(entries, CAPA_AUDIT_VOCABULARY)
+  return buildRecordTimelineEvents(entries, capaAuditVocabulary())
 }

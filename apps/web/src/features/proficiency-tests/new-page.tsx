@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import { useForm } from 'react-hook-form'
 
 import { ProficiencyTestIcon } from '@calibra-facil/ui/metrology-icons'
@@ -31,24 +32,26 @@ import {
   useCreatePtRound,
   usePtStandardOptionsData,
 } from '@/features/proficiency-tests/queries'
-import { PT_ACTIVITY_TYPE_LABELS } from '@/features/proficiency-tests/types'
+import { ptActivityTypeLabel } from '@/features/proficiency-tests/types'
 import { IconTile } from '@/shared/icon-tile'
 import { RadioOptionList, type RadioOption } from '@/shared/radio-option-list'
 
-const ACTIVITY_OPTIONS: ReadonlyArray<
+function activityOptions(): ReadonlyArray<
   RadioOption<PtRoundFormData['activityType']>
-> = [
-  {
-    value: 'proficiency_test',
-    label: PT_ACTIVITY_TYPE_LABELS.proficiency_test,
-    hint: 'Rodada organizada por um provedor, com valor designado e escore.',
-  },
-  {
-    value: 'interlab_comparison',
-    label: PT_ACTIVITY_TYPE_LABELS.interlab_comparison,
-    hint: 'Comparação de resultados entre laboratórios participantes.',
-  },
-]
+> {
+  return [
+    {
+      value: 'proficiency_test',
+      label: ptActivityTypeLabel('proficiency_test'),
+      hint: t`Rodada organizada por um provedor, com valor designado e escore.`,
+    },
+    {
+      value: 'interlab_comparison',
+      label: ptActivityTypeLabel('interlab_comparison'),
+      hint: t`Comparação de resultados entre laboratórios participantes.`,
+    },
+  ]
+}
 
 export function NewProficiencyTestPage() {
   const navigate = useNavigate()
@@ -104,7 +107,8 @@ export function NewProficiencyTestPage() {
 
     createMutation.mutate(parsed.data, {
       onSuccess: (result) => {
-        toast.success(`Ensaio ${result.ptRound} registrado com sucesso`)
+        const ptRound = result.ptRound
+        toast.success(t`Ensaio ${ptRound} registrado com sucesso`)
         void navigate({
           to: '/dashboard/proficiency-tests/$id',
           params: { id: String(result.id) },
@@ -115,7 +119,9 @@ export function NewProficiencyTestPage() {
   }
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="Registro de EP indisponível offline" />
+    return (
+      <CloudOnlyOfflineState title={t`Registro de EP indisponível offline`} />
+    )
   }
 
   const pending = createMutation.isPending
@@ -124,12 +130,12 @@ export function NewProficiencyTestPage() {
     <PageContainer width="narrow">
       <PageHeader
         back={{
-          label: 'Ensaios de proficiência',
+          label: t`Ensaios de proficiência`,
           render: <Link to="/dashboard/proficiency-tests" />,
         }}
         media={<IconTile icon={ProficiencyTestIcon} />}
-        title="Novo ensaio de proficiência"
-        description="Registre a inscrição na rodada. Resultados e escores entram depois, quando o provedor emitir o relatório final: o ensaio nasce como pendente."
+        title={t`Novo ensaio de proficiência`}
+        description={t`Registre a inscrição na rodada. Resultados e escores entram depois, quando o provedor emitir o relatório final: o ensaio nasce como pendente.`}
       />
 
       <form
@@ -138,90 +144,90 @@ export function NewProficiencyTestPage() {
         noValidate
       >
         <FormSection
-          title="Atividade"
-          description="Em que o laboratório vai participar e como a rodada é identificada."
+          title={t`Atividade`}
+          description={t`Em que o laboratório vai participar e como a rodada é identificada.`}
           disabled={pending}
         >
           <RadioOptionList
-            aria-label="Tipo de atividade"
+            aria-label={t`Tipo de atividade`}
             value={activityTypeValue}
             onValueChange={(value) => setValue('activityType', value)}
-            options={ACTIVITY_OPTIONS}
+            options={activityOptions()}
           />
           <Field
-            label="Identificação da rodada"
-            description="Use o código da rodada do provedor ou um identificador interno único."
+            label={t`Identificação da rodada`}
+            description={t`Use o código da rodada do provedor ou um identificador interno único.`}
             error={errors.ptRound?.message}
           >
             <Input
-              {...register('ptRound', { required: 'Rodada é obrigatória' })}
-              placeholder="Ex.: EP-MASSA-2026-01"
+              {...register('ptRound', { required: t`Rodada é obrigatória` })}
+              placeholder={t`Ex.: EP-MASSA-2026-01`}
             />
           </Field>
         </FormSection>
 
         <FormSection
-          title="Provedor"
-          description="Quem organiza a rodada e emite o relatório final."
+          title={t`Provedor`}
+          description={t`Quem organiza a rodada e emite o relatório final.`}
           disabled={pending}
         >
           <FormRow>
-            <Field label="Provedor" error={errors.provider?.message}>
+            <Field label={t`Provedor`} error={errors.provider?.message}>
               <Input
                 {...register('provider', {
-                  required: 'Provedor é obrigatório',
+                  required: t`Provedor é obrigatório`,
                   minLength: {
                     value: 2,
-                    message: 'Provedor deve ter pelo menos 2 caracteres',
+                    message: t`Provedor deve ter pelo menos 2 caracteres`,
                   },
                 })}
-                placeholder="Ex.: Rede Metrológica RS"
+                placeholder={t`Ex.: Rede Metrológica RS`}
               />
             </Field>
             <Field
-              label="Acreditação do provedor (opcional)"
-              description="Registre a acreditação, se houver."
+              label={t`Acreditação do provedor (opcional)`}
+              description={t`Registre a acreditação, se houver.`}
             >
               <Input
                 {...register('providerAccreditation')}
-                placeholder="Ex.: CGCRE EP0001"
+                placeholder={t`Ex.: CGCRE EP0001`}
               />
             </Field>
           </FormRow>
         </FormSection>
 
         <FormSection
-          title="Escopo"
-          description="Qual parte do escopo do laboratório esta rodada cobre."
+          title={t`Escopo`}
+          description={t`Qual parte do escopo do laboratório esta rodada cobre.`}
           disabled={pending}
         >
           <FormRow>
             <Field
-              label="Parte do escopo"
-              description="Escreva igual ao plano de participação para manter o histórico por escopo."
+              label={t`Parte do escopo`}
+              description={t`Escreva igual ao plano de participação para manter o histórico por escopo.`}
               error={errors.scopePart?.message}
             >
               <Input
                 {...register('scopePart', {
-                  required: 'Parte do escopo é obrigatória',
+                  required: t`Parte do escopo é obrigatória`,
                   minLength: {
                     value: 2,
-                    message: 'Escopo deve ter pelo menos 2 caracteres',
+                    message: t`Escopo deve ter pelo menos 2 caracteres`,
                   },
                 })}
-                placeholder="Ex.: Massa, pesos classe M1"
+                placeholder={t`Ex.: Massa, pesos classe M1`}
               />
             </Field>
-            <Field label="Grandeza (opcional)">
+            <Field label={t`Grandeza (opcional)`}>
               <Input
                 {...register('metrologyKind')}
-                placeholder="Ex.: massa, dimensional, pressão"
+                placeholder={t`Ex.: massa, dimensional, pressão`}
               />
             </Field>
           </FormRow>
           <Field
-            label="Padrão de referência utilizado (opcional)"
-            description="Vincule o padrão usado na participação para rastrear o histórico dele."
+            label={t`Padrão de referência utilizado (opcional)`}
+            description={t`Vincule o padrão usado na participação para rastrear o histórico dele.`}
           >
             <Select
               value={standardIdValue}
@@ -233,13 +239,13 @@ export function NewProficiencyTestPage() {
                     `${selectedStandard.name} (${selectedStandard.serialNumber})`
                   ) : (
                     <span className="text-muted-foreground">
-                      Nenhum padrão vinculado
+                      {t`Nenhum padrão vinculado`}
                     </span>
                   )}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Nenhum padrão vinculado</SelectItem>
+                <SelectItem value="">{t`Nenhum padrão vinculado`}</SelectItem>
                 {standardsData?.data.map((standard) => (
                   <SelectItem key={standard.id} value={String(standard.id)}>
                     {standard.name} ({standard.serialNumber})
@@ -251,40 +257,40 @@ export function NewProficiencyTestPage() {
         </FormSection>
 
         <FormSection
-          title="Cronograma"
-          description="Datas de inscrição e participação, se já definidas."
+          title={t`Cronograma`}
+          description={t`Datas de inscrição e participação, se já definidas.`}
           disabled={pending}
         >
           <FormRow>
-            <Field label="Data de inscrição (opcional)">
+            <Field label={t`Data de inscrição (opcional)`}>
               <DatePicker
                 value={registrationDate}
                 onChange={setRegistrationDate}
-                placeholder="Selecione a data"
+                placeholder={t`Selecione a data`}
               />
             </Field>
             <Field
-              label="Data de participação (opcional)"
-              description="Pode ser preenchida depois, quando a rodada acontecer."
+              label={t`Data de participação (opcional)`}
+              description={t`Pode ser preenchida depois, quando a rodada acontecer.`}
             >
               <DatePicker
                 value={participationDate}
                 onChange={setParticipationDate}
-                placeholder="Selecione a data"
+                placeholder={t`Selecione a data`}
               />
             </Field>
           </FormRow>
         </FormSection>
 
         <FormSection
-          title="Observações"
-          description="Itens ensaiados, condições de participação e notas do plano."
+          title={t`Observações`}
+          description={t`Itens ensaiados, condições de participação e notas do plano.`}
           disabled={pending}
         >
-          <Field label="Observações (opcional)">
+          <Field label={t`Observações (opcional)`}>
             <Textarea
               {...register('notes')}
-              placeholder="Itens ensaiados, condições de participação, observações do plano…"
+              placeholder={t`Itens ensaiados, condições de participação, observações do plano…`}
               rows={4}
             />
           </Field>
@@ -292,7 +298,7 @@ export function NewProficiencyTestPage() {
 
         <FormActions
           onCancel={() => void navigate({ to: '/dashboard/proficiency-tests' })}
-          submitLabel="Registrar ensaio"
+          submitLabel={t`Registrar ensaio`}
           pending={pending}
         />
       </form>

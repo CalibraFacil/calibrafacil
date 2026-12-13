@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { NON_CONFORMANCE_MACHINE } from '@calibra-facil/schemas/machines'
 import {
   labelOf,
@@ -45,7 +47,7 @@ export function ncAvailableActions(nc: {
 }
 
 export function getDispositionLabel(disposition: string | null): string {
-  return labelOf(NC_DISPOSITION_LABELS, disposition) ?? 'Pendente'
+  return labelOf(NC_DISPOSITION_LABELS, disposition) ?? t`Pendente`
 }
 
 export function getTypeLabel(type: string): string {
@@ -57,11 +59,11 @@ export function getAcknowledgedViaLabel(
 ): string {
   switch (via) {
     case 'email_link':
-      return 'link do e-mail'
+      return t`link do e-mail`
     case 'portal_link':
-      return 'portal'
+      return t`portal`
     case 'manual':
-      return 'registro manual'
+      return t`registro manual`
     default:
       return via
   }

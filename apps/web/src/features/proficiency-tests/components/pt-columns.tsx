@@ -1,11 +1,12 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { PT_OVERALL_STATUS } from '@calibra-facil/schemas/machines'
 import {
-  PT_ACTIVITY_TYPE_LABELS,
+  ptActivityTypeLabel,
   type PtRound,
 } from '@/features/proficiency-tests/types'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -26,7 +27,7 @@ export function PtResultBadge({
 export const ptColumns: ColumnDef<PtRound>[] = [
   {
     accessorKey: 'ptRound',
-    header: 'Rodada',
+    header: () => t`Rodada`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/proficiency-tests/$id"
@@ -42,7 +43,7 @@ export const ptColumns: ColumnDef<PtRound>[] = [
   },
   {
     accessorKey: 'provider',
-    header: 'Provedor e escopo',
+    header: () => t`Provedor e escopo`,
     cell: ({ row }) => (
       <TwoLineCell
         truncate="lg"
@@ -53,40 +54,42 @@ export const ptColumns: ColumnDef<PtRound>[] = [
   },
   {
     accessorKey: 'activityType',
-    header: 'Atividade',
+    header: () => t`Atividade`,
     cell: ({ row }) => (
       <Badge variant="outline">
         {row.original.activityType === 'proficiency_test'
-          ? 'EP'
-          : PT_ACTIVITY_TYPE_LABELS[row.original.activityType]}
+          ? t`EP`
+          : ptActivityTypeLabel(row.original.activityType)}
       </Badge>
     ),
   },
   {
     accessorKey: 'participationDate',
-    header: 'Participação',
+    header: () => t`Participação`,
     cell: ({ row }) => formatInstant(row.original.participationDate, 'date'),
   },
   {
     accessorKey: 'overallStatus',
-    header: 'Resultado',
+    header: () => t`Resultado`,
     cell: ({ row }) => <PtResultBadge status={row.original.overallStatus} />,
   },
   {
     accessorKey: 'capaId',
-    header: 'CAPA',
-    cell: ({ row }) =>
-      row.original.capaId ? (
+    header: () => t`CAPA`,
+    cell: ({ row }) => {
+      const capaId = row.original.capaId
+      return capaId ? (
         <Link
           to="/dashboard/capa/$id"
-          params={{ id: String(row.original.capaId) }}
+          params={{ id: String(capaId) }}
           tabIndex={-1}
           className="font-medium font-mono hover:underline"
         >
-          CAPA #{row.original.capaId}
+          {t`CAPA #${capaId}`}
         </Link>
       ) : (
         <EmptyValue />
-      ),
+      )
+    },
   },
 ]

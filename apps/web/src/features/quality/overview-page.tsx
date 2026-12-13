@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { i18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useSession } from '@calibra-facil/auth/client'
@@ -8,6 +11,7 @@ import type {
   CapaListItem,
   NonConformanceListItem,
 } from '@calibra-facil/contracts'
+import { formatLocale } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Card,
@@ -197,9 +201,10 @@ export function QualityOverviewPage() {
     (reviewNcs.data?.pagination.total ?? 0)
   const chainsLoading = openNcs.isLoading || reviewNcs.isLoading
   const chainsError = openNcs.error ?? reviewNcs.error
+  const shown = chains.length
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="Qualidade indisponível offline" />
+    return <CloudOnlyOfflineState title={t`Qualidade indisponível offline`} />
   }
 
   const queueTiles = figures.map((figure) => {
@@ -235,7 +240,7 @@ export function QualityOverviewPage() {
   // list's own total, so the number is the rows it opens).
   const spcSignals = canReadSpc ? (
     <p className="text-muted-foreground text-sm">
-      Cartas de controle:{' '}
+      {t`Cartas de controle:`}{' '}
       {SPC_SIGNAL_FIGURES.map((figure, index) => {
         const value = spcTotals[index]?.data
         const tone = figureTone(
@@ -258,7 +263,7 @@ export function QualityOverviewPage() {
               >
                 {value ?? '…'}
               </span>{' '}
-              {figure.label}
+              {i18n._(figure.label)}
             </NavAnchor>
           </span>
         )
@@ -270,12 +275,12 @@ export function QualityOverviewPage() {
     <PageContainer width="wide">
       <PageHeader
         media={<IconTile icon={QualityAssuranceIcon} />}
-        title="Qualidade"
-        description="O que espera decisão na qualidade e as cadeias abertas, da origem à eficácia da ação."
+        title={t`Qualidade`}
+        description={t`O que espera decisão na qualidade e as cadeias abertas, da origem à eficácia da ação.`}
         primaryAction={
           can({ non_conformance: ['create'] }) ? (
             <Button render={<Link to="/dashboard/nc/new" />}>
-              Registrar NC
+              {t`Registrar NC`}
             </Button>
           ) : undefined
         }
@@ -286,22 +291,21 @@ export function QualityOverviewPage() {
           ends in an empty cell: one row on a wide screen, two per row on a
           phone. */}
       <div className="flex flex-col gap-3">
-        <QualityTiles label="Filas da qualidade">{queueTiles}</QualityTiles>
+        <QualityTiles label={t`Filas da qualidade`}>{queueTiles}</QualityTiles>
         {spcSignals}
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle render={<h2 />}>Cadeias abertas</CardTitle>
+          <CardTitle render={<h2 />}>{t`Cadeias abertas`}</CardTitle>
           <CardDescription>
-            Cada NC ainda não resolvida, da origem à eficácia da CAPA. Abra a NC
-            para ver a cadeia completa e agir.
+            {t`Cada NC ainda não resolvida, da origem à eficácia da CAPA. Abra a NC para ver a cadeia completa e agir.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {chainsError ? (
             <ListErrorState
-              title="Não foi possível carregar as cadeias abertas"
+              title={t`Não foi possível carregar as cadeias abertas`}
               error={chainsError}
               onRetry={() => {
                 void openNcs.refetch()
@@ -312,8 +316,8 @@ export function QualityOverviewPage() {
             <EmptyState
               size="sm"
               icon={NonconformityIcon}
-              title="Nenhuma cadeia aberta"
-              description="Todas as não conformidades estão resolvidas."
+              title={t`Nenhuma cadeia aberta`}
+              description={t`Todas as não conformidades estão resolvidas.`}
             />
           ) : (
             <>
@@ -322,8 +326,8 @@ export function QualityOverviewPage() {
                   columns={chainColumns}
                   data={chains}
                   isLoading={chainsLoading}
-                  label="Cadeias abertas"
-                  itemName="cadeias"
+                  label={t`Cadeias abertas`}
+                  itemName={t`cadeias`}
                   onRowClick={(row) =>
                     void navigate({
                       to: '/dashboard/nc/$id',
@@ -334,9 +338,9 @@ export function QualityOverviewPage() {
               </div>
               <div className="md:hidden">
                 {chainsLoading ? (
-                  <StackedRowsSkeleton label="Carregando cadeias abertas" />
+                  <StackedRowsSkeleton label={t`Carregando cadeias abertas`} />
                 ) : (
-                  <StackedRows label="Cadeias abertas">
+                  <StackedRows label={t`Cadeias abertas`}>
                     {chains.map((row) => (
                       <StackedRow
                         key={row.id}
@@ -353,11 +357,7 @@ export function QualityOverviewPage() {
                         }
                         subtitle={row.description}
                         badge={<NcStatusBadge nc={row} />}
-                        facts={[
-                          `Origem: ${chainOriginLabel(row).toLowerCase()}`,
-                          row.capa ? `CAPA ${row.capa.capaNumber}` : 'Sem CAPA',
-                          formatAgeDays(row.ageDays),
-                        ]}
+                        facts={chainFacts(row)}
                       />
                     ))}
                   </StackedRows>
@@ -365,13 +365,15 @@ export function QualityOverviewPage() {
               </div>
               {openTotal > chains.length ? (
                 <p className="text-muted-foreground text-sm">
-                  Mostrando {chains.length} de {openTotal}.{' '}
-                  <Link
-                    to="/dashboard/nc"
-                    className="text-link hover:underline"
-                  >
-                    Ver todas as NC
-                  </Link>
+                  <Trans>
+                    Mostrando {shown} de {openTotal}.{' '}
+                    <Link
+                      to="/dashboard/nc"
+                      className="text-link hover:underline"
+                    >
+                      Ver todas as NC
+                    </Link>
+                  </Trans>
                 </p>
               ) : null}
             </>
@@ -401,10 +403,20 @@ function QualityTiles({
   )
 }
 
+function chainFacts(row: ChainRow) {
+  const origin = chainOriginLabel(row).toLocaleLowerCase(formatLocale())
+  const capaNumber = row.capa?.capaNumber
+  return [
+    t`Origem: ${origin}`,
+    capaNumber ? t`CAPA ${capaNumber}` : t`Sem CAPA`,
+    formatAgeDays(row.ageDays),
+  ]
+}
+
 const chainColumns: ColumnDef<ChainRow>[] = [
   {
     id: 'source',
-    header: 'Origem',
+    header: () => t`Origem`,
     cell: ({ row }) =>
       row.original.jobId ? (
         <Link
@@ -424,7 +436,7 @@ const chainColumns: ColumnDef<ChainRow>[] = [
   },
   {
     accessorKey: 'ncNumber',
-    header: 'NC',
+    header: () => t`NC`,
     cell: ({ row }) => (
       <span className="flex items-center gap-2">
         <Link
@@ -441,17 +453,17 @@ const chainColumns: ColumnDef<ChainRow>[] = [
   },
   {
     accessorKey: 'disposition',
-    header: 'Disposição',
+    header: () => t`Disposição`,
     cell: ({ row }) =>
       row.original.disposition ? (
         labelOf(NC_DISPOSITION_LABELS, row.original.disposition)
       ) : (
-        <span className="text-muted-foreground">Aguardando</span>
+        <span className="text-muted-foreground">{t`Aguardando`}</span>
       ),
   },
   {
     id: 'capa',
-    header: 'CAPA',
+    header: () => t`CAPA`,
     cell: ({ row }) => {
       const capa = row.original.capa
       if (!capa) {
@@ -463,7 +475,7 @@ const chainColumns: ColumnDef<ChainRow>[] = [
             onClick={(event) => event.stopPropagation()}
             className="text-link hover:underline"
           >
-            CAPA vinculada
+            {t`CAPA vinculada`}
           </Link>
         ) : (
           <EmptyValue />
@@ -487,22 +499,22 @@ const chainColumns: ColumnDef<ChainRow>[] = [
   },
   {
     id: 'effectiveness',
-    header: 'Eficácia',
+    header: () => t`Eficácia`,
     cell: ({ row }) => {
       const capa = row.original.capa
       if (!capa) return <EmptyValue />
       if (capa.verifiedAt && capa.effectivenessConfirmed) {
-        return <StatusBadge tone="ok">Eficaz</StatusBadge>
+        return <StatusBadge tone="ok">{t`Eficaz`}</StatusBadge>
       }
       if (capa.effectivenessConfirmed === false) {
-        return <StatusBadge tone="critical">Não eficaz</StatusBadge>
+        return <StatusBadge tone="critical">{t`Não eficaz`}</StatusBadge>
       }
-      return <span className="text-muted-foreground">Aguardando</span>
+      return <span className="text-muted-foreground">{t`Aguardando`}</span>
     },
   },
   {
     accessorKey: 'ageDays',
-    header: 'Idade',
+    header: () => t`Idade`,
     meta: { numeric: true },
     cell: ({ row }) => formatAgeDays(row.original.ageDays),
   },

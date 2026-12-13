@@ -1,5 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import { CircleCheckIcon, EllipsisIcon, PencilIcon, XIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -27,7 +28,7 @@ export interface MaterialsTableMeta {
 
 export function formatMaterialMoney(valueInCents: number | null): string {
   if (valueInCents === null) {
-    return 'Sob consulta'
+    return t`Sob consulta`
   }
 
   return formatFinanceMoney(valueInCents, 'BRL')
@@ -36,10 +37,10 @@ export function formatMaterialMoney(valueInCents: number | null): string {
 /** The stock cell: a balance, "Sem saldo" or nothing when stock is not tracked. */
 export function MaterialStock({ material }: { material: Material }) {
   if (!material.controlsStock) {
-    return <span className="text-muted-foreground/72">Não controla</span>
+    return <span className="text-muted-foreground/72">{t`Não controla`}</span>
   }
   if (material.stockQuantity === null) {
-    return <span className="text-muted-foreground">Sem saldo</span>
+    return <span className="text-muted-foreground">{t`Sem saldo`}</span>
   }
   const depleted = material.stockQuantity <= 0
   return (
@@ -50,7 +51,7 @@ export function MaterialStock({ material }: { material: Material }) {
       <span className={depleted ? 'text-destructive-foreground' : undefined}>
         {formatNumber(material.stockQuantity)}
       </span>
-      {depleted ? <span className="sr-only">(esgotado)</span> : null}
+      {depleted ? <span className="sr-only">{t`(esgotado)`}</span> : null}
     </span>
   )
 }
@@ -58,7 +59,7 @@ export function MaterialStock({ material }: { material: Material }) {
 export function MaterialStatusBadge({ isActive }: { isActive: boolean }) {
   return (
     <StatusBadge tone={isActive ? 'ok' : 'neutral'}>
-      {isActive ? 'Ativo' : 'Inativo'}
+      {isActive ? t`Ativo` : t`Inativo`}
     </StatusBadge>
   )
 }
@@ -67,7 +68,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
   {
     // One line per material (a register); the description is on its page.
     accessorKey: 'name',
-    header: 'Material',
+    header: () => t`Material`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TruncatedText className={FLEX_FILL} text={row.original.name}>
@@ -86,7 +87,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
   },
   {
     accessorKey: 'sku',
-    header: 'Código',
+    header: () => t`Código`,
     cell: ({ row }) =>
       row.original.sku ? (
         <span className="font-mono">{row.original.sku}</span>
@@ -96,7 +97,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
   },
   {
     accessorKey: 'unit',
-    header: 'Un.',
+    header: () => t`Un.`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => (
       <span className="text-muted-foreground">{row.original.unit}</span>
@@ -104,25 +105,25 @@ export const materialsColumns: ColumnDef<Material>[] = [
   },
   {
     accessorKey: 'unitCostCents',
-    header: 'Custo',
+    header: () => t`Custo`,
     meta: { numeric: true, ...columnFit({ showFrom: '1440' }) },
     cell: ({ row }) => formatMaterialMoney(row.original.unitCostCents),
   },
   {
     accessorKey: 'unitPriceCents',
-    header: 'Preço',
+    header: () => t`Preço`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => formatMaterialMoney(row.original.unitPriceCents),
   },
   {
     accessorKey: 'stockQuantity',
-    header: 'Estoque',
+    header: () => t`Estoque`,
     meta: { numeric: true },
     cell: ({ row }) => <MaterialStock material={row.original} />,
   },
   {
     accessorKey: 'isActive',
-    header: 'Status',
+    header: () => t`Status`,
     // A badge off the text baseline keeps the 40 px row.
     meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <MaterialStatusBadge isActive={row.original.isActive} />,
@@ -132,6 +133,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
     meta: { align: 'end' },
     cell: ({ row, table }) => {
       const meta = materialsTableMeta(table.options.meta)
+      const materialName = row.original.name
 
       return (
         <Menu>
@@ -141,7 +143,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
                 variant="ghost"
                 size="icon-sm"
                 className={ROW_ACTIONS_TRIGGER_CLASS}
-                aria-label={`Mais ações de ${row.original.name}`}
+                aria-label={t`Mais ações de ${materialName}`}
               />
             }
           >
@@ -157,7 +159,7 @@ export const materialsColumns: ColumnDef<Material>[] = [
               }
             >
               <PencilIcon />
-              Editar
+              {t`Editar`}
             </MenuItem>
             <MenuSeparator />
             {row.original.isActive ? (
@@ -166,12 +168,12 @@ export const materialsColumns: ColumnDef<Material>[] = [
                 onClick={() => meta.onDeactivate?.(row.original)}
               >
                 <XIcon />
-                Desativar
+                {t`Desativar`}
               </MenuItem>
             ) : (
               <MenuItem onClick={() => meta.onReactivate?.(row.original)}>
                 <CircleCheckIcon />
-                Reativar
+                {t`Reativar`}
               </MenuItem>
             )}
           </MenuPopup>

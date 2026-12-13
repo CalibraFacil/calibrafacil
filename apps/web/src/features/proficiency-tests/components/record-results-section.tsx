@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type { RecordPtResultsInput } from '@calibra-facil/schemas'
 import { isPartialPtBrMeasurementInput } from '@calibra-facil/shared/calibration-format'
 
@@ -31,49 +32,53 @@ import {
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { RecordSection } from '@/shared/record-section'
 
-const SCORE_TYPES: ReadonlyArray<{ value: PtScoreType; label: string }> = [
-  { value: 'en', label: 'En (erro normalizado)' },
-  { value: 'z', label: 'z' },
-  { value: 'z_prime', label: 'z′' },
-  { value: 'zeta', label: 'ζ (zeta)' },
-]
+function scoreTypes(): ReadonlyArray<{ value: PtScoreType; label: string }> {
+  return [
+    { value: 'en', label: t`En (erro normalizado)` },
+    { value: 'z', label: 'z' },
+    { value: 'z_prime', label: 'z′' },
+    { value: 'zeta', label: t`ζ (zeta)` },
+  ]
+}
 
 function parseScoreType(value: unknown): PtScoreType | null {
-  return SCORE_TYPES.find((type) => type.value === value)?.value ?? null
+  return scoreTypes().find((type) => type.value === value)?.value ?? null
 }
 
 /** The number inputs of a point; which of them show is `ptResultFieldApplies`. */
-const NUMBER_FIELDS: ReadonlyArray<{
+function numberFields(): ReadonlyArray<{
   key: PtResultNumberKey
   label: string
   placeholder: string
-}> = [
-  {
-    key: 'labValue',
-    label: 'Valor do laboratório',
-    placeholder: 'Ex.: 1000,02',
-  },
-  {
-    key: 'labUncertainty',
-    label: 'Incerteza do lab. (U)',
-    placeholder: 'Ex.: 0,05',
-  },
-  {
-    key: 'refValue',
-    label: 'Valor de referência',
-    placeholder: 'Ex.: 1000,00',
-  },
-  {
-    key: 'refUncertainty',
-    label: 'Incerteza da ref. (U)',
-    placeholder: 'Ex.: 0,02',
-  },
-  {
-    key: 'sigmaPt',
-    label: 'σ_pt (desvio-padrão)',
-    placeholder: 'Ex.: 0,10',
-  },
-]
+}> {
+  return [
+    {
+      key: 'labValue',
+      label: t`Valor do laboratório`,
+      placeholder: t`Ex.: 1000,02`,
+    },
+    {
+      key: 'labUncertainty',
+      label: t`Incerteza do lab. (U)`,
+      placeholder: t`Ex.: 0,05`,
+    },
+    {
+      key: 'refValue',
+      label: t`Valor de referência`,
+      placeholder: t`Ex.: 1000,00`,
+    },
+    {
+      key: 'refUncertainty',
+      label: t`Incerteza da ref. (U)`,
+      placeholder: t`Ex.: 0,02`,
+    },
+    {
+      key: 'sigmaPt',
+      label: t`σ_pt (desvio-padrão)`,
+      placeholder: t`Ex.: 0,10`,
+    },
+  ]
+}
 
 /** The input a refusal points at, found by id to move focus to it. */
 function inputId(rowKey: string, field: string) {
@@ -141,7 +146,7 @@ export function RecordResultsSection({
               message: parsed.point.message,
             }
           : !resultReportedAt
-            ? { id: REPORT_DATE_ID, message: 'Informe a data do relatório' }
+            ? { id: REPORT_DATE_ID, message: t`Informe a data do relatório` }
             : undefined
       setError({ message: parsed.message, target })
       // The input is already on screen: no need to wait for the re-render.
@@ -161,13 +166,14 @@ export function RecordResultsSection({
       onSuccess: (result) => {
         setPending(null)
         if (result.overallStatus === 'unsatisfactory') {
+          const capaId = result.capaId
           toast.warning(
-            result.capaId && result.capaId !== existingCapaId
-              ? `Resultado insatisfatório: CAPA #${result.capaId} aberta automaticamente`
-              : 'Resultado insatisfatório registrado',
+            capaId && capaId !== existingCapaId
+              ? t`Resultado insatisfatório: CAPA #${capaId} aberta automaticamente`
+              : t`Resultado insatisfatório registrado`,
           )
         } else {
-          toast.success('Resultados registrados')
+          toast.success(t`Resultados registrados`)
         }
       },
       // A failure shows inside the dialog (`error`), not as a toast.
@@ -176,12 +182,12 @@ export function RecordResultsSection({
 
   return (
     <RecordSection
-      title="Registrar resultados"
-      description="Lance os pontos do relatório final do provedor. Os escores e o veredito são calculados automaticamente."
+      title={t`Registrar resultados`}
+      description={t`Lance os pontos do relatório final do provedor. Os escores e o veredito são calculados automaticamente.`}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         <Field
-          label="Data do relatório do provedor"
+          label={t`Data do relatório do provedor`}
           className="max-w-xs"
           error={errorFor(REPORT_DATE_ID)}
         >
@@ -192,118 +198,125 @@ export function RecordResultsSection({
               setError(null)
               setResultReportedAt(date)
             }}
-            placeholder="Selecione a data"
+            placeholder={t`Selecione a data`}
           />
         </Field>
 
         <ol className="flex flex-col gap-4">
-          {rows.map((row, index) => (
-            <li
-              key={row.key}
-              // A container: next to the rail at 1024px the card is ~330px wide,
-              // so the grids below step by its width, not the viewport's.
-              className="@container flex flex-col gap-4 rounded-xl border p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-medium text-sm">Ponto {index + 1}</h3>
-                {rows.length > 1 ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Remover ponto ${index + 1}`}
-                    onClick={() => {
-                      setError(null)
-                      // The button goes with its point: focus moves to the next
-                      // point's first field, or to "Adicionar ponto" after the
-                      // last one (never to <body>).
-                      const next = rows[index + 1]
-                      const target = next
-                        ? document.getElementById(inputId(next.key, 'label'))
-                        : document.getElementById(ADD_POINT_ID)
-                      target?.focus()
-                      setRows((current) =>
-                        current.filter((item) => item.key !== row.key),
-                      )
-                    }}
-                  >
-                    <Trash2Icon />
-                  </Button>
-                ) : null}
-              </div>
+          {rows.map((row, index) => {
+            const position = index + 1
+            return (
+              <li
+                key={row.key}
+                // A container: next to the rail at 1024px the card is ~330px wide,
+                // so the grids below step by its width, not the viewport's.
+                className="@container flex flex-col gap-4 rounded-xl border p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-medium text-sm">{t`Ponto ${position}`}</h3>
+                  {rows.length > 1 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t`Remover ponto ${position}`}
+                      onClick={() => {
+                        setError(null)
+                        // The button goes with its point: focus moves to the next
+                        // point's first field, or to "Adicionar ponto" after the
+                        // last one (never to <body>).
+                        const next = rows[index + 1]
+                        const target = next
+                          ? document.getElementById(inputId(next.key, 'label'))
+                          : document.getElementById(ADD_POINT_ID)
+                        target?.focus()
+                        setRows((current) =>
+                          current.filter((item) => item.key !== row.key),
+                        )
+                      }}
+                    >
+                      <Trash2Icon />
+                    </Button>
+                  ) : null}
+                </div>
 
-              <div className="grid gap-4 @xl:grid-cols-3">
-                <Field
-                  label="Ponto de medição"
-                  error={errorFor(inputId(row.key, 'label'))}
-                >
-                  <Input
-                    id={inputId(row.key, 'label')}
-                    value={row.label}
-                    onChange={(e) =>
-                      updateRow(row.key, { label: e.target.value })
-                    }
-                    placeholder="Ex.: 1 kg nominal"
-                  />
-                </Field>
-                <Field label="Unidade (opcional)">
-                  <Input
-                    value={row.unit}
-                    onChange={(e) =>
-                      updateRow(row.key, { unit: e.target.value })
-                    }
-                    placeholder="Ex.: mg"
-                  />
-                </Field>
-                <Field label="Tipo de escore">
-                  <Select
-                    value={row.scoreType}
-                    onValueChange={(value) => {
-                      const next = parseScoreType(value)
-                      if (next) updateRow(row.key, { scoreType: next })
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue>
-                        {SCORE_TYPE_LABELS[row.scoreType]}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SCORE_TYPES.map((type) => (
-                        <SelectItem key={type.value} value={type.value}>
-                          {type.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-              </div>
-
-              <div className="grid gap-4 @md:grid-cols-2 @3xl:grid-cols-4">
-                {NUMBER_FIELDS.filter((field) =>
-                  ptResultFieldApplies(row.scoreType, field.key),
-                ).map((field) => (
+                <div className="grid gap-4 @xl:grid-cols-3">
                   <Field
-                    key={field.key}
-                    label={field.label}
-                    error={errorFor(inputId(row.key, field.key))}
+                    label={t`Ponto de medição`}
+                    error={errorFor(inputId(row.key, 'label'))}
                   >
                     <Input
-                      id={inputId(row.key, field.key)}
-                      inputMode="decimal"
-                      className="font-mono tabular-nums"
-                      value={row[field.key]}
-                      onChange={(e) => {
-                        if (isPartialPtBrMeasurementInput(e.target.value))
-                          updateRow(row.key, { [field.key]: e.target.value })
-                      }}
-                      placeholder={field.placeholder}
+                      id={inputId(row.key, 'label')}
+                      value={row.label}
+                      onChange={(e) =>
+                        updateRow(row.key, { label: e.target.value })
+                      }
+                      placeholder={t`Ex.: 1 kg nominal`}
                     />
                   </Field>
-                ))}
-              </div>
-            </li>
-          ))}
+                  <Field label={t`Unidade (opcional)`}>
+                    <Input
+                      value={row.unit}
+                      onChange={(e) =>
+                        updateRow(row.key, { unit: e.target.value })
+                      }
+                      placeholder={t`Ex.: mg`}
+                    />
+                  </Field>
+                  <Field label={t`Tipo de escore`}>
+                    <Select
+                      value={row.scoreType}
+                      onValueChange={(value) => {
+                        const next = parseScoreType(value)
+                        if (next) updateRow(row.key, { scoreType: next })
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue>
+                          {SCORE_TYPE_LABELS[row.scoreType]}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {scoreTypes().map((type) => (
+                          <SelectItem key={type.value} value={type.value}>
+                            {type.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="grid gap-4 @md:grid-cols-2 @3xl:grid-cols-4">
+                  {numberFields()
+                    .filter((field) =>
+                      ptResultFieldApplies(row.scoreType, field.key),
+                    )
+                    .map((field) => (
+                      <Field
+                        key={field.key}
+                        label={field.label}
+                        error={errorFor(inputId(row.key, field.key))}
+                      >
+                        <Input
+                          id={inputId(row.key, field.key)}
+                          inputMode="decimal"
+                          className="font-mono tabular-nums"
+                          value={row[field.key]}
+                          onChange={(e) => {
+                            if (isPartialPtBrMeasurementInput(e.target.value))
+                              updateRow(row.key, {
+                                [field.key]: e.target.value,
+                              })
+                          }}
+                          placeholder={field.placeholder}
+                        />
+                      </Field>
+                    ))}
+                </div>
+              </li>
+            )
+          })}
         </ol>
 
         {error ? (
@@ -325,9 +338,9 @@ export function RecordResultsSection({
             }}
           >
             <PlusIcon />
-            Adicionar ponto
+            {t`Adicionar ponto`}
           </Button>
-          <Button type="submit">Registrar resultados</Button>
+          <Button type="submit">{t`Registrar resultados`}</Button>
         </div>
       </form>
 
@@ -340,9 +353,9 @@ export function RecordResultsSection({
           }
         }}
         error={recordMutation.error?.message}
-        title="Registrar os resultados do ensaio?"
-        description="Os escores e o veredito de cada ponto são calculados e o relatório do provedor fica registrado nesta rodada. Um resultado satisfatório atualiza o item do plano de participação desta parte do escopo: a última participação e o próximo vencimento mudam. Um resultado insatisfatório abre uma CAPA automaticamente."
-        confirmLabel="Registrar resultados"
+        title={t`Registrar os resultados do ensaio?`}
+        description={t`Os escores e o veredito de cada ponto são calculados e o relatório do provedor fica registrado nesta rodada. Um resultado satisfatório atualiza o item do plano de participação desta parte do escopo: a última participação e o próximo vencimento mudam. Um resultado insatisfatório abre uma CAPA automaticamente.`}
+        confirmLabel={t`Registrar resultados`}
         pending={recordMutation.isPending}
         onConfirm={confirm}
       />

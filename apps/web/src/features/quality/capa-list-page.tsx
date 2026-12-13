@@ -1,4 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { plural, t } from '@lingui/core/macro'
 import {
   parseAsBoolean,
   parseAsInteger,
@@ -7,7 +8,10 @@ import {
   useQueryState,
 } from 'nuqs'
 
-import { CORRECTIVE_ACTION_STATUS } from '@calibra-facil/schemas/machines'
+import {
+  CORRECTIVE_ACTION_STATUS,
+  type CorrectiveActionStatus,
+} from '@calibra-facil/schemas/machines'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import { DataTable } from '@calibra-facil/ui/data-table'
@@ -66,10 +70,26 @@ import {
 
 const CAPA_LIST_LIMIT = 25
 
-const STATUS_TABS = [
-  { value: '', label: 'Todas' },
-  ...CORRECTIVE_ACTION_STATUS.options,
-] as const
+function statusTabs(): ReadonlyArray<{
+  value: CorrectiveActionStatus | ''
+  label: string
+}> {
+  return [{ value: '', label: t`Todas` }, ...CORRECTIVE_ACTION_STATUS.options]
+}
+
+function capaFacts(capa: CapaRow) {
+  const dueOn = capa.dueDate ? formatCalendarDate(capa.dueDate, 'date') : null
+  return [
+    <CapaSeverityBadge key="severity" severity={capa.severity} />,
+    dueOn
+      ? capa.isOverdue
+        ? t`Atrasada · prazo ${dueOn}`
+        : t`Prazo ${dueOn}`
+      : null,
+    capa.responsibleName,
+    formatCapaAge(capa),
+  ]
+}
 
 export function CAPAListPage() {
   const navigate = useNavigate()
@@ -146,7 +166,7 @@ export function CAPAListPage() {
   const isLoading = !canLoad || clamped.isLoading
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="CAPA indisponível offline" />
+    return <CloudOnlyOfflineState title={t`CAPA indisponível offline`} />
   }
 
   const countOf = (status: string) =>
@@ -157,6 +177,7 @@ export function CAPAListPage() {
   const closedCount = summary ? countOf('CLOSED') : 0
   const openCount = totalCount - closedCount
   const overdueCount = summary?.overdue ?? 0
+  const severityLabel = labelOf(CAPA_SEVERITY_LABELS, severityFilter) ?? ''
 
   // The segment counts are the laboratory's totals: they stay out of the way
   // once a search or another filter narrows the rows they would describe.
@@ -183,27 +204,32 @@ export function CAPAListPage() {
     ? [
         overdueCount > 0
           ? {
-              label: `${overdueCount} ${overdueCount === 1 ? 'atrasada' : 'atrasadas'}`,
+              label: plural(overdueCount, {
+                one: '# atrasada',
+                other: '# atrasadas',
+              }),
               tone: 'critical',
             }
-          : { label: 'Nenhuma atrasada' },
-        { label: `${openCount} em aberto` },
-        { label: `${totalCount} no total` },
+          : { label: t`Nenhuma atrasada` },
+        { label: t`${openCount} em aberto` },
+        { label: t`${totalCount} no total` },
       ]
     : undefined
 
   const header = (
     <PageHeader
-      title="Ações corretivas (CAPA)"
+      title={t`Ações corretivas (CAPA)`}
       media={<IconTile icon={CorrectiveActionIcon} />}
       description={
         meta
           ? undefined
-          : 'Ações corretivas e preventivas (ISO/IEC 17025, 8.7): causa raiz, implementação e verificação de eficácia.'
+          : t`Ações corretivas e preventivas (ISO/IEC 17025, 8.7): causa raiz, implementação e verificação de eficácia.`
       }
       meta={meta}
       primaryAction={
-        <Button render={<Link to="/dashboard/capa/new" />}>Nova CAPA</Button>
+        <Button render={<Link to="/dashboard/capa/new" />}>
+          {t`Nova CAPA`}
+        </Button>
       }
     />
   )
@@ -219,7 +245,7 @@ export function CAPAListPage() {
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar por número ou título…"
+            placeholder={t`Buscar por número ou título…`}
           />
           <ListFilterTabs
             value={statusFilter}
@@ -227,7 +253,7 @@ export function CAPAListPage() {
               void setStatusFilter(value)
               void setPage(1)
             }}
-            items={STATUS_TABS.map((tab) => ({
+            items={statusTabs().map((tab) => ({
               value: tab.value,
               label: tab.label,
               count: tabCount(tab.value),
@@ -243,7 +269,7 @@ export function CAPAListPage() {
                 void setPage(1)
               }}
             >
-              Atrasadas
+              {t`Atrasadas`}
               {summary && !narrowed ? (
                 <span className="font-normal text-muted-foreground tabular-nums">
                   {overdueCount}
@@ -260,17 +286,17 @@ export function CAPAListPage() {
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Filtrar por severidade"
+                aria-label={t`Filtrar por severidade`}
                 className="w-52"
               >
                 <SelectValue>
                   {severityFilter
-                    ? `Severidade: ${labelOf(CAPA_SEVERITY_LABELS, severityFilter)}`
-                    : 'Todas as severidades'}
+                    ? t`Severidade: ${severityLabel}`
+                    : t`Todas as severidades`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas as severidades</SelectItem>
+                <SelectItem value="">{t`Todas as severidades`}</SelectItem>
                 {CAPA_SEVERITIES.map((severity) => (
                   <SelectItem key={severity} value={severity}>
                     {labelOf(CAPA_SEVERITY_LABELS, severity)}
@@ -288,17 +314,17 @@ export function CAPAListPage() {
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Filtrar por categoria"
+                aria-label={t`Filtrar por categoria`}
                 className="w-44"
               >
                 <SelectValue>
                   {categoryFilter
                     ? labelOf(CAPA_CATEGORY_LABELS, categoryFilter)
-                    : 'Todas as categorias'}
+                    : t`Todas as categorias`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas as categorias</SelectItem>
+                <SelectItem value="">{t`Todas as categorias`}</SelectItem>
                 {CAPA_CATEGORIES.map((category) => (
                   <SelectItem key={category} value={category}>
                     {labelOf(CAPA_CATEGORY_LABELS, category)}
@@ -311,7 +337,7 @@ export function CAPAListPage() {
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as ações corretivas"
+            title={t`Não foi possível carregar as ações corretivas`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -321,11 +347,11 @@ export function CAPAListPage() {
               <EmptyState
                 size="sm"
                 icon={CorrectiveActionIcon}
-                title="Nenhum resultado"
-                description="Nenhuma ação corretiva combina com a busca e os filtros aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma ação corretiva combina com a busca e os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -333,14 +359,14 @@ export function CAPAListPage() {
               <EmptyState
                 size="sm"
                 icon={CorrectiveActionIcon}
-                title="Nenhuma ação corretiva ainda"
-                description="Abra uma CAPA para tratar a causa de um problema e verificar a eficácia do que foi feito."
+                title={t`Nenhuma ação corretiva ainda`}
+                description={t`Abra uma CAPA para tratar a causa de um problema e verificar a eficácia do que foi feito.`}
                 actions={
                   <Button
                     variant="outline"
                     render={<Link to="/dashboard/capa/new" />}
                   >
-                    Nova CAPA
+                    {t`Nova CAPA`}
                   </Button>
                 }
               />
@@ -355,14 +381,14 @@ export function CAPAListPage() {
                 data={rows}
                 isLoading={isLoading}
                 onRowClick={openCapa}
-                itemName="ações corretivas"
+                itemName={t`ações corretivas`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
-                <StackedRowsSkeleton label="Carregando ações corretivas" />
+                <StackedRowsSkeleton label={t`Carregando ações corretivas`} />
               ) : (
-                <StackedRows label="Ações corretivas">
+                <StackedRows label={t`Ações corretivas`}>
                   {rows.map((capa) => (
                     <StackedRow
                       key={capa.id}
@@ -379,17 +405,7 @@ export function CAPAListPage() {
                       }
                       subtitle={capa.title}
                       badge={<CapaStatusBadge status={capa.status} />}
-                      facts={[
-                        <CapaSeverityBadge
-                          key="severity"
-                          severity={capa.severity}
-                        />,
-                        capa.dueDate
-                          ? `${capa.isOverdue ? 'Atrasada · prazo' : 'Prazo'} ${formatCalendarDate(capa.dueDate, 'date')}`
-                          : null,
-                        capa.responsibleName,
-                        formatCapaAge(capa),
-                      ]}
+                      facts={capaFacts(capa)}
                     />
                   ))}
                 </StackedRows>
@@ -402,8 +418,8 @@ export function CAPAListPage() {
                   pageSize={CAPA_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="ações corretivas"
-                  label="Paginação de ações corretivas"
+                  itemLabel={t`ações corretivas`}
+                  label={t`Paginação de ações corretivas`}
                 />
               </ListFooter>
             ) : null}

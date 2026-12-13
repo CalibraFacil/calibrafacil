@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import type {
   PtPlanItem as ContractPtPlanItem,
   PtResultPoint as ContractPtResultPoint,
@@ -16,9 +19,14 @@ type PtStatus = PtOverallStatus
 export type PtActivityType = (typeof PT_ACTIVITY_TYPES)[number]
 export type PtScoreType = (typeof SCORE_TYPES)[number]
 
-export const PT_ACTIVITY_TYPE_LABELS: Record<PtActivityType, string> = {
-  proficiency_test: 'Ensaio de proficiência',
-  interlab_comparison: 'Comparação interlaboratorial',
+const PT_ACTIVITY_TYPE_LABELS: Record<PtActivityType, MessageDescriptor> = {
+  proficiency_test: msg`Ensaio de proficiência`,
+  interlab_comparison: msg`Comparação interlaboratorial`,
+}
+
+/** The activity type's name in the active language. */
+export function ptActivityTypeLabel(type: PtActivityType): string {
+  return i18n._(PT_ACTIVITY_TYPE_LABELS[type])
 }
 
 export const SCORE_TYPE_LABELS: Record<PtScoreType, string> = {

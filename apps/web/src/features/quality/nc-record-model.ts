@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
+
 import type { NonConformanceAuditLogEntry } from '@calibra-facil/contracts'
 import { NON_CONFORMANCE_STATUS } from '@calibra-facil/schemas/machines'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
@@ -45,59 +48,58 @@ export function buildNcStageTabs(nc: NcStageInput): StageTab<NcStage>[] {
   const disposition: StageTab<NcStage> = hasDisposition
     ? {
         value: 'disposition',
-        label: 'Disposição',
+        label: t`Disposição`,
         state: 'done',
-        caption: 'Definida',
+        caption: t`Definida`,
         current: false,
       }
     : resolved
       ? {
           value: 'disposition',
-          label: 'Disposição',
+          label: t`Disposição`,
           state: 'skipped',
-          caption: 'Não registrada',
+          caption: t`Não registrada`,
           current: false,
         }
       : {
           value: 'disposition',
-          label: 'Disposição',
+          label: t`Disposição`,
           state: 'current',
-          caption: 'Aguardando decisão',
+          caption: t`Aguardando decisão`,
           current: true,
         }
 
   const resolution: StageTab<NcStage> = resolved
     ? {
         value: 'resolution',
-        label: 'Resolução',
+        label: t`Resolução`,
         state: 'done',
-        caption: 'Concluída',
+        caption: t`Concluída`,
         current: true,
       }
     : hasDisposition
       ? {
           value: 'resolution',
-          label: 'Resolução',
+          label: t`Resolução`,
           state: 'current',
-          caption: 'Aguardando correção',
+          caption: t`Aguardando correção`,
           current: true,
         }
       : {
           value: 'resolution',
-          label: 'Resolução',
+          label: t`Resolução`,
           state: 'blocked',
-          caption: 'Após a disposição',
+          caption: t`Após a disposição`,
           current: false,
-          reason:
-            'Disponível depois da disposição: sem ela a NC não pode ser resolvida.',
+          reason: t`Disponível depois da disposição: sem ela a NC não pode ser resolvida.`,
         }
 
   return [
     {
       value: 'record',
-      label: 'Registro',
+      label: t`Registro`,
       state: 'done',
-      caption: 'Registrada',
+      caption: t`Registrada`,
       current: false,
     },
     disposition,
@@ -121,23 +123,21 @@ export function ncNextAction(nc: NcStageInput & { capaId: number | null }): {
 } {
   if (nc.status === 'resolved') {
     return {
-      title: 'Registro fechado',
+      title: t`Registro fechado`,
       description: nc.capaId
-        ? 'A NC não aceita alterações. A ação corretiva segue o próprio fluxo na CAPA vinculada.'
-        : 'A NC não aceita alterações.',
+        ? t`A NC não aceita alterações. A ação corretiva segue o próprio fluxo na CAPA vinculada.`
+        : t`A NC não aceita alterações.`,
     }
   }
   if (!nc.disposition) {
     return {
-      title: 'Próximo passo',
-      description:
-        'Defina o que fazer com o trabalho não conforme (7.10). A resolução da NC depende dela.',
+      title: t`Próximo passo`,
+      description: t`Defina o que fazer com o trabalho não conforme (7.10). A resolução da NC depende dela.`,
     }
   }
   return {
-    title: 'Próximo passo',
-    description:
-      'Registre a correção tomada para resolver a NC. Resolvida, ela não aceita alterações.',
+    title: t`Próximo passo`,
+    description: t`Registre a correção tomada para resolver a NC. Resolvida, ela não aceita alterações.`,
   }
 }
 
@@ -161,7 +161,9 @@ export type NcPrimary =
       disabledReason?: string
     }
 
-const UPDATE_REFUSED = 'Seu papel não permite tratar não conformidades.'
+function updateRefused() {
+  return t`Seu papel não permite tratar não conformidades.`
+}
 
 /**
  * The legal next command (machine first, then this role's permission),
@@ -174,12 +176,12 @@ export function buildNcPrimary(
   const code = nc.ncNumber?.trim() || null
   const actions = ncAvailableActions(nc)
   const allowed = can({ non_conformance: ['update'] })
-  const gate = allowed ? {} : { disabledReason: UPDATE_REFUSED }
+  const gate = allowed ? {} : { disabledReason: updateRefused() }
   if (actions.includes('setDisposition')) {
     return {
       kind: 'command',
       command: 'disposition',
-      label: code ? `Definir disposição da ${code}` : 'Definir disposição',
+      label: code ? t`Definir disposição da ${code}` : t`Definir disposição`,
       ...gate,
     }
   }
@@ -187,7 +189,7 @@ export function buildNcPrimary(
     return {
       kind: 'command',
       command: 'resolve',
-      label: code ? `Resolver ${code}` : 'Resolver NC',
+      label: code ? t`Resolver ${code}` : t`Resolver NC`,
       ...gate,
     }
   }
@@ -218,31 +220,33 @@ export function buildNcPanelActions(
   if (actions.includes('escalateToCapa')) {
     panel.push({
       command: 'capa',
-      label: 'Escalar para CAPA',
-      section: 'Qualidade',
+      label: t`Escalar para CAPA`,
+      section: t`Qualidade`,
       ...(can({ non_conformance: ['escalate'] })
         ? {}
-        : { disabledReason: 'Só um gerente técnico escala uma NC para CAPA.' }),
+        : {
+            disabledReason: t`Só um gerente técnico escala uma NC para CAPA.`,
+          }),
     })
   }
   if (ootNotification && ootNotification.status !== 'ACKNOWLEDGED') {
     panel.push({
       command: 'acknowledge',
-      label: 'Registrar confirmação do cliente',
-      section: 'Notificação 7.10',
+      label: t`Registrar confirmação do cliente`,
+      section: t`Notificação 7.10`,
       ...(can({ non_conformance: ['update'] })
         ? {}
-        : { disabledReason: UPDATE_REFUSED }),
+        : { disabledReason: updateRefused() }),
     })
   }
   if (nc.job?.status === 'APPROVED') {
     panel.push({
       command: 'amend',
-      label: 'Retificar certificado',
-      section: 'Notificação 7.10',
+      label: t`Retificar certificado`,
+      section: t`Notificação 7.10`,
       ...(can({ calibration: ['approve'] })
         ? {}
-        : { disabledReason: 'Só um aprovador abre a retificação.' }),
+        : { disabledReason: t`Só um aprovador abre a retificação.` }),
     })
   }
   return panel
@@ -252,36 +256,39 @@ export function buildNcPanelActions(
 // Timeline
 // ---------------------------------------------------------------------------
 
-const NC_AUDIT_VOCABULARY: AuditEventVocabulary = {
-  actions: {
-    create: { title: 'NC registrada', type: 'created' },
-    disposition: { title: 'Disposição definida', type: 'status' },
-    resolve: { title: 'NC resolvida', type: 'status', tone: 'ok' },
-    escalate_to_capa: { title: 'Escalada para CAPA', type: 'other' },
-    oot_acknowledged: {
-      title: 'Recebimento confirmado pelo cliente',
-      type: 'comment',
+function ncAuditVocabulary(): AuditEventVocabulary {
+  return {
+    actions: {
+      create: { title: t`NC registrada`, type: 'created' },
+      disposition: { title: t`Disposição definida`, type: 'status' },
+      resolve: { title: t`NC resolvida`, type: 'status', tone: 'ok' },
+      escalate_to_capa: { title: t`Escalada para CAPA`, type: 'other' },
+      oot_acknowledged: {
+        title: t`Recebimento confirmado pelo cliente`,
+        type: 'comment',
+      },
+      impact_assessment_saved: {
+        title: t`Avaliação de impacto salva`,
+        type: 'edited',
+      },
+      impact_assessment_signed: {
+        title: t`Avaliação de impacto assinada`,
+        type: 'signed',
+      },
     },
-    impact_assessment_saved: {
-      title: 'Avaliação de impacto salva',
-      type: 'edited',
+    fields: { status: t`Situação`, disposition: t`Disposição` },
+    formatValue: (field, value) => {
+      if (field === 'status') {
+        const status = NON_CONFORMANCE_STATUS.parse(value)
+        return status ? NON_CONFORMANCE_STATUS.label(status) : undefined
+      }
+      if (field === 'disposition' && typeof value === 'string') {
+        const label = NC_DISPOSITION_LABELS[value]
+        return label ? i18n._(label) : undefined
+      }
+      return undefined
     },
-    impact_assessment_signed: {
-      title: 'Avaliação de impacto assinada',
-      type: 'signed',
-    },
-  },
-  fields: { status: 'Situação', disposition: 'Disposição' },
-  formatValue: (field, value) => {
-    if (field === 'status') {
-      const status = NON_CONFORMANCE_STATUS.parse(value)
-      return status ? NON_CONFORMANCE_STATUS.label(status) : undefined
-    }
-    if (field === 'disposition' && typeof value === 'string') {
-      return NC_DISPOSITION_LABELS[value]
-    }
-    return undefined
-  },
+  }
 }
 
 /**
@@ -306,7 +313,7 @@ export function buildNcTimelineEvents(
       performedAt: entry.performedAt,
       reason: entry.reason,
     })),
-    NC_AUDIT_VOCABULARY,
+    ncAuditVocabulary(),
   )
 }
 

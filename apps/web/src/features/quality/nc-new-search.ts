@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { NON_CONFORMANCE_TYPES, type NonConformanceType } from './types'
 
 /**
@@ -74,23 +76,31 @@ export function standardNcDescription(standard: {
   serialNumber: string | null
   certificateNumber?: string | null
 }): string {
-  const serial = standard.serialNumber
-    ? `, nº de série ${standard.serialNumber}`
-    : ''
-  const certificate = standard.certificateNumber
-    ? `, certificado ${standard.certificateNumber}`
-    : ''
-  return `Padrão de referência ${standard.name}${serial}${certificate}: `
+  const name = standard.name
+  const serialNumber = standard.serialNumber
+  const certificateNumber = standard.certificateNumber
+  if (serialNumber && certificateNumber) {
+    return t`Padrão de referência ${name}, nº de série ${serialNumber}, certificado ${certificateNumber}: `
+  }
+  if (serialNumber) {
+    return t`Padrão de referência ${name}, nº de série ${serialNumber}: `
+  }
+  if (certificateNumber) {
+    return t`Padrão de referência ${name}, certificado ${certificateNumber}: `
+  }
+  return t`Padrão de referência ${name}: `
 }
 
 /** The description the form starts with for a service-order source. */
 export function serviceOrderNcDescription(search: NewNcSearch): string {
   if (search.serviceOrderId === undefined) return ''
-  return `Ordem de serviço ${search.serviceOrderCode ?? `#${search.serviceOrderId}`}: `
+  const code = search.serviceOrderCode ?? `#${search.serviceOrderId}`
+  return t`Ordem de serviço ${code}: `
 }
 
 /** The description the form starts with for an instrument source. */
 export function assetNcDescription(search: NewNcSearch): string {
   if (search.assetId === undefined) return ''
-  return `Instrumento ${search.assetCode ?? `#${search.assetId}`}: `
+  const code = search.assetCode ?? `#${search.assetId}`
+  return t`Instrumento ${code}: `
 }

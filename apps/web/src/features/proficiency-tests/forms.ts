@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import {
   CreateProficiencyTestSchema,
   CreatePtPlanItemSchema,
@@ -11,11 +14,22 @@ import {
   ambiguousNumberMessage,
   parsePtBrMeasurement,
 } from '@calibra-facil/shared/calibration-format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   zodFormError,
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
 import type { PtActivityType, PtScoreType } from './types'
+
+/** The issues of a schema in the active language (the schema's text is pt-BR). */
+function translatedIssues(
+  issues: Array<{ path: Array<PropertyKey>; message: string }>,
+) {
+  return issues.map((issue) => ({
+    ...issue,
+    message: translateUiText(issue.message),
+  }))
+}
 
 export type PtRoundFormData = {
   activityType: PtActivityType
@@ -88,7 +102,7 @@ export function parsePtRoundForm(
 
   const parsed = CreateProficiencyTestSchema.safeParse(payload)
   if (!parsed.success) {
-    return zodFormError(parsed.error.issues, [
+    return zodFormError(translatedIssues(parsed.error.issues), [
       'activityType',
       'provider',
       'providerAccreditation',
@@ -114,26 +128,35 @@ export function parseResultNumber(
 ): { ok: true; value: number } | { ok: false; reason: string } {
   const parsed = parsePtBrMeasurement(text)
   if (parsed.ok) return parsed
+  const typed = text.trim()
   return {
     ok: false,
     reason:
       parsed.reason === 'ambiguous'
-        ? ambiguousNumberMessage(text, parsed.suggestions)
-        : `“${text.trim()}” não é um número`,
+        ? translateUiText(ambiguousNumberMessage(text, parsed.suggestions))
+        : t`“${typed}” não é um número`,
   }
 }
 
 const RESULT_NUMBER_FIELDS = [
-  { key: 'labValue', label: 'valor do laboratório', required: true },
-  { key: 'labUncertainty', label: 'incerteza do laboratório', required: false },
-  { key: 'refValue', label: 'valor de referência', required: true },
+  { key: 'labValue', label: msg`valor do laboratório`, required: true },
   {
-    key: 'refUncertainty',
-    label: 'incerteza da referência',
+    key: 'labUncertainty',
+    label: msg`incerteza do laboratório`,
     required: false,
   },
-  { key: 'sigmaPt', label: 'σ_pt', required: false },
-] as const
+  { key: 'refValue', label: msg`valor de referência`, required: true },
+  {
+    key: 'refUncertainty',
+    label: msg`incerteza da referência`,
+    required: false,
+  },
+  { key: 'sigmaPt', label: msg`σ_pt`, required: false },
+] as const satisfies ReadonlyArray<{
+  key: string
+  label: MessageDescriptor
+  required: boolean
+}>
 
 export type PtResultNumberKey = (typeof RESULT_NUMBER_FIELDS)[number]['key']
 
@@ -198,7 +221,8 @@ function ptResultFieldRef(
 /** "Ponto 2 (1 kg nominal)": names the point in a failure message. */
 export function ptPointName(index: number, label: string): string {
   const trimmed = label.trim()
-  return trimmed ? `Ponto ${index + 1} (${trimmed})` : `Ponto ${index + 1}`
+  const position = index + 1
+  return trimmed ? t`Ponto ${position} (${trimmed})` : t`Ponto ${position}`
 }
 
 export function parsePtResultsForm(
@@ -208,7 +232,7 @@ export function parsePtResultsForm(
   if (!resultReportedAt) {
     return {
       success: false,
-      message: 'Data do relatório do provedor é obrigatória',
+      message: t`Data do relatório do provedor é obrigatória`,
       fieldErrors: [],
     }
   }
@@ -220,16 +244,18 @@ export function parsePtResultsForm(
       // A field the score type does not use is not read, whatever it holds.
       if (!ptResultFieldApplies(row.scoreType, field.key)) continue
       const text = row[field.key]
+      const fieldLabel = i18n._(field.label)
       if (text.trim() === '') {
         if (field.required) {
+          const pointName = ptPointName(index, row.label)
           return {
             success: false,
-            message: `${ptPointName(index, row.label)}: informe o ${field.label}`,
+            message: t`${pointName}: informe o ${fieldLabel}`,
             fieldErrors: [],
             point: {
               index,
               field: field.key,
-              message: `Informe o ${field.label}`,
+              message: t`Informe o ${fieldLabel}`,
             },
           }
         }
@@ -237,9 +263,11 @@ export function parsePtResultsForm(
       }
       const parsed = parseResultNumber(text)
       if (!parsed.ok) {
+        const pointName = ptPointName(index, row.label)
+        const reason = parsed.reason
         return {
           success: false,
-          message: `${ptPointName(index, row.label)}: ${field.label} ${parsed.reason}`,
+          message: t`${pointName}: ${fieldLabel} ${reason}`,
           fieldErrors: [],
           point: { index, field: field.key, message: parsed.reason },
         }
@@ -261,29 +289,32 @@ export function parsePtResultsForm(
 
   const parsed = RecordPtResultsSchema.safeParse(payload)
   if (!parsed.success) {
-    const failure = zodFormError(parsed.error.issues, [
-      'resultReportedAt',
-      'results',
-    ])
+    const issues = translatedIssues(parsed.error.issues)
+    const failure = zodFormError(issues, ['resultReportedAt', 'results'])
     const fieldErrors = failure.success ? [] : failure.fieldErrors
     // A point's failure names the point; the schema's own wording follows.
-    const first = parsed.error.issues[0]
+    const first = issues[0]
     const pointIndex = first?.path[0] === 'results' ? first.path[1] : undefined
     const row =
       typeof pointIndex === 'number' ? data.results[pointIndex] : undefined
+    const pointName =
+      typeof pointIndex === 'number' && row
+        ? ptPointName(pointIndex, row.label)
+        : ''
+    const issueMessage = first?.message ?? t`dados inválidos`
     return {
       success: false,
       message:
         typeof pointIndex === 'number' && row
-          ? `${ptPointName(pointIndex, row.label)}: ${first?.message ?? 'dados inválidos'}`
-          : (first?.message ?? 'Dados inválidos'),
+          ? t`${pointName}: ${issueMessage}`
+          : (first?.message ?? t`Dados inválidos`),
       fieldErrors,
       point:
         typeof pointIndex === 'number'
           ? ptResultFieldRef(
               pointIndex,
               first?.path[2],
-              first?.message ?? 'Dados inválidos',
+              first?.message ?? t`Dados inválidos`,
             )
           : undefined,
     }
@@ -306,7 +337,7 @@ export function parsePtPlanItemForm(
 
   const parsed = CreatePtPlanItemSchema.safeParse(payload)
   if (!parsed.success) {
-    return zodFormError(parsed.error.issues, [
+    return zodFormError(translatedIssues(parsed.error.issues), [
       'scopePart',
       'riskJustification',
       'frequencyMonths',
