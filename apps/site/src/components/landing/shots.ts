@@ -23,8 +23,8 @@ import type { ShotSpec } from "./shot";
  * density, with its own crop for a phone and for a tablet, and cut between
  * blocks, never through a line (scripts/capture-shots.mjs). The app and the
  * portal are captured once per page language (public/shots for pt-BR,
- * public/shots/en for English); the certificate is issued in pt-BR only, so
- * its crops are shared. The text alternatives say what each shows, with the
+ * public/shots/en, /fr and /es for English, French and Spanish); the
+ * certificate is issued in pt-BR only, so its crops are shared. The text alternatives say what each shows, with the
  * numbers as it prints them: the product's own report rules
  * (packages/shared measurement-report.ts), the same ones the page uses, in
  * the page's language. They are built at render, after the locale is active.
@@ -70,7 +70,7 @@ const RECORD_VARIANTS = {
     name: "record",
     width: 2272,
     height: 1502,
-    enHeight: 1474,
+    heights: { en: 1474, "fr-CA": 1474, es: 1474 },
     widths: [1136, 2272],
     sizes: WIDE_SIZES,
   },
@@ -78,7 +78,7 @@ const RECORD_VARIANTS = {
     name: "record-tablet",
     width: 1440,
     height: 1602,
-    enHeight: 1894,
+    heights: { en: 1894, "fr-CA": 1894, es: 1894 },
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
@@ -86,7 +86,7 @@ const RECORD_VARIANTS = {
     name: "record-phone",
     width: 1029,
     height: 2838,
-    enHeight: 3138,
+    heights: { en: 3138, "fr-CA": 3186, es: 3186 },
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
@@ -111,7 +111,7 @@ const PORTAL_VARIANTS = {
     name: "portal-tablet",
     width: 1360,
     height: 936,
-    enHeight: 784,
+    heights: { en: 784, "fr-CA": 784, es: 784 },
     widths: [680, 1360],
     sizes: "680px",
   },
@@ -119,7 +119,7 @@ const PORTAL_VARIANTS = {
     name: "portal-phone",
     width: 1029,
     height: 1350,
-    enHeight: 1389,
+    heights: { en: 1389, "fr-CA": 1389, es: 1389 },
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
@@ -142,7 +142,7 @@ const VERIFICATION_VARIANTS = {
     name: "verify",
     width: 880,
     height: 1104,
-    enHeight: 1208,
+    heights: { en: 1208, "fr-CA": 1208, es: 1248 },
     widths: [440, 880],
     sizes: "440px",
   },
@@ -150,7 +150,7 @@ const VERIFICATION_VARIANTS = {
     name: "verify-tablet",
     width: 1440,
     height: 942,
-    enHeight: 958,
+    heights: { en: 958, "fr-CA": 998, es: 998 },
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
@@ -158,7 +158,7 @@ const VERIFICATION_VARIANTS = {
     name: "verify-phone",
     width: 1029,
     height: 738,
-    enHeight: 960,
+    heights: { en: 960, "fr-CA": 1020, es: 960 },
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
@@ -173,7 +173,7 @@ export function portalCertificateShot(): ShotSpec {
       name: "portal-cert",
       width: 724,
       height: 364,
-      enHeight: 304,
+      heights: { en: 304, "fr-CA": 328, es: 368 },
       widths: [362, 724],
       sizes: "362px",
     },

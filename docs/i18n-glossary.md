@@ -160,19 +160,20 @@ These pt-BR words carry a context in the code (`t({ message, context })`), so ea
 has its own entry in the catalogs. A new use of the word picks the context it means, or adds
 one. How it works: [i18n.md](architecture/i18n.md).
 
-| pt-BR   | context             | en           | without a context |
-| :------ | :------------------ | :----------- | :---------------- |
-| Unidade | organization unit   | Branch       | Unit (of measure) |
-| Valor   | measured value      | Value        | Amount (money)    |
-| Valor   | DNS record value    | Value        | Amount (money)    |
-| Envio   | bench step          | Submission   | Shipping          |
-| Sair    | leave the bench     | Exit         | Sign out          |
-| Padrão  | default item        | Default      | Standard          |
-| Revisão | revision number     | Revision     | Review            |
-| Prazo   | payment term        | Payment term | Due date          |
-| Prazo   | service turnaround  | Lead time    | Due date          |
-| Aberta  | opened (age prefix) | Opened       | Open (status)     |
-| Enviada | request submitted   | Submitted    | Sent (status)     |
+| pt-BR    | context             | en           | without a context |
+| :------- | :------------------ | :----------- | :---------------- |
+| Unidade  | organization unit   | Branch       | Unit (of measure) |
+| Valor    | measured value      | Value        | Amount (money)    |
+| Valor    | DNS record value    | Value        | Amount (money)    |
+| Envio    | bench step          | Submission   | Shipping          |
+| Sair     | leave the bench     | Exit         | Sign out          |
+| Padrão   | default item        | Default      | Standard          |
+| Revisão  | revision number     | Revision     | Review            |
+| Prazo    | payment term        | Payment term | Due date          |
+| Prazo    | service turnaround  | Lead time    | Due date          |
+| Aberta   | opened (age prefix) | Opened       | Open (status)     |
+| Enviada  | request submitted   | Submitted    | Sent (status)     |
+| Aprovada | review stage        | Approved     | Approved          |
 
 ## Français canadien (pt-BR → fr-CA)
 
@@ -348,19 +349,20 @@ the Office québécois de la langue française (OQLF).
 
 ### One pt-BR word, two French labels
 
-| pt-BR   | context             | fr-CA             | without a context  |
-| :------ | :------------------ | :---------------- | :----------------- |
-| Unidade | organization unit   | Succursale        | Unité (de mesure)  |
-| Valor   | measured value      | Valeur            | Montant (argent)   |
-| Valor   | DNS record value    | Valeur            | Montant (argent)   |
-| Envio   | bench step          | Soumission        | Expédition         |
-| Sair    | leave the bench     | Quitter           | Se déconnecter     |
-| Padrão  | default item        | Par défaut        | Étalon             |
-| Revisão | revision number     | Révision          | Revue              |
-| Prazo   | payment term        | Délai de paiement | Échéance           |
-| Prazo   | service turnaround  | Délai d'exécution | Échéance           |
-| Aberta  | opened (age prefix) | Ouvert(e)         | Ouvert(e) (statut) |
-| Enviada | request submitted   | Soumise           | Envoyé(e) (statut) |
+| pt-BR    | context             | fr-CA                | without a context    |
+| :------- | :------------------ | :------------------- | :------------------- |
+| Unidade  | organization unit   | Succursale           | Unité (de mesure)    |
+| Valor    | measured value      | Valeur               | Montant (argent)     |
+| Valor    | DNS record value    | Valeur               | Montant (argent)     |
+| Envio    | bench step          | Soumission           | Expédition           |
+| Sair     | leave the bench     | Quitter              | Se déconnecter       |
+| Padrão   | default item        | Par défaut           | Étalon               |
+| Revisão  | revision number     | Révision             | Revue                |
+| Prazo    | payment term        | Délai de paiement    | Échéance             |
+| Prazo    | service turnaround  | Délai d'exécution    | Échéance             |
+| Aberta   | opened (age prefix) | Ouvert(e)            | Ouvert(e) (statut)   |
+| Enviada  | request submitted   | Soumise              | Envoyé(e) (statut)   |
+| Aprovada | review stage        | Approuvée (la revue) | Approuvé(e) (statut) |
 
 ## Español (pt-BR → es)
 
@@ -530,16 +532,17 @@ America wins; prefer the word Mexico, Colombia and Chile share.
 
 ### One pt-BR word, two Spanish labels
 
-| pt-BR   | context             | es               | without a context   |
-| :------ | :------------------ | :--------------- | :------------------ |
-| Unidade | organization unit   | Sucursal         | Unidad (de medida)  |
-| Valor   | measured value      | Valor            | Monto (dinero)      |
-| Valor   | DNS record value    | Valor            | Monto (dinero)      |
-| Envio   | bench step          | Envío            | Envío (despacho)    |
-| Sair    | leave the bench     | Salir            | Cerrar sesión       |
-| Padrão  | default item        | Predeterminado   | Patrón              |
-| Revisão | revision number     | Revisión         | Revisión            |
-| Prazo   | payment term        | Plazo de pago    | Fecha límite        |
-| Prazo   | service turnaround  | Plazo de entrega | Fecha límite        |
-| Aberta  | opened (age prefix) | Abierto(a)       | Abierto(a) (estado) |
-| Enviada | request submitted   | Enviada          | Enviado(a) (estado) |
+| pt-BR    | context             | es                     | without a context    |
+| :------- | :------------------ | :--------------------- | :------------------- |
+| Unidade  | organization unit   | Sucursal               | Unidad (de medida)   |
+| Valor    | measured value      | Valor                  | Monto (dinero)       |
+| Valor    | DNS record value    | Valor                  | Monto (dinero)       |
+| Envio    | bench step          | Envío                  | Envío (despacho)     |
+| Sair     | leave the bench     | Salir                  | Cerrar sesión        |
+| Padrão   | default item        | Predeterminado         | Patrón               |
+| Revisão  | revision number     | Revisión               | Revisión             |
+| Prazo    | payment term        | Plazo de pago          | Fecha límite         |
+| Prazo    | service turnaround  | Plazo de entrega       | Fecha límite         |
+| Aberta   | opened (age prefix) | Abierto(a)             | Abierto(a) (estado)  |
+| Enviada  | request submitted   | Enviada                | Enviado(a) (estado)  |
+| Aprovada | review stage        | Aprobada (la revisión) | Aprobado(a) (estado) |

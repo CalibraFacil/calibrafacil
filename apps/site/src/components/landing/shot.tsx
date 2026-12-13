@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
+import type { Locale } from "@calibra-facil/i18n/locales";
+
 import { pageLocale } from "@/i18n";
 
 /*
@@ -11,10 +13,10 @@ import { pageLocale } from "@/i18n";
  * as `<name>[-<theme>]-<width>.webp`, lossless: for UI text it is smaller
  * than a lossy AVIF and keeps every edge (no chroma subsampling).
  *
- * The app speaks the page's language: the English page's captures are in
- * public/shots/en, under the same names (scripts/capture-shots.mjs), and the
- * French and Spanish pages show them too until they have their own. A shot
- * of the issued certificate, which is pt-BR in every language, is shared.
+ * The app speaks the page's language: each language's captures are in its
+ * own folder (public/shots for pt-BR, public/shots/en, /fr and /es), under
+ * the same names (scripts/capture-shots.mjs). A shot of the issued
+ * certificate, which is pt-BR in every language, is shared.
  *
  * A themed shot renders one <picture> per theme and the page's own `.dark`
  * class hides the other, so the shot follows the theme switch as well as
@@ -28,9 +30,10 @@ type Variant = {
   /** Intrinsic size at the larger width, for the aspect ratio. */
   width: number;
   height: number;
-  /** The English capture's height at the larger width, where the app's
-      English page is taller than the pt-BR one (same width and framing). */
-  enHeight?: number;
+  /** Another language's capture height at the larger width, where the app
+      in that language is taller or shorter than in pt-BR (same width and
+      framing). */
+  heights?: Partial<Record<Locale, number>>;
   /** The two published widths, smaller first. */
   widths: readonly [number, number];
   sizes: string;
@@ -54,18 +57,27 @@ export type ShotSpec = {
 const PHONE_MEDIA = "(max-width: 639px)";
 const TABLET_MEDIA = "(min-width: 640px) and (max-width: 1023px)";
 
-function english(spec: ShotSpec): boolean {
-  return spec.localized !== false && pageLocale() !== "pt-BR";
+/** Where each language's captures are published. */
+const FOLDERS = {
+  "pt-BR": "/shots/",
+  en: "/shots/en/",
+  "fr-CA": "/shots/fr/",
+  es: "/shots/es/",
+} as const satisfies Record<Locale, string>;
+
+/** The language a shot's files are in: the page's, or pt-BR when shared. */
+function shotLocale(spec: ShotSpec): Locale {
+  return spec.localized === false ? "pt-BR" : pageLocale();
 }
 
 /** The folder of a shot's files: one per page language, unless shared. */
 function folder(spec: ShotSpec): string {
-  return english(spec) ? "/shots/en/" : "/shots/";
+  return FOLDERS[shotLocale(spec)];
 }
 
 /** A variant's intrinsic height in the page's language. */
 function heightOf(spec: ShotSpec, variant: Variant): number {
-  return (english(spec) ? variant.enHeight : undefined) ?? variant.height;
+  return variant.heights?.[shotLocale(spec)] ?? variant.height;
 }
 
 function file(

@@ -351,7 +351,7 @@ msgstr "El cálculo de incertidumbre sale listo"
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "O certificado CAL-2026-0093, gerado pelo modelo de certificado do sistema."
-msgstr "El certificado CAL-2026-0093, generado por la plantilla de certificado del sistema."
+msgstr "El certificado CAL-2026-0093, generado por la plantilla de certificado del sistema. Los certificados se emiten en portugués."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O cliente acompanha os próprios instrumentos"

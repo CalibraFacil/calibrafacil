@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { render, renderHead } from "./entry-server";
@@ -115,5 +118,89 @@ describe("Spanish home page", () => {
       '<meta property="og:locale:alternate" content="fr_CA" />',
     );
     expect(ES_HEAD).toContain('"inLanguage": "es"');
+  });
+});
+
+function attribute(tag: string, name: string): string | undefined {
+  return tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+}
+
+function publicFile(path: string): Buffer {
+  return readFileSync(
+    fileURLToPath(new URL(`../public${path}`, import.meta.url)),
+  );
+}
+
+/** A lossless WebP's size, from its VP8L header (what capture-shots.mjs writes). */
+function webpSize(file: Buffer): { width: number; height: number } | null {
+  if (file.toString("ascii", 12, 16) !== "VP8L") return null;
+  const bits = file.readUInt32LE(21);
+  return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+}
+
+/** Each <img> and <source> of the page's pictures: its larger file and size. */
+function pictures(markup: string) {
+  return [...markup.matchAll(/<(?:img|source)\s[^>]*>/g)].flatMap((match) => {
+    const tag = match[0];
+    const srcSet = attribute(tag, "srcSet") ?? attribute(tag, "srcset");
+    if (!srcSet?.includes("/shots/")) return [];
+    const larger = srcSet.split(",").at(-1)?.trim().split(/\s+/)[0] ?? "";
+    return [
+      {
+        larger,
+        width: Number(attribute(tag, "width")),
+        height: Number(attribute(tag, "height")),
+      },
+    ];
+  });
+}
+
+describe.each([
+  ["French", FR, "/shots/fr/"],
+  ["Spanish", ES, "/shots/es/"],
+])("the %s page's screenshots", (_, markup, folder) => {
+  const shots = pictures(markup);
+
+  it("show the app in the page's language and share the pt-BR certificate", () => {
+    const app = shots.filter(
+      ({ larger }) => !larger.startsWith("/shots/cert-"),
+    );
+    const certificate = shots.filter(({ larger }) =>
+      larger.startsWith("/shots/cert-"),
+    );
+    expect(app.length).toBeGreaterThan(0);
+    expect(app.filter(({ larger }) => !larger.startsWith(folder))).toEqual([]);
+    expect(certificate.length).toBeGreaterThan(0);
+  });
+
+  it("point at files that exist, at the size the page declares", () => {
+    for (const shot of shots) {
+      const file = publicFile(shot.larger);
+      const size = webpSize(file);
+      if (size)
+        expect(size, shot.larger).toEqual({
+          width: shot.width,
+          height: shot.height,
+        });
+    }
+    for (const match of markup.matchAll(/\s(?:src|srcSet)="([^"]*)"/g)) {
+      for (const entry of (match[1] ?? "").split(",")) {
+        const path = entry.trim().split(/\s+/)[0] ?? "";
+        if (path.startsWith("/shots/")) {
+          expect(() => publicFile(path), path).not.toThrow();
+        }
+      }
+    }
+  });
+});
+
+describe("the certificate's caption", () => {
+  it("says in each language that certificates are issued in Portuguese", () => {
+    expect(text(section(FR, "certificado"))).toContain(
+      "Les certificats sont émis en portugais.",
+    );
+    expect(text(section(ES, "certificado"))).toContain(
+      "Los certificados se emiten en portugués.",
+    );
   });
 });

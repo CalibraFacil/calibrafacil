@@ -527,7 +527,7 @@ msgstr "Type"
 
 #: apps/site/src/components/landing/shots.ts
 msgid "Título do certificado: Certificado de Calibração, CAL-2026-0093."
-msgstr "Titre du certificat, en portugais : Certificado de Calibração (certificat d’étalonnage), CAL-2026-0093."
+msgstr "Titre du certificat : Certificado de Calibração, CAL-2026-0093."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Todos são rascunhos: o metrologista revisa e publica."
