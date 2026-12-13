@@ -1,6 +1,140 @@
 ---
 title: "Instruments"
-description: "The register of customers' instruments: details, calibration history, intervals and labels."
+description: "The register of customers' instruments: creating and editing, the instrument page, the next calibration, out-of-tolerance events and the calibration label."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, cadastros/instrumentos). */}
+An **instrument** is a piece of a customer's equipment that the lab calibrates. The register is
+under **Records → Instruments**. Each instrument belongs to one customer and one **instrument
+type**, and calibrations and service orders refer to it.
+
+**Who uses it.** Owners, administrators, operators and technicians create and edit instruments.
+Members can only read.
+
+## The instrument list
+
+**Instruments** shows the customers' instruments under calibration at the laboratory, ordered by
+tag, with pagination. Each row shows the instrument (name and tag), the **Serial no.**, the
+**Customer**, the **Status** and the **Next calibration**, with a note such as **due in** a number
+of days or **overdue by** a number of days.
+
+- **Search:** by name, tag or serial (**Search by name, tag or serial…**).
+- **Filters:** by status (**Filter by status**), by **Instrument type** (**All types**) and by
+  customer (**Filter by customer…**).
+- Selecting a row opens a summary panel (**Instrument data**); opening the instrument takes you to
+  its page. You can also reach one customer's instruments through the **Instruments** tab on the
+  [customer](./clientes.mdx) page.
+
+## Registering an instrument
+
+Select **New instrument** (also available on the customer page, which carries the customer over
+to the form). The form is organized in sections:
+
+<Steps>
+
+1. **Instrument.** Choose the **Instrument type** and the **Customer**. The type defines which
+   specifications the instrument carries and how it is classified.
+
+2. **Identification.** **Instrument name**, **Tag / internal ID** and **Serial number** are
+   required; **Manufacturer** and **Model** are optional. This is how the instrument appears on
+   the service order, the label and the certificate. The **tag** is unique within each lab: use a
+   convention your team recognizes.
+
+3. **Technical specifications.** The fields change with the type you chose. They go with the
+   instrument into calibrations and certificates, and the calibration method may require some of
+   them to run. The **Instrument base unit** is used throughout the instrument's life and **cannot
+   be changed after registration**.
+
+4. **Metrological regime.** The instrument's legal classification. Under **Legal metrology**,
+   choose the **Regulation (catalog)** and the **Technology (catalog)** to fill in the interval
+   type, the **Regulation reference**, the **Interval (months)** and the **Count anchor**, which
+   you can adjust. The regime comes from the instrument's legal classification, not from a choice
+   by the lab; under legal metrology it enables sealing marks and the Repair Mark on the service
+   order.
+
+5. **Calibration and status.** All optional, to complete later: **Last calibration**,
+   **Installation date** (the anchor for legal verification when the regulation counts from
+   installation), **Status** and **Notes**.
+
+6. Select **Create instrument**.
+
+</Steps>
+
+**Edit instrument** (on the instrument page) opens the same form. The app has no screen for
+creating or changing instrument types: you choose among those the system offers.
+
+## Instrument status
+
+| On screen | Meaning |
+| :-- | :-- |
+| **Active** | In use, available for calibration. |
+| **Inactive** | Out of use for now. |
+| **In maintenance** | Being repaired or serviced. The list counts how many there are. |
+| **Discarded** | Outside the lab's calibration control. |
+
+The four statuses can be switched freely: any one can go to any other.
+
+## The instrument page
+
+The header shows the name, the tag (which you can copy with **Copy tag**), the status, the
+customer (**Open customer**) and the serial number. Actions depend on your role: **New
+calibration**, **New service order** and **Edit instrument**. If a calibration is already open for
+the instrument, the page says so and offers **Open calibration** instead of creating another.
+
+- **Next calibration:** the date and how long is left, with a warning when it has expired
+  (**Recalibration required before use**) or is about to. See [The next calibration](#the-next-calibration).
+- **Instrument details:** **Type**, **Base unit**, **Regime**, **Legal verification** (until when,
+  for legal-metrology instruments), **Calibrated on** (or **Never calibrated**), **Installed on**
+  and **Registered on**.
+- **Technical specifications** and **Notes**.
+- **Calibrations:** the history, with the status, the **Verdict**, the **U (expanded)** and the
+  certificate to download. See [Calibrations](../calibracoes/visao-geral.mdx).
+- **Service orders:** the instrument's orders, each with its status. See
+  [Service orders](../operacao/ordens-de-servico.mdx).
+- **Out-of-tolerance events:** see below.
+- **Activity:** the history of the record (registration, data changes), of calibrations and of
+  orders, filterable by event type.
+
+### The next calibration
+
+**The customer sets the interval**, not the lab. The customer fixes each instrument's calibration
+interval in the portal, and the lab does not assign one (ISO/IEC 17025, 7.8.4.3). The system works
+out the dates like this:
+
+- **Last calibration** moves forward to the execution date when a calibration of the instrument
+  is **approved**, and never moves back (an amendment of an older calibration does not rewind it).
+- **Next calibration** is the last calibration plus the interval the customer set. With no
+  interval set, the instrument shows **No date set for the next calibration**.
+- **Legal verification**, for legal-metrology instruments, follows the interval fixed by
+  regulation, which the lab records under **Metrological regime**; it is independent of the
+  calibration interval.
+
+The analysis that suggests a better interval to the customer (from the history of "as found"
+results) appears in the portal, not here. See [Customer portal](../portal-do-cliente/visao-geral.mdx).
+
+### Out-of-tolerance events
+
+When a calibration is approved with its **as found** result out of tolerance, the system records an
+**out-of-tolerance event** for the instrument (ISO/IEC 17025, 7.10) and alerts the customer, in the
+portal and by email. The instrument lists these events (**Detected on**), each with its **Impact
+assessment**. The method's decision rule determines whether a result counts as out of tolerance;
+see [Acceptance criteria and uncertainty](../metodos/criterios-de-aceitacao.mdx).
+
+## Calibration label
+
+The thermal label does not come from the instrument page but from the **approved calibration**:
+in the **Certificate** stage, the **Label** button offers **Print on thermal printer** and
+**Generate PDF with QR** (once generated, **Download PDF with QR**). The PDF is the option that
+works on any printer.
+
+The label carries the certificate number, the lab's name, the instrument's tag, the calibration
+date and a QR code that opens the certificate's [public verification](../certificados/verificacao-publica.mdx).
+Thermal printing uses native commands, in **ZPL** (Zebra) or **TSPL** (TSC), at 203 or 300 dpi:
+
+- **In the browser:** through the **Zebra Browser Print** app (installed on the computer and
+  running), or directly through **WebUSB** or **Web Serial** (Chrome or Edge, over HTTPS; the
+  browser asks for permission for the device once).
+- **In the desktop app:** through a network printer (IP address and port), USB or serial.
+
+With no printer set up, **Print on thermal printer** opens the **Thermal printers** window, which
+guides the setup (each printer's name, address, resolution and language, and a test print).
+Thermal printing needs the cloud: the PDF and the label commands come from the server.

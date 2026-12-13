@@ -1,72 +1,101 @@
 ---
 title: "Serviços"
-description: Configuração do catálogo de serviços do laboratório — vinculação a métodos, prazos e tipos de ativo.
+description: "O catálogo de serviços do laboratório: criar e editar, ligar um serviço a um método publicado, preço, prazo e onde os serviços são usados."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, cadastros/servicos). */}
-## O Que é um Serviço
+Um **serviço** é o que o laboratório oferece ao cliente: uma calibração com o seu método, o
+preço e o prazo. Ele liga três coisas:
 
-Um **serviço** é a oferta operacional do laboratório — o que o cliente contrata. Ele vincula três elementos:
-
-```
-Serviço → Método de Calibração (publicado) → Tipo de Ativo
+```text title="Diagrama: o que um serviço liga"
+Serviço → Método de calibração (publicado) → Tipo de instrumento
 ```
 
-Exemplo: o serviço "Calibração de Balança Analítica 0–220 g" vincula o método "Calibração de Balança por Comparação" ao tipo de ativo "Balança Analítica", com prazo de 5 dias úteis.
+Os serviços ficam em **Cadastros → Serviços**; a página se chama **Catálogo de serviços**.
 
-Acesse em **Painel → Serviços** (`/dashboard/services`).
+**Quem usa.** Só o **proprietário** e o **administrador** criam, editam, desativam e reativam
+serviços. O operador e o membro consultam o catálogo. O técnico não tem o catálogo entre as visões de
+**Cadastros**, mas escolhe serviços ao abrir uma calibração.
 
-## Cadastro de Serviço
+## A lista de serviços
+
+A página **Catálogo de serviços** lista os serviços de calibração que o laboratório oferece, com
+método, preço e prazo. Cada linha mostra o **Serviço**, o **Método** (**Sem método** quando não há),
+o **Instrumento** (o tipo, ou **Qualquer**), o **Preço** e o **Status** (**Ativo** ou **Inativo**).
+
+- **Busca** por nome (**Buscar por nome…**) e filtro **Todos**, **Ativos** ou **Inativos**.
+- O menu da linha oferece **Visualizar**, **Editar** e **Desativar** (ou **Reativar**).
+
+## Criar um serviço
+
+Clique em **Novo serviço**.
 
 <Steps>
 
-1. **Informações básicas**
+1. **Identificação.** Informe o **Nome do serviço** (obrigatório, por exemplo "Calibração de
+   balança digital 0-220 g") e, se quiser, a **Descrição**: escopo, observações comerciais ou
+   condições técnicas.
 
-   - **Nome:** nome do serviço (ex.: "Calibração de Termômetro Digital -20 a 150 °C").
-   - **Descrição:** detalhamento opcional do serviço.
+2. **Método e instrumento.** Escolha o **Método de calibração**: a lista traz só métodos
+   publicados. O método publicado define o cálculo e o certificado. O **Tipo de instrumento**
+   acompanha o método (**definido pelo método**) e serve de filtro quando se abre uma calibração: só
+   aparecem os serviços do tipo do instrumento. Se o método não define um tipo, você pode escolher
+   um; sem tipo, o serviço aparece como **Qualquer instrumento**.
 
-2. **Vinculações**
+3. **Condições comerciais.** O **Preço** é o valor de referência (em branco, vale **Sob consulta**) e
+   o **Prazo** é o tempo estimado de execução, em dias. O prazo conta dias úteis.
 
-   - **Método de calibração:** selecione um método com status **Publicado** (aprovado).
-   - **Tipo de ativo:** preenchido automaticamente com base no método (se o método tiver tipo de ativo associado).
+4. **Disponibilidade.** **Serviço ativo** controla se o serviço pode ser escolhido em novas
+   calibrações. Serviços inativos ficam fora do catálogo para novos itens.
 
-3. **Condições operacionais**
-
-   - **Prazo (TAT):** tempo de retorno em dias úteis.
-   - **Condições comerciais:** os campos de valor são opcionais; preencha conforme a política interna do laboratório.
-
-4. **Salvar.**
+5. Clique em **Criar serviço**.
 
 </Steps>
 
 <Aside type="note">
-  Apenas métodos **publicados** (após revisão técnica e aprovação da qualidade) podem ser vinculados a serviços. Se o método ainda está em rascunho, siga o fluxo em [Ciclo de Vida dos Métodos](/metodos/ciclo-de-vida).
+  Só um método **Publicado** serve a uma calibração. Dá para vincular a um serviço um método ainda
+  em rascunho e deixar o serviço **Inativo** até o método ser publicado; ao abrir a calibração, o
+  sistema recusa um serviço sem método, ou cujo método não está publicado. Veja [Ciclo de vida dos
+  métodos](../metodos/ciclo-de-vida.mdx).
 </Aside>
 
-## Ativo e Inativo
+## A página do serviço
 
-Serviços possuem um controle de ativação:
+**Visualizar** abre a página do serviço, com:
 
-| Estado | Efeito |
-| :--- | :--- |
-| **Ativo** | Aparece na lista ao criar calibrações |
-| **Inativo** | Não aparece na criação de calibrações, mas as existentes não são afetadas |
+- **Condições do serviço:** o **Preço** (ou **Sob consulta**, como valor de referência), o
+  **Prazo** em dias úteis e o **Método** vinculado, com a versão.
+- **Disponibilidade:** **No catálogo** ou **Fora do catálogo**; o **Tipo de instrumento**
+  (**Qualquer instrumento** quando não há) e a **Moeda**.
+- **Histórico de alterações:** quem mudou o quê e quando.
 
-<Aside type="caution">
-  Serviços **nunca são excluídos permanentemente** — o histórico operacional e a rastreabilidade das calibrações já emitidas devem ser preservados. Use a desativação para removê-los da lista.
-</Aside>
+Um serviço sem método mostra o aviso **Serviço sem método vinculado** e o botão **Vincular método**:
+com um método, o serviço permite o cálculo automático da incerteza e a emissão de certificados
+padronizados.
 
-## Relação com ordens de calibração
+**Editar** abre o mesmo formulário da criação, com **Salvar alterações**; as alterações ficam
+registradas no histórico do serviço.
 
-Ao criar uma [ordem de calibração](/calibracoes/visao-geral), o técnico ou admin seleciona um serviço. A partir dessa seleção:
+## Desativar e reativar
 
-1. O **método de calibração** vinculado define os campos, fórmulas e critérios.
-2. O **tipo de ativo** filtra quais instrumentos do cliente podem ser selecionados.
-3. O **prazo (TAT)** sugere automaticamente a data de vencimento da calibração.
+**Desativar** tira o serviço do catálogo: ele deixa de ser oferecido em novas ordens de serviço e
+calibrações. O que já foi emitido com ele não muda, e dá para reativá-lo quando quiser
+(**Reativar**). Serviços não são excluídos: o histórico das calibrações já emitidas fica
+preservado.
 
-## Filtros e Busca
+## Onde o serviço é usado
 
-| Filtro | Descrição |
-| :--- | :--- |
-| **Busca** | Por nome do serviço |
-| **Status** | Ativo, Inativo ou Todos |
+- **Nova calibração.** O serviço escolhido define o método (que fica congelado na calibração), o
+  prazo sugerido e o preço exibido. A lista traz os serviços ativos do tipo do instrumento. Veja
+  [Calibrações](../calibracoes/visao-geral.mdx).
+- **Solicitações de calibração.** Ao converter uma solicitação do portal em calibrações, cada item
+  recebe um serviço com método publicado e compatível com o instrumento. Veja
+  [Solicitações de calibração](../operacao/solicitacoes.mdx).
+- **Contratos comerciais.** O contrato de um cliente fixa preços negociados por serviço, que
+  valem para as calibrações novas dele. Veja [Contratos comerciais](../financeiro/contratos.mdx).
+- **Faturamento.** A ordem de serviço cobra cada calibração pelo preço do serviço da
+  calibração; uma calibração avulsa aprovada é cobrada à parte, em **Pronto para faturar**. Veja
+  [Pronto para faturar](../financeiro/pronto-para-faturar.mdx).
+
+O orçamento de uma ordem de serviço tem os próprios itens (**Serviço executado** e **Peça
+utilizada**), montados na ordem. Veja [Ordens de serviço](../operacao/ordens-de-servico.mdx) e,
+para as peças, [Materiais](./materiais.mdx).

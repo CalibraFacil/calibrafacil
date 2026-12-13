@@ -1,6 +1,95 @@
 ---
 title: "Calibrations and service orders"
-description: "The difference between the service order (the commercial request) and the calibration (the technical work), and how one leads to the other."
+description: "The two records of the same job: the calibration (technical) and the service order (commercial), each with its own lifecycle, and how they relate."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, conceitos/calibracao-vs-ordem-de-servico). */}
+Calibra Fácil keeps two different records for the same job. They go together, but they are
+separate records, with their own statuses, owners and rules.
+
+| | **Calibration** | **Service order (SO)** |
+| :-- | :-- | :-- |
+| **What it is** | The technical record, governed by ISO/IEC 17025: method, readings, result, certificate. | The commercial and logistics record: receiving the instrument, evaluating, quoting, repairing, delivering. |
+| **Where it lives** | **Operations → Calibrations** | **Operations → Service orders** |
+| **Who works on it** | The technician runs it; an administrator or owner reviews and approves. | Front-desk staff and the technician, from the counter to delivery. |
+| **It ends with** | An issued certificate. | Delivery of the instrument and closing. |
+| **Once finished** | Immutable: corrected only through an amendment. | Can be reopened. |
+
+The calibration measures and certifies. The service order takes care of everything around it: the
+customer, the quote, the deadline, the repair, the delivery. A quality audit inspects calibrations;
+the customer follows the order.
+
+## The statuses of each
+
+Each record has its own state machine; only the moves defined in it exist, and the database
+refuses the rest (see [Snapshots and immutability](./snapshots-e-imutabilidade.mdx)).
+
+**Calibration.** Covered in [Calibrations](../calibracoes/visao-geral.mdx).
+
+```text title="Diagram: the path of a calibration"
+Draft → In progress → In review → Generating PDF → Approved → Amended
+(Returned goes back to the technician; Issuance failed goes back to issuing; Canceled leaves the flow)
+```
+
+**Service order.** Covered in [Service orders](../operacao/ordens-de-servico.mdx).
+
+```text title="Diagram: the path of a service order"
+Open → Awaiting technician evaluation → In technical evaluation
+   → Awaiting quote approval → Quote approved (or Quote declined)
+   → Repair in progress → Waiting for calibration → Calibration in progress
+   → Awaiting final review → Ready for pickup → Delivered to the customer → Closed
+
+Canceled and Warranty return also exist. An order that needs no quote, repair or calibration
+skips those steps: the evaluation takes it straight to the next point.
+```
+
+The order statuses that mention calibration (**Waiting for calibration**, **Calibration in
+progress**) only say which step of the service the order is at.
+
+## How an order produces calibrations
+
+The service order contains **no** measurements, and the calibration does **not** deal with quotes
+or delivery. The link works like this:
+
+- When the order reaches the calibration step (**Waiting for calibration**, or when the repair
+  calls for a calibration afterwards), the order's **Open calibration** button opens the **New
+  calibration** form with the customer and the instrument already filled in. The calibration it
+  creates is **tied to the order**.
+- An order can have more than one calibration tied to it, and each follows its own flow.
+
+A calibration created with the **New calibration** button in the list, without going through an
+order, is a **standalone calibration** (the **New → Standalone calibration** option of the create
+menu). It is the same calibration, with the same statuses and the same certificate; it just
+belongs to no order.
+
+## What follows what
+
+The statuses of the two machines are **independent**: approving or issuing a calibration does not,
+by itself, change the order's status. The order moves forward through its own commands
+(evaluation, quote, execution, delivery). The order page shows the next step of each stage.
+
+What **does follow the calibration** is the financial and documentary side:
+
+- **Billing.** The service order charges its own work (the items of the approved quote) and each
+  of its calibrations, at the price of the calibration's service. An amendment is never charged
+  again. An approved standalone calibration is charged separately, once, under **Ready to bill**.
+  See [Ready to bill](../financeiro/pronto-para-faturar.mdx).
+- **Certificates.** The certificates of an order's calibrations appear on the order, and release
+  and delivery to the customer follow the lab's rules. See [Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).
+- **Automatic sending.** When the lab uses it, sending an order's certificate and billing waits
+  for the order's pending calibrations to finish.
+
+## Terms at a glance
+
+| Term | What it is | Where it appears |
+| :-- | :-- | :-- |
+| **Request** | A calibration request made by the customer in the portal | [Calibration requests](../operacao/solicitacoes.mdx) |
+| **Service order** | The commercial record: evaluation, quote, repair, delivery | [Service orders](../operacao/ordens-de-servico.mdx) |
+| **Calibration** | The technical record: readings, result, certificate | [Calibrations](../calibracoes/visao-geral.mdx) |
+| **Standalone calibration** | A calibration with no service order | [Calibrations](../calibracoes/visao-geral.mdx) |
+| **Certificate** | The document issued by an approved calibration | [Certificates](../certificados/visao-geral.mdx) |
+
+<Aside type="tip">
+  As you read the rest of the documentation, notice whether the text is about the **calibration**
+  (technical) or the **service order** (commercial). Mixing the two up is the most common
+  confusion.
+</Aside>

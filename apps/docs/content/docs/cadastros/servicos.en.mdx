@@ -1,6 +1,101 @@
 ---
 title: "Services"
-description: "The lab's service catalogue: what is sold, with which method and price."
+description: "The lab's service catalog: creating and editing, linking a service to a published method, price, turnaround and where services are used."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, cadastros/servicos). */}
+A **service** is what the lab offers the customer: a calibration with its method, price and
+turnaround. It ties three things together:
+
+```text title="Diagram: what a service ties together"
+Service → Calibration method (published) → Instrument type
+```
+
+Services are under **Records → Services**; the page is called **Service catalog**.
+
+**Who uses it.** Only **owners** and **administrators** create, edit, deactivate and reactivate
+services. Operators and members can look at the catalog. Technicians do not have the catalog among
+the **Records** views, but they choose services when they open a calibration.
+
+## The service list
+
+The **Service catalog** page lists the calibration services the lab offers, with method, price and
+turnaround. Each row shows the **Service**, the **Method** (**No method** when there is none), the
+**Instrument** (the type, or **Any**), the **Price** and the **Status** (**Active** or
+**Inactive**).
+
+- **Search** by name (**Search by name…**) and filter **All**, **Active** or **Inactive**.
+- The row menu offers **View**, **Edit** and **Deactivate** (or **Reactivate**).
+
+## Creating a service
+
+Select **New service**.
+
+<Steps>
+
+1. **Identification.** Enter the **Service name** (required, for example "Digital scale
+   calibration 0-220 g") and, if you like, the **Description**: scope, commercial notes or
+   technical conditions.
+
+2. **Method and instrument.** Choose the **Calibration method**: the list shows published methods
+   only. The published method defines the calculation and the certificate. The **Instrument type**
+   follows the method (**set by the method**) and acts as a filter when a calibration is opened:
+   only services for the instrument's type are listed. If the method does not define a type, you
+   can choose one; with no type, the service shows as **Any instrument**.
+
+3. **Commercial terms.** The **Price** is the reference value (left blank, it reads **On
+   request**) and the turnaround is the estimated execution time, in days. The turnaround counts
+   business days.
+
+4. **Availability.** **Active service** controls whether the service can be chosen in new
+   calibrations. Inactive services stay out of the catalog for new items.
+
+5. Select **Create service**.
+
+</Steps>
+
+<Aside type="note">
+  Only a **Published** method can serve a calibration. You can link a method that is still a draft
+  to a service and leave the service **Inactive** until the method is published; when a
+  calibration is opened, the system refuses a service with no method, or whose method is not
+  published. See [Method lifecycle](../metodos/ciclo-de-vida.mdx).
+</Aside>
+
+## The service page
+
+**View** opens the service page, with:
+
+- **Service terms:** the **Price** (or **On request**, as a reference value), the turnaround in
+  business days and the linked **Method**, with its version.
+- **Availability:** **In the catalog** or **Off the catalog**; the **Instrument type** (**Any
+  instrument** when there is none) and the **Currency**.
+- **Change history:** who changed what and when.
+
+A service with no method shows the notice **Service without a linked method** and a **Link
+method** button: with a method, the service allows automatic uncertainty calculation and issuing
+standardized certificates.
+
+**Edit** opens the same form as creation, with **Save changes**; changes are recorded in the
+service's history.
+
+## Deactivating and reactivating
+
+**Deactivate** takes the service out of the catalog: it is no longer offered in new service orders
+and calibrations. What was already issued with it does not change, and you can bring it back
+whenever you like (**Reactivate**). Services are never deleted: the history of calibrations
+already issued is preserved.
+
+## Where a service is used
+
+- **New calibration.** The chosen service sets the method (which is frozen into the calibration),
+  the suggested due date and the price shown. The list holds the active services for the
+  instrument's type. See [Calibrations](../calibracoes/visao-geral.mdx).
+- **Calibration requests.** When a portal request is converted into calibrations, each item gets
+  a service with a published method that fits the instrument. See [Calibration requests](../operacao/solicitacoes.mdx).
+- **Commercial contracts.** A customer's contract fixes negotiated prices per service, which
+  apply to the customer's new calibrations. See [Commercial contracts](../financeiro/contratos.mdx).
+- **Billing.** The service order charges each calibration at the price of the calibration's
+  service; an approved standalone calibration is charged separately, under **Ready to bill**. See
+  [Ready to bill](../financeiro/pronto-para-faturar.mdx).
+
+A service order's quote has its own items (**Service performed** and **Part used**), built on the
+order. See [Service orders](../operacao/ordens-de-servico.mdx) and, for parts, [Materials](./materiais.mdx).

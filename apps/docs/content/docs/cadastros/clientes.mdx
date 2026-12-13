@@ -1,89 +1,135 @@
 ---
 title: "Clientes e grupos"
-description: Gestão de clientes — cadastro, conformidade, usuários do portal e trilha de auditoria.
+description: "O cadastro de clientes: a lista, a página do cliente com suas abas, a qualificação, o acesso ao portal e os grupos de clientes multiunidade."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, cadastros/clientes). */}
-## Visão Geral
+Um **cliente** é a empresa ou a pessoa que envia instrumentos para calibração. O cadastro fica em
+**Cadastros → Clientes** (atalho **G** e depois **C**). Dele saem os instrumentos, as calibrações,
+as ordens de serviço e os acessos ao [portal do cliente](../portal-do-cliente/visao-geral.mdx).
 
-A seção **Clientes** (`/dashboard/clients`) gerencia as empresas ou pessoas que enviam instrumentos para calibração. Cada cliente possui cadastro completo, controle de conformidade e acesso opcional ao [Portal do Cliente](/portal-do-cliente/visao-geral).
+**Quem usa.** O proprietário, o administrador, o operador e o técnico criam e editam clientes. O
+membro só consulta. Convidar e gerenciar usuários do portal é do proprietário, do administrador e do
+operador; o técnico não gerencia o acesso ao portal.
 
-## Cadastro de Cliente
+## A lista de clientes
+
+**Clientes** lista as empresas cadastradas, por ordem de nome, com paginação. A busca procura por
+nome, CNPJ ou e-mail (**Buscar por nome, CNPJ ou e-mail…**). Dois botões ficam no topo: **Novo
+cliente** e **Grupos de clientes**. Selecionar uma linha abre um painel com o resumo, sem sair da lista;
+abrir o cliente leva à página dele.
+
+## Criar um cliente
 
 <Steps>
 
-1. **Dados básicos**
+1. Clique em **Novo cliente**.
 
-   - **Nome:** razão social ou nome completo
-   - **CNPJ/CPF:** identificação fiscal (validada automaticamente)
-   - **Email:** endereço de contato principal
-   - **Telefone:** número de contato
+2. **Dados do cliente.** Preencha **Nome / Razão social** (obrigatório), o **Nome fantasia**
+   (opcional; a razão social continua sendo o nome oficial nos certificados e documentos) e o
+   **CNPJ / CPF**. Um CNPJ com dígitos inválidos gera um aviso, mas você ainda pode salvar.
 
-2. **Endereço**
+3. **Contato e portal.** O **Email** é o canal principal de atendimento; informado, o convite de
+   acesso ao portal é enviado para ele automaticamente quando o cliente é criado. O **Telefone**
+   é opcional.
 
-   - CEP (preenche automaticamente rua, bairro, cidade e estado)
-   - Número e complemento
+4. **Endereço.** Opcional, mas útil em documentos comerciais e entregas: **CEP**, **Número**,
+   **Rua**, **Complemento**, **Bairro**, **Cidade** e **Estado**.
 
-3. **Salvar**
-
-   Ao salvar, o sistema cria automaticamente uma organização do tipo CLIENT vinculada ao cliente. Essa organização é usada para o acesso ao portal.
+5. Clique em **Criar cliente**.
 
 </Steps>
 
-## Abas do Cliente
+## A página do cliente
 
-A página de detalhes do cliente possui 5 abas:
+A página tem um cabeçalho com o que identifica o cliente (nome, CNPJ, que dá para copiar, e uma
+faixa com **E-mail**, **Telefone**, o total de **Instrumentos**, a **Qualificação**, os
+**Certificados**, o **Faturamento** em aberto ou vencido e o **Portal**, com **sem acesso ao
+portal** quando nenhum usuário foi convidado) e as **Seções do cliente**, abas que levam a uma
+página cada:
 
-| Aba | Conteúdo |
-| :--- | :--- |
-| **Info** | Dados cadastrais, endereço, informações fiscais |
-| **Ativos** | Lista de instrumentos/equipamentos do cliente |
-| **Calibrações** | Histórico de calibrações realizadas |
-| **Usuários** | Usuários com acesso ao portal do cliente |
-| **Compliance** | Status de conformidade, contratos e qualificação |
+| Aba | O que mostra |
+| :-- | :-- |
+| **Visão geral** | O **Trabalho em aberto** (calibrações, ordens de serviço e solicitações), os **Instrumentos que precisam de atenção** (vencidos ou a vencer) e a **Atividade** do cliente: alterações do cadastro, convites, mudanças de qualificação, calibrações aprovadas, ordens abertas. |
+| **Dados** | As informações do cliente e a linha do tempo financeira (documentos, saldo em aberto e vencido). Veja [Cobranças e recebíveis](../financeiro/cobrancas-e-recebiveis.mdx). Aqui também se **edita** o cadastro e se vincula o cliente a um grupo. |
+| **Usuários** | Quem acessa o portal e os convites pendentes. |
+| **Instrumentos** | Os instrumentos do cliente, com a próxima calibração de cada um. |
+| **Calibrações** | O histórico de calibrações do cliente, com busca por número e filtro de estado. |
+| **Conformidade** | A qualificação do cliente e o histórico de alterações. |
+| **Pedidos** | As solicitações enviadas pelo portal e as ordens de serviço do cliente. |
+| **Certificados** | Os certificados emitidos, com **Baixar** o PDF. |
 
-## Conformidade do Cliente
+As ações do cabeçalho dependem do seu papel: **Nova OS**, **Novo instrumento**, **Nova calibração**,
+**Editar dados**, **Gerenciar acesso ao portal** e **Copiar CNPJ**. Uma ação que o seu papel não
+permite continua visível, desativada, com o motivo.
 
-O sistema rastreia o status de qualificação de cada cliente conforme a **ISO/IEC 17025:2017, Cláusula 7.1** (análise de pedidos, propostas e contratos).
+### Editar os dados
 
-### Status de qualificação
+**Editar dados** abre o formulário do cliente: **Identificação**, **Contato**, **Grupo / Rede** e
+**Endereço**. Salve com **Salvar alterações**. Mudanças no cadastro aparecem na **Atividade** do
+cliente (**Dados alterados**).
 
-| Status | Descrição |
-| :--- | :--- |
-| **Pendente** | Cliente recém-cadastrado, ainda não qualificado |
-| **Qualificado** | Requisitos atendidos, autorizado para calibrações |
-| **Suspenso** | Qualificação temporariamente suspensa |
-| **Expirado** | Qualificação vencida, necessita renovação |
+## Qualificação e conformidade
 
-### Controle de contratos
+A aba **Conformidade** guarda a **Qualificação e auditoria** do cliente, para a análise de pedidos e
+contratos (ISO/IEC 17025, cláusula 7.1):
 
-- **Data de assinatura do contrato**
-- **Data de expiração do contrato**
-- **Reconhecimento de requisitos de qualidade**
+- **Status de qualificação:** **Pendente**, **Qualificado**, **Suspenso** ou **Expirado**.
+- **Data de qualificação** e **Validade**. O sistema avisa quando a qualificação venceu ou está
+  perto de vencer; requalifique o cliente e atualize a data.
+- **Contrato e acordos:** o contrato comercial ativo vem do módulo Financeiro (**Abrir contrato no
+  Financeiro**); aqui ficam o reconhecimento do cliente (a data e a marca **Requisitos de qualidade
+  reconhecidos pelo cliente**, que só podem ser registradas com um contrato ativo) e as
+  **Observações** internas. Veja [Contratos comerciais](../financeiro/contratos.mdx).
 
-<Aside type="note">
-  Alterações no status de compliance exigem **motivo obrigatório**, registrado na trilha de auditoria.
+Toda alteração nesses dados pede o **Motivo da alteração**, e o **Histórico de alterações** (**Log
+de alterações de conformidade**) lista data, usuário, ação e motivo: criação, atualização, mudança
+de conformidade, convite, remoção, exclusão.
+
+<Aside type="caution">
+  Um cliente **Suspenso** não recebe calibrações novas: o formulário **Nova calibração** avisa
+  (**Cliente suspenso. Reative a qualificação em Conformidade antes de criar novas ordens de
+  serviço.**) e não deixa criar. Os outros estados não bloqueiam o formulário.
 </Aside>
 
-## Usuários do Portal
+## Usuários do portal
 
-Na aba **Usuários**, administradores gerenciam o acesso ao [Portal do Cliente](/portal-do-cliente/visao-geral):
+Na aba **Usuários** (**Acesso do cliente**), quem gerencia o portal controla quem entra:
 
-- **Convidar usuário** — envia um convite por email para acessar o portal.
-- **Remover usuário** — revoga o acesso ao portal.
-- **Reenviar convite** — para convites pendentes.
-- **Cancelar convite** — remove convites não aceitos.
+- **Convidar usuário:** informe o **Email** e **Enviar convite**. O convite chega por e-mail.
+- **Usuários ativos:** a lista de quem já tem acesso, com **Remover usuário**. A remoção tira o
+  acesso ao portal e não pode ser desfeita.
+- **Convites:** os convites enviados, com a validade (**Expira em**). Dá para **Reenviar convite**
+  ou **Cancelar convite** enquanto não foi aceito.
 
-## Trilha de Auditoria
+O que o cliente enxerga e como o acesso é configurado estão em [Portal do cliente](../portal-do-cliente/visao-geral.mdx)
+e em [Configurar o portal e dar acesso](../portal-do-cliente/configuracao.mdx).
 
-Todas as alterações nos dados do cliente são registradas automaticamente:
+## Grupos de clientes
 
-| Informação | Descrição |
-| :--- | :--- |
-| **Ação** | Tipo de alteração (criação, atualização, alteração de compliance, convite, remoção) |
-| **Alterações** | Detalhamento do que mudou (antes/depois) |
-| **Responsável** | Usuário que realizou a ação |
-| **Data/hora** | Timestamp da alteração |
-| **Motivo** | Justificativa (obrigatória para alterações de compliance) |
+Uma rede de clientes com várias unidades (por exemplo, as filiais de uma mesma empresa) pode ser
+reunida em um **grupo**. O gestor do grupo vê todas as unidades de forma consolidada, em um único
+acesso ao portal.
 
-Este registro atende à **ISO/IEC 17025:2017, Cláusula 8.4** (controle de registros).
+Abra **Grupos de clientes** pela lista de clientes (ou pela visão **Grupos** do módulo Cadastros).
+**Novo grupo** pede o **Nome do grupo** e, opcionalmente, o **E-mail do gestor**, que recebe o
+convite para o portal do grupo. Cada grupo tem três abas:
+
+| Aba | O que faz |
+| :-- | :-- |
+| **Visão geral** | O **Programa metrológico do grupo**: **Unidades**, **Instrumentos ativos**, **Vencidos** e **A vencer em 30 dias**, e a **Situação por unidade** (instrumentos, vencidos e a vencer de cada uma). |
+| **Unidades** | Os clientes que compõem a rede. **Vincular unidade** busca um cliente do laboratório pelo nome, CNPJ ou e-mail. Um cliente só pertence a um grupo por vez. **Desvincular unidade** tira o cliente do grupo (ele e seus instrumentos não são excluídos) e some da visão consolidada. |
+| **Gestor** | O acesso consolidado do grupo: **Convidar gestor**, **Gestores ativos**, os convites enviados com **Reenviar convite** e **Cancelar convite**, e **Remover**. |
+
+Também se vincula um cliente a um grupo no formulário **Editar dados** do cliente (campo **Grupo**;
+**Sem grupo** desfaz o vínculo).
+
+## Próximos passos
+
+<CardGrid>
+  <Card title="Instrumentos" href="./instrumentos.mdx">
+    Cadastrar os instrumentos do cliente.
+  </Card>
+  <Card title="Calibrações" href="../calibracoes/visao-geral.mdx">
+    Abrir uma calibração para um instrumento do cliente.
+  </Card>
+</CardGrid>

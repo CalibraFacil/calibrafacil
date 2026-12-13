@@ -1,6 +1,129 @@
 ---
 title: "Desktop app and offline mode"
-description: "The desktop app: what works without internet, syncing and conflicts."
+description: "The lab's desktop app: what works without internet (field execution, intake and lookups), what needs the cloud, syncing, conflicts and updating."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, plataforma/aplicativo-desktop). */}
+The **desktop app** is the lab's interface inside an installable application, with a small server
+and a database on the computer itself. It is for working **without internet**, for example on a
+calibration in the field, and sending what was done once the connection returns.
+
+Offline mode is **deliberately narrow**. Only what fits in three uses works without internet.
+Everything else still needs the cloud, and a new screen starts out needing the cloud on the
+desktop.
+
+## Installing and signing in
+
+Each Calibra Fácil release publishes the **Windows installer** on the project's
+[releases page](https://github.com/CalibraFacil/calibrafacil/releases). For Linux (AppImage and
+deb) and macOS (dmg) the installer is built from the source code. Whoever hosts the system looks
+after the installer and after pointing it at the lab's instance (see [Deploying without Docker
+Compose](../auto-hospedagem/implantacao.mdx)).
+
+<Aside type="caution">
+  The installer published in the repository **is not tied to any instance**: with no
+  configuration, it points to a local development server and cannot sign in. Use the installer
+  your lab (or whoever hosts it) prepared for your instance.
+</Aside>
+
+Sign in with the same account you use in the browser, on the sign-in screen (see [Signing
+in](../primeiros-passos/acesso.mdx)). The **first sign-in needs a connection**, and the app must
+download its local cache at least once before it works offline. Until that has happened, the sync
+indicator says **The local cache has not been downloaded yet** and offers **Sync local cache**.
+
+When you sign out, the app **forgets the offline access** of that account on this computer: whoever
+opens the app next, without a connection, does not land in the previous account's database. If
+there are changes not yet sent, it asks first (**Sign out anyway**). The changes stay on the
+computer, under the account of whoever made them, and are only sent when that person signs in
+again with a connection. No one else who uses the computer sees them.
+
+## What works offline
+
+| Use | What you can do |
+| :-- | :-- |
+| **Field execution** | Run a [calibration](../calibracoes/execucao.mdx) assigned to you, from a read-only pack with the method, the standards and the environmental limits. What the technician records stays on the computer and is sent on sync; the cloud checks the submission then. |
+| **Intake** | Create a [service order](../operacao/ordens-de-servico.mdx) and register a minimal instrument (a provisional record, to be completed later). |
+| **Lookups** | View customers, instruments, standards, methods and the service orders already on the computer. |
+
+In practice, these screens work without a connection: **My work** (with only the calibrations
+and orders on the computer; the rest reads **Available online**), the customer list and customer
+pages (overview, instruments and calibrations), **Instruments**, **Standards** and **Methods**,
+**Service orders** (the list, **New service order** and the order page), **Calibrations** (the
+list, the calibration page and the **Run** page) and **Sync conflicts**. In **My work** and in the
+calibration and order lists, the app shows what is on the computer, for the whole team: offline
+there is no way to tell apart just the ones assigned to you.
+
+## What needs the cloud
+
+Outside those screens, the app needs a connection. Among the actions that need the cloud are
+**approving** and returning calibrations, issuing and signing certificates, finance, settings,
+creating and editing methods, editing customers and their compliance, nonconformities and CAPA,
+quality, reports and portal management. [Visits](../operacao/visitas.mdx), request intake and
+triage, and printing thermal labels are also out.
+
+A screen like that, opened without a connection, says: **This screen depends on the cloud API and
+is not available offline** and tells you what the desktop does allow without a connection. An
+action only the cloud can run, inside a screen that opens offline, is disabled with the reason; if
+the change has not been sent yet, the reason is to sync first.
+
+## Syncing
+
+Every change made offline goes into a **send queue** kept on the computer. With a connection, the
+app sends the queue to the cloud and downloads the local cache. The **sync indicator**, at the foot
+of the views panel, shows the state:
+
+| Indicator | Meaning |
+| :-- | :-- |
+| **Cloud** / **Local cache** | Where the app is reading its data from. |
+| **Syncing** | The local cache is being updated. |
+| **Pending** | There are local changes waiting to be sent. |
+| **Offline cache** | No cloud; the screens that work offline use the local cache. |
+| **Cache not ready** | The local cache has not been downloaded yet: connect and sync. |
+| **Conflicts** | Some changes need a decision from you. |
+| **Declined** | The cloud refused some changes for good. |
+| **Awaiting decision** | Some changes are held behind another that was refused or is in conflict. |
+| **Session expired** | The cloud refused the session: **Sign in again**. Local changes stay saved. |
+| **Update required** | The app version is too old to sync. |
+
+The **Sync local cache** button (and **Try to sync**, when something failed) forces a sync. A
+calibration with readings still in the send queue does not accept cloud commands (such as
+approving): the app asks you to sync first.
+
+In the browser there is no queue and no conflicts: everything goes straight to the cloud.
+
+## Sync conflicts
+
+The **Sync conflicts** page (the indicator leads there with **Review conflicts**) gathers the
+changes made offline that the cloud refused or that someone else changed at the same time. Each
+one waits for your decision before syncing goes back to normal.
+
+**Conflicts.** When the cloud holds a different version from the one the computer changed, the
+item becomes a conflict of one of these types: **Concurrent update**, **Removed in the cloud**,
+**Missing dependency in the cloud**, **Status transition** or **Validation rejected**. The table
+compares the **Local change** and the **Cloud state** field by field, marking **Different**,
+**Local only**, **Cloud only** or **Same**. You choose:
+
+- **Try again with local:** sends the local change again (**Edit before trying**, to adjust it
+  before resending).
+- **Discard my change:** keeps the cloud's version and takes the local change out of the queue; it
+  is never sent again. The discard is recorded with your name and the date. For **calibration
+  readings** the reason is required (at least 5 characters); in other cases it is optional.
+
+**Changes refused by the cloud.** These are the ones the cloud will not accept as they are: the
+list gives the reason in plain language (for example, a standard with an expired certificate, a
+missing competence, an instrument that no longer exists in the cloud, an access role that does not
+allow the operation) and the cloud's response. Fix the problem and use **Try again**, or discard.
+The reasons are written in Brazilian Portuguese, as are the API's error messages.
+
+**Changes waiting for another change.** They depend on one that was refused or is in conflict and
+go on by themselves when you resolve the other one, or you can discard them.
+
+Discarding the readings of a calibration is final: they stay only on this computer and do not go
+to the cloud, and the calibration carries on with what is already there.
+
+## Updating
+
+The app **does not check for updates on its own**. To update, install a newer version's installer.
+When the cloud starts requiring a minimum version, syncing stops and the indicator shows
+**Update required**, with the version to install; pending changes stay saved and are sent after
+the update. What each version brings and how the operator builds and distributes the installers is
+in [Deploying without Docker Compose](../auto-hospedagem/implantacao.mdx).
