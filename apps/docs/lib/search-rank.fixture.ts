@@ -5309,7 +5309,7 @@ const pages: FixturePage[] = [
       ["os nomes dos status (por exemplo, **Em revisão** e **In review**) e dos papéis;",1],
       ["**datas, horas e números**, que seguem o idioma: em português, `1.234,5`; em inglês,\n`1,234.5`. Os valores em reais continuam em reais, só o formato muda.",1],
       ["**Não traduzido**, em qualquer idioma:",1],
-      ["**o certificado em PDF** e os demais documentos gerados no servidor: saem sempre em\nportuguês, com datas e números no formato brasileiro. Quem escolhe **English**",1],
+      ["**o certificado em PDF** não segue o idioma da tela: ele sai no idioma do cliente ou no\npadrão do laboratório (português, inglês, francês canadense ou espanhol), com datas e",1],
       ["**os e-mails** que o sistema envia (convites, códigos de acesso, notificações);",1],
       ["**o texto das notificações** no sino e em **Avisos**, que é escrito pelo servidor;",1],
       ["**as mensagens de erro da API**, que ainda chegam em português;",1],

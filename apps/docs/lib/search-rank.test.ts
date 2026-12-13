@@ -205,7 +205,18 @@ const CLAIMS: Claim[] = [
   { query: "paleta de comandos", first: "Paleta de comandos e atalhos" },
   { query: "atalhos", first: "Paleta de comandos e atalhos" },
   { query: "ctrl k", first: "Paleta de comandos e atalhos" },
-  { query: "idioma", first: "Idioma e preferências" },
+  {
+    query: "idioma",
+    among: {
+      within: 2,
+      titles: ["Idioma e preferências", "Idioma do certificado"],
+    },
+  },
+  { query: "idioma do certificado", first: "Idioma do certificado" },
+  {
+    query: "certificado em inglês",
+    among: { within: 2, titles: ["Idioma do certificado"] },
+  },
   { query: "trocar idioma", first: "Idioma e preferências" },
   { query: "esqueci a senha", first: "Entrar no sistema" },
   { query: "passkey", first: "Entrar no sistema" },
@@ -285,7 +296,14 @@ const CLAIMS: Claim[] = [
 ];
 
 const ENGLISH_CLAIMS: Claim[] = [
-  { query: "certificate", first: "Issuing a certificate" },
+  {
+    query: "certificate",
+    among: {
+      within: 2,
+      titles: ["Issuing a certificate", "Certificate language"],
+    },
+  },
+  { query: "certificate language", first: "Certificate language" },
   { query: "uncertainty", first: "Uncertainty calculations" },
   { query: "coverage factor", first: "Uncertainty calculations" },
   { query: "service order", first: "Service orders" },
