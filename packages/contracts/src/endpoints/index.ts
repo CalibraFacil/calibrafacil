@@ -27,6 +27,7 @@ import { financeEndpoints } from "./finance";
 import { integrationEndpoints } from "./integrations";
 import { materialEndpoints } from "./materials";
 import { methodEndpoints } from "./methods";
+import { nfseEndpoints } from "./nfse";
 import { nonConformanceEndpoints } from "./non-conformances";
 import { portalDomainEndpoints } from "./portal-domains";
 import { jobEndpoints } from "./jobs";
@@ -73,6 +74,7 @@ export * from "./non-conformances";
 export * from "./methods";
 export * from "./spc";
 export * from "./finance";
+export * from "./nfse";
 export * from "./service-orders";
 export * from "./jobs";
 export * from "./dashboard";
@@ -104,6 +106,7 @@ export const ENDPOINT_GROUPS = {
   capas: capaEndpoints,
   spc: spcEndpoints,
   finance: financeEndpoints,
+  nfse: nfseEndpoints,
   serviceOrders: serviceOrderEndpoints,
   jobs: jobEndpoints,
   dashboard: dashboardEndpoints,

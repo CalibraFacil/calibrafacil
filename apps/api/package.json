@@ -43,6 +43,7 @@
     "@calibra-facil/math-engine": "workspace:^",
     "@calibra-facil/method-definition": "workspace:^",
     "@calibra-facil/method-templates": "workspace:^",
+    "@calibra-facil/nfse": "workspace:^",
     "@calibra-facil/notifications": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",

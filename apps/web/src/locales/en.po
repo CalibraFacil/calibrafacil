@@ -31571,3 +31571,393 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
+
+
+#: apps/web/src/app/shell/module-rail.tsx
+msgid "{label} · G {chord}"
+msgstr "{label} · G {chord}"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
+msgstr "{rangeStart}–{rangeEnd} of {rangeTotal}"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "30 · Terceira etapa"
+msgstr "30 · Third stage"
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "3 dígitos, quando o município exige um código complementar."
+msgstr "3 digits, when the municipality requires a complementary code."
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "50 · Faturar (o Omie fatura a OS)"
+msgstr "50 · Bill (Omie bills the SO)"
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01)."
+msgstr "6 digits: the LC 116 item and subitem plus the national breakdown (e.g. 17.09.01)."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "7 dígitos. É o município emissor da nota."
+msgstr "7 digits. It is the municipality that issues the invoice."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
+msgstr "9 digits (e.g. 1.1404.42.00). Required with the IBS and CBS fields."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A carteira desta unidade está vazia. Envie o e-CNPJ A1 do laboratório em Configurações → Certificados ICP."
+msgstr "This branch's wallet is empty. Upload the laboratory's A1 e-CNPJ in Settings → ICP certificates."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A partir de agora, cada nota emitida por esta unidade tem valor fiscal e vale como confissão dos tributos declarados. Confirme com o contador os dados desta página e os códigos de cada serviço antes de continuar."
+msgstr "From now on, every invoice this branch issues is a real tax document and counts as a declaration of the taxes on it. Check the data on this page and each service's codes with your accountant before you continue."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A visão consolidada está ativa. A identidade fiscal é de cada unidade: selecione uma no seletor da barra lateral para configurar a NFS-e."
+msgstr "The consolidated view is on. Each branch has its own tax identity: pick one in the sidebar selector to set up the NFS-e."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Alíquota do ISS (%)"
+msgstr "ISS rate (%)"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "as configurações da NFS-e"
+msgstr "the NFS-e settings"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Buscar ({shortcut})"
+msgstr "Search ({shortcut})"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Cadastre os serviços da unidade para informar os códigos fiscais de cada um."
+msgstr "Add the branch's services to enter the tax codes of each one."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificado da NFS-e"
+msgstr "NFS-e certificate"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificado digital"
+msgstr "Digital certificate"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificados que não podem emitir NFS-e"
+msgstr "Certificates that cannot issue NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "CNPJ do perfil da organização"
+msgstr "CNPJ from the organization profile"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "CNPJ próprio da unidade"
+msgstr "The branch's own CNPJ"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Código de serviço municipal padrão"
+msgstr "Default municipal service code"
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação municipal"
+msgstr "Municipal tax code"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação nacional"
+msgstr "National tax code"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Código IBGE do município"
+msgstr "IBGE code of the municipality"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código NBS"
+msgstr "NBS code"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "códigos fiscais"
+msgstr "tax codes"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais de {serviceName}"
+msgstr "Tax codes of {serviceName}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais dos serviços"
+msgstr "Tax codes of the services"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais removidos"
+msgstr "Tax codes removed"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais salvos"
+msgstr "Tax codes saved"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Como aparece no certificado de acreditação"
+msgstr "As it appears on the accreditation certificate"
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "How the branch identifies itself to the municipality on each invoice."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Configurações da NFS-e salvas"
+msgstr "NFS-e settings saved"
+
+#. Completes "As alterações ___ ainda não foram salvas" (unsaved changes)
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "das configurações da NFS-e"
+msgstr "to the NFS-e settings"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "De 1 a 49999, a faixa de emissão por aplicativo."
+msgstr "From 1 to 49999, the range for invoices issued by an application."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota."
+msgstr "Leave blank for a Simples Nacional company that pays ISS inside the regime: the invoice shows no rate."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Em produção desde {productionSince}."
+msgstr "In production since {productionSince}."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Emitente"
+msgstr "Issuer"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Emitir NFS-e em produção?"
+msgstr "Issue NFS-e in production?"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Escolha a regra de retenção do ISS"
+msgstr "Choose the ISS withholding rule"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Escolha a situação perante o Simples Nacional"
+msgstr "Choose the Simples Nacional status"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Escolha…"
+msgstr "Choose…"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Esta unidade ainda não pode emitir NFS-e"
+msgstr "This branch cannot issue NFS-e yet"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Identificação fiscal"
+msgstr "Tax identification"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Informar códigos"
+msgstr "Enter codes"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Informe a app key e o app secret do Omie."
+msgstr "Enter the Omie app key and app secret."
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe a alíquota em percentual, ou deixe em branco"
+msgstr "Enter the rate as a percentage, or leave it blank"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe o código de tributação nacional"
+msgstr "Enter the national tax code"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe um número inteiro a partir de 1"
+msgstr "Enter a whole number, 1 or higher"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe um percentual entre 0 e 99,99, ou deixe em branco"
+msgstr "Enter a percentage between 0 and 99.99, or leave it blank"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Inscrição municipal"
+msgstr "Municipal registration"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "ISS {rate}"
+msgstr "ISS {rate}"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Itens de orçamento e taxa de avaliação não têm serviço. Os códigos fiscais do serviço escolhido valem para essas linhas; sem escolha, elas não podem ser faturadas em NFS-e."
+msgstr "Quote items and the evaluation fee have no service. The tax codes of the service chosen here apply to those lines; with none chosen, they cannot be invoiced on an NFS-e."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Lei 12.741/2012. Em branco, a nota não declara o percentual."
+msgstr "Lei 12.741/2012. Left blank, the invoice declares no percentage."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Muda quando a empresa ultrapassa um sublimite."
+msgstr "It changes when the company exceeds a sub-limit."
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Mudar moeda"
+msgstr "Change currency"
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Switch to production"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "municipal {municipalCode}"
+msgstr "municipal {municipalCode}"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Município"
+msgstr "Municipality"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Não pode ser faturado em NFS-e"
+msgstr "Cannot be invoiced on an NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Não pode voltar dentro da mesma série."
+msgstr "It cannot go back within the same series."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "NBS {nbs}"
+msgstr "NBS {nbs}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Nenhum serviço cadastrado"
+msgstr "No services yet"
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "NFS-e"
+msgstr "NFS-e"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "NFS-e: dados fiscais"
+msgstr "NFS-e: tax settings"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "nota fiscal"
+msgstr "invoice"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "nota fiscal de serviço"
+msgstr "service invoice"
+
+#: apps/web/src/app/shell/create-menu.tsx
+msgid "Novo (C)"
+msgstr "New (C)"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "O código de tributação nacional (item da LC 116), o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
+msgstr "The national tax code (LC 116 item), the NBS, the ISS rate and the ISS withholding of each service, as the accountant defined them."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
+msgstr "The laboratory's e-CNPJ, from the branch's ICP certificate wallet, which signs the declaration and opens the connection to the national system. An e-CPF is not accepted."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Opcional no leiaute nacional; alguns municípios exigem."
+msgstr "Optional in the national layout; some municipalities require it."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "os códigos fiscais dos serviços"
+msgstr "the services' tax codes"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nem sugere nenhum código."
+msgstr "The branch's tax data for issuing the service invoice through the national system. These are decisions of the laboratory's accountant: the system neither fills in nor suggests any code."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Preencha com os códigos que o contador do laboratório indicou para este serviço neste município. O sistema não sugere nem confere a classificação."
+msgstr "Enter the codes the laboratory's accountant gave for this service in this municipality. The system neither suggests nor checks the classification."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Produção restrita é o ambiente de testes do sistema nacional: as notas não têm valor fiscal. A produção só é usada depois de uma confirmação explícita."
+msgstr "Produção restrita is the national system's test environment: its invoices have no tax value. Production is only used after an explicit confirmation."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Próximo número da DPS"
+msgstr "Next DPS number"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Quem decide é o contador do laboratório. Nenhuma opção vem escolhida."
+msgstr "The laboratory's accountant decides. No option comes preselected."
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Recolher painel ([)"
+msgstr "Collapse panel ([)"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime de apuração do Simples Nacional"
+msgstr "Simples Nacional tax computation regime"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime especial de tributação municipal"
+msgstr "Special municipal tax regime"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime tributário"
+msgstr "Tax regime"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Remover códigos"
+msgstr "Remove codes"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Remover os códigos fiscais deste serviço?"
+msgstr "Remove this service's tax codes?"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Retenção do ISS"
+msgstr "ISS withholding"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Revise os campos destacados"
+msgstr "Review the highlighted fields"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Salvar códigos"
+msgstr "Save codes"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Salvar configurações"
+msgstr "Save settings"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sem códigos fiscais"
+msgstr "No tax codes"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sem códigos fiscais, o serviço deixa de poder ser faturado em NFS-e até que sejam informados de novo."
+msgstr "Without tax codes, the service can no longer be invoiced on an NFS-e until they are entered again."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Série da DPS"
+msgstr "DPS series"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Serviço das linhas sem serviço do catálogo"
+msgstr "Service for lines with no catalog service"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "simples nacional"
+msgstr "simples nacional"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Situação perante o Simples Nacional"
+msgstr "Simples Nacional status"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
+msgstr "Only the Cgcre (RBC) seal is implemented. With another body, the certificate carries no mark: it prints the body's name and the number as text."
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Only owners and admins change the tax data. You can see what is set up."
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "Sua caixa de entrada"
+msgstr "Your inbox"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Tributação nacional {nationalCode}"
+msgstr "National tax code {nationalCode}"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Tributos aproximados (%)"
+msgstr "Approximate taxes (%)"

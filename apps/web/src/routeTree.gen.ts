@@ -67,6 +67,7 @@ import { Route as DashboardSettingsPortalDomainRouteImport } from './routes/dash
 import { Route as DashboardSettingsPasskeysRouteImport } from './routes/dashboard/settings/passkeys'
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/dashboard/settings/organization'
 import { Route as DashboardSettingsNotificationsRouteImport } from './routes/dashboard/settings/notifications'
+import { Route as DashboardSettingsNfseRouteImport } from './routes/dashboard/settings/nfse'
 import { Route as DashboardSettingsMembersRouteImport } from './routes/dashboard/settings/members'
 import { Route as DashboardSettingsEnvironmentRouteImport } from './routes/dashboard/settings/environment'
 import { Route as DashboardSettingsEmailDomainRouteImport } from './routes/dashboard/settings/email-domain'
@@ -458,6 +459,11 @@ const DashboardSettingsNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
+const DashboardSettingsNfseRoute = DashboardSettingsNfseRouteImport.update({
+  id: '/nfse',
+  path: '/nfse',
+  getParentRoute: () => DashboardSettingsRouteRoute,
+} as any)
 const DashboardSettingsMembersRoute =
   DashboardSettingsMembersRouteImport.update({
     id: '/members',
@@ -1027,6 +1033,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
+  '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
@@ -1152,6 +1159,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
+  '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
@@ -1299,6 +1307,7 @@ export interface FileRoutesById {
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
+  '/dashboard/settings/nfse': typeof DashboardSettingsNfseRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
   '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
@@ -1448,6 +1457,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
     | '/dashboard/settings/members'
+    | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
     | '/dashboard/settings/passkeys'
@@ -1573,6 +1583,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
     | '/dashboard/settings/members'
+    | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
     | '/dashboard/settings/passkeys'
@@ -1719,6 +1730,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
     | '/dashboard/settings/members'
+    | '/dashboard/settings/nfse'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
     | '/dashboard/settings/passkeys'
@@ -2209,6 +2221,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/dashboard/settings/notifications'
       preLoaderRoute: typeof DashboardSettingsNotificationsRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/nfse': {
+      id: '/dashboard/settings/nfse'
+      path: '/nfse'
+      fullPath: '/dashboard/settings/nfse'
+      preLoaderRoute: typeof DashboardSettingsNfseRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/members': {
@@ -3235,6 +3254,7 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsEmailDomainRoute: typeof DashboardSettingsEmailDomainRoute
   DashboardSettingsEnvironmentRoute: typeof DashboardSettingsEnvironmentRoute
   DashboardSettingsMembersRoute: typeof DashboardSettingsMembersRoute
+  DashboardSettingsNfseRoute: typeof DashboardSettingsNfseRoute
   DashboardSettingsNotificationsRoute: typeof DashboardSettingsNotificationsRoute
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
   DashboardSettingsPasskeysRoute: typeof DashboardSettingsPasskeysRoute
@@ -3266,6 +3286,7 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsEmailDomainRoute: DashboardSettingsEmailDomainRoute,
     DashboardSettingsEnvironmentRoute: DashboardSettingsEnvironmentRoute,
     DashboardSettingsMembersRoute: DashboardSettingsMembersRoute,
+    DashboardSettingsNfseRoute: DashboardSettingsNfseRoute,
     DashboardSettingsNotificationsRoute: DashboardSettingsNotificationsRoute,
     DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,
     DashboardSettingsPasskeysRoute: DashboardSettingsPasskeysRoute,

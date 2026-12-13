@@ -18,6 +18,7 @@ import { financeOperationsToCashRouter } from "./operations-to-cash";
 import { financeRevenueLeakageRouter } from "./revenue-leakage";
 import { financeCashForecastRouter } from "./cash-forecast";
 import { financeMarginDashboardsRouter } from "./margin-dashboards";
+import { financeNfseRouter } from "./nfse";
 
 export const financeRouter = createRouter<{ Variables: AuthVariables }>()
   .route("/access", financeAccessRouter)
@@ -38,6 +39,7 @@ export const financeRouter = createRouter<{ Variables: AuthVariables }>()
   .route("/revenue-leakage", financeRevenueLeakageRouter)
   .route("/cash-forecast", financeCashForecastRouter)
   .route("/margin-dashboards", financeMarginDashboardsRouter)
+  .route("/nfse", financeNfseRouter)
   .route("/", financeTimelineRouter)
   .route("/erp", financeErpRouter);
 

@@ -400,7 +400,10 @@ export type FinancialAuditEntityType =
   | "document"
   | "installment"
   | "receipt"
-  | "service_order";
+  | "service_order"
+  | "nfse_fiscal_profile"
+  | "service_fiscal_code"
+  | "nfse_document";
 
 export const commercialAgreement = pgTable(
   "commercial_agreement",
