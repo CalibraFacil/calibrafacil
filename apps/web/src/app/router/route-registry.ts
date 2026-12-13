@@ -1216,6 +1216,12 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'portal' },
   },
+  '/dashboard/settings/nfse': {
+    title: msg`NFS-e`,
+    documentTitle: msg`NFS-e: dados fiscais`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'portal' },
+  },
   '/dashboard/settings/integrations/drift': {
     title: msg`Divergências de integração`,
     headContext: msg`Configurações`,

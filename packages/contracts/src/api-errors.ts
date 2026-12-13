@@ -268,6 +268,14 @@ export const API_ERROR_CODES = [
   "APPROVER_NOT_AUTHORIZED_SIGNATORY",
   "JOB_NOT_APPROVED",
   "OOT_ALREADY_FLAGGED",
+
+  // NFS-e (the laboratory's own service invoice, `/api/finance/nfse`).
+  "nfse_unit_required",
+  "nfse_certificate_refused",
+  "nfse_production_not_confirmed",
+  "nfse_dps_number_lowered",
+  "nfse_service_not_found",
+  "nfse_settings_incomplete",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

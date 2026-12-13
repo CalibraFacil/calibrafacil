@@ -81,6 +81,7 @@ export * from "./reference-standard-kind-map";
 export * from "./service-orders";
 export * from "./query-flag";
 export * from "./units";
+export * from "./nfse";
 
 export const AddressSchema = z.object({
   cep: z.string().optional(),

@@ -43,7 +43,9 @@ export const CREATED_AFTER_0118: readonly string[] = [
   "automatic_send_open_order",
   "certificate_input",
   "issued_certificate_status_event",
+  "nfse_fiscal_profile",
   "reference_standard_calibration",
+  "service_fiscal_code",
 ];
 
 export type OrganizationBackfill = {

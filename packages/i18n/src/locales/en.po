@@ -12,6 +12,10 @@ msgid "A acreditação do laboratório não está ativa nas configurações."
 msgstr "The lab's accreditation is not active in the settings."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A alíquota do ISS vai de 0% a 5%"
+msgstr "The ISS rate goes from 0% to 5%"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A chave de acesso deve ter 44 dígitos"
 msgstr "The access key must have 44 digits"
 
@@ -42,6 +46,10 @@ msgstr "The reported expanded uncertainty is smaller than the CMC of the accredi
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A incerteza não pode ser negativa"
 msgstr "The uncertainty cannot be negative"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A inscrição municipal tem até 15 caracteres"
+msgstr "The municipal registration has up to 15 characters"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A OS já pode seguir para faturamento."
@@ -84,12 +92,20 @@ msgid "A senha é muito longa. Use uma senha menor."
 msgstr "The password is too long. Use a shorter password."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A série da DPS vai de 1 a 49999 para emissão por aplicativo"
+msgstr "The DPS series goes from 1 to 49999 for invoices issued by an application"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A tecnologia do instrumento é obrigatória"
 msgstr "The instrument technology is required"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado."
 msgstr "The unit has no accredited scope (CMC) lines registered; the scope could not be checked."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "A validade deste certificado ainda não começou."
+msgstr "This certificate is not valid yet."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "A verificação da passkey expirou. Tente novamente."
@@ -192,6 +208,10 @@ msgid "Arquivado"
 msgstr "Archived"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
+msgstr "The NFS-e tax settings have not been filled in for this branch yet."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "assetId deve ser inteiro positivo"
 msgstr "assetId must be a positive integer"
 
@@ -202,6 +222,10 @@ msgstr "Active"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Ativo"
 msgstr "Active"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Ato cooperado (cooperativa)"
+msgstr "Cooperative act (cooperative)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Avaliado"
@@ -912,6 +936,10 @@ msgid "Erro ao carregar alertas de receita"
 msgstr "Could not load the revenue alerts"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as configurações da NFS-e"
+msgstr "Could not load the NFS-e settings"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
 msgstr "Could not load the SO communications"
 
@@ -950,6 +978,10 @@ msgstr "Could not load the service orders"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar OS"
 msgstr "Could not load the SO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar os códigos fiscais dos serviços"
+msgstr "Could not load the services' tax codes"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar OS elegíveis"
@@ -1256,6 +1288,10 @@ msgid "Erro ao remover leitura"
 msgstr "Could not remove the reading"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover os códigos fiscais do serviço"
+msgstr "Could not remove the service's tax codes"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover padrão"
 msgstr "Could not remove the standard"
 
@@ -1292,6 +1328,10 @@ msgid "Erro ao salvar a Marca de Reparo"
 msgstr "Error saving the repair mark"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar as configurações da NFS-e"
+msgstr "Could not save the NFS-e settings"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar avaliação"
 msgstr "Error saving the evaluation"
 
@@ -1306,6 +1346,10 @@ msgstr "Could not save the execution"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao salvar orçamento"
 msgstr "Error saving the quote"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao salvar os códigos fiscais do serviço"
+msgstr "Could not save the service's tax codes"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao solicitar aprovação"
@@ -1360,8 +1404,32 @@ msgid "Esta tela depende da API da nuvem e não está disponível offline. Verif
 msgstr "This screen depends on the cloud API and is not available offline. Check the connection and try again."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado é um e-CPF, de uma pessoa. Para emitir NFS-e use o e-CNPJ do laboratório: a API nacional recusa a assinatura de quem não é o emitente da nota."
+msgstr "This certificate is an e-CPF, a person's. To issue NFS-e, use the laboratory's e-CNPJ: the national API refuses a signature from anyone who is not the issuer of the invoice."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado está vencido."
+msgstr "This certificate has expired."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado foi revogado no sistema."
+msgstr "This certificate was revoked in the system."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado não permite assinatura digital, não repúdio e autenticação de cliente, que a API nacional da NFS-e exige."
+msgstr "This certificate does not allow digital signature, non-repudiation and client authentication, which the national NFS-e API requires."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este certificado não traz o CNPJ do titular na extensão ICP-Brasil, e a NFS-e exige um e-CNPJ do laboratório."
+msgstr "This certificate does not carry the holder's CNPJ in the ICP-Brasil extension, and the NFS-e requires an e-CNPJ of the laboratory."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Este convite pertence a outro email."
 msgstr "This invitation belongs to another email."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Este e-CNPJ é de outra empresa: a raiz do CNPJ do certificado difere da raiz do CNPJ emitente."
+msgstr "This e-CNPJ belongs to another company: the root of the certificate's CNPJ differs from the root of the issuer's CNPJ."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este email ainda não possui acesso provisionado."
@@ -1380,6 +1448,10 @@ msgid "Este registro ainda não foi enviado para a nuvem. Sincronize antes de ex
 msgstr "This record has not been sent to the cloud yet. Sync before running this action."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Este serviço não tem códigos fiscais. Sem eles não é possível emitir NFS-e: peça os códigos ao contador do laboratório e preencha em Configurações → NFS-e."
+msgstr "This service has no tax codes. Without them an NFS-e cannot be issued: ask the laboratory's accountant for the codes and enter them in Settings → NFS-e."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Este slug de organização já está em uso."
 msgstr "This organization slug is already in use."
 
@@ -1390,6 +1462,10 @@ msgstr "This user has already been invited to the organization."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Este usuário já participa da organização."
 msgstr "This user is already a member of the organization."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Estimativa"
+msgstr "Estimate"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Evidencia de implementação deve ter pelo menos 10 caracteres"
@@ -2368,12 +2444,24 @@ msgid "Informe o Client Secret."
 msgstr "Enter the Client Secret."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o CNPJ do laboratório (ou da unidade) antes de escolher o certificado da NFS-e."
+msgstr "Enter the laboratory's (or the branch's) CNPJ before choosing the NFS-e certificate."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o código IBGE do município, com 7 dígitos"
+msgstr "Enter the municipality's IBGE code, 7 digits"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo para descartar esta alteração."
 msgstr "Enter the reason for discarding this change."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o número de acreditação do laboratório que calibrou o padrão"
 msgstr "Enter the accreditation number of the lab that calibrated the standard"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o regime de apuração do Simples Nacional (ME/EPP)"
+msgstr "Enter the Simples Nacional tax computation regime (ME/EPP)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe os dados metrológicos do padrão, como canais, valores de massa ou valor de referência"
@@ -2478,6 +2566,8 @@ msgstr "Measurand is required"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Moeda inválida. Use um código ISO 4217, como BRL ou CAD"
 msgstr "Invalid currency. Use an ISO 4217 code, such as BRL or CAD"
+msgid "Microempresa municipal"
+msgstr "Municipal micro-enterprise"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Motivo da rejeição é obrigatório"
@@ -2568,12 +2658,28 @@ msgid "Não foi possível usar a passkey neste endereço ou dispositivo."
 msgstr "Could not use the passkey on this address or device."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Não optante pelo Simples Nacional"
+msgstr "Not in the Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Não repita instrumentos na mesma solicitação"
 msgstr "Do not repeat instruments in the same request"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Nao repita itens na conversao"
 msgstr "Do not repeat items in the conversion"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Não retido: o laboratório recolhe o ISS"
+msgstr "Not withheld: the laboratory pays the ISS"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum"
+msgstr "None"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e."
+msgstr "No certificate was chosen to sign and transmit the NFS-e."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
@@ -2610,6 +2716,10 @@ msgstr "Name is required"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Nominal (g) deve ser positivo"
 msgstr "Nominal (g) must be positive"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Notário ou registrador"
+msgstr "Notary or registrar"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Notas da execução da OS"
@@ -2656,6 +2766,22 @@ msgid "O Client Secret tem no máximo 500 caracteres."
 msgstr "The Client Secret has at most 500 characters."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O CNPJ do laboratório (ou da unidade) está em branco ou é inválido."
+msgstr "The laboratory's (or the branch's) CNPJ is blank or invalid."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O código de tributação municipal tem 3 dígitos"
+msgstr "The municipal tax code has 3 digits"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O código de tributação nacional tem 6 dígitos (ex.: 17.09.01)"
+msgstr "The national tax code has 6 digits (e.g. 17.09.01)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O código NBS tem 9 dígitos (ex.: 1.1404.42.00)"
+msgstr "The NBS code has 9 digits (e.g. 1.1404.42.00)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O escopo acreditado não foi avaliado para este job."
 msgstr "The accredited scope was not assessed for this job."
 
@@ -2682,6 +2808,10 @@ msgstr "The accreditation number accepts letters, digits, spaces and the separat
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
 msgstr "The accreditation body or number is not filled in the laboratory settings."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O regime de apuração do Simples Nacional só se aplica a ME/EPP"
+msgstr "The Simples Nacional tax computation regime only applies to an ME/EPP"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O serviço local do desktop não está disponível. Reinicie o aplicativo e tente novamente."
@@ -2720,6 +2850,14 @@ msgid "Operador"
 msgstr "Operator"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Optante: Microempreendedor Individual (MEI)"
+msgstr "In the Simples Nacional: individual micro-entrepreneur (MEI)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Optante: Microempresa ou Empresa de Pequeno Porte (ME/EPP)"
+msgstr "In the Simples Nacional: micro or small company (ME/EPP)"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Orçamento aprovado"
 msgstr "Quote approved"
 
@@ -2742,6 +2880,10 @@ msgstr "Organization not found."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "OS de garantia deve referenciar a OS de origem"
 msgstr "A warranty SO must reference the original SO"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Outros"
+msgstr "Other"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Paga"
@@ -2838,6 +2980,18 @@ msgstr "Price cannot be negative"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Pressão"
 msgstr "Pressure"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Produção"
+msgstr "Production"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Produção restrita (testes)"
+msgstr "Produção restrita (tests)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Profissional autônomo"
+msgstr "Self-employed professional"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Pronta para retirada"
@@ -2964,6 +3118,10 @@ msgid "Retido para pagamento"
 msgstr "Held for payment"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Retido pelo tomador"
+msgstr "Withheld by the customer"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Retificada"
 msgstr "Amended"
 
@@ -3072,6 +3230,10 @@ msgid "Sob controle"
 msgstr "In control"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Sociedade de profissionais"
+msgstr "Professional partnership"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Solicitada"
 msgstr "Requested"
 
@@ -3166,6 +3328,18 @@ msgstr "Torque"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Treinamento atribuído"
 msgstr "Training assigned"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tributos federais e ISS apurados pela NFS-e"
+msgstr "Federal taxes and ISS computed on the NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tributos federais e ISS apurados pelo Simples Nacional"
+msgstr "Federal taxes and ISS computed inside the Simples Nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Tributos federais pelo Simples Nacional e ISS pela NFS-e (sublimite)"
+msgstr "Federal taxes inside the Simples Nacional and ISS on the NFS-e (sub-limit)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Umidade"

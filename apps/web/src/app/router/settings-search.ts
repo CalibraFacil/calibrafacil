@@ -111,6 +111,15 @@ export const SETTINGS_PAGE_KEYWORDS: Record<
     msg`imagem da assinatura`,
     msg`rubrica`,
   ],
+  '/dashboard/settings/nfse': [
+    msg`nota fiscal de serviço`,
+    msg`nota fiscal`,
+    'nfse',
+    'dps',
+    'iss',
+    msg`códigos fiscais`,
+    msg`simples nacional`,
+  ],
   '/dashboard/settings/certificates': [
     msg`certificado icp`,
     'icp-brasil',
