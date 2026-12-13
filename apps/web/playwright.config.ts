@@ -23,6 +23,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'retain-on-failure',
+    // The app starts in the browser's language (docs/architecture/i18n.md);
+    // the specs assert the pt-BR text, so the browser speaks pt-BR.
+    locale: 'pt-BR',
   },
   webServer: shouldStartWebServer
     ? {
