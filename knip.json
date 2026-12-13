@@ -94,6 +94,8 @@
       "project": ["src/**/*.ts"]
     },
     "apps/site": {
+      // scripts/capture-shots.mjs is run by hand to retake the screenshots.
+      "entry": ["scripts/capture-shots.mjs"],
       // scripts/build-docs.mjs points at apps/docs/node_modules/next by path.
       "ignoreDependencies": ["next"]
     },
