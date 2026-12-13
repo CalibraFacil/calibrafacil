@@ -39,6 +39,7 @@ export {
   readDesktopConfig,
   readEmailConfig,
   readJobsConfig,
+  readNfseConfig,
   readObservabilityConfig,
   readOutboundConfig,
   readOriginsConfig,

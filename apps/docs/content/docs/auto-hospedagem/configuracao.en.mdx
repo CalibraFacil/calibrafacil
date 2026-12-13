@@ -231,6 +231,18 @@ to configure SSO would show up for the people of every other one.
 | `SIGNING_TSA_ICP_CONFORMANT` | boolean | `false` | API, worker | no | `true` only for an authority accredited under ICP-Brasil. |
 | `SIGNING_TSA_TIMEOUT_MS` | integer | `30000` | API, worker | no | Timeout of each time-stamp request, 1000 to 60000 ms. |
 
+### NFS-e (national system)
+
+Normally nothing to set: the addresses of the national NFS-e API (Sefin Nacional) are built in.
+They were derived from the official documentation addresses; set one of these variables if the
+national system answers elsewhere. The server needs outbound HTTPS to these hosts. Everything else
+belongs to each laboratory, in **Settings → NFS-e**.
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `NFSE_NATIONAL_PRODUCTION_URL` | URL | `https://sefin.nfse.gov.br/v2` | API, worker | no | Base URL of the national NFS-e API in production. |
+| `NFSE_NATIONAL_RESTRICTED_URL` | URL | `https://sefin.producaorestrita.nfse.gov.br/API/SefinNacional` | API, worker | no | Base URL of the national API in produção restrita, the test environment. |
+
 ### Records retention
 
 | Variable | Type | Default | Processes | Production | Description |

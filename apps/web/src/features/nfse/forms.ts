@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro'
-import type { NfseLinkWarning } from '@calibra-facil/contracts'
+import type {
+  NfseImportResponse,
+  NfseLinkWarning,
+} from '@calibra-facil/contracts'
 import {
   NFSE_PDF_UPLOAD_MAX_BYTES,
   NFSE_XML_UPLOAD_MAX_BYTES,
@@ -81,6 +84,26 @@ export function linkWarningText(warning: NfseLinkWarning): string {
     case 'not_verified':
       return t`A nota ainda não foi conferida no sistema nacional.`
   }
+}
+
+/**
+ * What the import found, in one sentence: the state of the note in the
+ * national system and whether the record changed.
+ */
+export function importResultText(result: NfseImportResponse['result']): string {
+  if (result.remoteState === 'canceled') {
+    return t`O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado.`
+  }
+  if (result.remoteState === 'substituted') {
+    return t`O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado.`
+  }
+  const changed =
+    result.updatedFields.length > 0
+      ? t`NFS-e conferida: os dados do registro foram atualizados com os da nota.`
+      : t`NFS-e conferida: o registro confere com a nota.`
+  return result.remoteState === null
+    ? t`${changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada.`
+    : changed
 }
 
 /** The 50 characters of a key in groups of four, as the DANFSe prints them. */

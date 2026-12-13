@@ -3,6 +3,7 @@ import { db } from "@calibra-facil/db";
 import {
   billingDocument,
   billingDocumentItem,
+  nfseFiscalProfile,
   organization,
   organizationSigningCertificate,
 } from "@calibra-facil/db/schema";
@@ -127,6 +128,42 @@ export function fiscalProfileBody(overrides: Record<string, unknown> = {}) {
     fallbackServiceId: null,
     ...overrides,
   };
+}
+
+/**
+ * The unit's fiscal profile, written as the settings route leaves it: an
+ * ME/EPP of the Simples Nacional in São Paulo with a valid e-CNPJ of
+ * LAB_CNPJ in the wallet, in produção restrita.
+ */
+export async function seedNfseFiscalProfile(
+  lab: { orgId: string; unitId: number; userId: string },
+  overrides: Partial<typeof nfseFiscalProfile.$inferInsert> = {},
+) {
+  const certificate =
+    overrides.signingCertificateId === undefined
+      ? await seedWalletCertificate({ ...lab, holderId: LAB_CNPJ })
+      : null;
+  const [profile] = await db
+    .insert(nfseFiscalProfile)
+    .values({
+      organizationId: lab.orgId,
+      unitId: lab.unitId,
+      municipalRegistration: "123456",
+      municipalityCode: "3550308",
+      simplesOption: "me_epp",
+      simplesTaxRegime: "all_inside_simples",
+      specialTaxRegime: "none",
+      signingCertificateId: certificate?.id ?? null,
+      environment: "restricted_production",
+      dpsSeries: 1,
+      nextDpsNumber: 1,
+      createdBy: lab.userId,
+      updatedBy: lab.userId,
+      ...overrides,
+    })
+    .returning();
+  if (!profile) throw new Error("seedNfseFiscalProfile: insert failed");
+  return { profile, certificate };
 }
 
 /**

@@ -1044,6 +1044,10 @@ msgid "Erro ao concluir visita"
 msgstr "Erro ao concluir visita"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao conferir a NFS-e no sistema nacional"
+msgstr "Erro ao conferir a NFS-e no sistema nacional"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao confirmar visita"
 msgstr "Erro ao confirmar visita"
 

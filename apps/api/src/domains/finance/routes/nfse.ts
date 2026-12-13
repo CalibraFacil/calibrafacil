@@ -2,26 +2,12 @@ import { nfseEndpoints } from "@calibra-facil/contracts";
 import {
   financialAuditLog,
   nfseFiscalProfile,
-  organizationSigningCertificate,
   service,
   serviceFiscalCode,
 } from "@calibra-facil/db/schema";
-import {
-  inspectNfseCertificate,
-  keyUsageAllowsNfse,
-} from "@calibra-facil/nfse";
-import {
-  NFSE_CERTIFICATE_REFUSAL_MESSAGES,
-  checkNfseCertificate,
-  lc116ItemOf,
-} from "@calibra-facil/schemas";
-import {
-  openSigningCredential,
-  signingKeyringFromEnv,
-} from "@calibra-facil/signing";
+import { lc116ItemOf } from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
 import {
-  DomainError,
   conflict,
   invalid,
   notFound,
@@ -36,6 +22,19 @@ import {
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
 import { createRouter } from "../../../server/router";
+import {
+  checkOpenedCertificate,
+  loadUnitNfseCredential,
+  openWalletCertificate,
+  type NfseSigningEnv,
+} from "../nfse/credential";
+import {
+  applyNfseImport,
+  fetchNfseForImport,
+  requireImportableNfse,
+  storeImportedNfseXml,
+} from "../nfse/import";
+import { nfseProviderFor } from "../nfse/provider-factory";
 import {
   insertLinkedNfse,
   listNfseOfBillingDocument,
@@ -62,11 +61,7 @@ import { log } from "../../../lib/logger";
  * setting is for owners and admins.
  */
 
-interface NfseEnv {
-  SIGNING_MASTER_KEY?: string;
-  SIGNING_MASTER_KEY_ID?: string;
-  SIGNING_MASTER_KEY_PREVIOUS?: string;
-}
+type NfseEnv = NfseSigningEnv;
 
 const PREFIX = "/api/finance/nfse";
 
@@ -89,69 +84,23 @@ function certificateRefused(message: string) {
  */
 async function assertCertificateMayIssue(
   ctx: Pick<OrgContext, "o" | "org">,
-  env: NfseEnv,
+  env: NfseSigningEnv,
   unitId: number,
   certificateId: number,
   emitterCnpj: string | null,
 ) {
-  const [certificate] = await ctx.o
-    .select()
-    .from(organizationSigningCertificate)
-    .where(
-      and(
-        eq(organizationSigningCertificate.id, certificateId),
-        eq(organizationSigningCertificate.organizationId, ctx.org),
-        eq(organizationSigningCertificate.unitId, unitId),
-      ),
-    )
-    .limit(1);
-  if (!certificate) {
+  const opened = await openWalletCertificate(
+    ctx.o,
+    env,
+    ctx.org,
+    unitId,
+    certificateId,
+  );
+  if (!opened) {
     throw notFound("certificate_not_found", "Certificado não encontrado");
   }
-
-  const keyring = env.SIGNING_MASTER_KEY ? signingKeyringFromEnv(env) : null;
-  if (!keyring) {
-    throw new DomainError({
-      code: "signing_not_configured",
-      status: 500,
-      message: "Assinatura digital não configurada no servidor",
-    });
-  }
-  const credential = openSigningCredential(
-    {
-      encryptedP12: certificate.encryptedP12,
-      encryptedPassword: certificate.encryptedPassword,
-      passwordIv: certificate.passwordIv,
-      kekId: certificate.kekId,
-      formatVersion: certificate.custodyFormatVersion,
-    },
-    {
-      organizationId: ctx.org,
-      unitId,
-      serialNumber: certificate.serialNumber,
-    },
-    keyring,
-  );
-  // The holder comes from the certificate's own ICP-Brasil extension, which is
-  // what the national system reads: a company certificate names a CNPJ, a
-  // person's a CPF.
-  const inspection = inspectNfseCertificate(
-    credential.p12,
-    credential.password,
-  );
-  const check = checkNfseCertificate({
-    holderId: inspection.holder.cnpj ?? inspection.holder.cpf,
-    emitterCnpj,
-    validFrom: certificate.validFrom,
-    validUntil: certificate.validUntil,
-    revoked: !certificate.isActive || certificate.revokedAt !== null,
-  });
+  const check = checkOpenedCertificate(opened, emitterCnpj);
   if (!check.ok) throw certificateRefused(check.message);
-  if (!keyUsageAllowsNfse(inspection.keyUsage)) {
-    throw certificateRefused(
-      NFSE_CERTIFICATE_REFUSAL_MESSAGES.certificate_key_usage,
-    );
-  }
 }
 
 async function auditFiscalChange(
@@ -572,6 +521,56 @@ mount(
       }
     }
     return undefined;
+  },
+);
+
+// The read-only import. The consultation runs between two transactions: the
+// first reads the record and opens the certificate, the second writes what
+// the national system answered.
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.importDocument,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const { target, credential, org } = await orgDb(
+      member.organizationId,
+    ).transaction(async (o) => {
+      const found = await requireImportableNfse(o, member, params.id);
+      return {
+        target: found,
+        credential: await loadUnitNfseCredential(
+          o,
+          c.env,
+          member.organizationId,
+          found.row.unitId,
+        ),
+        org: await loadOrganizationRef(o, member.organizationId),
+      };
+    });
+
+    const fetched = await fetchNfseForImport(
+      nfseProviderFor(credential.credential),
+      {
+        accessKey: target.accessKey,
+        environment: target.row.environment,
+        emitterCnpj: credential.settings.emitter.cnpj,
+      },
+    );
+    const file = await storeImportedNfseXml(nfseObjectStore(), org, fetched);
+    const applied = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      (ctx) => applyNfseImport(ctx, member, params.id, fetched, file),
+    );
+    return {
+      data: toNfseDocumentDto(applied.row, applied.lines),
+      result: {
+        environment: fetched.environment,
+        remoteState: fetched.remoteState,
+        updatedFields: applied.updatedFields,
+      },
+    };
   },
 );
 

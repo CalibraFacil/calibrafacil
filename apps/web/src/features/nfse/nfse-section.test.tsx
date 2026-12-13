@@ -16,7 +16,16 @@ const mocks = vi.hoisted(() => ({
   linkDocument: vi.fn(),
   removeDocument: vi.fn(),
   getDocumentFile: vi.fn(),
+  importDocument: vi.fn(),
 }))
+
+const toasts = vi.hoisted(() => ({
+  success: vi.fn(),
+  warning: vi.fn(),
+  error: vi.fn(),
+}))
+
+vi.mock('@calibra-facil/ui/toast-facade', () => ({ toast: toasts }))
 
 vi.mock('@/utils/api', () => ({
   calibraApi: { nfse: mocks },
@@ -228,6 +237,73 @@ describe('NfseSection', () => {
     )
   })
 
+  it('checks a note in the national system and says the record was filled in', async () => {
+    mocks.listDocuments.mockResolvedValue({ data: [note()] })
+    mocks.importDocument.mockResolvedValue({
+      data: note({ verifiedAt: '2026-12-13T12:00:00.000Z' }),
+      result: {
+        environment: 'production',
+        remoteState: 'authorized',
+        updatedFields: ['issuedAt'],
+      },
+    })
+    renderSection()
+    const card = await screen.findByTestId('nfse-9')
+    fireEvent.click(
+      within(card).getByRole('button', {
+        name: 'Conferir no sistema nacional',
+      }),
+    )
+    await waitFor(() =>
+      expect(mocks.importDocument).toHaveBeenCalledWith({ params: { id: 9 } }),
+    )
+    await waitFor(() =>
+      expect(toasts.success).toHaveBeenCalledWith(
+        'NFS-e conferida: os dados do registro foram atualizados com os da nota.',
+      ),
+    )
+    // The list is read again, so the card shows the verified record.
+    await waitFor(() => expect(mocks.listDocuments).toHaveBeenCalledTimes(2))
+  })
+
+  it('warns when the national system says the note was canceled, and shows its refusal as it came', async () => {
+    mocks.listDocuments.mockResolvedValue({
+      data: [note({ verifiedAt: '2026-12-12T12:00:00.000Z' })],
+    })
+    mocks.importDocument.mockResolvedValueOnce({
+      data: note({ status: 'CANCELED' }),
+      result: {
+        environment: 'production',
+        remoteState: 'canceled',
+        updatedFields: [],
+      },
+    })
+    renderSection()
+    const card = await screen.findByTestId('nfse-9')
+    // A note already verified offers the same check again.
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Conferir de novo' }),
+    )
+    await waitFor(() =>
+      expect(toasts.warning).toHaveBeenCalledWith(
+        expect.stringContaining('foi cancelada'),
+      ),
+    )
+    expect(toasts.success).not.toHaveBeenCalled()
+
+    mocks.importDocument.mockRejectedValueOnce(
+      new Error('O sistema nacional da NFS-e recusou o certificado digital'),
+    )
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Conferir de novo' }),
+    )
+    await waitFor(() =>
+      expect(toasts.error).toHaveBeenCalledWith(
+        'O sistema nacional da NFS-e recusou o certificado digital',
+      ),
+    )
+  })
+
   it('is read-only for someone who may not manage finance', async () => {
     mocks.listDocuments.mockResolvedValue({ data: [note()] })
     renderSection(false)
@@ -235,6 +311,11 @@ describe('NfseSection', () => {
     expect(screen.queryByRole('button', { name: 'Vincular NFS-e' })).toBeNull()
     expect(
       within(card).queryByRole('button', { name: 'Desvincular' }),
+    ).toBeNull()
+    expect(
+      within(card).queryByRole('button', {
+        name: 'Conferir no sistema nacional',
+      }),
     ).toBeNull()
     expect(
       within(card).getByRole('button', { name: 'Baixar XML' }),

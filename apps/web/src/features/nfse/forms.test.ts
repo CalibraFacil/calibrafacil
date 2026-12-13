@@ -4,6 +4,7 @@ import {
   EMPTY_LINK_FORM,
   buildLinkPayload,
   formatAccessKey,
+  importResultText,
   linkWarningText,
   validateLinkForm,
 } from './forms'
@@ -72,5 +73,39 @@ describe('link NFS-e form', () => {
     expect(linkWarningText('not_verified')).toContain('sistema nacional')
     expect(linkWarningText('customer_differs')).toContain('tomador')
     expect(linkWarningText('amount_differs')).toContain('valor')
+  })
+
+  it('says what the import found: the state of the note and whether the record changed', () => {
+    const base = { environment: 'production' as const }
+    expect(
+      importResultText({
+        ...base,
+        remoteState: 'authorized',
+        updatedFields: ['issuedAt'],
+      }),
+    ).toBe(
+      'NFS-e conferida: os dados do registro foram atualizados com os da nota.',
+    )
+    expect(
+      importResultText({
+        ...base,
+        remoteState: 'authorized',
+        updatedFields: [],
+      }),
+    ).toBe('NFS-e conferida: o registro confere com a nota.')
+    expect(
+      importResultText({ ...base, remoteState: 'canceled', updatedFields: [] }),
+    ).toContain('cancelada')
+    expect(
+      importResultText({
+        ...base,
+        remoteState: 'substituted',
+        updatedFields: [],
+      }),
+    ).toContain('substituída')
+    // Events that could not be read never read as "all is well".
+    expect(
+      importResultText({ ...base, remoteState: null, updatedFields: [] }),
+    ).toContain('confira se ela não foi cancelada')
   })
 })

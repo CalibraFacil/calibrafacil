@@ -1,0 +1,9 @@
+{
+  "tipoAmbiente": 2,
+  "erros": [
+    {
+      "Codigo": "E0822",
+      "Descricao": "O prazo para o cancelamento da NFS-e expirou, conforme parametrização do município emissor da NFS-e."
+    }
+  ]
+}
