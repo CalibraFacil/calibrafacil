@@ -8,6 +8,7 @@ import {
   certificateHeaderHtml,
 } from "@calibra-facil/documents";
 import { formatAccreditationNumber } from "@calibra-facil/shared";
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -415,13 +416,17 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-function renderGolden(scenario: Scenario): string {
+function renderGolden(
+  scenario: Scenario,
+  language?: CertificateLanguage,
+): string {
   const layout = buildCertificateLayoutData(scenario.job, {
     contentRules: scenario.contentRules,
     firstIssuance: scenario.firstIssuance,
     accredited: scenario.accredited,
     qrCodeDataUrl: QR,
     verificationUrl: "https://verify.example.com/v/tok-golden",
+    ...(language ? { language } : {}),
   });
   if (!layout.ok) throw new Error(layout.reasons.join("; "));
   const html = renderToString(
@@ -432,12 +437,13 @@ function renderGolden(scenario: Scenario): string {
     accreditationNumberText: layout.data.accredited
       ? formatAccreditationNumber(layout.data.lab.accreditationNumber)
       : null,
+    ...(language ? { language } : {}),
   });
   return [
     "<!-- header -->",
     header,
     "<!-- footer -->",
-    certificateFooterHtml(),
+    certificateFooterHtml(language),
     "<!-- page -->",
     html,
     "",
@@ -451,5 +457,35 @@ describe("golden pt-BR certificates (unchanged by the certificate languages)", (
         `./__golden__/pt-BR/${scenario.name}.html`,
       );
     });
+
+    it(`${scenario.name} named explicitly as pt-BR prints the same bytes`, async () => {
+      await expect(renderGolden(scenario, "pt-BR")).toMatchFileSnapshot(
+        `./__golden__/pt-BR/${scenario.name}.html`,
+      );
+    });
   }
+
+  it("a pt-BR certificate's layout data carries no language key (its hash is unchanged)", () => {
+    const layout = buildCertificateLayoutData(goldenJob(), {
+      contentRules: "current",
+      firstIssuance: true,
+      language: "pt-BR",
+    });
+    if (!layout.ok) throw new Error(layout.reasons.join("; "));
+    expect("language" in layout.data).toBe(false);
+  });
 });
+
+describe.each(["en", "fr-CA", "es"] satisfies CertificateLanguage[])(
+  "golden %s certificates",
+  (language) => {
+    for (const scenario of SCENARIOS) {
+      if (scenario.contentRules === "legacy") continue;
+      it(`${scenario.name}`, async () => {
+        await expect(renderGolden(scenario, language)).toMatchFileSnapshot(
+          `./__golden__/${language}/${scenario.name}.html`,
+        );
+      });
+    }
+  },
+);

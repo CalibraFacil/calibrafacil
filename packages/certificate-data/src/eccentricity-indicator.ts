@@ -45,6 +45,9 @@ const ECCENTRICITY_INDICATOR_FONT_FAMILY =
 export function renderEccentricityIndicatorSvgMarkup(
   context: CertificateImageContext | undefined,
   data: Record<string, unknown>,
+  options: {
+    label?: string;
+  } = {},
 ): string | null {
   const enabled =
     (context?.dataFields ?? []).some(
@@ -67,7 +70,17 @@ export function renderEccentricityIndicatorSvgMarkup(
     variant,
     selectedPosition,
     loadPositions,
+    label: escapeSvgText(options.label ?? DEFAULT_INDICATOR_LABEL),
   });
+}
+
+const DEFAULT_INDICATOR_LABEL = "Posição do indicador";
+
+function escapeSvgText(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function resolveEccentricityIndicatorVariant(
@@ -165,18 +178,21 @@ function renderEccentricityIndicatorSvg({
   variant,
   selectedPosition,
   loadPositions,
+  label,
 }: {
   variant: EccentricityIndicatorVariant;
   selectedPosition: EccentricityIndicatorPosition | null;
   loadPositions?: string[];
+  label: string;
 }) {
   return variant === "road_scale"
-    ? renderRoadScaleEccentricitySvg(selectedPosition)
-    : renderCircularEccentricitySvg(selectedPosition, loadPositions);
+    ? renderRoadScaleEccentricitySvg(selectedPosition, label)
+    : renderCircularEccentricitySvg(selectedPosition, label, loadPositions);
 }
 
 function renderCircularEccentricitySvg(
   selectedPosition: EccentricityIndicatorPosition | null,
+  label: string,
   loadPositions = CIRCULAR_ECCENTRICITY_LOAD_POINTS,
 ) {
   const ink = "#111111";
@@ -213,12 +229,13 @@ function renderCircularEccentricitySvg(
     ${marker("bottom", 67, 134)}
     ${marker("left", 0, 67)}
   </g>
-  <text x="85" y="95" text-anchor="middle" font-family="${fontFamily}" font-size="8.5" font-weight="600" fill="${ink}">Posição do indicador</text>
+  <text x="85" y="95" text-anchor="middle" font-family="${fontFamily}" font-size="8.5" font-weight="600" fill="${ink}">${label}</text>
 </svg>`;
 }
 
 function renderRoadScaleEccentricitySvg(
   selectedPosition: EccentricityIndicatorPosition | null,
+  label: string,
 ) {
   const selectedFill = "#2563eb";
   const ink = "#111111";
@@ -237,7 +254,7 @@ function renderRoadScaleEccentricitySvg(
     ${sections}
     <rect x="78" y="116" width="34" height="18" fill="#ffffff" stroke="${ink}" stroke-width="1.5"/>
   </g>
-  <text x="85" y="97" text-anchor="middle" font-family="${fontFamily}" font-size="8.5" font-weight="600" fill="${ink}">Posição do indicador</text>
+  <text x="85" y="97" text-anchor="middle" font-family="${fontFamily}" font-size="8.5" font-weight="600" fill="${ink}">${label}</text>
 </svg>`;
 }
 

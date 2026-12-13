@@ -9,6 +9,8 @@ import {
   type CertificateInput,
   type CertificateJobSource,
 } from "@calibra-facil/certificate-data";
+import { resolveCertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
 import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -169,7 +171,7 @@ async function loadCertificateJobSource(
   tx: Transaction,
   job: JobRow,
   images: PrefetchedImages,
-): Promise<CertificateJobSource> {
+): Promise<{ source: CertificateJobSource; language: CertificateLanguage }> {
   const organizationId = job.organizationId;
 
   const [lab] = await tx
@@ -327,7 +329,13 @@ async function loadCertificateJobSource(
     signature?.r2Key ?? null,
   );
 
-  return {
+  const language = resolveCertificateLanguage({
+    job: job.certificateLanguage,
+    customer: customerRow.certificateLanguage,
+    laboratory: lab.certificateLanguage,
+  });
+
+  const source: CertificateJobSource = {
     jobId: job.jobId,
     verificationToken: job.verificationToken,
     certificateName: job.certificateName,
@@ -436,6 +444,7 @@ async function loadCertificateJobSource(
       : null,
     serviceOrder: serviceOrderLink ?? null,
   };
+  return { source, language };
 }
 
 export async function freezeCertificateInput(
@@ -443,7 +452,7 @@ export async function freezeCertificateInput(
   job: JobRow,
   images: PrefetchedImages,
 ): Promise<{ sha256: string; input: CertificateInput }> {
-  const source = await loadCertificateJobSource(tx, job, images);
+  const { source, language } = await loadCertificateJobSource(tx, job, images);
   const input = buildCertificateInput(
     assembleCertificateJobData(source),
     job.scopeComplianceStatus
@@ -452,6 +461,7 @@ export async function freezeCertificateInput(
           findings: job.scopeComplianceFindings,
         }
       : null,
+    { language },
   );
   const sha256 = certificateInputSha256(input);
 
@@ -464,6 +474,7 @@ export async function freezeCertificateInput(
     layoutKey: input.layout.key,
     layoutVersion: input.layout.version,
     engineVersion: input.engineVersion,
+    language,
   });
 
   return { sha256, input };

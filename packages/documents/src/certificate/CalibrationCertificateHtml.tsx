@@ -8,7 +8,13 @@ import {
   AccreditationSealSvg,
   AccreditationTextMark,
 } from "@calibra-facil/accreditation-seal";
+import { DEFAULT_CERTIFICATE_LANGUAGE } from "@calibra-facil/shared/certificate-language";
 import { CERTIFICATE_PAGE_STYLES } from "./certificate-styles.js";
+import {
+  certificateMessages,
+  fillMessage,
+  type CertificateMessages,
+} from "./messages/index.js";
 import type {
   CalibrationCertificateData,
   CertificateEccentricity,
@@ -56,7 +62,13 @@ function FieldRow(props: {
   );
 }
 
-function ResultTable({ table }: { table: CertificateResultTable }) {
+function ResultTable({
+  table,
+  m,
+}: {
+  table: CertificateResultTable;
+  m: CertificateMessages;
+}) {
   const unit = table.unit ? <span className="unit">{table.unit}</span> : null;
   const has = (pick: (row: (typeof table.rows)[number]) => unknown) =>
     table.rows.some((row) => Boolean(pick(row)));
@@ -71,10 +83,23 @@ function ResultTable({ table }: { table: CertificateResultTable }) {
       <table>
         <thead>
           <tr>
-            <th>Ponto</th>
-            {showReference ? <th className="num">VVC{unit}</th> : null}
-            {showIndication ? <th className="num">Indicação{unit}</th> : null}
-            <th className="num">Erro{unit}</th>
+            <th>{m.columnPoint}</th>
+            {showReference ? (
+              <th className="num">
+                {m.columnReferenceValue}
+                {unit}
+              </th>
+            ) : null}
+            {showIndication ? (
+              <th className="num">
+                {m.columnIndication}
+                {unit}
+              </th>
+            ) : null}
+            <th className="num">
+              {m.columnError}
+              {unit}
+            </th>
             <th className="num">U{unit}</th>
             {showK ? <th className="num no-caps">k</th> : null}
             {showVeff ? <th className="num no-caps">ν(eff)</th> : null}
@@ -107,7 +132,13 @@ function ResultTable({ table }: { table: CertificateResultTable }) {
   );
 }
 
-function RepeatabilityTable({ data }: { data: CertificateRepeatability }) {
+function RepeatabilityTable({
+  data,
+  m,
+}: {
+  data: CertificateRepeatability;
+  m: CertificateMessages;
+}) {
   const columns = Math.max(...data.rows.map((row) => row.readings.length), 0);
   const unit = data.unit ? <span className="unit">{data.unit}</span> : null;
   return (
@@ -115,14 +146,18 @@ function RepeatabilityTable({ data }: { data: CertificateRepeatability }) {
       <table>
         <thead>
           <tr>
-            <th>Condição</th>
+            <th>{m.columnCondition}</th>
             {Array.from({ length: columns }, (_, index) => (
               <th className="num" key={index}>
-                Leitura {index + 1}
+                {m.columnReadingPrefix}
+                {index + 1}
                 {unit}
               </th>
             ))}
-            <th className="num">Repetibilidade{unit}</th>
+            <th className="num">
+              {m.columnRepeatability}
+              {unit}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -144,7 +179,13 @@ function RepeatabilityTable({ data }: { data: CertificateRepeatability }) {
   );
 }
 
-function EccentricityBlock({ data }: { data: CertificateEccentricity }) {
+function EccentricityBlock({
+  data,
+  m,
+}: {
+  data: CertificateEccentricity;
+  m: CertificateMessages;
+}) {
   const unit = data.unit ? <span className="unit">{data.unit}</span> : null;
   return (
     <>
@@ -153,9 +194,15 @@ function EccentricityBlock({ data }: { data: CertificateEccentricity }) {
           <table>
             <thead>
               <tr>
-                <th>Posição</th>
-                <th className="num">Antes do ajuste{unit}</th>
-                <th className="num">Depois do ajuste{unit}</th>
+                <th>{m.columnPosition}</th>
+                <th className="num">
+                  {m.columnBeforeAdjustment}
+                  {unit}
+                </th>
+                <th className="num">
+                  {m.columnAfterAdjustment}
+                  {unit}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -178,7 +225,8 @@ function EccentricityBlock({ data }: { data: CertificateEccentricity }) {
       </div>
       {data.maxDeviationText ? (
         <p className="table-note">
-          Maior desvio de excentricidade: {data.maxDeviationText}
+          {m.maxEccentricityPrefix}
+          {data.maxDeviationText}
         </p>
       ) : null}
       {data.note ? <p className="table-note">{data.note}</p> : null}
@@ -186,15 +234,21 @@ function EccentricityBlock({ data }: { data: CertificateEccentricity }) {
   );
 }
 
-function StandardsTable({ standards }: { standards: CertificateStandard[] }) {
+function StandardsTable({
+  standards,
+  m,
+}: {
+  standards: CertificateStandard[];
+  m: CertificateMessages;
+}) {
   return (
     <table>
       <thead>
         <tr>
-          <th>Padrão</th>
-          <th>Certificado</th>
-          <th>Rastreabilidade</th>
-          <th>Validade</th>
+          <th>{m.columnStandard}</th>
+          <th>{m.columnStandardCertificate}</th>
+          <th>{m.columnTraceability}</th>
+          <th>{m.columnValidUntil}</th>
         </tr>
       </thead>
       <tbody>
@@ -219,16 +273,20 @@ export function CalibrationCertificateHtml({
   const accreditationScheme = resolveAccreditationScheme(data.lab);
   const accreditationText = accreditationNumberText(data.lab);
   const showSeal = data.accredited && Boolean(accreditationText);
+  const language = data.language ?? DEFAULT_CERTIFICATE_LANGUAGE;
+  const m = certificateMessages(language);
 
   let sectionNumber = 0;
   // oxlint-disable-next-line react/immutability
   const next = () => (sectionNumber += 1);
 
   return (
-    <html lang="pt-BR" data-pdf-layout="certificate">
+    <html lang={language} data-pdf-layout="certificate">
       <head>
         <meta charSet="utf-8" />
-        <title>{`Certificado de Calibração ${data.certificateNumber}`}</title>
+        <title>
+          {fillMessage(m.htmlTitle, { number: data.certificateNumber })}
+        </title>
         <style dangerouslySetInnerHTML={{ __html: CERTIFICATE_PAGE_STYLES }} />
       </head>
       <body>
@@ -269,86 +327,113 @@ export function CalibrationCertificateHtml({
         </header>
 
         <div className="title-block">
-          <h1 className="title">Certificado de Calibração</h1>
+          <h1 className="title">{m.documentTitle}</h1>
           <div className="title__number">{data.certificateNumber}</div>
           {data.supersedesText ? (
             <div className="title__pages">{data.supersedesText}</div>
           ) : null}
         </div>
 
-        <Section index={next()} title="Cliente" keepTogether>
+        <Section index={next()} title={m.sectionCustomer} keepTogether>
           <div className="fields">
-            <FieldRow label="Razão social" value={data.customer.name} wide />
-            <FieldRow label="CNPJ / CPF" value={data.customer.taxId} mono />
-            <FieldRow label="Endereço" value={data.customer.addressText} wide />
+            <FieldRow
+              label={m.fieldCustomerName}
+              value={data.customer.name}
+              wide
+            />
+            <FieldRow label={m.fieldTaxId} value={data.customer.taxId} mono />
+            <FieldRow
+              label={m.fieldAddress}
+              value={data.customer.addressText}
+              wide
+            />
           </div>
         </Section>
 
-        <Section index={next()} title="Item calibrado" keepTogether>
+        <Section index={next()} title={m.sectionItem} keepTogether>
           <div className="fields">
-            <FieldRow label="Descrição" value={data.item.description} wide />
-            <FieldRow label="Fabricante" value={data.item.manufacturer} />
-            <FieldRow label="Modelo" value={data.item.model} />
-            <FieldRow label="Nº de série" value={data.item.serialNumber} mono />
-            <FieldRow label="Identificação" value={data.item.tag} mono />
-            <FieldRow label="Capacidade" value={data.item.capacityText} />
-            <FieldRow label="Divisão" value={data.item.divisionText} />
             <FieldRow
-              label="Registro Inmetro"
+              label={m.fieldDescription}
+              value={data.item.description}
+              wide
+            />
+            <FieldRow
+              label={m.fieldManufacturer}
+              value={data.item.manufacturer}
+            />
+            <FieldRow label={m.fieldModel} value={data.item.model} />
+            <FieldRow
+              label={m.fieldSerialNumber}
+              value={data.item.serialNumber}
+              mono
+            />
+            <FieldRow label={m.fieldTag} value={data.item.tag} mono />
+            <FieldRow label={m.fieldCapacity} value={data.item.capacityText} />
+            <FieldRow label={m.fieldDivision} value={data.item.divisionText} />
+            <FieldRow
+              label={m.fieldInmetroRegistration}
               value={data.item.inmetroRegistration}
               mono
             />
             <FieldRow
-              label="Estado na entrada"
+              label={m.fieldConditionOnReceipt}
               value={data.item.conditionOnReceipt}
               wide
             />
-            <FieldRow label="Acessórios" value={data.item.accessories} wide />
+            <FieldRow
+              label={m.fieldAccessories}
+              value={data.item.accessories}
+              wide
+            />
           </div>
         </Section>
 
-        <Section index={next()} title="Datas e local" keepTogether>
+        <Section index={next()} title={m.sectionDatesAndPlace} keepTogether>
           <div className="fields">
             <FieldRow
-              label="Recebimento"
+              label={m.fieldReceivedAt}
               value={data.dates.receivedAtText}
               mono
             />
             <FieldRow
-              label="Calibração"
+              label={m.fieldPerformedAt}
               value={data.dates.performedAtText}
               mono
             />
-            <FieldRow label="Emissão" value={data.dates.issuedAtText} mono />
             <FieldRow
-              label="Laboratório calibrador"
+              label={m.fieldIssuedAt}
+              value={data.dates.issuedAtText}
+              mono
+            />
+            <FieldRow
+              label={m.fieldCalibratingBody}
               value={data.calibratingBody?.legalName}
               wide
             />
             <FieldRow
-              label="CNPJ do laboratório"
+              label={m.fieldCalibratingBodyTaxId}
               value={data.calibratingBody?.cnpj}
               mono
             />
             <FieldRow
-              label="Endereço do laboratório"
+              label={m.fieldCalibratingBodyAddress}
               value={data.calibratingBody?.addressText}
               wide
             />
-            <FieldRow label="Local" value={data.locationText} wide />
+            <FieldRow label={m.fieldLocation} value={data.locationText} wide />
           </div>
         </Section>
 
-        <Section index={next()} title="Método" keepTogether>
+        <Section index={next()} title={m.sectionMethod} keepTogether>
           <div className="fields">
-            <FieldRow label="Método" value={data.method.name} wide />
+            <FieldRow label={m.fieldMethod} value={data.method.name} wide />
             <FieldRow
-              label="Procedimento"
+              label={m.fieldProcedure}
               value={data.method.procedureCode}
               mono
             />
             <FieldRow
-              label="Versão"
+              label={m.fieldVersion}
               value={
                 data.method.version === null ||
                 data.method.version === undefined
@@ -358,7 +443,7 @@ export function CalibrationCertificateHtml({
               mono
             />
             <FieldRow
-              label="Referências"
+              label={m.fieldReferences}
               value={data.method.referenceStandards?.join(" · ") ?? null}
               wide
             />
@@ -366,29 +451,27 @@ export function CalibrationCertificateHtml({
         </Section>
 
         {data.environment ? (
-          <Section index={next()} title="Condições ambientais" keepTogether>
+          <Section index={next()} title={m.sectionEnvironment} keepTogether>
             <div className="fields">
               <FieldRow
-                label="Temperatura"
+                label={m.fieldTemperature}
                 value={data.environment.temperatureText}
                 mono
               />
               <FieldRow
-                label="Umidade relativa"
+                label={m.fieldHumidity}
                 value={data.environment.humidityText}
                 mono
               />
               <FieldRow
-                label="Pressão"
+                label={m.fieldPressure}
                 value={data.environment.pressureText}
                 mono
               />
             </div>
             {data.environment.outOfLimitsJustification ? (
               <div className="callout">
-                <div className="callout__label">
-                  Condições fora dos limites — justificativa
-                </div>
+                <div className="callout__label">{m.environmentOutOfLimits}</div>
                 <p className="prose">
                   {data.environment.outOfLimitsJustification}
                 </p>
@@ -397,8 +480,8 @@ export function CalibrationCertificateHtml({
           </Section>
         ) : null}
 
-        <Section index={next()} title="Padrões e rastreabilidade">
-          <StandardsTable standards={data.standards} />
+        <Section index={next()} title={m.sectionStandards}>
+          <StandardsTable standards={data.standards} m={m} />
           {data.traceabilityStatementText ? (
             <p className="table-note">{data.traceabilityStatementText}</p>
           ) : null}
@@ -410,11 +493,8 @@ export function CalibrationCertificateHtml({
               <img className="verify__qr" src={data.qrCodeDataUrl} alt="" />
             ) : null}
             <div className="verify__body">
-              <div className="verify__label">Verificação de autenticidade</div>
-              <p className="verify__hint">
-                Confira a validade e o conteúdo deste certificado, e compare o
-                arquivo recebido com o emitido pelo laboratório, em:
-              </p>
+              <div className="verify__label">{m.verificationLabel}</div>
+              <p className="verify__hint">{m.verificationHint}</p>
               <div className="verify__url">{data.verificationUrl}</div>
             </div>
           </div>
@@ -427,30 +507,30 @@ export function CalibrationCertificateHtml({
             title={table.title}
             keepTogether
           >
-            <ResultTable table={table} />
+            <ResultTable table={table} m={m} />
           </Section>
         ))}
 
         {data.repeatability ? (
-          <Section index={next()} title="Repetibilidade" keepTogether>
-            <RepeatabilityTable data={data.repeatability} />
+          <Section index={next()} title={m.sectionRepeatability} keepTogether>
+            <RepeatabilityTable data={data.repeatability} m={m} />
           </Section>
         ) : null}
 
         {data.eccentricity ? (
-          <Section index={next()} title="Excentricidade" keepTogether>
-            <EccentricityBlock data={data.eccentricity} />
+          <Section index={next()} title={m.sectionEccentricity} keepTogether>
+            <EccentricityBlock data={data.eccentricity} m={m} />
           </Section>
         ) : null}
 
-        <Section index={next()} title="Incerteza de medição" keepTogether>
+        <Section index={next()} title={m.sectionUncertainty} keepTogether>
           <p className="prose">{data.uncertaintyStatement}</p>
         </Section>
 
         {data.methodDeviations ? (
           <Section
             index={next()}
-            title="Desvios em relação ao método"
+            title={m.sectionMethodDeviations}
             keepTogether
           >
             <p className="prose">{data.methodDeviations}</p>
@@ -458,20 +538,22 @@ export function CalibrationCertificateHtml({
         ) : null}
 
         {data.conformity ? (
-          <Section
-            index={next()}
-            title="Declaração de conformidade"
-            keepTogether
-          >
+          <Section index={next()} title={m.sectionConformity} keepTogether>
             <div className="fields fields--single">
-              <FieldRow label="Resultado" value={data.conformity.verdict} />
-              <FieldRow label="Aplica-se a" value={data.conformity.appliesTo} />
               <FieldRow
-                label="Especificação"
+                label={m.fieldConformityVerdict}
+                value={data.conformity.verdict}
+              />
+              <FieldRow
+                label={m.fieldConformityAppliesTo}
+                value={data.conformity.appliesTo}
+              />
+              <FieldRow
+                label={m.fieldConformitySpecification}
                 value={data.conformity.specification}
               />
               <FieldRow
-                label="Regra de decisão"
+                label={m.fieldConformityDecisionRule}
                 value={data.conformity.decisionRule}
               />
             </div>
@@ -479,7 +561,7 @@ export function CalibrationCertificateHtml({
         ) : null}
 
         {data.observations ? (
-          <Section index={next()} title="Observações" keepTogether>
+          <Section index={next()} title={m.sectionObservations} keepTogether>
             <p className="prose">{data.observations}</p>
           </Section>
         ) : null}
@@ -506,19 +588,9 @@ export function CalibrationCertificateHtml({
 
         <div className="declarations">
           <ul>
-            <li>
-              Os resultados referem-se exclusivamente ao item calibrado, no
-              estado e nas condições em que foi recebido.
-            </li>
-            <li>
-              Este certificado só pode ser reproduzido integralmente.
-              Reproduções parciais dependem de autorização por escrito do
-              laboratório.
-            </li>
-            <li>
-              Este certificado não tem valor para fins de metrologia legal e não
-              autoriza o uso do instrumento em relações de consumo.
-            </li>
+            <li>{m.declarationResultsScope}</li>
+            <li>{m.declarationReproduction}</li>
+            <li>{m.declarationLegalMetrology}</li>
             {accreditationScheme.kind === "text" ? (
               showSeal ? null : (
                 <li>
@@ -528,27 +600,28 @@ export function CalibrationCertificateHtml({
                 </li>
               )
             ) : showSeal ? (
-              <li>
-                A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.
-              </li>
+              <li>{m.declarationCgcreIlacMra}</li>
             ) : (
-              <li>
-                Os resultados deste certificado não estão cobertos pela
-                acreditação Cgcre/Inmetro.
-              </li>
+              <li>{m.declarationNotAccredited}</li>
             )}
           </ul>
           {data.provenance ? (
             <div className="provenance">
               {[
                 data.provenance.engineVersion
-                  ? `motor ${data.provenance.engineVersion}`
+                  ? fillMessage(m.provenanceEngine, {
+                      version: data.provenance.engineVersion,
+                    })
                   : null,
                 data.provenance.methodFingerprint
-                  ? `método ${data.provenance.methodFingerprint}`
+                  ? fillMessage(m.provenanceMethod, {
+                      fingerprint: data.provenance.methodFingerprint,
+                    })
                   : null,
                 data.provenance.resultFingerprint
-                  ? `resultado ${data.provenance.resultFingerprint}`
+                  ? fillMessage(m.provenanceResult, {
+                      fingerprint: data.provenance.resultFingerprint,
+                    })
                   : null,
               ]
                 .filter(Boolean)
@@ -557,7 +630,7 @@ export function CalibrationCertificateHtml({
           ) : null}
         </div>
 
-        <div className="end-mark">Fim do certificado</div>
+        <div className="end-mark">{m.endOfCertificate}</div>
       </body>
     </html>
   );

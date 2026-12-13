@@ -350,3 +350,33 @@ describe("imageDataUrl", () => {
     );
   });
 });
+
+describe("the certificate language is frozen with the input", () => {
+  const job = () => assembleCertificateJobData(source());
+
+  it("records the language resolved at approval", () => {
+    const input = buildCertificateInput(job(), null, { language: "en" });
+    expect(input.language).toBe("en");
+    const reread: unknown = JSON.parse(JSON.stringify(input));
+    expect(isCertificateInput(reread)).toBe(true);
+  });
+
+  it("left out, the document names no language and hashes as before (pt-BR)", () => {
+    const input = buildCertificateInput(job(), null);
+    expect("language" in input).toBe(false);
+  });
+
+  it("the language is part of the hashed document", () => {
+    const en = buildCertificateInput(job(), null, { language: "en" });
+    const es = buildCertificateInput(job(), null, { language: "es" });
+    expect(certificateInputSha256(en)).not.toBe(certificateInputSha256(es));
+  });
+
+  it("a language this build does not know is refused, never read as pt-BR", () => {
+    const input: unknown = {
+      ...buildCertificateInput(job(), null, { language: "en" }),
+      language: "de",
+    };
+    expect(isCertificateInput(input)).toBe(false);
+  });
+});

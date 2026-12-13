@@ -239,6 +239,22 @@ ALTER TABLE organization_signing_certificate
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_retention_years_min;
 ALTER TABLE organization
   ADD CONSTRAINT organization_retention_years_min CHECK (retention_years >= 5);
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_certificate_language_known;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_certificate_language_known
+  CHECK (certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es'));
+ALTER TABLE customer DROP CONSTRAINT IF EXISTS customer_certificate_language_known;
+ALTER TABLE customer
+  ADD CONSTRAINT customer_certificate_language_known
+  CHECK (certificate_language IS NULL OR certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es'));
+ALTER TABLE calibration_job DROP CONSTRAINT IF EXISTS calibration_job_certificate_language_known;
+ALTER TABLE calibration_job
+  ADD CONSTRAINT calibration_job_certificate_language_known
+  CHECK (certificate_language IS NULL OR certificate_language IN ('pt-BR', 'en', 'fr-CA', 'es'));
+ALTER TABLE certificate_input DROP CONSTRAINT IF EXISTS certificate_input_language_known;
+ALTER TABLE certificate_input
+  ADD CONSTRAINT certificate_input_language_known
+  CHECK (language IN ('pt-BR', 'en', 'fr-CA', 'es'));
 ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_soft_delete_suspended;
 ALTER TABLE organization
   ADD CONSTRAINT organization_soft_delete_suspended

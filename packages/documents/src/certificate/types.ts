@@ -1,3 +1,5 @@
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+
 type CertificateLabIdentity = {
   name: string;
   cnpj?: string | null;
@@ -118,6 +120,7 @@ type CertificateSignatory = {
 };
 
 export type CalibrationCertificateData = {
+  language?: CertificateLanguage;
   certificateNumber: string;
   qrCodeDataUrl?: string | null;
   verificationUrl?: string | null;

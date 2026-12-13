@@ -1,0 +1,135 @@
+export const ptBR = {
+  documentTitle: "Certificado de Calibração",
+  htmlTitle: "Certificado de Calibração {number}",
+  endOfCertificate: "Fim do certificado",
+  runningHeaderAccredited:
+    "Laboratório de Calibração acreditado pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025, sob o número {number}",
+  runningFooterPage: "Página {page} de {pages}",
+
+  sectionCustomer: "Cliente",
+  fieldCustomerName: "Razão social",
+  fieldTaxId: "CNPJ / CPF",
+  fieldAddress: "Endereço",
+
+  sectionItem: "Item calibrado",
+  fieldDescription: "Descrição",
+  fieldManufacturer: "Fabricante",
+  fieldModel: "Modelo",
+  fieldSerialNumber: "Nº de série",
+  fieldTag: "Identificação",
+  fieldCapacity: "Capacidade",
+  fieldDivision: "Divisão",
+  fieldInmetroRegistration: "Registro Inmetro",
+  fieldConditionOnReceipt: "Estado na entrada",
+  fieldAccessories: "Acessórios",
+
+  sectionDatesAndPlace: "Datas e local",
+  fieldReceivedAt: "Recebimento",
+  fieldPerformedAt: "Calibração",
+  fieldIssuedAt: "Emissão",
+  fieldCalibratingBody: "Laboratório calibrador",
+  fieldCalibratingBodyTaxId: "CNPJ do laboratório",
+  fieldCalibratingBodyAddress: "Endereço do laboratório",
+  fieldLocation: "Local",
+  placeAndDate: "{place}, {date}",
+
+  sectionMethod: "Método",
+  fieldMethod: "Método",
+  fieldProcedure: "Procedimento",
+  fieldVersion: "Versão",
+  fieldReferences: "Referências",
+
+  sectionEnvironment: "Condições ambientais",
+  fieldTemperature: "Temperatura",
+  fieldHumidity: "Umidade relativa",
+  fieldPressure: "Pressão",
+  environmentOutOfLimits: "Condições fora dos limites — justificativa",
+
+  sectionStandards: "Padrões e rastreabilidade",
+  columnStandard: "Padrão",
+  columnStandardCertificate: "Certificado",
+  columnTraceability: "Rastreabilidade",
+  columnValidUntil: "Validade",
+  traceabilityVerified:
+    "As medições realizadas são metrologicamente rastreáveis ao Sistema Internacional de Unidades (SI) por meio dos padrões relacionados neste certificado, calibrados por laboratórios acreditados: {laboratories}.",
+  traceabilityProvider: "{name} (acreditação {number})",
+
+  verificationLabel: "Verificação de autenticidade",
+  verificationHint:
+    "Confira a validade e o conteúdo deste certificado, e compare o arquivo recebido com o emitido pelo laboratório, em:",
+
+  resultsTableBefore: "Resultados antes do ajuste",
+  resultsTableAfter: "Resultados após o ajuste",
+  resultsTableSingle: "Resultados da calibração",
+  columnPoint: "Ponto",
+  columnReferenceValue: "VVC",
+  columnIndication: "Indicação",
+  columnError: "Erro",
+  pointFallback: "Ponto {n}",
+
+  sectionRepeatability: "Repetibilidade",
+  columnCondition: "Condição",
+  columnReadingPrefix: "Leitura ",
+  columnRepeatability: "Repetibilidade",
+  conditionFallback: "Condição {n}",
+  sectionEccentricity: "Excentricidade",
+  columnPosition: "Posição",
+  columnBeforeAdjustment: "Antes do ajuste",
+  columnAfterAdjustment: "Depois do ajuste",
+  maxEccentricityPrefix: "Maior desvio de excentricidade: ",
+  eccentricityDiagramLabel: "Posição do indicador",
+  positionFallback: "Posição {n}",
+
+  sectionUncertainty: "Incerteza de medição",
+  coverageProbabilityApproximate:
+    "uma probabilidade de abrangência de aproximadamente {percent} %",
+  coverageProbabilityPerPoint:
+    "uma probabilidade de abrangência registrada para cada ponto no cálculo",
+  coverageNoFactor:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, correspondendo a {probability}.",
+  coveragePerPointStudent:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados corresponde a {probability}.",
+  coveragePerPointNormal:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k, indicado para cada ponto na tabela de resultados, o qual corresponde a {probability}.",
+  coverageNormal:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição normal corresponde a {probability}.",
+  coverageStudent:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t corresponde a {probability}.",
+  coverageInfiniteDof:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual para uma distribuição normal corresponde a {probability}.",
+  coverageStudentDof:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com ν(eff) = {dof} graus de liberdade efetivos corresponde a {probability}.",
+  coverageStudentPerPointDof:
+    "A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza padrão combinada pelo fator de abrangência k = {k}, o qual para uma distribuição t com os graus de liberdade efetivos ν(eff) indicados para cada ponto na tabela de resultados corresponde a {probability}.",
+
+  sectionMethodDeviations: "Desvios em relação ao método",
+  sectionConformity: "Declaração de conformidade",
+  fieldConformityVerdict: "Resultado",
+  fieldConformityAppliesTo: "Aplica-se a",
+  fieldConformitySpecification: "Especificação",
+  fieldConformityDecisionRule: "Regra de decisão",
+  sectionObservations: "Observações",
+
+  supersedes: "Este certificado substitui o certificado {original}.",
+  supersedesWithReason:
+    "Este certificado substitui o certificado {original} ({reason}).",
+
+  declarationResultsScope:
+    "Os resultados referem-se exclusivamente ao item calibrado, no estado e nas condições em que foi recebido.",
+  declarationReproduction:
+    "Este certificado só pode ser reproduzido integralmente. Reproduções parciais dependem de autorização por escrito do laboratório.",
+  declarationLegalMetrology:
+    "Este certificado não tem valor para fins de metrologia legal e não autoriza o uso do instrumento em relações de consumo.",
+  declarationCgcreIlacMra:
+    "A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.",
+  declarationNotAccredited:
+    "Os resultados deste certificado não estão cobertos pela acreditação Cgcre/Inmetro.",
+
+  provenanceEngine: "motor {version}",
+  provenanceMethod: "método {fingerprint}",
+  provenanceResult: "resultado {fingerprint}",
+} as const;
+
+export type CertificateMessageKey = keyof typeof ptBR;
+
+export type CertificateMessages = Record<CertificateMessageKey, string>;

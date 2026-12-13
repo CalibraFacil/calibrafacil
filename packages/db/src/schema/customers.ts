@@ -7,6 +7,7 @@ import {
   jsonb,
   integer,
 } from "drizzle-orm/pg-core";
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import { organization, user } from "./identity";
 
 export type CustomerAddress = {
@@ -53,6 +54,9 @@ export const customer = pgTable(
     }),
     compliance: jsonb("compliance").$type<CustomerCompliance>(),
     internalNotes: text("internal_notes"),
+    certificateLanguage: text(
+      "certificate_language",
+    ).$type<CertificateLanguage>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
