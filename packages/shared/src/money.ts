@@ -155,8 +155,15 @@ const POINT_DECIMAL_AMOUNT = /^\d+\.\d{1,2}$/;
 const PLAIN_DIGITS = /^\d+$/;
 const MARK_FRACTION = /^\d{1,2}$/;
 const CURRENCY_PREFIX = /^R\$/i;
-/** fr-CA writes the symbol after the amount: "1 234,56 R$". */
-const CURRENCY_SUFFIX = /\s*R\$$/i;
+/**
+ * fr-CA writes the symbol after the amount: "1 234,56 R$". A string check,
+ * not a regex: `/\s*R\$$/` backtracks quadratically on a long run of spaces
+ * that does not end in the symbol (CodeQL js/polynomial-redos).
+ */
+function withoutCurrencySuffix(text: string): string | null {
+  if (!text.toUpperCase().endsWith("R$")) return null;
+  return text.slice(0, -2).trimEnd();
+}
 
 function fail(reason: MoneyParseFailure): MoneyParseResult {
   return { ok: false, reason };
@@ -251,8 +258,9 @@ export function parseMoneyToCents(
       negative = true;
       text = text.slice(1).trimStart();
     }
-  } else if (CURRENCY_SUFFIX.test(text)) {
-    text = text.replace(CURRENCY_SUFFIX, "");
+  } else {
+    const amount = withoutCurrencySuffix(text);
+    if (amount !== null) text = amount;
   }
 
   if (text === "") return fail(negative ? "malformed" : "empty");
