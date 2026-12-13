@@ -1,137 +1,141 @@
 ---
 title: "Ciclo de vida dos métodos"
-description: Versionamento, publicação, arquivamento e trilha de auditoria dos métodos de calibração.
+description: "Rascunho, aprovação em duas assinaturas, revisões e arquivamento de um método: quem faz cada passo e qual revisão uma calibração usa."
 ---
 
-{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, metodos/ciclo-de-vida). */}
-## Status do Método
+Um método só calibra depois de **validado e autorizado** (ISO/IEC 17025 §7.2.2). No
+CalibraFácil isso é a aprovação de cada revisão por duas pessoas: a **revisão técnica**, por um
+**Administrador**, e a **aprovação da qualidade**, pelo **Proprietário**, nunca a mesma pessoa.
 
-Cada método de calibração possui um dos cinco status a seguir:
+## Os status
 
-| Status | Editável | Disponível para calibrações | Descrição |
-| :--- | :--- | :--- | :--- |
-| **Rascunho** | Sim | Não | Método em construção. Pode ser livremente editado. |
-| **Em aprovação** | Não | Não | Método enviado para revisão. Edição bloqueada. |
-| **Revisão técnica** | Não | Não | Revisado tecnicamente e aguardando aprovação da qualidade. |
-| **Publicado** | Não | Sim | Método aprovado e disponível para uso em calibrações. |
-| **Arquivado** | Não | Não | Versão anterior, substituída por uma nova publicação. |
+| Status              | O que significa                                                                    | Editável | Usado em calibrações novas |
+| :------------------ | :--------------------------------------------------------------------------------- | :------- | :------------------------- |
+| **Rascunho**        | Em edição; ainda não pode ser usado em calibrações                                 | Sim      | Não                        |
+| **Em aprovação**    | Congelado para revisão, aguardando a revisão técnica de um administrador           | Não      | Não                        |
+| **Revisão técnica** | Revisão técnica feita, aguardando a aprovação da qualidade para publicar           | Não      | Não                        |
+| **Publicado**       | Publicado e liberado para uso nas calibrações                                      | Não      | Sim                        |
+| **Arquivado**       | Substituído por uma revisão nova ou retirado de uso                                | Não      | Não                        |
 
-## Fluxo de Status
-
+```text title="Diagrama: ciclo de vida de uma revisão"
+            Enviar para revisão      Revisar tecnicamente      Aprovar qualidade
+Rascunho ─────────────────────► Em aprovação ─────────────► Revisão técnica ─────────────► Publicado
+   ▲                               │                           │                            │
+   └──── Retornar para rascunho ───┴───────────────────────────┘                            │
+                                                         Arquivar, ou publicação de outra   │
+                                                         revisão do mesmo método            ▼
+                                                                                        Arquivado
 ```
-Rascunho → Em aprovação → Revisão técnica → Publicado → Arquivado
-   ↑            │                  │
-   └────────────┴────────────── (retornar com motivo)
-                   │
-                   └── (nova versão) → Rascunho (v2)
-```
 
-### Criação
+Cada mudança de status confere o status atual antes de gravar. Se outra pessoa mudou o método
+no meio do caminho, a ação é recusada com "O método mudou de status durante a operação.
+Recarregue e tente novamente."
 
-Todo método começa no status **Rascunho** (versão 1). Nesse estado, todos os aspectos do método podem ser editados:
-- Campos de entrada
-- Fórmulas
-- Critérios de aceitação
-- Componentes de incerteza Tipo B
-- Nome, descrição e tipo de ativo
+## Quem faz cada passo
 
-### Solicitação de aprovação
+| Passo                              | Botão                                                  | Quem pode                                  |
+| :--------------------------------- | :----------------------------------------------------- | :----------------------------------------- |
+| Criar e editar o rascunho          | **Novo a partir de modelo**, **Método em branco**, **Editar rascunho** | Administrador, Proprietário |
+| Enviar para revisão                | **Enviar para revisão** (no editor)                    | Administrador, Proprietário                |
+| Revisão técnica                    | **Revisar tecnicamente**                               | Administrador                              |
+| Aprovação da qualidade e publicação | **Aprovar qualidade**                                 | Proprietário, que não fez a revisão técnica |
+| Retornar para rascunho             | **Retornar para rascunho**                             | Administrador, Proprietário                |
+| Nova revisão                       | **Nova revisão** (no método) ou **Nova versão** (na lista) | Administrador, Proprietário            |
+| Arquivar                           | **Arquivar método** / **Arquivar**                     | Administrador, Proprietário                |
 
-Quando o método está pronto para uso, o responsável técnico clica em **Solicitar aprovação**. A solicitação:
+Na página do método, um botão que o seu papel não pode usar aparece desabilitado, com o motivo.
+Como a revisão técnica é do Administrador e a aprovação é do Proprietário, publicar um método
+exige pelo menos duas pessoas no laboratório, uma com cada papel.
 
-1. Altera o status para **Em aprovação**
-2. **Bloqueia a edição** — o método não pode mais ser modificado
-3. Envia o método para revisão técnica
+## Passo a passo
 
-### Revisão técnica
+<Steps>
 
-Um **Administrador** realiza a revisão técnica. Ao aprovar:
+### Montar o rascunho
 
-1. O status passa para **Revisão técnica**
-2. O método fica aguardando aprovação da qualidade
+Todo método nasce em **Rascunho**, na revisão 1, a partir de um modelo ou em branco. No
+rascunho tudo pode mudar: campos, fórmulas, critérios, modelos GUM, conteúdo do certificado,
+nome e descrição. **Salvar** grava o rascunho; o nome precisa ser único no laboratório.
 
-### Aprovação da qualidade (publicação)
+### Enviar para revisão
 
-Um **Proprietário** realiza a aprovação da qualidade. A publicação:
+**Enviar para revisão** salva o rascunho e o compila de novo, agora com as exigências de
+publicação. O envio é recusado se houver erro de compilação, se o método não tiver nenhum
+campo de entrada, se houver componentes Tipo B no formato antigo sem modelo GUM ou se as
+unidades das fórmulas forem incoerentes. Os **Dados de exemplo** do preview e os resultados
+deles ficam guardados como evidência para a revisão. O método passa a **Em aprovação** e não
+pode mais ser editado.
 
-1. Altera o status para **Publicado**
-2. Torna o método disponível para novas calibrações
-3. Se existir uma versão publicada anterior, ela é automaticamente **arquivada**
+### Revisar tecnicamente
 
-<Aside type="note">
-  Por conformidade e separação de responsabilidades, a revisão técnica e a aprovação da qualidade devem ser realizadas por usuários diferentes.
-</Aside>
+Um **Administrador** abre o método, confere a **Especificação** e clica em **Revisar
+tecnicamente**. A confirmação ("Registrar a revisão técnica de ...?") explica que a revisão
+fica registrada com o nome e a data e que, depois dela, só o proprietário da conta, em outro
+usuário, pode aprovar. **Registrar revisão técnica** leva o método a **Revisão técnica**.
 
-<Aside type="caution">
-  A publicação é uma ação irreversível. Revise cuidadosamente o método na pré-visualização antes de solicitar aprovação. Para corrigir um método publicado, será necessário criar uma nova versão.
-</Aside>
+### Aprovar a qualidade e publicar
 
-### Retorno a rascunho
+O **Proprietário** clica em **Aprovar qualidade** e confirma em **Aprovar e publicar**. O
+servidor recusa a aprovação de quem fez a revisão técnica ("Revisao tecnica e aprovacao de
+qualidade devem ser feitas por usuarios diferentes"). Na aprovação, o método é compilado mais
+uma vez com o motor em uso, a evidência de publicação é gravada (fingerprints, resultados dos
+dados de exemplo, quem revisou e quem publicou) e o método passa a **Publicado**. Se havia
+outra revisão publicada com o mesmo nome, ela é arquivada no mesmo momento.
 
-Se houver ajustes necessários durante a aprovação, um **Administrador** ou **Proprietário** pode retornar o método para **Rascunho**. Essa ação:
+</Steps>
 
-- Reabre a edição do método
-- Requer **motivo obrigatório**
-- Fica registrada na trilha de auditoria
+## Retornar para rascunho
 
-### Versionamento
+Em **Em aprovação** ou **Revisão técnica**, o Administrador ou o Proprietário pode usar
+**Retornar para rascunho**. O **Motivo** é obrigatório (no mínimo 3 caracteres) e fica no
+histórico. O método volta a ser editável e precisa passar de novo pelas duas assinaturas. Uma
+revisão publicada não volta a rascunho: para mudá-la, crie uma nova revisão.
 
-Para modificar um método já publicado:
+## Revisões
 
-1. O sistema cria um **novo rascunho** (versão N+1) como cópia do método publicado
-2. O responsável edita o rascunho conforme necessário
-3. Ao publicar o novo rascunho, a versão anterior é automaticamente **arquivada**
+Uma revisão publicada não muda. Para alterar um método publicado:
 
-**Exemplo:**
-- v1 (Publicado) → Técnico precisa adicionar um campo
-- v2 (Rascunho) é criada como cópia de v1
-- v2 é editada e publicada → v2 (Publicado), v1 (Arquivado)
+1. Clique em **Nova revisão** na página do método (ou **Nova versão** no menu da lista). O
+   sistema cria um rascunho com o número seguinte, copiando o conteúdo da revisão publicada.
+   Só pode haver um rascunho por método: com um rascunho aberto, continue nele.
+2. Edite o rascunho e passe pelas duas assinaturas, como na primeira revisão.
+3. Na publicação, a revisão anterior é arquivada.
 
-### Arquivamento
+Enquanto a nova revisão não é publicada, a anterior continua em uso. Uma nova revisão só parte
+de uma revisão publicada.
 
-Métodos arquivados:
+## Qual revisão uma calibração usa
 
-- **Não aparecem** na lista de métodos disponíveis para novas calibrações
-- **Permanecem vinculados** a calibrações já realizadas com aquela versão
-- São acessíveis no histórico de versões do método
+- Um [serviço](../cadastros/servicos.mdx) aponta para uma revisão específica do método, e o
+  formulário do serviço só oferece revisões publicadas.
+- Ao criar a calibração, ela congela uma cópia da revisão compilada do serviço. Uma revisão
+  nova não altera as calibrações já criadas, abertas ou concluídas, nem os certificados já
+  emitidos.
+- Depois de publicar uma revisão nova, edite os serviços que usavam a anterior e escolha a
+  nova. A revisão anterior fica arquivada, e uma calibração nova a partir de um serviço que
+  ainda aponta para ela é recusada ("Metodo do servico nao esta publicado. Publique o metodo
+  antes de criar jobs.").
 
-<Aside type="note">
-  Calibrações existentes não são afetadas pelo arquivamento. Um certificado emitido com a versão 1 continuará referenciando a versão 1 do método, mesmo após a publicação da versão 2.
-</Aside>
+## Arquivar
 
-## Tipo de Ativo
+**Arquivar método** tira uma revisão publicada de uso, depois de uma confirmação. Ela deixa de
+ser oferecida em calibrações novas; calibrações e certificados já feitos com ela não mudam. O
+registro continua acessível na lista, com o status **Arquivado**.
 
-Cada método pode ser associado a um **tipo de ativo** (categoria de equipamento). Exemplos:
+## Motor matemático e recompilação
 
-- Termômetro Digital
-- Balança Analítica
-- Micrômetro
-- Manômetro
+Cada revisão publicada guarda a versão do motor matemático com que foi compilada (a
+propriedade **Motor** na página do método) e cada calibração guarda a mesma informação. Uma
+revisão compilada com outra versão do motor não é executada: o cálculo para com a mensagem
+"Método compilado com o motor ..., mas o motor em execução é ...; recompile o método antes de
+executar." Isso só acontece depois de uma atualização do sistema que muda a versão do motor
+(veja [Atualizações e migrações](../auto-hospedagem/atualizacoes.mdx)).
 
-A associação com o tipo de ativo permite:
-- Filtrar métodos disponíveis ao iniciar uma calibração
-- Sugerir automaticamente o método adequado para o instrumento recebido
+## Histórico
 
-## Trilha de Auditoria
-
-O sistema registra automaticamente:
-
-| Evento | Informações registradas |
-| :--- | :--- |
-| Criação | Usuário, data/hora, versão |
-| Modificação | Usuário, data/hora, campos alterados |
-| Solicitação de aprovação | Usuário, data/hora |
-| Revisão técnica | Usuário, data/hora |
-| Aprovação da qualidade | Usuário, data/hora, versão publicada |
-| Retorno a rascunho | Usuário, data/hora, **motivo** |
-| Arquivamento | Data/hora, motivo (nova versão ou manual) |
-
-Esse registro atende aos requisitos de rastreabilidade da **ISO/IEC 17025:2017, Cláusula 8.4** (Controle de registros) e **Cláusula 7.11** (Controle de dados e gestão de informações).
-
-## Boas Práticas
-
-1. **Use nomes descritivos** — inclua o tipo de instrumento e a grandeza no nome do método (ex: "Calibração de Termômetro Digital - Temperatura")
-2. **Documente a descrição** — inclua o procedimento de referência, faixa de medição e condições ambientais esperadas
-3. **Teste antes de publicar** — use a pré-visualização para simular uma calibração completa com dados reais
-4. **Mantenha o histórico** — ao criar uma nova versão, documente na descrição o motivo da alteração
-5. **Revise os critérios** — garanta que as tolerâncias e limites estejam alinhados com as normas ou requisitos do cliente
+**Atividade do método** lista cada evento com o autor e a data: **Método criado**,
+**Rascunho editado**, **Aprovação solicitada**, **Revisão técnica registrada**,
+**Qualidade aprovada**, **Retornou para rascunho** (com o motivo), **Método arquivado** e
+**Nova revisão criada**. **Ver impressões digitais** mostra o fingerprint do método e o da
+evidência de publicação, que ligam a revisão aos cálculos feitos com ela (veja
+[Rastreabilidade metrológica](../conceitos/rastreabilidade.mdx)).

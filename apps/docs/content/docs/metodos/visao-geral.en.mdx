@@ -1,6 +1,116 @@
 ---
 title: "Calibration methods"
-description: "What a method is in the system: input fields, formulas, uncertainty and criteria, compiled into an approved version."
+description: "What a method is in CalibraFácil, the parts it is made of, how an approved revision drives execution and the certificate, and where to start."
 ---
 
-{/* TODO(U5): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, metodos/visao-geral). */}
+A **calibration method** describes, as data, how a calibration is done: what the technician
+enters, how the result and its uncertainty are calculated, which criteria the result must meet
+and what goes on the certificate. Every method has numbered revisions, and only a **Published**
+revision can be used in new calibrations.
+
+Methods live under **Laboratory → Methods** (the **Calibration methods** page). Admins and
+owners create and edit methods; every other role can only read them (see
+[Roles and permissions](../plataforma/permissoes.mdx)).
+
+## The method list
+
+The list shows each revision with the method name, the **Instrument type**, the **Version**,
+the **Content** (how many fields and formulas) and the **Status**. Search by name and filter by
+status. Each row's menu offers **View details**, **Edit** (drafts only) and, on a published
+revision, **New version** and **Archive**.
+
+The statuses are the ones of the [lifecycle](./ciclo-de-vida.mdx): **Draft**, **In approval**,
+**Technical review**, **Published** and **Archived**. Methods **In approval**, waiting for the
+technical review, also show up in the **Methods awaiting approval** queue, under **My work**
+and under **Laboratory**, for admins and owners.
+
+## The parts of a method
+
+The method editor (the builder) is split into sections, and its sidebar jumps to each one:
+
+| Section            | What it defines                                                                                                                         |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identification** | Name, **Instrument type**, **Description** and the **Accredited scope (RBC)** switch                                                     |
+| **Fields**         | The inputs the technician fills in or the system reads from the instrument (see [Input fields](./campos-de-entrada.mdx))                 |
+| **Variables**      | Optional bindings that give a variable name to a field, a column, a statistic, an environmental condition or a standard's value           |
+| **Formulas**       | The calculations of the result, of the uncertainty budget and of what appears on the certificate (see [Formulas](./formulas.mdx))        |
+| **Validations**    | The acceptance criteria checked on the result (see [Acceptance criteria and uncertainty](./criterios-de-aceitacao.mdx))                 |
+| **GUM models**     | Measurement models the engine propagates by the GUM: measurand, input quantities, uncertainty sources, correlations                      |
+| **Uncertainty**    | Type B components in the old format, kept for existing methods; to publish, the sources must be in a GUM model                           |
+| **Certificate**    | Procedure code, the reference standards cited, what to show, fixed text sections and the **Decision rule**                               |
+
+The **Accredited scope (RBC)** switch says whether certificates issued with this method carry
+the accreditation mark while the lab's accreditation is active. Methods that are only traceable
+must keep it off (see [Accredited scope](../laboratorio/escopo-acreditado.mdx)).
+
+### Compile and check
+
+The editor's footer holds **Save**, **Compile**, **Preview** and **Send for review**:
+
+- **Compile** sends the draft to the server's compiler. The **Compilation and preview** panel
+  shows the method fingerprint, the normalized formulas and the **Diagnostics**. Any error
+  blocks sending for review.
+- **Preview** runs the method on the panel's **Sample data** (a JSON object with values for the
+  fields) and shows the **Results**.
+- **Send for review** saves the draft, compiles it again and moves it to **In approval**. The
+  method needs at least one input field.
+
+The server also checks that the formulas' units are consistent on every save, when the draft
+is sent for review and at quality approval (see [Units](./campos-de-entrada.mdx#units)).
+
+## The method record
+
+Opening a method shows its record: the status and the accredited scope in the header, a card
+with the next step (for example **Current method** on a published revision), the properties
+(**Created by**, **Technical review**, **Approval**, **Archived on** and the **Engine** the
+revision was compiled with) and the **Scope** (the description), **Specification** (fields,
+formulas, criteria, uncertainty budget and certificate content, as the reviewer sees them),
+**Revisions** and **Method activity** sections. **View fingerprints** shows the method and
+publication fingerprints.
+
+## From method to calibration and certificate
+
+1. A [service](../cadastros/servicos.mdx) points at a published revision of the method. A
+   calibration can only be created while the service's revision is published.
+2. When the calibration is created, the system freezes a copy of the compiled revision on it:
+   the method fingerprint, the engine version and the whole content. Later changes to the
+   method do not reach that calibration (see
+   [Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx)).
+3. The execution page is built from the method's fields (see
+   [Running a calibration](../calibracoes/execucao.mdx)). The math engine calculates the
+   formulas and GUM models as readings come in and, officially, on the server when the work is
+   saved and submitted.
+4. The certificate shows the formulas marked for the certificate, each in its role (result,
+   expanded uncertainty, coverage factor...), rounded as described in
+   [Uncertainty calculations](../incerteza/motor-matematico.mdx#rounding-the-results). The
+   method's **Certificate** section goes into the document (see
+   [Layout and numbering](../certificados/layout-e-numeracao.mdx)).
+
+## Where to start
+
+- **New from template** (the list's main button) opens the catalogue of templates based on
+  published guides. It is the recommended path: the template brings fields, formulas, an
+  uncertainty budget and its sources, and it comes in as a draft (see
+  [Creating from a template](./a-partir-de-modelo.mdx)).
+- **Blank method** opens an empty editor with one example numeric field, **Measurement**.
+
+Either way, the method calibrates nothing until it passes technical review and quality
+approval (see [Method lifecycle](./ciclo-de-vida.mdx)).
+
+<Aside type="note">
+  The desktop app's offline mode reads methods but does not create or approve them. See
+  [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).
+</Aside>
+
+## In this section
+
+- [Creating from a template](./a-partir-de-modelo.mdx): the catalogue, where each template
+  comes from and what to review before approval.
+- [Input fields](./campos-de-entrada.mdx): field types, point tables, units and how each field
+  appears during execution.
+- [Formulas](./formulas.mdx): the expression language, the variables you can use and the
+  compiler's messages.
+- [Acceptance criteria and uncertainty](./criterios-de-aceitacao.mdx): uncertainty sources, the
+  decision rule and what reaches the certificate.
+- [Method lifecycle](./ciclo-de-vida.mdx): drafts, two-signature approval, revisions and
+  archiving.

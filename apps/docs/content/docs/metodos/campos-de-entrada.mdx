@@ -1,104 +1,116 @@
 ---
 title: "Campos de entrada"
-description: Tipos de campos disponíveis no Construtor de Métodos — número, texto, seleção e tabela — com exemplos práticos.
+description: "Os campos que o técnico preenche ou que o sistema lê do instrumento: tipos, tabelas de pontos, unidades, validação e como cada um aparece na execução."
 ---
 
-{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, metodos/campos-de-entrada). */}
-Os **campos de entrada** definem quais dados o técnico coletará durante a calibração. Cada campo possui um **rótulo** (exibido no formulário) e uma **chave** (variável usada nas fórmulas).
+Os **campos de entrada** definem o que a calibração recebe: as leituras e os valores que o
+técnico informa e os dados que o sistema lê da especificação do instrumento. Eles ficam na
+seção **Campos** do editor de métodos (o bloco **Entradas**, com **Adicionar entrada**).
 
-## Tipos de Campo
+## Propriedades de um campo
 
-### Número
+| Propriedade     | O que é                                                                                                           |
+| :-------------- | :---------------------------------------------------------------------------------------------------------------- |
+| **Chave**       | O nome do campo nas fórmulas. Letras, algarismos e `_`, começando por letra ou `_` (veja [Fórmulas](./formulas.mdx)) |
+| **Rótulo**      | O texto que o técnico vê na execução                                                                              |
+| **Tipo**        | `number`, `text`, `select` ou `table` (o editor mostra os valores assim)                                          |
+| **Unidade**     | A unidade da grandeza, em texto (por exemplo `g`, `°C`, `N·m`, `mV/V`)                                            |
+| **Obrigatório** | Se o campo precisa de valor                                                                                       |
+| **Origem**      | `manual` (o técnico informa) ou `asset_spec` (lido da especificação do instrumento)                               |
 
-O tipo mais comum. Aceita valores numéricos com unidade e casas decimais opcionais.
+As chaves são únicas no método: duas entradas, ou uma entrada e uma fórmula, com a mesma chave
+são recusadas na compilação (`DUPLICATE_METHOD_KEY`).
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Rótulo | Sim | Nome exibido no formulário (ex: "Leitura do Padrão") |
-| Chave | Sim | Nome da variável nas fórmulas (ex: `leitura_padrao`) |
-| Unidade | Não | Unidade de medida (ex: mm, °C, kg, Pa) |
-| Obrigatório | Não | Se o campo deve ser preenchido |
-| Valor padrão | Não | Valor pré-preenchido |
+## Tipos de campo
 
-**Exemplo de uso em fórmula:** `leitura_padrao - leitura_instrumento`
+### Número (`number`)
 
-### Texto
+Um valor numérico com unidade. É o único tipo, além das colunas numéricas de tabela, que pode
+entrar em fórmulas: a chave do campo é a variável. Um campo numérico manual também tem o
+**Papel da grandeza** (veja [Unidades](#unidades)).
 
-Aceita texto livre. Útil para observações, identificação de instrumentos ou condições não numéricas.
+### Texto (`text`)
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Rótulo | Sim | Nome exibido no formulário |
-| Chave | Sim | Nome da variável |
-| Unidade | Não | Unidade exibida ao lado do campo |
-| Obrigatório | Não | Se o campo deve ser preenchido |
-| Valor padrão | Não | Texto pré-preenchido |
+Texto livre, para observações ou identificações. Não entra em fórmulas: a compilação recusa
+uma fórmula que usa um campo de texto (`NON_NUMERIC_FORMULA_VARIABLE`).
 
-<Aside type="note">
-  Campos de texto não podem ser usados em fórmulas matemáticas. Use-os apenas para informações descritivas.
-</Aside>
+### Seleção (`select`)
 
-### Seleção
+Uma lista de opções, escritas em **Opções**, uma por linha. O técnico escolhe uma; o valor é
+texto e, como no campo de texto, não entra em fórmulas.
 
-Lista suspensa com opções predefinidas. Útil para parâmetros discretos como faixas de medição ou tipos de instrumento.
+### Tabela (`table`)
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Rótulo | Sim | Nome exibido no formulário |
-| Chave | Sim | Nome da variável |
-| Opções | Sim | Lista de valores possíveis (mínimo 1) |
-| Obrigatório | Não | Se o campo deve ser preenchido |
+Uma grade em que cada linha é um ponto de calibração e cada coluna uma grandeza do ponto: o
+valor nominal, a leitura, a incerteza do padrão, a resolução. Em **Colunas**, cada coluna tem:
 
-**Exemplo:** Um campo "Faixa" com opções: `0-100`, `100-500`, `500-1000`.
+- **Chave**, **Rótulo**, tipo (`number` ou `text`) e **Unidade**;
+- um papel opcional (**sem papel** por padrão):
+  - `standard_value`: a coluna recebe o valor certificado de um padrão de referência,
+    escolhido pelo valor nominal do ponto, e preenche outras colunas da linha (incerteza
+    expandida, $k$, deriva). As colunas continuam editáveis;
+  - `mass_standard_composition`: a coluna monta a massa de referência do ponto a partir dos
+    pesos padrão, pelos valores certificados ou pelos
+    [perfis de composição](../conceitos/rastreabilidade.mdx#perfis-de-composição);
+- **Incluir no certificado (desmarque colunas de cálculo interno)**;
+- o **Papel da grandeza**, nas colunas numéricas.
 
-### Tabela
+Uma tabela pode ainda ligar **Resolver faixas por especificação**, que lê as faixas de pesagem
+da especificação do instrumento e preenche a resolução de cada ponto, e o
+**Indicador de excentricidade**, que desenha as posições de carga do ensaio de excentricidade
+(plataforma circular ou balança rodoviária).
 
-Permite múltiplas linhas de dados — ideal para séries de leituras repetidas. Cada coluna da tabela é configurada individualmente.
+Nas fórmulas, uma coluna numérica é usada de dois jeitos: dentro de uma fórmula com escopo de
+linha da tabela, pela chave da coluna (um valor por ponto); fora dela, só dentro de uma
+agregação como `mean(...)` (veja [Fórmulas](./formulas.mdx#tabelas-e-pontos)).
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Rótulo | Sim | Nome da tabela no formulário |
-| Chave | Sim | Nome da variável da tabela |
-| Colunas | Sim | Definição das colunas (mínimo 1) |
-| Obrigatório | Não | Se a tabela deve conter dados |
+## Campos lidos do instrumento
 
-Cada **coluna** possui:
+Com **Origem** `asset_spec`, o campo não é digitado: o valor vem da especificação do
+instrumento, pela chave informada em **Especificação** (por exemplo, a capacidade ou a
+resolução cadastradas no [instrumento](../cadastros/instrumentos.mdx)). Na execução, o técnico
+vê esse valor, sem editá-lo. Se o campo é obrigatório e o instrumento não tem a especificação,
+a calibração não é criada (a mensagem do servidor, em português, é "Ativo nao possui
+especificacao obrigatoria para este metodo"). Tabelas são sempre `manual`.
 
-| Propriedade | Descrição |
-| :--- | :--- |
-| Rótulo | Nome exibido no cabeçalho |
-| Chave | Identificador da coluna |
-| Tipo | `number` (numérico) ou `text` (texto) |
-| Unidade | Unidade exibida no cabeçalho (opcional) |
+## Unidades
 
-**Acesso aos dados da tabela em fórmulas:**
+A unidade é texto e acompanha o campo na execução e no certificado. O motor matemático não usa
+unidades nos cálculos, mas o servidor confere a coerência dimensional das fórmulas a cada vez
+que o rascunho é salvo, no envio para revisão e na aprovação da qualidade: uma soma de grandezas de
+dimensões diferentes, um expoente com dimensão, o argumento de `exp()` ou `log()` com dimensão
+ou um resultado cuja dimensão não bate com a unidade declarada da fórmula são recusados. As
+unidades são lidas como expressões (`hPa`, `N·m`, `m/s²`, `µm/(m·K)`); números e unidades que
+o sistema não reconhece não são conferidos, para que fórmulas empíricas com constantes
+dimensionais passem.
 
-Para uma tabela com chave `leituras` e coluna com chave `valor`:
+O **Papel da grandeza** diz o que o número representa: **Indicação**, **Referência**,
+**Ambiente**, **Correção**, **Tolerância**, **Incerteza**, **Resolução** ou **Outro**; sem
+papel, **Não definido (valor absoluto)**. Ele importa quando os valores são convertidos entre a
+unidade do instrumento e a unidade de armazenamento: os papéis de diferença (correção,
+tolerância, incerteza, resolução) convertem sem o deslocamento da escala entre °C, °F e K. Um
+campo só é convertido quando a sua unidade é da mesma grandeza que a unidade base do
+instrumento.
 
-```
-mean(leituras_valor)     // Média dos valores da coluna
-std(leituras_valor)      // Desvio padrão da coluna
-sum(leituras_valor)      // Soma dos valores da coluna
-min(leituras_valor)      // Menor valor da coluna
-max(leituras_valor)      // Maior valor da coluna
-leituras_valor_count     // Quantidade de linhas
-leituras_valor_0         // Primeiro valor (índice 0)
-leituras_valor_1         // Segundo valor (índice 1)
-```
+## Validação
 
-<Aside type="tip">
-  Tabelas são a forma recomendada para séries de leituras repetidas. Funções estatísticas como `mean` e `std` ficam disponíveis automaticamente para colunas numéricas.
-</Aside>
+- **Na compilação e no preview**, o compilador confere o formato do rascunho (campos sem chave
+  ou fora do formato aparecem num resumo, com o detalhe técnico à parte), chaves repetidas,
+  colunas repetidas numa tabela, fórmulas que usam campos não numéricos e, nos
+  **Dados de exemplo** do preview, valores que faltam, que não são numéricos, que não estão
+  entre as opções de uma seleção ou linhas de tabela fora do formato.
+- **Na execução**, os critérios de aceitação do método avaliam o resultado (veja
+  [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx)).
 
-## Regras para Chaves de Campo
+## Como os campos aparecem na execução
 
-A **chave** (variável) de cada campo deve seguir estas regras:
+| Campo                         | Na página de execução                                                                                          |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| Número, texto, seleção        | Um campo de formulário com o rótulo e a unidade                                                                |
+| Lido do instrumento           | O valor da especificação do instrumento, só para leitura                                                       |
+| Tabela                        | A grade de pontos, com **Adicionar ponto**, colagem de planilha (Ctrl+V) e as visões **Grade** e **Cartões**   |
+| Coluna `standard_value`       | **Preencher a partir do padrão** no ponto, com o valor certificado do padrão escolhido                          |
+| Coluna `mass_standard_composition` | **Compor pesos**: o técnico escolhe os pesos do ponto ou pede **Sugerir composição** para um alvo          |
 
-1. **Começar com uma letra** — não pode iniciar com número ou caractere especial
-2. **Conter apenas letras, números e underscore** (`_`)
-3. **Ser única** dentro do método — não pode repetir chaves de outros campos ou fórmulas
-4. **Não usar nomes reservados** — funções matemáticas (`abs`, `sqrt`, `mean`, `std`, etc.), constantes (`pi`, `e`) e variáveis do sistema de incerteza (`u_typeA`, `u_typeB`, `u_combined`, `U_expanded`, `k`, `n`) não podem ser usadas como chave
-
-<Aside type="caution">
-  O rótulo é convertido automaticamente em chave (slugificado). Exemplo: "Leitura do Padrão" → `leitura_do_padrao`. Você pode editar a chave manualmente a qualquer momento.
-</Aside>
+Colunas preenchidas pelo sistema não aceitam colagem. A execução em si está em
+[Execução na bancada](../calibracoes/execucao.mdx).

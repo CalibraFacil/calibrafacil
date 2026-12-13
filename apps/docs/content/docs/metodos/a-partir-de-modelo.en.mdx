@@ -1,6 +1,123 @@
 ---
 title: "Creating from a template"
-description: "The catalogue's method templates: provenance, validation and how to create a method from one."
+description: "The method template catalogue: where each template comes from, the items to verify, the verified example, creating the draft and what to review before approval."
 ---
 
-{/* TODO(U5): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, metodos/a-partir-de-modelo). */}
+Besides a blank method, you can start from a **template**: a reference method written from
+published guides (EURAMET, EA-4/02, ISO, WMO, UKAS), with fields, formulas, an uncertainty
+budget and certificate text. A template is a transparent starting point, not a finished method.
+Adopting one creates a **Draft** in your lab and never publishes anything.
+
+Admins and owners can create a method from a template.
+
+## The catalogue
+
+Under **Laboratory → Methods**, click **New from template**. The **New method from template**
+page has three steps: **Template**, **Context** and **Confirmation**.
+
+Only templates whose metrology context is complete appear in the catalogue. There are six
+today:
+
+| Template (name as shown)                                                       | Quantity            | How it calculates     | Sources cited                                           | Example                                     |
+| :----------------------------------------------------------------------------- | :------------------ | :-------------------- | :------------------------------------------------------ | :------------------------------------------ |
+| Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação | **Mass**            | Explicit formulas     | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14         | Reproduces the guide (cg-18, Appendix H1, 100 g) |
+| Calibração de Força por Erro de Indicação                                      | **Force**           | Explicit formulas     | EURAMET cg-04 v3.0, EA-4/02 M:2022                      | Internal engine check                       |
+| Calibração de Multímetro (Tensão DC) por Erro de Indicação                     | **Voltage (DC)**    | Explicit formulas     | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Supplement 2, S9)   | Internal engine check                       |
+| Calibração de Tacômetro por Erro de Indicação                                  | **Frequency / RPM** | Explicit formulas     | EA-4/02 M:2022 (there is no EURAMET guide for the field) | Internal engine check                      |
+| Calibração Gravimétrica de Volume (vidraria)                                   | **Volume**          | GUM model (engine)    | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022       | Internal engine check                       |
+| Calibração de Termohigrômetro (UR) por Erro de Indicação                       | **Humidity**        | GUM model (engine)    | WMO No. 8 (Annex 4.B), Alduchov and Eskridge (1996), EA-4/02 M:2022 | Internal engine check           |
+
+The coverage factor also follows each template's guide. In the mass, force and tachometer
+templates, $k$ comes from the effective degrees of freedom (Welch-Satterthwaite) and Student's t
+distribution at 95.45 %, because repeatability rests on few readings (EA-4/02 §5.3 and
+Appendix E). The multimeter template uses $k = 2$, as EURAMET cg-15 §5.1.5.4 recommends for
+budgets dominated by resolution. The humidity template uses $k = 2$ because every input is
+Type B ($\nu_{\text{eff}} = \infty$). The volume template propagates through its GUM model at
+95 %.
+
+Each catalogue card shows the name, the quantity, the measurement model (for example
+`E = indicação − m_ref`), the **Sources**, how many items there are **to verify** and how many
+components are **situational**. The card's only action is **Review context**: there is no way
+to adopt a template without opening it.
+
+<Aside type="note">
+  Template names, descriptions and context texts are in Portuguese in both interface
+  languages: they are catalogue content, not screen labels.
+</Aside>
+
+## Step by step
+
+<Steps>
+
+### Review the context
+
+**Review context** opens the **Context** step, which shows the whole template:
+
+- the **To verify**, **Situational**, **Sources** and **Example** tiles (**Guide** when the
+  example reproduces a published value, **Engine** when it is an internal check);
+- whether the result comes from **Explicit formulas** or from a **GUM model (engine)**;
+- **To verify before use**: the [VERIFICAR] items, tagged **Verify before use** (your lab must
+  act, for example read the real $k$ off the standard's certificate) or **Informational**;
+- **Situational components**: uncertainty contributions the template leaves out, each with the
+  condition under which it applies. The template's budget is not declared complete;
+- **Sources**: each guide with title, edition, section and a link to the PDF;
+- **Conformance notes**: which guide clauses each decision of the template rests on;
+- **Verified example**, with its provenance: **Reproduces the guide** only when the result
+  reproduces a value published in the guide itself; **Internal engine check** when the value
+  was recalculated by the engine, which then checks the calculation, not your lab's
+  measurement process;
+- the method specification: fields, formulas, uncertainty budget and certificate content.
+
+Click **Confirm adoption** to go on.
+
+### Confirm
+
+In the **Confirmation** step:
+
+- **Method name**: prefilled with the template's name. The name must be unique in the lab.
+- **Instrument type**: prefilled with the template's default type when your lab has it; change
+  it if the method applies to another type.
+- **Acknowledgements (recorded in the audit trail)**: tick all three. You state that you read
+  the [VERIFICAR] items and the situational components, that your lab takes on the duty to
+  verify and validate the method before using it (ticking the boxes is not that verification)
+  and that you understand this creates a draft that calibrates nothing until it is published.
+
+**Create draft** is only available with all three acknowledgements ticked.
+
+### Open the draft
+
+The system creates the method as a **Draft** and opens its record. Change what you need
+(**Edit draft**) and send it for review when you are done (see
+[Method lifecycle](./ciclo-de-vida.mdx)).
+
+</Steps>
+
+## What the adoption records
+
+The method's activity keeps, on the creation event, the template key and version, the
+acknowledgements with their date and time, the accepted action [VERIFICAR] items and a copy of
+the sources (with editions), the [VERIFICAR] items and the situational components as they were
+at that moment. If the template changes later, the record of what backed that adoption stays
+the same. The server refuses the adoption if any action [VERIFICAR] item was not acknowledged.
+
+## What to review before approval
+
+A template does not replace verifying the method before use, nor the validation ISO/IEC 17025
+asks for when a method is modified or developed by the lab (§7.2.1.5 and §7.2.2). Before you
+send the draft for review, check at least:
+
+1. **The values marked [VERIFICAR].** Some templates carry representative values that must be
+   replaced by your lab's own: the volume template's input uncertainties come from the cg-19
+   worked example, and the weighing template's procedure code is `[VERIFICAR]`.
+2. **The situational components.** Add the ones that apply to your process to the budget.
+3. **The decision rule.** No template declares one. Without it, as-found conformity is judged
+   by simple acceptance (see [Decision rule](./criterios-de-aceitacao.mdx#decision-rule)).
+4. **The accredited scope.** Every template comes in as **Draft · Not accredited** and implies
+   no calibration and measurement capability (CMC). Turning on **Accredited scope (RBC)** is
+   your lab's decision (see [Accredited scope](../laboratorio/escopo-acreditado.mdx)).
+5. **The certificate content**: procedure, the standards cited and the fixed texts.
+
+Technical review and quality approval are done by different people, and each signature is
+recorded (see [Method lifecycle](./ciclo-de-vida.mdx)). A method's results also depend on the
+math engine, whose verification is described in
+[Validation and references](../incerteza/validacao.mdx).

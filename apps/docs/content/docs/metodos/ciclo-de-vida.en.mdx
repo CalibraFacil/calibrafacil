@@ -1,6 +1,144 @@
 ---
 title: "Method lifecycle"
-description: "Draft, approval, versions and retirement of a method, and who may do each step."
+description: "A method's draft, two-signature approval, revisions and archiving: who does each step and which revision a calibration uses."
 ---
 
-{/* TODO(U5): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, metodos/ciclo-de-vida). */}
+A method calibrates nothing until it is **validated and authorized** (ISO/IEC 17025 §7.2.2). In
+CalibraFácil that means each revision is approved by two people: the **technical review**, by an
+**Administrator**, and the **quality approval**, by the **Owner**, never the same person.
+
+## The statuses
+
+| Status               | What it means                                                         | Editable | Used in new calibrations |
+| :------------------- | :-------------------------------------------------------------------- | :------- | :----------------------- |
+| **Draft**            | Being edited; it cannot be used in calibrations yet                   | Yes      | No                       |
+| **In approval**      | Frozen for review, waiting for an administrator's technical review    | No       | No                       |
+| **Technical review** | Technical review done, waiting for the quality approval to publish    | No       | No                       |
+| **Published**        | Published and released for use in calibrations                        | No       | Yes                      |
+| **Archived**         | Replaced by a new revision or taken out of use                        | No       | No                       |
+
+```text title="Diagram: the lifecycle of a revision"
+           Send for review        Review technically        Approve quality
+Draft ─────────────────────► In approval ─────────────► Technical review ─────────────► Published
+  ▲                              │                           │                            │
+  └────── Return to draft ───────┴───────────────────────────┘                            │
+                                                   Archive, or another revision           │
+                                                   of the same method is published        ▼
+                                                                                      Archived
+```
+
+Every status change checks the current status before it writes. If someone else changed the
+method in the meantime, the action is refused with "O método mudou de status durante a
+operação. Recarregue e tente novamente." (the method's status changed during the operation;
+reload and try again).
+
+## Who does each step
+
+| Step                              | Button                                                 | Who can                                    |
+| :-------------------------------- | :----------------------------------------------------- | :----------------------------------------- |
+| Create and edit the draft         | **New from template**, **Blank method**, **Edit draft** | Administrator, Owner                      |
+| Send for review                   | **Send for review** (in the editor)                    | Administrator, Owner                       |
+| Technical review                  | **Review technically**                                 | Administrator                              |
+| Quality approval and publication  | **Approve quality**                                    | Owner who did not do the technical review  |
+| Return to draft                   | **Return to draft**                                    | Administrator, Owner                       |
+| New revision                      | **New revision** (on the method) or **New version** (in the list) | Administrator, Owner            |
+| Archive                           | **Archive method** / **Archive**                       | Administrator, Owner                       |
+
+On the method record, a button your role cannot use shows as disabled, with the reason.
+Because the technical review belongs to the Administrator and the approval to the Owner,
+publishing a method takes at least two people in the lab, one in each role.
+
+## Step by step
+
+<Steps>
+
+### Build the draft
+
+Every method starts as a **Draft**, at revision 1, from a template or blank. In a draft
+everything can change: fields, formulas, criteria, GUM models, certificate content, name and
+description. **Save** stores the draft; the name must be unique in the lab.
+
+### Send for review
+
+**Send for review** saves the draft and compiles it again, this time with the publication
+requirements. Sending is refused if there is a compile error, if the method has no input field,
+if there are old-format Type B components with no GUM model or if the formulas' units are
+inconsistent. The preview's **Sample data** and their results are kept as evidence for the
+review. The method moves to **In approval** and can no longer be edited.
+
+### Review technically
+
+An **Administrator** opens the method, checks the **Specification** and clicks **Review
+technically**. The confirmation ("Record the technical review of ...?") explains that the review
+is recorded with their name and the date and that, after it, only the account owner, as a
+different user, can approve. **Record technical review** moves the method to **Technical
+review**.
+
+### Approve quality and publish
+
+The **Owner** clicks **Approve quality** and confirms with **Approve and publish**. The server
+refuses an approval by whoever did the technical review ("Revisao tecnica e aprovacao de
+qualidade devem ser feitas por usuarios diferentes": technical review and quality approval must
+be done by different users). On approval the method is compiled once more with the engine in
+use, the publication evidence is stored (fingerprints, the sample data's results, who reviewed
+and who published) and the method becomes **Published**. If another revision with the same name
+was published, it is archived at the same moment.
+
+</Steps>
+
+## Return to draft
+
+From **In approval** or **Technical review**, an Administrator or the Owner can use **Return to
+draft**. The **Reason** is required (at least 3 characters) and goes into the history. The
+method becomes editable again and has to go through both signatures again. A published revision
+does not go back to draft: to change it, create a new revision.
+
+## Revisions
+
+A published revision does not change. To change a published method:
+
+1. Click **New revision** on the method record (or **New version** in the list's menu). The
+   system creates a draft with the next number, copying the published revision's content. There
+   can only be one draft per method: if one is open, keep working in it.
+2. Edit the draft and take it through both signatures, as with the first revision.
+3. When it is published, the previous revision is archived.
+
+Until the new revision is published, the previous one stays in use. A new revision can only
+start from a published revision.
+
+## Which revision a calibration uses
+
+- A [service](../cadastros/servicos.mdx) points at one specific revision of the method, and the
+  service form only offers published revisions.
+- When a calibration is created, it freezes a copy of the service's compiled revision. A new
+  revision does not change calibrations already created, open or finished, nor certificates
+  already issued.
+- After publishing a new revision, edit the services that used the previous one and pick the new
+  one. The previous revision is archived, and a new calibration from a service that still points
+  at it is refused ("Metodo do servico nao esta publicado. Publique o metodo antes de criar
+  jobs.": the service's method is not published).
+
+## Archive
+
+**Archive method** takes a published revision out of use, after a confirmation. It is no longer
+offered in new calibrations; calibrations and certificates already made with it do not change.
+The record stays reachable in the list, with the status **Archived**.
+
+## Math engine and recompilation
+
+Each published revision stores the math engine version it was compiled with (the **Engine**
+property on the method record), and each calibration stores the same information. A revision
+compiled with another engine version does not run: the calculation stops with "Método compilado
+com o motor ..., mas o motor em execução é ...; recompile o método antes de executar." (the
+method was compiled with another engine version; recompile it before running). This only
+happens after a system upgrade that changes the engine version (see
+[Upgrades and migrations](../auto-hospedagem/atualizacoes.mdx)).
+
+## History
+
+**Method activity** lists every event with its author and date: **Method created**, **Draft
+edited**, **Approval requested**, **Technical review recorded**, **Quality approved**,
+**Returned to draft** (with the reason), **Method archived** and **New revision created**.
+**View fingerprints** shows the method fingerprint and the publication evidence fingerprint,
+which tie the revision to the calculations made with it (see
+[Metrological traceability](../conceitos/rastreabilidade.mdx)).

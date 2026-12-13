@@ -1,105 +1,116 @@
 ---
 title: "Métodos de calibração"
-description: Guia completo para criação e gestão de métodos de calibração no CalibraFácil — campos de entrada, fórmulas, critérios de aceitação e incerteza.
+description: "O que é um método no CalibraFácil, as partes que o compõem, como uma revisão aprovada conduz a execução e o certificado, e por onde começar."
 ---
 
-{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, metodos/visao-geral). */}
-## O Que é um Método de Calibração?
+Um **método de calibração** descreve, em dados, como uma calibração é feita: o que o técnico
+informa, como o resultado e a incerteza são calculados, quais critérios o resultado precisa
+atender e o que vai para o certificado. Cada método tem revisões numeradas, e só uma revisão
+**Publicada** pode ser usada em calibrações novas.
 
-Um **método de calibração** é um modelo reutilizável que define como uma calibração deve ser executada. Ele especifica:
+Os métodos ficam em **Laboratório → Métodos** (página **Métodos de calibração**). Criar e
+editar métodos é do **Administrador** e do **Proprietário**; os demais papéis só consultam
+(veja [Papéis e permissões](../plataforma/permissoes.mdx)).
 
-- **Campos de entrada** — quais dados o técnico deve coletar (leituras, padrões, condições ambientais)
-- **Fórmulas** — como os resultados são calculados a partir dos dados coletados
-- **Critérios de aceitação** — regras de aprovação/reprovação do instrumento
-- **Componentes de incerteza Tipo B** — contribuições de incerteza provenientes de certificados, especificações e resolução
+## A lista de métodos
 
-Cada método possui versionamento e ciclo de vida controlado (Rascunho → Em aprovação → Revisão técnica → Publicado → Arquivado), garantindo rastreabilidade conforme ISO/IEC 17025:2017.
+A lista mostra cada revisão com o nome do método, o **Tipo de instrumento**, a **Versão**, o
+**Conteúdo** (quantos campos e quantas fórmulas) e o **Status**. Use a busca pelo nome e o
+filtro de status. O menu de cada linha oferece **Ver detalhes**, **Editar** (só em rascunho) e,
+numa revisão publicada, **Nova versão** e **Arquivar**.
 
-## O Construtor de Métodos
+Os status são os do [ciclo de vida](./ciclo-de-vida.mdx): **Rascunho**, **Em aprovação**,
+**Revisão técnica**, **Publicado** e **Arquivado**. Os métodos **Em aprovação**,
+à espera da revisão técnica, aparecem também na fila **Métodos em aprovação**, em
+**Meu trabalho** e em **Laboratório**, para administradores e proprietários.
 
-O Construtor de Métodos é acessado em **Painel → Métodos**. A interface é dividida em dois painéis:
+## As partes de um método
 
-| Painel | Posição | Função |
-| :--- | :--- | :--- |
-| **Configuração** | Esquerda | Edição dos campos, fórmulas, validações e incerteza |
-| **Pré-visualização** | Direita | Simulação em tempo real do formulário de calibração |
+O editor de métodos (o construtor) é dividido em seções. A barra lateral do editor leva a
+cada uma:
 
-A pré-visualização atualiza automaticamente conforme você adiciona ou modifica campos, permitindo validar o formulário antes de publicá-lo.
+| Seção              | O que define                                                                                                                              |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identificação**  | Nome, **Tipo de instrumento**, **Descrição** e a chave **Escopo acreditado (RBC)**                                                         |
+| **Campos**         | As entradas que o técnico preenche ou que o sistema lê do instrumento (veja [Campos de entrada](./campos-de-entrada.mdx))                 |
+| **Variáveis**      | Vínculos opcionais que dão um nome de variável a um campo, uma coluna, uma estatística, uma condição ambiental ou um valor de padrão       |
+| **Fórmulas**       | Os cálculos do resultado, do orçamento de incerteza e do que aparece no certificado (veja [Fórmulas](./formulas.mdx))                      |
+| **Validações**     | Os critérios de aceitação conferidos no resultado (veja [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx))              |
+| **Modelos GUM**    | Modelos de medição que o motor propaga pelo GUM: mensurando, grandezas de entrada, fontes de incerteza, correlações                       |
+| **Incerteza**      | Componentes Tipo B no formato antigo, mantidos para métodos existentes; para publicar, as fontes precisam estar num modelo GUM            |
+| **Certificado**    | Código do procedimento, padrões de referência citados, o que exibir, seções fixas de texto e a **Regra de decisão**                       |
 
-## Início Rápido: Termômetro Digital
+A chave **Escopo acreditado (RBC)** diz se os certificados emitidos por este método recebem o
+selo de acreditação quando a acreditação do laboratório está ativa. Métodos apenas
+rastreáveis devem mantê-la desligada (veja [Escopo acreditado](../laboratorio/escopo-acreditado.mdx)).
 
-<Steps>
+### Compilar e conferir
 
-1. **Criar o método**
+No rodapé do editor ficam **Salvar**, **Compilar**, **Preview** e **Enviar para revisão**:
 
-   Acesse **Painel → Métodos** e clique em **Novo Método**. Preencha:
-   - **Nome:** Calibração de Termômetro Digital
-   - **Tipo de ativo:** Termômetro
+- **Compilar** envia o rascunho ao compilador do servidor. O painel **Compilação e preview**
+  mostra o fingerprint do método, as fórmulas normalizadas e os **Diagnósticos**. Um erro
+  impede o envio para revisão.
+- **Preview** calcula o método com os **Dados de exemplo** do painel (um objeto JSON com
+  valores para os campos) e mostra os **Resultados**.
+- **Enviar para revisão** salva o rascunho, compila de novo e o coloca **Em aprovação**. O
+  método precisa ter pelo menos um campo de entrada.
 
-2. **Adicionar campos de entrada**
+O servidor também confere a coerência das unidades das fórmulas a cada salvamento, no envio
+para revisão e na aprovação da qualidade (veja [Unidades](./campos-de-entrada.mdx#unidades)).
 
-   Adicione os seguintes campos numéricos:
+## A página do método
 
-   | Rótulo | Chave | Tipo | Unidade |
-   | :--- | :--- | :--- | :--- |
-   | Temperatura Padrão | `temp_padrao` | Número | °C |
-   | Temperatura Instrumento | `temp_instrumento` | Número | °C |
-   | Tolerância | `tolerancia` | Número | °C |
+Abrir um método mostra o seu registro: o status e o escopo acreditado no cabeçalho, um cartão
+com o próximo passo (por exemplo **Método vigente** numa revisão publicada), as propriedades
+(**Criado por**, **Revisão técnica**, **Aprovação**, **Arquivado em** e o **Motor** com que a
+revisão foi compilada) e as seções **Escopo** (a descrição), **Especificação** (campos,
+fórmulas, critérios, orçamento de incerteza e conteúdo do certificado, como o revisor os vê),
+**Revisões** e **Atividade do método**. **Ver impressões digitais** abre os fingerprints do
+método e da publicação.
 
-3. **Criar fórmulas**
+## Do método à calibração e ao certificado
 
-   Adicione uma fórmula para calcular o erro:
-   - **Rótulo:** Erro de Medição
-   - **Chave de saída:** `erro`
-   - **Expressão:** `temp_instrumento - temp_padrao`
-   - **Unidade:** °C
+1. Um [serviço](../cadastros/servicos.mdx) aponta para uma revisão publicada do método. Uma
+   calibração só é criada se a revisão do serviço estiver publicada.
+2. Ao criar a calibração, o sistema congela nela uma cópia da revisão compilada: o
+   fingerprint do método, a versão do motor e todo o conteúdo. Mudanças posteriores no método
+   não alcançam essa calibração (veja [Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx)).
+3. A página de execução é montada a partir dos campos do método (veja
+   [Execução na bancada](../calibracoes/execucao.mdx)). As fórmulas e os modelos GUM são
+   calculados pelo motor matemático a cada leitura e, de forma oficial, no servidor ao salvar e
+   ao submeter.
+4. O certificado mostra as fórmulas marcadas para o certificado, cada uma no seu papel
+   (resultado, incerteza expandida, fator de abrangência...), com o arredondamento descrito em
+   [Cálculos de incerteza](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados). O
+   conteúdo da seção **Certificado** do método entra no documento (veja
+   [Layout e numeração](../certificados/layout-e-numeracao.mdx)).
 
-4. **Definir critério de aceitação**
+## Por onde começar
 
-   Adicione um critério de aprovação:
-   - **Expressão:** `abs(erro) <= tolerancia`
-   - **Mensagem:** Erro excede a tolerância permitida
-   - **Severidade:** Erro (Reprova)
+- **Novo a partir de modelo** (o botão principal da lista) abre o catálogo de modelos
+  fundamentados em guias publicados. É o caminho recomendado: o modelo traz campos, fórmulas,
+  orçamento de incerteza e fontes, e entra como rascunho (veja
+  [Criar a partir de modelo](./a-partir-de-modelo.mdx)).
+- **Método em branco** abre o editor vazio, com um campo numérico **Medição** de exemplo.
 
-5. **Adicionar incerteza Tipo B**
+Em qualquer dos dois casos, o método só calibra depois de passar pela revisão técnica e pela
+aprovação da qualidade (veja [Ciclo de vida dos métodos](./ciclo-de-vida.mdx)).
 
-   Adicione a incerteza do padrão de referência:
-   - **Nome:** Incerteza do padrão
-   - **Valor:** 0.05
-   - **Distribuição:** Normal
-   - **Fator de abrangência:** 2
-
-6. **Solicitar aprovação**
-
-   Revise a pré-visualização e clique em **Solicitar aprovação**. O método passará por **revisão técnica** e **aprovação da qualidade** antes de ser publicado.
-
-</Steps>
-
-<Aside type="tip">
-  A pré-visualização ao lado direito mostra exatamente como o formulário aparecerá para o técnico durante a calibração. Use-a para verificar se os campos, fórmulas e critérios estão corretos antes de publicar.
+<Aside type="note">
+  O modo offline do aplicativo desktop lê métodos, mas não os cria nem os aprova. Veja
+  [Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx).
 </Aside>
 
-## Estrutura desta Seção
+## Nesta seção
 
-<CardGrid>
-  <Card title="A partir de modelo" icon="add-document">
-    Adote um modelo curado e fundamentado em guias como rascunho, revisando o contexto metrológico antes.
-    [Ir para Modelos →](/metodos/a-partir-de-modelo)
-  </Card>
-  <Card title="Campos de Entrada" icon="pencil">
-    Tipos de campo (texto, número, seleção, tabela), regras de nomenclatura e configuração.
-    [Ir para Campos →](/metodos/campos-de-entrada)
-  </Card>
-  <Card title="Fórmulas" icon="approve-check">
-    Linguagem de expressões, encadeamento, operações vetoriais e exemplo completo.
-    [Ir para Fórmulas →](/metodos/formulas)
-  </Card>
-  <Card title="Critérios e Incerteza" icon="warning">
-    Critérios de aceitação (aprovado/reprovado) e configuração de incerteza Tipo B.
-    [Ir para Critérios →](/metodos/criterios-de-aceitacao)
-  </Card>
-  <Card title="Ciclo de Vida" icon="document">
-    Versionamento, publicação, arquivamento e trilha de auditoria.
-    [Ir para Ciclo de Vida →](/metodos/ciclo-de-vida)
-  </Card>
-</CardGrid>
+- [Criar a partir de modelo](./a-partir-de-modelo.mdx): o catálogo, a procedência de cada
+  modelo e o que revisar antes de aprovar.
+- [Campos de entrada](./campos-de-entrada.mdx): tipos de campo, tabelas de pontos, unidades e
+  como cada campo aparece na execução.
+- [Fórmulas](./formulas.mdx): a linguagem de expressões, as variáveis disponíveis e as
+  mensagens do compilador.
+- [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx): fontes de incerteza,
+  regra de decisão e o que chega ao certificado.
+- [Ciclo de vida dos métodos](./ciclo-de-vida.mdx): rascunho, aprovação em duas assinaturas,
+  revisões e arquivamento.
