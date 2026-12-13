@@ -86,6 +86,15 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
       "System path (P2-18j, getSystemDb): the portal magic-link sender finds the pending invitation of an e-mail (or by the invite id, the bearer secret) and the laboratory whose customer a CLIENT organization is (customer.auth_organization_id, for the e-mail brand); the CORS origin check asks whether a hostname is an active verified portal domain of ANY laboratory. All before an organization is known, one row each.",
   },
   {
+    category: "auth-session",
+    file: "packages/auth/src/auth.ts",
+    tables: ["sso_provider"],
+    kinds: ["select"],
+    sql: /from "sso_provider" where "sso_provider"\."provider_id" = \$1/,
+    reason:
+      "System path (getSystemDb): Better Auth's SSO callback (/api/auth/lab/sso/callback/:providerId) resolves the provider its own path names, before anyone is signed in: the provider id is what learns the laboratory. One row, by provider_id only.",
+  },
+  {
     category: "cron-queue",
     file: "apps/api/src/domains/org/records-purge.ts",
     tables: ["customer"],
@@ -156,6 +165,14 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     kinds: ["select"],
     reason:
       "System path (P2-18j, systemDb): public invite preview / setup-link request (findPublicInvitation, findLabInvitationForSetupLink): the invitation id is the bearer secret and its own row names the organization.",
+  },
+  {
+    category: "auth-session",
+    file: "apps/api/src/domains/org/identity.ts",
+    tables: ["sso_provider"],
+    kinds: ["select"],
+    reason:
+      "System path (systemDb): the public SSO start and the one-button sign-in (findLabSsoProviderBySlug) learn the laboratory from its slug before anyone is signed in, and read that one laboratory's provider in the same statement, so an unknown slug and a laboratory without SSO answer alike and in one round trip.",
   },
   {
     category: "public-token",

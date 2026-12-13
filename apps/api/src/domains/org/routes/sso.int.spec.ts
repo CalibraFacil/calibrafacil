@@ -30,8 +30,8 @@ import { seedOrg } from "../../../../test/integration/seed";
 //     is what we assert.
 //
 //   HANDSHAKE — POST /start (the SSO sign-in / IdP redirect). Here only the
-//     DB-observable early rejects that fire BEFORE signInSSO (unknown org 404,
-//     no-provider 404, domain-unverified 403) — see REQ-SSO-004. The rest of the
+//     DB-observable early rejects that fire BEFORE signInSSO (unknown org,
+//     no provider, domain unverified: one neutral 404) — see REQ-SSO-004. The rest of the
 //     handshake (signInSSO's IdP URL, the forwarded state cookie, start ->
 //     callback state validation) runs with the REAL Better Auth instance in
 //     sso-start.int.spec.ts.
@@ -368,7 +368,7 @@ describe("ssoRouter — real DB + real middleware", () => {
   // unreachable in this file: these assert the early rejects that fire BEFORE
   // it. sso-start.int.spec.ts runs the real Better Auth past signInSSO.
 
-  it("REQ-SSO-004: POST /start for an unknown organizationSlug -> 404 (org lookup, no IdP call)", async () => {
+  it("REQ-SSO-004: POST /start for an unknown organizationSlug -> neutral 404 (no IdP call)", async () => {
     // /start is NOT RBAC-gated; it takes a slug. Unknown slug -> 404 before
     // any provider/IdP logic.
     const res = await ssoRouter.request("/start", {
@@ -379,10 +379,10 @@ describe("ssoRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(404);
     const body = await res.json();
-    expect(body.error).toContain("Laboratorio");
+    expect(body.code).toBe("sso_unavailable");
   });
 
-  it("REQ-SSO-004: POST /start for a known org without an SSO provider -> 404 (provider lookup, no IdP call)", async () => {
+  it("REQ-SSO-004: POST /start for a known org without an SSO provider -> the same neutral 404 (no IdP call)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "owner" });
     // No ssoProvider seeded for this org.
 
@@ -394,10 +394,10 @@ describe("ssoRouter — real DB + real middleware", () => {
 
     expect(res.status).toBe(404);
     const body = await res.json();
-    expect(body.error).toContain("ainda nao configurou SSO");
+    expect(body.code).toBe("sso_unavailable");
   });
 
-  it("REQ-SSO-004: POST /start when the org's SSO domain is unverified -> 403 (domain gate, no IdP call)", async () => {
+  it("REQ-SSO-004: POST /start when the org's SSO domain is unverified -> the same neutral 404 (domain gate, no IdP call)", async () => {
     const org = await seedOrg({ orgId: "org-a", role: "owner" });
     await seedProvider({
       organizationId: org.orgId,
@@ -412,10 +412,11 @@ describe("ssoRouter — real DB + real middleware", () => {
       body: JSON.stringify({ organizationSlug: org.orgId }),
     });
 
-    // domainVerified=false -> 403 BEFORE auth.api.signInSSO.
-    expect(res.status).toBe(403);
+    // domainVerified=false -> refused BEFORE auth.api.signInSSO, answered like
+    // an unknown slug (sso-start.int.spec.ts REQ-SSO-START-4).
+    expect(res.status).toBe(404);
     const body = await res.json();
-    expect(body.error).toContain("dominio");
+    expect(body.code).toBe("sso_unavailable");
   });
 
   // ===========================================================================

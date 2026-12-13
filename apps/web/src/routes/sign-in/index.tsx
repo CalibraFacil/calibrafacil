@@ -5,11 +5,21 @@ import { hasDesktopSession } from '@/runtime/desktop-auth'
 
 type SignInSearch = {
   redirect?: string
+  /** Better Auth's error code, appended when a sign-in fails. */
+  error?: string
+  /** `sso`: the error is an SSO one (`POST /api/sso/start`'s errorCallbackURL). */
+  source?: string
+}
+
+function optionalString(value: unknown) {
+  return typeof value === 'string' ? value : undefined
 }
 
 export const Route = createFileRoute('/sign-in/')({
   validateSearch: (search: Record<string, unknown>): SignInSearch => ({
-    redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+    redirect: optionalString(search.redirect),
+    error: optionalString(search.error),
+    source: optionalString(search.source),
   }),
   beforeLoad: async () => {
     // Only the desktop has a session worth skipping sign-in for (a local
@@ -31,6 +41,11 @@ export const Route = createFileRoute('/sign-in/')({
 })
 
 function SignInRoute() {
-  const { redirect: redirectTo } = Route.useSearch()
-  return <SignInPage redirect={redirectTo} />
+  const { redirect: redirectTo, error, source } = Route.useSearch()
+  return (
+    <SignInPage
+      redirect={redirectTo}
+      ssoError={source === 'sso' ? (error ?? 'unknown') : undefined}
+    />
+  )
 }

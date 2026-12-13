@@ -1604,6 +1604,14 @@ export function createLabAuth() {
     ...sharedConfig,
     basePath: "/api/auth/lab",
     baseURL,
+    // An SSO callback that fails before it can read the sign-in's own error
+    // address (an expired or replayed state) lands on the sign-in page too,
+    // not on Better Auth's error page. On this surface only the SSO callback
+    // redirects there; `POST /api/sso/start` sets the same page, with the
+    // redirect path, as each sign-in's errorCallbackURL.
+    onAPIError: {
+      errorURL: `${resolveWebBaseUrl(isProduction)}/sign-in?source=sso`,
+    },
     // The lab surface is passwordless by principle — passwords
     // are never accepted. Override the shared `enabled: true` so the lab auth
     // instance does NOT mount /sign-in/email, /forget-password or

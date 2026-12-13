@@ -55,6 +55,8 @@ interface SignInFormProps extends React.ComponentProps<'form'> {
    * through it with no slug or e-mail (`SSO_DEFAULT_ORGANIZATION`).
    */
   instanceSsoProviderName?: string
+  /** A message the page opens with (why the last SSO sign-in failed). */
+  initialStatus?: AuthStatus
 }
 
 export function SignInForm({
@@ -62,6 +64,7 @@ export function SignInForm({
   redirect,
   onSwitchToSso,
   instanceSsoProviderName,
+  initialStatus,
   ...props
 }: SignInFormProps) {
   const navigate = useNavigate()
@@ -69,7 +72,9 @@ export function SignInForm({
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [linkSent, setLinkSent] = useState(false)
-  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(
+    initialStatus ?? null,
+  )
   const [isLoading, setIsLoading] = useState(false)
   const [isMagicLinkLoading, setIsMagicLinkLoading] = useState(false)
   const [isInstanceSsoLoading, setIsInstanceSsoLoading] = useState(false)
