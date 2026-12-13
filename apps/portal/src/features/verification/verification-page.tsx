@@ -571,20 +571,7 @@ export function VerificationPage({ token }: { token: string }) {
             <DetailsItem label={t`Laboratório`}>{data.lab}</DetailsItem>
           </DetailsList>
           {data.accreditation?.accredited ? (
-            <div className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-xs/5">
-              <AccreditationSeal
-                accreditationNumber={data.accreditation.number}
-                width={56}
-              />
-              <div className="min-w-0 text-sm">
-                <p className="font-medium">{t`Calibração acreditada NBR ISO/IEC 17025`}</p>
-                <p className="text-muted-foreground">
-                  {data.accreditation.number
-                    ? t`Emitido sob o escopo acreditado do laboratório (CAL ${{ number: data.accreditation.number }}).`
-                    : t`Emitido sob o escopo acreditado do laboratório.`}
-                </p>
-              </div>
-            </div>
+            <AccreditedCard accreditation={data.accreditation} />
           ) : null}
         </section>
 
@@ -629,5 +616,50 @@ export function VerificationPage({ token }: { token: string }) {
 
       {data.hasDocument ? <UploadMatch token={token} /> : null}
     </PublicShell>
+  );
+}
+
+/**
+ * The accreditation as the certificate printed it: the Cgcre seal and "CAL"
+ * number, or another body's name and its number exactly as stored, as text
+ * (no artwork outside Cgcre; discussion #416).
+ */
+function AccreditedCard({
+  accreditation,
+}: {
+  accreditation: {
+    number: string | null;
+    bodyCode?: string;
+    bodyName?: string | null;
+  };
+}) {
+  const { number, bodyName } = accreditation;
+  const isCgcre = !accreditation.bodyCode || accreditation.bodyCode === "cgcre";
+  return (
+    <div className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-xs/5">
+      <AccreditationSeal
+        accreditationNumber={number}
+        bodyCode={accreditation.bodyCode ?? null}
+        bodyName={bodyName ?? null}
+        numberLabel={t`Acreditação nº`}
+        width={56}
+      />
+      <div className="min-w-0 text-sm">
+        <p className="font-medium">
+          {isCgcre
+            ? t`Calibração acreditada NBR ISO/IEC 17025`
+            : t`Calibração acreditada ISO/IEC 17025`}
+        </p>
+        <p className="text-muted-foreground">
+          {isCgcre
+            ? number
+              ? t`Emitido sob o escopo acreditado do laboratório (CAL ${{ number }}).`
+              : t`Emitido sob o escopo acreditado do laboratório.`
+            : number
+              ? t`Emitido sob o escopo acreditado do laboratório (${{ body: bodyName ?? "" }} ${{ number }}).`
+              : t`Emitido sob o escopo acreditado do laboratório.`}
+        </p>
+      </div>
+    </div>
   );
 }

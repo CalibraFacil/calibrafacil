@@ -16,8 +16,8 @@ import { mount } from "../../../lib/endpoint-mount";
 /**
  * The laboratory profile.
  *
- * CNPJ, the accreditation claim (CGCRE/RBC number, body, active toggle, vigência
- * window), the legal-metrology repair authorization, the address, the contacts
+ * CNPJ, the accreditation claim (accrediting body, number, active toggle,
+ * vigência window), the legal-metrology repair authorization, the address, the contacts
  * and the technical manager are `input: false` in Better Auth's
  * `organization/update` and are written only here: the role is checked on the
  * server, the write is bound to the member's own laboratory, and each change
@@ -27,6 +27,7 @@ import { mount } from "../../../lib/endpoint-mount";
 const PROFILE_COLUMNS = {
   cnpj: organization.cnpj,
   accreditationNumber: organization.accreditationNumber,
+  accreditationBodyCode: organization.accreditationBodyCode,
   accreditationBody: organization.accreditationBody,
   accreditationActive: organization.accreditationActive,
   accreditationValidFrom: organization.accreditationValidFrom,
@@ -55,6 +56,7 @@ type ProfileField = keyof typeof PROFILE_COLUMNS;
 const TEXT_FIELDS = [
   "cnpj",
   "accreditationNumber",
+  "accreditationBodyCode",
   "accreditationBody",
   "permissionariaAuthorizationNumber",
   "permissionariaAuthorizationState",
@@ -79,6 +81,7 @@ const TEXT_FIELDS = [
 const CLAIM_FIELDS = [
   "cnpj",
   "accreditationNumber",
+  "accreditationBodyCode",
   "accreditationBody",
   "accreditationActive",
   "accreditationValidFrom",
@@ -195,7 +198,7 @@ mount(
         );
 
         // The append-only compliance trail records the accreditation claim
-        // (number, body, active toggle, vigência window = the seal's settings)
+        // (body, number, active toggle, vigência window = the seal's settings)
         // with before and after, in this same transaction.
         const changedClaims = CLAIM_FIELDS.filter((field) =>
           fields.includes(field),

@@ -426,6 +426,7 @@ async function loadCertificateJobSource(
       name: lab.name,
       cnpj: lab.cnpj,
       accreditationNumber: lab.accreditationNumber,
+      accreditationBodyCode: lab.accreditationBodyCode,
       accreditationBody: lab.accreditationBody,
       accreditationActive: lab.accreditationActive,
       accreditationValidFrom: lab.accreditationValidFrom,

@@ -10,6 +10,7 @@ import { organizationProfileEndpoints } from "@calibra-facil/contracts";
 const storedProfile = {
   cnpj: "11.222.333/0001-81",
   accreditationNumber: "0123",
+  accreditationBodyCode: null,
   accreditationBody: null,
   accreditationActive: true,
   accreditationValidFrom: null,

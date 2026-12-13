@@ -688,7 +688,8 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     expect(body.service).toBe(cert.serviceName);
 
     // Accreditation seal: lab active+numbered AND method in scope → number
-    // surfaced in normalized digits-only form.
+    // surfaced in normalized digits-only form (a Cgcre number; the page
+    // prints "CAL").
     expect(isRecord(body.accreditation)).toBe(true);
     if (!isRecord(body.accreditation)) throw new Error("unreachable");
     expect(body.accreditation.accredited).toBe(true);
@@ -743,6 +744,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     cert: SeededCert,
     seal: { accredited: boolean; withheldReason?: string | null },
     accreditationNumber?: string,
+    body?: { accreditationBodyCode: string; accreditationBody?: string },
   ) {
     await db.insert(certificateInput).values({
       organizationId: cert.lab.orgId,
@@ -752,7 +754,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
         seal: { evaluatedAt: NOW.toISOString(), ...seal },
         ...(accreditationNumber === undefined
           ? {}
-          : { job: { lab: { accreditationNumber } } }),
+          : { job: { lab: { accreditationNumber, ...body } } }),
       },
       sha256: "a".repeat(64),
       layoutKey: "calibration-certificate-fixed",
@@ -820,7 +822,56 @@ describe("verifyRouter — real DB, public certificate verification", () => {
 
     const accreditation = await accreditationOf(cert.token);
 
-    expect(accreditation).toEqual({ accredited: true, number: "0123" });
+    // An input frozen before the body was modelled: a Cgcre certificate.
+    expect(accreditation).toEqual({
+      accredited: true,
+      number: "0123",
+      bodyCode: "cgcre",
+      bodyName: "Cgcre",
+    });
+  });
+
+  it("#416 [HIGH RISK]: another body's certificate shows that body and the number exactly as frozen", async () => {
+    const cert = await seedVerifiableCert({
+      orgId: "org-a",
+      token: VALID_UUID_A,
+      jobId: "CAL-A-A2LA",
+      accreditationActive: true,
+      accreditationNumber: "9999",
+      methodAccreditedScope: true,
+    });
+    await freezeSeal(cert, { accredited: true }, "7486.01", {
+      accreditationBodyCode: "a2la",
+    });
+
+    expect(await accreditationOf(cert.token)).toEqual({
+      accredited: true,
+      number: "7486.01",
+      bodyCode: "a2la",
+      bodyName: "A2LA",
+    });
+  });
+
+  it("#416: an unlisted body is shown by the name frozen with the certificate", async () => {
+    const cert = await seedVerifiableCert({
+      orgId: "org-a",
+      token: VALID_UUID_A,
+      jobId: "CAL-A-OTHER",
+      accreditationActive: true,
+      accreditationNumber: "9999",
+      methodAccreditedScope: true,
+    });
+    await freezeSeal(cert, { accredited: true }, "OEA-17025/12", {
+      accreditationBodyCode: "other",
+      accreditationBody: "Organismo Exemplo",
+    });
+
+    expect(await accreditationOf(cert.token)).toEqual({
+      accredited: true,
+      number: "OEA-17025/12",
+      bodyCode: "other",
+      bodyName: "Organismo Exemplo",
+    });
   });
 
   it("Q42: a certificate approved before the decision was frozen keeps the rule it was issued under", async () => {

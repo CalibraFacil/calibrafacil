@@ -39,6 +39,7 @@ import { buildCertificateLayoutData } from "@calibra-facil/jobs-core/certificate
 import { utcTimestampTypes } from "@calibra-facil/jobs-core";
 import { fetchCertificateJobData } from "@calibra-facil/jobs-core/certificate/fetch-job-data";
 import { isRecord } from "@calibra-facil/shared/record";
+import { resolveAccreditationScheme } from "@calibra-facil/shared/accreditation";
 
 /**
  * Real-DB integration tier for the frozen certificate input (ISO/IEC 17025
@@ -162,6 +163,7 @@ async function seedApprovedJob(
       name: "Laboratório Aprovado",
       cnpj: "12345678000199",
       accreditationNumber: "0123",
+      accreditationBodyCode: "cgcre",
       accreditationBody: "Cgcre",
       accreditationActive: true,
       accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
@@ -948,6 +950,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
         name: "Laboratório Aprovado",
         cnpj: "12345678000199",
         accreditationNumber: "0123",
+        accreditationBodyCode: "cgcre",
         accreditationBody: "Cgcre",
         accreditationActive: true,
         accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),
@@ -1032,7 +1035,18 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     // only in the frozen document, by design; they are asserted separately)
     const { signatory, calibratingBody, traceability, ...assembled } =
       input.job;
-    expect(assembled).toEqual(JSON.parse(JSON.stringify(legacy)));
+    // The accrediting body (#416) is read at approval only: the legacy live
+    // read leaves it out, since a job approved before the input existed was
+    // issued as Cgcre. Both name the same scheme, so both print the same.
+    const { accreditationBodyCode, ...frozenLab } = assembled.lab;
+    expect(accreditationBodyCode).toBe("cgcre");
+    expect(legacy.lab).not.toHaveProperty("accreditationBodyCode");
+    expect(resolveAccreditationScheme(assembled.lab)).toEqual(
+      resolveAccreditationScheme(legacy.lab),
+    );
+    expect({ ...assembled, lab: frozenLab }).toEqual(
+      JSON.parse(JSON.stringify(legacy)),
+    );
     expect(signatory).toBeNull();
     expect(calibratingBody).toMatchObject({ source: "organization" });
     expect(traceability).toMatchObject({ verified: false });
@@ -1051,7 +1065,20 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
       verificationUrl: input.verificationUrl,
     });
     expect(fromLegacy.ok).toBe(true);
-    expect(fromFrozen).toEqual(fromLegacy);
+    // Apart from the body the frozen layout names (#416; Cgcre, which prints
+    // byte-identically to a layout without it, see
+    // packages/jobs-core/src/certificate/cgcre-output.golden.spec.ts).
+    if (!fromFrozen.ok) throw new Error("the frozen layout must build");
+    expect(fromFrozen.data.lab).toMatchObject({
+      accreditationBodyCode: "cgcre",
+      accreditationBody: "Cgcre",
+    });
+    expect(fromLegacy.ok && fromLegacy.data.lab).not.toHaveProperty(
+      "accreditationBodyCode",
+    );
+    expect({ ...fromFrozen, data: withoutBody(fromFrozen.data) }).toEqual(
+      fromLegacy,
+    );
 
     // The input is frozen at layout 1.1.0: under ITS rules the template is
     // handed the same data as the live read except for exactly the C1/C2
@@ -1068,8 +1095,9 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     if (!fromFrozenCurrent.ok || !fromLegacy.ok) {
       throw new Error("both layouts must build");
     }
-    const { calibratingBody: printedBody, ...currentData } =
-      fromFrozenCurrent.data;
+    const { calibratingBody: printedBody, ...currentData } = withoutBody(
+      fromFrozenCurrent.data,
+    );
     expect(printedBody).toMatchObject({
       legalName: "Laboratório Aprovado",
       cnpj: "12.345.678/0001-99",
@@ -1084,13 +1112,21 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     expect(currentData.uncertaintyStatement).not.toBe(
       fromLegacy.data.uncertaintyStatement,
     );
-    expect(canonicalJson(fromFrozen.ok ? fromFrozen.data : null)).toBe(
-      canonicalJson(fromLegacy.ok ? fromLegacy.data : null),
+    expect(canonicalJson(withoutBody(fromFrozen.data))).toBe(
+      canonicalJson(fromLegacy.data),
     );
-    expect(fromFrozen.ok && fromFrozen.data.accredited).toBe(true);
+    expect(fromFrozen.data.accredited).toBe(true);
     expect(isRecord(input.job.lab)).toBe(true);
   });
 });
+
+/** Layout data without the accrediting body the frozen input names (#416). */
+function withoutBody<T extends { lab: object }>(data: T): T {
+  const lab: Record<string, unknown> = { ...data.lab };
+  delete lab.accreditationBodyCode;
+  delete lab.accreditationBody;
+  return { ...data, lab };
+}
 
 async function ensureMember(organizationId: string): Promise<string> {
   const memberId = `member-${organizationId}-${USER_ID}`;

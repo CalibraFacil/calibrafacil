@@ -160,9 +160,15 @@ export const portalCertificateDetailSchema = z.object({
   labLogo: nullableString,
   labEmail: nullableString,
   labPhone: nullableString,
+  // As the certificate printed it: `number` is a Cgcre number's digits (the
+  // page prints "CAL"), any other body's number exactly as stored; `bodyCode`
+  // "cgcre" is the seal, any other body is text. Optional on the wire for a
+  // client older than the body (Cgcre).
   accreditation: z.object({
     accredited: z.boolean(),
     number: nullableString,
+    bodyCode: z.string().optional(),
+    bodyName: nullableString.optional(),
   }),
   amendment: portalCertificateAmendmentSchema.nullable(),
   onSite: z.object({

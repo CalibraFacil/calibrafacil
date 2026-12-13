@@ -1087,6 +1087,7 @@ async function seedScopeGuardWorld(params: {
     .set({
       accreditationActive: params.accreditationActive ?? true,
       accreditationNumber: "1234",
+      accreditationBodyCode: "cgcre",
       scopeEnforcementMode: params.enforcementMode,
     })
     .where(eq(organization.id, params.orgId));

@@ -1,6 +1,8 @@
 import {
-  formatAccreditationNumber,
+  accreditationBodyName,
+  accreditationNumberText,
   isAccreditationSealEligible,
+  resolveAccreditationScheme,
   type CalibrationPhaseMode,
 } from "@calibra-facil/shared";
 import {
@@ -53,6 +55,13 @@ export type CertificateJobData = {
     name: string;
     cnpj?: string | null;
     accreditationNumber?: string | null;
+    /**
+     * The accrediting body (`organization.accreditation_body_code`). Absent on
+     * an input frozen before the body was modelled, and on the legacy live
+     * read: every certificate issued then was a Cgcre/RBC one, and still reads
+     * as one (`resolveAccreditationScheme`).
+     */
+    accreditationBodyCode?: string | null;
     accreditationBody?: string | null;
     accreditationActive?: boolean | null;
     accreditationValidFrom?: Date | string | null;
@@ -804,20 +813,25 @@ export function buildCertificateData(
     scopeOverrideJustification: job.scopeOverrideJustification,
     atDate: new Date(),
   });
-  const accreditationNumberFormatted = formatAccreditationNumber(
-    job.lab.accreditationNumber,
-  );
+  // "CAL 0123" for Cgcre, the stored text for any other body. Only Cgcre has
+  // seal artwork; another body's certificate carries no seal image.
+  const accreditationScheme = resolveAccreditationScheme(job.lab);
+  const accreditationNumberFormatted = accreditationNumberText(job.lab);
   const lab = {
     name: job.lab.name,
     cnpj: job.lab.cnpj,
     accreditationNumber: job.lab.accreditationNumber,
     accreditationNumberFormatted,
+    accreditationBodyCode: job.lab.accreditationBodyCode ?? null,
+    accreditationBodyName: accreditationBodyName(job.lab),
     accreditationBody: job.lab.accreditationBody,
     accreditationActive: job.lab.accreditationActive ?? false,
     // Existing template manifests bind the seal image to
     // `organization.accreditationSealPng`; absent (null) means no seal cell.
     accreditationSealPng:
-      certificateAccredited && options.renderAccreditationSeal
+      certificateAccredited &&
+      accreditationScheme.kind === "cgcre" &&
+      options.renderAccreditationSeal
         ? options.renderAccreditationSeal(job.lab.accreditationNumber)
         : null,
     address: formatLabAddress(job),
@@ -856,6 +870,9 @@ export function buildCertificateData(
       number: job.lab.accreditationNumber,
       numberFormatted: accreditationNumberFormatted,
       body: job.lab.accreditationBody,
+      bodyCode: job.lab.accreditationBodyCode ?? null,
+      bodyName: accreditationBodyName(job.lab),
+      scheme: accreditationScheme.kind,
     },
     customer: {
       name: job.customer.name,

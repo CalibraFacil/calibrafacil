@@ -16,6 +16,7 @@ import { endpoint, type EndpointGroup } from "./define";
 export const organizationProfileResponseSchema = z.object({
   cnpj: nullableString,
   accreditationNumber: nullableString,
+  accreditationBodyCode: nullableString,
   accreditationBody: nullableString,
   accreditationActive: z.boolean(),
   accreditationValidFrom: nullableString,

@@ -3,8 +3,12 @@ import { plural, t } from '@lingui/core/macro'
 import {
   accreditationBoundDay,
   accreditationDayToInstant,
+  accreditationNumberProblem,
+  ACCREDITATION_NUMBER_MAX_LENGTH,
   getAccreditationStatus,
+  isAccreditationBodyCode,
   normalizeAccreditationNumber,
+  type AccreditationBodyCode,
 } from '@calibra-facil/shared'
 
 import type {
@@ -70,6 +74,7 @@ export type OrganizationIdentityInput = {
 export type OrganizationIsoInput = {
   cnpj?: string | null
   accreditationNumber?: string | null
+  accreditationBodyCode?: string | null
   accreditationBody?: string | null
   accreditationActive?: boolean | null
   accreditationValidFrom?: Date | string | null
@@ -98,6 +103,9 @@ export type OrganizationIdentityDraft = {
 export type OrganizationIsoDraft = {
   cnpj: string
   accreditationNumber: string
+  /** '' = not chosen yet. */
+  accreditationBodyCode: AccreditationBodyCode | ''
+  /** The body's name; used when the body is 'other'. */
   accreditationBody: string
   accreditationActive: boolean
   accreditationValidFrom: string
@@ -237,6 +245,8 @@ export function getAccreditationPreviewStatus(
     OrganizationIsoDraft,
     | 'accreditationActive'
     | 'accreditationNumber'
+    | 'accreditationBodyCode'
+    | 'accreditationBody'
     | 'accreditationValidFrom'
     | 'accreditationValidUntil'
   >,
@@ -246,6 +256,8 @@ export function getAccreditationPreviewStatus(
     {
       accreditationActive: draft.accreditationActive,
       accreditationNumber: draft.accreditationNumber,
+      accreditationBodyCode: draft.accreditationBodyCode || null,
+      accreditationBody: draft.accreditationBody,
       accreditationValidFrom:
         dateInputToIso(draft.accreditationValidFrom, 'start') || null,
       accreditationValidUntil:
@@ -255,15 +267,87 @@ export function getAccreditationPreviewStatus(
   )
 }
 
+/**
+ * What the accreditation still lacks before the seal (or the text block) can
+ * print, for the status badge: the body, the body's name ('other'), the number,
+ * or nothing.
+ */
+export function accreditationMissing(
+  draft: Pick<
+    OrganizationIsoDraft,
+    'accreditationBodyCode' | 'accreditationBody' | 'accreditationNumber'
+  >,
+): 'body' | 'body_name' | 'number' | null {
+  if (!draft.accreditationBodyCode) return 'body'
+  if (
+    draft.accreditationBodyCode === 'other' &&
+    !draft.accreditationBody.trim()
+  )
+    return 'body_name'
+  const number =
+    draft.accreditationBodyCode === 'cgcre'
+      ? normalizeAccreditationNumber(draft.accreditationNumber)
+      : draft.accreditationNumber.trim()
+  return number ? null : 'number'
+}
+
+/**
+ * Choosing the body. A Cgcre number is its digits (the seal prints "CAL"
+ * before them), so moving to Cgcre keeps only the digits typed; any other body
+ * keeps the number exactly as typed.
+ */
+export function withAccreditationBody(
+  draft: OrganizationIsoDraft,
+  code: string,
+): OrganizationIsoDraft {
+  if (!isAccreditationBodyCode(code)) return draft
+  return {
+    ...draft,
+    accreditationBodyCode: code,
+    accreditationNumber:
+      code === 'cgcre'
+        ? normalizeAccreditationNumber(draft.accreditationNumber)
+        : draft.accreditationNumber,
+  }
+}
+
+/**
+ * Why another body's number cannot be saved (length and characters only; the
+ * number is never rewritten), or null. A Cgcre number is digits by construction.
+ */
+export function accreditationNumberError(
+  draft: Pick<
+    OrganizationIsoDraft,
+    'accreditationBodyCode' | 'accreditationNumber'
+  >,
+): string | null {
+  if (draft.accreditationBodyCode === 'cgcre') return null
+  switch (accreditationNumberProblem(draft.accreditationNumber)) {
+    case 'too_long':
+      return t`No máximo ${ACCREDITATION_NUMBER_MAX_LENGTH} caracteres.`
+    case 'invalid_characters':
+      return t`Use letras, números, espaços e os separadores . , - / ( ) # :`
+    case null:
+      return null
+  }
+}
+
 export function createOrganizationIsoDraft(
   organization: OrganizationIsoInput,
 ): OrganizationIsoDraft {
+  const bodyCode = isAccreditationBodyCode(organization.accreditationBodyCode)
+    ? organization.accreditationBodyCode
+    : ''
   return {
     cnpj: organization.cnpj ?? '',
-    // Stored values may predate digits-only normalization ("RBC 0123").
-    accreditationNumber: normalizeAccreditationNumber(
-      organization.accreditationNumber ?? '',
-    ),
+    // A Cgcre number is its digits (stored values may predate digits-only
+    // normalization, "RBC 0123"); any other body's number is exactly as stored
+    // ("7486.01" must not become "748601").
+    accreditationNumber:
+      bodyCode === 'cgcre'
+        ? normalizeAccreditationNumber(organization.accreditationNumber ?? '')
+        : (organization.accreditationNumber ?? ''),
+    accreditationBodyCode: bodyCode,
     accreditationBody: organization.accreditationBody ?? '',
     accreditationActive: organization.accreditationActive ?? false,
     accreditationValidFrom: toDateInputValue(
@@ -295,8 +379,15 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
   return {
     cnpj: optionalTrimmed(draft.cnpj),
     accreditationNumber:
-      normalizeAccreditationNumber(draft.accreditationNumber) || undefined,
-    accreditationBody: optionalTrimmed(draft.accreditationBody),
+      draft.accreditationBodyCode === 'cgcre'
+        ? normalizeAccreditationNumber(draft.accreditationNumber) || undefined
+        : optionalTrimmed(draft.accreditationNumber),
+    accreditationBodyCode: draft.accreditationBodyCode || undefined,
+    // The free-text name belongs to 'other'; a listed body prints its own name.
+    accreditationBody:
+      draft.accreditationBodyCode === 'other'
+        ? optionalTrimmed(draft.accreditationBody)
+        : undefined,
     accreditationActive: draft.accreditationActive,
     accreditationValidFrom: dateInputToIso(
       draft.accreditationValidFrom,

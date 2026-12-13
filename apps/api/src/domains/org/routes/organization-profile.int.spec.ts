@@ -14,6 +14,9 @@
  *                   in the body are ignored.
  *   REQ-P01-PROF-5  an invalid date or UF is a 400 and nothing is written;
  *                   unauthenticated is 401.
+ *   REQ-P01-PROF-6  the accrediting body is stored by code and the number
+ *                   exactly as typed (#416); an unknown body or a number with
+ *                   characters no body issues is a 400.
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
@@ -261,5 +264,55 @@ describe("organizationProfileRouter (PATCH /profile)", () => {
 
     logout();
     expect((await patch({ cnpj: "1" })).status).toBe(401);
+  });
+
+  it("REQ-P01-PROF-6 [HIGH RISK]: an A2LA laboratory stores 7486.01 as typed, and the body is on the compliance claim", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+
+    const res = await patch({
+      accreditationBodyCode: "a2la",
+      accreditationNumber: " 7486.01 ",
+      accreditationActive: true,
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      accreditationBodyCode: "a2la",
+      accreditationNumber: "7486.01",
+    });
+    const row = await profileOf(org.orgId);
+    expect(row.accreditationBodyCode).toBe("a2la");
+    expect(row.accreditationNumber).toBe("7486.01");
+
+    const [event] = await db
+      .select()
+      .from(organizationEventLog)
+      .where(eq(organizationEventLog.organizationId, org.orgId));
+    expect(event?.details).toMatchObject({
+      claims: expect.arrayContaining([
+        { field: "accreditationBodyCode", from: null, to: "a2la" },
+        { field: "accreditationNumber", from: null, to: "7486.01" },
+      ]),
+    });
+  });
+
+  it("REQ-P01-PROF-6: an unknown body or a number with markup is a 400 and writes nothing", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    loginAs({ userId: org.userId, organizationId: org.orgId });
+
+    const refusals = await inSequence(
+      [
+        { accreditationBodyCode: "inmetro" },
+        { accreditationBodyCode: "A2LA" },
+        { accreditationNumber: "<b>7486</b>" },
+        { accreditationNumber: "1".repeat(65) },
+      ],
+      async (bad) => (await patch({ street: "Rua A", ...bad })).status,
+    );
+    expect(refusals).toEqual([400, 400, 400, 400]);
+    const row = await profileOf(org.orgId);
+    expect(row.street).toBeNull();
+    expect(row.accreditationBodyCode).toBeNull();
+    expect(row.accreditationNumber).toBeNull();
   });
 });

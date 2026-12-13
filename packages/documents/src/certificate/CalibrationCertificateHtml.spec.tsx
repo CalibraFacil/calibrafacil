@@ -3,7 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { CalibrationCertificateHtml } from "./CalibrationCertificateHtml.js";
-import { certificateHeaderHtml } from "./certificate-styles.js";
+import {
+  certificateHeaderHtml,
+  certificateHeaderHtmlFor,
+} from "./certificate-styles.js";
 import { massCertificateFixture } from "./fixtures.js";
 import type { CalibrationCertificateData } from "./types.js";
 
@@ -33,6 +36,21 @@ function body(data: CalibrationCertificateData): string {
   const start = html.indexOf("</style>");
   if (start === -1) throw new Error("expected an inlined stylesheet");
   return html.slice(start);
+}
+
+// Discussion #416: an A2LA laboratory and the masthead it prints.
+function a2la(): CalibrationCertificateData {
+  const data = massCertificateFixture();
+  data.lab.accreditationBodyCode = "a2la";
+  data.lab.accreditationNumber = "7486.01";
+  return data;
+}
+
+function masthead(html: string): string {
+  return html.slice(
+    html.indexOf('<header class="masthead"'),
+    html.indexOf("</header>"),
+  );
 }
 
 describe("CalibrationCertificateHtml", () => {
@@ -122,6 +140,78 @@ describe("CalibrationCertificateHtml", () => {
       const html = body(data);
       // The symbol carries the number; without one there is nothing to show.
       expect(html).not.toContain("masthead__seal");
+    });
+  });
+
+  // Discussion #416: a laboratory accredited by another body. Its symbol
+  // rules are not implemented, so it prints no artwork: the body's name and
+  // the number exactly as stored, as text.
+  describe("accreditation by a body other than Cgcre", () => {
+    it("prints the number as stored, not truncated to six digits under CAL", () => {
+      const html = body(a2la());
+      expect(html).toContain("7486.01");
+      expect(html).not.toContain("748601");
+      expect(html).not.toContain("CAL 7486");
+    });
+
+    it("prints no seal artwork, only the text block with the body and the standard", () => {
+      const top = masthead(body(a2la()));
+      expect(top).not.toContain("masthead__seal");
+      expect(top).not.toContain("<svg");
+      expect(top).toContain('data-accreditation-mark="text"');
+      expect(top).toContain(">A2LA<");
+      expect(top).toContain("ISO/IEC 17025");
+      expect(top).toContain("Acreditação nº");
+    });
+
+    it("never claims ABNT NBR or Cgcre", () => {
+      const html = body(a2la());
+      expect(html).not.toContain("ABNT NBR");
+      expect(html).not.toContain("Cgcre");
+      expect(html).not.toContain("Inmetro/");
+
+      const withheld = a2la();
+      withheld.accredited = false;
+      const unsealed = body(withheld);
+      expect(unsealed).not.toContain("Cgcre");
+      expect(unsealed).toContain(
+        "Os resultados deste certificado não estão cobertos pela acreditação do laboratório (A2LA).",
+      );
+      expect(masthead(unsealed)).not.toContain("data-accreditation-mark");
+    });
+
+    it("an unlisted body prints its free-text name", () => {
+      const data = massCertificateFixture();
+      data.lab.accreditationBodyCode = "other";
+      data.lab.accreditationBody = "Organismo Exemplo de Acreditação";
+      data.lab.accreditationNumber = "OEA-17025/12";
+      const top = masthead(body(data));
+      expect(top).toContain("Organismo Exemplo de Acreditação");
+      expect(top).toContain("OEA-17025/12");
+      expect(top).not.toContain("<svg");
+    });
+
+    it("the running header names the body and the international standard", () => {
+      const header = certificateHeaderHtmlFor(a2la());
+      expect(header).toContain(
+        "Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de acreditação A2LA, sob o número 7486.01",
+      );
+      expect(header).not.toContain("Cgcre");
+      expect(header).not.toContain("ABNT NBR");
+
+      const withheld = a2la();
+      withheld.accredited = false;
+      expect(certificateHeaderHtmlFor(withheld)).not.toContain("acreditado");
+    });
+
+    it("the running header escapes a free-text body name", () => {
+      const data = massCertificateFixture();
+      data.lab.accreditationBodyCode = "other";
+      data.lab.accreditationBody = "<b>Org</b>";
+      data.lab.accreditationNumber = "12";
+      const header = certificateHeaderHtmlFor(data);
+      expect(header).toContain("&lt;b&gt;Org&lt;/b&gt;");
+      expect(header).not.toContain("<b>");
     });
   });
 

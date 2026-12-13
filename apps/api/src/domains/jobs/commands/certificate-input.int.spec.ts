@@ -173,6 +173,7 @@ async function seedFixture() {
       name: "Laboratório Um",
       cnpj: "12345678000199",
       accreditationNumber: "0123",
+      accreditationBodyCode: "cgcre",
       accreditationBody: "Cgcre",
       accreditationActive: true,
       accreditationValidFrom: new Date("2025-01-01T00:00:00.000Z"),

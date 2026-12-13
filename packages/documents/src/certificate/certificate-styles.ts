@@ -1,3 +1,11 @@
+import {
+  ACCREDITATION_STANDARD,
+  accreditationNumberText,
+  resolveAccreditationScheme,
+} from "@calibra-facil/shared/accreditation";
+
+import type { CalibrationCertificateData } from "./types.js";
+
 /**
  * Print CSS for the fixed calibration certificate.
  *
@@ -318,12 +326,23 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * The running header. `accreditationNumberText` is the printed number (null:
+ * the certificate carries no accreditation). Without `accreditationBodyName`
+ * the sentence is the Cgcre one (NIE-Cgcre-009 §11.5.2), unchanged; with it
+ * (any other body; null when that body has no name) it names that body and
+ * the international standard.
+ */
 export function certificateHeaderHtml(params: {
   certificateNumber: string;
   accreditationNumberText: string | null;
+  accreditationBodyName?: string | null;
 }): string {
+  const bodyName = params.accreditationBodyName;
   const accredited = params.accreditationNumberText
-    ? `Laboratório de Calibração acreditado pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025, sob o número ${escapeHtml(params.accreditationNumberText)}`
+    ? bodyName === undefined
+      ? `Laboratório de Calibração acreditado pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025, sob o número ${escapeHtml(params.accreditationNumberText)}`
+      : `Laboratório de Calibração acreditado de acordo com a ${ACCREDITATION_STANDARD}${bodyName ? ` pelo organismo de acreditação ${escapeHtml(bodyName)}` : ""}, sob o número ${escapeHtml(params.accreditationNumberText)}`
     : "";
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;display:flex;justify-content:space-between;gap:8mm;">
   <span style="flex:1;min-width:0;">${accredited}</span>
@@ -336,4 +355,26 @@ export function certificateFooterHtml(): string {
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;text-align:right;">
   Página <span class="pageNumber"></span> de <span class="totalPages"></span>
 </div>`;
+}
+
+/**
+ * The running header of a certificate as laid out: the Cgcre sentence for a
+ * Cgcre (or pre-body) certificate, the body's own for any other.
+ */
+export function certificateHeaderHtmlFor(
+  data: Pick<
+    CalibrationCertificateData,
+    "certificateNumber" | "accredited" | "lab"
+  >,
+): string {
+  const scheme = resolveAccreditationScheme(data.lab);
+  return certificateHeaderHtml({
+    certificateNumber: data.certificateNumber,
+    accreditationNumberText: data.accredited
+      ? accreditationNumberText(data.lab)
+      : null,
+    ...(scheme.kind === "text"
+      ? { accreditationBodyName: scheme.bodyName }
+      : {}),
+  });
 }

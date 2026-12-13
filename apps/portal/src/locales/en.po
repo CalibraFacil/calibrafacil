@@ -370,6 +370,10 @@ msgstr "Follow the instruments and certificates of <0>{organizationName}</0>. We
 msgid "Acreditação"
 msgstr "Accreditation"
 
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Acreditação nº"
+msgstr "Accreditation no."
+
 #: apps/portal/src/features/visits/visits-panel.tsx
 msgid "Adicionar janela"
 msgstr "Add window"
@@ -787,6 +791,10 @@ msgstr "Calibration"
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Calibração acreditada ABNT NBR ISO/IEC 17025"
 msgstr "Calibration accredited under ABNT NBR ISO/IEC 17025"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Calibração acreditada ISO/IEC 17025"
+msgstr "Calibration accredited under ISO/IEC 17025"
 
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Calibração acreditada NBR ISO/IEC 17025"
@@ -1577,6 +1585,10 @@ msgstr "Issued by {lab}, calibration of {date}."
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Emitido por {lab}."
 msgstr "Issued by {lab}."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Emitido sob o escopo acreditado do laboratório ({body} {number})."
+msgstr "Issued under the laboratory's accredited scope ({body} {number})."
 
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Emitido sob o escopo acreditado do laboratório (CAL {number})."

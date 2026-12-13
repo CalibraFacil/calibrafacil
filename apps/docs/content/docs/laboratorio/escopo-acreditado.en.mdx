@@ -17,8 +17,8 @@ The system checks a calibration's scope only when the calibration could carry th
 when two conditions hold:
 
 1. The lab's accreditation is active under **Settings → General**: **Accreditation active**, the
-   **Accreditation number** filled in, and the certificate's date inside the validity (**Start of
-   validity** and **End of validity**).
+   **Accreditation body** chosen, the **Accreditation number** filled in, and the certificate's date
+   inside the validity (**Start of validity** and **End of validity**).
 2. The calibration's method is inside the accredited scope ([Calibration methods](../metodos/visao-geral.mdx)).
 
 In that case the system compares the points with the unit's scope lines. If the unit has no lines,
@@ -28,13 +28,18 @@ conditions there is no check, and the certificate is also issued without the mar
 The comparison happens twice: when the calibration is submitted for review, as a warning to the
 technician, and at approval, which is the one that counts and is frozen in the record.
 
+The rules are the same for every accreditation body. Only what the certificate prints changes: with
+Cgcre, the RBC seal; with another body (A2LA, UKAS, DAkkS...), the body's name and the number as
+text, with no symbol. On this page, "mark" means either. See
+[Layout and numbering](../certificados/layout-e-numeracao.mdx).
+
 ## Enter the lines
 
 The scope belongs to a **unit**: pick a unit in the unit switcher. Administrators, Owners and Unit
 administrators enter the lines.
 
-Copy each line of the scope published by Cgcre: one line per quantity and range, with the CMC
-declared at k=2. Ranges with a stepped CMC are entered as separate lines.
+Copy each line of the scope published by your accreditation body (Cgcre, in Brazil): one line per
+quantity and range, with the CMC declared at k=2. Ranges with a stepped CMC are entered as separate lines.
 
 <Steps>
 

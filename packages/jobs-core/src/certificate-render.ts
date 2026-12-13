@@ -7,7 +7,7 @@ import { SigningPolicyError } from "./signing-policy.js";
 import {
   CalibrationCertificateHtml,
   certificateFooterHtml,
-  certificateHeaderHtml,
+  certificateHeaderHtmlFor,
 } from "@calibra-facil/documents";
 import {
   canonicalJson,
@@ -23,7 +23,6 @@ import {
   type FetchJobDataDeps,
 } from "./certificate/fetch-job-data.js";
 import { loadCertificateRenderSource } from "./certificate/frozen-input.js";
-import { formatAccreditationNumber } from "@calibra-facil/shared";
 import {
   getYear,
   issuedCertificatePdfKey,
@@ -363,12 +362,7 @@ export async function processJob(
       React.createElement(CalibrationCertificateHtml, { data: layout.data }),
     );
     const rendered = await generatePdfFromHtml(env, html, {
-      headerHtml: certificateHeaderHtml({
-        certificateNumber: layout.data.certificateNumber,
-        accreditationNumberText: layout.data.accredited
-          ? formatAccreditationNumber(layout.data.lab.accreditationNumber)
-          : null,
-      }),
+      headerHtml: certificateHeaderHtmlFor(layout.data),
       footerHtml: certificateFooterHtml(),
     });
 

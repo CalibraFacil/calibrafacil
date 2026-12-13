@@ -3325,6 +3325,10 @@ msgstr "Accreditation active"
 msgid "Acreditação ativa. O selo será emitido nos certificados de métodos com escopo acreditado."
 msgstr "Accreditation active. The mark will be issued on certificates of methods with accredited scope."
 
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Acreditação ativa. Os certificados de métodos com escopo acreditado trazem este bloco, com o organismo e o número como você os digitou."
+msgstr "Accreditation active. Certificates of methods with accredited scope carry this block, with the body and the number exactly as you typed them."
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Acreditação do laboratório (nº)"
 msgstr "Laboratory accreditation (no.)"
@@ -4879,6 +4883,10 @@ msgstr "Activate sending from {activateHostname}?"
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Ative a acreditação para emitir o selo nos certificados de métodos com escopo acreditado."
 msgstr "Turn on accreditation to issue the mark on certificates of methods with accredited scope."
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Ative a acreditação para imprimir o organismo e o número nos certificados de métodos com escopo acreditado."
+msgstr "Turn on accreditation to print the body and the number on certificates of methods with accredited scope."
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Ative apenas os domínios necessários para o seu fluxo."
@@ -7131,10 +7139,6 @@ msgstr "Certificates superseded by an amendment: the amendment's certificate is 
 msgid "certificados.seulaboratorio.com.br"
 msgstr "certificates.yourlab.com"
 
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "CGCRE/Inmetro"
-msgstr "CGCRE/Inmetro"
-
 #: apps/web/src/features/methods/builder/diagnostics.ts
 msgid "chave"
 msgstr "key"
@@ -7747,6 +7751,10 @@ msgstr "How the effectiveness was verified and what was observed."
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Como a peça aparece no catálogo e nos itens das ordens de serviço."
 msgstr "How the part appears in the catalog and in service order items."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Como aparece no certificado de acreditação"
+msgstr "As it appears on the accreditation certificate"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Como aparece no certificado, sobre o papel branco"
@@ -9495,10 +9503,6 @@ msgstr "Method details"
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Dados do padrão"
 msgstr "Standard data"
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
-msgstr "RBC/Inmetro mark data. Outside the validity period, certificates are issued without the mark."
 
 #: apps/web/src/features/standards/record-model.ts
 msgid "Dados editados"
@@ -12504,6 +12508,10 @@ msgstr "Choose the exception scope"
 msgid "Escolha o motivo e descreva o que corrigir."
 msgstr "Choose the reason and describe what to correct."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Escolha o organismo"
+msgstr "Choose the body"
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "Escolha o padrão e o ponto monitorado. Os limites de controle são calculados automaticamente a partir das primeiras leituras."
 msgstr "Choose the standard and the monitored point. The control limits are calculated automatically from the first readings."
@@ -13490,6 +13498,10 @@ msgstr "e.g. In-house calibration training"
 msgid "Ex.: XPE205…"
 msgstr "E.g. XPE205…"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01)."
+msgstr "Exactly as the body issued it, with dots, letters and dashes (e.g. 7486.01)."
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "exceção"
 msgstr "exception"
@@ -14289,8 +14301,16 @@ msgid "Falta o motivo da etapa"
 msgstr "The step's reason is missing"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Falta o nome do organismo"
+msgstr "Body name missing"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Falta o número"
 msgstr "Number missing"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Falta o organismo"
+msgstr "Body missing"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/board/board-submit-check.tsx
@@ -15802,8 +15822,8 @@ msgid "Informe o nome ou razão social do cliente."
 msgstr "Enter the customer's name or legal name."
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
-msgid "Informe o número de acreditação para concluir a ativação do selo."
-msgstr "Enter the accreditation number to finish activating the mark."
+msgid "Informe o organismo e o número de acreditação para concluir a ativação."
+msgstr "Enter the accreditation body and number to finish turning it on."
 
 #: apps/web/src/features/spc/forms.ts
 msgid "Informe o parâmetro ou ponto de medição"
@@ -19745,6 +19765,10 @@ msgstr "At the laboratory"
 msgid "No local do cliente"
 msgstr "At the customer's site"
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "No máximo {ACCREDITATION_NUMBER_MAX_LENGTH} caracteres."
+msgstr "At most {ACCREDITATION_NUMBER_MAX_LENGTH} characters."
+
 #: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar."
 msgstr "In Omie: developer.omie.com.br → My apps → your company's app. Calibra Fácil tests the credentials before saving."
@@ -19839,6 +19863,10 @@ msgstr "Material name *"
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Nome do método"
 msgstr "Method name"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Nome do organismo"
+msgstr "Body name"
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Nome do perfil"
@@ -20809,6 +20837,10 @@ msgstr "The quote was approved; the service can start."
 msgid "O orçamento v{quoteVersion} foi enviado; a OS segue quando o cliente aprovar ou recusar."
 msgstr "Quote v{quoteVersion} was sent; the SO moves on when the customer approves or rejects it."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação."
+msgstr "The body that accredited the laboratory, the number and the validity period. Outside the validity period, certificates are issued without the accreditation."
+
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "O padrão {name} ainda não possui PDF do certificado original."
 msgstr "Standard {name} does not have the original certificate PDF yet."
@@ -21051,6 +21083,10 @@ msgstr "The reviewer returned it with a reason. The technician fixes it and resu
 #: apps/web/src/features/dashboard/components/home-management.tsx
 msgid "O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
 msgstr "The pace shows up here as calibrations are approved or returned in technical review."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "O selo da Cgcre (RBC) é o único símbolo implementado."
+msgstr "The Cgcre (RBC) seal is the only mark implemented."
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O serviço de envio ainda não confirmou os registros DNS."
@@ -21626,6 +21662,10 @@ msgstr "Orders that hold up conversion to cash."
 msgid "Ordens, certificados e execuções vinculadas a este cliente."
 msgstr "Service orders, certificates and executions linked to this customer."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Organismo de acreditação"
+msgstr "Accreditation body"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/organization-page.tsx
 msgid "Organização"
@@ -21655,10 +21695,6 @@ msgstr "Organizations"
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "Organize redes de clientes multiunidade. O gestor do grupo vê todas as unidades de forma consolidada no portal."
 msgstr "Organize multi-branch customer networks. The group manager sees all branches consolidated in the portal."
-
-#: apps/web/src/features/settings/organization/profile-section.tsx
-msgid "Órgão acreditador"
-msgstr "Accreditation body"
 
 #: apps/web/src/features/jobs/new-page.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
@@ -21975,6 +22011,10 @@ msgstr "Other location"
 #: apps/web/src/features/review/review-model.ts
 msgid "Outro motivo"
 msgstr "Other reason"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Outro organismo"
+msgstr "Other body"
 
 #: apps/web/src/features/personnel/list-page.tsx
 msgid "Outros status"
@@ -27780,6 +27820,10 @@ msgstr "Number only; the CAL prefix is fixed on the mark."
 msgid "Só o padrão que a sua primeira calibração vai usar. Os demais podem entrar depois."
 msgstr "Only the standard your first calibration will use. The others can be added later."
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
+msgstr "Only the Cgcre (RBC) seal is implemented. With another body, the certificate carries no mark: it prints the body's name and the number as text."
+
 #: apps/web/src/features/quality/nc-record-model.ts
 msgid "Só um aprovador abre a retificação."
 msgstr "Only an approver can open the amendment."
@@ -29640,6 +29684,10 @@ msgstr "USB: not connected"
 msgid "Use {token} para inserir o número gerado."
 msgstr "Use {token} to insert the generated number."
 
+#: apps/web/src/features/settings/organization-model.ts
+msgid "Use letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr "Use letters, digits, spaces and the separators . , - / ( ) # :"
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Use link mágico ou código por email para concluir o acesso."
 msgstr "Use a magic link or an email code to finish setting up access."
@@ -30626,6 +30674,10 @@ msgstr "Valid {effectiveFrom} – {effectiveTo}"
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Vigência contratual"
 msgstr "Contract term"
+
+#: apps/web/src/features/settings/accreditation-seal-preview.tsx
+msgid "Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM a acreditação até a janela ser atualizada."
+msgstr "Accreditation validity expired (or not started yet). Certificates are issued WITHOUT the accreditation until the window is updated."
 
 #: apps/web/src/features/settings/accreditation-seal-preview.tsx
 msgid "Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM o selo até a janela ser atualizada."

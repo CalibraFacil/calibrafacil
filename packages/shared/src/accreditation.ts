@@ -1,14 +1,235 @@
 /**
  * ISO/IEC 17025 accreditation helpers shared by web, portal, API and worker.
  *
- * The accreditation number is stored as digits only ("0123"); the CGCRE/RBC
- * calibration prefix ("CAL") is a fixed display concern, never persisted.
+ * The laboratory names its accrediting body (`organization.accreditation_body_code`)
+ * and stores its accreditation number as free text, exactly as the body
+ * issued it ("7486.01", "D-K-12345-01-00"). How the number and the mark print
+ * follows the body:
+ *
+ *  - Cgcre/RBC: the NIE-Cgcre-009 rev. 27 seal artwork, with the number as
+ *    "CAL 0123" (the calibration prefix is a fixed display concern, never
+ *    persisted; the digits are what Cgcre issues). Unchanged since before the
+ *    body was modelled.
+ *  - any other body: no seal artwork (each body's symbol rules are its own and
+ *    none is implemented), the body's name and the number as stored, as text.
+ *
+ * A laboratory accredited before the body existed is Cgcre (migration 0147),
+ * and a certificate input frozen before it carries no body: it is Cgcre too.
  */
 
 import { uiText, uiTextRecord } from "./ui-text.js";
 import { getLabClock } from "./calendar-date.js";
 
 export const ACCREDITATION_NUMBER_PREFIX = "CAL";
+
+/**
+ * The accrediting bodies a laboratory can name: Cgcre (Brazil) and the ILAC MRA
+ * signatories a laboratory using the product is likely to hold, plus "other"
+ * with a free-text name. `name` is how the body writes itself and what the
+ * certificate prints; `fullName` and `country` only help the choice.
+ */
+export const ACCREDITATION_BODIES = [
+  {
+    code: "cgcre",
+    name: "Cgcre",
+    fullName: "Coordenação Geral de Acreditação do Inmetro (RBC)",
+    country: "BR",
+  },
+  {
+    code: "a2la",
+    name: "A2LA",
+    fullName: "American Association for Laboratory Accreditation",
+    country: "US",
+  },
+  {
+    code: "anab",
+    name: "ANAB",
+    fullName: "ANSI National Accreditation Board",
+    country: "US",
+  },
+  {
+    code: "ias",
+    name: "IAS",
+    fullName: "International Accreditation Service",
+    country: "US",
+  },
+  {
+    code: "nvlap",
+    name: "NVLAP",
+    fullName: "National Voluntary Laboratory Accreditation Program (NIST)",
+    country: "US",
+  },
+  {
+    code: "scc",
+    name: "SCC",
+    fullName: "Standards Council of Canada",
+    country: "CA",
+  },
+  {
+    code: "ema",
+    name: "EMA",
+    fullName: "Entidad Mexicana de Acreditación",
+    country: "MX",
+  },
+  {
+    code: "oaa",
+    name: "OAA",
+    fullName: "Organismo Argentino de Acreditación",
+    country: "AR",
+  },
+  {
+    code: "ukas",
+    name: "UKAS",
+    fullName: "United Kingdom Accreditation Service",
+    country: "GB",
+  },
+  {
+    code: "dakks",
+    name: "DAkkS",
+    fullName: "Deutsche Akkreditierungsstelle",
+    country: "DE",
+  },
+  {
+    code: "cofrac",
+    name: "COFRAC",
+    fullName: "Comité français d'accréditation",
+    country: "FR",
+  },
+  {
+    code: "enac",
+    name: "ENAC",
+    fullName: "Entidad Nacional de Acreditación",
+    country: "ES",
+  },
+  {
+    code: "accredia",
+    name: "ACCREDIA",
+    fullName: "Ente Italiano di Accreditamento",
+    country: "IT",
+  },
+] as const;
+
+type NamedAccreditationBodyCode = (typeof ACCREDITATION_BODIES)[number]["code"];
+
+/** "other": a body outside the list, named in `organization.accreditation_body`. */
+export type AccreditationBodyCode = NamedAccreditationBodyCode | "other";
+
+export const ACCREDITATION_BODY_CODES: readonly AccreditationBodyCode[] = [
+  ...ACCREDITATION_BODIES.map((body) => body.code),
+  "other",
+];
+
+export function isAccreditationBodyCode(
+  value: unknown,
+): value is AccreditationBodyCode {
+  return ACCREDITATION_BODY_CODES.some((code) => code === value);
+}
+
+/** Longest free-text body name ("other"); the column's existing bound. */
+export const ACCREDITATION_BODY_NAME_MAX_LENGTH = 120;
+
+/** Longest accreditation number. */
+export const ACCREDITATION_NUMBER_MAX_LENGTH = 64;
+
+/**
+ * The characters an accreditation number may hold: letters, digits, spaces and
+ * the separators bodies use (". , - / ( ) # :"). It starts with a letter or a
+ * digit. Nothing is ever removed: the number is stored and printed as typed.
+ */
+const ACCREDITATION_NUMBER_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} .,\-/()#:]*$/u;
+
+export type AccreditationNumberProblem = "too_long" | "invalid_characters";
+
+/**
+ * Why a typed accreditation number cannot be stored, or null when it can (an
+ * empty value can: it clears the number). Length and characters only; the
+ * value is never rewritten.
+ */
+export function accreditationNumberProblem(
+  value: string,
+): AccreditationNumberProblem | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > ACCREDITATION_NUMBER_MAX_LENGTH) return "too_long";
+  return ACCREDITATION_NUMBER_PATTERN.test(trimmed)
+    ? null
+    : "invalid_characters";
+}
+
+/** The fields that say who accredited the laboratory. */
+export type AccreditationBodyFields = {
+  /**
+   * `organization.accreditation_body_code`. Absent (`undefined`) on anything
+   * read before the body was modelled — a certificate input frozen then, a
+   * caller that does not select it — which is Cgcre. Null is a laboratory that
+   * has not chosen a body.
+   */
+  accreditationBodyCode?: string | null;
+  /** The free-text name; the body's name when the code is "other". */
+  accreditationBody?: string | null;
+};
+
+/**
+ * How the accreditation prints:
+ *
+ *  - `cgcre`: the Cgcre/RBC seal artwork and "CAL 0123", byte-for-byte as before
+ *    the body was modelled. Also a laboratory that never chose a body (its
+ *    certificate cannot carry the seal: {@link getAccreditationStatus} reads it
+ *    as incomplete), so the sentences it already printed do not change;
+ *  - `text`: any other body. No artwork; `bodyName` and the number as stored.
+ */
+export type AccreditationScheme =
+  | { kind: "cgcre"; bodyCode: "cgcre" | null }
+  | {
+      kind: "text";
+      bodyCode: Exclude<AccreditationBodyCode, "cgcre">;
+      bodyName: string | null;
+    };
+
+/**
+ * The body's name as printed: the listed body's own name, or the free-text name
+ * for "other" (and for a laboratory that has not chosen a body yet, whose free
+ * text predates the list). Cgcre for a profile read before the body existed.
+ */
+export function accreditationBodyName(
+  fields: AccreditationBodyFields,
+): string | null {
+  const code = fields.accreditationBodyCode;
+  if (code === undefined) return "Cgcre";
+  const listed = ACCREDITATION_BODIES.find((body) => body.code === code);
+  return listed ? listed.name : fields.accreditationBody?.trim() || null;
+}
+
+export function resolveAccreditationScheme(
+  fields: AccreditationBodyFields,
+): AccreditationScheme {
+  const code = fields.accreditationBodyCode;
+  if (code === undefined) return { kind: "cgcre", bodyCode: "cgcre" };
+  if (!isAccreditationBodyCode(code)) return { kind: "cgcre", bodyCode: null };
+  if (code === "cgcre") return { kind: "cgcre", bodyCode: "cgcre" };
+  return {
+    kind: "text",
+    bodyCode: code,
+    bodyName: accreditationBodyName(fields),
+  };
+}
+
+/**
+ * The accreditation number as the certificate, the seal and the public pages
+ * print it: "CAL 0123" for Cgcre ({@link formatAccreditationNumber}), the
+ * stored text for any other body (trimmed, nothing else touched). Null when
+ * there is none.
+ */
+export function accreditationNumberText(
+  profile: AccreditationBodyFields & {
+    accreditationNumber?: string | null;
+  },
+): string | null {
+  if (resolveAccreditationScheme(profile).kind === "cgcre") {
+    return formatAccreditationNumber(profile.accreditationNumber);
+  }
+  return profile.accreditationNumber?.trim() || null;
+}
 
 /**
  * Upper band of the accreditation symbol: the norm of the accreditation
@@ -30,6 +251,13 @@ export const ACCREDITATION_SEAL_SCHEME_LINE1 = "ABNT NBR";
 export const ACCREDITATION_SEAL_SCHEME_LINE2 = "ISO/IEC 17025";
 
 /**
+ * The standard as printed for an accreditation by any body other than Cgcre:
+ * the international one, not the Brazilian adoption ("ABNT NBR ...") that the
+ * Cgcre scheme names.
+ */
+export const ACCREDITATION_STANDARD = "ISO/IEC 17025";
+
+/**
  * A.6.2 — *"A fonte da letra a ser usada no símbolo é a Arial obedecendo a
  * proporcionalidade do símbolo."* Liberation Sans is the metric-compatible
  * substitute present in the Gotenberg Chromium container; Carlito (a Calibri
@@ -40,14 +268,19 @@ export const ACCREDITATION_SEAL_FONT_FAMILY =
   'Arial, "Liberation Sans", Helvetica, sans-serif';
 
 /**
- * Normalizes free-form input (pasted "RBC 0123", "CAL-0123", "0123") down to
- * the digits that get persisted in `organization.accreditation_number`.
+ * Cgcre only: normalizes free-form input (pasted "RBC 0123", "CAL-0123",
+ * "0123") down to the digits of a Cgcre number. Never apply it to another
+ * body's number: it would drop the dots and letters the body issued ("7486.01"
+ * is not "748601").
  */
 export function normalizeAccreditationNumber(value: string): string {
   return value.replace(/\D/g, "").slice(0, 6);
 }
 
-/** Display form used on seals and documents, e.g. "CAL 0123". */
+/**
+ * Cgcre only: the display form on the Cgcre seal and documents, e.g.
+ * "CAL 0123". For a number of any body use {@link accreditationNumberText}.
+ */
 export function formatAccreditationNumber(
   value: string | null | undefined,
 ): string | null {
@@ -55,7 +288,7 @@ export function formatAccreditationNumber(
   return digits ? `${ACCREDITATION_NUMBER_PREFIX} ${digits}` : null;
 }
 
-export type AccreditationProfile = {
+export type AccreditationProfile = AccreditationBodyFields & {
   accreditationActive?: boolean | null;
   accreditationNumber?: string | null;
   /** Vigência window. Null bounds impose no constraint (REQ-CMP-VIG-004). */
@@ -210,18 +443,30 @@ export function isLabDayWithinBounds(
 }
 
 /**
+ * Whether the profile names its accrediting body: a listed body, or "other"
+ * with a name. A profile read before the body was modelled (no field) is Cgcre.
+ */
+function namesAccreditationBody(profile: AccreditationBodyFields): boolean {
+  const code = profile.accreditationBodyCode;
+  if (code === undefined) return true;
+  if (code === null || !isAccreditationBodyCode(code)) return false;
+  return accreditationBodyName(profile) !== null;
+}
+
+/**
  * Single source of truth for "the lab is accredited": the explicit toggle is
- * on, an accreditation number is present AND `atDate` (default: now) falls
- * inside the vigência window. Drives both the holographic state of the
- * settings seal and seal emission on issued certificates — callers evaluating
- * a stored certificate should pass its EMISSION date, not the viewing time.
+ * on, the accrediting body and an accreditation number are present AND
+ * `atDate` (default: now) falls inside the vigência window. Drives both the
+ * holographic state of the settings seal and seal emission on issued
+ * certificates — callers evaluating a stored certificate should pass its
+ * EMISSION date, not the viewing time.
  */
 export function getAccreditationStatus(
   profile: AccreditationProfile,
   atDate: Date = /* @__PURE__ */ new Date(),
 ): AccreditationStatus {
   if (!profile.accreditationActive) return "inactive";
-  if (!formatAccreditationNumber(profile.accreditationNumber)) {
+  if (!accreditationNumberText(profile) || !namesAccreditationBody(profile)) {
     return "incomplete";
   }
   if (!isWithinAccreditationWindow(profile, atDate)) return "expired";
@@ -405,7 +650,7 @@ export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
     "A acreditação do laboratório não está ativa nas configurações.",
   ),
   lab_accreditation_incomplete: uiText(
-    "O número da acreditação não está preenchido nas configurações do laboratório.",
+    "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório.",
   ),
   lab_accreditation_expired: uiText(
     "A data de emissão está fora da vigência da acreditação do laboratório.",

@@ -8,6 +8,9 @@ import { plural, t } from '@lingui/core/macro'
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
 import {
+  ACCREDITATION_BODIES,
+  ACCREDITATION_BODY_NAME_MAX_LENGTH,
+  ACCREDITATION_NUMBER_MAX_LENGTH,
   ACCREDITATION_NUMBER_PREFIX,
   normalizeAccreditationNumber,
 } from '@calibra-facil/shared'
@@ -21,9 +24,12 @@ import {
 import { useDashboardUnitsData } from '@/features/settings/queries'
 import type { GovernanceViewer } from '@/features/settings/types'
 import {
+  accreditationMissing,
+  accreditationNumberError,
   createOrganizationIdentityDraft,
   createOrganizationIsoDraft,
   getAccreditationPreviewStatus,
+  withAccreditationBody,
   type OrganizationIsoDraft,
 } from '@/features/settings/organization-model'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
@@ -45,6 +51,13 @@ import {
   InputGroupText,
 } from '@calibra-facil/ui/input-group'
 import { MaskedInput } from '@/components/ui/masked-input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@calibra-facil/ui/select'
 import { Switch } from '@calibra-facil/ui/switch'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -86,6 +99,29 @@ const ACCREDITATION_STATUS = (): Record<
   incomplete: { label: t`Falta o número`, tone: 'warning' },
   expired: { label: t`Vigência expirada`, tone: 'critical' },
 })
+
+function incompleteBadge(missing: ReturnType<typeof accreditationMissing>): {
+  label: string
+  tone: SignalTone
+} {
+  switch (missing) {
+    case 'body':
+      return { label: t`Falta o organismo`, tone: 'warning' }
+    case 'body_name':
+      return { label: t`Falta o nome do organismo`, tone: 'warning' }
+    case 'number':
+    case null:
+      return { label: t`Falta o número`, tone: 'warning' }
+  }
+}
+
+function accreditationBodyLabel(
+  code: OrganizationIsoDraft['accreditationBodyCode'],
+) {
+  if (!code) return t`Escolha o organismo`
+  if (code === 'other') return t`Outro organismo`
+  return ACCREDITATION_BODIES.find((body) => body.code === code)?.name ?? code
+}
 
 function pluralUnits(count: number) {
   return plural(count, {
@@ -303,6 +339,8 @@ function OrganizationForms({
       setNameError(t`Nome é obrigatório`)
       return
     }
+    // The field shows why; the server would refuse it too.
+    if (isoDirty && accreditationNumberError(iso)) return
 
     setIsSaving(true)
     const outcome = await saveOrganizationChanges({
@@ -368,7 +406,10 @@ function OrganizationForms({
   }
 
   const sealStatus = getAccreditationPreviewStatus(iso)
-  const sealBadge = ACCREDITATION_STATUS()[sealStatus]
+  const sealBadge =
+    sealStatus === 'incomplete'
+      ? incompleteBadge(accreditationMissing(iso))
+      : ACCREDITATION_STATUS()[sealStatus]
   const cnpjInvalid =
     normalizeCnpj(iso.cnpj).length === 14 && !isValidCnpj(iso.cnpj)
 
@@ -494,7 +535,7 @@ function OrganizationForms({
         <SettingsSection
           id="acreditacao"
           title={t`Acreditação`}
-          description={t`Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo.`}
+          description={t`O organismo que acreditou o laboratório, o número e a vigência. Fora da vigência, os certificados saem sem a acreditação.`}
         >
           <div className="flex flex-col gap-6 @xl:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-5">
@@ -517,6 +558,54 @@ function OrganizationForms({
                 </StatusBadge>
               </div>
               <SettingsFormRow>
+                <Field
+                  label={t`Organismo de acreditação`}
+                  description={
+                    iso.accreditationBodyCode &&
+                    iso.accreditationBodyCode !== 'cgcre'
+                      ? t`Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto.`
+                      : t`O selo da Cgcre (RBC) é o único símbolo implementado.`
+                  }
+                >
+                  <Select
+                    value={iso.accreditationBodyCode || null}
+                    onValueChange={(value) => {
+                      if (typeof value === 'string') {
+                        setIso((current) =>
+                          withAccreditationBody(current, value),
+                        )
+                      }
+                    }}
+                  >
+                    <SelectTrigger aria-label={t`Organismo de acreditação`}>
+                      <SelectValue>
+                        {accreditationBodyLabel(iso.accreditationBodyCode)}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ACCREDITATION_BODIES.map((body) => (
+                        <SelectItem key={body.code} value={body.code}>
+                          {`${body.name} — ${body.fullName}`}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="other">{t`Outro organismo`}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                {iso.accreditationBodyCode === 'other' ? (
+                  <Field label={t`Nome do organismo`}>
+                    <Input
+                      value={iso.accreditationBody}
+                      maxLength={ACCREDITATION_BODY_NAME_MAX_LENGTH}
+                      onChange={(e) =>
+                        setField('accreditationBody', e.target.value)
+                      }
+                      placeholder={t`Como aparece no certificado de acreditação`}
+                    />
+                  </Field>
+                ) : null}
+              </SettingsFormRow>
+              {iso.accreditationBodyCode === 'cgcre' ? (
                 <Field
                   label={t`Número de acreditação`}
                   description={t`Só o número; o prefixo CAL é fixo no selo.`}
@@ -541,16 +630,23 @@ function OrganizationForms({
                     />
                   </InputGroup>
                 </Field>
-                <Field label={t`Órgão acreditador`}>
+              ) : (
+                <Field
+                  label={t`Número de acreditação`}
+                  description={t`Exatamente como o organismo o emitiu, com pontos, letras e traços (ex.: 7486.01).`}
+                  error={accreditationNumberError(iso)}
+                >
                   <Input
-                    value={iso.accreditationBody}
+                    className="font-mono"
+                    value={iso.accreditationNumber}
+                    maxLength={ACCREDITATION_NUMBER_MAX_LENGTH}
                     onChange={(e) =>
-                      setField('accreditationBody', e.target.value)
+                      setField('accreditationNumber', e.target.value)
                     }
-                    placeholder={t`CGCRE/Inmetro`}
+                    placeholder="7486.01"
                   />
                 </Field>
-              </SettingsFormRow>
+              )}
               <SettingsFormRow>
                 <Field label={t`Início da vigência`}>
                   <DateInput
@@ -576,6 +672,8 @@ function OrganizationForms({
             <AccreditationSealPreview
               status={sealStatus}
               accreditationNumber={iso.accreditationNumber}
+              bodyCode={iso.accreditationBodyCode}
+              bodyName={iso.accreditationBody}
             />
           </div>
         </SettingsSection>

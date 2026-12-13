@@ -45,8 +45,14 @@ export const verificationResponseSchema = z.object({
   status: z.string(),
   hasDocument: z.boolean(),
   lab: z.string(),
+  // As the certificate printed it (see portal-certificates.ts `accreditation`).
   accreditation: z
-    .object({ accredited: z.boolean(), number: nullableString })
+    .object({
+      accredited: z.boolean(),
+      number: nullableString,
+      bodyCode: z.string().optional(),
+      bodyName: nullableString.optional(),
+    })
     .optional(),
   customer: z.string(),
   asset: z.object({ name: z.string(), tag: nullableString }),

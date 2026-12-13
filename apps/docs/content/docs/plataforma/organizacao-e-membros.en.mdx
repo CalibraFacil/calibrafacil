@@ -25,14 +25,15 @@ The form has these sections. **Save changes** saves only what changed.
 | **Identification** | The organization **Name** and the **Slug**, a short identifier used in the organization's addresses. |
 | **Logo** | **Upload logo** (**Change logo** if there is one). PNG, JPG or WebP, up to 2 MB. **Remove** takes the logo off new certificates and the portal; certificates already issued do not change. |
 | **Tax data** | The **CNPJ**. When you enter a valid CNPJ, the system fills in the blank address and contact fields. It never overwrites what you typed. If the lookup fails, fill the fields in by hand. A CNPJ with wrong digits shows a warning but can still be saved. |
-| **Accreditation** | **Accreditation active**, **Accreditation number** (the number only; the CAL prefix is fixed), **Accreditation body**, **Start of validity** and **End of validity**. It previews the mark and its state. Outside the validity period, certificates are issued without the mark. |
+| **Accreditation** | **Accreditation active**, **Accreditation body** (Cgcre or another body), **Accreditation number** (with Cgcre, the number only, and the CAL prefix is fixed; with another body, exactly as issued, for example 7486.01), **Start of validity** and **End of validity**. It previews what the certificate prints: the RBC seal with Cgcre, or the body's name and the number as text with any other (the Cgcre seal is the only mark implemented). Outside the validity period, certificates are issued without the accreditation. |
 | **Repair authorization** | The **Authorization no.** and **UF** (state) of the authorized repair shop (RBMLQ-I, legal metrology). It is separate from accreditation and appears on repair documents. |
 | **Address** | Street, number, complement, neighborhood, city, state and postal code (CEP). It goes in the certificate header. |
 | **Contact** | **Phone**, **Email** and **Website**. The contact email is also where customer replies go (see the Email domain section below). |
 | **Technical manager** | The **Name** and **Job title** shown on calibration certificates. |
 
-The accreditation mark shows one of these states: **Mark active**, **Mark disabled**, **Number
-missing** or **Validity expired**. The accredited scope (CMC) lines live in
+The accreditation mark shows one of these states: **Mark active**, **Mark disabled**, **Body
+missing**, **Body name missing**, **Number missing** or **Validity expired**. See
+[Layout and numbering](../certificados/layout-e-numeracao.mdx) for what each body prints. The accredited scope (CMC) lines live in
 **Settings → Accredited scope (CMC)**; see [Accredited scope](../laboratorio/escopo-acreditado.mdx).
 Certificate numbering is covered in [Layout and numbering](../certificados/layout-e-numeracao.mdx).
 

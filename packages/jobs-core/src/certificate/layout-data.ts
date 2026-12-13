@@ -748,6 +748,13 @@ export function buildCertificateLayoutData(
       website: job.lab.website,
       logoDataUrl: job.lab.logo,
       accreditationNumber: job.lab.accreditationNumber,
+      // Absent on an input frozen before the body was modelled (Cgcre).
+      ...(job.lab.accreditationBodyCode !== undefined
+        ? {
+            accreditationBodyCode: job.lab.accreditationBodyCode,
+            accreditationBody: job.lab.accreditationBody,
+          }
+        : {}),
     },
     customer: {
       name: job.customer.name,

@@ -62,14 +62,30 @@ the **CNPJ** (**Tax data**), the **Address** and the **Contact** details (**Phon
 
 ### The accreditation mark
 
-The **Accreditation** section of the same page holds the RBC/Inmetro mark data: **Accreditation active**,
-**Accreditation number** (the number only: the CAL prefix is fixed on the mark), **Accreditation body**,
-**Start of validity** and **End of validity** (empty means no validity control). A preview shows the
-mark's state: **Mark active**, **Mark disabled** or **Validity expired**.
+The **Accreditation** section of the same page holds **Accreditation active**, the **Accreditation
+body**, the **Accreditation number**, **Start of validity** and **End of validity** (empty means no
+validity control). A preview shows what the certificate prints and the state: **Mark active**,
+**Mark disabled**, **Body missing**, **Number missing** or **Validity expired**.
+
+The **Accreditation body** is Cgcre (RBC) or one of the ILAC MRA signatories a laboratory is likely to
+hold: A2LA, ANAB, IAS and NVLAP (USA), SCC (Canada), EMA (Mexico), OAA (Argentina), UKAS (United
+Kingdom), DAkkS (Germany), COFRAC (France), ENAC (Spain) and ACCREDIA (Italy). For any other, choose
+**Other body** and type the **Body name**. The certificate stays in Portuguese with every body.
+
+| Body | Number | What the certificate prints |
+| :--- | :--- | :--- |
+| Cgcre (RBC) | Digits only; the CAL prefix is fixed on the seal (**0123** prints as **CAL 0123**) | The RBC seal (NIE-Cgcre-009 rev. 27) and "ABNT NBR ISO/IEC 17025" |
+| Any other | Exactly as the body issued it, with dots, letters and dashes (**7486.01** prints **7486.01**) | No symbol: a text block with "ISO/IEC 17025", the body's name and "Acreditação nº" with the number |
+
+The Cgcre seal is the only mark implemented. Each body has its own rules for using its symbol, and
+until they are implemented the certificate prints no artwork for another body: only its name and the
+number, as text, where the seal would sit. The number is never shortened or converted; it accepts
+letters, digits, spaces and the separators `. , - / ( ) # :`, up to 64 characters.
 
 A certificate carries the accreditation mark only when **all** of this is true at approval:
 
-- the laboratory's accreditation is active, with a number, and the date is within the validity period;
+- the laboratory's accreditation is active, with a body and a number, and the date is within the validity
+  period;
 - the method is in the **accredited scope**;
 - nobody released the issuance with a justification for deviating from the scope;
 - the scope (CMC) check passed every point: none outside the scope, no uncertainty smaller than the CMC,
@@ -80,10 +96,23 @@ generated or on public verification. The calibration page says why the mark was 
 certificate record shows **With the accreditation mark** or **Without the accreditation mark** on the
 **Mark** line. Scope and CMC lines are set up in [Accredited scope](../laboratorio/escopo-acreditado.mdx).
 
-With the mark, the first page shows the symbol, the running header carries the Cgcre accreditation
-sentence with the number, and the closing statements include the ILAC Mutual Recognition Arrangement
-one. Without it, the closing statement says the results **are not covered by Cgcre/Inmetro accreditation**
-(*Os resultados deste certificado não estão cobertos pela acreditação Cgcre/Inmetro*).
+With Cgcre and the mark, the first page shows the symbol, the running header carries the Cgcre
+accreditation sentence with the number, and the closing statements include the ILAC Mutual Recognition
+Arrangement one. Without it, the closing statement says the results **are not covered by Cgcre/Inmetro
+accreditation** (*Os resultados deste certificado não estão cobertos pela acreditação Cgcre/Inmetro*).
+A Cgcre laboratory's certificates print exactly as before.
+
+With another body and the accreditation applied, the first page shows the text block, and the running
+header reads *Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
+acreditação A2LA, sob o número 7486.01* (calibration laboratory accredited to ISO/IEC 17025 by the
+accreditation body A2LA, under number 7486.01). No sentence mentions Cgcre or ABNT NBR. Without the
+accreditation, the closing statement says the results **are not covered by the laboratory's
+accreditation (A2LA)** (*não estão cobertos pela acreditação do laboratório (A2LA)*).
+
+The body and the number are frozen with the certificate: changing the body later does not change a
+certificate already issued, and public verification and the portal show the body and the number as the
+certificate printed them. Every laboratory that already had the accreditation active or a number on
+file before this option existed was marked as Cgcre, with its number untouched.
 
 ## Certificate numbering
 

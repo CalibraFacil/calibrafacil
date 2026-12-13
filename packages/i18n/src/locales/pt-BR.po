@@ -2652,8 +2652,12 @@ msgid "O método não está no escopo acreditado."
 msgstr "O método não está no escopo acreditado."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O número da acreditação não está preenchido nas configurações do laboratório."
-msgstr "O número da acreditação não está preenchido nas configurações do laboratório."
+msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
+msgstr "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
+msgstr "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O serviço local do desktop não está disponível. Reinicie o aplicativo e tente novamente."
@@ -2702,6 +2706,10 @@ msgstr "Orçamento da ordem de serviço"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Orçamento recusado"
 msgstr "Orçamento recusado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Organismo de acreditação desconhecido"
+msgstr "Organismo de acreditação desconhecido"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Organização não encontrada."

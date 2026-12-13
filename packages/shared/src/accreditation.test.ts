@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACCREDITATION_BODY_CODES,
+  accreditationBodyName,
+  accreditationNumberProblem,
+  accreditationNumberText,
+  isAccreditationBodyCode,
+  resolveAccreditationScheme,
   accreditationBoundDay,
   accreditationDayToInstant,
   ACCREDITATION_NUMBER_PREFIX,
@@ -698,5 +704,227 @@ describe("resolveIssuedAccreditationSeal", () => {
         legacy: { ...legacy, methodAccreditedScope: false },
       }).accredited,
     ).toBe(false);
+  });
+});
+
+// Discussion #416: the accrediting body, and the number stored as typed.
+describe("accrediting body", () => {
+  it("lists Cgcre, the ILAC MRA bodies a laboratory is likely to hold, and other", () => {
+    expect(ACCREDITATION_BODY_CODES).toEqual([
+      "cgcre",
+      "a2la",
+      "anab",
+      "ias",
+      "nvlap",
+      "scc",
+      "ema",
+      "oaa",
+      "ukas",
+      "dakks",
+      "cofrac",
+      "enac",
+      "accredia",
+      "other",
+    ]);
+    expect(isAccreditationBodyCode("a2la")).toBe(true);
+    expect(isAccreditationBodyCode("A2LA")).toBe(false);
+    expect(isAccreditationBodyCode("inmetro")).toBe(false);
+    expect(isAccreditationBodyCode(null)).toBe(false);
+  });
+
+  it("names the body: the listed name, the free text for other, Cgcre when the field predates the body", () => {
+    expect(accreditationBodyName({ accreditationBodyCode: "a2la" })).toBe(
+      "A2LA",
+    );
+    expect(
+      accreditationBodyName({
+        accreditationBodyCode: "dakks",
+        accreditationBody: "stale free text",
+      }),
+    ).toBe("DAkkS");
+    expect(
+      accreditationBodyName({
+        accreditationBodyCode: "other",
+        accreditationBody: "  Organismo Exemplo ",
+      }),
+    ).toBe("Organismo Exemplo");
+    expect(
+      accreditationBodyName({
+        accreditationBodyCode: "other",
+        accreditationBody: " ",
+      }),
+    ).toBeNull();
+    expect(accreditationBodyName({})).toBe("Cgcre");
+    expect(
+      accreditationBodyName({
+        accreditationBodyCode: null,
+        accreditationBody: "Cgcre/Inmetro",
+      }),
+    ).toBe("Cgcre/Inmetro");
+  });
+
+  it("only Cgcre (or a profile without the field) prints the seal scheme", () => {
+    expect(resolveAccreditationScheme({}).kind).toBe("cgcre");
+    expect(
+      resolveAccreditationScheme({ accreditationBodyCode: "cgcre" }).kind,
+    ).toBe("cgcre");
+    for (const code of ACCREDITATION_BODY_CODES.filter((c) => c !== "cgcre")) {
+      expect(
+        resolveAccreditationScheme({
+          accreditationBodyCode: code,
+          accreditationBody: "Outro",
+        }),
+        code,
+      ).toMatchObject({ kind: "text", bodyCode: code });
+    }
+  });
+});
+
+describe("accreditationNumberText", () => {
+  it("REGRESSION #416: an A2LA number 7486.01 prints 7486.01, never CAL 748601", () => {
+    const lab = {
+      accreditationBodyCode: "a2la",
+      accreditationNumber: "7486.01",
+    };
+    expect(accreditationNumberText(lab)).toBe("7486.01");
+    expect(accreditationNumberText(lab)).not.toBe("CAL 748601");
+  });
+
+  it("prints another body's number exactly as stored (trimmed), letters and separators included", () => {
+    for (const number of [
+      "D-K-12345-01-00",
+      "123/LC10.456",
+      "2-1234",
+      "Lab Code 200123-0",
+    ]) {
+      expect(
+        accreditationNumberText({
+          accreditationBodyCode: "other",
+          accreditationBody: "X",
+          accreditationNumber: ` ${number} `,
+        }),
+      ).toBe(number);
+    }
+    expect(
+      accreditationNumberText({
+        accreditationBodyCode: "ukas",
+        accreditationNumber: " ",
+      }),
+    ).toBeNull();
+  });
+
+  it("keeps the Cgcre form unchanged: CAL and the digits", () => {
+    expect(accreditationNumberText({ accreditationNumber: "0123" })).toBe(
+      "CAL 0123",
+    );
+    expect(
+      accreditationNumberText({
+        accreditationBodyCode: "cgcre",
+        accreditationNumber: "RBC 0123",
+      }),
+    ).toBe("CAL 0123");
+    expect(
+      accreditationNumberText({
+        accreditationBodyCode: "cgcre",
+        accreditationNumber: "0123",
+      }),
+    ).toBe(formatAccreditationNumber("0123"));
+  });
+});
+
+describe("accreditationNumberProblem", () => {
+  it("accepts what bodies issue and an empty value", () => {
+    for (const value of [
+      "7486.01",
+      "0123",
+      "D-K-12345-01-00",
+      "123/LC10.456",
+      "Nº 12 (cal)",
+      "",
+      "  ",
+    ]) {
+      expect(accreditationNumberProblem(value), value).toBeNull();
+    }
+  });
+
+  it("refuses control characters, markup and a value over 64 characters", () => {
+    expect(accreditationNumberProblem("<b>1</b>")).toBe("invalid_characters");
+    expect(accreditationNumberProblem("12\n34")).toBe("invalid_characters");
+    expect(accreditationNumberProblem("-12")).toBe("invalid_characters");
+    expect(accreditationNumberProblem("1".repeat(65))).toBe("too_long");
+    expect(accreditationNumberProblem("1".repeat(64))).toBeNull();
+  });
+});
+
+describe("getAccreditationStatus with a body", () => {
+  const active = { accreditationActive: true };
+
+  it("an A2LA laboratory with a dotted number is active", () => {
+    expect(
+      getAccreditationStatus({
+        ...active,
+        accreditationBodyCode: "a2la",
+        accreditationNumber: "7486.01",
+      }),
+    ).toBe("active");
+  });
+
+  it("another body's number needs no digit pattern", () => {
+    expect(
+      getAccreditationStatus({
+        ...active,
+        accreditationBodyCode: "other",
+        accreditationBody: "Organismo",
+        accreditationNumber: "ABC",
+      }),
+    ).toBe("active");
+  });
+
+  it("is incomplete without a chosen body, with an unknown one, or with other and no name", () => {
+    for (const profile of [
+      { accreditationBodyCode: null },
+      { accreditationBodyCode: "inmetro" },
+      { accreditationBodyCode: "other", accreditationBody: null },
+    ]) {
+      expect(
+        getAccreditationStatus({
+          ...active,
+          accreditationNumber: "0123",
+          ...profile,
+        }),
+        JSON.stringify(profile),
+      ).toBe("incomplete");
+    }
+  });
+
+  it("a profile read before the body existed is Cgcre, as before", () => {
+    expect(
+      getAccreditationStatus({ ...active, accreditationNumber: "0123" }),
+    ).toBe("active");
+    // Cgcre still needs digits.
+    expect(
+      getAccreditationStatus({
+        ...active,
+        accreditationBodyCode: "cgcre",
+        accreditationNumber: "RBC",
+      }),
+    ).toBe("incomplete");
+  });
+
+  it("withholds the seal for a laboratory without a body", () => {
+    expect(
+      decideAccreditationSeal({
+        lab: {
+          ...active,
+          accreditationBodyCode: null,
+          accreditationNumber: "0123",
+        },
+        methodAccreditedScope: true,
+        scopeEvaluation: PASS,
+      }),
+    ).toEqual({
+      accredited: false,
+      withheldReason: "lab_accreditation_incomplete",
+    });
   });
 });

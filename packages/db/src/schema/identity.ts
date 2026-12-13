@@ -159,10 +159,17 @@ export const organization = pgTable(
     deletionScheduledAt: timestamp("deletion_scheduled_at"),
     // ISO 17025 / RBC compliance fields
     cnpj: text("cnpj"),
+    // Free text, exactly as the accrediting body issued it ("0123", "7486.01").
     accreditationNumber: text("accreditation_number"),
+    // The accrediting body: one of ACCREDITATION_BODY_CODES (packages/shared
+    // accreditation.ts; CHECK organization_accreditation_body_code_known in
+    // sql/schema-extras.sql). 'cgcre' prints the RBC seal; any other body prints
+    // its name and the number as text. NULL = not chosen (no seal).
+    accreditationBodyCode: text("accreditation_body_code"),
+    // The body's name when the code is 'other' (free text).
     accreditationBody: text("accreditation_body"),
-    // Explicit toggle: the lab declares its CGCRE/RBC accreditation active.
-    // The accreditation seal only renders when this is on AND a number is set.
+    // Explicit toggle: the lab declares its accreditation active. The seal only
+    // renders when this is on AND the body and a number are set.
     accreditationActive: boolean("accreditation_active")
       .default(false)
       .notNull(),

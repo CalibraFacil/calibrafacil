@@ -67,6 +67,9 @@ export async function classifyJobScopeCompliance(
     .select({
       accreditationActive: organization.accreditationActive,
       accreditationNumber: organization.accreditationNumber,
+      // The body too, so the guard runs exactly when the approval would seal.
+      accreditationBodyCode: organization.accreditationBodyCode,
+      accreditationBody: organization.accreditationBody,
       accreditationValidFrom: organization.accreditationValidFrom,
       accreditationValidUntil: organization.accreditationValidUntil,
       scopeEnforcementMode: organization.scopeEnforcementMode,

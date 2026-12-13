@@ -55,14 +55,30 @@ até 2 MB), o **CNPJ** (**Dados fiscais**), o **Endereço** e o **Contato** (**T
 
 ### O selo de acreditação
 
-Na seção **Acreditação** da mesma página ficam os dados do selo RBC/Inmetro: **Acreditação ativa**,
-**Número de acreditação** (só o número: o prefixo CAL é fixo no selo), **Órgão acreditador**, **Início da
-vigência** e **Fim da vigência** (vazio, sem controle de vigência). Uma prévia mostra a situação do selo:
-**Selo ativo**, **Selo desativado** ou **Vigência expirada**.
+Na seção **Acreditação** da mesma página ficam **Acreditação ativa**, o **Organismo de acreditação**,
+o **Número de acreditação**, **Início da vigência** e **Fim da vigência** (vazio, sem controle de
+vigência). Uma prévia mostra o que o certificado imprime e a situação: **Selo ativo**, **Selo
+desativado**, **Falta o organismo**, **Falta o número** ou **Vigência expirada**.
+
+O **Organismo de acreditação** é a Cgcre (RBC) ou um dos organismos signatários do acordo da ILAC
+que um laboratório costuma ter: A2LA, ANAB, IAS e NVLAP (EUA), SCC (Canadá), EMA (México), OAA
+(Argentina), UKAS (Reino Unido), DAkkS (Alemanha), COFRAC (França), ENAC (Espanha) e ACCREDIA
+(Itália). Para outro, escolha **Outro organismo** e digite o **Nome do organismo**. O certificado
+continua em português com qualquer organismo.
+
+| Organismo | Número | O que o certificado imprime |
+| :--- | :--- | :--- |
+| Cgcre (RBC) | Só os dígitos; o prefixo CAL é fixo no selo (**0123** sai como **CAL 0123**) | O selo RBC (NIE-Cgcre-009 rev. 27) e "ABNT NBR ISO/IEC 17025" |
+| Qualquer outro | Exatamente como o organismo emitiu, com pontos, letras e traços (**7486.01** sai **7486.01**) | Nenhum símbolo: um bloco de texto com "ISO/IEC 17025", o nome do organismo e "Acreditação nº" com o número |
+
+O selo da Cgcre é o único símbolo implementado. Cada organismo tem as suas regras de uso do símbolo, e
+enquanto elas não estão implementadas o certificado não imprime arte nenhuma de outro organismo: só o
+nome e o número, como texto, no lugar onde ficaria o selo. O número nunca é encurtado nem convertido;
+aceita letras, números, espaços e os separadores `. , - / ( ) # :`, até 64 caracteres.
 
 O certificado leva o símbolo de acreditação só quando **tudo** isto é verdade na aprovação:
 
-- a acreditação do laboratório está ativa, com número, e a data está dentro da vigência;
+- a acreditação do laboratório está ativa, com organismo e número, e a data está dentro da vigência;
 - o método está no **escopo acreditado**;
 - ninguém liberou a emissão com justificativa de desvio do escopo;
 - a verificação do escopo (CMC) aprovou todos os pontos: nenhum fora do escopo, nenhuma incerteza
@@ -73,9 +89,20 @@ PDF nem na verificação pública. A tela da calibração diz por que o selo foi
 certificado mostra **Com o símbolo de acreditação** ou **Sem o símbolo de acreditação** na linha **Selo**.
 O escopo e as CMC se cadastram em [Escopo acreditado](../laboratorio/escopo-acreditado.mdx).
 
-Com o selo, a primeira página mostra o símbolo, o cabeçalho corrido traz a frase de acreditação pela
-Cgcre com o número e as declarações finais incluem a do Acordo de Reconhecimento Mútuo da ILAC. Sem o
-selo, a declaração final diz que os resultados **não estão cobertos pela acreditação Cgcre/Inmetro**.
+Com a Cgcre e o selo, a primeira página mostra o símbolo, o cabeçalho corrido traz a frase de
+acreditação pela Cgcre com o número e as declarações finais incluem a do Acordo de Reconhecimento Mútuo
+da ILAC. Sem o selo, a declaração final diz que os resultados **não estão cobertos pela acreditação
+Cgcre/Inmetro**. Os certificados de um laboratório Cgcre saem exatamente como antes.
+
+Com outro organismo e a acreditação aplicada, a primeira página mostra o bloco de texto, e o cabeçalho
+corrido diz *Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
+acreditação A2LA, sob o número 7486.01*. Nenhuma frase cita a Cgcre nem a ABNT NBR. Sem a acreditação,
+a declaração final diz que os resultados **não estão cobertos pela acreditação do laboratório (A2LA)**.
+
+O organismo e o número ficam congelados com o certificado: mudar o organismo depois não muda um
+certificado já emitido, e a verificação pública e o portal mostram o organismo e o número como o
+certificado os imprimiu. Todo laboratório que já tinha a acreditação ativa ou um número cadastrado
+antes desta opção existir foi marcado como Cgcre, com o número intacto.
 
 ## Numeração dos certificados
 
