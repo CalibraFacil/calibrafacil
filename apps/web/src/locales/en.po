@@ -31572,7 +31572,6 @@ msgstr "σ_pt"
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (standard deviation)"
 
-
 #: apps/web/src/app/shell/module-rail.tsx
 msgid "{label} · G {chord}"
 msgstr "{label} · G {chord}"
@@ -31961,3 +31960,151 @@ msgstr "National tax code {nationalCode}"
 #: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
 msgid "Tributos aproximados (%)"
 msgstr "Approximate taxes (%)"
+
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "50 · Faturar (o Omie fatura a OS)"
+msgstr "50 · Bill (Omie bills the SO)"
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
+msgstr "50 characters, as on the DANFSe. With the XML, the key is read from the file."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01)."
+msgstr "6 digits: the LC 116 item and subitem plus the national breakdown (e.g. 17.09.01)."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A chave de acesso tem 50 caracteres; confira o que foi digitado"
+msgstr "The access key has 50 characters; check what was typed"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A nota ainda não foi conferida no sistema nacional."
+msgstr "The invoice has not been checked against the national system yet."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Baixar DANFSe"
+msgstr "Download DANFSe"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Baixar XML"
+msgstr "Download XML"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Chave de acesso"
+msgstr "Access key"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferida em {verifiedAt}"
+msgstr "Checked on {verifiedAt}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Consulta pública"
+msgstr "Public lookup"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Desvincular"
+msgstr "Unlink"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Desvincular esta NFS-e?"
+msgstr "Unlink this NFS-e?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitida em {issuedAt}"
+msgstr "Issued on {issuedAt}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitida fora do sistema"
+msgstr "Issued outside the system"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Informe a chave de acesso ou envie o XML da NFS-e"
+msgstr "Enter the access key or upload the NFS-e XML"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Motivo do cancelamento:"
+msgstr "Reason for cancellation:"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Não conectado"
+msgstr "Not connected"
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Não conferida"
+msgstr "Not checked"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não foi possível ler o arquivo"
+msgstr "Could not read the file"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nenhuma NFS-e para este documento. Vincule uma nota emitida fora do sistema para guardá-la aqui e entregá-la ao cliente pelo portal."
+msgstr "No NFS-e for this document. Link an invoice issued outside the system to keep it here and hand it to the customer through the portal."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e desvinculada"
+msgstr "NFS-e unlinked"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e nº {number}"
+msgstr "NFS-e no. {number}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e sem número"
+msgstr "NFS-e with no number"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e vinculada"
+msgstr "NFS-e linked"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nota vinculada. Confira:"
+msgstr "Invoice linked. Check:"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "O arquivo da nota autorizada. É o documento fiscal: fica guardado e o cliente pode baixá-lo no portal."
+msgstr "The file of the authorized invoice. It is the tax document: it is kept, and the customer can download it in the portal."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O PDF do DANFSe tem no máximo 2 MB"
+msgstr "The DANFSe PDF can be up to 2 MB"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida."
+msgstr "The record and its stored files leave this document. The invoice itself does not change: it stays valid where it was issued."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O sistema nacional recusou a declaração"
+msgstr "The national system refused the declaration"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O tomador da nota é diferente do cliente deste documento."
+msgstr "The customer on the invoice is different from this document's customer."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O valor do serviço na nota é diferente do total deste documento."
+msgstr "The service amount on the invoice is different from this document's total."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O XML da NFS-e tem no máximo 512 KB"
+msgstr "The NFS-e XML can be up to 512 KB"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Para uma nota já emitida fora do sistema, no emissor nacional ou pelo contador. Informe a chave de acesso, envie o XML, ou os dois. Nada é enviado ao sistema nacional."
+msgstr "For an invoice already issued outside the system, on the national emitter or by the accountant. Enter the access key, upload the XML, or both. Nothing is sent to the national system."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "PDF do DANFSe"
+msgstr "DANFSe PDF"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Vincular NFS-e"
+msgstr "Link NFS-e"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Vincular nota"
+msgstr "Link invoice"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "XML da NFS-e"
+msgstr "NFS-e XML"

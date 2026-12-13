@@ -16,6 +16,7 @@ import {
   CRON_RUN_MACHINE,
   CORRECTIVE_ACTION_MACHINE,
   MASS_PROFILE_MACHINE,
+  NFSE_DOCUMENT_MACHINE,
   NON_CONFORMANCE_MACHINE,
   NOTIFICATION_MACHINE,
   OOT_NOTIFICATION_MACHINE,
@@ -137,6 +138,7 @@ export const STATUS_GUARDED_COLUMNS: readonly GuardedColumn[] = [
     column: "status",
     machine: RECEIVABLE_INSTALLMENT_MACHINE,
   },
+  { table: "nfse_document", column: "status", machine: NFSE_DOCUMENT_MACHINE },
   {
     table: "organization_integration",
     column: "status",

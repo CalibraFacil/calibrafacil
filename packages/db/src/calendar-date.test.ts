@@ -110,6 +110,7 @@ describe("schema.ts and migrations 0116 and 0149 name the same calendar-date col
   }
 
   const CREATED_AS_DATE_AFTER_0116 = [
+    "nfse_document.competence_date",
     "reference_standard_calibration.calibration_date",
     "reference_standard_calibration.next_calibration_date",
   ];

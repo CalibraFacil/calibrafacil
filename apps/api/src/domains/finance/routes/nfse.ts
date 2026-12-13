@@ -37,12 +37,24 @@ import {
 import { requestActor } from "../../../middleware/request-actor";
 import { createRouter } from "../../../server/router";
 import {
+  insertLinkedNfse,
+  listNfseOfBillingDocument,
+  loadOrganizationRef,
+  prepareNfseLink,
+  removeNfseRecord,
+  requireNfseDocument,
+  storeLinkedNfseFiles,
+  toNfseDocumentDto,
+} from "../nfse/documents";
+import {
   listServiceFiscalCodes,
   loadNfseEmitter,
   loadNfseSettings,
   requireNfseUnit,
   toNfseSettingsResponse,
 } from "../nfse/fiscal-settings";
+import { nfseFileName, nfseObjectStore } from "../nfse/storage";
+import { log } from "../../../lib/logger";
 
 /**
  * The laboratory's own NFS-e: fiscal settings of the unit and fiscal codes of
@@ -492,5 +504,96 @@ mount(
       });
     });
     return undefined;
+  },
+);
+
+// ---------------------------------------------------------------------------
+// NFS-e records: reading, linking a note issued elsewhere, removing
+// ---------------------------------------------------------------------------
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.listDocuments,
+  async (c, input) => {
+    const member = c.get("member");
+    const data = await orgDb(member.organizationId).transaction((o) =>
+      listNfseOfBillingDocument(o, member, input.query.billingDocumentId),
+    );
+    return { data };
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.linkDocument,
+  async (c, { body: input }) => {
+    const member = c.get("member");
+
+    // Read and check first; the files are stored outside any transaction; the
+    // record and its audit row are one transaction.
+    const { prepared, org } = await orgDb(member.organizationId).transaction(
+      async (o) => ({
+        prepared: await prepareNfseLink(o, member, input),
+        org: await loadOrganizationRef(o, member.organizationId),
+      }),
+    );
+    const store = prepared.xml || prepared.pdf ? nfseObjectStore() : null;
+    const files = await storeLinkedNfseFiles(store, org, prepared);
+    const row = await withOrg(member.organizationId, requestActor(c), (ctx) =>
+      insertLinkedNfse(ctx, prepared, files),
+    );
+    return { data: toNfseDocumentDto(row, []), warnings: prepared.warnings };
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.removeDocument,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const objectKeys = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      (ctx) => removeNfseRecord(ctx, member, params.id),
+    );
+    // The objects go after the commit; one left behind is only an orphan.
+    if (objectKeys.length > 0) {
+      try {
+        const store = nfseObjectStore();
+        await Promise.all(objectKeys.map((key) => store.remove(key)));
+      } catch (error) {
+        log("warn", "nfse_object_cleanup_failed", {
+          nfseDocumentId: params.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    return undefined;
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.getDocumentFile,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const row = await orgDb(member.organizationId).transaction((o) =>
+      requireNfseDocument(o, member, params.id),
+    );
+    const key = params.kind === "xml" ? row.xmlObjectKey : row.pdfObjectKey;
+    if (!key || !row.accessKey) {
+      throw notFound(
+        "nfse_file_not_available",
+        params.kind === "xml"
+          ? "Esta NFS-e não tem o XML guardado"
+          : "Esta NFS-e não tem o DANFSe guardado",
+      );
+    }
+    const fileName = nfseFileName(row.accessKey, params.kind);
+    return { url: await nfseObjectStore().signedUrl(key, fileName), fileName };
   },
 );

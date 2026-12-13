@@ -228,6 +228,10 @@ msgid "Ato cooperado (cooperativa)"
 msgstr "Ato cooperado (cooperativa)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Autorizada"
+msgstr "Autorizada"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Avaliado"
 msgstr "Avaliado"
 
@@ -788,6 +792,10 @@ msgid "Envio da execução para aprovação"
 msgstr "Envio da execução para aprovação"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao abrir o arquivo da NFS-e"
+msgstr "Erro ao abrir o arquivo da NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao aceitar o reagendamento"
 msgstr "Erro ao aceitar o reagendamento"
 
@@ -938,6 +946,10 @@ msgstr "Erro ao carregar alertas de receita"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar as configurações da NFS-e"
 msgstr "Erro ao carregar as configurações da NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar as NFS-e do documento"
+msgstr "Erro ao carregar as NFS-e do documento"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar comunicações da OS"
@@ -1268,6 +1280,10 @@ msgid "Erro ao rejeitar"
 msgstr "Erro ao rejeitar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao remover a NFS-e"
+msgstr "Erro ao remover a NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao remover carta de controle"
 msgstr "Erro ao remover carta de controle"
 
@@ -1362,6 +1378,10 @@ msgstr "Erro ao submeter"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar"
 msgstr "Erro ao verificar"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao vincular a NFS-e"
+msgstr "Erro ao vincular a NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular cliente ao grupo"
@@ -1602,6 +1622,10 @@ msgstr "Falha ao carregar anexos locais"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar API keys"
 msgstr "Falha ao carregar API keys"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar as notas fiscais."
+msgstr "Falha ao carregar as notas fiscais."
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar as notificações"
@@ -2416,6 +2440,10 @@ msgid "Incerteza do valor designado é obrigatória para z′"
 msgstr "Incerteza do valor designado é obrigatória para z′"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe a chave de acesso ou envie o XML da NFS-e"
+msgstr "Informe a chave de acesso ou envie o XML da NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe a frequência em meses"
 msgstr "Informe a frequência em meses"
 
@@ -2810,6 +2838,10 @@ msgid "O organismo ou o número da acreditação não está preenchido nas confi
 msgstr "O organismo ou o número da acreditação não está preenchido nas configurações do laboratório."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O PDF do DANFSe tem no máximo 2 MB"
+msgstr "O PDF do DANFSe tem no máximo 2 MB"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O regime de apuração do Simples Nacional só se aplica a ME/EPP"
 msgstr "O regime de apuração do Simples Nacional só se aplica a ME/EPP"
 
@@ -2832,6 +2864,10 @@ msgstr "O status foi sincronizado, mas há avisos que precisam de atenção."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O valor não pode ser negativo"
 msgstr "O valor não pode ser negativo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O XML da NFS-e tem no máximo 512 KB"
+msgstr "O XML da NFS-e tem no máximo 512 KB"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Opções são obrigatórias para campos do tipo 'select'"
@@ -3082,6 +3118,10 @@ msgid "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicio
 msgstr "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeitada"
+msgstr "Rejeitada"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Rejeitado"
 msgstr "Rejeitado"
 
@@ -3248,6 +3288,10 @@ msgstr "Status local"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Sua sessão expirou. Entre novamente para continuar."
 msgstr "Sua sessão expirou. Entre novamente para continuar."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Substituída"
+msgstr "Substituída"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Substituído"

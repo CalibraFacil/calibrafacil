@@ -29,3 +29,8 @@ export {
   processScheduledContaAzulPolls,
   processScheduledOmieWork,
 } from "./integrations";
+export {
+  listCustomerNfseOfServiceOrder,
+  toPortalNfseRows,
+} from "./nfse/portal";
+export { nfseObjectStore } from "./nfse/storage";

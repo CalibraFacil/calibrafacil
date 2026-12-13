@@ -83,6 +83,7 @@ export function createPortalKeys(key: PortalQueryKeyBuilder) {
     serviceOrder: (id: string) => key("portal-service-order", id),
     serviceOrderFinancialSummary: (id: string) =>
       key("portal-service-order", id, "financial-summary"),
+    serviceOrderNfse: (id: string) => key("portal-service-order", id, "nfse"),
 
     visits: key("portal-visits"),
 

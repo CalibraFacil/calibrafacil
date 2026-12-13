@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { db } from "@calibra-facil/db";
 import {
+  billingDocument,
+  billingDocumentItem,
   organization,
   organizationSigningCertificate,
 } from "@calibra-facil/db/schema";
@@ -14,6 +17,7 @@ import {
 } from "@calibra-facil/nfse/testing";
 import { makeFixtureCa } from "@calibra-facil/signing/testing";
 import { eq } from "drizzle-orm";
+import { withStatusRepair } from "./state-fixtures";
 
 /** Fixtures of the NFS-e specs: an emitter CNPJ and wallet certificates. */
 
@@ -122,5 +126,95 @@ export function fiscalProfileBody(overrides: Record<string, unknown> = {}) {
     approximateTaxBps: null,
     fallbackServiceId: null,
     ...overrides,
+  };
+}
+
+/**
+ * An ISSUED billing document of the lab's customer with one line per entry of
+ * `lines` (description and amount; `serviceLine` attaches no job, as a quote
+ * item does). Returns the document and its line ids, in order.
+ */
+export async function seedIssuedBillingDocument(
+  lab: { orgId: string; unitId: number; customerId: number; userId: string },
+  lines: Array<{ description: string; totalCents: number }> = [
+    { description: "Calibração de balança", totalCents: 45_000 },
+  ],
+  status: "DRAFT" | "ISSUED" | "VOID" = "ISSUED",
+) {
+  const total = lines.reduce((sum, line) => sum + line.totalCents, 0);
+  const [document] = await withStatusRepair((tx) =>
+    tx
+      .insert(billingDocument)
+      .values({
+        organizationId: lab.orgId,
+        unitId: lab.unitId,
+        customerId: lab.customerId,
+        status,
+        documentNumber:
+          status === "DRAFT" ? null : `FAT-${Date.now()}-${Math.random()}`,
+        issueDate:
+          status === "DRAFT" ? null : new Date("2026-12-09T00:00:00.000Z"),
+        dueDate: new Date("2026-12-31T00:00:00.000Z"),
+        currency: "BRL",
+        subtotalCents: total,
+        discountCents: 0,
+        totalCents: total,
+        createdBy: lab.userId,
+        updatedBy: lab.userId,
+      })
+      .returning({ id: billingDocument.id }),
+  );
+  if (!document) throw new Error("seedIssuedBillingDocument: insert failed");
+  const items = await db
+    .insert(billingDocumentItem)
+    .values(
+      lines.map((line, index) => ({
+        organizationId: lab.orgId,
+        documentId: document.id,
+        description: line.description,
+        quantity: 1,
+        unitPriceCents: line.totalCents,
+        totalCents: line.totalCents,
+        sortOrder: index,
+      })),
+    )
+    .returning({ id: billingDocumentItem.id });
+  return { id: document.id, itemIds: items.map((item) => item.id), total };
+}
+
+/** The NFS-e fixture of @calibra-facil/nfse: emitted by LAB_CNPJ, R$ 450,00. */
+export const NFSE_FIXTURE_ACCESS_KEY =
+  "3550308221122233300018100000000000122612000015A7K3";
+
+export function nfseFixtureXml(): string {
+  return readFileSync(
+    new URL(
+      "../../../../packages/nfse/fixtures/nfse-authorized.xml",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+}
+
+/** An in-memory stand-in for the NFS-e object store. */
+export function memoryNfseStore() {
+  const objects = new Map<string, Uint8Array>();
+  return {
+    objects,
+    store: {
+      put: async (key: string, body: Uint8Array) => {
+        objects.set(key, body);
+      },
+      get: async (key: string) => {
+        const body = objects.get(key);
+        if (!body) throw new Error(`no object ${key}`);
+        return body;
+      },
+      remove: async (key: string) => {
+        objects.delete(key);
+      },
+      signedUrl: async (key: string, fileName: string) =>
+        `https://storage.test/${key}?download=${fileName}`,
+    },
   };
 }

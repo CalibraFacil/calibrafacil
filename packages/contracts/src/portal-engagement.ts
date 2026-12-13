@@ -423,6 +423,36 @@ export type PortalFinancialSummaryResponse = z.infer<
   typeof portalFinancialSummaryResponseSchema
 >;
 
+/**
+ * GET /api/portal/service-orders/:id/nfse (`data`): the service invoices
+ * (NFS-e) of the order's billing document that the customer may download.
+ * Only authorised notes with fiscal value; the links are short-lived.
+ */
+export const portalServiceOrderNfseSchema = z.object({
+  publicId: z.string(),
+  nfseNumber: nullableString,
+  accessKey: z.string(),
+  issuedAt: nullableString,
+  serviceAmountCents: z.number().nullable(),
+  /** The XML of the note, the fiscal document. */
+  xmlUrl: nullableString,
+  /** The DANFSe, its printable picture. */
+  pdfUrl: nullableString,
+  /** The public consultation page of the national portal. */
+  consultUrl: nullableString,
+});
+export type PortalServiceOrderNfse = z.infer<
+  typeof portalServiceOrderNfseSchema
+>;
+
+export const portalServiceOrderNfseResponseSchema = z.object({
+  data: z.array(portalServiceOrderNfseSchema),
+});
+export type PortalServiceOrderNfseResponse = z.infer<
+  typeof portalServiceOrderNfseResponseSchema
+>;
+
+/** POST .../quotes/:quoteId/approve and /reject. */
 export const portalQuoteDecisionResponseSchema = z.object({
   ok: z.literal(true),
 });

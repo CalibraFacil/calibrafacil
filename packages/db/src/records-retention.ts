@@ -97,6 +97,8 @@ export const EVIDENCE_REGISTRY: Readonly<Record<string, EvidenceCategory>> = {
   billing_group_service_order: "finance",
   commercial_agreement: "finance",
   job_commercial_snapshot: "finance",
+  nfse_document: "finance",
+  nfse_document_line: "finance",
 };
 
 export function evidenceCategory(table: string): EvidenceCategory | null {
@@ -134,6 +136,12 @@ export const OWNED_PART_EDGES: readonly OwnedPartEdge[] = [
     column: "document_id",
     parent: "billing_document",
     reason: "an installment is a part of its billing document",
+  },
+  {
+    table: "nfse_document_line",
+    column: "nfse_document_id",
+    parent: "nfse_document",
+    reason: "a covered billing line is a part of its NFS-e record",
   },
   {
     table: "payment_receipt",

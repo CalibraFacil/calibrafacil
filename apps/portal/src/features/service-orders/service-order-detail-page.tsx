@@ -41,10 +41,12 @@ import {
 } from "@/features/requests/order-stages";
 import { OrderStatusCard } from "@/features/requests/order-status-card";
 import { FinancialSummaryCard } from "./financial-summary-card";
+import { NfseDocumentsCard } from "./nfse-documents-card";
 import { itemTypeLabel } from "./quote-lib";
 import {
   useServiceOrderDetail,
   useServiceOrderFinancialSummary,
+  useServiceOrderNfse,
 } from "./queries";
 
 type ExecutionItem = NonNullable<
@@ -193,6 +195,7 @@ function certificateId(link: {
 export function ServiceOrderDetailPage({ id }: { id: string }) {
   const orderQuery = useServiceOrderDetail(id);
   const financialSummaryQuery = useServiceOrderFinancialSummary(id);
+  const nfseQuery = useServiceOrderNfse(id);
   const order = orderQuery.data;
 
   if (orderQuery.isLoading) {
@@ -548,6 +551,8 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
             onRetry={() => void financialSummaryQuery.refetch()}
             retrying={financialSummaryQuery.isFetching}
           />
+
+          <NfseDocumentsCard notes={nfseQuery.data} />
 
           <DetailsSection title={t`Comprovantes`}>
             {hasDocuments ? (

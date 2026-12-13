@@ -88,7 +88,7 @@ under "Nulled".
 
 ## Evidence tables
 
-75 evidence tables out of 143; 420 foreign keys in schema.ts, 119 of them ON DELETE CASCADE.
+77 evidence tables out of 145; 429 foreign keys in schema.ts, 120 of them ON DELETE CASCADE.
 Each entry lists the foreign keys the table itself carries, which are the only way a parent's deletion reaches it.
 
 ### Technical records (calibration, SPC, OOT) (10)
@@ -411,7 +411,7 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `requested_by` to `user`: RESTRICT. blocks the delete of the parent.
   - `resolved_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
 
-### Finance documents and agreements (8)
+### Finance documents and agreements (10)
 
 - `billing_document`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
@@ -448,6 +448,17 @@ Each entry lists the foreign keys the table itself carries, which are the only w
   - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
   - `service_id` to `service`: RESTRICT. blocks the delete of the parent.
   - `agreement_id` to `commercial_agreement`: SET NULL. pointer column: the row stays, the pointer is cleared.
+- `nfse_document`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `unit_id` to `organization_unit`: RESTRICT. blocks the delete of the parent.
+  - `billing_document_id` to `billing_document`: RESTRICT. blocks the delete of the parent.
+  - `canceled_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `sent_by` to `user`: SET NULL. actor column: the row stays, the actor reference is cleared.
+  - `created_by` to `user`: NO ACTION. blocks the delete of the parent.
+- `nfse_document_line`
+  - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
+  - `nfse_document_id` to `nfse_document`: CASCADE. owned part: removed only with its owner.
+  - `billing_document_item_id` to `billing_document_item`: RESTRICT. blocks the delete of the parent.
 - `payment_receipt`
   - `organization_id` to `organization`: RESTRICT. blocks the delete of the parent.
   - `installment_id` to `receivable_installment`: CASCADE. owned part: removed only with its owner.
@@ -466,7 +477,7 @@ Rows Postgres deletes along with it (49 tables by CASCADE): `accredited_scope_li
 
 - Evidence deleted by CASCADE: **0**.
 - Evidence columns nulled by SET NULL: **10**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **96**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **99**.
 
 Nulled:
 
@@ -536,6 +547,9 @@ Refused by:
 - `organization` → `organization_unit` (`organization_id`) ⇒ `job_commercial_snapshot.unit_id` RESTRICT (`job_commercial_snapshot`)
 - `organization` ⇒ `job_standard.organization_id` RESTRICT (`job_standard`)
 - `organization` ⇒ `method_audit_log.organization_id` RESTRICT (`method_audit_log`)
+- `organization` ⇒ `nfse_document.organization_id` RESTRICT (`nfse_document`)
+- `organization` → `organization_unit` (`organization_id`) ⇒ `nfse_document.unit_id` RESTRICT (`nfse_document`)
+- `organization` ⇒ `nfse_document_line.organization_id` RESTRICT (`nfse_document_line`)
 - `organization` ⇒ `non_conformance.organization_id` RESTRICT (`non_conformance`)
 - `organization` ⇒ `non_conformance_audit_log.organization_id` RESTRICT (`non_conformance_audit_log`)
 - `organization` ⇒ `oot_impact_assessment.organization_id` RESTRICT (`oot_impact_assessment`)
@@ -633,8 +647,8 @@ Refused by:
 Rows Postgres deletes along with it (12 tables by CASCADE): `account`, `invitation`, `lab_account_setup_token`, `member`, `member_unit_assignment`, `member_visual_signature`, `notification`, `notification_preference`, `passkey`, `portal_export_job`, `session`, `sso_provider`.
 
 - Evidence deleted by CASCADE: **0**.
-- Evidence columns nulled by SET NULL: **43**.
-- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **56**.
+- Evidence columns nulled by SET NULL: **45**.
+- Evidence tables that make Postgres refuse the delete (RESTRICT / NO ACTION): **57**.
 
 Nulled:
 
@@ -660,6 +674,8 @@ Nulled:
 - `user` ⇒ `issued_certificate_snapshot.issued_by` (`issued_certificate_snapshot`)
 - `user` ⇒ `issued_certificate_snapshot.voided_by` (`issued_certificate_snapshot`)
 - `user` ⇒ `issued_certificate_status_event.actor_user_id` (`issued_certificate_status_event`)
+- `user` ⇒ `nfse_document.canceled_by` (`nfse_document`)
+- `user` ⇒ `nfse_document.sent_by` (`nfse_document`)
 - `user` ⇒ `organization_api_key_audit_log.performed_by` (`organization_api_key_audit_log`)
 - `user` ⇒ `organization_compliance_audit_log.performed_by` (`organization_compliance_audit_log`)
 - `user` → `member` (`user_id`) ⇒ `organization_event_log.actor_member_id` (`organization_event_log`)
@@ -711,6 +727,7 @@ Refused by:
 - `user` ⇒ `financial_audit_log.performed_by` NO ACTION (`financial_audit_log`)
 - `user` ⇒ `job_audit_log.performed_by` NO ACTION (`job_audit_log`)
 - `user` ⇒ `method_audit_log.performed_by` NO ACTION (`method_audit_log`)
+- `user` ⇒ `nfse_document.created_by` NO ACTION (`nfse_document`)
 - `user` ⇒ `non_conformance.created_by` RESTRICT (`non_conformance`)
 - `user` ⇒ `non_conformance.detected_by` NO ACTION (`non_conformance`)
 - `user` ⇒ `non_conformance.disposition_approved_by` NO ACTION (`non_conformance`)

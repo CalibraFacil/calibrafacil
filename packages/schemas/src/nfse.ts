@@ -10,6 +10,7 @@
 // mapping to its numeric codes lives in @calibra-facil/nfse. See
 // docs/integrations/nfse-research.md for the sources.
 import { isValidCnpj, normalizeCnpj } from "@calibra-facil/shared/cnpj";
+import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { uiText, uiTextRecord } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
@@ -471,3 +472,99 @@ export function serviceCanBeInvoiced(
 ): code is ServiceFiscalCodeFields {
   return Boolean(code && NFSE_NATIONAL_TAX_CODE.test(code.nationalTaxCode));
 }
+
+// ---------------------------------------------------------------------------
+// The NFS-e record
+// ---------------------------------------------------------------------------
+
+/** `nfse_document.status`; the moves are NFSE_DOCUMENT_MACHINE (machines/nfse.ts). */
+export const NFSE_DOCUMENT_STATUSES = [
+  "DRAFT",
+  "SENT",
+  "AUTHORIZED",
+  "REJECTED",
+  "CANCELED",
+  "SUBSTITUTED",
+] as const;
+export type NfseDocumentStatus = (typeof NFSE_DOCUMENT_STATUSES)[number];
+
+/** A record that still stands for its billing lines (they cannot be invoiced again). */
+export const LIVE_NFSE_DOCUMENT_STATUSES = [
+  "DRAFT",
+  "SENT",
+  "AUTHORIZED",
+] as const satisfies readonly NfseDocumentStatus[];
+
+export const NFSE_DOCUMENT_STATUS = defineStatusVocabulary(
+  NFSE_DOCUMENT_STATUSES,
+  {
+    DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
+    SENT: { label: uiText("Enviada"), tone: "info" },
+    AUTHORIZED: { label: uiText("Autorizada"), tone: "ok" },
+    REJECTED: { label: uiText("Rejeitada"), tone: "critical" },
+    CANCELED: { label: uiText("Cancelada"), tone: "neutral" },
+    SUBSTITUTED: { label: uiText("Substituída"), tone: "neutral" },
+  },
+);
+
+/**
+ * The shape of an access key (`chave de acesso`), 50 characters, from the
+ * official schema (`TSChaveNFSe`, v1.02). Its check digit is not verified
+ * here; see `parseNfseAccessKey` in @calibra-facil/nfse.
+ */
+export const NFSE_ACCESS_KEY_PATTERN =
+  /^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]$/;
+
+/** The key as typed or pasted: spaces, dots and a leading "NFS" removed. */
+export function normalizeNfseAccessKey(input: string): string {
+  const compact = input.replace(/[\s.\-/]/g, "").toUpperCase();
+  return compact.startsWith("NFS") ? compact.slice(3) : compact;
+}
+
+export function isNfseAccessKey(value: string): boolean {
+  return NFSE_ACCESS_KEY_PATTERN.test(value);
+}
+
+/** Where a record came from: issued here, or issued elsewhere and linked. */
+export const NFSE_DOCUMENT_SOURCES = ["issued", "linked"] as const;
+export type NfseDocumentSource = (typeof NFSE_DOCUMENT_SOURCES)[number];
+
+const base64File = (maxBytes: number, message: string) =>
+  z
+    .string()
+    .min(1)
+    // Base64 carries 3 bytes in 4 characters.
+    .max(Math.ceil((maxBytes * 4) / 3) + 4, message);
+
+/** The XML of a fiscal note is a few kilobytes. */
+export const NFSE_XML_UPLOAD_MAX_BYTES = 512 * 1024;
+/** A DANFSe is one or two pages. */
+export const NFSE_PDF_UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
+
+/**
+ * Linking a note issued elsewhere (the national web emitter, the accountant):
+ * its access key, its XML, or both. With an XML the key is read from it.
+ */
+export const LinkNfseInputSchema = z
+  .object({
+    billingDocumentId: z.number().int().positive(),
+    accessKey: z
+      .string()
+      .trim()
+      .max(80)
+      .nullish()
+      .transform((value) => value || null),
+    xmlBase64: base64File(
+      NFSE_XML_UPLOAD_MAX_BYTES,
+      uiText("O XML da NFS-e tem no máximo 512 KB"),
+    ).nullish(),
+    pdfBase64: base64File(
+      NFSE_PDF_UPLOAD_MAX_BYTES,
+      uiText("O PDF do DANFSe tem no máximo 2 MB"),
+    ).nullish(),
+  })
+  .refine((value) => Boolean(value.accessKey) || Boolean(value.xmlBase64), {
+    path: ["accessKey"],
+    message: uiText("Informe a chave de acesso ou envie o XML da NFS-e"),
+  });
+export type LinkNfseInput = z.infer<typeof LinkNfseInputSchema>;
