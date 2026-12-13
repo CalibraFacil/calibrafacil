@@ -7,6 +7,7 @@ import {
   certificateImageContextFromJob,
   type CertificateContentRules,
   type CertificateJobData,
+  type CertificateTypography,
   type MethodFormula,
 } from "@calibra-facil/certificate-data";
 import {
@@ -486,6 +487,7 @@ export type BuildLayoutDataOptions = {
   accredited?: boolean;
   verificationUrl?: string;
   contentRules?: CertificateContentRules;
+  typography?: CertificateTypography;
   language?: CertificateLanguage;
   firstIssuance?: boolean;
 };
@@ -681,7 +683,7 @@ function buildLayoutDataIn(
       ? {
           temperatureText: formatEnvironment(
             job.environmentalSnapshot.temperature,
-            celsiusSymbol(language),
+            celsiusSymbol(language, options.typography ?? "si"),
           ),
           humidityText: formatEnvironment(
             job.environmentalSnapshot.humidity,
@@ -744,8 +746,13 @@ function buildLayoutDataIn(
   return { ok: true, data };
 }
 
-function celsiusSymbol(language: CertificateLanguage): string {
-  return language === DEFAULT_CERTIFICATE_LANGUAGE ? "ºC" : "°C";
+function celsiusSymbol(
+  language: CertificateLanguage,
+  typography: CertificateTypography,
+): string {
+  return typography === "legacy" && language === DEFAULT_CERTIFICATE_LANGUAGE
+    ? "ºC"
+    : "°C";
 }
 
 function asTrimmedString(value: unknown): string | null {

@@ -391,7 +391,7 @@ describe("the frozen input carries the C1/C2 decisions", () => {
 
   it("freezes the traceability decision as of the approval instant", () => {
     const input = buildCertificateInput(job(), null);
-    expect(input.layout.version).toBe("1.1.0");
+    expect(input.layout.version).toBe("1.2.0");
     expect(input.job.traceability).toMatchObject({
       verified: true,
       evaluatedAt: "2026-03-10T12:00:00.000Z",

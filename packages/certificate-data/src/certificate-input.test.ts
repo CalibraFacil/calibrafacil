@@ -7,6 +7,8 @@ import {
   CERTIFICATE_LAYOUT_KEY,
   CERTIFICATE_LAYOUT_VERSION,
   certificateInputSha256,
+  certificateTypographyFor,
+  renderedLayoutVersionFor,
   imageDataUrl,
   isCertificateInput,
   type CertificateJobSource,
@@ -378,5 +380,34 @@ describe("the certificate language is frozen with the input", () => {
       language: "de",
     };
     expect(isCertificateInput(input)).toBe(false);
+  });
+});
+
+describe("layout 1.2.0: the degree sign, never on a re-render of an older input", () => {
+  it("new inputs are frozen under 1.2.0", () => {
+    expect(CERTIFICATE_LAYOUT_VERSION).toBe("1.2.0");
+  });
+
+  it("only inputs frozen from 1.2.0 take the SI typography", () => {
+    expect(certificateTypographyFor("1.2.0")).toBe("si");
+    expect(certificateTypographyFor("1.3.1")).toBe("si");
+    expect(certificateTypographyFor("2.0.0")).toBe("si");
+    expect(certificateTypographyFor("1.1.0")).toBe("legacy");
+    expect(certificateTypographyFor("1.0.0")).toBe("legacy");
+    expect(certificateTypographyFor(null)).toBe("legacy");
+    expect(certificateTypographyFor("garbage")).toBe("legacy");
+  });
+
+  it("records the revision whose bytes the render produced", () => {
+    const at = (frozenLayoutVersion: string | null, firstIssuance: boolean) =>
+      renderedLayoutVersionFor({ frozenLayoutVersion, firstIssuance });
+    expect(at("1.2.0", true)).toBe("1.2.0");
+    expect(at("1.2.0", false)).toBe("1.2.0");
+    expect(at("1.1.0", true)).toBe("1.1.0");
+    expect(at("1.1.0", false)).toBe("1.1.0");
+    expect(at("1.0.0", true)).toBe("1.1.0");
+    expect(at("1.0.0", false)).toBe("1.0.0");
+    expect(at(null, true)).toBe("1.1.0");
+    expect(at(null, false)).toBe("1.0.0");
   });
 });

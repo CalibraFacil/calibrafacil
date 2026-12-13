@@ -17,7 +17,7 @@ export const frCA: CertificateMessages = {
   fieldDescription: "Description",
   fieldManufacturer: "Fabricant",
   fieldModel: "Modèle",
-  fieldSerialNumber: "N° de série",
+  fieldSerialNumber: "Numéro de série",
   fieldTag: "Identification",
   fieldCapacity: "Capacité",
   fieldDivision: "Échelon",
