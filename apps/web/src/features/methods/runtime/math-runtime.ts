@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   METHOD_VALIDATION_OPERATORS,
   TABLE_STATISTICS,
@@ -117,19 +118,19 @@ function buildDefaultVariableBindings(
   bindings.push(
     {
       key: 'env_temperature',
-      label: 'Temperatura ambiente',
+      label: t`Temperatura ambiente`,
       source: 'environment',
       field: 'temperature',
     },
     {
       key: 'env_humidity',
-      label: 'Umidade ambiente',
+      label: t`Umidade ambiente`,
       source: 'environment',
       field: 'humidity',
     },
     {
       key: 'env_pressure',
-      label: 'Pressão ambiente',
+      label: t`Pressão ambiente`,
       source: 'environment',
       field: 'pressure',
     },
@@ -192,7 +193,7 @@ function normalizeMethodValidation(validation: unknown): MethodValidation {
       message:
         typeof value.message === 'string' && value.message.trim()
           ? value.message
-          : 'Critério de aceitação',
+          : t`Critério de aceitação`,
       severity: value.severity === 'warning' ? 'warning' : 'error',
     }
   }
@@ -202,7 +203,7 @@ function normalizeMethodValidation(validation: unknown): MethodValidation {
       value.expression,
       typeof value.message === 'string' && value.message.trim()
         ? value.message
-        : 'Critério de aceitação',
+        : t`Critério de aceitação`,
       value.severity === 'warning' ? 'warning' : 'error',
     )
   }
@@ -305,7 +306,7 @@ export function evaluateStructuredValidation(
   const leftNumber = Number(left.value)
   const rightNumber = Number(right.value)
   if (!Number.isFinite(leftNumber) || !Number.isFinite(rightNumber)) {
-    return { error: 'Critério produziu valor não finito' }
+    return { error: t`Critério produziu valor não finito` }
   }
 
   return {
@@ -738,7 +739,7 @@ function parseValidationOperator(
 function validationFallback(expression: string): MethodValidation {
   return normalizeMethodValidationExpression(
     expression || '0',
-    'Critério de aceitação',
+    t`Critério de aceitação`,
     'error',
   )
 }

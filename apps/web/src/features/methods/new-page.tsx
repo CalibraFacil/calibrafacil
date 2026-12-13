@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -31,7 +32,7 @@ export function NewMethodPage() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Método salvo como rascunho')
+      toast.success(t`Método salvo como rascunho`)
       navigate({
         to: '/dashboard/methods/$id/edit',
         params: { id: methodRouteId(data) },

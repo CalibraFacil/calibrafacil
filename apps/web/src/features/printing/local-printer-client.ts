@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 /**
  * Thin client for the desktop local-server thermal-printing routes
  * (`/api/printer/*`). Only meaningful in desktop runtime — the local-server is
@@ -42,7 +43,7 @@ const profileResponseSchema = z.object({ profile: PrinterProfileSchema })
 export async function fetchPrinterProfiles(): Promise<PrinterProfile[]> {
   const response = await localPrinterFetch('/api/printer/profiles')
   if (!response.ok) {
-    throw new Error('Falha ao carregar impressoras')
+    throw new Error(t`Falha ao carregar impressoras`)
   }
   const data: unknown = await response.json()
   return profilesResponseSchema.parse(data).profiles
@@ -56,7 +57,7 @@ export async function savePrinterProfile(
     body: JSON.stringify(input),
   })
   if (!response.ok) {
-    throw new Error('Falha ao salvar impressora')
+    throw new Error(t`Falha ao salvar impressora`)
   }
   const data: unknown = await response.json()
   return profileResponseSchema.parse(data).profile
@@ -65,7 +66,7 @@ export async function savePrinterProfile(
 export async function discoverPrinters(): Promise<PrinterDiscoverResult> {
   const response = await localPrinterFetch('/api/printer/discover')
   if (!response.ok) {
-    throw new Error('Falha ao detectar impressoras USB/serial')
+    throw new Error(t`Falha ao detectar impressoras USB/serial`)
   }
   const data: unknown = await response.json()
   return PrinterDiscoverResultSchema.parse(data)
@@ -77,7 +78,7 @@ export async function deletePrinterProfileById(id: string): Promise<void> {
     { method: 'DELETE' },
   )
   if (!response.ok) {
-    throw new Error('Falha ao remover impressora')
+    throw new Error(t`Falha ao remover impressora`)
   }
 }
 
@@ -86,7 +87,7 @@ async function readPrintResult(response: Response): Promise<PrintResult> {
   const parsed = PrintResultSchema.safeParse(data)
   return parsed.success
     ? parsed.data
-    : { success: false, error: 'Resposta inválida do servidor local' }
+    : { success: false, error: t`Resposta inválida do servidor local` }
 }
 
 export async function printToLocalPrinter(input: {

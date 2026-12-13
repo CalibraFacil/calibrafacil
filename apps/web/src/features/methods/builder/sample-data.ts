@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type {
   MethodDraft,
   MethodDraftInput,
@@ -63,11 +64,11 @@ export function parseJsonObject(value: string): Record<string, unknown> {
   try {
     parsed = JSON.parse(value)
   } catch {
-    throw new Error('JSON inválido')
+    throw new Error(t`JSON inválido`)
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('O preview precisa de um objeto JSON')
+    throw new Error(t`O preview precisa de um objeto JSON`)
   }
 
   return Object.fromEntries(Object.entries(parsed))

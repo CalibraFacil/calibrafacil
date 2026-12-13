@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   METHOD_MACHINE,
   METHOD_STATUS,
@@ -29,10 +30,10 @@ export type MethodPrimaryCommand =
   | { kind: 'quality-approve'; label: string; disabledReason?: string }
   | { kind: 'new-version'; label: string; disabledReason?: string }
 
-const TECHNICAL_REVIEW_REASON =
-  'A revisão técnica precisa ser registrada por um usuário com perfil Administrador. Quem revisa tecnicamente não pode ser quem aprova a qualidade.'
-const QUALITY_APPROVE_REASON =
-  'A aprovação da qualidade é feita pelo proprietário da conta, em usuário diferente de quem registrou a revisão técnica.'
+const technicalReviewReason = () =>
+  t`A revisão técnica precisa ser registrada por um usuário com perfil Administrador. Quem revisa tecnicamente não pode ser quem aprova a qualidade.`
+const qualityApproveReason = () =>
+  t`A aprovação da qualidade é feita pelo proprietário da conta, em usuário diferente de quem registrou a revisão técnica.`
 
 /**
  * Who may sign each approval step. No permission separates them (admin and
@@ -63,37 +64,37 @@ export function methodPrimaryCommand(
   if (METHOD_MACHINE.canTransition(status, 'edit')) {
     return {
       kind: 'edit',
-      label: 'Editar rascunho',
+      label: t`Editar rascunho`,
       ...(can({ template: ['update'] })
         ? {}
-        : { disabledReason: 'Seu papel não permite editar métodos.' }),
+        : { disabledReason: t`Seu papel não permite editar métodos.` }),
     }
   }
   if (METHOD_MACHINE.canTransition(status, 'technical_review')) {
     return {
       kind: 'technical-review',
-      label: 'Revisar tecnicamente',
+      label: t`Revisar tecnicamente`,
       ...(mayRun('technicalReview', role)
         ? {}
-        : { disabledReason: TECHNICAL_REVIEW_REASON }),
+        : { disabledReason: technicalReviewReason() }),
     }
   }
   if (METHOD_MACHINE.canTransition(status, 'publish')) {
     return {
       kind: 'quality-approve',
-      label: 'Aprovar qualidade',
+      label: t`Aprovar qualidade`,
       ...(mayRun('qualityApprove', role)
         ? {}
-        : { disabledReason: QUALITY_APPROVE_REASON }),
+        : { disabledReason: qualityApproveReason() }),
     }
   }
   if (status === 'PUBLISHED') {
     return {
       kind: 'new-version',
-      label: 'Nova revisão',
+      label: t`Nova revisão`,
       ...(can({ template: ['create'] })
         ? {}
-        : { disabledReason: 'Seu papel não permite criar revisões.' }),
+        : { disabledReason: t`Seu papel não permite criar revisões.` }),
     }
   }
   return null
@@ -108,19 +109,24 @@ export function methodStageSentence(
 ): string {
   switch (method.status) {
     case 'DRAFT':
-      return 'Em elaboração: ainda não foi enviado para aprovação.'
+      return t`Em elaboração: ainda não foi enviado para aprovação.`
     case 'PENDING_APPROVAL':
-      return 'Aguardando a revisão técnica de um administrador.'
+      return t`Aguardando a revisão técnica de um administrador.`
     case 'TECHNICAL_REVIEWED':
-      return 'Revisão técnica registrada; aguardando a aprovação da qualidade.'
-    case 'PUBLISHED':
-      return method.publishedAt
-        ? `Publicado em ${formatInstant(method.publishedAt, 'date')}${method.approvedByName ? ` por ${method.approvedByName}` : ''}.`
-        : 'Publicado.'
-    case 'ARCHIVED':
-      return method.archivedAt
-        ? `Arquivado em ${formatInstant(method.archivedAt, 'date')}.`
-        : 'Arquivado.'
+      return t`Revisão técnica registrada; aguardando a aprovação da qualidade.`
+    case 'PUBLISHED': {
+      if (!method.publishedAt) return t`Publicado.`
+      const date = formatInstant(method.publishedAt, 'date')
+      const approver = method.approvedByName
+      return approver
+        ? t`Publicado em ${date} por ${approver}.`
+        : t`Publicado em ${date}.`
+    }
+    case 'ARCHIVED': {
+      if (!method.archivedAt) return t`Arquivado.`
+      const date = formatInstant(method.archivedAt, 'date')
+      return t`Arquivado em ${date}.`
+    }
   }
 }
 
@@ -128,47 +134,49 @@ export function methodStageSentence(
 // Timeline
 // ---------------------------------------------------------------------------
 
-const VOCABULARY: AuditEventVocabulary = {
-  actions: {
-    create: { title: 'Método criado', type: 'created' },
-    update: { title: 'Rascunho editado', type: 'edited' },
-    request_approval: { title: 'Aprovação solicitada', type: 'status' },
-    technical_review: {
-      title: 'Revisão técnica registrada',
-      type: 'signed',
-      tone: 'ok',
+function methodVocabulary(): AuditEventVocabulary {
+  return {
+    actions: {
+      create: { title: t`Método criado`, type: 'created' },
+      update: { title: t`Rascunho editado`, type: 'edited' },
+      request_approval: { title: t`Aprovação solicitada`, type: 'status' },
+      technical_review: {
+        title: t`Revisão técnica registrada`,
+        type: 'signed',
+        tone: 'ok',
+      },
+      quality_approve: {
+        title: t`Qualidade aprovada`,
+        type: 'signed',
+        tone: 'ok',
+      },
+      publish: { title: t`Método publicado`, type: 'signed', tone: 'ok' },
+      return_to_draft: {
+        title: t`Retornou para rascunho`,
+        type: 'status',
+        tone: 'warning',
+      },
+      archive: { title: t`Método arquivado`, type: 'status' },
+      new_version: { title: t`Nova revisão criada`, type: 'created' },
+      delete: { title: t`Rascunho removido`, type: 'status' },
     },
-    quality_approve: {
-      title: 'Qualidade aprovada',
-      type: 'signed',
-      tone: 'ok',
+    fields: {
+      name: t`Nome`,
+      description: t`Descrição`,
+      status: t`Status`,
+      accreditedScope: t`Escopo acreditado`,
     },
-    publish: { title: 'Método publicado', type: 'signed', tone: 'ok' },
-    return_to_draft: {
-      title: 'Retornou para rascunho',
-      type: 'status',
-      tone: 'warning',
+    formatValue: (field, value) => {
+      if (field !== 'status' || typeof value !== 'string') return undefined
+      const known = METHOD_STATUS.parse(value)
+      return known ? METHOD_STATUS.label(known) : value
     },
-    archive: { title: 'Método arquivado', type: 'status' },
-    new_version: { title: 'Nova revisão criada', type: 'created' },
-    delete: { title: 'Rascunho removido', type: 'status' },
-  },
-  fields: {
-    name: 'Nome',
-    description: 'Descrição',
-    status: 'Status',
-    accreditedScope: 'Escopo acreditado',
-  },
-  formatValue: (field, value) => {
-    if (field !== 'status' || typeof value !== 'string') return undefined
-    const known = METHOD_STATUS.parse(value)
-    return known ? METHOD_STATUS.label(known) : value
-  },
+  }
 }
 
 /** The method's audit log as timeline events, newest first. */
 export function buildMethodTimelineEvents(
   logs: ReadonlyArray<AuditLogRow>,
 ): TimelineEvent[] {
-  return buildRecordTimelineEvents(logs, VOCABULARY)
+  return buildRecordTimelineEvents(logs, methodVocabulary())
 }

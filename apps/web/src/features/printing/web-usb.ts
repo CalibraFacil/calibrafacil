@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 /**
  * WebUSB no-install fallback (cloud runtime). Lets a Chromium browser talk to a
  * USB-attached Zebra printer with no Browser Print agent. Requires a secure
@@ -78,7 +79,7 @@ export async function sendViaWebUsb(
     }
     const target = findOutEndpoint(device)
     if (!target) {
-      throw new Error('A impressora USB não expôs um endpoint de saída.')
+      throw new Error(t`A impressora USB não expôs um endpoint de saída.`)
     }
     await device.claimInterface(target.interfaceNumber)
     try {

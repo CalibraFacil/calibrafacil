@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   defaultRenderOptions,
   renderTestLabel,
@@ -19,7 +20,7 @@ import { getGrantedWebUsbPrinter, sendViaWebUsb } from './web-usb'
 /** Thrown when no cloud thermal transport (Browser Print / WebUSB / Web Serial) is set up. */
 export class NoCloudPrinterError extends Error {
   constructor() {
-    super('Nenhuma impressora térmica disponível')
+    super(t`Nenhuma impressora térmica disponível`)
     this.name = 'NoCloudPrinterError'
   }
 }
@@ -43,7 +44,7 @@ export async function printJobLabel(
     profileId: options?.profileId,
   })
   if (!result.success) {
-    throw new Error(result.error ?? 'Falha ao imprimir etiqueta')
+    throw new Error(result.error ?? t`Falha ao imprimir etiqueta`)
   }
 }
 

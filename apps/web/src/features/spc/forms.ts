@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   CreateCheckStandardReadingSchema,
   CreateControlChartSchema,
@@ -71,9 +72,20 @@ function wholeNumberProblem(
   const trimmed = text.trim()
   if (trimmed === '') return undefined
   const value = Number(trimmed)
-  if (!Number.isInteger(value)) return 'Informe um número inteiro'
-  if (value < min || value > max) return `Use um valor de ${min} a ${max}`
+  if (!Number.isInteger(value)) return t`Informe um número inteiro`
+  if (value < min || value > max) return t`Use um valor de ${min} a ${max}`
   return undefined
+}
+
+/** The field's name and its problem, for the form's summary line. */
+function chartParamProblemMessage(problem: {
+  field: 'baselineWindow' | 'subgroupSize'
+  message: string
+}): string {
+  const detail = problem.message.toLowerCase()
+  return problem.field === 'baselineWindow'
+    ? t`Janela base: ${detail}`
+    : t`Tamanho do subgrupo: ${detail}`
 }
 
 /**
@@ -110,9 +122,7 @@ function chartParamsProblems(data: {
   const first = fieldErrors[0]
   return {
     fieldErrors,
-    message: first
-      ? `${first.field === 'baselineWindow' ? 'Janela base' : 'Tamanho do subgrupo'}: ${first.message.toLowerCase()}`
-      : '',
+    message: first ? chartParamProblemMessage(first) : '',
   }
 }
 
@@ -124,13 +134,13 @@ export function parseControlChartForm(
   if (!data.standardId) {
     fieldErrors.push({
       field: 'standardId',
-      message: 'Selecione o padrão de referência',
+      message: t`Selecione o padrão de referência`,
     })
   }
   if (data.parameter.trim() === '') {
     fieldErrors.push({
       field: 'parameter',
-      message: 'Informe o parâmetro ou ponto de medição',
+      message: t`Informe o parâmetro ou ponto de medição`,
     })
   }
   const params = chartParamsProblems(data)
@@ -142,7 +152,7 @@ export function parseControlChartForm(
       message:
         first?.field === 'baselineWindow' || first?.field === 'subgroupSize'
           ? params.message
-          : (first?.message ?? 'Dados inválidos'),
+          : (first?.message ?? t`Dados inválidos`),
       fieldErrors,
     }
   }
@@ -206,10 +216,11 @@ function numberFailure(
       fieldErrors: [{ field, message: reading }],
     }
   }
+  const typed = text.trim()
   return {
     success: false,
-    message: `${label} “${text.trim()}” não é um número`,
-    fieldErrors: [{ field, message: 'Informe um número' }],
+    message: t`${label} “${typed}” não é um número`,
+    fieldErrors: [{ field, message: t`Informe um número` }],
   }
 }
 
@@ -224,8 +235,8 @@ export function parseReadingForm(
   if (data.value.trim() === '') {
     return {
       success: false,
-      message: 'Informe o valor medido',
-      fieldErrors: [{ field: 'value', message: 'Informe o valor medido' }],
+      message: t`Informe o valor medido`,
+      fieldErrors: [{ field: 'value', message: t`Informe o valor medido` }],
     }
   }
 
@@ -234,7 +245,7 @@ export function parseReadingForm(
   // "100.003" as 100003 (here it is refused as ambiguous).
   const value = parsePtBrMeasurement(data.value)
   if (!value.ok) {
-    return numberFailure('value', 'Valor medido', data.value, value)
+    return numberFailure('value', t`Valor medido`, data.value, value)
   }
   let uncertainty: number | undefined
   if (data.uncertainty.trim() !== '') {
@@ -242,7 +253,7 @@ export function parseReadingForm(
     if (!parsedUncertainty.ok) {
       return numberFailure(
         'uncertainty',
-        'Incerteza',
+        t`Incerteza`,
         data.uncertainty,
         parsedUncertainty,
       )

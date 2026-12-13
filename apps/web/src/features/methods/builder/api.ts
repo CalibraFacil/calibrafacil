@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
 
 import type {
@@ -53,7 +54,8 @@ function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
     return {
       code: optionalString(diagnostic.code),
       severity: normalizeDiagnosticSeverity(diagnostic.severity),
-      message: optionalString(diagnostic.message) ?? 'Diagnóstico sem mensagem',
+      message:
+        optionalString(diagnostic.message) ?? t`Diagnóstico sem mensagem`,
       path: optionalString(diagnostic.path),
     }
   })

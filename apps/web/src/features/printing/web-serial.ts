@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 /**
  * Web Serial no-install fallback (cloud runtime). Talks to a serial-attached (or
  * USB-CDC) printer from a Chromium browser without a Browser Print agent.
@@ -45,7 +46,7 @@ export async function sendViaWebSerial(
   try {
     const writable = port.writable
     if (!writable) {
-      throw new Error('A porta serial não está disponível para escrita.')
+      throw new Error(t`A porta serial não está disponível para escrita.`)
     }
     const writer = writable.getWriter()
     try {

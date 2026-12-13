@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { type ReactNode } from 'react'
 import type { MethodGovernance } from '@calibra-facil/client-runtime'
 
@@ -27,9 +28,17 @@ function severityMeta(severity: VerificarSeverity): {
   tone: SignalTone
 } {
   if (severity === 'action') {
-    return { label: 'Verificar antes do uso', tone: 'warning' }
+    return { label: t`Verificar antes do uso`, tone: 'warning' }
   }
-  return { label: 'Informativo', tone: 'neutral' }
+  return { label: t`Informativo`, tone: 'neutral' }
+}
+
+function appliesWhenLabel(condition: string): string {
+  return t`— aplica-se quando: ${condition}`
+}
+
+function openPdfLabel(title: string): string {
+  return t`Abrir ${title} em PDF`
 }
 
 export function TemplateGovernancePanel({
@@ -39,8 +48,8 @@ export function TemplateGovernancePanel({
 }) {
   const modelLabel =
     governance.model === 'gum_measurement_model'
-      ? 'Modelo GUM (motor)'
-      : 'Fórmulas explícitas'
+      ? t`Modelo GUM (motor)`
+      : t`Fórmulas explícitas`
 
   // Promote action items to the top — they are the most actionable content.
   // Spread first so the original array is not mutated (no toSorted: the web
@@ -62,7 +71,7 @@ export function TemplateGovernancePanel({
         </Badge>
       </section>
 
-      <LabelledSection title="A verificar antes do uso">
+      <LabelledSection title={t`A verificar antes do uso`}>
         <ul className="space-y-2.5">
           {verificarItems.map((item, index) => {
             const sev = severityMeta(item.severity)
@@ -87,7 +96,7 @@ export function TemplateGovernancePanel({
       </LabelledSection>
 
       {governance.omittedComponents.length > 0 ? (
-        <LabelledSection title="Componentes situacionais">
+        <LabelledSection title={t`Componentes situacionais`}>
           <ul className="space-y-1.5">
             {governance.omittedComponents.map((omitted) => (
               <li key={omitted.ref} className="text-sm">
@@ -98,20 +107,19 @@ export function TemplateGovernancePanel({
                 {omitted.appliesWhen ? (
                   <span className="text-muted-foreground">
                     {' '}
-                    — aplica-se quando: {omitted.appliesWhen}
+                    {appliesWhenLabel(omitted.appliesWhen)}
                   </span>
                 ) : null}
               </li>
             ))}
           </ul>
           <p className="mt-2 text-pretty text-sm text-muted-foreground">
-            Avalie se algum destes componentes se aplica ao seu processo antes
-            de declarar o orçamento de incerteza.
+            {t`Avalie se algum destes componentes se aplica ao seu processo antes de declarar o orçamento de incerteza.`}
           </p>
         </LabelledSection>
       ) : null}
 
-      <LabelledSection title="Fontes">
+      <LabelledSection title={t`Fontes`}>
         <ul className="space-y-1.5">
           {governance.sources.map((source) => (
             <li
@@ -135,10 +143,10 @@ export function TemplateGovernancePanel({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Abrir ${source.title} em PDF`}
+                  aria-label={openPdfLabel(source.title)}
                   className="shrink-0 font-mono text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                 >
-                  PDF ↗
+                  {t`PDF ↗`}
                 </a>
               ) : null}
             </li>
@@ -147,7 +155,7 @@ export function TemplateGovernancePanel({
       </LabelledSection>
 
       {governance.conformanceNotes.length > 0 ? (
-        <LabelledSection title="Notas de conformidade">
+        <LabelledSection title={t`Notas de conformidade`}>
           <ul className="space-y-1.5">
             {governance.conformanceNotes.map((note) => (
               <li key={note.ref} className="text-sm">
@@ -164,12 +172,12 @@ export function TemplateGovernancePanel({
       ) : null}
 
       {governance.workedExample ? (
-        <LabelledSection title="Exemplo verificado">
+        <LabelledSection title={t`Exemplo verificado`}>
           <div className="flex flex-wrap items-center gap-2">
             {governance.workedExample.provenance === 'cited_guide_table' ? (
-              <StatusBadge tone="ok">Reproduz o guia</StatusBadge>
+              <StatusBadge tone="ok">{t`Reproduz o guia`}</StatusBadge>
             ) : (
-              <Badge variant="outline">Verificação interna do motor</Badge>
+              <Badge variant="outline">{t`Verificação interna do motor`}</Badge>
             )}
             <span className="text-sm text-muted-foreground">
               {governance.workedExample.source}
@@ -177,8 +185,7 @@ export function TemplateGovernancePanel({
           </div>
           {governance.workedExample.provenance !== 'cited_guide_table' ? (
             <p className="mt-1 text-pretty text-xs text-muted-foreground">
-              Confere o cálculo do motor — não o processo de medição do seu
-              laboratório.
+              {t`Confere o cálculo do motor — não o processo de medição do seu laboratório.`}
             </p>
           ) : null}
         </LabelledSection>

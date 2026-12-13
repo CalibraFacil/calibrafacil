@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { foldText } from '@calibra-facil/shared/text'
 import { type ClipboardEvent, type FocusEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -122,31 +123,87 @@ type PasteNotice = {
 }
 
 function pointRangeText(start: number, count: number) {
-  return count === 1
-    ? `Ponto ${start + 1}`
-    : `Pontos ${start + 1}–${start + count}`
+  const first = start + 1
+  const last = start + count
+  return count === 1 ? t`Ponto ${first}` : t`Pontos ${first}–${last}`
 }
 
 function columnRangeText(columns: ReadonlyArray<{ label: string }>) {
   const first = columns[0]?.label ?? ''
   const last = columns[columns.length - 1]?.label ?? ''
-  return columns.length <= 1 ? first : `${first} a ${last}`
+  return columns.length <= 1 ? first : t`${first} a ${last}`
+}
+
+/** A point by its load point, or by its position (from 1). */
+function pointName(loadPoint: string, rowIndex: number): string {
+  if (loadPoint) return t`Ponto ${loadPoint}`
+  const position = rowIndex + 1
+  return t`Ponto ${position}`
+}
+
+/** What the paste read, for the notice after it. */
+function pasteNoticeText(notice: PasteNotice): string {
+  const range = pointRangeText(notice.startRowIndex, notice.reading.pointCount)
+  const columnsText = columnRangeText(notice.reading.columns)
+  const pasted =
+    notice.reading.orientation === 'pointRows'
+      ? t`Colado com um ponto por linha da planilha: ${range} · ${columnsText}.`
+      : t`Colado com um ponto por coluna da planilha, como na grade: ${range} · ${columnsText}.`
+  if (!notice.alternative) return pasted
+  const alternative =
+    notice.alternative.orientation === 'pointColumns'
+      ? t`Se a planilha tem os pontos em colunas, como a grade, cole desse jeito.`
+      : t`Se a planilha tem um ponto por linha, cole desse jeito.`
+  return `${pasted} ${alternative}`
+}
+
+function pagerText(first: number, last: number, total: number): string {
+  return first === last
+    ? t`Ponto ${first} de ${total}`
+    : t`Pontos ${first}–${last} de ${total}`
+}
+
+function hiddenGapsText(count: number, sectionTitle: string): string {
+  return plural(count, {
+    one: `# leitura vazia em "${sectionTitle}", fora desta visualização`,
+    other: `# leituras vazias em "${sectionTitle}", fora desta visualização`,
+  })
+}
+
+function readingsPerPointLabel(fieldLabel: string): string {
+  return t`${fieldLabel}: leituras por ponto`
+}
+
+function removePointLabel(point: string): string {
+  return t`Remover ${point}`
+}
+
+function subRowName(rowIndex: number, more: string): string {
+  const position = rowIndex + 1
+  return t`Ponto ${position}, ${more}`
 }
 
 function hasCellValue(value: unknown) {
   return value !== undefined && value !== null && value !== ''
 }
 
-const PHASE_VIEW_OPTIONS = [
-  { value: 'both', label: 'Antes e após' },
-  { value: 'before', label: 'Antes do ajuste' },
-  { value: 'after', label: 'Após o ajuste' },
-] as const satisfies ReadonlyArray<{ value: PhaseView; label: string }>
+function phaseViewOptions() {
+  return [
+    { value: 'both', label: t`Antes e após` },
+    { value: 'before', label: t`Antes do ajuste` },
+    { value: 'after', label: t`Após o ajuste` },
+  ] as const satisfies ReadonlyArray<{ value: PhaseView; label: string }>
+}
 
-const LAYOUT_OPTIONS = [
-  { value: 'grid', label: 'Grade' },
-  { value: 'cards', label: 'Cartões' },
-] as const satisfies ReadonlyArray<{ value: 'grid' | 'cards'; label: string }>
+function layoutOptions() {
+  return [
+    { value: 'grid', label: t`Grade` },
+    { value: 'cards', label: t`Cartões` },
+  ] as const satisfies ReadonlyArray<{
+    value: 'grid' | 'cards'
+    label: string
+  }>
+}
 
 /**
  * Check if a column should show the certified values picker based on naming convention.
@@ -729,12 +786,12 @@ export function TableInputRenderer({
       ? [
           { title: null, columns: panelColumnGroups.primary, hidden: false },
           {
-            title: 'Antes do ajuste',
+            title: t`Antes do ajuste`,
             columns: panelColumnGroups.before,
             hidden: activePhaseView === 'after',
           },
           {
-            title: 'Após o ajuste',
+            title: t`Após o ajuste`,
             columns: panelColumnGroups.after,
             hidden: activePhaseView === 'before',
           },
@@ -833,11 +890,12 @@ export function TableInputRenderer({
         ? phaseHiddenSection(planned.hiddenColumn.key)
         : null
       if (layout === 'grid' && section?.title) {
+        const sectionTitle = section.title
         toast.error(
-          `A colagem chegaria às leituras "${section.title}", fora desta visualização. Nada foi colado.`,
+          t`A colagem chegaria às leituras "${sectionTitle}", fora desta visualização. Nada foi colado.`,
           {
             action: {
-              label: 'Mostrar antes e após',
+              label: t`Mostrar antes e após`,
               onClick: () => setPhaseView('both'),
             },
           },
@@ -1181,7 +1239,7 @@ export function TableInputRenderer({
   if (columns.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Tabela sem colunas definidas.
+        {t`Tabela sem colunas definidas.`}
       </p>
     )
   }
@@ -1189,8 +1247,7 @@ export function TableInputRenderer({
   if (phaseMode === 'not_performed') {
     return (
       <div className="rounded-xl border p-4 text-sm text-muted-foreground">
-        Bloco marcado como não executado. As leituras deste bloco não são
-        necessárias.
+        {t`Bloco marcado como não executado. As leituras deste bloco não são necessárias.`}
       </div>
     )
   }
@@ -1284,7 +1341,7 @@ export function TableInputRenderer({
             'h-8 w-full bg-muted/60 text-center text-muted-foreground',
             usesCards && 'max-sm:h-11',
           )}
-          title="Etapa não aplicável para esta calibração"
+          title={t`Etapa não aplicável para esta calibração`}
         />
       )
     }
@@ -1317,9 +1374,9 @@ export function TableInputRenderer({
           className={`h-8 w-full ${isCalculatedTarget || isFixedLoadPoint ? 'bg-muted/50' : ''}`}
           title={
             isFixedLoadPoint
-              ? 'Ponto de carga definido pelo método'
+              ? t`Ponto de carga definido pelo método`
               : isCalculatedTarget
-                ? 'Valor calculado automaticamente'
+                ? t`Valor calculado automaticamente`
                 : undefined
           }
         />
@@ -1353,9 +1410,9 @@ export function TableInputRenderer({
         )}
         title={
           isFixedLoadPoint
-            ? 'Ponto de carga definido pelo método'
+            ? t`Ponto de carga definido pelo método`
             : isCalculatedTarget
-              ? 'Valor calculado automaticamente'
+              ? t`Valor calculado automaticamente`
               : undefined
         }
       />
@@ -1415,7 +1472,7 @@ export function TableInputRenderer({
   const layoutToggle = shouldUsePanelRows ? (
     <>
       <span id={`${field.key}-layout-label`} className="sr-only">
-        Forma de preenchimento
+        {t`Forma de preenchimento`}
       </span>
       <SegmentedControl
         name={`${field.key}-layout`}
@@ -1423,7 +1480,7 @@ export function TableInputRenderer({
         size="sm"
         value={panelLayout}
         onValueChange={setPanelLayout}
-        options={LAYOUT_OPTIONS}
+        options={layoutOptions()}
       />
     </>
   ) : null
@@ -1432,12 +1489,10 @@ export function TableInputRenderer({
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="outline" size="sm" onClick={addRow} disabled={disabled}>
         <PlusIcon className="mr-2 h-4 w-4" />
-        Adicionar ponto
+        {t`Adicionar ponto`}
       </Button>
       <span className="text-xs text-muted-foreground">
-        Dica: cole (Ctrl+V) uma matriz da planilha, uma linha por ponto, para
-        preencher vários pontos de uma vez. Com os pontos em colunas, como na
-        grade, a colagem oferece essa leitura.
+        {t`Dica: cole (Ctrl+V) uma matriz da planilha, uma linha por ponto, para preencher vários pontos de uma vez. Com os pontos em colunas, como na grade, a colagem oferece essa leitura.`}
       </span>
     </div>
   ) : null
@@ -1447,7 +1502,7 @@ export function TableInputRenderer({
       const loadPoint = eccentricityLoadPointConfig
         ? String(row[eccentricityLoadPointConfig.pointColumn] ?? '')
         : ''
-      return loadPoint ? `Ponto ${loadPoint}` : `Ponto ${rowIndex + 1}`
+      return pointName(loadPoint, rowIndex)
     }
     const calculatedTargetsByRow = rows.map((row) => getCalculatedTargets(row))
     // Empty readings in the phase out of view, per point: the view never hides
@@ -1474,7 +1529,7 @@ export function TableInputRenderer({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Pontos anteriores"
+          aria-label={t`Pontos anteriores`}
           disabled={windowStart === 0}
           onClick={() =>
             setPointWindowStart(Math.max(0, windowStart - visiblePointCount))
@@ -1485,7 +1540,7 @@ export function TableInputRenderer({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Próximos pontos"
+          aria-label={t`Próximos pontos`}
           disabled={lastVisible >= rows.length}
           onClick={() => setPointWindowStart(windowStart + visiblePointCount)}
         >
@@ -1495,16 +1550,14 @@ export function TableInputRenderer({
           className="text-muted-foreground text-sm tabular-nums"
           aria-live="polite"
         >
-          {firstVisible === lastVisible
-            ? `Ponto ${firstVisible} de ${rows.length}`
-            : `Pontos ${firstVisible}–${lastVisible} de ${rows.length}`}
+          {pagerText(firstVisible, lastVisible, rows.length)}
         </span>
       </div>
     ) : null
     const phaseViewControl = showPhaseView ? (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span id={`${field.key}-phase-view-label`} className="sr-only">
-          Leituras mostradas
+          {t`Leituras mostradas`}
         </span>
         <SegmentedControl
           name={`${field.key}-phase-view`}
@@ -1512,13 +1565,11 @@ export function TableInputRenderer({
           size="sm"
           value={phaseView}
           onValueChange={setPhaseView}
-          options={PHASE_VIEW_OPTIONS}
+          options={phaseViewOptions()}
         />
         {hiddenSection && hiddenGapCount > 0 ? (
           <span className="text-muted-foreground text-sm">
-            {hiddenGapCount === 1
-              ? `1 leitura vazia em "${hiddenSection.title}", fora desta visualização`
-              : `${hiddenGapCount} leituras vazias em "${hiddenSection.title}", fora desta visualização`}
+            {hiddenGapsText(hiddenGapCount, hiddenSection.title ?? '')}
           </span>
         ) : null}
       </div>
@@ -1530,18 +1581,7 @@ export function TableInputRenderer({
     const pasteNoticeAlert = notice ? (
       <Alert role="status">
         <AlertDescription>
-          <p>
-            {notice.reading.orientation === 'pointRows'
-              ? 'Colado com um ponto por linha da planilha: '
-              : 'Colado com um ponto por coluna da planilha, como na grade: '}
-            {pointRangeText(notice.startRowIndex, notice.reading.pointCount)} ·{' '}
-            {columnRangeText(notice.reading.columns)}.
-            {notice.alternative
-              ? notice.alternative.orientation === 'pointColumns'
-                ? ' Se a planilha tem os pontos em colunas, como a grade, cole desse jeito.'
-                : ' Se a planilha tem um ponto por linha, cole desse jeito.'
-              : null}
-          </p>
+          <p>{pasteNoticeText(notice)}</p>
         </AlertDescription>
         <AlertAction>
           {notice.alternative ? (
@@ -1551,12 +1591,12 @@ export function TableInputRenderer({
               onClick={() => readPasteTheOtherWay(notice)}
             >
               {notice.alternative.orientation === 'pointColumns'
-                ? 'Pontos em colunas'
-                : 'Pontos em linhas'}
+                ? t`Pontos em colunas`
+                : t`Pontos em linhas`}
             </Button>
           ) : null}
           <Button size="sm" variant="ghost" onClick={() => undoPaste(notice)}>
-            Desfazer
+            {t`Desfazer`}
           </Button>
         </AlertAction>
       </Alert>
@@ -1579,11 +1619,11 @@ export function TableInputRenderer({
         {pasteNoticeAlert}
         {rows.length === 0 ? (
           <div className="rounded-xl border p-4 text-center text-sm text-muted-foreground">
-            Nenhum ponto adicionado
+            {t`Nenhum ponto adicionado`}
           </div>
         ) : (
           <TableFrame
-            label={`${field.label}: leituras por ponto`}
+            label={readingsPerPointLabel(field.label)}
             density="entry"
             pinFirstColumn
             className={pointPlan ? 'table-fixed' : 'min-w-max'}
@@ -1609,7 +1649,7 @@ export function TableInputRenderer({
             <TableHeader>
               <TableRow>
                 <TableHead className={pointPlan ? undefined : 'min-w-44'}>
-                  Grandeza
+                  {t`Grandeza`}
                 </TableHead>
                 {visiblePoints.map(({ row, rowIndex }) => (
                   <TableHead
@@ -1622,7 +1662,9 @@ export function TableInputRenderer({
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Remover ${pointLabel(row, rowIndex)}`}
+                          aria-label={removePointLabel(
+                            pointLabel(row, rowIndex),
+                          )}
                           onClick={() => removeRow(rowIndex)}
                           disabled={disabled}
                           className="h-7 w-7 pointer-coarse:size-11"
@@ -1780,7 +1822,7 @@ export function TableInputRenderer({
         ) : null}
         {rows.length === 0 ? (
           <div className="rounded-xl border p-4 text-center text-sm text-muted-foreground">
-            Nenhuma linha adicionada
+            {t`Nenhuma linha adicionada`}
           </div>
         ) : (
           <div className="space-y-3">
@@ -1804,16 +1846,14 @@ export function TableInputRenderer({
                         {rowIndex + 1}
                       </span>
                       <span className="text-sm font-medium">
-                        {loadPoint
-                          ? `Ponto ${loadPoint}`
-                          : `Ponto ${rowIndex + 1}`}
+                        {pointName(loadPoint, rowIndex)}
                       </span>
                     </div>
                     {!hasFixedLoadPoints && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Remover linha"
+                        aria-label={t`Remover linha`}
                         onClick={() => removeRow(rowIndex)}
                         disabled={disabled}
                         className="h-10 w-10 active:scale-[0.96] max-sm:size-11"
@@ -1839,14 +1879,14 @@ export function TableInputRenderer({
                       </div>
                       <div className="grid gap-3 lg:grid-cols-2">
                         {renderReadingGroup(
-                          'Antes do ajuste',
+                          t`Antes do ajuste`,
                           panelColumnGroups.before,
                           row,
                           rowIndex,
                           calculatedTargets,
                         )}
                         {renderReadingGroup(
-                          'Após o ajuste',
+                          t`Após o ajuste`,
                           panelColumnGroups.after,
                           row,
                           rowIndex,
@@ -1883,11 +1923,10 @@ export function TableInputRenderer({
               disabled={disabled}
             >
               <PlusIcon className="h-4 w-4 mr-2" />
-              Adicionar linha
+              {t`Adicionar linha`}
             </Button>
             <span className="text-xs text-muted-foreground">
-              Dica: cole (Ctrl+V) uma matriz da planilha para preencher várias
-              linhas de uma vez.
+              {t`Dica: cole (Ctrl+V) uma matriz da planilha para preencher várias linhas de uma vez.`}
             </span>
           </div>
         )}
@@ -1918,8 +1957,8 @@ export function TableInputRenderer({
   const subRowLabel = subRowColumns.every((col) =>
     foldText(col.label).includes('leitura'),
   )
-    ? 'mais leituras'
-    : 'mais campos'
+    ? t`mais leituras`
+    : t`mais campos`
   // Measured: a fixed layout whose columns share the width by their need.
   const fittedWidths = (() => {
     if (availableWidth == null) return null
@@ -1993,7 +2032,7 @@ export function TableInputRenderer({
               </TableHead>
             ))}
             <TableHead className="w-12">
-              <span className="sr-only">Ações</span>
+              <span className="sr-only">{t`Ações`}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -2004,7 +2043,7 @@ export function TableInputRenderer({
                 colSpan={rowColumns.length + 2}
                 className="text-center text-muted-foreground py-4"
               >
-                Nenhuma linha adicionada
+                {t`Nenhuma linha adicionada`}
               </TableCell>
             </TableRow>
           ) : (
@@ -2047,7 +2086,7 @@ export function TableInputRenderer({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Remover linha"
+                        aria-label={t`Remover linha`}
                         onClick={() => removeRow(rowIndex)}
                         disabled={disabled}
                         className="h-8 w-8 pointer-coarse:size-11"
@@ -2070,7 +2109,7 @@ export function TableInputRenderer({
                 >
                   <TableCell>
                     <span className="sr-only">
-                      Ponto {rowIndex + 1}, {subRowLabel}
+                      {subRowName(rowIndex, subRowLabel)}
                     </span>
                   </TableCell>
                   <TableCell colSpan={rowColumns.length + 1} className="px-1">
@@ -2128,11 +2167,10 @@ export function TableInputRenderer({
             disabled={disabled}
           >
             <PlusIcon className="h-4 w-4 mr-2" />
-            Adicionar linha
+            {t`Adicionar linha`}
           </Button>
           <span className="text-xs text-muted-foreground">
-            Dica: cole (Ctrl+V) uma matriz da planilha para preencher várias
-            linhas de uma vez.
+            {t`Dica: cole (Ctrl+V) uma matriz da planilha para preencher várias linhas de uma vez.`}
           </span>
         </div>
       )}

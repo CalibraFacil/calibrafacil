@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
@@ -73,7 +74,7 @@ import {
   useUpdateSpcChart,
 } from '@/features/spc/queries'
 import {
-  SPC_CHART_TYPE_LABELS,
+  spcChartTypeLabel,
   spcRuleLabel,
   type SpcChartDetail,
   type SpcChartType,
@@ -131,7 +132,9 @@ export function SpcChartPage({ id }: { id: string }) {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Carta de controle indisponível offline" />
+      <CloudOnlyOfflineState
+        title={t`Carta de controle indisponível offline`}
+      />
     )
   }
 
@@ -141,21 +144,21 @@ export function SpcChartPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          title="Carta de controle"
+          title={t`Carta de controle`}
           back={{
-            label: 'Cartas de controle (CEP)',
+            label: t`Cartas de controle (CEP)`,
             render: <Link to="/dashboard/spc" />,
           }}
         />
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar a carta</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a carta`}</AlertTitle>
           <AlertDescription>
             {error?.message ??
-              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+              t`Ela pode ter sido removida ou você não tem acesso a ela.`}
           </AlertDescription>
           <div className="mt-2">
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         </Alert>
@@ -173,9 +176,7 @@ export function SpcChartPage({ id }: { id: string }) {
   const handleRecalculate = () => {
     recalculateMutation.mutate(undefined, {
       onSuccess: (updated) =>
-        toast.success(
-          `Carta recalculada: ${SPC_STATUS.label(updated.status).toLowerCase()}`,
-        ),
+        toast.success(recalculatedMessage(updated.status)),
       onError: (mutationError) => toast.error(mutationError.message),
     })
   }
@@ -185,9 +186,8 @@ export function SpcChartPage({ id }: { id: string }) {
       {},
       {
         onSuccess: (result) => {
-          toast.success(
-            `${result.data.capa.capaNumber} aberta para tratar o sinal`,
-          )
+          const capaNumber = result.data.capa.capaNumber
+          toast.success(t`${capaNumber} aberta para tratar o sinal`)
           setDialog(null)
         },
         // A failure shows inside the dialog (`error`), not as a toast.
@@ -195,8 +195,9 @@ export function SpcChartPage({ id }: { id: string }) {
     )
   }
 
+  const readingCount = chart.readings.length
   const meta: PageMetaItem[] = [
-    { label: SPC_CHART_TYPE_LABELS[chart.chartType] },
+    { label: spcChartTypeLabel(chart.chartType) },
     {
       label: (
         <Link
@@ -204,17 +205,21 @@ export function SpcChartPage({ id }: { id: string }) {
           params={{ id: String(chart.standardId) }}
           className="hover:text-foreground hover:underline"
         >
-          {chart.standardName ?? `Padrão #${chart.standardId}`}
+          {chart.standardName ?? standardFallbackName(chart.standardId)}
         </Link>
       ),
     },
     {
-      label: `${chart.readings.length} ${chart.readings.length === 1 ? 'leitura' : 'leituras'}`,
+      label: plural(readingCount, {
+        0: '# leituras',
+        one: '# leitura',
+        other: '# leituras',
+      }),
     },
     ...(chart.lastEvaluatedAt
       ? [
           {
-            label: `Avaliada em ${formatInstant(chart.lastEvaluatedAt, 'date')}`,
+            label: evaluatedOnLabel(chart.lastEvaluatedAt),
             icon: CalendarDaysIcon,
           },
         ]
@@ -225,7 +230,7 @@ export function SpcChartPage({ id }: { id: string }) {
     <PageContainer width="wide">
       <PageHeader
         back={{
-          label: 'Cartas de controle (CEP)',
+          label: t`Cartas de controle (CEP)`,
           render: <Link to="/dashboard/spc" />,
         }}
         media={<IconTile icon={ControlChartIcon} />}
@@ -235,13 +240,13 @@ export function SpcChartPage({ id }: { id: string }) {
         primaryAction={
           canEscalate ? (
             <Button onClick={() => setDialog('escalate')}>
-              Escalar para CAPA
+              {t`Escalar para CAPA`}
             </Button>
           ) : undefined
         }
         actions={[
           {
-            label: 'Recalcular',
+            label: t`Recalcular`,
             icon: RefreshCwIcon,
             onClick: handleRecalculate,
             disabled: recalculateMutation.isPending,
@@ -262,7 +267,7 @@ export function SpcChartPage({ id }: { id: string }) {
         ]}
         menuActions={[
           {
-            label: 'Configurar carta',
+            label: t`Configurar carta`,
             icon: SettingsIcon,
             onClick: () => setDialog('config'),
           },
@@ -273,19 +278,19 @@ export function SpcChartPage({ id }: { id: string }) {
         <StandardRecallCallout
           standardId={chart.standardId}
           standardName={chart.standardName}
-          message="Carta fora de controle: considere revisar os certificados emitidos com este padrão (recall de padrão)."
+          message={t`Carta fora de controle: considere revisar os certificados emitidos com este padrão (recall de padrão).`}
         />
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          <StatStrip columns={3} aria-label="Resumo da carta">
+          <StatStrip columns={3} aria-label={t`Resumo da carta`}>
             <SignalTile
-              label="Leituras avaliadas"
+              label={t`Leituras avaliadas`}
               value={evaluation?.sampleSize ?? 0}
             />
             <SignalTile
-              label="Sinais ativos"
+              label={t`Sinais ativos`}
               value={signalCount}
               tone={
                 chart.status === 'out_of_control'
@@ -294,10 +299,10 @@ export function SpcChartPage({ id }: { id: string }) {
                     ? 'warning'
                     : 'ok'
               }
-              hint={signalCount === 0 ? 'nenhuma regra violada' : undefined}
+              hint={signalCount === 0 ? t`nenhuma regra violada` : undefined}
             />
             <SignalTile
-              label="Última avaliação"
+              label={t`Última avaliação`}
               value={
                 chart.lastEvaluatedAt
                   ? formatInstant(chart.lastEvaluatedAt, 'date')
@@ -307,11 +312,11 @@ export function SpcChartPage({ id }: { id: string }) {
           </StatStrip>
 
           <RecordSection
-            title="Carta de controle"
+            title={t`Carta de controle`}
             description={
               limits
-                ? 'Leituras em ordem cronológica contra a linha central e os limites de controle.'
-                : 'Os limites de controle serão calculados quando houver leituras suficientes.'
+                ? t`Leituras em ordem cronológica contra a linha central e os limites de controle.`
+                : t`Os limites de controle serão calculados quando houver leituras suficientes.`
             }
           >
             <ControlChart chart={chart} />
@@ -319,12 +324,12 @@ export function SpcChartPage({ id }: { id: string }) {
 
           {evaluation ? (
             <RecordSection
-              title="Regras de controle"
-              description="Sinais detectados pelo motor de avaliação sobre a série de leituras."
+              title={t`Regras de controle`}
+              description={t`Sinais detectados pelo motor de avaliação sobre a série de leituras.`}
             >
               {evaluation.ruleHits.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  Nenhuma regra violada na última avaliação.
+                  {t`Nenhuma regra violada na última avaliação.`}
                 </p>
               ) : (
                 <ul className="-mx-4 flex flex-col divide-y border-t sm:-mx-5">
@@ -336,8 +341,7 @@ export function SpcChartPage({ id }: { id: string }) {
                       <div className="min-w-0">
                         <p className="font-medium text-sm">{hit.description}</p>
                         <p className="mt-0.5 text-muted-foreground text-xs tabular-nums">
-                          {spcRuleLabel(hit.rule)} · leituras{' '}
-                          {hit.pointIndices.map((i) => i + 1).join(', ')}
+                          {ruleHitLine(hit)}
                         </p>
                       </div>
                       <StatusBadge tone={SPC_STATUS.tone(hit.severity)}>
@@ -348,11 +352,7 @@ export function SpcChartPage({ id }: { id: string }) {
                 </ul>
               )}
               <p className="break-all font-mono text-muted-foreground text-xs">
-                Motor {evaluation.engineVersion} · fingerprint{' '}
-                {evaluation.fingerprint}
-                {evaluation.evaluatedAt
-                  ? ` · avaliado em ${formatInstant(evaluation.evaluatedAt, 'date-time')}`
-                  : ''}
+                {engineLine(evaluation)}
               </p>
             </RecordSection>
           ) : null}
@@ -361,42 +361,42 @@ export function SpcChartPage({ id }: { id: string }) {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
+          <DetailsSection title={t`Detalhes`}>
             <DetailsList>
-              <DetailsItem label="Padrão">
+              <DetailsItem label={t`Padrão`}>
                 <Link
                   to="/dashboard/standards/$id"
                   params={{ id: String(chart.standardId) }}
                   className="hover:underline"
                 >
-                  {chart.standardName ?? `Padrão #${chart.standardId}`}
+                  {chart.standardName ?? standardFallbackName(chart.standardId)}
                 </Link>
               </DetailsItem>
-              <DetailsItem label="Parâmetro">{chart.parameter}</DetailsItem>
-              <DetailsItem label="Tipo de carta">
-                {SPC_CHART_TYPE_LABELS[chart.chartType]}
+              <DetailsItem label={t`Parâmetro`}>{chart.parameter}</DetailsItem>
+              <DetailsItem label={t`Tipo de carta`}>
+                {spcChartTypeLabel(chart.chartType)}
               </DetailsItem>
-              <DetailsItem label="Janela base">
+              <DetailsItem label={t`Janela base`}>
                 {chart.params?.baselineWindow != null ? (
                   <span className="tabular-nums">
-                    {chart.params.baselineWindow} leituras
+                    {readingCountLabel(chart.params.baselineWindow)}
                   </span>
                 ) : null}
               </DetailsItem>
               {chart.chartType === 'xbar_r' ? (
-                <DetailsItem label="Subgrupo">
+                <DetailsItem label={t`Subgrupo`}>
                   {chart.params?.subgroupSize != null ? (
                     <span className="tabular-nums">
-                      {chart.params.subgroupSize} leituras
+                      {readingCountLabel(chart.params.subgroupSize)}
                     </span>
                   ) : null}
                 </DetailsItem>
               ) : null}
-              <DetailsItem label="Status">
+              <DetailsItem label={t`Status`}>
                 <SpcStatusBadge status={chart.status} />
               </DetailsItem>
               {chart.capaId ? (
-                <DetailsItem label="CAPA">
+                <DetailsItem label={t`CAPA`}>
                   <Link
                     to="/dashboard/capa/$id"
                     params={{ id: String(chart.capaId) }}
@@ -407,7 +407,7 @@ export function SpcChartPage({ id }: { id: string }) {
                 </DetailsItem>
               ) : null}
               {chart.ncId ? (
-                <DetailsItem label="NC">
+                <DetailsItem label={t`NC`}>
                   <Link
                     to="/dashboard/nc/$id"
                     params={{ id: String(chart.ncId) }}
@@ -420,25 +420,25 @@ export function SpcChartPage({ id }: { id: string }) {
             </DetailsList>
           </DetailsSection>
 
-          <DetailsSection title="Limites de controle">
+          <DetailsSection title={t`Limites de controle`}>
             <DetailsList>
               {limits ? (
                 <>
-                  <DetailsItem label="LSC (limite superior)" mono>
+                  <DetailsItem label={t`LSC (limite superior)`} mono>
                     {formatNumber(limits.ucl, { maxDecimals: 6 })}
                   </DetailsItem>
-                  <DetailsItem label="LC (linha central)" mono>
+                  <DetailsItem label={t`LC (linha central)`} mono>
                     {formatNumber(limits.centerline, { maxDecimals: 6 })}
                   </DetailsItem>
-                  <DetailsItem label="LIC (limite inferior)" mono>
+                  <DetailsItem label={t`LIC (limite inferior)`} mono>
                     {formatNumber(limits.lcl, { maxDecimals: 6 })}
                   </DetailsItem>
-                  <DetailsItem label="σ (desvio-padrão)" mono>
+                  <DetailsItem label={t`σ (desvio-padrão)`} mono>
                     {formatNumber(limits.sigma, { maxDecimals: 6 })}
                   </DetailsItem>
                 </>
               ) : (
-                <DetailsItem label="Limites">{null}</DetailsItem>
+                <DetailsItem label={t`Limites`}>{null}</DetailsItem>
               )}
             </DetailsList>
           </DetailsSection>
@@ -451,9 +451,9 @@ export function SpcChartPage({ id }: { id: string }) {
           if (!open) escalateMutation.reset()
           setDialog(open ? 'escalate' : null)
         }}
-        title="Escalar a carta para CAPA?"
-        description="Abre uma ação corretiva vinculada a esta carta para tratar o sinal detectado. O vínculo é permanente: a carta passa a apontar para a CAPA."
-        confirmLabel="Abrir CAPA"
+        title={t`Escalar a carta para CAPA?`}
+        description={t`Abre uma ação corretiva vinculada a esta carta para tratar o sinal detectado. O vínculo é permanente: a carta passa a apontar para a CAPA.`}
+        confirmLabel={t`Abrir CAPA`}
         pending={escalateMutation.isPending}
         error={escalateMutation.error?.message}
         onConfirm={handleEscalate}
@@ -467,6 +467,66 @@ export function SpcChartPage({ id }: { id: string }) {
       />
     </PageContainer>
   )
+}
+
+function standardFallbackName(standardId: number): string {
+  return t`Padrão #${standardId}`
+}
+
+function evaluatedOnLabel(evaluatedAt: string): string {
+  const date = formatInstant(evaluatedAt, 'date')
+  return t`Avaliada em ${date}`
+}
+
+function readingCountLabel(count: number): string {
+  return plural(count, {
+    0: '# leituras',
+    one: '# leitura',
+    other: '# leituras',
+  })
+}
+
+function calibrationLabel(jobId: number): string {
+  return t`Calibração #${jobId}`
+}
+
+function showAllLabel(count: number): string {
+  return t`Mostrar todas as ${count} leituras`
+}
+
+function recalculatedMessage(status: SpcChartDetail['status']): string {
+  const statusLabel = SPC_STATUS.label(status).toLowerCase()
+  return t`Carta recalculada: ${statusLabel}`
+}
+
+function ruleHitLine(hit: { rule: string; pointIndices: number[] }): string {
+  const rule = spcRuleLabel(hit.rule)
+  const points = hit.pointIndices.map((i) => i + 1).join(', ')
+  return t`${rule} · leituras ${points}`
+}
+
+function engineLine(evaluation: {
+  engineVersion: string
+  fingerprint: string
+  evaluatedAt?: string | null
+}): string {
+  const version = evaluation.engineVersion
+  const fingerprint = evaluation.fingerprint
+  if (!evaluation.evaluatedAt) {
+    return t`Motor ${version} · fingerprint ${fingerprint}`
+  }
+  const evaluatedAt = formatInstant(evaluation.evaluatedAt, 'date-time')
+  return t`Motor ${version} · fingerprint ${fingerprint} · avaliado em ${evaluatedAt}`
+}
+
+function removeReadingAriaLabel(measuredAt: string): string {
+  const when = formatInstant(measuredAt, 'date-time')
+  return t`Remover a leitura de ${when}`
+}
+
+function removeReadingTitle(measuredAt: string): string {
+  const when = formatInstant(measuredAt, 'date-time')
+  return t`Remover a leitura de ${when}?`
 }
 
 function DetailSkeleton() {
@@ -544,7 +604,7 @@ function ReadingsSection({
     }
     createMutation.mutate(parsed.data, {
       onSuccess: () => {
-        toast.success('Leitura registrada')
+        toast.success(t`Leitura registrada`)
         setErrors({})
         setForm({
           value: '',
@@ -560,7 +620,7 @@ function ReadingsSection({
     if (!removing) return
     removeMutation.mutate(removing.id, {
       onSuccess: () => {
-        toast.success('Leitura removida')
+        toast.success(t`Leitura removida`)
         setRemoving(null)
       },
       // A failure shows inside the dialog (`error`), not as a toast.
@@ -569,8 +629,8 @@ function ReadingsSection({
 
   return (
     <RecordSection
-      title="Leituras do padrão de verificação"
-      description="Cada leitura registrada reavalia os limites e as regras da carta."
+      title={t`Leituras do padrão de verificação`}
+      description={t`Cada leitura registrada reavalia os limites e as regras da carta.`}
     >
       {/* A container: beside the rail at 1024px the section is ~330px wide. */}
       <div className="@container">
@@ -579,7 +639,7 @@ function ReadingsSection({
           className="grid items-end gap-3 @md:grid-cols-2 @3xl:grid-cols-[1fr_1fr_1.3fr_auto]"
           noValidate
         >
-          <Field label="Valor medido" error={errors.value}>
+          <Field label={t`Valor medido`} error={errors.value}>
             <Input
               id={readingInputId('value')}
               inputMode="decimal"
@@ -589,10 +649,10 @@ function ReadingsSection({
                 if (isPartialPtBrMeasurementInput(event.target.value))
                   setField({ value: event.target.value })
               }}
-              placeholder="Ex.: 100,003"
+              placeholder={t`Ex.: 100,003`}
             />
           </Field>
-          <Field label="Incerteza (opcional)" error={errors.uncertainty}>
+          <Field label={t`Incerteza (opcional)`} error={errors.uncertainty}>
             <Input
               id={readingInputId('uncertainty')}
               inputMode="decimal"
@@ -602,10 +662,10 @@ function ReadingsSection({
                 if (isPartialPtBrMeasurementInput(event.target.value))
                   setField({ uncertainty: event.target.value })
               }}
-              placeholder="Ex.: 0,002"
+              placeholder={t`Ex.: 0,002`}
             />
           </Field>
-          <Field label="Medido em" error={errors.measuredAt}>
+          <Field label={t`Medido em`} error={errors.measuredAt}>
             <Input
               id={readingInputId('measuredAt')}
               type="datetime-local"
@@ -619,32 +679,32 @@ function ReadingsSection({
             className="max-sm:col-span-full"
           >
             <PlusIcon />
-            Registrar leitura
+            {t`Registrar leitura`}
           </Button>
         </form>
       </div>
 
       {allRows.length === 0 ? (
         <TableState className="p-4 text-muted-foreground text-sm">
-          Nenhuma leitura registrada para este parâmetro.
+          {t`Nenhuma leitura registrada para este parâmetro.`}
         </TableState>
       ) : (
         <div>
           <div className="hidden md:block">
             <TableFrame
-              label="Leituras do padrão de verificação"
+              label={t`Leituras do padrão de verificação`}
               density="default"
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Medido em</TableHead>
-                  <TableHead numeric>Valor</TableHead>
-                  <TableHead numeric>Incerteza</TableHead>
+                  <TableHead>{t`Medido em`}</TableHead>
+                  <TableHead numeric>{t`Valor`}</TableHead>
+                  <TableHead numeric>{t`Incerteza`}</TableHead>
                   {/* The flexible column: the source truncates first. */}
-                  <TableHead className="w-full">Origem</TableHead>
-                  <TableHead>Avaliação</TableHead>
+                  <TableHead className="w-full">{t`Origem`}</TableHead>
+                  <TableHead>{t`Avaliação`}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Ações</span>
+                    <span className="sr-only">{t`Ações`}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -670,10 +730,10 @@ function ReadingsSection({
                               params={{ id: String(reading.sourceJobId) }}
                               className="hover:underline"
                             >
-                              Calibração #{reading.sourceJobId}
+                              {calibrationLabel(reading.sourceJobId)}
                             </Link>
                           ) : (
-                            'Manual'
+                            t`Manual`
                           )}
                         </span>
                       </TableCell>
@@ -694,7 +754,9 @@ function ReadingsSection({
                           // Inside the 40 px row (the density token).
                           className="-my-1 align-top"
                           onClick={() => setRemoving(reading)}
-                          aria-label={`Remover a leitura de ${formatInstant(reading.measuredAt, 'date-time')}`}
+                          aria-label={removeReadingAriaLabel(
+                            reading.measuredAt,
+                          )}
                         >
                           <Trash2Icon />
                         </Button>
@@ -709,7 +771,7 @@ function ReadingsSection({
               view beside five columns: one card per reading, the verdict in
               its first line. */}
           <ul
-            aria-label="Leituras do padrão de verificação"
+            aria-label={t`Leituras do padrão de verificação`}
             className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5 md:hidden"
           >
             {rows.map(({ reading, index }) => {
@@ -743,10 +805,10 @@ function ReadingsSection({
                           params={{ id: String(reading.sourceJobId) }}
                           className="underline-offset-2 hover:underline"
                         >
-                          Calibração #{reading.sourceJobId}
+                          {calibrationLabel(reading.sourceJobId)}
                         </Link>
                       ) : (
-                        'Manual'
+                        t`Manual`
                       )}
                     </span>
                   </div>
@@ -755,7 +817,7 @@ function ReadingsSection({
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setRemoving(reading)}
-                    aria-label={`Remover a leitura de ${formatInstant(reading.measuredAt, 'date-time')}`}
+                    aria-label={removeReadingAriaLabel(reading.measuredAt)}
                   >
                     <Trash2Icon />
                   </Button>
@@ -772,8 +834,8 @@ function ReadingsSection({
               onClick={() => setShowAll((current) => !current)}
             >
               {showAll
-                ? 'Mostrar só as mais recentes'
-                : `Mostrar todas as ${allRows.length} leituras`}
+                ? t`Mostrar só as mais recentes`
+                : showAllLabel(allRows.length)}
             </Button>
           ) : null}
         </div>
@@ -789,11 +851,11 @@ function ReadingsSection({
         }}
         title={
           removing
-            ? `Remover a leitura de ${formatInstant(removing.measuredAt, 'date-time')}?`
-            : 'Remover leitura?'
+            ? removeReadingTitle(removing.measuredAt)
+            : t`Remover leitura?`
         }
-        description="A carta é reavaliada sem esta leitura: limites, regras e o status podem mudar. A leitura removida não pode ser recuperada."
-        confirmLabel="Remover leitura"
+        description={t`A carta é reavaliada sem esta leitura: limites, regras e o status podem mudar. A leitura removida não pode ser recuperada.`}
+        confirmLabel={t`Remover leitura`}
         destructive
         pending={removeMutation.isPending}
         error={removeMutation.error?.message}
@@ -864,7 +926,7 @@ function ConfigDialog({
     }
     updateMutation.mutate(parsed.data, {
       onSuccess: () => {
-        toast.success('Configuração da carta atualizada')
+        toast.success(t`Configuração da carta atualizada`)
         onOpenChange(false)
       },
       // A failure shows inside the dialog (`error`), not as a second toast.
@@ -878,14 +940,14 @@ function ConfigDialog({
         if (!next) updateMutation.reset()
         onOpenChange(next)
       }}
-      title="Configurar carta"
-      description="Alterar o tipo ou a janela base recalcula os limites de controle e pode mudar o status da carta."
-      submitLabel="Salvar configuração"
+      title={t`Configurar carta`}
+      description={t`Alterar o tipo ou a janela base recalcula os limites de controle e pode mudar o status da carta.`}
+      submitLabel={t`Salvar configuração`}
       pending={updateMutation.isPending}
       error={updateMutation.error?.message}
       onSubmit={submit}
     >
-      <Field label="Tipo de carta">
+      <Field label={t`Tipo de carta`}>
         <Select
           value={form.chartType}
           onValueChange={(value) => {
@@ -894,20 +956,20 @@ function ConfigDialog({
           }}
         >
           <SelectTrigger>
-            <SelectValue>{SPC_CHART_TYPE_LABELS[form.chartType]}</SelectValue>
+            <SelectValue>{spcChartTypeLabel(form.chartType)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {CHART_TYPES.map((type) => (
               <SelectItem key={type} value={type}>
-                {SPC_CHART_TYPE_LABELS[type]}
+                {spcChartTypeLabel(type)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </Field>
       <Field
-        label="Janela base"
-        description="Quantas leituras iniciais definem os limites (4 a 200)."
+        label={t`Janela base`}
+        description={t`Quantas leituras iniciais definem os limites (4 a 200).`}
         error={refused.baselineWindow}
       >
         <Input
@@ -916,13 +978,13 @@ function ConfigDialog({
           className="tabular-nums"
           value={form.baselineWindow}
           onChange={(event) => edit({ baselineWindow: event.target.value })}
-          placeholder="Ex.: 20"
+          placeholder={t`Ex.: 20`}
         />
       </Field>
       {form.chartType === 'xbar_r' ? (
         <Field
-          label="Tamanho do subgrupo"
-          description="Leituras por sessão (2 a 10)."
+          label={t`Tamanho do subgrupo`}
+          description={t`Leituras por sessão (2 a 10).`}
           error={refused.subgroupSize}
         >
           <Input
@@ -931,7 +993,7 @@ function ConfigDialog({
             className="tabular-nums"
             value={form.subgroupSize}
             onChange={(event) => edit({ subgroupSize: event.target.value })}
-            placeholder="Ex.: 4"
+            placeholder={t`Ex.: 4`}
           />
         </Field>
       ) : null}

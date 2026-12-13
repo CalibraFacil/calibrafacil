@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -123,7 +124,7 @@ export function VariableEditor({
   return (
     <div className="rounded-md border p-3">
       <div className="grid gap-3 md:grid-cols-[1fr_1fr_160px_auto]">
-        <Field label="Chave">
+        <Field label={t`Chave`}>
           <Input
             value={variable.key}
             onChange={(event) =>
@@ -131,7 +132,7 @@ export function VariableEditor({
             }
           />
         </Field>
-        <Field label="Rótulo">
+        <Field label={t`Rótulo`}>
           <Input
             value={variable.label ?? ''}
             onChange={(event) =>
@@ -139,7 +140,7 @@ export function VariableEditor({
             }
           />
         </Field>
-        <Field label="Origem">
+        <Field label={t`Origem`}>
           <Select
             value={variable.source}
             onValueChange={(source) => {
@@ -150,22 +151,24 @@ export function VariableEditor({
               <span>{variable.source}</span>
             </SelectTrigger>
             <SelectContent>
+              {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
               <SelectItem value="data_field">data_field</SelectItem>
               <SelectItem value="table_column">table_column</SelectItem>
               <SelectItem value="table_statistic">table_statistic</SelectItem>
               <SelectItem value="environment">environment</SelectItem>
               <SelectItem value="standard">standard</SelectItem>
               <SelectItem value="standard_channel">standard_channel</SelectItem>
+              {/* oxlint-enable calibra/no-unlocalized-strings */}
             </SelectContent>
           </Select>
         </Field>
         <div className="flex items-end justify-end">
-          <RemoveButton label="Remover variável" onClick={onRemove} />
+          <RemoveButton label={t`Remover variável`} onClick={onRemove} />
         </div>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-3">
         {'fieldKey' in variable && (
-          <Field label="Campo">
+          <Field label={t`Campo`}>
             <Select
               value={variable.fieldKey}
               onValueChange={(fieldKey) => {
@@ -173,7 +176,7 @@ export function VariableEditor({
               }}
             >
               <SelectTrigger>
-                <span>{variable.fieldKey || 'Campo'}</span>
+                <span>{variable.fieldKey || t`Campo`}</span>
               </SelectTrigger>
               <SelectContent>
                 {(variable.source === 'data_field'
@@ -189,7 +192,7 @@ export function VariableEditor({
           </Field>
         )}
         {'columnKey' in variable && (
-          <Field label="Coluna">
+          <Field label={t`Coluna`}>
             <Select
               value={variable.columnKey}
               onValueChange={(columnKey) => {
@@ -197,7 +200,7 @@ export function VariableEditor({
               }}
             >
               <SelectTrigger>
-                <span>{variable.columnKey || 'Coluna'}</span>
+                <span>{variable.columnKey || t`Coluna`}</span>
               </SelectTrigger>
               <SelectContent>
                 {selectedColumns.map((column) => (
@@ -210,7 +213,7 @@ export function VariableEditor({
           </Field>
         )}
         {variable.source === 'table_statistic' && (
-          <Field label="Estatística">
+          <Field label={t`Estatística`}>
             <Select
               value={variable.statistic}
               onValueChange={(statistic) =>
@@ -234,7 +237,7 @@ export function VariableEditor({
           </Field>
         )}
         {variable.source === 'environment' && (
-          <Field label="Ambiente">
+          <Field label={t`Ambiente`}>
             <Select
               value={variable.field}
               onValueChange={(field) =>
@@ -248,15 +251,17 @@ export function VariableEditor({
                 <span>{variable.field}</span>
               </SelectTrigger>
               <SelectContent>
+                {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
                 <SelectItem value="temperature">temperature</SelectItem>
                 <SelectItem value="humidity">humidity</SelectItem>
                 <SelectItem value="pressure">pressure</SelectItem>
+                {/* oxlint-enable calibra/no-unlocalized-strings */}
               </SelectContent>
             </Select>
           </Field>
         )}
         {variable.source === 'standard' && (
-          <Field label="Valor do padrão">
+          <Field label={t`Valor do padrão`}>
             <Input
               value={variable.valueKey}
               onChange={(event) =>
@@ -267,7 +272,7 @@ export function VariableEditor({
         )}
         {variable.source === 'standard_channel' && (
           <>
-            <Field label="Canal">
+            <Field label={t`Canal`}>
               <Input
                 value={variable.channelKey}
                 onChange={(event) =>
@@ -275,7 +280,7 @@ export function VariableEditor({
                 }
               />
             </Field>
-            <Field label="Propriedade">
+            <Field label={t`Propriedade`}>
               <Select
                 value={variable.property}
                 onValueChange={(property) => {
@@ -294,11 +299,13 @@ export function VariableEditor({
                   <span>{variable.property}</span>
                 </SelectTrigger>
                 <SelectContent>
+                  {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
                   <SelectItem value="value">value</SelectItem>
                   <SelectItem value="correction">correction</SelectItem>
                   <SelectItem value="uncertainty">uncertainty</SelectItem>
                   <SelectItem value="coverageFactor">coverageFactor</SelectItem>
                   <SelectItem value="drift">drift</SelectItem>
+                  {/* oxlint-enable calibra/no-unlocalized-strings */}
                 </SelectContent>
               </Select>
             </Field>

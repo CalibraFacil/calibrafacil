@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro'
+import { t } from '@lingui/core/macro'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -139,7 +141,7 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
     mutationFn: (input: MethodFromTemplateInput) =>
       calibraApi.methods.fromTemplate({ body: input }),
     onSuccess: (method) => {
-      toast.success('Rascunho criado a partir do modelo — pendente de revisão')
+      toast.success(t`Rascunho criado a partir do modelo — pendente de revisão`)
       navigate({
         to: '/dashboard/methods/$id',
         params: { id: String(method.id) },
@@ -149,7 +151,7 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
       toast.error(
         mutationError instanceof Error
           ? mutationError.message
-          : 'Falha ao criar o método',
+          : t`Falha ao criar o método`,
       ),
   })
 
@@ -157,11 +159,11 @@ export function FromTemplatePage({ search }: { search: FromTemplateSearch }) {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Métodos de calibração',
+          label: t`Métodos de calibração`,
           render: <Link to="/dashboard/methods" />,
         }}
-        title="Novo método a partir de modelo"
-        description="Modelos curados, fundamentados em guias publicados. Cada modelo entra como RASCUNHO e exige a verificação do seu laboratório antes do uso."
+        title={t`Novo método a partir de modelo`}
+        description={t`Modelos curados, fundamentados em guias publicados. Cada modelo entra como RASCUNHO e exige a verificação do seu laboratório antes do uso.`}
       />
       {/* REQ-FTPL-006: completed steps are clickable via handleStepSelect */}
       <WizardStepper current={step} onStepSelect={handleStepSelect} />
@@ -225,6 +227,10 @@ function ConfirmStep({
   const [assetTypeChoice, setAssetTypeChoice] = useState<number | null>(null)
 
   const effectiveAssetTypeId = assetTypeChoice ?? slugResolvedAssetTypeId
+  const templateAssetType =
+    assetTypes.find((type) => type.id === slugResolvedAssetTypeId)?.name ??
+    entry.assetTypeSlug ??
+    '—'
 
   // Derived gate — NO useEffect.
   const canSubmit =
@@ -257,30 +263,24 @@ function ConfirmStep({
         <section className="flex flex-col gap-4 p-4 sm:p-5">
           <PanelHeader
             title={`Adotar: ${entry.defaultName}`}
-            description="Dê um nome ao método e confirme o tipo de instrumento."
+            description={t`Dê um nome ao método e confirme o tipo de instrumento.`}
           />
-          <Field label="Nome do método">
+          <Field label={t`Nome do método`}>
             <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              aria-label="Nome do método"
+              aria-label={t`Nome do método`}
             />
           </Field>
 
           <Field
-            label="Tipo de instrumento"
+            label={t`Tipo de instrumento`}
             description={
-              <>
+              <Trans>
                 Padrão do modelo:{' '}
-                <span className="font-medium">
-                  {assetTypes.find(
-                    (type) => type.id === slugResolvedAssetTypeId,
-                  )?.name ??
-                    entry.assetTypeSlug ??
-                    '—'}
-                </span>
-                . Ajuste se este método se aplica a outro tipo.
-              </>
+                <span className="font-medium">{templateAssetType}</span>. Ajuste
+                se este método se aplica a outro tipo.
+              </Trans>
             }
           >
             <Select
@@ -291,8 +291,8 @@ function ConfirmStep({
               }
               onValueChange={(value) => setAssetTypeChoice(Number(value))}
             >
-              <SelectTrigger aria-label="Tipo de instrumento">
-                <SelectValue placeholder="Selecione o tipo de instrumento" />
+              <SelectTrigger aria-label={t`Tipo de instrumento`}>
+                <SelectValue placeholder={t`Selecione o tipo de instrumento`} />
               </SelectTrigger>
               <SelectContent>
                 {assetTypes.map((type) => (
@@ -307,32 +307,36 @@ function ConfirmStep({
 
         <fieldset className="flex flex-col gap-3 p-4 sm:p-5">
           <legend className="mb-3 font-semibold text-sm">
-            Reconhecimentos (registrados na trilha de auditoria)
+            {t`Reconhecimentos (registrados na trilha de auditoria)`}
           </legend>
           <AckRow checked={ackRead} onChange={setAckRead}>
-            Li os itens [VERIFICAR] e os componentes situacionais deste modelo.
+            {t`Li os itens [VERIFICAR] e os componentes situacionais deste modelo.`}
           </AckRow>
           <AckRow checked={ackDuty} onChange={setAckDuty}>
-            Assumo o dever do meu laboratório de VERIFICAR e VALIDAR este método
-            antes de usá-lo.{' '}
-            <span className="font-medium text-foreground">
-              reconheço que marcar estas caixas NÃO constitui essa verificação.
-            </span>
+            <Trans>
+              Assumo o dever do meu laboratório de VERIFICAR e VALIDAR este
+              método antes de usá-lo.{' '}
+              <span className="font-medium text-foreground">
+                reconheço que marcar estas caixas NÃO constitui essa
+                verificação.
+              </span>
+            </Trans>
           </AckRow>
           <AckRow checked={ackDraft} onChange={setAckDraft}>
-            Entendo que isto cria um RASCUNHO; o método não calibra até passar
-            por Revisão técnica e Aprovação da qualidade (Publicado).
+            {t`Entendo que isto cria um RASCUNHO; o método não calibra até passar por Revisão técnica e Aprovação da qualidade (Publicado).`}
           </AckRow>
         </fieldset>
       </Panel>
 
-      <FormActions status='Após criar, você irá para o rascunho para "Solicitar aprovação".'>
+      <FormActions
+        status={t`Após criar, você irá para o rascunho para "Solicitar aprovação".`}
+      >
         <Button variant="ghost" onClick={onBack}>
           <ChevronLeftIcon />
-          Voltar
+          {t`Voltar`}
         </Button>
         <Button disabled={!canSubmit} loading={isPending} onClick={submit}>
-          {isPending ? 'Criando…' : 'Criar rascunho'}
+          {isPending ? t`Criando…` : t`Criar rascunho`}
         </Button>
       </FormActions>
     </div>
@@ -371,10 +375,9 @@ function CatalogStep({
     return (
       <Alert variant="error">
         <CircleAlertIcon />
-        <AlertTitle>Falha ao carregar os modelos</AlertTitle>
+        <AlertTitle>{t`Falha ao carregar os modelos`}</AlertTitle>
         <AlertDescription>
-          Não foi possível carregar o catálogo de modelos. Atualize a página
-          para tentar novamente.
+          {t`Não foi possível carregar o catálogo de modelos. Atualize a página para tentar novamente.`}
         </AlertDescription>
       </Alert>
     )
@@ -385,8 +388,8 @@ function CatalogStep({
         <EmptyState
           titleAs="h2"
           icon={CalibrationMethodIcon}
-          title="Nenhum modelo disponível"
-          description="Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados."
+          title={t`Nenhum modelo disponível`}
+          description={t`Só aparecem aqui os modelos com contexto metrológico completo. Volte em breve — o catálogo cresce conforme novos modelos são validados.`}
         />
       </div>
     )
@@ -405,9 +408,11 @@ function CatalogStep({
         ))}
       </StaggerGroup>
       <p className="text-center text-xs text-muted-foreground">
-        Todos os modelos entram como{' '}
-        <span className="font-medium">Rascunho · Não acreditado</span> e exigem
-        a verificação do seu laboratório antes do uso.
+        <Trans>
+          Todos os modelos entram como{' '}
+          <span className="font-medium">Rascunho · Não acreditado</span> e
+          exigem a verificação do seu laboratório antes do uso.
+        </Trans>
       </p>
     </div>
   )
@@ -421,6 +426,8 @@ function TemplateCard({
   onReview: (entry: MethodTemplateCatalogEntry) => void
 }) {
   const sources = entry.governance.sources
+  const toVerify = entry.counts.verificar
+  const situational = entry.counts.omitted
   return (
     <Panel className="flex h-full flex-col p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -436,7 +443,7 @@ function TemplateCard({
 
       <div className="mt-3">
         <p className="mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-          Fontes
+          {t`Fontes`}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {sources.slice(0, 3).map((source) => (
@@ -458,12 +465,14 @@ function TemplateCard({
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
         <StatusBadge tone={entry.counts.verificar > 0 ? 'warning' : 'neutral'}>
-          <span className="tabular-nums">{entry.counts.verificar}</span> a
-          verificar
+          <Trans>
+            <span className="tabular-nums">{toVerify}</span> a verificar
+          </Trans>
         </StatusBadge>
         <span className="text-muted-foreground">
-          <span className="tabular-nums">{entry.counts.omitted}</span>{' '}
-          situacionais
+          <Trans>
+            <span className="tabular-nums">{situational}</span> situacionais
+          </Trans>
         </span>
       </div>
 
@@ -473,7 +482,7 @@ function TemplateCard({
           className="w-full justify-center gap-1.5"
           onClick={() => onReview(entry)}
         >
-          Revisar contexto
+          {t`Revisar contexto`}
           <ChevronRightIcon className="size-4" aria-hidden />
         </Button>
       </div>
@@ -500,31 +509,35 @@ function ContextStep({
       <Panel className="p-4 sm:p-5">
         <PanelHeader
           title={entry.defaultName}
-          description="Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso."
+          description={t`Rascunho · Não acreditado — exige a verificação do seu laboratório antes do uso.`}
         />
-        <StatStrip columns={4} className="mt-4" aria-label="Contexto do modelo">
+        <StatStrip
+          columns={4}
+          className="mt-4"
+          aria-label={t`Contexto do modelo`}
+        >
           <SignalTile
-            label="A verificar"
+            label={t`A verificar`}
             value={actionCount}
             tone={actionCount > 0 ? 'warning' : 'neutral'}
           />
           <SignalTile
-            label="Situacionais"
+            label={t`Situacionais`}
             value={entry.governance.omittedComponents.length}
             tone="neutral"
           />
           <SignalTile
-            label="Fontes"
+            label={t`Fontes`}
             value={entry.governance.sources.length}
             tone="neutral"
           />
           <SignalTile
-            label="Exemplo"
+            label={t`Exemplo`}
             value={
               worked
                 ? worked.provenance === 'cited_guide_table'
-                  ? 'Guia'
-                  : 'Motor'
+                  ? t`Guia`
+                  : t`Motor`
                 : '—'
             }
             tone={worked?.provenance === 'cited_guide_table' ? 'ok' : 'neutral'}
@@ -542,10 +555,10 @@ function ContextStep({
       <FormActions>
         <Button variant="ghost" onClick={onBack}>
           <ChevronLeftIcon />
-          Voltar
+          {t`Voltar`}
         </Button>
         <Button onClick={onConfirm}>
-          Confirmar adoção
+          {t`Confirmar adoção`}
           <ChevronRightIcon />
         </Button>
       </FormActions>

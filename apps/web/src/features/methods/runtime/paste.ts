@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { parseNumericValue } from '@calibra-facil/shared/units'
 import type { MethodTableColumn } from './types'
 import { parseClipboardMatrix } from '@/lib/clipboard-table'
@@ -57,11 +58,11 @@ export function parsePastedReadings({
   startColumnIndex?: number
 }): ParsePastedReadingsResult {
   if (columns.length === 0) {
-    return { ok: false, error: 'A tabela não possui colunas definidas.' }
+    return { ok: false, error: t`A tabela não possui colunas definidas.` }
   }
 
   if (startColumnIndex < 0 || startColumnIndex >= columns.length) {
-    return { ok: false, error: 'Coluna de destino inválida para a colagem.' }
+    return { ok: false, error: t`Coluna de destino inválida para a colagem.` }
   }
 
   const clipboard = parseClipboardMatrix(text)
@@ -73,8 +74,7 @@ export function parsePastedReadings({
   if (startColumnIndex + width > columns.length) {
     return {
       ok: false,
-      error:
-        'O conteúdo colado tem mais colunas do que a tabela comporta a partir desta coluna.',
+      error: t`O conteúdo colado tem mais colunas do que a tabela comporta a partir desta coluna.`,
     }
   }
 
@@ -97,9 +97,10 @@ function readMatrix(
 ): ParsePastedReadingsResult {
   const blockedColumn = targetColumns.find(isBulkPasteBlockedColumn)
   if (blockedColumn) {
+    const columnLabel = blockedColumn.label
     return {
       ok: false,
-      error: `Não é possível colar valores na coluna "${blockedColumn.label}" (preenchida automaticamente).`,
+      error: t`Não é possível colar valores na coluna "${columnLabel}" (preenchida automaticamente).`,
     }
   }
 
@@ -118,9 +119,10 @@ function readMatrix(
         }
         const parsed = parseNumericValue(trimmed)
         if (parsed == null) {
+          const columnLabel = column.label
           return {
             ok: false,
-            error: `Valor não numérico na coluna "${column.label}": "${trimmed}".`,
+            error: t`Valor não numérico na coluna "${columnLabel}": "${trimmed}".`,
           }
         }
         row[column.key] = parsed
@@ -237,15 +239,14 @@ function readPointRows({
   if (start < 0) {
     return {
       ok: false,
-      error: 'Coluna de destino inválida para a colagem.',
+      error: t`Coluna de destino inválida para a colagem.`,
       hiddenColumn: null,
     }
   }
   if (start + width > columns.length) {
     return {
       ok: false,
-      error:
-        'O conteúdo colado tem mais colunas do que a tabela comporta a partir desta coluna.',
+      error: t`O conteúdo colado tem mais colunas do que a tabela comporta a partir desta coluna.`,
       hiddenColumn: null,
     }
   }
@@ -254,9 +255,10 @@ function readPointRows({
   // phase out of view, a value filled automatically) refuses the paste.
   const hidden = target.find((column) => !isShown(column))
   if (hidden) {
+    const columnLabel = hidden.label
     return {
       ok: false,
-      error: `A colagem chegaria à coluna "${hidden.label}", que não está visível na grade. Nada foi colado.`,
+      error: t`A colagem chegaria à coluna "${columnLabel}", que não está visível na grade. Nada foi colado.`,
       hiddenColumn: hidden,
     }
   }
@@ -288,8 +290,7 @@ function readPointColumns({
   if (start < 0 || start + matrix.length > quantities.length) {
     return {
       ok: false,
-      error:
-        'O conteúdo colado tem mais linhas do que as grandezas mostradas a partir desta.',
+      error: t`O conteúdo colado tem mais linhas do que as grandezas mostradas a partir desta.`,
     }
   }
   const target = quantities.slice(start, start + matrix.length)

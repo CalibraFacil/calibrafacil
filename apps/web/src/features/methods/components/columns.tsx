@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { type ColumnDef } from '@tanstack/react-table'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
@@ -36,9 +37,21 @@ export interface MethodsTableMeta {
 export function describeMethodContent(method: Method): string {
   const fields = method.dataFields.length
   const formulas = method.formulas.length
-  return `${fields} ${fields === 1 ? 'campo' : 'campos'} · ${formulas} ${
-    formulas === 1 ? 'fórmula' : 'fórmulas'
-  }`
+  const fieldCount = plural(fields, {
+    0: '# campos',
+    one: '# campo',
+    other: '# campos',
+  })
+  const formulaCount = plural(formulas, {
+    0: '# fórmulas',
+    one: '# fórmula',
+    other: '# fórmulas',
+  })
+  return t`${fieldCount} · ${formulaCount}`
+}
+
+function moreActionsLabel(name: string): string {
+  return t`Mais ações para ${name}`
 }
 
 /** The "…" menu of a method (table row and phone row share it). */
@@ -58,7 +71,7 @@ export function MethodRowActions({
             variant="ghost"
             size="icon-sm"
             className={ROW_ACTIONS_TRIGGER_CLASS}
-            aria-label={`Mais ações para ${method.name}`}
+            aria-label={moreActionsLabel(method.name)}
           />
         }
       >
@@ -83,7 +96,7 @@ export function MethodRowActions({
               className={cn(props.className, 'flex w-full items-center')}
             >
               <EyeIcon className="mr-2 size-4" />
-              Ver detalhes
+              {t`Ver detalhes`}
             </Link>
           )}
         />
@@ -97,7 +110,7 @@ export function MethodRowActions({
                 className={cn(props.className, 'flex w-full items-center')}
               >
                 <PencilIcon className="mr-2 size-4" />
-                Editar
+                {t`Editar`}
               </Link>
             )}
           />
@@ -107,7 +120,7 @@ export function MethodRowActions({
             <MenuSeparator />
             <MenuItem onClick={() => meta?.onNewVersion?.(method)}>
               <CopyIcon className="mr-2 size-4" />
-              Nova versão
+              {t`Nova versão`}
             </MenuItem>
             <MenuSeparator />
             <MenuItem
@@ -115,7 +128,7 @@ export function MethodRowActions({
               className="text-destructive-foreground"
             >
               <ArchiveIcon className="mr-2 size-4" />
-              Arquivar
+              {t`Arquivar`}
             </MenuItem>
           </>
         )}
@@ -129,7 +142,7 @@ export const methodsColumns: ColumnDef<Method>[] = [
     // One line per method (a register); the description is on its page and
     // in the name's tooltip when the name is cut.
     accessorKey: 'name',
-    header: 'Método',
+    header: () => t`Método`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TruncatedText className={FLEX_FILL} text={row.original.name}>
@@ -148,20 +161,20 @@ export const methodsColumns: ColumnDef<Method>[] = [
   },
   {
     accessorKey: 'assetTypeName',
-    header: 'Tipo de instrumento',
+    header: () => t`Tipo de instrumento`,
     meta: { truncate: 'sm' },
     cell: ({ row }) => row.original.assetTypeName || <EmptyValue />,
   },
   {
     accessorKey: 'version',
-    header: 'Versão',
+    header: () => t`Versão`,
     cell: ({ row }) => (
       <span className="font-mono">v{row.original.version}</span>
     ),
   },
   {
     id: 'content',
-    header: 'Conteúdo',
+    header: () => t`Conteúdo`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => (
       <span className="text-muted-foreground">
@@ -171,7 +184,7 @@ export const methodsColumns: ColumnDef<Method>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     // A badge off the text baseline keeps the 40 px row.
     meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <MethodStatusBadge status={row.original.status} />,

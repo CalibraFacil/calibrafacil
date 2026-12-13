@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -135,19 +136,19 @@ export function MeasurementModelEditor({
   return (
     <div className="space-y-3 rounded-md border p-3">
       <div className="grid gap-3 md:grid-cols-[1fr_1fr_120px_auto]">
-        <Field label="Chave">
+        <Field label={t`Chave`}>
           <Input
             value={model.key}
             onChange={(event) => onChange({ key: event.target.value })}
           />
         </Field>
-        <Field label="Rótulo">
+        <Field label={t`Rótulo`}>
           <Input
             value={model.label}
             onChange={(event) => onChange({ label: event.target.value })}
           />
         </Field>
-        <Field label="Prob. de abrangência">
+        <Field label={t`Prob. de abrangência`}>
           <Input
             type="number"
             step="0.0001"
@@ -158,11 +159,11 @@ export function MeasurementModelEditor({
           />
         </Field>
         <div className="flex items-end justify-end">
-          <RemoveButton label="Remover modelo" onClick={onRemove} />
+          <RemoveButton label={t`Remover modelo`} onClick={onRemove} />
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
-        <Field label="Escopo">
+        <Field label={t`Escopo`}>
           <Select
             value={scopeKind}
             onValueChange={(value) =>
@@ -182,7 +183,7 @@ export function MeasurementModelEditor({
           </Select>
         </Field>
         {scopeKind === 'table_row' && (
-          <Field label="Tabela">
+          <Field label={t`Tabela`}>
             <Select
               value={selectedTableKey}
               onValueChange={(tableKey) => {
@@ -192,7 +193,7 @@ export function MeasurementModelEditor({
               }}
             >
               <SelectTrigger>
-                <span>{selectedTableKey || 'Tabela'}</span>
+                <span>{selectedTableKey || t`Tabela`}</span>
               </SelectTrigger>
               <SelectContent>
                 {tableInputs.map((input) => (
@@ -204,14 +205,14 @@ export function MeasurementModelEditor({
             </Select>
           </Field>
         )}
-        <Field label="Mensurando">
+        <Field label={t`Mensurando`}>
           <Input
             value={model.measurand}
             onChange={(event) => onChange({ measurand: event.target.value })}
           />
         </Field>
       </div>
-      <Field label="Expressão do modelo">
+      <Field label={t`Expressão do modelo`}>
         <Input
           value={model.expression}
           onChange={(event) => onChange({ expression: event.target.value })}
@@ -219,7 +220,7 @@ export function MeasurementModelEditor({
       </Field>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Quantidades</Label>
+          <Label>{t`Quantidades`}</Label>
           <Button
             type="button"
             variant="outline"
@@ -227,7 +228,7 @@ export function MeasurementModelEditor({
             onClick={addQuantity}
           >
             <PlusIcon size={14} />
-            Adicionar
+            {t`Adicionar`}
           </Button>
         </div>
         {model.quantities.map((quantity, index) => (
@@ -250,7 +251,7 @@ export function MeasurementModelEditor({
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Correlações</Label>
+          <Label>{t`Correlações`}</Label>
           <Button
             type="button"
             variant="outline"
@@ -265,7 +266,7 @@ export function MeasurementModelEditor({
             }
           >
             <PlusIcon size={14} />
-            Adicionar
+            {t`Adicionar`}
           </Button>
         </div>
         {(model.correlations ?? []).map((correlation, index) => (
@@ -273,7 +274,7 @@ export function MeasurementModelEditor({
             key={`correlation-${index}`}
             className="grid gap-3 rounded-md border p-3 md:grid-cols-[1fr_1fr_140px_auto]"
           >
-            <Field label="Símbolo A">
+            <Field label={t`Símbolo A`}>
               <Input
                 value={correlation.symbols[0]}
                 onChange={(event) =>
@@ -284,7 +285,7 @@ export function MeasurementModelEditor({
                 }
               />
             </Field>
-            <Field label="Símbolo B">
+            <Field label={t`Símbolo B`}>
               <Input
                 value={correlation.symbols[1]}
                 onChange={(event) =>
@@ -295,7 +296,7 @@ export function MeasurementModelEditor({
                 }
               />
             </Field>
-            <Field label="Coeficiente">
+            <Field label={t`Coeficiente`}>
               <Input
                 value={correlation.coefficient}
                 onChange={(event) =>
@@ -308,7 +309,7 @@ export function MeasurementModelEditor({
             </Field>
             <div className="flex items-end justify-end">
               <RemoveButton
-                label="Remover correlação"
+                label={t`Remover correlação`}
                 onClick={() =>
                   onChange({
                     correlations: (model.correlations ?? []).filter(
@@ -323,7 +324,7 @@ export function MeasurementModelEditor({
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Covariâncias</Label>
+          <Label>{t`Covariâncias`}</Label>
           <Button
             type="button"
             variant="outline"
@@ -338,7 +339,7 @@ export function MeasurementModelEditor({
             }
           >
             <PlusIcon size={14} />
-            Adicionar
+            {t`Adicionar`}
           </Button>
         </div>
         {(model.covariances ?? []).map((covariance, index) => (
@@ -346,7 +347,7 @@ export function MeasurementModelEditor({
             key={`covariance-${index}`}
             className="grid gap-3 rounded-md border p-3 md:grid-cols-[1fr_1fr_140px_auto]"
           >
-            <Field label="Símbolo A">
+            <Field label={t`Símbolo A`}>
               <Input
                 value={covariance.symbols[0]}
                 onChange={(event) =>
@@ -357,7 +358,7 @@ export function MeasurementModelEditor({
                 }
               />
             </Field>
-            <Field label="Símbolo B">
+            <Field label={t`Símbolo B`}>
               <Input
                 value={covariance.symbols[1]}
                 onChange={(event) =>
@@ -368,7 +369,7 @@ export function MeasurementModelEditor({
                 }
               />
             </Field>
-            <Field label="Covariância">
+            <Field label={t`Covariância`}>
               <Input
                 value={covariance.covariance}
                 onChange={(event) =>
@@ -381,7 +382,7 @@ export function MeasurementModelEditor({
             </Field>
             <div className="flex items-end justify-end">
               <RemoveButton
-                label="Remover covariância"
+                label={t`Remover covariância`}
                 onClick={() =>
                   onChange({
                     covariances: (model.covariances ?? []).filter(
@@ -451,13 +452,13 @@ function MeasurementQuantityEditor({
   return (
     <div className="space-y-3 rounded-md border bg-muted/20 p-3">
       <div className="grid gap-3 md:grid-cols-[120px_1fr_160px_auto]">
-        <Field label="Símbolo">
+        <Field label={t`Símbolo`}>
           <Input
             value={quantity.symbol}
             onChange={(event) => onChange({ symbol: event.target.value })}
           />
         </Field>
-        <Field label="Fonte">
+        <Field label={t`Fonte`}>
           <QuantitySourceSelect
             source={quantity.source}
             inputs={inputs}
@@ -466,7 +467,7 @@ function MeasurementQuantityEditor({
             onChange={(source) => onChange({ source })}
           />
         </Field>
-        <Field label="Incerteza">
+        <Field label={t`Incerteza`}>
           <Select
             value={uncertainty.kind}
             onValueChange={(value) =>
@@ -486,23 +487,23 @@ function MeasurementQuantityEditor({
           </Select>
         </Field>
         <div className="flex items-end justify-end">
-          <RemoveButton label="Remover quantidade" onClick={onRemove} />
+          <RemoveButton label={t`Remover quantidade`} onClick={onRemove} />
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
-        <Field label="Unidade">
+        <Field label={t`Unidade`}>
           <Input
             value={quantity.unit ?? ''}
             onChange={(event) => onChange({ unit: event.target.value })}
           />
         </Field>
-        <Field label="Sensibilidade">
+        <Field label={t`Sensibilidade`}>
           <Input
             value={quantity.sensitivity ?? ''}
             onChange={(event) => onChange({ sensitivity: event.target.value })}
           />
         </Field>
-        <Field label="Graus de liberdade">
+        <Field label={t`Graus de liberdade`}>
           <Input
             value={quantity.degreesOfFreedom ?? ''}
             onChange={(event) =>
@@ -518,7 +519,7 @@ function MeasurementQuantityEditor({
       {uncertainty.kind === 'type_a' && (
         <div className="space-y-2">
           <div className="grid gap-3 md:grid-cols-[1fr_160px]">
-            <Field label="Input repetido">
+            <Field label={t`Input repetido`}>
               <Input
                 value={uncertainty.observationsInputKey ?? ''}
                 onChange={(event) =>
@@ -531,7 +532,7 @@ function MeasurementQuantityEditor({
                 }
               />
             </Field>
-            <Field label="GL mínimo">
+            <Field label={t`GL mínimo`}>
               <Input
                 type="number"
                 value={uncertainty.minDegreesOfFreedom ?? ''}
@@ -549,7 +550,7 @@ function MeasurementQuantityEditor({
               />
             </Field>
           </div>
-          <Label>Observações Type A por fonte</Label>
+          <Label>{t`Observações Type A por fonte`}</Label>
           {(uncertainty.observations ?? []).map((source, index) => (
             <QuantitySourceSelect
               key={index}
@@ -581,13 +582,13 @@ function MeasurementQuantityEditor({
             }
           >
             <PlusIcon size={14} />
-            Observação
+            {t`Observação`}
           </Button>
         </div>
       )}
       {uncertainty.kind === 'type_b' && (
         <div className="grid gap-3 md:grid-cols-4">
-          <Field label="Distribuição">
+          <Field label={t`Distribuição`}>
             <Select
               value={uncertainty.distribution}
               onValueChange={(distribution) =>
@@ -611,7 +612,7 @@ function MeasurementQuantityEditor({
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Incerteza padrão">
+          <Field label={t`Incerteza padrão`}>
             <Input
               value={uncertainty.standardUncertainty ?? ''}
               onChange={(event) =>
@@ -624,7 +625,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Semi-amplitude">
+          <Field label={t`Semi-amplitude`}>
             <Input
               value={uncertainty.halfWidth ?? ''}
               onChange={(event) =>
@@ -637,7 +638,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Incerteza expandida">
+          <Field label={t`Incerteza expandida`}>
             <Input
               value={uncertainty.expandedUncertainty ?? ''}
               onChange={(event) =>
@@ -650,7 +651,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="k do certificado">
+          <Field label={t`k do certificado`}>
             <Input
               value={uncertainty.coverageFactor ?? ''}
               onChange={(event) =>
@@ -663,7 +664,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Divisor">
+          <Field label={t`Divisor`}>
             <Input
               value={uncertainty.divisor ?? ''}
               onChange={(event) =>
@@ -673,7 +674,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Limite inferior">
+          <Field label={t`Limite inferior`}>
             <Input
               value={uncertainty.limits?.lower ?? ''}
               onChange={(event) =>
@@ -689,7 +690,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Limite superior">
+          <Field label={t`Limite superior`}>
             <Input
               value={uncertainty.limits?.upper ?? ''}
               onChange={(event) =>
@@ -705,7 +706,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Graus de liberdade">
+          <Field label={t`Graus de liberdade`}>
             <Input
               type="number"
               value={uncertainty.degreesOfFreedom ?? ''}
@@ -726,7 +727,7 @@ function MeasurementQuantityEditor({
       )}
       {uncertainty.kind === 'direct_standard_uncertainty' && (
         <div className="grid gap-3 md:grid-cols-2">
-          <Field label="Incerteza padrão">
+          <Field label={t`Incerteza padrão`}>
             <Input
               value={uncertainty.standardUncertainty}
               onChange={(event) =>
@@ -739,7 +740,7 @@ function MeasurementQuantityEditor({
               }
             />
           </Field>
-          <Field label="Graus de liberdade">
+          <Field label={t`Graus de liberdade`}>
             <Input
               value={uncertainty.degreesOfFreedom ?? ''}
               onChange={(event) =>
@@ -814,22 +815,24 @@ function numericSourceOptions(
 ): Array<{ value: string; label: string }> {
   const scalarInputs = inputs
     .filter((input) => input.type === 'number')
-    .map((input) => ({
-      value: `input:${input.key}`,
-      label: `Campo: ${input.label || input.key}`,
-    }))
+    .map((input) => {
+      const field = input.label || input.key
+      return { value: `input:${input.key}`, label: t`Campo: ${field}` }
+    })
 
   const tableInputs = inputs.filter((input) => input.type === 'table')
   const tableColumns = tableInputs.flatMap((input) =>
     (input.columns ?? [])
       .filter((column) => column.type === 'number')
       .filter(() => !tableKey || input.key === tableKey)
-      .map((column) => ({
-        value: `table:${input.key}:${column.key}`,
-        label: `Coluna: ${input.label || input.key} / ${
-          column.label || column.key
-        }`,
-      })),
+      .map((column) => {
+        const table = input.label || input.key
+        const columnName = column.label || column.key
+        return {
+          value: `table:${input.key}:${column.key}`,
+          label: t`Coluna: ${table} / ${columnName}`,
+        }
+      }),
   )
 
   const formulaOptions = formulas
@@ -841,16 +844,19 @@ function numericSourceOptions(
         (formula.scope.kind === 'table_row' &&
           formula.scope.tableKey === tableKey),
     )
-    .map((formula) => ({
-      value: `formula:${formula.outputKey}`,
-      label: `Fórmula: ${formula.label || formula.outputKey}`,
-    }))
+    .map((formula) => {
+      const formulaName = formula.label || formula.outputKey
+      return {
+        value: `formula:${formula.outputKey}`,
+        label: t`Fórmula: ${formulaName}`,
+      }
+    })
 
   return [
     ...scalarInputs,
     ...tableColumns,
     ...formulaOptions,
-    { value: 'constant:0', label: 'Constante: 0' },
+    { value: 'constant:0', label: t`Constante: 0` },
   ]
 }
 
@@ -888,20 +894,25 @@ function sourceLabel(
   inputs: Array<MethodDraftInput>,
   formulas: Array<MethodDraftFormula>,
 ): string {
-  if (source.kind === 'constant') return `Constante: ${source.value}`
+  if (source.kind === 'constant') {
+    const value = String(source.value)
+    return t`Constante: ${value}`
+  }
   if (source.kind === 'formula') {
     const formula = formulas.find((item) => item.outputKey === source.key)
-    return `Fórmula: ${formula?.label || source.key}`
+    const formulaName = formula?.label || source.key
+    return t`Fórmula: ${formulaName}`
   }
   if (source.kind === 'table_column') {
     const table = inputs.find((input) => input.key === source.tableKey)
     const column = table?.columns?.find((item) => item.key === source.columnKey)
-    return `Coluna: ${table?.label || source.tableKey} / ${
-      column?.label || source.columnKey
-    }`
+    const tableName = table?.label || source.tableKey
+    const columnName = column?.label || source.columnKey
+    return t`Coluna: ${tableName} / ${columnName}`
   }
   const input = inputs.find((item) => item.key === source.key)
-  return `Campo: ${input?.label || source.key}`
+  const field = input?.label || source.key
+  return t`Campo: ${field}`
 }
 
 function parseOptionalNumericOrInfinity(

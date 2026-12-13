@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -94,30 +95,30 @@ export function FormulaEditor({
   return (
     <div className="rounded-md border p-3">
       <div className="grid gap-3 md:grid-cols-[1fr_1fr_100px_auto]">
-        <Field label="Saída">
+        <Field label={t`Saída`}>
           <Input
             value={formula.outputKey}
             onChange={(event) => onChange({ outputKey: event.target.value })}
           />
         </Field>
-        <Field label="Rótulo">
+        <Field label={t`Rótulo`}>
           <Input
             value={formula.label ?? ''}
             onChange={(event) => onChange({ label: event.target.value })}
           />
         </Field>
-        <Field label="Unidade">
+        <Field label={t`Unidade`}>
           <Input
             value={formula.unit ?? ''}
             onChange={(event) => onChange({ unit: event.target.value })}
           />
         </Field>
         <div className="flex items-end justify-end">
-          <RemoveButton label="Remover fórmula" onClick={onRemove} />
+          <RemoveButton label={t`Remover fórmula`} onClick={onRemove} />
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Escopo">
+        <Field label={t`Escopo`}>
           <Select
             value={scopeKind}
             onValueChange={(value) => changeScope(parseFormulaScope(value))}
@@ -135,7 +136,7 @@ export function FormulaEditor({
           </Select>
         </Field>
         {scopeKind === 'table_row' && (
-          <Field label="Tabela">
+          <Field label={t`Tabela`}>
             <Select
               value={selectedTableKey}
               onValueChange={(tableKey) => {
@@ -144,7 +145,7 @@ export function FormulaEditor({
               }}
             >
               <SelectTrigger>
-                <span>{selectedTableKey || 'Tabela'}</span>
+                <span>{selectedTableKey || t`Tabela`}</span>
               </SelectTrigger>
               <SelectContent>
                 {tableInputs.map((input) => (
@@ -157,7 +158,7 @@ export function FormulaEditor({
           </Field>
         )}
       </div>
-      <Field label="Expressão">
+      <Field label={t`Expressão`}>
         <Textarea
           value={formula.expression}
           onChange={(event) => onChange({ expression: event.target.value })}
@@ -177,12 +178,12 @@ export function FormulaEditor({
           }
         />
         <span className="text-sm text-muted-foreground">
-          Incluir no certificado
+          {t`Incluir no certificado`}
         </span>
       </div>
       {formula.reporting?.includeInCertificate && (
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <Field label="Grupo no certificado">
+          <Field label={t`Grupo no certificado`}>
             <Select
               value={formula.reporting.group ?? 'calibration_result'}
               onValueChange={(value) =>
@@ -196,6 +197,7 @@ export function FormulaEditor({
               }
             >
               <SelectTrigger>
+                {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- method-definition enum value, shown as written */}
                 <span>{formula.reporting.group ?? 'calibration_result'}</span>
               </SelectTrigger>
               <SelectContent>
@@ -207,7 +209,7 @@ export function FormulaEditor({
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Papel">
+          <Field label={t`Papel`}>
             <Select
               value={formula.reporting.role ?? 'auxiliary'}
               onValueChange={(value) =>
@@ -221,6 +223,7 @@ export function FormulaEditor({
               }
             >
               <SelectTrigger>
+                {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- method-definition enum value, shown as written */}
                 <span>{formula.reporting.role ?? 'auxiliary'}</span>
               </SelectTrigger>
               <SelectContent>
@@ -233,7 +236,7 @@ export function FormulaEditor({
             </Select>
           </Field>
           {formula.scope?.kind === 'table_row' && (
-            <Field label="Fase no certificado">
+            <Field label={t`Fase no certificado`}>
               <Select
                 value={formula.reporting.phase ?? 'none'}
                 onValueChange={(value) =>
@@ -249,16 +252,16 @@ export function FormulaEditor({
                 <SelectTrigger>
                   <span>
                     {formula.reporting.phase === 'before'
-                      ? 'Antes do ajuste'
+                      ? t`Antes do ajuste`
                       : formula.reporting.phase === 'after'
-                        ? 'Após o ajuste'
-                        : 'Sem fase (tabela única)'}
+                        ? t`Após o ajuste`
+                        : t`Sem fase (tabela única)`}
                   </span>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Sem fase (tabela única)</SelectItem>
-                  <SelectItem value="before">Antes do ajuste</SelectItem>
-                  <SelectItem value="after">Após o ajuste</SelectItem>
+                  <SelectItem value="none">{t`Sem fase (tabela única)`}</SelectItem>
+                  <SelectItem value="before">{t`Antes do ajuste`}</SelectItem>
+                  <SelectItem value="after">{t`Após o ajuste`}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>

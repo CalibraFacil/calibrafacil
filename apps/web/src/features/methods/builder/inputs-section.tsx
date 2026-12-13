@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -51,15 +53,15 @@ const deltaQuantityKinds: Array<MethodDraftQuantityKind> = [
   'uncertainty',
   'resolution',
 ]
-const quantityKindLabels: Record<MethodDraftQuantityKind, string> = {
-  indication: 'Indicação',
-  reference: 'Referência',
-  environment: 'Ambiente',
-  correction: 'Correção',
-  tolerance: 'Tolerância',
-  uncertainty: 'Incerteza',
-  resolution: 'Resolução',
-  other: 'Outro',
+const quantityKindLabels: Record<MethodDraftQuantityKind, MessageDescriptor> = {
+  indication: msg`Indicação`,
+  reference: msg`Referência`,
+  environment: msg`Ambiente`,
+  correction: msg`Correção`,
+  tolerance: msg`Tolerância`,
+  uncertainty: msg`Incerteza`,
+  resolution: msg`Resolução`,
+  other: msg`Outro`,
 }
 
 const massCompositionOptionSources = MASS_COMPOSITION_OPTION_SOURCES
@@ -78,21 +80,21 @@ type MassCompositionUncertaintyMode =
   (typeof massCompositionUncertaintyModes)[number]
 
 const massCompositionTargetFields = [
-  ['certifiedValue', 'Valor certificado'],
-  ['compositionLabel', 'Rótulo da composição'],
-  ['expandedUncertainty', 'Incerteza expandida'],
-  ['maxError', 'Erro máximo'],
-  ['drift', 'Deriva'],
-  ['buoyancy', 'Empuxo'],
+  ['certifiedValue', msg`Valor certificado`],
+  ['compositionLabel', msg`Rótulo da composição`],
+  ['expandedUncertainty', msg`Incerteza expandida`],
+  ['maxError', msg`Erro máximo`],
+  ['drift', msg`Deriva`],
+  ['buoyancy', msg`Empuxo`],
 ] as const
 
 const weighingRangeTargetFields = [
-  ['rangeLabel', 'Rótulo da faixa'],
-  ['rangeMin', 'Mínimo da faixa'],
-  ['rangeMax', 'Máximo da faixa'],
-  ['rangeUnit', 'Unidade da faixa'],
-  ['resolution', 'Resolução'],
-  ['resolutionUnit', 'Unidade da resolução'],
+  ['rangeLabel', msg`Rótulo da faixa`],
+  ['rangeMin', msg`Mínimo da faixa`],
+  ['rangeMax', msg`Máximo da faixa`],
+  ['rangeUnit', msg`Unidade da faixa`],
+  ['resolution', msg`Resolução`],
+  ['resolutionUnit', msg`Unidade da resolução`],
 ] as const
 
 export function InputsSection({
@@ -110,9 +112,9 @@ export function InputsSection({
 }) {
   return (
     <SectionCard
-      title="Entradas"
-      description="Campos recebidos durante a execução da calibração."
-      actionLabel="Adicionar entrada"
+      title={t`Entradas`}
+      description={t`Campos recebidos durante a execução da calibração.`}
+      actionLabel={t`Adicionar entrada`}
       onAction={onAddInput}
     >
       {inputs.map((input, index) => (
@@ -138,7 +140,7 @@ function QuantityKindField({
   onChange: (quantityKind: MethodDraftQuantityKind | undefined) => void
 }) {
   return (
-    <Field label="Papel da grandeza">
+    <Field label={t`Papel da grandeza`}>
       <Select
         value={value ?? 'none'}
         onValueChange={(next) =>
@@ -148,25 +150,25 @@ function QuantityKindField({
         <SelectTrigger>
           <span>
             {value
-              ? quantityKindLabels[value]
-              : 'Não definido (valor absoluto)'}
+              ? i18n._(quantityKindLabels[value])
+              : t`Não definido (valor absoluto)`}
           </span>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">Não definido (valor absoluto)</SelectItem>
+          <SelectItem value="none">{t`Não definido (valor absoluto)`}</SelectItem>
           <SelectGroup>
-            <SelectGroupLabel>Valores absolutos</SelectGroupLabel>
+            <SelectGroupLabel>{t`Valores absolutos`}</SelectGroupLabel>
             {absoluteQuantityKinds.map((kind) => (
               <SelectItem key={kind} value={kind}>
-                {quantityKindLabels[kind]}
+                {i18n._(quantityKindLabels[kind])}
               </SelectItem>
             ))}
           </SelectGroup>
           <SelectGroup>
-            <SelectGroupLabel>Deltas (convertem sem offset)</SelectGroupLabel>
+            <SelectGroupLabel>{t`Deltas (convertem sem offset)`}</SelectGroupLabel>
             {deltaQuantityKinds.map((kind) => (
               <SelectItem key={kind} value={kind}>
-                {quantityKindLabels[kind]}
+                {i18n._(quantityKindLabels[kind])}
               </SelectItem>
             ))}
           </SelectGroup>
@@ -190,19 +192,19 @@ function InputEditor({
   return (
     <div className="rounded-md border p-3">
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,8rem)_minmax(0,6rem)_auto]">
-        <Field label="Chave">
+        <Field label={t`Chave`}>
           <Input
             value={input.key}
             onChange={(event) => onChange({ key: event.target.value })}
           />
         </Field>
-        <Field label="Rótulo">
+        <Field label={t`Rótulo`}>
           <Input
             value={input.label}
             onChange={(event) => onChange({ label: event.target.value })}
           />
         </Field>
-        <Field label="Tipo">
+        <Field label={t`Tipo`}>
           <Select
             value={input.type}
             onValueChange={(value) => onTypeChange(toInputType(value))}
@@ -219,14 +221,14 @@ function InputEditor({
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Unidade">
+        <Field label={t`Unidade`}>
           <Input
             value={input.unit ?? ''}
             onChange={(event) => onChange({ unit: event.target.value })}
           />
         </Field>
         <div className="flex items-end justify-end">
-          <RemoveButton label="Remover entrada" onClick={onRemove} />
+          <RemoveButton label={t`Remover entrada`} onClick={onRemove} />
         </div>
       </div>
       <div className="mt-3 flex items-center gap-2">
@@ -236,10 +238,10 @@ function InputEditor({
             onChange({ required: checked === true })
           }
         />
-        <span className="text-sm text-muted-foreground">Obrigatório</span>
+        <span className="text-sm text-muted-foreground">{t`Obrigatório`}</span>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-3">
-        <Field label="Origem">
+        <Field label={t`Origem`}>
           <Select
             value={
               input.type === 'table' ? 'manual' : (input.source ?? 'manual')
@@ -261,6 +263,7 @@ function InputEditor({
               )
             }
           >
+            {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
             <SelectTrigger>
               <span>
                 {input.type === 'table' ? 'manual' : (input.source ?? 'manual')}
@@ -272,11 +275,12 @@ function InputEditor({
                 <SelectItem value="asset_spec">asset_spec</SelectItem>
               )}
             </SelectContent>
+            {/* oxlint-enable calibra/no-unlocalized-strings */}
           </Select>
         </Field>
         {input.type !== 'table' && input.source === 'asset_spec' && (
           <>
-            <Field label="Especificação">
+            <Field label={t`Especificação`}>
               <Input
                 value={input.assetSpecKey ?? ''}
                 onChange={(event) =>
@@ -292,7 +296,7 @@ function InputEditor({
                 }
               />
               <span className="text-sm text-muted-foreground">
-                Permitir override
+                {t`Permitir override`}
               </span>
             </div>
           </>
@@ -307,13 +311,12 @@ function InputEditor({
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Deltas (incerteza, resolução, correção, tolerância) convertem sem o
-            offset da escala entre °C, °F e K.
+            {t`Deltas (incerteza, resolução, correção, tolerância) convertem sem o offset da escala entre °C, °F e K.`}
           </p>
         </div>
       )}
       {input.type === 'select' && (
-        <Field label="Opções">
+        <Field label={t`Opções`}>
           <Textarea
             value={(input.options ?? []).join('\n')}
             onChange={(event) =>
@@ -363,7 +366,7 @@ function TableInputSettings({
               }
             />
             <span className="text-sm text-muted-foreground">
-              Resolver faixas por especificação
+              {t`Resolver faixas por especificação`}
             </span>
           </div>
           {input.weighingRangeResolver?.enabled && (
@@ -379,6 +382,7 @@ function TableInputSettings({
                     },
                   })
                 }
+                // oxlint-disable-next-line calibra/no-unlocalized-strings -- the method-definition property name
                 placeholder="assetSpecKey"
               />
               <Input
@@ -392,7 +396,7 @@ function TableInputSettings({
                     },
                   })
                 }
-                placeholder="Coluna do ponto"
+                placeholder={t`Coluna do ponto`}
               />
               <Select
                 value={input.weighingRangeResolver.pointUnit ?? 'g'}
@@ -438,7 +442,7 @@ function TableInputSettings({
                         },
                       })
                     }
-                    placeholder={label}
+                    placeholder={i18n._(label)}
                   />
                 ))}
               </div>
@@ -462,7 +466,7 @@ function TableInputSettings({
               }
             />
             <span className="text-sm text-muted-foreground">
-              Indicador de excentricidade
+              {t`Indicador de excentricidade`}
             </span>
           </div>
           {input.eccentricityIndicator?.enabled && (
@@ -487,6 +491,7 @@ function TableInputSettings({
                   })
                 }}
               >
+                {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
                 <SelectTrigger>
                   <span>
                     {input.eccentricityIndicator.variant ?? 'circular_platform'}
@@ -498,6 +503,7 @@ function TableInputSettings({
                   </SelectItem>
                   <SelectItem value="road_scale">road_scale</SelectItem>
                 </SelectContent>
+                {/* oxlint-enable calibra/no-unlocalized-strings */}
               </Select>
               <Input
                 value={input.eccentricityIndicator.pointColumn ?? ''}
@@ -510,7 +516,7 @@ function TableInputSettings({
                     },
                   })
                 }
-                placeholder="Coluna do ponto"
+                placeholder={t`Coluna do ponto`}
               />
               <Input
                 value={input.eccentricityIndicator.loadPoints?.join(', ') ?? ''}
@@ -554,7 +560,7 @@ function TableColumnsEditor({
   return (
     <div className="mt-3 space-y-2">
       <div className="flex items-center justify-between">
-        <Label>Colunas</Label>
+        <Label>{t`Colunas`}</Label>
         <Button
           type="button"
           variant="outline"
@@ -564,14 +570,14 @@ function TableColumnsEditor({
               ...columns,
               {
                 key: `column_${columns.length + 1}`,
-                label: 'Coluna',
+                label: t`Coluna`,
                 type: 'number',
               },
             ])
           }
         >
           <PlusIcon className="mr-2 h-4 w-4" />
-          Coluna
+          {t`Coluna`}
         </Button>
       </div>
       {columns.map((column, index) => (
@@ -582,14 +588,14 @@ function TableColumnsEditor({
               onChange={(event) =>
                 updateColumn(index, { key: event.target.value })
               }
-              placeholder="Chave"
+              placeholder={t`Chave`}
             />
             <Input
               value={column.label}
               onChange={(event) =>
                 updateColumn(index, { label: event.target.value })
               }
-              placeholder="Rótulo"
+              placeholder={t`Rótulo`}
             />
             <Select
               value={column.type}
@@ -603,8 +609,10 @@ function TableColumnsEditor({
                 <span>{column.type}</span>
               </SelectTrigger>
               <SelectContent>
+                {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
                 <SelectItem value="number">number</SelectItem>
                 <SelectItem value="text">text</SelectItem>
+                {/* oxlint-enable calibra/no-unlocalized-strings */}
               </SelectContent>
             </Select>
             <Input
@@ -612,7 +620,7 @@ function TableColumnsEditor({
               onChange={(event) =>
                 updateColumn(index, { unit: event.target.value })
               }
-              placeholder="Unidade"
+              placeholder={t`Unidade`}
             />
             <Select
               value={column.role ?? 'none'}
@@ -644,10 +652,10 @@ function TableColumnsEditor({
               }
             >
               <SelectTrigger>
-                <span>{column.role ?? 'sem papel'}</span>
+                <span>{column.role ?? t`sem papel`}</span>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">sem papel</SelectItem>
+                <SelectItem value="none">{t`sem papel`}</SelectItem>
                 {tableColumnRoles.map((role) => (
                   <SelectItem key={role} value={role}>
                     {role}
@@ -656,7 +664,7 @@ function TableColumnsEditor({
               </SelectContent>
             </Select>
             <RemoveButton
-              label="Remover coluna"
+              label={t`Remover coluna`}
               onClick={() =>
                 onChange(columns.filter((_, itemIndex) => itemIndex !== index))
               }
@@ -671,7 +679,7 @@ function TableColumnsEditor({
                 })
               }
             />
-            Incluir no certificado (desmarque colunas de cálculo interno)
+            {t`Incluir no certificado (desmarque colunas de cálculo interno)`}
           </label>
           {column.type === 'number' && (
             <div className="md:max-w-xs">
@@ -739,6 +747,7 @@ function MassCompositionColumnEditor({
       >
         <SelectTrigger>
           <span>
+            {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- method-definition enum value, shown as written */}
             {column.massComposition?.optionSource ?? 'certified_values'}
           </span>
         </SelectTrigger>
@@ -765,10 +774,10 @@ function MassCompositionColumnEditor({
         }
       >
         <SelectTrigger>
-          <span>{column.massComposition?.uncertaintyMode ?? 'sem modo'}</span>
+          <span>{column.massComposition?.uncertaintyMode ?? t`sem modo`}</span>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">sem modo</SelectItem>
+          <SelectItem value="none">{t`sem modo`}</SelectItem>
           {massCompositionUncertaintyModes.map((mode) => (
             <SelectItem key={mode} value={mode}>
               {mode}
@@ -791,10 +800,10 @@ function MassCompositionColumnEditor({
         }
       >
         <SelectTrigger>
-          <span>{column.massComposition?.quantityMode ?? 'sem modo'}</span>
+          <span>{column.massComposition?.quantityMode ?? t`sem modo`}</span>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">sem modo</SelectItem>
+          <SelectItem value="none">{t`sem modo`}</SelectItem>
           {massCompositionQuantityModes.map((mode) => (
             <SelectItem key={mode} value={mode}>
               {mode}
@@ -817,7 +826,7 @@ function MassCompositionColumnEditor({
               },
             })
           }
-          placeholder={label}
+          placeholder={i18n._(label)}
         />
       ))}
     </div>

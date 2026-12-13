@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro'
+import { t } from '@lingui/core/macro'
 import { foldText } from '@calibra-facil/shared/text'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import {
@@ -80,12 +82,24 @@ function formatCompositionItemLabel(item: MassCompositionItem): string {
   }
 
   const profile = item.profileKey ?? item.nominal
-  const profileClass =
-    item.profileClass && !profile.includes(item.profileClass)
-      ? ` (${item.profileClass})`
-      : ''
+  const profileClass = item.profileClass
+  return profileClass && !profile.includes(profileClass)
+    ? t`Perfil ${profile} (${profileClass})`
+    : t`Perfil ${profile}`
+}
 
-  return `Perfil ${profile}${profileClass}`
+/** The tile's tooltip: value, uncertainty and, when known, the certificate. */
+function optionTitle(option: MassCompositionOption): string {
+  const value = formatNumber(option.value, option.unit)
+  const uncertainty = formatNumber(option.uncertainty, option.unit)
+  const certificate = option.certificateNumber
+  return certificate
+    ? t`${value} · u ${uncertainty} · Cert. ${certificate}`
+    : t`${value} · u ${uncertainty}`
+}
+
+function availableLabel(quantity: number): string {
+  return t` · disp. ${quantity}`
 }
 
 function formatCompositionSummary(
@@ -407,12 +421,14 @@ export function MassCompositionCell({
           resetDialogState()
           setOpen(true)
         }}
-        title={composition?.label || 'Compor pesos'}
+        title={composition?.label || t`Compor pesos`}
       >
         {isFieldPresentation ? (
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-xs font-medium text-muted-foreground">
-              {composition ? 'Composição selecionada' : 'Composição dos pesos'}
+              {composition
+                ? t`Composição selecionada`
+                : t`Composição dos pesos`}
             </span>
             <span
               className={cn(
@@ -422,12 +438,12 @@ export function MassCompositionCell({
             >
               {compositionSummary
                 ? `${compositionSummary.equation} = ${compositionSummary.total}`
-                : 'Compor pesos'}
+                : t`Compor pesos`}
             </span>
           </span>
         ) : (
           <span className="min-w-0 truncate">
-            {composition?.label || 'Compor pesos'}
+            {composition?.label || t`Compor pesos`}
           </span>
         )}
       </Button>
@@ -435,19 +451,17 @@ export function MassCompositionCell({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="!max-w-[1000px] w-[calc(100vw-2rem)]">
           <DialogHeader>
-            <DialogTitle>Composição dos pesos</DialogTitle>
+            <DialogTitle>{t`Composição dos pesos`}</DialogTitle>
             <DialogDescription>
-              Clique nos pesos para compor este ponto. Use a busca para filtrar;
-              digite, por exemplo, &ldquo;3x 10 kg&rdquo; para adicionar vários
-              de uma vez.
+              {t`Clique nos pesos para compor este ponto. Use a busca para filtrar; digite, por exemplo, “3x 10 kg” para adicionar vários de uma vez.`}
             </DialogDescription>
           </DialogHeader>
 
           {visibleOptions.length === 0 ? (
             <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
               {optionSource === 'composition_profiles'
-                ? 'Nenhum perfil de composição disponível.'
-                : 'Nenhum padrão ativo com valores certificados disponível.'}
+                ? t`Nenhum perfil de composição disponível.`
+                : t`Nenhum padrão ativo com valores certificados disponível.`}
             </div>
           ) : (
             <div className="space-y-4">
@@ -456,7 +470,7 @@ export function MassCompositionCell({
                   {resolvedTarget != null ? (
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-medium text-muted-foreground">
-                        Alvo
+                        {t`Alvo`}
                       </span>
                       <Badge
                         variant="outline"
@@ -468,7 +482,7 @@ export function MassCompositionCell({
                   ) : (
                     <label className="flex flex-col gap-1">
                       <span className="text-xs font-medium text-muted-foreground">
-                        Alvo (opcional)
+                        {t`Alvo (opcional)`}
                       </span>
                       <span className="flex items-center gap-2">
                         <Input
@@ -497,7 +511,7 @@ export function MassCompositionCell({
                       onClick={copyPrevious}
                     >
                       <RepeatIcon className="h-4 w-4" />
-                      Repetir linha anterior
+                      {t`Repetir linha anterior`}
                     </Button>
                   ) : null}
                   <Button
@@ -509,11 +523,11 @@ export function MassCompositionCell({
                     title={
                       canSuggest
                         ? undefined
-                        : 'Informe um alvo para sugerir a composição.'
+                        : t`Informe um alvo para sugerir a composição.`
                     }
                   >
                     <WandSparklesIcon className="h-4 w-4" />
-                    Sugerir composição
+                    {t`Sugerir composição`}
                   </Button>
                 </div>
               </div>
@@ -521,7 +535,7 @@ export function MassCompositionCell({
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-md bg-muted/30 p-3">
                 <div className="flex items-baseline gap-2">
                   <span className="text-xs font-medium text-muted-foreground">
-                    Total
+                    {t`Total`}
                   </span>
                   <span className="font-mono text-sm tabular-nums">
                     {formatTargetNumber(total)}
@@ -530,7 +544,7 @@ export function MassCompositionCell({
                 {effectiveTarget != null ? (
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs font-medium text-muted-foreground">
-                      Alvo
+                      {t`Alvo`}
                     </span>
                     <span className="font-mono text-sm tabular-nums">
                       {formatTargetNumber(effectiveTarget)}
@@ -560,20 +574,22 @@ export function MassCompositionCell({
                     onKeyDown={handleSearchKeyDown}
                     placeholder={
                       optionSource === 'composition_profiles'
-                        ? 'Buscar perfil — "3x 10 kg" adiciona vários'
-                        : 'Buscar peso — "3x 10 kg" adiciona vários'
+                        ? t`Buscar perfil — "3x 10 kg" adiciona vários`
+                        : t`Buscar peso — "3x 10 kg" adiciona vários`
                     }
                     autoFocus
                     className="h-9"
                   />
                   <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
-                    <Kbd>Enter</Kbd> adiciona
+                    <Trans>
+                      <Kbd>Enter</Kbd> adiciona
+                    </Trans>
                   </span>
                 </div>
 
                 {filteredOptions.length === 0 ? (
                   <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                    Nenhum peso encontrado.
+                    {t`Nenhum peso encontrado.`}
                   </div>
                 ) : (
                   <div className="grid max-h-[38vh] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3 lg:grid-cols-5">
@@ -590,14 +606,7 @@ export function MassCompositionCell({
                           type="button"
                           variant="outline"
                           onClick={() => handleTileClick(option)}
-                          title={`${formatNumber(option.value, option.unit)} · u ${formatNumber(
-                            option.uncertainty,
-                            option.unit,
-                          )}${
-                            option.certificateNumber
-                              ? ` · Cert. ${option.certificateNumber}`
-                              : ''
-                          }`}
+                          title={optionTitle(option)}
                           className={cn(
                             'h-auto flex-col items-start gap-0.5 px-2.5 py-2 text-left',
                             key === effectiveHighlightKey &&
@@ -618,17 +627,17 @@ export function MassCompositionCell({
                               className="h-5 shrink-0 px-1.5 text-[10px]"
                             >
                               {option.compositionProfile
-                                ? 'Perfil'
+                                ? t`Perfil`
                                 : option.unit}
                             </Badge>
                           </span>
                           <span className="w-full min-w-0 truncate text-[11px] font-normal text-muted-foreground">
                             {option.compositionProfile
-                              ? (option.profileClass ?? 'Perfil de composição')
+                              ? (option.profileClass ?? t`Perfil de composição`)
                               : option.standardName}
                             {option.compositionProfile &&
                             typeof option.profileQuantityAvailable === 'number'
-                              ? ` · disp. ${option.profileQuantityAvailable}`
+                              ? availableLabel(option.profileQuantityAvailable)
                               : ''}
                           </span>
                           <span className="w-full truncate font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -651,7 +660,7 @@ export function MassCompositionCell({
 
               {items.length === 0 ? (
                 <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                  Nenhum peso adicionado para este ponto.
+                  {t`Nenhum peso adicionado para este ponto.`}
                 </div>
               ) : (
                 <div className="space-y-1.5">
@@ -680,7 +689,7 @@ export function MassCompositionCell({
                               onClick={() =>
                                 setItemQuantity(index, item.quantity - 1)
                               }
-                              aria-label="Diminuir quantidade"
+                              aria-label={t`Diminuir quantidade`}
                             >
                               <MinusIcon className="h-3.5 w-3.5" />
                             </Button>
@@ -719,7 +728,7 @@ export function MassCompositionCell({
                               onClick={() =>
                                 setItemQuantity(index, item.quantity + 1)
                               }
-                              aria-label="Aumentar quantidade"
+                              aria-label={t`Aumentar quantidade`}
                             >
                               <PlusIcon className="h-3.5 w-3.5" />
                             </Button>
@@ -731,7 +740,7 @@ export function MassCompositionCell({
                               onClick={() =>
                                 setExpandedItemKey(isExpanded ? null : key)
                               }
-                              aria-label="Detalhes do padrão"
+                              aria-label={t`Detalhes do padrão`}
                               aria-expanded={isExpanded}
                             >
                               <ChevronDownIcon
@@ -747,7 +756,7 @@ export function MassCompositionCell({
                               size="icon"
                               className="h-7 w-7"
                               onClick={() => removeItemAt(index)}
-                              aria-label="Remover peso"
+                              aria-label={t`Remover peso`}
                             >
                               <Trash2Icon className="h-4 w-4" />
                             </Button>
@@ -757,13 +766,13 @@ export function MassCompositionCell({
                           <div className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-b-md bg-muted/30 px-3 py-2 text-xs sm:grid-cols-3">
                             <p>
                               <span className="text-muted-foreground">
-                                Certificado:{' '}
+                                {t`Certificado:`}{' '}
                               </span>
                               {item.certificateNumber}
                             </p>
                             <p>
                               <span className="text-muted-foreground">
-                                Incerteza:{' '}
+                                {t`Incerteza:`}{' '}
                               </span>
                               <span className="font-mono">
                                 {item.uncertainty} {item.unit}
@@ -777,7 +786,7 @@ export function MassCompositionCell({
                             </p>
                             <p>
                               <span className="text-muted-foreground">
-                                Erro:{' '}
+                                {t`Erro:`}{' '}
                               </span>
                               <span className="font-mono">
                                 {formatNumber(item.maxError ?? null, item.unit)}
@@ -785,7 +794,7 @@ export function MassCompositionCell({
                             </p>
                             <p>
                               <span className="text-muted-foreground">
-                                Deriva:{' '}
+                                {t`Deriva:`}{' '}
                               </span>
                               <span className="font-mono">
                                 {formatNumber(item.drift ?? null, item.unit)}
@@ -793,7 +802,7 @@ export function MassCompositionCell({
                             </p>
                             <p>
                               <span className="text-muted-foreground">
-                                Empuxo:{' '}
+                                {t`Empuxo:`}{' '}
                               </span>
                               <span className="font-mono">
                                 {formatNumber(item.buoyancy ?? null, item.unit)}
@@ -811,7 +820,7 @@ export function MassCompositionCell({
                 <div className="grid gap-2 rounded-md border bg-muted/30 p-3 text-sm md:grid-cols-2 xl:grid-cols-5">
                   <div>
                     <p className="text-xs text-muted-foreground">
-                      Valor certificado
+                      {t`Valor certificado`}
                     </p>
                     <p className="font-mono">
                       {formatTargetNumber(composition.totals.certifiedValue)}
@@ -819,7 +828,7 @@ export function MassCompositionCell({
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">
-                      Incerteza expandida
+                      {t`Incerteza expandida`}
                     </p>
                     <p className="font-mono">
                       {formatTargetNumber(
@@ -828,19 +837,19 @@ export function MassCompositionCell({
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Erro máximo</p>
+                    <p className="text-xs text-muted-foreground">{t`Erro máximo`}</p>
                     <p className="font-mono">
                       {formatTargetNumber(composition.totals.maxError)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Deriva</p>
+                    <p className="text-xs text-muted-foreground">{t`Deriva`}</p>
                     <p className="font-mono">
                       {formatTargetNumber(composition.totals.drift)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Empuxo</p>
+                    <p className="text-xs text-muted-foreground">{t`Empuxo`}</p>
                     <p className="font-mono">
                       {formatTargetNumber(composition.totals.buoyancy)}
                     </p>
@@ -866,10 +875,10 @@ export function MassCompositionCell({
               variant="outline"
               onClick={() => onChange(null)}
             >
-              Limpar composição
+              {t`Limpar composição`}
             </Button>
             <Button type="button" onClick={() => setOpen(false)}>
-              Concluir
+              {t`Concluir`}
             </Button>
           </DialogFooter>
         </DialogContent>

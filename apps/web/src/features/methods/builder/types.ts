@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { MethodStatus } from '@calibra-facil/schemas/machines'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
 import {
@@ -339,27 +340,30 @@ export interface MethodPreviewResult {
   normalizedData?: Record<string, unknown>
 }
 
-export const emptyMethodDraft: MethodDraft = {
-  name: '',
-  description: '',
-  version: 1,
-  status: 'DRAFT',
-  inputs: [
-    {
-      key: 'measurement',
-      label: 'Medição',
-      type: 'number',
-      unit: '',
-      required: true,
+/** A new draft (built per call: its default field label follows the UI language). */
+export function emptyMethodDraft(): MethodDraft {
+  return {
+    name: '',
+    description: '',
+    version: 1,
+    status: 'DRAFT',
+    inputs: [
+      {
+        key: 'measurement',
+        label: t`Medição`,
+        type: 'number',
+        unit: '',
+        required: true,
+      },
+    ],
+    variables: [],
+    formulas: [],
+    measurementModels: [],
+    validations: [],
+    uncertainty: [],
+    certificate: {
+      referenceStandards: [],
+      sections: [],
     },
-  ],
-  variables: [],
-  formulas: [],
-  measurementModels: [],
-  validations: [],
-  uncertainty: [],
-  certificate: {
-    referenceStandards: [],
-    sections: [],
-  },
+  }
 }

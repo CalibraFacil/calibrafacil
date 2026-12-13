@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   METHOD_MACHINE,
@@ -50,7 +51,7 @@ export function EditMethodPage({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Método salvo')
+      toast.success(t`Método salvo`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -68,7 +69,7 @@ export function EditMethodPage({ id }: { id: string }) {
       calibraApi.methods.createNewVersion({ params: { id: methodId } }),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Nova versão criada')
+      toast.success(t`Nova versão criada`)
       navigate({
         to: '/dashboard/methods/$id/edit',
         params: { id: methodRouteId(created) },
@@ -84,7 +85,7 @@ export function EditMethodPage({ id }: { id: string }) {
       <PageContainer>
         <Alert variant="error">
           <CircleAlertIcon />
-          <AlertTitle>Não foi possível carregar o método</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar o método`}</AlertTitle>
           <AlertDescription>
             <p>{error.message}</p>
             <div>
@@ -93,7 +94,7 @@ export function EditMethodPage({ id }: { id: string }) {
                 size="sm"
                 render={<Link to="/dashboard/methods" />}
               >
-                Voltar para os métodos
+                {t`Voltar para os métodos`}
               </Button>
             </div>
           </AlertDescription>
@@ -112,7 +113,7 @@ export function EditMethodPage({ id }: { id: string }) {
       <PageContainer width="narrow">
         <PageHeader
           back={{
-            label: 'Métodos de calibração',
+            label: t`Métodos de calibração`,
             render: <Link to="/dashboard/methods" />,
           }}
           title={method.name}
@@ -125,7 +126,7 @@ export function EditMethodPage({ id }: { id: string }) {
           <EmptyState
             titleAs="h2"
             icon={CalibrationMethodIcon}
-            title="Método não editável"
+            title={t`Método não editável`}
             description={notEditableDescription(method.status)}
             actions={
               <>
@@ -137,7 +138,7 @@ export function EditMethodPage({ id }: { id: string }) {
                         loading={newVersionMutation.isPending}
                         disabled={disabled}
                       >
-                        Criar nova versão
+                        {t`Criar nova versão`}
                       </Button>
                     )}
                   </ActionAvailabilityGate>
@@ -148,13 +149,13 @@ export function EditMethodPage({ id }: { id: string }) {
                   }
                   render={<Link to="/dashboard/methods/$id" params={{ id }} />}
                 >
-                  Ver método
+                  {t`Ver método`}
                 </Button>
                 <Button
                   variant="outline"
                   render={<Link to="/dashboard/methods" />}
                 >
-                  Todos os métodos
+                  {t`Todos os métodos`}
                 </Button>
               </>
             }
@@ -184,11 +185,11 @@ export function EditMethodPage({ id }: { id: string }) {
 function notEditableDescription(status: MethodStatus | null | undefined) {
   switch (status) {
     case 'PUBLISHED':
-      return 'Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações.'
+      return t`Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações.`
     case 'ARCHIVED':
-      return 'Este método está arquivado e não pode ser editado.'
+      return t`Este método está arquivado e não pode ser editado.`
     default:
-      return 'Este método está em aprovação e não pode ser editado. Para alterá-lo, retorne-o para rascunho na página do método.'
+      return t`Este método está em aprovação e não pode ser editado. Para alterá-lo, retorne-o para rascunho na página do método.`
   }
 }
 

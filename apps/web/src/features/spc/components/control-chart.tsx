@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 import {
   CartesianGrid,
@@ -42,10 +44,6 @@ type ChartPoint = {
   date: string
   value: number
   signal: SignalSeverity | null
-}
-
-const chartConfig: ChartConfig = {
-  value: { label: 'Leitura', color: 'var(--primary)' },
 }
 
 /**
@@ -108,9 +106,15 @@ function ReadingDot(props: {
   )
 }
 
-const SIGNAL_TEXT: Record<SignalSeverity, string> = {
-  out_of_control: 'Fora de controle',
-  trending: 'Tendência',
+const SIGNAL_TEXT: Record<SignalSeverity, MessageDescriptor> = {
+  out_of_control: msg`Fora de controle`,
+  trending: msg`Tendência`,
+}
+
+function readingTooltipTitle(point: ChartPoint): string {
+  const position = point.index + 1
+  const when = formatInstant(point.date, 'date-time')
+  return t`Leitura ${position} · ${when}`
 }
 
 function ReadingTooltip({
@@ -127,13 +131,13 @@ function ReadingTooltip({
   return (
     <div className="grid min-w-36 gap-1 rounded-lg border bg-popover px-2.5 py-1.5 text-popover-foreground text-xs shadow-lg/5">
       <span className="text-muted-foreground tabular-nums">
-        Leitura {point.index + 1} · {formatInstant(point.date, 'date-time')}
+        {readingTooltipTitle(point)}
       </span>
       <span className="font-medium font-mono text-sm tabular-nums">
         {format(point.value)}
       </span>
       {point.signal ? (
-        <span className="font-medium">{SIGNAL_TEXT[point.signal]}</span>
+        <span className="font-medium">{i18n._(SIGNAL_TEXT[point.signal])}</span>
       ) : null}
     </div>
   )
@@ -178,16 +182,25 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
 
   const outOfControl = data.filter((p) => p.signal === 'out_of_control').length
   const trending = data.filter((p) => p.signal === 'trending').length
-  const summary = `Carta de controle de ${chart.parameter}: ${data.length} ${data.length === 1 ? 'leitura' : 'leituras'}${
+  const parameter = chart.parameter
+  const readingCount = data.length
+  const readings = plural(readingCount, {
+    0: '# leituras',
+    one: '# leitura',
+    other: '# leituras',
+  })
+  const summary =
     outOfControl + trending > 0
-      ? `, ${outOfControl} fora de controle e ${trending} em tendência`
-      : ', nenhuma com sinal'
-  }.`
+      ? t`Carta de controle de ${parameter}: ${readings}, ${outOfControl} fora de controle e ${trending} em tendência.`
+      : t`Carta de controle de ${parameter}: ${readings}, nenhuma com sinal.`
+  const chartConfig: ChartConfig = {
+    value: { label: t`Leitura`, color: 'var(--primary)' },
+  }
 
   if (data.length === 0) {
     return (
       <div className="flex h-[260px] items-center justify-center rounded-lg border border-dashed text-center text-muted-foreground text-sm">
-        Nenhuma leitura registrada ainda.
+        {t`Nenhuma leitura registrada ainda.`}
       </div>
     )
   }
@@ -246,7 +259,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 stroke="var(--muted-foreground)"
                 strokeDasharray="2 4"
                 label={{
-                  value: 'Fim da janela base',
+                  value: t`Fim da janela base`,
                   position: 'insideTopRight',
                   fontSize: 10,
                   fill: 'var(--muted-foreground)',
@@ -260,7 +273,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 strokeDasharray="6 4"
                 strokeWidth={1.5}
                 label={{
-                  value: 'LSC',
+                  value: t({ message: 'LSC', context: 'upper control limit' }),
                   position: 'right',
                   fontSize: 11,
                   fontWeight: 600,
@@ -274,7 +287,10 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 stroke="var(--success)"
                 strokeWidth={1.5}
                 label={{
-                  value: 'LC',
+                  value: t({
+                    message: 'LC',
+                    context: 'control chart centre line',
+                  }),
                   position: 'right',
                   fontSize: 11,
                   fontWeight: 600,
@@ -289,7 +305,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 strokeDasharray="6 4"
                 strokeWidth={1.5}
                 label={{
-                  value: 'LIC',
+                  value: t({ message: 'LIC', context: 'lower control limit' }),
                   position: 'right',
                   fontSize: 11,
                   fontWeight: 600,
@@ -311,7 +327,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
       </div>
 
       <ul
-        aria-label="Legenda da carta"
+        aria-label={t`Legenda da carta`}
         className="flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground text-xs"
       >
         <LegendItem
@@ -329,7 +345,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
             </svg>
           }
         >
-          Leitura
+          {t`Leitura`}
         </LegendItem>
         {limits ? (
           <>
@@ -348,7 +364,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 </svg>
               }
             >
-              LSC e LIC: limites de controle (±3σ)
+              {t`LSC e LIC: limites de controle (±3σ)`}
             </LegendItem>
             <LegendItem
               glyph={
@@ -364,7 +380,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 </svg>
               }
             >
-              LC: linha central
+              {t`LC: linha central`}
             </LegendItem>
             <LegendItem
               glyph={
@@ -381,7 +397,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
                 </svg>
               }
             >
-              Faixa ±2σ
+              {t`Faixa ±2σ`}
             </LegendItem>
           </>
         ) : null}
@@ -393,7 +409,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
               </svg>
             }
           >
-            Fora de controle ({outOfControl})
+            {t`Fora de controle (${outOfControl})`}
           </LegendItem>
         ) : null}
         {trending > 0 ? (
@@ -404,7 +420,7 @@ export function ControlChart({ chart }: { chart: SpcChartDetail }) {
               </svg>
             }
           >
-            Tendência ({trending})
+            {t`Tendência (${trending})`}
           </LegendItem>
         ) : null}
       </ul>
