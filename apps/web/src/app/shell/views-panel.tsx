@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useId, type ReactNode } from 'react'
 import {
   ClockIcon,
@@ -66,7 +67,7 @@ function PanelRow({
       onNavigate={onNavigate}
       aria-current={item.active ? 'page' : undefined}
       aria-disabled={item.unavailable || undefined}
-      title={item.unavailable ? 'Disponível online' : undefined}
+      title={item.unavailable ? t`Disponível online` : undefined}
       data-tour={item.tourId}
       className={cn(
         ROW,
@@ -78,7 +79,7 @@ function PanelRow({
       <item.icon aria-hidden />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
       {item.unavailable ? (
-        <span className="sr-only">(disponível online)</span>
+        <span className="sr-only">{t`(disponível online)`}</span>
       ) : null}
       {item.count ? (
         <span
@@ -147,6 +148,7 @@ function RecordRow({
   onNavigate: () => void
   onTogglePin: () => void
 }) {
+  const label = record.label
   return (
     <li className="group/record relative">
       <NavAnchor
@@ -163,10 +165,8 @@ function RecordRow({
         variant="ghost"
         size="icon-xs"
         onClick={onTogglePin}
-        aria-label={
-          record.pinned ? `Desafixar ${record.label}` : `Fixar ${record.label}`
-        }
-        title={record.pinned ? 'Desafixar' : 'Fixar'}
+        aria-label={record.pinned ? t`Desafixar ${label}` : t`Fixar ${label}`}
+        title={record.pinned ? t`Desafixar` : t`Fixar`}
         className="absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity group-hover/record:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       >
         {record.pinned ? <PinOffIcon aria-hidden /> : <PinIcon aria-hidden />}
@@ -198,9 +198,9 @@ export function SearchButton({
         variant="ghost"
         size="icon"
         onClick={onSearch}
-        aria-label="Buscar"
+        aria-label={t`Buscar`}
         aria-keyshortcuts={keyshortcuts}
-        title={`Buscar (${shortcut})`}
+        title={t`Buscar (${shortcut})`}
         data-tour="search"
         className="text-sidebar-foreground"
       >
@@ -218,7 +218,7 @@ export function SearchButton({
       className="min-w-0 flex-1 justify-start text-muted-foreground"
     >
       <SearchIcon aria-hidden />
-      <span className="flex-1 text-start">Buscar</span>
+      <span className="flex-1 text-start">{t`Buscar`}</span>
       <Kbd aria-hidden>{shortcut}</Kbd>
     </Button>
   )
@@ -260,7 +260,7 @@ export function ViewsPanel({
 }) {
   return (
     <nav
-      aria-label={`Visões: ${title}`}
+      aria-label={t`Visões: ${title}`}
       className={cn(
         'flex w-60 shrink-0 flex-col border-e border-sidebar-border bg-sidebar',
         className,
@@ -277,9 +277,9 @@ export function ViewsPanel({
               variant="ghost"
               size="icon-xs"
               onClick={onCollapse}
-              aria-label="Recolher painel"
+              aria-label={t`Recolher painel`}
               aria-keyshortcuts="["
-              title="Recolher painel ([)"
+              title={t`Recolher painel ([)`}
               className="text-muted-foreground"
             >
               <PanelLeftIcon aria-hidden />
@@ -308,7 +308,7 @@ export function ViewsPanel({
           ) : null,
         )}
         {pinned.length > 0 ? (
-          <PanelSection label="Fixados">
+          <PanelSection label={t`Fixados`}>
             {pinned.map((record) => (
               <RecordRow
                 key={record.key}
@@ -321,7 +321,7 @@ export function ViewsPanel({
           </PanelSection>
         ) : null}
         {recent.length > 0 ? (
-          <PanelSection label="Recentes">
+          <PanelSection label={t`Recentes`}>
             {recent.map((record) => (
               <RecordRow
                 key={record.key}

@@ -1,9 +1,12 @@
+import { t } from '@lingui/core/macro'
+
 import { formatCalendarDate, formatMoney } from '@calibra-facil/shared/format'
 import {
   MONEY_PARSE_FAILURE_MESSAGES,
   parseMoneyToCents,
   type ParseMoneyOptions,
 } from '@calibra-facil/shared/money'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 export type BillingMode = 'single' | 'consolidated'
 
@@ -23,11 +26,11 @@ export function moneyFieldError(
 ): string | null {
   const parsed = parseMoneyToCents(value, options)
   if (parsed.ok || parsed.reason === 'empty') return null
-  return MONEY_PARSE_FAILURE_MESSAGES[parsed.reason]
+  return translateUiText(MONEY_PARSE_FAILURE_MESSAGES[parsed.reason])
 }
 
 export function getBillingModeLabel(mode: BillingMode) {
-  return mode === 'single' ? 'Por OS' : 'Consolidada'
+  return mode === 'single' ? t`Por OS` : t`Consolidada`
 }
 
 /**
@@ -36,5 +39,5 @@ export function getBillingModeLabel(mode: BillingMode) {
  * show on the laboratory's day, a UTC-midnight value on the day it names.
  */
 export function formatFinanceDate(value: string | Date | null | undefined) {
-  return formatCalendarDate(value, 'date', { empty: 'Sem data' })
+  return formatCalendarDate(value, 'date', { empty: t`Sem data` })
 }

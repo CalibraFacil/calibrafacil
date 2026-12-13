@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 /**
  * What to tell someone signing out of the desktop with unsent work.
  *
@@ -32,14 +34,13 @@ export function resolveSignOutWarning({
   const count = Math.trunc(pendingOutboxCount)
 
   return {
-    // Written out rather than composed: the whole clause inflects, not just a
-    // noun, and stitching it from fragments is how "alteraçãoes" happened.
-    title:
-      count === 1
-        ? '1 alteração ainda não foi enviada'
-        : `${count} alterações ainda não foram enviadas`,
-    description:
-      'Elas ficam salvas neste computador, na sua conta, e serão enviadas quando você entrar novamente com conexão. Nenhum outro usuário deste computador terá acesso a elas.',
-    confirmLabel: 'Sair mesmo assim',
+    // One plural message for the whole clause: it inflects, not just a noun,
+    // and stitching it from fragments is how "alteraçãoes" happened.
+    title: plural(count, {
+      one: '# alteração ainda não foi enviada',
+      other: '# alterações ainda não foram enviadas',
+    }),
+    description: t`Elas ficam salvas neste computador, na sua conta, e serão enviadas quando você entrar novamente com conexão. Nenhum outro usuário deste computador terá acesso a elas.`,
+    confirmLabel: t`Sair mesmo assim`,
   }
 }

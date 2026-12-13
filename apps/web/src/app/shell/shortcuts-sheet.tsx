@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useId } from 'react'
 
 import {
@@ -38,21 +39,19 @@ export function ShortcutsSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPopup className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Atalhos de teclado</DialogTitle>
+          <DialogTitle>{t`Atalhos de teclado`}</DialogTitle>
           <DialogDescription>
-            Atalhos de uma tecla só navegam: nenhum aprova, libera, assina,
-            cancela ou exclui.
+            {t`Atalhos de uma tecla só navegam: nenhum aprova, libera, assina, cancela ou exclui.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="grid gap-5">
           <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
             <div className="grid gap-0.5">
               <label htmlFor={switchId} className="text-sm font-medium">
-                Atalhos de uma tecla
+                {t`Atalhos de uma tecla`}
               </label>
               <p id={hintId} className="text-xs text-muted-foreground">
-                Desligue se usa entrada por voz ou digita sem querer. A busca
-                (Ctrl K ou ⌘K) e os atalhos com modificador continuam ativos.
+                {t`Desligue se usa entrada por voz ou digita sem querer. A busca (Ctrl K ou ⌘K) e os atalhos com modificador continuam ativos.`}
               </p>
             </div>
             <Switch

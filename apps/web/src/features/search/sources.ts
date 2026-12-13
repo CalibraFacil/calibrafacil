@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import type { CalibraApiNamespace } from '@calibra-facil/client-runtime'
 import type { PermissionCheck } from '@calibra-facil/auth/access'
 import {
@@ -41,6 +43,19 @@ export type SearchFetcher = {
 
 type SearchResults = Partial<Record<SearchType, SearchSourceResult>>
 
+/** A request's title in the results: its number. */
+function requestTitle(id: number | string): string {
+  return t`Solicitação #${id}`
+}
+
+function instrumentCount(count: number): string {
+  return plural(count, { one: '# instrumento', other: '# instrumentos' })
+}
+
+function serialLabel(serial: string): string {
+  return t`série ${serial}`
+}
+
 function joinParts(...parts: ReadonlyArray<string | null | undefined>) {
   return parts
     .filter((part): part is string => Boolean(part?.trim()))
@@ -81,7 +96,7 @@ const jobsFetcher: SearchFetcher = {
       const certificateMatches =
         certificate !== null && normalizeText(certificate).includes(text)
       const codeMatches = normalizeText(job.jobId).includes(text)
-      const customer = job.customerName ?? 'Sem cliente'
+      const customer = job.customerName ?? t`Sem cliente`
       const instrument = job.assetName ?? job.assetTag
       const href = `/dashboard/jobs/${jobRouteId(job)}`
       // One record, one row: a code that matches is the calibration (its
@@ -201,11 +216,11 @@ const requestsFetcher: SearchFetcher = {
         hits: result.data.map((request) => ({
           key: `request:${request.id}`,
           type: 'request',
-          title: `Solicitação #${request.id}`,
+          title: requestTitle(request.id),
           code: null,
           subtitle: joinParts(
             request.customerName,
-            `${request.itemCount} ${request.itemCount === 1 ? 'instrumento' : 'instrumentos'}`,
+            instrumentCount(request.itemCount),
             statusText(CALIBRATION_REQUEST_STATUS, request.status),
           ),
           href: `/dashboard/requests/${request.id}`,
@@ -240,7 +255,7 @@ const assetsFetcher: SearchFetcher = {
           code: asset.tag,
           subtitle: joinParts(
             asset.customerName,
-            asset.serialNumber ? `série ${asset.serialNumber}` : null,
+            asset.serialNumber ? serialLabel(asset.serialNumber) : null,
           ),
           href: `/dashboard/assets/${assetRouteId(asset)}`,
           peekId: assetRouteId(asset),

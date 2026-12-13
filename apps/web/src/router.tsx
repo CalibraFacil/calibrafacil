@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   createBrowserHistory,
   createHashHistory,
@@ -30,11 +31,11 @@ export const getRouter = () => {
   const onSessionExpired = createSessionExpiryHandler({
     currentLocation: () => currentLocation(),
     notify: ({ onSignIn, onDismiss }) => {
-      toast.error('Sessão expirada', {
+      toast.error(t`Sessão expirada`, {
         id: SESSION_EXPIRED_TOAST_ID,
         description: sessionExpiredDescription(isDesktop),
         duration: Infinity,
-        action: { label: 'Entrar novamente', onClick: onSignIn },
+        action: { label: t`Entrar novamente`, onClick: onSignIn },
         onDismiss,
       })
     },

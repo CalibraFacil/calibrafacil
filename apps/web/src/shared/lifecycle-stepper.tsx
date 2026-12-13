@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { CheckIcon, ClockIcon } from 'lucide-react'
 
 import { cn } from '@calibra-facil/ui/utils'
@@ -83,11 +84,12 @@ export function LifecycleStepper<TValue extends string>({
                 {stage.label}
               </span>
               <span className="sr-only">
+                {' '}
                 {done
-                  ? ' (concluída)'
+                  ? t`(concluída)`
                   : active
-                    ? ' (etapa atual)'
-                    : ' (pendente)'}
+                    ? t`(etapa atual)`
+                    : t`(pendente)`}
               </span>
             </span>
           </li>

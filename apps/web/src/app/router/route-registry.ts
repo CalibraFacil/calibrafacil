@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import type { FileRouteTypes } from '@/routeTree.gen'
 
 /**
@@ -89,12 +92,12 @@ export type DashboardModuleId =
   | 'settings'
 
 type NavModuleDef = {
-  label: string
+  label: MessageDescriptor
   /**
    * The 10 px words under the rail icon: the module's name, unless it is
    * wider than the 56 px rail ("Meu trabalho" wraps to two lines).
    */
-  railLabel: string
+  railLabel: MessageDescriptor
   icon: DashboardIconId
   /** Second key of the `G` chord that opens the module. */
   chord: string
@@ -108,48 +111,48 @@ type NavModuleDef = {
 
 export const dashboardNavModules = {
   work: {
-    label: 'Meu trabalho',
-    railLabel: 'Meu trabalho',
+    label: msg`Meu trabalho`,
+    railLabel: msg`Meu trabalho`,
     icon: 'inbox',
     chord: 'm',
     home: '/dashboard',
     audience: EVERYONE,
   },
   operation: {
-    label: 'Operação',
-    railLabel: 'Operação',
+    label: msg`Operação`,
+    railLabel: msg`Operação`,
     icon: 'jobs',
     chord: 'o',
     home: '/dashboard/jobs',
     audience: EVERYONE,
   },
   registers: {
-    label: 'Cadastros',
-    railLabel: 'Cadastros',
+    label: msg`Cadastros`,
+    railLabel: msg`Cadastros`,
     icon: 'customers',
     chord: 'c',
     home: '/dashboard/clients',
     audience: EVERYONE,
   },
   laboratory: {
-    label: 'Laboratório',
-    railLabel: 'Laboratório',
+    label: msg`Laboratório`,
+    railLabel: msg`Laboratório`,
     icon: 'standards',
     chord: 'l',
     home: '/dashboard/standards',
     audience: ['manager', 'technician', 'operator'],
   },
   quality: {
-    label: 'Qualidade',
-    railLabel: 'Qualidade',
+    label: msg`Qualidade`,
+    railLabel: msg`Qualidade`,
     icon: 'quality',
     chord: 'q',
     home: '/dashboard/quality',
     audience: ['manager', 'technician'],
   },
   finance: {
-    label: 'Financeiro',
-    railLabel: 'Financeiro',
+    label: msg`Financeiro`,
+    railLabel: msg`Financeiro`,
     icon: 'wallet',
     chord: 'f',
     home: '/dashboard/finance',
@@ -157,18 +160,18 @@ export const dashboardNavModules = {
     requiredModule: 'finance',
   },
   reports: {
-    label: 'Relatórios',
-    railLabel: 'Relatórios',
+    label: msg`Relatórios`,
+    railLabel: msg`Relatórios`,
     icon: 'analytics',
     chord: 'r',
     home: '/dashboard/reports',
     audience: ['manager'],
   },
   settings: {
-    label: 'Configurações',
+    label: msg`Configurações`,
     // "Configurações" is wider than the rail; the button's accessible name
     // starts with this visible word (WCAG 2.5.3).
-    railLabel: 'Config.',
+    railLabel: msg`Config.`,
     icon: 'settings',
     chord: 's',
     home: '/dashboard/settings/profile',
@@ -268,7 +271,7 @@ type NavViewDef = {
    */
   search?: Readonly<Record<string, string>>
   /** Panel text; registers default to the route's `navTitle ?? title`. */
-  label?: string
+  label?: MessageDescriptor
   icon: DashboardIconId
   count?: DashboardNavCountSource
   /** `critical`: a non-zero count means late or blocking today (red). */
@@ -292,7 +295,7 @@ export const dashboardNavViews = [
     kind: 'home',
     to: '/dashboard',
     // The panel's title already says "Meu trabalho"; the row is its start.
-    label: 'Início',
+    label: msg`Início`,
     icon: 'inbox',
   },
   // The decision queue: every kind an approver decides, as tabs with their
@@ -303,7 +306,7 @@ export const dashboardNavViews = [
     module: 'work',
     kind: 'queue',
     to: '/dashboard/review',
-    label: 'Decisões',
+    label: msg`Decisões`,
     icon: 'eye',
     audience: REVIEWERS,
   },
@@ -313,7 +316,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'REVIEW' },
-    label: 'Calibrações em revisão',
+    label: msg`Calibrações em revisão`,
     icon: 'eye',
     count: { from: 'jobStatus', status: 'REVIEW' },
     audience: REVIEWERS,
@@ -324,7 +327,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'RENDER_FAILED' },
-    label: 'Falhas de emissão',
+    label: msg`Falhas de emissão`,
     icon: 'alert',
     count: { from: 'jobStatus', status: 'RENDER_FAILED' },
     urgency: 'critical',
@@ -336,7 +339,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/methods',
     search: { status: 'PENDING_APPROVAL' },
-    label: 'Métodos em aprovação',
+    label: msg`Métodos em aprovação`,
     icon: 'methods',
     count: { from: 'list' },
     audience: REVIEWERS,
@@ -347,7 +350,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/nc',
     search: { status: 'open' },
-    label: 'NC sem disposição',
+    label: msg`NC sem disposição`,
     icon: 'nonconformity',
     // The NC list's own total under `status=open`: exactly the rows the link
     // opens. (The aggregate's "no disposition, not resolved" can also count
@@ -365,7 +368,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/capa',
     search: { status: 'VERIFICATION' },
-    label: 'CAPA em verificação',
+    label: msg`CAPA em verificação`,
     icon: 'capa',
     count: { from: 'list' },
     audience: REVIEWERS,
@@ -376,7 +379,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/personnel',
     search: { status: 'PENDING_EVALUATION' },
-    label: 'Competências a avaliar',
+    label: msg`Competências a avaliar`,
     icon: 'personnel',
     count: { from: 'stats', field: 'competencesPendingEvaluation' },
     audience: REVIEWERS,
@@ -387,7 +390,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'REJECTED', technician: 'me' },
-    label: 'Devolvidas',
+    label: msg`Devolvidas`,
     icon: 'returned',
     count: { from: 'list' },
     urgency: 'critical',
@@ -399,7 +402,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'IN_PROGRESS', technician: 'me' },
-    label: 'Em execução',
+    label: msg`Em execução`,
     icon: 'play',
     count: { from: 'list' },
     audience: ['technician'],
@@ -410,7 +413,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'DRAFT', technician: 'me' },
-    label: 'Rascunhos',
+    label: msg`Rascunhos`,
     icon: 'jobs',
     count: { from: 'list' },
     audience: ['technician'],
@@ -421,7 +424,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'awaiting_tech_evaluation', technician: 'me' },
-    label: 'Avaliações de OS',
+    label: msg`Avaliações de OS`,
     icon: 'serviceOrders',
     count: { from: 'list' },
     audience: ['technician'],
@@ -432,7 +435,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/standards',
     search: { status: 'EXPIRING' },
-    label: 'Padrões a vencer',
+    label: msg`Padrões a vencer`,
     icon: 'standards',
     count: { from: 'stats', field: 'expiringStandards' },
     urgency: 'warning',
@@ -444,7 +447,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/requests',
     search: { status: 'PENDING' },
-    label: 'Solicitações para triar',
+    label: msg`Solicitações para triar`,
     icon: 'requests',
     count: { from: 'list' },
     audience: ['operator'],
@@ -455,7 +458,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'opened' },
-    label: 'OS abertas',
+    label: msg`OS abertas`,
     icon: 'serviceOrders',
     count: { from: 'list' },
     audience: ['operator'],
@@ -466,7 +469,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'awaiting_quote_approval' },
-    label: 'Aguardando cliente',
+    label: msg`Aguardando cliente`,
     icon: 'clock',
     count: { from: 'list' },
     audience: ['operator'],
@@ -477,7 +480,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'ready_for_pickup' },
-    label: 'Prontas para retirada',
+    label: msg`Prontas para retirada`,
     icon: 'ready',
     count: { from: 'list' },
     audience: ['operator'],
@@ -492,7 +495,7 @@ export const dashboardNavViews = [
     // `opened`, counted as the sum of the lane's own list totals.
     to: '/dashboard/intake',
     search: { lane: 'triage' },
-    label: 'Entrada · triagem',
+    label: msg`Entrada · triagem`,
     icon: 'requests',
     count: { from: 'list' },
     audience: TRIAGE,
@@ -503,7 +506,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'awaiting_tech_evaluation' },
-    label: 'Aguardando avaliação',
+    label: msg`Aguardando avaliação`,
     icon: 'serviceOrders',
     count: { from: 'list' },
   },
@@ -513,7 +516,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'awaiting_quote_approval' },
-    label: 'Aguardando cliente',
+    label: msg`Aguardando cliente`,
     icon: 'clock',
     count: { from: 'list' },
   },
@@ -523,7 +526,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'IN_PROGRESS' },
-    label: 'Em execução',
+    label: msg`Em execução`,
     icon: 'play',
     count: { from: 'jobStatus', status: 'IN_PROGRESS' },
   },
@@ -533,7 +536,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'REVIEW' },
-    label: 'Em revisão',
+    label: msg`Em revisão`,
     icon: 'eye',
     count: { from: 'jobStatus', status: 'REVIEW' },
   },
@@ -543,7 +546,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'REJECTED' },
-    label: 'Devolvidas',
+    label: msg`Devolvidas`,
     icon: 'returned',
     count: { from: 'list' },
   },
@@ -553,7 +556,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { status: 'RENDER_FAILED' },
-    label: 'Falha na emissão',
+    label: msg`Falha na emissão`,
     icon: 'alert',
     count: { from: 'jobStatus', status: 'RENDER_FAILED' },
     urgency: 'critical',
@@ -564,7 +567,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/service-orders',
     search: { status: 'ready_for_pickup' },
-    label: 'Prontas para retirada',
+    label: msg`Prontas para retirada`,
     icon: 'ready',
     count: { from: 'list' },
   },
@@ -574,7 +577,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/jobs',
     search: { due: 'overdue' },
-    label: 'Atrasadas',
+    label: msg`Atrasadas`,
     icon: 'alert',
     count: { from: 'stats', field: 'overdueJobs' },
     urgency: 'critical',
@@ -586,7 +589,7 @@ export const dashboardNavViews = [
     kind: 'register',
     to: '/dashboard/jobs',
     search: { view: 'board' },
-    label: 'Pipeline de calibrações',
+    label: msg`Pipeline de calibrações`,
     icon: 'jobs',
   },
   {
@@ -594,7 +597,7 @@ export const dashboardNavViews = [
     module: 'operation',
     kind: 'register',
     to: '/dashboard/jobs',
-    label: 'Todas as calibrações',
+    label: msg`Todas as calibrações`,
     icon: 'jobs',
   },
   {
@@ -602,7 +605,7 @@ export const dashboardNavViews = [
     module: 'operation',
     kind: 'register',
     to: '/dashboard/service-orders',
-    label: 'Todas as OS',
+    label: msg`Todas as OS`,
     icon: 'serviceOrders',
   },
   {
@@ -610,7 +613,7 @@ export const dashboardNavViews = [
     module: 'operation',
     kind: 'register',
     to: '/dashboard/requests',
-    label: 'Todas as solicitações',
+    label: msg`Todas as solicitações`,
     icon: 'requests',
   },
   {
@@ -619,7 +622,7 @@ export const dashboardNavViews = [
     module: 'operation',
     kind: 'register',
     to: '/dashboard/certificates',
-    label: 'Certificados',
+    label: msg`Certificados`,
     icon: 'certificate',
   },
   {
@@ -636,7 +639,7 @@ export const dashboardNavViews = [
     module: 'registers',
     kind: 'register',
     to: '/dashboard/clients',
-    label: 'Clientes',
+    label: msg`Clientes`,
     icon: 'customers',
   },
   {
@@ -677,7 +680,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/standards',
     search: { status: 'EXPIRING' },
-    label: 'Padrões a vencer',
+    label: msg`Padrões a vencer`,
     icon: 'clock',
     count: { from: 'stats', field: 'expiringStandards' },
     urgency: 'warning',
@@ -688,7 +691,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/standards',
     search: { status: 'OUT_OF_TOLERANCE' },
-    label: 'Padrões fora de tolerância',
+    label: msg`Padrões fora de tolerância`,
     icon: 'alert',
     audience: ['manager', 'technician'],
   },
@@ -698,7 +701,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/methods',
     search: { status: 'PENDING_APPROVAL' },
-    label: 'Métodos em aprovação',
+    label: msg`Métodos em aprovação`,
     icon: 'methods',
     count: { from: 'list' },
     audience: REVIEWERS,
@@ -709,7 +712,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/personnel',
     search: { status: 'PENDING_EVALUATION' },
-    label: 'Competências a avaliar',
+    label: msg`Competências a avaliar`,
     icon: 'personnel',
     count: { from: 'stats', field: 'competencesPendingEvaluation' },
     audience: REVIEWERS,
@@ -749,7 +752,7 @@ export const dashboardNavViews = [
     module: 'laboratory',
     kind: 'register',
     to: '/dashboard/settings/accredited-scope',
-    label: 'Escopo acreditado',
+    label: msg`Escopo acreditado`,
     icon: 'scope',
     audience: REVIEWERS,
   },
@@ -760,7 +763,7 @@ export const dashboardNavViews = [
     module: 'quality',
     kind: 'home',
     to: '/dashboard/quality',
-    label: 'Visão geral',
+    label: msg`Visão geral`,
     icon: 'quality',
   },
   {
@@ -769,7 +772,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/nc',
     search: { status: 'open' },
-    label: 'NC sem disposição',
+    label: msg`NC sem disposição`,
     icon: 'nonconformity',
     count: { from: 'list' },
     urgency: 'warning',
@@ -780,7 +783,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/capa',
     search: { overdue: 'true' },
-    label: 'CAPA atrasadas',
+    label: msg`CAPA atrasadas`,
     icon: 'alert',
     count: { from: 'stats', field: 'capasOverdue' },
     urgency: 'critical',
@@ -791,7 +794,7 @@ export const dashboardNavViews = [
     kind: 'queue',
     to: '/dashboard/capa',
     search: { status: 'VERIFICATION' },
-    label: 'CAPA em verificação',
+    label: msg`CAPA em verificação`,
     icon: 'eye',
     count: { from: 'list' },
   },
@@ -800,7 +803,7 @@ export const dashboardNavViews = [
     module: 'quality',
     kind: 'queue',
     to: '/dashboard/proficiency-tests/plan',
-    label: 'Plano de EP',
+    label: msg`Plano de EP`,
     icon: 'clock',
     count: { from: 'stats', field: 'ptPlanOverdue' },
     urgency: 'critical',
@@ -810,7 +813,7 @@ export const dashboardNavViews = [
     module: 'quality',
     kind: 'register',
     to: '/dashboard/nc',
-    label: 'Não conformidades',
+    label: msg`Não conformidades`,
     icon: 'nonconformity',
   },
   {
@@ -844,7 +847,7 @@ export const dashboardNavViews = [
     module: 'finance',
     kind: 'home',
     to: '/dashboard/finance',
-    label: 'Visão geral',
+    label: msg`Visão geral`,
     icon: 'analytics',
   },
   {
@@ -894,26 +897,26 @@ export const dashboardNavViews = [
 ] as const satisfies readonly NavViewDef[]
 
 const settingsNavGroupLabels = {
-  account: 'Conta',
-  laboratory: 'Laboratório',
+  account: msg`Conta`,
+  laboratory: msg`Laboratório`,
   // Everything about the certificate, from its number to its delivery,
   // release and automatic send included.
-  certificates: 'Certificados',
-  portal: 'Portal e integrações',
-  advanced: 'Avançado',
+  certificates: msg`Certificados`,
+  portal: msg`Portal e integrações`,
+  advanced: msg`Avançado`,
 } as const
 
 type SettingsNavGroupId = keyof typeof settingsNavGroupLabels
 
 type RouteDef = {
   /** Page name; also the default for the views panel and the tab title. */
-  title: string
+  title: MessageDescriptor
   /** Views-panel text, when the panel says it shorter than the title does. */
-  navTitle?: string
+  navTitle?: MessageDescriptor
   /** Tab title, when it is more specific than `title` ("Detalhes do Instrumento"). */
-  documentTitle?: string
+  documentTitle?: MessageDescriptor
   /** Appended to the tab title ("Perfil | Configurações | CalibraFácil"). */
-  headContext?: string
+  headContext?: MessageDescriptor
   /** Settings sidebar placement, in the order of the entries below. */
   settingsNav?: { group: SettingsNavGroupId }
   /**
@@ -929,252 +932,258 @@ type DashboardRouteDef = RouteDef | RedirectOnlyRouteDef
 
 export const dashboardRoutes = {
   '/dashboard': {
-    title: 'Meu trabalho',
+    title: msg`Meu trabalho`,
   },
   '/dashboard/search': {
-    title: 'Busca',
-    documentTitle: 'Resultados da busca',
+    title: msg`Busca`,
+    documentTitle: msg`Resultados da busca`,
   },
   // The approver's decision queue (spec §3.4).
   '/dashboard/review': {
-    title: 'Decisões',
-    documentTitle: 'Decisões pendentes',
+    title: msg`Decisões`,
+    documentTitle: msg`Decisões pendentes`,
   },
 
   // Operation
   '/dashboard/intake': {
-    title: 'Entrada',
-    documentTitle: 'Entrada e triagem',
+    title: msg`Entrada`,
+    documentTitle: msg`Entrada e triagem`,
   },
   '/dashboard/requests': {
-    title: 'Solicitações de calibração',
-    navTitle: 'Solicitações',
+    title: msg`Solicitações de calibração`,
+    navTitle: msg`Solicitações`,
   },
   '/dashboard/requests/$id': {
-    title: 'Solicitação',
-    documentTitle: 'Solicitação de calibração',
+    title: msg`Solicitação`,
+    documentTitle: msg`Solicitação de calibração`,
   },
   '/dashboard/service-orders': {
-    title: 'Ordens de serviço',
+    title: msg`Ordens de serviço`,
   },
-  '/dashboard/service-orders/new': { title: 'Nova OS' },
+  '/dashboard/service-orders/new': { title: msg`Nova OS` },
   '/dashboard/service-orders/$publicId': {
-    title: 'Ordem de serviço',
-    documentTitle: 'Detalhe da OS',
+    title: msg`Ordem de serviço`,
+    documentTitle: msg`Detalhe da OS`,
   },
   '/dashboard/jobs': {
-    title: 'Calibrações',
+    title: msg`Calibrações`,
   },
-  '/dashboard/jobs/new': { title: 'Nova calibração' },
+  '/dashboard/jobs/new': { title: msg`Nova calibração` },
   '/dashboard/jobs/$id': {
-    title: 'Calibração',
-    documentTitle: 'Detalhes da calibração',
+    title: msg`Calibração`,
+    documentTitle: msg`Detalhes da calibração`,
   },
   '/dashboard/jobs/$id/execute': {
-    title: 'Executar',
-    documentTitle: 'Executar calibração',
+    title: msg`Executar`,
+    documentTitle: msg`Executar calibração`,
   },
   // The certificate register and record (spec §3.5, §2.6).
   '/dashboard/certificates': {
-    title: 'Certificados',
-    documentTitle: 'Certificados emitidos',
+    title: msg`Certificados`,
+    documentTitle: msg`Certificados emitidos`,
   },
   '/dashboard/certificates/$id': {
-    title: 'Certificado',
-    documentTitle: 'Registro do certificado',
+    title: msg`Certificado`,
+    documentTitle: msg`Registro do certificado`,
   },
   '/dashboard/visits': {
-    title: 'Visitas',
+    title: msg`Visitas`,
   },
-  '/dashboard/visits/$id': { title: 'Visita' },
+  '/dashboard/visits/$id': { title: msg`Visita` },
 
   // Registers
   '/dashboard/clients': {
-    title: 'Clientes',
-    navTitle: 'Todos os clientes',
+    title: msg`Clientes`,
+    navTitle: msg`Todos os clientes`,
   },
   '/dashboard/clients/groups': {
-    title: 'Grupos de clientes',
-    navTitle: 'Grupos',
+    title: msg`Grupos de clientes`,
+    navTitle: msg`Grupos`,
   },
-  '/dashboard/clients/groups/$groupId': { title: 'Grupo' },
+  '/dashboard/clients/groups/$groupId': { title: msg`Grupo` },
   '/dashboard/clients/groups/$groupId/overview': {
-    title: 'Visão geral',
-    documentTitle: 'Grupo | Visão geral',
+    title: msg`Visão geral`,
+    documentTitle: msg`Grupo | Visão geral`,
   },
   '/dashboard/clients/groups/$groupId/unidades': {
-    title: 'Unidades',
-    documentTitle: 'Grupo | Unidades',
+    title: msg`Unidades`,
+    documentTitle: msg`Grupo | Unidades`,
   },
   '/dashboard/clients/groups/$groupId/gestor': {
-    title: 'Gestor',
-    documentTitle: 'Grupo | Gestor',
+    title: msg`Gestor`,
+    documentTitle: msg`Grupo | Gestor`,
   },
-  '/dashboard/clients/new': { title: 'Novo cliente' },
-  '/dashboard/clients/$id': { title: 'Cliente' },
+  '/dashboard/clients/new': { title: msg`Novo cliente` },
+  '/dashboard/clients/$id': { title: msg`Cliente` },
   '/dashboard/clients/$id/overview': {
-    title: 'Visão geral',
-    documentTitle: 'Cliente | Visão geral',
+    title: msg`Visão geral`,
+    documentTitle: msg`Cliente | Visão geral`,
   },
   '/dashboard/clients/$id/info': {
-    title: 'Dados',
-    documentTitle: 'Cliente | Dados',
+    title: msg`Dados`,
+    documentTitle: msg`Cliente | Dados`,
   },
   '/dashboard/clients/$id/users': {
-    title: 'Usuários',
-    documentTitle: 'Cliente | Usuários',
+    title: msg`Usuários`,
+    documentTitle: msg`Cliente | Usuários`,
   },
   '/dashboard/clients/$id/assets': {
-    title: 'Instrumentos',
-    documentTitle: 'Cliente | Instrumentos',
+    title: msg`Instrumentos`,
+    documentTitle: msg`Cliente | Instrumentos`,
   },
   '/dashboard/clients/$id/calibrations': {
-    title: 'Calibrações',
-    documentTitle: 'Cliente | Calibrações',
+    title: msg`Calibrações`,
+    documentTitle: msg`Cliente | Calibrações`,
   },
   '/dashboard/clients/$id/compliance': {
-    title: 'Conformidade',
-    documentTitle: 'Cliente | Compliance',
+    title: msg`Conformidade`,
+    documentTitle: msg`Cliente | Compliance`,
   },
   '/dashboard/clients/$id/orders': {
-    title: 'Pedidos',
-    documentTitle: 'Cliente | Pedidos',
+    title: msg`Pedidos`,
+    documentTitle: msg`Cliente | Pedidos`,
   },
   '/dashboard/clients/$id/certificates': {
-    title: 'Certificados',
-    documentTitle: 'Cliente | Certificados',
+    title: msg`Certificados`,
+    documentTitle: msg`Cliente | Certificados`,
   },
   '/dashboard/assets': {
-    title: 'Instrumentos',
+    title: msg`Instrumentos`,
   },
-  '/dashboard/assets/new': { title: 'Novo instrumento' },
+  '/dashboard/assets/new': { title: msg`Novo instrumento` },
   '/dashboard/assets/$id': {
-    title: 'Instrumento',
-    documentTitle: 'Detalhes do instrumento',
+    title: msg`Instrumento`,
+    documentTitle: msg`Detalhes do instrumento`,
   },
-  '/dashboard/assets/$id/edit': { title: 'Editar instrumento' },
+  '/dashboard/assets/$id/edit': { title: msg`Editar instrumento` },
   '/dashboard/services': {
-    title: 'Serviços',
+    title: msg`Serviços`,
   },
-  '/dashboard/services/new': { title: 'Novo serviço' },
+  '/dashboard/services/new': { title: msg`Novo serviço` },
   '/dashboard/services/$id': {
-    title: 'Serviço',
-    documentTitle: 'Detalhes do serviço',
+    title: msg`Serviço`,
+    documentTitle: msg`Detalhes do serviço`,
   },
-  '/dashboard/services/$id/edit': { title: 'Editar serviço' },
+  '/dashboard/services/$id/edit': { title: msg`Editar serviço` },
   '/dashboard/materials': {
-    title: 'Materiais',
-    documentTitle: 'Peças e materiais',
+    title: msg`Materiais`,
+    documentTitle: msg`Peças e materiais`,
   },
-  '/dashboard/materials/new': { title: 'Novo material' },
-  '/dashboard/materials/$id/edit': { title: 'Editar material' },
+  '/dashboard/materials/new': { title: msg`Novo material` },
+  '/dashboard/materials/$id/edit': { title: msg`Editar material` },
 
   // Laboratory
   '/dashboard/methods': {
-    title: 'Métodos de calibração',
-    navTitle: 'Métodos',
+    title: msg`Métodos de calibração`,
+    navTitle: msg`Métodos`,
   },
-  '/dashboard/methods/new': { title: 'Novo método' },
+  '/dashboard/methods/new': { title: msg`Novo método` },
   '/dashboard/methods/from-template': {
-    title: 'A partir de modelo',
-    documentTitle: 'Novo método a partir de modelo',
+    title: msg`A partir de modelo`,
+    documentTitle: msg`Novo método a partir de modelo`,
   },
   '/dashboard/methods/$id': {
-    title: 'Método',
-    documentTitle: 'Detalhes do método',
+    title: msg`Método`,
+    documentTitle: msg`Detalhes do método`,
   },
-  '/dashboard/methods/$id/edit': { title: 'Editar método' },
+  '/dashboard/methods/$id/edit': { title: msg`Editar método` },
   '/dashboard/standards': {
-    title: 'Padrões',
-    documentTitle: 'Padrões de referência',
+    title: msg`Padrões`,
+    documentTitle: msg`Padrões de referência`,
   },
-  '/dashboard/standards/new': { title: 'Novo padrão' },
+  '/dashboard/standards/new': { title: msg`Novo padrão` },
   '/dashboard/standards/composition-profiles': {
-    title: 'Perfis de composição',
+    title: msg`Perfis de composição`,
   },
   '/dashboard/standards/$id': {
-    title: 'Padrão',
-    documentTitle: 'Detalhes do padrão',
+    title: msg`Padrão`,
+    documentTitle: msg`Detalhes do padrão`,
   },
-  '/dashboard/standards/$id/edit': { title: 'Editar padrão' },
+  '/dashboard/standards/$id/edit': { title: msg`Editar padrão` },
   '/dashboard/personnel': {
-    title: 'Competências do pessoal',
-    navTitle: 'Pessoal e competências',
+    title: msg`Competências do pessoal`,
+    navTitle: msg`Pessoal e competências`,
   },
   '/dashboard/personnel/new': {
-    title: 'Nova solicitação de competência',
-    documentTitle: 'Nova solicitação de competência',
+    title: msg`Nova solicitação de competência`,
+    documentTitle: msg`Nova solicitação de competência`,
   },
   '/dashboard/personnel/$id': {
-    title: 'Competência',
-    documentTitle: 'Detalhes da competência',
+    title: msg`Competência`,
+    documentTitle: msg`Detalhes da competência`,
   },
-  '/dashboard/personnel/$id/training': { title: 'Treinamentos' },
-  '/dashboard/personnel/$id/audit': { title: 'Histórico' },
+  '/dashboard/personnel/$id/training': { title: msg`Treinamentos` },
+  '/dashboard/personnel/$id/audit': { title: msg`Histórico` },
   '/dashboard/quality': {
-    title: 'Qualidade',
-    documentTitle: 'Qualidade: filas e cadeias abertas',
+    title: msg`Qualidade`,
+    documentTitle: msg`Qualidade: filas e cadeias abertas`,
   },
   '/dashboard/nc': {
-    title: 'Não conformidades',
+    title: msg`Não conformidades`,
     // Short sidebar names: a sub-item shares its row with a count badge.
-    navTitle: 'NC',
+    navTitle: msg`NC`,
   },
   '/dashboard/nc/new': {
-    title: 'Registrar NC',
-    documentTitle: 'Registrar não conformidade',
+    title: msg`Registrar NC`,
+    documentTitle: msg`Registrar não conformidade`,
   },
   '/dashboard/nc/$id': {
-    title: 'Não conformidade',
-    documentTitle: 'Detalhes da NC',
+    title: msg`Não conformidade`,
+    documentTitle: msg`Detalhes da NC`,
   },
   '/dashboard/capa': {
-    title: 'Ações corretivas (CAPA)',
-    navTitle: 'CAPA',
+    title: msg`Ações corretivas (CAPA)`,
+    navTitle: msg`CAPA`,
   },
-  '/dashboard/capa/new': { title: 'Nova CAPA' },
-  '/dashboard/capa/$id': { title: 'CAPA', documentTitle: 'Detalhes da CAPA' },
+  '/dashboard/capa/new': { title: msg`Nova CAPA` },
+  '/dashboard/capa/$id': {
+    title: msg`CAPA`,
+    documentTitle: msg`Detalhes da CAPA`,
+  },
   '/dashboard/proficiency-tests': {
-    title: 'Ensaios de proficiência',
-    navTitle: 'Proficiência',
+    title: msg`Ensaios de proficiência`,
+    navTitle: msg`Proficiência`,
   },
   '/dashboard/proficiency-tests/new': {
-    title: 'Novo ensaio',
-    documentTitle: 'Novo ensaio de proficiência',
+    title: msg`Novo ensaio`,
+    documentTitle: msg`Novo ensaio de proficiência`,
   },
   '/dashboard/proficiency-tests/plan': {
-    title: 'Plano de participação',
-    documentTitle: 'Plano de participação em EP',
+    title: msg`Plano de participação`,
+    documentTitle: msg`Plano de participação em EP`,
   },
   '/dashboard/proficiency-tests/$id': {
-    title: 'Ensaio',
-    documentTitle: 'Detalhes do ensaio',
+    title: msg`Ensaio`,
+    documentTitle: msg`Detalhes do ensaio`,
   },
   '/dashboard/spc': {
-    title: 'Cartas de controle (CEP)',
-    navTitle: 'Cartas CEP',
+    title: msg`Cartas de controle (CEP)`,
+    navTitle: msg`Cartas CEP`,
   },
-  '/dashboard/spc/$id': { title: 'Carta', documentTitle: 'Carta de Controle' },
+  '/dashboard/spc/$id': {
+    title: msg`Carta`,
+    documentTitle: msg`Carta de Controle`,
+  },
 
   // Management
   '/dashboard/finance': {
-    title: 'Financeiro',
-    navTitle: 'Painel financeiro',
-    documentTitle: 'Visão geral financeira',
+    title: msg`Financeiro`,
+    navTitle: msg`Painel financeiro`,
+    documentTitle: msg`Visão geral financeira`,
   },
   '/dashboard/finance/billing-readiness': {
-    title: 'Pronto para faturar',
+    title: msg`Pronto para faturar`,
   },
   '/dashboard/finance/receivables': {
-    title: 'Recebíveis',
+    title: msg`Recebíveis`,
   },
   '/dashboard/finance/contracts': {
-    title: 'Contratos comerciais',
-    navTitle: 'Contratos',
+    title: msg`Contratos comerciais`,
+    navTitle: msg`Contratos`,
   },
   '/dashboard/finance/analytics': {
-    title: 'Análises financeiras',
-    navTitle: 'Análises',
+    title: msg`Análises financeiras`,
+    navTitle: msg`Análises`,
   },
   // Automação duplicated two Configurações pages; it redirects to them
   // (`?view=envio` goes to the automatic-send page, see analytics-search.ts).
@@ -1182,18 +1191,18 @@ export const dashboardRoutes = {
     redirectTo: '/dashboard/settings/certificate-release',
   },
   '/dashboard/finance/erp': {
-    title: 'ERP financeiro',
-    navTitle: 'ERP',
+    title: msg`ERP financeiro`,
+    navTitle: msg`ERP`,
   },
-  '/dashboard/finance/contracts/new': { title: 'Novo contrato comercial' },
-  '/dashboard/finance/contracts/$id': { title: 'Contrato comercial' },
+  '/dashboard/finance/contracts/new': { title: msg`Novo contrato comercial` },
+  '/dashboard/finance/contracts/$id': { title: msg`Contrato comercial` },
   // Documents and receipts merged into the unified Recebíveis workspace.
   '/dashboard/finance/documents': {
-    title: 'Documentos financeiros',
+    title: msg`Documentos financeiros`,
     redirectTo: '/dashboard/finance/receivables',
   },
-  '/dashboard/finance/documents/new': { title: 'Nova cobrança' },
-  '/dashboard/finance/documents/$id': { title: 'Documento financeiro' },
+  '/dashboard/finance/documents/new': { title: msg`Nova cobrança` },
+  '/dashboard/finance/documents/$id': { title: msg`Documento financeiro` },
   '/dashboard/finance/receipts': {
     redirectTo: '/dashboard/finance/receivables',
   },
@@ -1212,128 +1221,128 @@ export const dashboardRoutes = {
     redirectTo: '/dashboard/finance/analytics',
   },
   '/dashboard/reports': {
-    title: 'Relatórios',
-    documentTitle: 'Relatórios consolidados',
+    title: msg`Relatórios`,
+    documentTitle: msg`Relatórios consolidados`,
   },
   '/dashboard/settings': {
-    title: 'Configurações',
+    title: msg`Configurações`,
     redirectTo: '/dashboard/settings/profile',
   },
 
   // Settings: account
   '/dashboard/settings/profile': {
-    title: 'Perfil',
-    headContext: 'Configurações',
+    title: msg`Perfil`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'account' },
   },
   '/dashboard/settings/notifications': {
-    title: 'Notificações',
-    headContext: 'Configurações',
+    title: msg`Notificações`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'account' },
   },
   '/dashboard/settings/appearance': {
-    title: 'Aparência',
-    headContext: 'Configurações',
+    title: msg`Aparência`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'account' },
   },
   '/dashboard/settings/security': {
-    title: 'Segurança',
-    headContext: 'Configurações',
+    title: msg`Segurança`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'account' },
   },
   '/dashboard/settings/authentication': {
-    title: 'Autenticação',
-    headContext: 'Configurações',
+    title: msg`Autenticação`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'account' },
   },
   '/dashboard/settings/passkeys': {
-    title: 'Passkeys',
-    headContext: 'Configurações',
+    title: msg`Passkeys`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'account' },
   },
 
   // Settings: laboratory
   '/dashboard/settings/organization': {
-    title: 'Organização',
-    navTitle: 'Geral',
-    headContext: 'Configurações',
+    title: msg`Organização`,
+    navTitle: msg`Geral`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/units': {
-    title: 'Unidades e governança',
-    headContext: 'Configurações',
+    title: msg`Unidades e governança`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/members': {
-    title: 'Membros e convites',
-    headContext: 'Configurações',
+    title: msg`Membros e convites`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/environment': {
-    title: 'Condições ambientais',
-    navTitle: 'Ambiente',
-    headContext: 'Configurações',
+    title: msg`Condições ambientais`,
+    navTitle: msg`Ambiente`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
   '/dashboard/settings/accredited-scope': {
-    title: 'Escopo acreditado (CMC)',
-    headContext: 'Configurações',
+    title: msg`Escopo acreditado (CMC)`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'laboratory' },
   },
 
   // Settings: certificates
   '/dashboard/settings/certificate-numbering': {
-    title: 'Numeração de certificados',
-    navTitle: 'Numeração',
-    headContext: 'Configurações',
+    title: msg`Numeração de certificados`,
+    navTitle: msg`Numeração`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
   '/dashboard/settings/signature': {
-    title: 'Assinatura',
-    navTitle: 'Assinatura digital',
-    headContext: 'Configurações',
+    title: msg`Assinatura`,
+    navTitle: msg`Assinatura digital`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
   '/dashboard/settings/certificates': {
-    title: 'Certificados ICP',
-    documentTitle: 'Certificados ICP-Brasil',
-    headContext: 'Configurações',
+    title: msg`Certificados ICP`,
+    documentTitle: msg`Certificados ICP-Brasil`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
   '/dashboard/settings/certificate-release': {
-    title: 'Liberação ao cliente',
-    headContext: 'Configurações',
+    title: msg`Liberação ao cliente`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
   '/dashboard/settings/automatic-send': {
-    title: 'Envio automático',
-    headContext: 'Configurações',
+    title: msg`Envio automático`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
 
   // Settings: portal and integrations
   '/dashboard/settings/portal-domain': {
-    title: 'Domínio do portal',
-    headContext: 'Configurações',
+    title: msg`Domínio do portal`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'portal' },
   },
   '/dashboard/settings/email-domain': {
-    title: 'Domínio de e-mail',
-    headContext: 'Configurações',
+    title: msg`Domínio de e-mail`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'portal' },
   },
   '/dashboard/settings/integrations': {
-    title: 'Integrações',
-    headContext: 'Configurações',
+    title: msg`Integrações`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'portal' },
   },
   '/dashboard/settings/integrations/drift': {
-    title: 'Divergências de integração',
-    headContext: 'Configurações',
+    title: msg`Divergências de integração`,
+    headContext: msg`Configurações`,
   },
   '/dashboard/settings/danger': {
-    title: 'Zona de perigo',
-    headContext: 'Configurações',
+    title: msg`Zona de perigo`,
+    headContext: msg`Configurações`,
     settingsNav: { group: 'advanced' },
   },
   // Portal branding now lives alongside the custom-domain workspace.
@@ -1342,14 +1351,16 @@ export const dashboardRoutes = {
   },
 
   // The desktop's own sync machinery
-  '/dashboard/sync/conflicts': { title: 'Conflitos de sincronização' },
+  '/dashboard/sync/conflicts': { title: msg`Conflitos de sincronização` },
 } as const satisfies Record<DashboardRouteId, DashboardRouteDef>
 
 type Registry = typeof dashboardRoutes
 
 /** Every dashboard route id that has a tab title (all but redirect-only). */
 export type TitledDashboardRouteId = {
-  [K in DashboardRouteId]: Registry[K] extends { title: string } ? K : never
+  [K in DashboardRouteId]: Registry[K] extends { title: MessageDescriptor }
+    ? K
+    : never
 }[DashboardRouteId]
 
 type RedirectingRouteId = {
@@ -1399,12 +1410,13 @@ export function toRouteTo(routeId: string): string {
 
 /** Breadcrumb text for a router route id (index or not), if it has one. */
 export function getDashboardRouteTitle(routeId: string): string | undefined {
-  return titledRoutesById.get(toRouteTo(routeId))?.title
+  const title = titledRoutesById.get(toRouteTo(routeId))?.title
+  return title ? i18n._(title) : undefined
 }
 
 /** The sidebar text of a route: its nav title, else its title. */
 export function getDashboardNavTitle(def: RouteDef): string {
-  return def.navTitle ?? def.title
+  return i18n._(def.navTitle ?? def.title)
 }
 
 /** The registry's titled routes in declaration order. */
@@ -1422,8 +1434,8 @@ export function routeHead(
 ) {
   const def = titledRoutesById.get(to)
   if (!def) throw new Error(`Dashboard route ${to} has no title`)
-  const segments = [def.documentTitle ?? def.title]
-  if (def.headContext) segments.push(def.headContext)
+  const segments = [i18n._(def.documentTitle ?? def.title)]
+  if (def.headContext) segments.push(i18n._(def.headContext))
   segments.push(BRAND)
   return { meta: [{ title: segments.join(' | ') }, ...extra] }
 }
@@ -1467,7 +1479,7 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
   return Object.entries(settingsNavGroupLabels).flatMap(([id, label]) => {
     if (!isSettingsNavGroupId(id)) return []
     const items = groups.get(id)
-    return items ? [{ id, label, items }] : []
+    return items ? [{ id, label: i18n._(label), items }] : []
   })
 }
 

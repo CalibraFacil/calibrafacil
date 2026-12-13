@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
@@ -86,10 +87,12 @@ export function MagicLinkConfirmPage({
         <AuthStatusCard
           icon={TriangleAlertIcon}
           tone="critical"
-          title="Link inválido"
-          description="Este link de acesso está incompleto. Solicite um novo link na tela de entrada."
+          title={t`Link inválido`}
+          description={t`Este link de acesso está incompleto. Solicite um novo link na tela de entrada.`}
         >
-          <Button render={<Link to="/sign-in" />}>Ir para a entrada</Button>
+          <Button
+            render={<Link to="/sign-in" />}
+          >{t`Ir para a entrada`}</Button>
         </AuthStatusCard>
       </AuthShell>
     )
@@ -116,12 +119,12 @@ export function MagicLinkConfirmPage({
           </Avatar>
           <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">
-              Bem-vindo de volta
+              {t`Bem-vindo de volta`}
             </p>
             <h1 className="text-xl font-semibold leading-tight">
               {loading
-                ? 'Preparando seu acesso…'
-                : (preview?.name ?? 'Entrar no CalibraFácil')}
+                ? t`Preparando seu acesso…`
+                : (preview?.name ?? t`Entrar no CalibraFácil`)}
             </h1>
             {preview ? (
               <p className="text-sm text-muted-foreground">{preview.email}</p>
@@ -144,7 +147,7 @@ export function MagicLinkConfirmPage({
                 </div>
               )}
               <div className="min-w-0 text-left">
-                <p className="text-xs text-muted-foreground">Laboratório</p>
+                <p className="text-xs text-muted-foreground">{t`Laboratório`}</p>
                 <p className="truncate text-sm font-medium">
                   {preview.organizationName}
                 </p>
@@ -158,14 +161,13 @@ export function MagicLinkConfirmPage({
             onClick={handleEnter}
             loading={entering}
           >
-            Entrar no CalibraFácil
+            {t`Entrar no CalibraFácil`}
           </Button>
         </CardContent>
 
         <CardFooter className="justify-center border-t bg-muted/20 px-6 py-4">
           <p className="text-center text-xs text-muted-foreground">
-            Confirme que foi você para concluir o acesso. Este link é de uso
-            único e expira em alguns minutos.
+            {t`Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos.`}
           </p>
         </CardFooter>
       </Card>

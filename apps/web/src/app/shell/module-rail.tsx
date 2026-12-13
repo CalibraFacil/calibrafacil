@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -38,11 +39,9 @@ export type RailModule = NavModule & {
 function railAccessibleName(
   module: Pick<RailModule, 'label' | 'railLabel' | 'attention'>,
 ): string {
-  const name =
-    module.railLabel === module.label
-      ? module.label
-      : `${module.railLabel} (${module.label})`
-  return module.attention ? `${name}, há pendências` : name
+  const { label, railLabel } = module
+  const name = railLabel === label ? label : t`${railLabel} (${label})`
+  return module.attention ? t`${name}, há pendências` : name
 }
 
 function RailButton({
@@ -54,9 +53,11 @@ function RailButton({
   active: boolean
   onSelect: (module: RailModule) => void
 }) {
+  const label = module.label
+  const chord = module.chord.toUpperCase()
   const hint = module.unavailable
-    ? `${module.label}: disponível online`
-    : `${module.label} · G ${module.chord.toUpperCase()}`
+    ? t`${label}: disponível online`
+    : t`${label} · G ${chord}`
   const Icon = navIcons[module.icon]
 
   return (
@@ -129,7 +130,7 @@ export function ModuleRail({
 
   return (
     <nav
-      aria-label="Módulos"
+      aria-label={t`Módulos`}
       className={cn(
         'flex w-14 shrink-0 flex-col items-center gap-0.5 border-e border-sidebar-border bg-sidebar py-2.5',
         className,

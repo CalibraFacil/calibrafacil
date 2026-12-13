@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
+
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
@@ -47,8 +50,8 @@ function StepHint({ definition }: { definition: ActivationStep }) {
     ? () =>
         pointAt({
           target: pointer.target,
-          title: definition.label,
-          description: pointer.description,
+          title: i18n._(definition.label),
+          description: i18n._(pointer.description),
         })
     : undefined
 
@@ -64,9 +67,9 @@ function StepHint({ definition }: { definition: ActivationStep }) {
       )}
     >
       <div className="min-w-0">
-        <p className="text-sm font-medium">{definition.label}</p>
+        <p className="text-sm font-medium">{i18n._(definition.label)}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-          {definition.help}
+          {i18n._(definition.help)}
         </p>
       </div>
       {show ? (
@@ -78,7 +81,7 @@ function StepHint({ definition }: { definition: ActivationStep }) {
             show()
           }}
         >
-          Mostrar onde
+          {t`Mostrar onde`}
         </Button>
       ) : null}
     </div>

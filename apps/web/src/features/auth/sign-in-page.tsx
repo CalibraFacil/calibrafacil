@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
@@ -6,6 +7,7 @@ import { BrandLockup } from '@/components/brand'
 import { SignInForm } from '@/components/sign-in-form'
 import { SsoSignInForm } from '@/components/sso-sign-in-form'
 import { AuthShaderPanel } from '@/features/auth/components/auth-shader-panel'
+import { SignInLanguageSwitch } from '@/features/auth/components/sign-in-language-switch'
 
 type SignInScene = 'credentials' | 'sso'
 
@@ -45,9 +47,12 @@ export function SignInPage({ redirect }: SignInPageProps) {
             />
           </div>
         </div>
-        <p className="text-center text-xs text-muted-foreground text-pretty md:text-left">
-          Primeiro acesso? O administrador do seu laboratório envia o convite.
-        </p>
+        <div className="flex flex-col items-center gap-3 md:flex-row md:justify-between">
+          <p className="text-center text-xs text-muted-foreground text-pretty md:text-left">
+            {t`Primeiro acesso? O administrador do seu laboratório envia o convite.`}
+          </p>
+          <SignInLanguageSwitch />
+        </div>
       </SceneCell>
 
       <SceneCell

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -43,7 +44,7 @@ export function OrganizationGroup() {
       setError(
         cause instanceof Error
           ? cause.message
-          : 'Não foi possível trocar de organização.',
+          : t`Não foi possível trocar de organização.`,
       )
     } finally {
       switching.current = false
@@ -54,13 +55,13 @@ export function OrganizationGroup() {
   if (isPending)
     return (
       <div role="status" className="p-6 text-center text-sm">
-        Carregando organizações...
+        {t`Carregando organizações...`}
       </div>
     )
   if (loadError)
     return (
       <div role="alert" className="p-6 text-center text-sm">
-        Não foi possível carregar as organizações. Feche e tente novamente.
+        {t`Não foi possível carregar as organizações. Feche e tente novamente.`}
       </div>
     )
 
@@ -74,11 +75,11 @@ export function OrganizationGroup() {
       </div>
       {pendingId && (
         <div role="status" className="px-3 py-2 text-sm text-muted-foreground">
-          Trocando organização...
+          {t`Trocando organização...`}
         </div>
       )}
-      <CommandEmpty>Nenhuma organização encontrada.</CommandEmpty>
-      <CommandGroup heading="Organizações">
+      <CommandEmpty>{t`Nenhuma organização encontrada.`}</CommandEmpty>
+      <CommandGroup heading={t`Organizações`}>
         {organizations
           ?.filter((item) => item.type !== 'CLIENT')
           .map((item) => (
@@ -93,7 +94,9 @@ export function OrganizationGroup() {
             >
               <span className="min-w-0 flex-1 truncate">{item.name}</span>
               {item.id === activeOrganization?.id && (
-                <span className="text-xs text-muted-foreground">Atual</span>
+                <span className="text-xs text-muted-foreground">
+                  {t`Atual`}
+                </span>
               )}
             </CommandItem>
           ))}

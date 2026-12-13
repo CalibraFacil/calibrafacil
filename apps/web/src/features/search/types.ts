@@ -1,3 +1,8 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
+import { formatLocale } from '@calibra-facil/shared/format'
+
 /**
  * Federated search (spec §3.8, decision D10): the registers ⌘K and the results
  * page search, each through its own list endpoint.
@@ -69,24 +74,57 @@ export function formatSearchCount(total: number, partial = false): string {
   return partial ? `${total}+` : String(total)
 }
 
+/** The "see all" row of a group: "Ver todos (12)". */
+export function seeAllLabel(total: number, partial = false): string {
+  const count = formatSearchCount(total, partial)
+  return t`Ver todos (${count})`
+}
+
 export type SearchTypeMeta = {
   /** Group heading and results-page tab: "Calibrações". */
-  label: string
+  label: MessageDescriptor
   /** One record: "Calibração". */
-  singular: string
+  singular: MessageDescriptor
 }
 
 export const SEARCH_TYPE_META: Record<SearchType, SearchTypeMeta> = {
-  job: { label: 'Calibrações', singular: 'Calibração' },
-  serviceOrder: { label: 'Ordens de serviço', singular: 'Ordem de serviço' },
-  request: { label: 'Solicitações', singular: 'Solicitação' },
-  asset: { label: 'Instrumentos', singular: 'Instrumento' },
-  customer: { label: 'Clientes', singular: 'Cliente' },
-  standard: { label: 'Padrões', singular: 'Padrão' },
-  method: { label: 'Métodos', singular: 'Método' },
-  certificate: { label: 'Certificados', singular: 'Certificado' },
-  nonConformance: { label: 'Não conformidades', singular: 'Não conformidade' },
-  capa: { label: 'CAPA', singular: 'CAPA' },
+  job: { label: msg`Calibrações`, singular: msg`Calibração` },
+  serviceOrder: {
+    label: msg`Ordens de serviço`,
+    singular: msg`Ordem de serviço`,
+  },
+  request: { label: msg`Solicitações`, singular: msg`Solicitação` },
+  asset: { label: msg`Instrumentos`, singular: msg`Instrumento` },
+  customer: { label: msg`Clientes`, singular: msg`Cliente` },
+  standard: { label: msg`Padrões`, singular: msg`Padrão` },
+  method: { label: msg`Métodos`, singular: msg`Método` },
+  certificate: { label: msg`Certificados`, singular: msg`Certificado` },
+  nonConformance: {
+    label: msg`Não conformidades`,
+    singular: msg`Não conformidade`,
+  },
+  capa: { label: msg`CAPA`, singular: msg`CAPA` },
+}
+
+/** The group heading and results-page tab of a type, in the active language. */
+export function searchTypeLabel(type: SearchType): string {
+  return i18n._(SEARCH_TYPE_META[type].label)
+}
+
+/** One record of a type, in the active language. */
+export function searchTypeSingular(type: SearchType): string {
+  return i18n._(SEARCH_TYPE_META[type].singular)
+}
+
+/**
+ * Names in a sentence: "A, B e C" in pt-BR, "A, B, and C" in English. The
+ * language's own list format, so no word is glued in between.
+ */
+export function joinNames(names: readonly string[]): string {
+  return new Intl.ListFormat(formatLocale(), {
+    style: 'long',
+    type: 'conjunction',
+  }).format(names)
 }
 
 /** Fewest characters that start a search (one letter matches everything). */

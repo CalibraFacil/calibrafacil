@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link, useRouter } from '@tanstack/react-router'
 import { CompassIcon, TriangleAlertIcon } from 'lucide-react'
 import type { ErrorComponentProps } from '@tanstack/react-router'
@@ -33,10 +34,9 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
           <EmptyMedia variant="icon">
             <TriangleAlertIcon />
           </EmptyMedia>
-          <EmptyTitle>Algo deu errado ao carregar esta página</EmptyTitle>
+          <EmptyTitle>{t`Algo deu errado ao carregar esta página`}</EmptyTitle>
           <EmptyDescription>
-            O erro foi registrado. Tente novamente; se o problema continuar,
-            volte ao início.
+            {t`O erro foi registrado. Tente novamente; se o problema continuar, volte ao início.`}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -48,14 +48,14 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
                 void router.invalidate()
               }}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
             <Button
               variant="outline"
               className={ACTION_BUTTON_CLASS}
               render={<Link to="/dashboard" />}
             >
-              Ir para o início
+              {t`Ir para o início`}
             </Button>
           </div>
         </EmptyContent>
@@ -69,7 +69,7 @@ export function RoutePendingFallback() {
     <div className={BOUNDARY_WRAPPER_CLASS} role="status" aria-live="polite">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner aria-hidden role="presentation" className="size-5" />
-        <span>Carregando…</span>
+        <span>{t`Carregando…`}</span>
       </div>
     </div>
   )
@@ -83,9 +83,9 @@ function RouteNotFoundFallback() {
           <EmptyMedia variant="icon">
             <CompassIcon />
           </EmptyMedia>
-          <EmptyTitle>Página não encontrada</EmptyTitle>
+          <EmptyTitle>{t`Página não encontrada`}</EmptyTitle>
           <EmptyDescription>
-            O endereço pode ter mudado ou o conteúdo não existe mais.
+            {t`O endereço pode ter mudado ou o conteúdo não existe mais.`}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -93,7 +93,7 @@ function RouteNotFoundFallback() {
             className={ACTION_BUTTON_CLASS}
             render={<Link to="/dashboard" />}
           >
-            Ir para o início
+            {t`Ir para o início`}
           </Button>
         </EmptyContent>
       </Empty>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { ChevronDownIcon, OctagonAlertIcon, SearchIcon } from 'lucide-react'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -72,7 +73,8 @@ export function SettingsNav({
   const isOpen = (id: string) => toggled[id] ?? id === activeGroupId
 
   const [query, setQuery] = useState('')
-  const searching = query.trim() !== ''
+  const searchedQuery = query.trim()
+  const searching = searchedQuery !== ''
   const results = searching ? searchSettings(query, isLabManager) : []
 
   const visit = () => {
@@ -99,7 +101,7 @@ export function SettingsNav({
         'flex w-full flex-col gap-3 xl:w-56 xl:shrink-0',
         className,
       )}
-      aria-label="Configurações"
+      aria-label={t`Configurações`}
     >
       <div className="relative">
         <SearchIcon
@@ -110,8 +112,8 @@ export function SettingsNav({
           type="search"
           size="sm"
           value={query}
-          placeholder="Buscar configuração"
-          aria-label="Buscar nas configurações"
+          placeholder={t`Buscar configuração`}
+          aria-label={t`Buscar nas configurações`}
           autoComplete="off"
           className="ps-8"
           onChange={(event) => setQuery(event.target.value)}
@@ -129,7 +131,7 @@ export function SettingsNav({
       {searching ? (
         results.length > 0 ? (
           <ul
-            aria-label="Resultados da busca"
+            aria-label={t`Resultados da busca`}
             className="flex flex-col gap-0.5"
           >
             {results.map((result) => (
@@ -166,7 +168,7 @@ export function SettingsNav({
           </ul>
         ) : (
           <p role="status" className="px-2.5 text-muted-foreground text-sm">
-            Nada encontrado para “{query.trim()}”.
+            {t`Nada encontrado para “${searchedQuery}”.`}
           </p>
         )
       ) : (

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { IconNode } from 'lucide-react'
 import {
   driver,
@@ -72,21 +73,27 @@ function renderCloseIcon(popover: PopoverDOM) {
   popover.closeButton.replaceChildren(iconElement(X_ICON))
 }
 
-const BASE_CONFIG: Config = {
-  animate: true,
-  smoothScroll: true,
-  overlayOpacity: 0.45,
-  stagePadding: 6,
-  stageRadius: 10,
-  popoverOffset: 12,
-  popoverClass: 'calibra-tour',
-  showProgress: true,
-  progressText: '{{current}} de {{total}}',
-  nextBtnText: 'Próximo',
-  prevBtnText: 'Anterior',
-  doneBtnText: 'Concluir',
-  closeBtnLabel: 'Fechar',
-  onPopoverRender: renderCloseIcon,
+/** The guide's settings, with its own words in the active language. */
+function baseConfig(): Config {
+  // driver.js fills these two in itself.
+  const current = '{{current}}'
+  const total = '{{total}}'
+  return {
+    animate: true,
+    smoothScroll: true,
+    overlayOpacity: 0.45,
+    stagePadding: 6,
+    stageRadius: 10,
+    popoverOffset: 12,
+    popoverClass: 'calibra-tour',
+    showProgress: true,
+    progressText: t`${current} de ${total}`,
+    nextBtnText: t`Próximo`,
+    prevBtnText: t`Anterior`,
+    doneBtnText: t`Concluir`,
+    closeBtnLabel: t`Fechar`,
+    onPopoverRender: renderCloseIcon,
+  }
 }
 
 export function tourSelector(target: string): string {
@@ -149,7 +156,7 @@ export function startTour(steps: TourStep[]): void {
 
   replaceActive(
     driver({
-      ...BASE_CONFIG,
+      ...baseConfig(),
       // Nothing comes before the first step, so it offers no way back.
       steps: [
         {
@@ -172,7 +179,7 @@ export function pointAt(
   step: Required<Pick<TourStep, 'target' | 'title' | 'description'>>,
 ): () => void {
   const pointer = driver({
-    ...BASE_CONFIG,
+    ...baseConfig(),
     showProgress: false,
     overlayOpacity: 0.3,
     // The screen may still be loading the data that renders the control.

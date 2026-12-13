@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -44,18 +45,19 @@ export function BlockedEventsSection() {
         deadQuery.refetch(),
         sync.refresh(),
       ])
-      toast.success('Alteração descartada. O descarte ficou registrado.')
+      toast.success(t`Alteração descartada. O descarte ficou registrado.`)
     },
     onError: (error) => {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao descartar a alteração.',
+          : t`Falha ao descartar a alteração.`,
       )
     },
   })
 
   const events = blockedQuery.data?.data ?? []
+  const eventCount = events.length
   if (!sync.isDesktop || events.length === 0) return null
 
   return (
@@ -63,16 +65,14 @@ export function BlockedEventsSection() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-balance text-xl font-semibold tracking-tight">
-            Alterações aguardando outra alteração
+            {t`Alterações aguardando outra alteração`}
           </h2>
           <p className="mt-0.5 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Estas alterações dependem de outra que foi recusada ou está em
-            conflito, então não são enviadas por enquanto. Resolva a outra
-            alteração e elas seguem sozinhas.
+            {t`Estas alterações dependem de outra que foi recusada ou está em conflito, então não são enviadas por enquanto. Resolva a outra alteração e elas seguem sozinhas.`}
           </p>
         </div>
         <Badge variant="outline" className="shrink-0">
-          {events.length} aguardando
+          {t`${eventCount} aguardando`}
         </Badge>
       </div>
 
@@ -107,6 +107,8 @@ function BlockedEventCard({
   onConfirmDiscard: () => void
 }) {
   const description = describeBlockedEvent(event)
+  const entityId = event.entityId
+  const occurredAt = formatInstant(event.occurredAt, 'date-time')
 
   return (
     <Card>
@@ -115,12 +117,11 @@ function BlockedEventCard({
           <div className="min-w-0">
             <CardTitle className="text-base">{description.title}</CardTitle>
             <CardDescription>
-              {event.entityId} · registrado em{' '}
-              {formatInstant(event.occurredAt, 'date-time')}
+              {t`${entityId} · registrado em ${occurredAt}`}
             </CardDescription>
           </div>
           {event.regulated ? (
-            <Badge variant="outline">Leituras de calibração</Badge>
+            <Badge variant="outline">{t`Leituras de calibração`}</Badge>
           ) : null}
         </div>
       </CardHeader>
@@ -131,29 +132,27 @@ function BlockedEventCard({
             role="alert"
             className="space-y-3 rounded-md border border-destructive/40 bg-destructive/5 p-3"
           >
-            <p className="text-sm font-medium">Descartar esta alteração?</p>
+            <p className="text-sm font-medium">{t`Descartar esta alteração?`}</p>
             <p className="text-sm text-muted-foreground">
-              O registro local permanece neste computador, mas esta alteração
-              sai da fila e não será enviada à nuvem. O descarte fica registrado
-              com seu nome e a data.
+              {t`O registro local permanece neste computador, mas esta alteração sai da fila e não será enviada à nuvem. O descarte fica registrado com seu nome e a data.`}
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" onClick={onCancelDiscard}>
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 variant="destructive"
                 onClick={onConfirmDiscard}
                 disabled={busy}
               >
-                Descartar
+                {t`Descartar`}
               </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={onAskDiscard} disabled={busy}>
-              Descartar
+              {t`Descartar`}
             </Button>
           </div>
         )}

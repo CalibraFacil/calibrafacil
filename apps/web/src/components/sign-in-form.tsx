@@ -1,9 +1,12 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { BuildingIcon, FingerprintPatternIcon } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { labAuthClient, signIn } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { useCountdown } from '@/hooks/use-countdown'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { clearDesktopSignedOut } from '@/runtime/desktop-auth'
@@ -28,9 +31,6 @@ import {
  * access link uses the same pause: both send an email to the same inbox.
  */
 const RESEND_COOLDOWN_SECONDS = 30
-
-const EMAIL_REQUIRED = 'Informe seu email para receber o acesso.'
-const EMAIL_INVALID = 'Informe um email válido, como voce@laboratorio.com.br.'
 
 /** Rejections that retyping the same code cannot fix. */
 const NEEDS_FRESH_CODE = new Set(['otp_expired', 'too_many_attempts'])
@@ -78,6 +78,7 @@ export function SignInForm({
   const deferredRef = useRef<Array<ReturnType<typeof setTimeout>>>([])
 
   const isCodeStep = codeSentTo !== null
+  const linkSeconds = linkCooldown.secondsLeft
   const safeRedirect = sanitizeLabRedirect(redirect)
 
   useMountEffect(() => () => {
@@ -152,9 +153,9 @@ export function SignInForm({
    */
   function requireEmail(): boolean {
     const error = !email.trim()
-      ? EMAIL_REQUIRED
+      ? t`Informe seu email para receber o acesso.`
       : emailInputRef.current?.validity.typeMismatch
-        ? EMAIL_INVALID
+        ? t`Informe um email válido, como voce@laboratorio.com.br.`
         : null
     setEmailError(error)
     if (!error) return true
@@ -173,9 +174,11 @@ export function SignInForm({
       if (result.error) {
         setAuthStatus({
           tone: 'error',
-          title: translateAuthErrorMessage(
-            result.error.message,
-            'Não foi possível entrar com passkey.',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              result.error.message,
+              t`Não foi possível entrar com passkey.`,
+            ),
           ),
         })
         return
@@ -187,7 +190,7 @@ export function SignInForm({
     } catch {
       setAuthStatus({
         tone: 'error',
-        title: 'Não foi possível entrar com passkey.',
+        title: t`Não foi possível entrar com passkey.`,
       })
     } finally {
       setIsLoading(false)
@@ -210,9 +213,11 @@ export function SignInForm({
       if (magicLinkError) {
         setAuthStatus({
           tone: 'error',
-          title: translateAuthErrorMessage(
-            magicLinkError.message,
-            'Não foi possível enviar o link mágico.',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              magicLinkError.message,
+              t`Não foi possível enviar o link mágico.`,
+            ),
           ),
         })
         return
@@ -220,16 +225,15 @@ export function SignInForm({
 
       setAuthStatus({
         tone: 'success',
-        title: 'Link de acesso solicitado',
-        description:
-          'Se o email tiver acesso ao laboratório, enviaremos o link em instantes.',
+        title: t`Link de acesso solicitado`,
+        description: t`Se o email tiver acesso ao laboratório, enviaremos o link em instantes.`,
       })
       setLinkSent(true)
       linkCooldown.start(RESEND_COOLDOWN_SECONDS)
     } catch {
       setAuthStatus({
         tone: 'error',
-        title: 'Falha ao solicitar link mágico.',
+        title: t`Falha ao solicitar link mágico.`,
       })
     } finally {
       setIsMagicLinkLoading(false)
@@ -251,9 +255,11 @@ export function SignInForm({
       if (otpRequestError) {
         setAuthStatus({
           tone: 'error',
-          title: translateAuthErrorMessage(
-            otpRequestError.message,
-            'Falha ao enviar código.',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              otpRequestError.message,
+              t`Falha ao enviar código.`,
+            ),
           ),
         })
         return
@@ -267,7 +273,7 @@ export function SignInForm({
     } catch {
       setAuthStatus({
         tone: 'error',
-        title: 'Falha ao solicitar código.',
+        title: t`Falha ao solicitar código.`,
       })
     } finally {
       setIsOtpRequesting(false)
@@ -303,7 +309,12 @@ export function SignInForm({
         // down: when retrying this code is pointless, free the resend now.
         if (needsFreshCode(otpSignInError.message)) resendCooldown.reset()
         rejectOtp(
-          translateAuthErrorMessage(otpSignInError.message, 'Código inválido.'),
+          translateUiText(
+            translateAuthErrorMessage(
+              otpSignInError.message,
+              t`Código inválido.`,
+            ),
+          ),
         )
         return
       }
@@ -313,7 +324,7 @@ export function SignInForm({
       startDesktopInitialSync()
       defer(() => navigate({ to: safeRedirect }), VERIFIED_HOLD_MS)
     } catch {
-      rejectOtp('Falha ao validar código.')
+      rejectOtp(t`Falha ao validar código.`)
     }
   }
 
@@ -333,14 +344,14 @@ export function SignInForm({
   // Labelled Field: the error is tied to the input (aria-invalid,
   // aria-describedby) and announced.
   const emailField = (
-    <Field label="Email" error={emailError}>
+    <Field label={t`Email`} error={emailError}>
       <Input
         ref={emailInputRef}
         id="email"
         type="email"
         inputMode="email"
         autoComplete="username webauthn"
-        placeholder="voce@laboratorio.com.br"
+        placeholder={t`voce@laboratorio.com.br`}
         size="lg"
         value={email}
         onChange={(e) => {
@@ -361,19 +372,19 @@ export function SignInForm({
       <FieldGroup>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            {isCodeStep ? 'Verifique seu email' : 'Entrar no CalibraFácil'}
+            {isCodeStep ? t`Verifique seu email` : t`Entrar no CalibraFácil`}
           </h1>
           <p className="text-muted-foreground text-sm text-pretty">
             {isCodeStep ? (
-              <>
+              <Trans>
                 Se{' '}
                 <span className="text-foreground font-medium break-all">
                   {codeSentTo}
                 </span>{' '}
                 tiver acesso ao laboratório, o código chega em instantes.
-              </>
+              </Trans>
             ) : (
-              'Sem senha: um código por email, um link de acesso ou a passkey deste dispositivo.'
+              t`Sem senha: um código por email, um link de acesso ou a passkey deste dispositivo.`
             )}
           </p>
         </div>
@@ -423,7 +434,7 @@ export function SignInForm({
                   loading={isOtpRequesting}
                   disabled={isMagicLinkLoading}
                 >
-                  Receber código
+                  {t`Receber código`}
                 </Button>
                 <Button
                   type="button"
@@ -435,18 +446,18 @@ export function SignInForm({
                 >
                   {linkCooldown.secondsLeft > 0 ? (
                     <span className="tabular-nums">
-                      Reenviar link em {linkCooldown.secondsLeft}s
+                      {t`Reenviar link em ${linkSeconds}s`}
                     </span>
                   ) : linkSent ? (
-                    'Reenviar link de acesso'
+                    t`Reenviar link de acesso`
                   ) : (
-                    'Receber link de acesso'
+                    t`Receber link de acesso`
                   )}
                 </Button>
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <Separator className="flex-1" />
-                ou
+                {t`ou`}
                 <Separator className="flex-1" />
               </div>
               <div className="flex flex-col gap-2">
@@ -458,7 +469,7 @@ export function SignInForm({
                   onClick={() => void handlePasskeySignIn()}
                 >
                   <FingerprintPatternIcon />
-                  Entrar com passkey
+                  {t`Entrar com passkey`}
                 </Button>
                 {onSwitchToSso ? (
                   <Button
@@ -468,7 +479,7 @@ export function SignInForm({
                     onClick={onSwitchToSso}
                   >
                     <BuildingIcon />
-                    Entrar com SSO corporativo
+                    {t`Entrar com SSO corporativo`}
                   </Button>
                 ) : null}
               </div>

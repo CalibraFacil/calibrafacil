@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 /**
  * Splitting pasted spreadsheet text into a rectangular matrix of raw cells.
  *
@@ -31,7 +33,7 @@ export function parseClipboardMatrix(text: string): ClipboardMatrix {
 
   // `every` is true for an empty array, so this covers "no lines at all" too.
   if (lines.every((line) => line.trim() === '')) {
-    return { ok: false, error: 'Nada para colar.' }
+    return { ok: false, error: t`Nada para colar.` }
   }
 
   const delimiter = lines.some((line) => line.includes('\t'))
@@ -46,8 +48,7 @@ export function parseClipboardMatrix(text: string): ClipboardMatrix {
   if (!rows.every((cells) => cells.length === width)) {
     return {
       ok: false,
-      error:
-        'O conteúdo colado tem um número irregular de colunas. Verifique a seleção na planilha.',
+      error: t`O conteúdo colado tem um número irregular de colunas. Verifique a seleção na planilha.`,
     }
   }
 

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { AcceptInvitationPage } from '@/features/public/accept-invitation-page'
 
@@ -5,9 +6,9 @@ export const Route = createFileRoute('/accept-invitation/$id')({
   head: () => ({
     meta: [
       {
-        title: 'Convite para Organização | CalibraFácil',
+        title: t`Convite para Organização | CalibraFácil`,
         name: 'description',
-        content: 'Aceitar convite para participar de uma organização',
+        content: t`Aceitar convite para participar de uma organização`,
       },
     ],
   }),

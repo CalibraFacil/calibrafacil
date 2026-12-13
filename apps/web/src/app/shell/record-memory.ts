@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import { createLocalStore } from './local-store'
 
 /**
@@ -21,7 +24,7 @@ export type RecordKind =
 type RecordSection = {
   kind: RecordKind
   /** What the record is called while its own name is unknown. */
-  noun: string
+  noun: MessageDescriptor
   /** Static child routes that share the id position (`/clients/groups`). */
   staticSegments: readonly string[]
 }
@@ -30,37 +33,37 @@ type RecordSection = {
 const RECORD_SECTIONS: Record<string, RecordSection> = {
   clients: {
     kind: 'customer',
-    noun: 'Cliente',
+    noun: msg`Cliente`,
     staticSegments: ['new', 'groups'],
   },
-  assets: { kind: 'asset', noun: 'Instrumento', staticSegments: ['new'] },
+  assets: { kind: 'asset', noun: msg`Instrumento`, staticSegments: ['new'] },
   methods: {
     kind: 'method',
-    noun: 'Método',
+    noun: msg`Método`,
     staticSegments: ['new', 'from-template'],
   },
-  jobs: { kind: 'job', noun: 'Calibração', staticSegments: ['new'] },
-  services: { kind: 'service', noun: 'Serviço', staticSegments: ['new'] },
+  jobs: { kind: 'job', noun: msg`Calibração`, staticSegments: ['new'] },
+  services: { kind: 'service', noun: msg`Serviço`, staticSegments: ['new'] },
   // The segment is the opaque public id; the label is the OS number.
   'service-orders': {
     kind: 'serviceOrder',
-    noun: 'Ordem de serviço',
+    noun: msg`Ordem de serviço`,
     staticSegments: ['new'],
   },
   standards: {
     kind: 'standard',
-    noun: 'Padrão',
+    noun: msg`Padrão`,
     staticSegments: ['new', 'composition-profiles'],
   },
   nc: {
     kind: 'nonConformance',
-    noun: 'Não conformidade',
+    noun: msg`Não conformidade`,
     staticSegments: ['new'],
   },
-  capa: { kind: 'capa', noun: 'CAPA', staticSegments: ['new'] },
+  capa: { kind: 'capa', noun: msg`CAPA`, staticSegments: ['new'] },
   personnel: {
     kind: 'competence',
-    noun: 'Competência',
+    noun: msg`Competência`,
     staticSegments: ['new'],
   },
 }
@@ -83,9 +86,9 @@ export function recordRefFromPath(pathname: string): RecordRef | null {
 
 export function recordNoun(kind: RecordKind): string {
   for (const section of Object.values(RECORD_SECTIONS)) {
-    if (section.kind === kind) return section.noun
+    if (section.kind === kind) return i18n._(section.noun)
   }
-  return 'Registro'
+  return t`Registro`
 }
 
 export type RememberedRecord = RecordRef & {

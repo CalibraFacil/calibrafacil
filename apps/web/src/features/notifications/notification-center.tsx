@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -94,6 +95,11 @@ function ScopedNotificationCenter({
   const unreadCount = enabled ? (count.data?.count ?? 0) : 0
   const notifications = inbox.data?.data ?? []
   const pagination = inbox.data?.pagination
+  const rangeStart = pagination ? (page - 1) * pagination.limit + 1 : 0
+  const rangeEnd = pagination
+    ? Math.min(page * pagination.limit, pagination.total)
+    : 0
+  const rangeTotal = pagination?.total ?? 0
   const refresh = () =>
     queryClient.invalidateQueries({
       queryKey: notificationKeys.organization(organizationKey),
@@ -107,7 +113,7 @@ function ScopedNotificationCenter({
     },
     onError: () =>
       toast.error(
-        'Não foi possível marcar a notificação como lida. Tente novamente.',
+        t`Não foi possível marcar a notificação como lida. Tente novamente.`,
       ),
   })
   const markAll = useMutation({
@@ -115,11 +121,11 @@ function ScopedNotificationCenter({
     onSuccess: async () => {
       setPage(1)
       await refresh()
-      toast.success('Todas as notificações foram marcadas como lidas.')
+      toast.success(t`Todas as notificações foram marcadas como lidas.`)
     },
     onError: () =>
       toast.error(
-        'Não foi possível marcar as notificações como lidas. Tente novamente.',
+        t`Não foi possível marcar as notificações como lidas. Tente novamente.`,
       ),
   })
   const busy = markRead.isPending || markAll.isPending
@@ -142,12 +148,18 @@ function ScopedNotificationCenter({
             disabled={!enabled}
             aria-label={
               unreadCount > 0
-                ? `Notificações, ${unreadCount} não lidas`
-                : 'Notificações'
+                ? plural(unreadCount, {
+                    one: 'Notificações, # não lida',
+                    other: 'Notificações, # não lidas',
+                  })
+                : t`Notificações`
             }
             title={
               indicator === 'dot' && unreadCount > 0
-                ? `${unreadCount} não lidas`
+                ? plural(unreadCount, {
+                    one: '# não lida',
+                    other: '# não lidas',
+                  })
                 : undefined
             }
           />
@@ -178,16 +190,16 @@ function ScopedNotificationCenter({
         <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
           <div className="flex flex-col gap-1">
             <PopoverTitle className="text-lg font-semibold tracking-tight">
-              Notificações
+              {t`Notificações`}
             </PopoverTitle>
             <PopoverDescription className="text-xs leading-relaxed">
-              Acompanhe o que acontece no laboratório.
+              {t`Acompanhe o que acontece no laboratório.`}
             </PopoverDescription>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Preferências de notificação"
+            aria-label={t`Preferências de notificação`}
             render={
               <Link
                 to="/dashboard/settings/notifications"
@@ -207,10 +219,10 @@ function ScopedNotificationCenter({
           className="min-h-0 gap-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3">
-            <TabsList variant="underline" aria-label="Filtrar notificações">
-              <TabsTrigger value="all">Todas</TabsTrigger>
+            <TabsList variant="underline" aria-label={t`Filtrar notificações`}>
+              <TabsTrigger value="all">{t`Todas`}</TabsTrigger>
               <TabsTrigger value="unread">
-                Não lidas
+                {t`Não lidas`}
                 {unreadCount > 0 && (
                   <Badge variant="secondary" className="px-1.5 tabular-nums">
                     {unreadCount}
@@ -230,7 +242,7 @@ function ScopedNotificationCenter({
               ) : (
                 <CircleCheckIcon aria-hidden="true" data-icon="inline-start" />
               )}
-              Marcar todas como lidas
+              {t`Marcar todas como lidas`}
             </Button>
           </div>
           <Separator />
@@ -242,7 +254,7 @@ function ScopedNotificationCenter({
             >
               {inbox.isPending ? (
                 <div role="status" className="flex flex-col gap-5 p-5">
-                  <span className="sr-only">Carregando notificações</span>
+                  <span className="sr-only">{t`Carregando notificações`}</span>
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="flex gap-3">
                       <Skeleton className="size-9 shrink-0 rounded-lg" />
@@ -258,7 +270,7 @@ function ScopedNotificationCenter({
                 <div className="p-5">
                   <Alert>
                     <AlertDescription>
-                      Não foi possível carregar as notificações.
+                      {t`Não foi possível carregar as notificações.`}
                     </AlertDescription>
                     <Button
                       variant="outline"
@@ -267,7 +279,7 @@ function ScopedNotificationCenter({
                       disabled={inbox.isFetching}
                       onClick={() => void inbox.refetch()}
                     >
-                      Tentar novamente
+                      {t`Tentar novamente`}
                     </Button>
                   </Alert>
                 </div>
@@ -283,13 +295,13 @@ function ScopedNotificationCenter({
                     </EmptyMedia>
                     <EmptyTitle>
                       {filter === 'unread'
-                        ? 'Tudo em dia'
-                        : 'Nenhuma notificação por aqui'}
+                        ? t`Tudo em dia`
+                        : t`Nenhuma notificação por aqui`}
                     </EmptyTitle>
                     <EmptyDescription>
                       {filter === 'unread'
-                        ? 'Você já leu todas as notificações. Novas atualizações aparecerão aqui.'
-                        : 'Atualizações de calibrações, certificados e prazos aparecerão aqui.'}
+                        ? t`Você já leu todas as notificações. Novas atualizações aparecerão aqui.`
+                        : t`Atualizações de calibrações, certificados e prazos aparecerão aqui.`}
                     </EmptyDescription>
                   </EmptyHeader>
                   {filter === 'unread' && (
@@ -301,14 +313,14 @@ function ScopedNotificationCenter({
                         setPage(1)
                       }}
                     >
-                      Ver todas
+                      {t`Ver todas`}
                     </Button>
                   )}
                 </Empty>
               ) : (
                 <ul
                   className="flex flex-col gap-1 p-2"
-                  aria-label="Notificações"
+                  aria-label={t`Notificações`}
                 >
                   {notifications.map((notification) => (
                     <li key={notification.id}>
@@ -338,8 +350,8 @@ function ScopedNotificationCenter({
             className="text-xs text-muted-foreground tabular-nums"
           >
             {pagination && pagination.total > 0
-              ? `${(page - 1) * pagination.limit + 1}–${Math.min(page * pagination.limit, pagination.total)} de ${pagination.total}`
-              : 'Sua caixa de entrada'}
+              ? t`${rangeStart}–${rangeEnd} de ${rangeTotal}`
+              : t`Sua caixa de entrada`}
           </p>
           <div className="flex gap-1">
             <Button
@@ -348,7 +360,7 @@ function ScopedNotificationCenter({
               disabled={page === 1 || inbox.isFetching || busy}
               onClick={() => setPage((current) => current - 1)}
             >
-              Anterior
+              {t`Anterior`}
             </Button>
             <Button
               variant="ghost"
@@ -361,7 +373,7 @@ function ScopedNotificationCenter({
               }
               onClick={() => setPage((current) => current + 1)}
             >
-              Próxima
+              {t`Próxima`}
             </Button>
           </div>
         </div>

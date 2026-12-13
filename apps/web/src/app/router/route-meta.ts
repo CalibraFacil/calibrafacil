@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core'
+
 import {
   dashboardModulePrefixes,
   dashboardNavModules,
@@ -57,12 +59,15 @@ function allows(gate: Gate, access: NavAccess, fallback: Gate = {}): boolean {
   return true
 }
 
-const titleByRoute = new Map<string, string>(
-  listTitledDashboardRoutes().map(([to, def]) => [
-    to,
-    getDashboardNavTitle(def),
-  ]),
-)
+/** The views-panel text of every titled route, in the active language. */
+function navTitleByRoute(): Map<string, string> {
+  return new Map(
+    listTitledDashboardRoutes().map(([to, def]) => [
+      to,
+      getDashboardNavTitle(def),
+    ]),
+  )
+}
 
 const moduleIds = Object.keys(dashboardNavModules).filter(isModuleId)
 
@@ -76,8 +81,8 @@ export function listNavModules(): NavModule[] {
     const def = dashboardNavModules[id]
     return {
       id,
-      label: def.label,
-      railLabel: def.railLabel,
+      label: i18n._(def.label),
+      railLabel: i18n._(def.railLabel),
       icon: def.icon,
       chord: def.chord,
       home: def.home,
@@ -95,6 +100,7 @@ export function resolveNavModules(access: NavAccess): NavModule[] {
 
 /** Every view, panel order, with nothing filtered. */
 export function listNavViews(): NavView[] {
+  const titleByRoute = navTitleByRoute()
   return dashboardNavViews.map((def) => {
     const search: Readonly<Record<string, string>> =
       'search' in def ? def.search : {}
@@ -105,7 +111,7 @@ export function listNavViews(): NavView[] {
       to: def.to,
       search,
       label:
-        ('label' in def ? def.label : undefined) ??
+        ('label' in def ? i18n._(def.label) : undefined) ??
         titleByRoute.get(def.to) ??
         def.to,
       icon: def.icon,

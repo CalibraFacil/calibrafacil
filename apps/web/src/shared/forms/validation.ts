@@ -1,3 +1,7 @@
+import { t } from '@lingui/core/macro'
+
+import { translateUiText } from '@calibra-facil/shared/ui-text'
+
 export type FeatureFormValidationResult<TData, TField extends string> =
   | { success: true; data: TData }
   | {
@@ -21,12 +25,12 @@ export function zodFormError<TField extends string>(
       return []
     }
 
-    return [{ field, message: issue.message }]
+    return [{ field, message: translateUiText(issue.message) }]
   })
 
   return {
     success: false,
-    message: issues[0]?.message ?? 'Dados inválidos',
+    message: translateUiText(issues[0]?.message ?? t`Dados inválidos`),
     fieldErrors,
   }
 }

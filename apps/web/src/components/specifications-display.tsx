@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import type { SpecFieldDefinition } from './dynamic-specs-form'
 import {
   formatWeighingRangeSpec,
@@ -56,7 +58,7 @@ export function SpecificationsDisplay({
   if (!definition || definition.length === 0 || !specifications) {
     return (
       <p className="text-sm text-muted-foreground">
-        Nenhuma especificação registrada.
+        {t`Nenhuma especificação registrada.`}
       </p>
     )
   }
@@ -69,7 +71,7 @@ export function SpecificationsDisplay({
   if (fieldsWithValues.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Nenhuma especificação registrada.
+        {t`Nenhuma especificação registrada.`}
       </p>
     )
   }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -29,9 +30,9 @@ import { setStoredDashboardActiveUnitIdForOrganization } from '@/lib/dashboard-s
 import { switchActiveOrganization, switchScope } from '@/lib/switch-scope'
 
 function unitRoleLabel(role: string) {
-  if (role === 'unit_admin') return 'Administrador da unidade'
-  if (role === 'technician') return 'Técnico da unidade'
-  return 'Escopo operacional'
+  if (role === 'unit_admin') return t`Administrador da unidade`
+  if (role === 'technician') return t`Técnico da unidade`
+  return t`Escopo operacional`
 }
 
 /**
@@ -66,12 +67,12 @@ export function UnitSwitcher() {
     })
   }
 
-  const orgName = activeOrg?.name ?? 'Selecionar laboratório'
+  const orgName = activeOrg?.name ?? t`Selecionar laboratório`
 
   return (
     <Menu>
       <MenuTrigger
-        aria-label={`Laboratório e unidade: ${orgName}, ${currentUnitLabel}`}
+        aria-label={t`Laboratório e unidade: ${orgName}, ${currentUnitLabel}`}
         className="flex h-8 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-xs text-muted-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-sidebar-accent"
       >
         <Building2Icon aria-hidden className="size-3.5 shrink-0" />
@@ -88,7 +89,7 @@ export function UnitSwitcher() {
       <MenuPopup className="min-w-64" align="start" side="top" sideOffset={6}>
         <MenuGroup>
           <MenuGroupLabel className="text-xs text-muted-foreground">
-            Laboratórios
+            {t`Laboratórios`}
           </MenuGroupLabel>
           <MenuRadioGroup
             value={activeOrg?.id ?? ''}
@@ -109,7 +110,7 @@ export function UnitSwitcher() {
                 </MenuRadioItem>
               ))
             ) : (
-              <MenuItem disabled>Nenhum laboratório encontrado</MenuItem>
+              <MenuItem disabled>{t`Nenhum laboratório encontrado`}</MenuItem>
             )}
           </MenuRadioGroup>
         </MenuGroup>
@@ -119,7 +120,7 @@ export function UnitSwitcher() {
             <MenuSeparator />
             <MenuGroup>
               <MenuGroupLabel className="text-xs text-muted-foreground">
-                Matrizes e unidades
+                {t`Matrizes e unidades`}
               </MenuGroupLabel>
               <MenuRadioGroup
                 value={currentUnitValue}
@@ -129,9 +130,9 @@ export function UnitSwitcher() {
                   <MenuRadioItem value="all">
                     <MapIcon className="size-4" />
                     <div className="min-w-0">
-                      <div className="truncate">Todas as unidades</div>
+                      <div className="truncate">{t`Todas as unidades`}</div>
                       <div className="truncate text-xs text-muted-foreground">
-                        Visão consolidada da organização
+                        {t`Visão consolidada da organização`}
                       </div>
                     </div>
                   </MenuRadioItem>
@@ -157,7 +158,7 @@ export function UnitSwitcher() {
           onClick={() => navigate({ to: '/dashboard/settings/organization' })}
         >
           <SettingsIcon className="size-4" />
-          Gerenciar organização e unidades
+          {t`Gerenciar organização e unidades`}
         </MenuItem>
       </MenuPopup>
     </Menu>

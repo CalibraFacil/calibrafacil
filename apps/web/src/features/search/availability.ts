@@ -1,8 +1,16 @@
+import { t } from '@lingui/core/macro'
+
+import { formatLocale } from '@calibra-facil/shared/format'
 import { listCalibraApiPolicyEntries } from '@calibra-facil/client-runtime'
 import type { PermissionCheck } from '@calibra-facil/auth/access'
 
 import { SEARCH_FETCHERS, type SearchFetcher } from './sources'
-import { SEARCH_TYPE_META, type SearchType } from './types'
+import {
+  SEARCH_TYPE_META,
+  joinNames,
+  searchTypeLabel,
+  type SearchType,
+} from './types'
 
 type UnavailableReason = 'permission' | 'offline'
 
@@ -62,11 +70,12 @@ function orderOf(type: SearchType): number {
 function listLabels(types: readonly SearchType[]): string {
   // Lower case mid-sentence, except an acronym ("CAPA").
   const labels = types.map((type) => {
-    const label = SEARCH_TYPE_META[type].label
-    return label === label.toUpperCase() ? label : label.toLowerCase()
+    const label = searchTypeLabel(type)
+    return label === label.toUpperCase()
+      ? label
+      : label.toLocaleLowerCase(formatLocale())
   })
-  if (labels.length <= 1) return labels.join('')
-  return `${labels.slice(0, -1).join(', ')} e ${labels.at(-1)}`
+  return joinNames(labels)
 }
 
 /**
@@ -80,5 +89,7 @@ export function offlineSearchNotice(scope: SearchScope): string | null {
     .map((entry) => entry.type)
   if (missing.length === 0) return null
   const searched = scope.types.filter((type) => type !== 'certificate')
-  return `Busca offline: ${listLabels(searched)} no dispositivo. Não pesquisáveis sem conexão: ${listLabels(missing)}.`
+  const searchedLabels = listLabels(searched)
+  const missingLabels = listLabels(missing)
+  return t`Busca offline: ${searchedLabels} no dispositivo. Não pesquisáveis sem conexão: ${missingLabels}.`
 }

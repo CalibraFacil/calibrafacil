@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 
 import {
@@ -69,7 +70,7 @@ export function ConfirmActionDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Cancelar',
+  cancelLabel,
   destructive = false,
   pending = false,
   onConfirm,
@@ -152,7 +153,7 @@ export function ConfirmActionDialog({
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>
-            {cancelLabel}
+            {cancelLabel ?? t`Cancelar`}
           </AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}

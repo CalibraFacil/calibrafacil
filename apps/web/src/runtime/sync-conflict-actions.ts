@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 export type SyncConflictActionSource = {
   entityType: string
   entityId: string
@@ -180,7 +182,7 @@ function formatConflictValue(value: unknown): string | null {
   if (value instanceof Date) return value.toISOString()
   if (Array.isArray(value)) {
     if (value.length === 0) return null
-    return `${value.length} item${value.length === 1 ? '' : 's'}`
+    return plural(value.length, { one: '# item', other: '# items' })
   }
   if (typeof value === 'object') {
     const record = Object.fromEntries(Object.entries(value))
@@ -210,67 +212,67 @@ function getEntityConflictFields(entityType: string): ConflictField[] {
   switch (entityType) {
     case 'customer':
       return [
-        field('operation', 'Operação'),
-        field('name', 'Nome'),
-        field('taxId', 'CNPJ/CPF'),
-        field('email', 'Email'),
-        field('phone', 'Telefone'),
-        field('status', 'Status'),
-        field('updatedAt', 'Atualizado em'),
+        field('operation', t`Operação`),
+        field('name', t`Nome`),
+        field('taxId', t`CNPJ/CPF`),
+        field('email', t`Email`),
+        field('phone', t`Telefone`),
+        field('status', t`Status`),
+        field('updatedAt', t`Atualizado em`),
       ]
     case 'asset':
       return [
-        field('operation', 'Operação'),
-        field('tag', 'Tag'),
-        field('name', 'Nome'),
-        field('serialNumber', 'Número de série'),
-        field('manufacturer', 'Fabricante'),
-        field('model', 'Modelo'),
-        field('status', 'Status'),
-        field('updatedAt', 'Atualizado em'),
+        field('operation', t`Operação`),
+        field('tag', t`Tag`),
+        field('name', t`Nome`),
+        field('serialNumber', t`Número de série`),
+        field('manufacturer', t`Fabricante`),
+        field('model', t`Modelo`),
+        field('status', t`Status`),
+        field('updatedAt', t`Atualizado em`),
       ]
     case 'calibration_job':
       return [
-        field('operation', 'Operação'),
-        field('jobId', 'Calibração', [['id']]),
-        field('status', 'Status'),
-        field('methodName', 'Método'),
-        field('readings', 'Leituras'),
-        field('reason', 'Motivo'),
-        field('updatedAt', 'Atualizado em'),
+        field('operation', t`Operação`),
+        field('jobId', t`Calibração`, [['id']]),
+        field('status', t`Status`),
+        field('methodName', t`Método`),
+        field('readings', t`Leituras`),
+        field('reason', t`Motivo`),
+        field('updatedAt', t`Atualizado em`),
       ]
     case 'service_order':
       return [
-        field('operation', 'Operação'),
-        field('serviceOrderNumber', 'OS', [['number']]),
-        field('quoteNumber', 'Orçamento'),
-        field('documentNumber', 'Documento'),
-        field('customerName', 'Cliente'),
-        field('assetTag', 'Instrumento'),
-        field('status', 'Status'),
-        field('updatedAt', 'Atualizado em'),
+        field('operation', t`Operação`),
+        field('serviceOrderNumber', t`OS`, [['number']]),
+        field('quoteNumber', t`Orçamento`),
+        field('documentNumber', t`Documento`),
+        field('customerName', t`Cliente`),
+        field('assetTag', t`Instrumento`),
+        field('status', t`Status`),
+        field('updatedAt', t`Atualizado em`),
       ]
     case 'service_order_execution':
       return [
-        field('operation', 'Operação'),
-        field('servicePerformed', 'Serviço executado'),
-        field('partsUsedSummary', 'Peças utilizadas'),
-        field('technicalNotes', 'Notas técnicas'),
+        field('operation', t`Operação`),
+        field('servicePerformed', t`Serviço executado`),
+        field('partsUsedSummary', t`Peças utilizadas`),
+        field('technicalNotes', t`Notas técnicas`),
         field(
           'calibrationRequiredAfterRepair',
-          'Requer calibração após reparo',
+          t`Requer calibração após reparo`,
         ),
-        field('result', 'Resultado'),
-        field('updatedAt', 'Atualizado em'),
+        field('result', t`Resultado`),
+        field('updatedAt', t`Atualizado em`),
       ]
     case 'attachment':
       return [
-        field('fileName', 'Arquivo', [['name']]),
-        field('entityType', 'Tipo vinculado'),
-        field('entityId', 'Item vinculado'),
-        field('contentType', 'Tipo'),
-        field('sizeBytes', 'Tamanho'),
-        field('status', 'Status'),
+        field('fileName', t`Arquivo`, [['name']]),
+        field('entityType', t`Tipo vinculado`),
+        field('entityId', t`Item vinculado`),
+        field('contentType', t`Tipo`),
+        field('sizeBytes', t`Tamanho`),
+        field('status', t`Status`),
       ]
     default:
       return []

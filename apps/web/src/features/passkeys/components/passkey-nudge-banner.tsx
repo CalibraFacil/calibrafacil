@@ -1,8 +1,10 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { FingerprintPatternIcon, XIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -77,10 +79,12 @@ export function PasskeyNudgeBanner({
   async function handleCreate() {
     try {
       await addPasskey.mutateAsync(defaultPasskeyName(new Date()))
-      toast.success('Passkey criada com sucesso.')
+      toast.success(t`Passkey criada com sucesso.`)
     } catch (error) {
       toast.error(
-        authClientErrorMessage(error, 'Não foi possível criar a passkey.'),
+        translateUiText(
+          authClientErrorMessage(error, t`Não foi possível criar a passkey.`),
+        ),
       )
     }
   }
@@ -93,7 +97,7 @@ export function PasskeyNudgeBanner({
   if (variant === 'foot') {
     return (
       <section
-        aria-label="Configurar passkey"
+        aria-label={t`Configurar passkey`}
         className="flex flex-col gap-2 rounded-lg bg-sidebar-accent p-2.5"
       >
         <div className="flex items-start gap-2">
@@ -102,14 +106,14 @@ export function PasskeyNudgeBanner({
             className="mt-px size-4 shrink-0 text-muted-foreground"
           />
           <p className="min-w-0 flex-1 text-xs">
-            Entre mais rápido com uma passkey, sem código por e-mail.
+            {t`Entre mais rápido com uma passkey, sem código por e-mail.`}
           </p>
           <Button
             type="button"
             variant="ghost"
             size="icon-xs"
             className="-my-1 -me-1 text-muted-foreground"
-            aria-label="Agora não"
+            aria-label={t`Agora não`}
             onClick={handleDismiss}
             disabled={addPasskey.isPending}
           >
@@ -124,7 +128,7 @@ export function PasskeyNudgeBanner({
           onClick={handleCreate}
           loading={addPasskey.isPending}
         >
-          Criar passkey
+          {t`Criar passkey`}
         </Button>
       </section>
     )
@@ -132,7 +136,7 @@ export function PasskeyNudgeBanner({
 
   return (
     <section
-      aria-label="Configurar passkey"
+      aria-label={t`Configurar passkey`}
       className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-3 shadow-xs/5 sm:flex-row sm:items-center sm:gap-4"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -141,10 +145,10 @@ export function PasskeyNudgeBanner({
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium">
-            Entre mais rápido com uma passkey
+            {t`Entre mais rápido com uma passkey`}
           </p>
           <p className="text-sm text-muted-foreground">
-            Face ID, Touch ID ou o gerenciador de senhas, sem código por e-mail.
+            {t`Face ID, Touch ID ou o gerenciador de senhas, sem código por e-mail.`}
           </p>
         </div>
       </div>
@@ -156,7 +160,7 @@ export function PasskeyNudgeBanner({
           onClick={handleDismiss}
           disabled={addPasskey.isPending}
         >
-          Agora não
+          {t`Agora não`}
         </Button>
         <Button
           type="button"
@@ -165,7 +169,7 @@ export function PasskeyNudgeBanner({
           onClick={handleCreate}
           loading={addPasskey.isPending}
         >
-          Criar passkey
+          {t`Criar passkey`}
         </Button>
       </div>
     </section>

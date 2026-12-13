@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import type { SyncReconcileResult } from '@calibra-facil/client-runtime'
 
@@ -40,5 +41,5 @@ export function describeReconcileLag(result: SyncReconcileResult) {
   // The browser has no cache to lag behind; staying quiet is correct there.
   if (result.reason === 'browser-has-no-local-cache') return null
 
-  return 'A ação foi registrada na nuvem. Os dados locais deste computador serão atualizados na próxima sincronização.'
+  return t`A ação foi registrada na nuvem. Os dados locais deste computador serão atualizados na próxima sincronização.`
 }

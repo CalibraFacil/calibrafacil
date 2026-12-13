@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+
 import { Badge } from '@calibra-facil/ui/badge'
 import {
   Tooltip,
@@ -21,7 +24,7 @@ export type EccentricityIndicatorPosition =
 
 type PositionOption = {
   value: EccentricityIndicatorPosition
-  label: string
+  label: MessageDescriptor
   diagramLabel: string
   className: string
 }
@@ -29,25 +32,25 @@ type PositionOption = {
 const CIRCULAR_ECCENTRICITY_INDICATOR_OPTIONS: PositionOption[] = [
   {
     value: 'top',
-    label: 'Superior',
+    label: msg`Superior`,
     diagramLabel: '',
     className: 'left-1/2 top-0 -translate-x-1/2',
   },
   {
     value: 'right',
-    label: 'Lateral Direito',
+    label: msg`Lateral Direito`,
     diagramLabel: '',
     className: 'right-0 top-1/2 -translate-y-1/2',
   },
   {
     value: 'bottom',
-    label: 'Inferior',
+    label: msg`Inferior`,
     diagramLabel: '',
     className: 'bottom-0 left-1/2 -translate-x-1/2',
   },
   {
     value: 'left',
-    label: 'Lateral Esquerdo',
+    label: msg`Lateral Esquerdo`,
     diagramLabel: '',
     className: 'left-0 top-1/2 -translate-y-1/2',
   },
@@ -56,25 +59,25 @@ const CIRCULAR_ECCENTRICITY_INDICATOR_OPTIONS: PositionOption[] = [
 const ROAD_SCALE_ECCENTRICITY_INDICATOR_OPTIONS: PositionOption[] = [
   {
     value: '1',
-    label: 'Seção 1',
+    label: msg`Seção 1`,
     diagramLabel: '1',
     className: '',
   },
   {
     value: '2',
-    label: 'Seção 2',
+    label: msg`Seção 2`,
     diagramLabel: '2',
     className: '',
   },
   {
     value: '3',
-    label: 'Seção 3',
+    label: msg`Seção 3`,
     diagramLabel: '3',
     className: '',
   },
   {
     value: '4',
-    label: 'Seção 4',
+    label: msg`Seção 4`,
     diagramLabel: '4',
     className: '',
   },
@@ -120,7 +123,7 @@ function getEccentricityIndicatorLabel(
 
   return option
     ? formatPositionOptionLabel(option, variant)
-    : 'Nenhum ponto selecionado'
+    : t`Nenhum ponto selecionado`
 }
 
 type EccentricityIndicatorProps = {
@@ -163,12 +166,12 @@ export function EccentricityIndicator({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="text-sm font-medium text-muted-foreground">
-            Posição do indicador da balança
+            {t`Posição do indicador da balança`}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {readOnly
-              ? 'Definido no cadastro do instrumento; esta posição não é alterada durante a execução.'
-              : 'Informe onde o módulo de display/indicador está localizado no instrumento.'}
+              ? t`Definido no cadastro do instrumento; esta posição não é alterada durante a execução.`
+              : t`Informe onde o módulo de display/indicador está localizado no instrumento.`}
           </p>
         </div>
         <Badge variant={selectedOption ? 'default' : 'outline'}>
@@ -178,7 +181,7 @@ export function EccentricityIndicator({
 
       <div className="grid gap-4">
         <div
-          aria-label="Diagrama de excentricidade da plataforma da balança"
+          aria-label={t`Diagrama de excentricidade da plataforma da balança`}
           className="flex justify-center px-6 py-5"
         >
           {variant === 'road_scale' ? (
@@ -186,6 +189,11 @@ export function EccentricityIndicator({
               <div className="grid h-20 grid-cols-4 items-center rounded-md border-2 border-border bg-muted/20">
                 {options.map((option) => {
                   const selected = value === option.value
+                  const optionLabel = formatPositionOptionLabel(option, variant)
+                  const pointDescription = getPointDescription(
+                    option.value,
+                    variant,
+                  )
 
                   return (
                     <Tooltip key={option.value}>
@@ -194,9 +202,9 @@ export function EccentricityIndicator({
                           <button
                             type="button"
                             aria-pressed={selected}
-                            aria-label={`${formatPositionOptionLabel(option, variant)}. ${getPointDescription(option.value, variant)}`}
+                            aria-label={t`${optionLabel}. ${pointDescription}`}
                             aria-disabled={!isInteractive}
-                            title={`${formatPositionOptionLabel(option, variant)}: ${getPointDescription(option.value, variant)}`}
+                            title={t`${optionLabel}: ${pointDescription}`}
                             onClick={() => togglePosition(option.value)}
                             className={cn(
                               'mx-auto flex size-11 items-center justify-center rounded-md border bg-background text-sm font-semibold shadow-xs transition-colors',
@@ -214,7 +222,7 @@ export function EccentricityIndicator({
                       </TooltipTrigger>
                       <TooltipContent>
                         <span className="font-medium">
-                          {option.value} - {option.label}
+                          {option.value} - {i18n._(option.label)}
                         </span>
                         <span className="block text-background/80">
                           {getPointDescription(option.value, variant)}
@@ -227,7 +235,7 @@ export function EccentricityIndicator({
               <div className="flex flex-col items-center gap-2">
                 <div className="h-8 w-24 rounded-sm border-2 border-border bg-background" />
                 <span className="text-sm font-medium text-muted-foreground">
-                  Posição do indicador
+                  {t`Posição do indicador`}
                 </span>
               </div>
             </div>
@@ -260,6 +268,11 @@ export function EccentricityIndicator({
 
               {options.map((option) => {
                 const selected = value === option.value
+                const optionLabel = formatPositionOptionLabel(option, variant)
+                const pointDescription = getPointDescription(
+                  option.value,
+                  variant,
+                )
 
                 return (
                   <Tooltip key={option.value}>
@@ -268,9 +281,9 @@ export function EccentricityIndicator({
                         <button
                           type="button"
                           aria-pressed={selected}
-                          aria-label={`${formatPositionOptionLabel(option, variant)}. ${getPointDescription(option.value, variant)}`}
+                          aria-label={t`${optionLabel}. ${pointDescription}`}
                           aria-disabled={!isInteractive}
-                          title={`${formatPositionOptionLabel(option, variant)}: ${getPointDescription(option.value, variant)}`}
+                          title={t`${optionLabel}: ${pointDescription}`}
                           onClick={() => togglePosition(option.value)}
                           className={cn(
                             'absolute z-10 flex size-11 items-center justify-center rounded-md border text-sm font-semibold shadow-xs transition-all',
@@ -318,9 +331,8 @@ function formatPositionOptionLabel(
   option: PositionOption,
   variant: EccentricityIndicatorVariant,
 ) {
-  return variant === 'road_scale'
-    ? `${option.value} - ${option.label}`
-    : option.label
+  const label = i18n._(option.label)
+  return variant === 'road_scale' ? `${option.value} - ${label}` : label
 }
 
 function getPointDescription(
@@ -330,28 +342,28 @@ function getPointDescription(
   if (variant === 'road_scale') {
     switch (position) {
       case '1':
-        return 'Primeira seção da plataforma rodoviária'
+        return t`Primeira seção da plataforma rodoviária`
       case '2':
-        return 'Segunda seção da plataforma rodoviária'
+        return t`Segunda seção da plataforma rodoviária`
       case '3':
-        return 'Terceira seção da plataforma rodoviária'
+        return t`Terceira seção da plataforma rodoviária`
       case '4':
-        return 'Quarta seção da plataforma rodoviária'
+        return t`Quarta seção da plataforma rodoviária`
       default:
-        return 'Seção da plataforma rodoviária'
+        return t`Seção da plataforma rodoviária`
     }
   }
 
   switch (position) {
     case 'top':
-      return 'Indicador posicionado acima da plataforma'
+      return t`Indicador posicionado acima da plataforma`
     case 'right':
-      return 'Indicador posicionado à direita da plataforma'
+      return t`Indicador posicionado à direita da plataforma`
     case 'bottom':
-      return 'Indicador posicionado abaixo da plataforma'
+      return t`Indicador posicionado abaixo da plataforma`
     case 'left':
-      return 'Indicador posicionado à esquerda da plataforma'
+      return t`Indicador posicionado à esquerda da plataforma`
     default:
-      return 'Posição do indicador'
+      return t`Posição do indicador`
   }
 }

@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 import { ChevronRightIcon, type LucideIcon } from 'lucide-react'
 
@@ -18,11 +20,14 @@ import { IconTile } from './icon-tile'
  */
 export type RecordKind = 'request' | 'service-order' | 'visit' | 'calibration'
 
-const RECORD_KIND: Record<RecordKind, { label: string; icon: LucideIcon }> = {
-  request: { label: 'Solicitação', icon: CalibrationRequestIcon },
-  'service-order': { label: 'Ordem de serviço', icon: ServiceOrderIcon },
-  visit: { label: 'Visita', icon: OnSiteVisitIcon },
-  calibration: { label: 'Calibração', icon: CalibrationIcon },
+const RECORD_KIND: Record<
+  RecordKind,
+  { label: MessageDescriptor; icon: LucideIcon }
+> = {
+  request: { label: msg`Solicitação`, icon: CalibrationRequestIcon },
+  'service-order': { label: msg`Ordem de serviço`, icon: ServiceOrderIcon },
+  visit: { label: msg`Visita`, icon: OnSiteVisitIcon },
+  calibration: { label: msg`Calibração`, icon: CalibrationIcon },
 }
 
 /** The stage's icon on a tile: the `media` of a page header, 40px. */
@@ -52,7 +57,7 @@ export type RelatedRecord = {
  */
 export function RelatedRecords({
   records,
-  title = 'Registros relacionados',
+  title,
   className,
 }: {
   records: ReadonlyArray<RelatedRecord>
@@ -61,7 +66,10 @@ export function RelatedRecords({
 }) {
   if (records.length === 0) return null
   return (
-    <DetailsSection title={title} className={className}>
+    <DetailsSection
+      title={title ?? t`Registros relacionados`}
+      className={className}
+    >
       <ul className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card text-sm shadow-xs/5 not-dark:bg-clip-padding">
         {records.map((record) => {
           const kind = RECORD_KIND[record.kind]
@@ -76,7 +84,7 @@ export function RelatedRecords({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-muted-foreground text-xs">
-                    {kind.label}
+                    {i18n._(kind.label)}
                   </span>
                   <span
                     className={cn(

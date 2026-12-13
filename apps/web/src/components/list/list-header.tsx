@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 
 import {
@@ -60,11 +61,12 @@ export function ListHeader({
     ),
   }))
   if (meta.length > 0 && updatedAt) {
+    const updatedTime = formatInstant(updatedAt, 'time')
     meta.push({
       id: 'updated-at',
       label: (
         <span className="font-normal text-muted-foreground">
-          atualizado às {formatInstant(updatedAt, 'time')}
+          {t`atualizado às ${updatedTime}`}
         </span>
       ),
     })

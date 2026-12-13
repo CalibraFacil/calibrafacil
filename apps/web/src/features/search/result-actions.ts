@@ -1,6 +1,9 @@
-import type { PermissionCheck } from '@calibra-facil/auth/access'
+import { t } from '@lingui/core/macro'
 
-import { SEARCH_TYPE_META, type SearchHit } from './types'
+import type { PermissionCheck } from '@calibra-facil/auth/access'
+import { formatLocale } from '@calibra-facil/shared/format'
+
+import { searchTypeSingular, type SearchHit } from './types'
 
 /**
  * What the ⌘↵ action panel of a search result offers. Every effect is a
@@ -39,34 +42,34 @@ function nextStep(hit: SearchHit): NextStep | null {
       switch (status) {
         case 'DRAFT':
           return {
-            label: 'Abrir para iniciar a execução',
+            label: t`Abrir para iniciar a execução`,
             needs: { calibration: ['execute'] },
-            unless: 'Exige perfil que executa calibrações',
+            unless: t`Exige perfil que executa calibrações`,
           }
         case 'IN_PROGRESS':
           return {
-            label: 'Continuar a execução',
+            label: t`Continuar a execução`,
             href: `${hit.href}/execute`,
             needs: { calibration: ['execute'] },
-            unless: 'Exige perfil que executa calibrações',
+            unless: t`Exige perfil que executa calibrações`,
           }
         case 'REVIEW':
           return {
-            label: 'Abrir para revisão',
+            label: t`Abrir para revisão`,
             needs: { calibration: ['approve'] },
-            unless: 'Exige perfil de aprovador',
+            unless: t`Exige perfil de aprovador`,
           }
         case 'REJECTED':
           return {
-            label: 'Abrir para corrigir e reenviar',
+            label: t`Abrir para corrigir e reenviar`,
             needs: { calibration: ['execute'] },
-            unless: 'Exige perfil que executa calibrações',
+            unless: t`Exige perfil que executa calibrações`,
           }
         case 'RENDER_FAILED':
           return {
-            label: 'Abrir para tentar a emissão de novo',
+            label: t`Abrir para tentar a emissão de novo`,
             needs: { calibration: ['approve'] },
-            unless: 'Exige perfil de aprovador',
+            unless: t`Exige perfil de aprovador`,
           }
         default:
           return null
@@ -74,17 +77,17 @@ function nextStep(hit: SearchHit): NextStep | null {
     case 'request':
       return status === 'PENDING' || status === 'UNDER_REVIEW'
         ? {
-            label: 'Abrir para triagem',
+            label: t`Abrir para triagem`,
             needs: { request: ['update'] },
-            unless: 'Exige perfil que faz a triagem',
+            unless: t`Exige perfil que faz a triagem`,
           }
         : null
     case 'nonConformance':
       return status === 'open' || status === 'under_review'
         ? {
-            label: 'Abrir para definir a disposição',
+            label: t`Abrir para definir a disposição`,
             needs: { non_conformance: ['approve_disposition'] },
-            unless: 'Exige perfil de aprovador',
+            unless: t`Exige perfil de aprovador`,
           }
         : null
     default:
@@ -96,10 +99,13 @@ export function resultActions(
   hit: SearchHit,
   can: (permission: PermissionCheck) => boolean,
 ): ResultActionSpec[] {
+  const singular = searchTypeSingular(hit.type).toLocaleLowerCase(
+    formatLocale(),
+  )
   const actions: ResultActionSpec[] = [
     {
       id: 'open',
-      label: `Abrir ${SEARCH_TYPE_META[hit.type].singular.toLowerCase()}`,
+      label: t`Abrir ${singular}`,
       effect: { kind: 'navigate', href: hit.href },
     },
   ]
@@ -118,7 +124,7 @@ export function resultActions(
   if (hit.listPath !== null && hit.peekId !== null) {
     actions.push({
       id: 'peek',
-      label: 'Ver prévia na lista',
+      label: t`Ver prévia na lista`,
       effect: {
         kind: 'navigate',
         href: `${hit.listPath}?peek=${encodeURIComponent(hit.peekId)}`,
@@ -128,7 +134,7 @@ export function resultActions(
 
   actions.push({
     id: 'new-tab',
-    label: 'Abrir em nova aba',
+    label: t`Abrir em nova aba`,
     effect: { kind: 'new-tab', href: hit.href },
   })
 
@@ -138,8 +144,8 @@ export function resultActions(
       id: 'copy',
       label:
         hit.type === 'certificate'
-          ? 'Copiar número do certificado'
-          : 'Copiar número',
+          ? t`Copiar número do certificado`
+          : t`Copiar número`,
       effect: { kind: 'copy', text: number, what: number },
     })
   }

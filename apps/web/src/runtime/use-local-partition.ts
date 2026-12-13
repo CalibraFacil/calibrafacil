@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { labAuthClient } from '@calibra-facil/auth/client'
 
@@ -111,8 +112,7 @@ export function resolveLocalPartitionGate({
   if (error) {
     return {
       state: 'blocked',
-      message:
-        'Não foi possível preparar os dados locais desta conta neste computador.',
+      message: t`Não foi possível preparar os dados locais desta conta neste computador.`,
     }
   }
 

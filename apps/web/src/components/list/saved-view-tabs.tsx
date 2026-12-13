@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState, type FormEvent } from 'react'
 import { BookmarkPlusIcon, ChevronDownIcon, EllipsisIcon } from 'lucide-react'
 
@@ -56,9 +57,9 @@ export function SavedViewTabs<TValue extends string>({
   onValueChange,
   views,
   moreViews = [],
-  moreLabel = 'Mais',
+  moreLabel: moreLabelProp,
   onMoreOpen,
-  label = 'Visões da lista',
+  label: labelProp,
   personal,
 }: {
   value: TValue
@@ -73,6 +74,8 @@ export function SavedViewTabs<TValue extends string>({
   /** The user's saved views of this list (`usePersonalViews`). */
   personal?: PersonalViewsControl
 }) {
+  const moreLabel = moreLabelProp ?? t`Mais`
+  const label = labelProp ?? t`Visões da lista`
   const activeMore = moreViews.filter((view) => view.value === value)
   const allViews = [...views, ...moreViews]
   const personalViews = personal?.views ?? []
@@ -85,6 +88,8 @@ export function SavedViewTabs<TValue extends string>({
   const active = activePersonal
     ? { label: activePersonal.name, count: undefined }
     : allViews.find((view) => view.value === value)
+  const activeLabel = active?.label ?? ''
+  const activeCount = active?.count
   const select = (next: string) => {
     const personalId = personalIdOf(next)
     if (personalId !== null) {
@@ -102,7 +107,11 @@ export function SavedViewTabs<TValue extends string>({
             render={
               <Button
                 variant="outline"
-                aria-label={`${label}: ${active?.label ?? ''}${active?.count !== undefined ? ` (${active.count})` : ''}`}
+                aria-label={
+                  activeCount !== undefined
+                    ? t`${label}: ${activeLabel} (${activeCount})`
+                    : t`${label}: ${activeLabel}`
+                }
                 className="max-w-full justify-between"
               />
             }
@@ -168,7 +177,7 @@ export function SavedViewTabs<TValue extends string>({
                   variant="ghost"
                   size="sm"
                   // Starts with the visible word (WCAG 2.5.3).
-                  aria-label={`${moreLabel} visões`}
+                  aria-label={t`${moreLabel} visões`}
                   className="shrink-0 text-muted-foreground"
                 />
               }
@@ -245,8 +254,8 @@ function ViewNameForm({
   return (
     <form className="flex flex-col gap-3" onSubmit={submit}>
       <Input
-        aria-label="Nome da visão"
-        placeholder="Ex.: Revisões atrasadas"
+        aria-label={t`Nome da visão`}
+        placeholder={t`Ex.: Revisões atrasadas`}
         value={name}
         maxLength={PERSONAL_VIEW_NAME_MAX}
         onChange={(event) => setName(event.target.value)}
@@ -254,7 +263,7 @@ function ViewNameForm({
       />
       <div className="flex justify-end gap-2">
         <PopoverClose render={<Button variant="ghost" size="sm" />}>
-          Cancelar
+          {t`Cancelar`}
         </PopoverClose>
         <Button type="submit" size="sm" disabled={!name.trim()}>
           {submitLabel}
@@ -280,8 +289,8 @@ function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Salvar visão"
-            title="Salvar visão"
+            aria-label={t`Salvar visão`}
+            title={t`Salvar visão`}
             className="shrink-0"
           />
         }
@@ -291,14 +300,13 @@ function SaveViewPopover({ onSave }: { onSave: (name: string) => void }) {
       </PopoverTrigger>
       <PopoverPopup align="start" className="w-70">
         <div className="flex flex-col gap-1.5">
-          <PopoverTitle className="text-sm">Salvar visão</PopoverTitle>
+          <PopoverTitle className="text-sm">{t`Salvar visão`}</PopoverTitle>
           <PopoverDescription className="text-[0.8125rem]">
-            Guarda a busca e os filtros atuais como uma aba desta lista. Só você
-            vê, neste navegador.
+            {t`Guarda a busca e os filtros atuais como uma aba desta lista. Só você vê, neste navegador.`}
           </PopoverDescription>
         </div>
         <ViewNameForm
-          submitLabel="Salvar"
+          submitLabel={t`Salvar`}
           onSubmit={(name) => {
             onSave(name)
             setOpen(false)
@@ -327,7 +335,7 @@ function ManageViewPopover({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Opções da visão “${name}”`}
+            aria-label={t`Opções da visão “${name}”`}
             className="shrink-0 text-muted-foreground"
           />
         }
@@ -337,14 +345,14 @@ function ManageViewPopover({
       </PopoverTrigger>
       <PopoverPopup align="start" className="w-70">
         <div className="flex flex-col gap-1.5">
-          <PopoverTitle className="text-sm">Visão “{name}”</PopoverTitle>
+          <PopoverTitle className="text-sm">{t`Visão “${name}”`}</PopoverTitle>
           <PopoverDescription className="text-[0.8125rem]">
-            Salva só para você, neste navegador.
+            {t`Salva só para você, neste navegador.`}
           </PopoverDescription>
         </div>
         <ViewNameForm
           initialName={name}
-          submitLabel="Renomear"
+          submitLabel={t`Renomear`}
           onSubmit={(next) => {
             onRename(next)
             setOpen(false)
@@ -358,7 +366,7 @@ function ManageViewPopover({
             setOpen(false)
           }}
         >
-          Excluir visão
+          {t`Excluir visão`}
         </Button>
       </PopoverPopup>
     </Popover>

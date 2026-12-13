@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   useRef,
   useState,
@@ -187,7 +188,7 @@ export function RecordActionDialog({
               disabled={pending}
               onClick={dismiss}
             >
-              Cancelar
+              {t`Cancelar`}
             </Button>
             {footerExtra}
             <Button

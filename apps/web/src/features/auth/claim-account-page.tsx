@@ -1,8 +1,10 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { labAuthClient, useSession } from '@calibra-facil/auth/client'
 import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { AuthShell } from '@/components/auth-shell'
 import {
   AuthStatusMessage,
@@ -42,30 +44,30 @@ function isWebAuthnSupported() {
 
 function statusMessage(status: string | undefined) {
   if (status === 'expired') {
-    return 'Este link de acesso expirou. Solicite um novo link ao responsável pelo convite.'
+    return t`Este link de acesso expirou. Solicite um novo link ao responsável pelo convite.`
   }
 
   if (status === 'consumed') {
-    return 'Este link de acesso já foi utilizado.'
+    return t`Este link de acesso já foi utilizado.`
   }
 
   if (status === 'email_mismatch') {
-    return 'Este link pertence a outro email. Solicite um novo link para a conta correta.'
+    return t`Este link pertence a outro email. Solicite um novo link para a conta correta.`
   }
 
   if (status === 'invitation_invalid') {
-    return 'Este convite não está mais disponível. Solicite um novo convite.'
+    return t`Este convite não está mais disponível. Solicite um novo convite.`
   }
 
   if (status === 'membership_missing') {
-    return 'Este acesso ainda não está vinculado ao laboratório. Solicite um novo link.'
+    return t`Este acesso ainda não está vinculado ao laboratório. Solicite um novo link.`
   }
 
   if (status === 'organization_invalid' || status === 'user_invalid') {
-    return 'Não foi possível validar os dados deste acesso. Solicite um novo link.'
+    return t`Não foi possível validar os dados deste acesso. Solicite um novo link.`
   }
 
-  return 'Este link de acesso é inválido.'
+  return t`Este link de acesso é inválido.`
 }
 
 export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
@@ -75,9 +77,8 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
     error
       ? {
           tone: 'error',
-          title: translateAuthErrorMessage(
-            error,
-            'Falha ao configurar acesso.',
+          title: translateUiText(
+            translateAuthErrorMessage(error, t`Falha ao configurar acesso.`),
           ),
         }
       : null,
@@ -122,9 +123,8 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
     if (!webAuthnSupported) {
       setAuthStatus({
         tone: 'info',
-        title: 'Passkey indisponível neste navegador',
-        description:
-          'Use link mágico ou código por email para concluir o acesso.',
+        title: t`Passkey indisponível neste navegador`,
+        description: t`Use link mágico ou código por email para concluir o acesso.`,
       })
       return
     }
@@ -143,9 +143,11 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
       if (registration.error) {
         setAuthStatus({
           tone: 'error',
-          title: translateAuthErrorMessage(
-            registration.error.message,
-            'Não foi possível criar a passkey.',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              registration.error.message,
+              t`Não foi possível criar a passkey.`,
+            ),
           ),
         })
         return
@@ -156,9 +158,11 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
       if (signIn.error) {
         setAuthStatus({
           tone: 'info',
-          title: translateAuthErrorMessage(
-            signIn.error.message,
-            'Passkey criada. Entre com a passkey para concluir o acesso.',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              signIn.error.message,
+              t`Passkey criada. Entre com a passkey para concluir o acesso.`,
+            ),
           ),
         })
         return
@@ -171,7 +175,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
         title:
           err instanceof Error
             ? err.message
-            : 'Não foi possível criar a passkey.',
+            : t`Não foi possível criar a passkey.`,
       })
     } finally {
       setIsPasskeyLoading(false)
@@ -187,14 +191,14 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
       await calibraApi.labSetup.requestMagicLink({ params: { token: token } })
       setAuthStatus({
         tone: 'success',
-        title: 'Link de acesso enviado',
-        description: 'Enviamos um link de acesso para o email provisionado.',
+        title: t`Link de acesso enviado`,
+        description: t`Enviamos um link de acesso para o email provisionado.`,
       })
     } catch (err) {
       setAuthStatus({
         tone: 'error',
         title:
-          err instanceof Error ? err.message : 'Falha ao enviar link mágico.',
+          err instanceof Error ? err.message : t`Falha ao enviar link mágico.`,
       })
     } finally {
       setIsMagicLinkLoading(false)
@@ -211,14 +215,13 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
       setOtpRequested(true)
       setAuthStatus({
         tone: 'success',
-        title: 'Código enviado',
-        description:
-          'Digite o código de 6 dígitos recebido no email provisionado.',
+        title: t`Código enviado`,
+        description: t`Digite o código de 6 dígitos recebido no email provisionado.`,
       })
     } catch (err) {
       setAuthStatus({
         tone: 'error',
-        title: err instanceof Error ? err.message : 'Falha ao enviar código.',
+        title: err instanceof Error ? err.message : t`Falha ao enviar código.`,
       })
     } finally {
       setIsOtpRequesting(false)
@@ -240,9 +243,11 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
       if (result.error) {
         setAuthStatus({
           tone: 'error',
-          title: translateAuthErrorMessage(
-            result.error.message,
-            'Código inválido.',
+          title: translateUiText(
+            translateAuthErrorMessage(
+              result.error.message,
+              t`Código inválido.`,
+            ),
           ),
         })
         return
@@ -252,7 +257,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
     } catch (err) {
       setAuthStatus({
         tone: 'error',
-        title: err instanceof Error ? err.message : 'Falha ao validar código.',
+        title: err instanceof Error ? err.message : t`Falha ao validar código.`,
       })
     } finally {
       setIsOtpSigningIn(false)
@@ -260,7 +265,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
   }
 
   if (!token) {
-    return <ClaimUnavailable message="Link de acesso não informado." />
+    return <ClaimUnavailable message={t`Link de acesso não informado.`} />
   }
 
   if (setupQuery.isPending) {
@@ -269,10 +274,10 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
         <Card>
           <CardHeader>
             <CardTitle role="heading" aria-level={1}>
-              Carregando acesso
+              {t`Carregando acesso`}
             </CardTitle>
             <CardDescription>
-              Verificando o link de configuração.
+              {t`Verificando o link de configuração.`}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -294,16 +299,18 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
     )
   }
 
+  const organizationName = metadata.organizationName ?? ''
+  const email = metadata.email ?? ''
+
   return (
     <ClaimShell>
       <Card>
         <CardHeader>
           <CardTitle role="heading" aria-level={1}>
-            Configurar acesso
+            {t`Configurar acesso`}
           </CardTitle>
           <CardDescription>
-            {metadata.organizationName} preparou uma conta para {metadata.email}
-            .
+            {t`${organizationName} preparou uma conta para ${email}.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -318,7 +325,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
                   title:
                     err instanceof Error
                       ? err.message
-                      : 'Não foi possível concluir o acesso.',
+                      : t`Não foi possível concluir o acesso.`,
                 })
               }
             />
@@ -326,8 +333,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
 
           {!webAuthnSupported ? (
             <div className="rounded-md border p-3 text-sm text-muted-foreground">
-              Este navegador não oferece passkeys neste contexto. Use um dos
-              métodos por email abaixo.
+              {t`Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo.`}
             </div>
           ) : null}
 
@@ -341,10 +347,10 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
                 {isPasskeyLoading ? (
                   <>
                     <Spinner className="mr-2" />
-                    Criando passkey...
+                    {t`Criando passkey...`}
                   </>
                 ) : (
-                  'Criar passkey e acessar'
+                  t`Criar passkey e acessar`
                 )}
               </Button>
             </Field>
@@ -359,10 +365,10 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
                 {isMagicLinkLoading ? (
                   <>
                     <Spinner className="mr-2" />
-                    Enviando...
+                    {t`Enviando...`}
                   </>
                 ) : (
-                  'Receber link de acesso'
+                  t`Receber link de acesso`
                 )}
               </Button>
               <Button
@@ -374,10 +380,10 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
                 {isOtpRequesting ? (
                   <>
                     <Spinner className="mr-2" />
-                    Enviando...
+                    {t`Enviando...`}
                   </>
                 ) : (
-                  'Receber código'
+                  t`Receber código`
                 )}
               </Button>
             </div>
@@ -385,7 +391,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
             {otpRequested ? (
               <form className="flex flex-col gap-3" onSubmit={handleOtpSignIn}>
                 <Field>
-                  <FieldLabel htmlFor="claim-otp">Código recebido</FieldLabel>
+                  <FieldLabel htmlFor="claim-otp">{t`Código recebido`}</FieldLabel>
                   <OtpCodeField
                     id="claim-otp"
                     value={otp}
@@ -393,14 +399,14 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
                     onComplete={() => void handleOtpSignIn()}
                     disabled={isOtpSigningIn}
                     autoFocus
-                    aria-label="Código recebido"
+                    aria-label={t`Código recebido`}
                   />
                 </Field>
                 <Button
                   type="submit"
                   disabled={isOtpSigningIn || otp.length < OTP_CODE_LENGTH}
                 >
-                  {isOtpSigningIn ? 'Validando...' : 'Entrar com código'}
+                  {isOtpSigningIn ? t`Validando...` : t`Entrar com código`}
                 </Button>
               </form>
             ) : null}
@@ -441,7 +447,7 @@ function AuthenticatedClaimCompletion({
   return (
     <div className="flex items-center gap-2 rounded-md border p-3 text-sm text-muted-foreground">
       <Spinner />
-      Concluindo acesso...
+      {t`Concluindo acesso...`}
     </div>
   )
 }
@@ -458,7 +464,7 @@ function ClaimUnavailable({
       <Card>
         <CardHeader>
           <CardTitle role="heading" aria-level={1}>
-            Acesso indisponível
+            {t`Acesso indisponível`}
           </CardTitle>
           <CardDescription>{message}</CardDescription>
         </CardHeader>
@@ -471,7 +477,7 @@ function ClaimUnavailable({
         ) : null}
         <CardFooter>
           <Link to="/sign-in" className={cn(buttonVariants(), 'w-full')}>
-            Ir para login
+            {t`Ir para login`}
           </Link>
         </CardFooter>
       </Card>

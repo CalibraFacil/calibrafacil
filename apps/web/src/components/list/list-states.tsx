@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { TriangleAlertIcon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -28,7 +29,7 @@ export function ListErrorState({
         description={error?.message}
         actions={
           <Button variant="outline" size="sm" onClick={onRetry}>
-            Tentar novamente
+            {t`Tentar novamente`}
           </Button>
         }
       />

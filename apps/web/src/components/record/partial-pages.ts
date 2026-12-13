@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 /**
  * Honesty helpers for record pages that show the latest page of a list
  * (relations, merged timelines): what a cut list may claim, and where a
@@ -38,17 +40,18 @@ export function openWorkDisclosure(
   const { shown, onPage, total, partialPage, pageSize } = count
   if (total !== undefined) {
     if (total <= shown) return null
+    const name = total === 1 ? noun.one : noun.many
     return shown > 0
-      ? `${shown} de ${total} ${total === 1 ? noun.one : noun.many} em andamento`
-      : `${total} ${total === 1 ? noun.one : noun.many} em andamento`
+      ? t`${shown} de ${total} ${name} em andamento`
+      : t`${total} ${name} em andamento`
   }
   if (partialPage) {
     const listed = onPage > shown ? `${shown} de ${onPage}` : `${onPage}`
     return onPage > 0
-      ? `${listed} em andamento entre os ${pageSize} registros mais recentes; pode haver mais`
-      : `Nada em andamento entre os ${pageSize} registros mais recentes; pode haver mais antigos`
+      ? t`${listed} em andamento entre os ${pageSize} registros mais recentes; pode haver mais`
+      : t`Nada em andamento entre os ${pageSize} registros mais recentes; pode haver mais antigos`
   }
-  return onPage > shown ? `${shown} de ${onPage} em andamento` : null
+  return onPage > shown ? t`${shown} de ${onPage} em andamento` : null
 }
 
 /** One paged source merged into a timeline. */

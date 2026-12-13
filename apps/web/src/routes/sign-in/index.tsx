@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { SignInPage } from '@/features/auth/sign-in-page'
 import { hasDesktopSession } from '@/runtime/desktop-auth'
@@ -20,9 +21,9 @@ export const Route = createFileRoute('/sign-in/')({
   head: () => ({
     meta: [
       {
-        title: 'Entrar | CalibraFácil',
+        title: t`Entrar | CalibraFácil`,
         name: 'description',
-        content: 'Entrar em sua conta CalibraFácil',
+        content: t`Entrar em sua conta CalibraFácil`,
       },
     ],
   }),

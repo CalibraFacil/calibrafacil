@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { KeyboardEvent, useCallback, useState } from 'react'
 import type { SearchHit } from '@/features/search/types'
 import { useCommandPalette } from './command-context'
@@ -26,7 +27,7 @@ export function CommandPalette() {
 
   return (
     <CommandDialog
-      description="Busque registros em todos os módulos, vá para uma página ou crie algo."
+      description={t`Busque registros em todos os módulos, vá para uma página ou crie algo.`}
       onOpenChange={(next, details) => {
         if (!next && actionsHit !== null && details.reason === 'escape-key') {
           details.cancel()
@@ -36,7 +37,7 @@ export function CommandPalette() {
         setOpen(next)
       }}
       open={open}
-      title="Paleta de comandos"
+      title={t`Paleta de comandos`}
     >
       {activePage === 'organizations' ? (
         <OrganizationsPage key="organizations" />
@@ -74,10 +75,10 @@ function OrganizationsPage() {
   return (
     <Command onKeyDown={handleKeyDown}>
       <CommandInput
-        aria-label="Buscar laboratório…"
+        aria-label={t`Buscar laboratório…`}
         autoFocus
         onValueChange={setSearchValue}
-        placeholder="Buscar laboratório…"
+        placeholder={t`Buscar laboratório…`}
         value={searchValue}
       />
       <CommandList>
@@ -85,7 +86,7 @@ function OrganizationsPage() {
       </CommandList>
       <CommandFooter>
         <Button onClick={back} size="sm" type="button" variant="ghost">
-          Voltar
+          {t`Voltar`}
         </Button>
         <Button
           className="ms-auto sm:hidden"
@@ -94,7 +95,7 @@ function OrganizationsPage() {
           type="button"
           variant="ghost"
         >
-          Fechar
+          {t`Fechar`}
         </Button>
       </CommandFooter>
     </Command>
