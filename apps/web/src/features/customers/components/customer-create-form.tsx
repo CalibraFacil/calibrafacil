@@ -34,6 +34,7 @@ import {
   useCnpjLookup,
   type CnpjLookupResult,
 } from '@/lib/cnpj-lookup'
+import { CertificateLanguageSelect } from '@/features/certificates/certificate-language'
 import { customerKeys } from '@/features/customers/keys'
 
 export type CreatedCustomer = Awaited<
@@ -54,6 +55,7 @@ const initialFormData: CustomerFormData = {
   taxId: '',
   email: '',
   phone: '',
+  certificateLanguage: null,
   address: EMPTY_ADDRESS_FORM,
 }
 
@@ -313,6 +315,24 @@ export function CustomerCreateForm({
                 disabled={isSaving}
                 autoComplete="tel"
               />
+            </Field>
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor="certificateLanguage">
+                {t`Idioma dos certificados`}
+              </FieldLabel>
+              <CertificateLanguageSelect
+                id="certificateLanguage"
+                aria-describedby="certificateLanguage-description"
+                value={formData.certificateLanguage}
+                onChange={(language) =>
+                  updateField('certificateLanguage', language)
+                }
+                inheritLabel={t`Padrão do laboratório`}
+                disabled={isSaving}
+              />
+              <FieldDescription id="certificateLanguage-description">
+                {t`Os certificados deste cliente são emitidos neste idioma. Sem escolha, vale o padrão do laboratório. Um certificado já emitido não muda de idioma.`}
+              </FieldDescription>
             </Field>
           </div>
         </VariantSection>

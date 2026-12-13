@@ -17,6 +17,7 @@ import {
   issuedSealOf,
   publicAccreditationOf,
   loadFrozenSeal,
+  loadIssuedCertificateLanguage,
   createPortalAmendmentChainLoader,
   resolvePortalAmendmentInfo,
   loadCertificateLifecycles,
@@ -517,6 +518,11 @@ mount(
       },
     });
 
+    const certificateLanguage = await loadIssuedCertificateLanguage(o, {
+      id: certificate.id,
+      organizationId: certificate.organizationId,
+    });
+
     const verdict = buildPortalCertificateVerdict({
       results: certificate.results,
       formulas: certificate.methodSnapshot?.formulas,
@@ -565,6 +571,7 @@ mount(
       calibrationLocationSnapshot: undefined,
       referenceStandards,
       accreditation: publicAccreditationOf(seal),
+      certificateLanguage,
       serviceMethodAccreditedScope: undefined,
       labAccreditationActive: undefined,
       labAccreditationNumber: undefined,

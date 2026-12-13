@@ -39,6 +39,7 @@ import { useIssuedAccreditationSeal } from '@/features/jobs/use-issued-accredita
 import { apiRouteParam, jobRouteId } from '@/lib/route-identifiers'
 
 import { certificateTitleOf } from './components/columns'
+import { certificateLanguageName } from './certificate-language'
 import { STATUS_HELP } from '@/lib/status-help'
 import {
   assetRouteId,
@@ -329,6 +330,19 @@ function IssuedCertificateRecord({
                     ? t`Com a acreditação`
                     : t`Sem a acreditação`}
               </Property>
+              {job.certificateLanguage ? (
+                <Property
+                  label={t({
+                    message: 'Idioma',
+                    context: 'certificate language',
+                  })}
+                  detail={t`definido na aprovação`}
+                >
+                  <span lang={job.certificateLanguage.language}>
+                    {certificateLanguageName(job.certificateLanguage.language)}
+                  </span>
+                </Property>
+              ) : null}
               <Property label={t`Verificação`}>
                 {t`Pelo QR code impresso no certificado`}
               </Property>

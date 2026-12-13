@@ -153,6 +153,8 @@ export type JobEvent =
         supersedesId: number;
         amendmentNumber: number;
         reason: string;
+        certificateLanguage?: string;
+        originalCertificateLanguage?: string;
       };
     })
   | (JobEventBase & {

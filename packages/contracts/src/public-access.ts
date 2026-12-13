@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   CERTIFICATE_LIFECYCLE_STATUS,
+  CertificateLanguageSchema,
   PublicServiceOrderAccessViewSchema,
   RedeemServiceOrderAccessCodeResponseSchema,
 } from "@calibra-facil/schemas";
@@ -43,6 +44,7 @@ export const verificationResponseSchema = z.object({
     })
     .optional(),
   customer: z.string(),
+  certificateLanguage: CertificateLanguageSchema.optional(),
   asset: z.object({ name: z.string(), tag: nullableString }),
   service: z.string(),
   performedAt: nullableString,

@@ -1776,6 +1776,10 @@ msgid "Falha ao carregar o escopo acreditado"
 msgstr "Falha ao carregar o escopo acreditado"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o idioma dos certificados"
+msgstr "Falha ao carregar o idioma dos certificados"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Falha ao carregar o painel"
 
@@ -2182,6 +2186,10 @@ msgstr "Falha ao salvar mapeamento"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o aplicativo Conta Azul"
 msgstr "Falha ao salvar o aplicativo Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o idioma dos certificados"
+msgstr "Falha ao salvar o idioma dos certificados"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar perfil"

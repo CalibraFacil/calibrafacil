@@ -57,6 +57,7 @@ import {
 } from '../review-model'
 import { CommandLabel } from '@/components/command-label'
 import { approveCommandLabel } from '@/features/jobs/approve-command'
+import { CertificateLanguageNote } from '@/features/certificates/certificate-language'
 
 type ReviewDecisionOutcome = 'approved' | 'returned' | 'retried'
 
@@ -326,6 +327,9 @@ export function CalibrationDecision({
               pode ser editado; correções só por retificação.
             </Trans>
           </p>
+          {job.certificateLanguage ? (
+            <CertificateLanguageNote value={job.certificateLanguage} />
+          ) : null}
           <OperationUnavailableNotice availability={approveAvailability} />
           {approveButton('w-full')}
           {blockedReason ? (

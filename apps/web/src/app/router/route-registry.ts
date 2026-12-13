@@ -1168,6 +1168,12 @@ export const dashboardRoutes = {
     headContext: msg`Configurações`,
     settingsNav: { group: 'certificates' },
   },
+  '/dashboard/settings/certificate-language': {
+    title: msg`Idioma dos certificados`,
+    navTitle: msg`Idioma`,
+    headContext: msg`Configurações`,
+    settingsNav: { group: 'certificates' },
+  },
   '/dashboard/settings/signature': {
     title: msg`Assinatura`,
     navTitle: msg`Assinatura digital`,

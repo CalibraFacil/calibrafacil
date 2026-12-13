@@ -1,4 +1,7 @@
-import { CERTIFICATE_LIFECYCLE_STATUS } from "@calibra-facil/schemas";
+import {
+  CERTIFICATE_LIFECYCLE_STATUS,
+  CertificateLanguageSchema,
+} from "@calibra-facil/schemas";
 import { z } from "zod";
 
 import { nullableNumber, nullableString, paginationSchema } from "./common";
@@ -151,6 +154,7 @@ export const portalCertificateDetailSchema = z.object({
     bodyCode: z.string().optional(),
     bodyName: nullableString.optional(),
   }),
+  certificateLanguage: CertificateLanguageSchema.optional(),
   amendment: portalCertificateAmendmentSchema.nullable(),
   onSite: z.object({
     executedOnSite: z.boolean(),

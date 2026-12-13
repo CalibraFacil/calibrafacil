@@ -17,6 +17,7 @@ export const settingsKeys = {
   ssoSettings: (organizationKey: string | null | undefined) =>
     ['sso-settings', organizationKey ?? 'no-org'] as const,
   certificateNumberingProfile: ['certificate-numbering-profile'] as const,
+  certificateLanguage: ['certificate-language'] as const,
   signingCertificates: (unitId: string | number | null | undefined) =>
     ['signing-certificates', unitId ?? 'no-unit'] as const,
   mySignature: ['my-signature'] as const,

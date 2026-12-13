@@ -30,13 +30,31 @@ export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
   es: "es",
 };
 
+export type CertificateLanguageSource = "job" | "customer" | "laboratory";
+
+export function resolveCertificateLanguageWithSource(choices: {
+  job?: unknown;
+  customer?: unknown;
+  laboratory?: unknown;
+}): { language: CertificateLanguage; source: CertificateLanguageSource } {
+  if (isCertificateLanguage(choices.job)) {
+    return { language: choices.job, source: "job" };
+  }
+  if (isCertificateLanguage(choices.customer)) {
+    return { language: choices.customer, source: "customer" };
+  }
+  return {
+    language: isCertificateLanguage(choices.laboratory)
+      ? choices.laboratory
+      : DEFAULT_CERTIFICATE_LANGUAGE,
+    source: "laboratory",
+  };
+}
+
 export function resolveCertificateLanguage(choices: {
   job?: unknown;
   customer?: unknown;
   laboratory?: unknown;
 }): CertificateLanguage {
-  for (const choice of [choices.job, choices.customer, choices.laboratory]) {
-    if (isCertificateLanguage(choice)) return choice;
-  }
-  return DEFAULT_CERTIFICATE_LANGUAGE;
+  return resolveCertificateLanguageWithSource(choices).language;
 }

@@ -10,7 +10,7 @@ import {
   service,
 } from "@calibra-facil/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
-import { loadFrozenSeal } from "../jobs";
+import { loadFrozenSeal, loadIssuedCertificateLanguage } from "../jobs";
 import { orgDb } from "../../lib/org-db";
 
 export async function findCertificateByVerificationToken(token: string) {
@@ -57,7 +57,11 @@ export async function findCertificateByVerificationToken(token: string) {
     )
     .limit(1);
   if (!job) return null;
-  return { ...job, ...(await loadFrozenSeal(systemDb, job)) };
+  return {
+    ...job,
+    ...(await loadFrozenSeal(systemDb, job)),
+    certificateLanguage: await loadIssuedCertificateLanguage(systemDb, job),
+  };
 }
 
 export async function findPublicAmendmentLink(

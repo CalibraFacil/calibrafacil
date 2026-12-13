@@ -31,6 +31,7 @@ import {
   CALIBRATION_PHASE_MODES,
 } from "@calibra-facil/shared/calibration-record";
 import type { Address } from "@calibra-facil/shared/address";
+import { CERTIFICATE_LANGUAGES } from "@calibra-facil/shared/certificate-language";
 import { z } from "zod";
 import { calendarDayInputSchema } from "./calendar-day";
 import {
@@ -91,6 +92,8 @@ export const AddressSchema = z.object({
   state: z.string().optional(),
 }) satisfies z.ZodType<Address>;
 
+export const CertificateLanguageSchema = z.enum(CERTIFICATE_LANGUAGES);
+
 export const CreateCustomerSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   tradeName: z.string().optional(),
@@ -103,6 +106,7 @@ export const CreateCustomerSchema = z.object({
   phone: z.string().optional(),
   address: AddressSchema.optional(),
   groupId: z.number().int().positive().nullable().optional(),
+  certificateLanguage: CertificateLanguageSchema.nullable().optional(),
 });
 
 export const CreateCustomerGroupSchema = z.object({
@@ -1637,6 +1641,7 @@ export const AmendJobSchema = z.object({
   reason: z
     .string()
     .min(10, uiText("Motivo da retificação deve ter pelo menos 10 caracteres")),
+  certificateLanguage: CertificateLanguageSchema.optional(),
 });
 
 export const StandardSnapshotSchema = z.object({

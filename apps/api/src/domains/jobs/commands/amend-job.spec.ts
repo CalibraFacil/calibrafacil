@@ -41,6 +41,8 @@ const NOT_CARRIED: Record<string, string> = {
   supersededById: "set when a later amendment is issued",
   amendmentNumber: "set explicitly",
   amendmentReason: "set explicitly: the written reason of this amendment",
+  certificateLanguage:
+    "set explicitly: the language the original was issued in (its frozen certificate input), or the one the amendment named",
   supersededAt: "set when a later amendment is issued",
   signatureMetadata: "the amendment is signed again",
   signatureVerdict: "the amendment is signed again",

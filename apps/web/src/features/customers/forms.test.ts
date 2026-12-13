@@ -3,6 +3,22 @@ import { describe, expect, it } from 'vitest'
 import { parseCustomerForm, type CustomerFormData } from './forms'
 
 describe('customer feature forms', () => {
+  it("sends the customer's certificate language, and none when it follows the lab", () => {
+    expect(
+      parseCustomerForm({
+        ...validCustomerForm(),
+        certificateLanguage: 'fr-CA',
+      }),
+    ).toEqual({
+      success: true,
+      data: { name: 'Empresa ACME', certificateLanguage: 'fr-CA' },
+    })
+    expect(parseCustomerForm(validCustomerForm())).toEqual({
+      success: true,
+      data: { name: 'Empresa ACME' },
+    })
+  })
+
   it('builds and validates customer create payloads', () => {
     const result = parseCustomerForm({
       ...validCustomerForm(),
@@ -123,6 +139,7 @@ function validCustomerForm(): CustomerFormData {
     taxId: '',
     email: '',
     phone: '',
+    certificateLanguage: null,
     address: {
       cep: '',
       street: '',

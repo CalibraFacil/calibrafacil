@@ -49,6 +49,13 @@ export function certificateNumberingProfileQueryOptions() {
   })
 }
 
+export function certificateLanguageQueryOptions() {
+  return queryOptions({
+    queryKey: settingsKeys.certificateLanguage,
+    queryFn: () => calibraApi.certificateLanguage.get(),
+  })
+}
+
 export function signingCertificatesQueryOptions(unitId: number | null) {
   return queryOptions({
     queryKey: settingsKeys.signingCertificates(unitId),
@@ -326,6 +333,10 @@ export function useSsoSettingsData({
 
 export function useCertificateNumberingProfileData() {
   return useQuery(certificateNumberingProfileQueryOptions())
+}
+
+export function useCertificateLanguageData() {
+  return useQuery(certificateLanguageQueryOptions())
 }
 
 export function useSigningCertificatesData({

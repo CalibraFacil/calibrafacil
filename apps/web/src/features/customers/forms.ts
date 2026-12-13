@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro'
 
 import type { AddressForm } from '@calibra-facil/shared/address'
+import type { CertificateLanguage } from '@calibra-facil/shared/certificate-language'
 import {
   CreateCustomerSchema,
   type CreateCustomerInput,
@@ -19,6 +20,7 @@ export type CustomerFormData = {
   email: string
   phone: string
   address: AddressForm
+  certificateLanguage: CertificateLanguage | null
 }
 
 export type CustomerFormField = keyof CustomerFormData
@@ -47,6 +49,9 @@ export function parseCustomerForm(
     ...(email ? { email } : {}),
     ...(optionalText(data.phone) ? { phone: optionalText(data.phone) } : {}),
     ...(address ? { address } : {}),
+    ...(data.certificateLanguage
+      ? { certificateLanguage: data.certificateLanguage }
+      : {}),
   })
 
   if (!parsed.success) {
