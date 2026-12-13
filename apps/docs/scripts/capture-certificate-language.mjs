@@ -277,6 +277,40 @@ const CERTIFICATE_TEXT = {
     standard: "Juego de pesas patrón clase F1",
     signatoryTitle: "Signataria autorizada",
   },
+  "es-MX": {
+    customer: {
+      name: "Metrología del Bajío S.A. de C.V.",
+      taxId: "RFC XAXX010101000",
+      address: {
+        street: "Av. Constituyentes",
+        number: "1500",
+        city: "Querétaro",
+        state: "QRO",
+        cep: "76000",
+      },
+    },
+    item: "Balanza de precisión",
+    method: "Masa — instrumento de pesaje de funcionamiento no automático",
+    standard: "Juego de pesas patrón clase F1",
+    signatoryTitle: "Signataria autorizada",
+  },
+  "fr-CA+en": {
+    customer: {
+      name: "Instruments Laurentides inc.",
+      taxId: "NEQ 0000000000",
+      address: {
+        street: "rue Sherbrooke Ouest",
+        number: "1200",
+        city: "Montréal",
+        state: "QC",
+        cep: "H3A 0A0",
+      },
+    },
+    item: "Balance de précision / Precision balance",
+    method: "Masse — IPFNA / Mass — NAWI",
+    standard: "Jeu de masses étalons F1 / Weight set, class F1",
+    signatoryTitle: "Signataire autorisée / Authorized signatory",
+  },
 };
 
 async function captureCertificates() {
@@ -302,7 +336,7 @@ async function captureCertificates() {
   });
   const work = await mkdtemp(join(tmpdir(), "certificate-language-"));
 
-  for (const language of ["pt-BR", "en", "fr-CA", "es"]) {
+  for (const language of Object.keys(CERTIFICATE_TEXT)) {
     const layout = buildCertificateLayoutData(
       certificateJob(CERTIFICATE_TEXT[language]),
       {
@@ -365,60 +399,82 @@ async function captureCertificates() {
     await writeFile(pdfPath, pdf);
 
     const DPI = 200;
-    const prefix = join(work, `page-${language}`);
-    await run("pdftoppm", [
-      "-f",
-      "1",
-      "-l",
-      "1",
-      "-r",
-      String(DPI),
-      "-png",
-      "-singlefile",
-      pdfPath,
-      prefix,
-    ]);
-    const bbox = await run("pdftotext", [
-      "-f",
-      "1",
-      "-l",
-      "1",
-      "-bbox",
-      pdfPath,
-      "-",
-    ]);
-    const words = [
-      ...bbox.stdout.matchAll(
-        /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([^<]*)<\/word>/g,
-      ),
-    ].map((match) => ({
-      y: Number(match[2]),
-      bottom: Number(match[3]),
-      text: match[4],
-    }));
-    const resultsTitle = words.findIndex((word) => word.text === "8.");
-    const cutPoints = resultsTitle === -1 ? null : words[resultsTitle].y;
-    if (cutPoints === null) {
-      throw new Error(`${language}: the results did not end on page 1`);
+    const base = `${OUT}certificate-${language.replace("+", "-")}`;
+    const resultsEnd = await sectionTop(pdfPath, 1, "8.");
+    if (resultsEnd !== null) {
+      await writeFile(
+        `${base}.webp`,
+        await pagePicture(pdfPath, 1, resultsEnd, DPI, work),
+      );
+      console.log(`  ${base}.webp`);
+      continue;
     }
-    const png = await readFile(`${prefix}.png`);
-    const meta = await sharp(png).metadata();
-    const bottom = Math.min(
-      meta.height,
-      Math.round(((cutPoints - 4) * DPI) / 72),
-    );
-    const file = `${OUT}certificate-${language}.webp`;
+    if ((await sectionTop(pdfPath, 1, "7.")) !== null) {
+      await writeFile(
+        `${base}.webp`,
+        await pagePicture(pdfPath, 1, null, DPI, work),
+      );
+      console.log(`  ${base}.webp`);
+      continue;
+    }
+    const onPage2 = await sectionTop(pdfPath, 2, "8.");
+    if (onPage2 === null) {
+      throw new Error(`${language}: the results did not end on page 1 or 2`);
+    }
     await writeFile(
-      file,
-      await webp(
-        await sharp(png)
-          .extract({ left: 0, top: 0, width: meta.width, height: bottom })
-          .png()
-          .toBuffer(),
-      ),
+      `${base}.webp`,
+      await pagePicture(pdfPath, 1, null, DPI, work),
     );
-    console.log(`  ${file}`);
+    await writeFile(
+      `${base}-page-2.webp`,
+      await pagePicture(pdfPath, 2, onPage2, DPI, work),
+    );
+    console.log(`  ${base}.webp + ${base}-page-2.webp`);
   }
+}
+
+async function sectionTop(pdfPath, page, marker) {
+  const bbox = await run("pdftotext", [
+    "-f",
+    String(page),
+    "-l",
+    String(page),
+    "-bbox",
+    pdfPath,
+    "-",
+  ]);
+  const match = [
+    ...bbox.stdout.matchAll(
+      /<word xMin="[\d.]+" yMin="([\d.]+)" xMax="[\d.]+" yMax="[\d.]+">([^<]*)<\/word>/g,
+    ),
+  ].find((word) => word[2] === marker);
+  return match ? Number(match[1]) : null;
+}
+
+async function pagePicture(pdfPath, page, cutAt, dpi, work) {
+  const prefix = join(work, `page-${page}-${Date.now()}`);
+  await run("pdftoppm", [
+    "-f",
+    String(page),
+    "-l",
+    String(page),
+    "-r",
+    String(dpi),
+    "-png",
+    "-singlefile",
+    pdfPath,
+    prefix,
+  ]);
+  const png = await readFile(`${prefix}.png`);
+  if (cutAt === null) return webp(png);
+  const meta = await sharp(png).metadata();
+  const bottom = Math.min(meta.height, Math.round(((cutAt - 4) * dpi) / 72));
+  return webp(
+    await sharp(png)
+      .extract({ left: 0, top: 0, width: meta.width, height: bottom })
+      .png()
+      .toBuffer(),
+  );
 }
 
 async function waitForMail(to, since) {
