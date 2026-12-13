@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useNavigate } from "@tanstack/react-router";
 
 import { formatDistanceToNow } from "date-fns";
@@ -71,7 +72,7 @@ export function NotificationItem({
           </span>
           {isUnread ? (
             <span className="bg-primary size-1.5 shrink-0 rounded-full">
-              <span className="sr-only">Não lida</span>
+              <span className="sr-only">{t`Não lida`}</span>
             </span>
           ) : null}
         </span>

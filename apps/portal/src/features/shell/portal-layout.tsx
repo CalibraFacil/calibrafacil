@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Navigate, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -42,7 +43,7 @@ function CompleteProfilePrompt() {
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      toast.error("Informe seu nome para atualizar o perfil");
+      toast.error(t`Informe seu nome para atualizar o perfil`);
       return;
     }
 
@@ -55,16 +56,16 @@ function CompleteProfilePrompt() {
         throw new Error(
           translateAuthErrorMessage(
             result.error.message,
-            "Falha ao atualizar perfil",
+            t`Falha ao atualizar perfil`,
           ),
         );
       }
 
-      toast.success("Perfil atualizado");
+      toast.success(t`Perfil atualizado`);
       setDismissed(true);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Falha ao atualizar perfil",
+        error instanceof Error ? error.message : t`Falha ao atualizar perfil`,
       );
     } finally {
       setSubmitting(false);
@@ -78,11 +79,10 @@ function CompleteProfilePrompt() {
     >
       <div className="min-w-0 flex-1">
         <h2 id="complete-profile-title" className="text-sm font-semibold">
-          Complete seu perfil
+          {t`Complete seu perfil`}
         </h2>
         <p className="text-sm text-muted-foreground text-pretty">
-          Informe seu nome para o laboratório identificar suas aprovações e
-          solicitações.
+          {t`Informe seu nome para o laboratório identificar suas aprovações e solicitações.`}
         </p>
       </div>
       <form
@@ -90,19 +90,19 @@ function CompleteProfilePrompt() {
         className="flex flex-col gap-2 sm:flex-row sm:items-center"
       >
         <Label htmlFor="portal-profile-name" className="sr-only">
-          Nome completo
+          {t`Nome completo`}
         </Label>
         <Input
           id="portal-profile-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Seu nome completo"
+          placeholder={t`Seu nome completo`}
           autoComplete="name"
           className="sm:w-64"
         />
         <div className="flex gap-2">
           <Button type="submit" loading={submitting} className="max-sm:flex-1">
-            Salvar
+            {t`Salvar`}
           </Button>
           <Button
             type="button"
@@ -110,7 +110,7 @@ function CompleteProfilePrompt() {
             onClick={() => setDismissed(true)}
             className="max-sm:flex-1"
           >
-            Agora não
+            {t`Agora não`}
           </Button>
         </div>
       </form>
@@ -171,15 +171,15 @@ export function PortalLayout({
       <PublicShell>
         <PublicStatusCard
           icon={LockKeyholeIcon}
-          title="Acesso não disponível"
-          description="Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
+          title={t`Acesso não disponível`}
+          description={t`Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório.`}
         >
           <Button
             onClick={() => {
               window.location.href = `${getWebAppUrl()}/dashboard`;
             }}
           >
-            Abrir o painel do laboratório
+            {t`Abrir o painel do laboratório`}
           </Button>
           <Button
             variant="outline"
@@ -188,7 +188,7 @@ export function PortalLayout({
               navigate({ to: "/sign-in" });
             }}
           >
-            Sair
+            {t`Sair`}
           </Button>
         </PublicStatusCard>
       </PublicShell>
@@ -209,7 +209,7 @@ export function PortalLayout({
           href="#conteudo"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:ring-ring"
         >
-          Pular para o conteúdo
+          {t`Pular para o conteúdo`}
         </a>
         <PortalSidebar />
         <SidebarInset className="[--page-gutter:1rem] md:[--page-gutter:1.5rem] lg:[--page-gutter:2rem]">

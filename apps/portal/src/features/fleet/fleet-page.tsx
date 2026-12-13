@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { type OnChangeFn, type SortingState } from "@tanstack/react-table";
@@ -50,11 +53,7 @@ import { useIsWideScreen } from "@/hooks/use-large-screen";
 import { fleetColumns, fleetColumnsNarrow } from "./columns";
 import { useFleetAssets, usePortalUnits } from "./queries";
 import { isFleetSortBy, type InstrumentView } from "./types";
-import {
-  formatCalendarDate,
-  formatNumber,
-  pluralize,
-} from "@calibra-facil/shared/format";
+import { formatCalendarDate } from "@calibra-facil/shared/format";
 
 /** The URL state of Instrumentos (route search params). */
 export type FleetSearch = {
@@ -71,14 +70,15 @@ export type FleetSearch = {
 
 type FilterValue = CalibrationFilter | "all";
 
-const FILTERS: ReadonlyArray<{ value: FilterValue; label: string }> = [
-  { value: "all", label: "Todos" },
-  { value: "overdue", label: "Vencidos" },
-  { value: "due_soon", label: "Vencem em 30 dias" },
-  { value: "scheduled", label: "Em dia" },
-  { value: "in_lab", label: "No laboratório" },
-  { value: "unscheduled", label: "Sem data" },
-];
+const FILTERS: ReadonlyArray<{ value: FilterValue; label: MessageDescriptor }> =
+  [
+    { value: "all", label: msg`Todos` },
+    { value: "overdue", label: msg`Vencidos` },
+    { value: "due_soon", label: msg`Vencem em 30 dias` },
+    { value: "scheduled", label: msg`Em dia` },
+    { value: "in_lab", label: msg`No laboratório` },
+    { value: "unscheduled", label: msg`Sem data` },
+  ];
 
 const PAGE_SIZE = 20;
 const DEFAULT_SORT: SortingState = [{ id: "tag", desc: false }];
@@ -106,14 +106,26 @@ export function FleetPage({
     ? [
         {
           id: "total",
-          label: pluralize(equipment.total, "instrumento", "instrumentos"),
+          label: plural(
+            { total: equipment.total },
+            {
+              one: "# instrumento",
+              other: "# instrumentos",
+            },
+          ),
         },
         ...(equipment.overdue > 0
           ? [
               {
                 id: "overdue",
                 tone: "critical" as const,
-                label: pluralize(equipment.overdue, "vencido", "vencidos"),
+                label: plural(
+                  { overdue: equipment.overdue },
+                  {
+                    one: "# vencido",
+                    other: "# vencidos",
+                  },
+                ),
               },
             ]
           : []),
@@ -122,7 +134,13 @@ export function FleetPage({
               {
                 id: "due-soon",
                 tone: "warning" as const,
-                label: `${formatNumber(equipment.dueSoon)} ${equipment.dueSoon === 1 ? "vence" : "vencem"} em 30 dias`,
+                label: plural(
+                  { dueSoon: equipment.dueSoon },
+                  {
+                    one: "# vence em 30 dias",
+                    other: "# vencem em 30 dias",
+                  },
+                ),
               },
             ]
           : []),
@@ -132,37 +150,37 @@ export function FleetPage({
   return (
     <PortalPage>
       <PageHeader
-        title="Instrumentos"
+        title={t`Instrumentos`}
         meta={meta}
         description={
           meta
             ? undefined
-            : "A situação de calibração de cada instrumento da sua empresa."
+            : t`A situação de calibração de cada instrumento da sua empresa.`
         }
         primaryAction={
           <Button render={<Link to="/requests/new" />}>
             <PlusIcon />
-            Solicitar calibração
+            {t`Solicitar calibração`}
           </Button>
         }
         tabs={
           <PageTabs
             value={view ?? "list"}
-            aria-label="Visões dos instrumentos"
+            aria-label={t`Visões dos instrumentos`}
             items={[
               {
                 value: "list",
-                label: "Lista",
+                label: t`Lista`,
                 render: <Link to="/assets" search={{}} />,
               },
               {
                 value: "calendar",
-                label: "Calendário",
+                label: t`Calendário`,
                 render: <Link to="/assets" search={{ view: "calendar" }} />,
               },
               {
                 value: "reliability",
-                label: "Confiabilidade",
+                label: t`Confiabilidade`,
                 render: <Link to="/assets" search={{ view: "reliability" }} />,
               },
             ]}
@@ -272,7 +290,7 @@ function FleetListView({
   const failed = Boolean(error) && !data;
   const errorState = failed ? (
     <ListLoadError
-      title="Não foi possível carregar os instrumentos"
+      title={t`Não foi possível carregar os instrumentos`}
       onRetry={() => void refetch()}
       retrying={isFetching}
     />
@@ -281,20 +299,21 @@ function FleetListView({
     <EmptyState
       size="sm"
       icon={MeasuringInstrumentIcon}
-      title="Nenhum resultado"
-      description="Nenhum instrumento combina com a busca e os filtros aplicados."
+      title={t`Nenhum resultado`}
+      description={t`Nenhum instrumento combina com a busca e os filtros aplicados.`}
       actions={
-        <Button variant="outline" onClick={clearFilters}>
-          Limpar filtros
-        </Button>
+        <Button
+          variant="outline"
+          onClick={clearFilters}
+        >{t`Limpar filtros`}</Button>
       }
     />
   ) : (
     <EmptyState
       size="sm"
       icon={MeasuringInstrumentIcon}
-      title="Nenhum instrumento ainda"
-      description="Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui."
+      title={t`Nenhum instrumento ainda`}
+      description={t`Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui.`}
     />
   );
   // The pager shows with a list that answered, on one page too (the summary).
@@ -317,7 +336,7 @@ function FleetListView({
             onCommit={(value) =>
               onSearchChange({ q: value || undefined, page: undefined })
             }
-            placeholder="Buscar por nome, tag ou nº de série…"
+            placeholder={t`Buscar por nome, tag ou nº de série…`}
           />
           <ListFilterTabs
             value={dueStatus ?? "all"}
@@ -327,16 +346,17 @@ function FleetListView({
                 page: undefined,
               })
             }
-            aria-label="Filtrar por situação"
+            aria-label={t`Filtrar por situação`}
             items={FILTERS.map((filter) => ({
               ...filter,
+              label: i18n._(filter.label),
               count: countsApply ? counts[filter.value] : undefined,
             }))}
           />
           {showUnitFilter ? (
             <ListToolbarEnd>
               <NativeSelect
-                aria-label="Filtrar por unidade"
+                aria-label={t`Filtrar por unidade`}
                 value={unitId === null ? "" : String(unitId)}
                 onChange={(event) => {
                   setUnitId(
@@ -346,9 +366,7 @@ function FleetListView({
                 }}
                 className="w-48"
               >
-                <NativeSelectOption value="">
-                  Todas as unidades
-                </NativeSelectOption>
+                <NativeSelectOption value="">{t`Todas as unidades`}</NativeSelectOption>
                 {units.map((unit) => (
                   <NativeSelectOption key={unit.id} value={String(unit.id)}>
                     {unit.name}
@@ -375,7 +393,7 @@ function FleetListView({
             // One tab stop per row: the name's link (Enter opens it); the row
             // click is for the mouse.
             getRowProps={() => ({ tabIndex: -1 })}
-            itemName="instrumentos"
+            itemName={t`instrumentos`}
             empty={emptyState}
             error={errorState}
           />
@@ -384,9 +402,9 @@ function FleetListView({
         ) : isEmpty ? (
           <TableState>{emptyState}</TableState>
         ) : isLoading ? (
-          <StackedRowsSkeleton label="Carregando instrumentos" />
+          <StackedRowsSkeleton label={t`Carregando instrumentos`} />
         ) : (
-          <StackedRows label="Instrumentos">
+          <StackedRows label={t`Instrumentos`}>
             {rows.map((asset) => {
               const status = getInstrumentStatus(asset);
               return (
@@ -407,7 +425,7 @@ function FleetListView({
                   }
                   facts={[
                     asset.nextCalibrationDate
-                      ? `Próxima ${formatCalendarDate(asset.nextCalibrationDate, "date")}`
+                      ? t`Próxima ${{ date: formatCalendarDate(asset.nextCalibrationDate, "date") }}`
                       : null,
                     status.daysDelta !== null ? status.description : null,
                   ]}
@@ -425,8 +443,8 @@ function FleetListView({
               onPageChange={(next) =>
                 onSearchChange({ page: next > 1 ? next : undefined })
               }
-              itemLabel="instrumentos"
-              label="Paginação de instrumentos"
+              itemLabel={t`instrumentos`}
+              label={t`Paginação de instrumentos`}
             />
           </ListFooter>
         ) : null}

@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { PortalNotificationType } from "@calibra-facil/schemas";
 
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -23,23 +26,23 @@ import {
 
 const DIGEST_OPTIONS: Array<{
   value: "NONE" | "DAILY" | "WEEKLY";
-  label: string;
-  description: string;
+  label: MessageDescriptor;
+  description: MessageDescriptor;
 }> = [
   {
     value: "NONE",
-    label: "Desativado",
-    description: "Nenhum resumo por e-mail.",
+    label: msg`Desativado`,
+    description: msg`Nenhum resumo por e-mail.`,
   },
   {
     value: "DAILY",
-    label: "Diário",
-    description: "Todos os dias pela manhã.",
+    label: msg`Diário`,
+    description: msg`Todos os dias pela manhã.`,
   },
   {
     value: "WEEKLY",
-    label: "Semanal",
-    description: "Às segundas-feiras.",
+    label: msg`Semanal`,
+    description: msg`Às segundas-feiras.`,
   },
 ];
 
@@ -54,7 +57,7 @@ export function NotificationPreferencesSection() {
   function save(input: UpdatePreferencesInput) {
     updateMutation.mutate(input, {
       onError: () => {
-        toast.error("Não foi possível salvar — tente novamente.");
+        toast.error(t`Não foi possível salvar — tente novamente.`);
       },
     });
   }
@@ -80,7 +83,7 @@ export function NotificationPreferencesSection() {
   if (preferencesQuery.isError || !saved) {
     return (
       <div className="border-destructive/30 bg-destructive/10 text-destructive-foreground rounded-md border p-4 text-sm">
-        Erro ao carregar suas preferências. Recarregue a página.
+        {t`Erro ao carregar suas preferências. Recarregue a página.`}
       </div>
     );
   }
@@ -89,6 +92,7 @@ export function NotificationPreferencesSection() {
   const digest =
     DIGEST_OPTIONS.find((option) => option.value === saved.digestFrequency) ??
     DIGEST_OPTIONS[0];
+  const digestDescription = i18n._(digest.description);
 
   function channelsFor(type: PortalNotificationType): NotificationChannels {
     return saved?.preferences[type] ?? DEFAULT_CHANNELS;
@@ -110,16 +114,15 @@ export function NotificationPreferencesSection() {
     <div className="space-y-6">
       <Panel className="p-5">
         <PanelHeader
-          title="Canais"
-          description="Como o laboratório fala com você fora do portal."
+          title={t`Canais`}
+          description={t`Como o laboratório fala com você fora do portal.`}
         />
         <div className="divide-foreground/10 mt-4 divide-y">
           <div className="flex items-center justify-between gap-4 py-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Notificações por e-mail</p>
+              <p className="text-sm font-medium">{t`Notificações por e-mail`}</p>
               <p className="text-muted-foreground text-xs">
-                Desative para pausar todos os e-mails de notificação e o resumo
-                de vencimentos.
+                {t`Desative para pausar todos os e-mails de notificação e o resumo de vencimentos.`}
               </p>
             </div>
             <Switch
@@ -129,10 +132,9 @@ export function NotificationPreferencesSection() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Resumo de vencimentos</p>
+              <p className="text-sm font-medium">{t`Resumo de vencimentos`}</p>
               <p className="text-muted-foreground text-xs">
-                Instrumentos vencidos ou a vencer nos próximos 30 dias.{" "}
-                {digest.description}
+                {t`Instrumentos vencidos ou a vencer nos próximos 30 dias. ${digestDescription}`}
               </p>
             </div>
             <div className="border-border bg-muted/40 inline-flex shrink-0 rounded-lg border p-0.5">
@@ -149,7 +151,7 @@ export function NotificationPreferencesSection() {
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {option.label}
+                  {i18n._(option.label)}
                 </button>
               ))}
             </div>
@@ -159,25 +161,24 @@ export function NotificationPreferencesSection() {
 
       <Panel className="p-5">
         <PanelHeader
-          title="Por evento"
-          description="Escolha onde receber cada tipo de atualização."
+          title={t`Por evento`}
+          description={t`Escolha onde receber cada tipo de atualização.`}
         />
         {!emailEnabled ? (
           <p className="text-muted-foreground mt-3 text-xs">
-            E-mails estão desativados. A coluna E-mail volta a valer quando você
-            reativar o canal acima.
+            {t`E-mails estão desativados. A coluna E-mail volta a valer quando você reativar o canal acima.`}
           </p>
         ) : null}
         <div className="mt-4 space-y-5">
           <div className="text-muted-foreground grid grid-cols-[minmax(0,1fr)_4rem_4rem] gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span>Evento</span>
-            <span className="text-center">No app</span>
-            <span className="text-center">E-mail</span>
+            <span>{t`Evento`}</span>
+            <span className="text-center">{t`No app`}</span>
+            <span className="text-center">{t`E-mail`}</span>
           </div>
           {PREFERENCE_GROUPS.map((group) => (
-            <section key={group.label}>
+            <section key={group.label.id}>
               <h3 className="text-muted-foreground font-mono text-[11px] font-medium uppercase tracking-[0.16em]">
-                {group.label}
+                {i18n._(group.label)}
               </h3>
               <div className="divide-foreground/10 divide-y">
                 {group.types.map((type) => {

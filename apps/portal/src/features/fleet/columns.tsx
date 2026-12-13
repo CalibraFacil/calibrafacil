@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
 import { RepeatIcon } from "lucide-react";
@@ -28,7 +29,7 @@ import {
 const tagColumn: ColumnDef<FleetAsset> = {
   accessorKey: "tag",
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Tag / série" />
+    <DataTableColumnHeader column={column} title={t`Tag / série`} />
   ),
   // Identifiers: mono and never truncated (the column takes the width it
   // needs); both in one cell so the table fits beside an open sidebar.
@@ -48,7 +49,7 @@ const nameColumn: ColumnDef<FleetAsset> = {
   // the table fits beside an open sidebar without scrolling sideways.
   meta: { cellClassName: "w-full min-w-48 max-w-0" },
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Instrumento" />
+    <DataTableColumnHeader column={column} title={t`Instrumento`} />
   ),
   // The identity cell holds the row's real link (open in a new tab, copy
   // address); the row click is a convenience for the mouse.
@@ -90,7 +91,7 @@ const nameColumn: ColumnDef<FleetAsset> = {
 
 const statusColumn: ColumnDef<FleetAsset> = {
   id: "status",
-  header: "Situação",
+  header: () => t`Situação`,
   enableSorting: false,
   // The instrument's overall status (it can be "no laboratório") leads.
   cell: ({ row }) => {
@@ -102,7 +103,7 @@ const statusColumn: ColumnDef<FleetAsset> = {
 const nextCalibrationColumn: ColumnDef<FleetAsset> = {
   accessorKey: "nextCalibrationDate",
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Próx. calibração" />
+    <DataTableColumnHeader column={column} title={t`Próx. calibração`} />
   ),
   cell: ({ row }) => {
     const { nextCalibrationDate } = row.original;
@@ -122,7 +123,7 @@ const lastCertificateColumn: ColumnDef<FleetAsset> = {
   // each instrument was certified — the server has no per-certificate sort.
   accessorKey: "lastCalibrationDate",
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Último certificado" />
+    <DataTableColumnHeader column={column} title={t`Último certificado`} />
   ),
   cell: ({ row }) => {
     const certificate = row.original.lastCertificate;
@@ -152,7 +153,7 @@ const actionsColumn: ColumnDef<FleetAsset> = {
     <Button
       variant="ghost"
       size="icon-xs"
-      aria-label={`Solicitar calibração de ${row.original.name}`}
+      aria-label={t`Solicitar calibração de ${{ name: row.original.name }}`}
       render={
         <Link to="/requests/new" search={{ assetIds: [row.original.id] }} />
       }

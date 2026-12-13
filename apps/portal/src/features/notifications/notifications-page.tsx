@@ -1,3 +1,4 @@
+import { plural, t } from "@lingui/core/macro";
 import { BellIcon, CheckIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
@@ -32,7 +33,7 @@ export function NotificationsPage() {
   return (
     <PortalPage size="narrow">
       <PageHeader
-        title="Notificações"
+        title={t`Notificações`}
         media={<RecordIconTile icon={BellIcon} />}
         meta={
           countQuery.data !== undefined
@@ -41,26 +42,26 @@ export function NotificationsPage() {
                   ? {
                       id: "unread",
                       tone: "info",
-                      label:
-                        unreadCount === 1
-                          ? "1 não lida"
-                          : `${unreadCount} não lidas`,
+                      label: plural(unreadCount, {
+                        one: "# não lida",
+                        other: "# não lidas",
+                      }),
                     }
-                  : { id: "unread", label: "Tudo lido" },
-                { id: "window", label: "últimos 90 dias" },
+                  : { id: "unread", label: t`Tudo lido` },
+                { id: "window", label: t`últimos 90 dias` },
               ]
             : undefined
         }
         description={
           countQuery.data === undefined
-            ? "Certificados liberados, solicitações, visitas e avisos de qualidade dos últimos 90 dias."
+            ? t`Certificados liberados, solicitações, visitas e avisos de qualidade dos últimos 90 dias.`
             : undefined
         }
         actions={
           unreadCount > 0
             ? [
                 {
-                  label: "Marcar todas como lidas",
+                  label: t`Marcar todas como lidas`,
                   icon: CheckIcon,
                   onClick: () => markAll.mutate(),
                   disabled: markAll.isPending,
@@ -91,7 +92,7 @@ export function NotificationsPage() {
         </Panel>
       ) : feed.isError && !feed.data ? (
         <QueryErrorAlert
-          title="Não foi possível carregar as notificações"
+          title={t`Não foi possível carregar as notificações`}
           onRetry={() => void feed.refetch()}
           retrying={feed.isFetching}
         />
@@ -99,8 +100,8 @@ export function NotificationsPage() {
         <div className="rounded-2xl border bg-card">
           <EmptyState
             icon={BellIcon}
-            title="Nenhuma notificação"
-            description="Quando o laboratório liberar um certificado, responder uma solicitação ou marcar uma visita, você é avisado aqui."
+            title={t`Nenhuma notificação`}
+            description={t`Quando o laboratório liberar um certificado, responder uma solicitação ou marcar uma visita, você é avisado aqui.`}
           />
         </div>
       ) : (
@@ -118,9 +119,7 @@ export function NotificationsPage() {
                 className="w-full text-muted-foreground"
                 loading={feed.isFetchingNextPage}
                 onClick={() => void feed.fetchNextPage()}
-              >
-                Carregar mais
-              </Button>
+              >{t`Carregar mais`}</Button>
             </div>
           ) : null}
         </Panel>

@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { useState } from "react";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 
@@ -14,26 +17,26 @@ import { getStoredTheme, setTheme, type Theme } from "./theme";
 
 const THEME_OPTIONS: Array<{
   value: Theme;
-  label: string;
-  description: string;
+  label: MessageDescriptor;
+  description: MessageDescriptor;
   icon: typeof SunIcon;
 }> = [
   {
     value: "light",
-    label: "Claro",
-    description: "Sempre claro",
+    label: msg`Claro`,
+    description: msg`Sempre claro`,
     icon: SunIcon,
   },
   {
     value: "dark",
-    label: "Escuro",
-    description: "Sempre escuro",
+    label: msg`Escuro`,
+    description: msg`Sempre escuro`,
     icon: MoonIcon,
   },
   {
     value: "system",
-    label: "Sistema",
-    description: "Acompanha o dispositivo",
+    label: msg`Sistema`,
+    description: msg`Acompanha o dispositivo`,
     icon: MonitorIcon,
   },
 ];
@@ -189,12 +192,12 @@ export function AppearanceSettingsPage() {
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Tema"
-        description="Escolha como o portal se apresenta neste dispositivo. A interface muda na hora."
+        title={t`Tema`}
+        description={t`Escolha como o portal se apresenta neste dispositivo. A interface muda na hora.`}
       />
       <div
         role="radiogroup"
-        aria-label="Tema do portal"
+        aria-label={t`Tema do portal`}
         className="mt-4 grid gap-3 sm:grid-cols-3"
       >
         {THEME_OPTIONS.map((option) => {
@@ -226,10 +229,10 @@ export function AppearanceSettingsPage() {
                 />
                 <div className="min-w-0">
                   <p className="text-sm leading-tight font-medium">
-                    {option.label}
+                    {i18n._(option.label)}
                   </p>
                   <p className="text-muted-foreground text-xs leading-tight">
-                    {option.description}
+                    {i18n._(option.description)}
                   </p>
                 </div>
                 <span

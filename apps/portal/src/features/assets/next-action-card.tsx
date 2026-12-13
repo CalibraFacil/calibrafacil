@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
@@ -10,7 +12,7 @@ import {
   CardTitle,
 } from "@calibra-facil/ui/card";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
-import { formatInstant } from "@calibra-facil/shared/format";
+import { formatInstant, formatLocale } from "@calibra-facil/shared/format";
 
 import { getCalibrationStatus } from "@/lib/calibration-status";
 import { ootNoticeAnchor } from "@/features/out-of-tolerance/status";
@@ -33,7 +35,7 @@ function RequestCalibrationButton({
       render={<Link to="/requests/new" search={{ assetIds: [asset.id] }} />}
     >
       <PlusIcon />
-      Solicitar calibração
+      {t`Solicitar calibração`}
     </Button>
   );
 }
@@ -47,22 +49,22 @@ function dueCopy(asset: Asset): { title: string; description: string } {
   switch (due.status) {
     case "OVERDUE":
       return {
-        title: "Calibração vencida",
-        description: `${due.description}. Peça a calibração para regularizar.`,
+        title: t`Calibração vencida`,
+        description: t`${{ description: due.description }}. Peça a calibração para regularizar.`,
       };
     case "DUE_SOON":
       return {
-        title: "Calibração vence em breve",
-        description: `${due.description}. Peça com antecedência para não ficar sem o instrumento.`,
+        title: t`Calibração vence em breve`,
+        description: t`${{ description: due.description }}. Peça com antecedência para não ficar sem o instrumento.`,
       };
     case "UNSCHEDULED":
       return {
-        title: "Sem próxima calibração",
-        description: "Peça uma calibração quando precisar.",
+        title: t`Sem próxima calibração`,
+        description: t`Peça uma calibração quando precisar.`,
       };
     default:
       return {
-        title: "Nada pendente com você",
+        title: t`Nada pendente com você`,
         description: `${due.description}.`,
       };
   }
@@ -110,13 +112,15 @@ export function NextActionCard({
       // that notice; it never confirms anything itself.
       const { notice } = action;
       const sent = notice.sentAt ?? notice.createdAt;
-      title = "Aviso de fora de tolerância para confirmar";
+      title = t`Aviso de fora de tolerância para confirmar`;
       description = [
-        `O laboratório avisou em ${formatInstant(sent, "date")} que este instrumento chegou fora de tolerância (aviso ${notice.ncNumber}${notice.certificateNumber ? `, certificado ${notice.certificateNumber}` : ""}).`,
+        notice.certificateNumber
+          ? t`O laboratório avisou em ${{ date: formatInstant(sent, "date") }} que este instrumento chegou fora de tolerância (aviso ${{ ncNumber: notice.ncNumber }}, certificado ${{ certificateNumber: notice.certificateNumber }}).`
+          : t`O laboratório avisou em ${{ date: formatInstant(sent, "date") }} que este instrumento chegou fora de tolerância (aviso ${{ ncNumber: notice.ncNumber }}).`,
         notice.affectedScope
-          ? `Escopo afetado: ${notice.affectedScope}.`
+          ? t`Escopo afetado: ${{ affectedScope: notice.affectedScope }}.`
           : null,
-        "Leia o aviso e confirme o recebimento em Fora de tolerância.",
+        t`Leia o aviso e confirme o recebimento em Fora de tolerância.`,
       ]
         .filter(Boolean)
         .join(" ");
@@ -127,28 +131,28 @@ export function NextActionCard({
             <Link to="/out-of-tolerance" hash={ootNoticeAnchor(notice)} />
           }
         >
-          Ler o aviso
+          {t`Ler o aviso`}
           <ChevronRightIcon />
         </Button>
       );
       break;
     }
     case "assess":
-      title = "Avalie o impacto do fora de tolerância";
-      description = `Chegou fora de tolerância em ${formatInstant(action.event.detectedAt, "date")}. Registre se as medições feitas com ele foram afetadas.`;
+      title = t`Avalie o impacto do fora de tolerância`;
+      description = t`Chegou fora de tolerância em ${{ date: formatInstant(action.event.detectedAt, "date") }}. Registre se as medições feitas com ele foram afetadas.`;
       primary = (
         <Button
           className="w-full"
           render={<a href={`#${OOT_ASSESSMENT_ANCHOR}`} />}
         >
-          Avaliar impacto
+          {t`Avaliar impacto`}
           <ChevronRightIcon />
         </Button>
       );
       break;
     case "quote":
-      title = "Orçamento aguardando sua aprovação";
-      description = `A ordem de serviço ${action.order.serviceOrderNumber} só continua depois da sua decisão.`;
+      title = t`Orçamento aguardando sua aprovação`;
+      description = t`A ordem de serviço ${{ serviceOrderNumber: action.order.serviceOrderNumber }} só continua depois da sua decisão.`;
       primary = (
         <Button
           className="w-full"
@@ -159,16 +163,16 @@ export function NextActionCard({
             />
           }
         >
-          Revisar orçamento
+          {t`Revisar orçamento`}
           <ChevronRightIcon />
         </Button>
       );
       break;
     case "in-lab":
-      title = "No laboratório";
+      title = t`No laboratório`;
       description = action.order
-        ? `Ordem de serviço ${action.order.serviceOrderNumber}: ${action.order.statusLabel.toLocaleLowerCase("pt-BR")}. O certificado aparece na linha do tempo quando for emitido.`
-        : "Em calibração. O certificado aparece na linha do tempo quando for emitido.";
+        ? t`Ordem de serviço ${{ serviceOrderNumber: action.order.serviceOrderNumber }}: ${{ status: action.order.statusLabel.toLocaleLowerCase(formatLocale()) }}. O certificado aparece na linha do tempo quando for emitido.`
+        : t`Em calibração. O certificado aparece na linha do tempo quando for emitido.`;
       secondary = action.order ? (
         <Button
           variant="outline"
@@ -179,9 +183,7 @@ export function NextActionCard({
               params={{ id: action.order.publicId }}
             />
           }
-        >
-          Acompanhar a ordem de serviço
-        </Button>
+        >{t`Acompanhar a ordem de serviço`}</Button>
       ) : null;
       break;
     case "request": {
@@ -192,9 +194,8 @@ export function NextActionCard({
       break;
     }
     case "none":
-      title = "Instrumento inativo";
-      description =
-        "Este instrumento não está em uso; não há calibração a pedir.";
+      title = t`Instrumento inativo`;
+      description = t`Este instrumento não está em uso; não há calibração a pedir.`;
       break;
   }
 
@@ -221,15 +222,17 @@ export function NextActionCard({
           {secondary}
           {drifting ? (
             <p className="text-xs text-muted-foreground">
-              Deriva detectada no histórico.{" "}
-              <Button
-                variant="link"
-                size="xs"
-                className="h-auto! p-0"
-                render={driftHref}
-              >
-                Ver análise
-              </Button>
+              <Trans>
+                Deriva detectada no histórico.{" "}
+                <Button
+                  variant="link"
+                  size="xs"
+                  className="h-auto! p-0"
+                  render={driftHref}
+                >
+                  Ver análise
+                </Button>
+              </Trans>
             </p>
           ) : null}
         </CardPanel>

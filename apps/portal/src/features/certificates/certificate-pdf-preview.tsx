@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileDownIcon } from "lucide-react";
@@ -37,7 +38,7 @@ export function CertificatePdfPreview({
     staleTime: SIGNED_URL_STALE_MS,
     refetchOnWindowFocus: false,
   });
-  const title = `Certificado ${jobId}`;
+  const title = t`Certificado ${jobId}`;
 
   if (signed.isError) {
     return <PreviewUnavailable onDownload={onDownload} />;
@@ -69,12 +70,12 @@ function PreviewUnavailable({ onDownload }: { onDownload: () => void }) {
   return (
     <div className="flex aspect-[210/297] flex-col items-center justify-center gap-3 rounded-lg border bg-muted/40 p-4 text-center">
       <FileDownIcon className="size-7 text-muted-foreground" />
-      <p className="text-sm text-muted-foreground text-pretty">
-        Não foi possível mostrar a prévia aqui.
-      </p>
-      <Button size="sm" variant="outline" onClick={onDownload}>
-        Baixar PDF
-      </Button>
+      <p className="text-sm text-muted-foreground text-pretty">{t`Não foi possível mostrar a prévia aqui.`}</p>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={onDownload}
+      >{t`Baixar PDF`}</Button>
     </div>
   );
 }

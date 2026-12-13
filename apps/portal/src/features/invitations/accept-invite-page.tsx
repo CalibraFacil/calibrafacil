@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -59,8 +61,8 @@ function LoggedInInviteAcceptance({
       <PublicShell>
         <PublicStatusCard
           icon={MailIcon}
-          title="Verificando o convite…"
-          description="Só um instante: estamos conferindo o seu acesso."
+          title={t`Verificando o convite…`}
+          description={t`Só um instante: estamos conferindo o seu acesso.`}
         >
           <Spinner className="mx-auto size-6" />
         </PublicStatusCard>
@@ -83,7 +85,7 @@ function InviteMemberRedirectOnMount() {
   const navigate = useNavigate();
 
   useMountEffect(() => {
-    toast.success("Você já é membro desta organização!");
+    toast.success(t`Você já é membro desta organização!`);
     navigate({ to: "/" });
   });
 
@@ -92,8 +94,8 @@ function InviteMemberRedirectOnMount() {
       <PublicStatusCard
         icon={CircleCheckIcon}
         tone="ok"
-        title="Você já tem acesso"
-        description="Você já faz parte desta empresa no portal. Abrindo o painel…"
+        title={t`Você já tem acesso`}
+        description={t`Você já faz parte desta empresa no portal. Abrindo o painel…`}
       />
     </PublicShell>
   );
@@ -146,21 +148,21 @@ function InviteAutoAcceptOnMount({
           result.error.code === "ALREADY_MEMBER" ||
           result.error.code === "INVITATION_NOT_FOUND"
         ) {
-          toast.success("Você já é membro desta organização!");
+          toast.success(t`Você já é membro desta organização!`);
           navigate({ to: "/" });
           return;
         }
 
         const message = translateAuthErrorMessage(
           result.error.message,
-          "Erro ao aceitar convite",
+          t`Erro ao aceitar convite`,
         );
         setError(message);
         toast.error(message);
         return;
       }
 
-      toast.success("Convite aceito com sucesso!");
+      toast.success(t`Convite aceito com sucesso!`);
       navigate({ to: "/" });
     })();
 
@@ -175,12 +177,16 @@ function InviteAutoAcceptOnMount({
         icon={error ? TriangleAlertIcon : MailIcon}
         tone={error ? "critical" : "neutral"}
         title={
-          error ? "Não foi possível aceitar o convite" : "Aceitando o convite…"
+          error
+            ? t`Não foi possível aceitar o convite`
+            : t`Aceitando o convite…`
         }
-        description={error ?? "Só um instante: estamos liberando o seu acesso."}
+        description={
+          error ?? t`Só um instante: estamos liberando o seu acesso.`
+        }
       >
         {error ? (
-          <Button render={<a href="/sign-in" />}>Ir para a entrada</Button>
+          <Button render={<a href="/sign-in" />}>{t`Ir para a entrada`}</Button>
         ) : (
           <Spinner className="mx-auto size-6" />
         )}
@@ -221,7 +227,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       const data = await fetchPortalJson(
         `/api/invitations/${token}`,
         invitationLookupResponseSchema,
-        { errorMessage: "Convite inválido ou expirado." },
+        { errorMessage: t`Convite inválido ou expirado.` },
       );
       return {
         id: data.id,
@@ -266,7 +272,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
         toast.error(
           translateAuthErrorMessage(
             result.error.message,
-            "Erro ao enviar link de acesso",
+            t`Erro ao enviar link de acesso`,
           ),
         );
         setSubmitting(false);
@@ -274,9 +280,9 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       }
 
       setLinkSent(true);
-      toast.success("Link de acesso enviado");
+      toast.success(t`Link de acesso enviado`);
     } catch {
-      toast.error("Erro ao enviar link de acesso");
+      toast.error(t`Erro ao enviar link de acesso`);
     } finally {
       setSubmitting(false);
     }
@@ -288,12 +294,13 @@ export function AcceptInvitePage({ token }: { token?: string }) {
         <PublicStatusCard
           icon={ExternalLinkIcon}
           tone="critical"
-          title="Link de convite incompleto"
-          description="O link não traz o código do convite. Abra o link do e-mail inteiro ou peça um novo convite ao laboratório."
+          title={t`Link de convite incompleto`}
+          description={t`O link não traz o código do convite. Abra o link do e-mail inteiro ou peça um novo convite ao laboratório.`}
         >
-          <Button variant="outline" render={<a href="/sign-in" />}>
-            Ir para a entrada
-          </Button>
+          <Button
+            variant="outline"
+            render={<a href="/sign-in" />}
+          >{t`Ir para a entrada`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -302,7 +309,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
   if (invitationQuery.isPending || sessionLoading) {
     return (
       <PublicShell>
-        <Spinner className="size-6" aria-label="Carregando o convite" />
+        <Spinner className="size-6" aria-label={t`Carregando o convite`} />
       </PublicShell>
     );
   }
@@ -312,8 +319,8 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       <PublicShell>
         <PublicStatusCard
           icon={ExternalLinkIcon}
-          title="Convite não encontrado"
-          description="O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
+          title={t`Convite não encontrado`}
+          description={t`O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório.`}
         />
       </PublicShell>
     );
@@ -327,16 +334,14 @@ export function AcceptInvitePage({ token }: { token?: string }) {
         <PublicStatusCard
           icon={TriangleAlertIcon}
           tone="warning"
-          title="Não foi possível carregar o convite"
-          description="O serviço não respondeu. Isso não diz nada sobre o convite: tente de novo em instantes."
+          title={t`Não foi possível carregar o convite`}
+          description={t`O serviço não respondeu. Isso não diz nada sobre o convite: tente de novo em instantes.`}
         >
           <Button
             variant="outline"
             loading={invitationQuery.isFetching}
             onClick={() => void invitationQuery.refetch()}
-          >
-            Tentar novamente
-          </Button>
+          >{t`Tentar novamente`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -348,12 +353,13 @@ export function AcceptInvitePage({ token }: { token?: string }) {
         <PublicStatusCard
           icon={TriangleAlertIcon}
           tone="critical"
-          title="Convite indisponível"
+          title={t`Convite indisponível`}
           description={lookupFailure.message}
         >
-          <Button variant="outline" render={<a href="/sign-in" />}>
-            Ir para a entrada
-          </Button>
+          <Button
+            variant="outline"
+            render={<a href="/sign-in" />}
+          >{t`Ir para a entrada`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -364,8 +370,8 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       <PublicShell>
         <PublicStatusCard
           icon={ExternalLinkIcon}
-          title="Convite não encontrado"
-          description="O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
+          title={t`Convite não encontrado`}
+          description={t`O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório.`}
         />
       </PublicShell>
     );
@@ -376,10 +382,10 @@ export function AcceptInvitePage({ token }: { token?: string }) {
       <PublicShell>
         <PublicStatusCard
           icon={CircleCheckIcon}
-          title="Convite já utilizado"
-          description="Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
+          title={t`Convite já utilizado`}
+          description={t`Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail.`}
         >
-          <Button render={<a href="/sign-in" />}>Ir para a entrada</Button>
+          <Button render={<a href="/sign-in" />}>{t`Ir para a entrada`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -391,8 +397,8 @@ export function AcceptInvitePage({ token }: { token?: string }) {
         <PublicStatusCard
           icon={ClockIcon}
           tone="warning"
-          title="Convite expirado"
-          description="Este convite expirou. Peça um novo convite ao laboratório."
+          title={t`Convite expirado`}
+          description={t`Este convite expirou. Peça um novo convite ao laboratório.`}
         />
       </PublicShell>
     );
@@ -409,8 +415,8 @@ export function AcceptInvitePage({ token }: { token?: string }) {
           <PublicStatusCard
             icon={TriangleAlertIcon}
             tone="warning"
-            title="Este convite é para outro e-mail"
-            description={`O convite foi enviado para ${invitation.email}, mas você entrou como ${session.user.email}. Saia e entre com o e-mail do convite.`}
+            title={t`Este convite é para outro e-mail`}
+            description={t`O convite foi enviado para ${{ email: invitation.email }}, mas você entrou como ${{ sessionEmail: session.user.email }}. Saia e entre com o e-mail do convite.`}
           />
         </PublicShell>
       );
@@ -420,38 +426,38 @@ export function AcceptInvitePage({ token }: { token?: string }) {
   }
 
   // New users receive a magic link, then return here authenticated.
+  const organizationName = invitation.organizationName;
   return (
     <PublicShell>
       <section className="flex w-full flex-col gap-5 rounded-2xl border bg-card p-6 shadow-xs/5 sm:p-8">
         <div className="flex flex-col gap-1.5 text-center">
-          <h1 className="text-lg font-semibold tracking-tight text-balance">
-            Você foi convidado para o portal
-          </h1>
+          <h1 className="text-lg font-semibold tracking-tight text-balance">{t`Você foi convidado para o portal`}</h1>
           <p className="text-sm text-muted-foreground text-pretty">
-            Acompanhe os instrumentos e certificados de{" "}
-            <strong className="font-medium text-foreground">
-              {invitation.organizationName}
-            </strong>
-            . Enviamos um link de acesso para o seu e-mail; não é preciso senha.
+            <Trans>
+              Acompanhe os instrumentos e certificados de{" "}
+              <strong className="font-medium text-foreground">
+                {organizationName}
+              </strong>
+              . Enviamos um link de acesso para o seu e-mail; não é preciso
+              senha.
+            </Trans>
           </p>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">E-mail</Label>
+            <Label htmlFor="email">{t`E-mail`}</Label>
             <Input id="email" type="email" value={invitation.email} disabled />
           </div>
 
           {linkSent ? (
             <Alert variant="success">
-              <AlertTitle>Confira seu e-mail</AlertTitle>
-              <AlertDescription>
-                Abra o link que enviamos para concluir o convite.
-              </AlertDescription>
+              <AlertTitle>{t`Confira seu e-mail`}</AlertTitle>
+              <AlertDescription>{t`Abra o link que enviamos para concluir o convite.`}</AlertDescription>
             </Alert>
           ) : null}
 
           <Button type="submit" className="w-full" loading={submitting}>
-            {linkSent ? "Enviar novo link" : "Receber link de acesso"}
+            {linkSent ? t`Enviar novo link` : t`Receber link de acesso`}
           </Button>
         </form>
       </section>

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   Bar,
   BarChart,
@@ -23,12 +24,14 @@ import { formatPercentPoints } from "@calibra-facil/shared/format";
  * lazy-imports this file).
  */
 
-const trendChartConfig = {
-  ootRate: {
-    label: "Taxa fora de tolerância",
-    color: "var(--chart-1)",
-  },
-} satisfies ChartConfig;
+function trendChartConfig() {
+  return {
+    ootRate: {
+      label: t`Taxa fora de tolerância`,
+      color: "var(--chart-1)",
+    },
+  } satisfies ChartConfig;
+}
 
 export function TrendBarChartBody({
   trend,
@@ -49,7 +52,7 @@ export function TrendBarChartBody({
 
   return (
     <div>
-      <ChartContainer config={trendChartConfig} className="h-56 w-full">
+      <ChartContainer config={trendChartConfig()} className="h-56 w-full">
         <BarChart
           data={chartData}
           margin={{ left: 0, right: 0, top: 20, bottom: 0 }}
@@ -93,8 +96,8 @@ export function TrendBarChartBody({
                       ? payload.known
                       : 0;
                   return hasSignal
-                    ? `${formatPercentPoints(Number(value), { maxDecimals: 1 })} de ${known} com parecer`
-                    : "sem parecer registrado";
+                    ? t`${{ formatPercentPoints: formatPercentPoints(Number(value), { maxDecimals: 1 }) }} de ${known} com parecer`
+                    : t`sem parecer registrado`;
                 }}
               />
             }
@@ -117,10 +120,7 @@ export function TrendBarChartBody({
           </Bar>
         </BarChart>
       </ChartContainer>
-      <p className="text-muted-foreground mt-2 text-xs">
-        Barras sobre os ciclos com parecer conhecido; &ldquo;—&rdquo; indica
-        período sem parecer registrado.
-      </p>
+      <p className="text-muted-foreground mt-2 text-xs">{t`Barras sobre os ciclos com parecer conhecido; “—” indica período sem parecer registrado.`}</p>
     </div>
   );
 }

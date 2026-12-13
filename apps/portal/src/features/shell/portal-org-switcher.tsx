@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -62,7 +63,7 @@ export function PortalOrgSwitcher() {
       // The session still names the old organization: keep its cache and its
       // stored preference, or the screen would say one org while the API
       // answers for another.
-      toast.error("Não foi possível trocar de organização.");
+      toast.error(t`Não foi possível trocar de organização.`);
       return;
     }
     // The API answers for the organization the session names, not the one in a
@@ -113,12 +114,12 @@ export function PortalOrgSwitcher() {
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
-                    {activeOrg?.name ?? "Selecionar organização"}
+                    {activeOrg?.name ?? t`Selecionar organização`}
                   </span>
                   <span className="text-muted-foreground truncate text-xs">
                     {activeOrg?.type === "CLIENT"
-                      ? "Portal do cliente"
-                      : (activeOrg?.slug ?? "Nenhuma selecionada")}
+                      ? t`Portal do cliente`
+                      : (activeOrg?.slug ?? t`Nenhuma selecionada`)}
                   </span>
                 </div>
                 <ChevronsUpDownIcon className="ml-auto" />
@@ -135,7 +136,7 @@ export function PortalOrgSwitcher() {
             {clientOrgs.length > 0 && (
               <MenuGroup>
                 <MenuGroupLabel className="text-muted-foreground text-xs">
-                  Portal do Cliente
+                  {t`Portal do Cliente`}
                 </MenuGroupLabel>
                 {clientOrgs.map((org, index) => (
                   <MenuItem
@@ -164,7 +165,7 @@ export function PortalOrgSwitcher() {
             {labOrgs.length > 0 && (
               <MenuGroup>
                 <MenuGroupLabel className="text-muted-foreground text-xs">
-                  Laboratório
+                  {t`Laboratório`}
                 </MenuGroupLabel>
                 {labOrgs.map((org) => (
                   <MenuItem
@@ -187,7 +188,7 @@ export function PortalOrgSwitcher() {
             {/* Empty state */}
             {clientOrgs.length === 0 && labOrgs.length === 0 && (
               <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                Nenhuma organização encontrada
+                {t`Nenhuma organização encontrada`}
               </div>
             )}
           </MenuPopup>

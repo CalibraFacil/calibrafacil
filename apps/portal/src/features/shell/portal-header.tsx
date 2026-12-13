@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link, useLocation } from "@tanstack/react-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { Fragment, useMemo, useRef, useState } from "react";
@@ -131,7 +132,7 @@ export function PortalHeader() {
           className="group hidden h-8 w-64 items-center gap-2 rounded-lg border border-input bg-background ps-2.5 pe-1.5 text-sm text-muted-foreground shadow-xs/5 outline-none transition-colors hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:flex lg:w-72 dark:bg-input/32"
         >
           <SearchIcon aria-hidden className="size-4 opacity-70" />
-          <span className="min-w-0 flex-1 truncate text-left">Buscar…</span>
+          <span className="min-w-0 flex-1 truncate text-left">{t`Buscar…`}</span>
           <KbdGroup aria-hidden>
             {shortcutKeys("K").map((key) => (
               <Kbd key={key}>{key}</Kbd>
@@ -143,7 +144,7 @@ export function PortalHeader() {
           variant="ghost"
           size="icon"
           className="md:hidden"
-          aria-label="Buscar"
+          aria-label={t`Buscar`}
           onClick={openCommand}
         >
           <SearchIcon />

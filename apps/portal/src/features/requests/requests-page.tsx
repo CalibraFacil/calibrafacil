@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
@@ -26,7 +29,7 @@ import {
   type CalibrationRequestStatus,
 } from "@calibra-facil/schemas/machines";
 import type { ServiceOrderStatus } from "@calibra-facil/shared/service-orders";
-import { formatInstant, pluralize } from "@calibra-facil/shared/format";
+import { formatInstant } from "@calibra-facil/shared/format";
 import { ListLoadError } from "@/components/list-load-error";
 import { ListSearchBox } from "@/components/list-search-box";
 import { PortalPage } from "@/components/portal-page";
@@ -65,9 +68,9 @@ const PAGE_SIZE = 20;
 
 type KindFilter = PedidoKind | "todos";
 
-const KIND_LABEL: Record<PedidoKind, string> = {
-  solicitacao: "Solicitação",
-  os: "OS",
+const KIND_LABEL: Record<PedidoKind, MessageDescriptor> = {
+  solicitacao: msg`Solicitação`,
+  os: msg`OS`,
 };
 
 /** The row as the customer reads it: code, subject, stages and who acts. */
@@ -86,8 +89,14 @@ function view(row: PedidoRow): PedidoView {
       code: <span className="font-mono">#{request.id}</span>,
       subject:
         request.observations?.trim() ||
-        pluralize(request.itemCount, "instrumento", "instrumentos"),
-      dateLabel: `Enviada em ${formatInstant(request.submittedAt, "date")}`,
+        plural(
+          { itemCount: request.itemCount },
+          {
+            one: "# instrumento",
+            other: "# instrumentos",
+          },
+        ),
+      dateLabel: t`Enviada em ${{ date: formatInstant(request.submittedAt, "date") }}`,
       stages: requestStages(request.status),
       summary: requestSummary(request.status),
     };
@@ -96,7 +105,7 @@ function view(row: PedidoRow): PedidoView {
   return {
     code: <span className="font-mono">{order.serviceOrderNumber}</span>,
     subject: order.assetName,
-    dateLabel: `Entrada em ${formatInstant(order.openedAt, "date")}`,
+    dateLabel: t`Entrada em ${{ date: formatInstant(order.openedAt, "date") }}`,
     stages: serviceOrderStages(order.status),
     summary: serviceOrderSummary(order.status),
   };
@@ -137,16 +146,16 @@ function PedidoLink({
 function KindChip({ kind }: { kind: PedidoKind }) {
   return (
     <Badge variant="outline" className="shrink-0 font-normal">
-      {KIND_LABEL[kind]}
+      {i18n._(KIND_LABEL[kind])}
     </Badge>
   );
 }
 
 function OwnerCell({ summary }: { summary: OrderStatusSummary }) {
   if (summary.owner === "you")
-    return <StatusBadge tone={summary.tone}>Você</StatusBadge>;
+    return <StatusBadge tone={summary.tone}>{t`Você`}</StatusBadge>;
   if (summary.owner === "lab")
-    return <span className="text-muted-foreground">Laboratório</span>;
+    return <span className="text-muted-foreground">{t`Laboratório`}</span>;
   return <span className="text-muted-foreground">—</span>;
 }
 
@@ -155,7 +164,7 @@ function OwnerCell({ summary }: { summary: OrderStatusSummary }) {
 const columns: Array<ColumnDef<PedidoRow>> = [
   {
     id: "pedido",
-    header: "Pedido",
+    header: () => t`Pedido`,
     meta: { cellClassName: "w-full min-w-48 max-w-0" },
     cell: ({ row }) => {
       const item = view(row.original);
@@ -183,7 +192,7 @@ const columns: Array<ColumnDef<PedidoRow>> = [
   },
   {
     id: "date",
-    header: "Data",
+    header: () => t`Data`,
     meta: { cellClassName: "text-muted-foreground whitespace-nowrap" },
     cell: ({ row }) =>
       formatInstant(
@@ -195,14 +204,14 @@ const columns: Array<ColumnDef<PedidoRow>> = [
   },
   {
     id: "stage",
-    header: "Andamento",
+    header: () => t`Andamento`,
     meta: { cellClassName: "min-w-56" },
     cell: ({ row }) => {
       const item = view(row.original);
       return (
         <StageTracker
           variant="compact"
-          label="Etapas do pedido"
+          label={t`Etapas do pedido`}
           stages={rowStages(item)}
           className="w-56"
         />
@@ -211,7 +220,7 @@ const columns: Array<ColumnDef<PedidoRow>> = [
   },
   {
     id: "owner",
-    header: "Com quem",
+    header: () => t`Com quem`,
     cell: ({ row }) => <OwnerCell summary={view(row.original).summary} />,
   },
 ];
@@ -286,12 +295,12 @@ export function RequestsPage({
 
   const header = (
     <PageHeader
-      title="Pedidos"
-      description="Suas solicitações de calibração e as ordens de serviço do laboratório, com a etapa de cada uma."
+      title={t`Pedidos`}
+      description={t`Suas solicitações de calibração e as ordens de serviço do laboratório, com a etapa de cada uma.`}
       primaryAction={
         <Button render={<Link to="/requests/new" />}>
           <PlusIcon />
-          Nova solicitação
+          {t`Nova solicitação`}
         </Button>
       }
     />
@@ -300,7 +309,7 @@ export function RequestsPage({
   const failed = Boolean(error) && !pedidos.data;
   const errorState = failed ? (
     <ListLoadError
-      title="Não foi possível carregar os pedidos"
+      title={t`Não foi possível carregar os pedidos`}
       message={
         error instanceof RequestsRefusedError ? error.message : undefined
       }
@@ -312,12 +321,13 @@ export function RequestsPage({
     <EmptyState
       size="sm"
       icon={CalibrationRequestIcon}
-      title="Nenhum resultado"
-      description="Nenhum pedido combina com a busca e o filtro aplicados."
+      title={t`Nenhum resultado`}
+      description={t`Nenhum pedido combina com a busca e o filtro aplicados.`}
       actions={
-        <Button variant="outline" onClick={clearFilters}>
-          Limpar filtros
-        </Button>
+        <Button
+          variant="outline"
+          onClick={clearFilters}
+        >{t`Limpar filtros`}</Button>
       }
     />
   ) : (
@@ -325,17 +335,19 @@ export function RequestsPage({
       size="sm"
       icon={CalibrationRequestIcon}
       title={
-        kind === "os" ? "Nenhuma ordem de serviço ainda" : "Nenhum pedido ainda"
+        kind === "os"
+          ? t`Nenhuma ordem de serviço ainda`
+          : t`Nenhum pedido ainda`
       }
       description={
         kind === "os"
-          ? "Quando o laboratório receber um instrumento seu para avaliação ou reparo, a ordem aparece aqui."
-          : "Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
+          ? t`Quando o laboratório receber um instrumento seu para avaliação ou reparo, a ordem aparece aqui.`
+          : t`Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido.`
       }
       actions={
         <Button render={<Link to="/requests/new" />}>
           <PlusIcon />
-          Nova solicitação
+          {t`Nova solicitação`}
         </Button>
       }
     />
@@ -360,7 +372,7 @@ export function RequestsPage({
             onCommit={(value) =>
               onSearchChange({ q: value || undefined, page: undefined })
             }
-            placeholder="Buscar por número ou instrumento…"
+            placeholder={t`Buscar por número ou instrumento…`}
           />
           <ListFilterTabs
             value={kind}
@@ -371,15 +383,15 @@ export function RequestsPage({
                 page: undefined,
               })
             }
-            aria-label="Filtrar por tipo"
+            aria-label={t`Filtrar por tipo`}
             items={[
-              { value: "todos", label: "Todos", count: counts?.todos },
+              { value: "todos", label: t`Todos`, count: counts?.todos },
               {
                 value: "solicitacao",
-                label: "Solicitações",
+                label: t`Solicitações`,
                 count: counts?.solicitacao,
               },
-              { value: "os", label: "Ordens de serviço", count: counts?.os },
+              { value: "os", label: t`Ordens de serviço`, count: counts?.os },
             ]}
           />
           {statusChip ? (
@@ -389,7 +401,7 @@ export function RequestsPage({
               onClick={() =>
                 onSearchChange({ status: undefined, page: undefined })
               }
-              aria-label={`Remover o filtro ${statusChip}`}
+              aria-label={t`Remover o filtro ${statusChip}`}
             >
               {statusChip}
               <XIcon />
@@ -415,7 +427,7 @@ export function RequestsPage({
             }
             // One tab stop per row: the pedido's link; the row click is for the mouse.
             getRowProps={() => ({ tabIndex: -1 })}
-            itemName="pedidos"
+            itemName={t`pedidos`}
             empty={emptyState}
             error={errorState}
           />
@@ -424,9 +436,9 @@ export function RequestsPage({
         ) : isEmpty ? (
           <TableState>{emptyState}</TableState>
         ) : isLoading ? (
-          <StackedRowsSkeleton label="Carregando pedidos" />
+          <StackedRowsSkeleton label={t`Carregando pedidos`} />
         ) : (
-          <StackedRows label="Pedidos">
+          <StackedRows label={t`Pedidos`}>
             {rows.map((row) => {
               const item = view(row);
               const stage = currentStage(item.stages);
@@ -450,8 +462,8 @@ export function RequestsPage({
                   facts={[
                     item.dateLabel,
                     position
-                      ? `Etapa ${position} de ${item.stages.length}`
-                      : "Concluído",
+                      ? t`Etapa ${position} de ${{ count: item.stages.length }}`
+                      : t`Concluído`,
                   ]}
                 />
               );
@@ -467,17 +479,14 @@ export function RequestsPage({
               onPageChange={(next) =>
                 onSearchChange({ page: next > 1 ? next : undefined })
               }
-              itemLabel="pedidos"
-              label="Paginação de pedidos"
+              itemLabel={t`pedidos`}
+              label={t`Paginação de pedidos`}
             />
           </ListFooter>
         ) : null}
       </ListFrame>
       {capped ? (
-        <p className="px-1 text-xs text-muted-foreground text-pretty">
-          Em “Todos” aparecem os {MERGED_ROW_CAP} pedidos mais recentes. Filtre
-          por solicitações ou por ordens de serviço para ver os anteriores.
-        </p>
+        <p className="px-1 text-xs text-muted-foreground text-pretty">{t`Em “Todos” aparecem os ${MERGED_ROW_CAP} pedidos mais recentes. Filtre por solicitações ou por ordens de serviço para ver os anteriores.`}</p>
       ) : null}
       {urlSync}
     </PortalPage>

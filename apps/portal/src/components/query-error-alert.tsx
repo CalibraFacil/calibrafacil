@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   Alert,
   AlertAction,
@@ -30,7 +31,7 @@ export function QueryErrorAlert({
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
         {message ??
-          "Tente novamente em instantes. Se o problema continuar, fale com o laboratório."}
+          t`Tente novamente em instantes. Se o problema continuar, fale com o laboratório.`}
       </AlertDescription>
       <div className="mt-2">
         <Button
@@ -39,7 +40,7 @@ export function QueryErrorAlert({
           loading={retrying}
           onClick={onRetry}
         >
-          Tentar novamente
+          {t`Tentar novamente`}
         </Button>
       </div>
     </Alert>
@@ -63,9 +64,9 @@ export function RefetchErrorAlert({
       {/* The icon gives the grid its leading column, so on a phone the action
           stacks under the text instead of squeezing the title beside it. */}
       <TriangleAlertIcon aria-hidden />
-      <AlertTitle>Não foi possível atualizar agora</AlertTitle>
+      <AlertTitle>{t`Não foi possível atualizar agora`}</AlertTitle>
       <AlertDescription>
-        Você está vendo as últimas informações carregadas.
+        {t`Você está vendo as últimas informações carregadas.`}
       </AlertDescription>
       <AlertAction>
         <Button
@@ -74,7 +75,7 @@ export function RefetchErrorAlert({
           loading={retrying}
           onClick={onRetry}
         >
-          Tentar novamente
+          {t`Tentar novamente`}
         </Button>
       </AlertAction>
     </Alert>

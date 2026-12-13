@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { formatCalibrationValue } from "@calibra-facil/shared";
 
@@ -84,8 +85,8 @@ export function describeDueDate(
   // to the day it names, not 24-hour spans to its UTC-midnight instant.
   const days = dateOnlyDaysBetween(new Date(now), due);
   if (days < 0) return { tone: "critical", hint: "vencido" };
-  if (days <= 30) return { tone: "warning", hint: `vence em ${days} d` };
-  if (days <= 90) return { tone: "info", hint: `em ${days} d` };
+  if (days <= 30) return { tone: "warning", hint: t`vence em ${days} d` };
+  if (days <= 90) return { tone: "info", hint: t`em ${days} d` };
   return { tone: "neutral", hint: "vigente" };
 }
 
@@ -117,8 +118,8 @@ export function summarizeConformity(
   if (conformity === "CONFORMING") {
     return {
       tone: "ok",
-      label: "Conforme",
-      shortLabel: "Conforme",
+      label: t`Conforme`,
+      shortLabel: t`Conforme`,
       declared: true,
       pointsHint,
     };
@@ -126,16 +127,16 @@ export function summarizeConformity(
   if (conformity === "NON_CONFORMING") {
     return {
       tone: "warning",
-      label: "Não conforme",
-      shortLabel: "Não conforme",
+      label: t`Não conforme`,
+      shortLabel: t`Não conforme`,
       declared: true,
       pointsHint,
     };
   }
   return {
     tone: "neutral",
-    label: "Sem declaração de conformidade",
-    shortLabel: "Sem declaração",
+    label: t`Sem declaração de conformidade`,
+    shortLabel: t`Sem declaração`,
     declared: false,
     pointsHint,
   };

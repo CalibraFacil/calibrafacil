@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { createContext, useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -56,7 +57,7 @@ function BrandedDocument({
   useMountEffect(() => {
     document.title = pageTitle
       ? `${pageTitle} | ${branding.name}`
-      : `${branding.name} | Portal do Cliente`;
+      : t`${{ name: branding.name }} | Portal do Cliente`;
 
     if (!branding.logo) return;
     const iconLink =

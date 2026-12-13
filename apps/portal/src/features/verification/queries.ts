@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import {
@@ -28,7 +29,7 @@ export type VerificationData = VerificationResponse;
 /** A token that is well-formed but resolves to no publicly verifiable certificate. */
 class CertificateNotFoundError extends Error {
   constructor() {
-    super("Certificado não encontrado ou inválido.");
+    super(t`Certificado não encontrado ou inválido.`);
     this.name = "CertificateNotFoundError";
   }
 }
@@ -54,7 +55,7 @@ async function fetchVerification(token: string): Promise<VerificationData> {
     if (response.status === 404 || response.status === 400) {
       throw new CertificateNotFoundError();
     }
-    throw new Error("Erro ao verificar certificado.");
+    throw new Error(t`Erro ao verificar certificado.`);
   }
 
   // The body is read once: a clone feeds the contract check, the original the
@@ -73,7 +74,7 @@ async function fetchVerification(token: string): Promise<VerificationData> {
       explicitlyInvalidSchema,
     );
     if (explicit.success) throw new CertificateNotFoundError();
-    throw new Error("Resposta de verificação inesperada.");
+    throw new Error(t`Resposta de verificação inesperada.`);
   }
 
   return parsed.data;
@@ -100,14 +101,14 @@ async function fetchSignatureVerification(
     credentials: "omit",
   });
   if (!response.ok) {
-    throw new Error("Erro ao verificar a assinatura.");
+    throw new Error(t`Erro ao verificar a assinatura.`);
   }
   const parsed = await readPortalJsonResult(
     response,
     signatureVerificationResponseSchema,
   );
   if (!parsed.success) {
-    throw new Error("Resposta de verificação inválida.");
+    throw new Error(t`Resposta de verificação inválida.`);
   }
   return parsed.data;
 }
@@ -142,14 +143,14 @@ export async function matchCertificateUpload(
     init: { method: "POST", body },
   });
   if (!response.ok) {
-    throw new Error("Não foi possível conferir o arquivo.");
+    throw new Error(t`Não foi possível conferir o arquivo.`);
   }
   const parsed = await readPortalJsonResult(
     response,
     verificationMatchResponseSchema,
   );
   if (!parsed.success) {
-    throw new Error("Resposta de conferência inválida.");
+    throw new Error(t`Resposta de conferência inválida.`);
   }
   return parsed.data;
 }
@@ -162,14 +163,14 @@ export async function fetchCertificateDownloadUrl(
     credentials: "omit",
   });
   if (!response.ok) {
-    throw new Error("Erro ao baixar certificado");
+    throw new Error(t`Erro ao baixar certificado`);
   }
   const parsed = await readPortalJsonResult(
     response,
     verificationDownloadResponseSchema,
   );
   if (!parsed.success) {
-    throw new Error("Erro ao baixar certificado");
+    throw new Error(t`Erro ao baixar certificado`);
   }
   return parsed.data.url;
 }

@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import {
@@ -47,27 +49,26 @@ import { OrderStatusCard } from "./order-status-card";
 import {
   formatCalendarDate,
   formatInstant,
-  pluralize,
 } from "@calibra-facil/shared/format";
 
 const DELIVERY_LABEL = {
-  carrier: "Transportadora",
-  onsite: "No local (em loco)",
-  dropoff: "Entrega no laboratório",
+  carrier: msg`Transportadora`,
+  onsite: msg`No local (em loco)`,
+  dropoff: msg`Entrega no laboratório`,
 } as const;
 
 /** What happened to the request, newest first (the status card says what comes next). */
 function requestActivity(data: PortalRequestDetail): Array<TimelineItem> {
   // Recorded in this order; equal times keep it (newest = recorded last).
   const events: Array<{ at: string; title: string }> = [
-    { at: data.submittedAt, title: "Solicitação enviada" },
+    { at: data.submittedAt, title: t`Solicitação enviada` },
   ];
   if (data.reviewedAt)
-    events.push({ at: data.reviewedAt, title: "Análise iniciada" });
-  if (data.approvedAt) events.push({ at: data.approvedAt, title: "Aprovada" });
-  if (data.rejectedAt) events.push({ at: data.rejectedAt, title: "Recusada" });
+    events.push({ at: data.reviewedAt, title: t`Análise iniciada` });
+  if (data.approvedAt) events.push({ at: data.approvedAt, title: t`Aprovada` });
+  if (data.rejectedAt) events.push({ at: data.rejectedAt, title: t`Recusada` });
   if (data.convertedAt)
-    events.push({ at: data.convertedAt, title: "Calibrações abertas" });
+    events.push({ at: data.convertedAt, title: t`Calibrações abertas` });
   return events
     .map((event, index) => ({ ...event, index }))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || b.index - a.index)
@@ -85,9 +86,9 @@ function itemProgress(status: string | null): {
   tone: "ok" | "info" | "neutral";
 } {
   if (status === "APPROVED" || status === "SUPERSEDED")
-    return { label: "Certificado emitido", tone: "ok" };
-  if (status === "CANCELED") return { label: "Cancelada", tone: "neutral" };
-  return { label: "Em calibração", tone: "info" };
+    return { label: t`Certificado emitido`, tone: "ok" };
+  if (status === "CANCELED") return { label: t`Cancelada`, tone: "neutral" };
+  return { label: t`Em calibração`, tone: "info" };
 }
 
 export function RequestDetailPage({ id }: { id: string }) {
@@ -115,7 +116,7 @@ export function RequestDetailPage({ id }: { id: string }) {
     return (
       <PortalPage>
         <QueryErrorAlert
-          title="Não foi possível carregar a solicitação"
+          title={t`Não foi possível carregar a solicitação`}
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
@@ -129,12 +130,13 @@ export function RequestDetailPage({ id }: { id: string }) {
         <EmptyState
           icon={CalibrationRequestIcon}
           titleAs="h2"
-          title="Solicitação não encontrada"
-          description="Esta solicitação não existe ou não está disponível para o seu acesso."
+          title={t`Solicitação não encontrada`}
+          description={t`Esta solicitação não existe ou não está disponível para o seu acesso.`}
           actions={
-            <Button variant="outline" render={<Link to="/requests" />}>
-              Ver pedidos
-            </Button>
+            <Button
+              variant="outline"
+              render={<Link to="/requests" />}
+            >{t`Ver pedidos`}</Button>
           }
         />
       </PortalPage>
@@ -151,11 +153,13 @@ export function RequestDetailPage({ id }: { id: string }) {
       data.carrierName ||
       data.invoiceRemittanceIssuedAt,
     );
-  const deliveryLabel = isCarrier
-    ? DELIVERY_LABEL.carrier
-    : isOnsite
-      ? DELIVERY_LABEL.onsite
-      : DELIVERY_LABEL.dropoff;
+  const deliveryLabel = i18n._(
+    isCarrier
+      ? DELIVERY_LABEL.carrier
+      : isOnsite
+        ? DELIVERY_LABEL.onsite
+        : DELIVERY_LABEL.dropoff,
+  );
   const onsiteAddressText = formatAddress(data.onsiteAddress);
   // "Calibração" is a column only once an item became one (never a column of dashes).
   const hasConvertedItems = data.items.some((item) => item.convertedJobCode);
@@ -184,7 +188,7 @@ export function RequestDetailPage({ id }: { id: string }) {
         }
       >
         <PlusIcon />
-        Enviar nova solicitação
+        {t`Enviar nova solicitação`}
       </Button>
     ) : issuedItems.length === 1 && issuedItems[0]?.convertedJobCode ? (
       <Button
@@ -197,7 +201,7 @@ export function RequestDetailPage({ id }: { id: string }) {
         }
       >
         <CalibrationCertificateIcon />
-        Ver certificado
+        {t`Ver certificado`}
       </Button>
     ) : issuedItems.length > 1 ? (
       <Button
@@ -205,7 +209,7 @@ export function RequestDetailPage({ id }: { id: string }) {
         render={<Link to="/certificates" />}
       >
         <CalibrationCertificateIcon />
-        Ver certificados
+        {t`Ver certificados`}
       </Button>
     ) : null;
 
@@ -214,25 +218,31 @@ export function RequestDetailPage({ id }: { id: string }) {
   return (
     <PortalPage>
       <PageHeader
-        back={{ label: "Pedidos", render: <Link to="/requests" /> }}
+        back={{ label: t`Pedidos`, render: <Link to="/requests" /> }}
         title={
           <>
-            Solicitação <span className="font-mono">#{data.id}</span>
+            {t`Solicitação`} <span className="font-mono">#{data.id}</span>
           </>
         }
         meta={[
           {
             id: "items",
-            label: pluralize(data.items.length, "instrumento", "instrumentos"),
+            label: plural(
+              { count: data.items.length },
+              {
+                one: "# instrumento",
+                other: "# instrumentos",
+              },
+            ),
           },
           {
             id: "submitted",
-            label: `Enviada em ${formatInstant(data.submittedAt, "date")}`,
+            label: t`Enviada em ${{ date: formatInstant(data.submittedAt, "date") }}`,
           },
         ]}
         actions={[
           {
-            label: "Nova solicitação",
+            label: t`Nova solicitação`,
             icon: PlusIcon,
             render: <Link to="/requests/new" />,
           },
@@ -248,14 +258,14 @@ export function RequestDetailPage({ id }: { id: string }) {
       <OrderStatusCard
         summary={summary}
         stages={stages}
-        trackLabel="Etapas da solicitação"
+        trackLabel={t`Etapas da solicitação`}
         action={action}
       >
         {data.status === "REJECTED" ? (
           <p className="max-w-prose text-sm text-pretty">
-            <span className="text-muted-foreground">Motivo: </span>
+            <span className="text-muted-foreground">{t`Motivo:`} </span>
             {data.rejectionReason?.trim() ||
-              "o laboratório não informou o motivo."}
+              t`o laboratório não informou o motivo.`}
           </p>
         ) : null}
       </OrderStatusCard>
@@ -267,19 +277,22 @@ export function RequestDetailPage({ id }: { id: string }) {
             className="flex flex-col gap-3"
           >
             <div className="flex items-baseline gap-2">
-              <h2 id="items-title" className="text-sm font-semibold">
-                Instrumentos
-              </h2>
+              <h2
+                id="items-title"
+                className="text-sm font-semibold"
+              >{t`Instrumentos`}</h2>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {data.items.length}
               </span>
             </div>
-            <TableFrame label="Instrumentos da solicitação" density="rich">
+            <TableFrame label={t`Instrumentos da solicitação`} density="rich">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Instrumento</TableHead>
-                  <TableHead>Tag / série</TableHead>
-                  {hasConvertedItems ? <TableHead>Calibração</TableHead> : null}
+                  <TableHead>{t`Instrumento`}</TableHead>
+                  <TableHead>{t`Tag / série`}</TableHead>
+                  {hasConvertedItems ? (
+                    <TableHead>{t`Calibração`}</TableHead>
+                  ) : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -363,7 +376,7 @@ export function RequestDetailPage({ id }: { id: string }) {
 
           {data.observations?.trim() ? (
             <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold">Observações</h2>
+              <h2 className="text-sm font-semibold">{t`Observações`}</h2>
               <p className="text-sm whitespace-pre-wrap text-pretty text-muted-foreground">
                 {data.observations}
               </p>
@@ -371,17 +384,17 @@ export function RequestDetailPage({ id }: { id: string }) {
           ) : null}
 
           <section className="flex flex-col gap-3">
-            <h2 className="text-sm font-semibold">Atividade</h2>
+            <h2 className="text-sm font-semibold">{t`Atividade`}</h2>
             <Timeline items={activity} />
           </section>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
+          <DetailsSection title={t`Detalhes`}>
             <DetailsList>
-              <DetailsItem label="Empresa">{data.customerName}</DetailsItem>
-              <DetailsItem label="Envio">{deliveryLabel}</DetailsItem>
-              <DetailsItem label="Prazo desejado">
+              <DetailsItem label={t`Empresa`}>{data.customerName}</DetailsItem>
+              <DetailsItem label={t`Envio`}>{deliveryLabel}</DetailsItem>
+              <DetailsItem label={t`Prazo desejado`}>
                 {data.requestedDueDate ? (
                   <span className="tabular-nums">
                     {formatCalendarDate(data.requestedDueDate, "date")}
@@ -392,26 +405,26 @@ export function RequestDetailPage({ id }: { id: string }) {
           </DetailsSection>
 
           {hasRemittance ? (
-            <DetailsSection title="Nota fiscal de remessa">
+            <DetailsSection title={t`Nota fiscal de remessa`}>
               <DetailsList>
-                <DetailsItem label="Número" mono>
+                <DetailsItem label={t`Número`} mono>
                   {data.invoiceRemittanceNumber || null}
                 </DetailsItem>
-                <DetailsItem label="Emissão">
+                <DetailsItem label={t`Emissão`}>
                   {data.invoiceRemittanceIssuedAt ? (
                     <span className="tabular-nums">
                       {formatInstant(data.invoiceRemittanceIssuedAt, "date")}
                     </span>
                   ) : null}
                 </DetailsItem>
-                <DetailsItem label="Chave de acesso" mono>
+                <DetailsItem label={t`Chave de acesso`} mono>
                   {data.invoiceRemittanceKey ? (
                     <span className="break-all">
                       {data.invoiceRemittanceKey}
                     </span>
                   ) : null}
                 </DetailsItem>
-                <DetailsItem label="Transportadora">
+                <DetailsItem label={t`Transportadora`}>
                   {data.carrierName || null}
                 </DetailsItem>
               </DetailsList>
@@ -419,9 +432,9 @@ export function RequestDetailPage({ id }: { id: string }) {
           ) : null}
 
           {isOnsite ? (
-            <DetailsSection title="Visita técnica">
+            <DetailsSection title={t`Visita técnica`}>
               <DetailsList>
-                <DetailsItem label="Data preferida">
+                <DetailsItem label={t`Data preferida`}>
                   {data.preferredVisitDate ? (
                     <span className="tabular-nums">
                       {formatCalendarDate(data.preferredVisitDate, "date")}
@@ -429,24 +442,24 @@ export function RequestDetailPage({ id }: { id: string }) {
                   ) : null}
                 </DetailsItem>
                 {data.visit ? (
-                  <DetailsItem label="Situação">
+                  <DetailsItem label={t`Situação`}>
                     {VISIT_STATUS.label(data.visit.status)}
                   </DetailsItem>
                 ) : null}
                 {data.visit?.scheduledAt ? (
-                  <DetailsItem label="Data confirmada">
+                  <DetailsItem label={t`Data confirmada`}>
                     <span className="tabular-nums">
                       {formatCalendarDate(data.visit.scheduledAt, "date")}
                     </span>
                   </DetailsItem>
                 ) : null}
                 {data.visit?.technicianName ? (
-                  <DetailsItem label="Técnico">
+                  <DetailsItem label={t`Técnico`}>
                     {data.visit.technicianName}
                   </DetailsItem>
                 ) : null}
-                <DetailsItem label="Endereço">
-                  {onsiteAddressText || "Endereço cadastrado da empresa"}
+                <DetailsItem label={t`Endereço`}>
+                  {onsiteAddressText || t`Endereço cadastrado da empresa`}
                 </DetailsItem>
               </DetailsList>
             </DetailsSection>

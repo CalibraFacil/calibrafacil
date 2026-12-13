@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BellIcon, CheckIcon, InboxIcon, SettingsIcon } from "lucide-react";
@@ -63,7 +64,7 @@ export function NotificationBell() {
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Notificações"
+              aria-label={t`Notificações`}
               className="relative"
             />
           }
@@ -72,7 +73,7 @@ export function NotificationBell() {
         </SheetTrigger>
         <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-sm">
           <SheetHeader className="border-b px-4 py-3">
-            <SheetTitle className="text-sm">Notificações</SheetTitle>
+            <SheetTitle className="text-sm">{t`Notificações`}</SheetTitle>
           </SheetHeader>
           {panel}
         </SheetContent>
@@ -87,7 +88,7 @@ export function NotificationBell() {
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Notificações"
+            aria-label={t`Notificações`}
             className="relative"
           />
         }
@@ -100,7 +101,7 @@ export function NotificationBell() {
         className="w-[min(24rem,calc(100vw-1rem))] gap-0 p-0"
       >
         <div className="border-foreground/10 flex items-center justify-between border-b px-4 py-2.5">
-          <p className="text-sm font-medium">Notificações</p>
+          <p className="text-sm font-medium">{t`Notificações`}</p>
           <FeedActions unreadCount={count} onNavigate={() => setOpen(false)} />
         </div>
         {panel}
@@ -129,14 +130,14 @@ function FeedActions({
           onClick={() => markAll.mutate()}
         >
           <CheckIcon />
-          Marcar todas
+          {t`Marcar todas`}
         </Button>
       ) : null}
       <Button
         variant="ghost"
         size="icon-sm"
         className="text-muted-foreground size-7"
-        aria-label="Preferências de notificação"
+        aria-label={t`Preferências de notificação`}
         render={<Link to="/settings/notifications" onClick={onNavigate} />}
       >
         <SettingsIcon />
@@ -179,16 +180,12 @@ function NotificationFeedPanel({
             ))}
           </div>
         ) : feed.isError ? (
-          <p className="text-destructive p-4 text-sm">
-            Erro ao carregar as notificações.
-          </p>
+          <p className="text-destructive p-4 text-sm">{t`Erro ao carregar as notificações.`}</p>
         ) : items.length === 0 ? (
           <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-10 text-center">
             <InboxIcon className="size-6" />
-            <p className="text-sm font-medium">Nenhuma notificação</p>
-            <p className="text-xs">
-              As atualizações do laboratório aparecerão aqui.
-            </p>
+            <p className="text-sm font-medium">{t`Nenhuma notificação`}</p>
+            <p className="text-xs">{t`As atualizações do laboratório aparecerão aqui.`}</p>
           </div>
         ) : (
           <div className="divide-foreground/10 divide-y">
@@ -207,7 +204,7 @@ function NotificationFeedPanel({
                 disabled={feed.isFetchingNextPage}
                 onClick={() => void feed.fetchNextPage()}
               >
-                {feed.isFetchingNextPage ? "Carregando…" : "Carregar mais"}
+                {feed.isFetchingNextPage ? t`Carregando…` : t`Carregar mais`}
               </Button>
             ) : null}
           </div>
@@ -219,9 +216,7 @@ function NotificationFeedPanel({
           size="sm"
           className="text-muted-foreground w-full text-xs"
           render={<Link to="/notifications" onClick={onNavigate} />}
-        >
-          Ver todas as notificações
-        </Button>
+        >{t`Ver todas as notificações`}</Button>
       </div>
     </>
   );

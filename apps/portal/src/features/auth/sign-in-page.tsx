@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Suspense, lazy, useState } from "react";
 import { portalAuthClient } from "@calibra-facil/auth/client";
 import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
@@ -8,6 +10,7 @@ import { Label } from "@calibra-facil/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@calibra-facil/ui/alert";
 import { useIsLargeScreen } from "@/hooks/use-large-screen";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
+import { LanguageSelect } from "./language-select";
 
 // The WebGL mesh gradient (@paper-design/shaders-react + motion) is purely
 // decorative, so it loads after the form instead of inside the entry bundle.
@@ -60,7 +63,7 @@ export function SignInPage({
       setError(
         translateAuthErrorMessage(
           error.message,
-          "Falha ao enviar link de acesso",
+          t`Falha ao enviar link de acesso`,
         ),
       );
       return;
@@ -81,12 +84,10 @@ export function SignInPage({
               <BrandLockup markClassName="h-10" textClassName="text-xl" />
               <div className="flex flex-col gap-1.5">
                 <h1 className="text-xl font-semibold tracking-tight">
-                  Portal do cliente
+                  {t`Portal do cliente`}
                 </h1>
                 <p className="text-sm text-muted-foreground text-pretty">
-                  Certificados, vencimentos e solicitações dos seus
-                  instrumentos. Entre com o e&#8209;mail cadastrado pelo
-                  laboratório.
+                  {t`Certificados, vencimentos e solicitações dos seus instrumentos. Entre com o e‑mail cadastrado pelo laboratório.`}
                 </p>
               </div>
             </div>
@@ -94,7 +95,7 @@ export function SignInPage({
             {magicLinkError && !error ? (
               <Alert variant="error">
                 <AlertDescription>
-                  Link inválido ou expirado. Peça um novo link de acesso.
+                  {t`Link inválido ou expirado. Peça um novo link de acesso.`}
                 </AlertDescription>
               </Alert>
             ) : null}
@@ -107,26 +108,28 @@ export function SignInPage({
 
             {sentTo ? (
               <Alert variant="success">
-                <AlertTitle>Confira seu e-mail</AlertTitle>
+                <AlertTitle>{t`Confira seu e-mail`}</AlertTitle>
                 <AlertDescription>
                   <p>
-                    Enviamos um link de acesso para{" "}
-                    <strong className="font-medium text-foreground">
-                      {sentTo}
-                    </strong>
-                    . Ele expira em poucos minutos.
+                    <Trans>
+                      Enviamos um link de acesso para{" "}
+                      <strong className="font-medium text-foreground">
+                        {sentTo}
+                      </strong>
+                      . Ele expira em poucos minutos.
+                    </Trans>
                   </p>
                 </AlertDescription>
               </Alert>
             ) : null}
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">E-mail</Label>
+              <Label htmlFor="email">{t`E-mail`}</Label>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="voce@empresa.com.br"
+                placeholder={t`voce@empresa.com.br`}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -136,7 +139,7 @@ export function SignInPage({
 
             <div className="flex flex-col gap-2">
               <Button type="submit" loading={isLoading}>
-                {sentTo ? "Enviar novo link" : "Receber link de acesso"}
+                {sentTo ? t`Enviar novo link` : t`Receber link de acesso`}
               </Button>
 
               {sentTo ? (
@@ -148,17 +151,19 @@ export function SignInPage({
                     setError(null);
                   }}
                 >
-                  Usar outro e-mail
+                  {t`Usar outro e-mail`}
                 </Button>
               ) : null}
             </div>
 
             <p className="text-center text-sm text-muted-foreground text-balance">
-              Ainda não tem acesso? Peça um convite ao laboratório que calibra
-              seus instrumentos.
+              {t`Ainda não tem acesso? Peça um convite ao laboratório que calibra seus instrumentos.`}
             </p>
           </form>
         </div>
+        <footer className="flex justify-center">
+          <LanguageSelect />
+        </footer>
       </div>
 
       <div aria-hidden="true" className="hidden p-3 lg:block">

@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { t } from "@lingui/core/macro";
 import { SERVICE_ORDER_QUOTE_STATUS } from "@calibra-facil/shared/service-orders";
 import { isMidJobQuote } from "@/lib/status-labels";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
@@ -77,7 +79,7 @@ export function PublicQuotePage({ token }: { token: string }) {
         return;
       }
       setDecisionError(
-        error instanceof Error ? error.message : "Erro ao enviar resposta.",
+        error instanceof Error ? error.message : t`Erro ao enviar resposta.`,
       );
     },
   });
@@ -87,7 +89,7 @@ export function PublicQuotePage({ token }: { token: string }) {
       <PublicShell align="top" width="lg">
         <div
           role="status"
-          aria-label="Carregando o orçamento"
+          aria-label={t`Carregando o orçamento`}
           className="flex w-full flex-col gap-4"
         >
           <Skeleton className="h-24 w-full rounded-2xl" />
@@ -105,15 +107,13 @@ export function PublicQuotePage({ token }: { token: string }) {
         <PublicStatusCard
           icon={ClockIcon}
           tone="warning"
-          title="Não foi possível carregar o orçamento"
-          description="O servidor não respondeu agora. O link continua válido: tente novamente em instantes."
+          title={t`Não foi possível carregar o orçamento`}
+          description={t`O servidor não respondeu agora. O link continua válido: tente novamente em instantes.`}
         >
           <Button
             onClick={() => void orderQuery.refetch()}
             loading={orderQuery.isFetching}
-          >
-            Tentar novamente
-          </Button>
+          >{t`Tentar novamente`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -124,8 +124,8 @@ export function PublicQuotePage({ token }: { token: string }) {
       <PublicShell>
         <PublicStatusCard
           icon={ExternalLinkIcon}
-          title="Link indisponível"
-          description="Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
+          title={t`Link indisponível`}
+          description={t`Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório.`}
         />
       </PublicShell>
     );
@@ -136,8 +136,8 @@ export function PublicQuotePage({ token }: { token: string }) {
       <PublicShell>
         <PublicStatusCard
           icon={CircleCheckIcon}
-          title="Orçamento já respondido"
-          description="Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório."
+          title={t`Orçamento já respondido`}
+          description={t`Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório.`}
         />
       </PublicShell>
     );
@@ -158,7 +158,7 @@ export function PublicQuotePage({ token }: { token: string }) {
   // The customer's question is "is it my turn?", so a sent quote reads as waiting for them.
   const quoteStatusLabel = quoteState
     ? quoteState === "sent"
-      ? "Aguardando sua resposta"
+      ? t`Aguardando sua resposta`
       : SERVICE_ORDER_QUOTE_STATUS.label(quoteState)
     : (quote?.status ?? "—");
 
@@ -168,21 +168,25 @@ export function PublicQuotePage({ token }: { token: string }) {
       <header className="flex w-full flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            Ordem de serviço {order.serviceOrderNumber}
+            {t`Ordem de serviço ${{ number: order.serviceOrderNumber }}`}
           </h1>
           <StatusPill tone={quoteTone}>
             {decision
               ? decision === "approved"
-                ? "Orçamento aprovado"
-                : "Orçamento recusado"
+                ? t`Orçamento aprovado`
+                : t`Orçamento recusado`
               : (order.statusLabel ?? order.status)}
           </StatusPill>
         </div>
         <p className="text-sm text-muted-foreground">
-          {order.assetSnapshot?.assetName?.trim()
-            ? `${order.assetSnapshot.assetName} · `
-            : ""}
-          Entrada em {formatInstant(order.openedAt, "date")}
+          {[
+            order.assetSnapshot?.assetName?.trim()
+              ? order.assetSnapshot.assetName
+              : null,
+            t`Entrada em ${{ date: formatInstant(order.openedAt, "date") }}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </header>
 
@@ -205,20 +209,22 @@ export function PublicQuotePage({ token }: { token: string }) {
           <div className="min-w-0">
             <h2 className="text-base font-semibold">
               {decision === "approved"
-                ? "Orçamento aprovado"
-                : "Orçamento recusado"}
+                ? t`Orçamento aprovado`
+                : t`Orçamento recusado`}
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground text-pretty">
-              {decision === "approved"
-                ? "Obrigado! O laboratório foi avisado e segue com o serviço."
-                : "Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato."}
-              {quote
-                ? ` Total do orçamento: ${formatMoneyBRL(quote.totalCents)}.`
-                : ""}
+              {[
+                decision === "approved"
+                  ? t`Obrigado! O laboratório foi avisado e segue com o serviço.`
+                  : t`Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato.`,
+                quote
+                  ? t`Total do orçamento: ${{ amount: formatMoneyBRL(quote.totalCents) }}.`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Este link deixa de dar acesso aos detalhes do orçamento.
-            </p>
+            <p className="mt-2 text-xs text-muted-foreground">{t`Este link deixa de dar acesso aos detalhes do orçamento.`}</p>
           </div>
         </Panel>
       ) : null}
@@ -227,25 +233,31 @@ export function PublicQuotePage({ token }: { token: string }) {
       <Panel aria-labelledby="quote-title" className="w-full overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4">
           <div className="min-w-0">
-            <h2 id="quote-title" className="text-base font-semibold">
-              Orçamento
-            </h2>
+            <h2
+              id="quote-title"
+              className="text-base font-semibold"
+            >{t`Orçamento`}</h2>
             <p className="text-sm text-muted-foreground">
               {quote ? (
                 <>
-                  <span className="font-mono">{quote.quoteNumber}</span> ·
-                  versão {quote.version}
-                  {quote.validUntil
-                    ? ` · válido até ${formatInstant(quote.validUntil, "date")}`
-                    : ""}
+                  <span className="font-mono">{quote.quoteNumber}</span>
+                  {" · "}
+                  {[
+                    t`versão ${{ version: quote.version }}`,
+                    quote.validUntil
+                      ? t`válido até ${{ date: formatInstant(quote.validUntil, "date") }}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </>
               ) : (
-                "Nenhum orçamento publicado"
+                t`Nenhum orçamento publicado`
               )}
             </p>
             {canAnswer && isQuoteExpired(quote?.validUntil) ? (
               <p className="mt-1 text-sm text-warning-foreground">
-                {QUOTE_EXPIRED_NOTE}
+                {i18n._(QUOTE_EXPIRED_NOTE)}
               </p>
             ) : null}
           </div>
@@ -272,8 +284,8 @@ export function PublicQuotePage({ token }: { token: string }) {
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{item.description}</p>
                     <p className="text-xs text-muted-foreground tabular-nums">
-                      {item.quantity ?? 1} {item.unit ?? "un"} ×{" "}
-                      {formatMoneyBRL(item.unitPriceCents)}
+                      {item.quantity ?? 1} {item.unit ?? t`un`}{" "}
+                      {t`× ${{ amount: formatMoneyBRL(item.unitPriceCents) }}`}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-medium tabular-nums">
@@ -290,7 +302,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                 ) : null}
                 {quote.warrantyTerms?.trim() ? (
                   <p className="text-muted-foreground">
-                    Garantia: {quote.warrantyTerms}
+                    {t`Garantia:`} {quote.warrantyTerms}
                   </p>
                 ) : null}
               </div>
@@ -300,8 +312,8 @@ export function PublicQuotePage({ token }: { token: string }) {
               <div className="flex flex-col gap-3 border-t bg-muted/40 px-5 py-4">
                 <p className="text-sm text-muted-foreground text-pretty">
                   {midJob
-                    ? "Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre."
-                    : "Ao aprovar, você autoriza o laboratório a executar o serviço orçado. Se recusar, o serviço orçado não é feito."}
+                    ? t`Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre.`
+                    : t`Ao aprovar, você autoriza o laboratório a executar o serviço orçado. Se recusar, o serviço orçado não é feito.`}
                 </p>
                 <QuoteAcknowledgement
                   checked={acknowledged}
@@ -317,9 +329,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                       setRejectOpen(true);
                     }}
                     disabled={decisionMutation.isPending}
-                  >
-                    Recusar orçamento
-                  </Button>
+                  >{t`Recusar orçamento`}</Button>
                   <Button
                     onClick={() =>
                       decisionMutation.mutate({
@@ -333,9 +343,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                     }
                     disabled={!acknowledged || decisionMutation.isPending}
                     className="sm:min-w-44"
-                  >
-                    Aprovar orçamento
-                  </Button>
+                  >{t`Aprovar orçamento`}</Button>
                 </div>
                 {/* Only an approval failure shows here: a refusal's error
                     belongs to its dialog and is cleared when that closes. */}
@@ -387,22 +395,20 @@ export function PublicQuotePage({ token }: { token: string }) {
           <h2
             id="instrument-title"
             className="px-0.5 text-sm font-medium text-muted-foreground"
-          >
-            Instrumento
-          </h2>
+          >{t`Instrumento`}</h2>
           <DetailsList>
-            <DetailsItem label="Instrumento">
+            <DetailsItem label={t`Instrumento`}>
               {order.assetSnapshot?.assetName?.trim() || null}
             </DetailsItem>
-            <DetailsItem label="Fabricante / Modelo">
+            <DetailsItem label={t`Fabricante / Modelo`}>
               {[order.assetSnapshot?.manufacturer, order.assetSnapshot?.model]
                 .filter(Boolean)
                 .join(" · ") || null}
             </DetailsItem>
-            <DetailsItem label="Número de série" mono>
+            <DetailsItem label={t`Número de série`} mono>
               {order.assetSnapshot?.serialNumber?.trim() || null}
             </DetailsItem>
-            <DetailsItem label="Defeito reclamado">
+            <DetailsItem label={t`Defeito reclamado`}>
               {order.claimedDefect?.trim() || null}
             </DetailsItem>
             {specs.map((spec) => (
@@ -423,10 +429,14 @@ export function PublicQuotePage({ token }: { token: string }) {
               id="evaluation-title"
               className="px-0.5 text-sm font-medium text-muted-foreground"
             >
-              Diagnóstico do laboratório
-              {evaluation.evaluatedAt
-                ? ` · ${formatInstant(evaluation.evaluatedAt, "date")}`
-                : ""}
+              {[
+                t`Diagnóstico do laboratório`,
+                evaluation.evaluatedAt
+                  ? formatInstant(evaluation.evaluatedAt, "date")
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </h2>
             <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-sm shadow-xs/5">
               <p className="text-pretty">

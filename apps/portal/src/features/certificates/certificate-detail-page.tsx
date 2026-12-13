@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import { CalibrationCertificateIcon } from "@calibra-facil/ui/metrology-icons";
 
@@ -63,7 +64,7 @@ export function CertificateDetailPage({ id }: { id: string }) {
     return (
       <PortalPage>
         <QueryErrorAlert
-          title="Não foi possível carregar o certificado"
+          title={t`Não foi possível carregar o certificado`}
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
@@ -77,12 +78,13 @@ export function CertificateDetailPage({ id }: { id: string }) {
         <EmptyState
           icon={CalibrationCertificateIcon}
           titleAs="h2"
-          title="Certificado não encontrado"
-          description="Este certificado não existe ou não está disponível para o seu acesso."
+          title={t`Certificado não encontrado`}
+          description={t`Este certificado não existe ou não está disponível para o seu acesso.`}
           actions={
-            <Button variant="outline" render={<Link to="/certificates" />}>
-              Ver certificados
-            </Button>
+            <Button
+              variant="outline"
+              render={<Link to="/certificates" />}
+            >{t`Ver certificados`}</Button>
           }
         />
       </PortalPage>

@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarDaysIcon, CircleCheckIcon, MapPinIcon } from "lucide-react";
@@ -39,11 +41,11 @@ import {
   type PortalVisit,
   type PortalVisitReschedulePeriod,
 } from "./queries";
-import { formatCalendarDate } from "@calibra-facil/shared/format";
+import { formatCalendarDate, formatLocale } from "@calibra-facil/shared/format";
 import { VISIT_STATUS } from "@calibra-facil/schemas/machines";
 
 function scheduledLabel(scheduledAt: string | null): string {
-  if (!scheduledAt) return "Data a confirmar";
+  if (!scheduledAt) return t`Data a confirmar`;
   return formatCalendarDate(scheduledAt, "date-long");
 }
 
@@ -98,53 +100,54 @@ function RescheduleDialog({
           setReason("");
           setWindows([EMPTY_WINDOW]);
           toast.success(
-            "Reagendamento solicitado. O laboratório vai responder em breve.",
+            t`Reagendamento solicitado. O laboratório vai responder em breve.`,
           );
         },
         onError: (error) => {
           toast.error(
             error instanceof Error
               ? error.message
-              : "Não foi possível solicitar o reagendamento.",
+              : t`Não foi possível solicitar o reagendamento.`,
           );
         },
       },
     );
   }
 
+  const visitDate = scheduledLabel(visit.scheduledAt);
+  const maxWindows = MAX_WINDOWS;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Solicitar reagendamento</DialogTitle>
+          <DialogTitle>{t`Solicitar reagendamento`}</DialogTitle>
           <DialogDescription>
-            A visita de {scheduledLabel(visit.scheduledAt)} continua marcada até
-            o laboratório aceitar uma nova data. Informe o motivo e até{" "}
-            {MAX_WINDOWS} janelas preferidas.
+            {t`A visita de ${visitDate} continua marcada até o laboratório aceitar uma nova data. Informe o motivo e até ${maxWindows} janelas preferidas.`}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor={`reschedule-reason-${visit.id}`}>
-              Motivo (opcional)
-            </Label>
+            <Label
+              htmlFor={`reschedule-reason-${visit.id}`}
+            >{t`Motivo (opcional)`}</Label>
             <Textarea
               id={`reschedule-reason-${visit.id}`}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Ex.: a planta estará parada nesta semana…"
+              placeholder={t`Ex.: a planta estará parada nesta semana…`}
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Janelas preferidas</Label>
+            <Label>{t`Janelas preferidas`}</Label>
             {windows.map((window, index) => (
               <div key={index} className="flex items-center gap-2">
                 <Input
                   type="date"
                   value={window.date}
-                  aria-label={`Data preferida ${index + 1}`}
+                  aria-label={t`Data preferida ${{ position: index + 1 }}`}
                   onChange={(event) =>
                     updateWindow(index, { date: event.target.value })
                   }
@@ -164,29 +167,27 @@ function RescheduleDialog({
                 >
                   <SelectTrigger
                     className="flex-1"
-                    aria-label={`Período preferido ${index + 1}`}
+                    aria-label={t`Período preferido ${{ position: index + 1 }}`}
                   >
-                    {PREFERRED_PERIOD_LABELS[window.period]}
+                    {i18n._(PREFERRED_PERIOD_LABELS[window.period])}
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="MORNING">Manhã</SelectItem>
-                    <SelectItem value="AFTERNOON">Tarde</SelectItem>
-                    <SelectItem value="ANY">Qualquer horário</SelectItem>
+                    <SelectItem value="MORNING">{t`Manhã`}</SelectItem>
+                    <SelectItem value="AFTERNOON">{t`Tarde`}</SelectItem>
+                    <SelectItem value="ANY">{t`Qualquer horário`}</SelectItem>
                   </SelectContent>
                 </Select>
                 {windows.length > 1 && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label={`Remover janela ${index + 1}`}
+                    aria-label={t`Remover janela ${{ position: index + 1 }}`}
                     onClick={() =>
                       setWindows((current) =>
                         current.filter((_, i) => i !== index),
                       )
                     }
-                  >
-                    Remover
-                  </Button>
+                  >{t`Remover`}</Button>
                 )}
               </div>
             ))}
@@ -197,9 +198,7 @@ function RescheduleDialog({
                 onClick={() =>
                   setWindows((current) => [...current, EMPTY_WINDOW])
                 }
-              >
-                Adicionar janela
-              </Button>
+              >{t`Adicionar janela`}</Button>
             )}
           </div>
         </div>
@@ -209,17 +208,15 @@ function RescheduleDialog({
             render={
               <Button variant="outline" className={ACTION_BUTTON_CLASS} />
             }
-          >
-            Cancelar
-          </DialogClose>
+          >{t`Cancelar`}</DialogClose>
           <Button
             onClick={submit}
             disabled={!canSubmit}
             className={ACTION_BUTTON_CLASS}
           >
             {requestReschedule.isPending
-              ? "Enviando…"
-              : "Solicitar reagendamento"}
+              ? t`Enviando…`
+              : t`Solicitar reagendamento`}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -231,23 +228,23 @@ function RescheduleDialog({
 function AcknowledgementPill({ visit }: { visit: PortalVisit }) {
   if (visit.rescheduleRequest?.status === "PENDING") {
     return (
-      <StatusPill tone="warning" size="sm">
-        Reagendamento solicitado
-      </StatusPill>
+      <StatusPill
+        tone="warning"
+        size="sm"
+      >{t`Reagendamento solicitado`}</StatusPill>
     );
   }
   if (visit.customerConfirmedAt) {
     return (
-      <StatusPill tone="ok" size="sm">
-        Presença confirmada
-      </StatusPill>
+      <StatusPill tone="ok" size="sm">{t`Presença confirmada`}</StatusPill>
     );
   }
   if (isVisitActionable(visit)) {
     return (
-      <StatusPill tone="neutral" size="sm">
-        Aguardando confirmação
-      </StatusPill>
+      <StatusPill
+        tone="neutral"
+        size="sm"
+      >{t`Aguardando confirmação`}</StatusPill>
     );
   }
   return null;
@@ -263,19 +260,20 @@ function VisitActions({ visit }: { visit: PortalVisit }) {
     return null;
   }
 
+  const resolutionNote = request?.resolutionNote ?? "";
+
   if (request?.status === "PENDING") {
+    const windowList = request.preferredWindows
+      .map(
+        (window) =>
+          `${formatCalendarDate(window.date, "date-medium")} (${i18n._(PREFERRED_PERIOD_LABELS[window.period]).toLocaleLowerCase(formatLocale())})`,
+      )
+      .join(", ");
     return (
       <p className="text-muted-foreground text-xs">
-        Aguardando resposta do laboratório sobre o reagendamento
         {request.preferredWindows.length > 0
-          ? ` — janelas: ${request.preferredWindows
-              .map(
-                (window) =>
-                  `${formatCalendarDate(window.date, "date-medium")} (${PREFERRED_PERIOD_LABELS[window.period].toLowerCase()})`,
-              )
-              .join(", ")}`
-          : ""}
-        .
+          ? t`Aguardando resposta do laboratório sobre o reagendamento — janelas: ${windowList}.`
+          : t`Aguardando resposta do laboratório sobre o reagendamento.`}
       </p>
     );
   }
@@ -284,8 +282,9 @@ function VisitActions({ visit }: { visit: PortalVisit }) {
     <div className="flex flex-wrap items-center gap-2">
       {request?.status === "DECLINED" && (
         <p className="text-muted-foreground w-full text-xs">
-          O laboratório manteve a data original
-          {request.resolutionNote ? `: ${request.resolutionNote}` : "."}
+          {request.resolutionNote
+            ? t`O laboratório manteve a data original: ${resolutionNote}`
+            : t`O laboratório manteve a data original.`}
         </p>
       )}
       {!visit.customerConfirmedAt && (
@@ -295,18 +294,18 @@ function VisitActions({ visit }: { visit: PortalVisit }) {
           disabled={confirmPresence.isPending}
           onClick={() =>
             confirmPresence.mutate(visit.id, {
-              onSuccess: () => toast.success("Presença confirmada. Obrigado!"),
+              onSuccess: () => toast.success(t`Presença confirmada. Obrigado!`),
               onError: (error) =>
                 toast.error(
                   error instanceof Error
                     ? error.message
-                    : "Não foi possível confirmar a presença.",
+                    : t`Não foi possível confirmar a presença.`,
                 ),
             })
           }
         >
           <CircleCheckIcon />
-          {confirmPresence.isPending ? "Confirmando…" : "Confirmar presença"}
+          {confirmPresence.isPending ? t`Confirmando…` : t`Confirmar presença`}
         </Button>
       )}
       <Button
@@ -316,7 +315,7 @@ function VisitActions({ visit }: { visit: PortalVisit }) {
         onClick={() => setRescheduleOpen(true)}
       >
         <CalendarDaysIcon />
-        Solicitar reagendamento
+        {t`Solicitar reagendamento`}
       </Button>
       <RescheduleDialog
         visit={visit}
@@ -392,14 +391,14 @@ export function PortalVisitsPanel() {
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Próximas visitas"
-        description="Visitas de calibração in loco agendadas para você."
+        title={t`Próximas visitas`}
+        description={t`Visitas de calibração in loco agendadas para você.`}
       />
       <div className="mt-4 space-y-1">
         {isLoading && visits.length === 0 ? (
           <div className="bg-muted/45 text-muted-foreground flex items-center gap-2 rounded-xl p-4 text-sm shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
             <MapPinIcon />
-            Carregando visitas…
+            {t`Carregando visitas…`}
           </div>
         ) : (
           visits.map((visit) => <VisitRow key={visit.id} visit={visit} />)

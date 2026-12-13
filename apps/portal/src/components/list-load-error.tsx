@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { TriangleAlertIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
@@ -29,12 +30,12 @@ export function ListLoadError({
       title={title}
       description={
         message ??
-        "Tente novamente em instantes. Se o problema continuar, fale com o laboratório."
+        t`Tente novamente em instantes. Se o problema continuar, fale com o laboratório.`
       }
       role="alert"
       actions={
         <Button variant="outline" loading={retrying} onClick={onRetry}>
-          Tentar novamente
+          {t`Tentar novamente`}
         </Button>
       }
     />

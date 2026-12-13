@@ -1,3 +1,7 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
 import { useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -28,20 +32,39 @@ import type { IntervalInsight } from "./types";
 
 const CLASSIFICATION_META: Record<
   IntervalInsight["classification"],
-  { label: string; tone: SignalTone }
+  { label: MessageDescriptor; tone: SignalTone }
 > = {
-  STABLE: { label: "Estável", tone: "ok" },
-  DRIFTING: { label: "Derivando", tone: "warning" },
-  INSUFFICIENT_DATA: { label: "Dados insuficientes", tone: "neutral" },
+  STABLE: { label: msg`Estável`, tone: "ok" },
+  DRIFTING: { label: msg`Derivando`, tone: "warning" },
+  INSUFFICIENT_DATA: { label: msg`Dados insuficientes`, tone: "neutral" },
 };
 
-const ACTION_LABEL: Record<
-  NonNullable<IntervalInsight["recommendation"]>["action"],
-  string
-> = { extend: "Estender", keep: "Manter", shorten: "Encurtar" };
-
 function monthsLabel(months: number): string {
-  return `${months} ${months === 1 ? "mês" : "meses"}`;
+  return plural(months, { one: "# mês", other: "# meses" });
+}
+
+/** "Estender para 24 meses": the action and the proposed interval, one sentence. */
+function suggestionLabel(
+  action: NonNullable<IntervalInsight["recommendation"]>["action"],
+  months: number,
+): string {
+  switch (action) {
+    case "extend":
+      return plural(months, {
+        one: "Estender para # mês",
+        other: "Estender para # meses",
+      });
+    case "keep":
+      return plural(months, {
+        one: "Manter para # mês",
+        other: "Manter para # meses",
+      });
+    case "shorten":
+      return plural(months, {
+        one: "Encurtar para # mês",
+        other: "Encurtar para # meses",
+      });
+  }
 }
 
 /**
@@ -67,9 +90,9 @@ export function IntervalInsightPanel({
   const applyMutation = useSetAssetInterval(assetId, {
     onSuccess: () => {
       setConfirmOpen(false);
-      toast.success("Periodicidade atualizada a partir da sugestão.");
+      toast.success(t`Periodicidade atualizada a partir da sugestão.`);
     },
-    onError: () => toast.error("Não foi possível aplicar a sugestão."),
+    onError: () => toast.error(t`Não foi possível aplicar a sugestão.`),
   });
   const applySuggestion = () => {
     const recommendation = insight?.recommendation;
@@ -77,7 +100,9 @@ export function IntervalInsightPanel({
     applyMutation.mutate({
       intervalMonths: recommendation.proposedIntervalMonths,
       // The rationale is the audit record of the change: the norms stay there.
-      rationale: `Sugestão do motor de confiabilidade (ILAC-G24 / NCSL RP-1) aplicada — ${insight?.classification}, método ${recommendation.method}.`,
+      // Stored as the change's audit record: written in the laboratory's language.
+      // oxlint-disable-next-line calibra/no-unlocalized-strings
+      rationale: t`Sugestão do motor de confiabilidade (ILAC-G24 / NCSL RP-1) aplicada — ${{ classification: insight?.classification }}, método ${{ method: recommendation.method }}.`,
       source: "engine",
     });
   };
@@ -85,14 +110,16 @@ export function IntervalInsightPanel({
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Análise de periodicidade"
+        title={t`Análise de periodicidade`}
         description={
           <>
-            Uma sugestão de intervalo a partir de como o instrumento chegou nas
-            últimas calibrações. Só indicativa: você decide.{" "}
-            <span className="whitespace-nowrap">
-              Método ILAC-G24 / NCSL RP-1.
-            </span>
+            <Trans>
+              Uma sugestão de intervalo a partir de como o instrumento chegou
+              nas últimas calibrações. Só indicativa: você decide.{" "}
+              <span className="whitespace-nowrap">
+                Método ILAC-G24 / NCSL RP-1.
+              </span>
+            </Trans>
           </>
         }
       />
@@ -104,17 +131,13 @@ export function IntervalInsightPanel({
           </>
         ) : query.isError || !insight ? (
           <div className="space-y-3">
-            <p className="text-muted-foreground text-sm text-pretty">
-              Não foi possível carregar a análise de periodicidade.
-            </p>
+            <p className="text-muted-foreground text-sm text-pretty">{t`Não foi possível carregar a análise de periodicidade.`}</p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => query.refetch()}
               className={ACTION_BUTTON_CLASS}
-            >
-              Tentar novamente
-            </Button>
+            >{t`Tentar novamente`}</Button>
           </div>
         ) : (
           <InsightBody
@@ -151,17 +174,28 @@ function InsightBody({
 }) {
   const meta = CLASSIFICATION_META[insight.classification];
   const recommendation = insight.recommendation;
+  const suggestion = recommendation
+    ? suggestionLabel(
+        recommendation.action,
+        recommendation.proposedIntervalMonths,
+      )
+    : null;
+  const method = recommendation?.method;
+  const reliabilityTarget =
+    recommendation && recommendation.reliabilityBound !== null
+      ? (recommendation.reliabilityBound * 100).toFixed(0)
+      : null;
 
   return (
     <>
-      <StatusPill tone={meta.tone}>{meta.label}</StatusPill>
+      <StatusPill tone={meta.tone}>{i18n._(meta.label)}</StatusPill>
 
       {insight.reliability !== null ? (
         <DetailsList>
-          <DetailsItem label="Confiabilidade" mono>
+          <DetailsItem label={t`Confiabilidade`} mono>
             {(insight.reliability * 100).toFixed(0)}%
           </DetailsItem>
-          <DetailsItem label="Cobertura" mono>
+          <DetailsItem label={t`Cobertura`} mono>
             {(insight.coverage * 100).toFixed(0)}%
           </DetailsItem>
         </DetailsList>
@@ -169,14 +203,11 @@ function InsightBody({
 
       {recommendation ? (
         <div className="bg-muted/45 rounded-xl p-4 text-sm shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]">
-          Sugestão:{" "}
-          <strong>
-            {ACTION_LABEL[recommendation.action]} para{" "}
-            {monthsLabel(recommendation.proposedIntervalMonths)}
-          </strong>
-          .
+          <Trans>
+            Sugestão: <strong>{suggestion}</strong>.
+          </Trans>
           {recommendation.action === "keep" ? (
-            " A periodicidade atual já está adequada."
+            <> {t`A periodicidade atual já está adequada.`}</>
           ) : (
             <div className="mt-3">
               <Dialog open={confirmOpen} onOpenChange={onConfirmOpenChange}>
@@ -186,24 +217,20 @@ function InsightBody({
                   className={ACTION_BUTTON_CLASS}
                 >
                   <CircleCheckIcon />
-                  Aplicar sugestão
+                  {t`Aplicar sugestão`}
                 </Button>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Aplicar a sugestão do motor?</DialogTitle>
-                    <DialogDescription>
-                      O intervalo entre calibrações deste instrumento muda para
-                      o proposto, e a mudança fica no histórico com o motivo: a
-                      sugestão calculada pelo histórico de calibrações.
-                    </DialogDescription>
+                    <DialogTitle>{t`Aplicar a sugestão do motor?`}</DialogTitle>
+                    <DialogDescription>{t`O intervalo entre calibrações deste instrumento muda para o proposto, e a mudança fica no histórico com o motivo: a sugestão calculada pelo histórico de calibrações.`}</DialogDescription>
                   </DialogHeader>
                   <DetailsList>
-                    <DetailsItem label="Atual" mono>
+                    <DetailsItem label={t`Atual`} mono>
                       {currentIntervalMonths != null
                         ? monthsLabel(currentIntervalMonths)
                         : "—"}
                     </DetailsItem>
-                    <DetailsItem label="Proposta" mono>
+                    <DetailsItem label={t`Proposta`} mono>
                       {monthsLabel(recommendation.proposedIntervalMonths)}
                     </DetailsItem>
                   </DetailsList>
@@ -215,15 +242,13 @@ function InsightBody({
                           className={ACTION_BUTTON_CLASS}
                         />
                       }
-                    >
-                      Cancelar
-                    </DialogClose>
+                    >{t`Cancelar`}</DialogClose>
                     <Button
                       onClick={onApply}
                       disabled={applyPending}
                       className={ACTION_BUTTON_CLASS}
                     >
-                      {applyPending ? "Aplicando…" : "Confirmar alteração"}
+                      {applyPending ? t`Aplicando…` : t`Confirmar alteração`}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -231,20 +256,20 @@ function InsightBody({
             </div>
           )}
           <p className="text-muted-foreground mt-3 text-xs">
-            Método{" "}
-            <span className="font-mono tabular-nums">
-              {recommendation.method}
-            </span>
-            {recommendation.reliabilityBound !== null
-              ? ` · meta de confiabilidade ${(recommendation.reliabilityBound * 100).toFixed(0)}%`
-              : null}
+            {reliabilityTarget !== null ? (
+              <Trans>
+                Método <span className="font-mono tabular-nums">{method}</span>{" "}
+                · meta de confiabilidade {reliabilityTarget}%
+              </Trans>
+            ) : (
+              <Trans>
+                Método <span className="font-mono tabular-nums">{method}</span>
+              </Trans>
+            )}
           </p>
         </div>
       ) : insight.classification === "INSUFFICIENT_DATA" ? (
-        <p className="text-muted-foreground text-sm text-pretty">
-          Histórico insuficiente para uma sugestão (mín. 3 calibrações com dados
-          de conformidade).
-        </p>
+        <p className="text-muted-foreground text-sm text-pretty">{t`Histórico insuficiente para uma sugestão (mín. 3 calibrações com dados de conformidade).`}</p>
       ) : null}
 
       <div>
@@ -266,7 +291,7 @@ function InsightBody({
           className={ACTION_BUTTON_CLASS}
         >
           <FileIcon />
-          Baixar relatório
+          {t`Baixar relatório`}
         </Button>
       </div>
     </>

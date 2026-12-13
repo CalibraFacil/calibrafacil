@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useRef, useState, type RefObject } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -28,11 +29,6 @@ type CertificateHit = {
   assetName: string;
   assetTag: string;
 };
-
-// The "Ir para" pages and the actions are the registry's `command` entries.
-const commandRoutes = portalCommandRoutes();
-const pageRoutes = commandRoutes.filter((route) => route.kind === "page");
-const actionRoutes = commandRoutes.filter((route) => route.kind === "action");
 
 /** The palette is best-effort: a failed or malformed search is an empty list. */
 async function searchAssets(query: string): Promise<Array<AssetHit>> {
@@ -70,6 +66,11 @@ export function CommandMenu({
   returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const navigate = useNavigate();
+  // The "Ir para" pages and the actions are the registry's `command` entries
+  // (read at render: their labels follow the active language).
+  const commandRoutes = portalCommandRoutes();
+  const pageRoutes = commandRoutes.filter((route) => route.kind === "page");
+  const actionRoutes = commandRoutes.filter((route) => route.kind === "action");
   const [query, setQuery] = useState("");
   const term = query.trim();
   const isSearching = term.length >= 2;
@@ -116,7 +117,7 @@ export function CommandMenu({
       >
         <Command
           shouldFilter={false}
-          label="Buscar no portal"
+          label={t`Buscar no portal`}
           className="flex flex-col"
         >
           <div className="border-border/70 flex items-center gap-2.5 border-b px-4">
@@ -125,7 +126,7 @@ export function CommandMenu({
               autoFocus
               value={query}
               onValueChange={setQuery}
-              placeholder="Buscar instrumentos, certificados, solicitações…"
+              placeholder={t`Buscar instrumentos, certificados, solicitações…`}
               className="placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none"
             />
             <kbd className="text-muted-foreground bg-muted hidden rounded px-1.5 py-0.5 text-[10px] font-medium sm:inline-block">
@@ -136,13 +137,13 @@ export function CommandMenu({
           <Command.List className="max-h-[60vh] overflow-y-auto overflow-x-hidden p-2">
             {isSearching ? (
               <Command.Empty className="text-muted-foreground py-8 text-center text-sm">
-                Nenhum resultado para “{term}”.
+                {t`Nenhum resultado para “${term}”.`}
               </Command.Empty>
             ) : null}
 
             {!isSearching ? (
               <>
-                <Group heading="Ir para">
+                <Group heading={t`Ir para`}>
                   {pageRoutes.map((route) => (
                     <Item
                       key={route.to}
@@ -152,7 +153,7 @@ export function CommandMenu({
                     />
                   ))}
                 </Group>
-                <Group heading="Ações">
+                <Group heading={t`Ações`}>
                   {actionRoutes.map((route) => (
                     <Item
                       key={route.to}
@@ -166,7 +167,7 @@ export function CommandMenu({
             ) : null}
 
             {isSearching && assets.length > 0 ? (
-              <Group heading="Instrumentos">
+              <Group heading={t`Instrumentos`}>
                 {assets.map((asset) => {
                   const status = getCalibrationStatus(
                     asset.nextCalibrationDate,
@@ -198,7 +199,7 @@ export function CommandMenu({
             ) : null}
 
             {isSearching && certificates.length > 0 ? (
-              <Group heading="Certificados">
+              <Group heading={t`Certificados`}>
                 {certificates.map((certificate) => (
                   <Item
                     key={`cert-${certificate.id}`}

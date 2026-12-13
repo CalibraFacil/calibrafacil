@@ -1,4 +1,7 @@
-import { formatNumber } from "@calibra-facil/shared/format";
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { formatLocale, formatNumber } from "@calibra-facil/shared/format";
 import { unitKind } from "@calibra-facil/shared/units";
 import { SPEC_CATALOG, type SpecField } from "./spec-catalog";
 
@@ -58,7 +61,7 @@ export function formatSpecificationValue(
     }
     return trimmed;
   }
-  if (typeof value === "boolean") return value ? "Sim" : "Não";
+  if (typeof value === "boolean") return value ? t`Sim` : t`Não`;
   if (Array.isArray(value)) {
     if (value.length === 0) return "—";
     return value
@@ -97,7 +100,7 @@ export function toSentenceCase(label: string): string {
       first = false;
       if (isFirst || KEEP_CAPITAL.has(part)) return part;
       return /^\p{Lu}\p{Ll}+\.?$/u.test(part)
-        ? part.charAt(0).toLocaleLowerCase("pt-BR") + part.slice(1)
+        ? part.charAt(0).toLocaleLowerCase(formatLocale()) + part.slice(1)
         : part;
     })
     .join("");
@@ -166,7 +169,11 @@ function resolveField(
   baseMeasurementUnit: string | null | undefined,
 ): RowField {
   const type = defined?.type ?? fallback?.type;
-  const label = defined?.label ?? fallback?.label ?? specificationLabels[key];
+  const known = specificationLabels[key];
+  const label =
+    defined?.label ??
+    (fallback ? i18n._(fallback.label) : undefined) ??
+    (known ? i18n._(known) : undefined);
   if (fallback?.unitFrom) {
     // The unit the lab stored on the asset, or none: never the default.
     return { label, type, unit: storedUnit(fallback, specifications) };
@@ -203,33 +210,34 @@ function inBaseUnit(
     : unit;
 }
 
-const specificationLabels: Record<string, string> = {
-  capacity: "Capacidade",
-  humidityRangeMax: "Faixa de umidade máx.",
-  humidityRangeMin: "Faixa de umidade mín.",
-  humidityResolution: "Resolução de umidade",
-  immersionDepth: "Profundidade de imersão",
-  immersionType: "Tipo de imersão",
-  instrumentType: "Tipo",
-  jawType: "Tipo de bico",
-  linearity: "Linearidade",
-  rangeMax: "Faixa máx.",
-  rangeMin: "Faixa mín.",
-  repeatability: "Repetitividade",
-  resolution: "Resolução",
-  scaleDivision: "Divisão de escala",
-  tempRangeMax: "Faixa de temperatura máx.",
-  tempRangeMin: "Faixa de temperatura mín.",
-  tempResolution: "Resolução de temperatura",
-  weighingRanges: "Faixas de pesagem",
+const specificationLabels: Record<string, MessageDescriptor> = {
+  capacity: msg`Capacidade`,
+  humidityRangeMax: msg`Faixa de umidade máx.`,
+  humidityRangeMin: msg`Faixa de umidade mín.`,
+  humidityResolution: msg`Resolução de umidade`,
+  immersionDepth: msg`Profundidade de imersão`,
+  immersionType: msg`Tipo de imersão`,
+  instrumentType: msg`Tipo`,
+  jawType: msg`Tipo de bico`,
+  linearity: msg`Linearidade`,
+  rangeMax: msg`Faixa máx.`,
+  rangeMin: msg`Faixa mín.`,
+  repeatability: msg`Repetitividade`,
+  resolution: msg`Resolução`,
+  scaleDivision: msg`Divisão de escala`,
+  tempRangeMax: msg`Faixa de temperatura máx.`,
+  tempRangeMin: msg`Faixa de temperatura mín.`,
+  tempResolution: msg`Resolução de temperatura`,
+  weighingRanges: msg`Faixas de pesagem`,
 };
 
 export function formatSpecificationLabel(key: string): string {
-  if (specificationLabels[key]) return specificationLabels[key];
+  const known = specificationLabels[key];
+  if (known) return i18n._(known);
   return key
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/^./, (character) => character.toLocaleUpperCase("pt-BR"));
+    .replace(/^./, (character) => character.toLocaleUpperCase(formatLocale()));
 }

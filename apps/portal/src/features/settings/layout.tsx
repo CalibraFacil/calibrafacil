@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Outlet } from "@tanstack/react-router";
 
 import { PageHeader } from "@calibra-facil/ui/page-header";
@@ -13,8 +14,8 @@ export function SettingsLayout() {
   return (
     <PortalPage>
       <PageHeader
-        title="Configurações"
-        description="Sua conta, a aparência do portal e como você recebe os avisos do laboratório."
+        title={t`Configurações`}
+        description={t`Sua conta, a aparência do portal e como você recebe os avisos do laboratório.`}
       />
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
         <SettingsNav />

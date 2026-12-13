@@ -1,3 +1,7 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CircleCheckIcon, InfoIcon } from "lucide-react";
@@ -47,7 +51,7 @@ import {
   useRejectQuote,
   useServiceOrderDetail,
 } from "./queries";
-import { ITEM_TYPE_LABEL, quoteDecisionEvent, quoteSentAt } from "./quote-lib";
+import { itemTypeLabel, quoteDecisionEvent, quoteSentAt } from "./quote-lib";
 
 type Quote = NonNullable<PortalServiceOrderDetail["quotes"]>[number];
 
@@ -74,13 +78,13 @@ export function QuoteApprovalPage({ id }: { id: string }) {
   const approveMutation = useApproveQuote(id, {
     onSuccess: () => {
       setApproveError(null);
-      toast.success("Orçamento aprovado", {
-        description: "O laboratório foi avisado e segue com o serviço.",
+      toast.success(t`Orçamento aprovado`, {
+        description: t`O laboratório foi avisado e segue com o serviço.`,
       });
     },
     onError: () => {
-      setApproveError(QUOTE_DECISION_ERROR.approved);
-      toast.error(QUOTE_DECISION_ERROR.approved);
+      setApproveError(i18n._(QUOTE_DECISION_ERROR.approved));
+      toast.error(i18n._(QUOTE_DECISION_ERROR.approved));
     },
   });
   const rejectMutation = useRejectQuote(id, {
@@ -89,11 +93,11 @@ export function QuoteApprovalPage({ id }: { id: string }) {
       setRejectOpen(false);
       setRejectionReason("");
       setRejectError(null);
-      toast.success("Orçamento recusado", {
-        description: "O laboratório foi avisado.",
+      toast.success(t`Orçamento recusado`, {
+        description: t`O laboratório foi avisado.`,
       });
     },
-    onError: () => setRejectError(QUOTE_DECISION_ERROR.rejected),
+    onError: () => setRejectError(i18n._(QUOTE_DECISION_ERROR.rejected)),
   });
 
   const order = orderQuery.data;
@@ -114,7 +118,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
     return (
       <PortalPage size="narrow">
         <QueryErrorAlert
-          title="Não foi possível carregar o orçamento"
+          title={t`Não foi possível carregar o orçamento`}
           onRetry={() => void orderQuery.refetch()}
           retrying={orderQuery.isFetching}
         />
@@ -129,12 +133,13 @@ export function QuoteApprovalPage({ id }: { id: string }) {
         <EmptyState
           icon={ServiceOrderIcon}
           titleAs="h2"
-          title="Orçamento não encontrado"
-          description="Esta ordem de serviço não tem orçamento disponível para o seu acesso."
+          title={t`Orçamento não encontrado`}
+          description={t`Esta ordem de serviço não tem orçamento disponível para o seu acesso.`}
           actions={
-            <Button variant="outline" render={<Link to="/requests" />}>
-              Ver pedidos
-            </Button>
+            <Button
+              variant="outline"
+              render={<Link to="/requests" />}
+            >{t`Ver pedidos`}</Button>
           }
         />
       </PortalPage>
@@ -150,6 +155,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
   const decision = quoteDecisionEvent(order.events, quote.status);
   const midJob = isMidJobQuote(order.status);
   const total = formatMoneyBRL(quote.totalCents);
+  const quoteNumber = quote.quoteNumber;
 
   return (
     <PortalPage size="narrow">
@@ -160,7 +166,9 @@ export function QuoteApprovalPage({ id }: { id: string }) {
         }}
         title={
           <>
-            Orçamento <span className="font-mono">{quote.quoteNumber}</span>
+            <Trans>
+              Orçamento <span className="font-mono">{quoteNumber}</span>
+            </Trans>
           </>
         }
         titleAdornment={<QuoteStatusBadge status={quote.status} />}
@@ -169,7 +177,12 @@ export function QuoteApprovalPage({ id }: { id: string }) {
             ? [{ id: "asset", label: order.assetSnapshot.assetName }]
             : []),
           ...(quote.version > 1
-            ? [{ id: "version", label: `Versão ${quote.version}` }]
+            ? [
+                {
+                  id: "version",
+                  label: t`Versão ${{ version: quote.version }}`,
+                },
+              ]
             : []),
         ]}
       />
@@ -187,27 +200,26 @@ export function QuoteApprovalPage({ id }: { id: string }) {
 
       <Card render={<section aria-labelledby="quote-items-title" />}>
         <CardHeader>
-          <CardTitle id="quote-items-title" render={<h2 />}>
-            Itens do orçamento
-          </CardTitle>
+          <CardTitle
+            id="quote-items-title"
+            render={<h2 />}
+          >{t`Itens do orçamento`}</CardTitle>
           <CardDescription>
             {quote.validUntil
-              ? `Válido até ${formatInstant(quote.validUntil, "date")}`
-              : "Sem data de validade informada"}
+              ? t`Válido até ${{ date: formatInstant(quote.validUntil, "date") }}`
+              : t`Sem data de validade informada`}
           </CardDescription>
         </CardHeader>
         <CardPanel className="flex flex-col gap-4">
           {quote.validUntil && isQuoteExpired(quote.validUntil) ? (
             <p className="text-sm text-warning-foreground text-pretty">
-              {QUOTE_EXPIRED_NOTE}
+              {i18n._(QUOTE_EXPIRED_NOTE)}
             </p>
           ) : null}
           <QuoteItemsTable quote={quote} />
           {quote.clientMessage?.trim() ? (
             <div className="flex flex-col gap-1">
-              <h3 className="text-xs font-medium text-muted-foreground">
-                Mensagem do laboratório
-              </h3>
+              <h3 className="text-xs font-medium text-muted-foreground">{t`Mensagem do laboratório`}</h3>
               <p className="text-sm whitespace-pre-wrap text-pretty">
                 {quote.clientMessage}
               </p>
@@ -215,9 +227,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
           ) : null}
           {quote.warrantyTerms?.trim() ? (
             <div className="flex flex-col gap-1">
-              <h3 className="text-xs font-medium text-muted-foreground">
-                Garantia
-              </h3>
+              <h3 className="text-xs font-medium text-muted-foreground">{t`Garantia`}</h3>
               <p className="text-sm whitespace-pre-wrap text-pretty">
                 {quote.warrantyTerms}
               </p>
@@ -225,25 +235,25 @@ export function QuoteApprovalPage({ id }: { id: string }) {
           ) : null}
           <dl className="grid gap-x-6 gap-y-3 border-t pt-4 sm:grid-cols-2">
             <div className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground">Laboratório</dt>
+              <dt className="text-xs text-muted-foreground">{t`Laboratório`}</dt>
               <dd className="text-sm">
                 {sentAt
-                  ? `Enviado em ${formatInstant(sentAt, "date-time-medium")}`
-                  : "Enviado"}
+                  ? t`Enviado em ${{ date: formatInstant(sentAt, "date-time-medium") }}`
+                  : t`Enviado`}
               </dd>
             </div>
             <div className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground">Você</dt>
+              <dt className="text-xs text-muted-foreground">{t`Você`}</dt>
               <dd className="text-sm">
                 {quote.status === "approved"
                   ? decision
-                    ? `Aprovado em ${formatInstant(decision, "date-time-medium")}`
-                    : "Aprovado"
+                    ? t`Aprovado em ${{ date: formatInstant(decision, "date-time-medium") }}`
+                    : t`Aprovado`
                   : quote.status === "rejected"
                     ? decision
-                      ? `Recusado em ${formatInstant(decision, "date-time-medium")}`
-                      : "Recusado"
-                    : "Pendente"}
+                      ? t`Recusado em ${{ date: formatInstant(decision, "date-time-medium") }}`
+                      : t`Recusado`
+                    : t`Pendente`}
               </dd>
             </div>
           </dl>
@@ -253,18 +263,19 @@ export function QuoteApprovalPage({ id }: { id: string }) {
       {canAnswer ? (
         <Card render={<section aria-labelledby="quote-decision-title" />}>
           <CardHeader>
-            <CardTitle id="quote-decision-title" render={<h2 />}>
-              Sua decisão
-            </CardTitle>
+            <CardTitle
+              id="quote-decision-title"
+              render={<h2 />}
+            >{t`Sua decisão`}</CardTitle>
           </CardHeader>
           <CardPanel className="flex flex-col gap-4">
             <Alert variant="warning">
               <InfoIcon />
-              <AlertTitle>O que a aprovação autoriza</AlertTitle>
+              <AlertTitle>{t`O que a aprovação autoriza`}</AlertTitle>
               <AlertDescription>
                 {midJob
-                  ? `Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre, no valor de ${total}.`
-                  : `Ao aprovar, você autoriza o laboratório a executar o serviço orçado, no valor de ${total}. Se recusar, o serviço orçado não é feito.`}
+                  ? t`Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre, no valor de ${total}.`
+                  : t`Ao aprovar, você autoriza o laboratório a executar o serviço orçado, no valor de ${total}. Se recusar, o serviço orçado não é feito.`}
               </AlertDescription>
             </Alert>
             <QuoteAcknowledgement
@@ -274,10 +285,10 @@ export function QuoteApprovalPage({ id }: { id: string }) {
               total={total}
             />
             {stale ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                Tente atualizar antes de decidir: o orçamento mostrado pode
-                estar desatualizado.
-              </p>
+              <p
+                role="status"
+                className="text-sm text-muted-foreground"
+              >{t`Tente atualizar antes de decidir: o orçamento mostrado pode estar desatualizado.`}</p>
             ) : null}
             {approveError ? (
               <p role="alert" className="text-sm text-destructive-foreground">
@@ -292,9 +303,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
                   setRejectOpen(true);
                 }}
                 disabled={deciding || stale}
-              >
-                Recusar
-              </Button>
+              >{t`Recusar`}</Button>
               <Button
                 onClick={() =>
                   approveMutation.mutate({
@@ -306,7 +315,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
                 disabled={!acknowledged || rejectMutation.isPending || stale}
               >
                 <CircleCheckIcon />
-                Aprovar orçamento de {total}
+                {t`Aprovar orçamento de ${total}`}
               </Button>
             </div>
           </CardPanel>
@@ -333,40 +342,44 @@ export function QuoteApprovalPage({ id }: { id: string }) {
   );
 }
 
-const QUOTE_STATUS: Record<string, { label: string; tone: SignalTone }> = {
-  sent: { label: "Aguardando sua aprovação", tone: "warning" },
-  approved: { label: "Aprovado", tone: "ok" },
-  rejected: { label: "Recusado", tone: "critical" },
+const QUOTE_STATUS: Record<
+  string,
+  { label: MessageDescriptor; tone: SignalTone }
+> = {
+  sent: { label: msg`Aguardando sua aprovação`, tone: "warning" },
+  approved: { label: msg`Aprovado`, tone: "ok" },
+  rejected: { label: msg`Recusado`, tone: "critical" },
 };
 
-const QUOTE_STATUS_UNKNOWN: { label: string; tone: SignalTone } = {
-  label: "Em preparação",
+const QUOTE_STATUS_UNKNOWN: { label: MessageDescriptor; tone: SignalTone } = {
+  label: msg`Em preparação`,
   tone: "neutral",
 };
 
 function QuoteStatusBadge({ status }: { status: string }) {
   const meta = QUOTE_STATUS[status] ?? QUOTE_STATUS_UNKNOWN;
-  return <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>;
+  return <StatusBadge tone={meta.tone}>{i18n._(meta.label)}</StatusBadge>;
 }
 
 function QuoteItemsTable({ quote }: { quote: Quote }) {
   const items = quote.items ?? [];
   return (
-    <TableFrame label="Itens do orçamento" density="rich">
+    <TableFrame label={t`Itens do orçamento`} density="rich">
       <TableHeader>
         <TableRow>
-          <TableHead>Item</TableHead>
-          <TableHead className="text-end">Qtd.</TableHead>
-          <TableHead className="text-end max-sm:hidden">Unitário</TableHead>
-          <TableHead className="text-end">Total</TableHead>
+          <TableHead>{t`Item`}</TableHead>
+          <TableHead className="text-end">{t`Qtd.`}</TableHead>
+          <TableHead className="text-end max-sm:hidden">{t`Unitário`}</TableHead>
+          <TableHead className="text-end">{t`Total`}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-muted-foreground">
-              O laboratório não detalhou os itens deste orçamento.
-            </TableCell>
+            <TableCell
+              colSpan={4}
+              className="text-muted-foreground"
+            >{t`O laboratório não detalhou os itens deste orçamento.`}</TableCell>
           </TableRow>
         ) : (
           items.map((item) => (
@@ -374,8 +387,12 @@ function QuoteItemsTable({ quote }: { quote: Quote }) {
               <TableCell className="w-full max-w-0 min-w-40">
                 <span className="block text-pretty">{item.description}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {ITEM_TYPE_LABEL[item.type] ?? item.type}
-                  {item.warrantyCovered ? " · coberto pela garantia" : ""}
+                  {[
+                    itemTypeLabel(item.type),
+                    item.warrantyCovered ? t`coberto pela garantia` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               </TableCell>
               <TableCell className="text-end whitespace-nowrap tabular-nums">
@@ -393,7 +410,7 @@ function QuoteItemsTable({ quote }: { quote: Quote }) {
       </TableBody>
       <TableFooter>
         <TableRow>
-          <TableCell className="font-medium">Total</TableCell>
+          <TableCell className="font-medium">{t`Total`}</TableCell>
           <TableCell className="max-sm:hidden" />
           <TableCell />
           <TableCell className="text-end text-base font-semibold whitespace-nowrap tabular-nums">
@@ -416,6 +433,7 @@ function DecidedCard({
   orderId: string;
 }) {
   const approved = quote.status === "approved";
+  const quoteNumber = quote.quoteNumber;
   return (
     <Card>
       <CardPanel className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -429,25 +447,32 @@ function DecidedCard({
           </span>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold">
-              Orçamento <span className="font-mono">{quote.quoteNumber}</span>{" "}
-              {approved ? "aprovado" : "recusado"}
+              {approved ? (
+                <Trans>
+                  Orçamento <span className="font-mono">{quoteNumber}</span>{" "}
+                  aprovado
+                </Trans>
+              ) : (
+                <Trans>
+                  Orçamento <span className="font-mono">{quoteNumber}</span>{" "}
+                  recusado
+                </Trans>
+              )}
             </h2>
             <p className="text-sm text-muted-foreground">
               {decidedAt
-                ? `Registrado em ${formatInstant(decidedAt, "date-time-medium")}.`
-                : "Registrado pelo laboratório."}{" "}
+                ? t`Registrado em ${{ date: formatInstant(decidedAt, "date-time-medium") }}.`
+                : t`Registrado pelo laboratório.`}{" "}
               {approved
-                ? "O laboratório segue com o serviço."
-                : "O serviço orçado não vai ser feito."}
+                ? t`O laboratório segue com o serviço.`
+                : t`O serviço orçado não vai ser feito.`}
             </p>
           </div>
         </div>
         <Button
           variant="outline"
           render={<Link to="/service-orders/$id" params={{ id: orderId }} />}
-        >
-          Voltar ao pedido
-        </Button>
+        >{t`Voltar ao pedido`}</Button>
       </CardPanel>
     </Card>
   );

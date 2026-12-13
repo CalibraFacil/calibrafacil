@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { CalendarDaysIcon } from "lucide-react";
 
 import { portalRegulatedIntervalSchema } from "@calibra-facil/contracts/portal-client";
@@ -25,17 +26,17 @@ export function LegalVerificationPanel({ asset }: { asset: AssetDetail }) {
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Verificação — metrologia legal"
-        description="Periodicidade fixada por regulamento (Inmetro / RBMLQ-I) — definida pela regulamentação, não editável."
+        title={t`Verificação — metrologia legal`}
+        description={t`Periodicidade fixada por regulamento (Inmetro / RBMLQ-I) — definida pela regulamentação, não editável.`}
       />
       <div className="mt-4 space-y-3">
         <div className="flex items-center gap-2">
           <CalendarDaysIcon className="text-muted-foreground size-4 shrink-0" />
           <span className="text-sm">
-            Próxima verificação:{" "}
+            {t`Próxima verificação:`}{" "}
             <span className="font-mono tabular-nums">
               {noNationalPeriod
-                ? "sem periodicidade nacional fixada"
+                ? t`sem periodicidade nacional fixada`
                 : formatCalendarDate(
                     asset.nextLegalVerificationDate,
                     "date-medium",
@@ -44,10 +45,7 @@ export function LegalVerificationPanel({ asset }: { asset: AssetDetail }) {
           </span>
         </div>
         {indicative && !noNationalPeriod ? (
-          <p className="text-muted-foreground text-xs text-pretty">
-            Cadência operacionalizada pelo Ipem — data indicativa, não é prazo
-            nacional fixo.
-          </p>
+          <p className="text-muted-foreground text-xs text-pretty">{t`Cadência operacionalizada pelo Ipem — data indicativa, não é prazo nacional fixo.`}</p>
         ) : null}
         {regulated ? (
           <p className="text-muted-foreground text-xs text-pretty">

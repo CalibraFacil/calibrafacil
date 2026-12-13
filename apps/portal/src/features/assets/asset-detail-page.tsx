@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { MeasuringInstrumentIcon } from "@calibra-facil/ui/metrology-icons";
@@ -77,7 +78,7 @@ export function AssetDetailPage({
     return (
       <PortalPage>
         <QueryErrorAlert
-          title="Não foi possível carregar o instrumento"
+          title={t`Não foi possível carregar o instrumento`}
           onRetry={() => void assetQuery.refetch()}
           retrying={assetQuery.isFetching}
         />
@@ -91,12 +92,13 @@ export function AssetDetailPage({
         <EmptyState
           icon={MeasuringInstrumentIcon}
           titleAs="h2"
-          title="Instrumento não encontrado"
-          description="Este instrumento não existe ou não está disponível para o seu acesso."
+          title={t`Instrumento não encontrado`}
+          description={t`Este instrumento não existe ou não está disponível para o seu acesso.`}
           actions={
-            <Button variant="outline" render={<Link to="/assets" />}>
-              Ver instrumentos
-            </Button>
+            <Button
+              variant="outline"
+              render={<Link to="/assets" />}
+            >{t`Ver instrumentos`}</Button>
           }
         />
       </PortalPage>
@@ -151,7 +153,7 @@ function InstrumentRecord({
   return (
     <PortalPage>
       <PageHeader
-        back={{ label: "Instrumentos", render: <Link to="/assets" /> }}
+        back={{ label: t`Instrumentos`, render: <Link to="/assets" /> }}
         title={asset.name}
         titleAdornment={
           <>
@@ -164,21 +166,21 @@ function InstrumentRecord({
         tabs={
           <PageTabs
             value={tab}
-            aria-label="Visões do instrumento"
+            aria-label={t`Visões do instrumento`}
             items={[
               {
                 value: "timeline",
-                label: "Linha do tempo",
+                label: t`Linha do tempo`,
                 render: tabLink("timeline"),
               },
               {
                 value: "interval",
-                label: "Periodicidade",
+                label: t`Periodicidade`,
                 render: tabLink("interval"),
               },
               {
                 value: "drift",
-                label: "Deriva",
+                label: t`Deriva`,
                 render: tabLink("drift"),
               },
             ]}
@@ -276,13 +278,13 @@ function InstrumentProperties({ asset }: { asset: AssetDetail }) {
 
   return (
     <>
-      <DetailsSection title="Propriedades">
+      <DetailsSection title={t`Propriedades`}>
         <DetailsList>
-          <DetailsItem label="Tipo">{asset.assetTypeName}</DetailsItem>
-          <DetailsItem label="Fabricante e modelo">
+          <DetailsItem label={t`Tipo`}>{asset.assetTypeName}</DetailsItem>
+          <DetailsItem label={t`Fabricante e modelo`}>
             {makeModel || null}
           </DetailsItem>
-          <DetailsItem label="Nº de série" mono>
+          <DetailsItem label={t`Nº de série`} mono>
             {asset.serialNumber.trim() || null}
           </DetailsItem>
           {specifications.map((row) => (
@@ -290,14 +292,14 @@ function InstrumentProperties({ asset }: { asset: AssetDetail }) {
               {row.value}
             </DetailsItem>
           ))}
-          <DetailsItem label="Última calibração">
+          <DetailsItem label={t`Última calibração`}>
             {asset.lastCalibrationDate ? (
               <span className="tabular-nums">
                 {formatCalendarDate(asset.lastCalibrationDate, "date")}
               </span>
             ) : null}
           </DetailsItem>
-          <DetailsItem label="Próxima calibração">
+          <DetailsItem label={t`Próxima calibração`}>
             {asset.nextCalibrationDate ? (
               <span
                 className={cn(
@@ -311,25 +313,25 @@ function InstrumentProperties({ asset }: { asset: AssetDetail }) {
               </span>
             ) : null}
           </DetailsItem>
-          <DetailsItem label="Último resultado">
+          <DetailsItem label={t`Último resultado`}>
             {latestCertificate ? (
               <LastResult jobId={latestCertificate.jobId} />
             ) : null}
           </DetailsItem>
-          <DetailsItem label="Periodicidade">
+          <DetailsItem label={t`Periodicidade`}>
             {asset.calibrationIntervalMonths
-              ? `${asset.calibrationIntervalMonths} ${asset.calibrationIntervalMonths === 1 ? "mês" : "meses"}`
+              ? `${asset.calibrationIntervalMonths} ${asset.calibrationIntervalMonths === 1 ? t`mês` : "meses"}`
               : null}
           </DetailsItem>
           {asset.status !== "ACTIVE" ? (
-            <DetailsItem label="Situação">
+            <DetailsItem label={t`Situação`}>
               {ASSET_STATUS.label(asset.status)}
             </DetailsItem>
           ) : null}
-          <DetailsItem label="Empresa">
+          <DetailsItem label={t`Empresa`}>
             {asset.customerName.trim() || null}
           </DetailsItem>
-          <DetailsItem label="Atualizado em">
+          <DetailsItem label={t`Atualizado em`}>
             <span className="tabular-nums">
               {formatInstant(asset.updatedAt, "date")}
             </span>
@@ -338,7 +340,7 @@ function InstrumentProperties({ asset }: { asset: AssetDetail }) {
       </DetailsSection>
 
       {asset.comments ? (
-        <DetailsSection title="Observações">
+        <DetailsSection title={t`Observações`}>
           <p className="px-0.5 text-sm leading-6 text-muted-foreground text-pretty">
             {asset.comments}
           </p>

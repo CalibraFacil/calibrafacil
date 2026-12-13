@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import {
   PORTAL_NOTIFICATION_TYPES,
@@ -32,93 +35,100 @@ type NotificationTypeMeta = {
   description: string;
 };
 
-const TYPE_META: Record<PortalNotificationType, NotificationTypeMeta> = {
+/** The same, with the texts still to be translated (module-level table). */
+type NotificationTypeDef = Omit<
+  NotificationTypeMeta,
+  "label" | "description"
+> & {
+  label: MessageDescriptor;
+  description?: MessageDescriptor;
+};
+
+const TYPE_META: Record<PortalNotificationType, NotificationTypeDef> = {
   CERTIFICATE_READY: {
     icon: FileIcon,
     tone: "ok",
-    label: "Certificado disponível",
-    description: "Um novo certificado de calibração foi liberado.",
+    label: msg`Certificado disponível`,
+    description: msg`Um novo certificado de calibração foi liberado.`,
   },
   CERTIFICATE_AMENDED: {
     icon: TriangleAlertIcon,
     tone: "warning",
-    label: "Certificado retificado",
-    description: "Um certificado emitido foi substituído por versão corrigida.",
+    label: msg`Certificado retificado`,
+    description: msg`Um certificado emitido foi substituído por versão corrigida.`,
   },
   AUDIT_PACK_READY: {
     icon: FolderOpenIcon,
     tone: "info",
-    label: "Pacote de auditoria pronto",
-    description: "O pacote de certificados solicitado está pronto.",
+    label: msg`Pacote de auditoria pronto`,
+    description: msg`O pacote de certificados solicitado está pronto.`,
   },
   CALIBRATION_REQUEST_UNDER_REVIEW: {
     icon: NotebookIcon,
     tone: "info",
-    label: "Solicitação em análise",
-    description: "O laboratório começou a analisar sua solicitação.",
+    label: msg`Solicitação em análise`,
+    description: msg`O laboratório começou a analisar sua solicitação.`,
   },
   CALIBRATION_REQUEST_APPROVED: {
     icon: CircleCheckIcon,
     tone: "ok",
-    label: "Solicitação aprovada",
-    description: "Sua solicitação de calibração foi aprovada.",
+    label: msg`Solicitação aprovada`,
+    description: msg`Sua solicitação de calibração foi aprovada.`,
   },
   CALIBRATION_REQUEST_REJECTED: {
     icon: CircleXIcon,
     tone: "critical",
-    label: "Solicitação recusada",
-    description: "Sua solicitação de calibração foi recusada.",
+    label: msg`Solicitação recusada`,
+    description: msg`Sua solicitação de calibração foi recusada.`,
   },
   CALIBRATION_REQUEST_CONVERTED: {
     icon: WrenchIcon,
     tone: "ok",
-    label: "Solicitação virou calibrações",
-    description: "Sua solicitação foi convertida em calibrações.",
+    label: msg`Solicitação virou calibrações`,
+    description: msg`Sua solicitação foi convertida em calibrações.`,
   },
   VISIT_CONFIRMED: {
     icon: CalendarDaysIcon,
     tone: "ok",
-    label: "Visita confirmada",
-    description: "Uma visita no local foi confirmada com data e técnico.",
+    label: msg`Visita confirmada`,
+    description: msg`Uma visita no local foi confirmada com data e técnico.`,
   },
   VISIT_RESCHEDULED: {
     icon: CalendarDaysIcon,
     tone: "warning",
-    label: "Visita remarcada",
-    description: "A data de uma visita no local foi alterada.",
+    label: msg`Visita remarcada`,
+    description: msg`A data de uma visita no local foi alterada.`,
   },
   VISIT_CANCELLED: {
     icon: CircleXIcon,
     tone: "critical",
-    label: "Visita cancelada",
-    description: "Uma visita no local foi cancelada.",
+    label: msg`Visita cancelada`,
+    description: msg`Uma visita no local foi cancelada.`,
   },
   VISIT_REMINDER: {
     icon: CalendarDaysIcon,
     tone: "info",
-    label: "Lembrete de visita",
-    description: "Uma visita no local está próxima.",
+    label: msg`Lembrete de visita`,
+    description: msg`Uma visita no local está próxima.`,
   },
   VISIT_RESCHEDULE_DECLINED: {
     icon: CircleXIcon,
     tone: "warning",
-    label: "Reagendamento não atendido",
-    description:
-      "O laboratório não pôde atender sua solicitação de reagendamento.",
+    label: msg`Reagendamento não atendido`,
+    description: msg`O laboratório não pôde atender sua solicitação de reagendamento.`,
   },
   ASSET_FOUND_OUT_OF_TOLERANCE: {
     icon: TriangleAlertIcon,
     tone: "critical",
-    label: "Resultado fora de tolerância",
-    description: "Um instrumento seu foi encontrado fora de tolerância.",
+    label: msg`Resultado fora de tolerância`,
+    description: msg`Um instrumento seu foi encontrado fora de tolerância.`,
   },
 };
 
-const FALLBACK_META: NotificationTypeMeta = {
+const FALLBACK_META: NotificationTypeDef = {
   icon: FileIcon,
   tone: "neutral",
-  label: "Notificação",
-  description: "",
+  label: msg`Notificação`,
 };
 
 const PORTAL_NOTIFICATION_TYPE_SET: ReadonlySet<string> = new Set(
@@ -133,20 +143,26 @@ function isPortalNotificationType(
 
 /** Icon + tone + label for a notification type; tolerant of unknown types. */
 export function getNotificationTypeMeta(type: string): NotificationTypeMeta {
-  return isPortalNotificationType(type) ? TYPE_META[type] : FALLBACK_META;
+  const def = isPortalNotificationType(type) ? TYPE_META[type] : FALLBACK_META;
+  return {
+    icon: def.icon,
+    tone: def.tone,
+    label: i18n._(def.label),
+    description: def.description ? i18n._(def.description) : "",
+  };
 }
 
 /** Preference matrix groups, in display order. */
 export const PREFERENCE_GROUPS: Array<{
-  label: string;
+  label: MessageDescriptor;
   types: Array<PortalNotificationType>;
 }> = [
   {
-    label: "Certificados",
+    label: msg`Certificados`,
     types: ["CERTIFICATE_READY", "CERTIFICATE_AMENDED", "AUDIT_PACK_READY"],
   },
   {
-    label: "Solicitações",
+    label: msg`Solicitações`,
     types: [
       "CALIBRATION_REQUEST_UNDER_REVIEW",
       "CALIBRATION_REQUEST_APPROVED",
@@ -155,7 +171,7 @@ export const PREFERENCE_GROUPS: Array<{
     ],
   },
   {
-    label: "Visitas",
+    label: msg`Visitas`,
     types: [
       "VISIT_CONFIRMED",
       "VISIT_RESCHEDULED",
@@ -165,7 +181,7 @@ export const PREFERENCE_GROUPS: Array<{
     ],
   },
   {
-    label: "Qualidade",
+    label: msg`Qualidade`,
     types: ["ASSET_FOUND_OUT_OF_TOLERANCE"],
   },
 ];

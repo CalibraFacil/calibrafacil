@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { OOT_NOTIFICATION_STATUSES } from "@calibra-facil/schemas/machines";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 
@@ -17,6 +20,27 @@ export const OOT_NOTIFICATION_CUSTOMER_STATUS = defineStatusVocabulary(
     ACKNOWLEDGED: { label: "Recebimento confirmado", tone: "ok" },
   },
 );
+
+/**
+ * The customer-facing labels, as translatable messages: the vocabulary above
+ * is declared for the tones (and the pt-BR source of the wording), the page
+ * reads its labels through `ootCustomerStatusLabel`.
+ */
+const CUSTOMER_STATUS_LABEL: Record<
+  (typeof OOT_NOTIFICATION_STATUSES)[number],
+  MessageDescriptor
+> = {
+  PENDING: msg`Em processamento`,
+  GENERATED: msg`Em processamento`,
+  SENT: msg`Aguardando confirmação`,
+  ACKNOWLEDGED: msg`Recebimento confirmado`,
+};
+
+export function ootCustomerStatusLabel(
+  status: (typeof OOT_NOTIFICATION_STATUSES)[number],
+): string {
+  return i18n._(CUSTOMER_STATUS_LABEL[status]);
+}
 
 /**
  * The anchor of one notice's card on Fora de tolerância (`#aviso-…`): the
