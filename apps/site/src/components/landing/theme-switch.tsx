@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { i18n, type MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { MonitorIcon, MoonIcon, SunIcon, type LucideIcon } from "lucide-react";
 
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
@@ -8,10 +11,14 @@ type Choice = "system" | "light" | "dark";
 
 const STORAGE_KEY = "cf-theme";
 
-const CHOICES: { value: Choice; label: string; icon: LucideIcon }[] = [
-  { value: "system", label: "Tema do sistema", icon: MonitorIcon },
-  { value: "light", label: "Tema claro", icon: SunIcon },
-  { value: "dark", label: "Tema escuro", icon: MoonIcon },
+const CHOICES: {
+  value: Choice;
+  label: MessageDescriptor;
+  icon: LucideIcon;
+}[] = [
+  { value: "system", label: msg`Tema do sistema`, icon: MonitorIcon },
+  { value: "light", label: msg`Tema claro`, icon: SunIcon },
+  { value: "dark", label: msg`Tema escuro`, icon: MoonIcon },
 ];
 
 function stored(): Choice {
@@ -84,7 +91,7 @@ export function ThemeSwitch() {
     // named by.
     <div className="flex w-fit items-center gap-2.5 self-start lg:self-auto">
       <span id="tema-da-pagina" className="text-[0.8125rem] text-tx-2">
-        Tema
+        <Trans>Tema</Trans>
       </span>
       <div
         role="group"
@@ -95,7 +102,7 @@ export function ThemeSwitch() {
           <button
             key={option.value}
             type="button"
-            aria-label={option.label}
+            aria-label={i18n._(option.label)}
             aria-pressed={choice === option.value}
             onClick={() => choose(option.value)}
             className={cn(

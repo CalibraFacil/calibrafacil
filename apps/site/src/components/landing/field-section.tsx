@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { i18n } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import {
   ArrowUpRightIcon,
   DatabaseIcon,
@@ -20,7 +23,7 @@ import {
   reveal,
 } from "./section";
 import { Frame, Shot } from "./shot";
-import { PORTAL_CERTIFICATE_SHOT, PORTAL_SHOT } from "./shots";
+import { portalCertificateShot, portalShot } from "./shots";
 
 /*
  * The portal as a product band: the statement, the client's list of
@@ -33,15 +36,15 @@ import { PORTAL_CERTIFICATE_SHOT, PORTAL_SHOT } from "./shots";
 const ISOLATION_URL = `${REPOSITORY_URL}/blob/main/docs/architecture/org-bound-db.md`;
 
 // apps/web/src/runtime/sync-status.tsx: what the desktop keeps working
-// without a connection, and the sentence it shows meanwhile.
+// without a connection, and the sentence it shows meanwhile, in the words
+// the app's catalogs give them.
 const OFFLINE_AREAS = [
-  "Calibrações",
-  "Ordens de serviço",
-  "Instrumentos",
-  "Clientes",
+  msg`Calibrações`,
+  msg`Ordens de serviço`,
+  msg`Instrumentos`,
+  msg`Clientes`,
 ];
-const OFFLINE_STATUS =
-  "Modo offline. Alterações locais serão sincronizadas quando a conexão voltar.";
+const OFFLINE_STATUS = msg`Modo offline. Alterações locais serão sincronizadas quando a conexão voltar.`;
 
 // The generated policy on calibration_job (packages/db/sql/schema-extras.sql),
 // word for word, wrapped only at its spaces.
@@ -86,24 +89,27 @@ function CertificateVisual() {
     <div className="flex h-full flex-col">
       <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium text-tx-2">
         <MonitorIcon aria-hidden className="size-3.5" />
-        Portal · Balança Analítica Marte AUY220
+        <Trans>Portal · Balança Analítica Marte AUY220</Trans>
       </p>
       <div className="flex flex-1 items-center overflow-hidden">
-        <Shot spec={PORTAL_CERTIFICATE_SHOT} />
+        <Shot spec={portalCertificateShot()} />
       </div>
     </div>
   );
 }
 
 function OfflineVisual() {
+  const areaNames = OFFLINE_AREAS.map((area) => i18n._(area));
+  const areas = areaNames.join(", ");
+  const status = i18n._(OFFLINE_STATUS);
   return (
     <Preview
       icon={<WifiOffIcon className="size-3.5" />}
-      label="Desktop · sem conexão"
-      description={`O aplicativo desktop sem conexão: disponível offline para ${OFFLINE_AREAS.join(", ")}, com o aviso “${OFFLINE_STATUS}”`}
+      label={t`Desktop · sem conexão`}
+      description={t`O aplicativo desktop sem conexão: disponível offline para ${areas}, com o aviso “${status}”`}
     >
       <ul className="flex flex-wrap gap-1.5">
-        {OFFLINE_AREAS.map((area) => (
+        {areaNames.map((area) => (
           <li
             key={area}
             className="rounded-md border border-line-2 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-tx"
@@ -112,17 +118,18 @@ function OfflineVisual() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs leading-[1.5] text-tx-2">{OFFLINE_STATUS}</p>
+      <p className="mt-3 text-xs leading-[1.5] text-tx-2">{status}</p>
     </Preview>
   );
 }
 
 function PolicyVisual() {
+  const policy = POLICY.replace(/\s+/g, " ");
   return (
     <Preview
       icon={<DatabaseIcon className="size-3.5" />}
-      label="Banco · política em cada tabela"
-      description={`A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: ${POLICY.replace(/\s+/g, " ")}`}
+      label={t`Banco · política em cada tabela`}
+      description={t`A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: ${policy}`}
     >
       <pre className="overflow-hidden font-mono text-[0.6875rem] leading-[1.6] whitespace-pre text-tx">
         <code>{POLICY}</code>
@@ -170,12 +177,14 @@ export function FieldSection() {
       <Container>
         <div {...reveal()} className="max-w-[44rem]">
           <SectionTitle id="portal-title">
-            O cliente acompanha os próprios instrumentos
+            <Trans>O cliente acompanha os próprios instrumentos</Trans>
           </SectionTitle>
           <p className={cn(LEDE, "mt-4")}>
-            Vencimentos, pedidos e certificados num portal com o domínio do
-            laboratório: menos <Nowrap>e-mail</Nowrap> e telefone para a sua
-            equipe.
+            <Trans>
+              Vencimentos, pedidos e certificados num portal com o domínio do
+              laboratório: menos <Nowrap>e-mail</Nowrap> e telefone para a sua
+              equipe.
+            </Trans>
           </p>
         </div>
 
@@ -183,7 +192,7 @@ export function FieldSection() {
           <Frame>
             {/* A tablet's capture is the table's own 680px, centred. */}
             <Shot
-              spec={PORTAL_SHOT}
+              spec={portalShot()}
               className="sm:max-lg:mx-auto sm:max-lg:w-[680px]"
             />
           </Frame>
@@ -192,36 +201,42 @@ export function FieldSection() {
         <ul className="mt-12 grid gap-12 sm:mt-14 lg:grid-cols-3 lg:gap-6">
           <Card
             index={0}
-            title="O cliente baixa os certificados"
+            title={t`O cliente baixa os certificados`}
             visual={<CertificateVisual />}
           >
-            Cada instrumento mostra o certificado em vigor, com o PDF e o link
-            de verificação para repassar.
+            <Trans>
+              Cada instrumento mostra o certificado em vigor, com o PDF e o link
+              de verificação para repassar.
+            </Trans>
           </Card>
           <Card
             index={1}
-            title="O técnico trabalha sem internet"
+            title={t`O técnico trabalha sem internet`}
             visual={<OfflineVisual />}
           >
-            No aplicativo desktop, executa as calibrações atribuídas, abre
-            ordens de serviço e cadastra instrumentos. A fila sincroniza ao
-            reconectar.
+            <Trans>
+              No aplicativo desktop, executa as calibrações atribuídas, abre
+              ordens de serviço e cadastra instrumentos. A fila sincroniza ao
+              reconectar.
+            </Trans>
           </Card>
           <Card
             index={2}
-            title="Cada laboratório vê só os seus dados"
+            title={t`Cada laboratório vê só os seus dados`}
             visual={<PolicyVisual />}
           >
             <p>
-              O próprio banco recusa toda consulta que não informe o
-              laboratório.
+              <Trans>
+                O próprio banco recusa toda consulta que não informe o
+                laboratório.
+              </Trans>
             </p>
             <a
               href={ISOLATION_URL}
               {...EXTERNAL}
               className={cn(PROOF_LINK, "mt-2")}
             >
-              Como o banco isola os laboratórios
+              <Trans>Como o banco isola os laboratórios</Trans>
               <ArrowUpRightIcon
                 aria-hidden
                 className="size-3.5 text-tx-2 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

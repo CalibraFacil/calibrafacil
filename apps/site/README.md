@@ -4,7 +4,7 @@ The project website, at `calibrafacil.com`: a home page about the open-source pr
 with Vite and React and prerendered to HTML at build time, with the user documentation
 (`apps/docs`) published under `/docs`.
 
-The home page, in pt-BR, follows the "Turno" design (dark graphite with a light theme, one lime
+The home page is published in pt-BR at `/` and in English at `/en/` (see "Languages" below). It follows the "Turno" design (dark graphite with a light theme, one lime
 block, Schibsted Grotesk and IBM Plex Mono, both self-hosted): the hero with one calibration
 record drawn as the lab app shows it; the five stops of the product (execution, the uncertainty
 budget, the signed certificate and its public verification, the client portal and the offline
@@ -25,9 +25,12 @@ pnpm --dir apps/site test      # Vitest
 
 `pnpm build` runs three steps:
 
-1. `vite build` bundles the page and writes `robots.txt` and `sitemap.xml`.
-2. `scripts/prerender.mjs` renders the page into `dist/index.html` and writes `dist/404.html`.
-   The browser bundle hydrates that markup, so the page reads without JavaScript.
+1. `vite build` bundles the page and writes `robots.txt` and `sitemap.xml` (both languages,
+   with their `hreflang` alternates).
+2. `scripts/prerender.mjs` renders the page into `dist/index.html` (pt-BR) and
+   `dist/en/index.html` (English), each with its localized `<head>` (`src/head.ts`), and writes
+   `dist/404.html`. The browser bundle hydrates that markup, so the page reads without
+   JavaScript.
 3. `scripts/build-docs.mjs` copies the documentation's static export (`apps/docs/out`, built
    with `basePath: /docs`) into `dist/docs`. Under Turborepo the docs are built first and this
    step only copies them; run on its own, it installs the docs' dependencies when they are
@@ -35,6 +38,33 @@ pnpm --dir apps/site test      # Vitest
 
 The canonical URL, the Open Graph tags, `robots.txt` and `sitemap.xml` use `SITE_URL` (default
 `https://calibrafacil.com`); set it at build time to host a copy elsewhere.
+
+## Languages
+
+The URL decides the language: `/` is pt-BR (the default and `x-default`), `/en/` is English.
+Nothing redirects by `Accept-Language`; each page links to the other from the nav and the footer,
+each language named in itself. The copy is in Lingui (`src/locales/{pt-BR,en}.po`, in the root
+`lingui.config.ts`; `pnpm i18n:extract` refreshes it, and the translator fills `en.po`). The
+prerender activates each page's catalog before rendering it, and writes its `<html lang>`, which
+is what `main.tsx` reads to activate the same catalog before hydrating; the shared number
+formatters follow (`1,5` in pt-BR, `1.5` in English). The user documentation (`/docs`) is pt-BR
+only, and the English page says so where it links to it. The issued certificate is pt-BR in every
+language, so its crops are shared and the English page notes it.
+
+The one `404.html` (Cloudflare serves it for every missing path, `/en/...` included) is the pt-BR
+page with a line in English that leads to `/en/`: a static page cannot know which language the
+reader came from, and it never guesses from the browser.
+
+## Screenshots
+
+`public/shots` holds the app as the pt-BR page shows it and `public/shots/en` as the English page
+shows it, under the same names (`src/components/landing/shots.ts`). `scripts/capture-shots.mjs`
+captures them from the running dev stack, read-only (see the comment at its top):
+
+```bash
+pnpm services:up && pnpm dev:isolated        # note the web and portal ports it prints
+node apps/site/scripts/capture-shots.mjs --locale en --web http://localhost:5193 --portal http://localhost:5194
+```
 
 ## Tests
 
@@ -47,6 +77,9 @@ The canonical URL, the Open Graph tags, `robots.txt` and `sitemap.xml` use `SITE
   against the catalog template run on the math engine, the method list against the template
   registry, the verification checks against the portal's verification page, and the install
   commands against the root README, `.nvmrc` and `package.json`.
+- `app-en.test.tsx` renders the English page: its copy and numbers in English, the English
+  screenshots, the head (`lang`, canonical URL, `hreflang` alternates, `og:locale`), the
+  language links both ways and the bilingual 404.
 - `landing-nav.test.tsx` covers the mobile menu (inert while closed, Escape returns focus to the
   button, a followed link closes it); `run-section.test.tsx` covers the copy buttons (a wrapped
   command is copied as one line).

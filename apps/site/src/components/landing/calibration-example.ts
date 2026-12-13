@@ -1,3 +1,8 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+
+import { decimalSeparator } from "@calibra-facil/shared/format";
+
 /*
  * The one calibration every picture on the page shows: CAL-2026-0093, the
  * Marte AUY220 analytical balance (220 g, d = 0,1 mg) of Laticínios Coxilha
@@ -159,7 +164,8 @@ export const BUDGET_POINT = POINTS[0];
 export type BudgetComponent = {
   /** The template's formula output key for this component. */
   key: string;
-  source: string;
+  /** The uncertainty source, translated where it is shown. */
+  source: MessageDescriptor;
   /** The GUM input quantity, base and subscript (δI_rep → ["δI", "rep"]). */
   symbol: readonly [string, string];
   type: "A" | "B";
@@ -186,7 +192,7 @@ export type BudgetComponent = {
 export const BUDGET: readonly BudgetComponent[] = [
   {
     key: "u_repetibilidade",
-    source: "Repetibilidade",
+    source: msg`Repetibilidade`,
     symbol: ["δI", "rep"],
     type: "A",
     distribution: "Normal",
@@ -195,7 +201,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
   {
     key: "u_res_zero",
-    source: "Arredondamento no zero",
+    source: msg`Arredondamento no zero`,
     symbol: ["δI", "dig0"],
     type: "B",
     distribution: "Retangular",
@@ -204,7 +210,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
   {
     key: "u_res_carga",
-    source: "Arredondamento na carga",
+    source: msg`Arredondamento na carga`,
     symbol: ["δI", "digL"],
     type: "B",
     distribution: "Retangular",
@@ -213,7 +219,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
   {
     key: "u_excentricidade",
-    source: "Excentricidade",
+    source: msg`Excentricidade`,
     symbol: ["δI", "ecc"],
     type: "B",
     distribution: "Retangular",
@@ -222,7 +228,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
   {
     key: "u_referencia",
-    source: "Padrões (certificado)",
+    source: msg`Padrões (certificado)`,
     symbol: ["δm", "c"],
     type: "B",
     distribution: "Normal",
@@ -231,7 +237,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
   {
     key: "u_empuxo",
-    source: "Empuxo do ar",
+    source: msg`Empuxo do ar`,
     symbol: ["δm", "B"],
     type: "B",
     distribution: null,
@@ -240,7 +246,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
   {
     key: "u_deriva",
-    source: "Deriva dos padrões",
+    source: msg`Deriva dos padrões`,
     symbol: ["δm", "D"],
     type: "B",
     distribution: null,
@@ -258,9 +264,18 @@ export function share(component: BudgetComponent, uc: number): number {
 export const ENGINE_VERSION = "0.6.0";
 
 /**
- * A number with a fixed number of decimals and the pt-BR decimal comma:
- * 0.2319 → "0,23". The values here never reach a thousands separator.
+ * A number with a fixed number of decimals and the page's decimal separator
+ * (@calibra-facil/shared/format): 0.2319 → "0,23" in pt-BR, "0.23" in
+ * English. The values here never reach a thousands separator.
  */
 export function fixed(value: number, digits: number): string {
-  return value.toFixed(digits).replace(".", ",");
+  return value.toFixed(digits).replace(".", decimalSeparator());
+}
+
+/**
+ * A number the code keeps as pt-BR text (a dossier's "3,307") in the page's
+ * decimal separator.
+ */
+export function localDecimal(text: string): string {
+  return text.replace(",", decimalSeparator());
 }

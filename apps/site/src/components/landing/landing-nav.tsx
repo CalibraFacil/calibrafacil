@@ -1,24 +1,56 @@
 import { useRef, useState } from "react";
+import { i18n, type MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { MenuIcon, XIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 import { cn } from "@calibra-facil/ui/utils";
 
-import { DOCS_URL, REPOSITORY_URL, RUN_LOCALLY_URL } from "@/lib/site";
+import { homePath } from "@/i18n";
+import {
+  DOCS_LANGUAGE,
+  DOCS_URL,
+  REPOSITORY_URL,
+  runLocallyUrl,
+} from "@/lib/site";
 
 import { BrandLockup } from "./brand";
+import { LanguageLink } from "./language-link";
 import { EXTERNAL } from "./section";
 import { GithubIcon } from "./github-icon";
 
-const NAV_LINKS: { label: string; href: string }[] = [
-  { label: "Incerteza", href: "/#incerteza" },
-  { label: "Certificado", href: "/#certificado" },
-  { label: "Portal", href: "/#portal" },
-  { label: "Documentação", href: DOCS_URL },
+type NavLink = {
+  label: MessageDescriptor;
+  /** An anchor on the home page, or a path of its own. */
+  anchor?: string;
+  href?: string;
+  hrefLang?: string;
+};
+
+const NAV_LINKS: NavLink[] = [
+  { label: msg`Incerteza`, anchor: "incerteza" },
+  { label: msg`Certificado`, anchor: "certificado" },
+  { label: msg`Portal`, anchor: "portal" },
+  {
+    label: msg({ message: "Documentação", context: "nav" }),
+    href: DOCS_URL,
+    hrefLang: DOCS_LANGUAGE,
+  },
 ];
 
+/** The nav's links in the page's language, anchors on its own home page. */
+function navLinks() {
+  return NAV_LINKS.map((link) => ({
+    label: i18n._(link.label),
+    href: link.anchor ? `${homePath()}#${link.anchor}` : (link.href ?? "/"),
+    hrefLang: link.hrefLang,
+  }));
+}
+
 export function LandingNav() {
+  const links = navLinks();
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -77,19 +109,20 @@ export function LandingNav() {
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
-          href="/"
-          aria-label="CalibraFácil, início"
+          href={homePath()}
+          aria-label={t`CalibraFácil, início`}
           className="-mx-1 flex min-h-11 items-center rounded-md px-1"
         >
           <BrandLockup />
         </a>
 
-        <nav aria-label="Principal" className="hidden lg:block">
+        <nav aria-label={t`Principal`} className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
+                  hrefLang={link.hrefLang}
                   className="inline-flex min-h-10 items-center rounded-md px-3 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11"
                 >
                   {link.label}
@@ -101,10 +134,11 @@ export function LandingNav() {
 
         {/* The bar's one action goes where the hero's does. */}
         <div className="flex items-center gap-1.5">
+          <LanguageLink className="min-h-10 rounded-md px-2 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx max-lg:hidden" />
           <a
             href={REPOSITORY_URL}
             {...EXTERNAL}
-            aria-label="CalibraFácil no GitHub"
+            aria-label={t`CalibraFácil no GitHub`}
             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx lg:min-h-10 pointer-coarse:min-h-11"
           >
             <GithubIcon aria-hidden className="size-4" />
@@ -113,9 +147,9 @@ export function LandingNav() {
           <Button
             size="sm"
             className="h-8 rounded-full px-3.5 text-[0.8125rem] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] pointer-coarse:h-9"
-            render={<a href={RUN_LOCALLY_URL} />}
+            render={<a href={runLocallyUrl()} />}
           >
-            Instalar
+            <Trans>Instalar</Trans>
           </Button>
           <Button
             ref={toggleRef}
@@ -123,7 +157,7 @@ export function LandingNav() {
             size="icon-xl"
             className="-mr-2 lg:hidden"
             onClick={() => setOpen((value) => !value)}
-            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            aria-label={open ? t`Fechar menu` : t`Abrir menu`}
             aria-expanded={open}
             aria-controls="menu-movel"
           >
@@ -148,14 +182,15 @@ export function LandingNav() {
       >
         <div className="overflow-hidden">
           <nav
-            aria-label="Principal, celular"
+            aria-label={t`Principal, celular`}
             className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-4 pt-2 pb-4 sm:px-6"
           >
             <ul className="flex flex-col">
-              {NAV_LINKS.map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    hrefLang={link.hrefLang}
                     onClick={() => setOpen(false)}
                     className="flex min-h-12 items-center rounded-md px-2 text-base text-tx transition-colors duration-150 ease-out hover:bg-s2"
                   >
@@ -163,6 +198,12 @@ export function LandingNav() {
                   </a>
                 </li>
               ))}
+              <li>
+                <LanguageLink
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 w-full rounded-md px-2 text-base text-tx transition-colors duration-150 ease-out hover:bg-s2 [&_svg]:text-tx-2"
+                />
+              </li>
             </ul>
             <div className="mt-3 border-t border-line pt-4">
               <Button
@@ -172,7 +213,7 @@ export function LandingNav() {
                 render={<a href={REPOSITORY_URL} {...EXTERNAL} />}
               >
                 <GithubIcon />
-                Ver no GitHub
+                <Trans>Ver no GitHub</Trans>
               </Button>
             </div>
           </nav>

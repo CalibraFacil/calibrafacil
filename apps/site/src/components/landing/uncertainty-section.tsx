@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { i18n, type MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { ArrowUpRightIcon, CheckIcon, type LucideIcon } from "lucide-react";
 
 import {
@@ -9,6 +12,7 @@ import {
   VolumetricFlaskIcon,
   WeighingScaleIcon,
 } from "@calibra-facil/ui/metrology-icons";
+import { decimalSeparator } from "@calibra-facil/shared/format";
 import { cn } from "@calibra-facil/ui/utils";
 
 import { REPOSITORY_URL, VALIDATION_URL } from "@/lib/site";
@@ -16,11 +20,14 @@ import { REPOSITORY_URL, VALIDATION_URL } from "@/lib/site";
 import {
   BUDGET,
   BUDGET_POINT,
+  COVERAGE_PROBABILITY,
   ENGINE_VERSION,
   fixed,
+  localDecimal,
   share,
+  type BudgetComponent,
 } from "./calibration-example";
-import { Drawing, GumSymbol, NUMERIC } from "./drawing";
+import { Drawing, GumSymbol, NUMERIC, percent } from "./drawing";
 import {
   formatCombinedMg,
   formatUncertaintyMg,
@@ -48,64 +55,74 @@ import {
 // The result line, typeset as the GUM writes it, in the page's one face
 // with proportional figures (a tabular comma takes a digit's width, which
 // gaps a display number; tables keep tabular figures so columns align). U comes last in the markup
-// (u_c, ν_eff, k, then U = k·u_c) and is moved first by the layout.
-const RESULT: {
+// (u_c, ν_eff, k, then U = k·u_c) and is moved first by the layout. Built
+// at render, so the numbers follow the page's language.
+function resultItems(): {
   key: string;
   label: ReactNode;
   value: string;
   unit?: string;
-}[] = [
-  {
-    key: "uc",
-    label: (
-      <>
-        <i>u</i>
-        <sub>c</sub>
-      </>
-    ),
-    value: formatCombinedMg(BUDGET_POINT.uc),
-    unit: "mg",
-  },
-  {
-    key: "veff",
-    label: (
-      <>
-        <i>ν</i>
-        <sub>eff</sub>
-      </>
-    ),
-    value: truncatedDof(BUDGET_POINT.veff),
-  },
-  {
-    key: "k",
-    label: (
-      <>
-        <i>k</i> (<i>p</i> ≈ 95,45 %)
-      </>
-    ),
-    value: fixed(BUDGET_POINT.k, 2),
-  },
-  {
-    key: "U",
-    label: (
-      <>
-        <i>U</i> = <i>k</i>·<i>u</i>
-        <sub>c</sub>
-      </>
-    ),
-    value: formatUncertaintyMg(BUDGET_POINT.expanded),
-    unit: "mg",
-  },
-];
+}[] {
+  const probability = coverageProbability();
+  return [
+    {
+      key: "uc",
+      label: (
+        <>
+          <i>u</i>
+          <sub>c</sub>
+        </>
+      ),
+      value: formatCombinedMg(BUDGET_POINT.uc),
+      unit: "mg",
+    },
+    {
+      key: "veff",
+      label: (
+        <>
+          <i>ν</i>
+          <sub>eff</sub>
+        </>
+      ),
+      value: truncatedDof(BUDGET_POINT.veff),
+    },
+    {
+      key: "k",
+      label: (
+        <>
+          <i>k</i> (<i>p</i> ≈ {probability})
+        </>
+      ),
+      value: fixed(BUDGET_POINT.k, 2),
+    },
+    {
+      key: "U",
+      label: (
+        <>
+          <i>U</i> = <i>k</i>·<i>u</i>
+          <sub>c</sub>
+        </>
+      ),
+      value: formatUncertaintyMg(BUDGET_POINT.expanded),
+      unit: "mg",
+    },
+  ];
+}
 
-/** A display number with a little room on each side of its decimal comma. */
+/** The coverage probability every k is for, as a percentage: "95,45 %". */
+function coverageProbability(): string {
+  return percent(fixed(COVERAGE_PROBABILITY * 100, 2));
+}
+
+/** A display number with a little room on each side of its decimal mark. */
 function DisplayNumber({ value }: { value: string }) {
-  const [whole, fraction] = value.split(",");
+  const separator = decimalSeparator();
+  const [whole, fraction] = value.split(separator);
   if (fraction === undefined) return <>{value}</>;
   return (
     <>
       {whole}
-      <span className="mx-[0.035em]">,</span>
+      <span className="mx-[0.035em]">{separator}</span>
       {fraction}
     </>
   );
@@ -114,7 +131,7 @@ function DisplayNumber({ value }: { value: string }) {
 function Result() {
   return (
     <dl className="flex flex-wrap items-end gap-x-8 gap-y-5 sm:gap-x-12">
-      {RESULT.map((item) => {
+      {resultItems().map((item) => {
         const expanded = item.key === "U";
         return (
           <div
@@ -166,14 +183,22 @@ const LARGEST_SHARE = Math.max(
   ...BUDGET.map((component) => share(component, BUDGET_POINT.uc)),
 );
 
+const DISTRIBUTIONS: Record<
+  NonNullable<BudgetComponent["distribution"]>,
+  MessageDescriptor
+> = {
+  Normal: msg`Normal`,
+  Retangular: msg`Retangular`,
+};
+
 function BudgetTable() {
-  const { uc } = BUDGET_POINT;
+  const { uc, nominal } = BUDGET_POINT;
   return (
     <div className="c-frame bg-s1">
       <table className="w-full border-collapse text-[0.8125rem] normal-nums sm:text-sm">
         <caption className="border-b border-line px-4 py-3 text-left text-xs text-tx-2 sm:px-6 sm:text-[0.8125rem]">
           <span className="font-medium text-tx">
-            Orçamento do ponto de {BUDGET_POINT.nominal} g
+            <Trans>Orçamento do ponto de {nominal} g</Trans>
           </span>
           <span className="max-sm:hidden">
             {" "}
@@ -185,13 +210,13 @@ function BudgetTable() {
         <thead>
           <tr className="text-left text-xs text-tx-2">
             <th scope="col" className="py-2.5 pr-2 pl-4 font-medium sm:pl-6">
-              Componente
+              <Trans>Componente</Trans>
             </th>
             <th scope="col" className="px-1.5 py-2.5 text-center font-medium">
-              Tipo
+              <Trans>Tipo</Trans>
             </th>
             <th scope="col" className="px-2 py-2.5 font-medium max-md:hidden">
-              Distribuição
+              <Trans>Distribuição</Trans>
             </th>
             <th
               scope="col"
@@ -209,17 +234,17 @@ function BudgetTable() {
               scope="col"
               className="py-2.5 pr-4 pl-2 font-medium sm:w-[38%] sm:pr-6"
             >
-              Contribuição
+              <Trans>Contribuição</Trans>
             </th>
           </tr>
         </thead>
         <tbody>
           {BUDGET.map((component) => {
-            const percent = share(component, uc);
+            const contribution = share(component, uc);
             return (
               <tr key={component.key} className="border-t border-line">
                 <td className="py-2 pr-2 pl-4 leading-snug text-tx sm:py-3 sm:pl-6">
-                  {component.source}{" "}
+                  {i18n._(component.source)}{" "}
                   <span className="ml-1 text-tx-2 max-sm:hidden">
                     <GumSymbol symbol={component.symbol} />
                   </span>
@@ -236,10 +261,12 @@ function BudgetTable() {
                   </span>
                 </td>
                 <td className="px-2 py-2.5 whitespace-nowrap text-tx-2 max-md:hidden">
-                  {component.distribution ?? (
-                    <>
+                  {component.distribution ? (
+                    i18n._(DISTRIBUTIONS[component.distribution])
+                  ) : (
+                    <Trans>
                       <i>u</i> informada
-                    </>
+                    </Trans>
                   )}
                 </td>
                 <td
@@ -259,14 +286,16 @@ function BudgetTable() {
                       component the test found to be zero says so instead
                       of drawing an empty bar. */}
                   {component.u === 0 ? (
-                    <span className="text-xs text-tx-2">zero neste ponto</span>
+                    <span className="text-xs text-tx-2">
+                      <Trans>zero neste ponto</Trans>
+                    </span>
                   ) : (
                     <span className="flex items-center gap-2.5">
                       <span aria-hidden className="c-track max-sm:hidden">
                         <span
                           className="c-bar"
                           style={{
-                            width: `${(percent / LARGEST_SHARE) * 100}%`,
+                            width: `${(contribution / LARGEST_SHARE) * 100}%`,
                           }}
                         />
                       </span>
@@ -276,7 +305,7 @@ function BudgetTable() {
                           "w-11 shrink-0 text-right text-xs whitespace-nowrap text-tx-2",
                         )}
                       >
-                        {fixed(percent, 1)} %
+                        {percent(fixed(contribution, 1))}
                       </span>
                     </span>
                   )}
@@ -349,6 +378,10 @@ function chartY(k: number): number {
 }
 
 function CoverageChart() {
+  const probability = coverageProbability();
+  const nominal = BUDGET_POINT.nominal;
+  const veff = Math.floor(BUDGET_POINT.veff);
+  const k = fixed(BUDGET_POINT.k, 2);
   const exampleX = chartX(BUDGET_POINT.veff);
   const exampleY = chartY(BUDGET_POINT.k);
   const axisY = CHART.height - CHART.bottom;
@@ -357,29 +390,29 @@ function CoverageChart() {
   const breakX = PLOT_RIGHT + 18;
   return (
     <Drawing
-      label={`Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = 95,45 %: os valores do motor coincidem com os da Tabela G.2 do GUM em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de ${BUDGET_POINT.nominal} g desta página, com ν_eff = ${Math.floor(BUDGET_POINT.veff)} e k = ${fixed(BUDGET_POINT.k, 2)}.`}
+      label={t`Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = ${probability}: os valores do motor coincidem com os da Tabela G.2 do GUM em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de ${nominal} g desta página, com ν_eff = ${veff} e k = ${k}.`}
     >
       <svg
         viewBox={`0 0 ${CHART.width} ${CHART.height}`}
         className="block h-auto w-full"
         aria-hidden
       >
-        {[2, 2.5, 3, 3.5].map((k) => (
-          <g key={k}>
+        {[2, 2.5, 3, 3.5].map((gridline) => (
+          <g key={gridline}>
             <line
               x1={CHART.left}
               x2={CHART.width - CHART.right}
-              y1={chartY(k)}
-              y2={chartY(k)}
+              y1={chartY(gridline)}
+              y2={chartY(gridline)}
               stroke="var(--c-line)"
             />
             <text
               x={CHART.left - 10}
-              y={chartY(k) + 4}
+              y={chartY(gridline) + 4}
               textAnchor="end"
               className="fill-tx-2 text-[11px] tabular-nums"
             >
-              {fixed(k, 1)}
+              {fixed(gridline, 1)}
             </text>
           </g>
         ))}
@@ -434,7 +467,9 @@ function CoverageChart() {
           textAnchor="end"
           className="fill-tx-2 text-[12px]"
         >
-          <tspan fontStyle="italic">ν</tspan>, escala logarítmica
+          <Trans>
+            <tspan fontStyle="italic">ν</tspan>, escala logarítmica
+          </Trans>
         </text>
         <text
           x={CHART.left - 10}
@@ -472,21 +507,28 @@ function CoverageChart() {
 }
 
 function Validation() {
+  const version = ENGINE_VERSION;
+  const nominal = BUDGET_POINT.nominal;
+  const probability = coverageProbability();
   return (
     <>
       <div className="grid gap-10 border-t border-line pt-10 sm:pt-14 lg:grid-cols-2 lg:gap-16">
         <div {...reveal()} className="min-w-0">
-          <SubTitle>O motor refaz cada número</SubTitle>
+          <SubTitle>
+            <Trans>O motor refaz cada número</Trans>
+          </SubTitle>
           <p className="mt-3 max-w-[34rem] text-[0.9375rem] leading-[1.6] text-tx-2">
-            Com as entradas guardadas na calibração, o motor {ENGINE_VERSION},
-            fixado por hash, chega aos mesmos valores, até a última casa.
+            <Trans>
+              Com as entradas guardadas na calibração, o motor {version}, fixado
+              por hash, chega aos mesmos valores, até a última casa.
+            </Trans>
           </p>
           <a
             href={ENGINE_PIN_URL}
             {...EXTERNAL}
             className={cn(PROOF_LINK, "mt-3")}
           >
-            O teste que fixa o motor
+            <Trans>O teste que fixa o motor</Trans>
             <ArrowUpRightIcon
               aria-hidden
               className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -494,25 +536,29 @@ function Validation() {
           </a>
         </div>
         <div {...reveal(1)} className="min-w-0">
-          <SubTitle>E confere com a tabela do GUM</SubTitle>
+          <SubTitle>
+            <Trans>E confere com a tabela do GUM</Trans>
+          </SubTitle>
           <p className="mt-3 max-w-[34rem] text-[0.9375rem] leading-[1.6] text-tx-2">
-            Os mesmos <i>k</i>, até a terceira casa, de{" "}
-            <span className="whitespace-nowrap">
-              <i>ν</i> = 3
-            </span>{" "}
-            a{" "}
-            <span className="whitespace-nowrap">
-              <i>ν</i> = ∞
-            </span>
-            . A cada versão, o motor também roda os exemplos resolvidos do{" "}
-            <span className="whitespace-nowrap">EA-4/02</span>.
+            <Trans>
+              Os mesmos <i>k</i>, até a terceira casa, de{" "}
+              <span className="whitespace-nowrap">
+                <i>ν</i> = 3
+              </span>{" "}
+              a{" "}
+              <span className="whitespace-nowrap">
+                <i>ν</i> = ∞
+              </span>
+              . A cada versão, o motor também roda os exemplos resolvidos do{" "}
+              <span className="whitespace-nowrap">EA-4/02</span>.
+            </Trans>
           </p>
           <a
             href={DOSSIER_URL}
             {...EXTERNAL}
             className={cn(PROOF_LINK, "mt-3")}
           >
-            Dossiê de validação do motor {ENGINE_VERSION}
+            <Trans>Dossiê de validação do motor {version}</Trans>
             <ArrowUpRightIcon
               aria-hidden
               className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -528,19 +574,21 @@ function Validation() {
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tx-2">
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-tx" />
-              Tabela G.2 e motor {ENGINE_VERSION}: o mesmo valor
+              <Trans>Tabela G.2 e motor {version}: o mesmo valor</Trans>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2.5 rounded-full bg-signal" />
-              Esta calibração, {BUDGET_POINT.nominal} g
+              <Trans>Esta calibração, {nominal} g</Trans>
             </span>
           </p>
         </div>
         <div {...reveal(1)} className="min-w-0">
           <table className="w-full border-collapse text-[0.8125rem] normal-nums">
             <caption className="sr-only">
-              Fator de abrangência k para p = 95,45 %: Tabela G.2 do GUM e motor{" "}
-              {ENGINE_VERSION}
+              <Trans>
+                Fator de abrangência k para p = {probability}: Tabela G.2 do GUM
+                e motor {version}
+              </Trans>
             </caption>
             <thead>
               <tr className="text-xs text-tx-2">
@@ -548,13 +596,15 @@ function Validation() {
                   <i>ν</i>
                 </th>
                 <th scope="col" className="px-2 py-2 text-right font-medium">
-                  Tabela G.2
+                  <Trans>Tabela G.2</Trans>
                 </th>
                 <th scope="col" className="px-2 py-2 text-right font-medium">
-                  Motor
+                  <Trans>Motor</Trans>
                 </th>
                 <th scope="col" className="py-2 pl-2 text-right font-medium">
-                  <span className="sr-only">Confere</span>
+                  <span className="sr-only">
+                    <Trans>Confere</Trans>
+                  </span>
                 </th>
               </tr>
             </thead>
@@ -565,17 +615,19 @@ function Validation() {
                     {Number.isFinite(row.dof) ? row.dof : "∞"}
                   </td>
                   <td className="px-2 py-1.5 text-right text-tx">
-                    {row.table}
+                    {localDecimal(row.table)}
                   </td>
                   <td className="px-2 py-1.5 text-right text-tx">
-                    {row.engine}
+                    {localDecimal(row.engine)}
                   </td>
                   <td className="py-1.5 pl-2 text-right">
                     <CheckIcon
                       aria-hidden
                       className="ml-auto size-3.5 text-tx-2"
                     />
-                    <span className="sr-only">confere</span>
+                    <span className="sr-only">
+                      <Trans>confere</Trans>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -595,37 +647,37 @@ function Validation() {
 export const FAMILIES: {
   template: string;
   icon: LucideIcon;
-  name: string;
+  name: MessageDescriptor;
 }[] = [
   {
     template: "weighing-instrument",
     icon: WeighingScaleIcon,
-    name: "Pesagem",
+    name: msg`Pesagem`,
   },
   {
     template: "force-indication",
     icon: LoadCellIcon,
-    name: "Força",
+    name: msg`Força`,
   },
   {
     template: "electrical-indication",
     icon: MultimeterIcon,
-    name: "Elétrica",
+    name: msg`Elétrica`,
   },
   {
     template: "volume-glassware",
     icon: VolumetricFlaskIcon,
-    name: "Volume",
+    name: msg`Volume`,
   },
   {
     template: "humidity-magnus",
     icon: ThermoHygrometerIcon,
-    name: "Umidade",
+    name: msg`Umidade`,
   },
   {
     template: "frequency-indication",
     icon: TachometerIcon,
-    name: "Frequência",
+    name: msg`Frequência`,
   },
 ];
 
@@ -638,7 +690,7 @@ export function Methods() {
     <div id="metodos" className="text-sm leading-[1.6] text-tx-2">
       <p>
         <span className="font-medium text-tx">
-          Modelos de método no catálogo:
+          <Trans>Modelos de método no catálogo:</Trans>
         </span>
       </p>
       <ul className="mt-1 grid grid-cols-3 gap-x-3 gap-y-1">
@@ -649,18 +701,23 @@ export function Methods() {
             className="inline-flex items-center gap-1.5 whitespace-nowrap text-tx"
           >
             <family.icon aria-hidden className="size-4 shrink-0 text-tx-2" />
-            {family.name}
+            {i18n._(family.name)}
           </li>
         ))}
       </ul>
       <p className="mt-1">
-        Todos são rascunhos: o metrologista revisa e publica.
+        <Trans>Todos são rascunhos: o metrologista revisa e publica.</Trans>
       </p>
     </div>
   );
 }
 
 export function UncertaintySection() {
+  const nominal = BUDGET_POINT.nominal;
+  const dof = truncatedDof(BUDGET_POINT.veff);
+  const k = fixed(BUDGET_POINT.k, 2);
+  const uc = formatCombinedMg(BUDGET_POINT.uc);
+  const expanded = formatUncertaintyMg(BUDGET_POINT.expanded);
   return (
     <section
       id="incerteza"
@@ -670,12 +727,14 @@ export function UncertaintySection() {
       <Container className="py-16 sm:py-24">
         <div {...reveal()} className="max-w-[44rem]">
           <SectionTitle id="incerteza-title">
-            O cálculo de incerteza sai pronto
+            <Trans>O cálculo de incerteza sai pronto</Trans>
           </SectionTitle>
           <p className={cn(LEDE, "mt-4")}>
-            Nenhuma planilha para montar ou conferir. O sistema calcula a
-            incerteza de cada ponto a partir do método, conforme o GUM, e mostra
-            de onde vem cada parte.
+            <Trans>
+              Nenhuma planilha para montar ou conferir. O sistema calcula a
+              incerteza de cada ponto a partir do método, conforme o GUM, e
+              mostra de onde vem cada parte.
+            </Trans>
           </p>
         </div>
 
@@ -688,20 +747,20 @@ export function UncertaintySection() {
           <Result />
           <div className="max-w-[30rem] text-[0.9375rem] leading-[1.6] text-tx-2 lg:border-l lg:border-line lg:pl-10">
             <p>
-              É a incerteza expandida do ponto de {BUDGET_POINT.nominal} g da
-              balança desta página, como o registro e o certificado a escrevem.
+              <Trans>
+                É a incerteza expandida do ponto de {nominal} g da balança desta
+                página, como o registro e o certificado a escrevem.
+              </Trans>
             </p>
             <p className="mt-3 max-sm:hidden">
-              O fator <i>k</i> vem dos {truncatedDof(BUDGET_POINT.veff)} graus
-              de liberdade efetivos, e{" "}
-              <span className="whitespace-nowrap">
-                {fixed(BUDGET_POINT.k, 2)} × {formatCombinedMg(BUDGET_POINT.uc)}
-              </span>{" "}
-              dá os{" "}
-              <span className="whitespace-nowrap">
-                {formatUncertaintyMg(BUDGET_POINT.expanded)} mg
-              </span>
-              . Abaixo, as sete fontes que a compõem.
+              <Trans>
+                O fator <i>k</i> vem dos {dof} graus de liberdade efetivos, e{" "}
+                <span className="whitespace-nowrap">
+                  {k} × {uc}
+                </span>{" "}
+                dá os <span className="whitespace-nowrap">{expanded} mg</span>.
+                Abaixo, as sete fontes que a compõem.
+              </Trans>
             </p>
           </div>
         </div>

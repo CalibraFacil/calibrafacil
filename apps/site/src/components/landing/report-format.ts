@@ -64,7 +64,7 @@ export function formatGrams(
 ): string {
   const text = formatCertificateError(errorMg, expandedMg);
   if (text.startsWith("-")) return MINUS + text.slice(1);
-  const zero = /^0(?:,0*)?$/.test(text);
+  const zero = /^0(?:[.,]0*)?$/.test(text);
   return signed && !zero ? `+${text}` : text;
 }
 

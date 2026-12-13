@@ -1,3 +1,7 @@
+import { t } from "@lingui/core/macro";
+
+import { homePath } from "@/i18n";
+
 // Every link the site makes into the project. The repository is the product
 // here: the docs, the guides and the community all live on GitHub.
 export const REPOSITORY_URL = "https://github.com/CalibraFacil/calibrafacil";
@@ -23,7 +27,16 @@ export const DOCS_URL = "/docs/";
 // Validation dossiers of the uncertainty engine, one per released version.
 export const VALIDATION_URL = `${REPOSITORY_URL}/tree/main/validation/math-engine`;
 
-// In-page anchor of the "install and run it yourself" section, and the one
-// label every link to it uses.
-export const RUN_LOCALLY_URL = "/#rodar";
-export const RUN_LOCALLY_LABEL = "Instalar no seu servidor";
+// User documentation is written in pt-BR only; an English page says so where
+// it links to it.
+export const DOCS_LANGUAGE = "pt-BR";
+
+/** In-page anchor of the "install and run it yourself" section. */
+export function runLocallyUrl(): string {
+  return `${homePath()}#rodar`;
+}
+
+/** The one label every link to the install section uses. */
+export function runLocallyLabel(): string {
+  return t`Instalar no seu servidor`;
+}

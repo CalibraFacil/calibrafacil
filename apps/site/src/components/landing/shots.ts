@@ -1,4 +1,12 @@
+import { t } from "@lingui/core/macro";
+
+import {
+  decimalSeparator,
+  formatCalendarDate,
+} from "@calibra-facil/shared/format";
+
 import { POINTS, fixed } from "./calibration-example";
+import { percent } from "./drawing";
 import {
   formatCertificateError,
   formatGrams,
@@ -13,9 +21,13 @@ import type { ShotSpec } from "./shot";
  * the public verification page and the certificate. Each is one region of
  * the real screen, captured at the CSS width it is shown at, once per pixel
  * density, with its own crop for a phone and for a tablet, and cut between
- * blocks, never through a line. The text alternatives say what each shows,
- * with the numbers as it prints them: the product's own report rules
- * (packages/shared measurement-report.ts), the same ones the page uses.
+ * blocks, never through a line (scripts/capture-shots.mjs). The app and the
+ * portal are captured once per page language (public/shots for pt-BR,
+ * public/shots/en for English); the certificate is issued in pt-BR only, so
+ * its crops are shared. The text alternatives say what each shows, with the
+ * numbers as it prints them: the product's own report rules
+ * (packages/shared measurement-report.ts), the same ones the page uses, in
+ * the page's language. They are built at render, after the locale is active.
  */
 
 /** Shown at the page column's full width: 1136px from 1200px up. */
@@ -24,19 +36,41 @@ const TABLET_SIZES = "calc(100vw - 48px)";
 const PHONE_SIZES = "calc(100vw - 32px)";
 
 /** The record's results as the lab app prints them, in grams. */
-const RECORD_RESULTS = POINTS.map(
-  (point) =>
-    `${point.nominal} g: erro ${formatGrams(point.error, point.expanded, true)} g, U ${formatUncertaintyGrams(point.expanded)} g, k ${fixed(point.k, 2)}`,
-).join("; ");
+function recordResults(): string {
+  return POINTS.map((point) => {
+    const nominal = point.nominal;
+    const error = formatGrams(point.error, point.expanded, true);
+    const expanded = formatUncertaintyGrams(point.expanded);
+    const k = fixed(point.k, 2);
+    return t`${nominal} g: erro ${error} g, U ${expanded} g, k ${k}`;
+  }).join("; ");
+}
 
-const LARGEST = POINTS[POINTS.length - 1];
+/** A calendar date as the app prints it in the page's language. */
+function day(isoDate: string, style: "date" | "date-long" = "date"): string {
+  return formatCalendarDate(`${isoDate}T00:00:00Z`, style);
+}
 
-export const RECORD_SHOT: ShotSpec = {
-  alt: `O registro da calibração CAL-2026-0093 no sistema do laboratório, na etapa do certificado: Balança Analítica Marte AUY220, LCB-BAL-009, série UWRAZ1FHN, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0093 emitido; maior incerteza expandida ±${formatUncertaintyGrams(LARGEST?.expanded ?? 0)} g, no ponto de ${LARGEST?.nominal} g, com k de 2,00 a 2,02. Resultados por ponto: ${RECORD_RESULTS}.`,
+export function recordShot(): ShotSpec {
+  const largestPoint = POINTS[POINTS.length - 1];
+  const largest = formatUncertaintyGrams(largestPoint?.expanded ?? 0);
+  const largestNominal = largestPoint?.nominal ?? 0;
+  const factors = POINTS.map((point) => point.k);
+  const kMin = fixed(Math.min(...factors), 2);
+  const kMax = fixed(Math.max(...factors), 2);
+  const results = recordResults();
+  return {
+    alt: t`O registro da calibração CAL-2026-0093 no sistema do laboratório, na etapa do certificado: Balança Analítica Marte AUY220, LCB-BAL-009, série UWRAZ1FHN, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0093 emitido; maior incerteza expandida ±${largest} g, no ponto de ${largestNominal} g, com k de ${kMin} a ${kMax}. Resultados por ponto: ${results}.`,
+    ...RECORD_VARIANTS,
+  };
+}
+
+const RECORD_VARIANTS = {
   desktop: {
     name: "record",
     width: 2272,
     height: 1502,
+    enHeight: 1474,
     widths: [1136, 2272],
     sizes: WIDE_SIZES,
   },
@@ -44,6 +78,7 @@ export const RECORD_SHOT: ShotSpec = {
     name: "record-tablet",
     width: 1440,
     height: 1602,
+    enHeight: 1894,
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
@@ -51,13 +86,20 @@ export const RECORD_SHOT: ShotSpec = {
     name: "record-phone",
     width: 1029,
     height: 2838,
+    enHeight: 3138,
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
-};
+} satisfies Omit<ShotSpec, "alt">;
 
-export const PORTAL_SHOT: ShotSpec = {
-  alt: "A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração: a balança LCB-BAL-030, no laboratório; três instrumentos vencidos, a balança LCB-BAL-024, o termômetro LCB-TLV-001 e o termo-higrômetro LCB-THG-004; e dois que vencem em breve, o manômetro LCB-MAN-003 e a pipeta LCB-VID-002.",
+export function portalShot(): ShotSpec {
+  return {
+    alt: t`A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração: a balança LCB-BAL-030, no laboratório; três instrumentos vencidos, a balança LCB-BAL-024, o termômetro LCB-TLV-001 e o termo-higrômetro LCB-THG-004; e dois que vencem em breve, o manômetro LCB-MAN-003 e a pipeta LCB-VID-002.`,
+    ...PORTAL_VARIANTS,
+  };
+}
+
+const PORTAL_VARIANTS = {
   desktop: {
     name: "portal",
     width: 2272,
@@ -69,6 +111,7 @@ export const PORTAL_SHOT: ShotSpec = {
     name: "portal-tablet",
     width: 1360,
     height: 936,
+    enHeight: 784,
     widths: [680, 1360],
     sizes: "680px",
   },
@@ -76,17 +119,30 @@ export const PORTAL_SHOT: ShotSpec = {
     name: "portal-phone",
     width: 1029,
     height: 1350,
+    enHeight: 1389,
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
-};
+} satisfies Omit<ShotSpec, "alt">;
 
-export const VERIFICATION_SHOT: ShotSpec = {
-  alt: "A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de 03/12/2026, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito).",
+/** The day CAL-2026-0093 was calibrated, and the day it was issued. */
+const CALIBRATED_ON = "2026-12-03";
+const ISSUED_ON = "2026-12-04";
+
+export function verificationShot(): ShotSpec {
+  const date = day(CALIBRATED_ON);
+  return {
+    alt: t`A página pública de verificação que o QR code do certificado abre: registro encontrado, CAL-2026-0093, emitido pelo Laboratório Modelo, calibração de ${date}, com o aviso de que este certificado não tem assinatura digital e o botão para baixar o PDF original; na identificação, a Balança Analítica Marte AUY220, LCB-BAL-009, a cliente Laticínios Coxilha Branca Ltda, o serviço, a data e o laboratório (num celular, só o veredito).`,
+    ...VERIFICATION_VARIANTS,
+  };
+}
+
+const VERIFICATION_VARIANTS = {
   desktop: {
     name: "verify",
     width: 880,
     height: 1104,
+    enHeight: 1208,
     widths: [440, 880],
     sizes: "440px",
   },
@@ -94,6 +150,7 @@ export const VERIFICATION_SHOT: ShotSpec = {
     name: "verify-tablet",
     width: 1440,
     height: 942,
+    enHeight: 958,
     widths: [720, 1440],
     sizes: TABLET_SIZES,
   },
@@ -101,46 +158,54 @@ export const VERIFICATION_SHOT: ShotSpec = {
     name: "verify-phone",
     width: 1029,
     height: 738,
+    enHeight: 960,
     widths: [686, 1029],
     sizes: PHONE_SIZES,
   },
-};
+} satisfies Omit<ShotSpec, "alt">;
 
 /** The portal's own line for this certificate, on the instrument's page. */
-export const PORTAL_CERTIFICATE_SHOT: ShotSpec = {
-  alt: "No portal, a linha do tempo da balança LCB-BAL-009: certificado emitido CAL-2026-0093, de 04 de dezembro de 2026, com os botões para baixar o PDF e copiar o link de verificação.",
-  desktop: {
-    name: "portal-cert",
-    width: 724,
-    height: 364,
-    widths: [362, 724],
-    sizes: "362px",
-  },
-};
+export function portalCertificateShot(): ShotSpec {
+  const date = day(ISSUED_ON, "date-long");
+  return {
+    alt: t`No portal, a linha do tempo da balança LCB-BAL-009: certificado emitido CAL-2026-0093, de ${date}, com os botões para baixar o PDF e copiar o link de verificação.`,
+    desktop: {
+      name: "portal-cert",
+      width: 724,
+      height: 364,
+      enHeight: 304,
+      widths: [362, 724],
+      sizes: "362px",
+    },
+  };
+}
 
 /**
  * Section 7 of the certificate as the product prints it: the point as its
  * reference mass, E on U's last decimal place, U at two significant digits,
  * k to two decimals and ν_eff truncated (∞ past the product's cut-off).
- * app.test.tsx checks each against the engine's values.
+ * app.test.tsx checks each against the engine's values. In the page's
+ * number format: the sheet itself is pt-BR.
  */
-export const CERTIFICATE_RESULTS: readonly {
+export function certificateResults(): readonly {
   point: string;
   error: string;
   expanded: string;
   k: string;
   veff: string;
-}[] = POINTS.map((point) => ({
-  point: `${formatReferenceMass(point.mRef)} g`,
-  error: formatCertificateError(point.error, point.expanded),
-  expanded: formatUncertaintyGrams(point.expanded),
-  k: fixed(point.k, 2),
-  veff: truncatedDof(point.veff),
-}));
+}[] {
+  return POINTS.map((point) => ({
+    point: `${formatReferenceMass(point.mRef)} g`,
+    error: formatCertificateError(point.error, point.expanded),
+    expanded: formatUncertaintyGrams(point.expanded),
+    k: fixed(point.k, 2),
+    veff: truncatedDof(point.veff),
+  }));
+}
 
 /** A reference mass as the certificate's PONTO column writes it. */
 function formatReferenceMass(grams: number): string {
-  return String(grams).replace(".", ",");
+  return String(grams).replace(".", decimalSeparator());
 }
 
 // The certificate is CAL-2026-0093 rendered by the product's own pipeline
@@ -153,9 +218,25 @@ function formatReferenceMass(grams: number): string {
 const SHEET_SIZES = "600px";
 const PHONE_SHEET_SIZES = "calc(100vw - 64px)";
 
-export const CERTIFICATE_PAGE: ShotSpec = {
-  alt: `A primeira página do certificado CAL-2026-0093, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Marte AUY220, série UWRAZ1FHN, identificação LCB-BAL-009; calibração em 03/12/2026 no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a 22,6 °C e 43 %; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até 13/08/2027; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e a seção 7, resultados da calibração em gramas: ${CERTIFICATE_RESULTS.map((row) => `${row.point}, erro ${row.error}, U ${row.expanded}, k ${row.k}, ν(eff) ${row.veff}`).join("; ")}.`,
+export function certificatePage(): ShotSpec {
+  const date = day(CALIBRATED_ON);
+  const validUntil = day("2027-08-13");
+  const temperature = fixed(22.6, 1);
+  const humidity = percent("43");
+  const results = certificateResults()
+    .map(({ point, error, expanded, k, veff }) => {
+      return t`${point}, erro ${error}, U ${expanded}, k ${k}, ν(eff) ${veff}`;
+    })
+    .join("; ");
+  return {
+    alt: t`A primeira página do certificado CAL-2026-0093, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Marte AUY220, série UWRAZ1FHN, identificação LCB-BAL-009; calibração em ${date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a ${temperature} °C e ${humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até ${validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/f69be98c-eb40-4ef5-b471-ca61d1af2c91; e a seção 7, resultados da calibração em gramas: ${results}.`,
+    ...CERTIFICATE_PAGE_VARIANTS,
+  };
+}
+
+const CERTIFICATE_PAGE_VARIANTS = {
   themed: false,
+  localized: false,
   desktop: {
     name: "cert-page",
     width: 1200,
@@ -163,28 +244,39 @@ export const CERTIFICATE_PAGE: ShotSpec = {
     widths: [600, 1200],
     sizes: SHEET_SIZES,
   },
-};
+} satisfies Omit<ShotSpec, "alt">;
 
-export const CERTIFICATE_PHONE_TITLE: ShotSpec = {
-  alt: "Título do certificado: Certificado de Calibração, CAL-2026-0093.",
-  themed: false,
-  desktop: {
-    name: "cert-title-phone",
-    width: 933,
-    height: 122,
-    widths: [622, 933],
-    sizes: PHONE_SHEET_SIZES,
-  },
-};
+export function certificatePhoneTitle(): ShotSpec {
+  return {
+    alt: t`Título do certificado: Certificado de Calibração, CAL-2026-0093.`,
+    themed: false,
+    localized: false,
+    desktop: {
+      name: "cert-title-phone",
+      width: 933,
+      height: 122,
+      widths: [622, 933],
+      sizes: PHONE_SHEET_SIZES,
+    },
+  };
+}
 
-export const CERTIFICATE_PHONE_RESULTS: ShotSpec = {
-  alt: `A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: ${CERTIFICATE_RESULTS.map((row) => `${row.point}, erro ${row.error}, U ${row.expanded}`).join("; ")}.`,
-  themed: false,
-  desktop: {
-    name: "cert-results-phone",
-    width: 933,
-    height: 320,
-    widths: [622, 933],
-    sizes: PHONE_SHEET_SIZES,
-  },
-};
+export function certificatePhoneResults(): ShotSpec {
+  const results = certificateResults()
+    .map(
+      ({ point, error, expanded }) => t`${point}, erro ${error}, U ${expanded}`,
+    )
+    .join("; ");
+  return {
+    alt: t`A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: ${results}.`,
+    themed: false,
+    localized: false,
+    desktop: {
+      name: "cert-results-phone",
+      width: 933,
+      height: 320,
+      widths: [622, 933],
+      sizes: PHONE_SHEET_SIZES,
+    },
+  };
+}
