@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { CalibrationRequestStatus } from '@calibra-facil/schemas/machines'
 import type { ServiceOrderStatus } from '@calibra-facil/shared'
 
@@ -28,31 +29,45 @@ export type IntakeLane = {
 export const INTAKE_LANES = [
   {
     id: 'triage',
-    label: 'Triagem',
-    description:
-      'Solicitações a analisar e OS recém-abertas, antes da avaliação técnica.',
+    get label() {
+      return t`Triagem`
+    },
+    get description() {
+      return t`Solicitações a analisar e OS recém-abertas, antes da avaliação técnica.`
+    },
     requestStatuses: ['PENDING', 'UNDER_REVIEW'],
     serviceOrderStatuses: ['opened'],
   },
   {
     id: 'evaluation',
-    label: 'Avaliação técnica',
-    description: 'OS aguardando ou em avaliação técnica.',
+    get label() {
+      return t`Avaliação técnica`
+    },
+    get description() {
+      return t`OS aguardando ou em avaliação técnica.`
+    },
     requestStatuses: [],
     serviceOrderStatuses: ['awaiting_tech_evaluation', 'under_evaluation'],
   },
   {
     id: 'quote',
-    label: 'Orçamento',
-    description: 'OS com orçamento aguardando o cliente ou recusado.',
+    get label() {
+      return t`Orçamento`
+    },
+    get description() {
+      return t`OS com orçamento aguardando o cliente ou recusado.`
+    },
     requestStatuses: [],
     serviceOrderStatuses: ['awaiting_quote_approval', 'quote_rejected'],
   },
   {
     id: 'ready',
-    label: 'Pronto para a bancada',
-    description:
-      'Solicitações aprovadas a converter em calibrações e OS liberadas para execução.',
+    get label() {
+      return t`Pronto para a bancada`
+    },
+    get description() {
+      return t`Solicitações aprovadas a converter em calibrações e OS liberadas para execução.`
+    },
     requestStatuses: ['APPROVED'],
     serviceOrderStatuses: ['quote_approved', 'awaiting_calibration'],
   },

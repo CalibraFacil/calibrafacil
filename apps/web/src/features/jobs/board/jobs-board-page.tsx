@@ -1,4 +1,7 @@
 import { lazy, Suspense, useState, type DragEvent, type ReactNode } from 'react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs'
@@ -31,7 +34,7 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { cn } from '@calibra-facil/ui/utils'
 import { useDebouncedSearch } from '@calibra-facil/ui/use-debounced-search'
-import { pluralize } from '@calibra-facil/shared/format'
+
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { useSession } from '@calibra-facil/auth/client'
 
@@ -98,9 +101,9 @@ const BoardSubmitCheck = lazy(() =>
   })),
 )
 
-const DUE_LABEL: Record<JobsListDue, string> = {
-  overdue: 'Atrasadas',
-  soon: 'Vencem em 7 dias',
+const DUE_LABEL: Record<JobsListDue, MessageDescriptor> = {
+  overdue: msg`Atrasadas`,
+  soon: msg`Vencem em 7 dias`,
 }
 
 const COLUMN_TONE: Record<BoardColumnId, SignalTone> = {
@@ -110,11 +113,6 @@ const COLUMN_TONE: Record<BoardColumnId, SignalTone> = {
   returned: 'critical',
   issuing: 'info',
   approved: 'ok',
-}
-
-const GROUP_LABEL: Record<BoardGroup, string> = {
-  status: 'Status',
-  technician: 'Técnico',
 }
 
 type Dragging = { id: string; job: Job; lane: string | null }
@@ -213,7 +211,7 @@ export function JobsBoardPage({
   const peek = useListPeek({
     rows: allJobs,
     getId: jobRouteId,
-    label: 'Pipeline de calibrações',
+    label: t`Pipeline de calibrações`,
     onOpenRecord: openJob,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
   })
@@ -240,21 +238,22 @@ export function JobsBoardPage({
 
   /** A drop or a menu move: the one place both go through. */
   const applyMove = (job: Job, to: BoardColumnId, laneChanged = false) => {
+    const code = job.jobId
     if (laneChanged) {
-      const message =
-        'Para trocar o técnico, use Atribuir na página da calibração.'
+      const message = t`Para trocar o técnico, use Atribuir na página da calibração.`
       toast.warning(message)
-      setAnnouncement(`${job.jobId} não foi movida. ${message}`)
+      setAnnouncement(t`${code} não foi movida. ${message}`)
       return
     }
     const move = moveFor(job, to)
     if (move.kind === 'none') return
     if (move.kind === 'refused') {
-      toast.warning(move.message)
-      setAnnouncement(`${job.jobId} não foi movida. ${move.message}`)
+      const message = move.message
+      toast.warning(message)
+      setAnnouncement(t`${code} não foi movida. ${message}`)
       return
     }
-    setAnnouncement(`Verificando o envio de ${job.jobId} para revisão.`)
+    setAnnouncement(t`Verificando o envio de ${code} para revisão.`)
     setSubmitCheck({ id: jobRouteId(job), code: job.jobId })
     setSubmitCheckOpen(true)
   }
@@ -269,16 +268,16 @@ export function JobsBoardPage({
       )
       const lag = describeReconcileLag(result)
       // One fact, and the work is queued: nobody has to wait on the board.
-      toast.success('Emissão do certificado reenviada', {
+      toast.success(t`Emissão do certificado reenviada`, {
         description:
           lag ??
-          `${id} · gerando o PDF. Você pode fechar; ele aparece na calibração quando ficar pronto.`,
+          t`${id} · gerando o PDF. Você pode fechar; ele aparece na calibração quando ficar pronto.`,
       })
     },
     onError: (error, id) => {
-      toast.error(`Não foi possível reenviar ${id}`, {
+      toast.error(t`Não foi possível reenviar ${id}`, {
         description: error.message,
-        action: { label: 'Tentar de novo', onClick: () => retry.mutate(id) },
+        action: { label: t`Tentar de novo`, onClick: () => retry.mutate(id) },
       })
     },
   })
@@ -305,8 +304,9 @@ export function JobsBoardPage({
           onPeek={() => peek.openPeek(id)}
           onDragStart={() => {
             setDragging({ id, job, lane: laneKey(job) })
+            const code = job.jobId
             setAnnouncement(
-              `${job.jobId} em movimento. Só a coluna Em revisão aceita esta calibração quando ela está em rascunho ou em execução.`,
+              t`${code} em movimento. Só a coluna Em revisão aceita esta calibração quando ela está em rascunho ou em execução.`,
             )
           }}
           onDragEnd={() => {
@@ -375,30 +375,34 @@ export function JobsBoardPage({
   const failed = board.statusTotals.RENDER_FAILED ?? 0
   const facts: ListFact[] = []
   if (openTotal !== undefined) {
-    facts.push({ id: 'open', label: `${openTotal} em aberto` })
+    facts.push({ id: 'open', label: t`${openTotal} em aberto` })
   }
   if (failed > 0) {
     facts.push({
       id: 'render-failed',
       tone: 'critical',
-      label: `${failed} com falha na emissão`,
+      label: t`${failed} com falha na emissão`,
     })
+  }
+  const groupLabels: Record<BoardGroup, string> = {
+    status: t`Status`,
+    technician: t`Técnico`,
   }
 
   const chips: FilterChip[] = []
   if (technician) {
     chips.push({
       id: 'technician',
-      label: 'Atribuídas a mim',
-      text: 'Atribuídas a mim',
+      label: t`Atribuídas a mim`,
+      text: t`Atribuídas a mim`,
       onRemove: () => void setTechnicianParam(null),
     })
   }
   if (due) {
     chips.push({
       id: 'due',
-      label: DUE_LABEL[due],
-      text: DUE_LABEL[due],
+      label: i18n._(DUE_LABEL[due]),
+      text: i18n._(DUE_LABEL[due]),
       onRemove: () => void setDueFilter(''),
     })
   }
@@ -482,7 +486,7 @@ export function JobsBoardPage({
                 size="icon-xs"
                 variant="ghost"
                 className="ms-auto"
-                aria-label="Recolher aprovadas"
+                aria-label={t`Recolher aprovadas`}
                 aria-expanded
                 onClick={() => setApprovedOpen(false)}
               >
@@ -493,7 +497,7 @@ export function JobsBoardPage({
         ) : null}
         {zone.state === 'accept' ? (
           <p className="rounded-xl border bg-background px-3 py-2 text-sm">
-            Soltar para enviar para revisão
+            <Trans>Soltar para enviar para revisão</Trans>
           </p>
         ) : null}
         {body}
@@ -506,6 +510,9 @@ export function JobsBoardPage({
     jobs: Job[],
     inLane: boolean,
   ) => {
+    const shown = jobs.length
+    const loaded = column.jobs.length
+    const total = column.total
     if (loading) {
       return (
         <div className="flex flex-col gap-2" aria-hidden>
@@ -522,7 +529,7 @@ export function JobsBoardPage({
           <div className="min-h-10" />
         ) : (
           <p className="px-1.5 py-4 text-center text-muted-foreground text-sm">
-            Nenhuma calibração
+            <Trans>Nenhuma calibração</Trans>
           </p>
         )}
         {!inLane &&
@@ -530,16 +537,18 @@ export function JobsBoardPage({
         column.total !== undefined &&
         column.id === 'approved' ? (
           <p className="px-1.5 text-muted-foreground text-xs">
-            Contagem parcial: {jobs.length} aprovadas em 7 dias entre as{' '}
-            {BOARD_APPROVED_LIMIT} aprovadas criadas mais recentemente, de{' '}
-            {column.total}.{' '}
-            <Link
-              to="/dashboard/jobs"
-              search={{ status: boardStatusOf(column.id) }}
-              className="text-link hover:underline"
-            >
-              Ver na lista
-            </Link>
+            <Trans>
+              Contagem parcial: {shown} aprovadas em 7 dias entre as{' '}
+              {BOARD_APPROVED_LIMIT} aprovadas criadas mais recentemente, de{' '}
+              {total}.{' '}
+              <Link
+                to="/dashboard/jobs"
+                search={{ status: boardStatusOf(column.id) }}
+                className="text-link hover:underline"
+              >
+                Ver na lista
+              </Link>
+            </Trans>
           </p>
         ) : null}
         {!inLane &&
@@ -547,14 +556,16 @@ export function JobsBoardPage({
         column.total !== undefined &&
         column.id !== 'approved' ? (
           <p className="px-1.5 text-muted-foreground text-xs">
-            Mostrando {column.jobs.length} de {column.total}.{' '}
-            <Link
-              to="/dashboard/jobs"
-              search={{ status: boardStatusOf(column.id) }}
-              className="text-link hover:underline"
-            >
-              Ver na lista
-            </Link>
+            <Trans>
+              Mostrando {loaded} de {total}.{' '}
+              <Link
+                to="/dashboard/jobs"
+                search={{ status: boardStatusOf(column.id) }}
+                className="text-link hover:underline"
+              >
+                Ver na lista
+              </Link>
+            </Trans>
           </p>
         ) : null}
       </>
@@ -567,24 +578,33 @@ export function JobsBoardPage({
       type="button"
       onClick={() => setApprovedOpen(true)}
       aria-expanded={false}
-      aria-label={`Mostrar aprovadas nos últimos 7 dias${approvedCount !== undefined ? ` (${approvedCount}${approvedColumn?.truncated ? ', contagem parcial' : ''})` : ''}`}
+      aria-label={
+        approvedCount === undefined
+          ? t`Mostrar aprovadas nos últimos 7 dias`
+          : approvedColumn?.truncated
+            ? t`Mostrar aprovadas nos últimos 7 dias (${approvedCount}, contagem parcial)`
+            : t`Mostrar aprovadas nos últimos 7 dias (${approvedCount})`
+      }
       data-board-column="approved"
       data-lane={lane ?? undefined}
       className="flex w-11 shrink-0 snap-start flex-col items-center gap-2 rounded-2xl bg-muted/56 px-1 py-3 text-muted-foreground text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted/32"
     >
       <ChevronRightIcon className="size-4" />
       <span className="tabular-nums">{approvedCount ?? ''}</span>
-      <span className="[writing-mode:vertical-rl]">Aprovadas · 7 dias</span>
+      <span className="[writing-mode:vertical-rl]">
+        <Trans>Aprovadas · 7 dias</Trans>
+      </span>
     </button>
   )
 
   /** An empty column, folded: its count, its name, and still a drop target. */
   const slimColumn = (column: BoardColumnData) => {
     const zone = dropZone(column.id, null)
+    const label = columnLabel(column.id)
     return (
       <section
         key={column.id}
-        aria-label={`${columnLabel(column.id)}: nenhuma calibração`}
+        aria-label={t`${label}: nenhuma calibração`}
         data-board-column={column.id}
         data-drop-state={zone.state}
         data-slim=""
@@ -639,15 +659,15 @@ export function JobsBoardPage({
   return (
     <PageContainer width="wide">
       <ListHeader
-        title="Pipeline de calibrações"
+        title={t`Pipeline de calibrações`}
         media={<IconTile icon={CalibrationIcon} />}
         facts={facts}
         updatedAt={board.updatedAt}
-        description="Cada coluna é um estado da calibração."
+        description={t`Cada coluna é um estado da calibração.`}
         primaryAction={
           <Button render={<Link to="/dashboard/jobs/new" />}>
             <PlusIcon />
-            Nova calibração
+            <Trans>Nova calibração</Trans>
           </Button>
         }
       />
@@ -656,32 +676,34 @@ export function JobsBoardPage({
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar número ou certificado…"
-            aria-label="Buscar por número ou certificado"
+            placeholder={t`Buscar número ou certificado…`}
+            aria-label={t`Buscar por número ou certificado`}
             className="sm:w-60"
           />
           <JobsViewSwitch value="board" onValueChange={onViewChange} />
           <ListToolbarEnd>
             <label className="flex items-center gap-2 text-muted-foreground text-sm">
-              <span className="max-sm:sr-only">Agrupar por</span>
+              <span className="max-sm:sr-only">
+                <Trans>Agrupar por</Trans>
+              </span>
               <Select
                 value={group ?? 'status'}
                 onValueChange={(value) =>
                   void setGroup(value === 'technician' ? 'technician' : null)
                 }
-                items={GROUP_LABEL}
+                items={groupLabels}
               >
                 <SelectTrigger
                   size="sm"
                   className="w-32"
-                  aria-label="Agrupar por"
+                  aria-label={t`Agrupar por`}
                 >
-                  <SelectValue>{GROUP_LABEL[group ?? 'status']}</SelectValue>
+                  <SelectValue>{groupLabels[group ?? 'status']}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
-                  <SelectItem value="status">{GROUP_LABEL.status}</SelectItem>
+                  <SelectItem value="status">{groupLabels.status}</SelectItem>
                   <SelectItem value="technician">
-                    {GROUP_LABEL.technician}
+                    {groupLabels.technician}
                   </SelectItem>
                 </SelectPopup>
               </Select>
@@ -689,7 +711,9 @@ export function JobsBoardPage({
             {!desktop ? (
               <ListFilterMenu activeCount={due ? 1 : 0}>
                 <MenuGroup>
-                  <MenuGroupLabel>Prazo</MenuGroupLabel>
+                  <MenuGroupLabel>
+                    <Trans>Prazo</Trans>
+                  </MenuGroupLabel>
                   <MenuRadioGroup
                     value={due}
                     onValueChange={(value) => {
@@ -699,10 +723,12 @@ export function JobsBoardPage({
                       void setDueFilter(next ?? '')
                     }}
                   >
-                    <MenuRadioItem value="">Qualquer prazo</MenuRadioItem>
+                    <MenuRadioItem value="">
+                      <Trans>Qualquer prazo</Trans>
+                    </MenuRadioItem>
                     {JOBS_LIST_DUE_FILTERS.map((option) => (
                       <MenuRadioItem key={option} value={option}>
-                        {DUE_LABEL[option]}
+                        {i18n._(DUE_LABEL[option])}
                       </MenuRadioItem>
                     ))}
                   </MenuRadioGroup>
@@ -716,10 +742,12 @@ export function JobsBoardPage({
         {!loading && openLanes.length > 0 ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="text-muted-foreground">
-              Em aberto por técnico{partialCounts ? ' (parcial)' : ''}
+              {partialCounts
+                ? t`Em aberto por técnico (parcial)`
+                : t`Em aberto por técnico`}
             </span>
             <ul
-              aria-label="Calibrações em aberto por técnico"
+              aria-label={t`Calibrações em aberto por técnico`}
               className="contents"
             >
               {openLanes.map((lane) => (
@@ -744,14 +772,14 @@ export function JobsBoardPage({
 
       {board.error && !isContextSwitching ? (
         <ListErrorState
-          title="Não foi possível carregar o quadro"
+          title={t`Não foi possível carregar o quadro`}
           error={board.error}
           onRetry={board.refetch}
         />
       ) : (
         <div
           role="region"
-          aria-label="Quadro de calibrações"
+          aria-label={t`Quadro de calibrações`}
           // Native drag-and-drop does not scroll a horizontal container: near
           // either edge a drag scrolls the board, so every column is reachable.
           onDragOver={(event) => {
@@ -769,19 +797,25 @@ export function JobsBoardPage({
               {columnsHeaderRow(columns, approvedOpen, countLabel)}
               {lanes.length === 0 && !loading ? (
                 <p className="text-muted-foreground text-sm">
-                  Nenhuma calibração com estes filtros.
+                  <Trans>Nenhuma calibração com estes filtros.</Trans>
                 </p>
               ) : null}
               {lanes.map((lane) => (
                 <section
                   key={lane.id ?? 'none'}
-                  aria-label={`${lane.name}: ${pluralize(lane.open, 'calibração em aberto', 'calibrações em aberto')}`}
+                  aria-label={laneLabel(lane.name, lane.open)}
                   className="flex flex-col gap-2"
                 >
                   <h2 className="sticky start-0 flex w-fit items-center gap-2 font-medium text-sm">
                     {lane.name}
                     <span className="font-normal text-muted-foreground tabular-nums">
-                      {pluralize(lane.open, 'em aberto', 'em aberto')}
+                      {plural(
+                        { open: lane.open },
+                        {
+                          one: '# em aberto',
+                          other: '# em aberto',
+                        },
+                      )}
                     </span>
                   </h2>
                   {columnsRow(
@@ -821,15 +855,16 @@ export function JobsBoardPage({
             onOpenChange={(open) => {
               setSubmitCheckOpen(open)
               if (!open) {
-                setAnnouncement(`${submitCheck.code} continua onde estava.`)
+                const code = submitCheck.code
+                setAnnouncement(t`${code} continua onde estava.`)
               }
             }}
             onSubmitted={(code) => {
               setSubmitCheckOpen(false)
-              toast.success('Calibração enviada para revisão', {
-                description: `${code} · aguarda um aprovador em Decisões.`,
+              toast.success(t`Calibração enviada para revisão`, {
+                description: t`${code} · aguarda um aprovador em Decisões.`,
               })
-              setAnnouncement(`${code} enviada para revisão.`)
+              setAnnouncement(t`${code} enviada para revisão.`)
             }}
             onOpenBench={(id) =>
               void navigate({
@@ -850,6 +885,14 @@ function countLabel(column: BoardColumnData): string {
     return approvedCountLabel(column.jobs.length, column.truncated)
   }
   return column.total === undefined ? '' : String(column.total)
+}
+
+/** A swimlane's name: the technician and the open work. */
+function laneLabel(name: string, open: number) {
+  return plural(open, {
+    one: `${name}: # calibração em aberto`,
+    other: `${name}: # calibrações em aberto`,
+  })
 }
 
 function columnLabel(id: BoardColumnId) {

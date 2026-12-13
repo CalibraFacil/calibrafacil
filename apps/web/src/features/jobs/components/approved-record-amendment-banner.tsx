@@ -1,5 +1,7 @@
 import { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -22,12 +24,17 @@ export function ApprovedRecordAmendmentBanner({
   const inProgress = job.amendmentInProgress
   const tone: SignalTone = withdrawn || superseded ? 'critical' : 'warning'
   const title = withdrawn
-    ? 'Certificado Retirado'
+    ? t`Certificado Retirado`
     : superseded
-      ? 'Certificado Substituído'
+      ? t`Certificado Substituído`
       : inProgress
-        ? 'Retificação em andamento'
-        : 'Certificado Retificado'
+        ? t`Retificação em andamento`
+        : t`Certificado Retificado`
+  const withdrawnOn = lifecycle?.changedAt
+    ? formatInstant(lifecycle.changedAt, 'date')
+    : null
+  const amendmentCode = inProgress?.jobId
+  const version = job.amendmentNumber || 1
 
   return (
     <div
@@ -41,15 +48,23 @@ export function ApprovedRecordAmendmentBanner({
       {withdrawn && (
         <>
           <p className="text-sm">
-            Este certificado foi <strong>retirado</strong>
-            {lifecycle?.changedAt
-              ? ` em ${formatInstant(lifecycle.changedAt, 'date')}`
-              : ''}{' '}
-            e não deve mais ser utilizado.
+            {withdrawnOn ? (
+              <Trans>
+                Este certificado foi <strong>retirado</strong> em {withdrawnOn}{' '}
+                e não deve mais ser utilizado.
+              </Trans>
+            ) : (
+              <Trans>
+                Este certificado foi <strong>retirado</strong> e não deve mais
+                ser utilizado.
+              </Trans>
+            )}
           </p>
           {lifecycle?.reason && (
             <div className="rounded-md border bg-background/60 p-3">
-              <p className="mb-1 text-xs font-medium">Motivo da retirada:</p>
+              <p className="mb-1 text-xs font-medium">
+                <Trans>Motivo da retirada:</Trans>
+              </p>
               <p className="text-sm">{lifecycle.reason}</p>
             </div>
           )}
@@ -58,12 +73,16 @@ export function ApprovedRecordAmendmentBanner({
       {superseded && (
         <>
           <p className="text-sm">
-            Este certificado foi <strong>substituído</strong> por uma versão
-            retificada.
+            <Trans>
+              Este certificado foi <strong>substituído</strong> por uma versão
+              retificada.
+            </Trans>
           </p>
           {job.amendmentReason && (
             <div className="rounded-md border bg-background/60 p-3">
-              <p className="mb-1 text-xs font-medium">Motivo da retificação:</p>
+              <p className="mb-1 text-xs font-medium">
+                <Trans>Motivo da retificação:</Trans>
+              </p>
               <p className="text-sm">{job.amendmentReason}</p>
             </div>
           )}
@@ -71,27 +90,33 @@ export function ApprovedRecordAmendmentBanner({
       )}
       {!superseded && inProgress && (
         <p className="text-sm">
-          Há uma retificação em andamento (
-          <Link
-            to="/dashboard/jobs/$id"
-            params={{ id: inProgress.jobId }}
-            className="font-medium underline"
-          >
-            {inProgress.jobId}
-          </Link>
-          ). Este certificado <strong>permanece válido</strong> até a emissão da
-          retificação.
+          <Trans>
+            Há uma retificação em andamento (
+            <Link
+              to="/dashboard/jobs/$id"
+              params={{ id: inProgress.jobId }}
+              className="font-medium underline"
+            >
+              {amendmentCode}
+            </Link>
+            ). Este certificado <strong>permanece válido</strong> até a emissão
+            da retificação.
+          </Trans>
         </p>
       )}
       {job.supersedesId && (
         <>
           <p className="text-sm">
-            Este certificado é uma <strong>retificação</strong> (versão{' '}
-            {job.amendmentNumber || 1}) que substitui o certificado original.
+            <Trans>
+              Este certificado é uma <strong>retificação</strong> (versão{' '}
+              {version}) que substitui o certificado original.
+            </Trans>
           </p>
           {job.amendmentReason && !superseded && (
             <div className="rounded-md border bg-background/60 p-3">
-              <p className="mb-1 text-xs font-medium">Motivo da retificação:</p>
+              <p className="mb-1 text-xs font-medium">
+                <Trans>Motivo da retificação:</Trans>
+              </p>
               <p className="text-sm">{job.amendmentReason}</p>
             </div>
           )}

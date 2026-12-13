@@ -1,8 +1,11 @@
+import { t } from '@lingui/core/macro'
+
 import {
   CreateJobSchema,
   resolveExecutionPerformedAt,
   type CreateJobInput,
 } from '@calibra-facil/schemas'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import {
   zodFormError,
@@ -54,7 +57,7 @@ export function parseJobForm(
   const fieldErrors: Array<{ field: JobFormField; message: string }> = []
 
   if (!data.customerId) {
-    fieldErrors.push({ field: 'customerId', message: 'Selecione um cliente' })
+    fieldErrors.push({ field: 'customerId', message: t`Selecione um cliente` })
   }
 
   const parsed = CreateJobSchema.safeParse({
@@ -84,15 +87,16 @@ export function parseJobForm(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
 
   if (!parsed.success) {
+    const issue = parsed.error.issues[0]?.message
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: issue ? translateUiText(issue) : t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -102,14 +106,14 @@ export function parseJobForm(
 
 function mapJobSchemaError(error: { field: JobFormField; message: string }) {
   if (error.field === 'assetId') {
-    return { ...error, message: 'Selecione um instrumento' }
+    return { ...error, message: t`Selecione um instrumento` }
   }
 
   if (error.field === 'serviceId') {
-    return { ...error, message: 'Selecione um serviço' }
+    return { ...error, message: t`Selecione um serviço` }
   }
 
-  return error
+  return { ...error, message: translateUiText(error.message) }
 }
 
 export type ExecutionPerformedAtForm = {
@@ -163,15 +167,18 @@ export function parseExecutionPerformedAt(
   })
 
   if (!form.date) {
-    return invalid('performedAt', 'Informe a data da calibração')
+    return invalid('performedAt', t`Informe a data da calibração`)
   }
 
   const dayStart = new Date(`${form.date}T00:00:00`)
   if (Number.isNaN(dayStart.getTime())) {
-    return invalid('performedAt', 'Data de execução inválida')
+    return invalid('performedAt', t`Data de execução inválida`)
   }
   if (dayStart.getTime() > now.getTime()) {
-    return invalid('performedAt', 'A data de execução não pode estar no futuro')
+    return invalid(
+      'performedAt',
+      t`A data de execução não pode estar no futuro`,
+    )
   }
 
   const noon = new Date(`${form.date}T12:00:00`)
@@ -184,13 +191,13 @@ export function parseExecutionPerformedAt(
 
   if (!resolved.ok) {
     if (resolved.code === 'reason_required') {
-      return invalid('backdateReason', resolved.message, {
+      return invalid('backdateReason', translateUiText(resolved.message), {
         instant: instant.toISOString(),
         requiresBackdateReason: true,
         backdateDays: resolved.backdateDays,
       })
     }
-    return invalid('performedAt', resolved.message)
+    return invalid('performedAt', translateUiText(resolved.message))
   }
 
   return {

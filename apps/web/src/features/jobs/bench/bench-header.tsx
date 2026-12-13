@@ -1,4 +1,6 @@
 import { CheckIcon, TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { labCalendarDayKey } from '@calibra-facil/shared/calendar-date'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -32,12 +34,14 @@ export function BenchMetaStrip({
   point: { index: number; total: number } | null
   environmentSummary: string | null
 }) {
+  const pointNumber = point ? point.index + 1 : 0
+  const pointTotal = point?.total ?? 0
   return (
     <DataPlateStrip
       items={[
         {
           id: 'asset',
-          label: 'Instrumento',
+          label: t`Instrumento`,
           value: (
             <>
               <span className="inline-block max-w-[10rem] truncate align-bottom text-foreground sm:max-w-none">
@@ -53,7 +57,7 @@ export function BenchMetaStrip({
         },
         {
           id: 'method',
-          label: 'Método',
+          label: t`Método`,
           value: (
             <span
               className="block max-w-48 truncate xl:max-w-64"
@@ -69,10 +73,10 @@ export function BenchMetaStrip({
           ? [
               {
                 id: 'point',
-                label: 'Ponto',
+                label: t`Ponto`,
                 value: (
                   <span className="tabular-nums">
-                    Ponto {point.index + 1}/{point.total}
+                    {t`Ponto ${pointNumber}/${pointTotal}`}
                   </span>
                 ),
                 emphasis: true,
@@ -83,7 +87,7 @@ export function BenchMetaStrip({
           ? [
               {
                 id: 'environment',
-                label: 'Condições ambientais',
+                label: t`Condições ambientais`,
                 value: environmentSummary,
                 hideOnPhone: true,
               },
@@ -142,7 +146,7 @@ export function BenchSaveState({
     return (
       <span className="inline-flex items-center gap-1.5">
         <Spinner className="size-3.5" />
-        Salvando…
+        <Trans>Salvando…</Trans>
       </span>
     )
   }
@@ -156,17 +160,21 @@ export function BenchSaveState({
             STATUS_TONE.warning.dot,
           )}
         />
-        Alterações não salvas
+        <Trans>Alterações não salvas</Trans>
         {draftKept ? (
           <span className="text-muted-foreground max-sm:hidden">
-            · cópia guardada neste aparelho
+            <Trans>· cópia guardada neste aparelho</Trans>
           </span>
         ) : null}
       </span>
     )
   }
   if (!lastSave) {
-    return <span>Ainda não salvo nesta sessão</span>
+    return (
+      <span>
+        <Trans>Ainda não salvo nesta sessão</Trans>
+      </span>
+    )
   }
   const check = (
     <CheckIcon aria-hidden className={cn('size-3.5', STATUS_TONE.ok.text)} />
@@ -175,20 +183,26 @@ export function BenchSaveState({
     return (
       <span className="inline-flex items-center gap-1.5">
         {check}
-        Salvo no dispositivo · sincroniza ao conectar
+        <Trans>Salvo no dispositivo · sincroniza ao conectar</Trans>
       </span>
     )
   }
+  // Deliberate live-clock read: "today" is the moment of render.
+  // oxlint-disable-next-line react/purity
+  const savedAt = formatSavedAt(lastSave.at, new Date())
   return (
     <span className="inline-flex items-center gap-1.5">
       {check}
       <span>
-        Salvo{lastSave.target === 'device' ? ' no dispositivo' : ''}{' '}
-        <span className="tabular-nums">
-          {/* Deliberate live-clock read: "today" is the moment of render. */}
-          {/* oxlint-disable-next-line react/purity */}
-          {formatSavedAt(lastSave.at, new Date())}
-        </span>
+        {lastSave.target === 'device' ? (
+          <Trans>
+            Salvo no dispositivo <span className="tabular-nums">{savedAt}</span>
+          </Trans>
+        ) : (
+          <Trans>
+            Salvo <span className="tabular-nums">{savedAt}</span>
+          </Trans>
+        )}
       </span>
     </span>
   )
@@ -222,7 +236,7 @@ export function BenchInstrumentSummary({
       </p>
       {assetSpecSummaryItems.length > 0 ? (
         <dl
-          aria-label="Características do instrumento"
+          aria-label={t`Características do instrumento`}
           className="flex flex-wrap gap-x-6 gap-y-2"
         >
           {assetSpecSummaryItems.map((item) => (
@@ -248,16 +262,25 @@ export function BenchInstrumentSummary({
           className="scroll-mt-4 outline-none"
         >
           <TriangleAlertIcon />
-          <AlertTitle>O instrumento não tem todas as especificações</AlertTitle>
+          <AlertTitle>
+            <Trans>O instrumento não tem todas as especificações</Trans>
+          </AlertTitle>
           <AlertDescription>
             <ul>
-              {missingAssetSpecFields.map((field) => (
-                <li key={field.key}>
-                  Falta a especificação obrigatória “{field.label}”.
-                </li>
-              ))}
+              {missingAssetSpecFields.map((field) => {
+                const label = field.label
+                return (
+                  <li key={field.key}>
+                    <Trans>Falta a especificação obrigatória “{label}”.</Trans>
+                  </li>
+                )
+              })}
             </ul>
-            <p>Complete o cadastro do instrumento para salvar as leituras.</p>
+            <p>
+              <Trans>
+                Complete o cadastro do instrumento para salvar as leituras.
+              </Trans>
+            </p>
           </AlertDescription>
         </Alert>
       ) : null}

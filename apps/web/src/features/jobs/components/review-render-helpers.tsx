@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -108,7 +110,7 @@ export function renderReviewResult(
             variant={validation.severity === 'error' ? 'error' : 'outline'}
             className="shrink-0"
           >
-            {validation.severity === 'error' ? 'Critério' : 'Aviso'}
+            {validation.severity === 'error' ? t`Critério` : t`Aviso`}
           </Badge>
         )}
       </div>
@@ -136,12 +138,12 @@ export function renderMarginBadge(margin: number | null, unit?: string) {
 
 const ACCEPTANCE_PRESENTATION: Record<
   'ok' | 'error' | 'warning' | 'unknown',
-  { label: string; tone: SignalTone }
+  { label: MessageDescriptor; tone: SignalTone }
 > = {
-  ok: { label: 'OK', tone: 'ok' },
-  error: { label: 'Atenção', tone: 'critical' },
-  warning: { label: 'Aviso', tone: 'warning' },
-  unknown: { label: 'Verificar', tone: 'neutral' },
+  ok: { label: msg`OK`, tone: 'ok' },
+  error: { label: msg`Atenção`, tone: 'critical' },
+  warning: { label: msg`Aviso`, tone: 'warning' },
+  unknown: { label: msg`Verificar`, tone: 'neutral' },
 }
 
 export function renderAcceptanceBadge(
@@ -150,7 +152,7 @@ export function renderAcceptanceBadge(
   const item = ACCEPTANCE_PRESENTATION[status]
   return (
     <StatusBadge tone={item.tone} className="shrink-0">
-      {item.label}
+      {i18n._(item.label)}
     </StatusBadge>
   )
 }

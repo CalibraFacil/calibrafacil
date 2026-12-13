@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronRightIcon, WrenchIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared'
 import { formatInstant, formatMoneyBRL } from '@calibra-facil/shared/format'
@@ -51,7 +53,7 @@ type StageInput = Parameters<typeof buildServiceOrderWorkflowStages>[0]
  */
 function serviceOrderStages(order: StageInput): Stage[] {
   if (order.status === 'canceled') return []
-  const stages: Stage[] = [{ id: 'intake', label: 'Entrada', state: 'done' }]
+  const stages: Stage[] = [{ id: 'intake', label: t`Entrada`, state: 'done' }]
   for (const stage of buildServiceOrderWorkflowStages(order)) {
     stages.push({
       id: stage.value,
@@ -71,16 +73,11 @@ function serviceOrderStages(order: StageInput): Stage[] {
 /** The sentence under the tracker, from the SO page's own next step. */
 function serviceOrderNextSentence(order: StageInput): string {
   const step = buildServiceOrderNextStep(order)
-  const lead =
-    step.tone === 'action'
-      ? 'Próximo: '
-      : step.tone === 'waiting'
-        ? 'Em espera: '
-        : ''
-  const title = lead
-    ? step.title.charAt(0).toLowerCase() + step.title.slice(1)
-    : step.title
-  return `${lead}${title}. ${step.description}`
+  const description = step.description
+  const lowered = step.title.charAt(0).toLowerCase() + step.title.slice(1)
+  if (step.tone === 'action') return t`Próximo: ${lowered}. ${description}`
+  if (step.tone === 'waiting') return t`Em espera: ${lowered}. ${description}`
+  return `${step.title}. ${description}`
 }
 
 /**
@@ -129,7 +126,7 @@ export function IntakeServiceOrderDetail({
         queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all }),
         queryClient.invalidateQueries({ queryKey: intakeKeys.all }),
       ])
-      toast.success('Execução iniciada')
+      toast.success(t`Execução iniciada`)
     },
     onError: (error) => toast.error(error.message),
   })
@@ -138,7 +135,7 @@ export function IntakeServiceOrderDetail({
     return (
       <DetailError
         back={back}
-        title="Não foi possível carregar a OS"
+        title={t`Não foi possível carregar a OS`}
         error={detail.error}
         onRetry={() => void detail.refetch()}
       />
@@ -157,19 +154,19 @@ export function IntakeServiceOrderDetail({
       ? undefined
       : (action.disabledReason ??
         (action.kind === 'start-execution' && !startAvailability.available
-          ? 'Iniciar a execução precisa da conexão com a nuvem.'
+          ? t`Iniciar a execução precisa da conexão com a nuvem.`
           : undefined))
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
       <IntakeDetailHeader
         back={back}
-        kindLabel="Ordem de serviço"
-        openLabel="Abrir OS"
+        kindLabel={t`Ordem de serviço`}
+        openLabel={t`Abrir OS`}
         open={orderLink}
       />
       <DataPlate
-        label="Dados da OS"
+        label={t`Dados da OS`}
         variant="plain"
         icon={<ServiceOrderIcon />}
         title={
@@ -182,32 +179,32 @@ export function IntakeServiceOrderDetail({
         }
         columns={3}
       >
-        <DataPlateField label="Cliente" span={2}>
+        <DataPlateField label={t`Cliente`} span={2}>
           {order.customerName}
         </DataPlateField>
-        <DataPlateField label="Aberta em">
+        <DataPlateField label={t`Aberta em`}>
           {formatInstant(order.openedAt, 'date')}
         </DataPlateField>
-        <DataPlateField label="Instrumento" span={2}>
+        <DataPlateField label={t`Instrumento`} span={2}>
           {order.assetName}
         </DataPlateField>
-        <DataPlateField label="Tag" mono>
+        <DataPlateField label={t`Tag`} mono>
           {order.assetTag}
         </DataPlateField>
-        <DataPlateField label="Nº de série" mono>
+        <DataPlateField label={t`Nº de série`} mono>
           {order.assetSerialNumber}
         </DataPlateField>
-        <DataPlateField label="Valor" mono>
+        <DataPlateField label={t`Valor`} mono>
           {value > 0 ? formatMoneyBRL(value) : null}
         </DataPlateField>
-        <DataPlateField label="Unidade">{order.unitName}</DataPlateField>
-        <DataPlateField label="Defeito relatado" span={3} wrap>
+        <DataPlateField label={t`Unidade`}>{order.unitName}</DataPlateField>
+        <DataPlateField label={t`Defeito relatado`} span={3} wrap>
           {order.claimedDefect}
         </DataPlateField>
       </DataPlate>
 
       <StageBlock
-        label="Etapas da OS"
+        label={t`Etapas da OS`}
         stages={serviceOrderStages(order)}
         next={serviceOrderNextSentence(order)}
       />
@@ -220,7 +217,7 @@ export function IntakeServiceOrderDetail({
       ) : null}
 
       {action.kind !== 'none' ? (
-        <DetailSection title="Ações">
+        <DetailSection title={t`Ações`}>
           <div className="flex flex-wrap gap-2">
             {action.kind === 'open-calibration' ? (
               <Button
@@ -264,15 +261,15 @@ export function IntakeServiceOrderDetail({
             <p className="text-muted-foreground text-xs">{disabledReason}</p>
           ) : action.kind === 'stage-command' ? (
             <p className="text-muted-foreground text-xs">
-              Abre a OS na etapa, com o formulário dela.
+              <Trans>Abre a OS na etapa, com o formulário dela.</Trans>
             </p>
           ) : null}
         </DetailSection>
       ) : null}
 
-      <DetailSection title="Histórico">
+      <DetailSection title={t`Histórico`}>
         <Timeline
-          label="Histórico da OS"
+          label={t`Histórico da OS`}
           events={buildServiceOrderTimelineEvents(order.events)}
         />
       </DetailSection>

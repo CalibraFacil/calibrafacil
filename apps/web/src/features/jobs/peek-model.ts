@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { JOB_STATUS, type JobStatus } from '@calibra-facil/schemas'
 import type { JobAllowedActions, JobDetail } from '@calibra-facil/contracts'
 import type { Stage } from '@calibra-facil/ui/stage-tracker'
@@ -41,12 +43,20 @@ function stagePosition(
   }
 }
 
-const STAGE_LABEL: Record<JobStageStatus, string> = {
-  DRAFT: JOB_STATUS.label('DRAFT'),
-  IN_PROGRESS: 'Execução',
-  REVIEW: 'Revisão',
-  GENERATING_PDF: 'Emissão',
-  APPROVED: JOB_STATUS.label('APPROVED'),
+/** A stage's name, read in the active language. */
+function stageLabel(stage: JobStageStatus): string {
+  switch (stage) {
+    case 'DRAFT':
+      return JOB_STATUS.label('DRAFT')
+    case 'IN_PROGRESS':
+      return t`Execução`
+    case 'REVIEW':
+      return t`Revisão`
+    case 'GENERATING_PDF':
+      return t`Emissão`
+    case 'APPROVED':
+      return JOB_STATUS.label('APPROVED')
+  }
 }
 
 /** The stages of a job for the peek's tracker; empty for a cancelled job. */
@@ -59,25 +69,26 @@ export function jobStages(
   const finished = job.status === 'APPROVED' || job.status === 'SUPERSEDED'
   return JOB_STAGE_ORDER.map((stage, index) => {
     if (index < currentIndex || (finished && index === currentIndex)) {
-      return { id: stage, label: STAGE_LABEL[stage], state: 'done' }
+      return { id: stage, label: stageLabel(stage), state: 'done' }
     }
     if (index > currentIndex) {
-      return { id: stage, label: STAGE_LABEL[stage], state: 'todo' }
+      return { id: stage, label: stageLabel(stage), state: 'todo' }
     }
     if (position.blocked) {
+      const rejectionReason = job.rejectionReason
       return {
         id: stage,
-        label: STAGE_LABEL[stage],
+        label: stageLabel(stage),
         state: 'blocked',
         reason:
           job.status === 'REJECTED'
-            ? job.rejectionReason
-              ? `Devolvida para correção: ${job.rejectionReason}`
-              : 'Devolvida para correção'
-            : 'A emissão do certificado falhou',
+            ? rejectionReason
+              ? t`Devolvida para correção: ${rejectionReason}`
+              : t`Devolvida para correção`
+            : t`A emissão do certificado falhou`,
       }
     }
-    return { id: stage, label: STAGE_LABEL[stage], state: 'current' }
+    return { id: stage, label: stageLabel(stage), state: 'current' }
   })
 }
 
@@ -91,8 +102,6 @@ export type JobNextStep = {
   blockedReason?: string
 }
 
-const CANNOT_EXECUTE = 'Seu papel não permite executar calibrações.'
-
 /** An execution step: the bench link for a role that executes, else the reason. */
 function executeStep(
   sentence: string,
@@ -101,7 +110,10 @@ function executeStep(
 ): JobNextStep {
   return canExecute
     ? { sentence, action: { label, target: 'execute' } }
-    : { sentence, blockedReason: CANNOT_EXECUTE }
+    : {
+        sentence,
+        blockedReason: t`Seu papel não permite executar calibrações.`,
+      }
 }
 
 /**
@@ -122,50 +134,50 @@ export function jobNextStep(
   switch (job.status) {
     case 'DRAFT':
       return executeStep(
-        'Próximo: executar a calibração na bancada.',
-        'Iniciar execução',
+        t`Próximo: executar a calibração na bancada.`,
+        t`Iniciar execução`,
         canExecute,
       )
     case 'IN_PROGRESS':
       return executeStep(
-        'Próximo: concluir as leituras e enviar para revisão.',
-        'Continuar execução',
+        t`Próximo: concluir as leituras e enviar para revisão.`,
+        t`Continuar execução`,
         canExecute,
       )
     case 'REJECTED':
       return executeStep(
-        'Próximo: corrigir a execução e reenviar para revisão.',
-        'Corrigir execução',
+        t`Próximo: corrigir a execução e reenviar para revisão.`,
+        t`Corrigir execução`,
         canExecute,
       )
     case 'REVIEW':
       return serverAllows(job.allowedActions, 'approve', canApprove)
         ? {
-            sentence: 'Próximo: revisão técnica por um aprovador.',
+            sentence: t`Próximo: revisão técnica por um aprovador.`,
             // The peek only opens the record, where "Aprovar e assinar" runs
             // with its confirmation: a link here is named for what it does.
-            action: { label: 'Revisar', target: 'record' },
+            action: { label: t`Revisar`, target: 'record' },
           }
         : {
             sentence: canApprove
-              ? 'Aguardando a revisão técnica por outro aprovador do laboratório.'
-              : 'Aguardando a revisão técnica por um aprovador do laboratório.',
+              ? t`Aguardando a revisão técnica por outro aprovador do laboratório.`
+              : t`Aguardando a revisão técnica por um aprovador do laboratório.`,
           }
     case 'GENERATING_PDF':
-      return { sentence: 'O certificado está sendo gerado.' }
+      return { sentence: t`O certificado está sendo gerado.` }
     case 'RENDER_FAILED':
       return serverAllows(job.allowedActions, 'retry_render', canApprove)
         ? {
-            sentence: 'A emissão falhou: tente emitir o certificado de novo.',
-            action: { label: 'Ver falha na emissão', target: 'record' },
+            sentence: t`A emissão falhou: tente emitir o certificado de novo.`,
+            action: { label: t`Ver falha na emissão`, target: 'record' },
           }
-        : { sentence: 'A emissão do certificado falhou.' }
+        : { sentence: t`A emissão do certificado falhou.` }
     case 'APPROVED':
-      return { sentence: 'Certificado emitido.' }
+      return { sentence: t`Certificado emitido.` }
     case 'SUPERSEDED':
-      return { sentence: 'Substituída por uma retificação.' }
+      return { sentence: t`Substituída por uma retificação.` }
     case 'CANCELED':
-      return { sentence: 'Calibração cancelada.' }
+      return { sentence: t`Calibração cancelada.` }
   }
 }
 
@@ -191,7 +203,7 @@ export function jobPeekEvents(
     {
       id: 'created',
       type: 'created',
-      title: 'Calibração criada',
+      title: t`Calibração criada`,
       at: job.createdAt,
     },
   ]
@@ -199,7 +211,7 @@ export function jobPeekEvents(
     events.push({
       id: 'performed',
       type: 'status',
-      title: 'Executada',
+      title: t`Executada`,
       actor: job.technicianName ?? undefined,
       at: job.performedAt,
       tone: 'info',
@@ -209,7 +221,7 @@ export function jobPeekEvents(
     events.push({
       id: 'rejected',
       type: 'status',
-      title: 'Devolvida para correção',
+      title: t`Devolvida para correção`,
       actor: job.rejectorName ?? undefined,
       meta: job.rejectionReason ?? undefined,
       at: job.rejectedAt,
@@ -220,7 +232,7 @@ export function jobPeekEvents(
     events.push({
       id: 'approved',
       type: 'signed',
-      title: 'Aprovada',
+      title: t`Aprovada`,
       actor: job.approverName ?? undefined,
       at: job.approvedAt,
       tone: 'ok',
@@ -230,7 +242,7 @@ export function jobPeekEvents(
     events.push({
       id: 'superseded',
       type: 'status',
-      title: 'Retificada',
+      title: t`Retificada`,
       at: job.supersededAt,
     })
   }

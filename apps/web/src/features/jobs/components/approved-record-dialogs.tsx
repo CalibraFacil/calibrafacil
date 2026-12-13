@@ -1,4 +1,6 @@
 import { TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Dialog,
@@ -37,43 +39,51 @@ export function AmendCertificateDialog({
    */
   availability: OperationAvailability
 }) {
+  const reasonLength = amendmentReason.length
   return (
     <Dialog open={isAmendDialogOpen} onOpenChange={setIsAmendDialogOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertIcon className="size-5 text-warning" />
-            Retificar certificado
+            <Trans>Retificar certificado</Trans>
           </DialogTitle>
           <DialogDescription>
-            Esta ação criará um rascunho de retificação com todo o registro
-            técnico do certificado atual. O certificado atual{' '}
-            <strong>permanece válido</strong> e só passa a substituído quando a
-            retificação for emitida; se o rascunho for cancelado, nada muda. A
-            ação é registrada no histórico de auditoria.
+            <Trans>
+              Esta ação criará um rascunho de retificação com todo o registro
+              técnico do certificado atual. O certificado atual{' '}
+              <strong>permanece válido</strong> e só passa a substituído quando
+              a retificação for emitida; se o rascunho for cancelado, nada muda.
+              A ação é registrada no histórico de auditoria.
+            </Trans>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <OperationUnavailableNotice availability={availability} />
           <div className="rounded-lg border border-warning/32 bg-warning/4 p-3">
             <p className="text-sm">
-              Quando um certificado emitido precisar ser alterado, cada
-              alteração deve ser identificada e conter referência ao original.
+              <Trans>
+                Quando um certificado emitido precisar ser alterado, cada
+                alteração deve ser identificada e conter referência ao original.
+              </Trans>
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="amendment-reason">
-              Motivo da Retificação <span className="text-destructive">*</span>
+              <Trans>
+                Motivo da Retificação{' '}
+                <span className="text-destructive">*</span>
+              </Trans>
             </Label>
             <Textarea
               id="amendment-reason"
-              placeholder="Descreva o motivo da retificação (mínimo 10 caracteres)…"
+              placeholder={t`Descreva o motivo da retificação (mínimo 10 caracteres)…`}
               value={amendmentReason}
               onChange={(e) => setAmendmentReason(e.target.value)}
               rows={4}
             />
             <p className="text-xs text-muted-foreground">
-              {amendmentReason.length}/10 caracteres mínimos
+              {t`${reasonLength}/10 caracteres mínimos`}
             </p>
           </div>
         </div>
@@ -86,7 +96,7 @@ export function AmendCertificateDialog({
             }}
             disabled={isAmending}
           >
-            Cancelar
+            <Trans>Cancelar</Trans>
           </Button>
           <Button
             variant="default"
@@ -100,10 +110,10 @@ export function AmendCertificateDialog({
             {isAmending ? (
               <>
                 <Spinner className="mr-2 h-4 w-4" />
-                Criando...
+                <Trans>Criando...</Trans>
               </>
             ) : (
-              'Criar Retificação'
+              t`Criar Retificação`
             )}
           </Button>
         </DialogFooter>
@@ -130,19 +140,23 @@ export function WithdrawCertificateDialog({
   /** As for the amendment: the dialog says why it cannot run right now. */
   availability: OperationAvailability
 }) {
+  const reasonLength = withdrawalReason.trim().length
   return (
     <Dialog open={isWithdrawDialogOpen} onOpenChange={setIsWithdrawDialogOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertIcon className="h-5 w-5 text-destructive" />
-            Retirar certificado
+            <Trans>Retirar certificado</Trans>
           </DialogTitle>
           <DialogDescription>
-            O certificado deixa de valer: a página pública de verificação e o
-            portal do cliente passam a mostrá-lo como <strong>retirado</strong>.
-            O registro e o PDF são mantidos. A ação é registrada no histórico de
-            auditoria e só pode ser feita uma vez.
+            <Trans>
+              O certificado deixa de valer: a página pública de verificação e o
+              portal do cliente passam a mostrá-lo como{' '}
+              <strong>retirado</strong>. O registro e o PDF são mantidos. A ação
+              é registrada no histórico de auditoria e só pode ser feita uma
+              vez.
+            </Trans>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2 py-4">
@@ -151,17 +165,19 @@ export function WithdrawCertificateDialog({
             className="mb-4"
           />
           <Label htmlFor="withdrawal-reason">
-            Motivo da retirada <span className="text-destructive">*</span>
+            <Trans>
+              Motivo da retirada <span className="text-destructive">*</span>
+            </Trans>
           </Label>
           <Textarea
             id="withdrawal-reason"
-            placeholder="Descreva o motivo da retirada (mínimo 10 caracteres)…"
+            placeholder={t`Descreva o motivo da retirada (mínimo 10 caracteres)…`}
             value={withdrawalReason}
             onChange={(e) => setWithdrawalReason(e.target.value)}
             rows={4}
           />
           <p className="text-xs text-muted-foreground">
-            {withdrawalReason.trim().length}/10 caracteres mínimos
+            {t`${reasonLength}/10 caracteres mínimos`}
           </p>
         </div>
         <DialogFooter>
@@ -173,7 +189,7 @@ export function WithdrawCertificateDialog({
             }}
             disabled={isWithdrawing}
           >
-            Cancelar
+            <Trans>Cancelar</Trans>
           </Button>
           <Button
             variant="destructive"
@@ -187,10 +203,10 @@ export function WithdrawCertificateDialog({
             {isWithdrawing ? (
               <>
                 <Spinner className="mr-2 h-4 w-4" />
-                Retirando...
+                <Trans>Retirando...</Trans>
               </>
             ) : (
-              'Retirar certificado'
+              t`Retirar certificado`
             )}
           </Button>
         </DialogFooter>
@@ -228,20 +244,24 @@ export function OutOfToleranceDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertIcon className="h-5 w-5 text-destructive" />
-            Registrar não conformidade
+            <Trans>Registrar não conformidade</Trans>
           </DialogTitle>
           <DialogDescription>
-            Abre uma não conformidade do tipo &quot;fora de tolerância&quot;
-            para este resultado como encontrado e, se marcado, notifica o
-            cliente.
+            <Trans>
+              Abre uma não conformidade do tipo &quot;fora de tolerância&quot;
+              para este resultado como encontrado e, se marcado, notifica o
+              cliente.
+            </Trans>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="oot-description">Descrição (opcional)</Label>
+            <Label htmlFor="oot-description">
+              <Trans>Descrição (opcional)</Trans>
+            </Label>
             <Textarea
               id="oot-description"
-              placeholder="Deixe em branco para gerar uma descrição padrão com os dados da calibração…"
+              placeholder={t`Deixe em branco para gerar uma descrição padrão com os dados da calibração…`}
               value={ootDescription}
               onChange={(e) => setOotDescription(e.target.value)}
               rows={3}
@@ -249,11 +269,11 @@ export function OutOfToleranceDialog({
           </div>
           <div className="space-y-2">
             <Label htmlFor="oot-affected-scope">
-              Escopo potencialmente afetado (opcional)
+              <Trans>Escopo potencialmente afetado (opcional)</Trans>
             </Label>
             <Textarea
               id="oot-affected-scope"
-              placeholder="Ex.: medições realizadas com o instrumento desde a última calibração…"
+              placeholder={t`Ex.: medições realizadas com o instrumento desde a última calibração…`}
               value={ootAffectedScope}
               onChange={(e) => setOotAffectedScope(e.target.value)}
               rows={3}
@@ -271,7 +291,7 @@ export function OutOfToleranceDialog({
               htmlFor="oot-notify-customer"
               className="text-sm font-normal"
             >
-              Notificar cliente (e-mail + PDF)
+              <Trans>Notificar cliente (e-mail + PDF)</Trans>
             </Label>
           </div>
         </div>
@@ -281,7 +301,7 @@ export function OutOfToleranceDialog({
             onClick={() => setIsOotDialogOpen(false)}
             disabled={isFlaggingOot}
           >
-            Cancelar
+            <Trans>Cancelar</Trans>
           </Button>
           <Button
             variant="destructive"
@@ -291,10 +311,10 @@ export function OutOfToleranceDialog({
             {isFlaggingOot ? (
               <>
                 <Spinner className="mr-2 h-4 w-4" />
-                Registrando...
+                <Trans>Registrando...</Trans>
               </>
             ) : (
-              'Registrar NC'
+              t`Registrar NC`
             )}
           </Button>
         </DialogFooter>

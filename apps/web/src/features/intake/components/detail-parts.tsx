@@ -1,5 +1,7 @@
 import { useId, type ReactElement, type ReactNode } from 'react'
 import { ChevronRightIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -97,12 +99,12 @@ export function LaneMovedNote({
   return (
     <Alert variant="info">
       <AlertTitle>
-        {lane === null ? 'Saiu da Entrada' : `Agora em “${lane}”`}
+        {lane === null ? t`Saiu da Entrada` : t`Agora em “${lane}”`}
       </AlertTitle>
       <AlertDescription>
         {lane === null
-          ? 'Este registro não está mais em nenhuma etapa da Entrada.'
-          : 'Este registro não está na etapa que a lista mostra.'}
+          ? t`Este registro não está mais em nenhuma etapa da Entrada.`
+          : t`Este registro não está na etapa que a lista mostra.`}
         {onShowLane ? (
           <Button
             variant="link"
@@ -110,7 +112,7 @@ export function LaneMovedNote({
             className="h-auto p-0 sm:h-auto"
             onClick={onShowLane}
           >
-            Ver “{lane}”
+            <Trans>Ver “{lane}”</Trans>
           </Button>
         ) : null}
       </AlertDescription>
@@ -158,7 +160,7 @@ export function DetailError({
         <AlertDescription>
           {error.message}
           <Button variant="outline" size="sm" onClick={onRetry}>
-            Tentar novamente
+            <Trans>Tentar novamente</Trans>
           </Button>
         </AlertDescription>
       </Alert>

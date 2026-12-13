@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useCallback, useState } from 'react'
@@ -115,7 +116,7 @@ export function useApprovedRecordActions({
       window.open(url, '_blank')
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao baixar certificado',
+        error instanceof Error ? error.message : t`Erro ao baixar certificado`,
       )
     } finally {
       setIsDownloading(false)
@@ -128,11 +129,11 @@ export function useApprovedRecordActions({
       await calibraApi.jobs.generateLabel({ params: { id: job.id } })
       // Wait for the worker (PendingLabelPoller refreshes the job).
       setLabelFlow({ kind: 'waiting', baselineLabelUrl: job.labelUrl ?? null })
-      toast.info('Gerando etiqueta... Aguarde.')
+      toast.info(t`Gerando etiqueta... Aguarde.`)
     } catch (error) {
       setLabelFlow({ kind: 'idle' })
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao gerar etiqueta',
+        error instanceof Error ? error.message : t`Erro ao gerar etiqueta`,
       )
     }
   }
@@ -144,7 +145,7 @@ export function useApprovedRecordActions({
       window.open(url, '_blank')
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao baixar etiqueta',
+        error instanceof Error ? error.message : t`Erro ao baixar etiqueta`,
       )
     } finally {
       setIsDownloadingLabel(false)
@@ -154,7 +155,7 @@ export function useApprovedRecordActions({
   // Handle certificate amendment - ISO 17025 Clause 7.8.4.1
   const handleAmendCertificate = async () => {
     if (amendmentReason.length < 10) {
-      toast.error('O motivo da retificação deve ter pelo menos 10 caracteres')
+      toast.error(t`O motivo da retificação deve ter pelo menos 10 caracteres`)
       return
     }
 
@@ -167,7 +168,8 @@ export function useApprovedRecordActions({
 
       // The original now shows the amendment in progress; lists show the new job.
       await refreshAfter('amended')
-      toast.success(`Retificação criada: ${result.amendedJob.jobId}`)
+      const amendedCode = result.amendedJob.jobId
+      toast.success(t`Retificação criada: ${amendedCode}`)
       setIsAmendDialogOpen(false)
       setAmendmentReason('')
 
@@ -177,7 +179,7 @@ export function useApprovedRecordActions({
       })
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao criar retificação',
+        error instanceof Error ? error.message : t`Erro ao criar retificação`,
       )
     } finally {
       setIsAmending(false)
@@ -189,7 +191,7 @@ export function useApprovedRecordActions({
   const handleWithdrawCertificate = async () => {
     const reason = withdrawalReason.trim()
     if (reason.length < 10) {
-      toast.error('O motivo da retirada deve ter pelo menos 10 caracteres')
+      toast.error(t`O motivo da retirada deve ter pelo menos 10 caracteres`)
       return
     }
 
@@ -200,13 +202,13 @@ export function useApprovedRecordActions({
         body: { reason },
       })
       await refreshAfter('withdrawn')
-      toast.success('Certificado retirado')
+      toast.success(t`Certificado retirado`)
       setIsWithdrawDialogOpen(false)
       setWithdrawalReason('')
       onRefresh()
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao retirar certificado',
+        error instanceof Error ? error.message : t`Erro ao retirar certificado`,
       )
     } finally {
       setIsWithdrawing(false)
@@ -226,8 +228,8 @@ export function useApprovedRecordActions({
           notifyCustomer: ootNotifyCustomer,
         },
       })
-      toast.success('Não conformidade registrada')
-      toast.info('Acompanhe na área de Qualidade (NC)')
+      toast.success(t`Não conformidade registrada`)
+      toast.info(t`Acompanhe na área de Qualidade (NC)`)
       setIsOotDialogOpen(false)
       setOotDescription('')
       setOotAffectedScope('')
@@ -237,7 +239,7 @@ export function useApprovedRecordActions({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Erro ao registrar não conformidade',
+          : t`Erro ao registrar não conformidade`,
       )
     } finally {
       setIsFlaggingOot(false)

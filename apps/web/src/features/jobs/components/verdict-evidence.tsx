@@ -1,6 +1,9 @@
 import { useId } from 'react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { DECISION_RULE_LABELS } from '@calibra-facil/shared/decision-rule'
 import { formatNumber } from '@calibra-facil/shared/format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   DetailsItem,
   DetailsList,
@@ -43,7 +46,7 @@ export function VerdictRow({
       <div className="flex min-w-0 flex-col gap-4 @xl:flex-row @xl:items-start @xl:justify-between">
         <div className="flex min-w-0 flex-col items-start gap-2">
           <h3 id={headingId} className="font-semibold text-[0.9375rem]">
-            Veredito de conformidade
+            <Trans>Veredito de conformidade</Trans>
           </h3>
           <StatusBadge tone={presentation.tone} size="lg">
             {presentation.label}
@@ -55,7 +58,7 @@ export function VerdictRow({
         {verdict.expandedUncertainty ? (
           <Readout
             className="shrink-0 @xl:items-end @xl:text-end"
-            label="Incerteza expandida, maior ponto"
+            label={t`Incerteza expandida, maior ponto`}
             size="md"
             value={verdict.expandedUncertainty}
             caption={verdict.coverageFactor ?? undefined}
@@ -63,11 +66,13 @@ export function VerdictRow({
         ) : null}
       </div>
       <p className="text-pretty border-t pt-3 text-sm">
-        <span className="text-muted-foreground">Regra de decisão: </span>
+        <span className="text-muted-foreground">{t`Regra de decisão:`} </span>
         {decisionRule ?? (
           <span className="text-muted-foreground">
-            o método não declara uma regra de decisão; vale a aceitação simples,
-            como na aprovação.
+            <Trans>
+              o método não declara uma regra de decisão; vale a aceitação
+              simples, como na aprovação.
+            </Trans>
           </span>
         )}
       </p>
@@ -91,43 +96,49 @@ export function VerdictFacts({
   environment: string | null
 }) {
   return (
-    <DetailsSection title="Evidência do veredito">
+    <DetailsSection title={t`Evidência do veredito`}>
       <DetailsList className={UNBOXED_DETAILS_LIST}>
-        <DetailsItem label="Pontos na tolerância">
+        <DetailsItem label={t`Pontos na tolerância`}>
           {verdict.pointsTotal > 0 ? (
             <FactValue
               count={`${verdict.pointsWithin}/${verdict.pointsTotal}`}
               finding={
                 verdict.pointsOutOfTolerance > 0
-                  ? `${verdict.pointsOutOfTolerance} fora da tolerância`
+                  ? outOfToleranceText(verdict.pointsOutOfTolerance)
                   : verdict.pointsConditional > 0
-                    ? `${verdict.pointsConditional} com veredito condicional`
+                    ? conditionalText(verdict.pointsConditional)
                     : null
               }
               tone={verdict.pointsOutOfTolerance > 0 ? 'critical' : 'warning'}
             />
           ) : (
-            'Sem pontos com tolerância'
+            t`Sem pontos com tolerância`
           )}
         </DetailsItem>
-        <DetailsItem label="Critérios atendidos">
+        <DetailsItem label={t`Critérios atendidos`}>
           {verdict.criteriaTotal > 0 ? (
             <FactValue
               count={`${verdict.criteriaPassed}/${verdict.criteriaTotal}`}
               finding={
                 verdict.criteriaFailed > 0
-                  ? `${verdict.criteriaFailed} reprovado${verdict.criteriaFailed === 1 ? '' : 's'}`
+                  ? plural(
+                      { count: verdict.criteriaFailed },
+                      {
+                        one: '# reprovado',
+                        other: '# reprovados',
+                      },
+                    )
                   : verdict.criteriaWarning > 0
-                    ? 'com avisos'
+                    ? t`com avisos`
                     : null
               }
               tone={verdict.criteriaFailed > 0 ? 'critical' : 'warning'}
             />
           ) : (
-            'Nenhum critério definido'
+            t`Nenhum critério definido`
           )}
         </DetailsItem>
-        <DetailsItem label="Ambiente">
+        <DetailsItem label={t`Ambiente`}>
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span
               className={cn(
@@ -135,25 +146,20 @@ export function VerdictFacts({
               )}
             >
               {verdict.environment === 'within'
-                ? 'Dentro dos limites'
+                ? t`Dentro dos limites`
                 : verdict.environment === 'out'
-                  ? 'Fora dos limites'
-                  : 'Não registrado'}
+                  ? t`Fora dos limites`
+                  : t`Não registrado`}
             </span>
             {environment ? <EnvironmentReadings text={environment} /> : null}
           </span>
         </DetailsItem>
-        <DetailsItem label="Rastreabilidade">
+        <DetailsItem label={t`Rastreabilidade`}>
           {verdict.standardsCount > 0 ? (
-            <span>
-              <span className="text-[0.8125rem] tabular-nums">
-                {verdict.standardsCount}
-              </span>{' '}
-              {verdict.standardsCount === 1 ? 'padrão' : 'padrões'}
-            </span>
+            <StandardsCount count={verdict.standardsCount} />
           ) : (
             <span className={STATUS_TONE.critical.text}>
-              Nenhum padrão rastreável
+              <Trans>Nenhum padrão rastreável</Trans>
             </span>
           )}
         </DetailsItem>
@@ -168,6 +174,24 @@ export function VerdictFacts({
  */
 export const UNBOXED_DETAILS_LIST =
   'rounded-none border-0 bg-transparent px-0 shadow-none'
+
+function outOfToleranceText(count: number) {
+  return t`${count} fora da tolerância`
+}
+
+function conditionalText(count: number) {
+  return t`${count} com veredito condicional`
+}
+
+/** "3 padrões", the count in tabular figures. */
+function StandardsCount({ count }: { count: number }) {
+  return (
+    <span>
+      <span className="text-[0.8125rem] tabular-nums">{count}</span>{' '}
+      {plural(count, { one: 'padrão', other: 'padrões' })}
+    </span>
+  )
+}
 
 function FactValue({
   count,
@@ -201,7 +225,7 @@ export function decisionRuleText(
     job.methodSnapshot.certificateContent?.decisionRuleStatement?.trim()
   if (statement) return statement
   return verdict.decisionRule
-    ? DECISION_RULE_LABELS[verdict.decisionRule]
+    ? translateUiText(DECISION_RULE_LABELS[verdict.decisionRule])
     : null
 }
 
@@ -247,11 +271,15 @@ export function environmentReadings(
       ? `${formatNumber(snapshot.temperature, { decimals: 1 })} °C`
       : null,
     snapshot.humidity != null
-      ? `${formatNumber(snapshot.humidity, { decimals: 0 })} %UR`
+      ? humidityReading(formatNumber(snapshot.humidity, { decimals: 0 }))
       : null,
     snapshot.pressure != null
       ? `${formatNumber(snapshot.pressure, { decimals: 0 })} hPa`
       : null,
   ].filter((part) => part !== null)
   return parts.length > 0 ? parts.join(' · ') : null
+}
+
+function humidityReading(humidity: string) {
+  return t`${humidity} %UR`
 }

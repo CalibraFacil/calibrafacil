@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import type {
   CapaListItem,
   CompetenceListItem,
@@ -67,32 +69,50 @@ type ReviewTabDef = {
 
 export const REVIEW_TAB_DEFS = {
   calibrations: {
-    label: 'Calibrações',
+    get label() {
+      return t`Calibrações`
+    },
     permission: { calibration: ['approve'] },
-    listLabel: 'Calibrações aguardando decisão',
-    empty: 'Nenhuma calibração aguarda revisão.',
+    get listLabel() {
+      return t`Calibrações aguardando decisão`
+    },
+    get empty() {
+      return t`Nenhuma calibração aguarda revisão.`
+    },
     sources: [
       {
         id: 'jobs-review',
-        group: 'Em revisão',
+        get group() {
+          return t`Em revisão`
+        },
         link: { to: '/dashboard/jobs', search: { status: 'REVIEW' } },
       },
       {
         id: 'jobs-render-failed',
-        group: 'Falha na emissão',
+        get group() {
+          return t`Falha na emissão`
+        },
         link: { to: '/dashboard/jobs', search: { status: 'RENDER_FAILED' } },
       },
     ],
   },
   methods: {
-    label: 'Métodos',
+    get label() {
+      return t`Métodos`
+    },
     permission: { template: ['publish'] },
-    listLabel: 'Métodos aguardando decisão',
-    empty: 'Nenhum método aguarda aprovação.',
+    get listLabel() {
+      return t`Métodos aguardando decisão`
+    },
+    get empty() {
+      return t`Nenhum método aguarda aprovação.`
+    },
     sources: [
       {
         id: 'methods-pending',
-        group: 'Aguardando revisão técnica',
+        get group() {
+          return t`Aguardando revisão técnica`
+        },
         link: {
           to: '/dashboard/methods',
           search: { status: 'PENDING_APPROVAL' },
@@ -100,7 +120,9 @@ export const REVIEW_TAB_DEFS = {
       },
       {
         id: 'methods-reviewed',
-        group: 'Revisados, aguardando publicação',
+        get group() {
+          return t`Revisados, aguardando publicação`
+        },
         link: {
           to: '/dashboard/methods',
           search: { status: 'TECHNICAL_REVIEWED' },
@@ -109,40 +131,64 @@ export const REVIEW_TAB_DEFS = {
     ],
   },
   nc: {
-    label: 'NC',
+    get label() {
+      return t`NC`
+    },
     permission: { non_conformance: ['approve_disposition'] },
-    listLabel: 'Não conformidades sem disposição',
-    empty: 'Nenhuma não conformidade aguarda disposição.',
+    get listLabel() {
+      return t`Não conformidades sem disposição`
+    },
+    get empty() {
+      return t`Nenhuma não conformidade aguarda disposição.`
+    },
     sources: [
       {
         id: 'nc-open',
-        group: 'Sem disposição',
+        get group() {
+          return t`Sem disposição`
+        },
         link: { to: '/dashboard/nc', search: { status: 'open' } },
       },
     ],
   },
   capa: {
-    label: 'CAPA',
+    get label() {
+      return t`CAPA`
+    },
     permission: { capa: ['verify'] },
-    listLabel: 'CAPA em verificação',
-    empty: 'Nenhuma CAPA aguarda verificação de eficácia.',
+    get listLabel() {
+      return t`CAPA em verificação`
+    },
+    get empty() {
+      return t`Nenhuma CAPA aguarda verificação de eficácia.`
+    },
     sources: [
       {
         id: 'capa-verification',
-        group: 'Em verificação',
+        get group() {
+          return t`Em verificação`
+        },
         link: { to: '/dashboard/capa', search: { status: 'VERIFICATION' } },
       },
     ],
   },
   competences: {
-    label: 'Competências',
+    get label() {
+      return t`Competências`
+    },
     permission: { competence: ['approve'] },
-    listLabel: 'Competências aguardando avaliação',
-    empty: 'Nenhuma competência aguarda avaliação.',
+    get listLabel() {
+      return t`Competências aguardando avaliação`
+    },
+    get empty() {
+      return t`Nenhuma competência aguarda avaliação.`
+    },
     sources: [
       {
         id: 'competences-pending',
-        group: 'Aguardando avaliação',
+        get group() {
+          return t`Aguardando avaliação`
+        },
         link: {
           to: '/dashboard/personnel',
           search: { status: 'PENDING_EVALUATION' },
@@ -206,10 +252,10 @@ export function jobReviewItem(job: JobListItem, sourceId: string): ReviewItem {
     id: job.jobId,
     sourceId,
     code: job.jobId,
-    title: job.assetName ?? job.serviceName ?? 'Instrumento',
+    title: job.assetName ?? job.serviceName ?? t`Instrumento`,
     subtitle: joinDefined([job.assetTag, job.customerName, job.technicianName]),
     since: job.updatedAt,
-    sinceLabel: 'atualizada',
+    sinceLabel: t`atualizada`,
     status: {
       label: JOB_STATUS.label(job.status),
       tone: JOB_STATUS.tone(job.status),
@@ -222,14 +268,15 @@ export function methodReviewItem(
   method: MethodListItem,
   sourceId: string,
 ): ReviewItem {
+  const version = method.version
   return {
     id: `M-${method.id}`,
     sourceId,
-    code: `Rev. ${method.version}`,
+    code: t`Rev. ${version}`,
     title: method.name,
     subtitle: joinDefined([method.assetTypeName]),
     since: method.methodCompiledAt ?? method.createdAt,
-    sinceLabel: 'enviado',
+    sinceLabel: t`enviado`,
     status: {
       label: METHOD_STATUS.label(method.status),
       tone: METHOD_STATUS.tone(method.status),
@@ -249,7 +296,7 @@ export function ncReviewItem(
     title: nc.description,
     subtitle: joinDefined([nc.detectedByName]),
     since: nc.detectedAt,
-    sinceLabel: 'detectada',
+    sinceLabel: t`detectada`,
     status: {
       label: NON_CONFORMANCE_STATUS.label(nc.status),
       tone: NON_CONFORMANCE_STATUS.tone(nc.status),
@@ -269,7 +316,7 @@ export function capaReviewItem(
     title: capa.title,
     subtitle: joinDefined([capa.responsibleName]),
     since: capa.implementedAt ?? capa.updatedAt,
-    sinceLabel: 'implementada',
+    sinceLabel: t`implementada`,
     status: {
       label: CORRECTIVE_ACTION_STATUS.label(capa.status),
       tone: CORRECTIVE_ACTION_STATUS.tone(capa.status),
@@ -285,11 +332,11 @@ export function competenceReviewItem(
   return {
     id: `C-${competence.id}`,
     sourceId,
-    code: competence.assetTypeName ?? 'Competência',
+    code: competence.assetTypeName ?? t`Competência`,
     title: competence.userName,
     subtitle: competence.scopeDescription,
     since: competence.createdAt,
-    sinceLabel: 'solicitada',
+    sinceLabel: t`solicitada`,
     status: {
       label: COMPETENCE_STATUS.label(competence.status),
       tone: COMPETENCE_STATUS.tone(competence.status),
@@ -309,8 +356,8 @@ export function daysSinceLabel(iso: string | null, now: Date): string | null {
   const time = iso ? Date.parse(iso) : Number.NaN
   if (Number.isNaN(time)) return null
   const days = Math.max(0, Math.floor((now.getTime() - time) / 86_400_000))
-  if (days === 0) return 'hoje'
-  return `há ${days} ${days === 1 ? 'dia' : 'dias'}`
+  if (days === 0) return t`hoje`
+  return plural(days, { one: 'há # dia', other: 'há # dias' })
 }
 
 /** Oldest first (the one waiting longest is decided first). Stable. */
@@ -357,12 +404,42 @@ export function jobPageId(code: string): string {
 // — Returning a calibration for correction —
 
 export const RETURN_REASON_CODES = [
-  { value: 'readings', label: 'Leituras incompletas ou inconsistentes' },
-  { value: 'standards', label: 'Padrão inadequado ou vencido' },
-  { value: 'environment', label: 'Condições ambientais' },
-  { value: 'method', label: 'Método ou revisão incorretos' },
-  { value: 'instrument', label: 'Dados do instrumento' },
-  { value: 'other', label: 'Outro motivo' },
+  {
+    value: 'readings',
+    get label() {
+      return t`Leituras incompletas ou inconsistentes`
+    },
+  },
+  {
+    value: 'standards',
+    get label() {
+      return t`Padrão inadequado ou vencido`
+    },
+  },
+  {
+    value: 'environment',
+    get label() {
+      return t`Condições ambientais`
+    },
+  },
+  {
+    value: 'method',
+    get label() {
+      return t`Método ou revisão incorretos`
+    },
+  },
+  {
+    value: 'instrument',
+    get label() {
+      return t`Dados do instrumento`
+    },
+  },
+  {
+    value: 'other',
+    get label() {
+      return t`Outro motivo`
+    },
+  },
 ] as const
 
 export type ReturnReasonCode = (typeof RETURN_REASON_CODES)[number]['value']
@@ -579,7 +656,8 @@ export function pointMapRows(review: {
 function pointDetail(row: PointMapRow): string | null {
   const parts: string[] = []
   if (row.error !== undefined && row.error !== null && row.error !== '') {
-    parts.push(`erro ${formatReviewValue(row.error, row.errorUnit)}`)
+    const error = formatReviewValue(row.error, row.errorUnit)
+    parts.push(t`erro ${error}`)
   }
   if (
     row.uncertainty !== undefined &&
@@ -612,7 +690,11 @@ export function buildPointMap(
   const points = rows.map((row, index): PointMapEntry => {
     const decision = byKey.get(row.key)
     const nominal = formatReviewValue(row.point, row.unit)
-    const label = `Ponto ${index + 1}${nominal && nominal !== '-' ? ` · ${nominal}` : ''}`
+    const point = index + 1
+    const label =
+      nominal && nominal !== '-'
+        ? t`Ponto ${point} · ${nominal}`
+        : t`Ponto ${point}`
     const detail = pointDetail(row)
     return decision
       ? {
@@ -627,7 +709,7 @@ export function buildPointMap(
           key: row.key,
           label,
           tone: 'neutral',
-          verdict: 'Sem tolerância declarada',
+          verdict: t`Sem tolerância declarada`,
           judged: false,
           detail,
         }
@@ -652,36 +734,51 @@ export function pointMapSummary(
   >,
 ): { total: string; parts: Array<{ text: string; tone: SignalTone }> } {
   const n = map.points.length
-  const total = `${n} ${n === 1 ? 'ponto' : 'pontos'}`
+  const total = plural(n, { one: '# ponto', other: '# pontos' })
   if (map.judged === 0) {
     return {
       total,
-      parts: [{ text: 'sem tolerância declarada', tone: 'neutral' }],
+      parts: [{ text: t`sem tolerância declarada`, tone: 'neutral' }],
     }
   }
   const parts: Array<{ text: string; tone: SignalTone }> = []
   if (map.within > 0) {
     parts.push({
-      text: `${map.within} ${map.within === 1 ? 'conforme' : 'conformes'}`,
+      text: plural(
+        { count: map.within },
+        { one: '# conforme', other: '# conformes' },
+      ),
       tone: 'ok',
     })
   }
   if (map.out > 0) {
     parts.push({
-      text: `${map.out} não ${map.out === 1 ? 'conforme' : 'conformes'}`,
+      text: plural(
+        { count: map.out },
+        {
+          one: '# não conforme',
+          other: '# não conformes',
+        },
+      ),
       tone: 'critical',
     })
   }
   if (map.conditional > 0) {
     parts.push({
-      text: `${map.conditional} ${map.conditional === 1 ? 'condicional' : 'condicionais'}`,
+      text: plural(
+        { count: map.conditional },
+        {
+          one: '# condicional',
+          other: '# condicionais',
+        },
+      ),
       tone: 'warning',
     })
   }
   const unjudged = n - map.judged
   if (unjudged > 0) {
     parts.push({
-      text: `${unjudged} sem tolerância`,
+      text: t`${unjudged} sem tolerância`,
       tone: 'neutral',
     })
   }
@@ -698,12 +795,13 @@ export function decisionToastFact(decision: {
   code: string
   outcome: 'approved' | 'returned' | 'retried'
 }): string {
+  const code = decision.code
   switch (decision.outcome) {
     case 'approved':
-      return `${decision.code} · aprovação registrada; o certificado aparece no aviso “Última decisão”.`
+      return t`${code} · aprovação registrada; o certificado aparece no aviso “Última decisão”.`
     case 'returned':
-      return `${decision.code} · o motivo ficou no histórico.`
+      return t`${code} · o motivo ficou no histórico.`
     case 'retried':
-      return `${decision.code} · nova emissão pedida; o andamento aparece no aviso “Última decisão”.`
+      return t`${code} · nova emissão pedida; o andamento aparece no aviso “Última decisão”.`
   }
 }

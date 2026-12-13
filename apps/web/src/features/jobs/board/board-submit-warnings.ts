@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import {
   calendarDateFromKey,
   calendarDateKey,
@@ -65,18 +67,19 @@ export function benchWorksheetWarnings({
   }))
   validationResults.forEach((result, index) => {
     if (!isAcceptanceAlert(result)) return
+    const criterion = result.message
     if (result.error) {
       warnings.push({
         id: `validation-${index}`,
         kind: 'validation',
-        message: `Critério não avaliado: ${result.message}`,
+        message: t`Critério não avaliado: ${criterion}`,
         blocksSubmit: false,
       })
     } else {
       warnings.push({
         id: `validation-${index}`,
         kind: 'validation',
-        message: `Critério não atendido: ${result.message}`,
+        message: t`Critério não atendido: ${criterion}`,
         blocksSubmit: false,
       })
     }
@@ -89,10 +92,12 @@ export function benchWorksheetWarnings({
   )
   for (const [key, result] of Object.entries(formulaResults)) {
     if (!isFormulaAlert(result)) continue
+    const formula = labelOf.get(key) ?? key
+    const error = result.error ?? ''
     warnings.push({
       id: `formula-${key}`,
       kind: 'formula',
-      message: `Erro no cálculo de ${labelOf.get(key) ?? key}: ${result.error}`,
+      message: t`Erro no cálculo de ${formula}: ${error}`,
       blocksSubmit: false,
     })
   }
@@ -156,7 +161,7 @@ export function savedStandardWarnings({
     let message: string | null = null
     if (!active) {
       if (activeListComplete) {
-        message = `Padrão ${name} não está entre os padrões ativos; a submissão será bloqueada até substituí-lo.`
+        message = t`Padrão ${name} não está entre os padrões ativos; a submissão será bloqueada até substituí-lo.`
       }
     } else if (!standardValidOn(active.nextCalibrationDate, judgedAt)) {
       // The bench's own sentence for a stale standard.
@@ -173,7 +178,7 @@ export function savedStandardWarnings({
           [id],
         )[0]?.message ?? null
     } else if (!standardValidOn(active.nextCalibrationDate, now)) {
-      message = `Padrão ${name} venceu depois da data da calibração; o envio exige justificar o registro retroativo na bancada.`
+      message = t`Padrão ${name} venceu depois da data da calibração; o envio exige justificar o registro retroativo na bancada.`
     }
     if (message) {
       warnings.push({
@@ -199,10 +204,6 @@ export type SubmitCheck = {
   state: 'ok' | 'warning' | 'blocked' | 'neutral'
   /** The short fact at the right ("5/7", "1 fora da faixa"). */
   fact: string
-}
-
-function countOf(count: number, singular: string, plural: string) {
-  return `${count} ${count === 1 ? singular : plural}`
 }
 
 /**
@@ -240,32 +241,38 @@ export function submitChecklist({
   return [
     {
       id: 'required',
-      label: 'Itens obrigatórios',
+      label: t`Itens obrigatórios`,
       state: gate.canSubmit ? 'ok' : 'blocked',
       fact: `${gate.done}/${gate.total}`,
     },
     {
       id: 'standards',
-      label: 'Padrões válidos na data',
+      label: t`Padrões válidos na data`,
       state: stale > 0 ? 'blocked' : standardsCount === 0 ? 'neutral' : 'ok',
       fact:
         stale > 0
-          ? countOf(stale, 'padrão não vale', 'padrões não valem')
+          ? plural(stale, {
+              one: '# padrão não vale',
+              other: '# padrões não valem',
+            })
           : standardsCount === 0
-            ? 'nenhum vinculado'
-            : countOf(standardsCount, 'padrão', 'padrões'),
+            ? t`nenhum vinculado`
+            : plural(standardsCount, { one: '# padrão', other: '# padrões' }),
     },
     {
       id: 'environment',
-      label: 'Ambiente na faixa',
+      label: t`Ambiente na faixa`,
       state:
         environment > 0 ? 'warning' : hasEnvironmentLimits ? 'ok' : 'neutral',
       fact:
         environment > 0
-          ? countOf(environment, 'fora da faixa', 'fora da faixa')
+          ? plural(environment, {
+              one: '# fora da faixa',
+              other: '# fora da faixa',
+            })
           : hasEnvironmentLimits
-            ? 'dentro da faixa'
-            : 'sem limites definidos',
+            ? t`dentro da faixa`
+            : t`sem limites definidos`,
     },
     criteriaCheck(criteria, criteriaCount, progress),
     formulasCheck(formulas, progress),
@@ -306,22 +313,22 @@ function criteriaCheck(
 ): SubmitCheck {
   const base: Pick<SubmitCheck, 'id' | 'label'> = {
     id: 'criteria',
-    label: 'Critérios de aceitação',
+    label: t`Critérios de aceitação`,
   }
   if (alerts > 0) {
     return {
       ...base,
       state: 'warning',
-      fact: countOf(alerts, 'alerta', 'alertas'),
+      fact: plural(alerts, { one: '# alerta', other: '# alertas' }),
     }
   }
   if (criteriaCount === 0) {
-    return { ...base, state: 'neutral', fact: 'sem critérios definidos' }
+    return { ...base, state: 'neutral', fact: t`sem critérios definidos` }
   }
   if (progress.total > 0 && progress.awaiting > 0) {
-    return { ...base, state: 'neutral', fact: 'sem resultados ainda' }
+    return { ...base, state: 'neutral', fact: t`sem resultados ainda` }
   }
-  return { ...base, state: 'ok', fact: 'sem alertas' }
+  return { ...base, state: 'ok', fact: t`sem alertas` }
 }
 
 /**
@@ -331,27 +338,28 @@ function criteriaCheck(
 function formulasCheck(errors: number, progress: FormulaProgress): SubmitCheck {
   const base: Pick<SubmitCheck, 'id' | 'label'> = {
     id: 'formulas',
-    label: 'Cálculo sem erros',
+    label: t`Cálculo sem erros`,
   }
   if (errors > 0) {
     return {
       ...base,
       state: 'warning',
-      fact: countOf(errors, 'com erro', 'com erro'),
+      fact: plural(errors, { one: '# com erro', other: '# com erro' }),
     }
   }
   if (progress.total === 0) {
-    return { ...base, state: 'neutral', fact: 'sem cálculos neste método' }
+    return { ...base, state: 'neutral', fact: t`sem cálculos neste método` }
   }
-  if (progress.awaiting > 0) {
+  const { awaiting, total } = progress
+  if (awaiting > 0) {
     return {
       ...base,
       state: 'neutral',
       fact:
-        progress.awaiting === progress.total
-          ? 'sem resultados ainda'
-          : `${progress.awaiting} de ${progress.total} sem resultado`,
+        awaiting === total
+          ? t`sem resultados ainda`
+          : t`${awaiting} de ${total} sem resultado`,
     }
   }
-  return { ...base, state: 'ok', fact: 'sem erros' }
+  return { ...base, state: 'ok', fact: t`sem erros` }
 }

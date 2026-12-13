@@ -1,5 +1,7 @@
 import { FileDownIcon } from 'lucide-react'
 import { useState } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Button } from '@calibra-facil/ui/button'
 import { PdfThumbnail, PdfViewer } from '@calibra-facil/ui/pdf-preview'
 import { type ApprovedJobRecordData } from '@/features/jobs/detail-model'
@@ -15,7 +17,7 @@ import { useJobCertificateDownloadUrlData } from '@/features/jobs/queries'
 export function CertificatePreview({
   job,
   handleDownloadCertificate,
-  hint = 'Clique para ampliar',
+  hint = t`Clique para ampliar`,
 }: {
   job: Pick<ApprovedJobRecordData, 'id' | 'jobId' | 'certificateUrl'>
   handleDownloadCertificate: () => void
@@ -31,17 +33,18 @@ export function CertificatePreview({
     enabled: Boolean(job.certificateUrl),
     jobId: job.id,
   })
-  const title = `Certificado ${job.jobId}`
+  const code = job.jobId
+  const title = t`Certificado ${code}`
 
   if (isError) {
     return (
       <div className="flex aspect-[210/297] flex-col items-center justify-center gap-3 rounded-lg border bg-muted/40 p-4 text-center">
         <FileDownIcon className="size-8 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">
-          Não foi possível carregar a prévia.
+          <Trans>Não foi possível carregar a prévia.</Trans>
         </p>
         <Button size="sm" variant="outline" onClick={handleDownloadCertificate}>
-          Abrir PDF
+          <Trans>Abrir PDF</Trans>
         </Button>
       </div>
     )
@@ -91,7 +94,7 @@ function CertificateFramePreview({
     <div
       role="button"
       tabIndex={0}
-      aria-label="Abrir certificado em nova aba"
+      aria-label={t`Abrir certificado em nova aba`}
       className="aspect-[3/4] cursor-pointer overflow-hidden rounded-lg border bg-muted outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring"
       onClick={onOpen}
       onKeyDown={(event) => {
@@ -109,7 +112,7 @@ function CertificateFramePreview({
       <iframe
         src={`${url}#toolbar=0&navpanes=0`}
         className="pointer-events-none h-full w-full border-0"
-        title="Prévia do certificado"
+        title={t`Prévia do certificado`}
       />
     </div>
   )

@@ -1,8 +1,11 @@
 import type { JobExecutionWarning } from '@calibra-facil/contracts'
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import { DECISION_RULE_LABELS } from '@calibra-facil/shared/decision-rule'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import { Badge } from '@calibra-facil/ui/badge'
 import { FocusShell } from '@calibra-facil/ui/focus-shell'
@@ -528,7 +531,9 @@ export function ExecuteJobForm({
   const decisionRuleKind = decisionRuleKindOf(job.methodSnapshot)
   const decisionRuleText =
     decisionRuleStatementOf(job.methodSnapshot) ??
-    (decisionRuleKind ? DECISION_RULE_LABELS[decisionRuleKind] : null)
+    (decisionRuleKind
+      ? translateUiText(DECISION_RULE_LABELS[decisionRuleKind])
+      : null)
   const readout = activePoint
     ? benchPointReadout({
         point: activePoint,
@@ -798,21 +803,21 @@ export function ExecuteJobForm({
       />
       <FocusShell
         onExit={exitBench}
-        exitLabel="Sair"
+        exitLabel={t`Sair`}
         // Under `lg`: the result rail is a bottom sheet and the step header
         // stays at the top of the work while it scrolls.
         className="grid-cols-1 [&_[data-slot=focus-shell-aside]]:max-lg:hidden [&_[data-slot=focus-shell-rail-mobile]]:sticky [&_[data-slot=focus-shell-rail-mobile]]:top-0 [&_[data-slot=focus-shell-rail-mobile]]:z-10 [&_[data-slot=focus-shell-rail-mobile]]:bg-background"
         title={
           <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1">
             <nav
-              aria-label="Trilha"
+              aria-label={t`Trilha`}
               className="flex items-center gap-1.5 text-sm max-sm:hidden"
             >
               <Link
                 to="/dashboard/jobs"
                 className="text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
               >
-                Calibrações
+                <Trans>Calibrações</Trans>
               </Link>
               <span aria-hidden className="text-muted-foreground/64">
                 /
@@ -842,7 +847,9 @@ export function ExecuteJobForm({
         }
         actions={
           isEditable ? undefined : (
-            <Badge variant="outline">Somente leitura</Badge>
+            <Badge variant="outline">
+              <Trans>Somente leitura</Trans>
+            </Badge>
           )
         }
         rail={<BenchStepRail steps={steps} onSelect={goToStep} />}
@@ -854,7 +861,7 @@ export function ExecuteJobForm({
           />
         }
         aside={resultRail}
-        asideLabel="Resultado ao vivo"
+        asideLabel={t`Resultado ao vivo`}
         bottomBar={
           <BenchGateBar
             recordCode={job.jobId}
@@ -1049,7 +1056,7 @@ export function ExecuteJobForm({
             />
           </div>
           <p className="sr-only" aria-live="polite">
-            {`Ambiente ${environmentStatus.toLowerCase()}.`}
+            {environmentAnnouncement(environmentStatus)}
           </p>
         </div>
       </FocusShell>
@@ -1068,7 +1075,9 @@ export function ExecuteJobForm({
       <Sheet open={resultSheetOpen} onOpenChange={setResultSheetOpen}>
         <SheetPopup side="bottom" className="max-h-[85dvh] max-w-[100vw]">
           <SheetHeader>
-            <SheetTitle>Resultado ao vivo</SheetTitle>
+            <SheetTitle>
+              <Trans>Resultado ao vivo</Trans>
+            </SheetTitle>
           </SheetHeader>
           {/* A plain vertical scroller: text wraps to the sheet's width. */}
           <div className="min-h-0 overflow-y-auto px-6 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -1078,6 +1087,12 @@ export function ExecuteJobForm({
       </Sheet>
     </BenchActivePointProvider>
   )
+}
+
+/** "Ambiente registrado.", read out when the conditions' state changes. */
+function environmentAnnouncement(environmentStatus: string) {
+  const status = environmentStatus.toLowerCase()
+  return t`Ambiente ${status}.`
 }
 
 /** Run after the next paint: a section opened now has rendered by then. */
@@ -1099,13 +1114,17 @@ function formatEnvironmentSummary(
       ? `${formatCalibrationValue(environment.temperature)} °C`
       : null,
     environment.humidity != null
-      ? `${formatCalibrationValue(environment.humidity)} %UR`
+      ? humidityText(formatCalibrationValue(environment.humidity))
       : null,
     environment.pressure != null
       ? `${formatCalibrationValue(environment.pressure)} hPa`
       : null,
   ].filter((part): part is string => part !== null)
   return parts.length > 0 ? parts.join(' · ') : null
+}
+
+function humidityText(humidity: string) {
+  return t`${humidity} %UR`
 }
 
 /**

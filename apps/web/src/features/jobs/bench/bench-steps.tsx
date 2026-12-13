@@ -1,4 +1,6 @@
 import { CheckIcon, TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { FocusStepRail, type FocusStep } from '@calibra-facil/ui/focus-shell'
 import { Kbd } from '@calibra-facil/ui/kbd'
 import { cn } from '@calibra-facil/ui/utils'
@@ -17,8 +19,10 @@ export function BenchStepRail({
       onSelect={onSelect}
       footer={
         <p>
-          <Kbd>Esc</Kbd> fora de um campo volta à calibração; num campo, cancela
-          a edição. Colar uma coluna de planilha preenche os pontos.
+          <Trans>
+            <Kbd>Esc</Kbd> fora de um campo volta à calibração; num campo,
+            cancela a edição. Colar uma coluna de planilha preenche os pontos.
+          </Trans>
         </p>
       }
     />
@@ -82,11 +86,11 @@ export function BenchStepHeader({
               {step.label}
               <span className="sr-only">
                 {step.state === 'done'
-                  ? ', concluída'
+                  ? t`, concluída`
                   : step.state === 'blocked'
-                    ? ', bloqueada'
+                    ? t`, bloqueada`
                     : step.state === 'current'
-                      ? ', etapa atual'
+                      ? t`, etapa atual`
                       : ''}
               </span>
             </button>

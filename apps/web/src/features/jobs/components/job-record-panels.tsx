@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
-import { pluralize } from '@calibra-facil/shared/format'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { RecordSection } from '@/components/record/record-section'
 import {
@@ -105,13 +106,14 @@ export function JobExecutionInWork({
     <>
       {job.status === 'REJECTED' && job.rejectionReason ? (
         <Alert variant="error">
-          <AlertTitle>Devolvida para correção</AlertTitle>
+          <AlertTitle>
+            <Trans>Devolvida para correção</Trans>
+          </AlertTitle>
           <AlertDescription>
             <p className="text-pretty">{job.rejectionReason}</p>
             {job.rejectedAt ? (
               <p className="text-xs">
-                Devolvida em {formatDateTime(job.rejectedAt)}
-                {job.rejectorName ? ` por ${job.rejectorName}` : ''}
+                {returnedText(formatDateTime(job.rejectedAt), job.rejectorName)}
               </p>
             ) : null}
           </AlertDescription>
@@ -121,20 +123,24 @@ export function JobExecutionInWork({
         <JobPointResults
           review={review}
           table={pointResults}
-          title="Leituras até agora"
-          fallbackTitle="Leituras até agora"
+          title={t`Leituras até agora`}
+          fallbackTitle={t`Leituras até agora`}
           description={
             pointsRecorded > 0
-              ? `${pluralize(pointsRecorded, 'ponto registrado', 'pontos registrados')} até agora. Resultados provisórios até o envio.`
-              : 'Resultados provisórios até o envio.'
+              ? plural(pointsRecorded, {
+                  one: '# ponto registrado até agora. Resultados provisórios até o envio.',
+                  other:
+                    '# pontos registrados até agora. Resultados provisórios até o envio.',
+                })
+              : t`Resultados provisórios até o envio.`
           }
         />
       ) : (
-        <RecordSection title="Leituras">
+        <RecordSection title={t`Leituras`}>
           <p className="text-pretty text-muted-foreground text-sm">
             {job.status === 'CANCELED'
-              ? 'A calibração foi cancelada antes de ter leituras.'
-              : 'Nenhuma leitura registrada ainda. A execução acontece na bancada.'}
+              ? t`A calibração foi cancelada antes de ter leituras.`
+              : t`Nenhuma leitura registrada ainda. A execução acontece na bancada.`}
           </p>
         </RecordSection>
       )}
@@ -158,12 +164,29 @@ export function JobExecutionDone({
   return (
     <>
       <p className="text-pretty text-muted-foreground text-sm">
-        {job.performedAt
-          ? `Executada${job.technicianName ? ` por ${job.technicianName}` : ''} em ${formatDateTime(job.performedAt)}.`
-          : 'Execução concluída.'}{' '}
-        As leituras e os resultados estão na revisão.
+        {executedText(job)}{' '}
+        <Trans>As leituras e os resultados estão na revisão.</Trans>
       </p>
       <JobTraceability job={job} review={review} showCriteria />
     </>
   )
+}
+
+/** "Devolvida em 12/12/2026 14:02 por Rui". */
+function returnedText(when: string, rejectorName: string | null | undefined) {
+  return rejectorName
+    ? t`Devolvida em ${when} por ${rejectorName}`
+    : t`Devolvida em ${when}`
+}
+
+/** "Executada por Tina em 12/12/2026 14:02.", or "Execução concluída.". */
+function executedText(
+  job: Pick<JobDetailData, 'performedAt' | 'technicianName'>,
+) {
+  if (!job.performedAt) return t`Execução concluída.`
+  const when = formatDateTime(job.performedAt)
+  const technician = job.technicianName
+  return technician
+    ? t`Executada por ${technician} em ${when}.`
+    : t`Executada em ${when}.`
 }

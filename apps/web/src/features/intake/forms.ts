@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   ApproveCalibrationRequestSchema,
   ConvertCalibrationRequestSchema,
@@ -52,7 +53,7 @@ export function buildRejectPayload(
   if (!parsed.success)
     return {
       ok: false,
-      error: 'Informe o motivo da recusa (mínimo de 3 caracteres).',
+      error: t`Informe o motivo da recusa (mínimo de 3 caracteres).`,
     }
   return { ok: true, payload: parsed.data }
 }

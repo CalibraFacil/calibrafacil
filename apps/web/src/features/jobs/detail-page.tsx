@@ -13,6 +13,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useCallback, type ReactNode } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import {
   CircleCheckIcon,
   PlayIcon,
@@ -55,7 +57,7 @@ import {
 } from '@/features/jobs/approval-model'
 import { jobNextStep } from './peek-model'
 import { JobAmendmentBanner } from './components/job-amendment-banner'
-import { APPROVE_COMMAND } from './approve-command'
+import { approveCommandLabel } from './approve-command'
 import { CertificateProgressButton } from './components/certificate-progress-button'
 import { JobCertificateRendering } from './components/job-certificate-panel'
 import { JobProperties, JobRecordHeader } from './components/job-record-frame'
@@ -202,7 +204,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Calibração aprovada',
+        t`Calibração aprovada`,
         jobEventQueryKeys('approved'),
       )
       setApproveDialogOpen(false)
@@ -224,7 +226,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Calibração devolvida ao técnico',
+        t`Calibração devolvida ao técnico`,
         jobEventQueryKeys('rejected'),
       )
       setRejectDialogOpen(false)
@@ -240,7 +242,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Emissão do certificado reenviada',
+        t`Emissão do certificado reenviada`,
         jobEventQueryKeys('approved'),
       )
     },
@@ -258,7 +260,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Calibração cancelada',
+        t`Calibração cancelada`,
         jobEventQueryKeys('cancelled'),
       )
       setCancelDialogOpen(false)
@@ -281,7 +283,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     },
     onSuccess: async () => {
       await settleAfterCloudCommand(
-        'Técnico atribuído com sucesso!',
+        t`Técnico atribuído com sucesso!`,
         jobEventQueryKeys('assigned'),
       )
       setAssignDialogOpen(false)
@@ -301,9 +303,11 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     return (
       <PageContainer>
         <Alert variant="error">
-          <AlertTitle>Não foi possível abrir a calibração</AlertTitle>
+          <AlertTitle>
+            <Trans>Não foi possível abrir a calibração</Trans>
+          </AlertTitle>
           <AlertDescription>
-            {error?.message || 'Calibração não encontrada.'}
+            {error?.message || t`Calibração não encontrada.`}
           </AlertDescription>
           <div className="mt-2">
             <Button
@@ -311,7 +315,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
               size="sm"
               render={<Link to="/dashboard/jobs" />}
             >
-              Voltar às calibrações
+              <Trans>Voltar às calibrações</Trans>
             </Button>
           </div>
         </Alert>
@@ -374,7 +378,9 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
       <Undo2Icon />
       {/* "Devolver" in the phone bar; the full name everywhere else. */}
       <span>
-        Devolver <span className="max-md:hidden">para correção</span>
+        <Trans>
+          Devolver <span className="max-md:hidden">para correção</span>
+        </Trans>
       </span>
     </PrimaryCommandButton>
   )
@@ -385,8 +391,8 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   if (isGeneratingPdf) {
     card = (
       <NextActionCard
-        title="Emitindo o certificado"
-        description="A aprovação foi registrada e os dados estão congelados. O certificado aparece aqui quando o PDF ficar pronto."
+        title={t`Emitindo o certificado`}
+        description={t`A aprovação foi registrada e os dados estão congelados. O certificado aparece aqui quando o PDF ficar pronto.`}
         primary={<CertificateProgressButton status="running" />}
         phoneBar={false}
       />
@@ -394,10 +400,10 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   } else if (renderFailed) {
     card = (
       <NextActionCard
-        title="A emissão falhou"
+        title={t`A emissão falhou`}
         description={
           job.rejectionReason ??
-          'O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção.'
+          t`O PDF não foi gerado. A aprovação continua registrada: tente emitir de novo ou devolva a calibração para correção.`
         }
         primary={
           canRetryRender ? (
@@ -407,28 +413,28 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
               {...unavailable(retryRenderAvailability)}
             >
               <RefreshCwIcon />
-              Tentar emitir de novo
+              <Trans>Tentar emitir de novo</Trans>
             </PrimaryCommandButton>
           ) : null
         }
         secondary={canReject ? returnButton : null}
-        note={canReject ? 'Devolver exige motivo.' : undefined}
+        note={canReject ? t`Devolver exige motivo.` : undefined}
       />
     )
   } else if (inReview) {
     card = (
       <NextActionCard
-        title={canApprove ? 'Sua decisão' : 'Aguardando aprovação'}
+        title={canApprove ? t`Sua decisão` : t`Aguardando aprovação`}
         description={
           canApprove ? (
-            <>
+            // Where the evidence is depends on the layout: beside the rail
+            // from xl, below the card in one column.
+            <Trans>
               Aprovar congela a evidência{' '}
-              {/* Where the evidence is depends on the layout: beside the
-                      rail from xl, below the card in one column. */}
               <span className="max-xl:hidden">ao lado</span>
               <span className="xl:hidden">abaixo</span> e gera o certificado.
               Depois, correção só por retificação.
-            </>
+            </Trans>
           ) : (
             nextStep.sentence
           )
@@ -442,23 +448,23 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
               {...unavailable(approveAvailability)}
             >
               <CircleCheckIcon />
-              {APPROVE_COMMAND}
+              {approveCommandLabel()}
             </PrimaryCommandButton>
           ) : approvalBlocked ? (
             // Never hidden: the command stays with the reason it is not
             // this member's to run (separation of duties, role).
             <PrimaryCommandButton disabledReason={approvalBlocked}>
               <CircleCheckIcon />
-              {APPROVE_COMMAND}
+              {approveCommandLabel()}
             </PrimaryCommandButton>
           ) : null
         }
         secondary={canReject ? returnButton : null}
         note={
           canApprove && canReject
-            ? 'Devolver exige motivo. As duas decisões pedem confirmação.'
+            ? t`Devolver exige motivo. As duas decisões pedem confirmação.`
             : canReject
-              ? 'Devolver exige motivo.'
+              ? t`Devolver exige motivo.`
               : undefined
         }
       />
@@ -469,7 +475,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     card = (
       <NextActionCard
         title={
-          job.status === 'CANCELED' ? 'Calibração cancelada' : 'Próximo passo'
+          job.status === 'CANCELED' ? t`Calibração cancelada` : t`Próximo passo`
         }
         description={stepSentence(nextStep.sentence)}
         primary={
@@ -495,17 +501,19 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
     primaryId = 'retry-render'
     secondary.push({
       id: primaryId,
-      label: 'Tentar emitir de novo',
+      label: t`Tentar emitir de novo`,
       icon: <RefreshCwIcon />,
-      keywords: ['reemitir', 'certificado'],
+      keywords: [t`reemitir`, t`certificado`],
       onSelect: () => retryRenderMutation.mutate(),
       ...unavailable(retryRenderAvailability),
     })
   } else if (inReview && canApprove) {
     primaryId = 'approve'
+    const command = approveCommandLabel()
+    const code = job.jobId
     secondary.push({
       id: primaryId,
-      label: `${APPROVE_COMMAND} ${job.jobId}`,
+      label: `${command} ${code}`,
       icon: <CircleCheckIcon />,
       onSelect: () => setApproveDialogOpen(true),
       ...unavailable(approveAvailability),
@@ -523,9 +531,9 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   if (canReject) {
     secondary.push({
       id: 'reject',
-      label: 'Devolver para correção',
+      label: t`Devolver para correção`,
       icon: <Undo2Icon />,
-      keywords: ['rejeitar', 'devolver', 'corrigir'],
+      keywords: [t`rejeitar`, t`devolver`, t`corrigir`],
       onSelect: () => setRejectDialogOpen(true),
       ...unavailable(rejectAvailability),
     })
@@ -539,7 +547,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   if (canAssign) {
     secondary.push({
       id: 'assign',
-      label: job.technicianName ? 'Trocar técnico' : 'Atribuir técnico',
+      label: job.technicianName ? t`Trocar técnico` : t`Atribuir técnico`,
       icon: <UserPlusIcon />,
       onSelect: () => setAssignDialogOpen(true),
       ...unavailable(assignAvailability),
@@ -548,7 +556,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
   if (canCancel) {
     secondary.push({
       id: 'cancel',
-      label: 'Cancelar calibração',
+      label: t`Cancelar calibração`,
       icon: <XIcon />,
       destructive: true,
       // Not disabled when it cannot run right now: the dialog it opens says
@@ -586,7 +594,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
         <RecordStages
           // A status change opens the stage the job moved to.
           key={job.status}
-          label="Etapas da calibração"
+          label={t`Etapas da calibração`}
           stages={buildJobStageTabs({
             ...job,
             pointsRecorded: model.pointsRecorded,
@@ -613,7 +621,7 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
           }}
         />
         <RecordActivity
-          label="Atividade da calibração"
+          label={t`Atividade da calibração`}
           events={jobRecordEvents(job)}
         />
       </RecordLayout>
@@ -669,7 +677,10 @@ export function JobDetailPage({ id }: JobDetailPageProps) {
 
 /** "Próximo: concluir as leituras…" → "Concluir as leituras…" (the card says "Próximo passo"). */
 function stepSentence(sentence: string): string {
-  const text = sentence.replace(/^Próximo: /, '')
+  const prefix = `${t`Próximo:`} `
+  const text = sentence.startsWith(prefix)
+    ? sentence.slice(prefix.length)
+    : sentence
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 

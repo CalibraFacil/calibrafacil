@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -63,7 +65,9 @@ export function CalibrationEvidence({
   review: JobReviewModel
   organizationId: string | null
 }) {
-  const methodLabel = `${job.methodSnapshot.methodName} · Rev. ${job.methodSnapshot.methodVersion}`
+  const methodName = job.methodSnapshot.methodName
+  const methodVersion = job.methodSnapshot.methodVersion
+  const methodLabel = t`${methodName} · Rev. ${methodVersion}`
 
   return (
     <div className="@container relative flex min-w-0 flex-col gap-6 px-(--page-gutter) py-5">
@@ -77,13 +81,13 @@ export function CalibrationEvidence({
             <JobStatusBadge status={job.status} />
           </StatusBadgeFocusable>
           <Badge variant="outline">
-            Rev. {job.methodSnapshot.methodVersion}
+            <Trans>Rev. {methodVersion}</Trans>
           </Badge>
         </div>
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-balance font-semibold text-xl leading-tight">
-              {job.assetName ?? 'Instrumento'}
+              {job.assetName ?? t`Instrumento`}
               {job.assetTag ? (
                 <span className="ms-2 font-mono font-normal text-[0.8125rem] text-muted-foreground tabular-nums">
                   {job.assetTag}
@@ -91,7 +95,7 @@ export function CalibrationEvidence({
               ) : null}
             </h2>
             <p className="mt-1 text-muted-foreground text-sm">
-              {job.customerName ?? 'Cliente não informado'}
+              {job.customerName ?? t`Cliente não informado`}
             </p>
           </div>
           <Button
@@ -104,13 +108,13 @@ export function CalibrationEvidence({
               />
             }
           >
-            Abrir calibração
+            <Trans>Abrir calibração</Trans>
           </Button>
         </div>
         {/* The peek's labelled stage list (P1), not an unlabelled bar. */}
         <StageTracker
           className="max-w-xs"
-          label="Etapas da calibração"
+          label={t`Etapas da calibração`}
           stages={jobStages(job)}
           variant="list"
         />
@@ -129,21 +133,21 @@ export function CalibrationEvidence({
           verdict={review.verdict}
           environment={environmentReadings(job)}
         />
-        <DetailsSection title="Execução">
+        <DetailsSection title={t`Execução`}>
           <DetailsList className={UNBOXED_DETAILS_LIST}>
-            <DetailsItem label="Método">{methodLabel}</DetailsItem>
-            <DetailsItem label="Executada por">
-              {job.technicianName ?? 'Não informado'}
+            <DetailsItem label={t`Método`}>{methodLabel}</DetailsItem>
+            <DetailsItem label={t`Executada por`}>
+              {job.technicianName ?? t`Não informado`}
             </DetailsItem>
-            <DetailsItem label="Executada em">
+            <DetailsItem label={t`Executada em`}>
               {formatInstant(job.performedAt, 'date-time', {
-                empty: 'Não informada',
+                empty: t`Não informada`,
               })}
             </DetailsItem>
-            <DetailsItem label="Criada em">
+            <DetailsItem label={t`Criada em`}>
               {formatInstant(job.createdAt, 'date-time')}
             </DetailsItem>
-            <DetailsItem label="Última atualização">
+            <DetailsItem label={t`Última atualização`}>
               {formatInstant(job.updatedAt, 'date-time')}
             </DetailsItem>
           </DetailsList>
@@ -165,17 +169,17 @@ export function CalibrationEvidence({
         aria-labelledby="review-history"
       >
         <h3 id="review-history" className="font-semibold text-[0.9375rem]">
-          Histórico
+          <Trans>Histórico</Trans>
         </h3>
         <Timeline
-          label="Histórico da calibração"
+          label={t`Histórico da calibração`}
           events={jobEvents(job)}
           density="compact"
           groupByDay
           headingLevel={4}
           empty={
             <p className="text-muted-foreground text-sm">
-              Sem eventos datados.
+              <Trans>Sem eventos datados.</Trans>
             </p>
           }
         />
@@ -193,15 +197,17 @@ function StandardsValidity({ job }: { job: JobDetailData }) {
     >
       <div>
         <h3 id="review-validity" className="font-semibold text-[0.9375rem]">
-          Padrões na data da execução
+          <Trans>Padrões na data da execução</Trans>
         </h3>
         <p className="text-muted-foreground text-sm">
-          Validade de cada padrão no dia em que a calibração foi executada.
+          <Trans>
+            Validade de cada padrão no dia em que a calibração foi executada.
+          </Trans>
         </p>
       </div>
       {standards.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Nenhum padrão vinculado a esta calibração.
+          <Trans>Nenhum padrão vinculado a esta calibração.</Trans>
         </p>
       ) : (
         <ul className="divide-y">
@@ -229,11 +235,7 @@ function StandardsValidity({ job }: { job: JobDetailData }) {
                         : 'neutral'
                   }
                 >
-                  {validity.state === 'valid'
-                    ? `Válido até ${formatInstant(validity.validUntil, 'date')}`
-                    : validity.state === 'expired'
-                      ? `Vencido em ${formatInstant(validity.validUntil, 'date')}`
-                      : 'Validade não informada'}
+                  {validityText(validity)}
                 </StatusBadge>
               </li>
             )
@@ -270,6 +272,8 @@ function LastCalibrationComparison({
   const previousVerdict = previousReview
     ? VERDICT_PRESENTATION[previousReview.verdict.level]
     : null
+  const previousCertificate = last.previous?.certificateName
+  const previousApprovedOn = formatInstant(last.previous?.approvedAt, 'date')
 
   return (
     <section
@@ -278,22 +282,26 @@ function LastCalibrationComparison({
     >
       <div>
         <h3 id="review-last" className="font-semibold text-[0.9375rem]">
-          Última calibração deste instrumento
+          <Trans>Última calibração deste instrumento</Trans>
         </h3>
         <p className="text-muted-foreground text-sm">
-          A calibração aprovada mais recente do mesmo instrumento, para
-          comparar.
+          <Trans>
+            A calibração aprovada mais recente do mesmo instrumento, para
+            comparar.
+          </Trans>
         </p>
       </div>
       {last.isLoading ? (
-        <p className="text-muted-foreground text-sm">Carregando…</p>
+        <p className="text-muted-foreground text-sm">
+          <Trans>Carregando…</Trans>
+        </p>
       ) : last.error ? (
         <p className="text-muted-foreground text-sm">
-          Não foi possível ler a última calibração.
+          <Trans>Não foi possível ler a última calibração.</Trans>
         </p>
       ) : !last.previous ? (
         <p className="text-muted-foreground text-sm">
-          Não há outra calibração aprovada deste instrumento.
+          <Trans>Não há outra calibração aprovada deste instrumento.</Trans>
         </p>
       ) : (
         <>
@@ -305,19 +313,23 @@ function LastCalibrationComparison({
             >
               {last.previous.jobId}
             </Link>
-            {last.previous.certificateName ? (
+            {previousCertificate ? (
               <span className="text-muted-foreground">
-                Certificado{' '}
-                <span className="font-mono text-[0.8125rem] text-foreground tabular-nums">
-                  {last.previous.certificateName}
-                </span>
+                <Trans>
+                  Certificado{' '}
+                  <span className="font-mono text-[0.8125rem] text-foreground tabular-nums">
+                    {previousCertificate}
+                  </span>
+                </Trans>
               </span>
             ) : null}
             <span className="text-muted-foreground">
-              aprovada em{' '}
-              <span className="text-[0.8125rem] text-foreground tabular-nums">
-                {formatInstant(last.previous.approvedAt, 'date')}
-              </span>
+              <Trans>
+                aprovada em{' '}
+                <span className="text-[0.8125rem] text-foreground tabular-nums">
+                  {previousApprovedOn}
+                </span>
+              </Trans>
             </span>
             {previousVerdict ? (
               <StatusBadge tone={previousVerdict.tone}>
@@ -326,12 +338,18 @@ function LastCalibrationComparison({
             ) : null}
           </div>
           {rows.length > 0 ? (
-            <TableFrame label="Erro por ponto: agora e na última calibração">
+            <TableFrame label={t`Erro por ponto: agora e na última calibração`}>
               <TableHeader>
                 <TableRow>
-                  <TableHead numeric>Ponto</TableHead>
-                  <TableHead numeric>Erro agora</TableHead>
-                  <TableHead numeric>Erro na última</TableHead>
+                  <TableHead numeric>
+                    <Trans>Ponto</Trans>
+                  </TableHead>
+                  <TableHead numeric>
+                    <Trans>Erro agora</Trans>
+                  </TableHead>
+                  <TableHead numeric>
+                    <Trans>Erro na última</Trans>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -347,7 +365,7 @@ function LastCalibrationComparison({
                       numeric
                       className="font-mono text-muted-foreground"
                     >
-                      {row.previous ?? 'ponto não medido'}
+                      {row.previous ?? t`ponto não medido`}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -355,7 +373,9 @@ function LastCalibrationComparison({
             </TableFrame>
           ) : (
             <p className="text-muted-foreground text-sm">
-              Os pontos desta calibração não têm erro por ponto para comparar.
+              <Trans>
+                Os pontos desta calibração não têm erro por ponto para comparar.
+              </Trans>
             </p>
           )}
         </>
@@ -364,12 +384,21 @@ function LastCalibrationComparison({
   )
 }
 
+function validityText(validity: ReturnType<typeof standardValidityAt>) {
+  const date = formatInstant(validity.validUntil, 'date')
+  return validity.state === 'valid'
+    ? t`Válido até ${date}`
+    : validity.state === 'expired'
+      ? t`Vencido em ${date}`
+      : t`Validade não informada`
+}
+
 function jobEvents(job: JobDetailData): TimelineEvent[] {
   const events: TimelineEvent[] = [
     {
       id: 'created',
       type: 'created',
-      title: 'Calibração criada',
+      title: t`Calibração criada`,
       at: job.createdAt,
     },
   ]
@@ -377,7 +406,7 @@ function jobEvents(job: JobDetailData): TimelineEvent[] {
     events.push({
       id: 'performed',
       type: 'status',
-      title: 'Execução registrada',
+      title: t`Execução registrada`,
       actor: job.technicianName ?? undefined,
       at: job.performedAt,
       tone: 'info',
@@ -387,7 +416,7 @@ function jobEvents(job: JobDetailData): TimelineEvent[] {
     events.push({
       id: 'rejected',
       type: 'status',
-      title: 'Devolvida para correção',
+      title: t`Devolvida para correção`,
       actor: job.rejectorName ?? undefined,
       at: job.rejectedAt,
       tone: 'warning',
@@ -398,7 +427,7 @@ function jobEvents(job: JobDetailData): TimelineEvent[] {
     events.push({
       id: 'approved',
       type: 'signed',
-      title: 'Aprovada',
+      title: t`Aprovada`,
       actor: job.approverName ?? undefined,
       at: job.approvedAt,
       tone: 'ok',
@@ -407,7 +436,7 @@ function jobEvents(job: JobDetailData): TimelineEvent[] {
   events.push({
     id: 'updated',
     type: 'other',
-    title: 'Última atualização do registro',
+    title: t`Última atualização do registro`,
     at: job.updatedAt,
   })
   // oxlint-disable-next-line unicorn/no-array-sort -- toSorted needs es2023; `events` is built here.

@@ -1,5 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronLeftIcon, PlusIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { operation } from '@calibra-facil/client-runtime'
 import { CALIBRATION_REQUEST_STATUS } from '@calibra-facil/schemas/machines'
@@ -140,7 +142,7 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
     onActivate: openRecord,
     // Space: the record is already beside the list; on a phone it opens it.
     onPeek: (key) => update({ item: key }),
-    label: `Entrada · ${intakeLane(lane).label}`,
+    label: entradaLabel(intakeLane(lane).label),
     global: singleKeyShortcuts,
   })
 
@@ -154,9 +156,12 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
     count: counts[candidate.id],
   }))
   const typeItems: Array<{ value: TypeFilterValue; label: string }> = [
-    { value: 'all', label: 'Todos' },
-    { value: 'request', label: 'Solicitações' },
-    { value: 'serviceOrder', label: 'OS' },
+    { value: 'all', label: t`Todos` },
+    { value: 'request', label: t`Solicitações` },
+    {
+      value: 'serviceOrder',
+      label: t({ message: 'OS', context: 'service order abbreviation' }),
+    },
   ]
 
   const inEntrada = INTAKE_LANES.reduce<number | undefined>(
@@ -174,13 +179,13 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
           {
             id: 'total',
             label:
-              inEntrada === 0 ? 'Nada na entrada' : `${inEntrada} na entrada`,
+              inEntrada === 0 ? t`Nada na entrada` : t`${inEntrada} na entrada`,
           },
           ...(late > 0
             ? [
                 {
                   id: 'late',
-                  label: `${late} com prazo pedido vencido nesta etapa`,
+                  label: t`${late} com prazo pedido vencido nesta etapa`,
                   tone: 'critical' as const,
                 },
               ]
@@ -194,7 +199,7 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
       variant="ghost"
       size="icon-sm"
       className="md:hidden"
-      aria-label="Voltar para a lista"
+      aria-label={t`Voltar para a lista`}
       onClick={() => update({ item: undefined })}
     >
       <ChevronLeftIcon />
@@ -233,7 +238,7 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
   const list = laneRows.error ? (
     <div className="p-3">
       <ListErrorState
-        title="Não foi possível carregar a entrada"
+        title={t`Não foi possível carregar a entrada`}
         error={laneRows.error}
         onRetry={laneRows.refetch}
       />
@@ -245,10 +250,10 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
       <EmptyState
         size="sm"
         icon={CalibrationRequestIcon}
-        title={filtered ? 'Nenhum resultado' : 'Nada nesta etapa'}
+        title={filtered ? t`Nenhum resultado` : t`Nada nesta etapa`}
         description={
           filtered
-            ? 'Nenhum registro desta etapa combina com a busca e o filtro.'
+            ? t`Nenhum registro desta etapa combina com a busca e o filtro.`
             : shownLane.description
         }
         actions={
@@ -260,7 +265,7 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
                 update({ query: undefined, type: undefined, item: undefined })
               }}
             >
-              Limpar filtros
+              <Trans>Limpar filtros</Trans>
             </Button>
           ) : undefined
         }
@@ -289,26 +294,30 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
   return (
     <PageContainer width="full">
       <ListHeader
-        title="Entrada"
+        title={t`Entrada`}
         media={<RecordIconTile kind="request" />}
         facts={facts}
         updatedAt={laneRows.updatedAt}
-        description="Solicitações e ordens de serviço que chegaram e ainda não foram para a bancada."
+        description={t`Solicitações e ordens de serviço que chegaram e ainda não foram para a bancada.`}
         primaryAction={
           can({ service_order: ['create'] }) ? (
             <Button render={<Link to="/dashboard/service-orders/new" />}>
               <PlusIcon />
-              Nova OS
+              <Trans>Nova OS</Trans>
             </Button>
           ) : undefined
         }
       />
       {!available.requests ? (
         <Alert variant="info">
-          <AlertTitle>Solicitações disponíveis só online</AlertTitle>
+          <AlertTitle>
+            <Trans>Solicitações disponíveis só online</Trans>
+          </AlertTitle>
           <AlertDescription>
-            Sem conexão com a nuvem, a Entrada mostra só as ordens de serviço
-            deste dispositivo. As contagens não incluem as solicitações.
+            <Trans>
+              Sem conexão com a nuvem, a Entrada mostra só as ordens de serviço
+              deste dispositivo. As contagens não incluem as solicitações.
+            </Trans>
           </AlertDescription>
         </Alert>
       ) : null}
@@ -320,7 +329,7 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
             value={lane}
             onValueChange={changeLane}
             views={views}
-            label="Etapas da entrada"
+            label={t`Etapas da entrada`}
           />
           <ListToolbarEnd className="max-sm:ms-0 max-sm:w-full max-sm:flex-wrap">
             <ListFilterTabs<TypeFilterValue>
@@ -332,12 +341,12 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
                 })
               }
               items={typeItems}
-              aria-label="Filtrar por tipo"
+              aria-label={t`Filtrar por tipo`}
             />
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por cliente ou número…"
+              placeholder={t`Buscar por cliente ou número…`}
             />
           </ListToolbarEnd>
         </ListToolbar>
@@ -345,8 +354,8 @@ export function IntakePage({ search, onSearchChange }: IntakePageProps) {
           <SplitView
             list={list}
             detail={detail}
-            listLabel={`Entrada: ${shownLane.label}`}
-            detailLabel="Registro selecionado"
+            listLabel={entradaListLabel(shownLane.label)}
+            detailLabel={t`Registro selecionado`}
             listWidth="360px"
             mobilePane={search.item ? 'detail' : 'list'}
           />
@@ -379,7 +388,9 @@ function IntakeListRow({
     >
       <div className="flex min-w-0 items-center gap-2">
         <Badge variant="outline" size="sm" className="font-mono">
-          {row.kind === 'request' ? 'SOL' : 'OS'}
+          {row.kind === 'request'
+            ? t({ message: 'SOL', context: 'request abbreviation' })
+            : t({ message: 'OS', context: 'service order abbreviation' })}
         </Badge>
         <span className="min-w-0 truncate font-medium font-mono text-sm tabular-nums">
           {row.code}
@@ -406,7 +417,7 @@ function IntakeListRow({
       </p>
       {row.lateBy ? (
         <p className={cn('font-medium text-xs', STATUS_TONE.critical.text)}>
-          Prazo pedido vencido em {formatCalendarDate(row.lateBy, 'date')}
+          {lateByText(formatCalendarDate(row.lateBy, 'date'))}
         </p>
       ) : null}
     </li>
@@ -430,7 +441,7 @@ function LaneOverflowNote({
   return (
     <div className="flex flex-col gap-1 border-b px-4 py-2.5 text-xs">
       <p className={cn('font-medium', STATUS_TONE.critical.text)}>
-        As mais antigas podem estar ocultas
+        <Trans>As mais antigas podem estar ocultas</Trans>
       </p>
       <ul className="flex flex-col gap-1 text-muted-foreground">
         {overflow.map((entry) => {
@@ -441,12 +452,7 @@ function LaneOverflowNote({
               : SERVICE_ORDER_STATUS.label(entry.read.status)
           return (
             <li key={`${entry.read.source}-${entry.read.status}`}>
-              Mostrando{' '}
-              {entry.shown === 1
-                ? 'a mais recente'
-                : `as ${entry.shown} mais recentes`}{' '}
-              de {entry.total} {isRequest ? 'solicitações' : 'OS'} em “
-              {statusLabel}”.{' '}
+              {overflowText(isRequest, entry.shown, entry.total, statusLabel)}{' '}
               <NavAnchor
                 href={navViewHref({
                   to: isRequest
@@ -459,7 +465,9 @@ function LaneOverflowNote({
                 })}
                 className="text-link underline-offset-2 hover:underline"
               >
-                Ver todas em {isRequest ? 'Solicitações' : 'Ordens de serviço'}
+                {isRequest
+                  ? t`Ver todas em Solicitações`
+                  : t`Ver todas em Ordens de serviço`}
               </NavAnchor>
             </li>
           )
@@ -473,14 +481,48 @@ function RequestsOfflineNote() {
   return (
     <div className="p-4 sm:p-6">
       <Alert variant="info">
-        <AlertTitle>Solicitação disponível só online</AlertTitle>
+        <AlertTitle>
+          <Trans>Solicitação disponível só online</Trans>
+        </AlertTitle>
         <AlertDescription>
-          As solicitações ficam na nuvem. Conecte-se para ver esta solicitação e
-          agir sobre ela.
+          <Trans>
+            As solicitações ficam na nuvem. Conecte-se para ver esta solicitação
+            e agir sobre ela.
+          </Trans>
         </AlertDescription>
       </Alert>
     </div>
   )
+}
+
+function entradaLabel(lane: string) {
+  return t`Entrada · ${lane}`
+}
+
+function entradaListLabel(lane: string) {
+  return t`Entrada: ${lane}`
+}
+
+function lateByText(date: string) {
+  return t`Prazo pedido vencido em ${date}`
+}
+
+/** "Mostrando as 50 mais recentes de 72 solicitações em “Pendente”." */
+function overflowText(
+  isRequest: boolean,
+  shown: number,
+  total: number,
+  status: string,
+) {
+  return isRequest
+    ? plural(shown, {
+        one: `Mostrando a mais recente de ${total} solicitações em “${status}”.`,
+        other: `Mostrando as # mais recentes de ${total} solicitações em “${status}”.`,
+      })
+    : plural(shown, {
+        one: `Mostrando a mais recente de ${total} OS em “${status}”.`,
+        other: `Mostrando as # mais recentes de ${total} OS em “${status}”.`,
+      })
 }
 
 function ListSkeleton() {

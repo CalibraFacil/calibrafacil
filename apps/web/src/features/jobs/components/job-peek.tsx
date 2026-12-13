@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -53,7 +54,7 @@ export function JobPeek({
   if (job?.customerName) {
     relations.push({
       id: 'customer',
-      label: 'Cliente',
+      label: t`Cliente`,
       value: job.customerName,
       render: (
         <Link
@@ -71,7 +72,7 @@ export function JobPeek({
   if (job?.assetTag) {
     relations.push({
       id: 'asset',
-      label: 'Instrumento',
+      label: t`Instrumento`,
       value: job.assetName ?? job.assetTag,
       render: (
         <Link
@@ -92,7 +93,7 @@ export function JobPeek({
       isLoading={!job && !error}
       error={error}
       stages={job ? jobStages(job) : undefined}
-      stagesLabel="Etapas da calibração"
+      stagesLabel={t`Etapas da calibração`}
       next={
         next
           ? {
@@ -119,35 +120,42 @@ export function JobPeek({
             }
           : undefined
       }
-      fieldsLabel="Dados da calibração"
+      fieldsLabel={t`Dados da calibração`}
       fields={
         job
           ? [
-              { id: 'asset', label: 'Instrumento', value: job.assetName },
-              { id: 'service', label: 'Serviço', value: job.serviceName },
+              { id: 'asset', label: t`Instrumento`, value: job.assetName },
+              { id: 'service', label: t`Serviço`, value: job.serviceName },
               {
                 id: 'method',
-                label: 'Método',
-                value: `${job.methodSnapshot.methodName} rev. ${job.methodSnapshot.methodVersion}`,
+                label: t`Método`,
+                value: methodRevisionText(
+                  job.methodSnapshot.methodName,
+                  job.methodSnapshot.methodVersion,
+                ),
               },
-              { id: 'technician', label: 'Técnico', value: job.technicianName },
+              {
+                id: 'technician',
+                label: t`Técnico`,
+                value: job.technicianName,
+              },
               {
                 id: 'tag',
-                label: 'Tag',
+                label: t`Tag`,
                 value: job.assetTag,
                 mono: true,
                 short: true,
               },
               {
                 id: 'serial',
-                label: 'Nº de série',
+                label: t`Nº de série`,
                 value: job.assetSerialNumber,
                 mono: true,
                 short: true,
               },
               {
                 id: 'due',
-                label: 'Prazo',
+                label: t`Prazo`,
                 value: job.dueDate
                   ? formatCalendarDate(job.dueDate, 'date')
                   : null,
@@ -156,7 +164,7 @@ export function JobPeek({
               },
               {
                 id: 'performed',
-                label: 'Executada em',
+                label: t`Executada em`,
                 value: job.performedAt
                   ? formatInstant(job.performedAt, 'date')
                   : null,
@@ -169,4 +177,11 @@ export function JobPeek({
       events={job ? jobPeekEvents(job) : []}
     />
   )
+}
+
+function methodRevisionText(
+  methodName: string,
+  methodVersion: string | number,
+) {
+  return t`${methodName} rev. ${methodVersion}`
 }

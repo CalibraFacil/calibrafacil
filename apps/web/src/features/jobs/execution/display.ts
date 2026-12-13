@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { isMassMeasurementUnit } from '@calibra-facil/shared'
 import { formatAddressLine } from '@calibra-facil/shared/address'
 import {
@@ -17,14 +18,14 @@ export function previewFormulaErrorMessage(result: FormulaResult): string {
 
   const muted = mutedPreviewKind(result)
   if (muted === 'awaiting') {
-    return 'Aguardando entrada ou resultado dependente.'
+    return t`Aguardando entrada ou resultado dependente.`
   }
   if (muted === 'preview') {
-    return 'Sem prévia nesta tela: calculado ao salvar as leituras.'
+    return t`Sem prévia nesta tela: calculado ao salvar as leituras.`
   }
 
   if (/allowed function whitelist/i.test(result.error)) {
-    return 'Função disponível apenas na execução oficial do método compilado.'
+    return t`Função disponível apenas na execução oficial do método compilado.`
   }
 
   return result.error
@@ -33,14 +34,14 @@ export function previewFormulaErrorMessage(result: FormulaResult): string {
 export function phaseModeLabel(mode: CalibrationPhaseMode) {
   switch (mode) {
     case 'before_only':
-      return 'Somente antes'
+      return t`Somente antes`
     case 'after_only':
-      return 'Somente após'
+      return t`Somente após`
     case 'not_performed':
-      return 'Não executado'
+      return t`Não executado`
     case 'before_and_after':
     default:
-      return 'Antes e após'
+      return t`Antes e após`
   }
 }
 

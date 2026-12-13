@@ -8,6 +8,8 @@ import {
 } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type ReactNode } from 'react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { createPortal } from 'react-dom'
 
 import type { JobStatus } from '@calibra-facil/schemas'
@@ -54,7 +56,7 @@ import {
   type ReturnReasonCode,
 } from '../review-model'
 import { CommandLabel } from '@/components/command-label'
-import { APPROVE_COMMAND } from '@/features/jobs/approve-command'
+import { approveCommandLabel } from '@/features/jobs/approve-command'
 
 type ReviewDecisionOutcome = 'approved' | 'returned' | 'retried'
 
@@ -97,6 +99,7 @@ export function CalibrationDecision({
   onDecided: (decision: ReviewDecision) => void
 }) {
   const queryClient = useQueryClient()
+  const code = job.jobId
   const pageId = jobPageId(job.jobId)
   const apiJobId = apiRouteParam(pageId)
   const dialogs = useJobDialogs()
@@ -168,7 +171,7 @@ export function CalibrationDecision({
       }),
     onSuccess: async (response, next) => {
       dialogs.setApproveDialogOpen(false)
-      await settle('Calibração aprovada', 'approved', {
+      await settle(t`Calibração aprovada`, 'approved', {
         code: job.jobId,
         outcome: 'approved',
         status: response.data.status,
@@ -185,7 +188,7 @@ export function CalibrationDecision({
   const rejectMutation = useMutation({
     mutationFn: (_next: string | null) => {
       if (!returnReason) {
-        throw new Error('Escolha o motivo e descreva o que corrigir.')
+        throw new Error(t`Escolha o motivo e descreva o que corrigir.`)
       }
       return calibraApi.jobs.reject({
         params: { id: apiJobId },
@@ -194,7 +197,7 @@ export function CalibrationDecision({
     },
     onSuccess: async (response, next) => {
       dialogs.setRejectDialogOpen(false)
-      await settle('Calibração devolvida ao técnico', 'rejected', {
+      await settle(t`Calibração devolvida ao técnico`, 'rejected', {
         code: job.jobId,
         outcome: 'returned',
         status: response.data.status,
@@ -208,7 +211,7 @@ export function CalibrationDecision({
     mutationFn: (_next: string | null) =>
       calibraApi.jobs.retryRender({ params: { id: apiJobId } }),
     onSuccess: async (response, next) => {
-      await settle('Emissão do certificado reenviada', 'approved', {
+      await settle(t`Emissão do certificado reenviada`, 'approved', {
         code: job.jobId,
         outcome: 'retried',
         status: response.data.status,
@@ -216,10 +219,10 @@ export function CalibrationDecision({
       })
     },
     onError: (error) =>
-      toast.error(`Não foi possível reenviar ${job.jobId}`, {
+      toast.error(t`Não foi possível reenviar ${code}`, {
         description: error.message,
         action: {
-          label: 'Tentar de novo',
+          label: t`Tentar de novo`,
           onClick: () => retryMutation.mutate(nextId),
         },
       }),
@@ -249,7 +252,7 @@ export function CalibrationDecision({
       aria-describedby={blockedReason ? 'review-approve-blocked' : undefined}
     >
       <SignatureIcon aria-hidden />
-      <CommandLabel label={APPROVE_COMMAND} object={job.jobId} />
+      <CommandLabel label={approveCommandLabel()} object={job.jobId} />
     </Button>
   )
   const returnButton = (className: string) => (
@@ -260,7 +263,7 @@ export function CalibrationDecision({
       disabled={rejectDisabled}
     >
       <Undo2Icon aria-hidden />
-      Devolver para correção
+      <Trans>Devolver para correção</Trans>
     </Button>
   )
   const retryButton = (className: string) => (
@@ -271,18 +274,16 @@ export function CalibrationDecision({
       disabled={retryDisabled}
     >
       <RepeatIcon aria-hidden />
-      Tentar emitir de novo
+      <Trans>Tentar emitir de novo</Trans>
     </Button>
   )
 
+  const technicianName = job.technicianName ?? t`técnico não informado`
   const executedBy = (
-    <>
+    <Trans>
       Executada por{' '}
-      <span className="font-medium text-foreground">
-        {job.technicianName ?? 'técnico não informado'}
-      </span>
-      .
-    </>
+      <span className="font-medium text-foreground">{technicianName}</span>.
+    </Trans>
   )
   const bar =
     phoneBar && (inReview || renderFailed)
@@ -294,9 +295,9 @@ export function CalibrationDecision({
                 {blockedReason ??
                   (inReview
                     ? canApprove
-                      ? 'Você pode aprovar; o certificado é emitido e assinado.'
+                      ? t`Você pode aprovar; o certificado é emitido e assinado.`
                       : null
-                    : 'A aprovação já foi registrada; falta emitir o certificado.')}
+                    : t`A aprovação já foi registrada; falta emitir o certificado.`)}
               </>
             }
           >
@@ -312,7 +313,7 @@ export function CalibrationDecision({
       <ReviewEvidenceAside review={review} />
 
       <section
-        aria-label="Separação de funções"
+        aria-label={t`Separação de funções`}
         className="flex gap-2.5 text-sm"
       >
         {blockedReason ? (
@@ -331,21 +332,27 @@ export function CalibrationDecision({
           {blockedReason ? (
             <span className="text-muted-foreground">{blockedReason}</span>
           ) : canApprove ? (
-            <span className="text-muted-foreground">Você pode aprovar.</span>
+            <span className="text-muted-foreground">
+              <Trans>Você pode aprovar.</Trans>
+            </span>
           ) : renderFailed ? (
             <span className="text-muted-foreground">
-              A aprovação já foi registrada; falta emitir o certificado.
+              <Trans>
+                A aprovação já foi registrada; falta emitir o certificado.
+              </Trans>
             </span>
           ) : null}
         </p>
       </section>
 
       {inReview ? (
-        <section aria-label="Decisão" className="flex flex-col gap-3">
+        <section aria-label={t`Decisão`} className="flex flex-col gap-3">
           <p className="text-pretty text-muted-foreground text-sm">
-            Ao aprovar, o certificado desta calibração é emitido e assinado
-            conforme a política de assinatura do laboratório. Depois disso não
-            pode ser editado; correções só por retificação.
+            <Trans>
+              Ao aprovar, o certificado desta calibração é emitido e assinado
+              conforme a política de assinatura do laboratório. Depois disso não
+              pode ser editado; correções só por retificação.
+            </Trans>
           </p>
           <OperationUnavailableNotice availability={approveAvailability} />
           {approveButton('w-full')}
@@ -360,10 +367,10 @@ export function CalibrationDecision({
           {returnButton('w-full')}
         </section>
       ) : renderFailed ? (
-        <section aria-label="Decisão" className="flex flex-col gap-3">
+        <section aria-label={t`Decisão`} className="flex flex-col gap-3">
           <p className="text-pretty text-muted-foreground text-sm">
             {job.rejectionReason ??
-              'O PDF não foi gerado. A aprovação continua registrada: emita de novo ou devolva a calibração para correção.'}
+              t`O PDF não foi gerado. A aprovação continua registrada: emita de novo ou devolva a calibração para correção.`}
           </p>
           <OperationUnavailableNotice availability={retryAvailability} />
           {retryButton('w-full')}
@@ -372,13 +379,15 @@ export function CalibrationDecision({
       ) : (
         <p className="flex items-center gap-2 text-muted-foreground text-sm">
           <CircleCheckIcon aria-hidden className="size-4" />
-          Esta calibração não aguarda decisão.
+          <Trans>Esta calibração não aguarda decisão.</Trans>
         </p>
       )}
 
       <p className="text-pretty text-muted-foreground text-xs">
-        Devolver exige motivo. Depois da decisão, a próxima calibração da fila
-        abre sozinha. Não há aprovação em lote.
+        <Trans>
+          Devolver exige motivo. Depois da decisão, a próxima calibração da fila
+          abre sozinha. Não há aprovação em lote.
+        </Trans>
       </p>
 
       <ApproveJobDialog
@@ -409,9 +418,11 @@ export function CalibrationDecision({
         submitDisabled={returnReason === null}
       >
         <Field>
-          <FieldLabel>Tipo de correção</FieldLabel>
+          <FieldLabel>
+            <Trans>Tipo de correção</Trans>
+          </FieldLabel>
           <RadioGroup
-            aria-label="Tipo de correção"
+            aria-label={t`Tipo de correção`}
             value={reasonCode}
             onValueChange={(value) =>
               setReasonCode(isReturnReasonCode(value) ? value : '')
@@ -448,7 +459,7 @@ function PhoneDecisionBar({
 }) {
   return (
     <section
-      aria-label="Decidir"
+      aria-label={t`Decidir`}
       className="flex flex-col gap-2 border-t bg-background px-(--page-gutter) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <p className="text-pretty text-muted-foreground text-xs">{note}</p>

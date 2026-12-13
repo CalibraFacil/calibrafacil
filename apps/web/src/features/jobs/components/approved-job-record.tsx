@@ -1,5 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
 import { FileDownIcon } from 'lucide-react'
+import { i18n } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { CERTIFICATE_LIFECYCLE_STATUS } from '@calibra-facil/schemas'
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
@@ -35,19 +38,16 @@ import { STATUS_HELP } from '@/lib/status-help'
 
 const CARD_COPY = {
   ISSUED: {
-    title: 'Certificado emitido',
-    description:
-      'Em vigor para este instrumento. Correções só por retificação (menu ⋯).',
+    title: msg`Certificado emitido`,
+    description: msg`Em vigor para este instrumento. Correções só por retificação (menu ⋯).`,
   },
   SUPERSEDED: {
-    title: 'Certificado substituído',
-    description:
-      'Uma retificação emitiu um novo certificado; este fica como registro histórico.',
+    title: msg`Certificado substituído`,
+    description: msg`Uma retificação emitiu um novo certificado; este fica como registro histórico.`,
   },
   WITHDRAWN: {
-    title: 'Certificado retirado',
-    description:
-      'Não vale mais como evidência de calibração; o registro continua para auditoria.',
+    title: msg`Certificado retirado`,
+    description: msg`Não vale mais como evidência de calibração; o registro continua para auditoria.`,
   },
 } as const
 
@@ -94,7 +94,7 @@ export function ApprovedJobRecord({
             badges={
               actions.isOutOfToleranceAsFound ? (
                 <Badge variant="error">
-                  Fora de tolerância (como encontrado)
+                  <Trans>Fora de tolerância (como encontrado)</Trans>
                 </Badge>
               ) : null
             }
@@ -125,11 +125,11 @@ export function ApprovedJobRecord({
         rail={
           <>
             <NextActionCard
-              title={copy.title}
+              title={i18n._(copy.title)}
               description={
                 lifecycle === 'ISSUED' && amendment
-                  ? 'Em vigor até a emissão da retificação em andamento.'
-                  : copy.description
+                  ? t`Em vigor até a emissão da retificação em andamento.`
+                  : i18n._(copy.description)
               }
               primary={
                 <PrimaryCommandButton
@@ -138,7 +138,7 @@ export function ApprovedJobRecord({
                   pending={actions.isDownloading}
                 >
                   <FileDownIcon />
-                  Baixar certificado
+                  <Trans>Baixar certificado</Trans>
                 </PrimaryCommandButton>
               }
             />
@@ -149,7 +149,7 @@ export function ApprovedJobRecord({
       >
         <RecordStages
           key={job.status}
-          label="Etapas da calibração"
+          label={t`Etapas da calibração`}
           stages={buildJobStageTabs(job)}
           defaultValue={defaultJobRecordTab(job.status)}
           panels={{
@@ -164,7 +164,7 @@ export function ApprovedJobRecord({
           }}
         />
         <RecordActivity
-          label="Atividade da calibração"
+          label={t`Atividade da calibração`}
           events={jobRecordEvents(job)}
         />
       </RecordLayout>

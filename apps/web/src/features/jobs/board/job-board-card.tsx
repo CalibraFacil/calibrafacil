@@ -1,6 +1,8 @@
 import type { DragEvent, MouseEvent, ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { EllipsisIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { Avatar, AvatarFallback } from '@calibra-facil/ui/avatar'
 import { Button } from '@calibra-facil/ui/button'
@@ -77,7 +79,7 @@ export function JobBoardCard({
   const due = boardDueLabel(job)
   const age = stageAge(job.updatedAt, now)
   const current = boardColumnFor(job.status)
-  const instrument = job.assetName || 'Instrumento sem nome'
+  const instrument = job.assetName || t`Instrumento sem nome`
   const FamilyIcon = ASSET_FAMILY_ICONS[assetFamily(job.assetName)]
   const technician = job.technicianName ?? null
 
@@ -145,7 +147,7 @@ export function JobBoardCard({
                 STATUS_TONE.critical.dot,
               )}
             />
-            Falha
+            <Trans>Falha</Trans>
           </span>
         ) : due ? (
           <span
@@ -172,7 +174,7 @@ export function JobBoardCard({
 
       <div className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
         <span className="min-w-0 flex-1 truncate">
-          {job.customerName || 'Cliente não informado'}
+          {job.customerName || t`Cliente não informado`}
         </span>
         <TechnicianAvatar name={technician} />
       </div>
@@ -181,7 +183,7 @@ export function JobBoardCard({
         {age ? (
           <span
             className="min-w-0 truncate text-muted-foreground text-xs"
-            title={`Última mudança ${age}`}
+            title={t`Última mudança ${age}`}
           >
             {age}
           </span>
@@ -220,7 +222,7 @@ export function JobBoardCard({
 }
 
 function TechnicianAvatar({ name }: { name: string | null }) {
-  const label = name ?? 'Sem técnico'
+  const label = name ?? t`Sem técnico`
   return (
     <Tooltip>
       <TooltipTrigger
@@ -298,7 +300,7 @@ function CardMenu({
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label={`Ações de ${code}`}
+            aria-label={t`Ações de ${code}`}
             className="-me-1.5 shrink-0"
           />
         }
@@ -307,11 +309,13 @@ function CardMenu({
       </MenuTrigger>
       <MenuPopup align="end" className="min-w-52">
         <MenuItem render={<Link to="/dashboard/jobs/$id" params={{ id }} />}>
-          Abrir calibração
+          <Trans>Abrir calibração</Trans>
         </MenuItem>
         <MenuSeparator />
         <MenuGroup>
-          <MenuGroupLabel>Mover para</MenuGroupLabel>
+          <MenuGroupLabel>
+            <Trans>Mover para</Trans>
+          </MenuGroupLabel>
           {BOARD_COLUMNS.filter((column) => column.id !== current).map(
             (column) => (
               <MenuItem key={column.id} onClick={() => onMove(column.id)}>

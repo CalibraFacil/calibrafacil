@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { toRecord, toRecordArray } from '@calibra-facil/shared/record'
 import {
   validateCalibrationLocationForSubmit,
@@ -212,9 +213,9 @@ export function buildEnvironmentWarnings({
       (environment.temperature < envLimits.temperatureMin ||
         environment.temperature > envLimits.temperatureMax)
     ) {
-      warnings.push(
-        `Temperatura fora da faixa (${envLimits.temperatureMin} – ${envLimits.temperatureMax} °C)`,
-      )
+      const min = envLimits.temperatureMin
+      const max = envLimits.temperatureMax
+      warnings.push(t`Temperatura fora da faixa (${min} – ${max} °C)`)
     }
   }
   if (envLimits && environment.humidity != null) {
@@ -224,9 +225,9 @@ export function buildEnvironmentWarnings({
       (environment.humidity < envLimits.humidityMin ||
         environment.humidity > envLimits.humidityMax)
     ) {
-      warnings.push(
-        `Umidade fora da faixa (${envLimits.humidityMin} – ${envLimits.humidityMax} %RH)`,
-      )
+      const min = envLimits.humidityMin
+      const max = envLimits.humidityMax
+      warnings.push(t`Umidade fora da faixa (${min} – ${max} %RH)`)
     }
   }
   if (envLimits && environment.pressure != null) {
@@ -236,9 +237,9 @@ export function buildEnvironmentWarnings({
       (environment.pressure < envLimits.pressureMin ||
         environment.pressure > envLimits.pressureMax)
     ) {
-      warnings.push(
-        `Pressão fora da faixa (${envLimits.pressureMin} – ${envLimits.pressureMax} hPa)`,
-      )
+      const min = envLimits.pressureMin
+      const max = envLimits.pressureMax
+      warnings.push(t`Pressão fora da faixa (${min} – ${max} hPa)`)
     }
   }
   return warnings

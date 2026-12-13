@@ -1,4 +1,6 @@
 import { DropletIcon, TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { GaugeIcon, ThermometerIcon } from '@phosphor-icons/react'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -39,25 +41,31 @@ export function ExecuteEnvironmentCard({
       complete={complete}
       open={open}
       onOpenChange={onOpenChange}
-      title="Condições ambientais"
+      title={t`Condições ambientais`}
       status={
         envWarnings.length > 0 ? (
-          <Badge variant="warning">Fora dos limites</Badge>
+          <Badge variant="warning">
+            <Trans>Fora dos limites</Trans>
+          </Badge>
         ) : null
       }
-      description="Temperatura, umidade e pressão do ambiente durante as leituras."
+      description={t`Temperatura, umidade e pressão do ambiente durante as leituras.`}
     >
       {envWarnings.length > 0 && (
         <Alert variant="warning">
           <TriangleAlertIcon />
-          <AlertTitle>Ambiente fora dos limites do método</AlertTitle>
+          <AlertTitle>
+            <Trans>Ambiente fora dos limites do método</Trans>
+          </AlertTitle>
           <AlertDescription>
             <ul className="flex flex-col gap-0.5">
               {envWarnings.map((w, i) => (
                 <li key={i}>{w}</li>
               ))}
             </ul>
-            <p>A aprovação vai exigir uma justificativa.</p>
+            <p>
+              <Trans>A aprovação vai exigir uma justificativa.</Trans>
+            </p>
           </AlertDescription>
         </Alert>
       )}
@@ -65,14 +73,14 @@ export function ExecuteEnvironmentCard({
         <Field>
           <FieldLabel className="flex items-center gap-1.5">
             <ThermometerIcon size={14} className="text-muted-foreground" />
-            Temperatura
+            <Trans>Temperatura</Trans>
           </FieldLabel>
           <div className="flex">
             <DecimalInput
               placeholder={
                 envLimits?.temperatureMin != null
                   ? `${envLimits.temperatureMin}–${envLimits.temperatureMax}`
-                  : 'Ex: 23,0'
+                  : t`Ex: 23,0`
               }
               value={environment.temperature ?? null}
               onValueChange={(next) =>
@@ -92,14 +100,14 @@ export function ExecuteEnvironmentCard({
         <Field>
           <FieldLabel className="flex items-center gap-1.5">
             <DropletIcon className="h-3.5 w-3.5 text-muted-foreground" />
-            Umidade
+            <Trans>Umidade</Trans>
           </FieldLabel>
           <div className="flex">
             <DecimalInput
               placeholder={
                 envLimits?.humidityMin != null
                   ? `${envLimits.humidityMin}–${envLimits.humidityMax}`
-                  : 'Ex: 50,0'
+                  : t`Ex: 50,0`
               }
               value={environment.humidity ?? null}
               onValueChange={(next) =>
@@ -112,6 +120,7 @@ export function ExecuteEnvironmentCard({
               className="rounded-r-none"
             />
             <span className="inline-flex items-center px-3 text-sm text-muted-foreground bg-muted border border-l-0 border-input rounded-r-md">
+              {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- unit symbol, same in every language */}
               %RH
             </span>
           </div>
@@ -119,14 +128,14 @@ export function ExecuteEnvironmentCard({
         <Field>
           <FieldLabel className="flex items-center gap-1.5">
             <GaugeIcon size={14} className="text-muted-foreground" />
-            Pressão
+            <Trans>Pressão</Trans>
           </FieldLabel>
           <div className="flex">
             <DecimalInput
               placeholder={
                 envLimits?.pressureMin != null
                   ? `${envLimits.pressureMin}–${envLimits.pressureMax}`
-                  : 'Ex: 1013,0'
+                  : t`Ex: 1013,0`
               }
               value={environment.pressure ?? null}
               onValueChange={(next) =>

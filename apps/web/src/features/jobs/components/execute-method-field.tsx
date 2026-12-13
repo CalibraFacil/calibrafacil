@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { toRecordArray } from '@calibra-facil/shared/record'
 import { Input } from '@calibra-facil/ui/input'
 import { parseNumericValue } from '@calibra-facil/shared/units'
@@ -95,7 +97,7 @@ export function renderExecuteMethodField(
           <div className="mb-3 grid gap-3 md:grid-cols-[220px_1fr]">
             <div className="space-y-1">
               <label className="text-xs font-medium text-muted-foreground">
-                Etapas executadas
+                <Trans>Etapas executadas</Trans>
               </label>
               <Select
                 value={blockMode}
@@ -110,10 +112,18 @@ export function renderExecuteMethodField(
                   <span>{phaseModeLabel(blockMode)}</span>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="before_and_after">Antes e após</SelectItem>
-                  <SelectItem value="before_only">Somente antes</SelectItem>
-                  <SelectItem value="after_only">Somente após</SelectItem>
-                  <SelectItem value="not_performed">Não executado</SelectItem>
+                  <SelectItem value="before_and_after">
+                    {phaseModeLabel('before_and_after')}
+                  </SelectItem>
+                  <SelectItem value="before_only">
+                    {phaseModeLabel('before_only')}
+                  </SelectItem>
+                  <SelectItem value="after_only">
+                    {phaseModeLabel('after_only')}
+                  </SelectItem>
+                  <SelectItem value="not_performed">
+                    {phaseModeLabel('not_performed')}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -121,8 +131,8 @@ export function renderExecuteMethodField(
               <div className="space-y-1">
                 <label className="text-xs font-medium text-muted-foreground">
                   {blockMode === 'not_performed'
-                    ? 'Motivo do bloco não executado'
-                    : 'Motivo da etapa não aplicável'}
+                    ? t`Motivo do bloco não executado`
+                    : t`Motivo da etapa não aplicável`}
                 </label>
                 <Input
                   value={calibrationPhases.blocks[blockKey]?.reason ?? ''}
@@ -134,14 +144,14 @@ export function renderExecuteMethodField(
                   disabled={!isEditable}
                   placeholder={
                     blockMode === 'not_performed'
-                      ? 'Ex.: instrumento em manutenção'
-                      : 'Ex.: instrumento já estava conforme'
+                      ? t`Ex.: instrumento em manutenção`
+                      : t`Ex.: instrumento já estava conforme`
                   }
                 />
                 {blockMode === 'not_performed' &&
                   !calibrationPhases.blocks[blockKey]?.reason?.trim() && (
                     <p className="text-destructive-foreground text-xs">
-                      Motivo obrigatório para enviar à revisão.
+                      <Trans>Motivo obrigatório para enviar à revisão.</Trans>
                     </p>
                   )}
               </div>
@@ -205,7 +215,7 @@ export function renderExecuteMethodField(
           onValueChange={(v) => updateField(field.key, v)}
         >
           <SelectTrigger>
-            <span>{toStringValue(value) || 'Selecione...'}</span>
+            <span>{toStringValue(value) || t`Selecione...`}</span>
           </SelectTrigger>
           <SelectContent>
             {field.options.map((option) => (
@@ -272,7 +282,7 @@ function RequiredMark() {
       <span aria-hidden className="ms-1 text-destructive-foreground">
         *
       </span>
-      <span className="sr-only"> (obrigatório)</span>
+      <span className="sr-only"> {t`(obrigatório)`}</span>
     </>
   )
 }

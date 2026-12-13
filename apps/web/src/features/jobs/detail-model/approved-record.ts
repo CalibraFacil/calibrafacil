@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   denormalizeMethodDataForDisplay,
   denormalizeMethodResultsForDisplay,
@@ -58,7 +59,7 @@ export function buildReviewAssetSpecDefinitions(
       .filter((field) => field.weighingRangeResolver?.assetSpecKey)
       .map((field) => ({
         key: field.weighingRangeResolver!.assetSpecKey!,
-        label: 'Faixas de pesagem e resolução',
+        label: t`Faixas de pesagem e resolução`,
         type: 'weighing_ranges' as const,
       })),
   ]
@@ -153,17 +154,17 @@ export function buildApprovedRecordTimelineContextItems(
   return [
     {
       key: 'createdAt',
-      label: 'Criado',
+      label: t`Criado`,
       value: formatDateTime(job.createdAt),
     },
     {
       key: 'performedAt',
-      label: 'Executado',
+      label: t`Executado`,
       value: formatDateTime(job.performedAt),
     },
     {
       key: 'approvedAt',
-      label: 'Aprovado',
+      label: t`Aprovado`,
       value: formatDateTime(job.approvedAt),
     },
   ]

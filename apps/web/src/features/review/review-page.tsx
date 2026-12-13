@@ -1,4 +1,6 @@
 import { ChevronLeftIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
@@ -28,7 +30,7 @@ import {
   type ReviewDecision,
 } from './components/calibration-decision'
 import { CalibrationEvidence } from './components/calibration-evidence'
-import { DecisionReceipt, OUTCOME_TITLE } from './components/decision-receipt'
+import { DecisionReceipt, outcomeSentence } from './components/decision-receipt'
 import { RecordDecision, RecordEvidence } from './components/record-evidence'
 import { ReviewQueueList } from './components/review-queue-list'
 import { useReviewQueues } from './queries'
@@ -96,13 +98,17 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   if (!activeTab || !queue) {
     return (
       <div className="flex flex-col gap-4">
-        <ListHeader title="Decisões" />
+        <ListHeader title={t`Decisões`} />
         <Alert variant="info">
-          <AlertTitle>Nada para você decidir aqui</AlertTitle>
+          <AlertTitle>
+            <Trans>Nada para você decidir aqui</Trans>
+          </AlertTitle>
           <AlertDescription>
-            As decisões (aprovar calibrações, publicar métodos, dispor NC,
-            verificar CAPA e avaliar competências) são do administrador ou do
-            proprietário do laboratório.
+            <Trans>
+              As decisões (aprovar calibrações, publicar métodos, dispor NC,
+              verificar CAPA e avaliar competências) são do administrador ou do
+              proprietário do laboratório.
+            </Trans>
           </AlertDescription>
         </Alert>
       </div>
@@ -121,13 +127,13 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   const oldestAge = oldest ? daysSinceLabel(oldest.since, now) : null
   const facts: ListFact[] = [
     ...(waiting !== undefined
-      ? [{ id: 'waiting', label: `${waiting} aguardando você` }]
+      ? [{ id: 'waiting', label: t`${waiting} aguardando você` }]
       : []),
     ...(oldestAge && visible.includes('calibrations')
       ? [
           {
             id: 'oldest',
-            label: `calibração mais antiga atualizada ${oldestAge}`,
+            label: t`calibração mais antiga atualizada ${oldestAge}`,
           },
         ]
       : []),
@@ -146,7 +152,7 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
         onClick={() => onChange({ tab: activeTab })}
       >
         <ChevronLeftIcon aria-hidden />
-        Voltar à fila
+        <Trans>Voltar à fila</Trans>
       </Button>
     </div>
   ) : null
@@ -166,7 +172,7 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
       </>
     ) : jobDetail.error ? (
       <p className="p-6 text-pretty text-muted-foreground text-sm">
-        Não foi possível abrir {selected.code}: {jobDetail.error.message}
+        {openFailedText(selected.code, jobDetail.error.message)}
       </p>
     ) : (
       <EvidenceSkeleton />
@@ -209,10 +215,10 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
   return (
     <div className="-mx-(--page-gutter) -mt-6 -mb-10 flex h-[calc(100svh-3rem)] min-h-0 flex-col md:h-svh lg:-mt-8">
       <div className="flex flex-col gap-3 border-b px-(--page-gutter) pt-6 pb-3 lg:pt-8">
-        <ListHeader title="Decisões" facts={facts} updatedAt={updatedAt} />
+        <ListHeader title={t`Decisões`} facts={facts} updatedAt={updatedAt} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SavedViewTabs
-            label="Tipos de decisão"
+            label={t`Tipos de decisão`}
             value={activeTab}
             onValueChange={(next: ReviewTab) => onChange({ tab: next })}
             views={visible.map((entry) => ({
@@ -227,7 +233,7 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
             <p className="hidden items-center gap-1.5 text-muted-foreground text-xs md:flex">
               <Kbd>J</Kbd>
               <Kbd>K</Kbd>
-              próxima / anterior
+              <Trans>próxima / anterior</Trans>
             </p>
           ) : null}
         </div>
@@ -254,8 +260,8 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
       <SplitView
         className="min-h-0 flex-1"
         listLabel={def.listLabel}
-        detailLabel="Evidência"
-        asideLabel="Decisão"
+        detailLabel={t`Evidência`}
+        asideLabel={t`Decisão`}
         mobilePane={showDetailOnPhone ? 'detail' : 'list'}
         list={
           <ReviewQueueList
@@ -276,10 +282,15 @@ export function ReviewPage({ tab, item, onChange }: ReviewPageProps) {
 }
 
 function decisionAnnouncement(decision: ReviewDecision): string {
-  const what = `${decision.code} ${OUTCOME_TITLE[decision.outcome]}.`
-  return decision.next
-    ? `${what} Abrindo ${decision.next}.`
-    : `${what} Não há outro item nesta fila.`
+  const what = outcomeSentence(decision.code, decision.outcome)
+  const next = decision.next
+  return next
+    ? t`${what} Abrindo ${next}.`
+    : t`${what} Não há outro item nesta fila.`
+}
+
+function openFailedText(code: string, message: string) {
+  return t`Não foi possível abrir ${code}: ${message}`
 }
 
 /** Focus the queue row of `id` (or the queue itself when it has none). */

@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { CircleCheckIcon, ClockIcon, TriangleAlertIcon } from 'lucide-react'
 import { Badge } from '@calibra-facil/ui/badge'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -20,12 +23,12 @@ import { formatContextValue } from '../execute-page-helpers'
 import type { useAssetUnitConversion } from '../use-asset-unit-conversion'
 
 const FINGERPRINT_LABELS = [
-  ['Método', 'methodFingerprint'],
-  ['Entradas', 'inputFingerprint'],
-  ['Cálculo', 'calculationFingerprint'],
-  ['Resultado', 'resultFingerprint'],
-  ['Versão do motor', 'engineVersion'],
-  ['Opções do motor', 'engineOptionsFingerprint'],
+  [msg`Método`, 'methodFingerprint'],
+  [msg`Entradas`, 'inputFingerprint'],
+  [msg`Cálculo`, 'calculationFingerprint'],
+  [msg`Resultado`, 'resultFingerprint'],
+  [msg`Versão do motor`, 'engineVersion'],
+  [msg`Opções do motor`, 'engineOptionsFingerprint'],
 ] as const
 
 /**
@@ -47,16 +50,18 @@ export function ExecuteOfficialExecutionCard({
     <ExecuteSection
       open={open}
       onOpenChange={setOpen}
-      title="Rastreabilidade do cálculo"
+      title={t`Rastreabilidade do cálculo`}
       status={
         officialDiagnosticCount > 0 ? (
           <Badge variant="outline">
-            {officialDiagnosticCount} diagnóstico
-            {officialDiagnosticCount === 1 ? '' : 's'}
+            {plural(officialDiagnosticCount, {
+              one: '# diagnóstico',
+              other: '# diagnósticos',
+            })}
           </Badge>
         ) : null
       }
-      description="Impressões digitais do método, das entradas e do resultado salvos, para a auditoria do cálculo."
+      description={t`Impressões digitais do método, das entradas e do resultado salvos, para a auditoria do cálculo.`}
       contentClassName="gap-2 text-xs"
     >
       {FINGERPRINT_LABELS.map(([label, key]) => (
@@ -64,7 +69,9 @@ export function ExecuteOfficialExecutionCard({
           key={key}
           className="grid grid-cols-[110px_minmax(0,1fr)] gap-2 rounded-md bg-muted/48 px-2 py-1.5"
         >
-          <span className="font-medium text-muted-foreground">{label}</span>
+          <span className="font-medium text-muted-foreground">
+            {i18n._(label)}
+          </span>
           <span className="min-w-0 overflow-hidden font-mono [overflow-wrap:anywhere]">
             {officialExecution[key] || '-'}
           </span>
@@ -112,7 +119,7 @@ function FormulaResultValue({
       {points.map((value, index) => (
         <div key={index} className="contents">
           <dt className="font-mono text-xs leading-6 text-muted-foreground">
-            Ponto {index + 1}
+            {pointLabel(index + 1)}
           </dt>
           <dd className="text-right font-mono leading-6 tabular-nums">
             {value}
@@ -127,10 +134,15 @@ function FormulaResultValue({
 }
 
 /** What the results badge says about where the numbers come from. */
-const RESULTS_SOURCE_LABEL: Record<ExecutionResultsSource, string> = {
-  official: 'Oficial',
-  unsaved_preview: 'Prévia (não salva)',
-  preview: 'Prévia local',
+const RESULTS_SOURCE_LABEL: Record<ExecutionResultsSource, MessageDescriptor> =
+  {
+    official: msg`Oficial`,
+    unsaved_preview: msg`Prévia (não salva)`,
+    preview: msg`Prévia local`,
+  }
+
+function pointLabel(point: number) {
+  return t`Ponto ${point}`
 }
 
 export function ExecuteResultsCard({
@@ -156,7 +168,7 @@ export function ExecuteResultsCard({
     <ExecuteSection
       open={open}
       onOpenChange={onOpenChange}
-      title="Resultados"
+      title={t`Resultados`}
       status={
         <>
           <span className="text-muted-foreground text-sm tabular-nums">
@@ -165,14 +177,14 @@ export function ExecuteResultsCard({
           <Badge
             variant={resultsSource === 'official' ? 'secondary' : 'outline'}
           >
-            {RESULTS_SOURCE_LABEL[resultsSource]}
+            {i18n._(RESULTS_SOURCE_LABEL[resultsSource])}
           </Badge>
         </>
       }
       description={
         awaitingCount > 0
-          ? `${awaitingCount} aguardando leituras; os valores aparecem conforme você preenche.`
-          : 'Calculados a partir das leituras e dos padrões selecionados.'
+          ? t`${awaitingCount} aguardando leituras; os valores aparecem conforme você preenche.`
+          : t`Calculados a partir das leituras e dos padrões selecionados.`
       }
       contentClassName="max-h-[560px] gap-2 overflow-auto"
     >
@@ -193,12 +205,16 @@ export function ExecuteResultsCard({
                 <span className="min-w-0 text-pretty text-sm font-medium leading-snug">
                   {formula.label || formula.outputKey}
                 </span>
-                {failed ? <Badge variant="error">Erro</Badge> : null}
+                {failed ? (
+                  <Badge variant="error">
+                    <Trans>Erro</Trans>
+                  </Badge>
+                ) : null}
               </div>
               {awaiting ? (
                 <p className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
                   <ClockIcon aria-hidden className="size-3.5" />
-                  Aguardando leituras
+                  <Trans>Aguardando leituras</Trans>
                 </p>
               ) : result?.error ? (
                 <p
@@ -238,7 +254,7 @@ export function ExecuteValidationsCard({
     <ExecuteSection
       open={open}
       onOpenChange={onOpenChange}
-      title="Critérios de aceitação"
+      title={t`Critérios de aceitação`}
       status={
         <span className="text-muted-foreground text-sm tabular-nums">
           {validationResults.length}
@@ -246,7 +262,7 @@ export function ExecuteValidationsCard({
       }
       description={
         validationResults.length === 0
-          ? 'O método não define critérios de aceitação.'
+          ? t`O método não define critérios de aceitação.`
           : undefined
       }
       contentClassName="gap-2"
@@ -269,7 +285,9 @@ export function ExecuteValidationsCard({
         >
           <div className="flex items-center gap-2">
             {result.error ? (
-              <Badge variant="outline">Erro</Badge>
+              <Badge variant="outline">
+                <Trans>Erro</Trans>
+              </Badge>
             ) : result.passed ? (
               <CircleCheckIcon
                 className={cn('size-4 shrink-0', STATUS_TONE.ok.icon)}
@@ -305,20 +323,29 @@ export function ExecuteCalculationContextCard({
     <ExecuteSection
       open={open}
       onOpenChange={onOpenChange}
-      title="Contexto de cálculo"
+      title={t`Contexto de cálculo`}
       status={
         <span className="text-muted-foreground text-sm tabular-nums">
-          {Object.keys(context).length}{' '}
-          {Object.keys(context).length === 1 ? 'variável' : 'variáveis'}
+          {plural(
+            { count: Object.keys(context).length },
+            {
+              one: '# variável',
+              other: '# variáveis',
+            },
+          )}
         </span>
       }
-      description="Variáveis e valores que entram nos cálculos do método."
+      description={t`Variáveis e valores que entram nos cálculos do método.`}
     >
       {Object.keys(context).length > 0 ? (
         <div className="max-h-72 overflow-auto rounded-lg border">
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 border-b bg-muted/40 px-3 py-2 font-medium text-muted-foreground text-xs">
-            <span>Variável</span>
-            <span>Valor</span>
+            <span>
+              <Trans>Variável</Trans>
+            </span>
+            <span>
+              <Trans>Valor</Trans>
+            </span>
           </div>
           <div className="divide-y">
             {Object.entries(context).map(([key, value]) => (
@@ -341,7 +368,7 @@ export function ExecuteCalculationContextCard({
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Nenhuma variável de contexto disponível ainda.
+          <Trans>Nenhuma variável de contexto disponível ainda.</Trans>
         </p>
       )}
     </ExecuteSection>

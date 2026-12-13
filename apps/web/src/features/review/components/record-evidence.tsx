@@ -1,4 +1,6 @@
 import { ChevronRightIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import type { ReactElement, ReactNode } from 'react'
 
@@ -33,31 +35,43 @@ type RecordSummary = {
   linkLabel: string
 }
 
+function methodRevision(version: string | number) {
+  return t`Rev. ${version}`
+}
+
+function ncHeading(typeName: string) {
+  return t`Não conformidade de ${typeName}`
+}
+
 function summaryOf(ref: RecordRef): RecordSummary {
   switch (ref.kind) {
     case 'method': {
       const { method } = ref
       const reviewed = method.status === 'TECHNICAL_REVIEWED'
       return {
-        kind: 'Método',
+        kind: t`Método`,
         facts: [
-          { label: 'Revisão', value: `Rev. ${method.version}`, mono: true },
-          { label: 'Tipo de instrumento', value: method.assetTypeName ?? '—' },
           {
-            label: 'Escopo acreditado',
-            value: method.accreditedScope ? 'Sim' : 'Não',
+            label: t`Revisão`,
+            value: methodRevision(method.version),
+            mono: true,
+          },
+          { label: t`Tipo de instrumento`, value: method.assetTypeName ?? '—' },
+          {
+            label: t`Escopo acreditado`,
+            value: method.accreditedScope ? t`Sim` : t`Não`,
           },
           {
-            label: 'Compilado em',
+            label: t`Compilado em`,
             value: formatInstant(method.methodCompiledAt ?? null, 'date-time', {
-              empty: 'Não compilado',
+              empty: t`Não compilado`,
             }),
           },
         ],
         body: method.description,
         decision: reviewed
-          ? 'A revisão técnica foi feita: falta a aprovação da qualidade e a publicação, por quem não revisou.'
-          : 'Aguarda a revisão técnica: conferir fórmulas, incertezas e validações compiladas.',
+          ? t`A revisão técnica foi feita: falta a aprovação da qualidade e a publicação, por quem não revisou.`
+          : t`Aguarda a revisão técnica: conferir fórmulas, incertezas e validações compiladas.`,
         link: (
           <Link
             to="/dashboard/methods/$id"
@@ -65,95 +79,90 @@ function summaryOf(ref: RecordRef): RecordSummary {
           />
         ),
         linkLabel: reviewed
-          ? 'Publicar na página do método'
-          : 'Revisar na página do método',
+          ? t`Publicar na página do método`
+          : t`Revisar na página do método`,
       }
     }
     case 'nc': {
       const { nc } = ref
       const type = labelOf(NC_TYPE_LABELS, nc.type)
       return {
-        kind: 'Não conformidade',
-        heading: type
-          ? `Não conformidade de ${type.toLowerCase()}`
-          : 'Não conformidade',
+        kind: t`Não conformidade`,
+        heading: type ? ncHeading(type.toLowerCase()) : t`Não conformidade`,
         facts: [
-          { label: 'Tipo', value: type ?? '—' },
-          { label: 'Detectada por', value: nc.detectedByName ?? '—' },
+          { label: t`Tipo`, value: type ?? '—' },
+          { label: t`Detectada por`, value: nc.detectedByName ?? '—' },
           {
-            label: 'Detectada em',
+            label: t`Detectada em`,
             value: formatInstant(nc.detectedAt, 'date'),
           },
         ],
         body: nc.description,
-        decision:
-          'Sem disposição: definir o que fazer com o trabalho afetado, com justificativa. Aprovar uma disposição é do gestor.',
+        decision: t`Sem disposição: definir o que fazer com o trabalho afetado, com justificativa. Aprovar uma disposição é do gestor.`,
         link: <Link to="/dashboard/nc/$id" params={{ id: String(nc.id) }} />,
-        linkLabel: 'Definir disposição na página da NC',
+        linkLabel: t`Definir disposição na página da NC`,
       }
     }
     case 'capa': {
       const { capa } = ref
       return {
-        kind: 'CAPA',
+        kind: t`CAPA`,
         facts: [
-          { label: 'Origem', value: labelOf(CAPA_SOURCE_LABELS, capa.source) },
+          { label: t`Origem`, value: labelOf(CAPA_SOURCE_LABELS, capa.source) },
           {
-            label: 'Severidade',
+            label: t`Severidade`,
             value: labelOf(CAPA_SEVERITY_LABELS, capa.severity),
           },
           {
-            label: 'Categoria',
+            label: t`Categoria`,
             value: labelOf(CAPA_CATEGORY_LABELS, capa.category),
           },
-          { label: 'Responsável', value: capa.responsibleName ?? '—' },
+          { label: t`Responsável`, value: capa.responsibleName ?? '—' },
           {
-            label: 'Implementada em',
+            label: t`Implementada em`,
             value: formatInstant(capa.implementedAt, 'date', {
-              empty: 'Não informada',
+              empty: t`Não informada`,
             }),
           },
           {
-            label: 'Prazo',
-            value: formatInstant(capa.dueDate, 'date', { empty: 'Sem prazo' }),
+            label: t`Prazo`,
+            value: formatInstant(capa.dueDate, 'date', { empty: t`Sem prazo` }),
           },
         ],
         body: capa.description,
-        decision:
-          'Implementada: verificar a eficácia da ação e registrar a evidência antes de encerrar.',
+        decision: t`Implementada: verificar a eficácia da ação e registrar a evidência antes de encerrar.`,
         link: (
           <Link to="/dashboard/capa/$id" params={{ id: String(capa.id) }} />
         ),
-        linkLabel: 'Verificar na página da CAPA',
+        linkLabel: t`Verificar na página da CAPA`,
       }
     }
     case 'competence': {
       const { competence } = ref
       return {
-        kind: 'Competência',
+        kind: t`Competência`,
         facts: [
-          { label: 'Pessoa', value: competence.userName },
+          { label: t`Pessoa`, value: competence.userName },
           {
-            label: 'Tipo de instrumento',
+            label: t`Tipo de instrumento`,
             value: competence.assetTypeName ?? '—',
           },
           {
-            label: 'Solicitada em',
+            label: t`Solicitada em`,
             value: formatInstant(competence.createdAt, 'date'),
           },
         ],
         body: [competence.scopeDescription, competence.notes]
           .filter(Boolean)
           .join('\n\n'),
-        decision:
-          'Treinamento concluído: avaliar a competência e registrar o resultado, que habilita ou não a pessoa.',
+        decision: t`Treinamento concluído: avaliar a competência e registrar o resultado, que habilita ou não a pessoa.`,
         link: (
           <Link
             to="/dashboard/personnel/$id"
             params={{ id: String(competence.id) }}
           />
         ),
-        linkLabel: 'Avaliar na página da competência',
+        linkLabel: t`Avaliar na página da competência`,
       }
     }
   }
@@ -213,8 +222,10 @@ export function RecordDecision({ item }: { item: ReviewItem }) {
   const summary = summaryOf(item.ref)
   return (
     <div className="relative flex min-w-0 flex-col gap-4 p-4">
-      <section aria-label="Decisão" className="flex flex-col gap-3">
-        <h2 className="font-medium text-muted-foreground text-sm">A decidir</h2>
+      <section aria-label={t`Decisão`} className="flex flex-col gap-3">
+        <h2 className="font-medium text-muted-foreground text-sm">
+          <Trans>A decidir</Trans>
+        </h2>
         <p className="text-pretty text-sm">{summary.decision}</p>
         <Button className="w-full" render={summary.link}>
           {summary.linkLabel}
@@ -222,8 +233,10 @@ export function RecordDecision({ item }: { item: ReviewItem }) {
         </Button>
       </section>
       <p className="text-pretty text-muted-foreground text-xs">
-        A decisão roda na página do registro, com a confirmação e o motivo que
-        ela exige. Ao voltar, a fila mostra o estado confirmado pelo servidor.
+        <Trans>
+          A decisão roda na página do registro, com a confirmação e o motivo que
+          ela exige. Ao voltar, a fila mostra o estado confirmado pelo servidor.
+        </Trans>
       </p>
     </div>
   )

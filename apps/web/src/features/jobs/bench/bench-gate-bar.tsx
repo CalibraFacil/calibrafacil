@@ -1,4 +1,7 @@
 import { useRef, type ReactNode } from 'react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import {
   ChartLineIcon,
   ChevronLeftIcon,
@@ -40,17 +43,17 @@ const CHECK_TEXT: Record<BenchCheck, string> = {
 
 const CHECK_WORD: Record<
   'environment' | 'standards',
-  Record<BenchCheck, string>
+  Record<BenchCheck, MessageDescriptor>
 > = {
   environment: {
-    ok: 'registrado',
-    warning: 'fora do limite',
-    missing: 'não registrado',
+    ok: msg`registrado`,
+    warning: msg`fora do limite`,
+    missing: msg`não registrado`,
   },
   standards: {
-    ok: 'válidos',
-    warning: 'com problema',
-    missing: 'nenhum selecionado',
+    ok: msg`válidos`,
+    warning: msg`com problema`,
+    missing: msg`nenhum selecionado`,
   },
 }
 
@@ -82,25 +85,30 @@ function GateSummary({
   onOpenChecklist: () => void
 }) {
   const { progress, environment, standards, alertCount } = summary
+  const progressLabel = progress.label === 'Pontos' ? t`Pontos` : t`Leituras`
+  const { done, total } = progress
+  const environmentWord = i18n._(CHECK_WORD.environment[environment])
+  const standardsWord = i18n._(CHECK_WORD.standards[standards])
+  const alerts = plural(alertCount, { one: '# alerta', other: '# alertas' })
   return (
     <button
       type="button"
       onClick={onOpenChecklist}
       className="-mx-2 inline-flex min-h-9 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-2 text-start text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-8 max-sm:flex-nowrap max-sm:gap-x-2 max-sm:text-xs"
-      aria-label={`Pendências do envio: ${progress.label} ${progress.done} de ${progress.total}, ambiente ${CHECK_WORD.environment[environment]}, padrões ${CHECK_WORD.standards[standards]}, ${alertCount === 1 ? '1 alerta' : `${alertCount} alertas`}`}
+      aria-label={t`Pendências do envio: ${progressLabel} ${done} de ${total}, ambiente ${environmentWord}, padrões ${standardsWord}, ${alerts}`}
     >
       <span className="whitespace-nowrap">
-        {progress.label}{' '}
+        {progressLabel}{' '}
         <span className="font-medium tabular-nums">
           {progress.done}/{progress.total}
         </span>
       </span>
       <span className="whitespace-nowrap">
-        Ambiente
+        <Trans>Ambiente</Trans>
         <CheckMark check={environment} />
       </span>
       <span className="whitespace-nowrap">
-        Padrões
+        <Trans>Padrões</Trans>
         <CheckMark check={standards} />
       </span>
       {alertCount > 0 ? (
@@ -110,7 +118,7 @@ function GateSummary({
             STATUS_TONE.warning.text,
           )}
         >
-          {alertCount === 1 ? '1 alerta' : `${alertCount} alertas`}
+          {alerts}
         </span>
       ) : null}
     </button>
@@ -158,7 +166,7 @@ function SubmitControl({
         inert={gated}
       >
         <SendIcon />
-        <CommandLabel label="Enviar para revisão" object={recordCode} />
+        <CommandLabel label={t`Enviar para revisão`} object={recordCode} />
       </Button>
       {gated ? (
         <a
@@ -173,7 +181,9 @@ function SubmitControl({
         >
           {/* Starts with the verb every width shows (the code drops on a
               phone), so voice control finds it by "Enviar para revisão". */}
-          <span className="sr-only">Enviar para revisão: ver o que falta</span>
+          <span className="sr-only">
+            <Trans>Enviar para revisão: ver o que falta</Trans>
+          </span>
         </a>
       ) : null}
     </span>
@@ -225,6 +235,7 @@ export function BenchGateBar({
 }) {
   const gated = isEditable && !canSubmit && !isSubmitting
   const hasMenu = isEditable || onOpenResult !== null
+  const gaps = blockedReason ?? t`há itens pendentes`
   return (
     <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-lg:basis-full max-sm:flex-row max-sm:items-center max-sm:gap-2">
@@ -232,10 +243,10 @@ export function BenchGateBar({
         {gated ? (
           <p
             id={SUBMIT_GAPS_ID}
-            title={`Falta: ${blockedReason ?? 'há itens pendentes'}`}
+            title={t`Falta: ${gaps}`}
             className="text-pretty text-muted-foreground text-xs max-sm:min-w-0 max-sm:truncate"
           >
-            Falta: {blockedReason ?? 'há itens pendentes'}
+            {t`Falta: ${gaps}`}
           </p>
         ) : null}
       </div>
@@ -245,22 +256,26 @@ export function BenchGateBar({
           <>
             <Button
               variant="outline"
-              aria-label="Ponto anterior"
+              aria-label={t`Ponto anterior`}
               className="max-sm:w-11 max-sm:px-0"
               disabled={!pointNav.onPrevious}
               onClick={() => pointNav.onPrevious?.()}
             >
               <ChevronLeftIcon />
-              <span className="max-sm:hidden">Ponto anterior</span>
+              <span className="max-sm:hidden">
+                <Trans>Ponto anterior</Trans>
+              </span>
             </Button>
             <Button
               variant="outline"
-              aria-label="Próximo ponto"
+              aria-label={t`Próximo ponto`}
               className="max-sm:w-11 max-sm:px-0"
               disabled={!pointNav.onNext}
               onClick={() => pointNav.onNext?.()}
             >
-              <span className="max-sm:hidden">Próximo ponto</span>
+              <span className="max-sm:hidden">
+                <Trans>Próximo ponto</Trans>
+              </span>
               <ChevronRightIcon />
             </Button>
           </>
@@ -272,21 +287,21 @@ export function BenchGateBar({
             onClick={() => onOpenResult()}
           >
             <ChartLineIcon />
-            Resultado
+            <Trans>Resultado</Trans>
           </Button>
         ) : null}
         {isEditable ? (
           <>
             <Button
               variant="outline"
-              aria-label="Salvar rascunho"
+              aria-label={t`Salvar rascunho`}
               className="max-sm:hidden sm:ms-auto lg:ms-0"
               loading={isSaving}
               disabled={saveDisabled || isSubmitting}
               onClick={() => onSave()}
             >
               <SaveIcon />
-              Salvar rascunho
+              <Trans>Salvar rascunho</Trans>
             </Button>
             <SubmitControl
               canSubmit={canSubmit}
@@ -298,7 +313,7 @@ export function BenchGateBar({
           </>
         ) : (
           <p className="text-muted-foreground text-sm max-sm:min-w-0 max-sm:flex-1">
-            Somente leitura neste status.
+            <Trans>Somente leitura neste status.</Trans>
           </p>
         )}
         {hasMenu ? (
@@ -307,7 +322,7 @@ export function BenchGateBar({
               render={
                 <Button
                   variant="outline"
-                  aria-label="Mais ações"
+                  aria-label={t`Mais ações`}
                   className="w-11 px-0 sm:hidden"
                 />
               }
@@ -321,13 +336,13 @@ export function BenchGateBar({
                   onClick={() => onSave()}
                 >
                   <SaveIcon />
-                  {isSaving ? 'Salvando…' : 'Salvar rascunho'}
+                  {isSaving ? t`Salvando…` : t`Salvar rascunho`}
                 </MenuItem>
               ) : null}
               {onOpenResult ? (
                 <MenuItem onClick={() => onOpenResult()}>
                   <ChartLineIcon />
-                  Resultado do ponto
+                  <Trans>Resultado do ponto</Trans>
                 </MenuItem>
               ) : null}
             </MenuPopup>
@@ -371,7 +386,9 @@ function ChecklistRow({
             </span>
           ) : null}
         </span>
-        <span className="text-muted-foreground text-xs">Ir</span>
+        <span className="text-muted-foreground text-xs">
+          <Trans>Ir</Trans>
+        </span>
       </button>
     </li>
   )
@@ -403,6 +420,7 @@ export function BenchSubmitChecklist({
   onJump: (item: BenchChecklistItem) => void
 }) {
   const ready = blockers.length === 0 && refusals.length === 0
+  const { done, total } = progress
   // A jump runs once the dialog has closed, and the dialog then leaves the
   // focus where the jump put it instead of on the button that opened it.
   const pendingJump = useRef<BenchChecklistItem | null>(null)
@@ -424,13 +442,15 @@ export function BenchSubmitChecklist({
       <DialogPopup finalFocus={() => pendingJump.current === null}>
         <DialogHeader>
           <DialogTitle>
-            {ready ? 'Pronto para enviar' : 'O que falta para enviar'}
+            {ready ? t`Pronto para enviar` : t`O que falta para enviar`}
           </DialogTitle>
           <DialogDescription>
-            <span className="tabular-nums">
-              {progress.done} de {progress.total}
-            </span>{' '}
-            itens obrigatórios prontos (data, local e leituras obrigatórias).
+            <Trans>
+              <span className="tabular-nums">
+                {done} de {total}
+              </span>{' '}
+              itens obrigatórios prontos (data, local e leituras obrigatórias).
+            </Trans>
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-5">
@@ -440,11 +460,11 @@ export function BenchSubmitChecklist({
                 aria-hidden
                 className={cn('size-4', STATUS_TONE.ok.text)}
               />
-              Nada impede o envio.
+              <Trans>Nada impede o envio.</Trans>
             </p>
           ) : null}
           {blockers.length > 0 ? (
-            <ChecklistGroup title="Impedem o envio">
+            <ChecklistGroup title={t`Impedem o envio`}>
               {blockers.map((item) => (
                 <ChecklistRow
                   key={item.id}
@@ -456,7 +476,7 @@ export function BenchSubmitChecklist({
             </ChecklistGroup>
           ) : null}
           {refusals.length > 0 ? (
-            <ChecklistGroup title="O envio será recusado">
+            <ChecklistGroup title={t`O envio será recusado`}>
               {refusals.map((item) => (
                 <ChecklistRow
                   key={item.id}
@@ -468,7 +488,7 @@ export function BenchSubmitChecklist({
             </ChecklistGroup>
           ) : null}
           {incompletePoints.length > 0 ? (
-            <ChecklistGroup title="Pontos incompletos">
+            <ChecklistGroup title={t`Pontos incompletos`}>
               {incompletePoints.map((item) => (
                 <ChecklistRow
                   key={item.id}
@@ -480,7 +500,7 @@ export function BenchSubmitChecklist({
             </ChecklistGroup>
           ) : null}
           {alerts.length > 0 ? (
-            <ChecklistGroup title="Alertas (não impedem o envio)">
+            <ChecklistGroup title={t`Alertas (não impedem o envio)`}>
               {alerts.map((alert) => (
                 <li
                   key={alert.id}
@@ -498,7 +518,7 @@ export function BenchSubmitChecklist({
         </DialogPanel>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
-            Fechar
+            <Trans>Fechar</Trans>
           </DialogClose>
         </DialogFooter>
       </DialogPopup>

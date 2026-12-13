@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import { roundToSignificantDigits } from '@calibra-facil/shared'
 import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
 import {
@@ -161,10 +163,6 @@ export type BenchStepInput = {
   submitted: boolean
 }
 
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`
-}
-
 function sentence(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -174,71 +172,92 @@ type StepDraft = Omit<FocusStep, 'state'> & {
 }
 
 function preparationStep(input: BenchStepInput): StepDraft {
-  const base = { id: BENCH_STEP.preparation, label: 'Preparação' }
+  const base = { id: BENCH_STEP.preparation, label: t`Preparação` }
   if (input.missingAssetSpecCount > 0) {
     return {
       ...base,
       state: 'blocked',
-      hint: 'Complete as especificações do instrumento',
+      hint: t`Complete as especificações do instrumento`,
     }
   }
   if (input.standardProblemCount > 0) {
     return {
       ...base,
       state: 'blocked',
-      hint:
-        input.standardProblemCount === 1
-          ? 'Um padrão não está válido'
-          : `${input.standardProblemCount} padrões não estão válidos`,
+      hint: plural(
+        { problemCount: input.standardProblemCount },
+        {
+          one: 'Um padrão não está válido',
+          other: '# padrões não estão válidos',
+        },
+      ),
     }
   }
   if (input.performedAt !== '' && input.performedAtField === 'performedAt') {
-    return { ...base, state: 'blocked', hint: 'Corrija a data da calibração' }
+    return {
+      ...base,
+      state: 'blocked',
+      hint: t`Corrija a data da calibração`,
+    }
   }
   if (input.performedAtField === 'backdateReason') {
     return {
       ...base,
       state: 'blocked',
-      hint: 'Explique o registro retroativo',
+      hint: t`Explique o registro retroativo`,
     }
   }
   const missing = [
-    input.performedAt === '' ? 'data' : null,
-    input.locationDone ? null : 'local',
-    input.selectedStandardCount === 0 ? 'padrões' : null,
+    input.performedAt === ''
+      ? t({ message: 'data', context: 'missing item' })
+      : null,
+    input.locationDone
+      ? null
+      : t({ message: 'local', context: 'missing item' }),
+    input.selectedStandardCount === 0
+      ? t({ message: 'padrões', context: 'missing item' })
+      : null,
   ].filter((item): item is string => item !== null)
   if (missing.length > 0) {
-    return { ...base, state: 'todo', hint: `Falta: ${missing.join(', ')}` }
+    const items = missing.join(', ')
+    return { ...base, state: 'todo', hint: t`Falta: ${items}` }
   }
   return {
     ...base,
     state: 'done',
-    hint: `${plural(input.selectedStandardCount, 'padrão', 'padrões')} · data e local registrados`,
+    hint: plural(
+      { standardCount: input.selectedStandardCount },
+      {
+        one: '# padrão · data e local registrados',
+        other: '# padrões · data e local registrados',
+      },
+    ),
   }
 }
 
 function environmentStep(input: BenchStepInput): StepDraft {
-  const base = { id: BENCH_STEP.environment, label: 'Condições ambientais' }
+  const base = { id: BENCH_STEP.environment, label: t`Condições ambientais` }
   const { environment } = input
   if (environment.warnings.length > 0) {
     // Out of limits is an alert, not a blocker: the submit still runs.
+    const summary = environment.summary
     return {
       ...base,
       state: 'todo',
-      hint: `Fora do limite${environment.summary ? ` · ${environment.summary}` : ''}`,
+      hint: summary ? t`Fora do limite · ${summary}` : t`Fora do limite`,
     }
   }
   if (environment.done) {
     return {
       ...base,
       state: 'done',
-      hint: environment.summary ?? 'Registradas',
+      hint: environment.summary ?? t`Registradas`,
     }
   }
   return {
     ...base,
     state: 'todo',
-    hint: environment.summary ? 'Incompletas' : 'Não registradas',
+    hint: environment.summary ? t`Incompletas` : t`Não registradas`,
   }
 }
 
@@ -248,79 +267,91 @@ function readingsSteps(input: BenchStepInput): StepDraft[] {
     return [
       {
         id: BENCH_STEP.readings,
-        label: 'Leituras',
+        label: t`Leituras`,
         state: scalar && scalar.done >= scalar.total ? 'done' : 'todo',
         hint: scalar
-          ? `${scalar.done} de ${scalar.total} leituras obrigatórias`
-          : 'Sem leituras obrigatórias',
+          ? readingsDoneText(scalar.done, scalar.total)
+          : t`Sem leituras obrigatórias`,
       },
     ]
   }
   return input.pointGroups.map((group) => {
+    const groupLabel = group.label
     const base = {
       id: readingsStepId(group.fieldKey),
-      label: `Leituras · ${group.label}`,
+      label: t`Leituras · ${groupLabel}`,
     }
     if (group.mode === 'not_performed') {
       return group.missingReason
         ? {
             ...base,
             state: 'blocked',
-            hint: 'Não executado: falta o motivo',
+            hint: t`Não executado: falta o motivo`,
           }
-        : { ...base, state: 'done', hint: 'Não executado (justificado)' }
+        : { ...base, state: 'done', hint: t`Não executado (justificado)` }
     }
     if (group.missingReason) {
-      return { ...base, state: 'blocked', hint: 'Falta o motivo da etapa' }
+      return { ...base, state: 'blocked', hint: t`Falta o motivo da etapa` }
     }
     const done = group.total > 0 && group.complete >= group.total
+    const complete = group.complete
     return {
       ...base,
       state: done ? 'done' : 'todo',
       hint:
         group.total === 0
-          ? 'Nenhum ponto'
-          : `${group.complete} de ${plural(group.total, 'ponto completo', 'pontos completos')}`,
+          ? t`Nenhum ponto`
+          : plural(
+              { total: group.total },
+              {
+                one: `${complete} de # ponto completo`,
+                other: `${complete} de # pontos completos`,
+              },
+            ),
     }
   })
 }
 
+function readingsDoneText(done: number, total: number) {
+  return t`${done} de ${total} leituras obrigatórias`
+}
+
 function resultStep(input: BenchStepInput): StepDraft {
-  const base = { id: BENCH_STEP.result, label: 'Resultado' }
+  const base = { id: BENCH_STEP.result, label: t`Resultado` }
   const { formulaCount, awaitingCount, alertCount } = input.result
   if (formulaCount === 0) {
-    return { ...base, state: 'done', hint: 'Sem cálculos neste método' }
+    return { ...base, state: 'done', hint: t`Sem cálculos neste método` }
   }
   if (alertCount > 0) {
     return {
       ...base,
       state: 'todo',
-      hint: plural(alertCount, 'alerta', 'alertas'),
+      hint: plural(alertCount, { one: '# alerta', other: '# alertas' }),
     }
   }
   if (awaitingCount > 0) {
-    return { ...base, state: 'todo', hint: 'Aguardando leituras' }
+    return { ...base, state: 'todo', hint: t`Aguardando leituras` }
   }
-  return { ...base, state: 'done', hint: 'Calculado, sem alertas' }
+  return { ...base, state: 'done', hint: t`Calculado, sem alertas` }
 }
 
 function submitStep(input: BenchStepInput): StepDraft {
-  const base = { id: BENCH_STEP.submit, label: 'Envio' }
+  const base = { id: BENCH_STEP.submit, label: t`Envio` }
   if (input.submitted) {
-    return { ...base, state: 'done', hint: 'Enviada para revisão' }
+    return { ...base, state: 'done', hint: t`Enviada para revisão` }
   }
   if (!input.isEditable) {
-    return { ...base, state: 'todo', hint: 'Somente leitura neste status' }
+    return { ...base, state: 'todo', hint: t`Somente leitura neste status` }
   }
   if (input.canSubmit) {
-    return { ...base, state: 'todo', hint: 'Pronto para enviar' }
+    return { ...base, state: 'todo', hint: t`Pronto para enviar` }
   }
   return {
     ...base,
     state: 'blocked',
     hint: input.blockedReason
       ? sentence(input.blockedReason).replace(/\.$/, '')
-      : 'Há itens pendentes',
+      : t`Há itens pendentes`,
   }
 }
 
@@ -470,27 +501,27 @@ export function benchSubmitChecklist({
   if (performedAt === '') {
     items.push({
       id: 'date',
-      label: 'Informe a data da calibração',
+      label: t`Informe a data da calibração`,
       target: dateTarget,
     })
   } else if (performedAtField === 'performedAt') {
     items.push({
       id: 'date',
-      label: 'Corrija a data da calibração',
+      label: t`Corrija a data da calibração`,
       target: dateTarget,
     })
   } else if (performedAtField === 'backdateReason') {
     items.push({
       id: 'date',
-      label: 'Explique o registro retroativo',
-      detail: 'A data é anterior ao limite sem justificativa.',
+      label: t`Explique o registro retroativo`,
+      detail: t`A data é anterior ao limite sem justificativa.`,
       target: dateTarget,
     })
   }
   if (missingAssetSpecLabels.length > 0) {
     items.push({
       id: 'asset-specs',
-      label: 'Complete as especificações do instrumento',
+      label: t`Complete as especificações do instrumento`,
       detail: missingAssetSpecLabels.join(', '),
       target: {
         kind: 'step',
@@ -502,7 +533,7 @@ export function benchSubmitChecklist({
   if (!locationDone) {
     items.push({
       id: 'location',
-      label: 'Informe onde a calibração foi feita',
+      label: t`Informe onde a calibração foi feita`,
       target: {
         kind: 'step',
         stepId: BENCH_STEP.preparation,
@@ -517,9 +548,10 @@ export function benchSubmitChecklist({
   }
   for (const block of missingPhaseReasons) {
     const fieldKey = fieldOfBlock.get(block.key)
+    const blockLabel = block.label
     items.push({
       id: `phase-reason-${block.key}`,
-      label: `Justifique a etapa não executada · ${block.label}`,
+      label: t`Justifique a etapa não executada · ${blockLabel}`,
       target: fieldKey
         ? { kind: 'point', fieldKey, rowIndex: null }
         : {
@@ -534,9 +566,10 @@ export function benchSubmitChecklist({
     const value = formData[group.fieldKey]
     const empty = toRecordArray(value).length === 0
     if (empty) {
+      const groupLabel = group.label
       items.push({
         id: `readings-${group.fieldKey}`,
-        label: `Registre as leituras · ${group.label}`,
+        label: t`Registre as leituras · ${groupLabel}`,
         target: { kind: 'point', fieldKey: group.fieldKey, rowIndex: null },
       })
     }
@@ -557,9 +590,10 @@ export function benchSubmitChecklist({
       continue
     }
     if (hasValue(formData[field.key])) continue
+    const fieldLabel = field.label
     items.push({
       id: `field-${field.key}`,
-      label: `Preencha ${field.label}`,
+      label: t`Preencha ${fieldLabel}`,
       target: { kind: 'point', fieldKey: field.key, rowIndex: null },
     })
   }
@@ -581,16 +615,26 @@ export function benchIncompletePoints(
         group.firstIncompleteRow !== null &&
         group.complete < group.total,
     )
-    .map((group) => ({
-      id: `points-${group.fieldKey}`,
-      label: `${group.label}: ${plural(group.total - group.complete, 'ponto incompleto', 'pontos incompletos')}`,
-      detail: `Começa no ponto ${(group.firstIncompleteRow ?? 0) + 1}.`,
-      target: {
-        kind: 'point',
-        fieldKey: group.fieldKey,
-        rowIndex: group.firstIncompleteRow,
-      },
-    }))
+    .map((group) => {
+      const groupLabel = group.label
+      const point = (group.firstIncompleteRow ?? 0) + 1
+      return {
+        id: `points-${group.fieldKey}`,
+        label: plural(
+          { incomplete: group.total - group.complete },
+          {
+            one: `${groupLabel}: # ponto incompleto`,
+            other: `${groupLabel}: # pontos incompletos`,
+          },
+        ),
+        detail: t`Começa no ponto ${point}.`,
+        target: {
+          kind: 'point',
+          fieldKey: group.fieldKey,
+          rowIndex: group.firstIncompleteRow,
+        },
+      }
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -782,8 +826,6 @@ export function normalizeVerdictText(text: string): string {
     .trim()
 }
 
-const GUARD_ZONE_LABEL = 'Indeterminado (zona de guarda)'
-
 /**
  * The method's own verdict text for a point, mapped explicitly. A text the
  * table does not know is shown as the method wrote it, under Indeterminado.
@@ -792,29 +834,31 @@ export function verdictFromText(text: string): Omit<BenchDecision, 'source'> {
   const word = VERDICT_WORDS[normalizeVerdictText(text)]
   switch (word) {
     case 'conforme':
-      return { tone: 'ok', label: 'Conforme' }
+      return { tone: 'ok', label: t`Conforme` }
     case 'nao_conforme':
-      return { tone: 'critical', label: 'Não conforme' }
+      return { tone: 'critical', label: t`Não conforme` }
     case 'nao_conforme_condicional':
       return {
         tone: 'critical',
-        label: 'Não conforme condicional',
-        note: 'Fora da tolerância por menos de U (ILAC-G8 4.2.3).',
+        label: t`Não conforme condicional`,
+        note: t`Fora da tolerância por menos de U (ILAC-G8 4.2.3).`,
       }
     case 'indeterminado':
-      return { tone: 'warning', label: GUARD_ZONE_LABEL }
+      return { tone: 'warning', label: t`Indeterminado (zona de guarda)` }
     case 'conforme_condicional':
       return {
         tone: 'warning',
-        label: 'Conforme condicional',
-        note: 'Dentro da tolerância por menos de U (ILAC-G8 4.2.3).',
+        label: t`Conforme condicional`,
+        note: t`Dentro da tolerância por menos de U (ILAC-G8 4.2.3).`,
       }
-    case undefined:
+    case undefined: {
+      const verdict = text.trim()
       return {
         tone: 'warning',
-        label: 'Indeterminado',
-        note: `O método informou “${text.trim()}”, um veredito que a prévia não interpreta.`,
+        label: t`Indeterminado`,
+        note: t`O método informou “${verdict}”, um veredito que a prévia não interpreta.`,
       }
+    }
   }
 }
 
@@ -836,7 +880,7 @@ export function decisionFromMargin({
 }): Omit<BenchDecision, 'source' | 'detail'> {
   const undeclared =
     rule === null
-      ? 'O método não declara a regra de decisão: vale a aceitação simples, como na aprovação.'
+      ? t`O método não declara a regra de decisão: vale a aceitação simples, como na aprovação.`
       : undefined
   const withNote = (
     decision: Omit<BenchDecision, 'source' | 'detail'>,
@@ -852,34 +896,34 @@ export function decisionFromMargin({
     decidePoint(rule ?? 'simple_acceptance', margin, expandedUncertainty)
   ) {
     case 'pass':
-      return withNote({ tone: 'ok', label: 'Conforme' })
+      return withNote({ tone: 'ok', label: t`Conforme` })
     case 'conditional_pass':
       return withNote({
         tone: 'warning',
-        label: 'Conforme condicional',
-        note: 'Dentro da tolerância por menos de U (ILAC-G8 4.2.3).',
+        label: t`Conforme condicional`,
+        note: t`Dentro da tolerância por menos de U (ILAC-G8 4.2.3).`,
       })
     case 'conditional_fail':
       return withNote({
         tone: 'critical',
-        label: 'Não conforme condicional',
-        note: 'Fora da tolerância por menos de U (ILAC-G8 4.2.3).',
+        label: t`Não conforme condicional`,
+        note: t`Fora da tolerância por menos de U (ILAC-G8 4.2.3).`,
       })
     case 'fail':
       return withNote(
         rule === 'guarded_acceptance' && margin >= 0
           ? {
               tone: 'critical',
-              label: 'Não conforme',
-              note: 'Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8 4.2.2).',
+              label: t`Não conforme`,
+              note: t`Dentro da tolerância, mas a menos de U do limite: a banda de guarda rejeita (ILAC-G8 4.2.2).`,
             }
-          : { tone: 'critical', label: 'Não conforme' },
+          : { tone: 'critical', label: t`Não conforme` },
       )
     case 'undetermined':
       return withNote({
         tone: 'warning',
-        label: 'Indeterminado',
-        note: 'A regra usa banda de guarda e o ponto ainda não tem U.',
+        label: t`Indeterminado`,
+        note: t`A regra usa banda de guarda e o ponto ainda não tem U.`,
       })
   }
 }
@@ -978,7 +1022,10 @@ export function benchPointReadout({
     )
 
   const nominal = nominalOf(field, rows[point.rowIndex], displayUnitFor)
-  const title = `Ponto ${point.rowIndex + 1}${nominal ? ` · ${nominal}` : ''}`
+  const pointNumber = point.rowIndex + 1
+  const title = nominal
+    ? t`Ponto ${pointNumber} · ${nominal}`
+    : t`Ponto ${pointNumber}`
 
   const expandedText = expanded ? valueOf(expanded) : null
   const expandedUnit = expanded ? displayUnitFor(expanded.unit) : undefined
@@ -1004,7 +1051,12 @@ export function benchPointReadout({
           rule: decisionRule,
         }),
         detail: [
-          `margem ${withUnit(withSign(textOnGrid(marginText, sameUnit ? grid : null)), marginUnit)}`,
+          marginDetail(
+            withUnit(
+              withSign(textOnGrid(marginText, sameUnit ? grid : null)),
+              marginUnit,
+            ),
+          ),
           sameUnit && grid
             ? `U ${withUnit(onGrid(grid.uncertainty, grid), expandedUnit)}`
             : null,
@@ -1061,6 +1113,10 @@ export function benchPointReadout({
     decision,
     budget,
   }
+}
+
+function marginDetail(margin: string) {
+  return t`margem ${margin}`
 }
 
 /**

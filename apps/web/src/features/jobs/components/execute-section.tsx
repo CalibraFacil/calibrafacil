@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useId, type ReactNode } from 'react'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import {
@@ -58,8 +59,7 @@ export function ExecuteSection({
     <>
       {step !== undefined ? (
         <span className="sr-only">
-          Etapa {step}
-          {complete ? ' (concluída)' : ''}:{' '}
+          {complete ? t`Etapa ${step} (concluída):` : t`Etapa ${step}:`}{' '}
         </span>
       ) : null}
       {title}

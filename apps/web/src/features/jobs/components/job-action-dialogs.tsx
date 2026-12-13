@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import { Button } from '@calibra-facil/ui/button'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -23,7 +26,7 @@ import { OperationUnavailableNotice } from '@/components/availability/action-ava
 import { isJobApprovalBlockedByEnvironment } from '@/features/jobs/approval-model'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { useJobTechniciansData } from '@/features/jobs/queries'
-import { APPROVE_COMMAND } from '../approve-command'
+import { approveCommandLabel } from '../approve-command'
 import type { JobDetailData } from '../job-detail-types'
 
 type MutationHandle = { isPending: boolean; mutate: () => void }
@@ -48,7 +51,7 @@ function JobCommandDialog({
   title,
   description,
   children,
-  cancelLabel = 'Cancelar',
+  cancelLabel = t`Cancelar`,
   action,
 }: {
   open: boolean
@@ -88,6 +91,44 @@ function JobCommandDialog({
   )
 }
 
+type EnvironmentValue = number | string | null | undefined
+
+/** The three readings as the alert writes them (an absent one reads empty). */
+function readings(
+  value: EnvironmentValue,
+  min: EnvironmentValue,
+  max: EnvironmentValue,
+) {
+  return { reading: value ?? '', low: min ?? '', high: max ?? '' }
+}
+
+function temperatureLimitText(
+  value: EnvironmentValue,
+  min: EnvironmentValue,
+  max: EnvironmentValue,
+) {
+  const { reading, low, high } = readings(value, min, max)
+  return t`Temperatura: ${reading} °C (limite: ${low}–${high} °C)`
+}
+
+function humidityLimitText(
+  value: EnvironmentValue,
+  min: EnvironmentValue,
+  max: EnvironmentValue,
+) {
+  const { reading, low, high } = readings(value, min, max)
+  return t`Umidade: ${reading} %RH (limite: ${low}–${high} %RH)`
+}
+
+function pressureLimitText(
+  value: EnvironmentValue,
+  min: EnvironmentValue,
+  max: EnvironmentValue,
+) {
+  const { reading, low, high } = readings(value, min, max)
+  return t`Pressão: ${reading} hPa (limite: ${low}–${high} hPa)`
+}
+
 export function ApproveJobDialog({
   job,
   approveDialogOpen,
@@ -113,6 +154,8 @@ export function ApproveJobDialog({
 }) {
   const environmentOut =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
+  const command = approveCommandLabel()
+  const code = job.jobId
   return (
     <JobCommandDialog
       open={approveDialogOpen}
@@ -121,8 +164,8 @@ export function ApproveJobDialog({
       onOpenChange={setApproveDialogOpen}
       pending={approveMutation.isPending}
       finalFocus={finalFocus}
-      title={`${APPROVE_COMMAND} ${job.jobId}?`}
-      description="As leituras, os resultados, os padrões e as condições ambientais ficam congelados e o certificado é gerado. Depois disso, qualquer correção só por retificação, que emite um novo certificado."
+      title={`${command} ${code}?`}
+      description={t`As leituras, os resultados, os padrões e as condições ambientais ficam congelados e o certificado é gerado. Depois disso, qualquer correção só por retificação, que emite um novo certificado.`}
       action={
         <Button
           loading={approveMutation.isPending}
@@ -134,7 +177,7 @@ export function ApproveJobDialog({
               scopeOverrideJustification.trim().length === 0)
           }
         >
-          {scopeViolationBlocked ? 'Aprovar sem selo' : APPROVE_COMMAND}
+          {scopeViolationBlocked ? t`Aprovar sem selo` : command}
         </Button>
       }
     >
@@ -144,39 +187,48 @@ export function ApproveJobDialog({
           {environmentOut && job.environmentalSnapshot ? (
             <div className="flex flex-col gap-3">
               <Alert variant="warning">
-                <AlertTitle>Condições ambientais fora dos limites</AlertTitle>
+                <AlertTitle>
+                  <Trans>Condições ambientais fora dos limites</Trans>
+                </AlertTitle>
                 <AlertDescription className="tabular-nums">
                   {job.environmentalSnapshot.temperature != null &&
                     job.environmentalSnapshot.limits?.temperature && (
                       <p>
-                        Temperatura: {job.environmentalSnapshot.temperature} °C
-                        (limite:{' '}
-                        {job.environmentalSnapshot.limits.temperature.min}–
-                        {job.environmentalSnapshot.limits.temperature.max} °C)
+                        {temperatureLimitText(
+                          job.environmentalSnapshot.temperature,
+                          job.environmentalSnapshot.limits.temperature.min,
+                          job.environmentalSnapshot.limits.temperature.max,
+                        )}
                       </p>
                     )}
                   {job.environmentalSnapshot.humidity != null &&
                     job.environmentalSnapshot.limits?.humidity && (
                       <p>
-                        Umidade: {job.environmentalSnapshot.humidity} %RH
-                        (limite: {job.environmentalSnapshot.limits.humidity.min}
-                        –{job.environmentalSnapshot.limits.humidity.max} %RH)
+                        {humidityLimitText(
+                          job.environmentalSnapshot.humidity,
+                          job.environmentalSnapshot.limits.humidity.min,
+                          job.environmentalSnapshot.limits.humidity.max,
+                        )}
                       </p>
                     )}
                   {job.environmentalSnapshot.pressure != null &&
                     job.environmentalSnapshot.limits?.pressure && (
                       <p>
-                        Pressão: {job.environmentalSnapshot.pressure} hPa
-                        (limite: {job.environmentalSnapshot.limits.pressure.min}
-                        –{job.environmentalSnapshot.limits.pressure.max} hPa)
+                        {pressureLimitText(
+                          job.environmentalSnapshot.pressure,
+                          job.environmentalSnapshot.limits.pressure.min,
+                          job.environmentalSnapshot.limits.pressure.max,
+                        )}
                       </p>
                     )}
                 </AlertDescription>
               </Alert>
               <Field>
-                <FieldLabel>Justificativa (obrigatória)</FieldLabel>
+                <FieldLabel>
+                  <Trans>Justificativa (obrigatória)</Trans>
+                </FieldLabel>
                 <Textarea
-                  placeholder="Por que o resultado continua válido com essas condições…"
+                  placeholder={t`Por que o resultado continua válido com essas condições…`}
                   value={envJustification}
                   onChange={(e) => setEnvJustification(e.target.value)}
                   rows={3}
@@ -191,17 +243,23 @@ export function ApproveJobDialog({
           {scopeViolationBlocked ? (
             <div className="flex flex-col gap-3">
               <Alert variant="error">
-                <AlertTitle>Fora do escopo acreditado (CMC)</AlertTitle>
+                <AlertTitle>
+                  <Trans>Fora do escopo acreditado (CMC)</Trans>
+                </AlertTitle>
                 <AlertDescription>
-                  O resultado viola o escopo acreditado do laboratório. Para
-                  aprovar mesmo assim, justifique: o certificado será emitido
-                  sem o selo de acreditação.
+                  <Trans>
+                    O resultado viola o escopo acreditado do laboratório. Para
+                    aprovar mesmo assim, justifique: o certificado será emitido
+                    sem o selo de acreditação.
+                  </Trans>
                 </AlertDescription>
               </Alert>
               <Field>
-                <FieldLabel>Justificativa (obrigatória)</FieldLabel>
+                <FieldLabel>
+                  <Trans>Justificativa (obrigatória)</Trans>
+                </FieldLabel>
                 <Textarea
-                  placeholder="Justifique a emissão sem o selo de acreditação…"
+                  placeholder={t`Justifique a emissão sem o selo de acreditação…`}
                   value={scopeOverrideJustification}
                   onChange={(e) =>
                     setScopeOverrideJustification(e.target.value)
@@ -244,8 +302,8 @@ export function RejectJobDialog({
       onOpenChange={setRejectDialogOpen}
       pending={rejectMutation.isPending}
       finalFocus={finalFocus}
-      title="Devolver para correção?"
-      description="A calibração volta ao técnico com o motivo abaixo, que fica no histórico. O técnico corrige as leituras e envia de novo para revisão."
+      title={t`Devolver para correção?`}
+      description={t`A calibração volta ao técnico com o motivo abaixo, que fica no histórico. O técnico corrige as leituras e envia de novo para revisão.`}
       action={
         <Button
           variant="destructive"
@@ -253,17 +311,19 @@ export function RejectJobDialog({
           onClick={() => rejectMutation.mutate()}
           disabled={!rejectReason.trim() || submitDisabled}
         >
-          Devolver para correção
+          <Trans>Devolver para correção</Trans>
         </Button>
       }
     >
       {children}
       <Field>
-        <FieldLabel>Motivo da devolução</FieldLabel>
+        <FieldLabel>
+          <Trans>Motivo da devolução</Trans>
+        </FieldLabel>
         <Textarea
           value={rejectReason}
           onChange={(e) => setRejectReason(e.target.value)}
-          placeholder="O que precisa ser corrigido…"
+          placeholder={t`O que precisa ser corrigido…`}
           rows={4}
         />
       </Field>
@@ -298,9 +358,9 @@ export function CancelJobDialog({
       onOpenChange={setCancelDialogOpen}
       pending={cancelMutation.isPending}
       finalFocus={finalFocus}
-      title="Cancelar esta calibração?"
-      description="A calibração sai da fila e não pode ser reaberta: leituras registradas não viram certificado. O motivo fica no histórico."
-      cancelLabel="Manter calibração"
+      title={t`Cancelar esta calibração?`}
+      description={t`A calibração sai da fila e não pode ser reaberta: leituras registradas não viram certificado. O motivo fica no histórico.`}
+      cancelLabel={t`Manter calibração`}
       action={
         <Button
           variant="destructive"
@@ -308,17 +368,19 @@ export function CancelJobDialog({
           onClick={() => cancelMutation.mutate()}
           disabled={!cancelReason.trim() || !availability.available}
         >
-          Cancelar calibração
+          <Trans>Cancelar calibração</Trans>
         </Button>
       }
     >
       <OperationUnavailableNotice availability={availability} />
       <Field>
-        <FieldLabel>Motivo do cancelamento</FieldLabel>
+        <FieldLabel>
+          <Trans>Motivo do cancelamento</Trans>
+        </FieldLabel>
         <Textarea
           value={cancelReason}
           onChange={(e) => setCancelReason(e.target.value)}
-          placeholder="Por que a calibração não será feita…"
+          placeholder={t`Por que a calibração não será feita…`}
           rows={4}
         />
       </Field>
@@ -349,20 +411,22 @@ export function AssignTechnicianDialog({
       onOpenChange={setAssignDialogOpen}
       pending={assignMutation.isPending}
       finalFocus={finalFocus}
-      title="Atribuir técnico"
-      description="Quem executa esta calibração. A troca fica registrada no histórico."
+      title={t`Atribuir técnico`}
+      description={t`Quem executa esta calibração. A troca fica registrada no histórico.`}
       action={
         <Button
           loading={assignMutation.isPending}
           onClick={() => assignMutation.mutate()}
           disabled={!selectedTechnician}
         >
-          Atribuir
+          <Trans>Atribuir</Trans>
         </Button>
       }
     >
       <Field>
-        <FieldLabel>Técnico</FieldLabel>
+        <FieldLabel>
+          <Trans>Técnico</Trans>
+        </FieldLabel>
         <Select
           value={selectedTechnician}
           onValueChange={(value) => setSelectedTechnician(value ?? '')}
@@ -370,9 +434,10 @@ export function AssignTechnicianDialog({
           <SelectTrigger>
             <span>
               {selectedTechnician
-                ? techniciansData?.data.find((t) => t.id === selectedTechnician)
-                    ?.name
-                : 'Selecione um técnico…'}
+                ? techniciansData?.data.find(
+                    (candidate) => candidate.id === selectedTechnician,
+                  )?.name
+                : t`Selecione um técnico…`}
             </span>
           </SelectTrigger>
           <SelectContent>

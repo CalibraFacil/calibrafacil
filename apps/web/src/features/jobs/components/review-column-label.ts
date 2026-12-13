@@ -1,3 +1,5 @@
+import { formatLocale } from '@calibra-facil/shared/format'
+
 import {
   PHASE_DISPLAY_LABELS,
   reviewColumnDisplayLabel,
@@ -59,5 +61,5 @@ export function reviewColumnShortLabel(column: ReviewMethodColumn): string {
  */
 function sentenceCase(label: string): string {
   if (!label.includes(' ')) return label
-  return label.charAt(0).toLocaleUpperCase('pt-BR') + label.slice(1)
+  return label.charAt(0).toLocaleUpperCase(formatLocale()) + label.slice(1)
 }

@@ -1,3 +1,6 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
 import { Input } from '@calibra-facil/ui/input'
 import { DateInput } from '@/components/ui/date-input'
 import { ExecuteSection } from './execute-section'
@@ -40,11 +43,13 @@ export function ExecuteCalibrationDateCard({
     <ExecuteSection
       step={step}
       complete={complete}
-      title="Data da calibração"
-      description="O dia em que as leituras foram feitas, como sai no certificado."
+      title={t`Data da calibração`}
+      description={t`O dia em que as leituras foram feitas, como sai no certificado.`}
     >
       <Field>
-        <FieldLabel>Data realizada</FieldLabel>
+        <FieldLabel>
+          <Trans>Data realizada</Trans>
+        </FieldLabel>
         <DateInput
           value={
             performedDate && !Number.isNaN(performedDate.getTime())
@@ -63,14 +68,17 @@ export function ExecuteCalibrationDateCard({
       {requiresBackdateReason && (
         <Field>
           <FieldLabel>
-            Motivo do registro retroativo ({backdateDays} dias)
+            {plural(backdateDays, {
+              one: 'Motivo do registro retroativo (# dia)',
+              other: 'Motivo do registro retroativo (# dias)',
+            })}
           </FieldLabel>
           <Input
             type="text"
             value={backdateReason}
             disabled={!isEditable}
             onChange={(e) => onBackdateReasonChange(e.target.value)}
-            placeholder="Descreva o motivo do lançamento retroativo"
+            placeholder={t`Descreva o motivo do lançamento retroativo`}
           />
         </Field>
       )}
@@ -82,18 +90,22 @@ export function ExecuteCalibrationDateCard({
                 the normal case.
               */}
       <Field>
-        <FieldLabel>Desvios em relação ao método</FieldLabel>
+        <FieldLabel>
+          <Trans>Desvios em relação ao método</Trans>
+        </FieldLabel>
         <Textarea
           value={methodDeviations}
           disabled={!isEditable}
           rows={2}
           maxLength={2000}
           onChange={(e) => onMethodDeviationsChange(e.target.value)}
-          placeholder="Adições, desvios ou exclusões em relação ao método, se houver"
+          placeholder={t`Adições, desvios ou exclusões em relação ao método, se houver`}
         />
         <FieldDescription>
-          Impresso no certificado (ISO/IEC 17025 §7.8.2.1n). Deixe em branco se
-          a calibração seguiu o método sem alterações.
+          <Trans>
+            Impresso no certificado (ISO/IEC 17025 §7.8.2.1n). Deixe em branco
+            se a calibração seguiu o método sem alterações.
+          </Trans>
         </FieldDescription>
       </Field>
     </ExecuteSection>
