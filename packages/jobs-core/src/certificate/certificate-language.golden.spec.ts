@@ -498,19 +498,22 @@ describe("golden pt-BR certificates under layout 1.2.0 (the degree sign)", () =>
   }
 });
 
-describe.each(["en", "fr-CA", "es", "es-MX"] satisfies CertificateLanguage[])(
-  "golden %s certificates",
-  (language) => {
-    for (const scenario of SCENARIOS) {
-      if (scenario.contentRules === "legacy") continue;
-      it(`${scenario.name}`, async () => {
-        await expect(renderGolden(scenario, language)).toMatchFileSnapshot(
-          `./__golden__/${language}/${scenario.name}.html`,
-        );
-      });
-    }
-  },
-);
+describe.each([
+  "en",
+  "fr-CA",
+  "es",
+  "es-MX",
+  "fr-CA+en",
+] satisfies CertificateLanguage[])("golden %s certificates", (language) => {
+  for (const scenario of SCENARIOS) {
+    if (scenario.contentRules === "legacy") continue;
+    it(`${scenario.name}`, async () => {
+      await expect(renderGolden(scenario, language)).toMatchFileSnapshot(
+        `./__golden__/${language}/${scenario.name}.html`,
+      );
+    });
+  }
+});
 
 describe("es-MX is es with Mexico's numbers", () => {
   for (const scenario of SCENARIOS) {
@@ -575,5 +578,69 @@ describe("Cgcre's prescribed sentences are pt-BR in every language", () => {
     const unaccredited = SCENARIOS[1];
     if (!unaccredited) throw new Error("no unaccredited scenario");
     expect(renderGolden(unaccredited, "en")).not.toContain(MRA);
+  });
+});
+
+describe("the bilingual certificate (fr-CA+en)", () => {
+  const scenario = SCENARIOS[0];
+  if (!scenario) throw new Error("no scenario");
+  const html = renderGolden(scenario, "fr-CA+en");
+
+  it("is a French document with English under each fixed text", () => {
+    expect(html).toContain(
+      '<html lang="fr-CA" data-pdf-layout="certificate" data-bilingual="">',
+    );
+    expect(html).toContain(
+      'Raison sociale<span class="l2" lang="en">Legal name</span>',
+    );
+    expect(html).toContain(
+      'Client<span class="l2 l2--inline" lang="en"> / Customer</span>',
+    );
+    expect(html).toContain('Erreur<span class="l2" lang="en">Error</span>');
+    expect(html).toContain(
+      'Lecture <!-- -->1<span class="l2" lang="en">Reading <!-- -->1</span>',
+    );
+  });
+
+  it("writes every number as fr-CA does, in the English sentences too", () => {
+    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain('<td class="num">2,20</td>');
+    expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
+    expect(html).toMatch(
+      /lang="en">The reported measurement uncertainty is the expanded uncertainty[^<]*approximately 95 %\./,
+    );
+  });
+
+  it("writes dates in words in each language", () => {
+    expect(html).toContain(
+      'Canoas/RS, le 26 juin 2026<span class="l2" lang="en">Canoas/RS, June 26, 2026</span>',
+    );
+  });
+
+  it("lists in each language's words", () => {
+    expect(html).toContain(
+      "Laboratório RBC Massa (accréditation CAL 0123) et Instituto de Pesos (accréditation CAL 0456)",
+    );
+    expect(html).toContain(
+      "Laboratório RBC Massa (accreditation CAL 0123) and Instituto de Pesos (accreditation CAL 0456)",
+    );
+  });
+
+  it("prints Cgcre's sentences in pt-BR, then the French and the English translation", () => {
+    expect(html).toContain(
+      '<span lang="pt-BR">A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.</span><span class="prescribed-translation" lang="fr-CA">Traduction',
+    );
+    expect(html).toContain(
+      '<span class="prescribed-translation" lang="en">Translation: Cgcre is a signatory to the ILAC Mutual Recognition Arrangement.</span>',
+    );
+    expect(html).toMatch(
+      /lang="fr-CA" style="display:block;font-style:italic;">Traduction/,
+    );
+    expect(html).toMatch(
+      /lang="en" style="display:block;font-style:italic;">Translation:/,
+    );
+    expect(html).toContain(
+      'Page <span class="pageNumber"></span> de <span class="totalPages"></span> / Page <span class="pageNumber"></span> of <span class="totalPages"></span>',
+    );
   });
 });

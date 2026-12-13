@@ -32,6 +32,7 @@ export {
 export {
   certificateMessages,
   fillMessage,
+  secondaryCertificateMessages,
   type CertificateMessages,
 } from "./certificate/messages/index.js";
 export type {

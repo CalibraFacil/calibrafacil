@@ -4,6 +4,8 @@ import {
   CERTIFICATE_FORMAT_LOCALES,
   CERTIFICATE_LANGUAGES,
   certificateLanguageOrDefault,
+  certificateLanguageParts,
+  certificateLanguageTag,
   isCertificateLanguage,
   resolveCertificateLanguage,
 } from "./certificate-language";
@@ -38,7 +40,18 @@ describe("certificate languages", () => {
       "fr-CA",
       "es",
       "es-MX",
+      "fr-CA+en",
     ]);
+    expect(certificateLanguageParts("fr-CA+en")).toEqual({
+      primary: "fr-CA",
+      secondary: "en",
+    });
+    expect(certificateLanguageParts("es-MX")).toEqual({
+      primary: "es-MX",
+      secondary: null,
+    });
+    expect(certificateLanguageTag("fr-CA+en")).toBe("fr-CA");
+    expect(CERTIFICATE_FORMAT_LOCALES["fr-CA+en"]).toBe("fr-CA");
     expect(isCertificateLanguage("en")).toBe(true);
     expect(isCertificateLanguage("fr")).toBe(false);
     expect(certificateLanguageOrDefault(undefined)).toBe("pt-BR");

@@ -13,6 +13,7 @@ import {
   CERTIFICATE_LANGUAGE_STYLES,
   CERTIFICATE_PAGE_STYLES,
 } from "./certificate-styles.js";
+import { certificateText, type CertificateText } from "./certificate-text.js";
 import {
   certificateMessages,
   fillMessage,
@@ -28,7 +29,7 @@ import type {
 
 function Section(props: {
   index: number;
-  title: string;
+  title: React.ReactNode;
   keepTogether?: boolean;
   children: React.ReactNode;
 }) {
@@ -45,7 +46,7 @@ function Section(props: {
 }
 
 function FieldRow(props: {
-  label: string;
+  label: React.ReactNode;
   value?: string | null;
   mono?: boolean;
   wide?: boolean;
@@ -67,10 +68,10 @@ function FieldRow(props: {
 
 function ResultTable({
   table,
-  m,
+  t,
 }: {
   table: CertificateResultTable;
-  m: CertificateMessages;
+  t: CertificateText;
 }) {
   const unit = table.unit ? <span className="unit">{table.unit}</span> : null;
   const has = (pick: (row: (typeof table.rows)[number]) => unknown) =>
@@ -86,21 +87,21 @@ function ResultTable({
       <table>
         <thead>
           <tr>
-            <th>{m.columnPoint}</th>
+            <th>{t.tx("columnPoint")}</th>
             {showReference ? (
               <th className="num">
-                {m.columnReferenceValue}
+                {t.tx("columnReferenceValue")}
                 {unit}
               </th>
             ) : null}
             {showIndication ? (
               <th className="num">
-                {m.columnIndication}
+                {t.tx("columnIndication")}
                 {unit}
               </th>
             ) : null}
             <th className="num">
-              {m.columnError}
+              {t.tx("columnError")}
               {unit}
             </th>
             <th className="num">U{unit}</th>
@@ -137,10 +138,10 @@ function ResultTable({
 
 function RepeatabilityTable({
   data,
-  m,
+  t,
 }: {
   data: CertificateRepeatability;
-  m: CertificateMessages;
+  t: CertificateText;
 }) {
   const columns = Math.max(...data.rows.map((row) => row.readings.length), 0);
   const unit = data.unit ? <span className="unit">{data.unit}</span> : null;
@@ -149,16 +150,22 @@ function RepeatabilityTable({
       <table>
         <thead>
           <tr>
-            <th>{m.columnCondition}</th>
+            <th>{t.tx("columnCondition")}</th>
             {Array.from({ length: columns }, (_, index) => (
               <th className="num" key={index}>
-                {m.columnReadingPrefix}
+                {t.m.columnReadingPrefix}
                 {index + 1}
+                {t.m2 ? (
+                  <span className="l2" lang={t.lang2 ?? undefined}>
+                    {t.m2.columnReadingPrefix}
+                    {index + 1}
+                  </span>
+                ) : null}
                 {unit}
               </th>
             ))}
             <th className="num">
-              {m.columnRepeatability}
+              {t.tx("columnRepeatability")}
               {unit}
             </th>
           </tr>
@@ -184,10 +191,10 @@ function RepeatabilityTable({
 
 function EccentricityBlock({
   data,
-  m,
+  t,
 }: {
   data: CertificateEccentricity;
-  m: CertificateMessages;
+  t: CertificateText;
 }) {
   const unit = data.unit ? <span className="unit">{data.unit}</span> : null;
   return (
@@ -197,13 +204,13 @@ function EccentricityBlock({
           <table>
             <thead>
               <tr>
-                <th>{m.columnPosition}</th>
+                <th>{t.tx("columnPosition")}</th>
                 <th className="num">
-                  {m.columnBeforeAdjustment}
+                  {t.tx("columnBeforeAdjustment")}
                   {unit}
                 </th>
                 <th className="num">
-                  {m.columnAfterAdjustment}
+                  {t.tx("columnAfterAdjustment")}
                   {unit}
                 </th>
               </tr>
@@ -228,8 +235,14 @@ function EccentricityBlock({
       </div>
       {data.maxDeviationText ? (
         <p className="table-note">
-          {m.maxEccentricityPrefix}
+          {t.m.maxEccentricityPrefix}
           {data.maxDeviationText}
+          {t.m2 ? (
+            <span className="l2" lang={t.lang2 ?? undefined}>
+              {t.m2.maxEccentricityPrefix}
+              {data.maxDeviationText}
+            </span>
+          ) : null}
         </p>
       ) : null}
       {data.note ? <p className="table-note">{data.note}</p> : null}
@@ -239,19 +252,19 @@ function EccentricityBlock({
 
 function StandardsTable({
   standards,
-  m,
+  t,
 }: {
   standards: CertificateStandard[];
-  m: CertificateMessages;
+  t: CertificateText;
 }) {
   return (
     <table>
       <thead>
         <tr>
-          <th>{m.columnStandard}</th>
-          <th>{m.columnStandardCertificate}</th>
-          <th>{m.columnTraceability}</th>
-          <th>{m.columnValidUntil}</th>
+          <th>{t.tx("columnStandard")}</th>
+          <th>{t.tx("columnStandardCertificate")}</th>
+          <th>{t.tx("columnTraceability")}</th>
+          <th>{t.tx("columnValidUntil")}</th>
         </tr>
       </thead>
       <tbody>
@@ -268,6 +281,31 @@ function StandardsTable({
   );
 }
 
+function provenanceText(
+  m: CertificateMessages,
+  provenance: NonNullable<CalibrationCertificateData["provenance"]>,
+): string {
+  return [
+    provenance.engineVersion
+      ? fillMessage(m.provenanceEngine, {
+          version: provenance.engineVersion,
+        })
+      : null,
+    provenance.methodFingerprint
+      ? fillMessage(m.provenanceMethod, {
+          fingerprint: provenance.methodFingerprint,
+        })
+      : null,
+    provenance.resultFingerprint
+      ? fillMessage(m.provenanceResult, {
+          fingerprint: provenance.resultFingerprint,
+        })
+      : null,
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
+}
+
 export function CalibrationCertificateHtml({
   data,
 }: {
@@ -277,7 +315,9 @@ export function CalibrationCertificateHtml({
   const accreditationText = accreditationNumberText(data.lab);
   const showSeal = data.accredited && Boolean(accreditationText);
   const language = data.language ?? DEFAULT_CERTIFICATE_LANGUAGE;
-  const m = certificateMessages(language);
+  const t = certificateText(language);
+  const { m, m2 } = t;
+  const second = data.secondary ?? null;
   const pt = certificateMessages(DEFAULT_CERTIFICATE_LANGUAGE);
   const translated = language !== DEFAULT_CERTIFICATE_LANGUAGE;
 
@@ -286,7 +326,11 @@ export function CalibrationCertificateHtml({
   const next = () => (sectionNumber += 1);
 
   return (
-    <html lang={language} data-pdf-layout="certificate">
+    <html
+      lang={t.lang}
+      data-pdf-layout="certificate"
+      data-bilingual={m2 ? "" : undefined}
+    >
       <head>
         <meta charSet="utf-8" />
         <title>
@@ -337,113 +381,149 @@ export function CalibrationCertificateHtml({
         </header>
 
         <div className="title-block">
-          <h1 className="title">{m.documentTitle}</h1>
+          <h1 className="title">{t.tx("documentTitle")}</h1>
           <div className="title__number">{data.certificateNumber}</div>
           {data.supersedesText ? (
-            <div className="title__pages">{data.supersedesText}</div>
+            <div className="title__pages">
+              {t.both(data.supersedesText, second?.supersedesText)}
+            </div>
           ) : null}
         </div>
 
-        <Section index={next()} title={m.sectionCustomer} keepTogether>
+        <Section
+          index={next()}
+          title={t.tx("sectionCustomer", "inline")}
+          keepTogether
+        >
           <div className="fields">
             <FieldRow
-              label={m.fieldCustomerName}
+              label={t.tx("fieldCustomerName")}
               value={data.customer.name}
               wide
             />
-            <FieldRow label={m.fieldTaxId} value={data.customer.taxId} mono />
             <FieldRow
-              label={m.fieldAddress}
+              label={t.tx("fieldTaxId")}
+              value={data.customer.taxId}
+              mono
+            />
+            <FieldRow
+              label={t.tx("fieldAddress")}
               value={data.customer.addressText}
               wide
             />
           </div>
         </Section>
 
-        <Section index={next()} title={m.sectionItem} keepTogether>
+        <Section
+          index={next()}
+          title={t.tx("sectionItem", "inline")}
+          keepTogether
+        >
           <div className="fields">
             <FieldRow
-              label={m.fieldDescription}
+              label={t.tx("fieldDescription")}
               value={data.item.description}
               wide
             />
             <FieldRow
-              label={m.fieldManufacturer}
+              label={t.tx("fieldManufacturer")}
               value={data.item.manufacturer}
             />
-            <FieldRow label={m.fieldModel} value={data.item.model} />
+            <FieldRow label={t.tx("fieldModel")} value={data.item.model} />
             <FieldRow
-              label={m.fieldSerialNumber}
+              label={t.tx("fieldSerialNumber")}
               value={data.item.serialNumber}
               mono
             />
-            <FieldRow label={m.fieldTag} value={data.item.tag} mono />
-            <FieldRow label={m.fieldCapacity} value={data.item.capacityText} />
-            <FieldRow label={m.fieldDivision} value={data.item.divisionText} />
+            <FieldRow label={t.tx("fieldTag")} value={data.item.tag} mono />
             <FieldRow
-              label={m.fieldInmetroRegistration}
+              label={t.tx("fieldCapacity")}
+              value={data.item.capacityText}
+            />
+            <FieldRow
+              label={t.tx("fieldDivision")}
+              value={data.item.divisionText}
+            />
+            <FieldRow
+              label={t.tx("fieldInmetroRegistration")}
               value={data.item.inmetroRegistration}
               mono
             />
             <FieldRow
-              label={m.fieldConditionOnReceipt}
+              label={t.tx("fieldConditionOnReceipt")}
               value={data.item.conditionOnReceipt}
               wide
             />
             <FieldRow
-              label={m.fieldAccessories}
+              label={t.tx("fieldAccessories")}
               value={data.item.accessories}
               wide
             />
           </div>
         </Section>
 
-        <Section index={next()} title={m.sectionDatesAndPlace} keepTogether>
+        <Section
+          index={next()}
+          title={t.tx("sectionDatesAndPlace", "inline")}
+          keepTogether
+        >
           <div className="fields">
             <FieldRow
-              label={m.fieldReceivedAt}
+              label={t.tx("fieldReceivedAt")}
               value={data.dates.receivedAtText}
               mono
             />
             <FieldRow
-              label={m.fieldPerformedAt}
+              label={t.tx("fieldPerformedAt")}
               value={data.dates.performedAtText}
               mono
             />
             <FieldRow
-              label={m.fieldIssuedAt}
+              label={t.tx("fieldIssuedAt")}
               value={data.dates.issuedAtText}
               mono
             />
             <FieldRow
-              label={m.fieldCalibratingBody}
+              label={t.tx("fieldCalibratingBody")}
               value={data.calibratingBody?.legalName}
               wide
             />
             <FieldRow
-              label={m.fieldCalibratingBodyTaxId}
+              label={t.tx("fieldCalibratingBodyTaxId")}
               value={data.calibratingBody?.cnpj}
               mono
             />
             <FieldRow
-              label={m.fieldCalibratingBodyAddress}
+              label={t.tx("fieldCalibratingBodyAddress")}
               value={data.calibratingBody?.addressText}
               wide
             />
-            <FieldRow label={m.fieldLocation} value={data.locationText} wide />
+            <FieldRow
+              label={t.tx("fieldLocation")}
+              value={data.locationText}
+              wide
+            />
           </div>
         </Section>
 
-        <Section index={next()} title={m.sectionMethod} keepTogether>
+        <Section
+          index={next()}
+          title={t.tx("sectionMethod", "inline")}
+          keepTogether
+        >
           <div className="fields">
-            <FieldRow label={m.fieldMethod} value={data.method.name} wide />
             <FieldRow
-              label={m.fieldProcedure}
+              label={t.tx("fieldMethod")}
+              value={data.method.name}
+              wide
+            />
+            <FieldRow
+              label={t.tx("fieldProcedure")}
               value={data.method.procedureCode}
               mono
             />
             <FieldRow
-              label={m.fieldVersion}
+              label={t.tx("fieldVersion")}
               value={
                 data.method.version === null ||
                 data.method.version === undefined
@@ -453,7 +533,7 @@ export function CalibrationCertificateHtml({
               mono
             />
             <FieldRow
-              label={m.fieldReferences}
+              label={t.tx("fieldReferences")}
               value={data.method.referenceStandards?.join(" · ") ?? null}
               wide
             />
@@ -461,27 +541,33 @@ export function CalibrationCertificateHtml({
         </Section>
 
         {data.environment ? (
-          <Section index={next()} title={m.sectionEnvironment} keepTogether>
+          <Section
+            index={next()}
+            title={t.tx("sectionEnvironment", "inline")}
+            keepTogether
+          >
             <div className="fields">
               <FieldRow
-                label={m.fieldTemperature}
+                label={t.tx("fieldTemperature")}
                 value={data.environment.temperatureText}
                 mono
               />
               <FieldRow
-                label={m.fieldHumidity}
+                label={t.tx("fieldHumidity")}
                 value={data.environment.humidityText}
                 mono
               />
               <FieldRow
-                label={m.fieldPressure}
+                label={t.tx("fieldPressure")}
                 value={data.environment.pressureText}
                 mono
               />
             </div>
             {data.environment.outOfLimitsJustification ? (
               <div className="callout">
-                <div className="callout__label">{m.environmentOutOfLimits}</div>
+                <div className="callout__label">
+                  {t.tx("environmentOutOfLimits", "inline")}
+                </div>
                 <p className="prose">
                   {data.environment.outOfLimitsJustification}
                 </p>
@@ -490,10 +576,15 @@ export function CalibrationCertificateHtml({
           </Section>
         ) : null}
 
-        <Section index={next()} title={m.sectionStandards}>
-          <StandardsTable standards={data.standards} m={m} />
+        <Section index={next()} title={t.tx("sectionStandards", "inline")}>
+          <StandardsTable standards={data.standards} t={t} />
           {data.traceabilityStatementText ? (
-            <p className="table-note">{data.traceabilityStatementText}</p>
+            <p className="table-note">
+              {t.both(
+                data.traceabilityStatementText,
+                second?.traceabilityStatementText,
+              )}
+            </p>
           ) : null}
         </Section>
 
@@ -503,44 +594,64 @@ export function CalibrationCertificateHtml({
               <img className="verify__qr" src={data.qrCodeDataUrl} alt="" />
             ) : null}
             <div className="verify__body">
-              <div className="verify__label">{m.verificationLabel}</div>
-              <p className="verify__hint">{m.verificationHint}</p>
+              <div className="verify__label">
+                {t.tx("verificationLabel", "inline")}
+              </div>
+              <p className="verify__hint">{t.tx("verificationHint")}</p>
               <div className="verify__url">{data.verificationUrl}</div>
             </div>
           </div>
         ) : null}
 
-        {data.resultTables.map((table) => (
+        {data.resultTables.map((table, tableIndex) => (
           <Section
             key={table.title}
             index={next()}
-            title={table.title}
+            title={t.both(
+              table.title,
+              second?.resultTableTitles[tableIndex],
+              "inline",
+            )}
             keepTogether
           >
-            <ResultTable table={table} m={m} />
+            <ResultTable table={table} t={t} />
           </Section>
         ))}
 
         {data.repeatability ? (
-          <Section index={next()} title={m.sectionRepeatability} keepTogether>
-            <RepeatabilityTable data={data.repeatability} m={m} />
+          <Section
+            index={next()}
+            title={t.tx("sectionRepeatability", "inline")}
+            keepTogether
+          >
+            <RepeatabilityTable data={data.repeatability} t={t} />
           </Section>
         ) : null}
 
         {data.eccentricity ? (
-          <Section index={next()} title={m.sectionEccentricity} keepTogether>
-            <EccentricityBlock data={data.eccentricity} m={m} />
+          <Section
+            index={next()}
+            title={t.tx("sectionEccentricity", "inline")}
+            keepTogether
+          >
+            <EccentricityBlock data={data.eccentricity} t={t} />
           </Section>
         ) : null}
 
-        <Section index={next()} title={m.sectionUncertainty} keepTogether>
-          <p className="prose">{data.uncertaintyStatement}</p>
+        <Section
+          index={next()}
+          title={t.tx("sectionUncertainty", "inline")}
+          keepTogether
+        >
+          <p className="prose">
+            {t.both(data.uncertaintyStatement, second?.uncertaintyStatement)}
+          </p>
         </Section>
 
         {data.methodDeviations ? (
           <Section
             index={next()}
-            title={m.sectionMethodDeviations}
+            title={t.tx("sectionMethodDeviations", "inline")}
             keepTogether
           >
             <p className="prose">{data.methodDeviations}</p>
@@ -548,22 +659,26 @@ export function CalibrationCertificateHtml({
         ) : null}
 
         {data.conformity ? (
-          <Section index={next()} title={m.sectionConformity} keepTogether>
+          <Section
+            index={next()}
+            title={t.tx("sectionConformity", "inline")}
+            keepTogether
+          >
             <div className="fields fields--single">
               <FieldRow
-                label={m.fieldConformityVerdict}
+                label={t.tx("fieldConformityVerdict")}
                 value={data.conformity.verdict}
               />
               <FieldRow
-                label={m.fieldConformityAppliesTo}
+                label={t.tx("fieldConformityAppliesTo")}
                 value={data.conformity.appliesTo}
               />
               <FieldRow
-                label={m.fieldConformitySpecification}
+                label={t.tx("fieldConformitySpecification")}
                 value={data.conformity.specification}
               />
               <FieldRow
-                label={m.fieldConformityDecisionRule}
+                label={t.tx("fieldConformityDecisionRule")}
                 value={data.conformity.decisionRule}
               />
             </div>
@@ -571,7 +686,11 @@ export function CalibrationCertificateHtml({
         ) : null}
 
         {data.observations ? (
-          <Section index={next()} title={m.sectionObservations} keepTogether>
+          <Section
+            index={next()}
+            title={t.tx("sectionObservations", "inline")}
+            keepTogether
+          >
             <p className="prose">{data.observations}</p>
           </Section>
         ) : null}
@@ -579,7 +698,10 @@ export function CalibrationCertificateHtml({
         <div className="signature">
           {data.signatory.placeAndDateText ? (
             <div className="signature__place">
-              {data.signatory.placeAndDateText}
+              {t.both(
+                data.signatory.placeAndDateText,
+                second?.placeAndDateText,
+              )}
             </div>
           ) : null}
           {data.signatory.signatureImageDataUrl ? (
@@ -598,9 +720,9 @@ export function CalibrationCertificateHtml({
 
         <div className="declarations">
           <ul>
-            <li>{m.declarationResultsScope}</li>
-            <li>{m.declarationReproduction}</li>
-            <li>{m.declarationLegalMetrology}</li>
+            <li>{t.tx("declarationResultsScope")}</li>
+            <li>{t.tx("declarationReproduction")}</li>
+            <li>{t.tx("declarationLegalMetrology")}</li>
             {accreditationScheme.kind === "text" ? (
               showSeal ? null : (
                 <li>
@@ -615,45 +737,42 @@ export function CalibrationCertificateHtml({
                   <span lang={DEFAULT_CERTIFICATE_LANGUAGE}>
                     {pt.declarationCgcreIlacMra}
                   </span>
-                  <span className="prescribed-translation" lang={language}>
+                  <span className="prescribed-translation" lang={t.lang}>
                     {fillMessage(m.prescribedTranslation, {
                       text: m.declarationCgcreIlacMra,
                     })}
                   </span>
+                  {m2 ? (
+                    <span
+                      className="prescribed-translation"
+                      lang={t.lang2 ?? undefined}
+                    >
+                      {fillMessage(m2.prescribedTranslation, {
+                        text: m2.declarationCgcreIlacMra,
+                      })}
+                    </span>
+                  ) : null}
                 </li>
               ) : (
-                <li>{m.declarationCgcreIlacMra}</li>
+                <li>{t.tx("declarationCgcreIlacMra")}</li>
               )
             ) : (
-              <li>{m.declarationNotAccredited}</li>
+              <li>{t.tx("declarationNotAccredited")}</li>
             )}
           </ul>
           {data.provenance ? (
             <div className="provenance">
-              {[
-                data.provenance.engineVersion
-                  ? fillMessage(m.provenanceEngine, {
-                      version: data.provenance.engineVersion,
-                    })
-                  : null,
-                data.provenance.methodFingerprint
-                  ? fillMessage(m.provenanceMethod, {
-                      fingerprint: data.provenance.methodFingerprint,
-                    })
-                  : null,
-                data.provenance.resultFingerprint
-                  ? fillMessage(m.provenanceResult, {
-                      fingerprint: data.provenance.resultFingerprint,
-                    })
-                  : null,
-              ]
-                .filter(Boolean)
-                .join("  ·  ")}
+              {provenanceText(m, data.provenance)}
+            </div>
+          ) : null}
+          {data.provenance && m2 ? (
+            <div className="provenance" lang={t.lang2 ?? undefined}>
+              {provenanceText(m2, data.provenance)}
             </div>
           ) : null}
         </div>
 
-        <div className="end-mark">{m.endOfCertificate}</div>
+        <div className="end-mark">{t.tx("endOfCertificate", "inline")}</div>
       </body>
     </html>
   );

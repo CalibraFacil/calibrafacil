@@ -52,6 +52,7 @@ import { Card, CardPanel } from "@calibra-facil/ui/card";
 import {
   CERTIFICATE_LANGUAGE_NAMES,
   DEFAULT_CERTIFICATE_LANGUAGE,
+  certificateLanguageTag,
 } from "@calibra-facil/shared/certificate-language";
 import { AccreditationSeal } from "@calibra-facil/ui/accreditation-seal";
 import { PortalPage } from "@/components/portal-page";
@@ -869,7 +870,7 @@ export function CertificateDetailView({
                 {certificate.labName}
               </DetailsItem>
               <DetailsItem label={t`Idioma do certificado`}>
-                <span lang={certificateLanguage}>
+                <span lang={certificateLanguageTag(certificateLanguage)}>
                   {CERTIFICATE_LANGUAGE_NAMES[certificateLanguage]}
                 </span>
               </DetailsItem>

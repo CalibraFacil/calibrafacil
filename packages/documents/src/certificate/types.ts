@@ -121,6 +121,13 @@ type CertificateSignatory = {
 
 export type CalibrationCertificateData = {
   language?: CertificateLanguage;
+  secondary?: {
+    resultTableTitles: string[];
+    uncertaintyStatement: string;
+    traceabilityStatementText?: string | null;
+    supersedesText?: string | null;
+    placeAndDateText?: string | null;
+  };
   certificateNumber: string;
   qrCodeDataUrl?: string | null;
   verificationUrl?: string | null;

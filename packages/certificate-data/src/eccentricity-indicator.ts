@@ -47,6 +47,7 @@ export function renderEccentricityIndicatorSvgMarkup(
   data: Record<string, unknown>,
   options: {
     label?: string;
+    secondaryLabel?: string;
   } = {},
 ): string | null {
   const enabled =
@@ -66,12 +67,27 @@ export function renderEccentricityIndicatorSvgMarkup(
     variant === "circular_platform"
       ? resolveCircularEccentricityLoadPositions(context, data)
       : undefined;
-  return renderEccentricityIndicatorSvg({
+  const svg = renderEccentricityIndicatorSvg({
     variant,
     selectedPosition,
     loadPositions,
     label: escapeSvgText(options.label ?? DEFAULT_INDICATOR_LABEL),
   });
+  return options.secondaryLabel
+    ? withSecondCaption(svg, escapeSvgText(options.secondaryLabel))
+    : svg;
+}
+
+function withSecondCaption(svg: string, caption: string): string {
+  return svg
+    .replace(
+      'height="100" viewBox="0 0 170 100"',
+      'height="111" viewBox="0 0 170 111"',
+    )
+    .replace(
+      "</svg>",
+      `  <text x="85" y="107" text-anchor="middle" font-family="${ECCENTRICITY_INDICATOR_FONT_FAMILY}" font-size="7.5" fill="#4a4a4a">${caption}</text>\n</svg>`,
+    );
 }
 
 const DEFAULT_INDICATOR_LABEL = "Posição do indicador";

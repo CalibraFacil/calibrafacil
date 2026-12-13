@@ -15,12 +15,14 @@ const HEADER_FILL = "#eeeeee";
 
 import {
   DEFAULT_CERTIFICATE_LANGUAGE,
+  certificateLanguageParts,
   type CertificateLanguage,
 } from "@calibra-facil/shared/certificate-language";
 
 import {
   certificateMessages,
   fillMessage,
+  secondaryCertificateMessages,
   type CertificateMessages,
 } from "./messages/index.js";
 
@@ -293,6 +295,48 @@ export const CERTIFICATE_LANGUAGE_STYLES = `
     font-style: italic;
     font-size: 0.94em;
   }
+
+  /* ── the bilingual certificate (fr-CA+en) ──────────────────────────────
+     French first; the English of each item right under it, smaller and
+     grey, so the eye reads the French down the page and finds the English
+     under every label. Section titles and the end mark keep one line, the
+     English after a slash. */
+  .l2 {
+    display: block;
+    font-weight: 400;
+    font-style: normal;
+    color: ${MUTED};
+    font-size: 0.86em;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .l2--inline { display: inline; font-size: inherit; }
+  .declarations li .l2 { text-indent: 0; }
+  .title .l2 {
+    font-size: 9.5pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 0.4mm;
+  }
+  th .l2 { font-weight: 400; }
+  .prose .l2, .table-note .l2 { margin-top: 0.6mm; }
+  .end-mark .l2--inline { font-weight: inherit; letter-spacing: inherit; text-transform: inherit; }
+  .verify__label .l2--inline, .callout__label .l2--inline { text-transform: inherit; letter-spacing: inherit; }
+
+  /* Two languages need more room. A slightly smaller body, a tighter
+     second line under each label and tighter rows keep the identity page
+     close to one page; the closing statements may split between items
+     (each item stays whole) instead of moving to a page of their own. */
+  html[data-bilingual] body { font-size: 7.8pt; line-height: 1.15; }
+  html[data-bilingual] .field__label { flex-basis: 31mm; font-size: 7.5pt; }
+  html[data-bilingual] .field__label .l2 { font-size: 0.82em; line-height: 1.05; }
+  html[data-bilingual] .fields { row-gap: 0.2mm; }
+  html[data-bilingual] .section { margin-top: 1.9mm; }
+  html[data-bilingual] .section > h2 { margin-bottom: 0.9mm; }
+  html[data-bilingual] th .l2 { font-size: 0.8em; }
+  html[data-bilingual] .masthead__name { font-size: 12pt; }
+  html[data-bilingual] .declarations { break-inside: auto; margin-top: 4mm; }
+  html[data-bilingual] .declarations li { break-inside: avoid; }
 `;
 
 function escapeHtml(value: string): string {
@@ -310,11 +354,18 @@ function prescribedSentenceHtml(
 ): string {
   const original = escapeHtml(sentence(certificateMessages(null)));
   if (!language || language === DEFAULT_CERTIFICATE_LANGUAGE) return original;
-  const m = certificateMessages(language);
-  const translation = escapeHtml(
-    fillMessage(m.prescribedTranslation, { text: sentence(m) }),
-  );
-  return `<span lang="pt-BR">${original}</span><span lang="${escapeHtml(language)}" style="display:block;font-style:italic;">${translation}</span>`;
+  const { primary, secondary } = certificateLanguageParts(language);
+  const translations = [primary, secondary].flatMap((textLanguage) => {
+    if (!textLanguage) return [];
+    const m = certificateMessages(textLanguage);
+    const translation = escapeHtml(
+      fillMessage(m.prescribedTranslation, { text: sentence(m) }),
+    );
+    return [
+      `<span lang="${textLanguage}" style="display:block;font-style:italic;">${translation}</span>`,
+    ];
+  });
+  return `<span lang="pt-BR">${original}</span>${translations.join("")}`;
 }
 
 export function certificateHeaderHtml(params: {
@@ -342,11 +393,14 @@ export function certificateHeaderHtml(params: {
 export function certificateFooterHtml(
   language?: CertificateLanguage | null,
 ): string {
-  const pageOfPages = escapeHtml(
-    certificateMessages(language).runningFooterPage,
-  )
-    .replace("{page}", '<span class="pageNumber"></span>')
-    .replace("{pages}", '<span class="totalPages"></span>');
+  const pageOf = (m: CertificateMessages) =>
+    escapeHtml(m.runningFooterPage)
+      .replace("{page}", '<span class="pageNumber"></span>')
+      .replace("{pages}", '<span class="totalPages"></span>');
+  const second = secondaryCertificateMessages(language);
+  const pageOfPages = second
+    ? `${pageOf(certificateMessages(language))} / ${pageOf(second)}`
+    : pageOf(certificateMessages(language));
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;text-align:right;">
   ${pageOfPages}
 </div>`;

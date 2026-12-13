@@ -3,6 +3,7 @@ import { Trans } from '@lingui/react/macro'
 import {
   CERTIFICATE_LANGUAGE_NAMES,
   CERTIFICATE_LANGUAGES,
+  certificateLanguageTag,
   isCertificateLanguage,
   type CertificateLanguage,
 } from '@calibra-facil/shared/certificate-language'
@@ -43,7 +44,8 @@ export function CertificateLanguageNote({
   return (
     <p className="text-pretty text-muted-foreground text-sm">
       <Trans>
-        Idioma do certificado: <span lang={value.language}>{name}</span> (
+        Idioma do certificado:{' '}
+        <span lang={certificateLanguageTag(value.language)}>{name}</span> (
         {source}).
       </Trans>
     </p>
@@ -85,7 +87,11 @@ export function CertificateLanguageSelect({
           <SelectItem value={INHERIT}>{inheritLabel}</SelectItem>
         ) : null}
         {CERTIFICATE_LANGUAGES.map((language) => (
-          <SelectItem key={language} value={language} lang={language}>
+          <SelectItem
+            key={language}
+            value={language}
+            lang={certificateLanguageTag(language)}
+          >
             {certificateLanguageName(language)}
           </SelectItem>
         ))}

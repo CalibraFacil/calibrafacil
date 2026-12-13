@@ -131,6 +131,6 @@ export const ptBR = {
   provenanceResult: "resultado {fingerprint}",
 } as const;
 
-type CertificateMessageKey = keyof typeof ptBR;
+export type CertificateMessageKey = keyof typeof ptBR;
 
 export type CertificateMessages = Record<CertificateMessageKey, string>;

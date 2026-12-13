@@ -411,3 +411,15 @@ describe("layout 1.2.0: the degree sign, never on a re-render of an older input"
     expect(at(null, false)).toBe("1.0.0");
   });
 });
+
+describe("the bilingual and the Mexican certificates are frozen like the others", () => {
+  const job = () => assembleCertificateJobData(source());
+  for (const language of ["fr-CA+en", "es-MX"] as const) {
+    it(`${language} is recorded and read back`, () => {
+      const input = buildCertificateInput(job(), null, { language });
+      const reread: unknown = JSON.parse(JSON.stringify(input));
+      expect(isCertificateInput(reread)).toBe(true);
+      expect(input.language).toBe(language);
+    });
+  }
+});
