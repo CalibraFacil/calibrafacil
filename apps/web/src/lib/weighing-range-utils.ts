@@ -118,11 +118,17 @@ export function resolveWeighingRange(
   return null
 }
 
+/**
+ * The label of a range the method gave none. It is DATA, not UI text:
+ * `resolveWeighingRange` writes it into the execution row (`rangeLabel`), which
+ * the record and the pt-BR certificate show. So it stays pt-BR in every UI
+ * language, like the certificate; never wrap it in `t`.
+ */
 function buildFallbackRangeLabel(range: WeighingRangeSpec): string {
   const unit = unitKind(range.rangeUnit) != null ? range.rangeUnit : ''
   const min = range.min == null ? '0' : String(range.min)
-  const max = range.max == null ? t`acima` : String(range.max)
-  const bounds = t`${min} a ${max}`
+  const max = range.max == null ? 'acima' : String(range.max)
+  const bounds = `${min} a ${max}`
   return unit ? `${bounds} ${unit}` : bounds
 }
 
