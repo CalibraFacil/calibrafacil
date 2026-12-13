@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -23,7 +24,6 @@ import { IconTile } from '@/shared/icon-tile'
 import { ListHeader } from '@/components/list/list-header'
 import { useListPeek } from '@/components/list/use-list-peek'
 import { CustomerPeek } from '@/features/customers/components/customer-peek'
-import { formatNumber } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   StackedRow,
@@ -85,7 +85,7 @@ export function ClientsPage({
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: clientRouteId,
-    label: 'Clientes',
+    label: t`Clientes`,
     onOpenRecord: openClient,
     prefetch: (id) =>
       void queryClient.prefetchQuery(customerDetailQueryOptions(id)),
@@ -106,15 +106,18 @@ export function ClientsPage({
     <PageContainer>
       <OnboardingStepHint step={onboardingStep} expected="customer" />
       <ListHeader
-        title="Clientes"
+        title={t`Clientes`}
         media={<IconTile icon={Building2Icon} />}
-        description="As empresas que enviam instrumentos para calibração."
+        description={t`As empresas que enviam instrumentos para calibração.`}
         facts={
           total > 0 && !hasSearch
             ? [
                 {
                   id: 'total',
-                  label: `${formatNumber(total)} ${total === 1 ? 'cliente' : 'clientes'}`,
+                  label: plural(total, {
+                    one: '# cliente',
+                    other: '# clientes',
+                  }),
                 },
               ]
             : []
@@ -124,7 +127,7 @@ export function ClientsPage({
         }
         secondaryActions={[
           {
-            label: 'Grupos de clientes',
+            label: t`Grupos de clientes`,
             icon: UsersIcon,
             render: <Link to="/dashboard/clients/groups" />,
           },
@@ -135,7 +138,7 @@ export function ClientsPage({
             data-tour="customers-new"
           >
             <PlusIcon />
-            Novo cliente
+            {t`Novo cliente`}
           </Button>
         }
       />
@@ -145,12 +148,12 @@ export function ClientsPage({
           <EmptyState
             titleAs="h2"
             icon={Building2Icon}
-            title="Nenhum cliente ainda"
-            description="Cadastre o primeiro cliente para registrar seus instrumentos, abrir calibrações e dar acesso ao portal."
+            title={t`Nenhum cliente ainda`}
+            description={t`Cadastre o primeiro cliente para registrar seus instrumentos, abrir calibrações e dar acesso ao portal.`}
             actions={
               <Button render={<Link to="/dashboard/clients/new" />}>
                 <PlusIcon />
-                Novo cliente
+                {t`Novo cliente`}
               </Button>
             }
           />
@@ -161,14 +164,14 @@ export function ClientsPage({
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por nome, CNPJ ou e-mail…"
+              placeholder={t`Buscar por nome, CNPJ ou e-mail…`}
               className="sm:w-80"
             />
           </ListToolbar>
 
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os clientes"
+              title={t`Não foi possível carregar os clientes`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -177,8 +180,8 @@ export function ClientsPage({
               <EmptyState
                 size="sm"
                 icon={Building2Icon}
-                title="Nenhum resultado"
-                description="Nenhum cliente corresponde à busca."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum cliente corresponde à busca.`}
                 actions={
                   <Button
                     variant="outline"
@@ -188,7 +191,7 @@ export function ClientsPage({
                       void setPage(1)
                     }}
                   >
-                    Limpar busca
+                    {t`Limpar busca`}
                   </Button>
                 }
               />
@@ -201,7 +204,7 @@ export function ClientsPage({
                   data={rows}
                   isLoading={isLoading}
                   density="rich"
-                  itemName="clientes"
+                  itemName={t`clientes`}
                   getRowProps={getRowProps}
                 />
               </div>
@@ -209,7 +212,7 @@ export function ClientsPage({
                 {isLoading ? (
                   <StackedRowsSkeleton />
                 ) : (
-                  <StackedRows label="Clientes">
+                  <StackedRows label={t`Clientes`}>
                     {rows.map((client) => (
                       <StackedRow
                         key={client.id}
@@ -244,9 +247,9 @@ export function ClientsPage({
                 pageSize={CUSTOMERS_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="clientes"
-                order="ordenados por nome"
-                label="Paginação de clientes"
+                itemLabel={t`clientes`}
+                order={t`ordenados por nome`}
+                label={t`Paginação de clientes`}
               />
             </ListFooter>
           ) : null}

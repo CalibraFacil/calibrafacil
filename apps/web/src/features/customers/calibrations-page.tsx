@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { JobStatus } from '@calibra-facil/schemas'
 import { JOB_STATUS } from '@calibra-facil/schemas'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
@@ -71,15 +72,16 @@ function formatJobDate(job: CustomerJob): string {
 
 /** The execution entry a row offers, by status (none once it left the bench). */
 function executionEntry(status: JobStatus) {
-  if (status === 'DRAFT') return 'Iniciar execução'
+  if (status === 'DRAFT') return t`Iniciar execução`
   if (status === 'IN_PROGRESS' || status === 'REJECTED') {
-    return 'Continuar execução'
+    return t`Continuar execução`
   }
   return null
 }
 
 function CalibrationRowActions({ job }: { job: CustomerJob }) {
   const execution = executionEntry(job.status)
+  const jobId = job.jobId
   return (
     <Menu>
       <MenuTrigger
@@ -88,7 +90,7 @@ function CalibrationRowActions({ job }: { job: CustomerJob }) {
             variant="ghost"
             size="icon-sm"
             className={ROW_ACTIONS_TRIGGER_CLASS}
-            aria-label={`Ações de ${job.jobId}`}
+            aria-label={t`Ações de ${jobId}`}
           />
         }
       >
@@ -101,7 +103,7 @@ function CalibrationRowActions({ job }: { job: CustomerJob }) {
           }
         >
           <EyeIcon />
-          Abrir calibração
+          {t`Abrir calibração`}
         </MenuItem>
         {execution ? (
           <MenuItem
@@ -124,7 +126,7 @@ function CalibrationRowActions({ job }: { job: CustomerJob }) {
 const calibrationColumns: ColumnDef<CustomerJob>[] = [
   {
     accessorKey: 'jobId',
-    header: 'Calibração',
+    header: () => t`Calibração`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/jobs/$id"
@@ -141,13 +143,13 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
   {
     // The flexible column: the name truncates first (tooltip), the tag never.
     accessorKey: 'assetName',
-    header: 'Instrumento',
+    header: () => t`Instrumento`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
         primary={
           <TruncatedText className={cn(FLEX_FILL, 'font-medium')}>
-            {row.original.assetName || 'Instrumento sem nome'}
+            {row.original.assetName || t`Instrumento sem nome`}
           </TruncatedText>
         }
         secondary={
@@ -160,7 +162,7 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
   },
   {
     accessorKey: 'serviceName',
-    header: 'Serviço',
+    header: () => t`Serviço`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -176,21 +178,21 @@ const calibrationColumns: ColumnDef<CustomerJob>[] = [
   },
   {
     accessorKey: 'technicianName',
-    header: 'Técnico',
+    header: () => t`Técnico`,
     meta: { truncate: 'xs', ...columnFit({ showFrom: '2xl' }) },
     cell: ({ row }) =>
       row.original.technicianName || (
-        <span className="text-muted-foreground">Não atribuído</span>
+        <span className="text-muted-foreground">{t`Não atribuído`}</span>
       ),
   },
   {
     id: 'date',
-    header: 'Data',
+    header: () => t`Data`,
     cell: ({ row }) => formatJobDate(row.original),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => <JobStatusBadge status={row.original.status} />,
   },
   {
@@ -213,7 +215,7 @@ function CalibrationStackedRow({ job }: { job: CustomerJob }) {
       )}
       title={<span className="font-mono tabular-nums">{job.jobId}</span>}
       badge={<JobStatusBadge status={job.status} />}
-      subtitle={job.assetName || 'Instrumento sem nome'}
+      subtitle={job.assetName || t`Instrumento sem nome`}
       facts={[
         job.assetTag ? (
           <span key="tag" className="font-mono">
@@ -266,6 +268,21 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
     assetsData?.pagination?.total,
   )
 
+  const dueSoonDays = FLEET_DUE_SOON_DAYS
+  const dueSoonCount = formatNumber(due.dueSoon)
+  const dueSoonPhrase = dueCountPhrase(
+    due.dueSoon,
+    due,
+    t`instrumento vence`,
+    t`instrumentos vencem`,
+  )
+  const alsoDueSoon =
+    due.overdue > 0 && due.dueSoon > 0
+      ? due.complete
+        ? t`Além disso, ${dueSoonCount} vencem em ${dueSoonDays} dias.`
+        : t`Além disso, ao menos ${dueSoonCount} vencem em ${dueSoonDays} dias.`
+      : ''
+
   const rows = data?.data ?? []
   const total = data?.pagination.total ?? 0
   const { page, urlSync, isLoading } = useClampedPage({
@@ -280,15 +297,15 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
 
   return (
     <ClientPanel
-      title="Histórico de calibrações"
-      description="Ordens, certificados e execuções vinculadas a este cliente."
+      title={t`Histórico de calibrações`}
+      description={t`Ordens, certificados e execuções vinculadas a este cliente.`}
       action={
         <Link
           to="/dashboard/clients/$id/certificates"
           params={{ id }}
           className="text-link text-sm hover:underline"
         >
-          Certificados emitidos
+          {t`Certificados emitidos`}
         </Link>
       }
     >
@@ -300,17 +317,14 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
               ? dueCountPhrase(
                   due.overdue,
                   due,
-                  'instrumento com calibração vencida',
-                  'instrumentos com calibração vencida',
+                  t`instrumento com calibração vencida`,
+                  t`instrumentos com calibração vencida`,
                 )
-              : `${dueCountPhrase(due.dueSoon, due, 'instrumento vence', 'instrumentos vencem')} em ${FLEET_DUE_SOON_DAYS} dias`}
+              : t`${dueSoonPhrase} em ${dueSoonDays} dias`}
           </AlertTitle>
           <AlertDescription>
-            {due.overdue > 0 && due.dueSoon > 0
-              ? `Além disso, ${due.complete ? '' : 'ao menos '}${formatNumber(due.dueSoon)} vencem em ${FLEET_DUE_SOON_DAYS} dias. `
-              : ''}
-            Abra uma calibração para recalibrar ou veja os instrumentos do
-            cliente.
+            {alsoDueSoon ? `${alsoDueSoon} ` : ''}
+            {t`Abra uma calibração para recalibrar ou veja os instrumentos do cliente.`}
             <span className="mt-2 flex flex-wrap gap-2">
               <Button
                 variant="outline"
@@ -319,7 +333,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                   <Link to="/dashboard/clients/$id/assets" params={{ id }} />
                 }
               >
-                Ver instrumentos
+                {t`Ver instrumentos`}
               </Button>
               <Button
                 variant="outline"
@@ -331,7 +345,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                   />
                 }
               >
-                Nova calibração
+                {t`Nova calibração`}
               </Button>
             </span>
           </AlertDescription>
@@ -341,7 +355,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
       {error ? (
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Não foi possível carregar as calibrações.</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar as calibrações.`}</AlertTitle>
           <AlertDescription>
             {error.message}
             <Button
@@ -351,7 +365,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
               loading={isFetching}
               onClick={() => void refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -359,8 +373,8 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
         <TableState>
           <EmptyState
             icon={CalibrationIcon}
-            title="Nenhuma calibração ainda"
-            description="Este cliente ainda não tem calibrações. Abra a primeira para um dos instrumentos dele."
+            title={t`Nenhuma calibração ainda`}
+            description={t`Este cliente ainda não tem calibrações. Abra a primeira para um dos instrumentos dele.`}
             actions={
               <Button
                 render={
@@ -370,7 +384,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                   />
                 }
               >
-                Nova calibração
+                {t`Nova calibração`}
               </Button>
             }
           />
@@ -381,7 +395,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por número da calibração…"
+              placeholder={t`Buscar por número da calibração…`}
             />
             <Select
               value={statusFilter || 'all'}
@@ -392,17 +406,17 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Filtrar por status"
+                aria-label={t`Filtrar por status`}
                 className="sm:w-48"
               >
                 <span>
                   {statusFilter
                     ? JOB_STATUS.label(statusFilter)
-                    : 'Todos os status'}
+                    : t`Todos os status`}
                 </span>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os status</SelectItem>
+                <SelectItem value="all">{t`Todos os status`}</SelectItem>
                 {JOB_STATUS.options.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -417,8 +431,8 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
               <EmptyState
                 size="sm"
                 icon={CalibrationIcon}
-                title="Nenhum resultado"
-                description="Nenhuma calibração corresponde à busca ou ao filtro."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma calibração corresponde à busca ou ao filtro.`}
                 actions={
                   <Button
                     variant="outline"
@@ -429,7 +443,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                       setPage(1)
                     }}
                   >
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -442,7 +456,7 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                   data={rows}
                   isLoading={isLoading}
                   density="rich"
-                  itemName="calibrações"
+                  itemName={t`calibrações`}
                   onRowClick={(job) =>
                     navigate({
                       to: '/dashboard/jobs/$id',
@@ -455,10 +469,10 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                 {isLoading ? (
                   <StackedRowsSkeleton
                     rows={5}
-                    label="Carregando calibrações"
+                    label={t`Carregando calibrações`}
                   />
                 ) : (
-                  <StackedRows label="Calibrações do cliente">
+                  <StackedRows label={t`Calibrações do cliente`}>
                     {rows.map((job) => (
                       <CalibrationStackedRow key={job.id} job={job} />
                     ))}
@@ -475,8 +489,8 @@ export function ClientCalibrationsTab({ id }: { id: string }) {
                 pageSize={limit}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="calibrações"
-                label="Paginação de calibrações"
+                itemLabel={t`calibrações`}
+                label={t`Paginação de calibrações`}
               />
             </ListFooter>
           ) : null}

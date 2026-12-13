@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { clientRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link } from '@tanstack/react-router'
 import {
@@ -34,7 +35,7 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
   if (!group) {
     return (
       <Alert variant="error">
-        <AlertTitle>Grupo não encontrado</AlertTitle>
+        <AlertTitle>{t`Grupo não encontrado`}</AlertTitle>
       </Alert>
     )
   }
@@ -58,51 +59,51 @@ export function CustomerGroupOverviewTab({ groupId }: { groupId: number }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <StatStrip columns={4} aria-label="Programa metrológico do grupo">
+      <StatStrip columns={4} aria-label={t`Programa metrológico do grupo`}>
         <SignalTile
           icon={BuildingIcon}
-          label="Unidades"
+          label={t`Unidades`}
           value={String(branches.length)}
         />
         <SignalTile
           icon={WrenchIcon}
-          label="Instrumentos ativos"
+          label={t`Instrumentos ativos`}
           value={String(totals.total)}
         />
         <SignalTile
           icon={TriangleAlertIcon}
-          label="Vencidos"
+          label={t`Vencidos`}
           tone={totals.overdue > 0 ? 'critical' : 'neutral'}
           value={String(totals.overdue)}
-          hint={totals.overdue > 0 ? 'recalibrar' : 'nenhum em atraso'}
+          hint={totals.overdue > 0 ? t`recalibrar` : t`nenhum em atraso`}
         />
         <SignalTile
           icon={ClockIcon}
-          label="A vencer em 30 dias"
+          label={t`A vencer em 30 dias`}
           tone={totals.dueSoon > 0 ? 'warning' : 'neutral'}
           value={String(totals.dueSoon)}
-          hint={totals.dueSoon > 0 ? 'agendar' : 'nenhum no prazo'}
+          hint={totals.dueSoon > 0 ? t`agendar` : t`nenhum no prazo`}
         />
       </StatStrip>
 
-      <DetailsSection title="Por unidade">
+      <DetailsSection title={t`Por unidade`}>
         {branches.length === 0 ? (
           <div className="rounded-xl border bg-card">
             <EmptyState
               size="sm"
               icon={BuildingIcon}
-              title="Nenhuma unidade"
-              description="Vincule clientes a este grupo na aba Unidades para acompanhar o programa metrológico consolidado."
+              title={t`Nenhuma unidade`}
+              description={t`Vincule clientes a este grupo na aba Unidades para acompanhar o programa metrológico consolidado.`}
             />
           </div>
         ) : (
-          <TableFrame label="Situação por unidade" density="rich">
+          <TableFrame label={t`Situação por unidade`} density="rich">
             <TableHeader>
               <TableRow>
-                <TableHead>Unidade</TableHead>
-                <TableHead numeric>Instrumentos</TableHead>
-                <TableHead numeric>Vencidos</TableHead>
-                <TableHead numeric>A vencer</TableHead>
+                <TableHead>{t`Unidade`}</TableHead>
+                <TableHead numeric>{t`Instrumentos`}</TableHead>
+                <TableHead numeric>{t`Vencidos`}</TableHead>
+                <TableHead numeric>{t`A vencer`}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

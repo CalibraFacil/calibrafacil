@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -48,12 +49,15 @@ export function CertificatePeek({
       ? certificateTitleOf(row)
       : null
   const lifecycle = job ? certificateLifecycleOf(job) : null
+  const methodName = job?.methodSnapshot.methodName ?? ''
+  const methodVersion = job?.methodSnapshot.methodVersion ?? ''
+  const amendmentNumber = job?.amendmentNumber || 1
 
   const relations: PeekRelation[] = []
   if (job) {
     relations.push({
       id: 'job',
-      label: 'Calibração',
+      label: t`Calibração`,
       value: <span className="font-mono tabular-nums">{job.jobId}</span>,
       render: <Link to="/dashboard/jobs/$id" params={{ id: id ?? '' }} />,
     })
@@ -61,7 +65,7 @@ export function CertificatePeek({
   if (job?.assetTag) {
     relations.push({
       id: 'asset',
-      label: 'Instrumento',
+      label: t`Instrumento`,
       value: job.assetName ?? job.assetTag,
       render: (
         <Link
@@ -74,7 +78,7 @@ export function CertificatePeek({
   if (job?.customerName) {
     relations.push({
       id: 'customer',
-      label: 'Cliente',
+      label: t`Cliente`,
       value: job.customerName,
       render: (
         <Link
@@ -106,42 +110,42 @@ export function CertificatePeek({
         ) : undefined
       }
       subtitle={title ?? undefined}
-      openLabel="Abrir certificado"
+      openLabel={t`Abrir certificado`}
       isLoading={!job && !error}
       error={error}
-      fieldsLabel="Dados do certificado"
+      fieldsLabel={t`Dados do certificado`}
       fields={
         job
           ? [
-              { id: 'asset', label: 'Instrumento', value: job.assetName },
+              { id: 'asset', label: t`Instrumento`, value: job.assetName },
               {
                 id: 'method',
-                label: 'Método',
-                value: `${job.methodSnapshot.methodName} rev. ${job.methodSnapshot.methodVersion}`,
+                label: t`Método`,
+                value: t`${methodName} rev. ${methodVersion}`,
               },
               {
                 id: 'approver',
-                label: 'Aprovado por',
+                label: t`Aprovado por`,
                 value: job.approverName,
               },
               {
                 id: 'tag',
-                label: 'Patrimônio',
+                label: t`Patrimônio`,
                 value: job.assetTag,
                 mono: true,
                 short: true,
               },
               {
                 id: 'revision',
-                label: 'Revisão',
+                label: t`Revisão`,
                 value: job.supersedesId
-                  ? `Rev. ${job.amendmentNumber || 1}`
-                  : 'Rev. 0',
+                  ? t`Rev. ${amendmentNumber}`
+                  : t`Rev. 0`,
                 short: true,
               },
               {
                 id: 'approved-at',
-                label: 'Aprovado em',
+                label: t`Aprovado em`,
                 value: job.approvedAt
                   ? formatInstant(job.approvedAt, 'date')
                   : null,

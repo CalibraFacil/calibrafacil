@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -101,7 +102,7 @@ export function ClientUsersTab({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customerKeys.invitations(id) })
-      toast.success('Convite enviado com sucesso!')
+      toast.success(t`Convite enviado com sucesso!`)
       setInviteOpen(false)
       setInviteEmail('')
     },
@@ -116,7 +117,7 @@ export function ClientUsersTab({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customerKeys.invitations(id) })
-      toast.success('Convite reenviado!')
+      toast.success(t`Convite reenviado!`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -129,7 +130,7 @@ export function ClientUsersTab({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customerKeys.invitations(id) })
-      toast.success('Convite cancelado!')
+      toast.success(t`Convite cancelado!`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -142,7 +143,7 @@ export function ClientUsersTab({ id }: { id: string }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customerKeys.members(id) })
-      toast.success('Usuário removido!')
+      toast.success(t`Usuário removido!`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -154,12 +155,12 @@ export function ClientUsersTab({ id }: { id: string }) {
     setInviteError(null)
 
     if (!inviteEmail.trim()) {
-      setInviteError('Email é obrigatório.')
+      setInviteError(t`Email é obrigatório.`)
       return
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail)) {
-      setInviteError('Email inválido.')
+      setInviteError(t`Email inválido.`)
       return
     }
 
@@ -176,26 +177,26 @@ export function ClientUsersTab({ id }: { id: string }) {
 
   return (
     <ClientPanel
-      title="Acesso do cliente"
-      description="Gerencie quem entra no portal, acompanhe convites enviados e mantenha o acesso do cliente enxuto."
+      title={t`Acesso do cliente`}
+      description={t`Gerencie quem entra no portal, acompanhe convites enviados e mantenha o acesso do cliente enxuto.`}
       icon={<UsersIcon className="size-5" />}
       action={
         <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
           <DialogTrigger render={<Button />}>
             <PlusIcon className="mr-2 size-4" aria-hidden="true" />
-            Convidar usuário
+            {t`Convidar usuário`}
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Convidar usuário</DialogTitle>
+              <DialogTitle>{t`Convidar usuário`}</DialogTitle>
               <DialogDescription>
-                Envie um convite por email para um novo usuário do portal.
+                {t`Envie um convite por email para um novo usuário do portal.`}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleInvite}>
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="invite-email">Email</FieldLabel>
+                  <FieldLabel htmlFor="invite-email">{t`Email`}</FieldLabel>
                   <Input
                     id="invite-email"
                     name="invite-email"
@@ -206,6 +207,7 @@ export function ClientUsersTab({ id }: { id: string }) {
                       setInviteEmail(e.target.value)
                       setInviteError(null)
                     }}
+                    // oxlint-disable-next-line calibra/no-unlocalized-strings -- an example e-mail address stays as written
                     placeholder="usuario@empresa.com"
                     disabled={inviteMutation.isPending}
                     aria-invalid={inviteError ? true : undefined}
@@ -215,10 +217,10 @@ export function ClientUsersTab({ id }: { id: string }) {
               </FieldGroup>
               <DialogFooter className="mt-6">
                 <DialogClose render={<Button variant="outline" />}>
-                  Cancelar
+                  {t`Cancelar`}
                 </DialogClose>
                 <Button type="submit" disabled={inviteMutation.isPending}>
-                  {inviteMutation.isPending ? 'Enviando…' : 'Enviar convite'}
+                  {inviteMutation.isPending ? t`Enviando…` : t`Enviar convite`}
                 </Button>
               </DialogFooter>
             </form>
@@ -229,17 +231,17 @@ export function ClientUsersTab({ id }: { id: string }) {
       <ClientMetricStrip columns={3}>
         <ClientMetric
           icon={UsersIcon}
-          label="Usuários ativos"
+          label={t`Usuários ativos`}
           value={String(visibleMembers.length)}
         />
         <ClientMetric
           icon={MailIcon}
-          label="Convites enviados"
+          label={t`Convites enviados`}
           value={String(invitations.length)}
         />
         <ClientMetric
           icon={SendIcon}
-          label="Convites pendentes"
+          label={t`Convites pendentes`}
           tone={pendingInvitations.length > 0 ? 'info' : 'neutral'}
           value={String(pendingInvitations.length)}
         />
@@ -247,8 +249,8 @@ export function ClientUsersTab({ id }: { id: string }) {
       <ClientPanelBody className="space-y-8">
         <ClientSection
           icon={<UsersIcon className="size-4" />}
-          title="Usuários"
-          description="Pessoas com acesso ativo ao portal do cliente."
+          title={t`Usuários`}
+          description={t`Pessoas com acesso ativo ao portal do cliente.`}
         >
           {membersLoading ? (
             <MembersTableSkeleton />
@@ -259,78 +261,82 @@ export function ClientUsersTab({ id }: { id: string }) {
                   <EmptyMedia variant="icon">
                     <UsersIcon />
                   </EmptyMedia>
-                  <EmptyTitle>Nenhum usuário</EmptyTitle>
+                  <EmptyTitle>{t`Nenhum usuário`}</EmptyTitle>
                   <EmptyDescription>
-                    Convide usuários para acessar o portal do cliente.
+                    {t`Convide usuários para acessar o portal do cliente.`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableState>
           ) : (
-            <TableFrame label="Usuários do portal" density="default">
+            <TableFrame label={t`Usuários do portal`} density="default">
               <MembersTableHeader />
               <TableBody>
-                {visibleMembers.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell className="w-1/2">
-                      <TruncatedText className={cn(FLEX_FILL, 'font-medium')}>
-                        {m.userName}
-                      </TruncatedText>
-                    </TableCell>
-                    <TableCell className="w-1/2">
-                      <TruncatedText className={FLEX_FILL}>
-                        {m.userEmail}
-                      </TruncatedText>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">
-                        {isPortalVisibleMemberRole(m.role) ? 'Usuário' : m.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {isPortalManageableMemberRole(m.role) && (
-                        <AlertDialog>
-                          <AlertDialogTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className={ROW_BUTTON_CLASS}
-                                aria-label="Remover"
-                              />
-                            }
-                            aria-label={`Remover ${m.userName}`}
-                          >
-                            <Trash2Icon className="size-4 text-destructive" />
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Remover usuário
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Tem certeza que deseja remover {m.userName} do
-                                portal? Esta ação não pode ser desfeita.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                              <AlertDialogAction
-                                variant="destructive"
-                                onClick={() =>
-                                  removeMemberMutation.mutate(m.id)
-                                }
-                                disabled={removeMemberMutation.isPending}
-                              >
-                                Remover
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {visibleMembers.map((m) => {
+                  const userName = m.userName
+                  return (
+                    <TableRow key={m.id}>
+                      <TableCell className="w-1/2">
+                        <TruncatedText className={cn(FLEX_FILL, 'font-medium')}>
+                          {m.userName}
+                        </TruncatedText>
+                      </TableCell>
+                      <TableCell className="w-1/2">
+                        <TruncatedText className={FLEX_FILL}>
+                          {m.userEmail}
+                        </TruncatedText>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">
+                          {isPortalVisibleMemberRole(m.role)
+                            ? t`Usuário`
+                            : m.role}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {isPortalManageableMemberRole(m.role) && (
+                          <AlertDialog>
+                            <AlertDialogTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className={ROW_BUTTON_CLASS}
+                                  aria-label={t`Remover`}
+                                />
+                              }
+                              aria-label={t`Remover ${userName}`}
+                            >
+                              <Trash2Icon className="size-4 text-destructive" />
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  {t`Remover usuário`}
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  {t`Tem certeza que deseja remover ${userName} do portal? Esta ação não pode ser desfeita.`}
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
+                                <AlertDialogAction
+                                  variant="destructive"
+                                  onClick={() =>
+                                    removeMemberMutation.mutate(m.id)
+                                  }
+                                  disabled={removeMemberMutation.isPending}
+                                >
+                                  {t`Remover`}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </TableFrame>
           )}
@@ -338,8 +344,8 @@ export function ClientUsersTab({ id }: { id: string }) {
 
         <ClientSection
           icon={<MailIcon className="size-4" />}
-          title="Convites"
-          description="Histórico de convites enviados para novos usuários."
+          title={t`Convites`}
+          description={t`Histórico de convites enviados para novos usuários.`}
         >
           {invitationsLoading ? (
             <InvitationsTableSkeleton />
@@ -350,21 +356,22 @@ export function ClientUsersTab({ id }: { id: string }) {
                   <EmptyMedia variant="icon">
                     <MailIcon />
                   </EmptyMedia>
-                  <EmptyTitle>Nenhum convite</EmptyTitle>
+                  <EmptyTitle>{t`Nenhum convite`}</EmptyTitle>
                   <EmptyDescription>
-                    Convites enviados aparecerão aqui.
+                    {t`Convites enviados aparecerão aqui.`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableState>
           ) : (
-            <TableFrame label="Convites do portal" density="default">
+            <TableFrame label={t`Convites do portal`} density="default">
               <InvitationsTableHeader />
               <TableBody>
                 {invitations.map((inv) => {
                   const isPending =
                     inv.status === 'pending' &&
                     new Date(inv.expiresAt) >= new Date()
+                  const invEmail = inv.email
                   return (
                     <TableRow key={inv.id}>
                       <TableCell className="w-full">
@@ -390,7 +397,7 @@ export function ClientUsersTab({ id }: { id: string }) {
                               className={ROW_BUTTON_CLASS}
                               onClick={() => resendMutation.mutate(inv.id)}
                               disabled={resendMutation.isPending}
-                              aria-label={`Reenviar convite para ${inv.email}`}
+                              aria-label={t`Reenviar convite para ${invEmail}`}
                             >
                               <SendIcon className="size-4" />
                             </Button>
@@ -401,25 +408,24 @@ export function ClientUsersTab({ id }: { id: string }) {
                                     variant="ghost"
                                     size="icon-sm"
                                     className={ROW_BUTTON_CLASS}
-                                    aria-label="Cancelar convite"
+                                    aria-label={t`Cancelar convite`}
                                   />
                                 }
-                                aria-label={`Cancelar convite para ${inv.email}`}
+                                aria-label={t`Cancelar convite para ${invEmail}`}
                               >
                                 <Trash2Icon className="size-4 text-destructive" />
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>
-                                    Cancelar convite
+                                    {t`Cancelar convite`}
                                   </AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Tem certeza que deseja cancelar o convite
-                                    para {inv.email}?
+                                    {t`Tem certeza que deseja cancelar o convite para ${invEmail}?`}
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Voltar</AlertDialogCancel>
+                                  <AlertDialogCancel>{t`Voltar`}</AlertDialogCancel>
                                   <AlertDialogAction
                                     variant="destructive"
                                     onClick={() =>
@@ -429,7 +435,7 @@ export function ClientUsersTab({ id }: { id: string }) {
                                       cancelInvitationMutation.isPending
                                     }
                                   >
-                                    Cancelar Convite
+                                    {t`Cancelar Convite`}
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
@@ -460,11 +466,11 @@ function MembersTableHeader() {
   return (
     <TableHeader>
       <TableRow>
-        <TableHead className="w-1/2">Nome</TableHead>
-        <TableHead className="w-1/2">Email</TableHead>
-        <TableHead>Função</TableHead>
+        <TableHead className="w-1/2">{t`Nome`}</TableHead>
+        <TableHead className="w-1/2">{t`Email`}</TableHead>
+        <TableHead>{t`Função`}</TableHead>
         <TableHead>
-          <span className="sr-only">Ações</span>
+          <span className="sr-only">{t`Ações`}</span>
         </TableHead>
       </TableRow>
     </TableHeader>
@@ -475,11 +481,11 @@ function InvitationsTableHeader() {
   return (
     <TableHeader>
       <TableRow>
-        <TableHead className="w-full">Email</TableHead>
-        <TableHead>Status</TableHead>
-        <TableHead>Expira em</TableHead>
+        <TableHead className="w-full">{t`Email`}</TableHead>
+        <TableHead>{t`Status`}</TableHead>
+        <TableHead>{t`Expira em`}</TableHead>
         <TableHead>
-          <span className="sr-only">Ações</span>
+          <span className="sr-only">{t`Ações`}</span>
         </TableHead>
       </TableRow>
     </TableHeader>
@@ -488,7 +494,7 @@ function InvitationsTableHeader() {
 
 function MembersTableSkeleton() {
   return (
-    <TableFrame label="Usuários do portal" density="default">
+    <TableFrame label={t`Usuários do portal`} density="default">
       <MembersTableHeader />
       <TableBody>
         {Array.from({ length: 3 }).map((_, i) => (
@@ -514,7 +520,7 @@ function MembersTableSkeleton() {
 
 function InvitationsTableSkeleton() {
   return (
-    <TableFrame label="Convites do portal" density="default">
+    <TableFrame label={t`Convites do portal`} density="default">
       <InvitationsTableHeader />
       <TableBody>
         {Array.from({ length: 2 }).map((_, i) => (

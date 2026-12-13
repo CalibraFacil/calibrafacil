@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { EllipsisIcon, EyeIcon } from 'lucide-react'
@@ -32,7 +33,8 @@ export function certificateTitleOf(row: {
   certificateName?: string | null
   jobId: string
 }): string {
-  return row.certificateName?.trim() || `Certificado ${row.jobId}`
+  const jobId = row.jobId
+  return row.certificateName?.trim() || t`Certificado ${jobId}`
 }
 
 /**
@@ -91,6 +93,7 @@ function CertificateLink({ row }: { row: CertificateRow }) {
 /** The row menu: the certificate's record, or the calibration behind it. */
 function CertificateRowActions({ row }: { row: CertificateRow }) {
   const id = jobRouteId(row)
+  const jobId = row.jobId
   return (
     <Menu>
       <MenuTrigger
@@ -99,7 +102,7 @@ function CertificateRowActions({ row }: { row: CertificateRow }) {
             variant="ghost"
             size="icon-sm"
             className={ROW_ACTIONS_TRIGGER_CLASS}
-            aria-label={`Ações do certificado ${row.jobId}`}
+            aria-label={t`Ações do certificado ${jobId}`}
           />
         }
       >
@@ -110,7 +113,7 @@ function CertificateRowActions({ row }: { row: CertificateRow }) {
           render={(props) => (
             <Link {...props} to="/dashboard/certificates/$id" params={{ id }}>
               <EyeIcon />
-              Abrir certificado
+              {t`Abrir certificado`}
             </Link>
           )}
         />
@@ -118,7 +121,7 @@ function CertificateRowActions({ row }: { row: CertificateRow }) {
           render={(props) => (
             <Link {...props} to="/dashboard/jobs/$id" params={{ id }}>
               <EyeIcon />
-              Abrir calibração
+              {t`Abrir calibração`}
             </Link>
           )}
         />
@@ -136,7 +139,7 @@ function CertificateRowActions({ row }: { row: CertificateRow }) {
 export const certificateColumns: ColumnDef<CertificateRow>[] = [
   {
     accessorKey: 'jobId',
-    header: 'Nº do certificado',
+    header: () => t`Nº do certificado`,
     cell: ({ row }) => (
       <span className="flex items-center gap-2">
         <CertificateLink row={row.original} />
@@ -146,7 +149,7 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
   },
   {
     accessorKey: 'assetName',
-    header: 'Instrumento e cliente',
+    header: () => t`Instrumento e cliente`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -154,7 +157,7 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
           <span className={FLEX_FILL}>
             <span className="flex min-w-0 items-baseline gap-1.5">
               <TruncatedText className="max-w-none font-medium">
-                {row.original.assetName || 'Instrumento sem nome'}
+                {row.original.assetName || t`Instrumento sem nome`}
               </TruncatedText>
               {row.original.assetTag ? (
                 <span className="shrink-0 font-mono text-muted-foreground text-xs">
@@ -166,7 +169,7 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
         }
         secondary={
           <TruncatedText className={FLEX_FILL}>
-            {row.original.customerName || 'Cliente não informado'}
+            {row.original.customerName || t`Cliente não informado`}
           </TruncatedText>
         }
       />
@@ -174,22 +177,24 @@ export const certificateColumns: ColumnDef<CertificateRow>[] = [
   },
   {
     accessorKey: 'methodName',
-    header: 'Método',
+    header: () => t`Método`,
     meta: columnFit({ showFrom: '1440' }),
-    cell: ({ row }) =>
-      row.original.methodName ? (
+    cell: ({ row }) => {
+      const methodVersion = row.original.methodVersion ?? '—'
+      return row.original.methodName ? (
         <TwoLineCell
           truncate="sm"
           primary={row.original.methodName}
-          secondary={`rev. ${row.original.methodVersion ?? '—'}`}
+          secondary={t`rev. ${methodVersion}`}
         />
       ) : (
         <EmptyValue />
-      ),
+      )
+    },
   },
   {
     accessorKey: 'approvedAt',
-    header: 'Aprovado em',
+    header: () => t`Aprovado em`,
     cell: ({ row }) =>
       row.original.approvedAt ? (
         <span className="tabular-nums">

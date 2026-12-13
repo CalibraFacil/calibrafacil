@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useCallback, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -68,6 +70,7 @@ export function CertificateRecordPage({ id }: { id: string }) {
     apiJobId: apiRouteParam(id),
     refetchWhileGeneratingPdf: true,
   })
+  const jobCode = job?.jobId ?? ''
   const refresh = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: jobKeys.detail(id) })
   }, [queryClient, id])
@@ -78,9 +81,9 @@ export function CertificateRecordPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <Alert variant="error">
-          <AlertTitle>Não foi possível abrir o certificado</AlertTitle>
+          <AlertTitle>{t`Não foi possível abrir o certificado`}</AlertTitle>
           <AlertDescription>
-            {error?.message || 'Certificado não encontrado.'}
+            {error?.message || t`Certificado não encontrado.`}
           </AlertDescription>
           <div className="mt-2">
             <Button
@@ -88,7 +91,7 @@ export function CertificateRecordPage({ id }: { id: string }) {
               size="sm"
               render={<Link to="/dashboard/certificates" />}
             >
-              Voltar aos certificados
+              {t`Voltar aos certificados`}
             </Button>
           </div>
         </Alert>
@@ -104,14 +107,14 @@ export function CertificateRecordPage({ id }: { id: string }) {
       <PageContainer>
         <EmptyState
           icon={CalibrationCertificateIcon}
-          title="Esta calibração ainda não emitiu certificado"
-          description="O certificado é emitido quando a calibração é aprovada na revisão técnica e o PDF fica pronto."
+          title={t`Esta calibração ainda não emitiu certificado`}
+          description={t`O certificado é emitido quando a calibração é aprovada na revisão técnica e o PDF fica pronto.`}
           actions={
             <Button
               variant="outline"
               render={<Link to="/dashboard/jobs/$id" params={{ id }} />}
             >
-              Abrir calibração {job.jobId}
+              {t`Abrir calibração ${jobCode}`}
             </Button>
           }
         />
@@ -122,23 +125,25 @@ export function CertificateRecordPage({ id }: { id: string }) {
   return <IssuedCertificateRecord job={job} onRefresh={refresh} />
 }
 
-const CARD_COPY = {
-  ISSUED: {
-    title: 'Certificado em vigor',
-    description:
-      'O documento a entregar ao cliente. Correções só por retificação (menu ⋯).',
-  },
-  SUPERSEDED: {
-    title: 'Certificado substituído',
-    description:
-      'Uma retificação emitiu um novo certificado; este fica como registro histórico.',
-  },
-  WITHDRAWN: {
-    title: 'Certificado retirado',
-    description:
-      'Não vale mais como evidência de calibração; o registro continua para auditoria.',
-  },
-} as const
+function cardCopy(lifecycle: 'ISSUED' | 'SUPERSEDED' | 'WITHDRAWN') {
+  switch (lifecycle) {
+    case 'ISSUED':
+      return {
+        title: t`Certificado em vigor`,
+        description: t`O documento a entregar ao cliente. Correções só por retificação (menu ⋯).`,
+      }
+    case 'SUPERSEDED':
+      return {
+        title: t`Certificado substituído`,
+        description: t`Uma retificação emitiu um novo certificado; este fica como registro histórico.`,
+      }
+    case 'WITHDRAWN':
+      return {
+        title: t`Certificado retirado`,
+        description: t`Não vale mais como evidência de calibração; o registro continua para auditoria.`,
+      }
+  }
+}
 
 /**
  * An issued certificate (direction B): the header (the certificate, its
@@ -164,7 +169,9 @@ function IssuedCertificateRecord({
   const routeId = jobRouteId(job)
   const revision = job.supersedesId ? job.amendmentNumber || 1 : 0
   const events = jobRecordEvents(job)
-  const copy = CARD_COPY[lifecycle]
+  const copy = cardCopy(lifecycle)
+  const serialNumber = job.assetSerialNumber
+  const revisionLabel = t`Rev. ${revision}`
   const panel = [
     ...issuedRecordPanelActions(job, actions, {
       download: true,
@@ -172,13 +179,16 @@ function IssuedCertificateRecord({
     }),
     {
       id: 'open-job',
-      label: 'Abrir calibração',
+      label: t`Abrir calibração`,
       icon: <EyeIcon />,
       onSelect: () =>
         void navigate({ to: '/dashboard/jobs/$id', params: { id: routeId } }),
     },
   ]
   const method = job.methodSnapshot
+  const engineVersion = method.engineVersion ?? ''
+  const methodName = method.methodName
+  const methodVersion = method.methodVersion
 
   const identity: Array<{ key: string; node: ReactNode }> = []
   if (job.customerName) {
@@ -228,10 +238,12 @@ function IssuedCertificateRecord({
       key: 'serial',
       node: (
         <span>
-          série{' '}
-          <span className="font-mono text-[0.8125rem] tabular-nums">
-            {job.assetSerialNumber}
-          </span>
+          <Trans>
+            série{' '}
+            <span className="font-mono text-[0.8125rem] tabular-nums">
+              {serialNumber}
+            </span>
+          </Trans>
         </span>
       ),
     })
@@ -242,9 +254,9 @@ function IssuedCertificateRecord({
       <RecordLayout
         header={
           <RecordHeader
-            label="Dados do certificado"
+            label={t`Dados do certificado`}
             back={{
-              label: 'Certificados',
+              label: t`Certificados`,
               render: <Link to="/dashboard/certificates" />,
             }}
             title={title}
@@ -259,7 +271,7 @@ function IssuedCertificateRecord({
             }
             identity={identity}
             actions={panel}
-            actionsLabel="Ações do certificado"
+            actionsLabel={t`Ações do certificado`}
             // The download is listed first in ⋯ too (Enter runs it).
             primaryId="download"
           />
@@ -278,7 +290,7 @@ function IssuedCertificateRecord({
               title={copy.title}
               description={
                 lifecycle === 'ISSUED' && job.amendmentInProgress
-                  ? 'Em vigor até a emissão da retificação em andamento.'
+                  ? t`Em vigor até a emissão da retificação em andamento.`
                   : copy.description
               }
               primary={
@@ -291,51 +303,49 @@ function IssuedCertificateRecord({
                   disabledReason={
                     job.certificateUrl
                       ? undefined
-                      : 'O PDF do certificado ainda não está disponível.'
+                      : t`O PDF do certificado ainda não está disponível.`
                   }
                 >
                   <FileDownIcon />
-                  Baixar certificado
+                  {t`Baixar certificado`}
                 </PrimaryCommandButton>
               }
             />
             <PropertiesList>
               <Property
-                label="Revisão"
-                detail={revision === 0 ? 'emissão original' : 'retificação'}
+                label={t`Revisão`}
+                detail={revision === 0 ? t`emissão original` : t`retificação`}
               >
                 <span className="font-mono text-[0.8125rem] tabular-nums">
-                  Rev. {revision}
+                  {revisionLabel}
                 </span>
               </Property>
               <Property
-                label="Aprovação"
+                label={t`Aprovação`}
                 detail={job.approvedAt ? formatDateTime(job.approvedAt) : null}
               >
                 {job.approverName}
               </Property>
-              <Property label="Técnico" empty="Sem técnico">
+              <Property label={t`Técnico`} empty={t`Sem técnico`}>
                 {job.technicianName}
               </Property>
               <Property
-                label="Método"
+                label={t`Método`}
                 detail={
-                  method.engineVersion
-                    ? `Motor GUM ${method.engineVersion}`
-                    : null
+                  method.engineVersion ? t`Motor GUM ${engineVersion}` : null
                 }
               >
-                {`${method.methodName}, rev. ${method.methodVersion}`}
+                {t`${methodName}, rev. ${methodVersion}`}
               </Property>
-              <Property label="Selo">
+              <Property label={t`Selo`}>
                 {seal.accredited
-                  ? 'Com o símbolo de acreditação'
-                  : 'Sem o símbolo de acreditação'}
+                  ? t`Com o símbolo de acreditação`
+                  : t`Sem o símbolo de acreditação`}
               </Property>
-              <Property label="Verificação">
+              <Property label={t`Verificação`}>
                 {/* [API] The job detail does not return the verification
                     token, so the page cannot build the public link. */}
-                Pelo QR code impresso no certificado
+                {t`Pelo QR code impresso no certificado`}
               </Property>
             </PropertiesList>
           </>
@@ -343,8 +353,8 @@ function IssuedCertificateRecord({
         phoneBar
       >
         <RecordSection
-          title="Documento"
-          description="O PDF emitido, como o cliente o recebe. Clique na página para ver todas."
+          title={t`Documento`}
+          description={t`O PDF emitido, como o cliente o recebe. Clique na página para ver todas.`}
         >
           <div className="w-full max-w-md">
             {job.certificateUrl ? (
@@ -355,7 +365,7 @@ function IssuedCertificateRecord({
               />
             ) : (
               <p className="text-muted-foreground text-sm">
-                O PDF do certificado ainda não está disponível.
+                {t`O PDF do certificado ainda não está disponível.`}
               </p>
             )}
           </div>
@@ -366,18 +376,18 @@ function IssuedCertificateRecord({
             the page fires no failing request on load. */}
         {can({ financial: ['read'] }) ? (
           <RecordSection
-            title="Liberação ao cliente"
-            description="Se o cliente já pode baixar o certificado, conforme a política de liberação."
+            title={t`Liberação ao cliente`}
+            description={t`Se o cliente já pode baixar o certificado, conforme a política de liberação.`}
           >
             <CertificateReleaseSlot
               calibrationJobId={job.id}
               jobStatus={job.status}
               mode="on-demand"
-              triggerLabel="Consultar a liberação"
+              triggerLabel={t`Consultar a liberação`}
             />
           </RecordSection>
         ) : null}
-        <RecordActivity label="Atividade do certificado" events={events} />
+        <RecordActivity label={t`Atividade do certificado`} events={events} />
       </RecordLayout>
       <IssuedRecordOverlays actions={actions} onRefresh={onRefresh} />
     </>

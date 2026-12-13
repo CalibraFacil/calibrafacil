@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Button } from '@calibra-facil/ui/button'
 
@@ -21,7 +22,7 @@ export function CertificateReleaseSlot({
   jobStatus,
   mode,
   active = true,
-  triggerLabel = 'Ver liberação ao cliente',
+  triggerLabel = t`Ver liberação ao cliente`,
 }: {
   calibrationJobId: number
   jobStatus: string

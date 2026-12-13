@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -38,7 +39,7 @@ function pagination(page: number, total: number) {
 const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
   {
     accessorKey: 'id',
-    header: 'Solicitação',
+    header: () => t`Solicitação`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/requests/$id"
@@ -52,7 +53,7 @@ const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
   },
   {
     id: 'submittedAt',
-    header: 'Enviada em',
+    header: () => t`Enviada em`,
     cell: ({ row }) => (
       <span className="tabular-nums">
         {formatInstant(row.original.submittedAt, 'date')}
@@ -61,13 +62,13 @@ const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
   },
   {
     accessorKey: 'itemCount',
-    header: 'Instrumentos',
+    header: () => t`Instrumentos`,
     meta: { numeric: true },
     cell: ({ row }) => formatNumber(row.original.itemCount),
   },
   {
     accessorKey: 'status',
-    header: 'Situação',
+    header: () => t`Situação`,
     cell: ({ row }) => (
       <StatusBadge
         tone={CALIBRATION_REQUEST_STATUS.tone(row.original.status)}
@@ -79,7 +80,7 @@ const requestColumns: ColumnDef<CalibrationRequestListItem>[] = [
   },
   {
     accessorKey: 'submittedByName',
-    header: 'Enviada por',
+    header: () => t`Enviada por`,
     meta: { truncate: 'sm' },
     cell: ({ row }) => row.original.submittedByName || <EmptyValue />,
   },
@@ -113,22 +114,22 @@ export function ClientOrdersTab({ id }: { id: string }) {
         }
       >
         <PlusIcon />
-        Nova OS
+        {t`Nova OS`}
       </Button>
     ) : null
 
   return (
     <div className="flex flex-col gap-8">
       <ClientPanel
-        title="Solicitações do portal"
-        description="Pedidos de calibração enviados pelo cliente, com a situação da análise."
+        title={t`Solicitações do portal`}
+        description={t`Pedidos de calibração enviados pelo cliente, com a situação da análise.`}
       >
         <DataTable
           columns={requestColumns}
           data={requests.data?.data ?? []}
           isLoading={customerId === undefined || requests.isLoading}
-          itemName="solicitações"
-          label="Solicitações do cliente"
+          itemName={t`solicitações`}
+          label={t`Solicitações do cliente`}
           loadingRows={3}
           onRowClick={(request) =>
             void navigate({
@@ -146,7 +147,7 @@ export function ClientOrdersTab({ id }: { id: string }) {
               <EmptyState
                 size="sm"
                 icon={CalibrationRequestIcon}
-                title="Não foi possível carregar as solicitações"
+                title={t`Não foi possível carregar as solicitações`}
                 description={requests.error.message}
               />
             ) : undefined
@@ -155,16 +156,16 @@ export function ClientOrdersTab({ id }: { id: string }) {
             <EmptyState
               size="sm"
               icon={CalibrationRequestIcon}
-              title="Nenhuma solicitação"
-              description="As solicitações que o cliente enviar pelo portal aparecem aqui."
+              title={t`Nenhuma solicitação`}
+              description={t`As solicitações que o cliente enviar pelo portal aparecem aqui.`}
             />
           }
         />
       </ClientPanel>
 
       <ClientPanel
-        title="Ordens de serviço"
-        description="Instrumentos recebidos no balcão ou em campo, com a situação atual."
+        title={t`Ordens de serviço`}
+        description={t`Instrumentos recebidos no balcão ou em campo, com a situação atual.`}
         action={newOrder}
       >
         <RecordServiceOrdersTable
@@ -172,7 +173,7 @@ export function ClientOrdersTab({ id }: { id: string }) {
           isLoading={customerId === undefined || orders.isLoading}
           error={orders.error}
           showInstrument
-          label="Ordens de serviço do cliente"
+          label={t`Ordens de serviço do cliente`}
           pagination={pagination(
             ordersPage,
             orders.data?.pagination.total ?? 0,

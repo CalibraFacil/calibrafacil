@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import {
@@ -102,18 +103,18 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
     setInviteError(null)
 
     if (!inviteEmail.trim()) {
-      setInviteError('Email é obrigatório.')
+      setInviteError(t`Email é obrigatório.`)
       return
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail)) {
-      setInviteError('Email inválido.')
+      setInviteError(t`Email inválido.`)
       return
     }
 
     inviteMutation.mutate(inviteEmail.trim(), {
       onSuccess: () => {
-        toast.success('Convite enviado com sucesso!')
+        toast.success(t`Convite enviado com sucesso!`)
         setInviteOpen(false)
         setInviteEmail('')
       },
@@ -131,26 +132,25 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
 
   return (
     <ClientPanel
-      title="Acesso consolidado do grupo"
-      description="O gestor do grupo acompanha todas as unidades em um único portal. Gerencie quem tem acesso e os convites pendentes."
+      title={t`Acesso consolidado do grupo`}
+      description={t`O gestor do grupo acompanha todas as unidades em um único portal. Gerencie quem tem acesso e os convites pendentes.`}
       action={
         <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
           <DialogTrigger render={<Button />}>
             <PlusIcon className="mr-2 size-4" aria-hidden="true" />
-            Convidar gestor
+            {t`Convidar gestor`}
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Convidar gestor</DialogTitle>
+              <DialogTitle>{t`Convidar gestor`}</DialogTitle>
               <DialogDescription>
-                Envie um convite por email para um gestor do portal consolidado
-                do grupo.
+                {t`Envie um convite por email para um gestor do portal consolidado do grupo.`}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleInvite}>
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="invite-email">Email</FieldLabel>
+                  <FieldLabel htmlFor="invite-email">{t`Email`}</FieldLabel>
                   <Input
                     id="invite-email"
                     name="invite-email"
@@ -161,6 +161,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                       setInviteEmail(e.target.value)
                       setInviteError(null)
                     }}
+                    // oxlint-disable-next-line calibra/no-unlocalized-strings -- an example e-mail address stays as written
                     placeholder="gestor@rede.com.br"
                     disabled={inviteMutation.isPending}
                     aria-invalid={inviteError ? true : undefined}
@@ -170,10 +171,10 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
               </FieldGroup>
               <DialogFooter className="mt-6">
                 <DialogClose render={<Button variant="outline" />}>
-                  Cancelar
+                  {t`Cancelar`}
                 </DialogClose>
                 <Button type="submit" disabled={inviteMutation.isPending}>
-                  {inviteMutation.isPending ? 'Enviando…' : 'Enviar convite'}
+                  {inviteMutation.isPending ? t`Enviando…` : t`Enviar convite`}
                 </Button>
               </DialogFooter>
             </form>
@@ -184,17 +185,17 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
       <ClientMetricStrip columns={3}>
         <ClientMetric
           icon={UsersIcon}
-          label="Gestores ativos"
+          label={t`Gestores ativos`}
           value={String(visibleMembers.length)}
         />
         <ClientMetric
           icon={MailIcon}
-          label="Convites enviados"
+          label={t`Convites enviados`}
           value={String(invitations.length)}
         />
         <ClientMetric
           icon={SendIcon}
-          label="Convites pendentes"
+          label={t`Convites pendentes`}
           tone={pendingInvitations.length > 0 ? 'info' : 'neutral'}
           value={String(pendingInvitations.length)}
         />
@@ -202,8 +203,8 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
       <ClientPanelBody className="space-y-8">
         <ClientSection
           icon={<UsersIcon className="size-4" />}
-          title="Gestores"
-          description="Pessoas com acesso ao portal consolidado do grupo."
+          title={t`Gestores`}
+          description={t`Pessoas com acesso ao portal consolidado do grupo.`}
         >
           {membersLoading ? (
             <MembersTableSkeleton />
@@ -214,83 +215,87 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                   <EmptyMedia variant="icon">
                     <UsersIcon />
                   </EmptyMedia>
-                  <EmptyTitle>Nenhum gestor</EmptyTitle>
+                  <EmptyTitle>{t`Nenhum gestor`}</EmptyTitle>
                   <EmptyDescription>
-                    Convide um gestor para acessar o portal consolidado do
-                    grupo.
+                    {t`Convide um gestor para acessar o portal consolidado do grupo.`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableState>
           ) : (
-            <TableFrame label="Gestores do grupo">
+            <TableFrame label={t`Gestores do grupo`}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Função</TableHead>
-                  <TableHead className="w-20">Ações</TableHead>
+                  <TableHead>{t`Nome`}</TableHead>
+                  <TableHead>{t`Email`}</TableHead>
+                  <TableHead>{t`Função`}</TableHead>
+                  <TableHead className="w-20">{t`Ações`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visibleMembers.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell className="font-medium">{m.userName}</TableCell>
-                    <TableCell>{m.userEmail}</TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">
-                        {isPortalVisibleMemberRole(m.role) ? 'Gestor' : m.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {isPortalManageableMemberRole(m.role) && (
-                        <AlertDialog>
-                          <AlertDialogTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label="Remover"
-                              />
-                            }
-                            aria-label={`Remover ${m.userName}`}
-                          >
-                            <Trash2Icon className="size-4 text-destructive" />
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Remover gestor
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Tem certeza que deseja remover {m.userName} do
-                                portal do grupo? Esta ação não pode ser
-                                desfeita.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                              <AlertDialogAction
-                                variant="destructive"
-                                onClick={() =>
-                                  removeMemberMutation.mutate(m.id, {
-                                    onSuccess: () =>
-                                      toast.success('Gestor removido!'),
-                                    onError: (error) =>
-                                      toast.error(error.message),
-                                  })
-                                }
-                                disabled={removeMemberMutation.isPending}
-                              >
-                                Remover
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {visibleMembers.map((m) => {
+                  const userName = m.userName
+                  return (
+                    <TableRow key={m.id}>
+                      <TableCell className="font-medium">
+                        {m.userName}
+                      </TableCell>
+                      <TableCell>{m.userEmail}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">
+                          {isPortalVisibleMemberRole(m.role)
+                            ? t`Gestor`
+                            : m.role}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {isPortalManageableMemberRole(m.role) && (
+                          <AlertDialog>
+                            <AlertDialogTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={t`Remover`}
+                                />
+                              }
+                              aria-label={t`Remover ${userName}`}
+                            >
+                              <Trash2Icon className="size-4 text-destructive" />
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  {t`Remover gestor`}
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  {t`Tem certeza que deseja remover ${userName} do portal do grupo? Esta ação não pode ser desfeita.`}
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
+                                <AlertDialogAction
+                                  variant="destructive"
+                                  onClick={() =>
+                                    removeMemberMutation.mutate(m.id, {
+                                      onSuccess: () =>
+                                        toast.success(t`Gestor removido!`),
+                                      onError: (error) =>
+                                        toast.error(error.message),
+                                    })
+                                  }
+                                  disabled={removeMemberMutation.isPending}
+                                >
+                                  {t`Remover`}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </TableFrame>
           )}
@@ -298,8 +303,8 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
 
         <ClientSection
           icon={<MailIcon className="size-4" />}
-          title="Convites"
-          description="Histórico de convites enviados para gestores do grupo."
+          title={t`Convites`}
+          description={t`Histórico de convites enviados para gestores do grupo.`}
         >
           {invitationsLoading ? (
             <InvitationsTableSkeleton />
@@ -310,21 +315,21 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                   <EmptyMedia variant="icon">
                     <MailIcon />
                   </EmptyMedia>
-                  <EmptyTitle>Nenhum convite</EmptyTitle>
+                  <EmptyTitle>{t`Nenhum convite`}</EmptyTitle>
                   <EmptyDescription>
-                    Convites enviados aparecerão aqui.
+                    {t`Convites enviados aparecerão aqui.`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableState>
           ) : (
-            <TableFrame label="Convites de gestores">
+            <TableFrame label={t`Convites de gestores`}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Expira em</TableHead>
-                  <TableHead className="w-30">Ações</TableHead>
+                  <TableHead>{t`Email`}</TableHead>
+                  <TableHead>{t`Status`}</TableHead>
+                  <TableHead>{t`Expira em`}</TableHead>
+                  <TableHead className="w-30">{t`Ações`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -332,6 +337,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                   const isPending =
                     inv.status === 'pending' &&
                     new Date(inv.expiresAt) >= new Date()
+                  const invEmail = inv.email
                   return (
                     <TableRow key={inv.id}>
                       <TableCell className="font-medium">{inv.email}</TableCell>
@@ -353,13 +359,13 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                               onClick={() =>
                                 resendMutation.mutate(inv.id, {
                                   onSuccess: () =>
-                                    toast.success('Convite reenviado!'),
+                                    toast.success(t`Convite reenviado!`),
                                   onError: (error) =>
                                     toast.error(error.message),
                                 })
                               }
                               disabled={resendMutation.isPending}
-                              aria-label={`Reenviar convite para ${inv.email}`}
+                              aria-label={t`Reenviar convite para ${invEmail}`}
                             >
                               <SendIcon className="size-4" />
                             </Button>
@@ -369,31 +375,30 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                                   <Button
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label="Cancelar convite"
+                                    aria-label={t`Cancelar convite`}
                                   />
                                 }
-                                aria-label={`Cancelar convite para ${inv.email}`}
+                                aria-label={t`Cancelar convite para ${invEmail}`}
                               >
                                 <Trash2Icon className="size-4 text-destructive" />
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>
-                                    Cancelar convite
+                                    {t`Cancelar convite`}
                                   </AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Tem certeza que deseja cancelar o convite
-                                    para {inv.email}?
+                                    {t`Tem certeza que deseja cancelar o convite para ${invEmail}?`}
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Voltar</AlertDialogCancel>
+                                  <AlertDialogCancel>{t`Voltar`}</AlertDialogCancel>
                                   <AlertDialogAction
                                     variant="destructive"
                                     onClick={() =>
                                       cancelInvitationMutation.mutate(inv.id, {
                                         onSuccess: () =>
-                                          toast.success('Convite cancelado!'),
+                                          toast.success(t`Convite cancelado!`),
                                         onError: (error) =>
                                           toast.error(error.message),
                                       })
@@ -402,7 +407,7 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
                                       cancelInvitationMutation.isPending
                                     }
                                   >
-                                    Cancelar Convite
+                                    {t`Cancelar Convite`}
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
@@ -424,13 +429,13 @@ export function CustomerGroupGestorTab({ groupId }: { groupId: number }) {
 
 function MembersTableSkeleton() {
   return (
-    <TableFrame label="Gestores do grupo">
+    <TableFrame label={t`Gestores do grupo`}>
       <TableHeader>
         <TableRow>
-          <TableHead>Nome</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead>Função</TableHead>
-          <TableHead className="w-20">Ações</TableHead>
+          <TableHead>{t`Nome`}</TableHead>
+          <TableHead>{t`Email`}</TableHead>
+          <TableHead>{t`Função`}</TableHead>
+          <TableHead className="w-20">{t`Ações`}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -457,13 +462,13 @@ function MembersTableSkeleton() {
 
 function InvitationsTableSkeleton() {
   return (
-    <TableFrame label="Convites de gestores">
+    <TableFrame label={t`Convites de gestores`}>
       <TableHeader>
         <TableRow>
-          <TableHead>Email</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Expira em</TableHead>
-          <TableHead className="w-30">Ações</TableHead>
+          <TableHead>{t`Email`}</TableHead>
+          <TableHead>{t`Status`}</TableHead>
+          <TableHead>{t`Expira em`}</TableHead>
+          <TableHead className="w-30">{t`Ações`}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

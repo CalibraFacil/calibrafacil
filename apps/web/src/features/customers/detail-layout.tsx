@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 import { CircleUserIcon, CopyIcon, PencilIcon, PlusIcon } from 'lucide-react'
@@ -125,7 +127,7 @@ export function ClientDetailLayout({ id }: { id: string }) {
   const tabs = (
     <PageTabs
       value={view}
-      aria-label="Seções do cliente"
+      aria-label={t`Seções do cliente`}
       // Four tabs on a 390 px phone: tighter padding; the last one peeks at the edge (scrolls).
       className="max-sm:[&_[role=tab]]:px-2!"
       // No counts on the tabs: the instrument total is a property.
@@ -152,12 +154,15 @@ export function ClientDetailLayout({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
-          title="Cliente não encontrado"
+          back={{
+            label: t`Clientes`,
+            render: <Link to="/dashboard/clients" />,
+          }}
+          title={t`Cliente não encontrado`}
         />
         <Alert variant="error">
           <AlertTitle>
-            Este cliente não existe ou você não tem acesso a ele.
+            {t`Este cliente não existe ou você não tem acesso a ele.`}
           </AlertTitle>
         </Alert>
       </PageContainer>
@@ -230,8 +235,8 @@ function CustomerRecord({
       case 'copy-tax-id':
         void navigator.clipboard
           ?.writeText(customer.taxId ?? '')
-          .then(() => toast.success('CNPJ copiado'))
-          .catch(() => toast.error('Não foi possível copiar'))
+          .then(() => toast.success(t`CNPJ copiado`))
+          .catch(() => toast.error(t`Não foi possível copiar`))
     }
   }
 
@@ -274,8 +279,11 @@ function CustomerRecord({
     <RecordLayout
       header={
         <RecordHeader
-          label="Dados do cliente"
-          back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
+          label={t`Dados do cliente`}
+          back={{
+            label: t`Clientes`,
+            render: <Link to="/dashboard/clients" />,
+          }}
           title={customer.name}
           code={customer.taxId}
           status={
@@ -290,17 +298,17 @@ function CustomerRecord({
           }
           identity={identity}
           actions={actions}
-          actionsLabel="Ações do cliente"
+          actionsLabel={t`Ações do cliente`}
           primaryId={primary?.id}
         />
       }
       rail={
         <>
           <NextActionCard
-            title="Trabalho em aberto"
+            title={t`Trabalho em aberto`}
             description={
               openWork.loading
-                ? 'Carregando o trabalho em aberto…'
+                ? t`Carregando o trabalho em aberto…`
                 : openWorkSummary(openWork.counts)
             }
             primary={
@@ -356,16 +364,29 @@ function CustomerProperties({
   const memberCount = members?.length ?? 0
   const pendingInvites =
     invitations?.filter((invite) => invite.status === 'pending').length ?? 0
+  const dueSoonDays = FLEET_DUE_SOON_DAYS
+  const dueSoonPhrase = dueCountPhrase(
+    due.dueSoon,
+    due,
+    t`a vencer`,
+    t`a vencer`,
+  )
+  const contractNumber = compliance?.contractNumber
+  const validUntil = compliance?.qualificationExpiresAt
+    ? formatDate(compliance.qualificationExpiresAt)
+    : null
+  const overdueBalance = formatMoney(financial?.overdueBalanceCents ?? 0)
+  const openBalance = formatMoney(financial?.openBalanceCents ?? 0)
   const instrumentsDetail =
     due.overdue > 0
-      ? dueCountPhrase(due.overdue, due, 'vencido', 'vencidos')
+      ? dueCountPhrase(due.overdue, due, t`vencido`, t`vencidos`)
       : due.dueSoon > 0
-        ? `${dueCountPhrase(due.dueSoon, due, 'a vencer', 'a vencer')} em ${FLEET_DUE_SOON_DAYS} dias`
+        ? t`${dueSoonPhrase} em ${dueSoonDays} dias`
         : null
 
   return (
     <PropertiesList>
-      <Property label="E-mail">
+      <Property label={t`E-mail`}>
         {customer.email ? (
           <a
             href={`mailto:${customer.email}`}
@@ -376,13 +397,13 @@ function CustomerProperties({
           </a>
         ) : null}
       </Property>
-      <Property label="Telefone">
+      <Property label={t`Telefone`}>
         {customer.phone ? (
           <span className="tabular-nums">{customer.phone}</span>
         ) : null}
       </Property>
       <Property
-        label="Instrumentos"
+        label={t`Instrumentos`}
         detail={instrumentsDetail}
         detailTone={
           due.overdue > 0 ? 'critical' : due.dueSoon > 0 ? 'warning' : undefined
@@ -393,15 +414,13 @@ function CustomerProperties({
         )}
       </Property>
       <Property
-        label="Qualificação"
+        label={t`Qualificação`}
         detail={
           [
             validity.level === 'due_soon' || validity.level === 'expired'
               ? validity.hint
               : null,
-            compliance?.contractNumber
-              ? `Contrato ${compliance.contractNumber}`
-              : null,
+            contractNumber ? t`Contrato ${contractNumber}` : null,
           ]
             .filter(Boolean)
             .join(' · ') || null
@@ -418,51 +437,52 @@ function CustomerProperties({
           params={{ id: routeId }}
           className="text-link hover:underline"
         >
-          {compliance?.qualificationExpiresAt ? (
-            <>
-              válida até{' '}
-              <span className="tabular-nums">
-                {formatDate(compliance.qualificationExpiresAt)}
-              </span>
-            </>
+          {validUntil ? (
+            <Trans>
+              válida até <span className="tabular-nums">{validUntil}</span>
+            </Trans>
           ) : compliance?.qualificationStatus ? (
-            'Sem validade informada'
+            t`Sem validade informada`
           ) : (
-            'Não informada'
+            t`Não informada`
           )}
         </Link>
       </Property>
-      <Property label="Certificados">
+      <Property label={t`Certificados`}>
         {/* Issued certificates are a view of Calibrações, not a tab: one visible link from every tab. */}
         <Link
           to="/dashboard/clients/$id/certificates"
           params={{ id: routeId }}
           className="text-link hover:underline"
         >
-          Ver emitidos
+          {t`Ver emitidos`}
         </Link>
       </Property>
       <Property
-        label="Faturamento"
+        label={t`Faturamento`}
         detail={
           financial?.overdueBalanceFlag
-            ? `${formatMoney(financial.overdueBalanceCents)} vencido`
-            : `${formatNumber(financial?.openDocumentsCount ?? 0)} documentos em aberto`
+            ? t`${overdueBalance} vencido`
+            : plural(financial?.openDocumentsCount ?? 0, {
+                one: '# documento em aberto',
+                other: '# documentos em aberto',
+              })
         }
         detailTone={financial?.overdueBalanceFlag ? 'critical' : undefined}
       >
-        <span className="tabular-nums">
-          {formatMoney(financial?.openBalanceCents ?? 0)} em aberto
-        </span>
+        <span className="tabular-nums">{t`${openBalance} em aberto`}</span>
       </Property>
       <Property
-        label="Portal"
+        label={t`Portal`}
         detail={
           pendingInvites > 0
-            ? `${pendingInvites} ${pendingInvites === 1 ? 'convite pendente' : 'convites pendentes'}`
+            ? plural(pendingInvites, {
+                one: '# convite pendente',
+                other: '# convites pendentes',
+              })
             : customer.authOrganizationId
               ? null
-              : 'sem acesso ao portal'
+              : t`sem acesso ao portal`
         }
       >
         <Link
@@ -470,9 +490,10 @@ function CustomerProperties({
           params={{ id: routeId }}
           className="text-link hover:underline"
         >
-          {memberCount === 1
-            ? '1 usuário ativo'
-            : `${formatNumber(memberCount)} usuários ativos`}
+          {plural(memberCount, {
+            one: '# usuário ativo',
+            other: '# usuários ativos',
+          })}
         </Link>
       </Property>
     </PropertiesList>

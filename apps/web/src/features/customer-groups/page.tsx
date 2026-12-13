@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -56,6 +57,9 @@ export function CustomerGroupsPage() {
   // `data` is undefined until the first answer (a disabled query too): that,
   // not `isLoading`, decides between the skeleton and an empty state.
   const isPending = data === undefined
+  const branchTotal = formatNumber(
+    groups.reduce((sum, group) => sum + group.branchCount, 0),
+  )
   const needle = foldText(search.trim())
   const visibleGroups = needle
     ? groups.filter((group) => foldText(group.name).includes(needle))
@@ -64,23 +68,24 @@ export function CustomerGroupsPage() {
   return (
     <PageContainer>
       <PageHeader
-        back={{ label: 'Clientes', render: <Link to="/dashboard/clients" /> }}
-        title="Grupos de clientes"
+        back={{ label: t`Clientes`, render: <Link to="/dashboard/clients" /> }}
+        title={t`Grupos de clientes`}
         description={
           groups.length > 0
             ? undefined
-            : 'Organize redes de clientes multiunidade. O gestor do grupo vê todas as unidades de forma consolidada no portal.'
+            : t`Organize redes de clientes multiunidade. O gestor do grupo vê todas as unidades de forma consolidada no portal.`
         }
         meta={
           groups.length > 0
             ? [
                 {
-                  label: `${formatNumber(groups.length)} ${groups.length === 1 ? 'grupo' : 'grupos'}`,
+                  label: plural(groups.length, {
+                    one: '# grupo',
+                    other: '# grupos',
+                  }),
                 },
                 {
-                  label: `${formatNumber(
-                    groups.reduce((sum, group) => sum + group.branchCount, 0),
-                  )} unidades`,
+                  label: t`${branchTotal} unidades`,
                 },
               ]
             : undefined
@@ -88,7 +93,7 @@ export function CustomerGroupsPage() {
         primaryAction={
           <Button onClick={() => setCreateOpen(true)}>
             <PlusIcon />
-            Novo grupo
+            {t`Novo grupo`}
           </Button>
         }
       />
@@ -98,12 +103,12 @@ export function CustomerGroupsPage() {
           <EmptyState
             titleAs="h2"
             icon={BuildingIcon}
-            title="Nenhum grupo cadastrado"
-            description="Crie um grupo para reunir as unidades de uma rede de clientes e dar ao gestor uma visão consolidada no portal."
+            title={t`Nenhum grupo cadastrado`}
+            description={t`Crie um grupo para reunir as unidades de uma rede de clientes e dar ao gestor uma visão consolidada no portal.`}
             actions={
               <Button onClick={() => setCreateOpen(true)}>
                 <PlusIcon />
-                Novo grupo
+                {t`Novo grupo`}
               </Button>
             }
           />
@@ -114,12 +119,12 @@ export function CustomerGroupsPage() {
             <ListSearch
               value={search}
               onValueChange={setSearch}
-              placeholder="Buscar grupo…"
+              placeholder={t`Buscar grupo…`}
             />
           </ListToolbar>
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os grupos"
+              title={t`Não foi possível carregar os grupos`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -128,11 +133,11 @@ export function CustomerGroupsPage() {
               <EmptyState
                 size="sm"
                 icon={BuildingIcon}
-                title="Nenhum resultado"
-                description="Nenhum grupo corresponde à busca."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum grupo corresponde à busca.`}
                 actions={
                   <Button variant="outline" onClick={() => setSearch('')}>
-                    Limpar busca
+                    {t`Limpar busca`}
                   </Button>
                 }
               />
@@ -145,7 +150,7 @@ export function CustomerGroupsPage() {
                   data={visibleGroups}
                   isLoading={isPending}
                   loadingRows={3}
-                  itemName="grupos"
+                  itemName={t`grupos`}
                   onRowClick={(group) =>
                     navigate({
                       to: '/dashboard/clients/groups/$groupId/overview',
@@ -158,7 +163,7 @@ export function CustomerGroupsPage() {
                 {isPending ? (
                   <StackedRowsSkeleton />
                 ) : (
-                  <StackedRows label="Grupos de clientes">
+                  <StackedRows label={t`Grupos de clientes`}>
                     {visibleGroups.map((group) => (
                       <StackedRow
                         key={group.id}
@@ -172,7 +177,10 @@ export function CustomerGroupsPage() {
                         icon={BuildingIcon}
                         title={group.name}
                         facts={[
-                          `${group.branchCount} ${group.branchCount === 1 ? 'unidade' : 'unidades'}`,
+                          plural(group.branchCount, {
+                            one: '# unidade',
+                            other: '# unidades',
+                          }),
                         ]}
                       />
                     ))}
@@ -185,7 +193,7 @@ export function CustomerGroupsPage() {
                     page={1}
                     pageSize={Math.max(1, visibleGroups.length)}
                     total={visibleGroups.length}
-                    itemLabel="grupos"
+                    itemLabel={t`grupos`}
                   />
                 </ListFooter>
               )}
@@ -200,8 +208,14 @@ export function CustomerGroupsPage() {
 }
 
 const GroupFormSchema = z.object({
-  name: z.string().trim().min(1, 'Informe o nome do grupo.'),
-  email: z.union([z.literal(''), z.email('Informe um e-mail válido.')]),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => t`Informe o nome do grupo.` }),
+  email: z.union([
+    z.literal(''),
+    z.email({ error: () => t`Informe um e-mail válido.` }),
+  ]),
 })
 
 type GroupFormErrors = { name?: string; email?: string }
@@ -246,7 +260,7 @@ function CreateGroupDialog({
       { name: parsed.data.name, email: parsed.data.email || undefined },
       {
         onSuccess: (group) => {
-          toast.success('Grupo criado')
+          toast.success(t`Grupo criado`)
           setName('')
           setEmail('')
           onOpenChange(false)
@@ -265,26 +279,25 @@ function CreateGroupDialog({
       <DialogContent>
         <form onSubmit={submit} noValidate className="contents">
           <DialogHeader>
-            <DialogTitle>Novo grupo de clientes</DialogTitle>
+            <DialogTitle>{t`Novo grupo de clientes`}</DialogTitle>
             <DialogDescription>
-              O grupo recebe um acesso próprio ao portal. Informe o e-mail do
-              gestor para enviar o convite (opcional).
+              {t`O grupo recebe um acesso próprio ao portal. Informe o e-mail do gestor para enviar o convite (opcional).`}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4 py-2">
-            <Field label="Nome do grupo" error={errors.name}>
+            <Field label={t`Nome do grupo`} error={errors.name}>
               <Input
                 value={name}
                 onChange={(event) => {
                   setName(event.target.value)
                   if (errors.name) setErrors((e) => ({ ...e, name: undefined }))
                 }}
-                placeholder="Ex.: Rede Concreto Modelo"
+                placeholder={t`Ex.: Rede Concreto Modelo`}
               />
             </Field>
             <Field
-              label="E-mail do gestor (opcional)"
-              description="Recebe um convite para acessar o portal consolidado do grupo."
+              label={t`E-mail do gestor (opcional)`}
+              description={t`Recebe um convite para acessar o portal consolidado do grupo.`}
               error={errors.email}
             >
               <Input
@@ -296,6 +309,7 @@ function CreateGroupDialog({
                     setErrors((e) => ({ ...e, email: undefined }))
                   }
                 }}
+                // oxlint-disable-next-line calibra/no-unlocalized-strings -- an example e-mail address stays as written
                 placeholder="gestor@rede.com.br"
               />
             </Field>
@@ -307,10 +321,10 @@ function CreateGroupDialog({
               disabled={createMutation.isPending}
               onClick={() => handleOpenChange(false)}
             >
-              Cancelar
+              {t`Cancelar`}
             </Button>
             <Button type="submit" loading={createMutation.isPending}>
-              Criar grupo
+              {t`Criar grupo`}
             </Button>
           </DialogFooter>
         </form>

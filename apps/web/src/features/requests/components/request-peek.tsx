@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -50,7 +51,7 @@ export function RequestPeek({
   for (const item of request?.items.slice(0, PEEK_ITEMS) ?? []) {
     relations.push({
       id: `item-${item.id}`,
-      label: item.convertedJobCode ?? 'Instrumento',
+      label: item.convertedJobCode ?? t`Instrumento`,
       value: `${item.assetName} · ${item.assetTag}`,
       render: item.convertedJobCode ? (
         <Link
@@ -70,7 +71,10 @@ export function RequestPeek({
     relations.push({
       id: 'more-items',
       label: '',
-      value: `e mais ${hiddenItems} ${hiddenItems === 1 ? 'instrumento' : 'instrumentos'}`,
+      value: plural(hiddenItems, {
+        one: 'e mais # instrumento',
+        other: 'e mais # instrumentos',
+      }),
     })
   }
 
@@ -95,7 +99,7 @@ export function RequestPeek({
       isLoading={!request && !error}
       error={error}
       stages={request ? requestStages(request) : undefined}
-      stagesLabel="Etapas da solicitação"
+      stagesLabel={t`Etapas da solicitação`}
       next={
         next
           ? {
@@ -113,21 +117,25 @@ export function RequestPeek({
             }
           : undefined
       }
-      fieldsLabel="Dados da solicitação"
+      fieldsLabel={t`Dados da solicitação`}
       fields={
         request
           ? [
-              { id: 'customer', label: 'Cliente', value: request.customerName },
+              {
+                id: 'customer',
+                label: t`Cliente`,
+                value: request.customerName,
+              },
               {
                 id: 'submitted-by',
-                label: 'Enviada por',
+                label: t`Enviada por`,
                 value: request.submittedByName,
               },
               ...(request.observations
                 ? [
                     {
                       id: 'observations',
-                      label: 'Observações',
+                      label: t`Observações`,
                       value: request.observations,
                       multiline: true,
                     },
@@ -135,13 +143,13 @@ export function RequestPeek({
                 : []),
               {
                 id: 'submitted-at',
-                label: 'Enviada em',
+                label: t`Enviada em`,
                 value: formatInstant(request.submittedAt, 'date'),
                 short: true,
               },
               {
                 id: 'due',
-                label: 'Prazo pedido',
+                label: t`Prazo pedido`,
                 value: request.requestedDueDate
                   ? formatCalendarDate(request.requestedDueDate, 'date')
                   : null,
@@ -149,7 +157,7 @@ export function RequestPeek({
               },
               {
                 id: 'items',
-                label: 'Instrumentos',
+                label: t`Instrumentos`,
                 value: String(request.items.length),
                 short: true,
               },

@@ -1,4 +1,6 @@
-import { formatCalendarDate } from '@calibra-facil/shared/format'
+import { t } from '@lingui/core/macro'
+
+import { formatCalendarDate, formatLocale } from '@calibra-facil/shared/format'
 
 import {
   dateInputToNoonIso,
@@ -23,7 +25,7 @@ export function visitDateInputValue(scheduledAt: string | null): string {
 /** The scheduled day for a visit row: "10 de ago. de 2026". */
 export function formatVisitDay(scheduledAt: string | null | undefined): string {
   return formatCalendarDate(scheduledAt, 'date-medium', {
-    empty: 'A confirmar',
+    empty: t`A confirmar`,
   })
 }
 
@@ -64,7 +66,9 @@ export function buildVisitAcceptRescheduleInput(dateInput: string) {
  * ("o solicitante"), never by the customer's name, since the person written to
  * is a user of the customer's portal, not the customer record.
  */
-export const VISIT_REQUESTER_LABEL = 'o solicitante'
+function visitRequesterLabel() {
+  return t`o solicitante`
+}
 
 export function visitCancelRecipients(
   visit: {
@@ -82,7 +86,7 @@ export function visitCancelRecipients(
   ) {
     recipients.push(visit.technicianName)
   }
-  if (visit.sourceRequestId !== null) recipients.push(VISIT_REQUESTER_LABEL)
+  if (visit.sourceRequestId !== null) recipients.push(visitRequesterLabel())
   return recipients
 }
 
@@ -92,9 +96,15 @@ function capitalizeFirst(text: string): string {
 
 /** The first sentence of the cancel confirmation: who is notified, or that nobody is. */
 export function visitCancelNotice(recipients: string[]): string {
-  if (recipients.length === 0) return 'Ninguém será avisado.'
+  if (recipients.length === 0) return t`Ninguém será avisado.`
   if (recipients.length === 1) {
-    return `${capitalizeFirst(recipients[0])} será avisado.`
+    const name = capitalizeFirst(recipients[0])
+    return t`${name} será avisado.`
   }
-  return `${capitalizeFirst(recipients.join(' e '))} serão avisados.`
+  const names = capitalizeFirst(
+    new Intl.ListFormat(formatLocale(), { type: 'conjunction' }).format(
+      recipients,
+    ),
+  )
+  return t`${names} serão avisados.`
 }

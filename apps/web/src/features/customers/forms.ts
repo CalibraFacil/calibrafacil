@@ -1,9 +1,12 @@
+import { t } from '@lingui/core/macro'
+
 import type { AddressForm } from '@calibra-facil/shared/address'
 import {
   CreateCustomerSchema,
   type CreateCustomerInput,
 } from '@calibra-facil/schemas'
 
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   zodFormError,
   type FeatureFormValidationResult,
@@ -31,7 +34,7 @@ export function parseCustomerForm(
   if (!name) {
     appendFieldError(fieldErrors, {
       field: 'name',
-      message: 'Informe o nome ou razão social do cliente.',
+      message: t`Informe o nome ou razão social do cliente.`,
     })
   }
 
@@ -65,7 +68,7 @@ export function parseCustomerForm(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -73,7 +76,9 @@ export function parseCustomerForm(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
@@ -122,9 +127,9 @@ function mapCustomerSchemaError(error: {
   if (error.field === 'email') {
     return {
       ...error,
-      message: 'Revise o endereço de email antes de enviar o convite.',
+      message: t`Revise o endereço de email antes de enviar o convite.`,
     }
   }
 
-  return error
+  return { ...error, message: translateUiText(error.message) }
 }

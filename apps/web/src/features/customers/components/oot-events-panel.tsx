@@ -1,3 +1,5 @@
+import { msg, t } from '@lingui/core/macro'
+import { i18n, type MessageDescriptor } from '@lingui/core'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
@@ -19,10 +21,20 @@ import { TwoLineCell } from '@calibra-facil/ui/table-cells'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { customerKeys } from '@/features/customers/keys'
 
-const DECISION_LABELS: Record<string, string> = {
-  NO_IMPACT: 'Sem impacto',
-  IMPACT_CONTAINED: 'Impacto contido',
-  IMPACT_ESCALATED: 'Impacto escalado',
+const DECISION_LABELS: Record<string, MessageDescriptor> = {
+  NO_IMPACT: msg`Sem impacto`,
+  IMPACT_CONTAINED: msg`Impacto contido`,
+  IMPACT_ESCALATED: msg`Impacto escalado`,
+}
+
+function assessedOnLabel(assessedAt: string | Date) {
+  const day = formatInstant(assessedAt, 'date')
+  return t`em ${day}`
+}
+
+function decisionLabel(decision: string) {
+  const label = DECISION_LABELS[decision]
+  return label ? i18n._(label) : decision
 }
 
 /**
@@ -43,18 +55,16 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
     <section aria-labelledby="oot-events-title" className="space-y-3">
       <div>
         <h3 id="oot-events-title" className="font-semibold text-sm">
-          Fora de tolerância (as-found) — avaliação de impacto do cliente
+          {t`Fora de tolerância (as-found) — avaliação de impacto do cliente`}
         </h3>
         <p className="text-muted-foreground text-xs">
-          Eventos gerados na aprovação de certificados reprovados na condição
-          "como recebido". A avaliação de impacto é registrada pelo cliente no
-          portal.
+          {t`Eventos gerados na aprovação de certificados reprovados na condição "como recebido". A avaliação de impacto é registrada pelo cliente no portal.`}
         </p>
       </div>
       {isLoading ? (
         <TableState
           role="status"
-          aria-label="Carregando eventos"
+          aria-label={t`Carregando eventos`}
           className="space-y-2 p-4"
         >
           <Skeleton className="h-4 w-full" />
@@ -62,16 +72,16 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
         </TableState>
       ) : events.length === 0 ? (
         <TableState className="p-4 text-muted-foreground text-sm">
-          Nenhum evento fora de tolerância registrado para este cliente.
+          {t`Nenhum evento fora de tolerância registrado para este cliente.`}
         </TableState>
       ) : (
-        <TableFrame label="Eventos fora de tolerância" density="rich">
+        <TableFrame label={t`Eventos fora de tolerância`} density="rich">
           <TableHeader>
             <TableRow>
-              <TableHead>Instrumento</TableHead>
-              <TableHead>Calibração</TableHead>
-              <TableHead>Detectado em</TableHead>
-              <TableHead>Avaliação do cliente</TableHead>
+              <TableHead>{t`Instrumento`}</TableHead>
+              <TableHead>{t`Calibração`}</TableHead>
+              <TableHead>{t`Detectado em`}</TableHead>
+              <TableHead>{t`Avaliação do cliente`}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -106,12 +116,11 @@ export function CustomerOotEventsPanel({ customerId }: { customerId: string }) {
                             : 'secondary'
                         }
                       >
-                        {DECISION_LABELS[event.assessmentDecision] ??
-                          event.assessmentDecision}
+                        {decisionLabel(event.assessmentDecision)}
                       </Badge>
                       {event.assessmentCreatedAt ? (
                         <span className="text-muted-foreground text-xs">
-                          em {formatInstant(event.assessmentCreatedAt, 'date')}
+                          {assessedOnLabel(event.assessmentCreatedAt)}
                         </span>
                       ) : null}
                     </div>

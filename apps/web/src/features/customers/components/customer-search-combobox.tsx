@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
@@ -36,7 +37,7 @@ export function CustomerSearchCombobox({
   excludeIds,
   id,
   size,
-  placeholder = 'Buscar cliente…',
+  placeholder = t`Buscar cliente…`,
   'aria-label': ariaLabel,
 }: {
   value: number | null
@@ -116,10 +117,10 @@ export function CustomerSearchCombobox({
         <ComboboxList>
           <ComboboxEmpty>
             {isFetching || box.isDebouncing
-              ? 'Buscando…'
+              ? t`Buscando…`
               : hasMore
-                ? 'Digite para buscar mais clientes'
-                : 'Nenhum cliente encontrado'}
+                ? t`Digite para buscar mais clientes`
+                : t`Nenhum cliente encontrado`}
           </ComboboxEmpty>
           {customers.map((customer) => (
             <ComboboxItem key={customer.id} value={String(customer.id)}>

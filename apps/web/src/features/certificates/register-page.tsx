@@ -1,3 +1,5 @@
+import { msg, plural, t } from '@lingui/core/macro'
+import { i18n, type MessageDescriptor } from '@lingui/core'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -54,9 +56,9 @@ import {
 } from './queries'
 import { CERTIFICATE_TABS, type CertificateTab } from './search'
 
-const TAB_LABEL: Record<CertificateTab, string> = {
-  issued: 'Emitidos',
-  superseded: 'Retificados',
+const TAB_LABEL: Record<CertificateTab, MessageDescriptor> = {
+  issued: msg`Emitidos`,
+  superseded: msg`Retificados`,
 }
 
 /**
@@ -147,16 +149,16 @@ export function CertificatesRegisterPage() {
   const { bindList, getRowProps, peekProps, shownId } = useListPeek({
     rows,
     getId: jobRouteId,
-    label: 'Certificados',
+    label: t`Certificados`,
     onOpenRecord: openRecord,
     prefetch: (id) => void queryClient.prefetchQuery(jobPeekQueryOptions(id)),
   })
 
   const views: SavedView<CertificateTab>[] = [
-    { value: 'issued', label: TAB_LABEL.issued, count: issuedCount },
+    { value: 'issued', label: i18n._(TAB_LABEL.issued), count: issuedCount },
     {
       value: 'superseded',
-      label: TAB_LABEL.superseded,
+      label: i18n._(TAB_LABEL.superseded),
       count: supersededCount,
     },
   ]
@@ -176,19 +178,19 @@ export function CertificatesRegisterPage() {
       id: 'issued',
       // Withdrawn certificates are inside this number: the list cannot
       // tell them apart.
-      label:
-        issuedCount === 1
-          ? '1 emitido (inclui retirados)'
-          : `${issuedCount} emitidos (inclui retirados)`,
+      label: plural(issuedCount, {
+        one: '# emitido (inclui retirados)',
+        other: '# emitidos (inclui retirados)',
+      }),
     })
   }
   if (supersededCount !== undefined && !committedSearch) {
     facts.push({
       id: 'superseded',
-      label:
-        supersededCount === 1
-          ? '1 retificado'
-          : `${supersededCount} retificados`,
+      label: plural(supersededCount, {
+        one: '# retificado',
+        other: '# retificados',
+      }),
     })
   }
 
@@ -199,26 +201,26 @@ export function CertificatesRegisterPage() {
     <PageContainer width="wide">
       {urlSync}
       <ListHeader
-        title="Certificados"
+        title={t`Certificados`}
         media={<IconTile icon={CalibrationCertificateIcon} />}
         facts={facts}
         updatedAt={settled ? dataUpdatedAt : undefined}
-        description="Os certificados emitidos pelo laboratório, com as retificações."
+        description={t`Os certificados emitidos pelo laboratório, com as retificações.`}
       />
       <ListFrame>
         <ListToolbar>
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar nº do certificado…"
-            aria-label="Buscar por número do certificado ou da calibração"
+            placeholder={t`Buscar nº do certificado…`}
+            aria-label={t`Buscar por número do certificado ou da calibração`}
             className="sm:w-72"
           />
           <SavedViewTabs
             value={tab}
             onValueChange={changeTab}
             views={views}
-            label="Situação do certificado"
+            label={t`Situação do certificado`}
           />
         </ListToolbar>
 
@@ -227,12 +229,12 @@ export function CertificatesRegisterPage() {
           data-slot="register-note"
         >
           {tab === 'issued'
-            ? 'Retificado e retirado são situações diferentes: um retificado foi substituído por uma retificação (aba Retificados); um retirado foi cancelado, sem substituto. Os retirados também aparecem aqui, porque a lista ainda não informa a situação de cada certificado; ela aparece na prévia e no registro, e um retirado que você já abriu fica marcado.'
-            : 'Certificados substituídos por uma retificação: vale o certificado da retificação, e o substituído fica no registro, sem validade. Um certificado retirado (cancelado, sem substituto) não aparece aqui.'}
+            ? t`Retificado e retirado são situações diferentes: um retificado foi substituído por uma retificação (aba Retificados); um retirado foi cancelado, sem substituto. Os retirados também aparecem aqui, porque a lista ainda não informa a situação de cada certificado; ela aparece na prévia e no registro, e um retirado que você já abriu fica marcado.`
+            : t`Certificados substituídos por uma retificação: vale o certificado da retificação, e o substituído fica no registro, sem validade. Um certificado retirado (cancelado, sem substituto) não aparece aqui.`}
         </p>
         {error && !isContextSwitching ? (
           <ListErrorState
-            title="Não foi possível carregar os certificados"
+            title={t`Não foi possível carregar os certificados`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -242,11 +244,11 @@ export function CertificatesRegisterPage() {
               <EmptyState
                 size="sm"
                 icon={CalibrationCertificateIcon}
-                title="Nenhum resultado"
-                description="Nenhum certificado combina com a busca."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum certificado combina com a busca.`}
                 actions={
                   <Button variant="outline" onClick={clearSearch}>
-                    Limpar busca
+                    {t`Limpar busca`}
                   </Button>
                 }
               />
@@ -254,15 +256,15 @@ export function CertificatesRegisterPage() {
               <EmptyState
                 size="sm"
                 icon={CalibrationCertificateIcon}
-                title="Nenhum certificado retificado"
-                description="Quando uma retificação é emitida, o certificado que ela substitui aparece aqui."
+                title={t`Nenhum certificado retificado`}
+                description={t`Quando uma retificação é emitida, o certificado que ela substitui aparece aqui.`}
               />
             ) : (
               <EmptyState
                 size="sm"
                 icon={CalibrationCertificateIcon}
-                title="Nenhum certificado emitido ainda"
-                description="Um certificado é emitido quando a calibração é aprovada na revisão técnica."
+                title={t`Nenhum certificado emitido ainda`}
+                description={t`Um certificado é emitido quando a calibração é aprovada na revisão técnica.`}
                 actions={
                   <Button
                     variant="outline"
@@ -273,7 +275,7 @@ export function CertificatesRegisterPage() {
                       />
                     }
                   >
-                    Ver calibrações em revisão
+                    {t`Ver calibrações em revisão`}
                   </Button>
                 }
               />
@@ -288,14 +290,17 @@ export function CertificatesRegisterPage() {
                 isLoading={loading}
                 density="rich"
                 getRowProps={getRowProps}
-                itemName="certificados"
+                itemName={t`certificados`}
               />
             </div>
             <div className="md:hidden">
               {loading ? (
-                <StackedRowsSkeleton rows={5} label="Carregando certificados" />
+                <StackedRowsSkeleton
+                  rows={5}
+                  label={t`Carregando certificados`}
+                />
               ) : (
-                <StackedRows label="Certificados">
+                <StackedRows label={t`Certificados`}>
                   {rows.map((row) => (
                     <CertificateStackedRow key={row.id} row={row} />
                   ))}
@@ -309,15 +314,14 @@ export function CertificatesRegisterPage() {
                   pageSize={CERTIFICATES_PAGE_SIZE}
                   total={total}
                   onPageChange={(next) => void setPage(next)}
-                  itemLabel="certificados"
-                  label="Paginação de certificados"
+                  itemLabel={t`certificados`}
+                  label={t`Paginação de certificados`}
                 />
               </ListFooter>
             ) : null}
             {!loading && total > CERTIFICATES_PAGE_SIZE ? (
               <p className="px-2.5 pb-1 text-muted-foreground text-xs">
-                Em cada página, a aprovação mais recente primeiro; as páginas
-                seguem a ordem de abertura da calibração.
+                {t`Em cada página, a aprovação mais recente primeiro; as páginas seguem a ordem de abertura da calibração.`}
               </p>
             ) : null}
           </>
@@ -334,6 +338,9 @@ export function CertificatesRegisterPage() {
 
 /** One certificate on a phone: number, instrument, customer, approval date. */
 function CertificateStackedRow({ row }: { row: CertificateRow }) {
+  const approvedOn = row.approvedAt
+    ? formatInstant(row.approvedAt, 'date')
+    : null
   return (
     <StackedRow
       link={(props) => (
@@ -351,17 +358,15 @@ function CertificateStackedRow({ row }: { row: CertificateRow }) {
           <WithdrawnMark row={row} />
         </span>
       }
-      subtitle={row.assetName || 'Instrumento sem nome'}
+      subtitle={row.assetName || t`Instrumento sem nome`}
       facts={[
         row.assetTag ? (
           <span key="tag" className="font-mono">
             {row.assetTag}
           </span>
         ) : null,
-        row.customerName || 'Cliente não informado',
-        row.approvedAt
-          ? `Aprovado em ${formatInstant(row.approvedAt, 'date')}`
-          : null,
+        row.customerName || t`Cliente não informado`,
+        approvedOn ? t`Aprovado em ${approvedOn}` : null,
       ]}
     />
   )

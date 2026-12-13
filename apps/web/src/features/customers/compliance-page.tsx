@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -97,23 +98,23 @@ export function ClientComplianceTab({ id }: { id: string }) {
     useCustomerAuditLogData(id)
   const formatAction = (action: string) => {
     const actions: Record<string, string> = {
-      create: 'Criação',
-      update: 'Atualização',
-      compliance_change: 'Alteração de conformidade',
-      user_invited: 'Usuário convidado',
-      user_removed: 'Usuário removido',
-      invitation_canceled: 'Convite cancelado',
-      delete: 'Exclusão',
+      create: t`Criação`,
+      update: t`Atualização`,
+      compliance_change: t`Alteração de conformidade`,
+      user_invited: t`Usuário convidado`,
+      user_removed: t`Usuário removido`,
+      invitation_canceled: t`Convite cancelado`,
+      delete: t`Exclusão`,
     }
     return actions[action] || action
   }
 
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      pending: 'Pendente',
-      qualified: 'Qualificado',
-      suspended: 'Suspenso',
-      expired: 'Expirado',
+      pending: t`Pendente`,
+      qualified: t`Qualificado`,
+      suspended: t`Suspenso`,
+      expired: t`Expirado`,
     }
     return labels[status] || status
   }
@@ -125,7 +126,7 @@ export function ClientComplianceTab({ id }: { id: string }) {
   if (!customer) {
     return (
       <div className="py-8 text-center text-sm text-muted-foreground">
-        Cliente não encontrado
+        {t`Cliente não encontrado`}
       </div>
     )
   }
@@ -203,7 +204,7 @@ function ClientComplianceForm({
       queryClient.invalidateQueries({
         queryKey: customerKeys.auditLog(customerId),
       })
-      toast.success('Conformidade atualizada!')
+      toast.success(t`Conformidade atualizada!`)
       setSaveDialogOpen(false)
       setReason('')
     },
@@ -216,7 +217,7 @@ function ClientComplianceForm({
     setReasonError(null)
 
     if (!reason.trim()) {
-      setReasonError('Motivo é obrigatório para alterações de conformidade.')
+      setReasonError(t`Motivo é obrigatório para alterações de conformidade.`)
       return
     }
 
@@ -237,23 +238,30 @@ function ClientComplianceForm({
   }
 
   const validity = qualificationValidity(qualificationExpiresAt || null)
+  const validityHint = validity.hint ?? ''
+  const agreementEnd = activeCommercialAgreement?.effectiveTo
+    ? formatCalendarDate(activeCommercialAgreement.effectiveTo)
+    : ''
+  const agreementStart = activeCommercialAgreement
+    ? formatCalendarDate(activeCommercialAgreement.effectiveFrom)
+    : ''
+  const agreementId = activeCommercialAgreement?.id ?? ''
 
   return (
     <ClientPanel
-      title="Qualificação e auditoria"
-      description="Controle a qualificação ISO 17025, o reconhecimento comercial e o histórico de alterações do cliente."
+      title={t`Qualificação e auditoria`}
+      description={t`Controle a qualificação ISO 17025, o reconhecimento comercial e o histórico de alterações do cliente.`}
     >
       {validity.level === 'expired' || validity.level === 'due_soon' ? (
         <Alert variant={validity.level === 'expired' ? 'error' : 'warning'}>
           <TriangleAlertIcon />
           <AlertTitle>
             {validity.level === 'expired'
-              ? 'Qualificação vencida'
-              : 'Qualificação perto do vencimento'}
+              ? t`Qualificação vencida`
+              : t`Qualificação perto do vencimento`}
           </AlertTitle>
           <AlertDescription>
-            A validade registrada {validity.hint}. Requalifique o cliente e
-            atualize a data abaixo.
+            {t`A validade registrada ${validityHint}. Requalifique o cliente e atualize a data abaixo.`}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -261,7 +269,7 @@ function ClientComplianceForm({
       <ClientMetricStrip columns={4}>
         <ClientMetric
           icon={BadgeCheckIcon}
-          label="Situação"
+          label={t`Situação`}
           value={getStatusLabel(qualificationStatus)}
           tone={
             qualificationPresentation(qualificationStatus)?.tone ?? 'neutral'
@@ -269,45 +277,45 @@ function ClientComplianceForm({
         />
         <ClientMetric
           icon={ClockIcon}
-          label="Válida até"
+          label={t`Válida até`}
           value={
             qualificationExpiresAt
               ? formatCalendarDate(qualificationExpiresAt)
               : '—'
           }
           tone={validity.tone}
-          hint={validity.hint ?? 'sem data de validade'}
+          hint={validity.hint ?? t`sem data de validade`}
         />
         <ClientMetric
           icon={ScrollTextIcon}
-          label="Contrato ativo"
-          value={activeCommercialAgreement ? 'Sim' : 'Não'}
+          label={t`Contrato ativo`}
+          value={activeCommercialAgreement ? t`Sim` : t`Não`}
           hint={
             activeCommercialAgreement?.effectiveTo
-              ? `até ${formatCalendarDate(activeCommercialAgreement.effectiveTo)}`
+              ? t`até ${agreementEnd}`
               : activeCommercialAgreement
-                ? 'sem término definido'
-                : 'nenhum vigente'
+                ? t`sem término definido`
+                : t`nenhum vigente`
           }
         />
         <ClientMetric
           icon={ShieldIcon}
-          label="Registros"
+          label={t`Registros`}
           value={String(auditLogData?.data.length ?? 0)}
-          hint="alterações de conformidade"
+          hint={t`alterações de conformidade`}
         />
       </ClientMetricStrip>
 
       <ClientPanelBody className="space-y-8">
         <ClientSection
           icon={<BadgeCheckIcon className="size-4" />}
-          title="Status de qualificação"
-          description="Gerenciamento do status de qualificação conforme ISO 17025:2017."
+          title={t`Status de qualificação`}
+          description={t`Gerenciamento do status de qualificação conforme ISO 17025:2017.`}
         >
           <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field>
-                <FieldLabel htmlFor="status">Status</FieldLabel>
+                <FieldLabel htmlFor="status">{t`Status`}</FieldLabel>
                 <Select
                   value={qualificationStatus}
                   onValueChange={(value) =>
@@ -320,17 +328,17 @@ function ClientComplianceForm({
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="pending">Pendente</SelectItem>
-                    <SelectItem value="qualified">Qualificado</SelectItem>
-                    <SelectItem value="suspended">Suspenso</SelectItem>
-                    <SelectItem value="expired">Expirado</SelectItem>
+                    <SelectItem value="pending">{t`Pendente`}</SelectItem>
+                    <SelectItem value="qualified">{t`Qualificado`}</SelectItem>
+                    <SelectItem value="suspended">{t`Suspenso`}</SelectItem>
+                    <SelectItem value="expired">{t`Expirado`}</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
 
               <Field>
                 <FieldLabel htmlFor="qualification-date">
-                  Data de qualificação
+                  {t`Data de qualificação`}
                 </FieldLabel>
                 <Input
                   id="qualification-date"
@@ -342,7 +350,7 @@ function ClientComplianceForm({
 
               <Field>
                 <FieldLabel htmlFor="qualification-expires">
-                  Validade
+                  {t`Validade`}
                 </FieldLabel>
                 <Input
                   id="qualification-expires"
@@ -356,19 +364,19 @@ function ClientComplianceForm({
         </ClientSection>
 
         <ClientSection
-          title="Contrato e acordos"
-          description="O contrato comercial ativo vem do módulo Financeiro; aqui ficam o reconhecimento do cliente e o controle de qualificação."
+          title={t`Contrato e acordos`}
+          description={t`O contrato comercial ativo vem do módulo Financeiro; aqui ficam o reconhecimento do cliente e o controle de qualificação.`}
         >
           <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field>
-                <FieldLabel>Contrato ativo</FieldLabel>
+                <FieldLabel>{t`Contrato ativo`}</FieldLabel>
                 <div className="rounded-md bg-muted/30 px-3 py-2 text-sm ring-1 ring-foreground/10">
                   {activeCommercialAgreement ? (
                     <div className="space-y-1">
                       <div className="font-medium">
                         {activeCommercialAgreement.agreementCode ||
-                          `Contrato #${activeCommercialAgreement.id}`}
+                          t`Contrato #${agreementId}`}
                       </div>
                       <div className="text-muted-foreground">
                         {activeCommercialAgreement.title}
@@ -376,7 +384,7 @@ function ClientComplianceForm({
                     </div>
                   ) : (
                     <span className="text-muted-foreground">
-                      Nenhum contrato comercial ativo
+                      {t`Nenhum contrato comercial ativo`}
                     </span>
                   )}
                 </div>
@@ -387,33 +395,27 @@ function ClientComplianceForm({
                       params={{ id: String(activeCommercialAgreement.id) }}
                       className="underline underline-offset-4"
                     >
-                      Abrir contrato no Financeiro
+                      {t`Abrir contrato no Financeiro`}
                     </Link>
                   </FieldDescription>
                 )}
               </Field>
 
               <Field>
-                <FieldLabel>Vigência contratual</FieldLabel>
+                <FieldLabel>{t`Vigência contratual`}</FieldLabel>
                 <div className="rounded-md bg-muted/30 px-3 py-2 text-sm ring-1 ring-foreground/10">
                   {activeCommercialAgreement ? (
                     <div className="space-y-1">
-                      <div>
-                        Início:{' '}
-                        {formatCalendarDate(
-                          activeCommercialAgreement.effectiveFrom,
-                        )}
-                      </div>
+                      <div>{t`Início: ${agreementStart}`}</div>
                       <div className="text-muted-foreground">
                         {activeCommercialAgreement.effectiveTo
-                          ? `Fim: ${formatCalendarDate(activeCommercialAgreement.effectiveTo)}`
-                          : 'Sem término definido'}
+                          ? t`Fim: ${agreementEnd}`
+                          : t`Sem término definido`}
                       </div>
                     </div>
                   ) : (
                     <span className="text-muted-foreground">
-                      Defina e ative um contrato no Financeiro para refletir a
-                      vigência aqui.
+                      {t`Defina e ative um contrato no Financeiro para refletir a vigência aqui.`}
                     </span>
                   )}
                 </div>
@@ -421,7 +423,7 @@ function ClientComplianceForm({
 
               <Field>
                 <FieldLabel htmlFor="contract-signed">
-                  Reconhecimento do cliente
+                  {t`Reconhecimento do cliente`}
                 </FieldLabel>
                 <Input
                   id="contract-signed"
@@ -430,8 +432,7 @@ function ClientComplianceForm({
                   onChange={(e) => setContractSignedAt(e.target.value)}
                 />
                 <FieldDescription>
-                  Data em que o cliente reconheceu formalmente os requisitos de
-                  qualidade do contrato ativo.
+                  {t`Data em que o cliente reconheceu formalmente os requisitos de qualidade do contrato ativo.`}
                 </FieldDescription>
               </Field>
             </div>
@@ -444,47 +445,45 @@ function ClientComplianceForm({
                 disabled={!activeCommercialAgreement}
               />
               <Label htmlFor="quality-ack" className="cursor-pointer">
-                Requisitos de qualidade reconhecidos pelo cliente
+                {t`Requisitos de qualidade reconhecidos pelo cliente`}
               </Label>
             </div>
             {!activeCommercialAgreement && (
               <FieldDescription>
-                Ative primeiro um contrato comercial no Financeiro para poder
-                registrar o reconhecimento formal do cliente.
+                {t`Ative primeiro um contrato comercial no Financeiro para poder registrar o reconhecimento formal do cliente.`}
               </FieldDescription>
             )}
 
             <Field>
-              <FieldLabel htmlFor="notes">Observações</FieldLabel>
+              <FieldLabel htmlFor="notes">{t`Observações`}</FieldLabel>
               <Textarea
                 id="notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Observações internas sobre conformidade..."
+                placeholder={t`Observações internas sobre conformidade...`}
                 rows={3}
               />
               <FieldDescription>
-                Notas internas sobre o status de conformidade.
+                {t`Notas internas sobre o status de conformidade.`}
               </FieldDescription>
             </Field>
 
             <div className="flex items-center justify-end gap-3 border-t pt-4">
               <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
                 <DialogTrigger render={<Button />}>
-                  Salvar alterações
+                  {t`Salvar alterações`}
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Justificativa da alteração</DialogTitle>
+                    <DialogTitle>{t`Justificativa da alteração`}</DialogTitle>
                     <DialogDescription>
-                      Alterações em dados de conformidade devem ser justificadas
-                      para garantir a rastreabilidade.
+                      {t`Alterações em dados de conformidade devem ser justificadas para garantir a rastreabilidade.`}
                     </DialogDescription>
                   </DialogHeader>
                   <FieldGroup>
                     <Field>
                       <FieldLabel htmlFor="reason">
-                        Motivo da alteração
+                        {t`Motivo da alteração`}
                       </FieldLabel>
                       <Textarea
                         id="reason"
@@ -493,7 +492,7 @@ function ClientComplianceForm({
                           setReason(e.target.value)
                           setReasonError(null)
                         }}
-                        placeholder="Descreva o motivo desta alteração..."
+                        placeholder={t`Descreva o motivo desta alteração...`}
                         rows={3}
                       />
                       {reasonError && <FieldError>{reasonError}</FieldError>}
@@ -501,15 +500,15 @@ function ClientComplianceForm({
                   </FieldGroup>
                   <DialogFooter>
                     <DialogClose render={<Button variant="outline" />}>
-                      Cancelar
+                      {t`Cancelar`}
                     </DialogClose>
                     <Button
                       onClick={handleSave}
                       disabled={updateComplianceMutation.isPending}
                     >
                       {updateComplianceMutation.isPending
-                        ? 'Salvando…'
-                        : 'Confirmar'}
+                        ? t`Salvando…`
+                        : t`Confirmar`}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -519,8 +518,8 @@ function ClientComplianceForm({
         </ClientSection>
 
         <ClientSection
-          title="Histórico de alterações"
-          description="Registro de alterações em dados de conformidade."
+          title={t`Histórico de alterações`}
+          description={t`Registro de alterações em dados de conformidade.`}
         >
           {auditLoading ? (
             <AuditLogSkeleton />
@@ -531,16 +530,16 @@ function ClientComplianceForm({
                   <EmptyMedia variant="icon">
                     <ClockIcon />
                   </EmptyMedia>
-                  <EmptyTitle>Nenhum registro</EmptyTitle>
+                  <EmptyTitle>{t`Nenhum registro`}</EmptyTitle>
                   <EmptyDescription>
-                    O histórico de alterações aparecerá aqui.
+                    {t`O histórico de alterações aparecerá aqui.`}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableState>
           ) : (
             <TableFrame
-              label="Log de alterações de conformidade"
+              label={t`Log de alterações de conformidade`}
               density="rich"
             >
               <TableHeader>
@@ -633,17 +632,17 @@ function ComplianceSkeleton() {
 function AuditLogHeaderRow() {
   return (
     <TableRow>
-      <TableHead>Data</TableHead>
-      <TableHead className="w-1/2">Usuário</TableHead>
-      <TableHead>Ação</TableHead>
-      <TableHead className="w-1/2">Motivo</TableHead>
+      <TableHead>{t`Data`}</TableHead>
+      <TableHead className="w-1/2">{t`Usuário`}</TableHead>
+      <TableHead>{t`Ação`}</TableHead>
+      <TableHead className="w-1/2">{t`Motivo`}</TableHead>
     </TableRow>
   )
 }
 
 function AuditLogSkeleton() {
   return (
-    <TableFrame label="Log de alterações de conformidade" density="rich">
+    <TableFrame label={t`Log de alterações de conformidade`} density="rich">
       <TableHeader>
         <AuditLogHeaderRow />
       </TableHeader>

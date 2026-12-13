@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { assetRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -95,13 +96,13 @@ export function ClientEquipmentTab({ id }: { id: string }) {
 
   return (
     <ClientPanel
-      title="Instrumentos do cliente"
-      description="Instrumentos vinculados, seus identificadores e o próximo ciclo de calibração."
+      title={t`Instrumentos do cliente`}
+      description={t`Instrumentos vinculados, seus identificadores e o próximo ciclo de calibração.`}
     >
       {error ? (
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Não foi possível carregar os instrumentos.</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar os instrumentos.`}</AlertTitle>
           <AlertDescription>
             {error.message}
             <Button
@@ -111,7 +112,7 @@ export function ClientEquipmentTab({ id }: { id: string }) {
               loading={isFetching}
               onClick={() => void refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -119,12 +120,12 @@ export function ClientEquipmentTab({ id }: { id: string }) {
         <TableState>
           <EmptyState
             icon={MeasuringInstrumentIcon}
-            title="Nenhum instrumento cadastrado"
-            description="Este cliente ainda não tem instrumentos. Cadastre o primeiro para abrir calibrações."
+            title={t`Nenhum instrumento cadastrado`}
+            description={t`Este cliente ainda não tem instrumentos. Cadastre o primeiro para abrir calibrações.`}
             actions={
               <Button render={newAssetLink}>
                 <PlusIcon />
-                Novo instrumento
+                {t`Novo instrumento`}
               </Button>
             }
           />
@@ -135,7 +136,7 @@ export function ClientEquipmentTab({ id }: { id: string }) {
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por nome, tag ou série…"
+              placeholder={t`Buscar por nome, tag ou série…`}
             />
           </ListToolbar>
 
@@ -144,8 +145,8 @@ export function ClientEquipmentTab({ id }: { id: string }) {
               <EmptyState
                 size="sm"
                 icon={MeasuringInstrumentIcon}
-                title="Nenhum resultado"
-                description="Nenhum instrumento corresponde à busca."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum instrumento corresponde à busca.`}
                 actions={
                   <Button
                     variant="outline"
@@ -155,7 +156,7 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                       setPage(1)
                     }}
                   >
-                    Limpar busca
+                    {t`Limpar busca`}
                   </Button>
                 }
               />
@@ -168,8 +169,8 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                   data={rows}
                   isLoading={isLoading}
                   density="rich"
-                  label="Instrumentos do cliente"
-                  itemName="instrumentos"
+                  label={t`Instrumentos do cliente`}
+                  itemName={t`instrumentos`}
                   // A mouse and Enter convenience: the row is the tab stop.
                   onRowClick={(asset) =>
                     void navigate({
@@ -183,12 +184,15 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                 {isLoading ? (
                   <StackedRowsSkeleton
                     rows={5}
-                    label="Carregando instrumentos"
+                    label={t`Carregando instrumentos`}
                   />
                 ) : (
-                  <StackedRows label="Instrumentos do cliente">
+                  <StackedRows label={t`Instrumentos do cliente`}>
                     {rows.map((asset) => {
                       const due = assetDueLabel(asset)
+                      const nextDate = asset.nextCalibrationDate
+                        ? formatCalendarDate(asset.nextCalibrationDate)
+                        : null
                       return (
                         <StackedRow
                           key={asset.id}
@@ -214,9 +218,7 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                             </StatusBadge>
                           }
                           facts={[
-                            asset.nextCalibrationDate
-                              ? `Próx. ${formatCalendarDate(asset.nextCalibrationDate)}`
-                              : null,
+                            nextDate ? t`Próx. ${nextDate}` : null,
                             due ? (
                               <span
                                 key="due"
@@ -245,8 +247,8 @@ export function ClientEquipmentTab({ id }: { id: string }) {
                 pageSize={limit}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="instrumentos"
-                label="Paginação de instrumentos do cliente"
+                itemLabel={t`instrumentos`}
+                label={t`Paginação de instrumentos do cliente`}
               />
             </ListFooter>
           ) : null}
@@ -265,7 +267,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   {
     // The flexible column: the name truncates first (tooltip), the tag never.
     accessorKey: 'name',
-    header: 'Instrumento',
+    header: () => t`Instrumento`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => {
       const asset = row.original
@@ -308,7 +310,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   },
   {
     accessorKey: 'serialNumber',
-    header: 'Nº de série',
+    header: () => t`Nº de série`,
     cell: ({ row }) =>
       row.original.serialNumber ? (
         <span className="font-mono">{row.original.serialNumber}</span>
@@ -318,7 +320,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => (
       <StatusBadge
         tone={ASSET_STATUS.tone(row.original.status)}
@@ -330,7 +332,7 @@ const equipmentColumns: ColumnDef<CustomerAsset>[] = [
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: 'Próx. calibração',
+    header: () => t`Próx. calibração`,
     cell: ({ row }) => <NextCalibrationCell asset={row.original} />,
   },
 ]
