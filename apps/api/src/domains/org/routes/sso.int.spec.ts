@@ -29,13 +29,12 @@ import { seedOrg } from "../../../../test/integration/seed";
 //     RBAC chain and the org-scoped lookups) runs for real and
 //     is what we assert.
 //
-//   HANDSHAKE — POST /start (the SSO sign-in / IdP redirect). FLAGGED unreachable:
-//     it ends in auth.api.signInSSO (Better-Auth -> the org's IdP), which the
-//     getSession-only mock removes; a real assertion would need a live/mock IdP
-//     and a signed OIDC assertion. We DO cover every DB-observable early reject
-//     that fires BEFORE signInSSO (unknown org 404, no-provider 404,
-//     domain-unverified 403) — see REQ-SSO-004 — and flag the
-//     redirect itself.
+//   HANDSHAKE — POST /start (the SSO sign-in / IdP redirect). Here only the
+//     DB-observable early rejects that fire BEFORE signInSSO (unknown org 404,
+//     no-provider 404, domain-unverified 403) — see REQ-SSO-004. The rest of the
+//     handshake (signInSSO's IdP URL, the forwarded state cookie, start ->
+//     callback state validation) runs with the REAL Better Auth instance in
+//     sso-start.int.spec.ts.
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
@@ -365,11 +364,9 @@ describe("ssoRouter — real DB + real middleware", () => {
   // ===========================================================================
   // REQ-SSO-004 (handshake): POST /start — DB-observable early rejects ONLY.
   // ===========================================================================
-  // FLAG: the SSO sign-in redirect itself (auth.api.signInSSO -> the org's IdP)
-  // is UNREACHABLE here. createLabAuth is mocked to expose only getSession, so
-  // signInSSO is undefined; and even a wired Better-Auth would need a live/mock
-  // OIDC IdP plus a signed assertion to produce the redirect URL. We therefore
-  // assert only the early rejects that fire BEFORE signInSSO and flag the rest.
+  // createLabAuth is mocked here to expose only getSession, so signInSSO is
+  // unreachable in this file: these assert the early rejects that fire BEFORE
+  // it. sso-start.int.spec.ts runs the real Better Auth past signInSSO.
 
   it("REQ-SSO-004: POST /start for an unknown organizationSlug -> 404 (org lookup, no IdP call)", async () => {
     // /start is NOT RBAC-gated; it takes a slug. Unknown slug -> 404 before
