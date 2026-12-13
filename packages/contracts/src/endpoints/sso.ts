@@ -25,8 +25,12 @@ export const CreateSsoProviderSchema = z.object({
   scopes: z.array(z.string().trim().min(1)).optional(),
 });
 
+/**
+ * The sign-in start. Without `organizationSlug`, the instance's own laboratory
+ * (`SSO_DEFAULT_ORGANIZATION`): the one-button sign-in.
+ */
 export const StartSsoSchema = z.object({
-  organizationSlug: z.string().trim().min(1),
+  organizationSlug: z.string().trim().min(1).optional(),
   email: z.string().trim().email().optional(),
   redirectPath: z.string().trim().optional(),
 });
@@ -78,6 +82,16 @@ export const ssoSettingsResponseSchema = z.object({
 });
 export type SsoSettingsResponse = z.infer<typeof ssoSettingsResponseSchema>;
 
+/**
+ * GET /api/sso/instance-provider: the identity provider the sign-in page offers
+ * as one button. Only its display name, and only on an instance whose operator
+ * named its one laboratory (`SSO_DEFAULT_ORGANIZATION`); `null` everywhere else,
+ * so an anonymous visitor learns nothing about the laboratories it serves.
+ */
+const instanceSsoProviderResponseSchema = z.object({
+  provider: z.object({ name: z.string() }).nullable(),
+});
+
 const DESKTOP_LABEL = "Configuração SSO";
 
 export const ssoEndpoints = {
@@ -88,6 +102,15 @@ export const ssoEndpoints = {
     body: StartSsoSchema,
     response: z.object({ url: z.string(), redirect: z.boolean() }),
     failure: uiText("Falha ao iniciar login via SSO"),
+    policy: "cloud-only",
+    desktopLabel: "Login SSO",
+  }),
+  // Pre-authentication: the one-button sign-in of a one-laboratory instance.
+  instanceProvider: endpoint({
+    method: "get",
+    path: "/api/sso/instance-provider",
+    response: instanceSsoProviderResponseSchema,
+    failure: uiText("Falha ao carregar o provedor de identidade"),
     policy: "cloud-only",
     desktopLabel: "Login SSO",
   }),

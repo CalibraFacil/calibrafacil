@@ -95,6 +95,12 @@ opcionalmente, o e-mail corporativo, e use **Entrar com SSO**. Você é levado a
 identidade do laboratório e volta já com a sessão aberta. **Voltar para passkey ou email**
 retorna à tela anterior.
 
+Numa instalação que atende um laboratório só, quem administra o servidor pode deixar o SSO
+num botão: a tela de entrada mostra **Entrar com** e o nome do provedor (por exemplo,
+**Entrar com Microsoft**), que leva direto ao provedor de identidade, sem slug nem e-mail. A
+tela **SSO corporativo** deixa de aparecer. Quem instala o sistema faz isso em
+[Configuração](../auto-hospedagem/configuracao.mdx#autenticação) (`SSO_DEFAULT_ORGANIZATION`).
+
 O SSO só existe para organizações do tipo laboratório e só entra quem já tem conta no
 laboratório: ele não cria usuários.
 

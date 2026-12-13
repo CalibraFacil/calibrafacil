@@ -11795,6 +11795,10 @@ msgstr "Entrar"
 msgid "Entrar | CalibraFácil"
 msgstr "Entrar | CalibraFácil"
 
+#: apps/web/src/components/sign-in-form.tsx
+msgid "Entrar com {instanceSsoProviderName}"
+msgstr "Entrar com {instanceSsoProviderName}"
+
 #: apps/web/src/components/sign-in-code-step.tsx
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Entrar com código"
@@ -14041,6 +14045,7 @@ msgstr "Falha ao imprimir etiqueta"
 msgid "Falha ao iniciar conexão Conta Azul"
 msgstr "Falha ao iniciar conexão Conta Azul"
 
+#: apps/web/src/components/sign-in-form.tsx
 #: apps/web/src/components/sso-sign-in-form.tsx
 msgid "Falha ao iniciar login via SSO"
 msgstr "Falha ao iniciar login via SSO"

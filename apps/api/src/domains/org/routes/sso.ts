@@ -22,7 +22,7 @@ import { withOrg, type OrgActor } from "../../../lib/org-context";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { requestActor } from "../../../middleware/request-actor";
-import { readOriginsConfig } from "@calibra-facil/config";
+import { readAuthConfig, readOriginsConfig } from "@calibra-facil/config";
 
 const providerOidcConfigSchema = z.object({
   discoveryEndpoint: z.string().optional(),
@@ -246,6 +246,65 @@ async function getProviderById(organizationId: string, providerId: string) {
       .limit(1),
   );
   return provider;
+}
+
+/**
+ * The one-button sign-in of a one-laboratory instance.
+ *
+ * The laboratory is the one the operator names (`SSO_DEFAULT_ORGANIZATION`), never
+ * the instance's only provider found by counting: on an instance serving several
+ * laboratories, the first one to configure SSO would otherwise put its IdP in
+ * front of every other laboratory's people, and its name in front of anonymous
+ * visitors, and the button would silently vanish when a second laboratory added
+ * its own. Only the operator knows the instance is one laboratory.
+ */
+function instanceOrganizationSlug(): string | undefined {
+  return readAuthConfig().ssoDefaultOrganization;
+}
+
+/** The instance laboratory's provider, when it can sign people in (domain verified). */
+async function findInstanceSsoProvider() {
+  const slug = instanceOrganizationSlug();
+  if (!slug) return null;
+  const org = await findLabOrganizationBySlug(slug);
+  if (!org) return null;
+  const provider = await getOrganizationProvider(org.id);
+  return provider?.domainVerified ? provider : null;
+}
+
+/**
+ * Identity services people recognise by name, by the host of their issuer.
+ * Any other issuer (Keycloak, authentik, an ADFS of the laboratory's own) shows
+ * its host name.
+ */
+const KNOWN_IDENTITY_PROVIDERS: ReadonlyArray<{
+  readonly domain: string;
+  readonly name: string;
+}> = [
+  { domain: "login.microsoftonline.com", name: "Microsoft" },
+  { domain: "login.microsoftonline.us", name: "Microsoft" },
+  { domain: "sts.windows.net", name: "Microsoft" },
+  { domain: "ciamlogin.com", name: "Microsoft" },
+  { domain: "accounts.google.com", name: "Google" },
+  { domain: "okta.com", name: "Okta" },
+  { domain: "oktapreview.com", name: "Okta" },
+  { domain: "okta-emea.com", name: "Okta" },
+  { domain: "auth0.com", name: "Auth0" },
+  { domain: "onelogin.com", name: "OneLogin" },
+  { domain: "jumpcloud.com", name: "JumpCloud" },
+];
+
+function identityProviderName(issuer: string): string {
+  let host: string;
+  try {
+    host = new URL(issuer).hostname.toLowerCase();
+  } catch {
+    return issuer;
+  }
+  const known = KNOWN_IDENTITY_PROVIDERS.find(
+    ({ domain }) => host === domain || host.endsWith(`.${domain}`),
+  );
+  return known?.name ?? host;
 }
 
 function ssoProviderNotFound() {
@@ -542,11 +601,24 @@ mount(
   },
 );
 
+mount(ssoRouter, PREFIX, ssoEndpoints.instanceProvider, [], async () => {
+  const provider = await findInstanceSsoProvider();
+  return {
+    provider: provider ? { name: identityProviderName(provider.issuer) } : null,
+  };
+});
+
 mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
   const input = body;
   const redirectPath = normalizeDashboardRedirectPath(input.redirectPath);
+  // No slug: the one-button sign-in, for the instance's own laboratory.
+  const organizationSlug = input.organizationSlug ?? instanceOrganizationSlug();
 
-  const org = await findLabOrganizationBySlug(input.organizationSlug);
+  if (!organizationSlug) {
+    throw invalid("invalid_request", "Informe o slug do laboratorio.");
+  }
+
+  const org = await findLabOrganizationBySlug(organizationSlug);
 
   if (!org) {
     throw notFound("not_found", "Laboratorio nao encontrado");

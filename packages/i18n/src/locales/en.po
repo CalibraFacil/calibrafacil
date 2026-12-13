@@ -1776,6 +1776,10 @@ msgid "Falha ao carregar o painel"
 msgstr "Could not load the dashboard"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o provedor de identidade"
+msgstr "Could not load the identity provider"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o relatório"
 msgstr "Could not load the report"
 

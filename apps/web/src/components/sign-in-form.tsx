@@ -12,6 +12,7 @@ import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { clearDesktopSignedOut } from '@/runtime/desktop-auth'
 import { cn } from '@calibra-facil/ui/utils'
 import { sanitizeLabRedirect } from '@/lib/auth-redirect'
+import { startSsoSignIn } from '@/lib/sso-sign-in'
 import {
   AuthStatusMessage,
   type AuthStatus,
@@ -47,13 +48,20 @@ const VERIFIED_HOLD_MS = 450
 
 interface SignInFormProps extends React.ComponentProps<'form'> {
   redirect?: string
+  /** Opens the SSO form (the laboratory's slug and an e-mail hint). */
   onSwitchToSso?: () => void
+  /**
+   * The instance's own identity provider, by name: one button that signs in
+   * through it with no slug or e-mail (`SSO_DEFAULT_ORGANIZATION`).
+   */
+  instanceSsoProviderName?: string
 }
 
 export function SignInForm({
   className,
   redirect,
   onSwitchToSso,
+  instanceSsoProviderName,
   ...props
 }: SignInFormProps) {
   const navigate = useNavigate()
@@ -64,6 +72,7 @@ export function SignInForm({
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isMagicLinkLoading, setIsMagicLinkLoading] = useState(false)
+  const [isInstanceSsoLoading, setIsInstanceSsoLoading] = useState(false)
   const [isOtpRequesting, setIsOtpRequesting] = useState(false)
   const [otp, setOtp] = useState('')
   const [otpStatus, setOtpStatus] = useState<SignInCodeStatus>('idle')
@@ -162,6 +171,19 @@ export function SignInForm({
     setAuthStatus(null)
     emailInputRef.current?.focus()
     return false
+  }
+
+  async function handleInstanceSsoSignIn() {
+    setAuthStatus(null)
+    setIsInstanceSsoLoading(true)
+    // On success the browser is leaving for the provider: keep the spinner.
+    if (await startSsoSignIn({ redirect })) return
+
+    setIsInstanceSsoLoading(false)
+    setAuthStatus({
+      tone: 'error',
+      title: t`Falha ao iniciar login via SSO`,
+    })
   }
 
   async function handlePasskeySignIn() {
@@ -461,6 +483,18 @@ export function SignInForm({
                 <Separator className="flex-1" />
               </div>
               <div className="flex flex-col gap-2">
+                {instanceSsoProviderName ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    loading={isInstanceSsoLoading}
+                    onClick={() => void handleInstanceSsoSignIn()}
+                  >
+                    <BuildingIcon />
+                    {t`Entrar com ${instanceSsoProviderName}`}
+                  </Button>
+                ) : null}
                 <Button
                   type="button"
                   variant="outline"

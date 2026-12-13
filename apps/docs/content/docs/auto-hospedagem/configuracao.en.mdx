@@ -133,9 +133,17 @@ outside production too.
 | `AUTH_DEV_ALLOWED_HOSTS` | list | — | API | no | Development only: extra hostnames (tunnels, LAN) accepted by auth. |
 | `PASSKEY_RP_ID` | string | — | API | no | Passkeys: relying-party id (derived from APP_URL when unset). |
 | `PASSKEY_EXTRA_ORIGINS` | list | — | API | no | Passkeys: extra origins, comma-separated. |
+| `SSO_DEFAULT_ORGANIZATION` | string | — | API | no | Slug of the one laboratory the installation serves: its SSO provider (domain verified) becomes one button on the sign-in screen, **Sign in with** and the provider's name, with no slug or email. Leave unset on an installation with several laboratories. |
 | `PORTAL_SERVICE_USER_ID` | string | — | API | API | Service account that owns the customer-portal organizations (`init` creates it). |
 | `PORTAL_INVITATION_EXPIRES_IN` | integer | `604800` (7 d) | API | no | Seconds a customer-portal invitation stays valid. |
 | `QUOTE_APPROVAL_CODE_PEPPER` | string | — | API | API | Pepper for the quote approval codes. Changing it voids the outstanding codes. |
+
+With `SSO_DEFAULT_ORGANIZATION`, the sign-in screen asks the API which provider to offer, before
+anyone signs in. The answer carries only the provider's name (`Microsoft`, `Google`, `Okta`... or
+the issuer's host), and only when the variable is set and the laboratory has a provider with a
+verified domain; never the slug or another organization. The button is the server
+administrator's choice, not detected: on an installation with several laboratories, the first one
+to configure SSO would show up for the people of every other one.
 
 ### Email
 
@@ -254,8 +262,8 @@ They are not in the `.env.example` files, but they are read:
 These exist only in the Docker Compose setup. `compose.yaml` turns them into the variables above
 (for example `PORTAL_URL` becomes `PORTAL_APP_URL` and `FILES_URL` becomes `R2_PUBLIC_ENDPOINT`) or
 uses them in its own services. The email, time-stamping, key-rotation, outbound-request,
-`METRICS_TOKEN` and `TRUSTED_PROXY_HOPS` variables and the secrets in `.env` follow the tables
-above.
+`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS` and `SSO_DEFAULT_ORGANIZATION` variables and the secrets in
+`.env` follow the tables above.
 
 | Variable                                | Default          | Description                                                                     |
 | :-------------------------------------- | :--------------- | :------------------------------------------------------------------------------ |

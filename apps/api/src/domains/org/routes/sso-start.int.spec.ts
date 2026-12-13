@@ -16,12 +16,27 @@
  *                    Auth's state check and reaches the IdP's answer; without
  *                    the cookie it fails with `state_mismatch` (what every SSO
  *                    sign-in hit before the fix).
+ *
+ * One-button sign-in (`SSO_DEFAULT_ORGANIZATION`):
+ *
+ *   REQ-SSO-ONE-1    Unset, `GET /api/sso/instance-provider` answers no provider,
+ *                    even when the instance holds exactly one verified provider
+ *                    (it is never detected), and a start without a slug is 400.
+ *   REQ-SSO-ONE-2    Set, it answers the provider's display name and nothing else
+ *                    (no slug, no id, no issuer), and a start without a slug
+ *                    signs in through that laboratory's IdP, cookie included.
+ *   REQ-SSO-ONE-3    [HIGH RISK] With several laboratories, a start without a
+ *                    slug only ever reaches the named laboratory's IdP; another
+ *                    laboratory's people keep the slug flow to their own IdP.
+ *   REQ-SSO-ONE-4    A named laboratory that cannot sign in (unknown slug, no
+ *                    provider, domain unverified) answers no provider.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { db } from "@calibra-facil/db";
 import { ssoProvider } from "@calibra-facil/db/schema";
 import { truncateAll } from "../../../../test/integration/db";
+import { inSequence } from "../../../../test/integration/in-sequence";
 import {
   seedLab,
   seedUser,
@@ -38,29 +53,42 @@ const LAB = "lab-sso";
 const PROVIDER_ID = "lab-sso-oidc";
 const IDP = "https://idp.example.com";
 
-async function seedVerifiedProvider() {
-  const owner = await seedUser("sso-owner");
-  await seedLab(LAB);
+/**
+ * A laboratory and its OIDC provider. Every endpoint is named, so `signInSSO`
+ * runs no discovery (no network).
+ */
+async function seedProvider(
+  params: {
+    lab?: string;
+    providerId?: string;
+    issuer?: string;
+    domainVerified?: boolean;
+  } = {},
+) {
+  const lab = params.lab ?? LAB;
+  const providerId = params.providerId ?? PROVIDER_ID;
+  const issuer = params.issuer ?? IDP;
+  const owner = await seedUser(`${lab}-owner`);
+  await seedLab(lab);
   await db.insert(ssoProvider).values({
-    id: `ssop-${PROVIDER_ID}`,
-    providerId: PROVIDER_ID,
-    issuer: IDP,
-    domain: "https://lab-sso.example.com",
-    domainVerified: true,
-    organizationId: LAB,
+    id: `ssop-${providerId}`,
+    providerId,
+    issuer,
+    domain: `https://${lab}.example.com`,
+    domainVerified: params.domainVerified ?? true,
+    organizationId: lab,
     userId: owner.id,
-    // Every endpoint named: `signInSSO` runs no discovery (no network).
     oidcConfig: JSON.stringify({
-      issuer: IDP,
-      clientId: "lab-sso-client",
-      clientSecret: "lab-sso-secret",
+      issuer,
+      clientId: `${lab}-client`,
+      clientSecret: `${lab}-secret`,
       pkce: true,
       scopes: ["openid", "email", "profile"],
-      discoveryEndpoint: `${IDP}/.well-known/openid-configuration`,
-      authorizationEndpoint: `${IDP}/authorize`,
-      tokenEndpoint: `${IDP}/token`,
-      userInfoEndpoint: `${IDP}/userinfo`,
-      jwksEndpoint: `${IDP}/jwks`,
+      discoveryEndpoint: `${issuer}/.well-known/openid-configuration`,
+      authorizationEndpoint: `${issuer}/authorize`,
+      tokenEndpoint: `${issuer}/token`,
+      userInfoEndpoint: `${issuer}/userinfo`,
+      jwksEndpoint: `${issuer}/jwks`,
     }),
   });
 }
@@ -102,7 +130,7 @@ function idpRefusal(authorizationUrl: string, cookie: string | null) {
 describe("POST /api/sso/start with the real Better Auth", () => {
   beforeEach(async () => {
     await truncateAll();
-    await seedVerifiedProvider();
+    await seedProvider();
   });
 
   it("REQ-SSO-START-1: answers the IdP URL and forwards Better Auth's signed state cookie", async () => {
@@ -120,7 +148,7 @@ describe("POST /api/sso/start with the real Better Auth", () => {
       `${IDP}/authorize`,
     );
     expect(authorizationUrl.searchParams.get("client_id")).toBe(
-      "lab-sso-client",
+      `${LAB}-client`,
     );
     expect(authorizationUrl.searchParams.get("login_hint")).toBe(
       "tecnico@lab-sso.example.com",
@@ -159,5 +187,125 @@ describe("POST /api/sso/start with the real Better Auth", () => {
     expect(withCookie.status).toBe(302);
     const accepted = new URL(withCookie.headers.get("location") ?? "");
     expect(accepted.searchParams.get("error")).toBe("access_denied");
+  });
+});
+
+function instanceProvider() {
+  return ssoRouter.request("/instance-provider", {
+    headers: { origin: WEB },
+  });
+}
+
+describe("one-button sign-in (SSO_DEFAULT_ORGANIZATION)", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("REQ-SSO-ONE-1: unset, no provider is offered even when the instance has exactly one, and a start needs a slug", async () => {
+    vi.stubEnv("SSO_DEFAULT_ORGANIZATION", "");
+    await seedProvider();
+
+    const offered = await instanceProvider();
+    expect(offered.status).toBe(200);
+    expect(await offered.json()).toEqual({ provider: null });
+
+    const res = await startSso({ redirectPath: "/dashboard" });
+    expect(res.status).toBe(400);
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+
+  it("REQ-SSO-ONE-2: set, it offers the provider's name only, and a start without a slug goes to that laboratory's IdP with the state cookie", async () => {
+    vi.stubEnv("SSO_DEFAULT_ORGANIZATION", LAB);
+    await seedProvider({
+      issuer: "https://login.microsoftonline.com/atek-tenant/v2.0",
+    });
+
+    const offered = await instanceProvider();
+    expect(offered.status).toBe(200);
+    const body = await offered.json();
+    expect(body).toEqual({ provider: { name: "Microsoft" } });
+    // Nothing that names the laboratory or the provider's configuration.
+    expect(JSON.stringify(body)).not.toContain(LAB);
+    expect(JSON.stringify(body)).not.toContain("atek-tenant");
+
+    const res = await startSso({ redirectPath: "/dashboard/jobs" });
+    expect(res.status).toBe(200);
+    const { url } = await res.json();
+    const authorizationUrl = new URL(url);
+    expect(authorizationUrl.origin + authorizationUrl.pathname).toBe(
+      "https://login.microsoftonline.com/atek-tenant/v2.0/authorize",
+    );
+    expect(authorizationUrl.searchParams.get("client_id")).toBe(
+      `${LAB}-client`,
+    );
+    expect(authorizationUrl.searchParams.has("login_hint")).toBe(false);
+    expect(
+      res.headers.getSetCookie().some((c) => c.startsWith("lab.state=")),
+    ).toBe(true);
+  });
+
+  it("REQ-SSO-ONE-2: any other issuer is offered by its host name", async () => {
+    vi.stubEnv("SSO_DEFAULT_ORGANIZATION", LAB);
+    await seedProvider({
+      issuer: "https://sso.lab-sso.example.com/realms/lab",
+    });
+
+    const body = await (await instanceProvider()).json();
+    expect(body).toEqual({ provider: { name: "sso.lab-sso.example.com" } });
+  });
+
+  it("REQ-SSO-ONE-3: with several laboratories, the slug-less start reaches only the named laboratory's IdP; the others keep their own", async () => {
+    vi.stubEnv("SSO_DEFAULT_ORGANIZATION", "lab-a");
+    await seedProvider({
+      lab: "lab-a",
+      providerId: "lab-a-oidc",
+      issuer: "https://idp-a.example.com",
+    });
+    await seedProvider({
+      lab: "lab-b",
+      providerId: "lab-b-oidc",
+      issuer: "https://idp-b.example.com",
+    });
+
+    const slugless = await startSso({});
+    expect(slugless.status).toBe(200);
+    const sluglessUrl = new URL((await slugless.json()).url);
+    expect(sluglessUrl.origin).toBe("https://idp-a.example.com");
+    expect(sluglessUrl.searchParams.get("client_id")).toBe("lab-a-client");
+
+    // An empty slug is not "no slug": it is refused, never the default.
+    const empty = await startSso({ organizationSlug: "" });
+    expect(empty.status).toBe(400);
+
+    const labB = await startSso({ organizationSlug: "lab-b" });
+    expect(labB.status).toBe(200);
+    const labBUrl = new URL((await labB.json()).url);
+    expect(labBUrl.origin).toBe("https://idp-b.example.com");
+    expect(labBUrl.searchParams.get("client_id")).toBe("lab-b-client");
+
+    const offered = await (await instanceProvider()).json();
+    expect(offered).toEqual({ provider: { name: "idp-a.example.com" } });
+  });
+
+  it("REQ-SSO-ONE-4: a named laboratory that cannot sign in offers no provider", async () => {
+    await seedProvider({ domainVerified: false });
+    await seedLab("lab-without-sso");
+
+    const answers = await inSequence(
+      ["no-such-lab", "lab-without-sso", LAB],
+      async (slug) => {
+        vi.stubEnv("SSO_DEFAULT_ORGANIZATION", slug);
+        return [slug, await (await instanceProvider()).json()];
+      },
+    );
+    expect(Object.fromEntries(answers)).toEqual({
+      "no-such-lab": { provider: null },
+      "lab-without-sso": { provider: null },
+      [LAB]: { provider: null },
+    });
   });
 });
