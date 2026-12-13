@@ -76,7 +76,10 @@ export async function dispatchNovaOsEmail(
     // Wrapped here because getLabEmailBrand can fail if the DB is unavailable.
     const brand = await getLabEmailBrand(input.organizationId);
 
-    const intakeDate = formatInstant(input.openedAt);
+    // In the laboratory's own zone (carried by its brand).
+    const intakeDate = formatInstant(input.openedAt, "date", {
+      timeZone: brand?.timeZone,
+    });
 
     return await sendServiceOrderCustomerEmail({
       serviceOrder: {

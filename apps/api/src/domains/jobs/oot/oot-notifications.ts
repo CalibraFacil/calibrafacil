@@ -1,4 +1,5 @@
 import { formatCalendarDate } from "@calibra-facil/shared/format";
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import {
   calibrationJob,
   customer,
@@ -356,6 +357,7 @@ export async function ensureStandardRecall(
     .limit(1);
   if (existingDraft) return { recall: existingDraft, created: false };
 
+  const timeZone = await readLabTimeZone(writer, input.organizationId);
   const nc = await createNonConformanceRecord(
     {
       type: "out_of_tolerance",
@@ -364,6 +366,8 @@ export async function ensureStandardRecall(
         `certificado ${input.standard.certificateNumber}) encontrado fora de tolerância. ` +
         `Recall §7.10: avaliar os certificados emitidos com este padrão desde ${formatCalendarDate(
           input.standard.calibrationDate,
+          "date",
+          { timeZone },
         )} e notificar os clientes afetados.`,
       detectedAt: new Date(),
       triggerSource: "standard_recall",

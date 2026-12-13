@@ -30,9 +30,9 @@ function formatVisitAddressText(
   return formatAddress(address) || undefined;
 }
 
-function formatVisitDate(date: Date | null): string {
+function formatVisitDate(date: Date | null, timeZone: string): string {
   if (!date) return "data a confirmar";
-  return formatInstant(date, "date");
+  return formatInstant(date, "date", { timeZone });
 }
 
 async function getVisitDetails(visitId: number): Promise<{
@@ -44,6 +44,7 @@ async function getVisitDetails(visitId: number): Promise<{
   address: CustomerAddress | null;
   customerName: string;
   labName: string;
+  labTimeZone: string;
   technicianName: string | null;
   requestSubmittedBy: string | null;
   requestAuthOrganizationId: string | null;
@@ -62,6 +63,7 @@ async function getVisitDetails(visitId: number): Promise<{
         address: calibrationVisit.address,
         customerName: customer.name,
         labName: organization.name,
+        labTimeZone: organization.timeZone,
         technicianName: user.name,
         requestSubmittedBy: calibrationRequest.submittedBy,
         requestAuthOrganizationId: calibrationRequest.authOrganizationId,
@@ -128,7 +130,7 @@ export const visitRecipes = {
     const actorName = isSelfAssignment
       ? "Você"
       : await getUserName(actorUserId, "Um usuário");
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     yield {
       recipientUserId: visit.technicianId,
@@ -163,7 +165,7 @@ export const visitRecipes = {
     if (visit.requestSubmittedBy === actorUserId) return;
 
     const emailBrand = await getLabEmailBrand(visit.organizationId);
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
     const technicianSuffix = visit.technicianName
       ? ` com o técnico ${visit.technicianName}`
       : "";
@@ -204,7 +206,7 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     if (visit.technicianId && visit.technicianId !== actorUserId) {
       yield {
@@ -294,7 +296,10 @@ export const visitRecipes = {
           type: "visit",
           data: {
             customerName: visit.customerName,
-            scheduledDate: formatVisitDate(visit.scheduledAt),
+            scheduledDate: formatVisitDate(
+              visit.scheduledAt,
+              visit.labTimeZone,
+            ),
             technicianName: visit.technicianName ?? undefined,
             addressText: formatVisitAddressText(visit.address),
             labName: visit.labName,
@@ -313,7 +318,7 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     if (visit.technicianId) {
       yield {
@@ -363,7 +368,7 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
     const recipients = await getRecipientsByRole(
       visit.organizationId,
       VISIT_LAB_STAFF_ROLES,
@@ -392,7 +397,7 @@ export const visitRecipes = {
     const visit = await getVisitDetails(visitId);
     if (!visit) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
     const recipients = await getRecipientsByRole(
       visit.organizationId,
       VISIT_LAB_STAFF_ROLES,
@@ -450,7 +455,7 @@ export const visitRecipes = {
     );
     if (!portalOrgId) return;
 
-    const visitDate = formatVisitDate(visit.scheduledAt);
+    const visitDate = formatVisitDate(visit.scheduledAt, visit.labTimeZone);
 
     yield {
       recipientUserId: declined.requestedBy,

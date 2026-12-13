@@ -1,4 +1,5 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { and, desc, eq, ilike } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { getLabCalendarDay } from "@calibra-facil/shared/calendar-date";
@@ -48,7 +49,10 @@ async function nextSequentialNumber(
   numbering: SequentialNumbering<unknown>,
 ): Promise<string> {
   // The laboratory's year, not the server's: a number is named after the lab's day.
-  const { year } = getLabCalendarDay(new Date());
+  const { year } = getLabCalendarDay(
+    new Date(),
+    await readLabTimeZone(o, o.organizationId),
+  );
   const [last] = await o
     .select({ number: numbering.numberColumn })
     .from(numbering.table)

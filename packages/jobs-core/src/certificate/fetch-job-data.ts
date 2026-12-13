@@ -20,6 +20,7 @@
  * without scrolling past it.
  */
 
+import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import {
   assembleCertificateJobData,
   type CertificateJobData,
@@ -256,6 +257,10 @@ export async function resolveCertificateJobData(
       logo: labLogoUrl,
       technicalManagerName: row.lab_technical_manager_name,
       technicalManagerTitle: row.lab_technical_manager_title,
+      // The legacy path serves approvals made before the frozen input existed,
+      // all of them issued before the time zone was a setting: in the default
+      // zone. A zone the laboratory chooses later never re-dates them.
+      timeZone: DEFAULT_LAB_TIME_ZONE,
     },
     customer: {
       name: row.customer_name,

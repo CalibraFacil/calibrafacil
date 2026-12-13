@@ -21,6 +21,7 @@ import {
 } from "../lib/units";
 import { orgDb } from "../lib/org-db";
 import { toRecord } from "@calibra-facil/shared/record";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 
 export interface SessionData {
   user: {
@@ -53,6 +54,12 @@ export interface MemberData {
   role: RoleName;
   organizationId: string;
   organizationType: OrgType;
+  /**
+   * The active organization's IANA time zone (`organization.time_zone`): pass
+   * it to every date helper and formatter that answers for this laboratory.
+   * Absent only on hand-built test members (read it with `memberTimeZone`).
+   */
+  timeZone?: string;
   userId: string;
   activeUnitId: number | null;
   activeUnitName: string | null;
@@ -64,6 +71,14 @@ export interface MemberData {
 }
 
 export type GovernanceAccess = UnitGovernanceAccess;
+
+/**
+ * The time zone of the member's laboratory: the one every "today", overdue
+ * and formatted date of a request answers in.
+ */
+export function memberTimeZone(member: Pick<MemberData, "timeZone">): string {
+  return resolveLabTimeZone(member.timeZone);
+}
 
 type AuthSource = "lab" | "portal";
 
@@ -459,6 +474,7 @@ const requireOrganization = createMiddleware<{
         memberRole: memberTable.role,
         orgType: organizationTable.type,
         orgStatus: organizationTable.status,
+        orgTimeZone: organizationTable.timeZone,
       })
       .from(memberTable)
       .innerJoin(
@@ -518,6 +534,7 @@ const requireOrganization = createMiddleware<{
     role: memberRole,
     organizationId: activeOrgId,
     organizationType: orgType,
+    timeZone: resolveLabTimeZone(memberInfo.orgTimeZone),
     userId: userId,
     activeUnitId: unitScope.activeUnitId,
     activeUnitName: unitScope.activeUnitName,

@@ -17,6 +17,7 @@ import {
   adminsAndOwners,
   listMemberIds,
   getCustomerPortalContact,
+  getLabTimeZone,
 } from "./lookups";
 import type { NotificationRecipes } from "./types";
 
@@ -159,9 +160,10 @@ export const portalRecipes = {
     // The members of the requesting CLIENT organization (its own tenant column).
     const portalUserIds = await listMemberIds(exportRow.authOrganizationId);
 
-    const periodLabel = `${formatCalendarDate(exportRow.params.dateFrom)} a ${formatCalendarDate(exportRow.params.dateTo)}`;
+    const timeZone = await getLabTimeZone(exportRow.labOrganizationId);
+    const periodLabel = `${formatCalendarDate(exportRow.params.dateFrom, "date", { timeZone })} a ${formatCalendarDate(exportRow.params.dateTo, "date", { timeZone })}`;
     const expiresAtLabel = exportRow.expiresAt
-      ? formatInstant(exportRow.expiresAt, "date")
+      ? formatInstant(exportRow.expiresAt, "date", { timeZone })
       : undefined;
     const portalUrl = `${getPortalBaseUrl()}/certificates`;
     const emailBrand = await getLabEmailBrand(exportRow.labOrganizationId);

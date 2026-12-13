@@ -22,6 +22,7 @@ async function getCalibrationRequestDetails(requestId: number): Promise<{
   submittedBy: string;
   customerName: string;
   labName: string;
+  labTimeZone: string;
   itemCount: number;
   requestedDueDate: Date | null;
 } | null> {
@@ -38,6 +39,7 @@ async function getCalibrationRequestDetails(requestId: number): Promise<{
         requestedDueDate: calibrationRequest.requestedDueDate,
         customerName: customer.name,
         labName: organization.name,
+        labTimeZone: organization.timeZone,
       })
       .from(calibrationRequest)
       .innerJoin(customer, eq(calibrationRequest.customerId, customer.id))
@@ -83,7 +85,9 @@ function createCalibrationRequestEmailContext(
     labName: details.labName,
     itemCount: details.itemCount,
     requestedDueDate: details.requestedDueDate
-      ? formatCalendarDate(details.requestedDueDate)
+      ? formatCalendarDate(details.requestedDueDate, "date", {
+          timeZone: details.labTimeZone,
+        })
       : undefined,
     ...extras,
   };

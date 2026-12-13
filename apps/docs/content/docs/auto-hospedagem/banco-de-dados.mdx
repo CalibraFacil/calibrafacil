@@ -17,7 +17,9 @@ próprio Postgres ou um Postgres gerenciado.
   como administrador.
 - **Sessões em UTC.** A API e o worker abrem toda conexão em UTC e recusam subir quando o banco ou
   o papel define outro `TimeZone` (`ALTER DATABASE/ROLE ... SET TimeZone`). Remova essa
-  configuração ou defina-a como `UTC`.
+  configuração ou defina-a como `UTC`. O fuso do laboratório não depende disso nem do `TZ` do
+  processo: é uma configuração de cada laboratório (**Configurações → Organização → Fuso
+  horário**), e o servidor o informa a cada consulta e documento.
 
 ## Os dois papéis
 

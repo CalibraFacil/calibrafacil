@@ -30,6 +30,7 @@ import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 
 import { isEmailSuppressed } from "./suppression";
+import { getLabTimeZone } from "./recipes/lookups";
 import {
   formatFromEmail,
   getPlatformFromEmail,
@@ -68,11 +69,15 @@ export type PortalDigestRunResult = {
   errors: number;
 };
 
-function describePortalDigestDue(due: Date, now: Date): string {
+function describePortalDigestDue(
+  due: Date,
+  now: Date,
+  timeZone: string,
+): string {
   // `due` is a calendar date (UTC midnight of the day it names), counted in
-  // laboratory days and printed as that same day.
-  const days = labDaysUntil(due, now);
-  const dateLabel = formatCalendarDate(due);
+  // the laboratory's days and printed as that same day.
+  const days = labDaysUntil(due, now, timeZone);
+  const dateLabel = formatCalendarDate(due, "date", { timeZone });
   if (days < 0) {
     const overdueDays = Math.abs(days);
     return `Vencida há ${overdueDays} ${overdueDays === 1 ? "dia" : "dias"} (${dateLabel})`;
@@ -179,15 +184,22 @@ export async function sendPortalDueDigests(
   const brandByLab = new Map<string, EmailBrand | undefined>();
   const portalUrlByLab = new Map<string, string>();
 
-  // next_calibration_date is a calendar day: overdue is before today in the
-  // laboratory, due soon runs to today + 30.
-  const today = labToday(now);
-  const soon = addCalendarDays(today, FLEET_DUE_SOON_DAYS);
+  const timeZoneByLab = new Map<string, string>();
 
   for (const recipient of recipients) {
     if (!recipient.email || recipient.customerIds.length === 0) continue;
 
     try {
+      // next_calibration_date is a calendar day: overdue is before today in
+      // the recipient's laboratory (its own zone), due soon runs to today + 30.
+      const timeZone =
+        timeZoneByLab.get(recipient.labOrganizationId) ??
+        // oxlint-disable-next-line eslint/no-await-in-loop -- cached per lab across the run.
+        (await getLabTimeZone(recipient.labOrganizationId));
+      timeZoneByLab.set(recipient.labOrganizationId, timeZone);
+      const today = labToday(now, timeZone);
+      const soon = addCalendarDays(today, FLEET_DUE_SOON_DAYS, timeZone);
+
       const dueWhere = and(
         inArray(asset.customerId, recipient.customerIds),
         eq(asset.status, "ACTIVE"),
@@ -235,8 +247,16 @@ export async function sendPortalDueDigests(
           {
             tag: item.tag,
             name: item.name,
-            statusLabel: describePortalDigestDue(item.nextCalibrationDate, now),
-            overdue: isCalendarDatePast(item.nextCalibrationDate, now),
+            statusLabel: describePortalDigestDue(
+              item.nextCalibrationDate,
+              now,
+              timeZone,
+            ),
+            overdue: isCalendarDatePast(
+              item.nextCalibrationDate,
+              now,
+              timeZone,
+            ),
           },
         ];
       });

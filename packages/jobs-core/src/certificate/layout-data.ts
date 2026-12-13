@@ -30,7 +30,10 @@ import {
   type CertificateJobData,
   type MethodFormula,
 } from "@calibra-facil/certificate-data";
-import { isAccreditationSealEligible } from "@calibra-facil/shared";
+import {
+  isAccreditationSealEligible,
+  resolveLabTimeZone,
+} from "@calibra-facil/shared";
 import {
   formatCalendarDate,
   formatInstant,
@@ -453,7 +456,19 @@ function buildResultTables(
 
 // ── standards, uncertainty statement, signatory ─────────────────────────────
 
+/**
+ * The zone the certificate's dates are written in: the laboratory's zone as
+ * frozen with the certificate input at approval (`job.lab.timeZone`). An input
+ * frozen before the setting existed has none and was issued in the default
+ * zone (America/Sao_Paulo), so it re-renders exactly as issued; a later change
+ * of the laboratory's zone never reaches an approved certificate.
+ */
+function certificateTimeZone(job: CertificateJobData): string {
+  return resolveLabTimeZone(job.lab.timeZone);
+}
+
 function buildStandards(job: CertificateJobData): CertificateStandard[] {
+  const timeZone = certificateTimeZone(job);
   return (job.standardsSnapshot ?? []).map((standard) => ({
     name: standard.name,
     certificateNumber: standard.certificateNumber,
@@ -461,8 +476,10 @@ function buildStandards(job: CertificateJobData): CertificateStandard[] {
     // normalizeStandards in @calibra-facil/certificate-data.
     issuer: standard.calibratedBy?.trim() || null,
     validUntilText:
-      formatCalendarDate(standard.nextCalibrationDate, "date", { empty: "" }) ||
-      null,
+      formatCalendarDate(standard.nextCalibrationDate, "date", {
+        empty: "",
+        timeZone,
+      }) || null,
   }));
 }
 
@@ -679,9 +696,15 @@ export function buildCertificateLayoutData(
   if (reasons.length > 0) return { ok: false, reasons };
 
   const performedAtText =
-    formatInstant(job.performedAt, "date", { empty: "" }) || null;
+    formatInstant(job.performedAt, "date", {
+      empty: "",
+      timeZone: certificateTimeZone(job),
+    }) || null;
   const issuedAtText =
-    formatInstant(job.approvedAt, "date", { empty: "" }) || null;
+    formatInstant(job.approvedAt, "date", {
+      empty: "",
+      timeZone: certificateTimeZone(job),
+    }) || null;
   if (!performedAtText || !issuedAtText) {
     return {
       ok: false,
@@ -775,8 +798,10 @@ export function buildCertificateLayoutData(
     },
     dates: {
       receivedAtText:
-        formatInstant(job.serviceOrder?.receivedAt, "date", { empty: "" }) ||
-        null,
+        formatInstant(job.serviceOrder?.receivedAt, "date", {
+          empty: "",
+          timeZone: certificateTimeZone(job),
+        }) || null,
       performedAtText,
       issuedAtText,
     },
@@ -874,7 +899,10 @@ function formatEnvironment(value: unknown, unit: string): string | null {
 }
 
 function buildPlaceAndDate(job: CertificateJobData): string | null {
-  const date = formatInstant(job.approvedAt, "date-long", { empty: "" });
+  const date = formatInstant(job.approvedAt, "date-long", {
+    empty: "",
+    timeZone: certificateTimeZone(job),
+  });
   if (!date) return null;
   const place = [job.lab.city, job.lab.state].filter(Boolean).join("/");
   return place ? `${place}, ${date}` : date;

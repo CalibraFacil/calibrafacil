@@ -48,6 +48,7 @@ const PROFILE_COLUMNS = {
   website: organization.website,
   technicalManagerName: organization.technicalManagerName,
   technicalManagerTitle: organization.technicalManagerTitle,
+  timeZone: organization.timeZone,
 };
 
 type ProfileField = keyof typeof PROFILE_COLUMNS;
@@ -75,8 +76,9 @@ const TEXT_FIELDS = [
 ] as const satisfies readonly ProfileField[];
 
 /**
- * The fields that are the laboratory's identity and accreditation claim: the
- * audit event records their before and after (the others only by name).
+ * The fields that are the laboratory's identity and accreditation claim, and
+ * its time zone (it decides the day every date of its records is read on):
+ * the audit event records their before and after (the others only by name).
  */
 const CLAIM_FIELDS = [
   "cnpj",
@@ -88,7 +90,13 @@ const CLAIM_FIELDS = [
   "accreditationValidUntil",
   "permissionariaAuthorizationNumber",
   "permissionariaAuthorizationState",
+  "timeZone",
 ] as const satisfies readonly ProfileField[];
+
+/** The accreditation claim proper, for the append-only compliance trail. */
+const COMPLIANCE_CLAIM_FIELDS = CLAIM_FIELDS.filter(
+  (field) => field !== "timeZone",
+);
 
 function auditValue(value: Date | string | boolean | null) {
   return value instanceof Date ? value.toISOString() : value;
@@ -125,6 +133,10 @@ mount(
     if (input.accreditationActive !== undefined) {
       set.accreditationActive = input.accreditationActive;
     }
+    // Changing the zone moves how instants are shown and which day they fall
+    // on from now on; no stored value is rewritten, and an approved
+    // certificate keeps the zone frozen in its input.
+    if (input.timeZone !== undefined) set.timeZone = input.timeZone;
     if (input.accreditationValidFrom !== undefined) {
       set.accreditationValidFrom = input.accreditationValidFrom
         ? new Date(input.accreditationValidFrom)
@@ -200,7 +212,7 @@ mount(
         // The append-only compliance trail records the accreditation claim
         // (body, number, active toggle, vigência window = the seal's settings)
         // with before and after, in this same transaction.
-        const changedClaims = CLAIM_FIELDS.filter((field) =>
+        const changedClaims = COMPLIANCE_CLAIM_FIELDS.filter((field) =>
           fields.includes(field),
         );
         if (changedClaims.length > 0) {

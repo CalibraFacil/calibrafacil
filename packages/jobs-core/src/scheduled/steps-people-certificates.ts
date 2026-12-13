@@ -1,5 +1,5 @@
 import { type OrgSession } from "../pdf-render.js";
-import { labToday } from "@calibra-facil/shared";
+import { labToday, resolveLabTimeZone } from "@calibra-facil/shared";
 import {
   decideSigningCertificateExpiryAlert,
   SIGNING_CERTIFICATE_EXPIRY_LEAD_DAYS,
@@ -315,8 +315,9 @@ export async function processAccreditationsExpiring(
       try {
         const decision = decideSigningCertificateExpiryAlert({
           validUntil: row.valid_until,
-          // The laboratory's day, not the UTC one (the validity is a date).
-          now: labToday(accreditationNow),
+          // The laboratory's day in its own zone, not the UTC one (the
+          // validity is a date).
+          now: labToday(accreditationNow, resolveLabTimeZone(row.time_zone)),
           alreadyAlertedLeadDays: row.alerted_lead_days,
         });
 

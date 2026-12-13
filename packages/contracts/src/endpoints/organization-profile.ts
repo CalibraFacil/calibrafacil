@@ -6,8 +6,8 @@ import { nullableString } from "../common";
 import { endpoint, type EndpointGroup } from "./define";
 
 /**
- * The laboratory profile: CNPJ, accreditation claim, address, contacts and the
- * technical manager. Written only here (admin or owner). The response schema
+ * The laboratory profile: CNPJ, accreditation claim, address, contacts, the
+ * technical manager and the time zone. Written only here (admin or owner). The response schema
  * is the wire body of `apps/api/src/domains/org/routes/organization-profile.ts`.
  * Cloud-only.
  */
@@ -35,6 +35,8 @@ export const organizationProfileResponseSchema = z.object({
   website: nullableString,
   technicalManagerName: nullableString,
   technicalManagerTitle: nullableString,
+  /** The laboratory's IANA time zone (the API always sends it). */
+  timeZone: z.string().optional(),
 });
 export type OrganizationProfileResponse = z.infer<
   typeof organizationProfileResponseSchema

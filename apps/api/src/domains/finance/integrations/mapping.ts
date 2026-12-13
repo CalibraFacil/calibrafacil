@@ -59,6 +59,7 @@ export function buildMappedTargetPayload(params: {
 
 function getServiceOrderCommercialDate(
   payload: IntegrationServiceOrderPayload,
+  timeZone: string | undefined,
 ) {
   // The sale is dated by the laboratory's calendar day. The instants are UTC,
   // so slicing them (or "now") would date a sale approved after 21:00 in
@@ -70,9 +71,11 @@ function getServiceOrderCommercialDate(
   ]) {
     if (!candidate) continue;
     const instant = new Date(candidate);
-    if (!Number.isNaN(instant.getTime())) return labCalendarDayKey(instant);
+    if (!Number.isNaN(instant.getTime())) {
+      return labCalendarDayKey(instant, timeZone);
+    }
   }
-  return labCalendarDayKey(new Date());
+  return labCalendarDayKey(new Date(), timeZone);
 }
 
 function getServiceOrderTotalCents(payload: IntegrationServiceOrderPayload) {
@@ -105,8 +108,10 @@ function buildServiceOrderCommercialNotes(
 
 export function mapServiceOrderToSalePayload(
   payload: IntegrationServiceOrderPayload,
+  /** The laboratory's IANA time zone (the day the sale is dated on). */
+  timeZone?: string,
 ): IntegrationSalePayload {
-  const saleDate = getServiceOrderCommercialDate(payload);
+  const saleDate = getServiceOrderCommercialDate(payload, timeZone);
   const totalCents = getServiceOrderTotalCents(payload);
 
   return {
@@ -150,8 +155,9 @@ export function mapServiceOrderToSalePayload(
 
 export function mapServiceOrderToBudgetPayload(
   payload: IntegrationServiceOrderPayload,
+  timeZone?: string,
 ): IntegrationBudgetPayload {
-  const salePayload = mapServiceOrderToSalePayload(payload);
+  const salePayload = mapServiceOrderToSalePayload(payload, timeZone);
 
   return {
     externalId: payload.externalId,

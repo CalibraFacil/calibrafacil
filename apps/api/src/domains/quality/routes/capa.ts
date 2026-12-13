@@ -8,7 +8,10 @@ import {
   user,
 } from "@calibra-facil/db/schema";
 import { CAPA_INDEPENDENCE_JUSTIFICATION_MIN_LENGTH } from "@calibra-facil/schemas";
-import { type AuthVariables } from "../../../middleware/permission";
+import {
+  type AuthVariables,
+  memberTimeZone,
+} from "../../../middleware/permission";
 import {
   createCorrectiveActionRecord,
   requireLabCapa,
@@ -114,7 +117,7 @@ mount(
       }
 
       if (overdue) {
-        conditions.push(capaOverdueCondition());
+        conditions.push(capaOverdueCondition(memberTimeZone(member)));
       }
 
       const whereCondition = and(...conditions);
@@ -166,7 +169,7 @@ mount(
               (now.getTime() - capa.createdAt.getTime()) /
                 (1000 * 60 * 60 * 24),
             ),
-        isOverdue: isCapaOverdue(capa, now),
+        isOverdue: isCapaOverdue(capa, now, memberTimeZone(member)),
       }));
 
       return {
@@ -228,7 +231,10 @@ mount(capaRouter, PREFIX, capaEndpoints.summary, async (c) => {
       .select({ count: count() })
       .from(correctiveAction)
       .where(
-        and(eq(correctiveAction.organizationId, orgId), capaOverdueCondition()),
+        and(
+          eq(correctiveAction.organizationId, orgId),
+          capaOverdueCondition(memberTimeZone(member)),
+        ),
       );
 
     // Effectiveness rate (closed CAPAs with verification)
@@ -335,7 +341,7 @@ mount(capaRouter, PREFIX, capaEndpoints.get, async (c, { params }) => {
         : Math.ceil(
             (now.getTime() - capa.createdAt.getTime()) / (1000 * 60 * 60 * 24),
           ),
-      isOverdue: isCapaOverdue(capa, now),
+      isOverdue: isCapaOverdue(capa, now, memberTimeZone(c.get("member"))),
     };
   });
 });

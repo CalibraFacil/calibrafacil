@@ -41,6 +41,11 @@ export const portalOrganizationsResponseSchema = z.array(
     memberRole: z.string(),
     /** `group` = the consolidated "rede" organization. */
     kind: z.enum(["unit", "group"]),
+    /**
+     * The IANA time zone of the laboratory this client organization belongs
+     * to: the portal shows its dates in it (the default zone when absent).
+     */
+    labTimeZone: z.string().optional(),
   }),
 );
 export type PortalOrganizationsResponse = z.infer<

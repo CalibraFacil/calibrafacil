@@ -26,6 +26,7 @@ import { Input } from "@calibra-facil/ui/input";
 import { Label } from "@calibra-facil/ui/label";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 import { PortalOrgProvider } from "@/lib/portal-org-context";
+import { applyPortalLabTimeZone } from "@/lib/lab-time-zone";
 import {
   portalOrganizationsQueryOptions,
   type PortalStartup,
@@ -195,14 +196,20 @@ export function PortalLayout({
     );
   }
 
+  const activeOrganizationId = activeOrg?.id ?? startup?.organizationId ?? null;
+  // Dates are shown in the zone of the laboratory behind the active client
+  // organization: set it before the pages under this layout render.
+  const labZone = applyPortalLabTimeZone(
+    clientOrganizations,
+    activeOrganizationId,
+  );
+
   return (
     // Every portal query key is scoped to this id (see portal-query-keys.ts),
     // so one client org's cached data can never be served to another. The
     // live active organization follows the sidebar switcher; until it loads,
     // the organization activated at startup is already the right one.
-    <PortalOrgProvider
-      organizationId={activeOrg?.id ?? startup?.organizationId ?? null}
-    >
+    <PortalOrgProvider organizationId={activeOrganizationId}>
       <CrossTabOrgSync />
       <SidebarProvider>
         <a
@@ -220,7 +227,9 @@ export function PortalLayout({
             className="flex-1 space-y-6 px-(--page-gutter) pt-6 pb-10 outline-none lg:pt-8"
           >
             {session.user.name?.trim() ? null : <CompleteProfilePrompt />}
-            <Outlet />
+            {/* Remounted when the zone changes: nothing formatted in the
+                previous laboratory's zone survives in a memo. */}
+            <Outlet key={labZone} />
           </main>
         </SidebarInset>
       </SidebarProvider>

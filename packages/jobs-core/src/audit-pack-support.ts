@@ -114,6 +114,8 @@ export function renderAuditPackIndexHtml(params: {
   certificates: AuditPackCertificateRow[];
   verificationBaseUrl: string;
   showUnit: boolean;
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
 }): string {
   const rows = params.certificates
     .map((cert) => {
@@ -122,7 +124,7 @@ export function renderAuditPackIndexHtml(params: {
         <td>${escapeHtml(cert.certificate_name ?? cert.job_id)}</td>
         ${params.showUnit ? `<td>${escapeHtml(cert.customer_name)}</td>` : ""}
         <td>${escapeHtml(cert.asset_name)}<div class="sub">${escapeHtml(cert.asset_tag)}${cert.serial_number ? ` · NS ${escapeHtml(cert.serial_number)}` : ""}</div></td>
-        <td class="num">${escapeHtml(formatCalendarDate(cert.approved_date))}</td>
+        <td class="num">${escapeHtml(formatCalendarDate(cert.approved_date, "date", { timeZone: params.timeZone }))}</td>
         <td><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></td>
       </tr>`;
     })
@@ -151,7 +153,7 @@ export function renderAuditPackIndexHtml(params: {
   <div class="wrap">
     <p class="eyebrow">${escapeHtml(params.labName)} · Pacote de auditoria</p>
     <h1>Índice de certificados e links de verificação</h1>
-    <p class="eyebrow">${escapeHtml(params.customerName)} · ${escapeHtml(formatCalendarDate(params.dateFrom))} a ${escapeHtml(formatCalendarDate(params.dateTo))}</p>
+    <p class="eyebrow">${escapeHtml(params.customerName)} · ${escapeHtml(formatCalendarDate(params.dateFrom, "date", { timeZone: params.timeZone }))} a ${escapeHtml(formatCalendarDate(params.dateTo, "date", { timeZone: params.timeZone }))}</p>
     <p class="note">
       Cada link abre a página pública de verificação do certificado, onde o
       auditor pode confirmar a autenticidade e a assinatura digital do
@@ -172,7 +174,11 @@ export function renderAuditPackIndexHtml(params: {
         ${rows}
       </tbody>
     </table>
-    <p class="note">Gerado em ${escapeHtml(formatInstant(params.generatedAtIso, "date-time"))} · ${params.certificates.length} certificado(s).</p>
+    <p class="note">Gerado em ${escapeHtml(
+      formatInstant(params.generatedAtIso, "date-time", {
+        timeZone: params.timeZone,
+      }),
+    )} · ${params.certificates.length} certificado(s).</p>
   </div>
 </body>
 </html>`;
@@ -187,6 +193,8 @@ export function buildAuditPackReadme(params: {
   certificateCount: number;
   missingCount: number;
   include: AuditPackParams["include"];
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
 }): string {
   const lines = [
     "PACOTE DE AUDITORIA",
@@ -194,8 +202,10 @@ export function buildAuditPackReadme(params: {
     "",
     `Laboratório: ${params.labName}`,
     `Cliente: ${params.customerName}`,
-    `Período (data de aprovação): ${formatCalendarDate(params.dateFrom)} a ${formatCalendarDate(params.dateTo)}`,
-    `Gerado em: ${formatInstant(params.generatedAtIso, "date-time")}`,
+    `Período (data de aprovação): ${formatCalendarDate(params.dateFrom, "date", { timeZone: params.timeZone })} a ${formatCalendarDate(params.dateTo, "date", { timeZone: params.timeZone })}`,
+    `Gerado em: ${formatInstant(params.generatedAtIso, "date-time", {
+      timeZone: params.timeZone,
+    })}`,
     "",
     "Conteúdo:",
   ];

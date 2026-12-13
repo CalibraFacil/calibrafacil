@@ -570,6 +570,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Frequência`,
   msg`Frequência máxima de 120 meses`,
   msg`Função não encontrada.`,
+  msg`Fuso horário inválido`,
   msg`Gerada`,
   msg`Gerando PDF`,
   msg`Grandeza é obrigatória`,

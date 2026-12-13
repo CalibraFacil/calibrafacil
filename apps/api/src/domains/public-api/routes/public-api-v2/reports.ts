@@ -18,6 +18,7 @@ import {
   type ConsolidatedCutoffs,
 } from "../../../reports";
 import { orgDb } from "../../../../lib/org-db";
+import { readLabTimeZone } from "../../../../lib/lab-time-zone";
 
 /**
  * The public API answers "overdue" and "expiring" by laboratory calendar day: an open job is
@@ -28,13 +29,15 @@ import { orgDb } from "../../../../lib/org-db";
  */
 function v2Cutoffs(
   range: ReturnType<typeof resolvePeriodRange>,
+  timeZone: string,
 ): ConsolidatedCutoffs {
+  const today = labToday(new Date(), timeZone);
   return {
     startDate: range.startDate,
-    overdueBefore: labToday(),
+    overdueBefore: today,
     expiring: {
       from: null,
-      until: addCalendarDays(labToday(), 30),
+      until: addCalendarDays(today, 30),
       activeOnly: false,
     },
   };
@@ -48,7 +51,10 @@ export const reportRoutes = createRouter<PublicApiV2Env>()
     async (c) => {
       const apiKey = c.get("apiKey");
       const input = c.req.valid("query");
-      const range = resolvePeriodRange(input.period);
+      const timeZone = await orgDb(apiKey.organizationId).transaction((o) =>
+        readLabTimeZone(o, apiKey.organizationId),
+      );
+      const range = resolvePeriodRange(input.period, new Date(), timeZone);
       const requestedUnitIds = parseRequestedUnitIds(input.unitIds);
 
       const availableUnits = await orgDb(apiKey.organizationId).transaction(
@@ -113,7 +119,7 @@ export const reportRoutes = createRouter<PublicApiV2Env>()
         readConsolidatedUnitCounts(o, {
           organizationId: apiKey.organizationId,
           unitIds: selectedUnitIds,
-          cutoffs: v2Cutoffs(range),
+          cutoffs: v2Cutoffs(range, timeZone),
         }),
       );
       const createdByUnit = counts.createdInPeriod;
@@ -220,7 +226,10 @@ export const reportRoutes = createRouter<PublicApiV2Env>()
     async (c) => {
       const apiKey = c.get("apiKey");
       const input = c.req.valid("query");
-      const range = resolvePeriodRange(input.period);
+      const timeZone = await orgDb(apiKey.organizationId).transaction((o) =>
+        readLabTimeZone(o, apiKey.organizationId),
+      );
+      const range = resolvePeriodRange(input.period, new Date(), timeZone);
       const requestedUnitIds = parseRequestedUnitIds(input.unitIds);
 
       const availableUnits = await orgDb(apiKey.organizationId).transaction(
@@ -254,7 +263,7 @@ export const reportRoutes = createRouter<PublicApiV2Env>()
         readConsolidatedUnitCounts(o, {
           organizationId: apiKey.organizationId,
           unitIds: selectedUnitIds,
-          cutoffs: v2Cutoffs(range),
+          cutoffs: v2Cutoffs(range, timeZone),
         }),
       );
       const createdByUnit = counts.createdInPeriod;

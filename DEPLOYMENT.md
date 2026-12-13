@@ -235,7 +235,10 @@ lock on a small table). None needs a manual step; what they change is below.
 
 - **Session time zone.** Every connection now runs in UTC, and the API and worker refuse to start
   when the database or the role sets another `TimeZone` (`ALTER DATABASE/ROLE ... SET TimeZone`).
-  Remove that setting or set it to `UTC`.
+  Remove that setting or set it to `UTC`. (A laboratory's own time zone is not a process or
+  database setting: since migration 0149 it is `organization.time_zone`, chosen in Settings →
+  Organization, default `America/Sao_Paulo`. The scheduled jobs in `apps/api/src/cron/schedule.ts`
+  run at fixed UTC times for every laboratory; each run reads "today" in each laboratory's zone.)
 - **Customer-configured URLs** (public-API webhooks, the generic HTTP ERP integration) must be
   `https://` in production and must not resolve to private, loopback or link-local addresses.
   `OUTBOUND_ALLOW_INSECURE_HTTP=true` allows plain http, and `OUTBOUND_ALLOW_PRIVATE_HOSTS` lists the

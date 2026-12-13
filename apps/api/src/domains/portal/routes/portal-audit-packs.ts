@@ -1,5 +1,6 @@
 // The portal's audit packs: request, list, download.
 
+import { labDayOfInstantInRowZone } from "../../../lib/lab-time-zone";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { requirePortalLabScope } from "../portal-lab-scope";
@@ -86,7 +87,11 @@ mount(
     // Candidate set: latest (non-superseded) approved certificates whose
     // approval date falls in the requested window. Same timezone
     // semantics as the /certificates list.
-    const approvedAtPortalDate = sql`(${calibrationJob.approvedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')::date`;
+    // The approval day in the certificate's own laboratory's zone.
+    const approvedAtPortalDate = labDayOfInstantInRowZone(
+      calibrationJob.approvedAt,
+      calibrationJob.organizationId,
+    );
     const candidates = await orgDb(scope.labOrganizationId).transaction((o) =>
       o
         .select({ id: calibrationJob.id })

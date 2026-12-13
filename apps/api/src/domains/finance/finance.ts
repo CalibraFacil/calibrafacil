@@ -1,4 +1,5 @@
 import { errorMessage } from "@calibra-facil/shared/telemetry";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { withOrg } from "../../lib/org-context";
 import type { OrgDb, OrgExecutor } from "@calibra-facil/db/for-org";
 import {
@@ -710,6 +711,7 @@ export async function loadJobFinancialContexts(
     .orderBy(desc(billingDocument.createdAt));
 
   const now = new Date();
+  const timeZone = await readLabTimeZone(executor, organizationId);
   const result = new Map<number, JobFinancialContext>();
 
   for (const row of rows) {
@@ -721,7 +723,7 @@ export async function loadJobFinancialContexts(
       row.documentStatus === "VOID"
         ? "UNBILLED"
         : row.documentStatus === "ISSUED" &&
-            isCalendarDatePast(row.dueDate, now) &&
+            isCalendarDatePast(row.dueDate, now, timeZone) &&
             row.installmentStatus !== "PAID"
           ? "OVERDUE"
           : row.documentStatus;
@@ -773,6 +775,7 @@ export async function loadCustomerFinancialSummary(
     );
 
   const now = new Date();
+  const timeZone = await readLabTimeZone(executor, organizationId);
   let openDocumentsCount = 0;
   let overdueDocumentsCount = 0;
   let openBalanceCents = 0;
@@ -788,7 +791,7 @@ export async function loadCustomerFinancialSummary(
 
     if (
       row.documentStatus === "OVERDUE" ||
-      isCalendarDatePast(row.dueDate, now)
+      isCalendarDatePast(row.dueDate, now, timeZone)
     ) {
       overdueDocumentsCount += 1;
       overdueBalanceCents += row.totalCents;
@@ -841,7 +844,10 @@ export async function generateBillingDocumentNumber(
   executor: FinanceRawExecutor,
 ) {
   // The laboratory's year, not the server's (the new-year boundary is the lab's midnight).
-  const { year } = getLabCalendarDay(new Date());
+  const { year } = getLabCalendarDay(
+    new Date(),
+    await readLabTimeZone(executor, organizationId),
+  );
   const sequence = await getNextBillingDocumentSequence(
     organizationId,
     year,
@@ -1866,6 +1872,7 @@ async function issueDraftBillingDocument(
     existing.dueDate,
     issueDate,
     DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
+    await readLabTimeZone(o, organizationId),
   );
 
   await o

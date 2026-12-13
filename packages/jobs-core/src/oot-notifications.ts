@@ -1,4 +1,5 @@
 import { renderToString } from "react-dom/server";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import {
   OotNotificationHtml,
   type OotNotificationDocumentData,
@@ -37,6 +38,7 @@ type OotNotificationRow = {
   asset_id: number;
   as_found_margins: unknown;
   lab_name: string | null;
+  lab_time_zone: string | null;
   lab_cnpj: string | null;
   lab_phone: string | null;
   lab_email: string | null;
@@ -107,6 +109,7 @@ export async function processOotNotification(
           j.asset_id,
           j.as_found_margins,
           o.name as lab_name,
+          o.time_zone as lab_time_zone,
           o.cnpj as lab_cnpj,
           o.phone as lab_phone,
           o.email as lab_email,
@@ -184,6 +187,7 @@ export async function processOotNotification(
         : null,
       ncNumber: row.nc_number,
       issuedAt: new Date(),
+      timeZone: resolveLabTimeZone(row.lab_time_zone),
       lab: {
         name: row.lab_name ?? "Laboratório",
         taxId: row.lab_cnpj,

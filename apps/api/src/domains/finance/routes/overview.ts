@@ -16,7 +16,10 @@ import {
   paymentReceipt,
   receivableInstallment,
 } from "@calibra-facil/db/schema";
-import { type AuthVariables } from "../../../middleware/permission";
+import {
+  type AuthVariables,
+  memberTimeZone,
+} from "../../../middleware/permission";
 import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";
 
@@ -160,6 +163,7 @@ mount(
       });
 
     const now = new Date();
+    const timeZone = memberTimeZone(member);
     const aging = {
       "0_30": 0,
       "31_60": 0,
@@ -169,7 +173,7 @@ mount(
 
     for (const installment of openInstallments) {
       // Whole laboratory days past the due day (due dates are calendar days).
-      const daysOverdue = -labDaysUntil(installment.dueDate, now);
+      const daysOverdue = -labDaysUntil(installment.dueDate, now, timeZone);
 
       if (daysOverdue > 0) {
         aging[getAgingBucketLabel(daysOverdue)] += installment.amountCents;
@@ -184,7 +188,9 @@ mount(
           0,
         ),
         overdueCents: openInstallments
-          .filter((installment) => isCalendarDatePast(installment.dueDate, now))
+          .filter((installment) =>
+            isCalendarDatePast(installment.dueDate, now, timeZone),
+          )
           .reduce((sum, installment) => sum + installment.amountCents, 0),
         receivedCents: receipts.reduce(
           (sum, receipt) => sum + receipt.amountCents,

@@ -1,5 +1,5 @@
 import { translateUiText, uiText } from "./ui-text.js";
-import { LAB_TIME_ZONE, getDateOnlyDay } from "./calendar-date.js";
+import { getDateOnlyDay, labTimeZone } from "./calendar-date.js";
 
 /**
  * The locale every formatter writes in. pt-BR unless a browser app activated
@@ -129,6 +129,14 @@ export type FormatOptions = {
   empty?: string;
 };
 
+export type DateFormatOptions = FormatOptions & {
+  /**
+   * The laboratory's IANA time zone. Defaults to the active one
+   * (`setLabTimeZone`); a server rendering for a laboratory always passes it.
+   */
+  timeZone?: string;
+};
+
 const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
 
 function dateTimeFormat(
@@ -157,36 +165,40 @@ function toDate(value: DateInput): Date | null {
 // ---------------------------------------------------------------------------
 
 /**
- * A moment, in the laboratory's time zone (America/Sao_Paulo) whatever the zone
- * of the machine that renders it: `formatInstant(x, "date-time")` is
- * "02/10/2026, 14:30". Absent or unreadable values render as `options.empty`
- * ("—" by default).
+ * A moment, in the laboratory's time zone (`options.timeZone`, else the active
+ * one) whatever the zone of the machine that renders it:
+ * `formatInstant(x, "date-time")` is "02/10/2026, 14:30". Absent or unreadable
+ * values render as `options.empty` ("—" by default).
  */
 export function formatInstant(
   value: DateInput,
   style: InstantStyle = "date",
-  options: FormatOptions = {},
+  options: DateFormatOptions = {},
 ): string {
   const date = toDate(value);
   if (!date) return options.empty ?? EMPTY;
-  return dateTimeFormat(style, LAB_TIME_ZONE).format(date);
+  return dateTimeFormat(style, options.timeZone ?? labTimeZone()).format(date);
 }
 
 /**
  * The day a stored calendar-date value names (a due date, an accreditation
  * bound, a calibration date), as text: `formatCalendarDate(x)` is "15/10/2026".
  * The day is `getDateOnlyDay`'s: an exact-UTC-midnight value names its UTC day,
- * any other instant its America/Sao_Paulo day, so it reads the same under any
- * process time zone. Absent or unreadable values render as `options.empty`.
+ * any other instant its day in the laboratory's zone (`options.timeZone`, else
+ * the active one), so it reads the same under any process time zone. Absent or
+ * unreadable values render as `options.empty`.
  */
 export function formatCalendarDate(
   value: DateInput,
   style: CalendarDateStyle = "date",
-  options: FormatOptions = {},
+  options: DateFormatOptions = {},
 ): string {
   const date = toDate(value);
   if (!date) return options.empty ?? EMPTY;
-  const { year, month, day } = getDateOnlyDay(date);
+  const { year, month, day } = getDateOnlyDay(
+    date,
+    options.timeZone ?? labTimeZone(),
+  );
   // Noon UTC of the named day, read in UTC: no zone can move it to another day.
   return dateTimeFormat(style, "UTC").format(
     new Date(Date.UTC(year, month - 1, day, 12)),
@@ -208,6 +220,33 @@ export function formatLocalDay(
   return dateTimeFormat(style, "UTC").format(
     new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)),
   );
+}
+
+const offsetFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * A time zone's offset from UTC at an instant, as "UTC-05:00" / "UTC+05:30" /
+ * "UTC" (DST included: Montreal is UTC-05:00 in January, UTC-04:00 in July).
+ */
+export function formatTimeZoneOffset(
+  timeZone: string,
+  at: Date = new Date(),
+): string {
+  let format = offsetFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "longOffset",
+    });
+    offsetFormats.set(timeZone, format);
+  }
+  const name =
+    format.formatToParts(at).find((part) => part.type === "timeZoneName")
+      ?.value ?? "GMT";
+  // "GMT-05:00" / "GMT" / "GMT+00:00" → "UTC−05:00" / "UTC" / "UTC", with a
+  // real minus sign.
+  if (/^GMT(?:[+-]00:?00)?$/.test(name)) return "UTC";
+  return name.replace(/^GMT/, "UTC").replace("-", "\u2212");
 }
 
 // ---------------------------------------------------------------------------

@@ -18,7 +18,7 @@
  */
 
 import { uiText, uiTextRecord } from "./ui-text.js";
-import { getLabClock } from "./calendar-date.js";
+import { getLabClock, labTimeZone, startOfLabDay } from "./calendar-date.js";
 
 export const ACCREDITATION_NUMBER_PREFIX = "CAL";
 
@@ -311,6 +311,11 @@ export type AccreditationProfile = AccreditationBodyFields & {
   /** Vigência window. Null bounds impose no constraint (REQ-CMP-VIG-004). */
   accreditationValidFrom?: Date | string | null;
   accreditationValidUntil?: Date | string | null;
+  /**
+   * The laboratory's IANA time zone: the day an instant falls on is read in it.
+   * Absent = the active zone (America/Sao_Paulo on the server).
+   */
+  timeZone?: string | null;
 };
 
 export type AccreditationStatus =
@@ -335,43 +340,23 @@ function dayKey(year: number, month: number, day: number): string {
 }
 
 /** The laboratory's calendar day of an instant, as "2027-03-05". */
-function labDayKey(date: Date): string {
-  const { year, month, day } = getLabClock(date);
+function labDayKey(date: Date, timeZone: string): string {
+  const { year, month, day } = getLabClock(date, timeZone);
   return dayKey(year, month, day);
-}
-
-/** The instant the laboratory's calendar day `year-month-day` begins (00:00). */
-function startOfLabDayInstant(year: number, month: number, day: number): Date {
-  const wallClockAsUtc = Date.UTC(year, month - 1, day);
-  let instant = wallClockAsUtc;
-  // The zone's offset on that day, found by reading the guess back in the zone
-  // (a second pass settles days whose offset differs from the first guess's).
-  for (let pass = 0; pass < 2; pass += 1) {
-    const read = getLabClock(new Date(instant));
-    const readAsUtc = Date.UTC(
-      read.year,
-      read.month - 1,
-      read.day,
-      read.hour,
-      read.minute,
-      read.second,
-    );
-    instant = wallClockAsUtc - (readAsUtc - instant);
-  }
-  return new Date(instant);
 }
 
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
  * A window day ("2027-03-05", the value of a date field) as the instant the
- * laboratory's day starts (00:00) or ends (23:59:59.999) in São Paulo, so the
- * final vigência day is inclusive. Null for anything that is not a real
- * `YYYY-MM-DD` calendar day.
+ * laboratory's day starts (00:00) or ends (23:59:59.999) in its zone (the
+ * active one by default), so the final vigência day is inclusive. Null for
+ * anything that is not a real `YYYY-MM-DD` calendar day.
  */
 export function accreditationDayToInstant(
   day: string,
   bound: "start" | "end",
+  timeZone: string = labTimeZone(),
 ): Date | null {
   const match = DAY_PATTERN.exec(day);
   if (!match) return null;
@@ -386,12 +371,13 @@ export function accreditationDayToInstant(
   ) {
     return null;
   }
-  if (bound === "start") return startOfLabDayInstant(year, month, date);
+  if (bound === "start") return startOfLabDay(year, month, date, timeZone);
   const nextDay = new Date(Date.UTC(year, month - 1, date + 1));
-  const next = startOfLabDayInstant(
+  const next = startOfLabDay(
     nextDay.getUTCFullYear(),
     nextDay.getUTCMonth() + 1,
     nextDay.getUTCDate(),
+    timeZone,
   );
   return new Date(next.getTime() - 1);
 }
@@ -406,6 +392,7 @@ export function accreditationDayToInstant(
  */
 export function accreditationBoundDay(
   value: Date | string | null | undefined,
+  timeZone: string = labTimeZone(),
 ): string | null {
   const date = toDate(value);
   if (!date) return null;
@@ -421,7 +408,7 @@ export function accreditationBoundDay(
       date.getUTCDate(),
     );
   }
-  return labDayKey(date);
+  return labDayKey(date, timeZone);
 }
 
 /**
@@ -438,6 +425,7 @@ function isWithinAccreditationWindow(
     profile.accreditationValidFrom,
     profile.accreditationValidUntil,
     atDate,
+    profile.timeZone ?? labTimeZone(),
   );
 }
 
@@ -450,10 +438,11 @@ export function isLabDayWithinBounds(
   validFrom: Date | string | null | undefined,
   validUntil: Date | string | null | undefined,
   atDate: Date,
+  timeZone: string = labTimeZone(),
 ): boolean {
-  const from = accreditationBoundDay(validFrom);
-  const until = accreditationBoundDay(validUntil);
-  const day = labDayKey(atDate);
+  const from = accreditationBoundDay(validFrom, timeZone);
+  const until = accreditationBoundDay(validUntil, timeZone);
+  const day = labDayKey(atDate, timeZone);
   if (from && day < from) return false;
   if (until && day > until) return false;
   return true;

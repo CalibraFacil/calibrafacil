@@ -38,14 +38,16 @@ export function classifyFleetDueStatus(
   nextCalibrationDate: Date | null,
   now: Date,
   dueSoonDays: number = FLEET_DUE_SOON_DAYS,
+  /** The laboratory's IANA time zone (which day `now` is). */
+  timeZone?: string,
 ): FleetStatusClassification {
   if (!nextCalibrationDate) {
     return { status: "UNSCHEDULED", label: "Sem programação" };
   }
   // Whole laboratory days: the due date names a day, so it is overdue only
   // once that day is over, whatever hour the report is generated at.
-  const from = getLabCalendarDay(now);
-  const to = getDateOnlyDay(nextCalibrationDate);
+  const from = getLabCalendarDay(now, timeZone);
+  const to = getDateOnlyDay(nextCalibrationDate, timeZone);
   const days = Math.round(
     (Date.UTC(to.year, to.month - 1, to.day) -
       Date.UTC(from.year, from.month - 1, from.day)) /
@@ -93,6 +95,8 @@ export type FleetStatusReportData = {
   generatedAtIso: string;
   dueSoonDays: number;
   assets: FleetStatusAsset[];
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
 };
 
 function esc(value: string): string {
@@ -120,7 +124,8 @@ export function renderFleetStatusReportHtml(
   data: FleetStatusReportData,
 ): string {
   const now = new Date(data.generatedAtIso);
-  const generated = formatInstant(now);
+  const { timeZone } = data;
+  const generated = formatInstant(now, "date", { timeZone });
   const showUnit = data.assets.some((asset) => asset.unitName);
 
   const counts = { OVERDUE: 0, DUE_SOON: 0, OK: 0, UNSCHEDULED: 0 };
@@ -130,6 +135,7 @@ export function renderFleetStatusReportHtml(
         parseDate(asset.nextCalibrationDate),
         now,
         data.dueSoonDays,
+        timeZone,
       );
       counts[due.status] += 1;
       const interval =
@@ -138,15 +144,17 @@ export function renderFleetStatusReportHtml(
           : `${asset.calibrationIntervalMonths} ${asset.calibrationIntervalMonths === 1 ? "mês" : "meses"}`;
       const legal =
         asset.metrologyRegime === "LEGAL"
-          ? formatCalendarDate(asset.nextLegalVerificationDate)
+          ? formatCalendarDate(asset.nextLegalVerificationDate, "date", {
+              timeZone,
+            })
           : "—";
       return `<tr>
         ${showUnit ? `<td>${esc(asset.unitName ?? "—")}</td>` : ""}
         <td>${esc(asset.tag)}</td>
         <td>${esc(asset.name)}${asset.manufacturer || asset.model ? `<div class="sub">${esc([asset.manufacturer, asset.model].filter(Boolean).join(" · "))}</div>` : ""}</td>
         <td>${esc(asset.serialNumber ?? "—")}</td>
-        <td class="num">${formatCalendarDate(asset.lastCalibrationDate)}</td>
-        <td class="num">${formatCalendarDate(asset.nextCalibrationDate)}</td>
+        <td class="num">${formatCalendarDate(asset.lastCalibrationDate, "date", { timeZone })}</td>
+        <td class="num">${formatCalendarDate(asset.nextCalibrationDate, "date", { timeZone })}</td>
         <td class="num">${esc(interval)}</td>
         <td class="num">${legal}</td>
         <td><span class="status" style="color:${STATUS_COLOR[due.status]}">${esc(due.label)}</span></td>

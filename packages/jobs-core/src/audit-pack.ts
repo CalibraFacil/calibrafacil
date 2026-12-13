@@ -3,6 +3,7 @@ import {
   classifyFleetDueStatus,
   type FleetStatusAsset,
 } from "@calibra-facil/documents";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
 import { zipSync, strToU8, type Zippable } from "fflate";
 import { Workbook } from "@cj-tech-master/excelts";
@@ -70,6 +71,7 @@ export async function processAuditPackJob(
         auth_organization_name: string;
         organization_slug: string | null;
         lab_organization_name: string;
+        lab_time_zone: string | null;
         params: unknown;
       }>(
         `
@@ -87,6 +89,7 @@ export async function processAuditPackJob(
             auth.name as auth_organization_name,
             lab.slug as organization_slug,
             lab.name as lab_organization_name,
+            lab.time_zone as lab_time_zone,
             pe.params
         `,
         [exportId],
@@ -107,6 +110,9 @@ export async function processAuditPackJob(
     const params = parseAuditPackParams(exportRow.params);
     const generatedAtIso = new Date().toISOString();
     const labName = exportRow.lab_organization_name;
+    // Every date of the pack (the approval-day window, the fleet report, the
+    // index) is read in the laboratory's zone.
+    const timeZone = resolveLabTimeZone(exportRow.lab_time_zone);
     const customerName = exportRow.auth_organization_name;
     const showUnit = params.customerIds.length > 1;
 
@@ -117,7 +123,7 @@ export async function processAuditPackJob(
     const certificates = wantsCertificateRows
       ? await withOrgDbClient(env, labId, async (client) => {
           // Same window semantics as the portal /certificates list: approval
-          // date in America/Sao_Paulo, latest (non-superseded) version only.
+          // date in the laboratory's zone ($4), latest (non-superseded) version only.
           const candidates = await client.query<AuditPackCertificateRow>(
             `
               select
@@ -126,7 +132,7 @@ export async function processAuditPackJob(
                 cj.certificate_name,
                 cj.certificate_url,
                 cj.verification_token,
-                to_char((cj.approved_at at time zone 'utc' at time zone 'America/Sao_Paulo')::date, 'YYYY-MM-DD') as approved_date,
+                to_char((cj.approved_at at time zone 'utc' at time zone $4::text)::date, 'YYYY-MM-DD') as approved_date,
                 a.tag as asset_tag,
                 a.name as asset_name,
                 a.serial_number,
@@ -138,11 +144,11 @@ export async function processAuditPackJob(
                 and cj.status = 'APPROVED'
                 and cj.superseded_by_id is null
                 and cj.certificate_url is not null
-                and (cj.approved_at at time zone 'utc' at time zone 'America/Sao_Paulo')::date >= $2::date
-                and (cj.approved_at at time zone 'utc' at time zone 'America/Sao_Paulo')::date <= $3::date
+                and (cj.approved_at at time zone 'utc' at time zone $4::text)::date >= $2::date
+                and (cj.approved_at at time zone 'utc' at time zone $4::text)::date <= $3::date
               order by cj.approved_at asc
             `,
-            [params.customerIds, params.dateFrom, params.dateTo],
+            [params.customerIds, params.dateFrom, params.dateTo, timeZone],
           );
 
           if (candidates.rows.length === 0) return [];
@@ -286,6 +292,7 @@ export async function processAuditPackJob(
         generatedAtIso,
         dueSoonDays: FLEET_DUE_SOON_DAYS,
         assets: fleetAssets,
+        timeZone,
       });
       const fleetPdf = await generatePdfFromHtml(env, fleetHtml);
       zipEntries["relatorio-frota.pdf"] = [fleetPdf, { level: 0 }];
@@ -315,6 +322,7 @@ export async function processAuditPackJob(
             : null,
           now,
           FLEET_DUE_SOON_DAYS,
+          timeZone,
         );
         sheet.addRow([
           ...(showUnit ? [asset.unitName ?? ""] : []),
@@ -348,6 +356,7 @@ export async function processAuditPackJob(
           certificates,
           verificationBaseUrl: portalBaseUrl(),
           showUnit,
+          timeZone,
         }),
       );
     }
@@ -359,6 +368,7 @@ export async function processAuditPackJob(
         dateFrom: params.dateFrom,
         dateTo: params.dateTo,
         generatedAtIso,
+        timeZone,
         certificateCount: includedJobIds.length,
         missingCount,
         include: params.include,

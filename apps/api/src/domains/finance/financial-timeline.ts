@@ -1,4 +1,5 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import {
   billingDocument,
   customer,
@@ -96,12 +97,17 @@ function buildProviderEvidence(input: {
   };
 }
 
-function buildUnavailableStatusDescription(freshness: FinancialFreshness) {
+function buildUnavailableStatusDescription(
+  freshness: FinancialFreshness,
+  timeZone: string,
+) {
   if (!freshness.lastSyncedAt) {
     return "Status indisponível - sem sincronização recente";
   }
 
-  const lastSyncedAt = formatInstant(freshness.lastSyncedAt, "date-time");
+  const lastSyncedAt = formatInstant(freshness.lastSyncedAt, "date-time", {
+    timeZone,
+  });
 
   return `Status indisponível - última sincronização em ${lastSyncedAt}`;
 }
@@ -665,7 +671,10 @@ export async function buildServiceOrderFinancialStatus(params: {
     label: getFinancialContinuityStatusLabel(status),
     description:
       status === "STATUS_UNAVAILABLE"
-        ? buildUnavailableStatusDescription(freshness)
+        ? buildUnavailableStatusDescription(
+            freshness,
+            await readLabTimeZone(executor, params.organizationId),
+          )
         : status === "READY_FOR_BILLING" || status === "BLOCKED"
           ? getBillingReadinessStatusLabel(readinessStatus)
           : getFinancialContinuityStatusDescription(status),

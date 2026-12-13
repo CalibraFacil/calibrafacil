@@ -6,7 +6,12 @@ import { eq, and } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
 import { formatCalendarDate } from "@calibra-facil/shared/format";
 import { inOrg } from "../lab-scope";
-import { getUserName, getDaysRemaining, adminsAndOwners } from "./lookups";
+import {
+  getUserName,
+  getDaysRemaining,
+  getLabTimeZone,
+  adminsAndOwners,
+} from "./lookups";
 import type { NotificationRecipes } from "./types";
 
 export const competenceRecipes = {
@@ -15,6 +20,7 @@ export const competenceRecipes = {
    * Called by scheduled worker
    */
   async *COMPETENCE_EXPIRING({ competenceId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     const [comp] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -38,8 +44,8 @@ export const competenceRecipes = {
     if (!comp?.expiresAt || !comp.userId) return;
 
     const techName = await getUserName(comp.userId, "Um técnico");
-    const daysRemaining = getDaysRemaining(comp.expiresAt);
-    const dueDate = formatCalendarDate(comp.expiresAt);
+    const daysRemaining = getDaysRemaining(comp.expiresAt, timeZone);
+    const dueDate = formatCalendarDate(comp.expiresAt, "date", { timeZone });
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -74,6 +80,7 @@ export const competenceRecipes = {
    * Called by scheduled worker
    */
   async *COMPETENCE_EXPIRED({ competenceId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     const [comp] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -98,7 +105,7 @@ export const competenceRecipes = {
 
     const techName = await getUserName(comp.userId, "Um técnico");
     const dueDate = comp.expiresAt
-      ? formatCalendarDate(comp.expiresAt)
+      ? formatCalendarDate(comp.expiresAt, "date", { timeZone })
       : undefined;
 
     const recipients = await adminsAndOwners(organizationId);

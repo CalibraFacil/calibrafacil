@@ -73,6 +73,7 @@ export async function classifyJobScopeCompliance(
       accreditationValidFrom: organization.accreditationValidFrom,
       accreditationValidUntil: organization.accreditationValidUntil,
       scopeEnforcementMode: organization.scopeEnforcementMode,
+      timeZone: organization.timeZone,
     })
     .from(organization)
     .where(eq(organization.id, input.organizationId))
@@ -126,6 +127,7 @@ export async function classifyJobScopeCompliance(
       scopeLines,
       points,
       atDate: input.atDate,
+      timeZone: lab.timeZone,
     }),
     enforcementMode,
   };

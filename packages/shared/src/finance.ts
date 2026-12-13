@@ -1,5 +1,9 @@
 import { translateUiText, uiText } from "./ui-text.js";
-import { calendarDateKey, labCalendarDayKey } from "./calendar-date";
+import {
+  calendarDateKey,
+  labCalendarDayKey,
+  labTimeZone,
+} from "./calendar-date";
 import { defineStatusVocabulary, type SignalTone } from "./status-vocabulary";
 
 // The lifecycles of these statuses (which command moves a row where) are the
@@ -971,7 +975,7 @@ export function calculateFinancialDueDate(
 /**
  * The due date a billing document is issued with. A due date is a calendar
  * day: the negotiated one stands when it is AFTER the issue day in the
- * laboratory (Sao Paulo); otherwise (today, past, or none) the default terms
+ * laboratory (its zone, `timeZone`); otherwise (today, past, or none) the default terms
  * apply. Comparing instants instead replaced "tomorrow in the lab" between
  * 21:00 and 24:00, when the UTC day is already tomorrow.
  */
@@ -979,11 +983,13 @@ export function resolveIssuedDueDate(
   existingDueDate: Date | null | undefined,
   issueDate: Date,
   paymentTermDays = DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
+  timeZone: string = labTimeZone(),
 ): Date {
   if (
     existingDueDate instanceof Date &&
     !Number.isNaN(existingDueDate.getTime()) &&
-    calendarDateKey(existingDueDate) > labCalendarDayKey(issueDate)
+    calendarDateKey(existingDueDate, timeZone) >
+      labCalendarDayKey(issueDate, timeZone)
   ) {
     return existingDueDate;
   }

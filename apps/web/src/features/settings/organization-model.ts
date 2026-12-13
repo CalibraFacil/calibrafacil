@@ -19,8 +19,16 @@ import type {
   OrganizationUnit,
   UnitAssignmentRole,
 } from '@/features/settings/types'
-import { formatInstant } from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
+import {
+  formatInstant,
+  formatTimeZoneOffset,
+} from '@calibra-facil/shared/format'
+import {
+  DEFAULT_LAB_TIME_ZONE,
+  isSupportedTimeZone,
+  supportedTimeZones,
+} from '@calibra-facil/shared/calendar-date'
 import { sessionKeys } from '@/lib/query-keys'
 import { organizationKeys } from './keys'
 
@@ -94,6 +102,7 @@ export type OrganizationIsoInput = {
   website?: string | null
   technicalManagerName?: string | null
   technicalManagerTitle?: string | null
+  timeZone?: string | null
 }
 
 export type OrganizationIdentityDraft = {
@@ -125,6 +134,7 @@ export type OrganizationIsoDraft = {
   website: string
   technicalManagerName: string
   technicalManagerTitle: string
+  timeZone: string
 }
 
 export function isGlobalMemberRole(value: string): value is GlobalMemberRole {
@@ -226,7 +236,7 @@ function toDateInputValue(value: Date | string | null | undefined): string {
  * empty stays "" so the field clears (the server transform stores "" as
  * NULL; undefined would be skipped by the partial update, leaving a stale
  * date in place). `validFrom` anchors at 00:00 and `validUntil` at 23:59:59.999
- * of that day in the laboratory's zone (America/Sao_Paulo), so the final
+ * of that day in the laboratory's (active) zone, so the final
  * vigência day is inclusive (a certificate emitted at 23:30 -03:00 on the
  * validUntil date is still inside the window).
  */
@@ -373,6 +383,7 @@ export function createOrganizationIsoDraft(
     website: organization.website ?? '',
     technicalManagerName: organization.technicalManagerName ?? '',
     technicalManagerTitle: organization.technicalManagerTitle ?? '',
+    timeZone: organization.timeZone || DEFAULT_LAB_TIME_ZONE,
   }
 }
 
@@ -416,7 +427,39 @@ export function buildOrganizationIsoPayload(draft: OrganizationIsoDraft) {
     website: optionalTrimmed(draft.website),
     technicalManagerName: optionalTrimmed(draft.technicalManagerName),
     technicalManagerTitle: optionalTrimmed(draft.technicalManagerTitle),
+    // Never cleared: a laboratory always has a zone.
+    timeZone: draft.timeZone || undefined,
   }
+}
+
+export type TimeZoneOption = { value: string; label: string }
+
+/**
+ * The time zones the laboratory can choose, as "America/Toronto (UTC−05:00)":
+ * the browser's supported zones (the API refuses any other), with today's
+ * offset (DST included). The stored zone stays listed even when this browser
+ * does not list it under that name (an alias such as America/Montreal).
+ */
+export function timeZoneOptions(
+  current: string,
+  now: Date = new Date(),
+): TimeZoneOption[] {
+  const zones = new Set(supportedTimeZones())
+  if (current && isSupportedTimeZone(current)) zones.add(current)
+  return [...zones]
+    .sort((a, b) => a.localeCompare(b))
+    .map((zone) => ({
+      value: zone,
+      label: `${zone.replaceAll('_', ' ')} (${formatTimeZoneOffset(zone, now)})`,
+    }))
+}
+
+/** Whether saving `draft` would move the laboratory to another time zone. */
+export function timeZoneChanged(
+  draft: Pick<OrganizationIsoDraft, 'timeZone'>,
+  baseline: Pick<OrganizationIsoDraft, 'timeZone'>,
+): boolean {
+  return draft.timeZone !== baseline.timeZone
 }
 
 export function createUnitNameDrafts(units: OrganizationUnit[]) {

@@ -1,4 +1,6 @@
 import { systemDb } from "@calibra-facil/db";
+import { organizationTimeZoneOf } from "../../lib/lab-time-zone";
+import { DEFAULT_LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
 import {
   customer,
   customerGroup,
@@ -369,6 +371,10 @@ export async function listPortalClientOrganizations(params: {
       kind: sql<
         "unit" | "group"
       >`case when ${customerGroup.id} is not null then 'group' else 'unit' end`,
+      // The zone of the laboratory the client organization belongs to.
+      labTimeZone: sql<string>`coalesce(${organizationTimeZoneOf(
+        sql`coalesce(${customer.labOrganizationId}, ${customerGroup.labOrganizationId})`,
+      )}, ${DEFAULT_LAB_TIME_ZONE})`,
     })
     .from(member)
     .innerJoin(organization, eq(member.organizationId, organization.id))

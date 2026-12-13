@@ -1,4 +1,5 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import {
   organizationUnit,
   serviceOrder,
@@ -137,7 +138,11 @@ export async function generateServiceOrderNumber(
     throw new Error("Unidade nao encontrada");
   }
 
-  const { year } = getLabCalendarDay(context.generatedAt);
+  // The laboratory's year, in its own zone.
+  const { year } = getLabCalendarDay(
+    context.generatedAt,
+    await readLabTimeZone(tx, context.organizationId),
+  );
   const sequenceKey = `year:${year}`;
   const sequenceUnitId =
     settings.numberingScope === "unit" ? context.unitId : null;

@@ -4096,6 +4096,10 @@ msgstr "Ao aprovar, o certificado desta calibração é emitido e assinado confo
 msgid "ao menos {count} {noun}"
 msgstr "ao menos {count} {noun}"
 
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
+msgstr "Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão."
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "apagar"
 msgstr "apagar"
@@ -9622,6 +9626,10 @@ msgstr "Dados que identificam o cliente em propostas, ordens e certificados."
 msgid "Dados salvos com sucesso!"
 msgstr "Dados salvos com sucesso!"
 
+#: apps/web/src/app/router/settings-search.ts
+msgid "data"
+msgstr "data"
+
 #: apps/web/src/features/jobs/bench/bench-model.ts
 msgctxt "missing item"
 msgid "data"
@@ -14974,6 +14982,15 @@ msgstr "Função inválida"
 msgid "funções"
 msgstr "funções"
 
+#: apps/web/src/app/router/settings-search.ts
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Fuso horário"
+msgstr "Fuso horário"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Fuso horário do laboratório"
+msgstr "Fuso horário do laboratório"
+
 #: apps/web/src/components/dynamic-specs-form.tsx
 msgid "g…"
 msgstr "g…"
@@ -15386,6 +15403,10 @@ msgstr "Hoje"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Hora"
 msgstr "Hora"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "horário"
+msgstr "horário"
 
 #: apps/web/src/features/personnel/training-page.tsx
 msgid "Horas"
@@ -17658,6 +17679,10 @@ msgstr "Monte os itens e salve o rascunho do orçamento antes de emitir."
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Monte uma nova versão do orçamento ou devolva o instrumento sem o serviço."
 msgstr "Monte uma nova versão do orçamento ou devolva o instrumento sem o serviço."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Montreal e Toronto usam America/Toronto; São Paulo e Brasília, America/Sao_Paulo."
+msgstr "Montreal e Toronto usam America/Toronto; São Paulo e Brasília, America/Sao_Paulo."
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Mostrando {loaded} de {total}. <0>Ver na lista</0>"
@@ -20606,6 +20631,10 @@ msgstr "O desktop está atualizando o cache local com os dados da nuvem."
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está usando a API da nuvem para manter paridade com o web app."
 msgstr "O desktop está usando a API da nuvem para manter paridade com o web app."
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "O dia a que cada registro pertence e os horários mostrados nas telas, no portal, nos e-mails e nos documentos seguem este fuso."
+msgstr "O dia a que cada registro pertence e os horários mostrados nas telas, no portal, nos e-mails e nos documentos seguem este fuso."
 
 #: apps/web/src/features/jobs/components/execute-calibration-date-card.tsx
 msgid "O dia em que as leituras foram feitas, como sai no certificado."

@@ -1010,6 +1010,13 @@ function createOrganizationPlugin() {
           website: { type: "string", input: false },
           technicalManagerName: { type: "string", input: false },
           technicalManagerTitle: { type: "string", input: false },
+          // The laboratory's IANA time zone; written only by PATCH /api/organization/profile.
+          timeZone: {
+            type: "string",
+            input: false,
+            required: false,
+            defaultValue: "America/Sao_Paulo",
+          },
         },
       },
     },

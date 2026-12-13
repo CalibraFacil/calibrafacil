@@ -30,6 +30,7 @@ The form has these sections. **Save changes** saves only what changed.
 | **Address** | Street, number, complement, neighborhood, city, state and postal code (CEP). It goes in the certificate header. |
 | **Contact** | **Phone**, **Email** and **Website**. The contact email is also where customer replies go (see the Email domain section below). |
 | **Technical manager** | The **Name** and **Job title** shown on calibration certificates. |
+| **Time zone** | The **Laboratory time zone**, an IANA zone (for example `America/Sao_Paulo` or `America/Toronto`). See [Time zone](#time-zone), below. |
 
 The accreditation mark shows one of these states: **Mark active**, **Mark disabled**, **Body
 missing**, **Body name missing**, **Number missing** or **Validity expired**. With a body other than
@@ -85,6 +86,36 @@ symbol of the record's currency (the laboratory's, on a new record).
 The Finance dashboards add up the amounts as they were stored and show the totals in the
 laboratory's current currency. Change the currency before you start billing in it, not in the
 middle of an open period.
+
+### Time zone
+
+The time zone decides which **day** each record belongs to and at what **time** it is shown. It
+applies to everything the laboratory sees and issues: the screens, the customer portal, emails,
+service orders, labels and certificates. It also decides what **today** is: when a deadline is
+overdue, when a standard expires, when the reports' month starts and the numbering year (a service
+order opened at 11:30 pm on 31 December in Montreal is numbered in the year that is ending).
+
+Every laboratory starts on `America/Sao_Paulo` (Brasília time). A laboratory elsewhere picks its own
+from the list, which shows today's offset from UTC, daylight saving time included. Montreal and
+Toronto use `America/Toronto`; Manaus, `America/Manaus`; Lisbon, `Europe/Lisbon`. Only the owner and
+administrators change the time zone, and the change is recorded in the organization's event log with
+the previous and the new zone.
+
+Changing the time zone **rewrites nothing**:
+
+- A recorded moment (when the calibration was performed, when the certificate was approved) stays
+  the same moment; it is just shown in the new zone.
+- A date without a time (a due date, the next calibration, the accreditation validity) stays the
+  same day.
+- A certificate that was already approved keeps the time zone the laboratory had at approval: it is
+  frozen with the certificate's data, and a new rendering comes out identical. Certificates approved
+  before this setting existed come out in Brasília time, as they were issued.
+
+<Aside type="note">
+  Scheduled sends (due reminders, the portal digest) run at one fixed UTC time for every
+  laboratory, and each laboratory counts days in its own zone. The 08:00 UTC reminder arrives at
+  05:00 in São Paulo and at 03:00 or 04:00 in Montreal.
+</Aside>
 
 ## Members and invitations
 

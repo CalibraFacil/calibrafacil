@@ -1,5 +1,5 @@
 import { type OrgSession } from "../pdf-render.js";
-import { LAB_TODAY_SQL } from "@calibra-facil/shared";
+import { LAB_TODAY_OF_SWEPT_LAB_SQL as TODAY } from "./shared.js";
 import {
   type AccreditationExpiringRow,
   type AccreditedScopeLineExpiringRow,
@@ -211,6 +211,7 @@ export async function checkAccreditationsExpiring(
     `
     SELECT
       o.id as organization_id,
+      o.time_zone,
       o.accreditation_valid_until as valid_until,
       COALESCE(
         ARRAY(
@@ -240,8 +241,8 @@ export async function checkAccreditationsExpiring(
     WHERE o.accreditation_active = true
       AND o.accreditation_valid_until IS NOT NULL
       -- Valid through its last day, inclusive (a calendar date).
-      AND o.accreditation_valid_until >= ${LAB_TODAY_SQL}
-      AND o.accreditation_valid_until <= ${LAB_TODAY_SQL} + 30
+      AND o.accreditation_valid_until >= ${TODAY}
+      AND o.accreditation_valid_until <= ${TODAY} + 30
       AND o.id = $3
     ORDER BY o.accreditation_valid_until ASC, o.id ASC
     LIMIT $1 OFFSET $2

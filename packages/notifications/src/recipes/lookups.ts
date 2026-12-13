@@ -4,11 +4,12 @@ import {
   calibrationJob,
   customer,
   member,
+  organization,
   user,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
-import { labDaysUntil } from "@calibra-facil/shared";
+import { labDaysUntil, resolveLabTimeZone } from "@calibra-facil/shared";
 import { getRecipientsByRole } from "../delivery";
 import { findJobLaboratory, inOrg } from "../lab-scope";
 
@@ -124,6 +125,19 @@ export async function getCustomerPortalContact(
  * Calculate whole laboratory days remaining until a calendar date (0 on the
  * day itself, negative once past).
  */
-export function getDaysRemaining(dueDate: Date): number {
-  return labDaysUntil(dueDate, new Date());
+export function getDaysRemaining(dueDate: Date, timeZone?: string): number {
+  return labDaysUntil(dueDate, new Date(), timeZone);
+}
+
+/**
+ * The laboratory's IANA time zone: every date a recipe writes for it is
+ * formatted in it (the server never sets an active zone).
+ */
+export async function getLabTimeZone(organizationId: string): Promise<string> {
+  const [row] = await db
+    .select({ timeZone: organization.timeZone })
+    .from(organization)
+    .where(eq(organization.id, organizationId))
+    .limit(1);
+  return resolveLabTimeZone(row?.timeZone);
 }

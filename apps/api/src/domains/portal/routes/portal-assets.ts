@@ -1,5 +1,6 @@
 // The portal's instruments: list, detail, interval insight and setting, drift series.
 
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { requirePortalLabScope } from "../portal-lab-scope";
@@ -619,6 +620,7 @@ portalAssetsRouter.get(
         currentIntervalMonths: existing.calibrationIntervalMonths,
         recommendation: insight.recommendation,
         generatedAtIso: new Date().toISOString(),
+        timeZone: await readLabTimeZone(o, scope.labOrganizationId),
       });
       return c.html(html);
     });

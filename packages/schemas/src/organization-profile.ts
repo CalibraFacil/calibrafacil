@@ -8,6 +8,7 @@ import {
   isAccreditationBodyCode,
   type AccreditationBodyCode,
 } from "@calibra-facil/shared/accreditation";
+import { isSupportedTimeZone } from "@calibra-facil/shared/calendar-date";
 
 /**
  * The laboratory profile: CNPJ, the accreditation claim (accrediting body,
@@ -25,6 +26,9 @@ import {
  *   - a string              the trimmed value is stored.
  * The vigência bounds are ISO-8601 instants (the web anchors a laboratory day at
  * its start or end); a value that is not a date is refused.
+ *
+ * `timeZone` is the laboratory's IANA zone ("America/Toronto"), refused unless
+ * the runtime supports it; it cannot be cleared (absent leaves it as it is).
  */
 const profileText = (max: number) =>
   z
@@ -121,6 +125,11 @@ export const UpdateOrganizationProfileSchema = z
     ),
     technicalManagerName: profileText(160),
     technicalManagerTitle: profileText(160),
+    timeZone: z
+      .string()
+      .trim()
+      .refine(isSupportedTimeZone, uiText("Fuso horário inválido"))
+      .optional(),
   })
   .refine(
     (value) =>

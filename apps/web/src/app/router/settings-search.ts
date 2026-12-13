@@ -279,6 +279,12 @@ export const SETTINGS_SETTINGS: ReadonlyArray<SettingsSetting> = [
     ],
   },
   {
+    to: '/dashboard/settings/organization',
+    anchor: 'fuso-horario',
+    label: msg`Fuso horário`,
+    keywords: [msg`horário`, 'timezone', 'UTC', msg`data`],
+  },
+  {
     to: '/dashboard/settings/environment',
     anchor: 'limites-padrao',
     label: msg`Limites ambientais padrão`,

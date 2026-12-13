@@ -10,6 +10,7 @@ import {
   type CertificateJobSource,
 } from "@calibra-facil/certificate-data";
 import { getLogoKeyFromUrl } from "@calibra-facil/shared/storage-keys";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { db } from "@calibra-facil/db";
 import {
@@ -445,6 +446,9 @@ async function loadCertificateJobSource(
       logo: logoKey && logoBytes ? imageDataUrl(logoBytes, null) : lab.logo,
       technicalManagerName: lab.technicalManagerName,
       technicalManagerTitle: lab.technicalManagerTitle,
+      // Frozen: the certificate's dates stay in the zone the laboratory had
+      // at approval, whatever it chooses later.
+      timeZone: resolveLabTimeZone(lab.timeZone),
     },
     customer: {
       name: customerRow.name,
