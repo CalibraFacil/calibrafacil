@@ -1,6 +1,136 @@
 ---
 title: "Release and delivery to the customer"
-description: "When the customer gets the certificate: release rules (for example after payment) and automatic sending by email."
+description: When the customer can download the certificate in the portal, how the customer is told, and what automatic sending actually sends.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, certificados/liberacao-e-envio). */}
+Three different things happen after a certificate is issued, and each has its own setting:
+
+| What | Where you set it | What it does |
+| :--- | :--- | :--- |
+| **Release to customer** | **Settings → Release to customer** | Decides when the customer can **download the PDF** in the portal. |
+| **Notice to the customer** | No setting | An e-mail and a notification tell the customer the certificate was issued. |
+| **Automatic sending** | **Settings → Automatic sending** | Sends the **service order** to finance. It does not send the certificate to the customer. |
+
+Both settings are in the **Certificates** group of Settings and are for admins and owners.
+
+<Aside type="note" title="E-mails are in Portuguese">
+  The notice e-mails and the notifications are always in Brazilian Portuguese, whatever language the app
+  is set to. This page quotes their titles in Portuguese.
+</Aside>
+
+## Release to customer
+
+With no policy at all, the customer can access the certificate in the portal **as soon as it is issued**:
+payment holds nothing. A release policy exists to hold the PDF until there is an invoice or a payment.
+
+### The modes
+
+Each policy has a **Release mode**:
+
+| Mode | What it does |
+| :--- | :--- |
+| **No payment hold** | Payment does not hold the certificate: the customer gets it as soon as it is issued. This is what applies when there is no policy. |
+| **Trusted customer (always release)** | Always released, regardless of payment: the same effect as the mode above. |
+| **After invoice issuance** | The customer gets the certificate once the invoice is issued. |
+| **After first installment paid** | The certificate is released once the first installment is paid. |
+| **After full payment** | The certificate is released only after full payment. |
+
+The mode looks at the billing document of the certificate's service order, in the
+[Billing documents and receivables](../financeiro/cobrancas-e-recebiveis.mdx) screens. With no billing
+document, the three modes that wait all hold the certificate.
+
+### The default policy and exceptions
+
+Under **Default policy** you choose the mode that applies to every certificate without an exception. If
+there is none yet, the page offers **Set default policy**. The default policy cannot be archived, only
+changed.
+
+An **exception** makes one customer, contract or service follow another mode. Click **New exception**,
+choose the **Scope** (**Customer**, **Contract** or **Service**), the record and the **Release mode**.
+When more than one policy applies to the same certificate, the most specific wins, in this order:
+customer, contract, service and, last, the organization's default policy. **Archive** an exception to
+send its scope back to the default policy; the exception stays in the history.
+
+Changing a mode asks for confirmation (**Change policy**) and says what changes. The change applies from
+then on; certificates already in the release cycle are re-evaluated at the next refresh.
+
+### The release status of each certificate
+
+On the certificate record, the **Release to customer** section has the **Check release** button, which
+shows the status (admins and owners only):
+
+| Status | Meaning |
+| :--- | :--- |
+| **Held for billing** | The mode waits for an invoice and the order has no issued billing document yet. |
+| **Held for payment** | There is a billing document, but the payment the mode requires has not happened. |
+| **Released** | The mode was met, or it does not hold for payment. |
+| **Released by exception** | Someone released the certificate by hand. |
+
+When the certificate is held, the **Release by exception** button releases it without waiting for payment.
+The **Release certificate by exception** box requires a **Reason**; the release goes into the audit trail
+with your user and the reason. Use it only when justified, for example a payment confirmed outside the
+system. A release by exception does not undo itself: it stays in force even if the policy changes later.
+
+### What the customer sees
+
+When a certificate is held, the portal shows it as issued and valid but without the PDF: the row says
+**Release pending**, and the certificate page explains that the PDF is released after the laboratory
+confirms the payment. The customer sees no policy, mode or financial data. Once the status becomes
+**Released** or **Released by exception**, the download button appears.
+
+<Aside type="caution">
+  Release controls the **portal**. The [public verification](./verificacao-publica.mdx) page, opened from
+  the QR code on the PDF, does not consult the release, and neither does the issuance notice (below). A
+  held certificate is still issued, signed and verifiable; only the portal's download button stays closed.
+</Aside>
+
+## The notice to the customer
+
+When the certificate is issued, the system sends **Certificado disponível**, an e-mail and a portal
+notification, to everyone with access to that customer's [portal](../portal-do-cliente/visao-geral.mdx). The
+e-mail says the certificate is ready, shows the calibration code, the instrument and the customer, and has
+an **Acessar portal** button. It **does not attach the PDF**.
+
+When an [amendment](./retificacao.mdx) is issued, the customer gets a second notice, **Certificado
+retificado**.
+
+If the customer has no portal access yet, the notice has nobody to go to; see
+[Setting up the portal and giving access](../portal-do-cliente/configuracao.mdx).
+
+## Automatic sending
+
+**Automatic sending** does not send the certificate to the customer. It decides when a **service order that
+is ready to bill** goes to finance on its own, instead of someone sending it by hand. What happens next,
+billing and receiving payment, is in [Ready to bill](../financeiro/pronto-para-faturar.mdx).
+
+### The rules
+
+Each rule has a **trigger**:
+
+| Trigger | What it does |
+| :--- | :--- |
+| **After certificate approval** | The order goes to finance when the certificate is **issued** (the PDF is ready, not the moment of approval). |
+| **Manual only** | Nothing is sent on its own: someone sends each order. |
+| **After service order delivery** | **Does not fire yet.** In practice it is the same as **Manual only**. |
+| **On the contract anniversary** | **Does not fire yet.** In practice it is the same as **Manual only**. |
+
+With no default rule, nothing is sent on its own. As with release, there is an **Organization default
+rule** and **exceptions**, created with **New exception**. For automatic sending, the system picks the rule
+by the order's customer and contract; an exception by **Service** is not applied today.
+
+### When an order is sent
+
+With the **After certificate approval** trigger, each order is evaluated when its certificates are issued.
+The send:
+
+- does not happen for **amendments**, which are not charged;
+- happens **once per order**: an order that already has a billing document is not sent again;
+- waits when the order is not ready yet (for example, with another certificate still being generated or
+  in final review) and is evaluated again once it is ready;
+- does not send a canceled order. An order with missing data (such as the customer's CNPJ or a price), or
+  one that needs a person's review first, stays on hold and is evaluated again once the problem is
+  resolved.
+
+Every evaluation, sent or not, and the reason are recorded in the instance's audit trail. The Settings
+screen does not list that record; the result of a send shows on the service order itself, as a billing
+document.

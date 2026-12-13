@@ -1,6 +1,122 @@
 ---
 title: "Public verification"
-description: "How anyone checks a certificate's authenticity from its QR code or link."
+description: How anyone can confirm, without signing in, that a calibration certificate was issued by the laboratory, and what the page shows and never shows.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, certificados/verificacao-publica). */}
+Every issued certificate has a public verification page. Whoever holds the certificate, as a PDF or on
+paper, opens that page from the QR code and checks that it exists in the laboratory's records, what status
+it has, and whether the file is the one that was issued. No account, sign-in or cookie is needed.
+
+## The link and the QR code
+
+On the PDF, the **Verificação de autenticidade** section carries the QR code and the page address:
+
+```text title="Verification address"
+https://<portal address>/v/<token>
+```
+
+The **token** is a random identifier (a UUID) generated when the calibration is created. It cannot be
+derived from the certificate number and cannot be guessed by trial. Each token leads to exactly one
+certificate, and tokens do not expire: an old certificate stays verifiable.
+
+A few things worth knowing:
+
+- The page belongs to the instance's **customer portal**. The printed address comes from the instance's
+  configuration (`VERIFY_URL`, or the portal's address) **at the moment of approval**, and is fixed on the
+  certificate. If the instance moves to another address, QR codes already printed keep pointing to the old
+  one; see [Configuration](../auto-hospedagem/configuracao.mdx).
+- Whoever has the PDF has the token. Whoever receives the link can see what the page shows and download the
+  PDF (see below).
+- Customers can also get the link in the [portal](../portal-do-cliente/visao-geral.mdx), with **Copy
+  verification link**, without opening the PDF. The certificate record in the laboratory app only says
+  **By the QR code printed on the certificate**: it does not build the link.
+
+<Aside type="note" title="The PDF is in Portuguese">
+  The certificate and its QR section are in Brazilian Portuguese whatever the app's language, so the
+  section heading you will see on paper is **Verificação de autenticidade**.
+</Aside>
+
+## What the page shows
+
+The page opens with a headline that says what can be asserted, with the certificate number and the issuing
+laboratory:
+
+| Headline | When |
+| :--- | :--- |
+| **Authentic certificate** | The certificate is in force and the digital signature was verified: intact and trusted. |
+| **Record found** | The certificate exists in the records and is in force, but it has **no digital signature** or the signature is still being verified. |
+| **Authenticity not confirmed** | The signature could not be confirmed right now, or the file does not carry the registered signature. The laboratory's record exists. |
+| **Certificate superseded** | An amendment replaced it. |
+| **Certificate withdrawn** | The laboratory withdrew it from circulation. |
+| **Document altered** | The file's content does not match what the laboratory signed. |
+| **Signer's certificate revoked** | The signer's ICP-Brasil certificate was revoked: the signature is no longer trusted. |
+
+A record found is never presented as authentic on its own: **Authentic certificate** appears only when the
+signature check says the signature is intact and trusted.
+
+Below the headline:
+
+- **Identification:** the **Instrument** (name and tag), the **Customer**, the **Service**, the calibration
+  **Date** and the **Laboratory**. If the certificate carries the accreditation mark, a **Calibration
+  accredited under NBR ISO/IEC 17025** block appears, with the accreditation number.
+- **Digital signature:** the **Signatory**, the CPF (only the six middle digits) or the CNPJ, **Signed on**,
+  the **Certificate series**, and the signature check: **Content**, **Signature**, **ICP-Brasil chain**,
+  **Validity**, **Timestamp** and **Revocation (CRL)** (the last two only when they exist). Details in
+  [Digital signature](./assinatura-digital.mdx).
+- **Download original PDF:** downloads the issued PDF. On a superseded or withdrawn certificate the button
+  reads **Download original PDF (superseded)** or **Download original PDF (withdrawn)**.
+- **Check your file:** the visitor uploads the PDF they received and the page says **Matches** or
+  **Differs**, comparing it with the SHA-256 hash of the issued document. The uploaded file is not stored.
+
+### Superseded, amendment and withdrawn
+
+- On a **superseded** certificate, a notice says it was replaced by a more recent version, with the date,
+  and offers **View current version** with the new certificate's number.
+- On an **amendment**, the **Amendment no.** *N* notice shows the reason on record.
+- On a **withdrawn** certificate, the notice says it is in the record but was withdrawn by the issuing
+  laboratory (with the date) and must not be used as a reference.
+
+The page of a superseded certificate points to the one that replaced it. By following the links, someone
+who opened an old version reaches the current one.
+
+## What the page never shows
+
+The page exists to authenticate the document, not to look up the laboratory:
+
+- **results, uncertainty and standards:** nothing from the measurement table; that is only in the PDF;
+- **prices, billing and the [release](./liberacao-e-envio.mdx) status** to the customer;
+- **other certificates** of the customer: each token resolves exactly one certificate;
+- **settings and internal data** of the laboratory, or the signatory's full CPF;
+- **certificates not yet issued:** a calibration that is a draft, in review or with a failed issuance has no
+  page.
+
+<Aside type="caution">
+  The **Download original PDF** button hands over the whole certificate, results included, to anyone with
+  the link. The page does not consult the release: a certificate the portal still holds for payment can be
+  downloaded by whoever has the verification link. Treat the link the way you treat the PDF.
+</Aside>
+
+## Invalid link, service down
+
+- A token that does not exist, or belongs to a certificate not yet issued, shows **Invalid certificate**:
+  *There is no verifiable certificate at this link*. Check that the link or QR code was copied in full.
+- If the verification service does not respond, the page says **Could not verify right now** and makes it
+  clear this says nothing about the certificate. Just try again.
+- Certificates stay verifiable even if the laboratory is suspended or deleted from the instance.
+
+## For auditors
+
+To audit a certificate you received:
+
+1. read the QR code on the printed PDF (or open the address from the digital PDF);
+2. confirm the **Laboratory** is the one being audited and the headline is **Authentic certificate** (or,
+   if it is not, why);
+3. check the status: **Certificate superseded** and **Certificate withdrawn** mean the document is not the
+   current one;
+4. use **Check your file** to prove the PDF in hand is identical to the one issued;
+5. if needed, download the original PDF straight from the page, without relying on the local copy.
+
+<Aside type="tip">
+  Tell customers to always check the headline and the status on the page, not just that a record exists,
+  and to download the current certificate from the link instead of passing copies around.
+</Aside>

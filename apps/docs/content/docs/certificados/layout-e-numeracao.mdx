@@ -1,56 +1,135 @@
 ---
 title: "Layout e numeração"
-description: Como o layout do certificado é definido e como configurar a numeração sequencial dos certificados emitidos.
+description: O layout fixo do certificado, o que o laboratório controla nele (identidade, selo de acreditação) e como configurar o número e o nome de cada certificado.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/layout-e-numeracao). */}
-## Layout do certificado
+## O layout do certificado
 
-O certificado usa um **layout único**, comum a todos os métodos, gerado a partir dos dados da calibração aprovada: identificação do laboratório e do cliente, item calibrado, resultados com incerteza expandida e fator de abrangência, padrões utilizados, condições ambientais, declaração de rastreabilidade, signatário e QR code de verificação. Os elementos exigidos pela ISO/IEC 17025:2017 §7.8 são preenchidos a partir dos metadados de apresentação **declarados pelo método**; quando um método não declara o que o layout precisa, a emissão é bloqueada com a lista de pendências, em vez de produzir um documento incompleto.
+O certificado tem **um único layout**, do sistema, igual para todos os laboratórios e para todos os
+métodos. O laboratório não escolhe nem edita modelos: ele controla a **identidade** que aparece no
+documento e o **número** de cada certificado. O conteúdo vem da calibração aprovada. As seções, o que
+cada uma traz e as declarações finais estão em [Certificados de calibração](./visao-geral.mdx).
 
-A identidade visual (nome, logo, CNPJ, número de acreditação) vem das configurações da organização. A conversão para PDF é feita pelo serviço Gotenberg configurado na instância.
+O PDF é gerado em **A4**, com o título **Certificado de Calibração**, cabeçalho corrido com o número do
+certificado e rodapé **Página X de Y**, e é sempre em português do Brasil.
 
-## Numeração de Certificados
+### O que vem de onde
 
-A numeração é configurada em **Configurações → Numeração de Certificados** (`/dashboard/settings/certificate-numbering`).
-
-### Campos do formulário
-
-| Campo | Padrão | Descrição |
-| :--- | :--- | :--- |
-| **Código do laboratório** | `CAL` | Prefixo principal do número do certificado. |
-| **Código do projeto** | (vazio) | Segmento adicional opcional para identificar projetos/contratos específicos. |
-| **Modelo do número** | `{labCode}-{yyyy}-{seq}` | Formato do número com tokens substituídos no momento da emissão. |
-| **Modelo do nome** | `Certificado {number}` | Texto humano usado em emails e no Portal do Cliente. |
-| **Escopo do reset** | `Anual` | Quando a sequência reinicia: `Anual`, `Mensal` ou `Sem reset`. |
-| **Iniciar em** | `1` | Primeiro valor da sequência. |
-| **Incremento** | `1` | Passo entre números consecutivos. |
-| **Preenchimento (dígitos)** | `4` | Largura mínima do número sequencial (ex.: `0001`). |
-
-### Tokens disponíveis no modelo
-
-| Token | Substituído por |
+| No certificado | De onde vem |
 | :--- | :--- |
-| `{labCode}` | Código do laboratório configurado acima |
-| `{labName}` | Nome completo do laboratório |
-| `{labSlug}` | Versão URL-segura do nome do laboratório |
-| `{projectCode}` | Código do projeto (se configurado) |
-| `{yyyy}` | Ano com 4 dígitos |
-| `{yy}` | Ano com 2 dígitos |
-| `{mm}` | Mês com 2 dígitos |
-| `{dd}` | Dia com 2 dígitos |
-| `{seq}` | Número sequencial com preenchimento aplicado |
+| Logotipo, nome, CNPJ, endereço, telefone, e-mail e site do laboratório | **Configurações → Geral** (a página **Organização**) |
+| Laboratório calibrador (razão social, CNPJ, endereço) | A unidade que calibrou, se ela tem CNPJ próprio; senão, a organização |
+| Selo e frase de acreditação | **Configurações → Geral**, seção **Acreditação**, mais o escopo acreditado (veja abaixo) |
+| Signatário (nome e cargo) | Quem aprovou a calibração e o cadastro de signatários autorizados em [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx) |
+| Imagem da assinatura manuscrita | A imagem de quem aprovou, em [Assinatura digital](./assinatura-digital.mdx) |
+| Cliente, instrumento, padrões, método, condições ambientais, resultados | A calibração, congelados na aprovação |
+| Número do certificado | O perfil de numeração (abaixo) |
 
-**Exemplo:** `{labCode}-{yyyy}-{seq}` com `labCode=CAL` produz `CAL-2026-0001`, `CAL-2026-0002`, etc.
+O signatário impresso é quem aprovou, com o cargo do cadastro de signatários autorizados. O campo
+**Responsável técnico** do perfil do laboratório não é impresso no certificado.
 
-### Regras
+Tudo isso é lido **na aprovação** e congelado. Mudar o logotipo, o endereço ou o cadastro depois vale
+para as próximas aprovações, não para os certificados já emitidos.
 
-- A sequência é **monotônica** dentro do escopo configurado. Números nunca são reutilizados, mesmo se uma ordem de calibração for cancelada antes da emissão.
-- Em laboratórios com [multiunidade](/plataforma/unidades), a sequência pode ser **global** para toda a organização ou **por unidade**. Essa escolha é feita na configuração inicial e raramente deve mudar — alterar com histórico já emitido confunde clientes e auditores.
-- A [retificação](/certificados/retificacao) **mantém o número de certificado** original e adiciona um indicador de versão de emenda (ex.: `CAL-2026-0001 v2`).
+### O que o layout não muda
 
----
+- Não há modelos personalizados, campos a incluir ou excluir, nem textos livres do laboratório no corpo
+  do certificado. As declarações finais são fixas.
+- O arredondamento segue a NIT-DICLA-021: a incerteza expandida com no máximo dois algarismos
+  significativos e o valor medido arredondado no último algarismo significativo da incerteza. A coluna
+  de incerteza da tabela não leva o sinal ±.
+- Uma afirmação que o laboratório não verificou não é impressa. A declaração de rastreabilidade só sai
+  quando todos os padrões têm certificado com número, calibrador acreditado e validade na data da
+  calibração. A declaração de conformidade só sai quando o método declara a especificação e a regra de
+  decisão.
+- Se o método não traz o que o layout precisa para montar a tabela de resultados (por exemplo, uma fórmula
+  de incerteza expandida sobre uma tabela de pontos), a emissão **é bloqueada** com a lista do que falta,
+  em vez de gerar um documento que só parece completo. Veja [Emissão](./emissao.mdx).
 
-## Permissões
+## Identidade e selo de acreditação
 
-A configuração da numeração fica restrita aos perfis **Administrador** e **Proprietário**. Veja [Permissões](/plataforma/permissoes).
+Em **Configurações → Geral** (a página **Organização**) o laboratório mantém o nome (seção
+**Identificação**), o **Logotipo** (**Enviar logo**, **Trocar logo**, **Remover logo**; PNG, JPG ou WebP,
+até 2 MB), o **CNPJ** (**Dados fiscais**), o **Endereço** e o **Contato** (**Telefone**, **Email**,
+**Website**). Remover o logotipo vale para os certificados emitidos dali em diante.
+
+### O selo de acreditação
+
+Na seção **Acreditação** da mesma página ficam os dados do selo RBC/Inmetro: **Acreditação ativa**,
+**Número de acreditação** (só o número: o prefixo CAL é fixo no selo), **Órgão acreditador**, **Início da
+vigência** e **Fim da vigência** (vazio, sem controle de vigência). Uma prévia mostra a situação do selo:
+**Selo ativo**, **Selo desativado** ou **Vigência expirada**.
+
+O certificado leva o símbolo de acreditação só quando **tudo** isto é verdade na aprovação:
+
+- a acreditação do laboratório está ativa, com número, e a data está dentro da vigência;
+- o método está no **escopo acreditado**;
+- ninguém liberou a emissão com justificativa de desvio do escopo;
+- a verificação do escopo (CMC) aprovou todos os pontos: nenhum fora do escopo, nenhuma incerteza
+  menor que a CMC e nenhum ponto que não pôde ser comparado.
+
+A decisão é tomada **uma vez, na aprovação**, e congelada: o selo não é reavaliado na hora de gerar o
+PDF nem na verificação pública. A tela da calibração diz por que o selo foi retido, e o registro do
+certificado mostra **Com o símbolo de acreditação** ou **Sem o símbolo de acreditação** na linha **Selo**.
+O escopo e as CMC se cadastram em [Escopo acreditado](../laboratorio/escopo-acreditado.mdx).
+
+Com o selo, a primeira página mostra o símbolo, o cabeçalho corrido traz a frase de acreditação pela
+Cgcre com o número e as declarações finais incluem a do Acordo de Reconhecimento Mútuo da ILAC. Sem o
+selo, a declaração final diz que os resultados **não estão cobertos pela acreditação Cgcre/Inmetro**.
+
+## Numeração dos certificados
+
+Em **Configurações → Numeração** (**Numeração de certificados**) o laboratório define como o número e o
+nome de cada certificado são gerados. Só o administrador e o proprietário alteram; os demais papéis
+consultam o perfil e o exemplo.
+
+**O número do certificado é o código da calibração**, e é gerado **quando a calibração é criada** (uma
+retificação recebe o seu próprio número ao ser criada). A página mostra um **Exemplo de número**, o
+**Nome do certificado** e a **Chave da sequência** que resultam das opções.
+
+### Os campos
+
+| Campo | Padrão | O que é |
+| :--- | :--- | :--- |
+| **Nome do perfil** | Padrão | Identifica o perfil. |
+| **Código do laboratório** | `CAL` | O código usado no token `{labCode}`. |
+| **Formato do número** | `{labCode}-{yyyy}-{seq}` | O modelo do número, com tokens entre chaves. Precisa conter `{seq}`. |
+| **Nome do certificado** | `Certificado {number}` | O nome para listas, e-mails e portal. `{number}` insere o número gerado. |
+| **Reinício da sequência** | **A cada ano** | Quando o contador volta ao início: **Nunca**, **A cada ano**, **A cada mês** ou **Por projeto**. |
+| **Iniciar em** | `1` | O primeiro valor. Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão. |
+| **Incremento** | `1` | O passo entre números consecutivos. |
+| **Dígitos** | `4` | A largura mínima do contador, preenchida com zeros (`0001`), de 1 a 12. |
+| **Código do projeto padrão** | vazio | Só aparece com o reinício **Por projeto**. |
+
+### Os tokens
+
+| Token | Vira |
+| :--- | :--- |
+| `{labCode}` | O código do laboratório |
+| `{labName}` | O nome do laboratório |
+| `{labSlug}` | O nome em minúsculas, sem acentos e com hífens |
+| `{projectCode}` | O código do projeto (`GERAL` se vazio) |
+| `{yyyy}`, `{yy}` | O ano com 4 ou 2 dígitos |
+| `{mm}`, `{mon}`, `{dd}` | O mês com 2 dígitos, o mês abreviado (`JAN`…`DEC`) e o dia |
+| `{seq}` | O contador, com os zeros à esquerda (obrigatório no formato do número) |
+| `{number}` | Só no nome do certificado: o número já gerado |
+
+O ano, o mês e o dia são os do **dia do laboratório**, não os do servidor. Um token desconhecido é
+recusado ao salvar. Exemplos de formatos: `LAB01-2026-000123`, `CHEM/BR/2026/0456`, `MICROBIO-APR-26-789`.
+Com os padrões, o primeiro certificado de 2026 é `CAL-2026-0001`.
+
+### As regras
+
+- **O contador nunca volta nem se repete** dentro da sua chave. Um número reservado para uma calibração
+  que depois foi cancelada não é reaproveitado. Se um número gerado já existir, o sistema pega o próximo.
+- **Um contador por chave.** Com **A cada ano**, a chave é o ano (`year:2026`), e o contador recomeça em
+  janeiro; com **Nunca**, é um contador só (`global`). O contador é da **organização**, não de cada
+  unidade.
+- **Mudar o perfil vale daí em diante.** Os certificados já emitidos mantêm o número que receberam.
+- **Uma retificação recebe um número novo**, do mesmo contador, e a ligação com o original aparece como
+  **Rev. 1**, **Rev. 2**… no registro. Ela não reaproveita o número do certificado que substitui.
+
+<Aside type="caution">
+  Mudar o formato com certificados já emitidos faz números de formatos diferentes conviverem na lista.
+  Isso confunde clientes e auditores: decida o formato antes da primeira calibração e raramente o mude.
+</Aside>

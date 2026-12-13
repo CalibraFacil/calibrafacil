@@ -1,6 +1,133 @@
 ---
 title: "Calibration certificates"
-description: "The certificate in the system: where it comes from, what it holds and the states it goes through."
+description: The certificate list and record, what the PDF contains, and the statuses a certificate goes through from approval to withdrawal.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, certificados/visao-geral). */}
+A **calibration certificate** is the PDF the laboratory hands to the customer once a
+[calibration](../calibracoes/visao-geral.mdx) is approved. The system generates it from what was frozen
+at approval: nobody lays out or edits the document.
+
+Two rules hold for every certificate:
+
+- **The certificate number is the calibration code.** It is reserved when the calibration is created,
+  from the [numbering](./layout-e-numeracao.mdx) profile, and does not change afterward.
+- **An issued certificate is never edited.** To correct it, the laboratory issues an
+  [amendment](./retificacao.mdx); to take it out of circulation, it withdraws the certificate.
+
+<Aside type="note" title="The PDF is always in Portuguese">
+  The app can be used in English, but **the certificate PDF is always issued in Brazilian Portuguese**,
+  whatever language the approver uses. The same goes for the e-mails the system sends to customers. This
+  page quotes the Portuguese text where you will see it.
+</Aside>
+
+## Where to find certificates
+
+Open **Operations → Certificates**. The list shows the certificates the laboratory has issued, in two
+tabs:
+
+| Tab | What it lists |
+| :--- | :--- |
+| **Issued** | The certificates of approved calibrations. Withdrawn ones appear here too. |
+| **Amended** | The certificates that an amendment replaced. |
+
+The search box (**Search certificate number…**) matches the certificate or calibration number. Each row
+shows the number, the instrument and customer, the method and the approval date. A click opens a
+preview; **Enter** opens the record.
+
+<Aside type="note">
+  The list does not yet report each certificate's status. A withdrawn certificate stays in the
+  **Issued** tab; its status shows in the preview and on the record, and the list marks as **Withdrawn**
+  any certificate you have already opened in this session.
+</Aside>
+
+A customer's certificates also appear on the customer record, and the customer sees them in the
+[customer portal](../portal-do-cliente/visao-geral.mdx).
+
+## The certificate record
+
+The record shows the certificate the way the customer receives it:
+
+- **The header** gives the number, the status (**Current**, **Superseded** or **Withdrawn**), and the
+  customer, instrument and serial number. If an amendment exists, a notice says where it stands.
+- **Document** shows the issued PDF. **Download certificate** saves the file.
+- **Release to customer** says whether the customer can already download the certificate. Only people
+  with finance access (admin and owner) see this section. See
+  [Release and delivery](./liberacao-e-envio.mdx).
+- **Certificate activity** lists the events on the record, newest first, including the amendment it
+  came from and the withdrawal, if any.
+- The side panel shows **Review** (**Rev. 0** is the original issue; **Rev. 1**, **Rev. 2**… are
+  amendments), **Approval** (who approved and when), **Technician**, **Method** (name, revision and
+  calculation engine version), **Mark** (whether the certificate carries the accreditation mark) and
+  **Verification**.
+
+The **⋯** menu (**Certificate actions**) holds **Download certificate**, the QR label (**Generate QR
+label** or **Download QR label**), **Amend certificate**, **Withdraw certificate** and **Open
+calibration**. Amending and withdrawing are for admins and owners; the other roles do not see those two
+actions. When the as-found result of the calibration was out of tolerance, the menu also offers
+**Register NC 7.10**, which opens a [nonconformity](../qualidade/nao-conformidades.mdx) of that type.
+
+## What a certificate contains
+
+The layout is the same for every laboratory: what changes is the laboratory's identity and the content of
+the calibration. The first page identifies the item and results start on the continuation. Sections are
+numbered in the order they appear, and a section with no data is not printed.
+
+| Section | Content |
+| :--- | :--- |
+| Masthead | The laboratory's logo, name, CNPJ, address and contacts; the accreditation mark, when the certificate carries it |
+| Title | **Certificado de Calibração**, the number and, on an amendment, the sentence that names the certificate it replaces |
+| Customer (*Cliente*) | Legal name, CNPJ or CPF, and address |
+| Calibrated item (*Item calibrado*) | Description, manufacturer, model, serial number, tag, capacity, division, Inmetro registration, condition on receipt and accessories |
+| Dates and place (*Datas e local*) | Receipt, calibration and issue dates; the calibrating laboratory (legal name, CNPJ and address) and the place |
+| Method (*Método*) | Name, procedure, version and references |
+| Environmental conditions (*Condições ambientais*) | Temperature, relative humidity and pressure; the justification, if they were outside the limits |
+| Standards and traceability (*Padrões e rastreabilidade*) | The standards used, the certificate of each, who calibrated it and its validity; the traceability statement is printed only when it was verified |
+| Authenticity check (*Verificação de autenticidade*) | The QR code and the address of the [public verification](./verificacao-publica.mdx) page |
+| Results | One table per phase (for example, before and after adjustment), with error, expanded uncertainty *U*, coverage factor *k* and effective degrees of freedom ν(eff) |
+| Repeatability and Eccentricity | Mass methods only |
+| Measurement uncertainty (*Incerteza de medição*) | The standard sentence on expanded uncertainty and coverage probability |
+| Deviations from the method | Only if the technician recorded any |
+| Statement of conformity (*Declaração de conformidade*) | Only if the method declares what it requires: which results it applies to, the specification and the decision rule |
+| Remarks (*Observações*) | Only if there are any |
+| Signature | Place and date, the signature image of the approver (if uploaded), name and title |
+| Closing statements | Results apply only to the calibrated item; reproduction in full only; no value for legal metrology; and whether the result is covered by Cgcre/Inmetro accreditation |
+
+The running header carries the certificate number (and, when accredited, the Cgcre accreditation
+sentence); the footer reads **Página X de Y**. The end is marked: **Fim do certificado**.
+
+The content comes from what was frozen at approval, not from today's records. See
+[Issuing a certificate](./emissao.mdx) and [Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx).
+
+## Certificate statuses
+
+Two things run in parallel: the status of the **calibration** and the status of the **certificate**.
+
+```text title="Diagram: from approval to withdrawal"
+Calibration:  In review ──approve──▶ Generating PDF ──▶ Approved
+                                          │
+                                          └─ failure ─▶ Issuance failed ──(try again)──▶ Generating PDF
+
+Certificate:                                        Current ──amendment issued──▶ Superseded
+                                                       │                              │
+                                                       └─────────── withdraw ─────────┴──▶ Withdrawn
+```
+
+- **Generating PDF** and **Issuance failed** belong to the calibration: the PDF does not exist yet. See
+  [Issuing a certificate](./emissao.mdx).
+- **Current** is the certificate in force, the document to hand to the customer.
+- **Superseded** appears when the amendment is **issued**, not when it is opened. Until then the
+  original stays current. The original calibration becomes **Amended**.
+- **Withdrawn** takes the certificate out of circulation, with a written reason and no replacement. The
+  PDF and the record are kept for audit. See [Amendment](./retificacao.mdx).
+
+A superseded or withdrawn certificate stays in the system and can be downloaded, but the system no
+longer presents it as the valid document.
+
+## Next pages
+
+- [Issuing a certificate](./emissao.mdx): what happens after approval.
+- [Digital signature](./assinatura-digital.mdx): the ICP-Brasil certificate and the handwritten signature.
+- [Release and delivery to the customer](./liberacao-e-envio.mdx): when the customer starts seeing the certificate.
+- [Amendment](./retificacao.mdx): correcting or withdrawing an issued certificate.
+- [Public verification](./verificacao-publica.mdx): how third parties check authenticity.
+- [Layout and numbering](./layout-e-numeracao.mdx): the number, the identity and the mark.

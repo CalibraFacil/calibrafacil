@@ -1,71 +1,122 @@
 ---
 title: "Emissão do certificado"
-description: O que acontece entre a aprovação da ordem de calibração e o certificado disponível para download — incluindo a geração assíncrona do PDF e a aplicação da assinatura digital.
+description: O que acontece entre a aprovação da calibração e o PDF pronto, o que fazer quando a emissão falha e o que fica congelado.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, certificados/emissao). */}
-A emissão do certificado começa quando o responsável técnico aprova a ordem de calibração. A partir desse ponto, o sistema executa um pipeline determinístico, em segundo plano, até produzir o PDF final assinado e disponível para o cliente.
+O certificado é emitido quando o signatário aprova a calibração na revisão técnica. Quem pode aprovar e
+o que a aprovação exige estão em [Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx). Esta
+página começa no instante seguinte: o PDF ainda não existe e o sistema vai produzi-lo em segundo plano.
 
-## O pipeline de emissão
+## O que a aprovação faz
 
+Ao aprovar, o sistema, numa única transação:
+
+1. **congela a entrada do certificado**: a identidade do laboratório, o signatário (do cadastro de
+   pessoal, não de quem está com a sessão aberta), o cliente, o instrumento, o método, os padrões, as
+   condições ambientais, os resultados e a decisão sobre o selo de acreditação. O logotipo do laboratório
+   e a imagem da assinatura de quem aprovou entram no congelamento como imagens;
+2. passa a calibração a **Gerando PDF**;
+3. registra a aprovação na trilha de auditoria, com um resumo criptográfico (SHA-256) do que foi congelado;
+4. enfileira a geração do PDF.
+
+Na tela da calibração, o painel lateral passa a dizer **Emitindo o certificado**: a aprovação foi
+registrada e os dados estão congelados. O certificado aparece quando o PDF ficar pronto, em geral em
+poucos segundos.
+
+## Como o PDF é gerado
+
+A geração roda no servidor, fora do pedido de quem aprovou, e segue sempre os mesmos passos:
+
+```text title="Diagrama: da aprovação ao certificado emitido"
+Aprovação
+   ↓
+Gerando PDF       (a geração entra na fila)
+   ↓
+Monta o layout do certificado com a entrada congelada
+   ↓
+Gotenberg converte o HTML em PDF
+   ↓
+Assina o PDF (e o carimbo de tempo, se configurado), conforme a política de assinatura da unidade
+   ↓
+Guarda o PDF no armazenamento de arquivos
+   ↓
+Registra o certificado emitido e a calibração passa a Aprovada
+   ↓
+Avisa o cliente por e-mail e pelo portal
 ```
-Aprovação da ordem
-   ↓
-Status: Gerando PDF  (background job enfileirado)
-   ↓
-Renderização do template com o snapshot da calibração
-   ↓
-Assinatura digital (se ICP-Brasil configurado)
-   ↓
-Upload para o armazenamento (R2)
-   ↓
-Status: Aprovada (certificateUrl populado)
-   ↓
-Notificação ao cliente: certificado disponível
-```
 
-A transição entre **Gerando PDF** e **Aprovada** é assíncrona. Para a operação, o efeito visível é:
+O registro de emissão, a situação **Aprovada** da calibração e a situação **Vigente** do certificado
+são gravados numa única transação: ou tudo acontece, ou nada. O **número do certificado** não é gerado aqui: é o código que a calibração já tem
+desde que foi criada (veja [Layout e numeração](./layout-e-numeracao.mdx)). Repetir a geração, por
+tentativa automática ou manual, não cria um segundo número nem um segundo certificado.
 
-- a ordem aparece como aprovada na lista;
-- o certificado fica disponível alguns segundos depois;
-- o cliente recebe notificação automática.
+O aviso ao cliente é um e-mail e uma notificação no portal, enviados a quem tem acesso ao
+[portal](../portal-do-cliente/visao-geral.mdx) daquele cliente. O e-mail traz o link do portal, não o PDF, e é
+sempre em português. Se o cliente vê o PDF ou não depende da [liberação](./liberacao-e-envio.mdx).
 
-## O que vai para o PDF
+## A assinatura na emissão
 
-O template do certificado é renderizado contra o **snapshot da calibração**: a versão imutável do método, ativo, padrões e condições ambientais capturada durante o trabalho. Mais sobre snapshots em [Conceitos](/conceitos/snapshots-e-imutabilidade).
+O que acontece com a assinatura depende da unidade que emite. Os detalhes estão em
+[Assinatura digital](./assinatura-digital.mdx); em resumo:
 
-Os campos preenchidos no PDF:
+- Com um certificado ICP-Brasil A1 padrão válido, o PDF sai assinado.
+- Numa unidade que nunca teve certificado, e que não exige assinatura, o PDF sai **sem assinatura**.
+- Numa unidade que já teve certificado e não tem nenhum válido, a emissão é **bloqueada**, a não ser que
+  um administrador tenha escolhido **Emitir sem assinatura digital**, com justificativa. Essa escolha
+  fica na trilha de auditoria e no registro de emissão de cada certificado emitido assim.
+- Quando a unidade exige assinatura (**Assinatura obrigatória**) e não há certificado, a emissão também
+  é bloqueada.
+- Se há certificado e a assinatura falha, a emissão **sempre** falha: o sistema nunca troca uma
+  assinatura que falhou por um PDF sem assinatura.
 
-- Identidade do laboratório (logo, dados de acreditação, responsável técnico) — vem da configuração da organização.
-- Cliente, instrumento, padrões — vêm do snapshot da ordem.
-- Resultados, incerteza, critério — calculados pelo motor matemático ao final da execução.
-- Numeração sequencial — definida em [Templates](/certificados/layout-e-numeracao).
+## Quando a emissão falha
 
-## A assinatura digital
+Se a geração não termina, a calibração passa a **Falha na emissão**. A aprovação continua registrada e a
+entrada congelada continua valendo: só o PDF precisa ser refeito.
 
-Se um certificado **ICP-Brasil A1** estiver configurado (veja [Assinatura Digital](/certificados/assinatura-digital)), o PDF é assinado automaticamente durante a emissão. Os metadados da assinatura (titular, autoridade certificadora, política aplicada) ficam embutidos no PDF e são exibidos na [página pública de verificação](/certificados/verificacao-publica).
+Na tela da calibração, o painel mostra **A emissão falhou** e o motivo, que começa por
+`Erro ao gerar certificado:` e é sempre em português. As causas mais comuns:
 
-Se nenhum certificado ICP estiver configurado, o PDF é emitido sem assinatura digital — apenas a assinatura manuscrita digitalizada (quando carregada). A operação segue, mas a defesa de auditoria fica mais fraca.
+| Motivo (resumo) | O que fazer |
+| :--- | :--- |
+| **Certificado de assinatura expirado/ausente** (a unidade já teve certificado e nenhum está válido) | Enviar um novo certificado A1 e defini-lo como padrão em **Configurações → Certificados ICP**. Os administradores e proprietários são avisados. |
+| **Assinatura obrigatória para esta unidade** | Enviar um certificado A1 ou rever a política de assinatura. |
+| **Falha ao obter carimbo do tempo RFC 3161** | A autoridade de carimbo do tempo configurada pelo operador está fora do ar. Tentar de novo quando voltar. |
+| **Certificado não pode ser emitido:** seguido de uma lista | O método não declara o que o layout precisa (por exemplo, a fórmula da incerteza expandida) ou faltam dados. A lista diz o que falta: devolva a calibração para correção. |
+| Serviço de PDF ou armazenamento indisponível | Problema da instalação: avise quem opera o sistema. |
 
-## Falhas no pipeline
+Quem tem permissão de aprovar (administrador e proprietário) escolhe entre duas saídas no painel:
 
-Se a geração do PDF falhar:
+- **Tentar emitir de novo**: gera o PDF outra vez, a partir da mesma aprovação e da mesma entrada
+  congelada. Use depois de resolver a causa.
+- **Devolver para correção**: devolve a calibração ao técnico, que a corrige e reenvia à revisão. Exige
+  um motivo. É o caminho quando o erro está nos dados da calibração e não no ambiente.
 
-- a ordem permanece em **Gerando PDF** até o próximo retry;
-- a tentativa é registrada na trilha de auditoria;
-- o responsável técnico é notificado.
-
-Causas mais comuns: certificado ICP-Brasil expirado, template com campo obrigatório vazio, indisponibilidade temporária do armazenamento. Veja [Templates](/certificados/layout-e-numeracao) para a checklist de campos obrigatórios.
+A geração também tenta de novo sozinha, algumas vezes, antes de desistir. Uma geração que fica parada
+por mais de uma hora (o limite é uma configuração do operador) sem trabalho pendente na fila também
+passa a **Falha na emissão**: ela não fica em **Gerando PDF** para sempre. Na lista de calibrações, as
+que falharam ficam no grupo **Falha na emissão**.
 
 <Aside type="note">
-  A geração é desacoplada da aprovação propositadamente. O fluxo síncrono — aprovar e gerar PDF no mesmo request — sofreria latência irregular e travaria o aprovador. O pipeline assíncrono garante UX consistente e oferece retry transparente.
+  Quem opera a instalação encontra o passo a passo dessa situação, com as variáveis envolvidas, em
+  [Certificados parados na geração](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/certificates-stuck-in-generation.md).
+  O texto desse documento ainda fala em calibração *devolvida*; hoje a falha leva a **Falha na emissão**.
 </Aside>
 
-## Quando o certificado fica disponível
+## O que fica congelado num certificado emitido
 
-| Onde | Quando |
-| :--- | :--- |
-| Painel da ordem de calibração | Imediatamente após o upload concluir (alguns segundos) |
-| Portal do Cliente | Imediatamente após o upload concluir |
-| Notificação por email ao cliente | Após o upload concluir, conforme [Notificações](/plataforma/notificacoes) |
-| API pública | Endpoint `certificate.available` emite webhook |
+Depois da emissão:
+
+- O **conteúdo** do certificado vem só da entrada congelada na aprovação. Mudar o cadastro do cliente,
+  do instrumento, do padrão ou do laboratório, trocar o logotipo ou a imagem da assinatura, ou editar o
+  método **não altera** um certificado já emitido, nem o PDF que uma nova tentativa produziria.
+- O **PDF** emitido fica guardado com o seu SHA-256. A página de
+  [verificação pública](./verificacao-publica.mdx) usa esse resumo para dizer se um arquivo é idêntico
+  ao emitido.
+- A **calibração** aprovada não aceita mais edição: o banco de dados recusa mudar os dados regulados
+  de uma calibração **Aprovada** ou **Retificada**. A única mudança permitida é a retificação.
+- O **registro de emissão** e os eventos de situação do certificado só aceitam novas linhas, nunca
+  alteração.
+
+Para corrigir um certificado emitido, use a [retificação](./retificacao.mdx). Para a lógica por trás do
+congelamento, veja [Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx).

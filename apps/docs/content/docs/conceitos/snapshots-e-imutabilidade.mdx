@@ -1,41 +1,96 @@
 ---
 title: "Snapshots e imutabilidade"
-description: Como o CalibraFácil congela o método, os padrões, o ativo e as condições ambientais no momento da calibração para garantir reprodutibilidade e defesa em auditoria.
+description: O que o sistema congela numa calibração e num certificado, como o banco de dados impede que o histórico seja reescrito e por quanto tempo os registros são guardados.
 ---
 
-{/* TODO(U4): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, conceitos/snapshots-e-imutabilidade). */}
-A reprodutibilidade exigida pela **ISO/IEC 17025** depende de uma garantia simples: o que foi medido hoje deve poder ser reconstruído amanhã, exatamente como aconteceu. O CalibraFácil resolve isso com **snapshots**.
+A **ISO/IEC 17025** pede que o que foi medido possa ser reconstruído depois, exatamente como aconteceu
+(cláusulas 7.5, registros técnicos, e 7.8, relatório dos resultados), e que o histórico de um registro não
+possa ser reescrito (8.4, controle de registros). O CalibraFácil trata isso de duas formas: **congela uma
+cópia** do que participa da calibração e **impede, no banco de dados**, que o registro aprovado mude.
 
 ## O que é um snapshot
 
-Um snapshot é uma cópia imutável do estado de um recurso no exato instante em que ele participa de uma calibração. Não é uma referência — é uma cópia. Se o recurso original mudar depois, o snapshot continua exatamente como estava.
+Um snapshot é uma **cópia** do estado de um cadastro no instante em que ele entra na calibração. Não é
+uma referência: se o cadastro mudar depois, a cópia continua como estava.
 
-## O que é capturado em cada ordem de calibração
+## O que é congelado, e quando
 
-Quando uma ordem de calibração é criada e executada, o sistema congela:
-
-| Snapshot | O que é capturado | Quando |
+| Snapshot | O que guarda | Quando |
 | :--- | :--- | :--- |
-| **Método de calibração** | A versão publicada do método: campos de entrada, fórmulas, critérios de aceitação, componentes Tipo B | Na criação da ordem |
-| **Ativo** | Especificações do instrumento (tipo, faixa, resolução, identificação) | Na criação da ordem |
-| **Padrões de referência** | Identificação dos padrões, certificados associados, incertezas declaradas | Ao selecionar os padrões na execução |
-| **Condições ambientais** | Limites aplicáveis (temperatura, umidade, pressão) na unidade | Ao submeter para revisão |
-| **Template do certificado** | Layout, logo, rodapé, identificação do responsável técnico | Na aprovação |
+| **Método** | A versão publicada do método: campos de entrada, fórmulas, critérios de aceitação, componentes de incerteza e a versão do motor de cálculo | Quando a calibração é criada |
+| **Instrumento** | O instrumento como estava: tipo, faixa, resolução, identificação | Quando a calibração é criada |
+| **Local da calibração** | O local, numa calibração em campo | Quando a calibração é criada |
+| **Padrões de referência** | Os padrões usados, o certificado de cada um, as incertezas declaradas e o calibrador | Ao salvar a execução e, em definitivo, ao enviar para revisão; a aprovação os julga de novo |
+| **Condições ambientais** | As medições e os limites aplicáveis | Ao enviar para revisão |
+| **Entrada do certificado** | Tudo o que o certificado imprime: a identidade do laboratório, o signatário, o laboratório calibrador, o cliente, o instrumento, os resultados, a decisão sobre o selo de acreditação, o veredito de rastreabilidade, o logotipo e a imagem da assinatura, o endereço de verificação | Na aprovação |
+| **PDF emitido** | O arquivo, com o seu SHA-256, a versão do layout e a do gerador | Na emissão |
 
-## Por que isso importa
+O snapshot do método explica por que um método pode evoluir sem reescrever o passado: uma calibração de
+2023 continua mostrando o método de 2023, mesmo que ele tenha sido revisado em 2026. O mesmo vale para
+quem renova o certificado de um padrão: as calibrações que o usaram guardam o estado dele na época.
 
-- **Auditoria defensável.** Um auditor pedindo evidência sobre uma calibração de 2023 vê o método como ele era em 2023, mesmo que tenha sido revisado em 2026.
-- **Versionamento implícito.** Métodos podem evoluir livremente sem invalidar o histórico. Cada calibração permanece autocontida.
-- **Reprocessamento confiável.** Se for necessário recomputar uma incerteza, todos os insumos originais estão preservados — não há ambiguidade sobre "qual versão do método foi usada".
-- **Imutabilidade pós-aprovação.** Uma ordem de calibração aprovada não pode ser editada nem cancelada. Correções legítimas usam o fluxo de [retificação](/certificados/retificacao), que cria uma nova ordem ligada à anterior pela cadeia de substituição.
-
-## Consequências práticas
-
-- Atualizar um método **publicado** não afeta calibrações que já o usaram.
-- Renovar o certificado de um padrão **não invalida** calibrações anteriores que o utilizaram — o snapshot preserva o estado do padrão na época.
-- Mudar o template do certificado **não reescreve** PDFs já emitidos.
-- Excluir um ativo ou cliente preserva as ordens históricas, porque os dados estão dentro dos snapshots.
+A **entrada do certificado** é um único documento, fechado na mesma transação da aprovação e identificado
+por um resumo SHA-256, que a trilha de auditoria registra no evento de aprovação. Todo PDF do certificado,
+o primeiro e qualquer nova tentativa, é gerado a partir dela; os cadastros do laboratório, do cliente e do
+instrumento **não são lidos de novo**. Veja [Emissão do certificado](../certificados/emissao.mdx).
 
 <Aside type="note">
-  Snapshots não substituem a trilha de auditoria. Eles preservam o **conteúdo** da calibração; a trilha de auditoria registra as **ações** sobre ela. Veja [Rastreabilidade](/conceitos/rastreabilidade).
+  Snapshots não substituem a trilha de auditoria. Eles guardam o **conteúdo** da calibração; a trilha
+  registra as **ações** feitas sobre ela, com quem, quando e o motivo. Veja
+  [Rastreabilidade](./rastreabilidade.mdx).
 </Aside>
+
+## O que a imutabilidade garante
+
+Depois da aprovação, o banco de dados, e não só a tela, recusa a alteração:
+
+- **A calibração aprovada** (**Aprovada** ou **Retificada**) não pode ser editada nem excluída: o banco
+  de dados recusa qualquer mudança nos dados regulados. As exceções são operacionais (a etiqueta e a
+  data de atualização), os valores que são gravados uma vez (o endereço do PDF, a assinatura e o
+  veredito como encontrado) e a própria retificação.
+- **A entrada congelada do certificado** não aceita atualização. Só pode ser apagada enquanto a
+  calibração volta à revisão, ou seja, quando uma aprovação é desfeita antes de o certificado existir.
+- **O registro de emissão, os eventos de situação do certificado e as trilhas de auditoria** só aceitam
+  linhas novas. O papel de banco de dados com que o sistema roda não tem permissão de alterar nem
+  apagar essas tabelas; só o dono do banco, o caminho de manutenção do operador, tem.
+- **A trilha de auditoria das calibrações é encadeada**: cada linha leva o resumo da anterior, e o sistema
+  recalcula a cadeia de cada laboratório todos os dias. Se uma linha for alterada, removida ou inserida
+  fora de ordem, a verificação acusa a quebra e avisa os administradores.
+
+Corrigir um registro aprovado é possível, mas por um caminho que deixa rastro: a
+[retificação](../certificados/retificacao.mdx), que cria uma nova calibração ligada à anterior, ou a retirada
+do certificado.
+
+## Na prática
+
+- Atualizar ou arquivar um **método** não afeta as calibrações que já o usaram.
+- Renovar o certificado de um **padrão** não invalida as calibrações anteriores.
+- Trocar o **logotipo**, o endereço ou a imagem da assinatura vale para as próximas aprovações. O
+  certificado emitido, e o PDF que uma nova tentativa produziria, não mudam.
+- Um **cliente** ou um **instrumento** que tenha calibrações não pode ser excluído: o sistema recusa,
+  porque as calibrações dependem deles, e o histórico fica inteiro. Tirar um **padrão** da lista não
+  altera os certificados emitidos com ele.
+- Um certificado **substituído** ou **retirado** continua no sistema, com o motivo, e pode ser baixado.
+
+## Retenção dos registros
+
+Calibrações, certificados, trilhas de auditoria e demais registros regulados são guardados **por pelo
+menos 10 anos**. O período é um dado de cada laboratório no banco de dados, com 10 anos de padrão, e
+**nunca pode ficar abaixo de 5 anos**: o banco de dados recusa um valor menor. Não há tela para
+mudá-lo; quem opera a instalação o ajusta, se precisar.
+
+- **Excluir um laboratório não apaga os registros.** Em **Configurações → Zona de perigo → Excluir
+  organização** (só o proprietário, com o nome digitado e um motivo), o laboratório é **bloqueado**: ninguém
+  entra e as chaves de API são revogadas. As calibrações, os certificados e as trilhas continuam
+  guardados, e **os certificados emitidos continuam verificáveis** na [página pública](../certificados/verificacao-publica.mdx).
+- **Nada é apagado automaticamente** a menos que o operador ligue a limpeza. Ela é desligada por padrão,
+  só trata laboratórios já bloqueados, fora de retenção legal e cujo registro mais recente seja mais antigo
+  que o período, e começa em modo de simulação (só registra o que apagaria).
+- **A limpeza remove linhas do banco de dados, não os arquivos** (os PDFs e os anexos no armazenamento).
+- O operador pode marcar um laboratório com **retenção legal**, o que o exclui da limpeza qualquer que
+  seja a idade dos registros. Também não há tela para isso.
+
+Quem opera a instalação encontra o procedimento em
+[Retenção de registros](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md)
+e em [Imutabilidade das evidências](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md).
+Para o desenho por trás das regras, veja também [Máquinas de estado](../desenvolvimento/maquinas-de-estado.mdx).

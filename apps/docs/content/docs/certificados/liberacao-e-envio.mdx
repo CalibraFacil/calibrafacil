@@ -1,6 +1,133 @@
 ---
 title: "Liberação e envio ao cliente"
-description: "Quando o cliente recebe o certificado: regras de liberação (por exemplo, após o pagamento) e envio automático por e-mail."
+description: Quando o cliente passa a baixar o certificado no portal, como o aviso chega a ele e o que o envio automático envia de fato.
 ---
 
-{/* TODO(U4): write this page (docs/docs-rewrite-plan.md, certificados/liberacao-e-envio). */}
+Três coisas diferentes acontecem depois que um certificado é emitido, e cada uma tem o seu ajuste:
+
+| O que | Onde se ajusta | O que faz |
+| :--- | :--- | :--- |
+| **Liberação ao cliente** | **Configurações → Liberação ao cliente** | Decide quando o cliente pode **baixar o PDF** no portal. |
+| **Aviso ao cliente** | Não tem ajuste | Um e-mail e uma notificação dizem ao cliente que o certificado foi emitido. |
+| **Envio automático** | **Configurações → Envio automático** | Envia a **ordem de serviço** ao financeiro. Não envia o certificado ao cliente. |
+
+Os dois ajustes ficam no grupo **Certificados** de Configurações e são do administrador e do proprietário.
+
+## Liberação ao cliente
+
+Sem nenhuma política, o cliente acessa o certificado no portal **assim que ele é emitido**: o pagamento
+não segura nada. Uma política de liberação serve para segurar o PDF até que haja fatura ou pagamento.
+
+### Os modos
+
+Cada política tem um **Modo de liberação**:
+
+| Modo | O que faz |
+| :--- | :--- |
+| **Sem retenção por pagamento** | O pagamento não segura o certificado: o cliente o acessa assim que ele é emitido. É o que vale quando não há política. |
+| **Cliente de confiança (sempre liberar)** | Sempre liberado, sem olhar o pagamento: o mesmo efeito do modo anterior. |
+| **Após emissão da fatura** | O cliente acessa o certificado quando a fatura é emitida. |
+| **Após primeira parcela paga** | O certificado é liberado quando a primeira parcela é paga. |
+| **Após pagamento integral** | O certificado só é liberado depois do pagamento integral. |
+
+O modo olha o documento de cobrança da ordem de serviço do certificado, nas telas de
+[Cobranças e recebíveis](../financeiro/cobrancas-e-recebiveis.mdx). Sem documento de cobrança, os três modos
+com espera seguram o certificado.
+
+### A política padrão e as exceções
+
+Em **Política padrão** você escolhe o modo que vale para todos os certificados sem exceção. Se ainda
+não há uma, a página oferece **Definir política padrão**. A política padrão não pode ser arquivada, só
+trocada.
+
+Uma **exceção** faz um cliente, um contrato ou um serviço seguir outro modo. Clique em **Nova exceção**,
+escolha o **Escopo** (**Cliente**, **Contrato** ou **Serviço**), o registro e o **Modo de liberação**.
+Quando mais de uma política vale para o mesmo certificado, vence a mais específica, nesta ordem: cliente,
+contrato, serviço e, por último, a política padrão da organização. **Arquivar** uma exceção faz o escopo
+voltar a seguir a política padrão; a exceção fica no histórico.
+
+Trocar o modo pede confirmação (**Mudar política**) e diz o que muda. A mudança vale para os certificados
+dali em diante; os que já estão no ciclo de liberação são reavaliados na próxima atualização.
+
+### A situação da liberação de cada certificado
+
+No registro do certificado, a seção **Liberação ao cliente** tem o botão **Consultar a liberação**, que
+mostra a situação (só para administrador e proprietário):
+
+| Situação | Significado |
+| :--- | :--- |
+| **Retido para faturamento** | O modo espera uma fatura e a ordem ainda não tem documento de cobrança emitido. |
+| **Retido para pagamento** | Há documento de cobrança, mas o pagamento que o modo exige ainda não aconteceu. |
+| **Liberado** | O modo foi atendido, ou não segura por pagamento. |
+| **Liberado por exceção** | Alguém liberou o certificado à mão. |
+
+Quando o certificado está retido, o botão **Liberar com exceção** libera-o sem esperar o pagamento. A
+caixa **Liberar certificado com exceção** exige um **Motivo**; a liberação fica na trilha de auditoria
+com o seu usuário e o motivo. Use só quando houver justificativa, por exemplo um pagamento confirmado
+fora do sistema. Uma liberação por exceção não se desfaz sozinha: continua valendo mesmo que a política
+mude depois.
+
+### O que o cliente vê
+
+Com o certificado retido, o portal mostra o certificado como emitido e válido, mas sem o PDF: a linha
+traz **Liberação pendente** e a página do certificado explica que o PDF é liberado depois da
+confirmação do pagamento junto ao laboratório. O cliente não vê política, modo nem dados financeiros.
+Quando a situação passa a **Liberado** ou **Liberado por exceção**, o botão de baixar aparece.
+
+<Aside type="caution">
+  A liberação controla o **portal**. A página de [verificação pública](./verificacao-publica.mdx), aberta
+  pelo QR code do PDF, não consulta a liberação, e o aviso de certificado emitido (abaixo) também não. Um
+  certificado retido continua sendo emitido, assinado e verificável; só o botão de baixar do portal fica
+  fechado.
+</Aside>
+
+## O aviso ao cliente
+
+Quando o certificado é emitido, o sistema envia **Certificado disponível**, um e-mail e uma notificação
+no portal, a todos que têm acesso ao [portal](../portal-do-cliente/visao-geral.mdx) daquele cliente. O e-mail
+diz que o certificado está pronto, mostra o código da calibração, o instrumento e o cliente e traz o
+botão **Acessar portal**. Ele **não leva o PDF anexo**.
+
+Quando uma [retificação](./retificacao.mdx) é emitida, o cliente recebe um segundo aviso, **Certificado
+retificado**.
+
+Os e-mails são sempre em português. Se o cliente ainda não tem acesso ao portal, o aviso não tem para
+quem ir; veja [Configurar o portal e dar acesso](../portal-do-cliente/configuracao.mdx).
+
+## Envio automático
+
+O **Envio automático** não manda o certificado ao cliente. Ele decide quando uma **ordem de serviço
+pronta para faturar** segue sozinha ao financeiro, no lugar de alguém enviá-la à mão. O que acontece
+depois, a cobrança e o recebimento, está em [Pronto para faturar](../financeiro/pronto-para-faturar.mdx).
+
+### As regras
+
+Cada regra tem um **gatilho**:
+
+| Gatilho | O que faz |
+| :--- | :--- |
+| **Após aprovação do certificado** | A ordem segue ao financeiro quando o certificado é **emitido** (o PDF pronto, não o instante da aprovação). |
+| **Apenas manual** | Nada é enviado sozinho: alguém envia cada ordem. |
+| **Após entrega da OS** | **Ainda não dispara.** Na prática equivale a **Apenas manual**. |
+| **No aniversário do contrato** | **Ainda não dispara.** Na prática equivale a **Apenas manual**. |
+
+Sem regra padrão, nada é enviado sozinho. Como na liberação, existe a **Regra padrão da organização**
+e **exceções**, criadas com **Nova exceção**. Para o envio automático, o sistema escolhe a regra pelo
+cliente e pelo contrato da ordem; uma exceção por **Serviço** não chega a ser aplicada hoje.
+
+### Quando uma ordem é enviada
+
+Com o gatilho **Após aprovação do certificado**, cada ordem é avaliada quando os seus certificados são
+emitidos. O envio:
+
+- não acontece para **retificações**, que não são cobradas;
+- acontece **uma vez por ordem**: uma ordem que já tem documento de cobrança não é enviada de novo;
+- espera quando a ordem ainda não está pronta (por exemplo, com outro certificado ainda em geração ou na
+  revisão final) e é avaliada de novo quando ela fica pronta;
+- não envia uma ordem cancelada. Uma ordem com pendências de dados (como o CNPJ do cliente ou um preço),
+  ou que pede a revisão de uma pessoa antes, fica em espera e é avaliada de novo quando a pendência é
+  resolvida.
+
+Cada avaliação, enviada ou não, e o motivo ficam registrados na trilha de auditoria da instância. A
+tela de Configurações não lista esse registro; o resultado de um envio aparece na própria ordem de
+serviço, como documento de cobrança.

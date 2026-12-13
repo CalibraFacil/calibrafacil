@@ -1,6 +1,152 @@
 ---
 title: "Digital signature"
-description: "Signing certificates with an ICP-Brasil certificate (PAdES), time-stamping and the lab's signing policy."
+description: Each unit's wallet of ICP-Brasil A1 certificates, the signing policy, time-stamping, the handwritten signature image, and how to check the signature on a certificate.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, certificados/assinatura-digital). */}
+A calibration certificate can carry two kinds of signature, and they are not the same thing:
+
+| | Digital signature (ICP-Brasil) | Handwritten signature image |
+| :--- | :--- | :--- |
+| What it is | A cryptographic signature on the PDF file, in the PAdES standard, made with an A1 certificate | A PNG image of your signature, printed above the signatory's line |
+| Whose it is | The **unit** that issues | **Each person** who approves |
+| Where you set it up | **Settings → ICP certificates** | **Settings → Digital signature** |
+| Who sets it up | Unit admins, admins and owners | Each person, their own |
+
+<Aside type="note">
+  The menu name is misleading: **Settings → Digital signature** is the page for the handwritten image.
+  The cryptographic signature is under **Settings → ICP certificates**. Both are in the **Certificates**
+  group of the Settings sidebar.
+</Aside>
+
+<Aside type="note" title="Portuguese in the PDF and in notifications">
+  The certificate PDF is always in Brazilian Portuguese, and so are the e-mails and the notifications the
+  server sends. Where you will read one, this page quotes it in Portuguese.
+</Aside>
+
+## A unit's ICP-Brasil certificates
+
+Each unit keeps its own **wallet** of A1 digital certificates (a `.p12` or `.pfx` file) and picks one of
+them as the **default**: the default is the one that signs the calibration certificates the unit issues.
+If the organization has more than one unit, pick the unit in the sidebar selector; in the consolidated
+view the page asks you to choose one.
+
+Who can change the wallet: unit admins, admins and owners. These actions ask for a recent sign-in: if
+your session is old, the system asks you to sign in again.
+
+### Adding a certificate
+
+<Steps>
+
+1. Open **Settings → ICP certificates** and click **Add certificate**.
+2. Enter a **Certificate name** so you can recognize it in the wallet.
+3. Choose the **Certificate file** (PKCS#12, `.p12` or `.pfx`) and enter the **Certificate password**.
+4. Leave **Set as default certificate** checked to start signing with it, or clear it to just store it.
+5. Click **Add**.
+
+</Steps>
+
+The system checks the certificate on upload and refuses, with the reason, one that will not do:
+
+- a wrong password, or a file that is not a valid PKCS#12;
+- a certificate that is **expired** or **not yet valid**;
+- a certificate without a signing key usage (digital signature or non-repudiation);
+- a certificate whose chain does not reach an **ICP-Brasil root authority**. The system ships the set of
+  ICP-Brasil roots; whoever runs the installation can replace it (see
+  [Security](../auto-hospedagem/seguranca.mdx)).
+
+The file and the password are stored encrypted on the server, and the password is never shown again. The
+key that protects them belongs to whoever runs the installation, not to the laboratory.
+
+### The wallet
+
+Each certificate appears with its name, holder, issuer, validity and a status:
+
+| Status | Meaning |
+| :--- | :--- |
+| **Valid** | Within its validity and not revoked. Only a valid one can be the default. |
+| **Expired** | Its validity has ended. |
+| **Not yet valid** | Its validity has not started. |
+| **Revoked** | It was revoked in the system. |
+
+The three tiles at the top of the page summarize the unit: the **Default certificate**, the **Default
+validity** (in days; it turns to a warning in the last 30) and the **Signature** (what the policy does
+today). If there are valid certificates but none is the default, the page warns that **only the default
+certificate signs** and offers **Set as default** (or the star on the certificate's row).
+
+To **Revoke certificate**, give a reason. Revocation **cannot be undone**: the certificate can no longer
+sign, but the calibration certificates it already signed stay valid. If it was the default, the unit has
+no default until you set another.
+
+An A1 lasts about a year, and once it expires the unit stops issuing. That is why the system warns admins
+and owners, with the notification **Certificado de assinatura expirando**, 30, 14 and 7 days before the
+validity ends. Add the new certificate before the old one expires and make it the default.
+
+## The unit's signing policy
+
+The **Signing policy** section decides what happens at issuance when the unit has no active certificate.
+There are two switches, and they cannot both be on:
+
+- **Signature required** (unit admins, admins and owners): with no active digital certificate, issuance is
+  **blocked** and fails with the reason recorded, instead of going out unsigned.
+- **Issue without digital signature** (admins and owners only): the unit issues unsigned **by deliberate
+  decision**. It requires a **Justification** of at least 15 characters, is kept in the audit trail with
+  who decided and when, and is recorded on every certificate issued that way.
+
+The outcome in each case:
+
+| Unit situation | What happens at issuance |
+| :--- | :--- |
+| There is a **valid default** certificate | The PDF is signed. |
+| Never had a certificate, and signing is **optional** (the factory default) | The PDF goes out **unsigned**. |
+| Has had a certificate and **none is valid** now | Issuance is **blocked** and admins are notified, unless **Issue without digital signature** is on. |
+| **Signature required** and no valid certificate | Issuance is **blocked**. |
+| There is a certificate and signing **fails** | Issuance **always fails**, under any policy. |
+
+A unit that has signed before does not start issuing unsigned by accident: an expired A1 is not treated as
+"never had a certificate". For what to do when issuance is blocked, see
+[Issuing a certificate](./emissao.mdx).
+
+## Time-stamping
+
+Whoever runs the installation can configure a **time-stamp authority** (RFC 3161). When one is configured,
+every signed PDF gets a time-stamp (PAdES-T) proving when it was signed, and issuance **fails** if the
+stamp cannot be obtained: the system never issues without the time-stamp it was told to apply. With no
+authority configured, the PDF gets only the signature.
+
+A time-stamp carries ICP-Brasil legal weight only if it comes from an accredited time-stamping
+authority; the system records whether the configured authority was declared conformant. The setting
+belongs to the operator: see [Security](../auto-hospedagem/seguranca.mdx) and the *Certificate time-stamping*
+section of [DEPLOYMENT.md](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).
+
+## The handwritten signature image
+
+In **Settings → Digital signature** you upload an image of your signature, printed on the certificates
+**you approve**. The page shows **Configured** or **Not configured**.
+
+- **File:** a PNG with a transparent background, up to 500 KB. The recommended size is 400 × 150 pixels.
+- **How to prepare it:** sign on white paper with a black or dark blue pen, scan or photograph it in good
+  light, remove the background in an image editor and save as PNG.
+- **Upload signature** or **Change image** uploads the image; **Remove signature** takes it away. The page
+  previews the image on white paper, as it appears on the certificate.
+
+Removing or changing the image applies to certificates approved from then on: those already issued do not
+change. With no image, the certificate goes out with the signatory's name and title under the line, and
+is still valid.
+
+The image is only the visible signature. What signs the file is the unit's ICP certificate.
+
+## Checking a signature
+
+Anyone can check a signed certificate:
+
+- On the [public verification](./verificacao-publica.mdx) page, opened from the QR code on the PDF, the
+  **Digital signature** section shows the **Signatory**, the CPF (only the six middle digits) or CNPJ, the
+  date (**Signed on**) and the certificate series, and checks the **Content**, the **Signature**, the
+  **ICP-Brasil chain**, the **Validity**, the **Timestamp** (when there is one) and the **Revocation (CRL)**
+  (when a revocation list was consulted). The result comes from a check made at issuance.
+- On the same page, **Check your file** uploads the PDF you received and says whether it is identical to
+  the one issued (**Matches** or **Differs**). The file is not stored.
+- A PDF reader that validates PAdES signatures also shows the signatory and whether the file was changed
+  after signing.
+
+A certificate issued unsigned shows, on the public page, that it has no digital signature.

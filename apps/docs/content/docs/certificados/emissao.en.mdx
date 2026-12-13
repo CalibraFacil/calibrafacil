@@ -1,6 +1,128 @@
 ---
 title: "Issuing a certificate"
-description: "From approval to PDF: generation, numbering, signing and what to do when issuing fails."
+description: What happens between approving a calibration and having the PDF, what to do when issuance fails, and what is frozen once it is issued.
 ---
 
-{/* TODO(U4): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, certificados/emissao). */}
+A certificate is issued when the signatory approves the calibration at technical review. Who may approve,
+and what approval requires, is covered in [Review and approval](../calibracoes/revisao-e-aprovacao.mdx).
+This page starts the moment after: the PDF does not exist yet, and the system produces it in the
+background.
+
+<Aside type="note" title="The PDF and its error messages are in Portuguese">
+  The certificate is always issued in Brazilian Portuguese, and so are the failure reasons the server
+  writes onto a calibration. Where you will read one, this page quotes it in Portuguese.
+</Aside>
+
+## What approval does
+
+On approval, the system does the following in a single transaction:
+
+1. **Freezes the certificate input**: the laboratory's identity, the signatory (from the personnel
+   records, not from whoever is signed in), the customer, the instrument, the method, the standards, the
+   environmental conditions, the results and the decision on the accreditation mark. The laboratory logo
+   and the approver's signature image are frozen too, as images.
+2. Moves the calibration to **Generating PDF**.
+3. Writes the approval to the audit trail, with a cryptographic hash (SHA-256) of what was frozen.
+4. Queues the PDF generation.
+
+On the calibration page the side panel now reads **Issuing the certificate**: the approval is recorded
+and the data are frozen. The certificate appears when the PDF is ready, usually within a few seconds.
+
+## How the PDF is produced
+
+Generation runs on the server, outside the approver's request, and always takes the same steps:
+
+```text title="Diagram: from approval to an issued certificate"
+Approval
+   ↓
+Generating PDF     (generation joins the queue)
+   ↓
+Build the certificate layout from the frozen input
+   ↓
+Gotenberg converts the HTML to PDF
+   ↓
+Sign the PDF (and time-stamp it, if configured), per the unit's signing policy
+   ↓
+Store the PDF in file storage
+   ↓
+Record the issued certificate; the calibration becomes Approved
+   ↓
+Notify the customer by e-mail and in the portal
+```
+
+The issue record, the calibration's **Approved** status and the certificate's **Current** status are
+written in one transaction: either all of it happens or none of it. The **certificate number** is not
+generated here: it is the code the calibration has had since it was created (see
+[Layout and numbering](./layout-e-numeracao.mdx)). Running generation again, automatically or by hand,
+never creates a second number or a second certificate.
+
+The customer is notified by e-mail and in the portal, to the people who have access to that customer's
+[portal](../portal-do-cliente/visao-geral.mdx). The e-mail links to the portal rather than attaching the PDF,
+and it is always in Portuguese. Whether the customer can see the PDF depends on the
+[release](./liberacao-e-envio.mdx).
+
+## Signing at issuance
+
+What happens with the signature depends on the unit that issues. The details are in
+[Digital signature](./assinatura-digital.mdx); in short:
+
+- With a valid default ICP-Brasil A1 certificate, the PDF is signed.
+- A unit that has never had a certificate, and does not require a signature, issues the PDF **unsigned**.
+- A unit that has had a certificate and has no valid one now is **blocked** from issuing, unless an admin
+  chose **Issue without digital signature** and gave a justification. That choice is kept in the audit
+  trail and in the issue record of every certificate issued that way.
+- When the unit requires a signature (**Signature required**) and has no certificate, issuance is
+  blocked as well.
+- If a certificate exists and signing fails, issuance **always** fails: the system never swaps a failed
+  signature for an unsigned PDF.
+
+## When issuance fails
+
+If generation does not finish, the calibration moves to **Issuance failed**. The approval stays recorded
+and the frozen input stays valid: only the PDF has to be produced again.
+
+On the calibration page, the side panel shows **Issuance failed** and the reason, which starts with
+`Erro ao gerar certificado:` and is always in Portuguese. The most common causes:
+
+| Reason (summary) | What to do |
+| :--- | :--- |
+| **Certificado de assinatura expirado/ausente** (the unit had a certificate and none is valid now) | Upload a new A1 certificate and make it the default in **Settings → ICP certificates**. Admins and owners are notified. |
+| **Assinatura obrigatória para esta unidade** | Upload an A1 certificate or review the signing policy. |
+| **Falha ao obter carimbo do tempo RFC 3161** | The time-stamp authority the operator configured is down. Try again when it is back. |
+| **Certificado não pode ser emitido:** followed by a list | The method does not declare what the layout needs (for example, the expanded uncertainty formula), or data are missing. The list says what is missing: return the calibration for correction. |
+| PDF service or storage unavailable | An installation problem: tell whoever runs the system. |
+
+People who can approve (admins and owners) have two ways out in the panel:
+
+- **Try issuing again** produces the PDF again, from the same approval and the same frozen input. Use it
+  once the cause is fixed.
+- **Return for correction** sends the calibration back to the technician, who fixes it and sends it to
+  review again. It requires a reason. This is the way out when the error is in the calibration data and
+  not in the environment.
+
+Generation also retries on its own a few times before giving up. A generation that sits for more than an
+hour with no work left in the queue (the limit is an operator setting) also moves to **Issuance failed**:
+it does not stay in **Generating PDF** forever. In the calibration list, failed ones are in the
+**Issuance failed** group.
+
+<Aside type="note">
+  Whoever runs the installation will find the steps for this situation, with the settings involved, in
+  [Certificates stuck in generation](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/certificates-stuck-in-generation.md).
+  That document still says the calibration is *rejected*; today a failure leads to **Issuance failed**.
+</Aside>
+
+## What is frozen in an issued certificate
+
+Once issued:
+
+- The certificate's **content** comes only from the input frozen at approval. Changing the customer,
+  instrument, standard or laboratory records, replacing the logo or the signature image, or editing the
+  method **does not change** an issued certificate, nor the PDF that a new attempt would produce.
+- The issued **PDF** is stored with its SHA-256. The [public verification](./verificacao-publica.mdx) page
+  uses that hash to say whether a file is identical to the one issued.
+- The approved **calibration** no longer accepts edits: the database refuses to change the regulated data
+  of an **Approved** or **Amended** calibration. The only change allowed is the amendment.
+- The **issue record** and the certificate status events accept new rows only, never changes.
+
+To correct an issued certificate, use an [amendment](./retificacao.mdx). For the reasoning behind freezing,
+see [Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx).
