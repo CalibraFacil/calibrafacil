@@ -65,6 +65,7 @@ import {
 import { appBaseUrl, portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { log } from "./log";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
+import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 
 // Track if email misconfiguration warning has been logged this session
 let emailMisconfigWarningLogged = false;
@@ -441,6 +442,7 @@ function createLabEmailBrand(
     | "logo"
     | "cnpj"
     | "accreditationNumber"
+    | "accreditationBodyCode"
     | "accreditationBody"
     | "street"
     | "number"
@@ -454,7 +456,7 @@ function createLabEmailBrand(
     | "website"
   >,
 ): EmailBrand {
-  const accreditation = [lab.accreditationBody, lab.accreditationNumber]
+  const accreditation = [accreditationBodyName(lab), lab.accreditationNumber]
     .filter(Boolean)
     .join(" ");
   const legalLines = [
@@ -483,6 +485,7 @@ export async function getLabEmailBrand(
       logo: organization.logo,
       cnpj: organization.cnpj,
       accreditationNumber: organization.accreditationNumber,
+      accreditationBodyCode: organization.accreditationBodyCode,
       accreditationBody: organization.accreditationBody,
       street: organization.street,
       number: organization.number,

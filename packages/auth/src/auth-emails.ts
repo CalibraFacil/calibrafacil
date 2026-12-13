@@ -33,6 +33,7 @@ import {
 import { readEnv } from "./auth-env";
 import { readOriginsConfig } from "@calibra-facil/config";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
+import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 import { log } from "./log";
 
 // Sender used when neither RESEND_FROM_EMAIL nor EMAIL_FROM is configured. The
@@ -100,6 +101,7 @@ export function createLabEmailBrand(lab: {
   logo: string | null;
   cnpj: string | null;
   accreditationNumber: string | null;
+  accreditationBodyCode: string | null;
   accreditationBody: string | null;
   street: string | null;
   number: string | null;
@@ -112,7 +114,7 @@ export function createLabEmailBrand(lab: {
   email: string | null;
   website: string | null;
 }): EmailBrand {
-  const accreditation = [lab.accreditationBody, lab.accreditationNumber]
+  const accreditation = [accreditationBodyName(lab), lab.accreditationNumber]
     .filter(Boolean)
     .join(" ");
   const legalLines = [

@@ -166,6 +166,11 @@ export type CertificateJobSource = {
     name: string | null;
     cnpj: string | null;
     accreditationNumber: string | null;
+    /**
+     * The accrediting body. Read at approval; left out by the legacy worker
+     * read (a job approved before the input existed was issued as Cgcre).
+     */
+    accreditationBodyCode?: string | null;
     accreditationBody: string | null;
     accreditationActive: boolean | null;
     accreditationValidFrom: Date | string | null;
@@ -241,6 +246,9 @@ export function assembleCertificateJobData(
       name: lab.name || "Laboratório de Calibração",
       cnpj: lab.cnpj,
       accreditationNumber: lab.accreditationNumber,
+      ...(lab.accreditationBodyCode !== undefined
+        ? { accreditationBodyCode: lab.accreditationBodyCode }
+        : {}),
       accreditationBody: lab.accreditationBody,
       accreditationActive: lab.accreditationActive,
       accreditationValidFrom: lab.accreditationValidFrom,

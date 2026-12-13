@@ -1,7 +1,13 @@
 /** @jsxImportSource react */
-import { formatAccreditationNumber } from "@calibra-facil/shared/accreditation";
+import {
+  accreditationNumberText,
+  resolveAccreditationScheme,
+} from "@calibra-facil/shared/accreditation";
 
-import { AccreditationSealSvg } from "@calibra-facil/accreditation-seal";
+import {
+  AccreditationSealSvg,
+  AccreditationTextMark,
+} from "@calibra-facil/accreditation-seal";
 import { CERTIFICATE_PAGE_STYLES } from "./certificate-styles.js";
 import type {
   CalibrationCertificateData,
@@ -250,9 +256,10 @@ export function CalibrationCertificateHtml({
 }: {
   data: CalibrationCertificateData;
 }) {
-  const accreditationText = formatAccreditationNumber(
-    data.lab.accreditationNumber,
-  );
+  // Cgcre: the seal artwork and "CAL 9999", exactly as before the body was
+  // modelled. Any other body: its name and the number as stored, as text.
+  const accreditationScheme = resolveAccreditationScheme(data.lab);
+  const accreditationText = accreditationNumberText(data.lab);
   const showSeal = data.accredited && Boolean(accreditationText);
 
   // Numbered in reading order; computed so inserting a conditional section
@@ -296,12 +303,21 @@ export function CalibrationCertificateHtml({
               </div>
             </div>
           </div>
-          {showSeal ? (
+          {showSeal && accreditationScheme.kind === "cgcre" ? (
             <div className="masthead__seal">
               <AccreditationSealSvg
                 accreditationNumber={data.lab.accreditationNumber}
               />
             </div>
+          ) : null}
+          {showSeal && accreditationScheme.kind === "text" ? (
+            /* No seal artwork outside Cgcre: the body's name and the
+               number as stored, where the seal would sit (discussion #416). */
+            <AccreditationTextMark
+              bodyName={accreditationScheme.bodyName}
+              numberText={accreditationText}
+              style={{ flex: "0 0 auto", width: "38mm", fontSize: "7pt" }}
+            />
           ) : null}
         </header>
 
@@ -590,7 +606,18 @@ export function CalibrationCertificateHtml({
               Este certificado não tem valor para fins de metrologia legal e não
               autoriza o uso do instrumento em relações de consumo.
             </li>
-            {showSeal ? (
+            {accreditationScheme.kind === "text" ? (
+              /* Another body: NIE-Cgcre-009 does not apply, so no Cgcre
+                 sentence either way; a certificate without the mark still
+                 says it is not covered (§7.8.2.1 / ILAC P8). */
+              showSeal ? null : (
+                <li>
+                  {accreditationScheme.bodyName
+                    ? `Os resultados deste certificado não estão cobertos pela acreditação do laboratório (${accreditationScheme.bodyName}).`
+                    : "Os resultados deste certificado não estão cobertos pela acreditação do laboratório."}
+                </li>
+              )
+            ) : showSeal ? (
               /* NIE-Cgcre-009 §11.5.8.1 — optional MRA declaration, with the
                  norm's exact wording. */
               <li>

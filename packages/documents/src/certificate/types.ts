@@ -23,8 +23,18 @@ type CertificateLabIdentity = {
   website?: string | null;
   /** Data URI. The HTML sent to Gotenberg must be self-contained. */
   logoDataUrl?: string | null;
-  /** Digits only; the seal and the §11.5.2 sentence format it as "CAL 9999". */
+  /**
+   * As stored. For Cgcre the seal and the §11.5.2 sentence format it as
+   * "CAL 9999"; any other body prints it exactly as it is.
+   */
   accreditationNumber?: string | null;
+  /**
+   * The accrediting body (`resolveAccreditationScheme`). Absent on certificates
+   * frozen before the body was modelled: Cgcre, printed as it always was.
+   */
+  accreditationBodyCode?: string | null;
+  /** The body's free-text name (used when the code is "other"). */
+  accreditationBody?: string | null;
 };
 
 /**

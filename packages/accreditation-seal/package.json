@@ -4,7 +4,7 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "description": "The RBC/CGCRE accreditation seal artwork, one SVG shared by the issued certificate (documents) and the apps (ui)",
+  "description": "The accreditation mark shared by the issued certificate (documents) and the apps (ui): the RBC/CGCRE seal artwork (one SVG), and the plain text block printed for any other accrediting body",
   "exports": {
     ".": "./src/index.tsx"
   },

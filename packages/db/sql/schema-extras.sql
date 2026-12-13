@@ -3850,3 +3850,14 @@ CREATE TRIGGER cron_run_last_status_transition_guard
   BEFORE INSERT OR UPDATE OF last_status ON public.cron_run
   FOR EACH ROW EXECUTE FUNCTION calibra_cron_run_last_status_guard();
 -- END status transition guards
+
+-- The accrediting body (migration 0147): ACCREDITATION_BODY_CODES of
+-- packages/shared/src/accreditation.ts, or NULL (not chosen).
+ALTER TABLE organization DROP CONSTRAINT IF EXISTS organization_accreditation_body_code_known;
+ALTER TABLE organization
+  ADD CONSTRAINT organization_accreditation_body_code_known CHECK (
+    accreditation_body_code IS NULL OR accreditation_body_code IN (
+      'cgcre', 'a2la', 'anab', 'ias', 'nvlap', 'scc', 'ema', 'oaa',
+      'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'other'
+    )
+  );

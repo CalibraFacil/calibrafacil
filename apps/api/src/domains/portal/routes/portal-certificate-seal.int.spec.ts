@@ -89,6 +89,7 @@ async function freeze(
   input: {
     seal: { accredited: boolean; withheldReason?: string | null };
     accreditationNumber?: string;
+    accreditationBodyCode?: string;
   },
 ) {
   await db.insert(certificateInput).values({
@@ -97,7 +98,14 @@ async function freeze(
     schemaVersion: 1,
     input: {
       seal: { evaluatedAt: APPROVED_AT.toISOString(), ...input.seal },
-      job: { lab: { accreditationNumber: input.accreditationNumber ?? null } },
+      job: {
+        lab: {
+          accreditationNumber: input.accreditationNumber ?? null,
+          ...(input.accreditationBodyCode
+            ? { accreditationBodyCode: input.accreditationBodyCode }
+            : {}),
+        },
+      },
     },
     sha256: "b".repeat(64),
     layoutKey: "calibration-certificate-fixed",
@@ -141,7 +149,12 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
 
     const accreditation = await accreditationSeenByPortal(ctx, jobRowId);
 
-    expect(accreditation).toEqual({ accredited: false, number: null });
+    expect(accreditation).toEqual({
+      accredited: false,
+      number: null,
+      bodyCode: "cgcre",
+      bodyName: "Cgcre",
+    });
   });
 
   it("REQ-SEAL-P02 [HIGH RISK]: a frozen 'sealed' decision stays sealed after the lab switched its accreditation off", async () => {
@@ -168,7 +181,12 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
 
     const accreditation = await accreditationSeenByPortal(ctx, jobRowId);
 
-    expect(accreditation).toEqual({ accredited: true, number: "0123" });
+    expect(accreditation).toEqual({
+      accredited: true,
+      number: "0123",
+      bodyCode: "cgcre",
+      bodyName: "Cgcre",
+    });
   });
 
   it("REQ-SEAL-P04: a certificate approved before the input was frozen keeps the rule it was issued under, with the lab's number", async () => {
@@ -179,6 +197,29 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
 
     const accreditation = await accreditationSeenByPortal(ctx, jobRowId);
 
-    expect(accreditation).toEqual({ accredited: true, number: "9999" });
+    expect(accreditation).toEqual({
+      accredited: true,
+      number: "9999",
+      bodyCode: "cgcre",
+      bodyName: "Cgcre",
+    });
+  });
+
+  it("#416 [HIGH RISK]: another body's certificate shows that body and its number exactly as frozen", async () => {
+    const { ctx, jobRowId } = await seedCertificate({ liveEligible: true });
+    await freeze(ctx, jobRowId, {
+      seal: { accredited: true },
+      accreditationNumber: "7486.01",
+      accreditationBodyCode: "a2la",
+    });
+
+    const accreditation = await accreditationSeenByPortal(ctx, jobRowId);
+
+    expect(accreditation).toEqual({
+      accredited: true,
+      number: "7486.01",
+      bodyCode: "a2la",
+      bodyName: "A2LA",
+    });
   });
 });

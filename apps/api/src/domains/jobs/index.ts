@@ -12,7 +12,11 @@ export {
   loadCertificateLifecycles,
   withdrawalOf,
 } from "./certificates/certificate-lifecycle";
-export { issuedSealOf, loadFrozenSeal } from "./certificates/frozen-seal";
+export {
+  issuedSealOf,
+  loadFrozenSeal,
+  publicAccreditationOf,
+} from "./certificates/frozen-seal";
 export { approveJob } from "./commands/approve-job";
 export { cancelJob } from "./commands/cancel-job";
 export { editJob } from "./commands/edit-job";

@@ -87,6 +87,7 @@ const organizationPluginConfig = organizationClient({
         // ISO 17025 / RBC compliance fields
         cnpj: { type: "string", input: false },
         accreditationNumber: { type: "string", input: false },
+        accreditationBodyCode: { type: "string", input: false },
         accreditationBody: { type: "string", input: false },
         accreditationActive: {
           type: "boolean",

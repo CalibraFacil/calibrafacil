@@ -5,7 +5,10 @@ export {
   classifyFleetDueStatus,
   type FleetStatusAsset,
 } from "./FleetStatusReportHtml.js";
-export { AccreditationSealSvg } from "@calibra-facil/accreditation-seal";
+export {
+  AccreditationSealSvg,
+  AccreditationTextMark,
+} from "@calibra-facil/accreditation-seal";
 export {
   ServiceOrderIntakeDocumentHtml,
   ServiceOrderDeliveryReceiptHtml,
@@ -24,6 +27,7 @@ export { CalibrationCertificateHtml } from "./certificate/CalibrationCertificate
 export {
   certificateFooterHtml,
   certificateHeaderHtml,
+  certificateHeaderHtmlFor,
 } from "./certificate/certificate-styles.js";
 export type {
   CalibrationCertificateData,

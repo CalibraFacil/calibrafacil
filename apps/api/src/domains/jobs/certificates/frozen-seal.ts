@@ -1,6 +1,9 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { calibrationJob, certificateInput } from "@calibra-facil/db/schema";
 import {
+  accreditationBodyName,
+  normalizeAccreditationNumber,
+  resolveAccreditationScheme,
   resolveIssuedAccreditationSeal,
   type AccreditationSealEligibilityParams,
 } from "@calibra-facil/shared";
@@ -29,6 +32,22 @@ export const frozenAccreditationNumberColumn = sql<
   string | null
 >`${certificateInput.input} #>> '{job,lab,accreditationNumber}'`;
 
+// The accrediting body the certificate was frozen with: absent on an input
+// frozen before the body was modelled (a Cgcre certificate).
+const frozenAccreditationBodyCodeColumn = sql<
+  string | null
+>`${certificateInput.input} #>> '{job,lab,accreditationBodyCode}'`;
+
+const frozenAccreditationBodyColumn = sql<
+  string | null
+>`${certificateInput.input} #>> '{job,lab,accreditationBody}'`;
+
+/** The accrediting body frozen with a certificate (both null: none recorded). */
+export type FrozenAccreditationBody = {
+  code: string | null;
+  name: string | null;
+};
+
 /**
  * The frozen seal decision and accreditation number of one issued job, to be
  * handed to `issuedSealOf` (a record approved before the input was frozen has no
@@ -37,11 +56,17 @@ export const frozenAccreditationNumberColumn = sql<
 export async function loadFrozenSeal(
   executor: Pick<OrgExecutor, "select">,
   job: { id: number; organizationId: string },
-): Promise<{ frozenSeal: unknown; frozenAccreditationNumber: string | null }> {
+): Promise<{
+  frozenSeal: unknown;
+  frozenAccreditationNumber: string | null;
+  frozenAccreditationBody: FrozenAccreditationBody;
+}> {
   const [row] = await executor
     .select({
       frozenSeal: frozenSealColumn,
       frozenAccreditationNumber: frozenAccreditationNumberColumn,
+      frozenAccreditationBodyCode: frozenAccreditationBodyCodeColumn,
+      frozenAccreditationBody: frozenAccreditationBodyColumn,
     })
     .from(certificateInput)
     .where(
@@ -54,6 +79,10 @@ export async function loadFrozenSeal(
   return {
     frozenSeal: row?.frozenSeal ?? null,
     frozenAccreditationNumber: row?.frozenAccreditationNumber ?? null,
+    frozenAccreditationBody: {
+      code: row?.frozenAccreditationBodyCode ?? null,
+      name: row?.frozenAccreditationBody ?? null,
+    },
   };
 }
 
@@ -70,7 +99,41 @@ export type IssuedSeal = {
    * current number. Null when neither exists.
    */
   accreditationNumber: string | null;
+  /**
+   * How the certificate printed the accreditation: "cgcre" (the seal) for a
+   * Cgcre certificate, for an input frozen before the body was modelled and
+   * for a record approved before the input existed; otherwise the body the
+   * input was frozen with.
+   */
+  accreditationBodyCode: string;
+  /** The body's name as printed. */
+  accreditationBodyName: string | null;
 };
+
+/**
+ * The accreditation as the public pages (verification, portal) return it: the
+ * number only when the certificate is accredited. A Cgcre number is the digits
+ * the page prints after "CAL", as it always was; any other body's number is
+ * the stored text, exactly.
+ */
+export function publicAccreditationOf(seal: IssuedSeal): {
+  accredited: boolean;
+  number: string | null;
+  bodyCode: string;
+  bodyName: string | null;
+} {
+  const number = !seal.accredited
+    ? null
+    : seal.accreditationBodyCode === "cgcre"
+      ? normalizeAccreditationNumber(seal.accreditationNumber ?? "")
+      : seal.accreditationNumber?.trim() || null;
+  return {
+    accredited: seal.accredited,
+    number: number || null,
+    bodyCode: seal.accreditationBodyCode,
+    bodyName: seal.accreditationBodyName,
+  };
+}
 
 /**
  * The frozen decision as the job detail DTO carries it (`accreditationSeal`),
@@ -104,6 +167,8 @@ export function issuedSealOf(params: {
   frozenSeal: unknown;
   /** `certificate_input.input.job.lab.accreditationNumber`, when the input exists. */
   frozenAccreditationNumber?: string | null;
+  /** The body the input was frozen with, when the input exists. */
+  frozenAccreditationBody?: FrozenAccreditationBody;
   legacy: AccreditationSealEligibilityParams;
 }): IssuedSeal {
   const { accredited, withheldReason, source } = resolveIssuedAccreditationSeal(
@@ -117,5 +182,26 @@ export function issuedSealOf(params: {
     source === "frozen" && typeof frozenNumber === "string"
       ? frozenNumber
       : (params.legacy.lab.accreditationNumber ?? null);
-  return { accredited, withheldReason, source, accreditationNumber };
+  // A record approved before the input existed, and an input frozen before the
+  // body was modelled, were issued under the Cgcre scheme. A frozen null body
+  // cannot have been sealed (the decision reads it as incomplete).
+  const frozenBody =
+    source === "frozen" ? params.frozenAccreditationBody : undefined;
+  const scheme = resolveAccreditationScheme(
+    frozenBody?.code
+      ? {
+          accreditationBodyCode: frozenBody.code,
+          accreditationBody: frozenBody.name,
+        }
+      : {},
+  );
+  return {
+    accredited,
+    withheldReason,
+    source,
+    accreditationNumber,
+    accreditationBodyCode: scheme.bodyCode ?? "cgcre",
+    accreditationBodyName:
+      scheme.kind === "text" ? scheme.bodyName : accreditationBodyName({}),
+  };
 }

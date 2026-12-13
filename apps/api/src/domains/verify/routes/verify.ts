@@ -1,8 +1,8 @@
 import { createRouter } from "../../../server/router";
 import { createHash } from "node:crypto";
-import { normalizeAccreditationNumber } from "@calibra-facil/shared";
 import {
   issuedSealOf,
+  publicAccreditationOf,
   loadCertificateLifecycles,
   withdrawalOf,
 } from "../../jobs";
@@ -133,9 +133,10 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
     // then. The lab's CURRENT accreditation fields never re-decide an issued
     // certificate; only a record approved before the decision was frozen falls
     // back to the rule it was issued under.
-    const { accredited, accreditationNumber } = issuedSealOf({
+    const seal = issuedSealOf({
       frozenSeal: job.frozenSeal,
       frozenAccreditationNumber: job.frozenAccreditationNumber,
+      frozenAccreditationBody: job.frozenAccreditationBody,
       legacy: {
         lab: {
           accreditationActive: job.labAccreditationActive,
@@ -161,12 +162,8 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       status: job.status,
       hasDocument: !!job.certificateUrl,
       lab: job.labName,
-      accreditation: {
-        accredited,
-        number: accredited
-          ? normalizeAccreditationNumber(accreditationNumber ?? "")
-          : null,
-      },
+      // The body and the number as the certificate printed them.
+      accreditation: publicAccreditationOf(seal),
       customer: job.customerName,
       asset: {
         name: job.assetName,

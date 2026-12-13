@@ -9,6 +9,7 @@ export type ActiveOrganization = NonNullable<
 > & {
   cnpj?: string | null
   accreditationNumber?: string | null
+  accreditationBodyCode?: string | null
   accreditationBody?: string | null
   accreditationActive?: boolean | null
   permissionariaAuthorizationNumber?: string | null

@@ -407,3 +407,42 @@ describe("CertificateDetailView — the document in the rail", () => {
     ).toBeDefined();
   });
 });
+
+describe("CertificateDetailView: the accrediting body (#416)", () => {
+  it("a Cgcre certificate keeps the seal and the RBC line", () => {
+    const { container } = render(
+      <CertificateDetailView
+        certificate={certificate({
+          accreditation: {
+            accredited: true,
+            number: "0123",
+            bodyCode: "cgcre",
+            bodyName: "Cgcre",
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByText("RBC · 0123")).toBeTruthy();
+    expect(container.querySelector(".accreditation-seal svg")).not.toBeNull();
+  });
+
+  it("[HIGH RISK] an A2LA certificate shows A2LA and 7486.01 as stored, and no seal artwork", () => {
+    const { container } = render(
+      <CertificateDetailView
+        certificate={certificate({
+          accreditation: {
+            accredited: true,
+            number: "7486.01",
+            bodyCode: "a2la",
+            bodyName: "A2LA",
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByText("A2LA · 7486.01")).toBeTruthy();
+    expect(screen.queryByText(/RBC/)).toBeNull();
+    expect(container.querySelector(".accreditation-seal")).toBeNull();
+  });
+});

@@ -528,6 +528,7 @@ async function findLabBrandForClientOrganization(
       logo: schema.organization.logo,
       cnpj: schema.organization.cnpj,
       accreditationNumber: schema.organization.accreditationNumber,
+      accreditationBodyCode: schema.organization.accreditationBodyCode,
       accreditationBody: schema.organization.accreditationBody,
       street: schema.organization.street,
       number: schema.organization.number,
@@ -957,6 +958,7 @@ function createOrganizationPlugin() {
           // Lab profile fields
           cnpj: { type: "string", input: false },
           accreditationNumber: { type: "string", input: false },
+          accreditationBodyCode: { type: "string", input: false },
           accreditationBody: { type: "string", input: false },
           accreditationActive: {
             type: "boolean",

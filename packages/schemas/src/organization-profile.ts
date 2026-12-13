@@ -1,11 +1,18 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { isValidCnpj } from "@calibra-facil/shared/cnpj";
+import {
+  ACCREDITATION_BODY_NAME_MAX_LENGTH,
+  ACCREDITATION_NUMBER_MAX_LENGTH,
+  accreditationNumberProblem,
+  isAccreditationBodyCode,
+  type AccreditationBodyCode,
+} from "@calibra-facil/shared/accreditation";
 
 /**
- * The laboratory profile: CNPJ, the accreditation claim (CGCRE/RBC number, body,
- * active toggle, vigência window), the legal-metrology repair authorization, the
- * address, the contacts and the technical manager.
+ * The laboratory profile: CNPJ, the accreditation claim (accrediting body,
+ * number, active toggle, vigência window), the legal-metrology repair
+ * authorization, the address, the contacts and the technical manager.
  *
  * These fields are written by the laboratory's own route
  * (`PATCH /api/organization/profile`), never through Better Auth's
@@ -44,6 +51,26 @@ function isWebsite(value: string): boolean {
   }
 }
 
+/**
+ * The accrediting body: one of ACCREDITATION_BODY_CODES ("cgcre", "a2la", ...,
+ * "other"); null or "" clears it.
+ */
+const accreditationBodyCode = z
+  .string()
+  .trim()
+  .nullish()
+  .refine(
+    (value) => !value || isAccreditationBodyCode(value),
+    uiText("Organismo de acreditação desconhecido"),
+  )
+  .transform((value): AccreditationBodyCode | null | undefined =>
+    value === undefined
+      ? undefined
+      : value && isAccreditationBodyCode(value)
+        ? value
+        : null,
+  );
+
 const profileInstant = z
   .string()
   .trim()
@@ -60,8 +87,17 @@ export const UpdateOrganizationProfileSchema = z
       (value) => !value || isValidCnpj(value),
       uiText("CNPJ inválido"),
     ),
-    accreditationNumber: profileText(64),
-    accreditationBody: profileText(120),
+    // Stored exactly as typed (trimmed): only its length and characters are
+    // checked, never rewritten ("7486.01" stays "7486.01").
+    accreditationNumber: profileText(ACCREDITATION_NUMBER_MAX_LENGTH).refine(
+      (value) => !value || accreditationNumberProblem(value) === null,
+      uiText(
+        "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :",
+      ),
+    ),
+    accreditationBodyCode,
+    // The body's name when the code is "other".
+    accreditationBody: profileText(ACCREDITATION_BODY_NAME_MAX_LENGTH),
     accreditationActive: z.boolean().optional(),
     accreditationValidFrom: profileInstant,
     accreditationValidUntil: profileInstant,

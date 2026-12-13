@@ -151,6 +151,61 @@ describe("VerificationPage", () => {
     ).toBeTruthy();
   });
 
+  it("#416: a Cgcre certificate shows the seal and the CAL number", async () => {
+    stubFetch(
+      validPayload({
+        accreditation: {
+          accredited: true,
+          number: "0123",
+          bodyCode: "cgcre",
+          bodyName: "Cgcre",
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        "Emitido sob o escopo acreditado do laboratório (CAL 0123).",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Calibração acreditada NBR ISO/IEC 17025"),
+    ).toBeTruthy();
+    expect(screen.getByRole("img", { name: /CAL 0123/ })).toBeTruthy();
+  });
+
+  it("#416 [HIGH RISK]: an A2LA certificate shows the body and 7486.01 as stored, with no seal artwork and no ABNT NBR", async () => {
+    stubFetch(
+      validPayload({
+        accreditation: {
+          accredited: true,
+          number: "7486.01",
+          bodyCode: "a2la",
+          bodyName: "A2LA",
+        },
+      }),
+    );
+
+    const { container } = renderPage();
+
+    expect(
+      await screen.findByText(
+        "Emitido sob o escopo acreditado do laboratório (A2LA 7486.01).",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Calibração acreditada ISO/IEC 17025"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/NBR/)).toBeNull();
+    expect(screen.queryByText(/CAL 748601/)).toBeNull();
+    expect(container.querySelector(".accreditation-seal")).toBeNull();
+    expect(
+      container.querySelector('[data-accreditation-mark="text"]')?.textContent,
+    ).toContain("7486.01");
+  });
+
   it("flags an altered document in the integrity verdict", async () => {
     stubFetch(
       validPayload(),

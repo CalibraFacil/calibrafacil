@@ -508,6 +508,9 @@ export function CertificateDetailView({
 
   const verdict = certificate.verdict ?? null;
   const accredited = certificate.accreditation?.accredited ?? false;
+  const accreditedByCgcre =
+    !certificate.accreditation?.bodyCode ||
+    certificate.accreditation.bodyCode === "cgcre";
   const scalarResults = buildScalarResults(
     certificate.methodSnapshot,
     certificate.results,
@@ -572,7 +575,9 @@ export function CertificateDetailView({
       <PageHeader
         back={{ label: t`Documentos`, render: <Link to="/certificates" /> }}
         media={
-          accredited ? (
+          // The seal only for Cgcre: another body has no artwork, and its
+          // name and number are in the details below.
+          accredited && accreditedByCgcre ? (
             <span title={t`Calibração acreditada ABNT NBR ISO/IEC 17025`}>
               <AccreditationSeal
                 accreditationNumber={certificate.accreditation?.number ?? null}
@@ -914,7 +919,7 @@ export function CertificateDetailView({
               ) : null}
               <DetailsItem label={t`Acreditação`}>
                 {accredited
-                  ? `RBC${certificate.accreditation?.number ? ` · ${certificate.accreditation.number}` : ""}`
+                  ? accreditationLabel(certificate.accreditation)
                   : t`Não acreditada`}
               </DetailsItem>
               <DetailsItem label={t`Laboratório`}>
@@ -960,4 +965,21 @@ export function CertificateDetailView({
       </div>
     </PortalPage>
   );
+}
+
+/**
+ * The accreditation line as the certificate printed it: "RBC · 0123" for a
+ * Cgcre certificate (as before), the body's name and its number exactly as
+ * stored for any other ("A2LA · 7486.01").
+ */
+function accreditationLabel(
+  accreditation:
+    | { number: string | null; bodyCode?: string; bodyName?: string | null }
+    | undefined,
+): string {
+  const number = accreditation?.number;
+  const isCgcre =
+    !accreditation?.bodyCode || accreditation.bodyCode === "cgcre";
+  const body = isCgcre ? "RBC" : (accreditation?.bodyName ?? "");
+  return [body, number].filter(Boolean).join(" · ");
 }

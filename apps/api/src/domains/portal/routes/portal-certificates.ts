@@ -14,9 +14,9 @@ import {
 } from "@calibra-facil/db/schema";
 import { portalCertificateEndpoints } from "@calibra-facil/contracts";
 import { eq, and, inArray, desc, count, ilike, or, sql } from "drizzle-orm";
-import { normalizeAccreditationNumber } from "@calibra-facil/shared";
 import {
   issuedSealOf,
+  publicAccreditationOf,
   loadFrozenSeal,
   createPortalAmendmentChainLoader,
   resolvePortalAmendmentInfo,
@@ -533,9 +533,10 @@ mount(
       id: certificate.id,
       organizationId: certificate.organizationId,
     });
-    const { accredited, accreditationNumber } = issuedSealOf({
+    const seal = issuedSealOf({
       frozenSeal: frozen.frozenSeal,
       frozenAccreditationNumber: frozen.frozenAccreditationNumber,
+      frozenAccreditationBody: frozen.frozenAccreditationBody,
       legacy: {
         lab: {
           accreditationActive: certificate.labAccreditationActive,
@@ -606,12 +607,7 @@ mount(
       standardsSnapshot: undefined,
       calibrationLocationSnapshot: undefined,
       referenceStandards,
-      accreditation: {
-        accredited,
-        number: accredited
-          ? normalizeAccreditationNumber(accreditationNumber ?? "")
-          : null,
-      },
+      accreditation: publicAccreditationOf(seal),
       serviceMethodAccreditedScope: undefined,
       labAccreditationActive: undefined,
       labAccreditationNumber: undefined,

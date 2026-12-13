@@ -191,3 +191,9 @@ export function AccreditationSealSvg({
     </svg>
   );
 }
+
+export {
+  ACCREDITATION_TEXT_MARK_NUMBER_LABEL,
+  AccreditationTextMark,
+  type AccreditationTextMarkProps,
+} from "./text-mark.js";
