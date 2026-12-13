@@ -12,6 +12,7 @@ import {
   member,
   memberVisualSignature,
   organization,
+  organizationEventLog,
   organizationUnit,
   referenceStandard,
   service,
@@ -32,6 +33,7 @@ import {
 } from "../../../../test/integration/job-fixtures";
 import { seedOrg } from "../../../../test/integration/seed";
 import { jobsRouter } from "../routes/jobs";
+import { certificateLanguageRouter } from "../../org/routes/certificate-language";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { isRecord } from "@calibra-facil/shared/record";
 
@@ -977,5 +979,226 @@ describe("REQ-CIN-5: certificate_input is a tenant row, 1:1 with its job", () =>
         layoutVersion: "1.0.0",
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("the certificate language is frozen at approval", () => {
+  async function setLabLanguage(language: "pt-BR" | "en" | "fr-CA" | "es") {
+    await db
+      .update(organization)
+      .set({ certificateLanguage: language })
+      .where(eq(organization.id, ORG));
+  }
+
+  async function amendmentOf(originalId: number) {
+    const [amended] = await db
+      .select({
+        id: calibrationJob.id,
+        certificateLanguage: calibrationJob.certificateLanguage,
+      })
+      .from(calibrationJob)
+      .where(
+        and(
+          eq(calibrationJob.supersedesId, originalId),
+          eq(calibrationJob.organizationId, ORG),
+        ),
+      );
+    if (!amended) throw new Error("no amendment created");
+    return amended;
+  }
+
+  async function requestAmendment(originalId: number, body: object) {
+    loginPerRequestHeader(ORG);
+    return jobsRouter.request(`/${originalId}/amend`, {
+      method: "POST",
+      headers: { ...JSON_HEADERS, "x-test-user-id": MAKER },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("a laboratory that never chose issues in pt-BR, and says so in the input", async () => {
+    const fixture = await seedFixture();
+    const jobId = await seedReviewJob(fixture);
+    expect((await approve(jobId)).status).toBe(200);
+    const [row] = await frozenRows(jobId);
+    expect(row?.language).toBe("pt-BR");
+    expect(field(row?.input, "language")).toBe("pt-BR");
+  });
+
+  it("[HIGH RISK] approved under an English default, it stays English after the lab and the customer change their preference", async () => {
+    const fixture = await seedFixture();
+    await setLabLanguage("en");
+    const jobId = await seedReviewJob(fixture);
+    expect((await approve(jobId)).status).toBe(200);
+
+    const [frozen] = await frozenRows(jobId);
+    expect(frozen?.language).toBe("en");
+    expect(field(frozen?.input, "language")).toBe("en");
+    expect(frozen?.sha256).toBe(sha256Of(frozen?.input));
+
+    await setLabLanguage("pt-BR");
+    await db
+      .update(customer)
+      .set({ certificateLanguage: "es" })
+      .where(eq(customer.id, fixture.customerId));
+
+    const [after] = await frozenRows(jobId);
+    expect(after?.language).toBe("en");
+    expect(after?.input).toEqual(frozen?.input);
+  });
+
+  it("the customer's preference wins over the laboratory's default", async () => {
+    const fixture = await seedFixture();
+    await setLabLanguage("en");
+    await db
+      .update(customer)
+      .set({ certificateLanguage: "fr-CA" })
+      .where(eq(customer.id, fixture.customerId));
+    const jobId = await seedReviewJob(fixture);
+    expect((await approve(jobId)).status).toBe(200);
+    const [frozen] = await frozenRows(jobId);
+    expect(frozen?.language).toBe("fr-CA");
+  });
+
+  it("the job's own language wins over the customer's and the lab's", async () => {
+    const fixture = await seedFixture();
+    await setLabLanguage("en");
+    await db
+      .update(customer)
+      .set({ certificateLanguage: "fr-CA" })
+      .where(eq(customer.id, fixture.customerId));
+    const jobId = await seedReviewJob(fixture, { certificateLanguage: "es" });
+    expect((await approve(jobId)).status).toBe(200);
+    const [frozen] = await frozenRows(jobId);
+    expect(frozen?.language).toBe("es");
+  });
+
+  it("[HIGH RISK] an amendment keeps the language the original was ISSUED in, whatever the preferences say now", async () => {
+    const fixture = await seedFixture();
+    await setLabLanguage("en");
+    const originalId = await seedReviewJob(fixture);
+    expect((await approve(originalId)).status).toBe(200);
+    await setJobStatus(originalId, "APPROVED");
+
+    await setLabLanguage("pt-BR");
+    await db
+      .update(customer)
+      .set({ certificateLanguage: "es" })
+      .where(eq(customer.id, fixture.customerId));
+
+    const amend = await requestAmendment(originalId, {
+      reason: "Erro de digitação no número de série",
+    });
+    expect(amend.status).toBe(201);
+    const amended = await amendmentOf(originalId);
+    expect(amended.certificateLanguage).toBe("en");
+
+    await setJobStatus(amended.id, "REVIEW");
+    expect((await approve(amended.id)).status).toBe(200);
+    const [amendedFrozen] = await frozenRows(amended.id);
+    expect(amendedFrozen?.language).toBe("en");
+  });
+
+  it("an amendment that names another language is issued in it, and the event records the change", async () => {
+    const fixture = await seedFixture();
+    const originalId = await seedReviewJob(fixture);
+    expect((await approve(originalId)).status).toBe(200);
+    await setJobStatus(originalId, "APPROVED");
+
+    const amend = await requestAmendment(originalId, {
+      reason: "Cliente pediu o certificado em inglês",
+      certificateLanguage: "en",
+    });
+    expect(amend.status).toBe(201);
+    const amended = await amendmentOf(originalId);
+    expect(amended.certificateLanguage).toBe("en");
+
+    const [event] = await db
+      .select({ changes: jobAuditLog.changes })
+      .from(jobAuditLog)
+      .where(
+        and(
+          eq(jobAuditLog.jobId, amended.id),
+          eq(jobAuditLog.organizationId, ORG),
+          eq(jobAuditLog.action, "create_amendment"),
+        ),
+      );
+    expect(field(event?.changes, "certificateLanguage")).toBe("en");
+    expect(field(event?.changes, "originalCertificateLanguage")).toBe("pt-BR");
+  });
+
+  it("an amendment refuses a language the platform does not issue in", async () => {
+    const fixture = await seedFixture();
+    const originalId = await seedReviewJob(fixture);
+    expect((await approve(originalId)).status).toBe(200);
+    await setJobStatus(originalId, "APPROVED");
+    const amend = await requestAmendment(originalId, {
+      reason: "Cliente pediu o certificado em alemão",
+      certificateLanguage: "de",
+    });
+    expect(amend.status).toBe(400);
+  });
+
+  it("the database refuses a language the platform does not issue in", async () => {
+    await seedFixture();
+    await expect(
+      db.execute(
+        sql`update "organization" set "certificate_language" = 'de' where "id" = ${ORG}`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.execute(
+        sql`update "customer" set "certificate_language" = 'fr' where "lab_organization_id" = ${ORG}`,
+      ),
+    ).rejects.toThrow();
+  });
+});
+
+describe("the laboratory's default certificate language (settings)", () => {
+  async function put(body: unknown, userId = MAKER) {
+    loginPerRequestHeader(ORG);
+    return certificateLanguageRouter.request("/", {
+      method: "PUT",
+      headers: { ...JSON_HEADERS, "x-test-user-id": userId },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("reads pt-BR until chosen, saves the choice and audits who changed it", async () => {
+    await seedFixture();
+    loginPerRequestHeader(ORG);
+    const before = await certificateLanguageRouter.request("/", {
+      headers: { "x-test-user-id": MAKER },
+    });
+    expect(before.status).toBe(200);
+    expect(await before.json()).toEqual({ language: "pt-BR" });
+
+    const saved = await put({ language: "fr-CA" });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toEqual({ language: "fr-CA" });
+
+    const [org] = await db
+      .select({ language: organization.certificateLanguage })
+      .from(organization)
+      .where(eq(organization.id, ORG));
+    expect(org?.language).toBe("fr-CA");
+
+    const events = await db
+      .select({
+        action: organizationEventLog.action,
+        details: organizationEventLog.details,
+      })
+      .from(organizationEventLog)
+      .where(eq(organizationEventLog.organizationId, ORG));
+    const event = events.find(
+      (row) => row.action === "organization.certificate_language.updated",
+    );
+    expect(field(event?.details, "from")).toBe("pt-BR");
+    expect(field(event?.details, "to")).toBe("fr-CA");
+  });
+
+  it("refuses a language the platform does not issue in", async () => {
+    await seedFixture();
+    expect((await put({ language: "de" })).status).toBe(400);
   });
 });

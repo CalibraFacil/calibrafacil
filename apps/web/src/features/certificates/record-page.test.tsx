@@ -216,6 +216,15 @@ describe('CertificateRecordPage', () => {
     expect(within(properties).getByText('Sem a acreditação')).toBeTruthy()
   })
 
+  it('names the language frozen at approval, in that language', () => {
+    renderRecord({
+      status: 'APPROVED',
+      certificateLanguage: { language: 'es', source: 'frozen' },
+    })
+    expect(screen.getByText('Español').getAttribute('lang')).toBe('es')
+    expect(screen.getByText('definido na aprovação')).toBeTruthy()
+  })
+
   it('says how to verify in one plain line, with no developer note', () => {
     renderRecord({ status: 'APPROVED' })
     expect(

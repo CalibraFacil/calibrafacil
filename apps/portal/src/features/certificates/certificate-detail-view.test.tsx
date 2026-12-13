@@ -367,6 +367,18 @@ describe("CertificateDetailView: method name (REQ-TC-3)", () => {
   });
 });
 
+describe("CertificateDetailView — certificate language", () => {
+  it("names the language the certificate was issued in, in that language", () => {
+    render(
+      <CertificateDetailView
+        certificate={certificate({ certificateLanguage: "en" })}
+      />,
+    );
+    expect(screen.getByText("Idioma do certificado")).toBeDefined();
+    expect(screen.getByText("English").getAttribute("lang")).toBe("en");
+  });
+});
+
 describe("CertificateDetailView — the document in the rail", () => {
   it("loads the PDF preview on demand and offers the verification link", async () => {
     render(<CertificateDetailView certificate={certificate()} />);

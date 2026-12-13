@@ -18,7 +18,7 @@ export function certificateLanguageName(language: CertificateLanguage): string {
   return CERTIFICATE_LANGUAGE_NAMES[language]
 }
 
-export function certificateLanguageSourceNote(
+function certificateLanguageSourceNote(
   source: JobCertificateLanguage['source'],
 ): string {
   switch (source) {
