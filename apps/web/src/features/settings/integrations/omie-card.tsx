@@ -19,6 +19,7 @@ import {
   type OmieConnectionConfig,
 } from '@calibra-facil/shared'
 import type { OmieCatalogKey } from '@calibra-facil/contracts'
+import { formatCnpj } from '@calibra-facil/shared/cnpj'
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Badge } from '@calibra-facil/ui/badge'
 import { Button } from '@calibra-facil/ui/button'
@@ -308,6 +309,11 @@ function OmiePanel({
               <span className="block text-balance font-semibold text-base tracking-tight">
                 {companyName}
               </span>
+              {config.connectedCompanyCnpj ? (
+                <span className="block text-muted-foreground text-xs tabular-nums">
+                  {t`CNPJ ${formatCnpj(config.connectedCompanyCnpj)}`}
+                </span>
+              ) : null}
               <span className="block text-muted-foreground text-xs">
                 {config.appKeyLast4 ? (
                   <Trans>

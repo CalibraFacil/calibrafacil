@@ -1,134 +1,212 @@
 ---
 title: "Omie"
-description: "Connect the lab to Omie with the app key and app secret: what syncs in each direction, the two ways to send billing, the payment check and what to verify."
+description: "Step-by-step guide to the Omie integration: the app key and app secret, connecting, the defaults and the billing mode, targets and schedule, what syncs in each direction, the activity, discrepancies and errors."
 ---
 
 The [Omie](https://www.omie.com.br) integration sends the lab's customers, catalog services and
 billing to the ERP, and brings back the status of the receivables: when Omie records a payment on a
-receivable, the matching installment is marked paid here, with its receipt.
+receivable, the matching installment is marked paid here, with its receipt. Billing goes to Omie in
+one of two ways, as the lab chooses: as **receivables** (one per installment) or as a **service
+order**, which Omie itself bills and issues the NFS-e for.
 
-Open it from **Settings → Integrations**, on the **Omie** card. The screen is restricted to admins
-and owners. Omie is one of the financial integrations, next to [Conta Azul](./conta-azul.mdx) and
-the [generic HTTP connector](./conectores-erp.mdx). **Omie is never active next to another
-financial ERP**: to connect Omie, disable the other financial integration first; while Omie is
-active, no other one can be connected or enabled.
+Everything happens in **Settings → Integrations**, on the **Omie** card. The screen is restricted to
+admins and owners. Omie is one of the financial integrations, next to [Conta Azul](./conta-azul.mdx)
+and the [generic HTTP connector](./conectores-erp.mdx).
 
-## Before connecting: the app key and app secret
+## Before you start
 
-Omie identifies who calls its API by a key pair of the company's **app**, not by a login. Each Omie
-company has its own.
+- **API access in Omie.** The company needs Omie API access (the API add-on) active on its plan.
+  Without it, Omie refuses the connection (see [Troubleshooting](#troubleshooting)).
+- **An admin user in Omie**, to see the company's app and its keys.
+- **No other financial ERP active here.** Omie is never active next to another financial ERP:
+  disable Conta Azul or the HTTP connector first, if there is one. While Omie is active, no other one
+  can be connected or enabled.
+- **Clean records.** Customers with a valid CNPJ or CPF and a full address, and services with a
+  price, go to Omie without rework.
 
-1. Sign in to Omie with an admin user of the company.
-2. Open the **Developer Portal** ([developer.omie.com.br](https://developer.omie.com.br)) and go to
-   **My apps** ("Meus aplicativos"). The company's app is already listed.
-3. Copy that app's **App Key** and **App Secret**.
+## Step 1 — Copy the app key and app secret in Omie
 
-The company needs Omie API access to be active. Without it, the connection is refused with the
-message _The Omie API is not contracted or active for this app_.
+Omie does not use a login for its API: each company has an **app**, identified by a key pair, the
+**App Key** and the **App Secret**. According to Omie's public documentation, they live in the
+**Developer Portal**:
 
-## Connect
+1. Open [developer.omie.com.br](https://developer.omie.com.br) and sign in with the company's Omie
+   user.
+2. Go to **My apps** ("Meus aplicativos"). The company's app is already listed.
+3. Open the app and copy the **App Key** and the **App Secret**.
 
-On the **Omie** card, paste the **App key** and **App secret** and click **Connect Omie**. Before
-saving, CalibraFácil calls Omie with the pair (the company list, read only): a wrong pair is refused
-at once and nothing is stored. Once accepted, the card shows the connected company's name.
+If you have more than one company in Omie, use the app of the company that bills the lab's work:
+each company has its own pair.
 
-Both keys are encrypted on the server and never shown again: the screen shows only the last four
-characters of the app key, to tell which one is stored. To change the pair, use **Change app key and
-secret** in the card's menu. A pair of another company erases the links with the previous company,
-and the records need to be synced again.
+## Step 2 — Connect
 
-## Set the defaults
+Before Omie is connected, the card shows what the integration does and the two fields:
 
-On the **Defaults** tab:
+![The Omie card in Settings → Integrations, before connecting: the App key and App secret fields and the Connect Omie button](./omie-not-connected.en.webp)
 
-| Field                              | What it is for                                                                                        |
-| :--------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| **Revenue category**               | **Required.** The category of the receivables and service orders created in Omie.                     |
-| **Bank account**                   | Optional. The account payments land in.                                                               |
-| **How billing goes to Omie**       | **Receivables** (default) or **Service order** (see below).                                           |
-| **Service order stage**            | Service order mode only. At stage **50 · Bill**, Omie bills the SO as soon as it arrives.             |
-| **Default municipal service code** | Service order mode only, for lines whose service was not synced.                                      |
-| **Default LC 116 item**            | Service order mode only, for lines whose service was not synced (for example, `14.01`).               |
+Paste the **App key** and the **App secret** and click **Connect Omie**. The app secret is masked as
+you type:
 
-### Receivables or service order
+![The Omie card with the app key filled in and the app secret masked, ready to Connect Omie](./omie-connect.en.webp)
 
-- **Receivables**: each billing document becomes one receivable in Omie **per installment**, with
-  the due date, the amount and the document number. It is the simplest mode, finance only: the
-  invoice, if any, is issued some other way.
-- **Service order**: each billing document becomes a **service order** in Omie, with one line per
-  item and the installments. When the SO is billed in Omie (or arrives at stage 50), Omie itself
-  issues the **NFS-e** and creates the receivables. Synced services go in through Omie's service
-  records; the others use the default municipal service code and LC 116 item.
+Before saving, CalibraFácil calls Omie with the pair (the company list, read only). A wrong pair is
+refused at once and nothing is stored. Both keys are encrypted on the server and never shown again.
+
+## Step 3 — Check the connection
+
+Once connected, the card shows the Omie company, its CNPJ and the last four characters of the stored
+app key. The **Overview** tab has **For billing to flow**, the list of what is missing before
+documents go to Omie, and the **Payments received** panel, with the last check and the **Check now**
+button:
+
+![The connected Omie card: the company, its CNPJ, the app key ending in 4821, the For billing to flow list and the Payments received panel](./omie-connected.en.webp)
+
+The card's **⋯** menu has **Test connection**, **Activate** or **Deactivate**, **Change app key and
+secret** and **Disconnect**.
+
+## Step 4 — Choose the defaults and the billing mode
+
+On the **Defaults** tab, choose:
+
+| Field                        | What it is for                                                                |
+| :--------------------------- | :---------------------------------------------------------------------------- |
+| **Revenue category**         | **Required.** The category of the receivables and service orders in Omie.     |
+| **Bank account**             | Optional. The account payments land in.                                       |
+| **How billing goes to Omie** | **Receivables** (default) or **Service order**.                               |
+
+The category and account lists come from Omie itself, so their names are the ones the company uses
+there.
+
+![The Defaults tab in receivables mode: revenue category 1.01.02, the bank account and the Receivables (one per installment) mode](./omie-defaults.en.webp)
+
+**Receivables**: each billing document becomes one receivable in Omie **per installment**, with the
+due date, the amount and the document number. It is the finance-only mode: the invoice, if any, is
+issued some other way.
+
+**Service order**: each document becomes a **service order** in Omie, with one line per item and the
+installments. When the SO is billed in Omie, Omie itself issues the **NFS-e** and creates the
+receivables. This mode adds three fields:
+
+![The Defaults tab in service-order mode: stage 50 · Bill, the default municipal service code and the default LC 116 item](./omie-defaults-os.en.webp)
+
+- **Service order stage**: the stage the SO arrives at in Omie. At stage **50 · Bill**, Omie bills
+  the SO as soon as it arrives; at the others, someone bills it in Omie.
+- **Default municipal service code** and **Default LC 116 item** (for example, `14.01`): used for
+  lines whose service was not synced. Lines of synced services carry the codes of the service's
+  record in Omie.
 
 A service order is created once: after it is sent, it is not sent again (it may already be billed).
 Change it in Omie.
 
+## Step 5 — Sync the records and set the schedule
+
+The **Sync** tab lists the three targets (**Customers**, **Catalog** and **Financial documents**)
+with the **Remote coverage** (how much of what exists here already has a match in Omie), the last
+success and the button to sync now. Each target's menu sets the schedule: **Manual**, **Daily**,
+**Weekly** or **Off**. The **Synced domains** switches turn off what the lab does not use.
+
+![The Sync tab: customers daily (42/42), catalog weekly (12/12), financial documents manual (56/57) and the synced domains](./omie-sync.en.webp)
+
+Sync **customers** and the **catalog** once after connecting. Only catalog services go to Omie;
+materials stay out. After that, the schedule keeps both up to date.
+
+## Step 6 — Send billing
+
+An issued billing document goes to Omie:
+
+- with the document's **Send to ERP** button (or from the Finance **ERP** queue);
+- when sending from [Ready to bill](../financeiro/pronto-para-faturar.mdx) and on the **automatic
+  send** after approval, when it is on;
+- with the **Sync billing** button, or on the **Financial documents** target's schedule.
+
+![Billing document FAT-2026-0057, issued and not exported yet, with the Send to ERP button](./omie-send-to-erp.en.webp)
+
+The confirmation speaks of "the financial integration": with Omie connected, that is Omie.
+
+![The Send FAT-2026-0057 to the ERP? confirmation, with the Cancel and Send document buttons](./omie-send-to-erp-confirm.en.webp)
+
+If the document's customer does not exist in Omie yet, it is sent first, automatically. Every record
+carries a CalibraFácil **integration code** to Omie (for example, `cf-customer-12` for a customer,
+`cf-bd-57-1` for installment 1 of document 57), so sending again updates the same Omie record
+instead of duplicating it.
+
 ## What syncs, and in which direction
 
-| Subject           | From CalibraFácil to Omie                                                   | From Omie to CalibraFácil                                      |
-| :---------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------- |
-| **Customers**     | The record (company name, CNPJ/CPF, email, phone, address)                  | —                                                              |
-| **Services**      | The catalog [services](../cadastros/servicos.mdx), with their price         | —                                                              |
-| **Billing**       | The billing document, as receivables or as a service order                  | —                                                              |
-| **Payments**      | —                                                                           | Received, overdue or cancelled per installment; the receipt    |
-| **Discrepancies** | —                                                                           | Receivables deleted in Omie                                    |
-
-Catalog materials do not go to Omie: only services.
-
-Every record carries a CalibraFácil **integration code** to Omie (for example, `cf-customer-12`
-for a customer, `cf-bd-57-1` for installment 1 of document 57). That is why sending again updates
-the same Omie record instead of duplicating it.
-
-On the **Sync** tab, **Sync pipelines** lists **Customers**, **Catalog** and **Billing** with the
-coverage (how much of what exists here already has a match in Omie), the last success, the button to
-sync now and the **Schedule** (**Manual**, **Daily**, **Weekly** or **Off**). The **Synced domains**
-switches turn off what the lab does not use.
-
-### When billing goes to Omie
-
-- When a document is **sent to finance** (the **Send to ERP** button in
-  [Billing and receivables](../financeiro/cobrancas-e-recebiveis.mdx), or sending from
-  [Ready to bill](../financeiro/pronto-para-faturar.mdx));
-- on the **automatic send** after approval, when it is on;
-- with the billing **Sync** button, or on schedule.
-
-If the document's customer does not exist in Omie yet, it is sent first, automatically.
-
-### Payments coming back
+| Subject           | From CalibraFácil to Omie                                            | From Omie to CalibraFácil                                   |
+| :---------------- | :------------------------------------------------------------------- | :---------------------------------------------------------- |
+| **Customers**     | The record (company name, CNPJ/CPF, email, phone, address)           | —                                                           |
+| **Services**      | The catalog [services](../cadastros/servicos.mdx), with their price  | —                                                           |
+| **Billing**       | The billing document, as receivables or as a service order           | —                                                           |
+| **Payments**      | —                                                                    | Received, overdue or cancelled per installment; the receipt |
+| **Discrepancies** | —                                                                    | Receivables deleted in Omie                                 |
 
 Every **30 minutes**, CalibraFácil asks Omie for the receivables changed since the last check and
 applies each one's status to the installments here:
 
-| In Omie                          | Here                                              |
-| :------------------------------- | :------------------------------------------------ |
-| Received                         | Installment paid, with the payment receipt        |
-| Overdue                          | Installment overdue                               |
-| Due later, due today, open       | Installment open                                  |
-| Cancelled                        | Installment cancelled                             |
-| Partial payment                  | Installment open, with a warning for manual review |
+| In Omie                    | Here                                               |
+| :------------------------- | :------------------------------------------------- |
+| Received                   | Installment paid, with the payment receipt         |
+| Overdue                    | Installment overdue                                |
+| Due later, due today, open | Installment open                                   |
+| Cancelled                  | Installment cancelled                              |
+| Partial payment            | Installment open, with a warning for manual review |
 
 The document follows its installments (paid when all are paid). A document cancelled here is not
-reopened. Certificate release that waits on payment is recalculated right after. The **Check now**
-button, on the **Overview** tab, runs the check at once.
+reopened. Certificate release that waits on payment is recalculated right after. In service-order
+mode, the receivables Omie creates when it bills the SO are recognised by the SO.
 
-## What to verify
+## Follow the activity
 
-- **Overview → For billing to flow**: credentials accepted, revenue category chosen, customers
-  synced, payment checking on.
-- **Activity**: each run, with the records that failed and the reason Omie gave. A failed run can be
-  retried.
-- **Discrepancies** (button at the top of the integrations page): receivables that no longer exist
-  in Omie.
+The **Activity** tab shows the **Recent runs** and the **Recent events**. **Items** opens a run's
+records, with the reason Omie gave for each failure; **Reprocess** runs a failed run again.
 
-## When something goes wrong
+![The Activity tab: a partial financial documents run opened, with the failed item (OMIE_REDUNDANT), and the recent events](./omie-activity.en.webp)
 
-| Situation                                                  | What happens                                                                                                                       |
-| :--------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| Omie refuses the app key or app secret                     | The integration moves to **Reconnection needed** and runs stop. Paste the current pair in **Change app key and secret**.          |
-| Omie rate limit                                            | CalibraFácil waits and retries, twice. If it persists, the record fails and goes in the next run.                                   |
-| The same call repeated within 60 s ("redundant use")       | The record fails in this run and goes through in the next one.                                                                     |
-| Omie blocks the app for too many errors (up to 30 minutes) | The whole run stops, so as not to extend the block. Fix what caused the errors and sync again later.                                |
-| No revenue category chosen                                 | Billing is blocked with the warning _Choose the default Omie revenue category_.                                                    |
-| Another financial ERP is active                            | The connection is refused. Disable the other integration first.                                                                    |
+Event and failure messages are the ones the server records, in Portuguese, whatever the screen's
+language.
+
+## Fix discrepancies
+
+In receivables mode, when a receivable that was sent no longer exists in Omie (someone deleted it
+there), the payment check flags it as a discrepancy. They are listed under **Discrepancies**, the
+button at the top of the integrations page:
+
+![Financial integration discrepancies: installment receivable_installment:812 with the Remote missing badge, from Omie, and the Mark resolved button](./omie-drift.en.webp)
+
+To handle one:
+
+1. Check in Omie whether the receivable was really deleted, and why.
+2. If it should exist, open the document here and use **Resend to ERP**: sending recreates the
+   receivable with the same integration code.
+3. If the deletion was right (the document was cancelled or settled outside the system), click
+   **Mark resolved** and write the reason, which is kept in the audit trail.
+
+The item's type label ("Parcela", installment) comes from the server in Portuguese.
+
+## Disconnect
+
+**Disconnect**, in the card's **⋯** menu, turns the integration off and erases the links and check
+positions kept here. Nothing is deleted in Omie. To come back, connect again with the app key and app
+secret and sync the records. To pause the integration without losing the links, use **Deactivate**.
+
+Credentials of another Omie company (in **Change app key and secret** or on a new connection) also
+erase the previous company's links.
+
+## Troubleshooting
+
+The messages come from the server in Portuguese; the English below is what they mean.
+
+| What you see                                                                                          | What it means and what to do                                                                                                                             |
+| :---------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _O Omie recusou a app key / app secret_ (Omie refused the pair); the integration **Reconnection needed** | The pair was refused (changed or revoked in Omie). Runs stop. Paste the current pair in **Change app key and secret**.                                  |
+| _A API do Omie não está contratada ou ativa_ (the Omie API is not contracted or active)               | API access is not active on the company's plan. Turn it on in Omie and connect again.                                                                  |
+| _Limite de chamadas do Omie atingido_ (Omie rate limit reached)                                       | Omie throttled the calls. CalibraFácil waits and retries twice; if it persists, the record fails and goes in the next run.                              |
+| _O Omie recusou uma chamada repetida em menos de 60 segundos_ (`OMIE_REDUNDANT`)                      | The same record was sent twice within a minute. It goes through in the next run, or with **Reprocess** after a minute.                                  |
+| _O Omie bloqueou temporariamente as chamadas deste aplicativo_ (Omie blocked the app)                  | Too many errors in a row: Omie blocks the app for up to 30 minutes. The whole run stops so as not to extend the block. Fix the cause, sync after it ends. |
+| _O Omie interrompeu a chamada (PROTO_BYEBYE)_ (Omie cut the call)                                     | The record may have been saved only in part. Check it in Omie before sending again.                                                                     |
+| An Omie message about a field (for example, _O preenchimento da tag [cep] é obrigatório_)             | Omie refused a value of the record. Fix the record here and reprocess.                                                                                  |
+| _Escolha a categoria de receita padrão do Omie_ (choose the default revenue category)                 | The **Revenue category** is missing on the **Defaults** tab.                                                                                            |
+| _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_       | Service-order mode: sync the catalog or fill in both default codes.                                                                                     |
+| _Desative a integração … antes de conectar o Omie_ (disable the other integration first)              | Another financial ERP is active. Disable it and connect Omie.                                                                                           |
 
 CalibraFácil paces its calls to Omie (one at a time per app), within the limits Omie publishes.
