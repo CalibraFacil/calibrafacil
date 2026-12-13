@@ -1,4 +1,5 @@
 import { TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -28,7 +29,7 @@ export function AnalyticsError({
           loading={retrying}
           onClick={onRetry}
         >
-          Tentar novamente
+          {t`Tentar novamente`}
         </Button>
       </AlertDescription>
     </Alert>
@@ -41,7 +42,7 @@ export function AnalyticsSkeleton({ tiles = 3 }: { tiles?: 3 | 5 }) {
     <div
       className="flex flex-col gap-6"
       aria-busy="true"
-      aria-label="Carregando"
+      aria-label={t`Carregando`}
     >
       <div
         className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border ${tiles === 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-3'}`}

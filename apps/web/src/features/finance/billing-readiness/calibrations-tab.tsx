@@ -9,6 +9,8 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react'
 import type { ColumnDef, Row, RowSelectionState } from '@tanstack/react-table'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import type { FinanceEligibleJob } from '@calibra-facil/contracts'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -36,11 +38,10 @@ import {
 } from '@/shared/confirm-action-dialog'
 
 import {
-  MIXED_SELECTION_REASON,
+  mixedSelectionReason,
   buildCreateDocumentBody,
   canSelectJob,
   constrainSelection,
-  plural,
   selectionAnchor,
   totalsByCurrency,
 } from './model'
@@ -76,9 +77,13 @@ function MoneyList({
 function jobCodes(jobs: ReadonlyArray<FinanceEligibleJob>): string {
   const shown = jobs.slice(0, 4).map((job) => job.jobId)
   const rest = jobs.length - shown.length
-  return rest > 0
-    ? `${shown.join(', ')} e mais ${formatNumber(rest)}`
-    : shown.join(', ')
+  const codes = shown.join(', ')
+  const more = formatNumber(rest)
+  return rest > 0 ? t`${codes} e mais ${more}` : codes
+}
+
+function termLabel(days: number) {
+  return plural(days, { one: '# dia', other: '# dias' })
 }
 
 function JobIdentity({ job }: { job: FinanceEligibleJob }) {
@@ -112,37 +117,40 @@ function makeJobColumns({
       id: 'customer',
       accessorFn: (row) =>
         `${row.customerName} ${row.jobId} ${row.serviceName} ${row.unitName}`,
-      header: ({ column }) => <SortHeader column={column} title="Calibração" />,
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Calibração`} />
+      ),
       enableHiding: false,
       cell: ({ row }) => <JobIdentity job={row.original} />,
     },
     {
       id: 'unit',
       accessorFn: (row) => row.unitName,
-      header: 'Unidade',
-      meta: { label: 'Unidade', truncate: 'sm' },
+      header: t`Unidade`,
+      meta: { label: t`Unidade`, truncate: 'sm' },
       cell: ({ row }) => row.original.unitName,
     },
     {
       id: 'approvedAt',
       accessorFn: (row) => row.approvedAt ?? '',
-      header: ({ column }) => <SortHeader column={column} title="Aprovada" />,
-      meta: { label: 'Aprovada' },
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Aprovada`} />
+      ),
+      meta: { label: t`Aprovada` },
       cell: ({ row }) => <FinanceDateCell value={row.original.approvedAt} />,
     },
     {
       id: 'terms',
       accessorFn: (row) => row.paymentTermDays,
-      header: ({ column }) => <SortHeader column={column} title="Prazo" />,
-      meta: { label: 'Prazo', numeric: true },
-      cell: ({ row }) =>
-        `${formatNumber(row.original.paymentTermDays)} ${plural(row.original.paymentTermDays, 'dia', 'dias')}`,
+      header: ({ column }) => <SortHeader column={column} title={t`Prazo`} />,
+      meta: { label: t`Prazo`, numeric: true },
+      cell: ({ row }) => termLabel(row.original.paymentTermDays),
     },
     {
       id: 'price',
       accessorFn: (row) => row.priceCents,
-      header: ({ column }) => <SortHeader column={column} title="Valor" />,
-      meta: { label: 'Valor', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
       cell: ({ row }) => (
         <Money
           cents={row.original.priceCents}
@@ -152,20 +160,23 @@ function makeJobColumns({
     },
     {
       id: 'action',
-      header: () => <span className="sr-only">Ações</span>,
+      header: () => <span className="sr-only">{t`Ações`}</span>,
       meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
-      cell: ({ row }) => (
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={`Faturar ${row.original.jobId}`}
-          onClick={() => onBill(row.original)}
-        >
-          Faturar
-        </Button>
-      ),
+      cell: ({ row }) => {
+        const jobId = row.original.jobId
+        return (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={t`Faturar ${jobId}`}
+            onClick={() => onBill(row.original)}
+          >
+            {t`Faturar`}
+          </Button>
+        )
+      },
     },
   ]
 }
@@ -177,8 +188,8 @@ export function CalibrationsTabLocked() {
       <EmptyState
         size="sm"
         icon={LockIcon}
-        title="Sem permissão para faturar calibrações"
-        description="Listar e faturar calibrações avulsas exige a permissão de criar documentos de cobrança, que administradores e proprietários têm."
+        title={t`Sem permissão para faturar calibrações`}
+        description={t`Listar e faturar calibrações avulsas exige a permissão de criar documentos de cobrança, que administradores e proprietários têm.`}
       />
     </TableState>
   )
@@ -275,7 +286,7 @@ export function CalibrationsTab({
       <Alert variant="error">
         <TriangleAlertIcon />
         <AlertTitle>
-          Não foi possível carregar as calibrações a faturar.
+          {t`Não foi possível carregar as calibrações a faturar.`}
         </AlertTitle>
         <AlertDescription>
           {error.message}
@@ -286,7 +297,7 @@ export function CalibrationsTab({
             loading={isRefetching}
             onClick={onRetry}
           >
-            Tentar novamente
+            {t`Tentar novamente`}
           </Button>
         </AlertDescription>
       </Alert>
@@ -301,6 +312,22 @@ export function CalibrationsTab({
   )
   const [firstRequested] = request ?? []
   const consolidated = (request?.length ?? 0) > 1
+  const requestedCustomer = firstRequested?.customerName ?? ''
+  const customerLabel = firstRequested?.customerName ?? t`o cliente`
+  const jobLabel = firstRequested?.jobId ?? t`a calibração`
+  const requestedUnit = firstRequested?.unitName ?? ''
+  const requestedCount = formatNumber(request?.length ?? 0)
+  const requestedCodes = request ? jobCodes(request) : ''
+  const createdCustomer = created?.customerName ?? ''
+  const createdNumber = created?.document.documentNumber ?? t`Sem número`
+  const createdJobs = created?.jobCount ?? 0
+  const createdCount = created
+    ? plural(createdJobs, { one: '# calibração', other: '# calibrações' })
+    : ''
+  const createdDueDate = created
+    ? formatFinanceDate(created.document.dueDate)
+    : ''
+  const createdDue = created ? t`vence ${createdDueDate}` : ''
 
   return (
     <>
@@ -308,22 +335,19 @@ export function CalibrationsTab({
         <Alert variant="success" role="status">
           <CircleCheckIcon />
           <AlertTitle>
-            Documento de cobrança criado para {created.customerName}
+            {t`Documento de cobrança criado para ${createdCustomer}`}
           </AlertTitle>
           <AlertDescription>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-mono">
-                {created.document.documentNumber ?? 'Sem número'}
-              </span>
+              <span className="font-mono">{createdNumber}</span>
               <BillingDocumentStatusBadge status={created.document.status} />
               <span>
-                {formatNumber(created.jobCount)}{' '}
-                {plural(created.jobCount, 'calibração', 'calibrações')} ·{' '}
+                {createdCount} ·{' '}
                 <Money
                   cents={created.document.totalCents}
                   currency={created.document.currency}
                 />{' '}
-                · vence {formatFinanceDate(created.document.dueDate)}
+                · {createdDue}
               </span>
             </span>
             <span className="flex flex-wrap gap-2">
@@ -332,14 +356,14 @@ export function CalibrationsTab({
                 params={{ id: created.document.publicId }}
                 className={buttonVariants({ variant: 'outline', size: 'sm' })}
               >
-                Abrir documento
+                {t`Abrir documento`}
               </Link>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setCreated(null)}
               >
-                Fechar aviso
+                {t`Fechar aviso`}
               </Button>
             </span>
           </AlertDescription>
@@ -352,7 +376,7 @@ export function CalibrationsTab({
           className="flex items-start gap-2 text-muted-foreground text-sm"
         >
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {MIXED_SELECTION_REASON}
+          {mixedSelectionReason()}
         </p>
       ) : null}
 
@@ -361,25 +385,28 @@ export function CalibrationsTab({
         data={jobs}
         isLoading={isLoading}
         getRowId={(row) => String(row.id)}
-        searchPlaceholder="Buscar calibração ou cliente…"
+        searchPlaceholder={t`Buscar calibração ou cliente…`}
         initialSorting={[{ id: 'approvedAt', desc: true }]}
         enableRowSelection={canSelectRow}
         rowSelection={selection}
         onRowSelectionChange={changeSelection}
-        itemNoun={['calibração', 'calibrações']}
+        itemNoun={[t`calibração`, t`calibrações`]}
         density="rich"
-        mobileLabel="Calibrações"
+        mobileLabel={t`Calibrações`}
         emptyIcon={ReceiptTextIcon}
-        emptyState="Nenhuma calibração avulsa a faturar"
-        emptyDescription="Calibrações aprovadas fora de ordem de serviço e ainda sem documento de cobrança aparecem aqui. As de uma OS são faturadas pela OS."
+        emptyState={t`Nenhuma calibração avulsa a faturar`}
+        emptyDescription={t`Calibrações aprovadas fora de ordem de serviço e ainda sem documento de cobrança aparecem aqui. As de uma OS são faturadas pela OS.`}
         renderMobileRow={(job) => {
           const checked = selection[String(job.id)] === true
           const selectable = canSelectJob(job, anchor)
+          const jobId = job.jobId
+          const approvedOn = formatFinanceDate(job.approvedAt)
+          const term = termLabel(job.paymentTermDays)
           return (
             <li className="flex gap-3 px-3.5 py-3">
               <Checkbox
                 className="mt-0.5"
-                aria-label={`Selecionar ${job.jobId}`}
+                aria-label={t`Selecionar ${jobId}`}
                 checked={checked}
                 disabled={!selectable}
                 onCheckedChange={(value) => {
@@ -398,9 +425,7 @@ export function CalibrationsTab({
                   {job.serviceName} · {job.unitName}
                 </span>
                 <span className="text-muted-foreground text-xs">
-                  aprovada {formatFinanceDate(job.approvedAt)} · prazo{' '}
-                  {formatNumber(job.paymentTermDays)}{' '}
-                  {plural(job.paymentTermDays, 'dia', 'dias')}
+                  {t`aprovada ${approvedOn} · prazo ${term}`}
                 </span>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <Money
@@ -411,10 +436,10 @@ export function CalibrationsTab({
                   <Button
                     variant="outline"
                     size="sm"
-                    aria-label={`Faturar ${job.jobId}`}
+                    aria-label={t`Faturar ${jobId}`}
                     onClick={() => openRequest([job])}
                   >
-                    Faturar
+                    {t`Faturar`}
                   </Button>
                 </div>
               </div>
@@ -423,19 +448,21 @@ export function CalibrationsTab({
         }}
         bulkActions={(selected) => {
           const [first] = selected
+          const customerName = first?.customerName
+          const unitName = first?.unitName
+          const selectedCount = formatNumber(selected.length)
           return (
             <>
               {first ? (
                 <span className="text-muted-foreground text-xs">
-                  Só {first.customerName} · {first.unitName}: outro cliente
-                  entra em outra cobrança.
+                  {t`Só ${customerName} · ${unitName}: outro cliente entra em outra cobrança.`}
                 </span>
               ) : null}
               <Button size="sm" onClick={() => openRequest(selected)}>
                 <ReceiptTextIcon />
                 {selected.length > 1
-                  ? `Faturar juntas (${formatNumber(selected.length)})`
-                  : 'Faturar (1)'}
+                  ? t`Faturar juntas (${selectedCount})`
+                  : t`Faturar (1)`}
               </Button>
             </>
           )
@@ -449,23 +476,32 @@ export function CalibrationsTab({
         }}
         title={
           consolidated
-            ? `Criar uma cobrança consolidada para ${firstRequested?.customerName ?? 'o cliente'}?`
-            : `Criar a cobrança de ${firstRequested?.jobId ?? 'a calibração'}?`
+            ? t`Criar uma cobrança consolidada para ${customerLabel}?`
+            : t`Criar a cobrança de ${jobLabel}?`
         }
         description={
           request ? (
-            <>
-              {consolidated
-                ? `Um documento de cobrança reúne ${formatNumber(request.length)} calibrações de ${firstRequested?.customerName ?? ''} · ${firstRequested?.unitName ?? ''} (${jobCodes(request)}), `
-                : `Um documento de cobrança para ${firstRequested?.customerName ?? ''} · ${firstRequested?.unitName ?? ''} (${jobCodes(request)}), `}
-              no total de <MoneyList totals={requestTotals} />, com vencimento
-              pelo prazo de pagamento. O documento nasce em rascunho: emitir e
-              enviar ao cliente são passos do próprio documento.
-            </>
+            consolidated ? (
+              <Trans>
+                Um documento de cobrança reúne {requestedCount} calibrações de{' '}
+                {requestedCustomer} · {requestedUnit} ({requestedCodes}), no
+                total de <MoneyList totals={requestTotals} />, com vencimento
+                pelo prazo de pagamento. O documento nasce em rascunho: emitir e
+                enviar ao cliente são passos do próprio documento.
+              </Trans>
+            ) : (
+              <Trans>
+                Um documento de cobrança para {requestedCustomer} ·{' '}
+                {requestedUnit} ({requestedCodes}), no total de{' '}
+                <MoneyList totals={requestTotals} />, com vencimento pelo prazo
+                de pagamento. O documento nasce em rascunho: emitir e enviar ao
+                cliente são passos do próprio documento.
+              </Trans>
+            )
           ) : null
         }
         confirmLabel={
-          consolidated ? 'Criar cobrança consolidada' : 'Criar cobrança'
+          consolidated ? t`Criar cobrança consolidada` : t`Criar cobrança`
         }
         pending={createMutation.isPending}
         error={createMutation.error?.message}

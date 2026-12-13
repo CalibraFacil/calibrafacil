@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, RefreshCwIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { useSession } from '@calibra-facil/auth/client'
 import { getLabCalendarDay } from '@calibra-facil/shared/calendar-date'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -20,13 +21,13 @@ import { navAudienceFor, type DashboardAudience } from '@/app/router/route-meta'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
   availableLenses,
-  HOME_LENS_LABELS,
+  homeLensLabel,
   homeLayoutFor,
   mostUrgentJob,
   offlineHomeLayout,
   greeting,
   HOME_FIGURES,
-  ROW_ACTION_LABELS,
+  rowActionLabel,
   type HomeFigureId,
   type HomeLayout,
   type HomeSection as HomeSectionDef,
@@ -148,13 +149,13 @@ export function DashboardIndex() {
   const [refreshMessage, setRefreshMessage] = useState('')
   async function refresh() {
     await queryClient.refetchQueries({ type: 'active' })
-    setRefreshMessage(
-      `Dados atualizados às ${formatInstant(new Date(), 'time')}`,
-    )
+    const time = formatInstant(new Date(), 'time')
+    setRefreshMessage(t`Dados atualizados às ${time}`)
   }
 
   const firstName = session?.user.name?.trim().split(/\s+/)[0]
-  const title = firstName ? `${greeting()}, ${firstName}` : 'Meu trabalho'
+  const salutation = greeting()
+  const title = firstName ? t`${salutation}, ${firstName}` : t`Meu trabalho`
   const updatedAt = stats.dataUpdatedAt
     ? formatInstant(new Date(stats.dataUpdatedAt), 'time')
     : null
@@ -164,9 +165,9 @@ export function DashboardIndex() {
       label: formatInstant(new Date(), 'weekday-day-month'),
     },
     ...(offline
-      ? [{ id: 'offline', label: 'Sem conexão', tone: 'warning' as const }]
+      ? [{ id: 'offline', label: t`Sem conexão`, tone: 'warning' as const }]
       : updatedAt
-        ? [{ id: 'updated', label: `Atualizado às ${updatedAt}` }]
+        ? [{ id: 'updated', label: t`Atualizado às ${updatedAt}` }]
         : []),
   ]
 
@@ -188,7 +189,7 @@ export function DashboardIndex() {
         meta={meta}
         actions={[
           {
-            label: 'Atualizar',
+            label: t`Atualizar`,
             icon: RefreshCwIcon,
             onClick: () => void refresh(),
           },
@@ -199,7 +200,7 @@ export function DashboardIndex() {
         tabs={
           showLenses ? (
             <PageTabs
-              aria-label="Lente"
+              aria-label={t`Lente`}
               value={lens}
               onValueChange={(value) => {
                 const picked = lenses.find((candidate) => candidate === value)
@@ -207,7 +208,7 @@ export function DashboardIndex() {
               }}
               items={lenses.map((value) => ({
                 value,
-                label: HOME_LENS_LABELS[value],
+                label: homeLensLabel(value),
                 id: `home-lens-${value}`,
                 controls: 'home-lens-panel',
               }))}
@@ -221,12 +222,11 @@ export function DashboardIndex() {
 
       {offlineLayout ? (
         <Alert variant="warning">
-          <AlertTitle>Sem conexão com a nuvem</AlertTitle>
+          <AlertTitle>{t`Sem conexão com a nuvem`}</AlertTitle>
           <AlertDescription>
-            Mostrando as calibrações
-            {audience === 'operator' ? ' e ordens de serviço' : ''} que estão
-            neste dispositivo, de toda a equipe: offline não dá para separar as
-            atribuídas a você. O que for salvo aqui sincroniza ao reconectar.
+            {audience === 'operator'
+              ? t`Mostrando as calibrações e ordens de serviço que estão neste dispositivo, de toda a equipe: offline não dá para separar as atribuídas a você. O que for salvo aqui sincroniza ao reconectar.`
+              : t`Mostrando as calibrações que estão neste dispositivo, de toda a equipe: offline não dá para separar as atribuídas a você. O que for salvo aqui sincroniza ao reconectar.`}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -275,7 +275,10 @@ export function DashboardIndex() {
             ) : null}
           </div>
 
-          <aside aria-label="Contexto" className="flex min-w-0 flex-col gap-6">
+          <aside
+            aria-label={t`Contexto`}
+            className="flex min-w-0 flex-col gap-6"
+          >
             {layout.sections
               .filter((section) => section.column === 'side')
               .map((section) => (
@@ -289,7 +292,7 @@ export function DashboardIndex() {
                 />
               ))}
             <HomeQueueLinks
-              title={layout.queueLinksTitle ?? 'Filas'}
+              title={layout.queueLinksTitle ?? t`Filas`}
               queues={layout.queueLinks}
               countOf={(queue) =>
                 queue.figure ? countOf(queue.figure) : undefined
@@ -337,7 +340,7 @@ function PrimaryAction({
         preload="intent"
         className={buttonVariants()}
       >
-        {ROW_ACTION_LABELS[next.action]}{' '}
+        {rowActionLabel(next.action)}{' '}
         <span className="font-mono text-xs tabular-nums">{next.job.jobId}</span>
       </Link>
     )
@@ -346,7 +349,7 @@ function PrimaryAction({
     return (
       <Link to="/dashboard/service-orders/new" className={buttonVariants()}>
         <PlusIcon />
-        Nova OS
+        {t`Nova OS`}
       </Link>
     )
   }
@@ -433,7 +436,7 @@ function SectionView({
     case 'standards': {
       const state = lists.standards(section.id)
       return (
-        <HomeSection {...common} {...state} emptyText="nenhum padrão.">
+        <HomeSection {...common} {...state} emptyText={t`nenhum padrão.`}>
           {state.rows.slice(0, section.limit).map((standard) => (
             <StandardRow key={standard.id} standard={standard} />
           ))}
@@ -494,7 +497,7 @@ function VisitsSection({
       total={result.data ? today.length : undefined}
       loading={result.isPending}
       error={result.isError && !result.data}
-      emptyText="nenhuma visita marcada."
+      emptyText={t`nenhuma visita marcada.`}
     >
       {today.slice(0, section.limit).map((visit) => (
         <VisitRow key={visit.id} visit={visit} />
@@ -522,8 +525,8 @@ function BillingSection({
       total={result.data ? rows.length : undefined}
       loading={result.isPending}
       error={result.isError && !result.data}
-      emptyText="nenhuma OS pronta."
-      footnote="Calibrações avulsas aprovadas também podem ser faturadas pela página Pronto para faturar."
+      emptyText={t`nenhuma OS pronta.`}
+      footnote={t`Calibrações avulsas aprovadas também podem ser faturadas pela página Pronto para faturar.`}
     >
       {rows.slice(0, section.limit).map((item) => (
         <BillingRow key={item.serviceOrderId} item={item} readOnly={readOnly} />
@@ -539,7 +542,7 @@ function OnlineOnlyNote({ titles }: { titles: readonly string[] }) {
         id="home-online-only"
         className="flex min-h-8 items-center text-sm font-semibold"
       >
-        Disponível online
+        {t`Disponível online`}
       </h2>
       <Card size="sm" className="p-4">
         <p className="text-sm text-muted-foreground">{titles.join(' · ')}</p>

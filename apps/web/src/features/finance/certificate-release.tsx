@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useState } from 'react'
+import { t } from '@lingui/core/macro'
 import {
   CERTIFICATE_RELEASE_STATUS,
   type CertificateReleasePolicyMode,
@@ -113,7 +114,7 @@ function ManualReleaseDialog({
         body: { reason: trimmed },
       }),
     onSuccess: () => {
-      toast.success('Certificado liberado com exceção')
+      toast.success(t`Certificado liberado com exceção`)
       queryClient.invalidateQueries({
         queryKey: financeKeys.certificateRelease(calibrationJobId),
       })
@@ -124,7 +125,7 @@ function ManualReleaseDialog({
       const message =
         error instanceof Error
           ? error.message
-          : 'Erro ao liberar certificado com exceção'
+          : t`Erro ao liberar certificado com exceção`
       toast.error(message)
     },
   })
@@ -133,23 +134,22 @@ function ManualReleaseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Liberar certificado com exceção</DialogTitle>
+          <DialogTitle>{t`Liberar certificado com exceção`}</DialogTitle>
           <DialogDescription>
-            A liberação fica registrada na auditoria com seu usuário e o motivo
-            informado. Use somente quando justificado.
+            {t`A liberação fica registrada na auditoria com seu usuário e o motivo informado. Use somente quando justificado.`}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-2">
             <Label htmlFor="certificate-release-reason">
-              Motivo <span className="text-destructive">*</span>
+              {t`Motivo`} <span className="text-destructive">*</span>
             </Label>
             <Textarea
               id="certificate-release-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               rows={4}
-              placeholder="Ex.: cliente prioritário com pagamento confirmado externamente"
+              placeholder={t`Ex.: cliente prioritário com pagamento confirmado externamente`}
               data-testid="certificate-release-reason-input"
             />
           </div>
@@ -163,7 +163,7 @@ function ManualReleaseDialog({
             }}
             disabled={mutation.isPending}
           >
-            Cancelar
+            {t`Cancelar`}
           </Button>
           <Button
             variant="default"
@@ -174,10 +174,10 @@ function ManualReleaseDialog({
             {mutation.isPending ? (
               <>
                 <Spinner className="mr-2 h-4 w-4" />
-                Liberando...
+                {t`Liberando...`}
               </>
             ) : (
-              'Liberar com exceção'
+              t`Liberar com exceção`
             )}
           </Button>
         </DialogFooter>
@@ -218,7 +218,7 @@ export function CertificateReleaseControl({
             onClick={() => setDialogOpen(true)}
             data-testid="certificate-release-open-dialog"
           >
-            Liberar com exceção
+            {t`Liberar com exceção`}
           </Button>
           <ManualReleaseDialog
             calibrationJobId={calibrationJobId}

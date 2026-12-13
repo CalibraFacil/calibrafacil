@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import {
   RECEIVABLE_INSTALLMENT_STATUS,
   type FinancialInstallmentStatus,
@@ -49,31 +50,39 @@ export function InstallmentsBlock({
   const sorted = sortInstallments(installments)
   const visible = sorted.slice(0, maxRows)
   const truncated = sorted.length > visible.length
+  const paidCount = summary.paidCount
+  const voidCount = summary.voidCount
+  const payableCount = summary.total - summary.voidCount
+  const openAmount = formatMoneyBRL(summary.openCents)
+  const overdueAmount = formatMoneyBRL(summary.overdueCents)
+  const shownCount = visible.length
+  const totalCount = sorted.length
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Parcelas</CardTitle>
+        <CardTitle className="text-base">{t`Parcelas`}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline">
-            {summary.paidCount} de {summary.total - summary.voidCount} pagas
+            {t`${paidCount} de ${payableCount} pagas`}
           </Badge>
-          <Badge variant="outline">
-            {formatMoneyBRL(summary.openCents)} em aberto
-          </Badge>
+          <Badge variant="outline">{t`${openAmount} em aberto`}</Badge>
           {summary.overdueCount > 0 && (
             <Badge
               variant="outline"
               className="border-destructive/40 text-destructive"
             >
-              {formatMoneyBRL(summary.overdueCents)} em atraso
+              {t`${overdueAmount} em atraso`}
             </Badge>
           )}
           {summary.voidCount > 0 && (
             <Badge variant="outline" className="text-muted-foreground">
-              {summary.voidCount} anuladas
+              {plural(voidCount, {
+                one: '# anulada',
+                other: '# anuladas',
+              })}
             </Badge>
           )}
         </div>
@@ -83,6 +92,7 @@ export function InstallmentsBlock({
             const dueDate = formatCalendarDate(row.dueDate, 'date', {
               empty: '',
             })
+            const installmentNumber = row.installmentNumber
             return (
               <li
                 key={row.id}
@@ -94,11 +104,11 @@ export function InstallmentsBlock({
                 data-status={row.status}
               >
                 <span className="font-medium">
-                  Parcela #{row.installmentNumber}
+                  {t`Parcela #${installmentNumber}`}
                 </span>
                 {dueDate && (
                   <span className="text-xs text-muted-foreground">
-                    Vencimento {dueDate}
+                    {t`Vencimento ${dueDate}`}
                   </span>
                 )}
                 <span className="font-mono tabular-nums">
@@ -116,7 +126,7 @@ export function InstallmentsBlock({
         </ul>
         {truncated && (
           <p className="text-xs text-muted-foreground">
-            Mostrando {visible.length} de {sorted.length} parcelas
+            {t`Mostrando ${shownCount} de ${totalCount} parcelas`}
           </p>
         )}
       </CardContent>

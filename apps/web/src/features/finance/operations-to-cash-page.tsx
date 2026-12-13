@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { OperationsToCashEnvelope } from '@calibra-facil/contracts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ReceiptTextIcon } from 'lucide-react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import {
@@ -35,12 +37,16 @@ type Item = OperationsToCashEnvelope['items'][number]
 
 const STAGE_ORDER = OPERATIONS_TO_CASH_STAGES
 
-const STAGE_LABEL: Record<Stage, string> = {
-  READY_TO_BILL: 'Pronto para faturar',
-  SENT_TO_FINANCE: 'Enviado ao financeiro',
-  INVOICED: 'Faturado',
-  PARTIALLY_COLLECTED: 'Recebimento parcial',
-  COLLECTED: 'Recebido',
+const STAGE_LABELS: Record<Stage, MessageDescriptor> = {
+  READY_TO_BILL: msg`Pronto para faturar`,
+  SENT_TO_FINANCE: msg`Enviado ao financeiro`,
+  INVOICED: msg`Faturado`,
+  PARTIALLY_COLLECTED: msg`Recebimento parcial`,
+  COLLECTED: msg`Recebido`,
+}
+
+function stageLabel(stage: Stage): string {
+  return i18n._(STAGE_LABELS[stage])
 }
 
 const STAGE_TONE: Record<Stage, SignalTone> = {
@@ -51,69 +57,72 @@ const STAGE_TONE: Record<Stage, SignalTone> = {
   COLLECTED: 'ok',
 }
 
-const STAGE_OPTIONS = STAGE_ORDER.map((value) => ({
-  value,
-  label: STAGE_LABEL[value],
-}))
+function stageOptions() {
+  return STAGE_ORDER.map((value) => ({ value, label: stageLabel(value) }))
+}
 
 function isStage(value: string): value is Stage {
   return STAGE_ORDER.some((stage) => stage === value)
 }
 
-const itemColumns: ColumnDef<Item, unknown>[] = [
-  {
-    id: 'order',
-    accessorFn: (row) => `${row.serviceOrderNumber} ${row.customer.name}`,
-    header: ({ column }) => <SortHeader column={column} title="Ordem" />,
-    enableHiding: false,
-    cell: ({ row }) => (
-      <TwoLineCell
-        truncate="md"
-        primary={
-          <span className="font-medium">{row.original.customer.name}</span>
-        }
-        secondary={
-          <>
-            <span className="font-mono">{row.original.serviceOrderNumber}</span>{' '}
-            · {row.original.unit.name}
-          </>
-        }
-      />
-    ),
-  },
-  {
-    id: 'stage',
-    accessorFn: (row) => row.stage,
-    header: 'Etapa',
-    filterFn: 'arrIncludesSome',
-    meta: { label: 'Etapa' },
-    cell: ({ row }) => (
-      <span className="flex items-center gap-1.5">
-        <StatusBadge tone={STAGE_TONE[row.original.stage]}>
-          {STAGE_LABEL[row.original.stage]}
-        </StatusBadge>
-        {row.original.isOverdue ? (
-          <StatusBadge tone="critical">Atrasada</StatusBadge>
-        ) : null}
-        {row.original.isBlocked ? (
-          <StatusBadge tone="critical">Bloqueada</StatusBadge>
-        ) : null}
-      </span>
-    ),
-  },
-  {
-    id: 'amount',
-    accessorFn: (row) => row.amountCents,
-    header: ({ column }) => <SortHeader column={column} title="Valor" />,
-    meta: { label: 'Valor', numeric: true },
-    cell: ({ row }) => (
-      <Money
-        cents={row.original.amountCents}
-        currency={row.original.currency}
-      />
-    ),
-  },
-]
+function makeItemColumns(): ColumnDef<Item, unknown>[] {
+  return [
+    {
+      id: 'order',
+      accessorFn: (row) => `${row.serviceOrderNumber} ${row.customer.name}`,
+      header: ({ column }) => <SortHeader column={column} title={t`Ordem`} />,
+      enableHiding: false,
+      cell: ({ row }) => (
+        <TwoLineCell
+          truncate="md"
+          primary={
+            <span className="font-medium">{row.original.customer.name}</span>
+          }
+          secondary={
+            <>
+              <span className="font-mono">
+                {row.original.serviceOrderNumber}
+              </span>{' '}
+              · {row.original.unit.name}
+            </>
+          }
+        />
+      ),
+    },
+    {
+      id: 'stage',
+      accessorFn: (row) => row.stage,
+      header: t`Etapa`,
+      filterFn: 'arrIncludesSome',
+      meta: { label: t`Etapa` },
+      cell: ({ row }) => (
+        <span className="flex items-center gap-1.5">
+          <StatusBadge tone={STAGE_TONE[row.original.stage]}>
+            {stageLabel(row.original.stage)}
+          </StatusBadge>
+          {row.original.isOverdue ? (
+            <StatusBadge tone="critical">{t`Atrasada`}</StatusBadge>
+          ) : null}
+          {row.original.isBlocked ? (
+            <StatusBadge tone="critical">{t`Bloqueada`}</StatusBadge>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      id: 'amount',
+      accessorFn: (row) => row.amountCents,
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
+      cell: ({ row }) => (
+        <Money
+          cents={row.original.amountCents}
+          currency={row.original.currency}
+        />
+      ),
+    },
+  ]
+}
 
 function operationsToCashQueryOptions() {
   return queryOptions<OperationsToCashEnvelope>({
@@ -128,13 +137,14 @@ export function OperationsToCashContent() {
   )
   const [stage, setStage] = useState<string>('all')
   const [query, setQuery] = useState('')
+  const itemColumns = useMemo(() => makeItemColumns(), [])
 
   if (isPending) return <AnalyticsSkeleton tiles={5} />
 
   if (error || !data) {
     return (
       <AnalyticsError
-        title="Não foi possível carregar o painel."
+        title={t`Não foi possível carregar o painel.`}
         message={error?.message}
         onRetry={() => void refetch()}
         retrying={isFetching}
@@ -144,10 +154,14 @@ export function OperationsToCashContent() {
 
   const attention = data.summary.needsAttention
   const showAttention = attention.overdueCount > 0 || attention.blockedCount > 0
+  const overdueCount = attention.overdueCount
+  const blockedCount = attention.blockedCount
+  const overdueAmount = formatFinanceMoney(attention.overdueCents)
+  const blockedAmount = formatFinanceMoney(attention.blockedCents)
 
   return (
     <div className="flex flex-col gap-6">
-      <StatStrip columns={5} aria-label="Ordens por etapa até o caixa">
+      <StatStrip columns={5} aria-label={t`Ordens por etapa até o caixa`}>
         {STAGE_ORDER.map((entry) => {
           const bucket = data.summary.stages[entry]
           const pressed = stage === entry
@@ -157,7 +171,7 @@ export function OperationsToCashContent() {
               data-testid={`stage-card-${entry}`}
               data-stage={entry}
               tone={bucket.count > 0 ? STAGE_TONE[entry] : 'neutral'}
-              label={STAGE_LABEL[entry]}
+              label={stageLabel(entry)}
               value={formatNumber(bucket.count)}
               hint={formatFinanceMoney(bucket.totalCents)}
               aria-pressed={pressed}
@@ -180,9 +194,9 @@ export function OperationsToCashContent() {
           data-testid="operations-to-cash-attention"
         >
           <div className="flex flex-col gap-0.5">
-            <h2 className="font-semibold text-sm">Requer atenção</h2>
+            <h2 className="font-semibold text-sm">{t`Requer atenção`}</h2>
             <p className="text-muted-foreground text-xs">
-              Ordens que travam a conversão em caixa.
+              {t`Ordens que travam a conversão em caixa.`}
             </p>
           </div>
           <ul className="flex flex-col gap-2 text-sm">
@@ -193,10 +207,9 @@ export function OperationsToCashContent() {
                   STATUS_TONE.critical.alert,
                 )}
               >
-                <span className="font-medium">Vencidas</span>
+                <span className="font-medium">{t`Vencidas`}</span>
                 <span className="tabular-nums">
-                  {attention.overdueCount} OS ·{' '}
-                  {formatFinanceMoney(attention.overdueCents)}
+                  {t`${overdueCount} OS · ${overdueAmount}`}
                 </span>
               </li>
             ) : null}
@@ -207,10 +220,9 @@ export function OperationsToCashContent() {
                   STATUS_TONE.warning.alert,
                 )}
               >
-                <span className="font-medium">Bloqueadas</span>
+                <span className="font-medium">{t`Bloqueadas`}</span>
                 <span className="tabular-nums">
-                  {attention.blockedCount} OS ·{' '}
-                  {formatFinanceMoney(attention.blockedCents)}
+                  {t`${blockedCount} OS · ${blockedAmount}`}
                 </span>
               </li>
             ) : null}
@@ -223,23 +235,23 @@ export function OperationsToCashContent() {
         density="rich"
         data={data.items}
         getRowId={(row) => String(row.serviceOrderId)}
-        searchPlaceholder="Buscar por OS ou cliente…"
+        searchPlaceholder={t`Buscar por OS ou cliente…`}
         search={query}
         onSearchChange={setQuery}
         primaryFilter={{
           columnId: 'stage',
-          options: STAGE_OPTIONS,
-          ariaLabel: 'Filtrar por etapa',
+          options: stageOptions(),
+          ariaLabel: t`Filtrar por etapa`,
           value: isStage(stage) ? stage : 'all',
           onValueChange: setStage,
           showTabs: false,
         }}
         initialSorting={[{ id: 'amount', desc: true }]}
-        itemNoun={['ordem', 'ordens']}
-        mobileLabel="Ordens"
+        itemNoun={[t`ordem`, t`ordens`]}
+        mobileLabel={t`Ordens`}
         emptyIcon={ReceiptTextIcon}
-        emptyState="Sem OS faturáveis no momento."
-        emptyDescription="As ordens concluídas aparecem aqui conforme avançam até o recebimento."
+        emptyState={t`Sem OS faturáveis no momento.`}
+        emptyDescription={t`As ordens concluídas aparecem aqui conforme avançam até o recebimento.`}
         renderMobileRow={(item) => (
           <li className="flex flex-col gap-1.5 px-3.5 py-3">
             <div className="flex items-start justify-between gap-2">
@@ -254,13 +266,13 @@ export function OperationsToCashContent() {
             </span>
             <div className="flex flex-wrap gap-1.5">
               <StatusBadge tone={STAGE_TONE[item.stage]}>
-                {STAGE_LABEL[item.stage]}
+                {stageLabel(item.stage)}
               </StatusBadge>
               {item.isOverdue ? (
-                <StatusBadge tone="critical">Atrasada</StatusBadge>
+                <StatusBadge tone="critical">{t`Atrasada`}</StatusBadge>
               ) : null}
               {item.isBlocked ? (
-                <StatusBadge tone="critical">Bloqueada</StatusBadge>
+                <StatusBadge tone="critical">{t`Bloqueada`}</StatusBadge>
               ) : null}
             </div>
           </li>

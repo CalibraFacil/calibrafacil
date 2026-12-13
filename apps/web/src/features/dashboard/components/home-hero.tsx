@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ChevronRightIcon, InfoIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { Button } from '@calibra-facil/ui/button'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'
 import { Card } from '@calibra-facil/ui/card'
@@ -87,7 +88,7 @@ export function HomeHero({
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Sobre este número: ${labelHint}`}
+                      aria-label={t`Sobre este número: ${labelHint}`}
                       className="text-muted-foreground"
                     />
                   }
@@ -134,7 +135,7 @@ export function HomeHero({
               ))}
           </div>
           <ul
-            aria-label="Em aberto por etapa"
+            aria-label={t`Em aberto por etapa`}
             className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
           >
             {composition.map((segment) => (

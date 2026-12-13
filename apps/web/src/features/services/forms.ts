@@ -4,7 +4,9 @@ import {
   type CreateServiceInput,
   type UpdateServiceInput,
 } from '@calibra-facil/schemas'
+import { t } from '@lingui/core/macro'
 import { parseMoneyToCents } from '@calibra-facil/shared/money'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import {
   zodFormError,
@@ -48,21 +50,21 @@ function parseServicePayload<TInput>(
   if (!name) {
     fieldErrors.push({
       field: 'name',
-      message: 'Nome é obrigatório',
+      message: t`Nome é obrigatório`,
     })
   }
 
   if (price === 'invalid') {
     fieldErrors.push({
       field: 'price',
-      message: 'Preço inválido',
+      message: t`Preço inválido`,
     })
   }
 
   if (tat === 'invalid') {
     fieldErrors.push({
       field: 'tat',
-      message: 'Prazo deve ser pelo menos 1 dia',
+      message: t`Prazo deve ser pelo menos 1 dia`,
     })
   }
 
@@ -88,7 +90,10 @@ function parseServicePayload<TInput>(
     ])
     if (!schemaErrors.success) {
       for (const error of schemaErrors.fieldErrors) {
-        appendFieldError(fieldErrors, error)
+        appendFieldError(fieldErrors, {
+          ...error,
+          message: translateUiText(error.message),
+        })
       }
     }
   }
@@ -96,15 +101,18 @@ function parseServicePayload<TInput>(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
 
   if (!parsed.success) {
+    const issueMessage = parsed.error.issues[0]?.message
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: issueMessage
+        ? translateUiText(issueMessage)
+        : t`Dados inválidos`,
       fieldErrors,
     }
   }

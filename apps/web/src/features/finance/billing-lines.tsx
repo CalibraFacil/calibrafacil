@@ -1,4 +1,5 @@
 import { TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type {
   BillingPreviewLine,
   BillingReviewWarning,
@@ -28,13 +29,13 @@ export function BillingLinesList({
       {warnings.map((warning) => (
         <Alert key={warning.code} variant="warning">
           <TriangleAlertIcon />
-          <AlertTitle>Revise antes de enviar</AlertTitle>
+          <AlertTitle>{t`Revise antes de enviar`}</AlertTitle>
           <AlertDescription>{warning.label}</AlertDescription>
         </Alert>
       ))}
       {lines.length > 0 ? (
         <ul
-          aria-label="Itens da cobrança"
+          aria-label={t`Itens da cobrança`}
           className="flex flex-col divide-y divide-border text-sm"
         >
           {lines.map((line, index) => (
@@ -65,7 +66,7 @@ export function BillingLinesList({
               </span>
               {line.totalCents === null ? (
                 <span className="whitespace-nowrap text-muted-foreground">
-                  Sem preço
+                  {t`Sem preço`}
                 </span>
               ) : (
                 <Money

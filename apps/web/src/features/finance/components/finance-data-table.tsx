@@ -16,7 +16,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import { SearchIcon, type LucideIcon } from 'lucide-react'
-import { formatNumber } from '@calibra-facil/shared/format'
+import { plural, t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
@@ -79,7 +79,6 @@ export type BulkSelection = {
 }
 
 const ALL = 'all'
-const DEFAULT_NOUN = ['registro', 'registros'] as const
 const EMPTY_FACETS: ReadonlyArray<FacetConfig> = []
 const EMPTY_SORTING: SortingState = []
 const EMPTY_FILTERS: ColumnFiltersState = []
@@ -141,7 +140,7 @@ function createSelectionColumn<TData>(
         rows.length > 0 && selected === rows.length
       return (
         <Checkbox
-          aria-label="Selecionar todos"
+          aria-label={t`Selecionar todos`}
           checked={everyListedSelected}
           indeterminate={selected > 0 && !everyListedSelected}
           onCheckedChange={() => {
@@ -163,7 +162,7 @@ function createSelectionColumn<TData>(
       const source = rowOf(row.original)
       return (
         <Checkbox
-          aria-label="Selecionar linha"
+          aria-label={t`Selecionar linha`}
           checked={source?.getIsSelected() ?? false}
           disabled={!source?.getCanSelect()}
           onCheckedChange={(value) => source?.toggleSelected(value === true)}
@@ -196,7 +195,7 @@ export function FinanceDataTable<TData>({
   getRowId,
   facets = EMPTY_FACETS,
   primaryFilter,
-  searchPlaceholder = 'Buscar…',
+  searchPlaceholder = t`Buscar…`,
   enableSearch = true,
   search,
   onSearchChange,
@@ -208,13 +207,13 @@ export function FinanceDataTable<TData>({
   facetFilters,
   onFacetFiltersChange,
   pageSize = 25,
-  itemNoun = DEFAULT_NOUN,
-  emptyState = 'Nenhum resultado.',
+  itemNoun = [t`registro`, t`registros`],
+  emptyState = t`Nenhum resultado.`,
   emptyDescription,
   emptyIcon,
   emptyActions,
   renderMobileRow,
-  mobileLabel = 'Registros',
+  mobileLabel = t`Registros`,
   toolbarEnd,
   tableLabel,
   density = 'default',
@@ -378,6 +377,8 @@ export function FinanceDataTable<TData>({
     .getFilteredSelectedRowModel()
     .rows.map((row) => row.original)
   const noun = filteredCount === 1 ? itemNoun[0] : itemNoun[1]
+  const items = itemNoun[1]
+  const selectedCount = selectedRows.length
 
   const primaryCounts = (() => {
     if (!primaryFilter) return null
@@ -490,7 +491,7 @@ export function FinanceDataTable<TData>({
         </div>
         {renderMobileRow ? (
           <div className="md:hidden">
-            <StackedRowsSkeleton label={`Carregando ${itemNoun[1]}`} />
+            <StackedRowsSkeleton label={t`Carregando ${items}`} />
           </div>
         ) : null}
       </ListFrame>
@@ -521,15 +522,17 @@ export function FinanceDataTable<TData>({
         {hasSelection ? (
           <div className="flex min-h-8 w-full flex-wrap items-center gap-2 px-1">
             <span className="font-medium text-sm tabular-nums">
-              {formatNumber(selectedRows.length)}{' '}
-              {selectedRows.length === 1 ? 'selecionado' : 'selecionados'}
+              {plural(selectedCount, {
+                one: '# selecionado',
+                other: '# selecionados',
+              })}
             </span>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => table.resetRowSelection()}
             >
-              Limpar seleção
+              {t`Limpar seleção`}
             </Button>
             <div className="ms-auto flex flex-wrap items-center gap-2">
               {bulkActions(selectedRows, {
@@ -556,11 +559,11 @@ export function FinanceDataTable<TData>({
               <ListFilterTabs
                 value={primaryValue}
                 onValueChange={setPrimary}
-                aria-label={primaryFilter.ariaLabel ?? 'Filtrar por situação'}
+                aria-label={primaryFilter.ariaLabel ?? t`Filtrar por situação`}
                 items={[
                   {
                     value: ALL,
-                    label: primaryFilter.allLabel ?? 'Todos',
+                    label: primaryFilter.allLabel ?? t`Todos`,
                     count: primaryCounts.all,
                   },
                   ...primaryFilter.options.map((option) => ({
@@ -593,12 +596,12 @@ export function FinanceDataTable<TData>({
           <EmptyState
             size="sm"
             icon={SearchIcon}
-            title="Nenhum resultado"
-            description="Nada corresponde à busca e aos filtros atuais."
+            title={t`Nenhum resultado`}
+            description={t`Nada corresponde à busca e aos filtros atuais.`}
             actions={
               isFiltered ? (
                 <Button variant="outline" onClick={clearFilters}>
-                  Limpar filtros
+                  {t`Limpar filtros`}
                 </Button>
               ) : null
             }
@@ -627,7 +630,7 @@ export function FinanceDataTable<TData>({
               total={filteredCount}
               onPageChange={setPageState}
               itemLabel={noun}
-              label={`Paginação de ${itemNoun[1]}`}
+              label={t`Paginação de ${items}`}
             />
           </ListFooter>
         </>

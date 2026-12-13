@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { serviceRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import {
   useQueryState,
 } from 'nuqs'
 import { PlusIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import { calibraApi } from '@/utils/api'
 import { Button } from '@calibra-facil/ui/button'
@@ -28,7 +29,7 @@ import { CalibrationIcon } from '@calibra-facil/ui/metrology-icons'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { ListErrorState } from '@/components/list/list-states'
 import { PageHeader } from '@calibra-facil/ui/page-header'
-import { formatNumber, formatPrice } from '@calibra-facil/shared/format'
+import { formatPrice } from '@calibra-facil/shared/format'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { focusListSearch } from '@/shared/page-header-focus'
@@ -44,7 +45,7 @@ import {
   type ServicesTableMeta,
   ServiceStatusBadge,
   formatTat,
-  servicesColumns,
+  makeServicesColumns,
 } from '@/features/services/components/columns'
 import {
   SERVICES_LIST_LIMIT,
@@ -83,6 +84,8 @@ export function ServicesListPage() {
     },
   })
   const [toDeactivate, setToDeactivate] = useState<Service | null>(null)
+  const columns = useMemo(() => makeServicesColumns(), [])
+  const deactivateName = toDeactivate?.name ?? t`serviço`
 
   const enabled = Boolean(activeOrganizationId) && !isContextSwitching
   const { data, isPlaceholderData, error, refetch } = useServicesListData({
@@ -99,7 +102,7 @@ export function ServicesListPage() {
       calibraApi.services.deactivate({ params: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all })
-      toast.success('Serviço desativado com sucesso')
+      toast.success(t`Serviço desativado com sucesso`)
       setToDeactivate(null)
     },
     onError: (mutationError) => {
@@ -115,7 +118,7 @@ export function ServicesListPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all })
-      toast.success('Serviço reativado com sucesso')
+      toast.success(t`Serviço reativado com sucesso`)
     },
     onError: (mutationError) => {
       toast.error(mutationError.message)
@@ -159,29 +162,39 @@ export function ServicesListPage() {
   }
 
   const meta = []
+  const catalogCount = counts.all ?? 0
+  const inactiveCount = counts.inactive ?? 0
   if (counts.all && !hasFilters) {
     meta.push({
-      label: `${formatNumber(counts.all)} ${counts.all === 1 ? 'serviço' : 'serviços'} no catálogo`,
+      label: plural(catalogCount, {
+        one: '# serviço no catálogo',
+        other: '# serviços no catálogo',
+      }),
     })
     if (counts.inactive) {
-      meta.push({ label: `${formatNumber(counts.inactive)} inativos` })
+      meta.push({
+        label: plural(inactiveCount, {
+          one: '# inativo',
+          other: '# inativos',
+        }),
+      })
     }
   }
 
   return (
     <PageContainer>
       <PageHeader
-        title="Catálogo de serviços"
+        title={t`Catálogo de serviços`}
         description={
           meta.length === 0
-            ? 'Os serviços de calibração que o laboratório oferece, com método, preço e prazo.'
+            ? t`Os serviços de calibração que o laboratório oferece, com método, preço e prazo.`
             : undefined
         }
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/services/new" />}>
             <PlusIcon />
-            Novo serviço
+            {t`Novo serviço`}
           </Button>
         }
       />
@@ -191,12 +204,12 @@ export function ServicesListPage() {
           <EmptyState
             titleAs="h2"
             icon={CalibrationIcon}
-            title="Nenhum serviço no catálogo"
-            description="Cadastre os serviços que o laboratório oferece, ligando cada um a um método e a um tipo de instrumento, para usá-los em orçamentos e ordens de serviço."
+            title={t`Nenhum serviço no catálogo`}
+            description={t`Cadastre os serviços que o laboratório oferece, ligando cada um a um método e a um tipo de instrumento, para usá-los em orçamentos e ordens de serviço.`}
             actions={
               <Button render={<Link to="/dashboard/services/new" />}>
                 <PlusIcon />
-                Novo serviço
+                {t`Novo serviço`}
               </Button>
             }
           />
@@ -207,7 +220,7 @@ export function ServicesListPage() {
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por nome…"
+              placeholder={t`Buscar por nome…`}
             />
             <ListFilterTabs<StatusTab>
               value={tab}
@@ -216,11 +229,11 @@ export function ServicesListPage() {
                 void setPage(1)
               }}
               items={[
-                { value: 'all', label: 'Todos', count: counts.all },
-                { value: 'active', label: 'Ativos', count: counts.active },
+                { value: 'all', label: t`Todos`, count: counts.all },
+                { value: 'active', label: t`Ativos`, count: counts.active },
                 {
                   value: 'inactive',
-                  label: 'Inativos',
+                  label: t`Inativos`,
                   count: counts.inactive,
                 },
               ]}
@@ -229,7 +242,7 @@ export function ServicesListPage() {
 
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os serviços"
+              title={t`Não foi possível carregar os serviços`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -238,11 +251,11 @@ export function ServicesListPage() {
               <EmptyState
                 size="sm"
                 icon={CalibrationIcon}
-                title="Nenhum resultado"
-                description="Nenhum serviço corresponde à busca ou ao filtro aplicado."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum serviço corresponde à busca ou ao filtro aplicado.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -251,11 +264,11 @@ export function ServicesListPage() {
             <>
               <div className="hidden md:block">
                 <DataTable
-                  columns={servicesColumns}
+                  columns={columns}
                   data={rows}
                   isLoading={isLoading}
                   meta={tableMeta}
-                  itemName="serviços"
+                  itemName={t`serviços`}
                   onRowClick={(service) =>
                     navigate({
                       to: '/dashboard/services/$id',
@@ -268,7 +281,7 @@ export function ServicesListPage() {
                 {isLoading ? (
                   <StackedRowsSkeleton />
                 ) : (
-                  <StackedRows label="Serviços">
+                  <StackedRows label={t`Serviços`}>
                     {rows.map((service) => (
                       <StackedRow
                         key={service.id}
@@ -281,7 +294,7 @@ export function ServicesListPage() {
                         )}
                         icon={CalibrationIcon}
                         title={service.name}
-                        subtitle={service.methodName ?? 'Sem método vinculado'}
+                        subtitle={service.methodName ?? t`Sem método vinculado`}
                         badge={
                           <ServiceStatusBadge isActive={service.isActive} />
                         }
@@ -305,8 +318,8 @@ export function ServicesListPage() {
                 pageSize={SERVICES_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="serviços"
-                label="Paginação de serviços"
+                itemLabel={t`serviços`}
+                label={t`Paginação de serviços`}
               />
             </ListFooter>
           ) : null}
@@ -318,9 +331,9 @@ export function ServicesListPage() {
         onOpenChange={(open) => {
           if (!open) setToDeactivate(null)
         }}
-        title={`Desativar ${toDeactivate?.name ?? 'serviço'}?`}
-        description="O serviço sai do catálogo e deixa de ser oferecido em novas ordens de serviço. O que já foi emitido com ele não muda, e você pode reativá-lo quando quiser."
-        confirmLabel="Desativar serviço"
+        title={t`Desativar ${deactivateName}?`}
+        description={t`O serviço sai do catálogo e deixa de ser oferecido em novas ordens de serviço. O que já foi emitido com ele não muda, e você pode reativá-lo quando quiser.`}
+        confirmLabel={t`Desativar serviço`}
         destructive
         pending={deactivateMutation.isPending}
         finalFocus={focusListSearch}

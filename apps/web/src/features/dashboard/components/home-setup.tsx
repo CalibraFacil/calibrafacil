@@ -1,4 +1,5 @@
 import { ChevronRightIcon, XIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { Button } from '@calibra-facil/ui/button'
 import {
   Popover,
@@ -43,24 +44,26 @@ export function SetupFootStrip({ organizationId }: { organizationId: string }) {
   const view = buildActivationChecklistView(data)
   if (view.complete) return null
   const next = view.remaining.find((step) => !step.locked)
-  const progress = `${view.completedCount}/${view.totalCount}`
+  const completedCount = view.completedCount
+  const totalCount = view.totalCount
+  const progress = `${completedCount}/${totalCount}`
 
   return (
     <section
-      aria-label="Configuração do laboratório"
+      aria-label={t`Configuração do laboratório`}
       data-tour="activation-checklist"
       className="flex flex-col gap-2 rounded-lg bg-sidebar-accent p-2.5"
     >
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 truncate text-xs font-medium">
-          Configuração{' '}
+          {t`Configuração`}{' '}
           <span className="text-muted-foreground tabular-nums">{progress}</span>
         </p>
         <Button
           variant="ghost"
           size="icon-xs"
           className="-my-1 -me-1 text-muted-foreground"
-          aria-label="Ocultar configuração"
+          aria-label={t`Ocultar configuração`}
           onClick={() => setupDismissedStore.set(key, true)}
         >
           <XIcon aria-hidden />
@@ -68,7 +71,7 @@ export function SetupFootStrip({ organizationId }: { organizationId: string }) {
       </div>
       <Progress
         value={(view.completedCount / view.totalCount) * 100}
-        aria-label={`${view.completedCount} de ${view.totalCount} etapas para emitir a primeira calibração`}
+        aria-label={t`${completedCount} de ${totalCount} etapas para emitir a primeira calibração`}
       />
       {next ? (
         <NavAnchor
@@ -76,7 +79,7 @@ export function SetupFootStrip({ organizationId }: { organizationId: string }) {
           className="group flex items-start gap-1 rounded-sm text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="min-w-0 flex-1">
-            <span className="text-muted-foreground">Próximo: </span>
+            <span className="text-muted-foreground">{t`Próximo:`} </span>
             <span className="font-medium group-hover:underline">
               {next.label}
             </span>
@@ -97,7 +100,7 @@ export function SetupFootStrip({ organizationId }: { organizationId: string }) {
             />
           }
         >
-          Ver todas as etapas
+          {t`Ver todas as etapas`}
         </PopoverTrigger>
         <PopoverPopup
           side="right"

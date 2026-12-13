@@ -1,4 +1,5 @@
 import { SearchIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { Button } from '@calibra-facil/ui/button'
 import { Card } from '@calibra-facil/ui/card'
 
@@ -39,7 +40,7 @@ export function MemberRecords({
     <section aria-labelledby="home-records" className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center gap-2">
         <h2 id="home-records" className="text-sm font-semibold">
-          Fixados e recentes
+          {t`Fixados e recentes`}
         </h2>
         <Button
           variant="outline"
@@ -48,12 +49,12 @@ export function MemberRecords({
           onClick={() => palette.setOpen(true)}
         >
           <SearchIcon />
-          Buscar
+          {t`Buscar`}
         </Button>
       </div>
       {records.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Os registros que você abrir ou fixar aparecem aqui.
+          {t`Os registros que você abrir ou fixar aparecem aqui.`}
         </p>
       ) : (
         <Card size="sm" className="overflow-hidden">
@@ -69,7 +70,7 @@ export function MemberRecords({
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {isPinned(memory, record)
-                      ? 'Fixado'
+                      ? t`Fixado`
                       : recordNoun(record.kind)}
                   </span>
                 </NavAnchor>

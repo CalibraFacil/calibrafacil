@@ -1,6 +1,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 import {
   CALIBRATION_REQUEST_STATUS,
   REFERENCE_STANDARD_STATUS,
@@ -21,13 +22,15 @@ import {
   daysSince,
   formatAge,
   opensBench,
-  ROW_ACTION_LABELS,
+  rowActionLabel,
   type HomeLink,
   type HomeRowAction,
 } from '@/features/dashboard/home-model'
 import {
+  daysUntil,
   formatDueDate,
   formatStandardDue,
+  isStandardExpired,
   jobTitle,
 } from '@/features/dashboard/dashboard-model'
 import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
@@ -51,10 +54,6 @@ const ROW_CLASS = 'flex min-h-14 items-center gap-3 px-4 py-2.5'
 const ROW_LINK_CLASS =
   'min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
-function plural(count: number, singular: string, pluralForm: string) {
-  return count === 1 ? singular : pluralForm
-}
-
 /**
  * One section of Meu trabalho: a heading with its count and "Ver todos" (the
  * exact list the rows come from), then the first rows in a card. An empty
@@ -69,7 +68,7 @@ export function HomeSection({
   link,
   loading,
   error,
-  emptyText = 'nada aguardando você.',
+  emptyText = t`nada aguardando você.`,
   children,
   footnote,
 }: {
@@ -130,7 +129,7 @@ export function HomeSection({
               'ms-auto -me-2 text-muted-foreground hover:text-foreground',
             )}
           >
-            Ver todos
+            {t`Ver todos`}
             <span className="sr-only">: {title}</span>
             <ChevronRightIcon aria-hidden />
           </NavAnchor>
@@ -152,7 +151,7 @@ export function HomeSection({
         </Card>
       ) : error ? (
         <p className="text-sm text-muted-foreground">
-          Não foi possível carregar esta fila agora.
+          {t`Não foi possível carregar esta fila agora.`}
         </p>
       ) : (
         <Card size="sm" className="overflow-hidden">
@@ -256,14 +255,18 @@ export function JobRow({
   const due = formatDueDate(job.dueDate, job.isOverdue)
   const dueTone = job.isOverdue
     ? 'critical'
-    : due === 'Hoje'
+    : daysUntil(job.dueDate) === 0
       ? 'warning'
       : undefined
-  const method = job.methodName
-    ? `${job.methodName}${job.methodVersion ? ` rev. ${job.methodVersion}` : ''}`
+  const methodName = job.methodName
+  const methodVersion = job.methodVersion
+  const method = methodName
+    ? methodVersion
+      ? t`${methodName} rev. ${methodVersion}`
+      : methodName
     : null
   const bench = opensBench(action)
-  const customer = job.customerName ?? 'Cliente não informado'
+  const customer = job.customerName ?? t`Cliente não informado`
   // Mixed-status rows (due-date queues, often the narrow side column) keep
   // line 1 for the code and the instrument, the lateness on line 2 after the
   // customer, and the status badge at the end of the row. Their command is
@@ -311,7 +314,7 @@ export function JobRow({
       {hideAction ? null : bench ? (
         <RowAction
           primary={primary}
-          label={ROW_ACTION_LABELS[action]}
+          label={rowActionLabel(action)}
           render={
             <Link
               to="/dashboard/jobs/$id/execute"
@@ -324,7 +327,7 @@ export function JobRow({
         // Reviewing happens in the decision queue, opened on this calibration.
         <RowAction
           primary={primary}
-          label={ROW_ACTION_LABELS[action]}
+          label={rowActionLabel(action)}
           render={
             <Link
               to="/dashboard/review"
@@ -335,7 +338,7 @@ export function JobRow({
       ) : (
         <RowAction
           primary={primary}
-          label={ROW_ACTION_LABELS[action]}
+          label={rowActionLabel(action)}
           render={<Link to="/dashboard/jobs/$id" params={{ id }} />}
         />
       )}
@@ -356,7 +359,7 @@ export function ServiceOrderRow({
     action === 'quote'
       ? formatAge(daysSince(order.quotedAt ?? order.openedAt))
       : formatAge(daysSince(order.openedAt))
-  const waiting = action === 'quote' ? 'orçamento enviado' : 'aberta'
+  const waiting = action === 'quote' ? t`orçamento enviado` : t`aberta`
   const params = { publicId: order.publicId }
 
   return (
@@ -375,14 +378,10 @@ export function ServiceOrderRow({
             .join(' · ')}
         />
       </Link>
-      {since ? (
-        <Trailing>
-          {waiting} {since}
-        </Trailing>
-      ) : null}
+      {since ? <Trailing>{t`${waiting} ${since}`}</Trailing> : null}
       {readOnly ? null : (
         <RowAction
-          label={ROW_ACTION_LABELS[action]}
+          label={rowActionLabel(action)}
           render={
             <Link to="/dashboard/service-orders/$publicId" params={params} />
           }
@@ -401,6 +400,7 @@ export function RequestRow({
 }) {
   const params = { id: String(request.id) }
   const age = formatAge(daysSince(request.submittedAt))
+  const itemCount = request.itemCount
   return (
     <li className={ROW_CLASS}>
       <Link
@@ -412,7 +412,10 @@ export function RequestRow({
         <RowText
           title={request.customerName}
           meta={[
-            `${request.itemCount} ${plural(request.itemCount, 'instrumento', 'instrumentos')}`,
+            plural(itemCount, {
+              one: '# instrumento',
+              other: '# instrumentos',
+            }),
             request.submittedByName,
             CALIBRATION_REQUEST_STATUS.label(request.status),
           ]
@@ -420,10 +423,10 @@ export function RequestRow({
             .join(' · ')}
         />
       </Link>
-      {age ? <Trailing>recebida {age}</Trailing> : null}
+      {age ? <Trailing>{t`recebida ${age}`}</Trailing> : null}
       {readOnly ? null : (
         <RowAction
-          label={ROW_ACTION_LABELS.triage}
+          label={rowActionLabel('triage')}
           render={<Link to="/dashboard/requests/$id" params={params} />}
         />
       )}
@@ -462,7 +465,7 @@ export function StandardRow({ standard }: { standard: HomeStandard }) {
         <span
           className={cn(
             'shrink-0 text-xs font-medium tabular-nums',
-            due === 'Vencido'
+            isStandardExpired(standard.nextCalibrationDate ?? null)
               ? STATUS_TONE.critical.text
               : STATUS_TONE.warning.text,
           )}
@@ -479,6 +482,7 @@ export function VisitRow({ visit }: { visit: HomeVisit }) {
     ? formatInstant(visit.scheduledAt, 'time')
     : null
   const place = visit.address?.city ?? null
+  const assetCount = visit.assetCount
   return (
     <li className={ROW_CLASS}>
       <Link
@@ -491,7 +495,10 @@ export function VisitRow({ visit }: { visit: HomeVisit }) {
           code={time}
           title={visit.customerName}
           meta={[
-            `${visit.assetCount} ${plural(visit.assetCount, 'instrumento', 'instrumentos')}`,
+            plural(assetCount, {
+              one: '# instrumento',
+              other: '# instrumentos',
+            }),
             place,
             visit.technicianName,
           ]
@@ -516,6 +523,7 @@ export function BillingRow({
   item: HomeBillingItem
   readOnly?: boolean
 }) {
+  const certificateCount = item.certificateRefs.length
   return (
     <li className={ROW_CLASS}>
       <div className="min-w-0 flex-1">
@@ -524,7 +532,10 @@ export function BillingRow({
           title={item.customer.name}
           meta={[
             item.unit.name,
-            `${item.certificateRefs.length} ${plural(item.certificateRefs.length, 'certificado', 'certificados')}`,
+            plural(certificateCount, {
+              one: '# certificado',
+              other: '# certificados',
+            }),
           ].join(' · ')}
         />
       </div>
@@ -533,7 +544,7 @@ export function BillingRow({
       </span>
       {readOnly ? null : (
         <RowAction
-          label={ROW_ACTION_LABELS.bill}
+          label={rowActionLabel('bill')}
           render={
             <NavAnchor href="/dashboard/finance/billing-readiness?status=READY" />
           }

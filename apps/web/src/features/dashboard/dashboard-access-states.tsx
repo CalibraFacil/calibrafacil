@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Building2Icon, DatabaseBackupIcon, LockIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { AuthShell, AuthStatusCard } from '@/components/auth-shell'
@@ -12,14 +13,14 @@ export function DashboardOnboardingState() {
       <AuthStatusCard
         icon={Building2Icon}
         tone="info"
-        title="Complete o onboarding"
-        description="Sua conta foi criada, mas ainda não há um laboratório configurado para abrir o painel."
+        title={t`Complete o onboarding`}
+        description={t`Sua conta foi criada, mas ainda não há um laboratório configurado para abrir o painel.`}
       >
         <Button onClick={() => navigate({ to: '/onboarding/organization' })}>
-          Criar laboratório
+          {t`Criar laboratório`}
         </Button>
         <Button variant="ghost" onClick={() => navigate({ to: '/' })}>
-          Voltar para o início
+          {t`Voltar para o início`}
         </Button>
       </AuthStatusCard>
     </AuthShell>
@@ -34,8 +35,8 @@ export function DashboardRestrictedState() {
       <AuthStatusCard
         icon={LockIcon}
         tone="warning"
-        title="Acesso restrito"
-        description="Esta área é exclusiva para a equipe do laboratório. Se você é cliente, acompanhe suas calibrações pelo Portal do Cliente."
+        title={t`Acesso restrito`}
+        description={t`Esta área é exclusiva para a equipe do laboratório. Se você é cliente, acompanhe suas calibrações pelo Portal do Cliente.`}
       >
         <Button
           onClick={() => {
@@ -43,10 +44,10 @@ export function DashboardRestrictedState() {
             window.location.href = `${window.location.protocol}//${host}:5174`
           }}
         >
-          Acessar Portal do Cliente
+          {t`Acessar Portal do Cliente`}
         </Button>
         <Button variant="ghost" onClick={() => navigate({ to: '/' })}>
-          Voltar para o início
+          {t`Voltar para o início`}
         </Button>
       </AuthStatusCard>
     </AuthShell>
@@ -73,11 +74,11 @@ export function DashboardLocalPartitionBlockedState({
       <AuthStatusCard
         icon={DatabaseBackupIcon}
         tone="warning"
-        title="Dados locais indisponíveis"
+        title={t`Dados locais indisponíveis`}
         description={message}
       >
         <Button onClick={() => navigate({ to: '/sign-in' })}>
-          Entrar novamente
+          {t`Entrar novamente`}
         </Button>
       </AuthStatusCard>
     </AuthShell>

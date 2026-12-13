@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { TriangleAlertIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type { UpdateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -44,7 +45,7 @@ export function EditServicePage({ id }: { id: string }) {
   if (serviceLoading || methodsLoading || assetTypesLoading) {
     return (
       <PageContainer aria-busy="true">
-        <PageHeader title="Editar serviço" />
+        <PageHeader title={t`Editar serviço`} />
         {Array.from({ length: 3 }).map((_section, index) => (
           <Skeleton key={index} className="h-40 rounded-xl" />
         ))}
@@ -57,17 +58,17 @@ export function EditServicePage({ id }: { id: string }) {
       <PageContainer>
         <PageHeader
           back={{
-            label: 'Catálogo de serviços',
+            label: t`Catálogo de serviços`,
             render: <Link to="/dashboard/services" />,
           }}
-          title="Editar serviço"
+          title={t`Editar serviço`}
         />
         <Alert variant="error">
           <TriangleAlertIcon />
           <AlertTitle>
             {serviceError
-              ? 'Não foi possível carregar o serviço.'
-              : 'Serviço não encontrado.'}
+              ? t`Não foi possível carregar o serviço.`
+              : t`Serviço não encontrado.`}
           </AlertTitle>
           {serviceError ? (
             <AlertDescription>{serviceError.message}</AlertDescription>
@@ -142,7 +143,7 @@ function EditServiceForm({
       queryClient.invalidateQueries({
         queryKey: serviceKeys.detail(serviceData.id),
       })
-      toast.success('Serviço atualizado com sucesso!')
+      toast.success(t`Serviço atualizado com sucesso!`)
       // The route id is derived from the name, which may just have changed:
       // go to the list rather than back to a possibly stale detail URL.
       navigate({ to: '/dashboard/services' })
@@ -219,8 +220,8 @@ function EditServiceForm({
             <Link to="/dashboard/services/$id" params={{ id: routeId }} />
           ),
         }}
-        title="Editar serviço"
-        description="As alterações ficam registradas no histórico do serviço."
+        title={t`Editar serviço`}
+        description={t`As alterações ficam registradas no histórico do serviço.`}
       />
 
       <form onSubmit={handleSubmit} className="flex flex-col">
@@ -246,10 +247,10 @@ function EditServiceForm({
               params: { id: routeId },
             })
           }
-          submitLabel="Salvar alterações"
+          submitLabel={t`Salvar alterações`}
           pending={isSaving}
           submitDisabled={!isDirty}
-          status={isDirty ? 'Alterações não salvas' : undefined}
+          status={isDirty ? t`Alterações não salvas` : undefined}
         />
       </form>
     </PageContainer>

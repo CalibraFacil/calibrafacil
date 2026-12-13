@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import type { RowSelectionState } from '@tanstack/react-table'
 import type { FinanceEligibleJob } from '@calibra-facil/contracts'
 import type { BillingReadinessItem } from '@calibra-facil/shared'
@@ -51,8 +52,9 @@ function billingGroupKey(
   return `${job.customerId}:${job.unitId}:${job.currency}`
 }
 
-export const MIXED_SELECTION_REASON =
-  'Uma cobrança consolidada reúne calibrações de um só cliente, unidade e moeda: selecione um cliente por vez.'
+export function mixedSelectionReason(): string {
+  return t`Uma cobrança consolidada reúne calibrações de um só cliente, unidade e moeda: selecione um cliente por vez.`
+}
 
 /** The ids that are selected and still on the list, in list order. */
 function selectedJobsOf(
@@ -217,9 +219,5 @@ export function orderCalibrationsLabel(
     (ref) => ref.status.toUpperCase() !== 'CANCELED',
   ).length
   if (count === 0) return null
-  return `${count} ${plural(count, 'calibração', 'calibrações')}`
-}
-
-export function plural(count: number, one: string, many: string): string {
-  return count === 1 ? one : many
+  return plural(count, { one: '# calibração', other: '# calibrações' })
 }

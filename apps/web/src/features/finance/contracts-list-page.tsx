@@ -3,11 +3,11 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { FileIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { parseAsString, useQueryState } from 'nuqs'
+import { plural, t } from '@lingui/core/macro'
 import {
   COMMERCIAL_AGREEMENT_STATUS,
   COMMERCIAL_AGREEMENT_STATUSES,
 } from '@calibra-facil/shared'
-import { formatNumber } from '@calibra-facil/shared/format'
 
 import { CommercialAgreementStatusBadge } from '@/features/finance/components/finance-status-badges'
 import { formatFinanceDate } from '@/lib/finance-formatters'
@@ -39,9 +39,19 @@ type ContractAction = {
 }
 
 function validityLabel(contract: ContractListItem) {
+  const from = formatFinanceDate(contract.effectiveFrom)
   return contract.effectiveTo
-    ? `${formatFinanceDate(contract.effectiveFrom)} – ${formatFinanceDate(contract.effectiveTo)}`
-    : `desde ${formatFinanceDate(contract.effectiveFrom)}`
+    ? `${from} – ${formatFinanceDate(contract.effectiveTo)}`
+    : t`desde ${from}`
+}
+
+function paymentTermLabel(days: number) {
+  return plural(days, { one: '# dia', other: '# dias' })
+}
+
+function contractCode(contract: ContractListItem) {
+  const id = contract.id
+  return contract.agreementCode || t`Contrato #${id}`
 }
 
 function makeContractColumns({
@@ -53,7 +63,9 @@ function makeContractColumns({
     {
       accessorKey: 'title',
       id: 'title',
-      header: ({ column }) => <SortHeader column={column} title="Contrato" />,
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Contrato`} />
+      ),
       enableHiding: false,
       cell: ({ row }) => (
         <TwoLineCell
@@ -71,9 +83,7 @@ function makeContractColumns({
             </Link>
           }
           secondary={
-            <span className="font-mono">
-              {row.original.agreementCode || `Contrato #${row.original.id}`}
-            </span>
+            <span className="font-mono">{contractCode(row.original)}</span>
           }
         />
       ),
@@ -81,15 +91,15 @@ function makeContractColumns({
     {
       accessorKey: 'customerName',
       id: 'customerName',
-      header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-      meta: { label: 'Cliente' },
+      header: ({ column }) => <SortHeader column={column} title={t`Cliente`} />,
+      meta: { label: t`Cliente` },
     },
     {
       accessorKey: 'status',
       id: 'status',
-      header: 'Status',
+      header: t`Status`,
       filterFn: 'arrIncludesSome',
-      meta: { label: 'Status' },
+      meta: { label: t`Status` },
       cell: ({ row }) => (
         <CommercialAgreementStatusBadge status={row.original.status} />
       ),
@@ -97,20 +107,22 @@ function makeContractColumns({
     {
       accessorKey: 'effectiveFrom',
       id: 'effectiveFrom',
-      header: ({ column }) => <SortHeader column={column} title="Vigência" />,
-      meta: { label: 'Vigência' },
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Vigência`} />
+      ),
+      meta: { label: t`Vigência` },
       cell: ({ row }) => validityLabel(row.original),
     },
     {
       accessorKey: 'defaultPaymentTermDays',
       id: 'defaultPaymentTermDays',
-      header: ({ column }) => <SortHeader column={column} title="Prazo" />,
-      meta: { label: 'Prazo de pagamento', numeric: true },
-      cell: ({ row }) => `${row.original.defaultPaymentTermDays} dias`,
+      header: ({ column }) => <SortHeader column={column} title={t`Prazo`} />,
+      meta: { label: t`Prazo de pagamento`, numeric: true },
+      cell: ({ row }) => paymentTermLabel(row.original.defaultPaymentTermDays),
     },
     {
       id: 'action',
-      header: () => <span className="sr-only">Ações</span>,
+      header: () => <span className="sr-only">{t`Ações`}</span>,
       meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
@@ -128,7 +140,7 @@ function makeContractColumns({
               })
             }
           >
-            {status === 'DRAFT' ? 'Ativar' : 'Cancelar'}
+            {status === 'DRAFT' ? t`Ativar` : t`Cancelar`}
           </Button>
         )
       },
@@ -159,18 +171,24 @@ export function FinanceContractsPage() {
       ? statusParam
       : 'all'
   const active = contracts.filter((contract) => contract.status === 'ACTIVE')
+  const contractCount = contracts.length
+  const activeCount = active.length
   const meta: PageMetaItem[] | undefined = contractsQuery.data
     ? [
         {
-          label: `${formatNumber(contracts.length)} ${contracts.length === 1 ? 'contrato' : 'contratos'}`,
+          label: plural(contractCount, {
+            one: '# contrato',
+            other: '# contratos',
+          }),
         },
         {
-          label: `${formatNumber(active.length)} ${active.length === 1 ? 'ativo' : 'ativos'}`,
+          label: plural(activeCount, { one: '# ativo', other: '# ativos' }),
           tone: active.length > 0 ? 'ok' : undefined,
         },
       ]
     : undefined
 
+  const actionTitle = action?.contract.title ?? t`contrato`
   const pending =
     action?.kind === 'activate'
       ? activateMutation.isPending
@@ -183,7 +201,7 @@ export function FinanceContractsPage() {
     mutation.mutate(contract.id, {
       onSuccess: () => {
         toast.success(
-          kind === 'activate' ? 'Contrato ativado' : 'Contrato encerrado',
+          kind === 'activate' ? t`Contrato ativado` : t`Contrato encerrado`,
         )
         setAction(null)
       },
@@ -193,17 +211,17 @@ export function FinanceContractsPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Contratos comerciais"
+        title={t`Contratos comerciais`}
         description={
           meta
             ? undefined
-            : 'Preços negociados, vigência e condições comerciais por cliente.'
+            : t`Preços negociados, vigência e condições comerciais por cliente.`
         }
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/finance/contracts/new" />}>
             <PlusIcon />
-            Novo contrato
+            {t`Novo contrato`}
           </Button>
         }
       />
@@ -211,7 +229,7 @@ export function FinanceContractsPage() {
       {contractsQuery.isError ? (
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Não foi possível carregar os contratos.</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar os contratos.`}</AlertTitle>
           <AlertDescription>
             {contractsQuery.error.message}
             <Button
@@ -221,7 +239,7 @@ export function FinanceContractsPage() {
               loading={contractsQuery.isFetching}
               onClick={() => void contractsQuery.refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -232,20 +250,20 @@ export function FinanceContractsPage() {
           isLoading={contractsQuery.isPending}
           density="rich"
           getRowId={(row) => String(row.id)}
-          searchPlaceholder="Buscar por cliente, título ou código…"
+          searchPlaceholder={t`Buscar por cliente, título ou código…`}
           search={query}
           onSearchChange={(value) => void setQuery(value || null)}
           primaryFilter={{
             columnId: 'status',
             options: COMMERCIAL_AGREEMENT_STATUS.options,
-            ariaLabel: 'Filtrar contratos por status',
+            ariaLabel: t`Filtrar contratos por status`,
             value: status,
             onValueChange: (value) =>
               void setStatusParam(value === 'all' ? null : value),
           }}
           initialSorting={[{ id: 'effectiveFrom', desc: true }]}
-          itemNoun={['contrato', 'contratos']}
-          mobileLabel="Contratos"
+          itemNoun={[t`contrato`, t`contratos`]}
+          mobileLabel={t`Contratos`}
           onRowClick={(row) =>
             navigate({
               to: '/dashboard/finance/contracts/$id',
@@ -253,12 +271,12 @@ export function FinanceContractsPage() {
             })
           }
           emptyIcon={FileIcon}
-          emptyState="Nenhum contrato ainda"
-          emptyDescription="Registre os preços negociados e a vigência de um cliente para que as novas calibrações usem esses valores."
+          emptyState={t`Nenhum contrato ainda`}
+          emptyDescription={t`Registre os preços negociados e a vigência de um cliente para que as novas calibrações usem esses valores.`}
           emptyActions={
             <Button render={<Link to="/dashboard/finance/contracts/new" />}>
               <PlusIcon />
-              Novo contrato
+              {t`Novo contrato`}
             </Button>
           }
           renderMobileRow={(contract) => (
@@ -278,7 +296,7 @@ export function FinanceContractsPage() {
               }
               facts={[
                 validityLabel(contract),
-                `${contract.defaultPaymentTermDays} dias`,
+                paymentTermLabel(contract.defaultPaymentTermDays),
               ]}
             />
           )}
@@ -292,16 +310,18 @@ export function FinanceContractsPage() {
         }}
         title={
           action?.kind === 'activate'
-            ? `Ativar “${action.contract.title}”?`
-            : `Cancelar “${action?.contract.title ?? 'contrato'}”?`
+            ? t`Ativar “${actionTitle}”?`
+            : t`Cancelar “${actionTitle}”?`
         }
         description={
           action?.kind === 'activate'
-            ? 'O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado.'
-            : 'O contrato passa a Cancelado e as novas calibrações do cliente deixam de usar os preços negociados. As cobranças já emitidas não mudam.'
+            ? t`O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado.`
+            : t`O contrato passa a Cancelado e as novas calibrações do cliente deixam de usar os preços negociados. As cobranças já emitidas não mudam.`
         }
         confirmLabel={
-          action?.kind === 'activate' ? 'Ativar contrato' : 'Cancelar contrato'
+          action?.kind === 'activate'
+            ? t`Ativar contrato`
+            : t`Cancelar contrato`
         }
         destructive={action?.kind === 'cancel'}
         pending={pending}

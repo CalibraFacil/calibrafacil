@@ -6,6 +6,7 @@ import {
   PencilIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import {
   useServiceAuditLogData,
@@ -52,7 +53,7 @@ function getMethodRouteParam(service: ServiceDetail): string {
 
 function tatLabel(tat: number | null) {
   if (tat === null) return null
-  return `${tat} ${tat === 1 ? 'dia útil' : 'dias úteis'}`
+  return plural(tat, { one: '# dia útil', other: '# dias úteis' })
 }
 
 export function ServiceDetailPage({ id }: { id: string }) {
@@ -68,17 +69,17 @@ export function ServiceDetailPage({ id }: { id: string }) {
       <PageContainer>
         <PageHeader
           back={{
-            label: 'Catálogo de serviços',
+            label: t`Catálogo de serviços`,
             render: <Link to="/dashboard/services" />,
           }}
-          title="Serviço"
+          title={t`Serviço`}
         />
         <Alert variant="error">
           <TriangleAlertIcon />
           <AlertTitle>
             {error
-              ? 'Não foi possível carregar o serviço.'
-              : 'Serviço não encontrado.'}
+              ? t`Não foi possível carregar o serviço.`
+              : t`Serviço não encontrado.`}
           </AlertTitle>
           {error ? <AlertDescription>{error.message}</AlertDescription> : null}
         </Alert>
@@ -90,13 +91,14 @@ export function ServiceDetailPage({ id }: { id: string }) {
     ? buildAuditTimelineEvents(auditLogData.data)
     : []
 
+  const methodVersion = service.methodVersion
   const editLink = <Link to="/dashboard/services/$id/edit" params={{ id }} />
 
   return (
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Catálogo de serviços',
+          label: t`Catálogo de serviços`,
           render: <Link to="/dashboard/services" />,
         }}
         media={
@@ -110,39 +112,39 @@ export function ServiceDetailPage({ id }: { id: string }) {
         primaryAction={
           <Button render={editLink}>
             <PencilIcon />
-            Editar
+            {t`Editar`}
           </Button>
         }
       />
 
-      <StatStrip columns={3} aria-label="Condições do serviço">
+      <StatStrip columns={3} aria-label={t`Condições do serviço`}>
         <SignalTile
           icon={CircleDollarSignIcon}
-          label="Preço"
+          label={t`Preço`}
           value={
             service.price === null
-              ? 'Sob consulta'
+              ? t`Sob consulta`
               : formatPrice(service.price, service.currency)
           }
-          hint="valor de referência"
+          hint={t`valor de referência`}
         />
         <SignalTile
           icon={ClockIcon}
-          label="Prazo"
+          label={t({ message: 'Prazo', context: 'service turnaround' })}
           value={service.tat === null ? '—' : String(service.tat)}
           hint={
             service.tat === null
-              ? 'não definido'
+              ? t`não definido`
               : service.tat === 1
-                ? 'dia útil'
-                : 'dias úteis'
+                ? t`dia útil`
+                : t`dias úteis`
           }
         />
         <SignalTile
           icon={CalibrationMethodIcon}
-          label="Método"
+          label={t`Método`}
           value={service.methodVersion ? `v${service.methodVersion}` : '—'}
-          hint={service.methodId ? 'vinculado' : 'sem vínculo'}
+          hint={service.methodId ? t`vinculado` : t`sem vínculo`}
           tone={service.methodId ? 'neutral' : 'warning'}
         />
       </StatStrip>
@@ -150,7 +152,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-6">
           {service.methodId ? (
-            <DetailsSection title="Método de calibração">
+            <DetailsSection title={t`Método de calibração`}>
               <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 shadow-xs/5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
                   <CalibrationMethodIcon />
@@ -164,9 +166,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
                     {service.methodName}
                   </Link>
                   <p className="text-muted-foreground text-xs tabular-nums">
-                    {service.methodVersion
-                      ? `Versão ${service.methodVersion}`
-                      : 'Sem versão'}
+                    {methodVersion ? t`Versão ${methodVersion}` : t`Sem versão`}
                   </p>
                 </div>
                 <MethodStatusBadge status={service.methodStatus} />
@@ -175,21 +175,20 @@ export function ServiceDetailPage({ id }: { id: string }) {
           ) : (
             <Alert variant="warning">
               <TriangleAlertIcon />
-              <AlertTitle>Serviço sem método vinculado</AlertTitle>
+              <AlertTitle>{t`Serviço sem método vinculado`}</AlertTitle>
               <AlertDescription>
-                Vincular um método permite cálculo automatizado de incerteza e
-                geração de certificados padronizados.
+                {t`Vincular um método permite cálculo automatizado de incerteza e geração de certificados padronizados.`}
               </AlertDescription>
               <AlertAction>
                 <Button variant="outline" size="sm" render={editLink}>
-                  Vincular método
+                  {t`Vincular método`}
                 </Button>
               </AlertAction>
             </Alert>
           )}
 
           {auditEvents.length > 0 ? (
-            <DetailsSection title="Histórico de alterações">
+            <DetailsSection title={t`Histórico de alterações`}>
               <div className="rounded-xl border bg-card p-4 shadow-xs/5">
                 <AuditTimeline events={auditEvents} showCard={false} />
               </div>
@@ -199,29 +198,32 @@ export function ServiceDetailPage({ id }: { id: string }) {
 
         <aside className="flex min-w-0 flex-col gap-6">
           <DetailsSection
-            title="Detalhes"
+            title={t`Detalhes`}
             action={
               <Button variant="ghost" size="xs" render={editLink}>
-                Editar
+                {t`Editar`}
               </Button>
             }
           >
             <DetailsList>
-              <DetailsItem label="Disponibilidade">
-                {service.isActive ? 'No catálogo' : 'Fora do catálogo'}
+              <DetailsItem label={t`Disponibilidade`}>
+                {service.isActive ? t`No catálogo` : t`Fora do catálogo`}
               </DetailsItem>
-              <DetailsItem label="Tipo de instrumento">
-                {service.assetTypeName ?? 'Qualquer instrumento'}
+              <DetailsItem label={t`Tipo de instrumento`}>
+                {service.assetTypeName ?? t`Qualquer instrumento`}
               </DetailsItem>
-              <DetailsItem label="Preço" mono>
+              <DetailsItem label={t`Preço`} mono>
                 {service.price === null
                   ? null
                   : formatPrice(service.price, service.currency)}
               </DetailsItem>
-              <DetailsItem label="Prazo" mono>
+              <DetailsItem
+                label={t({ message: 'Prazo', context: 'service turnaround' })}
+                mono
+              >
                 {tatLabel(service.tat)}
               </DetailsItem>
-              <DetailsItem label="Moeda" mono>
+              <DetailsItem label={t`Moeda`} mono>
                 {service.currency || 'BRL'}
               </DetailsItem>
             </DetailsList>

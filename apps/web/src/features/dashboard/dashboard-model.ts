@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import { JOB_STATUS, type JobStatus } from '@calibra-facil/schemas'
 import { getLabCalendarDay } from '@calibra-facil/shared/calendar-date'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
@@ -215,15 +217,27 @@ export function formatDueDate(
   today = new Date(),
 ) {
   const difference = daysUntil(dateString, today)
-  if (difference === null) return 'Sem prazo'
+  if (difference === null) return t`Sem prazo`
 
   if (difference < 0 || isOverdue) {
     const days = Math.max(1, Math.abs(difference))
-    return `Atrasada há ${days} ${days === 1 ? 'dia' : 'dias'}`
+    return plural(days, {
+      one: `Atrasada há ${days} dia`,
+      other: `Atrasada há ${days} dias`,
+    })
   }
-  if (difference === 0) return 'Hoje'
-  if (difference === 1) return 'Amanhã'
-  return `Em ${difference} dias`
+  if (difference === 0) return t`Hoje`
+  if (difference === 1) return t`Amanhã`
+  return t`Em ${difference} dias`
+}
+
+/** Whether a standard's expiry date has passed (the "Vencido" of `formatStandardDue`). */
+export function isStandardExpired(
+  dateString: string | null,
+  today = new Date(),
+) {
+  if (!dateString) return false
+  return dateOnlyDaysBetween(today, new Date(dateString)) < 0
 }
 
 export function formatStandardDue(
@@ -235,11 +249,11 @@ export function formatStandardDue(
   const difference = dateString
     ? dateOnlyDaysBetween(today, new Date(dateString))
     : null
-  if (difference === null) return 'Sem vencimento'
-  if (difference < 0) return 'Vencido'
-  if (difference === 0) return 'Vence hoje'
-  if (difference === 1) return 'Vence amanhã'
-  return `Vence em ${difference} dias`
+  if (difference === null) return t`Sem vencimento`
+  if (difference < 0) return t`Vencido`
+  if (difference === 0) return t`Vence hoje`
+  if (difference === 1) return t`Vence amanhã`
+  return t`Vence em ${difference} dias`
 }
 
 export function formatShortDate(dateString: string | null) {

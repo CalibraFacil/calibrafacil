@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { MarginEnvelope } from '@calibra-facil/contracts'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { formatNumber, formatPercentPoints } from '@calibra-facil/shared/format'
 import { ChartNoAxesCombinedIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import { calibraApi } from '@/utils/api'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
@@ -42,6 +43,10 @@ function marginTone(cents: number) {
   return 'neutral' as const
 }
 
+function marginColumnsFor(view: MarginView) {
+  return makeMarginColumns(view === 'customer' ? t`Cliente` : t`Serviço`)
+}
+
 function makeMarginColumns(
   entityTitle: string,
 ): ColumnDef<MarginRow, unknown>[] {
@@ -63,16 +68,18 @@ function makeMarginColumns(
     {
       accessorKey: 'revenueCents',
       id: 'revenueCents',
-      header: ({ column }) => <SortHeader column={column} title="Receita" />,
-      meta: { label: 'Receita', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`Receita`} />,
+      meta: { label: t`Receita`, numeric: true },
       cell: ({ row }) => <Money cents={row.original.revenueCents} />,
     },
     {
       accessorKey: 'outsourcedCostCents',
       id: 'outsourcedCostCents',
-      header: ({ column }) => <SortHeader column={column} title="Terceiros" />,
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Terceiros`} />
+      ),
       meta: {
-        label: 'Terceiros',
+        label: t`Terceiros`,
         numeric: true,
         ...columnFit({ showFrom: 'xl' }),
       },
@@ -83,15 +90,19 @@ function makeMarginColumns(
     {
       accessorKey: 'partsCostCents',
       id: 'partsCostCents',
-      header: ({ column }) => <SortHeader column={column} title="Peças" />,
-      meta: { label: 'Peças', numeric: true, ...columnFit({ showFrom: 'xl' }) },
+      header: ({ column }) => <SortHeader column={column} title={t`Peças`} />,
+      meta: {
+        label: t`Peças`,
+        numeric: true,
+        ...columnFit({ showFrom: 'xl' }),
+      },
       cell: ({ row }) => <Money cents={row.original.partsCostCents} muted />,
     },
     {
       accessorKey: 'marginCents',
       id: 'marginCents',
-      header: ({ column }) => <SortHeader column={column} title="Margem" />,
-      meta: { label: 'Margem', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`Margem`} />,
+      meta: { label: t`Margem`, numeric: true },
       cell: ({ row }) => (
         <Money
           cents={row.original.marginCents}
@@ -104,7 +115,7 @@ function makeMarginColumns(
       accessorKey: 'marginPercent',
       id: 'marginPercent',
       header: ({ column }) => <SortHeader column={column} title="%" />,
-      meta: { label: '% da margem', numeric: true },
+      meta: { label: t`% da margem`, numeric: true },
       cell: ({ row }) => (
         <span className="text-muted-foreground">
           {formatPercentPoints(row.original.marginPercent, { maxDecimals: 1 })}
@@ -114,15 +125,12 @@ function makeMarginColumns(
     {
       accessorKey: 'serviceOrderCount',
       id: 'serviceOrderCount',
-      header: ({ column }) => <SortHeader column={column} title="OS" />,
-      meta: { label: 'OS', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`OS`} />,
+      meta: { label: t`OS`, numeric: true },
       cell: ({ row }) => formatNumber(row.original.serviceOrderCount),
     },
   ]
 }
-
-const CUSTOMER_COLUMNS = makeMarginColumns('Cliente')
-const SERVICE_COLUMNS = makeMarginColumns('Serviço')
 
 function marginDashboardsQueryOptions() {
   return queryOptions<MarginEnvelope>({
@@ -136,11 +144,12 @@ export function MarginDashboardsContent() {
     marginDashboardsQueryOptions(),
   )
   const [view, setView] = useState<MarginView>('customer')
+  const columns = useMemo(() => marginColumnsFor(view), [view])
 
   if (error) {
     return (
       <AnalyticsError
-        title="Não foi possível carregar o painel de margens."
+        title={t`Não foi possível carregar o painel de margens.`}
         message={error.message}
         onRetry={() => void refetch()}
         retrying={isFetching}
@@ -150,6 +159,7 @@ export function MarginDashboardsContent() {
   if (isPending) return <AnalyticsSkeleton />
 
   const rows = view === 'customer' ? data.byCustomer : data.byService
+  const rowCount = rows.length
   const revenue = rows.reduce((sum, row) => sum + row.revenueCents, 0)
   const costs = rows.reduce(
     (sum, row) => sum + row.outsourcedCostCents + row.partsCostCents,
@@ -157,6 +167,11 @@ export function MarginDashboardsContent() {
   )
   const margin = revenue - costs
   const negative = rows.filter((row) => row.marginCents < 0).length
+  const negativeCount = formatNumber(negative)
+  const marginShare = formatPercentPoints(
+    revenue > 0 ? (margin / revenue) * 100 : 0,
+    { maxDecimals: 1 },
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -165,7 +180,7 @@ export function MarginDashboardsContent() {
           id="margin-view-label"
           className="font-medium text-muted-foreground text-sm"
         >
-          Agrupar por
+          {t`Agrupar por`}
         </span>
         <SegmentedControl
           name="margin-view"
@@ -174,33 +189,43 @@ export function MarginDashboardsContent() {
           value={view}
           onValueChange={setView}
           options={[
-            { value: 'customer', label: 'Cliente' },
-            { value: 'service', label: 'Serviço' },
+            { value: 'customer', label: t`Cliente` },
+            { value: 'service', label: t`Serviço` },
           ]}
         />
       </div>
 
       {rows.length > 0 ? (
-        <StatStrip columns={3} aria-label="Resumo das margens">
+        <StatStrip columns={3} aria-label={t`Resumo das margens`}>
           <SignalTile
-            label="Receita"
+            label={t`Receita`}
             value={formatFinanceMoney(revenue)}
-            hint={`${formatNumber(rows.length)} ${view === 'customer' ? (rows.length === 1 ? 'cliente' : 'clientes') : rows.length === 1 ? 'serviço' : 'serviços'}`}
+            hint={
+              view === 'customer'
+                ? plural(rowCount, {
+                    one: '# cliente',
+                    other: '# clientes',
+                  })
+                : plural(rowCount, {
+                    one: '# serviço',
+                    other: '# serviços',
+                  })
+            }
           />
           <SignalTile
-            label="Custos"
+            label={t`Custos`}
             value={formatFinanceMoney(costs)}
-            hint="terceiros e peças"
+            hint={t`terceiros e peças`}
           />
           <SignalTile
-            label="Margem"
+            label={t`Margem`}
             tone={marginTone(margin)}
             value={formatFinanceMoney(margin)}
             hint={
               negative > 0
-                ? `${formatNumber(negative)} com margem negativa`
+                ? t`${negativeCount} com margem negativa`
                 : revenue > 0
-                  ? `${formatPercentPoints((margin / revenue) * 100, { maxDecimals: 1 })} da receita`
+                  ? t`${marginShare} da receita`
                   : undefined
             }
           />
@@ -209,21 +234,21 @@ export function MarginDashboardsContent() {
 
       <FinanceDataTable
         key={view}
-        columns={view === 'customer' ? CUSTOMER_COLUMNS : SERVICE_COLUMNS}
+        columns={columns}
         data={rows}
         getRowId={(row) => String(row.entityId)}
         searchPlaceholder={
-          view === 'customer' ? 'Buscar por cliente…' : 'Buscar por serviço…'
+          view === 'customer' ? t`Buscar por cliente…` : t`Buscar por serviço…`
         }
         initialSorting={[{ id: 'marginCents', desc: true }]}
         itemNoun={
           view === 'customer'
-            ? ['cliente', 'clientes']
-            : ['serviço', 'serviços']
+            ? [t`cliente`, t`clientes`]
+            : [t`serviço`, t`serviços`]
         }
         emptyIcon={ChartNoAxesCombinedIcon}
-        emptyState="Sem dados de margem ainda."
-        emptyDescription="A margem aparece quando houver receita faturada e custos lançados nas ordens."
+        emptyState={t`Sem dados de margem ainda.`}
+        emptyDescription={t`A margem aparece quando houver receita faturada e custos lançados nas ordens.`}
       />
     </div>
   )

@@ -16,6 +16,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
+import { plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { calibraApi } from '@/utils/api'
@@ -102,7 +103,7 @@ export function useReceiveInstallmentMutation() {
       return { previous }
     },
     onSuccess: () => {
-      toast.success('Baixa registrada')
+      toast.success(t`Baixa registrada`)
       reconcile(queryClient, [
         financeKeys.receipts,
         financeKeys.overview,
@@ -117,7 +118,7 @@ export function useReceiveInstallmentMutation() {
         )
       }
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao registrar baixa',
+        error instanceof Error ? error.message : t`Falha ao registrar baixa`,
       )
     },
   })
@@ -134,7 +135,7 @@ export function useIssueDocumentMutation() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao emitir documento',
+        error instanceof Error ? error.message : t`Falha ao emitir documento`,
       )
     },
   })
@@ -165,7 +166,9 @@ export function useUpdateDocumentMutation() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao atualizar documento',
+        error instanceof Error
+          ? error.message
+          : t`Falha ao atualizar documento`,
       )
     },
   })
@@ -189,7 +192,7 @@ export function useVoidDocumentMutation() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao anular documento',
+        error instanceof Error ? error.message : t`Falha ao anular documento`,
       )
     },
   })
@@ -246,7 +249,9 @@ export function useExportErpDocumentMutation() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao exportar para o ERP',
+        error instanceof Error
+          ? error.message
+          : t`Falha ao exportar para o ERP`,
       )
     },
   })
@@ -263,7 +268,7 @@ export function useActivateContractMutation() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao ativar contrato',
+        error instanceof Error ? error.message : t`Falha ao ativar contrato`,
       )
     },
   })
@@ -280,7 +285,7 @@ export function useCancelContractMutation() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao cancelar contrato',
+        error instanceof Error ? error.message : t`Falha ao cancelar contrato`,
       )
     },
   })
@@ -395,7 +400,7 @@ export async function sendInBatches(
       const message =
         error instanceof Error
           ? error.message
-          : 'Falha ao enviar para o financeiro'
+          : t`Falha ao enviar para o financeiro`
       results.push(...batch.map(() => ({ ok: false, error: message })))
     }
   }
@@ -405,8 +410,8 @@ export async function sendInBatches(
   }
 }
 
-function ordersLabel(count: number) {
-  return `${count} ${count === 1 ? 'ordem' : 'ordens'}`
+function sentOrdersLabel(count: number) {
+  return plural(count, { one: '# ordem enviada', other: '# ordens enviadas' })
 }
 
 /** Send completed service orders to the financial provider (toasts by outcome). */
@@ -423,20 +428,35 @@ export function useSendBillingReadinessMutation() {
     onSuccess: ({ outcome }) => {
       if (outcome.failed === 0 && outcome.exportFailed > 0) {
         // Billed (the documents were issued); only the ERP export failed.
+        const exportError = outcome.firstExportError
+        const sent = sentOrdersLabel(outcome.ok)
         toast.warning(
-          `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'} ao financeiro, mas a exportação ao ERP falhou${outcome.firstExportError ? `: ${outcome.firstExportError}` : '.'} O documento foi emitido; exporte-o de novo na fila do ERP.`,
+          exportError
+            ? t`${sent} ao financeiro, mas a exportação ao ERP falhou: ${exportError} O documento foi emitido; exporte-o de novo na fila do ERP.`
+            : t`${sent} ao financeiro, mas a exportação ao ERP falhou. O documento foi emitido; exporte-o de novo na fila do ERP.`,
         )
       } else if (outcome.failed === 0) {
-        toast.success(
-          `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'} ao financeiro`,
-        )
+        const sent = sentOrdersLabel(outcome.ok)
+        toast.success(t`${sent} ao financeiro`)
       } else if (outcome.ok === 0) {
+        const firstError = outcome.firstError
         toast.error(
-          `Nenhuma ordem foi enviada${outcome.firstError ? `: ${outcome.firstError}` : '.'}`,
+          firstError
+            ? t`Nenhuma ordem foi enviada: ${firstError}`
+            : t`Nenhuma ordem foi enviada.`,
         )
       } else {
+        const sent = sentOrdersLabel(outcome.ok)
+        const failed = outcome.failed
+        const firstError = outcome.firstError
         toast.warning(
-          `${ordersLabel(outcome.ok)} enviada${outcome.ok === 1 ? '' : 's'}; ${outcome.failed} ${outcome.failed === 1 ? 'falhou e segue selecionada' : 'falharam e seguem selecionadas'}${outcome.firstError ? `: ${outcome.firstError}` : '.'}`,
+          outcome.failed === 1
+            ? firstError
+              ? t`${sent}; ${failed} falhou e segue selecionada: ${firstError}`
+              : t`${sent}; ${failed} falhou e segue selecionada.`
+            : firstError
+              ? t`${sent}; ${failed} falharam e seguem selecionadas: ${firstError}`
+              : t`${sent}; ${failed} falharam e seguem selecionadas.`,
         )
       }
       reconcile(queryClient, [
@@ -450,7 +470,7 @@ export function useSendBillingReadinessMutation() {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao enviar para o financeiro',
+          : t`Falha ao enviar para o financeiro`,
       )
     },
   })

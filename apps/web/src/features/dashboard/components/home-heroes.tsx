@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import { formatMoney, formatPercentPoints } from '@calibra-facil/shared/format'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
@@ -65,13 +67,15 @@ function pipelineSegments(
 
 function openBasis(open: number) {
   // The legend beside it lists "Devolvidas": the base counts them.
-  return `Base: ${open} ${open === 1 ? 'calibração aberta' : 'calibrações abertas'}`
+  return plural(open, {
+    one: 'Base: # calibração aberta',
+    other: 'Base: # calibrações abertas',
+  })
 }
 
 /** The board shows the open work by stage: the doorway behind the bar. */
-const BOARD_DOORWAY = {
-  href: '/dashboard/jobs?view=board',
-  label: 'Abrir quadro',
+function boardDoorway() {
+  return { href: '/dashboard/jobs?view=board', label: t`Abrir quadro` }
 }
 
 /**
@@ -109,15 +113,15 @@ export function Hero({
       const ready = lists.serviceOrders('device-ready')
       return (
         <HomeHero
-          label="OS neste dispositivo"
+          label={t`OS neste dispositivo`}
           value={sumTotals([opened, ready]) ?? 0}
           loading={opened.loading || ready.loading}
           figures={[
-            { id: 'opened', label: 'Abertas', value: opened.total ?? 0 },
-            { id: 'ready', label: 'Prontas', value: ready.total ?? 0 },
+            { id: 'opened', label: t`Abertas`, value: opened.total ?? 0 },
+            { id: 'ready', label: t`Prontas`, value: ready.total ?? 0 },
             {
               id: 'bench',
-              label: 'Calibrações em execução',
+              label: t`Calibrações em execução`,
               value: inProgress.total ?? 0,
             },
           ]}
@@ -126,22 +130,22 @@ export function Hero({
     }
     return (
       <HomeHero
-        label="Calibrações neste dispositivo"
+        label={t`Calibrações neste dispositivo`}
         value={sumTotals([returned, inProgress, drafts]) ?? 0}
         loading={returned.loading || inProgress.loading || drafts.loading}
         figures={[
           {
             id: 'returned',
-            label: 'Devolvidas',
+            label: t`Devolvidas`,
             value: returned.total ?? 0,
             tone: returned.total ? 'critical' : undefined,
           },
           {
             id: 'in-progress',
-            label: 'Em execução',
+            label: t`Em execução`,
             value: inProgress.total ?? 0,
           },
-          { id: 'drafts', label: 'Rascunhos', value: drafts.total ?? 0 },
+          { id: 'drafts', label: t`Rascunhos`, value: drafts.total ?? 0 },
         ]}
       />
     )
@@ -159,15 +163,17 @@ export function Hero({
         ...inProgress.rows,
         ...drafts.rows,
       ].filter((job) => job.isOverdue)
+      const firstOverdueId = overdue[0]?.jobId ?? ''
+      const overdueCount = overdue.length
       return (
         <HomeHero
-          label="Na sua bancada"
+          label={t`Na sua bancada`}
           value={sumTotals([returned, inProgress, drafts]) ?? 0}
           loading={loading}
           figures={[
             {
               id: 'returned',
-              label: 'Devolvidas',
+              label: t`Devolvidas`,
               value: returned.total ?? 0,
               tone: returned.total ? 'critical' : undefined,
               link: {
@@ -177,7 +183,7 @@ export function Hero({
             },
             {
               id: 'in-progress',
-              label: 'Em execução',
+              label: t`Em execução`,
               value: inProgress.total ?? 0,
               link: {
                 to: '/dashboard/jobs',
@@ -186,7 +192,7 @@ export function Hero({
             },
             {
               id: 'drafts',
-              label: 'Rascunhos',
+              label: t`Rascunhos`,
               value: drafts.total ?? 0,
               link: {
                 to: '/dashboard/jobs',
@@ -195,7 +201,7 @@ export function Hero({
             },
             {
               id: 'evaluations',
-              label: 'Avaliações de OS',
+              label: t`Avaliações de OS`,
               value: evaluations.total ?? 0,
             },
           ]}
@@ -203,8 +209,8 @@ export function Hero({
             !loading && overdue.length > 0 ? (
               <span className={cn('font-medium', STATUS_TONE.critical.text)}>
                 {overdue.length === 1
-                  ? `1 atrasada: ${overdue[0]?.jobId ?? ''}`
-                  : `${overdue.length} atrasadas`}
+                  ? t`1 atrasada: ${firstOverdueId}`
+                  : t`${overdueCount} atrasadas`}
               </span>
             ) : null
           }
@@ -218,18 +224,18 @@ export function Hero({
       const ready = lists.serviceOrders('ready')
       return (
         <HomeHero
-          label="Na entrada"
+          label={t`Na entrada`}
           value={sumTotals([triage, opened]) ?? 0}
           loading={triage.loading || opened.loading}
           figures={[
-            { id: 'triage', label: 'Solicitações', value: triage.total ?? 0 },
-            { id: 'opened', label: 'OS abertas', value: opened.total ?? 0 },
+            { id: 'triage', label: t`Solicitações`, value: triage.total ?? 0 },
+            { id: 'opened', label: t`OS abertas`, value: opened.total ?? 0 },
             {
               id: 'awaiting',
-              label: 'Aguardando cliente',
+              label: t`Aguardando cliente`,
               value: awaiting.total ?? 0,
             },
-            { id: 'ready', label: 'Prontas', value: ready.total ?? 0 },
+            { id: 'ready', label: t`Prontas`, value: ready.total ?? 0 },
           ]}
         />
       )
@@ -241,7 +247,7 @@ export function Hero({
       )
       return (
         <HomeHero
-          label="Calibrações em aberto"
+          label={t`Calibrações em aberto`}
           value={pipeline.complete ? pipeline.open : '—'}
           loading={statsLoading}
           composition={
@@ -250,18 +256,18 @@ export function Hero({
           figures={[
             {
               id: 'review',
-              label: 'Em revisão',
+              label: t`Em revisão`,
               value: stats ? reviewCount(stats) : 0,
             },
             {
               id: 'overdue',
-              label: 'Atrasadas',
+              label: t`Atrasadas`,
               value: stats?.overdueJobs ?? 0,
               tone: stats?.overdueJobs ? 'critical' : undefined,
             },
             {
               id: 'month',
-              label: 'Aprovadas no mês',
+              label: t`Aprovadas no mês`,
               value: stats?.approvedThisMonth ?? 0,
             },
           ]}
@@ -283,14 +289,14 @@ export function Hero({
 
 /** The figures of "Aguardando sua decisão", in the order of the sections. */
 const REVIEW_FIGURES = [
-  ['jobsInReview', 'Calibrações em revisão'],
-  ['renderFailed', 'Falhas de emissão', 'critical'],
-  ['methodsApproval', 'Métodos em aprovação'],
-  ['ncWithoutDisposition', 'NC sem disposição', 'critical'],
-  ['capaVerification', 'CAPA em verificação'],
-  ['competences', 'Competências'],
+  ['jobsInReview', msg`Calibrações em revisão`],
+  ['renderFailed', msg`Falhas de emissão`, 'critical'],
+  ['methodsApproval', msg`Métodos em aprovação`],
+  ['ncWithoutDisposition', msg`NC sem disposição`, 'critical'],
+  ['capaVerification', msg`CAPA em verificação`],
+  ['competences', msg`Competências`],
 ] as const satisfies ReadonlyArray<
-  readonly [HomeFigureId, string, ('critical' | 'warning')?]
+  readonly [HomeFigureId, MessageDescriptor, ('critical' | 'warning')?]
 >
 
 function ManagerHero({
@@ -311,7 +317,7 @@ function ManagerHero({
   switch (lens) {
     case 'review': {
       const figures = REVIEW_FIGURES.map(([id, label, urgency]) =>
-        linkedFigure(id, label, countOf, urgency),
+        linkedFigure(id, i18n._(label), countOf, urgency),
       )
       const total = REVIEW_FIGURES.reduce(
         (sum, [id]) => sum + (countOf(id) ?? 0),
@@ -319,8 +325,8 @@ function ManagerHero({
       )
       return (
         <HomeHero
-          label="Aguardando sua decisão"
-          labelHint="Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador."
+          label={t`Aguardando sua decisão`}
+          labelHint={t`Soma todas as filas de decisão do laboratório. Calibrações que você executou ou enviou para revisão entram na conta, mas precisam de outro aprovador.`}
           value={total}
           loading={loading}
           figures={figures}
@@ -334,20 +340,20 @@ function ManagerHero({
       )
       return (
         <HomeHero
-          label="Em execução"
+          label={t`Em execução`}
           value={breakdown('IN_PROGRESS')}
           loading={loading}
           composition={
             pipeline.complete ? pipelineSegments(pipeline.stages) : undefined
           }
           basis={pipeline.complete ? openBasis(pipeline.open) : undefined}
-          doorway={BOARD_DOORWAY}
+          doorway={boardDoorway()}
           figures={[
-            linkedFigure('jobsInReview', 'Em revisão', countOf),
-            linkedFigure('overdueJobs', 'Atrasadas', countOf, 'critical'),
+            linkedFigure('jobsInReview', t`Em revisão`, countOf),
+            linkedFigure('overdueJobs', t`Atrasadas`, countOf, 'critical'),
             {
               id: 'today',
-              label: 'Vencem hoje',
+              label: t`Vencem hoje`,
               value: stats ? dueTodayCount(stats) : 0,
               tone: stats && dueTodayCount(stats) ? 'warning' : undefined,
             },
@@ -364,7 +370,7 @@ function ManagerHero({
       const charts = pending?.controlCharts ?? 0
       return (
         <HomeHero
-          label="Decisões de qualidade pendentes"
+          label={t`Decisões de qualidade pendentes`}
           value={
             (nc ?? 0) +
             (pending?.capas ?? 0) +
@@ -375,22 +381,22 @@ function ManagerHero({
           figures={[
             linkedFigure(
               'ncWithoutDisposition',
-              'NC sem disposição',
+              t`NC sem disposição`,
               countOf,
               'critical',
             ),
-            linkedFigure('capaOverdue', 'CAPA atrasadas', countOf, 'critical'),
+            linkedFigure('capaOverdue', t`CAPA atrasadas`, countOf, 'critical'),
             {
               // No link: the charts register opens every chart, not only
               // the ones signalling.
               id: 'spc',
-              label: 'Cartas com sinal',
+              label: t`Cartas com sinal`,
               value: charts,
               tone: charts ? 'critical' : undefined,
             },
             linkedFigure(
               'ptPlanOverdue',
-              'Plano de EP atrasado',
+              t`Plano de EP atrasado`,
               countOf,
               'critical',
             ),
@@ -407,34 +413,34 @@ function ManagerHero({
         (stats?.approvedThisMonth ?? 0) + (stats?.rejectedThisMonth ?? 0)
       return (
         <HomeHero
-          label="Atrasadas"
+          label={t`Atrasadas`}
           value={stats?.overdueJobs ?? 0}
           loading={loading}
           figures={[
             {
               id: 'today',
-              label: 'Vencem hoje',
+              label: t`Vencem hoje`,
               value: stats ? dueTodayCount(stats) : 0,
               tone: stats && dueTodayCount(stats) ? 'warning' : undefined,
             },
             {
               id: 'week',
-              label: 'Próximos 7 dias',
+              label: t`Próximos 7 dias`,
               value: stats?.dueNextSevenDays ?? 0,
             },
             {
               id: 'open',
-              label: 'Em aberto',
+              label: t`Em aberto`,
               value: pipeline.complete ? pipeline.open : '—',
             },
             {
               id: 'approved',
-              label: 'Aprovadas no mês',
+              label: t`Aprovadas no mês`,
               value: stats?.approvedThisMonth ?? 0,
             },
             {
               id: 'rate',
-              label: 'Aprovação no mês',
+              label: t`Aprovação no mês`,
               value:
                 decided > 0
                   ? formatPercentPoints(stats?.approvalRate ?? 0, {
@@ -458,13 +464,13 @@ function FinanceHero({ enabled }: { enabled: boolean }) {
   const counts = overview.data?.counts
   return (
     <HomeHero
-      label="Pronto para faturar"
+      label={t`Pronto para faturar`}
       value={formatMoney(readyCents)}
       loading={ready.isPending}
       figures={[
         {
           id: 'orders',
-          label: 'OS prontas',
+          label: t`OS prontas`,
           value: rows.length,
           link: {
             to: '/dashboard/finance/billing-readiness',
@@ -475,18 +481,18 @@ function FinanceHero({ enabled }: { enabled: boolean }) {
         // and export, not only the ones these figures count.
         {
           id: 'open',
-          label: 'A receber',
+          label: t`A receber`,
           value: totals ? formatMoney(totals.openCents) : '—',
         },
         {
           id: 'overdue',
-          label: 'Cobranças vencidas',
+          label: t`Cobranças vencidas`,
           value: counts?.overdueDocuments ?? '—',
           tone: counts?.overdueDocuments ? 'critical' : undefined,
         },
         {
           id: 'erp',
-          label: 'Exportações ERP pendentes',
+          label: t`Exportações ERP pendentes`,
           value: overview.data?.pendingExports ?? '—',
         },
       ]}

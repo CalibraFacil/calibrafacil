@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 import { formatNumber } from '@calibra-facil/shared/format'
 
 import { useHasPermission } from '@/components/permission-gate'
@@ -27,7 +27,6 @@ import {
   type MoneyTotal,
   jobsReadout,
   ordersReadout,
-  plural,
 } from './model'
 import { ServiceOrdersTab } from './service-orders-tab'
 
@@ -51,10 +50,6 @@ function Totals({ totals }: { totals: ReadonlyArray<MoneyTotal> }) {
       ))}
     </>
   )
-}
-
-function pageNote(partial: boolean): ReactNode {
-  return partial ? ' nesta página' : null
 }
 
 /**
@@ -109,16 +104,27 @@ export function FinanceBillingReadinessPage({
     })
   }
 
+  const readyCount = orders.ready.count
+  const readyOrders = plural(readyCount, {
+    one: 'em # ordem pronta',
+    other: 'em # ordens prontas',
+  })
+  const readyPhrase = orders.partial
+    ? t`${readyOrders} nesta página`
+    : readyOrders
+  const queueLimit = READINESS_QUEUE_LIMIT
+  const eligibleLimit = formatNumber(ELIGIBLE_JOBS_LIMIT)
+  const billPhrase = eligible.partial
+    ? t`a faturar nas ${eligibleLimit} aprovações mais recentes`
+    : t`a faturar`
+
   const ordersMeta: PageMetaItem[] = queue
     ? [
         {
           id: 'ready',
           label: (
             <span>
-              <Totals totals={orders.ready.totals} /> em{' '}
-              {formatNumber(orders.ready.count)}{' '}
-              {plural(orders.ready.count, 'ordem pronta', 'ordens prontas')}
-              {pageNote(orders.partial)}
+              <Totals totals={orders.ready.totals} /> {readyPhrase}
             </span>
           ),
         },
@@ -126,7 +132,7 @@ export function FinanceBillingReadinessPage({
           ? [
               {
                 id: 'scope',
-                label: `a fila lê as ${READINESS_QUEUE_LIMIT} ordens atualizadas mais recentemente`,
+                label: t`a fila lê as ${queueLimit} ordens atualizadas mais recentemente`,
               },
             ]
           : []),
@@ -140,10 +146,7 @@ export function FinanceBillingReadinessPage({
             id: 'total',
             label: (
               <span>
-                <Totals totals={eligible.totals} /> a faturar
-                {eligible.partial
-                  ? ` nas ${formatNumber(ELIGIBLE_JOBS_LIMIT)} aprovações mais recentes`
-                  : null}
+                <Totals totals={eligible.totals} /> {billPhrase}
               </span>
             ),
           },
@@ -153,25 +156,25 @@ export function FinanceBillingReadinessPage({
   return (
     <PageContainer>
       <PageHeader
-        title="Pronto para faturar"
-        description="Uma ordem de serviço é faturada inteira, pela OS, com as calibrações abertas nela; calibrações fora de OS, uma a uma ou juntas por cliente."
+        title={t`Pronto para faturar`}
+        description={t`Uma ordem de serviço é faturada inteira, pela OS, com as calibrações abertas nela; calibrações fora de OS, uma a uma ou juntas por cliente.`}
         meta={tab === 'ordens' ? ordersMeta : jobsMeta}
         tabs={
           <PageTabs
             value={tab}
             onValueChange={setTab}
-            aria-label="O que faturar"
+            aria-label={t`O que faturar`}
             items={[
               {
                 value: 'ordens',
-                label: 'Ordens de serviço',
+                label: t`Ordens de serviço`,
                 count: queue ? orders.waiting : undefined,
                 id: 'billing-tab-ordens',
                 controls: 'billing-panel',
               },
               {
                 value: 'calibracoes',
-                label: 'Calibrações avulsas',
+                label: t`Calibrações avulsas`,
                 count:
                   canCreateDocument && jobsQuery.data
                     ? eligible.count
@@ -195,7 +198,7 @@ export function FinanceBillingReadinessPage({
             <Alert variant="error">
               <TriangleAlertIcon />
               <AlertTitle>
-                Não foi possível carregar a fila de faturamento.
+                {t`Não foi possível carregar a fila de faturamento.`}
               </AlertTitle>
               <AlertDescription>
                 {queueQuery.error.message}
@@ -206,7 +209,7 @@ export function FinanceBillingReadinessPage({
                   loading={queueQuery.isFetching}
                   onClick={() => void queueQuery.refetch()}
                 >
-                  Tentar novamente
+                  {t`Tentar novamente`}
                 </Button>
               </AlertDescription>
             </Alert>
