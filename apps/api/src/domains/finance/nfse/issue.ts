@@ -1,0 +1,832 @@
+import type { OrgDb } from "@calibra-facil/db/for-org";
+import {
+  billingDocumentItem,
+  calibrationJob,
+  customer,
+  financialAuditLog,
+  jobCommercialSnapshot,
+  nfseDocument,
+  nfseDocumentLine,
+  nfseFiscalProfile,
+  serviceFiscalCode,
+} from "@calibra-facil/db/schema";
+import {
+  DPS_PROBLEM_MESSAGES,
+  buildSignedDps,
+  customerRegistration,
+  findDpsProblems,
+  findMunicipalityByCode,
+  findMunicipalityByName,
+  planNfse,
+  verifyDpsSignature,
+  type DpsInput,
+  type Municipality,
+  type NfseCredential,
+  type NfseServiceCodes,
+  type PlannedNfse,
+} from "@calibra-facil/nfse";
+import {
+  NfseDpsDraftSchema,
+  type NfseDpsDraft,
+  type PrepareNfseInput,
+} from "@calibra-facil/schemas";
+import { NFSE_DOCUMENT_MACHINE } from "@calibra-facil/schemas/machines";
+import { calendarDateFromKey } from "@calibra-facil/shared/calendar-date";
+import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { isUniqueViolation } from "../../../lib/db-errors";
+import { conflict, notFound, unprocessable } from "../../../lib/domain-errors";
+import type { OrgContext } from "../../../lib/org-context";
+import type { MemberData } from "../../../middleware/permission";
+import {
+  requireDocumentInUnitScope,
+  requireLabDocument,
+} from "../billing-document-access";
+import {
+  hasLiveLinkedNfse,
+  requireIssuedBillingDocument,
+  toNfseDocumentDto,
+} from "./documents";
+import { loadNfseSettings, type NfseSettingsView } from "./fiscal-settings";
+
+/**
+ * Issuing the laboratory's own NFS-e, with a person confirming each note:
+ *
+ *   prepare  builds the drafts of a billing document (one per fiscal code).
+ *            A draft is the declaration as it will be sent, minus its number
+ *            and its issue instant. Nothing leaves the server.
+ *   confirm  a person read one draft and confirmed it: the declaration takes
+ *            the unit's next DPS number, is signed, stored on the record and
+ *            queued. From here the same signed document is all that is ever
+ *            transmitted for this record.
+ *   resend   queues that same document again for a record still waiting.
+ *
+ * There is no path from a billing document to the national system that does
+ * not go through `confirm`: this version has no automatic issuance.
+ */
+
+export type IssueBlocker = { code: string; message: string };
+
+type IssueLine = {
+  itemId: number;
+  description: string;
+  quantity: number;
+  totalCents: number;
+  isMaterial: boolean;
+  held: boolean;
+  codes: NfseServiceCodes | null;
+};
+
+type IssueContext = {
+  document: Awaited<ReturnType<typeof requireLabDocument>>;
+  settings: NfseSettingsView;
+  lines: IssueLine[];
+  customer: {
+    name: string;
+    taxId: string | null;
+    email: string | null;
+    address: {
+      cep: string | null;
+      street: string | null;
+      number: string | null;
+      complement: string | null;
+      neighbourhood: string | null;
+      municipality: Municipality | null;
+    };
+  };
+  hasLinkedNote: boolean;
+};
+
+function textOrNull(value: string | null | undefined): string | null {
+  const text = (value ?? "").trim();
+  return text === "" ? null : text;
+}
+
+/** Everything the issue of a billing document's NFS-e reads, in one place. */
+async function loadIssueContext(
+  o: OrgDb,
+  member: MemberData,
+  billingDocumentId: number,
+): Promise<IssueContext> {
+  const organizationId = member.organizationId;
+  const document = await requireLabDocument(o, member, billingDocumentId);
+  requireIssuedBillingDocument(document);
+  const settings = await loadNfseSettings(o, organizationId, document.unitId);
+
+  // A line's service is the one its calibration was sold as (the commercial
+  // snapshot), else the job's; a line typed by hand has none.
+  const items = await o
+    .select({
+      id: billingDocumentItem.id,
+      description: billingDocumentItem.description,
+      quantity: billingDocumentItem.quantity,
+      totalCents: billingDocumentItem.totalCents,
+      materialId: billingDocumentItem.materialId,
+      snapshotServiceId: jobCommercialSnapshot.serviceId,
+      jobServiceId: calibrationJob.serviceId,
+    })
+    .from(billingDocumentItem)
+    .leftJoin(
+      jobCommercialSnapshot,
+      and(
+        eq(
+          jobCommercialSnapshot.id,
+          billingDocumentItem.jobCommercialSnapshotId,
+        ),
+        eq(jobCommercialSnapshot.organizationId, organizationId),
+      ),
+    )
+    .leftJoin(
+      calibrationJob,
+      and(
+        eq(calibrationJob.id, billingDocumentItem.jobId),
+        eq(calibrationJob.organizationId, organizationId),
+      ),
+    )
+    .where(
+      and(
+        eq(billingDocumentItem.organizationId, organizationId),
+        eq(billingDocumentItem.documentId, document.id),
+      ),
+    )
+    .orderBy(asc(billingDocumentItem.sortOrder), asc(billingDocumentItem.id));
+
+  const fallbackServiceId = settings.profile?.fallbackServiceId ?? null;
+  const serviceIds = [
+    ...new Set(
+      [
+        ...items.map((item) => item.snapshotServiceId ?? item.jobServiceId),
+        fallbackServiceId,
+      ].filter((id): id is number => id !== null && id !== undefined),
+    ),
+  ];
+  const codeRows =
+    serviceIds.length === 0
+      ? []
+      : await o
+          .select({
+            serviceId: serviceFiscalCode.serviceId,
+            nationalTaxCode: serviceFiscalCode.nationalTaxCode,
+            municipalTaxCode: serviceFiscalCode.municipalTaxCode,
+            nbsCode: serviceFiscalCode.nbsCode,
+            issRateBps: serviceFiscalCode.issRateBps,
+            issRetention: serviceFiscalCode.issRetention,
+          })
+          .from(serviceFiscalCode)
+          .where(
+            and(
+              eq(serviceFiscalCode.organizationId, organizationId),
+              inArray(serviceFiscalCode.serviceId, serviceIds),
+            ),
+          );
+  const codesByService = new Map<number, NfseServiceCodes>(
+    codeRows.map((row) => [
+      row.serviceId,
+      {
+        nationalTaxCode: row.nationalTaxCode,
+        municipalTaxCode: row.municipalTaxCode,
+        nbsCode: row.nbsCode,
+        issRateBps: row.issRateBps,
+        issRetention: row.issRetention,
+      },
+    ]),
+  );
+  const fallbackCodes =
+    fallbackServiceId === null
+      ? null
+      : (codesByService.get(fallbackServiceId) ?? null);
+
+  const itemIds = items.map((item) => item.id);
+  const heldRows =
+    itemIds.length === 0
+      ? []
+      : await o
+          .select({ itemId: nfseDocumentLine.billingDocumentItemId })
+          .from(nfseDocumentLine)
+          .where(
+            and(
+              eq(nfseDocumentLine.organizationId, organizationId),
+              inArray(nfseDocumentLine.billingDocumentItemId, itemIds),
+              isNull(nfseDocumentLine.releasedAt),
+            ),
+          );
+  const held = new Set(heldRows.map((row) => row.itemId));
+
+  const lines = items.map((item): IssueLine => {
+    const serviceId = item.snapshotServiceId ?? item.jobServiceId;
+    return {
+      itemId: item.id,
+      description: item.description,
+      quantity: item.quantity,
+      totalCents: item.totalCents,
+      isMaterial: item.materialId !== null,
+      held: held.has(item.id),
+      // The service's own codes; a line without a catalog service takes the
+      // codes of the service the unit named as its standard, if it named one.
+      codes:
+        serviceId === null || serviceId === undefined
+          ? fallbackCodes
+          : (codesByService.get(serviceId) ?? null),
+    };
+  });
+
+  const [billed] = await o
+    .select({
+      name: customer.name,
+      taxId: customer.taxId,
+      email: customer.email,
+      address: customer.address,
+    })
+    .from(customer)
+    .where(
+      and(
+        eq(customer.id, document.customerId),
+        eq(customer.labOrganizationId, organizationId),
+      ),
+    )
+    .limit(1);
+
+  return {
+    document,
+    settings,
+    lines,
+    customer: {
+      name: billed?.name ?? "",
+      taxId: billed?.taxId ?? null,
+      email: textOrNull(billed?.email),
+      address: {
+        cep: textOrNull(billed?.address?.cep),
+        street: textOrNull(billed?.address?.street),
+        number: textOrNull(billed?.address?.number),
+        complement: textOrNull(billed?.address?.complement),
+        neighbourhood: textOrNull(billed?.address?.neighbourhood),
+        // The IBGE code the layout wants: only an exact match of the city
+        // inside its state, never the nearest spelling.
+        municipality: findMunicipalityByName(
+          billed?.address?.city,
+          billed?.address?.state,
+        ),
+      },
+    },
+    hasLinkedNote: await hasLiveLinkedNfse(o, organizationId, document.id),
+  };
+}
+
+function municipalityLabel(municipality: Municipality | null): string | null {
+  return municipality ? `${municipality.name}/${municipality.state}` : null;
+}
+
+function draftAddress(
+  context: IssueContext,
+): NfseDpsDraft["customer"]["address"] {
+  const { address } = context.customer;
+  if (
+    !address.municipality ||
+    !address.cep ||
+    !address.street ||
+    !address.number ||
+    !address.neighbourhood
+  ) {
+    // An address the layout cannot carry whole is left out (it is optional
+    // unless the ISS is retained, which the DPS check then reports).
+    return null;
+  }
+  return {
+    municipalityCode: address.municipality.code,
+    municipalityName: municipalityLabel(address.municipality),
+    cep: address.cep,
+    street: address.street,
+    number: address.number,
+    complement: address.complement,
+    neighbourhood: address.neighbourhood,
+  };
+}
+
+type Evaluation = {
+  environment: NfseDpsDraft["environment"] | null;
+  blockers: IssueBlocker[];
+  drafts: Array<{ note: PlannedNfse; draft: NfseDpsDraft }>;
+};
+
+/**
+ * Whether the document's notes can be prepared, and the drafts when they can.
+ * `input` is what the person states (place and day of the service); without
+ * it only what does not depend on it is checked, which is what the screen
+ * shows before asking.
+ */
+function evaluateIssue(
+  context: IssueContext,
+  input: Pick<PrepareNfseInput, "servicePlace" | "competenceDate"> | null,
+  now: Date,
+): Evaluation {
+  const { settings, document } = context;
+  const { profile, emitter } = settings;
+  const blockers: IssueBlocker[] = settings.blockers.map((blocker) => ({
+    code: blocker.code,
+    message: blocker.message,
+  }));
+  const environment = profile?.environment ?? null;
+
+  if (profile?.environment === "production" && !profile.productionEnabledAt) {
+    blockers.push({
+      code: "production_not_enabled",
+      message:
+        "A unidade está em produção sem a confirmação de um administrador. Confirme o ambiente em Configurações → NFS-e.",
+    });
+  }
+  if (profile?.simplesOption === "not_optant") {
+    blockers.push({
+      code: "provider_not_in_simples",
+      message: DPS_PROBLEM_MESSAGES.provider_not_in_simples,
+    });
+  }
+  if (document.currency !== "BRL") {
+    blockers.push({
+      code: "currency_not_brl",
+      message:
+        "A NFS-e é emitida em reais e este documento está em outra moeda. A conversão é uma decisão fiscal do contador: emita pelo emissor nacional e vincule a nota.",
+    });
+  }
+  if (context.hasLinkedNote) {
+    blockers.push({
+      code: "already_linked",
+      message:
+        "Este documento já tem uma NFS-e vinculada, emitida fora do sistema. Desvincule-a antes de emitir outra por aqui.",
+    });
+  }
+  if (!customerRegistration(context.customer.taxId)) {
+    blockers.push({
+      code: "customer_tax_id_invalid",
+      message: `${DPS_PROBLEM_MESSAGES.customer_tax_id_invalid} Corrija o cadastro do cliente.`,
+    });
+  }
+
+  const plan = planNfse({
+    lines: context.lines,
+    documentDiscountCents: document.discountCents,
+    reference: document.documentNumber
+      ? `Ref. documento ${document.documentNumber}`
+      : null,
+  });
+  if (!plan.ok) {
+    blockers.push(
+      ...plan.blockers.map((blocker) => ({
+        code: blocker.code,
+        message: blocker.message,
+      })),
+    );
+  }
+
+  const drafts: Evaluation["drafts"] = [];
+  if (input && plan.ok && profile && emitter?.cnpj && blockers.length === 0) {
+    const providerMunicipality = findMunicipalityByCode(
+      profile.municipalityCode,
+    );
+    const place =
+      input.servicePlace === "provider"
+        ? providerMunicipality
+        : context.customer.address.municipality;
+    if (!place) {
+      blockers.push({
+        code: "place_municipality_unknown",
+        message:
+          input.servicePlace === "customer"
+            ? "O município do cliente não foi reconhecido: confira a cidade e a UF no cadastro do cliente, que precisam ser as da tabela do IBGE."
+            : DPS_PROBLEM_MESSAGES.provider_municipality_unknown,
+      });
+    } else {
+      for (const note of plan.notes) {
+        const draft: NfseDpsDraft = {
+          environment: profile.environment,
+          competenceDate: input.competenceDate,
+          servicePlace: input.servicePlace,
+          provider: {
+            cnpj: normalizeCnpj(emitter.cnpj),
+            legalName: emitter.legalName,
+            municipalityCode: profile.municipalityCode,
+            municipalityName: municipalityLabel(providerMunicipality),
+            municipalRegistration: textOrNull(profile.municipalRegistration),
+            simplesOption: profile.simplesOption,
+            simplesTaxRegime: profile.simplesTaxRegime,
+            specialTaxRegime: profile.specialTaxRegime,
+            phone: textOrNull(emitter.phone),
+            email: textOrNull(emitter.email),
+          },
+          customer: {
+            taxId: context.customer.taxId ?? "",
+            name: context.customer.name,
+            address: draftAddress(context),
+            email: context.customer.email,
+          },
+          service: {
+            placeMunicipalityCode: place.code,
+            placeMunicipalityName: municipalityLabel(place),
+            nationalTaxCode: note.codes.nationalTaxCode,
+            municipalTaxCode: note.codes.municipalTaxCode,
+            nbsCode: note.codes.nbsCode,
+            description: note.description,
+          },
+          amounts: {
+            serviceCents: note.serviceCents,
+            unconditionalDiscountCents: note.unconditionalDiscountCents,
+          },
+          iss: {
+            retention: note.codes.issRetention,
+            rateBps: note.codes.issRateBps,
+          },
+          approximateTaxBps: profile.approximateTaxBps,
+        };
+        // The same checks the builder runs, with a stand-in number: the real
+        // one is taken when the person confirms.
+        const problems = findDpsProblems(
+          dpsInputFromDraft(draft, {
+            issuedAt: now,
+            series: profile.dpsSeries,
+            number: 1,
+          }),
+        );
+        for (const problem of problems) {
+          if (blockers.some((blocker) => blocker.code === problem)) continue;
+          blockers.push({
+            code: problem,
+            message: DPS_PROBLEM_MESSAGES[problem],
+          });
+        }
+        drafts.push({ note, draft });
+      }
+    }
+  }
+
+  return { environment, blockers, drafts: blockers.length > 0 ? [] : drafts };
+}
+
+/** The builder's input: a draft plus what it gets when confirmed. */
+export function dpsInputFromDraft(
+  draft: NfseDpsDraft,
+  assigned: { issuedAt: Date; series: number; number: number },
+): DpsInput {
+  return {
+    environment: draft.environment,
+    issuedAt: assigned.issuedAt,
+    series: assigned.series,
+    number: assigned.number,
+    competenceDate: draft.competenceDate,
+    provider: draft.provider,
+    customer: draft.customer,
+    service: draft.service,
+    amounts: draft.amounts,
+    iss: draft.iss,
+    approximateTaxBps: draft.approximateTaxBps,
+  };
+}
+
+function cannotIssue(blockers: IssueBlocker[]) {
+  return unprocessable(
+    "nfse_cannot_issue",
+    blockers.map((blocker) => blocker.message).join(" "),
+    { details: { blockers } },
+  );
+}
+
+/** What the screen shows before it asks anything. */
+export async function checkNfseIssue(
+  o: OrgDb,
+  member: MemberData,
+  billingDocumentId: number,
+  now = new Date(),
+) {
+  const context = await loadIssueContext(o, member, billingDocumentId);
+  const evaluation = evaluateIssue(context, null, now);
+  const plan = planNfse({
+    lines: context.lines,
+    documentDiscountCents: context.document.discountCents,
+  });
+  return {
+    canIssue: evaluation.blockers.length === 0,
+    environment: evaluation.environment,
+    noteCount: plan.ok ? plan.notes.length : 0,
+    blockers: evaluation.blockers,
+  };
+}
+
+/**
+ * Prepares the drafts: one record per fiscal code, each holding its billing
+ * lines. The unique index on a live billing line is what refuses a second
+ * draft, a concurrent one included.
+ */
+export async function prepareNfseDrafts(
+  ctx: Pick<OrgContext, "o" | "org" | "actor">,
+  member: MemberData,
+  input: PrepareNfseInput,
+  now = new Date(),
+) {
+  const context = await loadIssueContext(
+    ctx.o,
+    member,
+    input.billingDocumentId,
+  );
+  const evaluation = evaluateIssue(context, input, now);
+  if (evaluation.blockers.length > 0) throw cannotIssue(evaluation.blockers);
+
+  const status = NFSE_DOCUMENT_MACHINE.requireTransition(
+    null,
+    "prepare",
+    "DRAFT",
+  );
+  const created = [];
+  for (const { note, draft } of evaluation.drafts) {
+    const [row] = await ctx.o
+      .insert(nfseDocument)
+      .values({
+        organizationId: ctx.org,
+        unitId: context.document.unitId,
+        billingDocumentId: context.document.id,
+        source: "issued",
+        status,
+        environment: draft.environment,
+        competenceDate: calendarDateFromKey(draft.competenceDate),
+        nationalTaxCode: draft.service.nationalTaxCode,
+        description: draft.service.description,
+        serviceAmountCents: draft.amounts.serviceCents,
+        netAmountCents:
+          draft.amounts.serviceCents - draft.amounts.unconditionalDiscountCents,
+        customerTaxId:
+          customerRegistration(draft.customer.taxId)?.value ?? null,
+        customerName: draft.customer.name,
+        dpsDraft: draft,
+        createdBy: ctx.actor.userId,
+      })
+      .returning();
+    if (!row) throw new Error("nfse_document insert failed");
+    const lines = note.lines.map((line) => ({
+      organizationId: ctx.org,
+      nfseDocumentId: row.id,
+      billingDocumentItemId: line.itemId,
+      amountCents: line.amountCents,
+    }));
+    try {
+      await ctx.o.insert(nfseDocumentLine).values(lines);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw conflict(
+          "nfse_line_already_invoiced",
+          "Uma das linhas deste documento acaba de receber uma NFS-e. Recarregue a página.",
+        );
+      }
+      throw error;
+    }
+    await ctx.o.insert(financialAuditLog).values({
+      organizationId: ctx.org,
+      entityType: "nfse_document",
+      entityId: String(row.id),
+      action: "nfse.prepared",
+      changes: {
+        billingDocumentId: row.billingDocumentId,
+        environment: draft.environment,
+        nationalTaxCode: draft.service.nationalTaxCode,
+        serviceAmountCents: draft.amounts.serviceCents,
+        billingDocumentItemIds: note.lines.map((line) => line.itemId),
+      },
+      performedBy: ctx.actor.userId,
+    });
+    created.push(
+      toNfseDocumentDto(
+        row,
+        note.lines.map((line) => ({
+          billingDocumentItemId: line.itemId,
+          amountCents: line.amountCents,
+        })),
+      ),
+    );
+  }
+  return created;
+}
+
+async function linesOfRecord(
+  o: Pick<OrgDb, "select">,
+  organizationId: string,
+  nfseDocumentId: number,
+) {
+  return o
+    .select({
+      billingDocumentItemId: nfseDocumentLine.billingDocumentItemId,
+      amountCents: nfseDocumentLine.amountCents,
+    })
+    .from(nfseDocumentLine)
+    .where(
+      and(
+        eq(nfseDocumentLine.organizationId, organizationId),
+        eq(nfseDocumentLine.nfseDocumentId, nfseDocumentId),
+      ),
+    );
+}
+
+async function lockRecord(
+  ctx: Pick<OrgContext, "o" | "org">,
+  member: MemberData,
+  id: number,
+) {
+  const [row] = await ctx.o
+    .select()
+    .from(nfseDocument)
+    .where(
+      and(eq(nfseDocument.id, id), eq(nfseDocument.organizationId, ctx.org)),
+    )
+    .limit(1)
+    .for("update");
+  if (!row) throw notFound("nfse_document_not_found", "NFS-e não encontrada");
+  requireDocumentInUnitScope(member, row.unitId);
+  return row;
+}
+
+/**
+ * The person confirmed the draft. In ONE transaction: the unit's DPS counter
+ * is locked and advanced, the declaration is built with that number, signed,
+ * stored on the record, the record moves DRAFT → SENT (compare-and-set) and
+ * its transmission is queued. Either all of it commits or none does, so a
+ * number is never spent on a record that was not sent, and a record never
+ * waits without its job.
+ */
+export async function confirmNfseDraft(
+  ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
+  member: MemberData,
+  id: number,
+  openCredential: (unitId: number) => Promise<NfseCredential>,
+  now = new Date(),
+) {
+  const row = await lockRecord(ctx, member, id);
+  if (row.status !== "DRAFT") {
+    throw conflict(
+      "nfse_not_draft",
+      "Esta NFS-e já foi confirmada; ela não é mais um rascunho.",
+    );
+  }
+  const parsed = NfseDpsDraftSchema.safeParse(row.dpsDraft);
+  if (!parsed.success) {
+    throw conflict(
+      "nfse_draft_stale",
+      "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo.",
+    );
+  }
+  const draft = parsed.data;
+
+  const document = await requireLabDocument(
+    ctx.o,
+    member,
+    row.billingDocumentId,
+  );
+  requireIssuedBillingDocument(document);
+
+  // The counter of (unit, series): locked until this transaction ends.
+  const [profile] = await ctx.o
+    .select()
+    .from(nfseFiscalProfile)
+    .where(
+      and(
+        eq(nfseFiscalProfile.organizationId, ctx.org),
+        eq(nfseFiscalProfile.unitId, row.unitId),
+      ),
+    )
+    .limit(1)
+    .for("update");
+  if (!profile) {
+    throw conflict(
+      "nfse_settings_incomplete",
+      "As configurações da NFS-e desta unidade não existem mais.",
+    );
+  }
+  // The draft was shown for one environment; it is sent only there.
+  if (profile.environment !== draft.environment) {
+    throw conflict(
+      "nfse_draft_stale",
+      "O ambiente da NFS-e mudou depois que este rascunho foi preparado. Descarte-o e prepare a nota de novo.",
+    );
+  }
+  if (profile.environment === "production" && !profile.productionEnabledAt) {
+    throw conflict(
+      "nfse_production_not_confirmed",
+      "A unidade está em produção sem a confirmação de um administrador. Confirme o ambiente em Configurações → NFS-e.",
+    );
+  }
+
+  const credential = await openCredential(row.unitId);
+  const dpsInput = dpsInputFromDraft(draft, {
+    issuedAt: now,
+    series: profile.dpsSeries,
+    number: profile.nextDpsNumber,
+  });
+  const problems = findDpsProblems(dpsInput);
+  if (problems.length > 0) {
+    throw unprocessable(
+      "nfse_cannot_issue",
+      problems.map((problem) => DPS_PROBLEM_MESSAGES[problem]).join(" "),
+    );
+  }
+  const signed = buildSignedDps(dpsInput, credential);
+  // What is stored is what will be transmitted, every time: it is checked
+  // once, here, before it can be.
+  if (!verifyDpsSignature(signed.xml)) {
+    throw new Error("The signed DPS does not verify against its certificate");
+  }
+
+  await ctx.o
+    .update(nfseFiscalProfile)
+    .set({ nextDpsNumber: profile.nextDpsNumber + 1 })
+    .where(
+      and(
+        eq(nfseFiscalProfile.id, profile.id),
+        eq(nfseFiscalProfile.organizationId, ctx.org),
+      ),
+    );
+
+  const status = NFSE_DOCUMENT_MACHINE.requireTransition(
+    row.status,
+    "send",
+    "SENT",
+  );
+  const [sent] = await ctx.o
+    .update(nfseDocument)
+    .set({
+      status,
+      dpsSeries: profile.dpsSeries,
+      dpsNumber: profile.nextDpsNumber,
+      dpsId: signed.dpsId,
+      dpsXml: signed.xml,
+      sentBy: ctx.actor.userId,
+      sentAt: now,
+      lastError: null,
+    })
+    .where(
+      and(
+        eq(nfseDocument.id, row.id),
+        eq(nfseDocument.organizationId, ctx.org),
+        eq(nfseDocument.status, "DRAFT"),
+      ),
+    )
+    .returning();
+  if (!sent) {
+    throw conflict(
+      "nfse_not_draft",
+      "Esta NFS-e já foi confirmada; ela não é mais um rascunho.",
+    );
+  }
+
+  await ctx.o.insert(financialAuditLog).values({
+    organizationId: ctx.org,
+    entityType: "nfse_document",
+    entityId: String(row.id),
+    action: "nfse.sent",
+    changes: {
+      billingDocumentId: row.billingDocumentId,
+      environment: draft.environment,
+      dpsId: signed.dpsId,
+      dpsSeries: profile.dpsSeries,
+      dpsNumber: profile.nextDpsNumber,
+      serviceAmountCents: draft.amounts.serviceCents,
+    },
+    performedBy: ctx.actor.userId,
+  });
+  await ctx.emit({
+    type: "NFSE_ISSUE",
+    nfseDocumentId: row.id,
+    organizationId: ctx.org,
+    userId: ctx.actor.userId,
+  });
+
+  return toNfseDocumentDto(sent, await linesOfRecord(ctx.o, ctx.org, row.id));
+}
+
+/**
+ * Queues the transmission of a record still waiting on the national system
+ * (the queue gave up, or the certificate was refused and has been replaced).
+ * The job sends the stored document again; whatever the earlier attempts did,
+ * the national system holds at most one note for that DPS identity.
+ */
+export async function resendNfse(
+  ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
+  member: MemberData,
+  id: number,
+) {
+  const row = await lockRecord(ctx, member, id);
+  if (row.status !== "SENT") {
+    throw conflict(
+      "nfse_not_sent",
+      "Só uma NFS-e que aguarda o sistema nacional pode ser reenviada.",
+    );
+  }
+  await ctx.o.insert(financialAuditLog).values({
+    organizationId: ctx.org,
+    entityType: "nfse_document",
+    entityId: String(row.id),
+    action: "nfse.resent",
+    changes: { dpsId: row.dpsId, sendAttempts: row.sendAttempts },
+    performedBy: ctx.actor.userId,
+  });
+  await ctx.emit({
+    type: "NFSE_ISSUE",
+    nfseDocumentId: row.id,
+    organizationId: ctx.org,
+    userId: ctx.actor.userId,
+  });
+  return toNfseDocumentDto(row, await linesOfRecord(ctx.o, ctx.org, row.id));
+}

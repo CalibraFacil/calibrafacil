@@ -21,7 +21,7 @@ import {
 } from "@calibra-facil/shared";
 import { calendarDateFromKey } from "@calibra-facil/shared/calendar-date";
 import { normalizeCnpj } from "@calibra-facil/shared/cnpj";
-import type { LinkNfseInput } from "@calibra-facil/schemas";
+import { NfseDpsDraftSchema, type LinkNfseInput } from "@calibra-facil/schemas";
 import { NFSE_DOCUMENT_MACHINE } from "@calibra-facil/schemas/machines";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { conflict, invalid, notFound } from "../../../lib/domain-errors";
@@ -85,8 +85,17 @@ export function toNfseDocumentDto(
         ? `${CONSULT_URL}${row.accessKey}`
         : null,
     lines,
+    // Only a draft shows its declaration; once sent, the signed DPS is it.
+    draft: row.status === "DRAFT" ? draftOf(row.dpsDraft) : null,
+    sendAttempts: row.sendAttempts,
+    lastError: row.status === "SENT" ? row.lastError : null,
     createdAt: row.createdAt,
   };
+}
+
+function draftOf(value: unknown) {
+  const parsed = NfseDpsDraftSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 async function linesOf(
@@ -471,11 +480,20 @@ export async function removeNfseRecord(
   if (!row) throw notFound("nfse_document_not_found", "NFS-e não encontrada");
   requireDocumentInUnitScope(member, row.unitId);
 
-  const removable = row.source === "linked" || row.status === "DRAFT";
+  // A note of produção restrita has no fiscal value: once the national test
+  // system answered (or refused) it, its record can go, which frees the
+  // billing lines for the real note. One still being sent stays until it
+  // settles, so no answer arrives for a record that is gone.
+  const isSettledTestNote =
+    row.environment === "restricted_production" && row.status !== "SENT";
+  const removable =
+    row.source === "linked" || row.status === "DRAFT" || isSettledTestNote;
   if (!removable) {
     throw conflict(
       "nfse_not_removable",
-      "Uma NFS-e enviada ou autorizada por este sistema não pode ser removida; cancele a nota",
+      row.status === "SENT"
+        ? "Esta NFS-e aguarda a resposta do sistema nacional e não pode ser removida agora"
+        : "Uma NFS-e enviada ou autorizada por este sistema não pode ser removida; cancele a nota",
     );
   }
 
@@ -491,7 +509,12 @@ export async function removeNfseRecord(
     organizationId: ctx.org,
     entityType: "nfse_document",
     entityId: String(row.id),
-    action: row.source === "linked" ? "nfse.unlinked" : "nfse.draft_discarded",
+    action:
+      row.source === "linked"
+        ? "nfse.unlinked"
+        : row.status === "DRAFT"
+          ? "nfse.draft_discarded"
+          : "nfse.test_note_removed",
     changes: {
       billingDocumentId: row.billingDocumentId,
       accessKey: row.accessKey,

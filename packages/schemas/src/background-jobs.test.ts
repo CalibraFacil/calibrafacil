@@ -84,6 +84,14 @@ const PRODUCER_FIXTURES = {
     trigger: "manual",
   },
   "portal audit pack": { type: "AUDIT_PACK", exportId: 13, userId: "user_1" },
+  // apps/api/src/domains/finance/nfse/issue.ts
+  "nfse issue": {
+    type: "NFSE_ISSUE",
+    nfseDocumentId: 21,
+    organizationId: "org_1",
+    userId: "user_1",
+  },
+  // apps/api/src/cron/dispatch.ts timers
   "spc recompute timer": { type: "SPC_RECOMPUTE" },
   "email domain health timer": { type: "EMAIL_DOMAIN_HEALTH" },
   "scheduled notifications timer": { type: "SCHEDULED_NOTIFICATIONS" },
@@ -133,7 +141,7 @@ describe("background job union", () => {
       schema.safeParse(undefined).success ? ["(omitted)"] : [],
     );
     expect(values).toEqual(["(omitted)"]);
-    expect(types).toHaveLength(16);
+    expect(types).toHaveLength(17);
   });
 
   it("REQ-Q-3 an unknown type is rejected with a reason naming it", () => {

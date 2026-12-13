@@ -292,6 +292,13 @@ export const API_ERROR_CODES = [
   "nfse_remote_mismatch",
   "nfse_provider_unavailable",
   "nfse_credential_refused",
+  "nfse_cannot_issue",
+  "nfse_line_already_invoiced",
+  "nfse_not_draft",
+  "nfse_draft_stale",
+  "nfse_not_sent",
+  "nfse_not_cancelable",
+  "nfse_cancel_refused",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

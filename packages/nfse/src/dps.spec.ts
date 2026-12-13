@@ -1,0 +1,491 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { makeFixtureCa } from "@calibra-facil/signing/testing";
+import { openNfseCredential } from "./credential";
+import {
+  DPS_PROBLEM_MESSAGES,
+  DPS_PROBLEMS,
+  buildInfDps,
+  buildSignedDps,
+  customerRegistration,
+  dpsIdOf,
+  findDpsProblems,
+  verifyDpsSignature,
+  formatDpsInstant,
+  type DpsInput,
+} from "./dps";
+import { NFSE_NAMESPACE } from "./nfse-xml";
+import {
+  DPS_SIGNATURE_PROFILE,
+  XMLDSIG_SHA1,
+  XMLDSIG_SHA256,
+  verifyEnveloped,
+} from "./signature";
+import { makeIcpFixtureCertificate } from "./testing";
+import { serializeXml } from "./xml";
+import { validateAgainstXsd } from "./xsd.testing";
+
+const ca = makeFixtureCa();
+const fixture = makeIcpFixtureCertificate(ca, {
+  password: "secret",
+  cnpj: "11222333000181",
+});
+const credential = openNfseCredential(fixture.p12, "secret");
+
+function input(overrides: Partial<DpsInput> = {}): DpsInput {
+  return {
+    environment: "restricted_production",
+    issuedAt: new Date("2026-12-10T17:32:00.000Z"),
+    series: 1,
+    number: 5,
+    competenceDate: "2026-12-09",
+    provider: {
+      cnpj: "11.222.333/0001-81",
+      municipalityCode: "3550308",
+      municipalRegistration: "123456",
+      simplesOption: "me_epp",
+      simplesTaxRegime: "all_inside_simples",
+      specialTaxRegime: "none",
+      phone: "(11) 3333-4444",
+      email: "fiscal@lab.example",
+    },
+    customer: {
+      taxId: "45.997.418/0001-53",
+      name: "Cliente Fixture SA",
+      address: {
+        municipalityCode: "3509502",
+        cep: "13010-000",
+        street: "Avenida Brasil",
+        number: "200",
+        complement: null,
+        neighbourhood: "Centro",
+      },
+      email: "financeiro@cliente.example",
+    },
+    service: {
+      placeMunicipalityCode: "3550308",
+      nationalTaxCode: "170901",
+      municipalTaxCode: null,
+      nbsCode: "114044200",
+      description: "Calibração de balança. Certificado CAL-2026-0101.",
+    },
+    amounts: { serviceCents: 45_000, unconditionalDiscountCents: 0 },
+    iss: { retention: "not_retained", rateBps: null },
+    approximateTaxBps: null,
+    ...overrides,
+  };
+}
+
+describe("DPS identity and formats", () => {
+  it("the identity is the 45 characters the schema documents", () => {
+    const id = dpsIdOf({
+      municipalityCode: "3550308",
+      providerCnpj: "11.222.333/0001-81",
+      series: 1,
+      number: 5,
+    });
+    expect(id).toBe("DPS355030821122233300018100001000000000000005");
+    expect(id).toHaveLength(45);
+    expect(buildInfDps(input()).attributes.Id).toBe(id);
+  });
+
+  it("writes the issue instant in Brasília time with an offset, as the schema requires", () => {
+    expect(formatDpsInstant(new Date("2026-12-10T17:32:00.000Z"))).toBe(
+      "2026-12-10T14:32:00-03:00",
+    );
+    // Just after midnight UTC is still the previous day in Brasília.
+    expect(formatDpsInstant(new Date("2026-12-11T01:00:00.000Z"))).toBe(
+      "2026-12-10T22:00:00-03:00",
+    );
+  });
+
+  it("reads the customer as a CNPJ or a CPF, and as nothing when the check digits are wrong", () => {
+    expect(customerRegistration("45.997.418/0001-53")).toEqual({
+      kind: "CNPJ",
+      value: "45997418000153",
+    });
+    expect(customerRegistration("529.982.247-25")).toEqual({
+      kind: "CPF",
+      value: "52998224725",
+    });
+    expect(customerRegistration("45.997.418/0001-54")).toBeNull();
+    expect(customerRegistration("111.111.111-11")).toBeNull();
+    expect(customerRegistration(null)).toBeNull();
+  });
+});
+
+describe("the DPS against the official schema (v1.02)", () => {
+  async function expectValid(dpsInput: DpsInput) {
+    const { xml } = buildSignedDps(dpsInput, credential);
+    const validation = await validateAgainstXsd(xml, "DPS");
+    expect(validation.errors).toEqual([]);
+    expect(validation.valid).toBe(true);
+    return xml;
+  }
+
+  it("an ME/EPP that computes its taxes inside the Simples, ISS not retained", async () => {
+    const xml = await expectValid(input());
+    expect(xml).toContain("<tpAmb>2</tpAmb>");
+    expect(xml).toContain(
+      "<opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN>",
+    );
+    expect(xml).toContain("<tpRetISSQN>1</tpRetISSQN>");
+    // The rate is not stated when the ISS is not retained (rule E0625).
+    expect(xml).not.toContain("<pAliq>");
+    expect(xml).toContain("<indTotTrib>0</indTotTrib>");
+    expect(xml).toContain("<vServ>450.00</vServ>");
+    // The provider's name is never sent when it is the emitter (rule E0121).
+    expect(xml).not.toMatch(/<prest>.*<xNome>.*<\/prest>/);
+    // The IBS/CBS group is not built by this version.
+    expect(xml).not.toContain("<IBSCBS>");
+  });
+
+  it("ISS retained by the customer: the rate is stated and the address is there", async () => {
+    const xml = await expectValid(
+      input({ iss: { retention: "retained_by_customer", rateBps: 250 } }),
+    );
+    expect(xml).toContain("<tpRetISSQN>2</tpRetISSQN><pAliq>2.50</pAliq>");
+    expect(xml).toContain("<cMun>3509502</cMun><CEP>13010000</CEP>");
+  });
+
+  it("a MEI, a CPF customer without an address, a discount, the municipal code and the approximate tax", async () => {
+    const mei = await expectValid(
+      input({
+        provider: {
+          ...input().provider,
+          simplesOption: "mei",
+          simplesTaxRegime: null,
+          municipalRegistration: null,
+          phone: null,
+          email: null,
+        },
+        customer: {
+          taxId: "529.982.247-25",
+          name: "Fulano de Tal",
+          address: null,
+          email: null,
+        },
+        approximateTaxBps: 600,
+      }),
+    );
+    expect(mei).toContain("<opSimpNac>2</opSimpNac><regEspTrib>0</regEspTrib>");
+    expect(mei).toContain("<CPF>52998224725</CPF>");
+    expect(mei).not.toContain("<regApTribSN>");
+    // Only an ME/EPP declares the Simples rate as the approximate tax.
+    expect(mei).toContain("<indTotTrib>0</indTotTrib>");
+
+    const full = await expectValid(
+      input({
+        service: { ...input().service, municipalTaxCode: "001" },
+        amounts: { serviceCents: 45_000, unconditionalDiscountCents: 5_000 },
+        approximateTaxBps: 650,
+        environment: "production",
+      }),
+    );
+    expect(full).toContain("<tpAmb>1</tpAmb>");
+    expect(full).toContain("<cTribMun>001</cTribMun><cNBS>114044200</cNBS>");
+    expect(full).toContain("<vDescIncond>50.00</vDescIncond>");
+    expect(full).toContain("<pTotTribSN>6.50</pTotTribSN>");
+  });
+
+  it("escapes what a person typed and keeps a long description inside the 2000 characters", async () => {
+    const xml = await expectValid(
+      input({
+        customer: {
+          ...input().customer,
+          name: 'Aço & Cia <Matriz> "Sul"',
+        },
+        service: {
+          ...input().service,
+          description: `Linha 1\nLinha 2 ${"x".repeat(2100)}`,
+        },
+      }),
+    );
+    expect(xml).toContain('<xNome>Aço &amp; Cia &lt;Matriz&gt; "Sul"</xNome>');
+    const description =
+      /<xDescServ>([\s\S]*?)<\/xDescServ>/.exec(xml)?.[1] ?? "";
+    expect(description.length).toBe(2000);
+    expect(description.endsWith("…")).toBe(true);
+  });
+});
+
+describe("optional contact data", () => {
+  it("a phone or an e-mail that does not fit the schema is left out, never sent wrong", async () => {
+    const base = input();
+    const { xml } = buildSignedDps(
+      {
+        ...base,
+        provider: { ...base.provider, phone: "123", email: "sem arroba" },
+        customer: { ...base.customer, email: `${"a".repeat(80)}@x.test` },
+      },
+      credential,
+    );
+    expect(xml).not.toContain("<fone>");
+    expect(xml).not.toContain("<email>");
+    expect((await validateAgainstXsd(xml, "DPS")).valid).toBe(true);
+
+    const kept = buildSignedDps(
+      {
+        ...base,
+        provider: {
+          ...base.provider,
+          phone: "(11) 3333-4444",
+          email: " lab@exemplo.test ",
+        },
+      },
+      credential,
+    ).xml;
+    expect(kept).toContain("<fone>1133334444</fone>");
+    expect(kept).toContain("<email>lab@exemplo.test</email>");
+    expect((await validateAgainstXsd(kept, "DPS")).valid).toBe(true);
+  });
+});
+
+describe("what stops a DPS before it is built", () => {
+  it("a valid input has no problem, and every problem has its message", () => {
+    expect(findDpsProblems(input())).toEqual([]);
+    for (const problem of DPS_PROBLEMS) {
+      expect(DPS_PROBLEM_MESSAGES[problem]).not.toBe("");
+    }
+  });
+
+  it("a provider outside the Simples Nacional is refused, with the reason", () => {
+    const problems = findDpsProblems(
+      input({
+        provider: {
+          ...input().provider,
+          simplesOption: "not_optant",
+          simplesTaxRegime: null,
+        },
+      }),
+    );
+    expect(problems).toEqual(["provider_not_in_simples"]);
+    expect(DPS_PROBLEM_MESSAGES.provider_not_in_simples).toContain("IBS e CBS");
+    expect(() =>
+      buildInfDps(
+        input({
+          provider: { ...input().provider, simplesOption: "not_optant" },
+        }),
+      ),
+    ).toThrow();
+  });
+
+  it("names each missing or wrong piece of data", () => {
+    const cases: Array<[Partial<DpsInput>, string]> = [
+      [{ series: 70000 }, "series_out_of_range"],
+      [{ number: 0 }, "number_invalid"],
+      [{ competenceDate: "09/12/2026" }, "competence_date_invalid"],
+      [{ competenceDate: "2026-12-11" }, "competence_after_issue"],
+      [
+        { customer: { ...input().customer, taxId: "123" } },
+        "customer_tax_id_invalid",
+      ],
+      [
+        { customer: { ...input().customer, name: "  " } },
+        "customer_name_missing",
+      ],
+      [
+        {
+          customer: {
+            ...input().customer,
+            address: {
+              municipalityCode: "9999999",
+              cep: "13010000",
+              street: "Rua",
+              number: "1",
+              complement: null,
+              neighbourhood: "Centro",
+            },
+          },
+        },
+        "customer_address_incomplete",
+      ],
+      [
+        { service: { ...input().service, placeMunicipalityCode: "0000001" } },
+        "place_municipality_unknown",
+      ],
+      [
+        { service: { ...input().service, nationalTaxCode: "1709" } },
+        "national_tax_code_invalid",
+      ],
+      [
+        { service: { ...input().service, description: "" } },
+        "description_missing",
+      ],
+      [
+        { amounts: { serviceCents: 0, unconditionalDiscountCents: 0 } },
+        "amount_not_positive",
+      ],
+      [
+        { amounts: { serviceCents: 100, unconditionalDiscountCents: 100 } },
+        "discount_exceeds_amount",
+      ],
+      [
+        {
+          provider: { ...input().provider, municipalityCode: "1234567" },
+        },
+        "provider_municipality_unknown",
+      ],
+      [
+        { provider: { ...input().provider, simplesTaxRegime: null } },
+        "simples_regime_missing",
+      ],
+    ];
+    for (const [overrides, problem] of cases) {
+      expect(findDpsProblems(input(overrides)), problem).toContain(problem);
+    }
+  });
+
+  it("retention asks for the rate and the customer's address, and a MEI cannot retain", () => {
+    expect(
+      findDpsProblems(
+        input({
+          iss: { retention: "retained_by_customer", rateBps: null },
+          customer: { ...input().customer, address: null },
+        }),
+      ),
+    ).toEqual([
+      "customer_address_required_for_retention",
+      "retention_rate_missing",
+    ]);
+    expect(
+      findDpsProblems(
+        input({
+          provider: {
+            ...input().provider,
+            simplesOption: "mei",
+            simplesTaxRegime: null,
+          },
+          iss: { retention: "retained_by_customer", rateBps: 200 },
+        }),
+      ),
+    ).toEqual(["retention_not_allowed_for_mei"]);
+  });
+});
+
+describe("the signature of the DPS", () => {
+  it("uses one profile for every signature, SHA-256 (see signature.ts: unconfirmed, a single constant)", () => {
+    expect(DPS_SIGNATURE_PROFILE).toBe(XMLDSIG_SHA256);
+    const { xml } = buildSignedDps(input(), credential);
+    expect(xml).toContain(
+      '<SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256">',
+    );
+    expect(xml).toContain(
+      '<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256">',
+    );
+    expect(xml).toContain(
+      '<CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315">',
+    );
+    expect(xml).toContain(
+      '<Reference URI="#DPS355030821122233300018100001000000000000005">',
+    );
+    expect(xml).toContain(
+      `<X509Certificate>${credential.certificateBase64}</X509Certificate>`,
+    );
+  });
+
+  it("verifies with the emitter's certificate, and not after any change to the signed data", () => {
+    const { xml } = buildSignedDps(input(), credential);
+    const check = (text: string) =>
+      verifyEnveloped({
+        xml: text,
+        signedName: "infDPS",
+        namespace: NFSE_NAMESPACE,
+        certificatePem: credential.certificatePem,
+      });
+    expect(check(xml)).toBe(true);
+    expect(
+      check(xml.replace("<vServ>450.00</vServ>", "<vServ>4.50</vServ>")),
+    ).toBe(false);
+    expect(check(xml.replace("<nDPS>5</nDPS>", "<nDPS>6</nDPS>"))).toBe(false);
+    // A signature value that is not this key's does not verify.
+    const value =
+      /<SignatureValue>([^<]+)<\/SignatureValue>/.exec(xml)?.[1] ?? "";
+    const forged = Buffer.from(value, "base64");
+    forged[0] = (forged[0] ?? 0) ^ 0xff;
+    expect(check(xml.replace(value, forged.toString("base64")))).toBe(false);
+  });
+
+  it("verifies against the certificate the document itself carries, and not once altered", () => {
+    const { xml } = buildSignedDps(input(), credential);
+    expect(verifyDpsSignature(xml)).toBe(true);
+    expect(
+      verifyDpsSignature(xml.replace("<nDPS>5</nDPS>", "<nDPS>6</nDPS>")),
+    ).toBe(false);
+    expect(verifyDpsSignature("<DPS/>")).toBe(false);
+  });
+
+  it("is deterministic: the same input and key give the same document (a retry sends the same bytes)", () => {
+    expect(buildSignedDps(input(), credential).xml).toBe(
+      buildSignedDps(input(), credential).xml,
+    );
+  });
+
+  it("the SHA-1 profile, kept as the fallback, also yields a schema-valid, verifiable document", async () => {
+    const { xml } = buildSignedDps(input(), credential, XMLDSIG_SHA1);
+    expect(xml).toContain("xmldsig#rsa-sha1");
+    expect((await validateAgainstXsd(xml, "DPS")).valid).toBe(true);
+    expect(
+      verifyEnveloped({
+        xml,
+        signedName: "infDPS",
+        namespace: NFSE_NAMESPACE,
+        certificatePem: credential.certificatePem,
+        profile: XMLDSIG_SHA1,
+      }),
+    ).toBe(true);
+  });
+
+  it("the text the digest is taken over is the canonical form of infDPS, with its inherited namespace", () => {
+    const canonical = serializeXml(buildInfDps(input()), NFSE_NAMESPACE);
+    expect(
+      canonical.startsWith(
+        '<infDPS xmlns="http://www.sped.fazenda.gov.br/nfse" Id="DPS',
+      ),
+    ).toBe(true);
+    expect(canonical).not.toMatch(/\/>/);
+    expect(canonical).not.toMatch(/>\s+</);
+  });
+
+  // An independent XMLDSig implementation (xmlsec1, libxml2's canonicaliser)
+  // agrees with the hand-written canonical form. Runs where the tool exists.
+  const hasXmlsec = spawnSync("xmlsec1", ["--version"]).status === 0;
+  it.skipIf(!hasXmlsec)(
+    "xmlsec1 verifies the signature (both profiles)",
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), "nfse-xmlsec-"));
+      try {
+        writeFileSync(join(dir, "ca.pem"), ca.pem);
+        for (const profile of [XMLDSIG_SHA256, XMLDSIG_SHA1]) {
+          const { xml } = buildSignedDps(
+            input({
+              customer: { ...input().customer, name: "Aço & Cia <Sul>" },
+            }),
+            credential,
+            profile,
+          );
+          const file = join(dir, `dps-${profile.hash}.xml`);
+          writeFileSync(file, xml);
+          const output = execFileSync(
+            "xmlsec1",
+            [
+              "--verify",
+              "--id-attr:Id",
+              `${NFSE_NAMESPACE}:infDPS`,
+              "--trusted-pem",
+              join(dir, "ca.pem"),
+              file,
+            ],
+            { stdio: ["ignore", "pipe", "pipe"] },
+          ).toString();
+          expect(`${output}`).not.toContain("FAIL");
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+});

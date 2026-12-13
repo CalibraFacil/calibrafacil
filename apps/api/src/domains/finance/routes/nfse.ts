@@ -34,6 +34,17 @@ import {
   requireImportableNfse,
   storeImportedNfseXml,
 } from "../nfse/import";
+import {
+  applyNfseCancellation,
+  registerNfseCancellation,
+  requireCancelableNfse,
+} from "../nfse/cancel";
+import {
+  checkNfseIssue,
+  confirmNfseDraft,
+  prepareNfseDrafts,
+  resendNfse,
+} from "../nfse/issue";
 import { nfseProviderFor } from "../nfse/provider-factory";
 import {
   insertLinkedNfse,
@@ -52,7 +63,11 @@ import {
   requireNfseUnit,
   toNfseSettingsResponse,
 } from "../nfse/fiscal-settings";
-import { nfseFileName, nfseObjectStore } from "../nfse/storage";
+import {
+  nfseCancelEventObjectKey,
+  nfseFileName,
+  nfseObjectStore,
+} from "../nfse/storage";
 import { log } from "../../../lib/logger";
 
 /**
@@ -521,6 +536,118 @@ mount(
       }
     }
     return undefined;
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Issuing, with a person confirming each note
+// ---------------------------------------------------------------------------
+
+mount(financeNfseRouter, PREFIX, nfseEndpoints.checkIssue, async (c, input) => {
+  const member = c.get("member");
+  return orgDb(member.organizationId).transaction((o) =>
+    checkNfseIssue(o, member, input.query.billingDocumentId),
+  );
+});
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.prepareIssue,
+  async (c, { body: input }) => {
+    const member = c.get("member");
+    const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
+      prepareNfseDrafts(ctx, member, input),
+    );
+    return { data };
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.confirmIssue,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
+      confirmNfseDraft(ctx, member, params.id, async (unitId) => {
+        const opened = await loadUnitNfseCredential(
+          ctx.o,
+          c.env,
+          ctx.org,
+          unitId,
+        );
+        return opened.credential;
+      }),
+    );
+    return { data };
+  },
+);
+
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.resendIssue,
+  async (c, { params }) => {
+    const member = c.get("member");
+    const data = await withOrg(member.organizationId, requestActor(c), (ctx) =>
+      resendNfse(ctx, member, params.id),
+    );
+    return { data };
+  },
+);
+
+// The cancellation event is registered between two transactions, like the
+// import: no transaction is open while the national system is called.
+mount(
+  financeNfseRouter,
+  PREFIX,
+  nfseEndpoints.cancelDocument,
+  async (c, { params, body: input }) => {
+    const member = c.get("member");
+    const { target, credential, org } = await orgDb(
+      member.organizationId,
+    ).transaction(async (o) => {
+      const found = await requireCancelableNfse(o, member, params.id);
+      return {
+        target: found,
+        credential: await loadUnitNfseCredential(
+          o,
+          c.env,
+          member.organizationId,
+          found.unitId,
+        ),
+        org: await loadOrganizationRef(o, member.organizationId),
+      };
+    });
+
+    const outcome = await registerNfseCancellation(
+      nfseProviderFor(credential.credential),
+      credential.credential,
+      target,
+      credential.settings.emitter.cnpj ?? "",
+      input,
+    );
+    // The event is a fiscal record: kept beside the note. Losing the copy
+    // does not undo a cancellation the national system registered.
+    try {
+      await nfseObjectStore().put(
+        nfseCancelEventObjectKey(org, target.accessKey),
+        Buffer.from(outcome.eventXml, "utf8"),
+        "application/xml",
+      );
+    } catch (error) {
+      log("warn", "nfse_cancel_event_not_stored", {
+        nfseDocumentId: target.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+    const applied = await withOrg(
+      member.organizationId,
+      requestActor(c),
+      (ctx) => applyNfseCancellation(ctx, member, target, input, outcome),
+    );
+    return { data: toNfseDocumentDto(applied.row, applied.lines) };
   },
 );
 

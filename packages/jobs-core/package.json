@@ -31,6 +31,7 @@
     "@calibra-facil/documents": "workspace:^",
     "@calibra-facil/email-sender": "workspace:^",
     "@calibra-facil/interval-analysis": "workspace:^",
+    "@calibra-facil/nfse": "workspace:^",
     "@calibra-facil/notifications": "workspace:^",
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",

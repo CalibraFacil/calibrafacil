@@ -249,8 +249,11 @@ export interface NfseDocumentKeyParams {
   org: OrgRef;
   /** The access key of the NFS-e (50 characters): the note's own identity. */
   accessKey: string;
-  /** `xml`: the authorised NFS-e, the fiscal document. `pdf`: its DANFSe. */
-  kind: "xml" | "pdf";
+  /**
+   * `xml`: the authorised NFS-e, the fiscal document. `pdf`: its DANFSe.
+   * `cancel-event`: the XML of the cancellation event registered on it.
+   */
+  kind: "xml" | "pdf" | "cancel-event";
 }
 
 /**
@@ -262,7 +265,11 @@ export function nfseDocumentKey(params: NfseDocumentKeyParams): StorageObject {
   const part = orgPartition(params.org);
   const accessKey = encodeKeyPart("accessKey", params.accessKey);
   const file =
-    params.kind === "xml" ? `nfse-${accessKey}.xml` : `danfse-${accessKey}.pdf`;
+    params.kind === "xml"
+      ? `nfse-${accessKey}.xml`
+      : params.kind === "pdf"
+        ? `danfse-${accessKey}.pdf`
+        : `evento-cancelamento-${accessKey}.xml`;
   return {
     bucket: bucketFor("NFSE_DOCUMENT"),
     key: `org/${part}/nfse/${accessKey}/${file}`,

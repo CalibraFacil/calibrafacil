@@ -142,3 +142,5 @@ export function makeIcpFixtureCertificate(
     privateKeyPem: forge.pki.privateKeyToPem(leafKeys.privateKey),
   };
 }
+
+export { validateAgainstXsd, type XsdValidation } from "./xsd.testing";

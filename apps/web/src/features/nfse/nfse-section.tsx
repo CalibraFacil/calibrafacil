@@ -16,10 +16,16 @@ import { formatFinanceMoney } from '@/lib/finance-formatters'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { calibraApi } from '@/utils/api'
 
+import { CancelNfseDialog } from './cancel-nfse-dialog'
+import { ConfirmNfseDialog } from './confirm-nfse-dialog'
 import { formatAccessKey, importResultText, linkWarningText } from './forms'
+import { IssueNfseDialog } from './issue-nfse-dialog'
 import { LinkNfseDialog } from './link-nfse-dialog'
 import { NfseStatusBadge } from './nfse-status-badge'
 import { nfseKeys, nfseOfBillingDocumentQueryOptions } from './queries'
+
+/** How often the list is read again while a note waits on the national system. */
+const SENT_POLL_MS = 4000
 
 /**
  * The NFS-e of a billing document: the notes linked to it or issued for it,
@@ -37,7 +43,18 @@ export function NfseSection({
   canManage: boolean
 }) {
   const queryClient = useQueryClient()
-  const notes = useQuery(nfseOfBillingDocumentQueryOptions(billingDocumentId))
+  const notes = useQuery({
+    ...nfseOfBillingDocumentQueryOptions(billingDocumentId),
+    // A note waiting on the national system is settled by the worker: the
+    // list is read again until none waits.
+    refetchInterval: (query) =>
+      query.state.data?.data.some((note) => note.status === 'SENT')
+        ? SENT_POLL_MS
+        : false,
+  })
+  const [issueOpen, setIssueOpen] = useState(false)
+  const [confirming, setConfirming] = useState<NfseDocument | null>(null)
+  const [canceling, setCanceling] = useState<NfseDocument | null>(null)
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkWarnings, setLinkWarnings] = useState<NfseLinkWarning[]>([])
   const [removing, setRemoving] = useState<NfseDocument | null>(null)
@@ -52,8 +69,26 @@ export function NfseSection({
       calibraApi.nfse.removeDocument({ params: { id } }),
     onSuccess: () => {
       void invalidate()
+      const removed = removing
       setRemoving(null)
-      toast.success(t`NFS-e desvinculada`)
+      toast.success(
+        removed?.source === 'linked'
+          ? t`NFS-e desvinculada`
+          : removed?.status === 'DRAFT'
+            ? t`Rascunho descartado`
+            : t`Nota de teste removida`,
+      )
+    },
+  })
+
+  const resendMutation = useMutation({
+    mutationFn: (id: number) => calibraApi.nfse.resendIssue({ params: { id } }),
+    onSuccess: () => {
+      void invalidate()
+      toast.success(t`NFS-e enviada de novo ao sistema nacional`)
+    },
+    onError: (error) => {
+      toast.error(error.message)
     },
   })
 
@@ -93,14 +128,19 @@ export function NfseSection({
           {t`NFS-e`}
         </h2>
         {canManage ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setLinkOpen(true)}
-          >
-            {t`Vincular NFS-e`}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setLinkOpen(true)}
+            >
+              {t`Vincular NFS-e`}
+            </Button>
+            <Button type="button" size="sm" onClick={() => setIssueOpen(true)}>
+              {t`Emitir NFS-e`}
+            </Button>
+          </div>
         ) : null}
       </div>
 
@@ -125,7 +165,7 @@ export function NfseSection({
         </Alert>
       ) : rows.length === 0 ? (
         <Panel className="p-3.5 text-muted-foreground text-sm">
-          {t`Nenhuma NFS-e para este documento. Vincule uma nota emitida fora do sistema para guardá-la aqui e entregá-la ao cliente pelo portal.`}
+          {t`Nenhuma NFS-e para este documento. Emita a nota por aqui, ou vincule uma nota emitida fora do sistema para guardá-la e entregá-la ao cliente pelo portal.`}
         </Panel>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -141,11 +181,72 @@ export function NfseSection({
                 importMutation.isPending && importMutation.variables === note.id
               }
               onImport={() => importMutation.mutate(note.id)}
+              resending={
+                resendMutation.isPending && resendMutation.variables === note.id
+              }
+              onResend={() => resendMutation.mutate(note.id)}
+              onConfirm={() => setConfirming(note)}
+              onCancelNote={() => setCanceling(note)}
               onRemove={() => setRemoving(note)}
             />
           ))}
         </ul>
       )}
+
+      <Dialog open={issueOpen} onOpenChange={setIssueOpen}>
+        {issueOpen ? (
+          <IssueNfseDialog
+            billingDocumentId={billingDocumentId}
+            onCancel={() => setIssueOpen(false)}
+            onPrepared={(drafts) => {
+              setIssueOpen(false)
+              void invalidate()
+              // Straight to the confirmation of the first draft; the others
+              // wait as drafts, each with its own "Conferir e enviar".
+              setConfirming(drafts[0] ?? null)
+            }}
+          />
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null)
+        }}
+      >
+        {confirming ? (
+          <ConfirmNfseDialog
+            note={confirming}
+            currency={currency}
+            onCancel={() => setConfirming(null)}
+            onConfirmed={() => {
+              setConfirming(null)
+              void invalidate()
+              toast.success(t`NFS-e enviada ao sistema nacional`)
+            }}
+          />
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={canceling !== null}
+        onOpenChange={(open) => {
+          if (!open) setCanceling(null)
+        }}
+      >
+        {canceling ? (
+          <CancelNfseDialog
+            note={canceling}
+            onCancel={() => setCanceling(null)}
+            onCanceled={() => {
+              setCanceling(null)
+              void invalidate()
+              toast.success(t`NFS-e cancelada`)
+            }}
+          />
+        ) : null}
+      </Dialog>
 
       <Dialog open={linkOpen} onOpenChange={setLinkOpen}>
         {linkOpen ? (
@@ -172,9 +273,27 @@ export function NfseSection({
         }}
         destructive
         pending={removeMutation.isPending}
-        title={t`Desvincular esta NFS-e?`}
-        description={t`O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida.`}
-        confirmLabel={t`Desvincular`}
+        title={
+          removing?.source === 'linked'
+            ? t`Desvincular esta NFS-e?`
+            : removing?.status === 'DRAFT'
+              ? t`Descartar este rascunho?`
+              : t`Remover esta nota de teste?`
+        }
+        description={
+          removing?.source === 'linked'
+            ? t`O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida.`
+            : removing?.status === 'DRAFT'
+              ? t`Nada foi enviado ao sistema nacional. As linhas do documento ficam livres para uma nova nota.`
+              : t`A nota foi emitida no ambiente de testes e não tem valor fiscal. O registro sai deste documento e as linhas ficam livres para a nota de verdade.`
+        }
+        confirmLabel={
+          removing?.source === 'linked'
+            ? t`Desvincular`
+            : removing?.status === 'DRAFT'
+              ? t`Descartar`
+              : t`Remover`
+        }
         error={removeMutation.error?.message}
         onConfirm={() => {
           if (removing) removeMutation.mutate(removing.id)
@@ -190,8 +309,12 @@ function NfseCard({
   canManage,
   opening,
   importing,
+  resending,
   onOpenFile,
   onImport,
+  onResend,
+  onConfirm,
+  onCancelNote,
   onRemove,
 }: {
   note: NfseDocument
@@ -199,8 +322,12 @@ function NfseCard({
   canManage: boolean
   opening: boolean
   importing: boolean
+  resending: boolean
   onOpenFile: (kind: 'xml' | 'pdf') => void
   onImport: () => void
+  onResend: () => void
+  onConfirm: () => void
+  onCancelNote: () => void
   onRemove: () => void
 }) {
   const number = note.nfseNumber
@@ -208,6 +335,13 @@ function NfseCard({
   const verifiedAt = note.verifiedAt
     ? formatInstant(note.verifiedAt, 'date')
     : null
+  const isTestNote = note.environment === 'restricted_production'
+  // A note of the test environment has no fiscal value: once settled, its
+  // record can be removed, which frees the lines for the real note.
+  const removable =
+    note.source === 'linked' ||
+    note.status === 'DRAFT' ||
+    (isTestNote && note.status !== 'SENT')
 
   return (
     <li
@@ -216,7 +350,11 @@ function NfseCard({
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-medium text-sm">
-          {number ? t`NFS-e nº ${number}` : t`NFS-e sem número`}
+          {number
+            ? t`NFS-e nº ${number}`
+            : note.status === 'DRAFT'
+              ? t`NFS-e em rascunho`
+              : t`NFS-e sem número`}
         </span>
         <NfseStatusBadge status={note.status} />
         {note.source === 'linked' ? (
@@ -253,6 +391,28 @@ function NfseCard({
           .filter(Boolean)
           .join(' · ')}
       </p>
+
+      {note.status === 'DRAFT' ? (
+        <p className="text-muted-foreground text-sm">
+          {t`Nada foi enviado ainda. Confira a declaração e confirme para emitir.`}
+        </p>
+      ) : null}
+
+      {note.status === 'SENT' ? (
+        note.lastError ? (
+          <Alert variant="warning">
+            <AlertTitle>{t`A nota ainda não foi autorizada`}</AlertTitle>
+            <AlertDescription>
+              {note.lastError}{' '}
+              {t`Enviar de novo manda a mesma declaração e nunca cria uma segunda nota.`}
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {t`Aguardando a resposta do sistema nacional.`}
+          </p>
+        )
+      ) : null}
 
       {note.rejections.length > 0 ? (
         <Alert variant="error">
@@ -312,6 +472,22 @@ function NfseCard({
             {t`Consulta pública`}
           </Button>
         ) : null}
+        {canManage && note.status === 'DRAFT' ? (
+          <Button type="button" size="sm" onClick={onConfirm}>
+            {t`Conferir e enviar`}
+          </Button>
+        ) : null}
+        {canManage && note.status === 'SENT' && note.lastError ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={resending}
+            onClick={onResend}
+          >
+            {t`Enviar de novo`}
+          </Button>
+        ) : null}
         {canManage && note.accessKey ? (
           <Button
             type="button"
@@ -325,9 +501,23 @@ function NfseCard({
               : t`Conferir no sistema nacional`}
           </Button>
         ) : null}
-        {canManage && note.source === 'linked' ? (
+        {canManage && note.status === 'AUTHORIZED' ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onCancelNote}
+          >
+            {t`Cancelar nota`}
+          </Button>
+        ) : null}
+        {canManage && removable ? (
           <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-            {t`Desvincular`}
+            {note.source === 'linked'
+              ? t`Desvincular`
+              : note.status === 'DRAFT'
+                ? t`Descartar`
+                : t`Remover nota de teste`}
           </Button>
         ) : null}
       </div>

@@ -916,6 +916,10 @@ msgid "Erro ao cancelar"
 msgstr "Erro ao cancelar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar a NFS-e"
+msgstr "Erro ao cancelar a NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao cancelar competência"
 msgstr "Erro ao cancelar competência"
 
@@ -1168,6 +1172,10 @@ msgid "Erro ao emitir orçamento"
 msgstr "Erro ao emitir orçamento"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao enviar a NFS-e"
+msgstr "Erro ao enviar a NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao enviar certificado do padrão"
 msgstr "Erro ao enviar certificado do padrão"
 
@@ -1228,6 +1236,10 @@ msgid "Erro ao liberar certificado com exceção"
 msgstr "Erro ao liberar certificado com exceção"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao preparar a NFS-e"
+msgstr "Erro ao preparar a NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao publicar método"
 msgstr "Erro ao publicar método"
 
@@ -1246,6 +1258,10 @@ msgstr "Erro ao recusar o reagendamento"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao reemitir o certificado"
 msgstr "Erro ao reemitir o certificado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao reenviar a NFS-e"
+msgstr "Erro ao reenviar a NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao registrar confirmação de recebimento"
@@ -1384,6 +1400,10 @@ msgid "Erro ao verificar"
 msgstr "Erro ao verificar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao verificar a emissão da NFS-e"
+msgstr "Erro ao verificar a emissão da NFS-e"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao vincular a NFS-e"
 msgstr "Erro ao vincular a NFS-e"
 
@@ -1394,6 +1414,10 @@ msgstr "Erro ao vincular cliente ao grupo"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro na avaliação"
 msgstr "Erro na avaliação"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro na emissão"
+msgstr "Erro na emissão"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Erro na operação"
@@ -2706,6 +2730,10 @@ msgid "Não retido: o laboratório recolhe o ISS"
 msgstr "Não retido: o laboratório recolhe o ISS"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Nas instalações do cliente"
+msgstr "Nas instalações do cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Nenhum"
 msgstr "Nenhum"
 
@@ -2716,6 +2744,10 @@ msgstr "Nenhum certificado foi escolhido para assinar e transmitir a NFS-e."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Nenhum ponto pôde ser comparado ao escopo acreditado."
 msgstr "Nenhum ponto pôde ser comparado ao escopo acreditado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "No laboratório"
+msgstr "No laboratório"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Nome da impressora é obrigatório"
@@ -3248,6 +3280,10 @@ msgstr "Servico e obrigatorio"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço é obrigatório"
 msgstr "Serviço é obrigatório"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Serviço não prestado"
+msgstr "Serviço não prestado"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Serviço sem preço ou mapeamento"

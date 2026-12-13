@@ -62,6 +62,13 @@ export function nfsePdfObjectKey(
   return nfseDocumentKey({ org, accessKey, kind: "pdf" }).key;
 }
 
+export function nfseCancelEventObjectKey(
+  org: { id: string; slug: string },
+  accessKey: string,
+): string {
+  return nfseDocumentKey({ org, accessKey, kind: "cancel-event" }).key;
+}
+
 export function nfseFileName(accessKey: string, kind: "xml" | "pdf"): string {
   return kind === "xml" ? `nfse-${accessKey}.xml` : `danfse-${accessKey}.pdf`;
 }

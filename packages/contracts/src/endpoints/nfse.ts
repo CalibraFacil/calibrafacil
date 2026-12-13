@@ -1,6 +1,7 @@
 import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
+  CancelNfseInputSchema,
   LinkNfseInputSchema,
   NFSE_CERTIFICATE_REFUSALS,
   NFSE_DOCUMENT_SOURCES,
@@ -11,7 +12,9 @@ import {
   NFSE_SIMPLES_OPTIONS,
   NFSE_SIMPLES_TAX_REGIMES,
   NFSE_SPECIAL_TAX_REGIMES,
+  NfseDpsDraftSchema,
   NfseFiscalProfileInputSchema,
+  PrepareNfseInputSchema,
   ServiceFiscalCodeInputSchema,
 } from "@calibra-facil/schemas";
 
@@ -150,6 +153,15 @@ export const nfseDocumentSchema = z.object({
   lines: z.array(
     z.object({ billingDocumentItemId: z.number(), amountCents: z.number() }),
   ),
+  /**
+   * The declaration a draft will become, exactly as it will be sent; null
+   * once the draft was confirmed (the signed DPS replaces it).
+   */
+  draft: NfseDpsDraftSchema.nullable(),
+  /** Transmissions tried so far, for a note waiting on the national system. */
+  sendAttempts: z.number(),
+  /** Why the last transmission produced no answer; null when it did. */
+  lastError: nullableString,
   createdAt: z.string(),
 });
 export type NfseDocument = z.infer<typeof nfseDocumentSchema>;
@@ -195,6 +207,24 @@ export const nfseImportResponseSchema = z.object({
   }),
 });
 export type NfseImportResponse = z.infer<typeof nfseImportResponseSchema>;
+
+const nfseDocumentResponseSchema = z.object({ data: nfseDocumentSchema });
+
+/**
+ * Whether the NFS-e of a billing document can be prepared, and every reason
+ * it cannot: what the person reads before they are asked anything.
+ */
+export const nfseIssueCheckResponseSchema = z.object({
+  canIssue: z.boolean(),
+  /** The environment the unit issues in; null without fiscal settings. */
+  environment: z.enum(NFSE_ENVIRONMENTS).nullable(),
+  /** How many notes the document becomes (one per fiscal code). */
+  noteCount: z.number(),
+  blockers: z.array(z.object({ code: z.string(), message: z.string() })),
+});
+export type NfseIssueCheckResponse = z.infer<
+  typeof nfseIssueCheckResponseSchema
+>;
 
 export const nfseEndpoints = {
   getSettings: endpoint({
@@ -299,6 +329,72 @@ export const nfseEndpoints = {
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_issue"] },
+  }),
+  /** Whether the NFS-e of a billing document can be prepared, and why not. */
+  checkIssue: endpoint({
+    method: "get",
+    path: "/api/finance/nfse/documents/issue-check",
+    query: z.object({ billingDocumentId: routeId }),
+    response: nfseIssueCheckResponseSchema,
+    failure: uiText("Erro ao verificar a emissão da NFS-e"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["read"] },
+  }),
+  /**
+   * Prepares the drafts of a billing document's NFS-e, one per fiscal code.
+   * Nothing leaves the server: each draft waits for a person to confirm it.
+   */
+  prepareIssue: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/prepare",
+    body: PrepareNfseInputSchema,
+    response: nfseDocumentsResponseSchema,
+    status: 201,
+    failure: uiText("Erro ao preparar a NFS-e"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_issue"] },
+  }),
+  /**
+   * The person confirmed a draft: the declaration gets its number, is signed
+   * and queued for the national system.
+   */
+  confirmIssue: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/:id/confirm",
+    params: nfseDocumentIdParams,
+    response: nfseDocumentResponseSchema,
+    failure: uiText("Erro ao enviar a NFS-e"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_issue"] },
+  }),
+  /**
+   * Queues the same signed declaration again, for a note still waiting on the
+   * national system. It can never create a second note.
+   */
+  resendIssue: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/:id/resend",
+    params: nfseDocumentIdParams,
+    response: nfseDocumentResponseSchema,
+    failure: uiText("Erro ao reenviar a NFS-e"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_issue"] },
+  }),
+  /** Cancels an authorised note, with a reason; the national system decides. */
+  cancelDocument: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/:id/cancel",
+    params: nfseDocumentIdParams,
+    body: CancelNfseInputSchema,
+    response: nfseDocumentResponseSchema,
+    failure: uiText("Erro ao cancelar a NFS-e"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_void"] },
   }),
   /** A short-lived link to the note's XML or DANFSe PDF. */
   getDocumentFile: endpoint({
