@@ -923,6 +923,18 @@ describe("cancelling an authorised note", () => {
       .where(eq(financialAuditLog.entityType, "nfse_document"));
     expect(audit.map((entry) => entry.action)).toContain("nfse.canceled");
 
+    // The stored DANFSe showed an authorised note: it is dropped and its
+    // redrawing, with the watermark, is queued.
+    expect(record.pdfObjectKey).toBeNull();
+    const jobs = await db.select().from(appQueueJob);
+    expect(
+      jobs
+        .filter((job) => job.type === "NFSE_DANFSE")
+        .map((job) => job.payload),
+    ).toContainEqual(
+      expect.objectContaining({ type: "NFSE_DANFSE", nfseDocumentId: id }),
+    );
+
     // A canceled note is not canceled twice.
     const again = await call(lab, `/documents/${id}/cancel`, {
       method: "POST",
@@ -1014,6 +1026,37 @@ describe("cancelling an authorised note", () => {
     expect(refused.status).toBe(409);
     expect(refused.body.code).toBe("nfse_not_cancelable");
     expect(refused.body.error).toContain("Confira");
+  });
+
+  it("REQ-NFSE-DANFSE: the DANFSe can be asked for when the record has the note's XML, and only then", async () => {
+    const { lab, id } = await authorisedNote();
+    const before = (await db.select().from(appQueueJob)).length;
+    const asked = await call(lab, `/documents/${id}/danfse`, {
+      method: "POST",
+    });
+    expect(asked.status).toBe(200);
+    expect(asked.body.data).toMatchObject({ id, hasXml: true, hasPdf: false });
+    const jobs = await db.select().from(appQueueJob);
+    expect(jobs).toHaveLength(before + 1);
+    expect(jobs.at(-1)?.payload).toMatchObject({
+      type: "NFSE_DANFSE",
+      nfseDocumentId: id,
+      organizationId: lab.orgId,
+    });
+
+    // Linked by its key alone: there is no XML to draw from.
+    const other = await seedIssuedBillingDocument(lab);
+    await db.delete(nfseDocumentLine);
+    await db.delete(nfseDocument);
+    const byKey = await call(lab, "/documents/link", {
+      method: "POST",
+      body: { billingDocumentId: other.id, accessKey: NFSE_FIXTURE_ACCESS_KEY },
+    });
+    const refused = await call(lab, `/documents/${byKey.body.data.id}/danfse`, {
+      method: "POST",
+    });
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("nfse_danfse_unavailable");
   });
 
   it("REQ-NFSE-LAB: another laboratory can neither confirm nor cancel the record", async () => {

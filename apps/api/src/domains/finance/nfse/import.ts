@@ -220,7 +220,7 @@ export async function storeImportedNfseXml(
  * released.
  */
 export async function applyNfseImport(
-  ctx: Pick<OrgContext, "o" | "org" | "actor">,
+  ctx: Pick<OrgContext, "o" | "org" | "actor" | "emit">,
   member: MemberData,
   id: number,
   fetched: FetchedNfse,
@@ -269,6 +269,8 @@ export async function applyNfseImport(
       xmlObjectKey: file.xmlObjectKey,
       xmlSha256: file.xmlSha256,
       verifiedAt: now,
+      // A DANFSe drawn for another state of the note is drawn again.
+      ...(status === row.status ? {} : { pdfObjectKey: null }),
     })
     .where(
       and(
@@ -297,6 +299,17 @@ export async function applyNfseImport(
           isNull(nfseDocumentLine.releasedAt),
         ),
       );
+  }
+
+  // The XML is here now: its DANFSe is drawn when the record has none, or
+  // has one of another state.
+  if (status !== row.status || row.pdfObjectKey === null) {
+    await ctx.emit({
+      type: "NFSE_DANFSE",
+      nfseDocumentId: row.id,
+      organizationId: ctx.org,
+      userId: ctx.actor.userId,
+    });
   }
 
   await ctx.o.insert(financialAuditLog).values({

@@ -14,6 +14,7 @@ import { type DeliveryAttempt, type Env } from "./runtime-types.js";
 import { processAuditPackJob } from "./audit-pack.js";
 import { processWebhookDelivery } from "./webhook-delivery.js";
 import { processNfseIssue } from "./nfse-issue.js";
+import { processNfseDanfse } from "./nfse-danfse.js";
 import { processDocumentMessage } from "./document-messages.js";
 import {
   processAssetOotNotification,
@@ -52,6 +53,8 @@ async function processBackgroundJobUnreported(
       return processWebhookDelivery(env, message, delivery);
     case "NFSE_ISSUE":
       return processNfseIssue(env, message, delivery);
+    case "NFSE_DANFSE":
+      return processNfseDanfse(env, message);
     case "SCHEDULED_NOTIFICATIONS":
       return processScheduledNotifications(env);
     case "PORTAL_DIGEST":

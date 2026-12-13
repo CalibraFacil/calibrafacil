@@ -20,6 +20,7 @@ import {
   signingKeyringFromEnv,
 } from "@calibra-facil/signing";
 import { log } from "./log";
+import { renderAndStoreDanfse } from "./nfse-danfse.js";
 import { withOrgSession, type OrgSession } from "./pdf-render.js";
 import {
   isFinalDelivery,
@@ -410,7 +411,18 @@ export async function processNfseIssue(
         nfseXml,
         message.userId,
       );
-      if (result !== "settled") await hold(session, row.id, result.problem);
+      if (result !== "settled") {
+        await hold(session, row.id, result.problem);
+        return;
+      }
+      // The DANFSe is the note's picture, not the note: a failure to draw it
+      // (the PDF renderer is down) never undoes an authorisation. It can be
+      // drawn again from the stored XML at any time.
+      try {
+        await renderAndStoreDanfse(env, session, row.id);
+      } catch (error) {
+        log.warn(`[NFS-e] DANFSe of record ${row.id} not drawn`, { error });
+      }
     };
 
     try {

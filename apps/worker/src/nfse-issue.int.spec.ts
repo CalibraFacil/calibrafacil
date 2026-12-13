@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import {
   billingDocument,
@@ -10,7 +10,11 @@ import {
   nfseFiscalProfile,
   organizationSigningCertificate,
 } from "@calibra-facil/db/schema";
-import { processNfseIssue, type Env } from "@calibra-facil/jobs-core";
+import {
+  processNfseDanfse,
+  processNfseIssue,
+  type Env,
+} from "@calibra-facil/jobs-core";
 import {
   NfseProviderError,
   buildSignedDps,
@@ -47,6 +51,8 @@ import { withStatusRepair } from "../test/integration/state-fixtures";
  *   REQ-NFSE-IDEM-4   only a refusal by rule frees the billing lines
  *   REQ-NFSE-ERR      each failure of the service is mapped to what happens next
  *   REQ-NFSE-LAB      a message cannot reach another laboratory's record
+ *   REQ-NFSE-DANFSE   the DANFSe is drawn from the stored XML, and never
+ *                     decides whether a note is authorised
  */
 
 const SIGNING_KEY = generateMasterKey();
@@ -432,8 +438,34 @@ async function auditActions() {
 
 const FIRST_OF_FIVE = { attempt: 1, maxAttempts: 5 };
 
+const GOTENBERG_URL = "http://gotenberg.test";
+const FAKE_PDF = new Uint8Array([37, 80, 68, 70, 45, 49]);
+
+/** Gotenberg, stubbed: records the HTML of each page it was asked to print. */
+function stubGotenberg(options: { down?: boolean } = {}) {
+  const pages: string[] = [];
+  const realFetch = globalThis.fetch;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    const url = typeof input === "string" ? input : String(input);
+    if (!url.startsWith(GOTENBERG_URL)) return realFetch(input, init);
+    if (options.down) return new Response("unavailable", { status: 503 });
+    const form = init?.body;
+    if (form instanceof FormData) {
+      for (const value of form.values()) {
+        if (typeof value !== "string") pages.push(await value.text());
+      }
+    }
+    return new Response(FAKE_PDF, { status: 200 });
+  });
+  return pages;
+}
+
 beforeEach(async () => {
   await truncateAll();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("transmitting a confirmed NFS-e declaration", () => {
@@ -772,5 +804,76 @@ describe("transmitting a confirmed NFS-e declaration", () => {
     );
     expect(national.calls).toEqual([]);
     expect((await recordOf(seeded.recordId)).status).toBe("SENT");
+  });
+
+  it("REQ-NFSE-DANFSE: the DANFSe is drawn right after the authorisation and kept beside the XML", async () => {
+    const seeded = await seedSentRecord();
+    const env = { ...seeded.env, GOTENBERG_URL };
+    const pages = stubGotenberg();
+    const national = simulator(["accept"]);
+    await processNfseIssue(
+      env,
+      messageOf(seeded),
+      FIRST_OF_FIVE,
+      national.deps,
+    );
+
+    const record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("AUTHORIZED");
+    expect(record.pdfObjectKey).toContain(`danfse-${ACCESS_KEY}.pdf`);
+    const stored = await env.CERTIFICATES_BUCKET.get(record.pdfObjectKey ?? "");
+    expect(
+      new Uint8Array((await stored?.arrayBuffer()) ?? new ArrayBuffer(0)),
+    ).toEqual(FAKE_PDF);
+    // The page printed is the note's: its key, its test mark, no watermark.
+    expect(pages).toHaveLength(1);
+    expect(pages[0]).toContain(ACCESS_KEY);
+    expect(pages[0]).toContain("NFS-e SEM VALIDADE JURÍDICA");
+    expect(pages[0]).not.toContain("CANCELADA");
+  });
+
+  it("REQ-NFSE-DANFSE: a renderer that is down does not undo an authorisation; the DANFSe is drawn later, with the watermark of a canceled note", async () => {
+    const seeded = await seedSentRecord();
+    const env = { ...seeded.env, GOTENBERG_URL };
+    stubGotenberg({ down: true });
+    const national = simulator(["accept"]);
+    await processNfseIssue(
+      env,
+      messageOf(seeded),
+      FIRST_OF_FIVE,
+      national.deps,
+    );
+    let record = await recordOf(seeded.recordId);
+    expect(record.status).toBe("AUTHORIZED");
+    expect(record.xmlObjectKey).not.toBeNull();
+    expect(record.pdfObjectKey).toBeNull();
+
+    // The renderer is back; meanwhile the note was canceled.
+    vi.restoreAllMocks();
+    const pages = stubGotenberg();
+    await db
+      .update(nfseDocument)
+      .set({ status: "CANCELED", canceledAt: new Date() })
+      .where(eq(nfseDocument.id, seeded.recordId));
+    await processNfseDanfse(env, {
+      type: "NFSE_DANFSE",
+      nfseDocumentId: seeded.recordId,
+      organizationId: seeded.orgId,
+      userId: seeded.userId,
+    });
+    record = await recordOf(seeded.recordId);
+    expect(record.pdfObjectKey).toContain(`danfse-${ACCESS_KEY}.pdf`);
+    expect(pages[0]).toContain("<span>CANCELADA</span>");
+
+    // A record without an authorised XML has no DANFSe to draw.
+    const draft = await seedSentRecord({ orgId: "org-draft" });
+    await processNfseDanfse(env, {
+      type: "NFSE_DANFSE",
+      nfseDocumentId: draft.recordId,
+      organizationId: draft.orgId,
+      userId: draft.userId,
+    });
+    expect((await recordOf(draft.recordId)).pdfObjectKey).toBeNull();
+    expect(pages).toHaveLength(1);
   });
 });

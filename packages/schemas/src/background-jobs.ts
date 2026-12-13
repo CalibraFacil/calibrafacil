@@ -116,6 +116,18 @@ const NfseIssueJobMessageSchema = z.object({
 });
 
 /**
+ * Renders the DANFSe (the printable picture of an NFS-e) from the authorised
+ * XML kept in object storage, and stores the PDF. Idempotent: it overwrites
+ * the same object. The laboratory is named for row-level security.
+ */
+const NfseDanfseJobMessageSchema = z.object({
+  type: z.literal("NFSE_DANFSE"),
+  nfseDocumentId: id,
+  organizationId: z.string(),
+  userId,
+});
+
+/**
  * Portal audit pack: bulk export of released certificates +
  * fleet-status report requested by a portal user. All request parameters live
  * on the `portal_export_job` row; the message only points at it.
@@ -156,6 +168,7 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
   AuditPackJobMessageSchema,
   WebhookDeliveryJobMessageSchema,
   NfseIssueJobMessageSchema,
+  NfseDanfseJobMessageSchema,
   SpcRecomputeJobMessageSchema,
   EmailDomainHealthJobMessageSchema,
 ]);
@@ -191,6 +204,9 @@ export type WebhookDeliveryBackgroundJobMessage = z.infer<
 >;
 export type NfseIssueBackgroundJobMessage = z.infer<
   typeof NfseIssueJobMessageSchema
+>;
+export type NfseDanfseBackgroundJobMessage = z.infer<
+  typeof NfseDanfseJobMessageSchema
 >;
 export type QueueMessage = z.infer<typeof QueueMessageSchema>;
 export type BackgroundJobMessage = z.infer<typeof BackgroundJobMessageSchema>;
@@ -233,6 +249,7 @@ const BACKGROUND_JOB_TYPES = {
   AUDIT_PACK: { queue: true, retry: INTERNAL_RETRY },
   WEBHOOK_DELIVERY: { queue: true, retry: OUTSIDE_SYSTEM_RETRY },
   NFSE_ISSUE: { queue: true, retry: OUTSIDE_SYSTEM_RETRY },
+  NFSE_DANFSE: { queue: true, retry: INTERNAL_RETRY },
   SPC_RECOMPUTE: { queue: true, retry: INTERNAL_RETRY },
   EMAIL_DOMAIN_HEALTH: { queue: true, retry: INTERNAL_RETRY },
   SCHEDULED_NOTIFICATIONS: { queue: false },

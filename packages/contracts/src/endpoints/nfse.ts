@@ -396,6 +396,20 @@ export const nfseEndpoints = {
     desktopLabel: DESKTOP_LABEL,
     permission: { financial: ["document_void"] },
   }),
+  /**
+   * Queues the drawing of the DANFSe from the note's stored XML (again, when
+   * one exists). The PDF appears on the record when the worker is done.
+   */
+  requestDanfse: endpoint({
+    method: "post",
+    path: "/api/finance/nfse/documents/:id/danfse",
+    params: nfseDocumentIdParams,
+    response: nfseDocumentResponseSchema,
+    failure: uiText("Erro ao gerar o DANFSe"),
+    policy: "cloud-only",
+    desktopLabel: DESKTOP_LABEL,
+    permission: { financial: ["document_issue"] },
+  }),
   /** A short-lived link to the note's XML or DANFSe PDF. */
   getDocumentFile: endpoint({
     method: "get",

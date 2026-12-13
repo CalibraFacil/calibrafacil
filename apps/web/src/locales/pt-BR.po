@@ -15193,6 +15193,10 @@ msgstr "Gerar comprovante de entrega"
 msgid "Gerar comprovante de recebimento"
 msgstr "Gerar comprovante de recebimento"
 
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Gerar DANFSe"
+msgstr "Gerar DANFSe"
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Gerar etiqueta do instrumento"
 msgstr "Gerar etiqueta do instrumento"
@@ -20849,6 +20853,10 @@ msgstr "O contrato passa a Cancelado e as novas calibrações do cliente deixam 
 #: apps/web/src/features/finance/contracts-list-page.tsx
 msgid "O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado."
 msgstr "O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O DANFSe está sendo gerado e aparece aqui em instantes"
+msgstr "O DANFSe está sendo gerado e aparece aqui em instantes"
 
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "O desktop está atualizando o cache local com os dados da nuvem."

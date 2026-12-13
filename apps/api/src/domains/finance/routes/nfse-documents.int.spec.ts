@@ -93,6 +93,8 @@ const xmlBase64 = () =>
 
 beforeEach(async () => {
   await truncateAll();
+  // Like production: a job a request owes is a queue row, not work run here.
+  vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
   memory.current = memoryNfseStore();
 });
 

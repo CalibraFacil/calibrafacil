@@ -308,6 +308,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Erro ao gerar comprovante`,
   msg`Erro ao gerar comprovante de entrega`,
   msg`Erro ao gerar etiqueta`,
+  msg`Erro ao gerar o DANFSe`,
   msg`Erro ao implementar`,
   msg`Erro ao iniciar execução`,
   msg`Erro ao liberar certificado com exceção`,
