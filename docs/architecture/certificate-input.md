@@ -16,6 +16,10 @@ migration 0118). The document type is `CertificateInput`
 (`packages/certificate-data/src/certificate-input.ts`):
 
 - `schemaVersion`, `layout` (`key`, `version`), `engineVersion`, `verificationUrl`
+- `language`: the language the certificate is issued in, resolved at approval (the job's own
+  choice, else the customer's, else the lab's default) and never re-decided; absent on inputs
+  frozen before the certificate languages (pt-BR). Mirrored in `certificate_input.language`.
+  See [certificate-languages.md](certificate-languages.md)
 - `seal`: the accreditation-seal decision **as of `approved_at`** (`accredited`,
   `evaluatedAt`, `withheldReason`, `scopeEvaluation`), never re-evaluated at
   render or verification time. Since Q42 (P0-7) the seal needs a positive scope

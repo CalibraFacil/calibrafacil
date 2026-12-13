@@ -546,3 +546,49 @@ America wins; prefer the word Mexico, Colombia and Chile share.
 | Aberta   | opened (age prefix) | Abierto(a)             | Abierto(a) (estado)  |
 | Enviada  | request submitted   | Enviada                | Enviado(a) (estado)  |
 | Aprovada | review stage        | Aprobada (la revisión) | Aprobado(a) (estado) |
+
+## Certificate terms
+
+The words of the issued certificate in its four languages (pt-BR, en, fr-CA, es). The PDF is
+not translated by Lingui: its text lives in typed catalogs
+(`packages/documents/src/certificate/messages/`), and these are the terms they use. Sources:
+the VIM (JCGM 200:2012) and the GUM (JCGM 100:2008) in English, their official French versions,
+and the Spanish VIM of the Centro Español de Metrología (3.ª edición). The UI's English above
+stays as it is; this table governs the certificate. Decisions:
+[certificate-languages.md](architecture/certificate-languages.md).
+
+| pt-BR                               | en                                   | fr-CA                                  | es                                   |
+| :---------------------------------- | :----------------------------------- | :------------------------------------- | :----------------------------------- |
+| Certificado de calibração           | Calibration certificate              | Certificat d'étalonnage                | Certificado de calibración           |
+| Calibração                          | Calibration                          | Étalonnage                             | Calibración                          |
+| Item calibrado                      | Calibrated item                      | Objet étalonné                         | Ítem calibrado                       |
+| Padrão (de medição)                 | Measurement standard                 | Étalon                                 | Patrón                               |
+| Rastreabilidade metrológica         | Metrological traceability            | Traçabilité métrologique               | Trazabilidad metrológica             |
+| Mensurando                          | Measurand                            | Mesurande                              | Mensurando                           |
+| Indicação                           | Indication                           | Indication                             | Indicación                           |
+| Erro (de medição)                   | (Measurement) error                  | Erreur (de mesure)                     | Error (de medida)                    |
+| Valor verdadeiro convencional (VVC) | Conventional value                   | Valeur conventionnelle                 | Valor convencional                   |
+| Ajuste (antes / após o)             | (Before / after) adjustment          | (Avant / après) ajustage               | (Antes / después del) ajuste         |
+| Incerteza de medição                | Measurement uncertainty              | Incertitude de mesure                  | Incertidumbre de medida              |
+| Incerteza expandida (U)             | Expanded uncertainty                 | Incertitude élargie                    | Incertidumbre expandida              |
+| Incerteza padrão combinada          | Combined standard uncertainty        | Incertitude-type composée              | Incertidumbre típica combinada       |
+| Fator de abrangência (k)            | Coverage factor                      | Facteur d'élargissement                | Factor de cobertura                  |
+| Probabilidade de abrangência        | Coverage probability                 | Probabilité de couverture              | Probabilidad de cobertura            |
+| Graus de liberdade efetivos ν(eff)  | Effective degrees of freedom         | Degrés de liberté effectifs            | Grados de libertad efectivos         |
+| Distribuição normal / t             | Normal distribution / t-distribution | Loi normale / loi de Student           | Distribución normal / distribución t |
+| Repetibilidade                      | Repeatability                        | Répétabilité                           | Repetibilidad                        |
+| Excentricidade (OIML R 76)          | Eccentricity                         | Excentration                           | Excentricidad                        |
+| Divisão (d, OIML R 76)              | Scale interval                       | Échelon                                | División de escala                   |
+| Condições ambientais                | Environmental conditions             | Conditions ambiantes                   | Condiciones ambientales              |
+| Declaração de conformidade          | Statement of conformity              | Déclaration de conformité              | Declaración de conformidad           |
+| Regra de decisão                    | Decision rule                        | Règle de décision                      | Regla de decisión                    |
+| Desvios em relação ao método        | Deviations from the method           | Écarts par rapport à la méthode        | Desviaciones respecto al método      |
+| Retificação / substitui             | Amendment / replaces                 | Rectification / remplace               | Rectificación / reemplaza            |
+| Acordo de Reconhecimento Mútuo      | Mutual Recognition Arrangement       | Arrangement de reconnaissance mutuelle | Acuerdo de Reconocimiento Mutuo      |
+| Verificação de autenticidade        | Authenticity verification            | Vérification d'authenticité            | Verificación de autenticidad         |
+| Página X de Y                       | Page X of Y                          | Page X de Y                            | Página X de Y                        |
+
+Kept as written in every language: U, k, ν(eff), ∞, SI and unit symbols; Cgcre, Inmetro, RBC,
+CNPJ, ILAC; ABNT NBR ISO/IEC 17025 and every standard or document name; the Cgcre seal.
+Typography: fr-CA puts a non-breaking space before `:` and `%` (OQLF); numbers and dates are
+formatted by the code (decimal comma in pt-BR, fr-CA and es; point in en).
