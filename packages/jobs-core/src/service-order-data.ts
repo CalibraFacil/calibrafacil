@@ -1,4 +1,5 @@
 import { Client, type QueryResultRow } from "pg";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { renderToString } from "react-dom/server";
 import {
   ServiceOrderIntakeDocumentHtml,
@@ -111,6 +112,7 @@ async function readServiceOrderDocumentRow(
       src.service_order_number as previous_so_number,
       tech.name as previous_technician_name,
       o.name as lab_name,
+      o.time_zone as lab_time_zone,
       o.cnpj as lab_cnpj,
       o.phone as lab_phone,
       o.email as lab_email,
@@ -189,6 +191,8 @@ async function buildServiceOrderDocumentData(
     serviceOrderNumber: row.service_order_number,
     currency: row.currency,
     openedAt: row.opened_at,
+    // The laboratory's zone: every moment on the document is shown in it.
+    timeZone: resolveLabTimeZone(row.lab_time_zone),
     intakeType: row.intake_type,
     isExternalService: row.is_external_service ?? false,
     serviceStartedAt: row.service_started_at,

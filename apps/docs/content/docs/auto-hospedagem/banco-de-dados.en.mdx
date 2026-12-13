@@ -17,7 +17,9 @@ managed Postgres.
   restricts that, create them first as an administrator.
 - **UTC sessions.** The API and the worker open every connection in UTC and refuse to start when
   the database or the role sets another `TimeZone` (`ALTER DATABASE/ROLE ... SET TimeZone`).
-  Remove that setting or set it to `UTC`.
+  Remove that setting or set it to `UTC`. A laboratory's time zone depends neither on this nor on
+  the process's `TZ`: it is a setting of each laboratory (**Settings → Organization → Time zone**),
+  and the server passes it to every query and document.
 
 ## The two roles
 

@@ -22,6 +22,7 @@ import {
 } from "../finance";
 import { generateCertificateIdentity } from "./certificates/certificate-numbering";
 import { invalid, notFound } from "../../lib/domain-errors";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { isAssignableTechnician } from "../../lib/tenant-refs";
 import { technicianHasCompetence } from "./commands/technician-assignment";
 import { toRecord } from "@calibra-facil/shared/record";
@@ -368,7 +369,12 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
         ? params.dueDate
         : new Date(params.dueDate);
   } else if (serviceData.tat !== null && serviceData.tat !== undefined) {
-    dueDate = addLabBusinessDays(new Date(), serviceData.tat);
+    // The turnaround counts the laboratory's own working days.
+    dueDate = addLabBusinessDays(
+      new Date(),
+      serviceData.tat,
+      await readLabTimeZone(executor, params.organizationId),
+    );
   }
 
   // Record the source repair OS, but only if it belongs to the caller's

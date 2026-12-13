@@ -1,4 +1,5 @@
 import { orgDb } from "../../../lib/org-db";
+import { readLabTimeZone } from "../../../lib/lab-time-zone";
 import {
   normalizeContaAzulConnectionConfig,
   type IntegrationPayablePayload,
@@ -156,6 +157,11 @@ export async function pushContaAzulTargetRecord(params: {
     if (!isServiceOrderPayload(params.payload)) {
       throw new Error("Payload de ordem de serviço inválido para Conta Azul");
     }
+    // The sale is dated by the laboratory's own calendar day.
+    const organizationId = params.record.integration.organizationId;
+    const timeZone = await orgDb(organizationId).transaction((o) =>
+      readLabTimeZone(o, organizationId),
+    );
 
     if (config.exportMode === "budget_to_sale") {
       if (!config.enabledTargets.budgets) {
@@ -165,7 +171,7 @@ export async function pushContaAzulTargetRecord(params: {
         throw new Error("Provider Conta Azul sem suporte a orçamentos");
       }
       const budget = await adapter.exportBudget(
-        mapServiceOrderToBudgetPayload(params.payload),
+        mapServiceOrderToBudgetPayload(params.payload, timeZone),
       );
       await orgDb(params.record.integration.organizationId).transaction((o) =>
         upsertLink(
@@ -199,7 +205,7 @@ export async function pushContaAzulTargetRecord(params: {
       throw new Error("Provider Conta Azul sem suporte a vendas");
     }
     const sale = await adapter.exportSale(
-      mapServiceOrderToSalePayload(params.payload),
+      mapServiceOrderToSalePayload(params.payload, timeZone),
     );
     await orgDb(params.record.integration.organizationId).transaction((o) =>
       upsertLink(

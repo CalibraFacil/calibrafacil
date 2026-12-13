@@ -1,5 +1,8 @@
 import { slugify } from "@calibra-facil/shared/text";
-import { getLabCalendarDay } from "@calibra-facil/shared/calendar-date";
+import {
+  getLabCalendarDay,
+  resolveLabTimeZone,
+} from "@calibra-facil/shared/calendar-date";
 import { db } from "@calibra-facil/db";
 import {
   calibrationJob,
@@ -23,6 +26,12 @@ type CertificateNumberingDbExecutor = Pick<
 type CertificateNumberingContext = {
   organizationId: string;
   generatedAt: Date;
+  /**
+   * The laboratory's IANA time zone: the day `generatedAt` falls on (the
+   * number's year, month and day, the sequence it resets on). Read from the
+   * organization when absent.
+   */
+  timeZone?: string;
   projectCode?: string | null;
   performedBy?: string | null;
 };
@@ -130,11 +139,12 @@ function buildTemplateTokens(params: {
   config: CertificateNumberingConfig;
   organizationName: string;
   generatedAt: Date;
+  timeZone: string | undefined;
   sequence: number;
   certificateNumber?: string;
 }) {
   // The laboratory's calendar day, not the server's (see getLabCalendarDay).
-  const labDay = getLabCalendarDay(params.generatedAt);
+  const labDay = getLabCalendarDay(params.generatedAt, params.timeZone);
   const yyyy = String(labDay.year);
   const month = labDay.month;
   const projectCode =
@@ -173,7 +183,10 @@ export function buildCertificateSequenceKey(
   context: CertificateNumberingContext,
   config: CertificateNumberingConfig,
 ) {
-  const { year, month } = getLabCalendarDay(context.generatedAt);
+  const { year, month } = getLabCalendarDay(
+    context.generatedAt,
+    context.timeZone,
+  );
   const projectCode =
     context.projectCode?.trim() || config.projectCode?.trim() || "GERAL";
 
@@ -294,6 +307,7 @@ function buildCertificateIdentity(params: {
   config: CertificateNumberingConfig;
   organizationName: string;
   generatedAt: Date;
+  timeZone: string;
   sequenceKey: string;
   sequence: number;
 }): CertificateIdentity {
@@ -301,6 +315,7 @@ function buildCertificateIdentity(params: {
     config: params.config,
     organizationName: params.organizationName,
     generatedAt: params.generatedAt,
+    timeZone: params.timeZone,
     sequence: params.sequence,
   });
   const certificateNumber = renderCertificateTemplate(
@@ -337,6 +352,7 @@ export async function generateCertificateIdentity(
     .select({
       id: organization.id,
       name: organization.name,
+      timeZone: organization.timeZone,
     })
     .from(organization)
     .where(eq(organization.id, context.organizationId))
@@ -345,6 +361,7 @@ export async function generateCertificateIdentity(
   if (!org) {
     throw new Error("Laboratorio nao encontrado");
   }
+  const timeZone = context.timeZone ?? resolveLabTimeZone(org.timeZone);
 
   const profile = await ensureCertificateNumberingProfile(
     context.organizationId,
@@ -352,7 +369,7 @@ export async function generateCertificateIdentity(
   );
   const sequenceKey = buildCertificateSequenceKey(
     profile.config.sequence.resetScope,
-    context,
+    { ...context, timeZone },
     profile.config,
   );
 
@@ -370,6 +387,7 @@ export async function generateCertificateIdentity(
       config: profile.config,
       organizationName: org.name,
       generatedAt: context.generatedAt,
+      timeZone,
       sequenceKey,
       sequence,
     });

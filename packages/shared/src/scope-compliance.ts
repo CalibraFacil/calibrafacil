@@ -174,10 +174,19 @@ export type ScopeComplianceResult = {
   pointsTotal: number;
 };
 
-function isScopeLineActive(line: AccreditedScopeLineLike, atDate: Date) {
+function isScopeLineActive(
+  line: AccreditedScopeLineLike,
+  atDate: Date,
+  timeZone: string | undefined,
+) {
   // By the laboratory's calendar day, like the org-level vigência window: a
   // line valid "until 15/07" still covers an issue at 23:30 -03:00 that day.
-  return isLabDayWithinBounds(line.validFrom, line.validUntil, atDate);
+  return isLabDayWithinBounds(
+    line.validFrom,
+    line.validUntil,
+    atDate,
+    timeZone,
+  );
 }
 
 /**
@@ -233,10 +242,12 @@ export function evaluateScopeCompliance(input: {
   scopeLines: readonly AccreditedScopeLineLike[];
   points: readonly ScopeEvaluationPoint[];
   atDate?: Date;
+  /** The laboratory's IANA time zone (the day `atDate` falls on). */
+  timeZone?: string;
 }): ScopeComplianceResult {
   const atDate = input.atDate ?? /* @__PURE__ */ new Date();
   const activeLines = input.scopeLines.filter((line) =>
-    isScopeLineActive(line, atDate),
+    isScopeLineActive(line, atDate, input.timeZone),
   );
 
   const findings: ScopeComplianceFinding[] = [];

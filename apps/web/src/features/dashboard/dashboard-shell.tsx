@@ -38,6 +38,7 @@ import {
 import { isDesktopRuntime } from '@/runtime/desktop'
 import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
 import { isFocusRoute } from '@/app/router/focus-route'
+import { applyLabTimeZone } from './lab-time-zone'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -56,6 +57,10 @@ export function DashboardLayout() {
   const { data: activeOrg, isPending: activeOrgLoading } =
     useActiveOrganization()
   const { data: session } = useSession()
+
+  // Every date on screen is read in the active laboratory's zone: set it before
+  // the pages under this layout render (the formatters read it when they run).
+  const labZone = applyLabTimeZone(activeOrg)
 
   const storedOrgId = getStoredDashboardOrganizationId()
   const pathname = location.pathname
@@ -146,7 +151,7 @@ export function DashboardLayout() {
               <CloudOnlyOfflineState title={t`Disponível apenas online`} />
             </main>
           ) : (
-            <Outlet />
+            <Outlet key={labZone} />
           )
         ) : (
           <AppShell>
@@ -159,7 +164,10 @@ export function DashboardLayout() {
             ) : shouldBlockCloudOnlyRoute ? (
               <CloudOnlyOfflineState title={t`Disponível apenas online`} />
             ) : (
-              <Outlet />
+              // Remounted when the laboratory's zone changes (another
+              // laboratory, or a new zone saved in Settings): nothing formatted
+              // in the old zone survives in a memo.
+              <Outlet key={labZone} />
             )}
           </AppShell>
         )}

@@ -27,4 +27,5 @@ export type ActiveOrganization = NonNullable<
   logo?: string | null
   technicalManagerName?: string | null
   technicalManagerTitle?: string | null
+  timeZone?: string | null
 }

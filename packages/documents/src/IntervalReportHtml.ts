@@ -26,6 +26,8 @@ export type IntervalReportData = {
     intervalConfidence?: { lower: number; upper: number } | null;
   } | null;
   generatedAtIso: string;
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
 };
 
 const CLASSIFICATION_LABEL: Record<
@@ -60,7 +62,9 @@ function pct(value: number | null): string {
 }
 
 export function renderIntervalReportHtml(data: IntervalReportData): string {
-  const generated = formatInstant(data.generatedAtIso);
+  const generated = formatInstant(data.generatedAtIso, "date", {
+    timeZone: data.timeZone,
+  });
   const current =
     data.currentIntervalMonths === null
       ? "não definida"

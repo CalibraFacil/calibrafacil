@@ -1,4 +1,8 @@
 import { and, eq, gt, gte, isNull } from "drizzle-orm";
+import {
+  labToday,
+  resolveLabTimeZone,
+} from "@calibra-facil/shared/calendar-date";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
   calibrationJob,
@@ -87,10 +91,13 @@ async function buildActivationChecklist(
       phone: organization.phone,
       city: organization.city,
       state: organization.state,
+      timeZone: organization.timeZone,
     })
     .from(organization)
     .where(eq(organization.id, organizationId))
     .limit(1);
+  // A standard still valid today, in the laboratory's own calendar.
+  const today = labToday(new Date(), resolveLabTimeZone(org?.timeZone));
 
   const [
     methodPublished,
@@ -125,7 +132,7 @@ async function buildActivationChecklist(
             eq(referenceStandard.organizationId, organizationId),
             isNull(referenceStandard.deletedAt),
             eq(referenceStandard.status, "ACTIVE"),
-            gte(referenceStandard.nextCalibrationDate, new Date()),
+            gte(referenceStandard.nextCalibrationDate, today),
           ),
         )
         .limit(1),

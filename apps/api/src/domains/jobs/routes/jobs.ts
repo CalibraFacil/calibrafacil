@@ -63,6 +63,7 @@ import type {
 import { flagJobOutOfTolerance } from "../oot/oot-notifications";
 import { syncJobStandardLinks } from "../job-standards";
 import {
+  memberTimeZone,
   requireRole,
   withLabPermission,
   type AuthVariables,
@@ -227,6 +228,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
     overdue,
   } = filters;
   const offset = (page - 1) * limit;
+  const timeZone = memberTimeZone(memberData);
 
   const conditions = [
     eq(calibrationJob.organizationId, memberData.organizationId),
@@ -267,7 +269,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
   // `overdue` (and the dashboard's `dueNextSevenDays`), a job that left the
   // bench (approved, cancelled...) has no deadline left to meet.
   if (dueSoon) {
-    const today = labToday();
+    const today = labToday(new Date(), timeZone);
     conditions.push(gte(calibrationJob.dueDate, today));
     conditions.push(lte(calibrationJob.dueDate, addCalendarDays(today, 7)));
     conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
@@ -276,7 +278,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
   // Filter overdue jobs: due before today in the laboratory (a job due
   // today is not overdue until the day is over).
   if (overdue) {
-    conditions.push(lt(calibrationJob.dueDate, labToday()));
+    conditions.push(lt(calibrationJob.dueDate, labToday(new Date(), timeZone)));
     conditions.push(inArray(calibrationJob.status, OPEN_JOB_STATUSES));
   }
 
@@ -336,10 +338,10 @@ mount(jobsRouter, PREFIX, jobEndpoints.list, async (c, { query: filters }) => {
   const jobsWithComputedFields = jobs.map((job) => ({
     ...job,
     isOverdue: job.dueDate
-      ? isCalendarDatePast(job.dueDate, now) &&
+      ? isCalendarDatePast(job.dueDate, now, timeZone) &&
         isOneOf(OPEN_JOB_STATUSES, job.status)
       : null,
-    daysUntilDue: job.dueDate ? labDaysUntil(job.dueDate, now) : null,
+    daysUntilDue: job.dueDate ? labDaysUntil(job.dueDate, now, timeZone) : null,
     methodName: methodSnapshotDisplay(job.methodSnapshot).methodName,
     methodVersion: methodSnapshotDisplay(job.methodSnapshot).methodVersion,
     ...financialContexts.get(job.id),
@@ -568,6 +570,7 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
       : null);
 
   const now = new Date();
+  const timeZone = memberTimeZone(memberData);
   const result = {
     ...job,
     assetSnapshot: derivedAssetSnapshot,
@@ -590,10 +593,10 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
       amendmentInProgress: amendmentInProgress !== null,
     }),
     isOverdue: job.dueDate
-      ? isCalendarDatePast(job.dueDate, now) &&
+      ? isCalendarDatePast(job.dueDate, now, timeZone) &&
         isOneOf(OPEN_JOB_STATUSES, job.status)
       : null,
-    daysUntilDue: job.dueDate ? labDaysUntil(job.dueDate, now) : null,
+    daysUntilDue: job.dueDate ? labDaysUntil(job.dueDate, now, timeZone) : null,
     ...financialContextMap.get(job.id),
   };
 

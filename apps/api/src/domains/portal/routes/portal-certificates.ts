@@ -1,5 +1,6 @@
 // The portal's certificates: list, detail, download and the reference standards' certificate documents.
 
+import { labDayOfInstantInRowZone } from "../../../lib/lab-time-zone";
 import { createRouter } from "../../../server/router";
 import { mount } from "../../../lib/endpoint-mount";
 import { CERTIFICATE_ISSUED_JOB_STATUSES } from "@calibra-facil/schemas";
@@ -313,7 +314,11 @@ mount(
 
     const o = orgSetDb(labOrganizationIds);
 
-    const approvedAtPortalDate = sql`(${calibrationJob.approvedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')::date`;
+    // The approval day in the certificate's own laboratory's zone.
+    const approvedAtPortalDate = labDayOfInstantInRowZone(
+      calibrationJob.approvedAt,
+      calibrationJob.organizationId,
+    );
 
     // Superseded originals stay listed (ISO 17025 §7.8.8 — the customer
     // must be able to tell them apart, not lose them), flagged below.

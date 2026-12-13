@@ -1,4 +1,5 @@
 import { renderToString } from "react-dom/server";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import {
   ServiceOrderDeliveryReceiptHtml,
   ServiceOrderQuoteHtml,
@@ -44,6 +45,7 @@ export async function processServiceOrderTag(
       const result = await client.query(
         `
         SELECT so.organization_id, so.service_order_number, so.opened_at,
+          (SELECT o.time_zone FROM organization o WHERE o.id = so.organization_id) AS lab_time_zone,
           c.name AS customer_name, snap.asset_name, snap.serial_number, snap.patrimony_number,
           tag.id AS tag_id, tag.tag_number
         FROM service_order so
@@ -74,6 +76,7 @@ export async function processServiceOrderTag(
       patrimonyNumber: data.patrimony_number,
       openedAt: data.opened_at,
       qrCodeDataUrl: `data:image/svg+xml;base64,${btoa(qrSvg)}`,
+      timeZone: resolveLabTimeZone(data.lab_time_zone),
     };
     const html = renderToString(
       React.createElement(ServiceOrderTagHtml, { tag }),

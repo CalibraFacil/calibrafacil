@@ -189,6 +189,12 @@ export type CertificateJobSource = {
     logo: string | null;
     technicalManagerName: string | null;
     technicalManagerTitle: string | null;
+    /**
+     * The laboratory's IANA time zone, frozen with the input: the zone every
+     * date of the certificate is written in. Both loaders set it; absent
+     * means the default zone.
+     */
+    timeZone?: string | null;
   };
   customer: {
     name: string;
@@ -266,6 +272,7 @@ export function assembleCertificateJobData(
       logo: lab.logo,
       technicalManagerName: lab.technicalManagerName,
       technicalManagerTitle: lab.technicalManagerTitle,
+      ...(lab.timeZone ? { timeZone: lab.timeZone } : {}),
     },
     customer: {
       name: source.customer.name,
@@ -360,6 +367,7 @@ export function buildCertificateInput(
       standards: job.standardsSnapshot,
       performedAt: job.performedAt,
       evaluatedAt: approvedAt,
+      timeZone: job.lab.timeZone ?? undefined,
     }),
   };
 

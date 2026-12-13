@@ -14,6 +14,7 @@ import {
   getUserName,
   getDaysRemaining,
   adminsAndOwners,
+  getLabTimeZone,
 } from "./lookups";
 import type { NotificationRecipes } from "./types";
 
@@ -216,8 +217,9 @@ export const jobRecipes = {
     // Only notify for jobs that are still in progress
     if (!isOneOf(OPEN_JOB_STATUSES, jobData.status)) return;
 
-    const daysOverdue = Math.abs(getDaysRemaining(jobData.dueDate));
-    const dueDate = formatCalendarDate(jobData.dueDate);
+    const timeZone = await getLabTimeZone(jobData.organizationId);
+    const daysOverdue = Math.abs(getDaysRemaining(jobData.dueDate, timeZone));
+    const dueDate = formatCalendarDate(jobData.dueDate, "date", { timeZone });
 
     // Notify the technician (if assigned) and admins/owners
     const recipientIds = new Set<string>();

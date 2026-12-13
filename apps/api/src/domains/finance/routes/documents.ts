@@ -23,7 +23,10 @@ import {
   resolveIssuedDueDate,
   LIVE_BILLING_DOCUMENT_STATUSES,
 } from "@calibra-facil/shared";
-import { type AuthVariables } from "../../../middleware/permission";
+import {
+  type AuthVariables,
+  memberTimeZone,
+} from "../../../middleware/permission";
 import {
   buildDefaultDueDate,
   ensureJobCommercialSnapshotFromJob,
@@ -599,6 +602,7 @@ mount(
           existing.dueDate,
           issueDate,
           DEFAULT_FINANCIAL_PAYMENT_TERM_DAYS,
+          memberTimeZone(member),
         );
 
         await ctx.o

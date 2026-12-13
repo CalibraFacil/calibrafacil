@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { appendCertificateStatusEvent } from "@calibra-facil/db/certificate-status-events";
 import {
   appendJobEvent,
@@ -146,10 +147,12 @@ async function fetchSigningCertificateHistory(
     is_default: boolean;
     revoked_at: Date | null;
     expired: boolean;
+    lab_time_zone: string | null;
   }>(
     `
         SELECT valid_until, is_active, is_default, revoked_at,
-               valid_until <= NOW() AS expired
+               valid_until <= NOW() AS expired,
+               (SELECT o.time_zone FROM organization o WHERE o.id = organization_id) AS lab_time_zone
         FROM organization_signing_certificate
         WHERE organization_id = $1
           AND unit_id = $2
@@ -166,7 +169,7 @@ async function fetchSigningCertificateHistory(
   if (latest.expired) {
     return {
       hadCertificate: true,
-      lapse: `o último certificado expirou em ${formatInstant(latest.valid_until, "date")}`,
+      lapse: `o último certificado expirou em ${formatInstant(latest.valid_until, "date", { timeZone: resolveLabTimeZone(latest.lab_time_zone) })}`,
     };
   }
   return {

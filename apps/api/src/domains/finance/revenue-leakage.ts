@@ -1,4 +1,5 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import {
   billingDocument,
   customer,
@@ -51,8 +52,12 @@ export interface RevenueLeakageInput {
 }
 
 /** Whole laboratory days since the day a calendar date (a due/issue date) names. */
-function daysSinceCalendarDate(day: Date, now: Date): number {
-  return -labDaysUntil(day, now);
+function daysSinceCalendarDate(
+  day: Date,
+  now: Date,
+  timeZone: string | undefined,
+): number {
+  return -labDaysUntil(day, now, timeZone);
 }
 
 /**
@@ -63,13 +68,15 @@ function daysSinceCalendarDate(day: Date, now: Date): number {
 export function evaluateRevenueLeakage(
   input: RevenueLeakageInput,
   now: Date,
+  /** The laboratory's IANA time zone (the day each anchor falls on). */
+  timeZone?: string,
 ): RevenueLeakageClass[] {
   const classes: RevenueLeakageClass[] = [];
 
   if (
     input.stage === "READY_TO_BILL" &&
     input.completedAt &&
-    labDaysSince(input.completedAt, now) >
+    labDaysSince(input.completedAt, now, timeZone) >
       REVENUE_LEAKAGE_THRESHOLDS.stuckReadyToBillDays
   ) {
     classes.push("STUCK_READY_TO_BILL");
@@ -78,7 +85,7 @@ export function evaluateRevenueLeakage(
   if (
     input.stage === "SENT_TO_FINANCE" &&
     input.sentAt &&
-    labDaysSince(input.sentAt, now) >
+    labDaysSince(input.sentAt, now, timeZone) >
       REVENUE_LEAKAGE_THRESHOLDS.stuckSentToFinanceDays
   ) {
     classes.push("STUCK_SENT_TO_FINANCE");
@@ -88,7 +95,7 @@ export function evaluateRevenueLeakage(
     input.stage === "INVOICED" &&
     !input.isOverdue &&
     input.issuedAt &&
-    daysSinceCalendarDate(input.issuedAt, now) >
+    daysSinceCalendarDate(input.issuedAt, now, timeZone) >
       REVENUE_LEAKAGE_THRESHOLDS.stuckInvoicedDays
   ) {
     classes.push("STUCK_INVOICED");
@@ -97,7 +104,7 @@ export function evaluateRevenueLeakage(
   if (
     input.isOverdue &&
     input.firstOverdueInstallmentDueDate &&
-    daysSinceCalendarDate(input.firstOverdueInstallmentDueDate, now) >
+    daysSinceCalendarDate(input.firstOverdueInstallmentDueDate, now, timeZone) >
       REVENUE_LEAKAGE_THRESHOLDS.longOverdueDays
   ) {
     classes.push("LONG_OVERDUE");
@@ -106,7 +113,7 @@ export function evaluateRevenueLeakage(
   if (
     input.isBlocked &&
     input.lastStatusChangedAt &&
-    labDaysSince(input.lastStatusChangedAt, now) >
+    labDaysSince(input.lastStatusChangedAt, now, timeZone) >
       REVENUE_LEAKAGE_THRESHOLDS.blockedTooLongDays
   ) {
     classes.push("BLOCKED_TOO_LONG");
@@ -187,6 +194,7 @@ async function readRevenueLeakage(
   input: BuildRevenueLeakageInput,
 ): Promise<RevenueLeakageEnvelope> {
   const now = input.now ?? new Date();
+  const timeZone = await readLabTimeZone(o, input.organizationId);
 
   const orders = await o
     .select({
@@ -375,6 +383,7 @@ async function readRevenueLeakage(
         lastStatusChangedAt: order.updatedAt ?? null,
       },
       now,
+      timeZone,
     );
 
     if (classes.length === 0) continue;
@@ -385,17 +394,17 @@ async function readRevenueLeakage(
     // the other anchors are instants (aged by the laboratory day they fell on).
     const ageInDays = classes.includes("LONG_OVERDUE")
       ? firstOverdue
-        ? daysSinceCalendarDate(firstOverdue.dueDate, now)
+        ? daysSinceCalendarDate(firstOverdue.dueDate, now, timeZone)
         : null
       : classes.includes("STUCK_INVOICED")
         ? docInfo?.issueDate
-          ? daysSinceCalendarDate(docInfo.issueDate, now)
+          ? daysSinceCalendarDate(docInfo.issueDate, now, timeZone)
           : null
         : (() => {
             const anchor = classes.includes("STUCK_SENT_TO_FINANCE")
               ? docInfo?.updatedAt
               : (order.deliveredAt ?? order.readyAt ?? null);
-            return anchor ? labDaysSince(anchor, now) : null;
+            return anchor ? labDaysSince(anchor, now, timeZone) : null;
           })();
 
     alerts.push({

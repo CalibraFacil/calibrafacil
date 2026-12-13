@@ -15,6 +15,8 @@ export type ServiceOrderDocumentData = {
   serviceOrderNumber: string;
   currency?: string | null;
   openedAt: Date | string;
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
   lab: {
     name: string;
     cnpj?: string | null;
@@ -98,6 +100,8 @@ export type ServiceOrderTagData = {
   patrimonyNumber?: string | null;
   openedAt: Date | string;
   qrCodeDataUrl?: string | null;
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
 };
 
 export type ServiceOrderQuoteData = ServiceOrderDocumentData & {
@@ -463,10 +467,16 @@ function Header({ data }: { data: ServiceOrderDocumentData }) {
                 <div className="meta-title">Número da OS</div>
                 <div className="os-number">{data.serviceOrderNumber}</div>
                 <div className="meta-line">
-                  Abertura: {formatInstant(data.openedAt, "date-time")}
+                  Abertura:{" "}
+                  {formatInstant(data.openedAt, "date-time", {
+                    timeZone: data.timeZone,
+                  })}
                 </div>
                 <div className="meta-line">
-                  Entrada: {formatInstant(data.openedAt, "date-time")}
+                  Entrada:{" "}
+                  {formatInstant(data.openedAt, "date-time", {
+                    timeZone: data.timeZone,
+                  })}
                 </div>
                 <div className="meta-line">
                   Previsão: <span className="fill-line" />
@@ -540,10 +550,16 @@ function ReceiptHeader({ data }: { data: ServiceOrderDeliveryReceiptData }) {
           {data.delivery.version}
         </div>
         <div className="receipt-meta-row">
-          Emissão: {formatInstant(data.delivery.issuedAt, "date-time")}
+          Emissão:{" "}
+          {formatInstant(data.delivery.issuedAt, "date-time", {
+            timeZone: data.timeZone,
+          })}
         </div>
         <div className="receipt-meta-row">
-          Entrega: {formatInstant(data.delivery.deliveredAt, "date-time")}
+          Entrega:{" "}
+          {formatInstant(data.delivery.deliveredAt, "date-time", {
+            timeZone: data.timeZone,
+          })}
         </div>
         {data.qrCodeDataUrl ? (
           <div className="receipt-qr-wrap">
@@ -691,11 +707,15 @@ function DeliveryReceiptCopy({
             <Cell label="Local do serviço" value={serviceLocation} />
             <Cell
               label="Concluído em"
-              value={formatInstant(data.execution.finishedAt, "date-time")}
+              value={formatInstant(data.execution.finishedAt, "date-time", {
+                timeZone: data.timeZone,
+              })}
             />
             <Cell
               label="Entregue em"
-              value={formatInstant(data.delivery.deliveredAt, "date-time")}
+              value={formatInstant(data.delivery.deliveredAt, "date-time", {
+                timeZone: data.timeZone,
+              })}
             />
           </tr>
           <tr>
@@ -795,6 +815,7 @@ function DeliveryReceiptCopy({
                   value={formatInstant(
                     data.delivery.inmetroRepairMarkIssuedAt,
                     "date-time",
+                    { timeZone: data.timeZone },
                   )}
                 />
                 <td className="seal-cell" rowSpan={3}>
@@ -910,7 +931,9 @@ function LabCopy({ data }: { data: ServiceOrderDocumentData }) {
               label="Início da avaliação"
               value={
                 data.serviceStartedAt
-                  ? formatInstant(data.serviceStartedAt, "date-time")
+                  ? formatInstant(data.serviceStartedAt, "date-time", {
+                      timeZone: data.timeZone,
+                    })
                   : null
               }
               fillIn
@@ -1168,7 +1191,9 @@ function ClientCopy({ data }: { data: ServiceOrderDocumentData }) {
             <Cell label="Número da OS" value={data.serviceOrderNumber} mono />
             <Cell
               label="Recebido em"
-              value={formatInstant(data.openedAt, "date-time")}
+              value={formatInstant(data.openedAt, "date-time", {
+                timeZone: data.timeZone,
+              })}
             />
             <Cell label="Previsão" value={null} fillIn />
           </tr>
@@ -1299,7 +1324,9 @@ export function ServiceOrderTagHtml({ tag }: { tag: ServiceOrderTagData }) {
             />
             <Field
               label="Entrada"
-              value={formatInstant(tag.openedAt, "date-time")}
+              value={formatInstant(tag.openedAt, "date-time", {
+                timeZone: tag.timeZone,
+              })}
             />
           </div>
           <div>
@@ -1337,7 +1364,9 @@ export function ServiceOrderQuoteHtml({
               />
               <Field
                 label="Validade"
-                value={formatInstant(data.quote.validUntil, "date-time")}
+                value={formatInstant(data.quote.validUntil, "date-time", {
+                  timeZone: data.timeZone,
+                })}
               />
             </div>
             <div>

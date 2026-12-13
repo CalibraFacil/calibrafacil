@@ -454,7 +454,8 @@ function createLabEmailBrand(
     | "phone"
     | "email"
     | "website"
-  >,
+  > &
+    Partial<Pick<typeof organization.$inferSelect, "timeZone">>,
 ): EmailBrand {
   const accreditation = [accreditationBodyName(lab), lab.accreditationNumber]
     .filter(Boolean)
@@ -473,6 +474,7 @@ function createLabEmailBrand(
     supportEmail: lab.email ?? undefined,
     website: lab.website ?? undefined,
     isWhiteLabel: true,
+    ...(lab.timeZone ? { timeZone: lab.timeZone } : {}),
   };
 }
 
@@ -497,6 +499,7 @@ export async function getLabEmailBrand(
       phone: organization.phone,
       email: organization.email,
       website: organization.website,
+      timeZone: organization.timeZone,
     })
     .from(organization)
     .where(eq(organization.id, organizationId))

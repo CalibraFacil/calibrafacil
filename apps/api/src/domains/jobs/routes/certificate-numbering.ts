@@ -13,6 +13,7 @@ import {
   requireLabProtected,
   requireOrgType,
   requirePermission,
+  memberTimeZone,
   type AuthVariables,
 } from "../../../middleware/permission";
 import { requireUnitOperationalSettingsManager } from "../../org";
@@ -71,6 +72,7 @@ mount(
       effectiveConfig,
       org?.name ?? "Laboratorio",
       new Date(),
+      memberTimeZone(memberData),
     );
 
     return {
@@ -244,13 +246,19 @@ function buildPreview(
   config: CertificateNumberingConfig,
   organizationName: string,
   generatedAt: Date,
+  timeZone: string,
 ) {
   const sequenceKey = buildCertificateSequenceKey(
     config.sequence.resetScope,
-    { organizationId: "preview", generatedAt, projectCode: config.projectCode },
+    {
+      organizationId: "preview",
+      generatedAt,
+      timeZone,
+      projectCode: config.projectCode,
+    },
     config,
   );
-  const labDay = getLabCalendarDay(generatedAt);
+  const labDay = getLabCalendarDay(generatedAt, timeZone);
   const yyyy = String(labDay.year);
   const month = labDay.month;
   const sequence = String(123).padStart(config.sequence.padding, "0");

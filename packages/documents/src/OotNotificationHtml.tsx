@@ -20,6 +20,8 @@ import {
  */
 
 export type OotNotificationDocumentData = {
+  /** The laboratory's IANA time zone; the default zone when absent. */
+  timeZone?: string;
   ncNumber: string;
   issuedAt: Date;
   /**
@@ -143,7 +145,10 @@ function Header({ data }: { data: OotNotificationDocumentData }) {
             <div className="meta-title">Não conformidade</div>
             <div className="nc-number">{data.ncNumber}</div>
             <div className="meta-line">
-              Emissão: {formatInstant(data.issuedAt)}
+              Emissão:{" "}
+              {formatInstant(data.issuedAt, "date", {
+                timeZone: data.timeZone,
+              })}
             </div>
           </td>
         </tr>
@@ -180,7 +185,7 @@ export function OotNotificationHtml({
             ABNT NBR ISO/IEC 17025:2017 — §7.10 Trabalho não conforme
             {isStandardRecall ? " · Recall de padrão de referência" : ""} · Não
             conformidade {data.ncNumber} · Emitida em{" "}
-            {formatInstant(data.issuedAt)}
+            {formatInstant(data.issuedAt, "date", { timeZone: data.timeZone })}
           </p>
 
           <div className="addressee">
@@ -235,13 +240,21 @@ export function OotNotificationHtml({
               </tr>
               <tr>
                 <th>Data da calibração</th>
-                <td>{formatCalendarDate(data.calibrationDate)}</td>
+                <td>
+                  {formatCalendarDate(data.calibrationDate, "date", {
+                    timeZone: data.timeZone,
+                  })}
+                </td>
               </tr>
               <tr>
                 <th>
                   Calibração anterior (início do período potencialmente afetado)
                 </th>
-                <td>{formatCalendarDate(data.previousCalibrationDate)}</td>
+                <td>
+                  {formatCalendarDate(data.previousCalibrationDate, "date", {
+                    timeZone: data.timeZone,
+                  })}
+                </td>
               </tr>
               {isStandardRecall ? (
                 <>
@@ -269,7 +282,11 @@ export function OotNotificationHtml({
                   <tr>
                     <th>Calibração do padrão</th>
                     <td>
-                      {formatCalendarDate(data.standard?.calibrationDate)}
+                      {formatCalendarDate(
+                        data.standard?.calibrationDate,
+                        "date",
+                        { timeZone: data.timeZone },
+                      )}
                     </td>
                   </tr>
                 </>

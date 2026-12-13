@@ -23,7 +23,7 @@ import {
 } from "@calibra-facil/shared/format";
 import { inOrg } from "../lab-scope";
 import { buildLegalVerificationMessage } from "../legal-verification-message";
-import { getDaysRemaining, adminsAndOwners } from "./lookups";
+import { getDaysRemaining, getLabTimeZone, adminsAndOwners } from "./lookups";
 import type { NotificationRecipes } from "./types";
 
 /** What the audit-chain verifier found, in words a laboratory admin can act on. */
@@ -44,6 +44,7 @@ export const complianceRecipes = {
    * Called by a scheduled job that checks asset.nextCalibrationDate
    */
   async *ASSET_DUE_FOR_RECALIBRATION({ assetId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     const [assetData] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -68,8 +69,13 @@ export const complianceRecipes = {
         .limit(1),
     );
 
-    const daysRemaining = getDaysRemaining(assetData.nextCalibrationDate);
-    const dueDate = formatCalendarDate(assetData.nextCalibrationDate);
+    const daysRemaining = getDaysRemaining(
+      assetData.nextCalibrationDate,
+      timeZone,
+    );
+    const dueDate = formatCalendarDate(assetData.nextCalibrationDate, "date", {
+      timeZone,
+    });
     const assetIdentifier =
       assetData.tag || assetData.serialNumber || assetData.name;
     const itemName = customerData
@@ -113,6 +119,7 @@ export const complianceRecipes = {
    * whose `nextLegalVerificationDate` is null.
    */
   async *ASSET_DUE_FOR_LEGAL_VERIFICATION({ assetId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     // Get asset details with regime + regulated-interval info
     const [assetData] = await inOrg(organizationId, (o) =>
       o
@@ -151,8 +158,15 @@ export const complianceRecipes = {
         .limit(1),
     );
 
-    const daysRemaining = getDaysRemaining(assetData.nextLegalVerificationDate);
-    const dueDate = formatCalendarDate(assetData.nextLegalVerificationDate);
+    const daysRemaining = getDaysRemaining(
+      assetData.nextLegalVerificationDate,
+      timeZone,
+    );
+    const dueDate = formatCalendarDate(
+      assetData.nextLegalVerificationDate,
+      "date",
+      { timeZone },
+    );
     const assetIdentifier =
       assetData.tag || assetData.serialNumber || assetData.name;
     const itemName = customerData
@@ -200,6 +214,7 @@ export const complianceRecipes = {
    * Called by a scheduled job that checks referenceStandard.nextCalibrationDate
    */
   async *STANDARD_EXPIRING({ standardId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     const [standardData] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -215,8 +230,15 @@ export const complianceRecipes = {
 
     if (!standardData?.nextCalibrationDate) return;
 
-    const daysRemaining = getDaysRemaining(standardData.nextCalibrationDate);
-    const dueDate = formatCalendarDate(standardData.nextCalibrationDate);
+    const daysRemaining = getDaysRemaining(
+      standardData.nextCalibrationDate,
+      timeZone,
+    );
+    const dueDate = formatCalendarDate(
+      standardData.nextCalibrationDate,
+      "date",
+      { timeZone },
+    );
     const standardIdentifier =
       standardData.certificateNumber ||
       standardData.serialNumber ||
@@ -257,6 +279,7 @@ export const complianceRecipes = {
    * Called by the scheduled sweep off ptPlanItem.nextDueAt.
    */
   async *PT_PLAN_DUE({ planItemId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     const [planItem] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -270,8 +293,10 @@ export const complianceRecipes = {
 
     if (!planItem?.nextDueAt) return;
 
-    const daysRemaining = getDaysRemaining(planItem.nextDueAt);
-    const dueDate = formatCalendarDate(planItem.nextDueAt);
+    const daysRemaining = getDaysRemaining(planItem.nextDueAt, timeZone);
+    const dueDate = formatCalendarDate(planItem.nextDueAt, "date", {
+      timeZone,
+    });
     const overdue = daysRemaining < 0;
 
     const recipients = await adminsAndOwners(organizationId);
@@ -310,6 +335,7 @@ export const complianceRecipes = {
    * Called by scheduled jobs or manual checks that inspect referenceStandard.nextCalibrationDate.
    */
   async *STANDARD_EXPIRED({ standardId, organizationId }) {
+    const timeZone = await getLabTimeZone(organizationId);
     const [standardData] = await inOrg(organizationId, (o) =>
       o
         .select({
@@ -325,8 +351,15 @@ export const complianceRecipes = {
 
     if (!standardData?.nextCalibrationDate) return;
 
-    const daysRemaining = getDaysRemaining(standardData.nextCalibrationDate);
-    const dueDate = formatCalendarDate(standardData.nextCalibrationDate);
+    const daysRemaining = getDaysRemaining(
+      standardData.nextCalibrationDate,
+      timeZone,
+    );
+    const dueDate = formatCalendarDate(
+      standardData.nextCalibrationDate,
+      "date",
+      { timeZone },
+    );
     const standardIdentifier =
       standardData.certificateNumber ||
       standardData.serialNumber ||
@@ -374,6 +407,7 @@ export const complianceRecipes = {
     organizationId,
     context,
   }) {
+    const timeZone = await getLabTimeZone(organizationId);
     // Org-scoped read (defense in depth): a certificate id is globally unique,
     // but filtering by organizationId guarantees we never resolve/notify across
     // tenants. Join the unit so the alert names which unit's certificate expires.
@@ -401,7 +435,7 @@ export const complianceRecipes = {
 
     if (!certData) return;
 
-    const dueDate = formatInstant(certData.validUntil, "date");
+    const dueDate = formatInstant(certData.validUntil, "date", { timeZone });
     const daysRemaining = context.daysRemaining;
     const itemName = `${certData.name} (${certData.serialNumber}) — unidade ${certData.unitName}`;
 
@@ -467,7 +501,10 @@ export const complianceRecipes = {
    * the accreditation, since its certificates carry no seal.
    */
   async *ACCREDITATION_EXPIRING({ organizationId, context }) {
-    const dueDate = formatCalendarDate(context.validUntil);
+    const timeZone = await getLabTimeZone(organizationId);
+    const dueDate = formatCalendarDate(context.validUntil, "date", {
+      timeZone,
+    });
     const daysRemaining = context.daysRemaining;
 
     const [lab] = await inOrg(organizationId, (o) =>
@@ -526,6 +563,7 @@ export const complianceRecipes = {
     organizationId,
     context,
   }) {
+    const timeZone = await getLabTimeZone(organizationId);
     // Org-scoped read (defense in depth): never resolve/notify across tenants.
     // Join the unit so the alert names which site's scope line expires.
     const [lineData] = await inOrg(organizationId, (o) =>
@@ -555,7 +593,9 @@ export const complianceRecipes = {
 
     if (!lineData?.validUntil) return;
 
-    const dueDate = formatCalendarDate(lineData.validUntil);
+    const dueDate = formatCalendarDate(lineData.validUntil, "date", {
+      timeZone,
+    });
     const daysRemaining = context.daysRemaining;
     const kindLabel = quantityKindLabelPt(lineData.quantityKind);
     const lineName = `${kindLabel} ${lineData.rangeMin} a ${lineData.rangeMax} ${lineData.rangeUnit}${lineData.description ? ` (${lineData.description})` : ""} na unidade ${lineData.unitName}`;

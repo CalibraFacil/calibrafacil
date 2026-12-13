@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { format, isValid, parse } from 'date-fns'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -32,6 +32,8 @@ import {
   accreditationStatusBadge,
   getAccreditationPreviewStatus,
   withAccreditationBody,
+  timeZoneChanged,
+  timeZoneOptions,
   type OrganizationIsoDraft,
 } from '@/features/settings/organization-model'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
@@ -61,6 +63,10 @@ import {
   SelectValue,
 } from '@calibra-facil/ui/select'
 import { Switch } from '@calibra-facil/ui/switch'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@calibra-facil/ui/native-select'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
@@ -247,6 +253,12 @@ function OrganizationForms({
     key: K,
     value: OrganizationIsoDraft[K],
   ) => setIso((current) => ({ ...current, [key]: value }))
+
+  const zoneOptions = useMemo(
+    () => timeZoneOptions(baseline.iso.timeZone),
+    [baseline.iso.timeZone],
+  )
+  const zoneChanging = timeZoneChanged(iso, baseline.iso)
 
   // The same lookup the customer cadastro has used for a while, pointed at the
   // laboratory's own record. It fills only blank fields, so it can never
@@ -832,6 +844,33 @@ function OrganizationForms({
               />
             </Field>
           </SettingsFormRow>
+        </SettingsSection>
+
+        <SettingsSection
+          id="fuso-horario"
+          title={t`Fuso horário`}
+          description={t`O dia a que cada registro pertence e os horários mostrados nas telas, no portal, nos e-mails e nos documentos seguem este fuso.`}
+        >
+          <Field
+            label={t`Fuso horário do laboratório`}
+            description={
+              zoneChanging
+                ? t`Ao salvar, os horários passam a ser mostrados no novo fuso. Nenhuma data registrada é alterada, e os certificados já emitidos mantêm o fuso da emissão.`
+                : t`Montreal e Toronto usam America/Toronto; São Paulo e Brasília, America/Sao_Paulo.`
+            }
+          >
+            <NativeSelect
+              value={iso.timeZone}
+              onChange={(e) => setField('timeZone', e.target.value)}
+              className="w-full @lg:max-w-md"
+            >
+              {zoneOptions.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
         </SettingsSection>
 
         <SettingsFormActions

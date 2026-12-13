@@ -3,6 +3,7 @@ import {
   accreditationNumberText,
   isAccreditationSealEligible,
   resolveAccreditationScheme,
+  resolveLabTimeZone,
   type CalibrationPhaseMode,
 } from "@calibra-facil/shared";
 import {
@@ -79,6 +80,12 @@ export type CertificateJobData = {
     logo?: string | null;
     technicalManagerName?: string | null;
     technicalManagerTitle?: string | null;
+    /**
+     * The laboratory's IANA time zone at approval: every date on the
+     * certificate is written in it. Absent on inputs frozen before the setting
+     * existed, which were issued in America/Sao_Paulo (`resolveLabTimeZone`).
+     */
+    timeZone?: string | null;
   };
   customer: {
     name: string;
@@ -406,13 +413,16 @@ export type BuildCertificateDataOptions = {
 type Dateish = Date | string | null | undefined;
 
 /** A moment (approval, performance, receipt), as the laboratory's day. */
-function formatCertificateInstant(value: Dateish): string {
-  return formatInstant(value, "date", { empty: "" });
+function formatCertificateInstant(value: Dateish, timeZone: string): string {
+  return formatInstant(value, "date", { empty: "", timeZone });
 }
 
 /** A calendar date (a standard's calibration or validity day), as named. */
-function formatCertificateCalendarDate(value: Dateish): string {
-  return formatCalendarDate(value, "date", { empty: "" });
+function formatCertificateCalendarDate(
+  value: Dateish,
+  timeZone: string,
+): string {
+  return formatCalendarDate(value, "date", { empty: "", timeZone });
 }
 
 function toIsoDateish(value: Dateish): string | null {
@@ -638,6 +648,7 @@ function buildTraceabilityStatement(job: CertificateJobData): {
 }
 
 function normalizeStandards(job: CertificateJobData) {
+  const timeZone = resolveLabTimeZone(job.lab.timeZone);
   return (job.standardsSnapshot ?? []).map((standard, index) => ({
     index,
     id: standard.id,
@@ -656,12 +667,17 @@ function normalizeStandards(job: CertificateJobData) {
     calibrationDate: toIsoDateish(standard.calibrationDate),
     calibrationDateText: formatCertificateCalendarDate(
       standard.calibrationDate,
+      timeZone,
     ),
     validUntil: toIsoDateish(standard.nextCalibrationDate),
-    validUntilText: formatCertificateCalendarDate(standard.nextCalibrationDate),
+    validUntilText: formatCertificateCalendarDate(
+      standard.nextCalibrationDate,
+      timeZone,
+    ),
     nextCalibrationDate: toIsoDateish(standard.nextCalibrationDate),
     nextCalibrationDateText: formatCertificateCalendarDate(
       standard.nextCalibrationDate,
+      timeZone,
     ),
     uncertainty: standard.uncertainty,
     uncertaintyUnit: standard.uncertaintyUnit,
@@ -790,6 +806,8 @@ export function buildCertificateData(
   job: CertificateJobData,
   options: BuildCertificateDataOptions = {},
 ): Record<string, unknown> {
+  // The zone frozen with the input (the default for an input that predates it).
+  const timeZone = resolveLabTimeZone(job.lab.timeZone);
   const standards = normalizeStandards(job);
   const resultRows = normalizeResultRows(job);
   const firstWeighingRange = getFirstWeighingRangeSpec(job);
@@ -914,7 +932,7 @@ export function buildCertificateData(
       // PDF (same target as the thermal-label QR). See verifyRouter / verify page.
       verificationUrl: certificateVerificationUrl(job.verificationToken),
       issuedAt: toIsoDateish(job.approvedAt),
-      issuedAtText: formatCertificateInstant(job.approvedAt),
+      issuedAtText: formatCertificateInstant(job.approvedAt, timeZone),
       supersedesId: job.supersedesId,
       supersededById: job.supersededById,
       amendmentNumber: job.amendmentNumber,
@@ -925,7 +943,7 @@ export function buildCertificateData(
     job: {
       id: job.jobId,
       performedAt: toIsoDateish(job.performedAt),
-      performedAtText: formatCertificateInstant(job.performedAt),
+      performedAtText: formatCertificateInstant(job.performedAt, timeZone),
       location: job.calibrationLocationSnapshot?.addressText,
       locationType: job.calibrationLocationSnapshot?.type,
     },
@@ -951,7 +969,10 @@ export function buildCertificateData(
     serviceOrder: {
       inmetroRepairMarkNumber: job.serviceOrder?.inmetroRepairMarkNumber,
       receivedAt: toIsoDateish(job.serviceOrder?.receivedAt ?? null),
-      receivedAtText: formatCertificateInstant(job.serviceOrder?.receivedAt),
+      receivedAtText: formatCertificateInstant(
+        job.serviceOrder?.receivedAt,
+        timeZone,
+      ),
       intakeCondition: job.serviceOrder?.intakeCondition ?? null,
       accessories: job.serviceOrder?.accessories ?? null,
     },

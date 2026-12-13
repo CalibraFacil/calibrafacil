@@ -1,8 +1,8 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { asset, calibrationJob, serviceOrder } from "@calibra-facil/db/schema";
 import { IN_FLIGHT_JOB_STATUSES } from "@calibra-facil/schemas";
-import { LAB_TODAY_SQL } from "@calibra-facil/shared";
 import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
+import { labTodayOfRow } from "../../lib/lab-time-zone";
 import {
   and,
   eq,
@@ -25,12 +25,13 @@ import {
  * from here, so a changed window or rule changes them together.
  *
  * `next_calibration_date` is a calendar day: it is compared with the
- * laboratory's today, derived from the database clock in SQL (the UTC clock is
- * already tomorrow from 21:00 in Sao Paulo, and binding a JS Date inside a
- * `sql` template fails under postgres.js).
+ * laboratory's today, derived from the database clock in SQL in the zone of
+ * the instrument's own laboratory (the UTC clock is already tomorrow from 21:00
+ * in Sao Paulo, the portal can list several laboratories at once, and binding a
+ * JS Date inside a `sql` template fails under postgres.js).
  */
 function dueWindow() {
-  const today = sql.raw(LAB_TODAY_SQL);
+  const today = labTodayOfRow(asset.labOrganizationId);
   const soon = sql`(${today} + ${sql.raw(String(FLEET_DUE_SOON_DAYS))})`;
   return { today, soon };
 }

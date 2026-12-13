@@ -30,6 +30,7 @@ O formulário tem estas seções. **Salvar alterações** grava só o que mudou.
 | **Endereço** | Rua, número, complemento, bairro, cidade, UF e CEP. Sai no cabeçalho dos certificados. |
 | **Contato** | **Telefone**, **Email** e **Website**. O e-mail de contato é também o endereço para onde vão as respostas dos clientes (veja a seção Domínio de e-mail, mais abaixo). |
 | **Responsável técnico** | **Nome** e **Cargo ou título** que aparecem nos certificados de calibração. |
+| **Fuso horário** | O **Fuso horário do laboratório**, um fuso IANA (por exemplo `America/Sao_Paulo` ou `America/Toronto`). Veja [Fuso horário](#fuso-horário), abaixo. |
 
 O selo de acreditação mostra um destes estados: **Selo ativo**, **Selo desativado**, **Falta o
 organismo**, **Falta o nome do organismo**, **Falta o número** ou **Vigência expirada**. Com um
@@ -85,6 +86,35 @@ registro (a do laboratório, num registro novo).
 
 Os painéis do Financeiro somam os valores como foram gravados e mostram os totais na moeda atual do
 laboratório. Troque a moeda antes de começar a faturar nela, e não no meio de um período em aberto.
+
+### Fuso horário
+
+O fuso horário decide a que **dia** cada registro pertence e em que **hora** ele aparece. Vale para
+tudo o que o laboratório vê e emite: as telas, o portal do cliente, os e-mails, as ordens de serviço,
+as etiquetas e os certificados. Também decide o que é **hoje**: quando um prazo vence, quando um
+padrão expira, quando começa o mês dos relatórios e o ano da numeração (uma OS aberta às 23h30 de
+31 de dezembro em Montreal é numerada no ano que termina).
+
+Todo laboratório começa em `America/Sao_Paulo` (horário de Brasília). Um laboratório em outro lugar
+escolhe o seu na lista, que mostra o desvio de hoje em relação ao UTC, com o horário de verão
+incluído. Montreal e Toronto usam `America/Toronto`; Manaus, `America/Manaus`; Lisboa,
+`Europe/Lisbon`. Só proprietário e administrador mudam o fuso, e a mudança fica no registro de
+eventos da organização com o fuso anterior e o novo.
+
+Mudar o fuso **não reescreve nada**:
+
+- Um instante gravado (quando a calibração foi feita, quando o certificado foi aprovado) continua o
+  mesmo; só passa a ser mostrado no novo fuso.
+- Uma data sem hora (vencimento, próxima calibração, vigência da acreditação) continua o mesmo dia.
+- Um certificado já aprovado mantém o fuso que o laboratório tinha na aprovação: ele fica congelado
+  junto com os dados do certificado, e uma nova renderização sai idêntica. Certificados aprovados
+  antes desta configuração existir saem no horário de Brasília, como foram emitidos.
+
+<Aside type="note">
+  Os envios agendados (lembretes de vencimento, resumo do portal) rodam em um horário fixo em UTC
+  para todos os laboratórios, e cada laboratório conta os dias no próprio fuso. O lembrete das
+  08:00 UTC chega às 05:00 em São Paulo e às 03:00 ou 04:00 em Montreal.
+</Aside>
 
 ## Membros e convites
 

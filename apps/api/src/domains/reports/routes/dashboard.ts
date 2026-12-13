@@ -6,7 +6,8 @@ import {
 } from "@calibra-facil/schemas";
 import { OPEN_CALIBRATION_REQUEST_STATUSES } from "@calibra-facil/schemas/machines";
 import { isOneOf } from "@calibra-facil/shared/status-vocabulary";
-import { LAB_TIME_ZONE } from "@calibra-facil/shared/calendar-date";
+import { labToday, toCalendarDate } from "@calibra-facil/shared/calendar-date";
+import { labDayOfInstant } from "../../../lib/lab-time-zone";
 import { isCalendarDatePast } from "@calibra-facil/shared";
 import {
   calibrationJob,
@@ -27,6 +28,7 @@ import {
 import {
   type AuthVariables,
   addServerTiming,
+  memberTimeZone,
 } from "../../../middleware/permission";
 import {
   eq,
@@ -72,13 +74,15 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
     const now = new Date();
 
     // Calculate date boundaries ("this month" and "today" are the lab's days)
-    const {
-      startOfMonth,
-      thirtyDaysFromNow,
-      endOfToday,
-      sevenDaysFromNow,
-      ninetyDaysAgo,
-    } = getDashboardWindows(now);
+    const timeZone = memberTimeZone(memberData);
+    const { startOfMonth, thirtyDaysFromNow, sevenDaysFromNow, ninetyDaysAgo } =
+      getDashboardWindows(now, timeZone);
+    // The calendar-date columns (due dates, next calibrations) are compared
+    // with the laboratory's days, never with an instant the column type would
+    // read in the default zone.
+    const today = labToday(now, timeZone);
+    const sevenDaysFromToday = toCalendarDate(sevenDaysFromNow, timeZone);
+    const thirtyDaysFromToday = toCalendarDate(thirtyDaysFromNow, timeZone);
     const jobUnitScopeCondition = buildUnitScopeCondition(
       calibrationJob.unitId,
       memberData,
@@ -89,7 +93,10 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
     );
     // Bucket decisions by the lab's calendar day (the columns are UTC
     // timestamps), the day the dashboard trend chart labels them with.
-    const trendDay = sql`(COALESCE(approved_at, rejected_at) AT TIME ZONE 'UTC' AT TIME ZONE '${sql.raw(LAB_TIME_ZONE)}')::date`;
+    const trendDay = labDayOfInstant(
+      sql`COALESCE(approved_at, rejected_at)`,
+      timeZone,
+    );
     const trendUnitCondition =
       memberData.selectedUnitScope === "all"
         ? sql`${calibrationJob.unitId} IN (${sql.join(
@@ -174,13 +181,13 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
               standardUnitScopeCondition,
               isNull(referenceStandard.deletedAt),
               eq(referenceStandard.status, "ACTIVE"),
-              lte(referenceStandard.nextCalibrationDate, thirtyDaysFromNow),
-              gte(referenceStandard.nextCalibrationDate, now),
+              lte(referenceStandard.nextCalibrationDate, thirtyDaysFromToday),
+              gte(referenceStandard.nextCalibrationDate, today),
             ),
           ),
 
         // 5. Overdue jobs (due date is before today in the lab, not APPROVED/CANCELED).
-        // due_date is a calendar day: lt(col, now) compares it with the lab day of now.
+        // due_date is a calendar day: compared with the laboratory's today.
         o
           .select({ count: count() })
           .from(calibrationJob)
@@ -188,7 +195,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             and(
               eq(calibrationJob.organizationId, memberData.organizationId),
               jobUnitScopeCondition,
-              lt(calibrationJob.dueDate, now),
+              lt(calibrationJob.dueDate, today),
               inArray(calibrationJob.status, OPEN_JOB_STATUSES),
             ),
           ),
@@ -201,7 +208,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             and(
               eq(calibrationJob.organizationId, memberData.organizationId),
               jobUnitScopeCondition,
-              lte(calibrationJob.dueDate, endOfToday),
+              lte(calibrationJob.dueDate, today),
               inArray(calibrationJob.status, OPEN_JOB_STATUSES),
             ),
           ),
@@ -214,8 +221,8 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
             and(
               eq(calibrationJob.organizationId, memberData.organizationId),
               jobUnitScopeCondition,
-              gte(calibrationJob.dueDate, now),
-              lte(calibrationJob.dueDate, sevenDaysFromNow),
+              gte(calibrationJob.dueDate, today),
+              lte(calibrationJob.dueDate, sevenDaysFromToday),
               inArray(calibrationJob.status, OPEN_JOB_STATUSES),
             ),
           ),
@@ -281,8 +288,8 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
               standardUnitScopeCondition,
               isNull(referenceStandard.deletedAt),
               eq(referenceStandard.status, "ACTIVE"),
-              gte(referenceStandard.nextCalibrationDate, now),
-              lte(referenceStandard.nextCalibrationDate, thirtyDaysFromNow),
+              gte(referenceStandard.nextCalibrationDate, today),
+              lte(referenceStandard.nextCalibrationDate, thirtyDaysFromToday),
             ),
           )
           .orderBy(asc(referenceStandard.nextCalibrationDate))
@@ -387,7 +394,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
           .where(
             and(
               eq(correctiveAction.organizationId, memberData.organizationId),
-              capaOverdueCondition(),
+              capaOverdueCondition(timeZone),
             ),
           ),
 
@@ -468,7 +475,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
               eq(calibrationJob.organizationId, memberData.organizationId),
               jobUnitScopeCondition,
               inArray(calibrationJob.status, OPEN_JOB_STATUSES),
-              lte(calibrationJob.dueDate, sevenDaysFromNow),
+              lte(calibrationJob.dueDate, sevenDaysFromToday),
             ),
           )
           .orderBy(asc(calibrationJob.dueDate), desc(calibrationJob.createdAt))
@@ -541,7 +548,7 @@ mount(dashboardRouter, PREFIX, dashboardEndpoints.getStats, async (c) => {
         ...job,
         isOverdue:
           job.dueDate &&
-          isCalendarDatePast(job.dueDate, now) &&
+          isCalendarDatePast(job.dueDate, now, timeZone) &&
           isOneOf(OPEN_JOB_STATUSES, job.status),
       });
 

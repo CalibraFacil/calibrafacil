@@ -40,6 +40,7 @@ import {
   findInFlightJobsUsingStandard,
 } from "../../jobs";
 import {
+  memberTimeZone,
   withLabPermission,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -371,7 +372,7 @@ mount(
     if (expiringWithinDays) {
       // next_calibration_date is a calendar day: valid through that day, so
       // "expiring" runs from the laboratory's today to today + N, inclusive.
-      const today = labToday();
+      const today = labToday(new Date(), memberTimeZone(member));
       conditions.push(
         lte(
           referenceStandard.nextCalibrationDate,
@@ -433,8 +434,16 @@ mount(
       const standardsWithExpiry = standards.map((s) => ({
         ...s,
         certificateDocument: certificateDocuments.get(s.id) ?? null,
-        isExpired: isCalendarDatePast(s.nextCalibrationDate, now),
-        daysUntilExpiry: labDaysUntil(s.nextCalibrationDate, now),
+        isExpired: isCalendarDatePast(
+          s.nextCalibrationDate,
+          now,
+          memberTimeZone(member),
+        ),
+        daysUntilExpiry: labDaysUntil(
+          s.nextCalibrationDate,
+          now,
+          memberTimeZone(member),
+        ),
       }));
 
       return {
@@ -696,8 +705,16 @@ mount(standardsRouter, PREFIX, standardEndpoints.get, async (c, { params }) => {
     const result = {
       ...found,
       certificateDocument: certificateDocuments.get(found.id) ?? null,
-      isExpired: isCalendarDatePast(found.nextCalibrationDate, now),
-      daysUntilExpiry: labDaysUntil(found.nextCalibrationDate, now),
+      isExpired: isCalendarDatePast(
+        found.nextCalibrationDate,
+        now,
+        memberTimeZone(member),
+      ),
+      daysUntilExpiry: labDaysUntil(
+        found.nextCalibrationDate,
+        now,
+        memberTimeZone(member),
+      ),
     };
 
     return result;

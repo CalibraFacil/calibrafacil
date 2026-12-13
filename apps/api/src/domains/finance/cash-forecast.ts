@@ -1,4 +1,5 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { labToday } from "@calibra-facil/shared";
 import {
   billingDocument,
@@ -38,11 +39,13 @@ export interface CashForecastInstallmentInput {
 export function bucketByDueDate(
   installments: ReadonlyArray<CashForecastInstallmentInput>,
   now: Date,
+  /** The laboratory's IANA time zone (which day "today" is). */
+  timeZone?: string,
 ): Record<CashForecastBucket, CashForecastInstallmentInput[]> {
   // Due dates are calendar days (UTC midnight of the day they name), so the
   // boundaries are the laboratory's today and the days after it: the UTC day
   // is already tomorrow from 21:00 in Sao Paulo.
-  const todayStart = labToday(now);
+  const todayStart = labToday(now, timeZone);
 
   // For simplicity treat the bucket boundaries as rolling-from-today.
   const day = DAY_MS;
@@ -117,8 +120,13 @@ export function summarizeCashForecast(input: {
   installments: ReadonlyArray<CashForecastInstallmentInput>;
   recurringMonthlyCents: number;
   now: Date;
+  timeZone?: string;
 }): CashForecastSummary {
-  const buckets = bucketByDueDate(input.installments, input.now);
+  const buckets = bucketByDueDate(
+    input.installments,
+    input.now,
+    input.timeZone,
+  );
   const dailyRecurring =
     input.recurringMonthlyCents > 0
       ? Math.floor(input.recurringMonthlyCents / 30)
@@ -257,5 +265,6 @@ async function readCashForecast(
     installments: eligibleInstallments,
     recurringMonthlyCents: recurringSummary.monthlyCents,
     now,
+    timeZone: await readLabTimeZone(o, input.organizationId),
   });
 }

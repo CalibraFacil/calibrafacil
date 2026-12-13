@@ -22,6 +22,7 @@ import {
   calendarDateFromKey,
   calendarDateKey,
   labCalendarDayKey,
+  resolveLabTimeZone,
 } from "@calibra-facil/shared/calendar-date";
 
 // ── signatory ───────────────────────────────────────────────────────────────
@@ -241,14 +242,17 @@ export type FrozenTraceability = {
   }>;
 };
 
-function dayKeyOf(value: Date | string | null | undefined): string | null {
+function dayKeyOf(
+  value: Date | string | null | undefined,
+  timeZone: string,
+): string | null {
   if (value === null || value === undefined) return null;
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) {
     const day = calendarDateFromKey(value);
-    return day ? calendarDateKey(day) : null;
+    return day ? calendarDateKey(day, timeZone) : null;
   }
   const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : calendarDateKey(date);
+  return Number.isNaN(date.getTime()) ? null : calendarDateKey(date, timeZone);
 }
 
 /**
@@ -264,7 +268,10 @@ export function evaluateTraceability(params: {
   standards: readonly TraceabilityStandard[] | null | undefined;
   performedAt: Date | string | null | undefined;
   evaluatedAt: Date;
+  /** The laboratory's IANA time zone (the day of the calibration). */
+  timeZone?: string;
 }): FrozenTraceability {
+  const timeZone = resolveLabTimeZone(params.timeZone);
   const standards = params.standards ?? [];
   const failures: FrozenTraceability["failures"] = [];
   const providers = new Map<string, string>();
@@ -276,7 +283,7 @@ export function evaluateTraceability(params: {
         : null;
   const performedDay =
     performed && !Number.isNaN(performed.getTime())
-      ? labCalendarDayKey(performed)
+      ? labCalendarDayKey(performed, timeZone)
       : null;
 
   if (standards.length === 0) {
@@ -307,8 +314,8 @@ export function evaluateTraceability(params: {
       }
     }
 
-    const from = dayKeyOf(standard.calibrationDate);
-    const through = dayKeyOf(standard.nextCalibrationDate);
+    const from = dayKeyOf(standard.calibrationDate, timeZone);
+    const through = dayKeyOf(standard.nextCalibrationDate, timeZone);
     if (
       performedDay === null ||
       from === null ||

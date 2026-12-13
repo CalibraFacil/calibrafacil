@@ -24,6 +24,7 @@ import type { SQL } from "drizzle-orm";
 import {
   type AuthVariables,
   getGovernanceAccess,
+  memberTimeZone,
   requireLabProtected,
   requireOrgType,
 } from "../../../middleware/permission";
@@ -166,7 +167,11 @@ mount(
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");
       const requestedUnitIds = parseRequestedUnitIds(input.unitIds);
-      const range = resolvePeriodRange(input.period);
+      const range = resolvePeriodRange(
+        input.period,
+        new Date(),
+        memberTimeZone(memberData),
+      );
 
       const { availableUnits, selectedUnits, selectedUnitIds } =
         await resolveSelectedUnits({
@@ -344,7 +349,11 @@ reportsRouter.get(
       const memberData = c.get("member");
       const input = c.req.valid("query");
       const requestedUnitIds = parseRequestedUnitIds(input.unitIds);
-      const range = resolvePeriodRange(input.period);
+      const range = resolvePeriodRange(
+        input.period,
+        new Date(),
+        memberTimeZone(memberData),
+      );
 
       const { availableUnits, selectedUnits, selectedUnitIds } =
         await resolveSelectedUnits({
@@ -422,7 +431,11 @@ mount(
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");
       const requestedUnitIds = parseRequestedUnitIds(input.unitIds);
-      const range = resolvePeriodRange(input.period);
+      const range = resolvePeriodRange(
+        input.period,
+        new Date(),
+        memberTimeZone(memberData),
+      );
 
       const { availableUnits, selectedUnits, selectedUnitIds } =
         await resolveSelectedUnits({
@@ -511,7 +524,11 @@ mount(
     return orgDb(c.get("member").organizationId).transaction(async (o) => {
       const memberData = c.get("member");
       const requestedUnitIds = parseRequestedUnitIds(input.unitIds);
-      const range = resolvePeriodRange(input.period);
+      const range = resolvePeriodRange(
+        input.period,
+        new Date(),
+        memberTimeZone(memberData),
+      );
 
       const { availableUnits, selectedUnits, selectedUnitIds } =
         await resolveSelectedUnits({

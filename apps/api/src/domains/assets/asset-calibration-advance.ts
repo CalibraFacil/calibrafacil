@@ -22,14 +22,20 @@
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import { asset, assetAuditLog } from "@calibra-facil/db/schema";
 import { RegulatedIntervalSchema } from "@calibra-facil/schemas";
-import { calendarDateKey } from "@calibra-facil/shared";
+import { calendarDateKey, toCalendarDate } from "@calibra-facil/shared";
 import { and, eq, isNull } from "drizzle-orm";
+import { readLabTimeZone } from "../../lib/lab-time-zone";
 import { deriveNextCalibrationDate } from "./portal-asset-interval";
 import { deriveRegulatedNextDate } from "./regulated-interval";
 
 export type AssetCalibrationAdvanceInput = {
   /** The job's calibration date (`performed_at` ?? approval time). */
   calibrationDate: Date | null;
+  /**
+   * The laboratory's IANA time zone: an instant is read as the laboratory day
+   * it fell on. Absent = the default zone.
+   */
+  timeZone?: string;
   asset: {
     lastCalibrationDate: Date | null;
     calibrationIntervalMonths: number | null;
@@ -50,8 +56,10 @@ export type AssetCalibrationAdvance = {
 export function decideAssetCalibrationAdvance(
   input: AssetCalibrationAdvanceInput,
 ): AssetCalibrationAdvance | null {
-  const { calibrationDate } = input;
-  if (!calibrationDate) return null;
+  if (!input.calibrationDate) return null;
+  // The day the calibration was performed on in the laboratory: the columns
+  // are calendar days, and the next due date counts from that day.
+  const calibrationDate = toCalendarDate(input.calibrationDate, input.timeZone);
 
   const { lastCalibrationDate, calibrationIntervalMonths } = input.asset;
   // Forward-only: never rewind on amendments / re-approvals of older work.
@@ -60,7 +68,8 @@ export function decideAssetCalibrationAdvance(
   // on the day already recorded is not a second "advance".
   if (
     lastCalibrationDate !== null &&
-    calendarDateKey(lastCalibrationDate) >= calendarDateKey(calibrationDate)
+    calendarDateKey(lastCalibrationDate, input.timeZone) >=
+      calendarDateKey(calibrationDate, input.timeZone)
   ) {
     return null;
   }
@@ -142,6 +151,7 @@ export async function advanceAssetCalibrationDates(
   const advance = decideAssetCalibrationAdvance({
     calibrationDate: input.calibrationDate,
     asset: existing,
+    timeZone: await readLabTimeZone(o, existing.labOrganizationId),
   });
   if (!advance) return null;
 

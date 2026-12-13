@@ -9,6 +9,8 @@ export type LabelData = {
   assetTag: string;
   calibrationDate: Date | string | null;
   qrCodeDataUrl: string; // Pre-generated QR code as data URL
+  /** The IANA zone the calibration day is read in; the default zone when absent. */
+  timeZone?: string;
 };
 
 // Styles for 50mm x 30mm thermal printer label
@@ -135,6 +137,7 @@ export function LabelHtml({ label }: { label: LabelData }) {
                 <span className="field-value">
                   {formatCalendarDate(label.calibrationDate, "date", {
                     empty: "-",
+                    timeZone: label.timeZone,
                   })}
                 </span>
               </div>

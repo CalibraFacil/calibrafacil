@@ -141,7 +141,10 @@ export async function dispatchNovoOrcamentoEmail(
     // Resolve the lab white-label brand (REQ-SOEMAIL-003).
     const brand = await getLabEmailBrand(input.organizationId);
 
-    const intakeDate = formatInstant(input.openedAt);
+    // In the laboratory's own zone (carried by its brand).
+    const intakeDate = formatInstant(input.openedAt, "date", {
+      timeZone: brand?.timeZone,
+    });
 
     // REQ-SOEMAIL-023 [HIGH RISK]: build approval URL from the captured token.
     // The token was returned by createPublicServiceOrderAccessToken inside

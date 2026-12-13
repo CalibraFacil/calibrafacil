@@ -1,5 +1,5 @@
 import { type OrgSession } from "../pdf-render.js";
-import { LAB_TODAY_SQL } from "@calibra-facil/shared";
+import { LAB_TODAY_OF_SWEPT_LAB_SQL as TODAY } from "./shared.js";
 import {
   type AssetDueRow,
   type AssetLegalVerificationDueRow,
@@ -31,13 +31,13 @@ export async function checkAssetsDueForRecalibration(
       c.name as customer_name,
       ou.organization_id,
       a.next_calibration_date,
-      (a.next_calibration_date - ${LAB_TODAY_SQL})::int as days_until_due
+      (a.next_calibration_date - ${TODAY})::int as days_until_due
     FROM asset a
     JOIN customer c ON a.customer_id = c.id
     JOIN organization_unit ou ON a.unit_id = ou.id
     WHERE a.status = 'ACTIVE'
       AND a.next_calibration_date IS NOT NULL
-      AND a.next_calibration_date BETWEEN ${LAB_TODAY_SQL} AND ${LAB_TODAY_SQL} + 7
+      AND a.next_calibration_date BETWEEN ${TODAY} AND ${TODAY} + 7
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'asset'
@@ -85,14 +85,14 @@ export async function checkAssetsDueForLegalVerification(
       c.name as customer_name,
       ou.organization_id,
       a.next_legal_verification_date,
-      (a.next_legal_verification_date - ${LAB_TODAY_SQL})::int as days_until_due
+      (a.next_legal_verification_date - ${TODAY})::int as days_until_due
     FROM asset a
     JOIN customer c ON a.customer_id = c.id
     JOIN organization_unit ou ON a.unit_id = ou.id
     WHERE a.status = 'ACTIVE'
       AND a.metrology_regime = 'LEGAL'
       AND a.next_legal_verification_date IS NOT NULL
-      AND a.next_legal_verification_date BETWEEN ${LAB_TODAY_SQL} AND ${LAB_TODAY_SQL} + 30
+      AND a.next_legal_verification_date BETWEEN ${TODAY} AND ${TODAY} + 30
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'asset'
@@ -131,11 +131,11 @@ export async function checkStandardsExpiring(
       rs.serial_number,
       rs.organization_id,
       rs.next_calibration_date,
-      (rs.next_calibration_date - ${LAB_TODAY_SQL})::int as days_until_expiry
+      (rs.next_calibration_date - ${TODAY})::int as days_until_expiry
     FROM reference_standard rs
     WHERE rs.status = 'ACTIVE'
       AND rs.next_calibration_date IS NOT NULL
-      AND rs.next_calibration_date BETWEEN ${LAB_TODAY_SQL} AND ${LAB_TODAY_SQL} + 30
+      AND rs.next_calibration_date BETWEEN ${TODAY} AND ${TODAY} + 30
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'standard'
@@ -215,11 +215,11 @@ export async function checkStandardsExpired(
       rs.serial_number,
       rs.organization_id,
       rs.next_calibration_date,
-      (${LAB_TODAY_SQL} - rs.next_calibration_date)::int as days_expired
+      (${TODAY} - rs.next_calibration_date)::int as days_expired
     FROM reference_standard rs
     WHERE rs.status = 'ACTIVE'
       AND rs.next_calibration_date IS NOT NULL
-      AND rs.next_calibration_date < ${LAB_TODAY_SQL}
+      AND rs.next_calibration_date < ${TODAY}
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'standard'
@@ -258,11 +258,11 @@ export async function checkOverdueJobs(
       cj.technician_id,
       cj.created_by,
       cj.due_date,
-      (${LAB_TODAY_SQL} - cj.due_date)::int as days_overdue
+      (${TODAY} - cj.due_date)::int as days_overdue
     FROM calibration_job cj
     WHERE cj.status IN ('DRAFT', 'IN_PROGRESS', 'REVIEW')
       AND cj.due_date IS NOT NULL
-      AND cj.due_date < ${LAB_TODAY_SQL}
+      AND cj.due_date < ${TODAY}
       AND NOT EXISTS (
         SELECT 1 FROM scheduled_notification sn
         WHERE sn.entity_type = 'job'

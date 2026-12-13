@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import { resolveLabTimeZone } from "@calibra-facil/shared/calendar-date";
 import { appendJobEvent } from "@calibra-facil/db/job-events";
 import { renderToString } from "react-dom/server";
 import { LabelHtml, type LabelData } from "@calibra-facil/documents";
@@ -47,10 +48,19 @@ async function fetchLabelData(
       cj.organization_id,
       cj.verification_token,
       o.name as lab_name,
-      a.tag as asset_tag
+      a.tag as asset_tag,
+      -- The certificate's zone: the one frozen with its input (none on an input
+      -- frozen before the setting existed: the default zone), else the
+      -- laboratory's current zone.
+      CASE
+        WHEN ci.id IS NOT NULL THEN ci.input->'job'->'lab'->>'timeZone'
+        ELSE o.time_zone
+      END as lab_time_zone
     FROM calibration_job cj
     LEFT JOIN organization o ON cj.organization_id = o.id
     LEFT JOIN asset a ON cj.asset_id = a.id
+    LEFT JOIN certificate_input ci
+      ON ci.job_id = cj.id AND ci.organization_id = cj.organization_id
     WHERE cj.id = $1
     `,
     [jobId],
@@ -67,6 +77,7 @@ async function fetchLabelData(
       assetTag: row.asset_tag || "-",
       calibrationDate: row.performed_at,
       qrCodeDataUrl: "", // Will be filled after QR generation
+      timeZone: resolveLabTimeZone(row.lab_time_zone),
     },
     verificationToken: row.verification_token,
     organizationId: row.organization_id,
