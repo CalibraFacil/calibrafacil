@@ -142,7 +142,12 @@ export function openWorkSummary(counts: {
         }),
     }),
     part(counts.orders, {
-      exact: (n) => plural(n, { 0: '0 OS abertas', one: '# OS aberta', other: '# OS abertas' }),
+      exact: (n) =>
+        plural(n, {
+          0: '0 OS abertas',
+          one: '# OS aberta',
+          other: '# OS abertas',
+        }),
       floor: (n) =>
         plural(n, {
           0: 'ao menos 0 OS abertas',

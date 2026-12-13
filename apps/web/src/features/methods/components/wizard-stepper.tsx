@@ -10,7 +10,10 @@ import { cn } from '@calibra-facil/ui/utils'
  * 1-Modelo / 2-Contexto / 3-Confirmação wizard step index.
  */
 const FROM_TEMPLATE_STEPS = [
-  { key: 'catalog', label: msg({ message: 'Modelo', context: 'method template' }) },
+  {
+    key: 'catalog',
+    label: msg({ message: 'Modelo', context: 'method template' }),
+  },
   { key: 'context', label: msg`Contexto` },
   { key: 'confirm', label: msg`Confirmação` },
 ] as const

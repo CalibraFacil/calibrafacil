@@ -156,7 +156,11 @@ export function CalendarView({
               },
             ),
         monthOverdue > 0
-          ? plural(monthOverdue, { 0: "0 vencidos", one: "# vencido", other: "# vencidos" })
+          ? plural(monthOverdue, {
+              0: "0 vencidos",
+              one: "# vencido",
+              other: "# vencidos",
+            })
           : null,
         monthInLab > 0 ? t`${monthInLab} no laboratório` : null,
       ]

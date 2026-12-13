@@ -258,7 +258,11 @@ export function submitChecklist({
             })
           : standardsCount === 0
             ? t`nenhum vinculado`
-            : plural(standardsCount, { 0: '0 padrões', one: '# padrão', other: '# padrões' }),
+            : plural(standardsCount, {
+                0: '0 padrões',
+                one: '# padrão',
+                other: '# padrões',
+              }),
     },
     {
       id: 'environment',
@@ -321,7 +325,11 @@ function criteriaCheck(
     return {
       ...base,
       state: 'warning',
-      fact: plural(alerts, { 0: '0 alertas', one: '# alerta', other: '# alertas' }),
+      fact: plural(alerts, {
+        0: '0 alertas',
+        one: '# alerta',
+        other: '# alertas',
+      }),
     }
   }
   if (criteriaCount === 0) {
@@ -346,7 +354,11 @@ function formulasCheck(errors: number, progress: FormulaProgress): SubmitCheck {
     return {
       ...base,
       state: 'warning',
-      fact: plural(errors, { 0: '0 com erro', one: '# com erro', other: '# com erro' }),
+      fact: plural(errors, {
+        0: '0 com erro',
+        one: '# com erro',
+        other: '# com erro',
+      }),
     }
   }
   if (progress.total === 0) {

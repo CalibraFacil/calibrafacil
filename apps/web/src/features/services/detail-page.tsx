@@ -53,7 +53,11 @@ function getMethodRouteParam(service: ServiceDetail): string {
 
 function tatLabel(tat: number | null) {
   if (tat === null) return null
-  return plural(tat, { 0: '0 dias úteis', one: '# dia útil', other: '# dias úteis' })
+  return plural(tat, {
+    0: '0 dias úteis',
+    one: '# dia útil',
+    other: '# dias úteis',
+  })
 }
 
 export function ServiceDetailPage({ id }: { id: string }) {

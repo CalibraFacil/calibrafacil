@@ -920,7 +920,13 @@ function ChannelPointsTable({
             ) : null}
             {show.correction ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label={t({ message: 'Tendência', context: 'bias of a standard' })} unit={unit} />
+                <UnitHeading
+                  label={t({
+                    message: 'Tendência',
+                    context: 'bias of a standard',
+                  })}
+                  unit={unit}
+                />
               </TableHead>
             ) : null}
             {show.uncertainty ? (
