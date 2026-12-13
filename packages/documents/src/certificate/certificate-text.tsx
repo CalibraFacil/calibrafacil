@@ -13,7 +13,7 @@ import {
   type CertificateMessages,
 } from "./messages/index.js";
 
-export type SecondLanguagePlacement = "block" | "inline";
+type SecondLanguagePlacement = "block" | "inline";
 
 export type CertificateText = {
   m: CertificateMessages;
