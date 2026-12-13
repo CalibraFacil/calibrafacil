@@ -1,99 +1,152 @@
 ---
 title: "Não conformidades"
-description: Gestão de não conformidades — registro, disposição, resolução e escalonamento para CAPA conforme ISO 17025.
+description: "A visão geral da Qualidade, o registro de uma não conformidade, a disposição, a resolução, a avaliação de impacto (7.10) e a abertura de uma CAPA."
 ---
 
-{/* TODO(U6): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, qualidade/nao-conformidades). */}
-## O Que é uma Não Conformidade
+Uma **não conformidade (NC)** é um trabalho ou um resultado que não atende ao procedimento, ao
+requisito do cliente ou ao critério do laboratório. A ISO/IEC 17025 (cláusula 7.10) pede que o
+laboratório decida o que fazer com o trabalho não conforme e registre a decisão. Quando a causa
+precisa ser tratada, a NC abre uma [ação corretiva (CAPA)](./capa.mdx), cláusula 8.7.
 
-Uma **Não Conformidade (NC)** é qualquer desvio dos procedimentos estabelecidos, requisitos do cliente ou do sistema de gestão. O registro e tratamento de NCs é obrigatório conforme **ISO/IEC 17025:2017, cláusula 7.10** (Trabalho não conforme). Quando uma NC dá origem a uma ação corretiva, aplica-se também a cláusula 8.7 (ações corretivas).
+Tudo isto fica no módulo **Qualidade** (atalho **G** e depois **Q**), que aparece para
+Administrador, Proprietário e Técnico. As páginas de Qualidade precisam de conexão e não abrem no
+[aplicativo desktop](../plataforma/aplicativo-desktop.mdx) sem conexão.
 
-Acesse em **Painel → Qualidade → Não Conformidades** (`/dashboard/nc`).
+## Quem pode o quê
 
-## Painel Resumo
-
-A página inicial exibe cartões com indicadores:
-
-| Indicador | Descrição |
+| Ação | Quem |
 | :--- | :--- |
-| **Abertas** | NCs com status **Aberta** |
-| **Em Análise** | NCs com disposição em revisão |
-| **Abertas > 30 dias** | NCs sem resolução há mais de 30 dias |
-| **Por Tipo** | Distribuição entre Trabalho, Equipamento e Documentação |
+| Ver as NCs | Administrador, Proprietário, Técnico |
+| Registrar uma NC, definir **Retrabalho** ou **Sucata**, resolver, salvar a avaliação de impacto | Técnico, Administrador, Proprietário |
+| Definir **Uso como está** ou **Concessão**, assinar a avaliação de impacto, **Escalar para CAPA** | Administrador e Proprietário |
 
-## Registro de NC
+## A visão geral da Qualidade
 
-<Steps>
+**Visão geral** é a página inicial do módulo. Ela mostra o que espera decisão e as NCs em aberto:
 
-1. **Classificação**
+- Quadros com a contagem de cada fila: **NC sem disposição**, **CAPA atrasadas**, **CAPA em
+  verificação**, **Plano de EP atrasado** e, para o Administrador e o Proprietário,
+  **Competências a avaliar**. Cada número é o total das linhas que a fila abre.
+- Uma linha com as cartas de controle: "Cartas de controle: 1 fora de controle · 0 em tendência"
+  ([Cartas de controle (CEP)](./cartas-de-controle.mdx)).
+- **Cadeias abertas**: cada NC ainda não resolvida, da mais antiga para a mais recente, com
+  **Origem**, **NC**, **Disposição**, **CAPA**, **Eficácia** e **Idade**. Abra a NC para ver a
+  cadeia inteira e agir. A página só mostra: todo comando acontece no registro.
 
-   Selecione o tipo de não conformidade:
+O botão **Registrar NC** fica no alto, para quem pode registrar.
 
-   | Tipo | Quando usar | Exemplos |
-   | :--- | :--- | :--- |
-   | **Trabalho** | Erro na execução de calibração | Dados incorretos, procedimento não seguido |
-   | **Equipamento** | Problema com instrumento ou padrão | Padrão fora de tolerância, instrumento danificado |
-   | **Documentação** | Erro em documentos ou registros | Certificado com erro, registro incompleto |
+## A lista
 
-2. **Descrição**
+**Não conformidades** tem busca por número ou descrição, filtro de tipo (**Todos os tipos**) e abas
+**Todas**, **Sem disposição**, **Em análise** e **Resolvidas**. O resumo no alto diz quantas NCs
+estão sem disposição, quantas em análise e quantas passaram de 30 dias sem disposição: depois
+disso o status passa de aviso a crítico.
 
-   Descreva detalhadamente a não conformidade encontrada.
-
-3. **Vínculo com calibração (opcional)**
-
-   Se a NC está relacionada a uma calibração específica, vincule-a para rastreabilidade.
-
-4. **Salvar**
-
-   O sistema gera automaticamente um número único (ex: NC-2026-0001) e registra quem detectou e quando.
-
-</Steps>
-
-## Fluxo de Status
-
-| Status | Descrição | Próximo passo |
-| :--- | :--- | :--- |
-| **Aberta** | NC registrada, aguardando disposição | Definir disposição |
-| **Em Análise** | Disposição definida, aguardando aprovação (para concessão/uso como está) | Resolver |
-| **Resolvida** | NC tratada e encerrada | — |
-
-## Disposição
-
-A disposição define o que será feito com o trabalho não conforme:
-
-| Disposição | Descrição | Aprovação necessária |
-| :--- | :--- | :--- |
-| **Retrabalho** | Refazer o trabalho conforme procedimento | Não |
-| **Descarte** | Descartar os resultados não conformes | Não |
-| **Usar como está** | Aceitar os resultados com a não conformidade | **Sim** — requer aprovação do responsável técnico |
-| **Concessão** | Aceitar com condições especiais | **Sim** — requer aprovação do responsável técnico |
-
-<Aside type="caution">
-  As disposições **"Usar como está"** e **"Concessão"** exigem justificativa técnica documentada e aprovação do responsável técnico (Administrador ou Proprietário). A justificativa é registrada na trilha de auditoria.
-</Aside>
-
-## Resolução
-
-Após o tratamento da NC:
+## Registrar uma NC
 
 <Steps>
 
-1. Registre a **correção realizada** (descrição do que foi feito)
-2. Clique em **Resolver**
-3. O status muda para **Resolvida**
-4. Data e responsável pela resolução são registrados
+1. Clique em **Registrar NC**.
+2. Escolha o **Tipo de não conformidade** (veja abaixo).
+3. Escreva a **Descrição da não conformidade**: o que foi observado, onde, como foi detectado e
+   qual o impacto potencial. Ela precisa de ao menos 10 caracteres e aparece na lista e no histórico.
+4. Informe a **Data da detecção** e a **Hora**, e, se a NC é de um trabalho específico, a
+   **Calibração (opcional)**.
+5. Clique em **Registrar NC**.
 
 </Steps>
 
-## Escalonamento para CAPA
+| Tipo | Quando usar |
+| :--- | :--- |
+| **Trabalho** | Leitura fora de faixa, padrão inadequado ou método não seguido. |
+| **Equipamento** | Falha de um instrumento ou item fora de tolerância. |
+| **Documentação** | Erro em documento, certificado ou registro. |
+| **Fora de tolerância** | Resultado "como encontrado" fora de tolerância: exige notificar o cliente e avaliar o impacto (7.10). |
 
-Quando uma NC indica um problema sistemático que requer análise de causa raiz, ela pode ser escalada para uma [Ação Corretiva (CAPA)](/qualidade/capa):
+A lista mostra o tipo **Equipamento** como **Instrumento**. O sistema dá a cada NC um número do
+ano, como **NC-2026-0001**, e registra quem a detectou. O Administrador e o Proprietário recebem
+uma notificação (quem registrou não recebe a própria).
 
-1. Na página da NC, clique em **Escalonar para CAPA**
-2. Uma nova CAPA é criada automaticamente com referência à NC
-3. A NC é vinculada à CAPA para rastreabilidade
-4. Notificação de **escalonamento de NC para CAPA** enviada aos administradores
+A NC também pode nascer de outro registro, já com a origem preenchida ("Aberta a partir do
+padrão…", "…da calibração…", "…da ordem de serviço…", "…do instrumento…"), pela ação
+**Registrar NC** desses registros. Há ainda dois caminhos automáticos para o tipo **Fora de
+tolerância**:
 
-<Aside type="tip">
-  Considere escalonar para CAPA quando: a mesma NC ocorre repetidamente, a NC afeta múltiplas calibrações, ou a causa raiz não é evidente.
-</Aside>
+- ao marcar um [padrão de referência](../laboratorio/padroes.mdx) como **Fora de tolerância**, o
+  sistema abre a NC e o recall do padrão;
+- numa calibração já emitida, **Registrar NC 7.10** abre a NC do resultado "como encontrado" fora
+  de tolerância e, se você quiser, já cria o aviso ao cliente.
+
+## O registro da NC
+
+A página da NC mostra as **Etapas da não conformidade** (**Registro**, **Disposição** e
+**Resolução**), o cartão de **Próximo passo**, os **Dados da não conformidade**, a **Cadeia da
+qualidade**, a **Atividade da NC** e as propriedades (tipo, idade). O menu **Ações da NC** reúne os
+comandos, e um comando que o seu papel não permite continua na tela com o motivo.
+
+O status da NC é um destes:
+
+| Status | Significado |
+| :--- | :--- |
+| **Sem disposição** | Registrada, esperando a decisão. |
+| **Em análise** | Há disposição, falta resolver. |
+| **Resolvida** | Tratada e fechada. Não aceita mais alterações. |
+
+### Disposição
+
+**Definir disposição** diz o que será feito com o trabalho não conforme:
+
+| Disposição | Significado | Quem define |
+| :--- | :--- | :--- |
+| **Retrabalho** | Refazer o trabalho. | Técnico, Administrador, Proprietário |
+| **Sucata** | Descartar o resultado ou o item. | Técnico, Administrador, Proprietário |
+| **Uso como está** | Aceitar o trabalho não conforme. | Administrador e Proprietário |
+| **Concessão** | Aceitar com condições. | Administrador e Proprietário |
+
+**Uso como está** e **Concessão** exigem uma **Justificativa** e um gerente técnico: ao definir uma
+delas, o Administrador ou o Proprietário a aprova, com o nome e a data no registro. O
+Técnico vê as duas opções indisponíveis. Definida a disposição, a NC passa a **Em análise**, e a
+disposição pode ser redefinida até a resolução.
+
+### Resolver
+
+Só depois da disposição a NC pode ser resolvida. **Resolver NC** pede a **Correção tomada**,
+obrigatória, e a NC passa a **Resolvida**: a correção fica registrada com autor e data, e a NC
+não pode ser reaberta.
+
+### Escalar para CAPA
+
+Quando a NC pede tratamento de causa, **Escalar para CAPA** (Administrador e Proprietário) abre uma
+[CAPA](./capa.mdx) com a origem **Detecção de NC** e a descrição da NC. A análise de causa raiz e o
+plano de ação são opcionais nesse momento e podem ser preenchidos depois, na CAPA. O vínculo é
+permanente, a NC segue o próprio fluxo e a **Cadeia da qualidade** mostra a CAPA e a eficácia dela.
+O Administrador e o Proprietário recebem uma notificação.
+
+## NC de fora de tolerância (7.10)
+
+Uma NC do tipo **Fora de tolerância** tem uma seção **Impacto 7.10**, com o aviso ao cliente afetado
+e a avaliação do impacto.
+
+**Aviso ao cliente.** Em uma NC aberta a partir de uma calibração, o aviso vai ao cliente por e-mail, em português,
+e a seção mostra o destinatário, quando o aviso foi enviado e quando o cliente o confirmou: pelo
+link do e-mail, pelo portal ou por registro manual. **Registrar confirmação de recebimento** anota que o cliente confirmou por outro
+canal (telefone, e-mail, reunião), com uma nota. O registro entra no histórico e não pode ser desfeito.
+Quando o cliente não tem e-mail cadastrado, a seção avisa. Em uma NC aberta pelo recall de um padrão,
+os clientes são notificados pelo recall, na [página do padrão](../laboratorio/padroes.mdx).
+
+**Avaliação de impacto.** **Iniciar avaliação** abre um registro guiado:
+
+- a **Natureza e magnitude do desvio**, o **Desvio (valor absoluto)** e a **Tolerância do cliente**;
+- o **Período afetado**, de e até;
+- os **Itens/medições avaliados**, cada um com a **Destinação**: **Sem impacto**, **Reavaliar
+  medição**, **Notificar cadeia a jusante** ou **Outro**;
+- a **Conclusão**: **Sem impacto significativo**, **Impacto confirmado** ou **Inconclusivo**;
+- a **Ação corretiva relacionada**, opcional.
+
+**Salvar avaliação** guarda o rascunho, que pode ser editado. **Assinar avaliação**, só para o
+Administrador e o Proprietário e só com uma conclusão salva, congela o registro: ele não pode mais
+ser editado nem a assinatura desfeita, e a assinatura entra no histórico da NC.
+
+Se a avaliação confirma o impacto em um certificado, **Retificar certificado** (menu **Ações da
+NC**, para quem aprova) abre um rascunho de retificação da calibração. O certificado original
+continua válido até a retificação ser emitida ([Retificação](../certificados/retificacao.mdx)).

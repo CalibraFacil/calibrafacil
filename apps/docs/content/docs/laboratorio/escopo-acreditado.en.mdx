@@ -1,6 +1,122 @@
 ---
 title: "Accredited scope (CMC)"
-description: "Record the accreditation scope and the CMCs, and how the system uses them on certificates."
+description: "Enter the lines of the accredited scope and the CMCs, how each calibration is checked against them, and when a certificate is issued without the accreditation mark."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, laboratorio/escopo-acreditado). */}
+An accredited laboratory may use the accreditation symbol only on results inside its scope, and the
+uncertainty it reports cannot be smaller than its **CMC** (the lowest measurement uncertainty the
+lab may declare, ILAC P14). The system checks this on every calibration, using the **scope lines**
+you enter here.
+
+Open **Settings → Accredited scope (CMC)**. The same page opens from the **Laboratory** module, under
+**Accredited scope**, for Administrators and Owners.
+
+## When the check applies
+
+The system checks a calibration's scope only when the calibration could carry the mark, that is,
+when two conditions hold:
+
+1. The lab's accreditation is active under **Settings → General**: **Accreditation active**, the
+   **Accreditation number** filled in, and the certificate's date inside the validity (**Start of
+   validity** and **End of validity**).
+2. The calibration's method is inside the accredited scope ([Calibration methods](../metodos/visao-geral.mdx)).
+
+In that case the system compares the points with the unit's scope lines. If the unit has no lines,
+the scope cannot be verified and the certificate is issued without the mark. Outside those two
+conditions there is no check, and the certificate is also issued without the mark.
+
+The comparison happens twice: when the calibration is submitted for review, as a warning to the
+technician, and at approval, which is the one that counts and is frozen in the record.
+
+## Enter the lines
+
+The scope belongs to a **unit**: pick a unit in the unit switcher. Administrators, Owners and Unit
+administrators enter the lines.
+
+Copy each line of the scope published by Cgcre: one line per quantity and range, with the CMC
+declared at k=2. Ranges with a stepped CMC are entered as separate lines.
+
+<Steps>
+
+1. Click **Add row**.
+2. Choose the **Quantity**: **Mass**, **Length**, **Temperature**, **Pressure**, **Volume**, **Time**,
+   **Torque**, **Humidity**, **Force**, **Voltage**, **Electric current**, **Electrical resistance**
+   or **Frequency**.
+3. Enter the **Range**: **From**, **Until** and the unit.
+4. Enter the **Lowest declared uncertainty (CMC)**: the type (**Fixed value** or **Formula
+   (a + b·x)**), the **Fixed term (a)**, the **Coefficient per reading unit (b)** (formula only) and
+   the CMC's unit.
+5. If you like, add a **Description** and the **Valid from** and **Valid until** dates.
+6. Click **Save line**.
+
+</Steps>
+
+The range unit and the CMC unit must belong to the chosen quantity: a mass line does not accept a
+temperature unit.
+
+### Fixed value and formula
+
+With a **Fixed value**, the CMC is the term *a* at every point of the range. With the **Formula**, the
+CMC grows with the measured point:
+
+$$
+\text{CMC}(x) = a + b \cdot |x|
+$$
+
+with $x$ in the range unit and the result in the CMC unit, so $b$ is in CMC unit per range unit. For a
+CMC given as a percentage of reading, use $a = 0$ and $b$ equal to the fraction: 0.02 % becomes
+0.0002. If the CMC unit and the range unit differ, convert the fraction before filling in $b$.
+
+### Validity
+
+The **Valid from** and **Valid until** dates limit a line in time. A line outside its validity on the
+certificate's date does not count. With no dates, the line has no limit.
+
+## How each calibration is checked
+
+The check looks at every calibrated point of the result: the point's value and the reported expanded
+uncertainty. A calibration's outcome is one of these:
+
+| Outcome | What happened | Mark |
+| :--- | :--- | :--- |
+| Within scope | Every point was compared and none is adverse. | Issued with the mark |
+| Outside scope | A point is outside the range, or its quantity has no line. | No mark |
+| Uncertainty below CMC | The reported expanded uncertainty is smaller than the line's CMC. | No mark |
+| Partly evaluated | A point could not be compared (unit incompatible with the CMC, or no uncertainty). | No mark |
+| Not evaluated | No point could be compared. | No mark |
+| No lines | The unit has no scope lines. | No mark |
+
+The mark is applied only when every point was compared and none is adverse. When a certificate is
+issued without the mark, the system records the reason, for example "A incerteza expandida reportada é
+menor que a CMC do escopo acreditado." ("The reported expanded uncertainty is smaller than the CMC of
+the accredited scope"; these messages are in Portuguese). The reason can also be that the
+accreditation is inactive, has no number or is outside its validity, or that the method is outside
+the accredited scope.
+
+## The issuance guard
+
+The **Issuance guard** sets how the system reacts when an accredited certificate violates the scope (a
+point outside the range or an uncertainty lower than the CMC). It applies to the whole organization
+and only Administrators and Owners change it.
+
+| Mode | What it does |
+| :--- | :--- |
+| **Block accredited issuance** | Approval is refused. It only goes through with a documented justification, and the certificate is issued without the accreditation mark. |
+| **Warn only** | The system shows the warning and does not prevent approval, but a certificate that violates the scope is issued without the mark. Use only during a transition. |
+
+A lab that never chose a mode is on **Block** while its accreditation is active, and on **Warn only**
+when it is not. To change it, pick the mode and click **Apply** (or **Discard**). Switching to **Warn
+only** asks for confirmation.
+
+### Approving a result outside the scope
+
+With the guard on **Block**, the approver sees **Outside the accredited scope (CMC)** and the message
+that the result violates the scope. To approve anyway, write the justification (required) and click
+**Approve without mark**: the certificate is issued without the accreditation mark
+([Review and approval](../calibracoes/revisao-e-aprovacao.mdx)). The mark and the certificate layout
+are in [Layout and numbering](../certificados/layout-e-numeracao.mdx).
+
+## Remove a line
+
+**Remove row** takes the line out of the scope. Accredited certificates in that range stop being
+checked against it and may start to be blocked.

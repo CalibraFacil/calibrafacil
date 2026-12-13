@@ -1,6 +1,121 @@
 ---
 title: "Escopo acreditado (CMC)"
-description: "Registrar o escopo de acreditação e as CMC, e como o sistema as usa nos certificados."
+description: "Cadastrar as linhas do escopo acreditado e as CMC, como o sistema confere cada calibração contra elas e quando o certificado sai sem o selo de acreditação."
 ---
 
-{/* TODO(U6): write this page (docs/docs-rewrite-plan.md, laboratorio/escopo-acreditado). */}
+Um laboratório acreditado só pode usar o símbolo de acreditação em resultados que estão dentro do
+seu escopo, e a incerteza que declara não pode ser menor que a sua **CMC** (a menor incerteza de
+medição que o laboratório pode declarar, ILAC P14). O sistema confere isso a cada calibração, com
+base nas **linhas de escopo** que você cadastra aqui.
+
+Abra **Configurações → Escopo acreditado (CMC)**. A mesma página abre pelo módulo
+**Laboratório**, em **Escopo acreditado**, para o Administrador e o Proprietário.
+
+## Quando a conferência vale
+
+O sistema só confere o escopo de uma calibração que poderia sair com o selo, ou seja, quando
+duas condições são verdadeiras:
+
+1. A acreditação do laboratório está ativa em **Configurações → Geral**: **Acreditação ativa**,
+   o **Número de acreditação** preenchido e a data do certificado dentro da vigência (**Início da
+   vigência** e **Fim da vigência**).
+2. O método da calibração está dentro do escopo acreditado ([Métodos de calibração](../metodos/visao-geral.mdx)).
+
+Nesse caso o sistema compara os pontos com as linhas da unidade. Se a unidade não tem linhas, o
+escopo não pode ser verificado e o certificado sai sem selo. Fora das duas condições não há
+conferência, e o certificado também sai sem selo.
+
+A comparação acontece em dois momentos: no envio para revisão, como aviso para o técnico, e na
+aprovação, que é a que vale e fica congelada no registro.
+
+## Cadastrar as linhas
+
+O escopo é de cada **unidade**: escolha uma unidade no seletor de unidades. O Administrador, o
+Proprietário e o Administrador da unidade cadastram as linhas.
+
+Copie cada linha do escopo publicado pela Cgcre: uma linha por grandeza e faixa, com a CMC
+declarada em k=2. Faixas com CMC em degraus entram como linhas separadas.
+
+<Steps>
+
+1. Clique em **Adicionar linha**.
+2. Escolha a **Grandeza**: **Massa**, **Comprimento**, **Temperatura**, **Pressão**, **Volume**,
+   **Tempo**, **Torque**, **Umidade**, **Força**, **Tensão elétrica**, **Corrente elétrica**,
+   **Resistência elétrica** ou **Frequência**.
+3. Informe a **Faixa**: **De**, **Até** e a **Unidade**.
+4. Informe a **Menor incerteza declarada (CMC)**: o tipo (**Valor fixo** ou **Fórmula
+   (a + b·x)**), o **Termo fixo (a)**, o **Coeficiente por unidade de leitura (b)** (só na
+   fórmula) e a unidade da CMC.
+5. Se quiser, escreva uma **Descrição** e as datas **Vigente de** e **Vigente até**.
+6. Clique em **Salvar linha**.
+
+</Steps>
+
+A unidade da faixa e a da CMC precisam ser da grandeza escolhida: uma linha de massa não aceita
+unidade de temperatura.
+
+### Valor fixo e fórmula
+
+Num **Valor fixo**, a CMC é o termo *a* em qualquer ponto da faixa. Na **Fórmula**, a CMC cresce com
+o ponto medido:
+
+$$
+\text{CMC}(x) = a + b \cdot |x|
+$$
+
+com $x$ na unidade da faixa e o resultado na unidade da CMC, ou seja, $b$ em unidade da CMC por
+unidade da faixa. Para uma CMC dada como porcentagem da leitura, use $a = 0$ e $b$ igual à
+fração: 0,02 % vira 0,0002. Se a unidade da CMC e a da faixa forem diferentes, converta a fração
+antes de preencher $b$.
+
+### Vigência
+
+As datas de **Vigente de** e **Vigente até** limitam a linha no tempo. Uma linha fora da sua
+vigência, na data do certificado, não conta. Sem datas, a linha não tem limite.
+
+## Como cada calibração é conferida
+
+A conferência olha cada ponto calibrado do resultado: o valor do ponto e a incerteza expandida
+reportada. O resultado de cada calibração é um destes:
+
+| Resultado | O que aconteceu | Selo |
+| :--- | :--- | :--- |
+| Dentro do escopo | Todos os pontos foram comparados e nenhum é adverso. | Sai com selo |
+| Fora do escopo | Há ponto fora da faixa ou de uma grandeza sem linha. | Sem selo |
+| Incerteza abaixo da CMC | A incerteza expandida reportada é menor que a CMC da linha. | Sem selo |
+| Avaliado em parte | Algum ponto não pôde ser comparado (unidade incompatível com a CMC ou ponto sem incerteza). | Sem selo |
+| Não avaliado | Nenhum ponto pôde ser comparado. | Sem selo |
+| Sem linhas | A unidade não tem linhas de escopo. | Sem selo |
+
+O selo só é aplicado quando todos os pontos foram comparados e nenhum é adverso. Quando o
+certificado sai sem selo, o sistema registra o motivo, por exemplo "A incerteza expandida
+reportada é menor que a CMC do escopo acreditado." O motivo do selo ausente também pode ser a
+acreditação inativa, sem número, fora da vigência, ou o método fora do escopo acreditado.
+
+## A guarda de emissão
+
+A **Guarda de emissão** diz como o sistema reage quando um certificado acreditado viola o escopo
+(ponto fora da faixa ou incerteza menor que a CMC). Ela vale para toda a organização e só o
+Administrador e o Proprietário a alteram.
+
+| Modo | O que faz |
+| :--- | :--- |
+| **Bloquear emissão acreditada** | A aprovação é recusada. Ela só passa com uma justificativa documentada, e o certificado sai sem o selo de acreditação. |
+| **Apenas avisar** | O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição. |
+
+Quem nunca escolheu um modo fica em **Bloquear** enquanto a acreditação está ativa, e em **Apenas
+avisar** quando não está. Para mudar, escolha o modo e clique em **Aplicar** (ou **Descartar**).
+Passar para **Apenas avisar** pede confirmação.
+
+### Aprovar um resultado fora do escopo
+
+Com a guarda em **Bloquear**, quem aprova vê **Fora do escopo acreditado (CMC)** e a mensagem de que o
+resultado viola o escopo. Para aprovar mesmo assim, escreva a justificativa (obrigatória) e clique em
+**Aprovar sem selo**: o certificado é emitido sem o selo de acreditação
+([Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx)). O selo e o layout do certificado
+estão em [Layout e numeração](../certificados/layout-e-numeracao.mdx).
+
+## Remover uma linha
+
+**Remover linha** tira a linha do escopo. Os certificados acreditados naquela faixa deixam de ser
+conferidos contra ela e podem passar a ser bloqueados.

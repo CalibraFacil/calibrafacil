@@ -1,6 +1,219 @@
 ---
 title: "Reference standards"
-description: "Register and keep the lab's standards: calibrations, validity, intermediate checks and composition profiles."
+description: "Register the lab's standards and keep them valid: certificates, renewal, recall when a standard goes out of tolerance, and mass composition profiles."
 ---
 
-{/* TODO(U6): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, laboratorio/padroes). */}
+**Reference standards** are the lab's own instruments that supply the reference value in
+calibrations: weight sets, gauge blocks, reference thermometers, multimeters. Every calibration
+records the standards it used, and that is what makes its result traceable (see
+[Metrological traceability](../conceitos/rastreabilidade.mdx)).
+
+<Aside type="note">
+  Standards are not customers' **instruments**. Instruments belong to the customer and the lab
+  calibrates them ([Instruments](../cadastros/instrumentos.mdx)). Standards belong to the lab
+  and are calibrated by a reference laboratory.
+</Aside>
+
+Open the **Laboratory** module (shortcut **G** then **L**) and choose **Standards**; the page is
+titled **Reference standards**. The module is shown to Owners, Administrators, Technicians and
+Operators.
+
+## Who can do what
+
+| Action | Who |
+| :--- | :--- |
+| View the list and a standard's page | Owner, Administrator, Technician, Operator |
+| Create, edit, renew the certificate, remove, change the status | Owner and Administrator |
+| Approve sending a recall | Owner and Administrator |
+
+Technicians look standards up and see the queues, but do not change the register. A command your
+role does not allow stays on the screen, disabled, with the reason.
+
+## The list
+
+The list has a search box (**Search by name, serial or certificate…**) and status tabs, each with
+its count: **All**, **Active**, **Due soon**, **In calibration**, **Out of tolerance** and
+**Inactive**. The summary above the table says how many standards are due within 30 days and how
+many are out of tolerance. Selecting one applies the filter.
+
+The module's views panel has two queues about standards:
+
+- **Standards due soon**, counting the standards due within 30 days.
+- **Standards out of tolerance**, for Administrators, Owners and Technicians.
+
+**Composition profiles** (the button at the top of the list) opens the catalog of mass weights,
+described [below](#composition-profiles).
+
+## Register a standard
+
+<Steps>
+
+1. Pick a unit in the unit switcher. A standard belongs to one unit and cannot be created in the
+   all-units view.
+2. In **Standards**, click **New standard**.
+3. Under **Identification**, fill in the **Code / tag** (for example "JP06 - 10kg"), the
+   **Quantity**, the **Type**, the **Serial number**, the **Manufacturer** and the **Model**.
+4. Under **Certificate**, fill in the **Certificate number**, **Calibrated by**, the
+   **Calibration date** and **Next calibration**.
+5. Under **Metrological data**, enter the certified values (see below).
+6. Under **Availability**, choose the standard's **Status** and click **Create standard**.
+
+</Steps>
+
+Code, serial number, certificate number and both dates are required.
+
+### Certificate and traceability
+
+In **Calibrated by**, enter the laboratory that calibrated the standard. If it is accredited, fill in
+**Laboratory accreditation (no.)** and, where it applies, tick **Accredited by an ILAC MRA signatory
+body (Cgcre/RBC)**. Changing the laboratory's name clears both fields, because the accreditation
+describes that laboratory.
+
+This data reaches the certificate: the SI traceability statement is printed only when every standard
+used names its accredited laboratory and had a valid certificate on the calibration date.
+
+As you type, the form warns you, without blocking, when:
+
+- the certificate's validity has already passed (the standard would be refused when creating a
+  calibration);
+- the next calibration is not later than the calibration date;
+- the coverage factor is 2 with a rectangular distribution;
+- the uncertainty is in a different unit from the certified values.
+
+### Quantity and certified values
+
+The **Quantity** decides which fields appear under **Metrological data**: **Single weight**,
+**Weight set**, **Temperature and humidity**, **Temperature**, **Humidity**, **Pressure**,
+**Gauge pressure**, **Dimensional**, **Electrical**, **Time/Frequency**, **Volume**,
+**Force/Torque**, **Rotation**, **Generic: single value** and **Generic: multiple channels**.
+
+- A **single-value** standard has **Reference value**, **Uncertainty**, the unit of the
+  uncertainty, **Coverage factor (k)**, **Distribution** (**Normal** or **Rectangular**) and
+  **Overall drift**.
+- **Mass** standards have a table of **Certified mass values**: the nominal, the value, the
+  uncertainty and, when the certificate gives them, maximum error, drift and buoyancy.
+- The others use **metrological channels**. Each channel (temperature and humidity, for example)
+  has its own **calibrated points**, with reference, indication, mean, bias, uncertainty U, k and
+  degrees of freedom.
+
+The tables accept a selection pasted from a spreadsheet and create the rows they need.
+
+## A standard's status
+
+| Status | Meaning |
+| :--- | :--- |
+| **Active** | Can be chosen in calibrations, as long as its certificate is valid. |
+| **In calibration** | Sent to a reference laboratory. Cannot be used. |
+| **Out of tolerance** | Flagged as out of tolerance. Cannot be used. |
+| **Inactive** | Out of use. Cannot be used. |
+
+Only an **Active** standard with a certificate inside its validity goes into a calibration. The
+certificate is valid through the day of **Next calibration**, inclusive, and validity is checked on
+the day the work was done, not the day it was saved. Each renewal stays in the standard's history, so
+work done under an earlier certificate is still valid when it is recorded later. A calibration
+recorded with a date before today, on a standard that was only valid on that date, needs a written
+justification (see [Running a calibration](../calibracoes/execucao.mdx)).
+
+A standard that stops being valid after it was chosen stays on the calibration with a warning
+("Standard … is no longer valid"), but submitting for review is refused until it is replaced.
+Approval checks the standards again: it refuses a standard that was removed, is out of tolerance, or
+was not valid on the day of the work. A standard that became **Inactive** or **In calibration**
+after the measurement does not block the release.
+
+One rule on transitions: from **In calibration** or **Out of tolerance** a standard returns to
+**Active** only by [renewing the certificate](#renew-the-certificate). Choosing **Active** in the
+status field is not enough.
+
+## A standard's page
+
+The page shows, in order: **Recall and impact** (only when there is something to decide), the
+**Certified values**, the standard's control charts panel
+([Control charts (SPC)](../qualidade/cartas-de-controle.mdx)), the **Certificate document** and
+the **Standard activity**, a timeline of who changed what.
+
+On the right, the next-step card says what to do now (for example **Certificate validity** or
+**In external calibration**), and the properties list gives the certificate, the dates,
+**Calibrated by**, the accreditation, the distribution and the drift.
+
+The **⋯** menu (**Standard actions**) holds the commands:
+
+- **Renew certificate**;
+- **Edit details**;
+- **Send for calibration**, for an **Active** standard;
+- **Mark as out of tolerance**, for an **Active** standard, with a confirmation;
+- **Record NC**, to open a nonconformity from the standard;
+- **Remove standard**.
+
+**Remove standard** takes the standard out of the list and out of new calibrations. Certificates
+already issued with it do not change.
+
+### Attach the certificate PDF
+
+Under **Certificate document**, **Upload PDF** stores the standard's certificate PDF with the record.
+**Replace PDF** swaps the file and **Download** opens it. Uploading and replacing need a connection.
+On the edit screen the **Certificate file** field does the same.
+
+### Renew the certificate
+
+When the standard comes back from a reference laboratory with a new certificate:
+
+<Steps>
+
+1. On the standard's page, click **Renew certificate**.
+2. Enter the **New certificate**, the **New calibration date** and the **New next calibration**.
+3. The current metrological values are kept: adjust the ones the new certificate changed.
+4. Write the **Reason for renewal**, which is required, and click **Renew**.
+
+</Steps>
+
+A standard that was **Out of tolerance** or **In calibration** becomes **Active** again. The
+renewal goes into the history with its reason, and the previous certificate is kept for the work
+it covered.
+
+## When a standard goes out of tolerance
+
+Marking a standard **Out of tolerance** is a regulated decision (ISO/IEC 17025, 7.10): it affects
+the certificates that already used the standard. So:
+
+- the system opens a [nonconformity](../qualidade/nao-conformidades.mdx) of type
+  **Out of tolerance** and a recall in **Draft** on its own;
+- calibrations still in progress with the standard are not approved while it is out of tolerance:
+  replace the standard and submit the calibration again;
+- the next-step card now offers **Assess impact and recall**.
+
+The **Recall and impact** panel lists the **Certificates affected by the recall**: those issued with
+the standard in the period its certificate is suspect. By default the period starts on the standard's
+calibration date and ends today, and you can adjust it in **Period — from** and **Period — to**.
+Below it, **Calibrations in progress with this standard** shows work that has not produced a
+certificate yet.
+
+The approver reviews the list, unticks the certificates that should not be notified and clicks
+**Approve recall** (**Approve and send notifications**, with the count). Only Administrators and
+Owners approve, and who approved is recorded. Sending is per certificate and never duplicates a
+notice: a customer already notified is not notified again. **Recall notifications** follows each
+notice (**Pending**, **Generated**, **Sent**, **Confirmed**) and whether the confirmation came from
+the e-mail link, the portal or a manual entry. The e-mail to the customer is always in Portuguese.
+
+Once the recall is sent, the way back to use is **Renew certificate**.
+
+## Due-date alerts
+
+Every day the system checks the dates. 30 days before the due date, Administrators and Owners get the
+notification **Padrão de referência vencendo** ("reference standard due soon"), with weekly
+reminders until the certificate is renewed. On the due date they get **Padrão de referência
+vencido** ("reference standard expired"). Notification text is in Portuguese. Preferences are in
+[Notifications](../plataforma/notificacoes.mdx).
+
+## Composition profiles
+
+**Composition profiles** is the catalog of standard weights by class (M1, F1, M2…) that mass
+calibrations use to build the reference mass. Each profile is unique per class and nominal, and
+values are in grams. A profile has an identifier, a class, a nominal, a value, uncertainty U, k,
+maximum error, drift, buoyancy and the quantity available. Administrators and Owners create, edit and
+remove profiles; Technicians look them up. Saving a removed profile again for the same class and
+nominal reactivates it.
+
+## In the desktop app
+
+The list and a standard's page open offline in the [desktop app](../plataforma/aplicativo-desktop.mdx),
+read-only. Creating, renewing, changing the status and the recall need a connection.

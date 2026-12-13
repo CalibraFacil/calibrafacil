@@ -1,103 +1,124 @@
 ---
 title: "Pessoal e competências"
-description: Gestão de qualificações e competência técnica do pessoal conforme ISO/IEC 17025:2017 (Cláusula 6.2.3).
+description: "Qualificação dos técnicos por tipo de instrumento: solicitação, treinamento, avaliação, validade, e como isso libera quem executa e quem aprova."
 ---
 
-{/* TODO(U6): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, laboratorio/pessoal-e-competencias). */}
-## Visão Geral
+A ISO/IEC 17025 (cláusula 6.2) pede que o laboratório saiba quem é competente para fazer o quê.
+No sistema, a competência de um técnico é um registro por **escopo de calibração**, normalmente
+um **tipo de instrumento**, com treinamento, avaliação e validade, tudo no histórico.
 
-A seção **Competências do Pessoal** (`/dashboard/personnel`) permite registrar e acompanhar a qualificação técnica dos membros do laboratório por **tipo de instrumento** e **escopo**. Esse módulo atende à **ISO/IEC 17025:2017 — Cláusula 6.2.3**, mantendo evidências de treinamento, avaliação e validade das competências.
+Abra o módulo **Laboratório** e escolha **Pessoal e competências** (a página se chama
+**Competências do pessoal**). O item aparece para Administrador, Proprietário e Técnico.
 
-## Pré-requisitos
+## Quem pode o quê
 
-- **Membros com papel Técnico** cadastrados na organização.
-- **Tipos de instrumento** cadastrados para uso na matriz de competências.
+| Ação | Quem |
+| :--- | :--- |
+| Ver as competências, os treinamentos e o histórico | Administrador, Proprietário, Técnico |
+| Abrir uma **Nova solicitação de competência** | Administrador, Proprietário, Técnico |
+| Atribuir e conduzir o treinamento, avaliar, suspender, renovar, cancelar, excluir | Administrador e Proprietário |
 
-<Aside type="note">
-  Competências com **escopo geral** não aparecem na matriz (apenas na lista), pois a matriz cruza técnicos × tipos de instrumento.
-</Aside>
+A fila **Competências a avaliar** (as competências **Aguardando avaliação**) aparece no painel de
+visões do módulo para o Administrador e o Proprietário.
 
-## Modos de Visualização
+## A lista e a matriz
 
-A tela oferece dois modos:
+A página tem duas visões, **Lista** e **Matriz**. Acima delas, o resumo diz quantas avaliações
+estão pendentes, quantas competências expiram em 30 dias e quantas existem no total.
 
-- **Lista** — tabela com técnico, tipo de instrumento, escopo, datas e status, com filtros por status.
-- **Matriz** — visão por técnicos × tipos de instrumento com badges de status. Clique em um badge para abrir os detalhes.
+- **Lista**: uma linha por competência, com **Técnico**, **Escopo**, **Qualificada em**,
+  **Validade** e **Status**, e abas por status (**Todas**, **Ativa**, **Aguardando avaliação**,
+  **Expirada**, **Suspensa**, **Outros status**).
+- **Matriz**: técnicos nas linhas e tipos de instrumento nas colunas, com o status de cada
+  cruzamento. Clicar em um cruzamento abre o registro. Ela precisa de membros com papel de Técnico
+  e de tipos de instrumento cadastrados. Competências de **Escopo geral** não entram na matriz,
+  só na lista.
 
-## Solicitar Nova Competência
+## Pedir uma competência
 
 <Steps>
 
-1. **Abrir “Nova Solicitação”**
-
-   Clique em **Nova Solicitação** na página de competências.
-
-2. **Selecionar o técnico**
-
-   Escolha o membro que será qualificado.
-
-3. **Definir o tipo de instrumento (opcional)**
-
-   Selecione um tipo específico ou deixe **Escopo geral**.
-
-4. **Descrever o escopo**
-
-   Informe claramente a atividade, por exemplo: “Calibração de balanças analíticas até 220 g”.
-
-5. **Criar solicitação**
-
-   A competência é criada com status **Solicitada**.
+1. Clique em **Nova solicitação de competência**.
+2. Escolha o **Técnico** a qualificar.
+3. Escolha o **Tipo de instrumento**, ou deixe **Escopo geral** para uma competência que não se
+   limita a um tipo.
+4. Na **Descrição do escopo**, diga o que o técnico poderá calibrar, como aparece no
+   certificado: faixa, exatidão e tipo de instrumento. Por exemplo, "Calibração de balanças
+   analíticas até 220 g".
+5. Clique em **Criar solicitação**.
 
 </Steps>
 
-## Fluxo de Qualificação
+A competência nasce como **Solicitada**.
 
-| Status | Significado | Ações disponíveis |
+## O ciclo de qualificação
+
+Cada competência passa por estas etapas, que a página mostra em **Etapas da qualificação**:
+
+| Status | O que significa | O que fazer |
 | :--- | :--- | :--- |
-| **Solicitada** | Pedido aberto para qualificação | Atribuir treinamento (vincular registros) |
-| **Treinamento Atribuído** | Treinamentos vinculados | **Iniciar Treinamento** |
-| **Em Treinamento** | Treinamento em execução | **Concluir Treinamento** |
-| **Aguardando Avaliação** | Pronto para avaliação | **Avaliar** (aprovar ou reprovar) |
-| **Ativa** | Competência válida | **Suspender** |
-| **Suspensa** | Competência temporariamente inválida | **Renovar** |
-| **Expirada** | Competência vencida | **Renovar** |
-| **Cancelada** | Fluxo encerrado antes da ativação | Sem ações de continuidade |
+| **Solicitada** | Pedido aberto. | **Atribuir treinamento**. |
+| **Treinamento atribuído** | Há um treinamento vinculado. | **Iniciar treinamento**. |
+| **Em treinamento** | O técnico está treinando. | **Concluir treinamento**. |
+| **Aguardando avaliação** | O treinamento terminou. | **Avaliar**: **Aprovar** ou **Reprovar**. |
+| **Ativa** | O técnico está qualificado neste escopo. | **Suspender** quando for preciso. |
+| **Suspensa** | Deixou de constar como qualificado. | **Renovar**. |
+| **Expirada** | A validade terminou. | **Renovar**. |
+| **Cancelada** | O ciclo foi encerrado antes da qualificação. | Nada: abra uma nova solicitação. |
 
-**Reprovação na avaliação** retorna o status para **Treinamento Atribuído**.
-**Cancelamento** pode ser aplicado antes da ativação quando a qualificação não deve prosseguir, preservando o histórico.
+- **Atribuir treinamento** abre uma janela para vincular um **treinamento existente** ou **criar
+  um novo** (título, tipo, provedor, datas e descrição). Também é o caminho depois de uma
+  reprovação.
+- **Avaliar** registra se o técnico está qualificado. **Aprovar** torna a competência **Ativa**
+  e aceita uma **Data de expiração** opcional (vazio é uma competência sem expiração).
+  **Reprovar** não registra data e devolve a competência para **Treinamento atribuído**.
+- **Renovar** reativa uma competência **Suspensa** ou **Expirada**, com nova data de expiração
+  (ou sem).
+- **Cancelar competência** só vale antes da qualificação e não pode ser desfeito.
+- **Excluir competência** tira o registro da visão principal e serve para cadastros feitos por
+  engano. O registro continua guardado como exclusão lógica.
 
-## Avaliação e Renovação
+Uma competência **Ativa** passa para **Expirada** sozinha quando a data de expiração chega.
 
-Na avaliação, é possível:
+## Treinamentos e histórico
 
-- **Aprovar** a competência (define **data de qualificação** automática e permite configurar **data de expiração** opcional).
-- **Reprovar** com observações (retorna ao treinamento).
+A aba **Treinamentos** lista os registros vinculados: tipo (**Interno**, **Externo**,
+**Em serviço** ou **Teste de proficiência**), status (**Planejado**, **Em andamento**,
+**Concluído** ou **Reprovado**), datas, horas, provedor e nota. O status do treinamento é
+independente do status da competência.
 
-Na renovação, informe novas datas para reativar a competência. A data de expiração é opcional.
+A aba **Histórico** traz cada solicitação, treinamento, avaliação, suspensão e renovação, com
+quem fez e quando.
 
-## Aba “Treinamentos”
+## O que a competência libera
 
-A aba **Treinamentos** exibe os registros vinculados à competência, incluindo:
+Enquanto o laboratório não tem nenhuma competência registrada, nada é exigido. A partir do
+primeiro registro, o sistema exige que o técnico tenha uma competência **Ativa**, dentro da
+validade, para o **tipo de instrumento** do serviço da calibração:
 
-- Tipo (interno, externo, em serviço, teste de proficiência)
-- Status (planejado, em andamento, concluído, reprovado)
-- Datas, horas, provedor e nota (quando aplicável)
+- ao **atribuir** o técnico a uma calibração (ou trocá-lo), avaliada no dia da atribuição;
+- ao **enviar para revisão**, avaliada no dia em que o trabalho foi feito.
 
-## Aba “Histórico”
+Sem ela, o sistema recusa com "Técnico não possui competência ativa para este tipo de
+instrumento". Uma competência de **Escopo geral** não satisfaz essa verificação, que olha o
+tipo de instrumento. Veja [Execução na bancada](../calibracoes/execucao.mdx).
 
-Todas as ações ficam registradas na trilha de auditoria, com **quem fez**, **quando** e **motivo**. Esse registro atende à **ISO/IEC 17025:2017 — Cláusula 8.4**.
-
-## Validação nas ordens de calibração
-
-Quando há competências registradas na organização, o sistema valida a competência **ativa** do técnico ao atribuí-lo a uma calibração de um **tipo de instrumento específico**. Se não houver competência ativa para aquele tipo, a atribuição é bloqueada.
+Quem **aprova** o certificado é outra pergunta (cláusula 6.2.6): o sistema também confere se o
+aprovador é um signatário autorizado para o tipo de instrumento, quando o laboratório mantém uma
+lista de signatários. Para um laboratório acreditado essa lista é obrigatória, e sem
+signatários ativos ninguém libera o certificado. Quem executou, criou ou enviou a calibração
+para revisão também não pode aprová-la; só um laboratório sem acreditação e sem outro aprovador
+possível fica fora dessa regra
+([Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx)). O aplicativo do laboratório
+não tem hoje uma tela para manter a lista de signatários autorizados.
 
 ## Notificações
 
-O módulo dispara notificações para eventos relevantes:
+Há notificações para uma solicitação criada, uma competência aprovada, uma competência
+expirando (30 dias antes) e uma competência expirada. As preferências ficam em
+**Configurações → Notificações** ([Notificações](../plataforma/notificacoes.mdx)).
 
-- **Solicitação de competência criada**
-- **Competência aprovada**
-- **Competência expirando**
-- **Competência expirada**
+## Sem conexão
 
-Essas preferências podem ser ajustadas em **Configurações → Notificações**.
+Esta página não está disponível no [aplicativo desktop](../plataforma/aplicativo-desktop.mdx)
+sem conexão.
