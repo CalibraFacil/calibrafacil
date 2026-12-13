@@ -75,7 +75,7 @@ export function setDraftInputType(
         ? (input.columns ?? [
             {
               key: 'value',
-              label: t`Valor`,
+              label: t({ message: 'Valor', context: 'measured value' }),
               type: 'number',
             },
           ])

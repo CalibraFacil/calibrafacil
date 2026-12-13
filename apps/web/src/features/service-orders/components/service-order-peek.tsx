@@ -134,7 +134,11 @@ export function ServiceOrderPeek({
       })
     }
     if (order.unitName) {
-      relations.push({ id: 'unit', label: t`Unidade`, value: order.unitName })
+      relations.push({
+        id: 'unit',
+        label: t({ message: 'Unidade', context: 'organization unit' }),
+        value: order.unitName,
+      })
     }
   }
 

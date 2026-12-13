@@ -673,7 +673,10 @@ function CertifiedValuesTable({
           <TableRow>
             <TableHead className="align-bottom">{t`Nominal`}</TableHead>
             <TableHead numeric className="align-bottom">
-              <UnitHeading label={t`Valor`} unit={unit} />
+              <UnitHeading
+                label={t({ message: 'Valor', context: 'measured value' })}
+                unit={unit}
+              />
             </TableHead>
             <TableHead numeric className="align-bottom">
               <UnitHeading
@@ -793,7 +796,11 @@ function ChannelsTable({ channels }: { channels: MetrologyChannel[] }) {
               <TableHead>{t`Canal`}</TableHead>
               <TableHead>{t`Chave`}</TableHead>
               <TableHead>{t`Unidade`}</TableHead>
-              {show.value ? <TableHead numeric>{t`Valor`}</TableHead> : null}
+              {show.value ? (
+                <TableHead numeric>
+                  {t({ message: 'Valor', context: 'measured value' })}
+                </TableHead>
+              ) : null}
               {show.correction ? (
                 <TableHead numeric>{t`Correção`}</TableHead>
               ) : null}

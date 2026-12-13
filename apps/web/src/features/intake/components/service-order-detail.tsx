@@ -197,7 +197,11 @@ export function IntakeServiceOrderDetail({
         <DataPlateField label={t`Valor`} mono>
           {value > 0 ? formatMoneyBRL(value) : null}
         </DataPlateField>
-        <DataPlateField label={t`Unidade`}>{order.unitName}</DataPlateField>
+        <DataPlateField
+          label={t({ message: 'Unidade', context: 'organization unit' })}
+        >
+          {order.unitName}
+        </DataPlateField>
         <DataPlateField label={t`Defeito relatado`} span={3} wrap>
           {order.claimedDefect}
         </DataPlateField>

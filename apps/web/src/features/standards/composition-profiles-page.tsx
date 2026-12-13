@@ -284,7 +284,12 @@ function ProfileTable({
       <TableHeader>
         <TableRow>
           <TableHead>{t`Perfil`}</TableHead>
-          <TableHead numeric>{headingWithUnit(t`Valor`, unit)}</TableHead>
+          <TableHead numeric>
+            {headingWithUnit(
+              t({ message: 'Valor', context: 'measured value' }),
+              unit,
+            )}
+          </TableHead>
           <TableHead numeric>
             {headingWithUnit(t`Incerteza U`, unit, kLabel)}
           </TableHead>

@@ -376,7 +376,7 @@ export function NotificationsSettingsPage() {
         <SettingsSection
           id="por-evento"
           title={t`Por evento`}
-          description={t`No app é o sino do cabeçalho. Email só chega com o canal de email ligado.`}
+          description={t`No app é o sino, no rodapé da barra lateral (no cabeçalho, no celular). Email só chega com o canal de email ligado.`}
         >
           <div className="flex flex-col gap-4">
             {groups.map((group) => (

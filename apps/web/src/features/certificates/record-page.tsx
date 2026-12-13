@@ -313,7 +313,7 @@ function IssuedCertificateRecord({
             />
             <PropertiesList>
               <Property
-                label={t`Revisão`}
+                label={t({ message: 'Revisão', context: 'revision number' })}
                 detail={revision === 0 ? t`emissão original` : t`retificação`}
               >
                 <span className="font-mono text-[0.8125rem] tabular-nums">

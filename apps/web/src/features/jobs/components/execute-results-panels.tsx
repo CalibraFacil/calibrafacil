@@ -345,9 +345,7 @@ export function ExecuteCalculationContextCard({
             <span>
               <Trans>Variável</Trans>
             </span>
-            <span>
-              <Trans>Valor</Trans>
-            </span>
+            <span>{t({ message: 'Valor', context: 'measured value' })}</span>
           </div>
           <div className="divide-y">
             {Object.entries(context).map(([key, value]) => (

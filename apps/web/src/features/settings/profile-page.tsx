@@ -265,7 +265,7 @@ function ProfileSettingsForm({
           </Field>
           <Field
             label={t`Email`}
-            description={t`O email é a sua identidade de acesso e não pode ser alterado aqui. Fale com o suporte para trocá-lo.`}
+            description={t`O email é a sua identidade de acesso e não pode ser alterado no sistema. Para usar outro endereço, o administrador do laboratório precisa convidá-lo.`}
           >
             <Input value={user.email} disabled readOnly />
           </Field>

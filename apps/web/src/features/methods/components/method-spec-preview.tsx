@@ -280,7 +280,9 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t`Componente`}</TableHead>
-                      <TableHead numeric>{t`Valor`}</TableHead>
+                      <TableHead numeric>
+                        {t({ message: 'Valor', context: 'measured value' })}
+                      </TableHead>
                       <TableHead>{t`Distribuição`}</TableHead>
                       <TableHead numeric>{t`ν efetivo`}</TableHead>
                     </TableRow>

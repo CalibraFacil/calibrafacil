@@ -479,7 +479,7 @@ export function StandardFormSections({
                   <TableHead className="min-w-32">{t`Canal`}</TableHead>
                   <TableHead className="min-w-28">{t`Chave`}</TableHead>
                   <TableHead numeric className="min-w-28">
-                    {t`Valor`}
+                    {t({ message: 'Valor', context: 'measured value' })}
                   </TableHead>
                   <TableHead numeric className="min-w-28">
                     {t`Correção`}
@@ -634,7 +634,7 @@ export function StandardFormSections({
                     <TableHead className="min-w-28">{t`Nominal`}</TableHead>
                     <TableHead className="min-w-32">{t`Autenticação`}</TableHead>
                     <TableHead numeric className="min-w-28">
-                      {t`Valor`}
+                      {t({ message: 'Valor', context: 'measured value' })}
                     </TableHead>
                     <TableHead numeric className="min-w-28">
                       {t`Incerteza`}

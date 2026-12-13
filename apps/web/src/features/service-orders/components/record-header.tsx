@@ -142,7 +142,9 @@ export function ServiceOrderProperties({
       <Property label={t`Local`}>
         {order.isExternalService === true ? t`No cliente` : null}
       </Property>
-      <Property label={t`Unidade`}>{order.unitName}</Property>
+      <Property label={t({ message: 'Unidade', context: 'organization unit' })}>
+        {order.unitName}
+      </Property>
       <Property label={t`Tipo`}>{order.assetSnapshot?.assetType}</Property>
       {children}
     </PropertiesList>

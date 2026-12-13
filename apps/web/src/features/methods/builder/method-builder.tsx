@@ -789,7 +789,9 @@ export function MethodBuilder({
                       }
                     />
                   </Field>
-                  <Field label={t`Valor`}>
+                  <Field
+                    label={t({ message: 'Valor', context: 'measured value' })}
+                  >
                     <Input
                       type="number"
                       value={component.value}
