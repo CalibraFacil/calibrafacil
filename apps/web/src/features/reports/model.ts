@@ -1,9 +1,14 @@
+import { t } from '@lingui/core/macro'
 import type {
   ComparisonResponse,
   ReportPeriod,
   ReportUnitOption,
 } from './types'
-import { formatInstant, formatNumber } from '@calibra-facil/shared/format'
+import {
+  formatInstant,
+  formatLocale,
+  formatNumber,
+} from '@calibra-facil/shared/format'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 export type ComparisonSortKey =
@@ -17,11 +22,23 @@ export type ComparisonSortKey =
 
 export type SortDirection = 'asc' | 'desc'
 
+/**
+ * The period names. Getters, so each read is in the active locale: the map is
+ * built at import, before any locale is active.
+ */
 export const REPORT_PERIOD_LABELS: Record<ReportPeriod, string> = {
-  '7d': '7 dias',
-  '30d': '30 dias',
-  '90d': '90 dias',
-  month: 'Mês atual',
+  get '7d'() {
+    return t`7 dias`
+  },
+  get '30d'() {
+    return t`30 dias`
+  },
+  get '90d'() {
+    return t`90 dias`
+  },
+  get month() {
+    return t`Mês atual`
+  },
 }
 
 export const REPORT_PERIOD_OPTIONS: ReportPeriod[] = [
@@ -51,9 +68,9 @@ export function getHealthTone(
 export function getHealthLabel(
   status: ComparisonResponse['rows'][number]['healthStatus'],
 ) {
-  if (status === 'critical') return 'Crítica'
-  if (status === 'attention') return 'Atenção'
-  return 'Saudável'
+  if (status === 'critical') return t`Crítica`
+  if (status === 'attention') return t`Atenção`
+  return t`Saudável`
 }
 
 export function getEffectiveSelectedUnitIds(
@@ -109,8 +126,8 @@ export function sortComparisonRows({
 
     if (typeof aValue === 'string' && typeof bValue === 'string') {
       return sortDirection === 'asc'
-        ? aValue.localeCompare(bValue, 'pt-BR')
-        : bValue.localeCompare(aValue, 'pt-BR')
+        ? aValue.localeCompare(bValue, formatLocale())
+        : bValue.localeCompare(aValue, formatLocale())
     }
 
     const left = Number(aValue)
@@ -144,12 +161,11 @@ export function getNextComparisonSort({
 export function formatReportRange(
   range: { startDate: string; endDate: string } | null | undefined,
 ) {
-  if (!range) return 'Período selecionado'
+  if (!range) return t`Período selecionado`
 
-  return `${formatInstant(
-    range.startDate,
-    'date-medium-natural',
-  )} até ${formatInstant(range.endDate, 'date-medium-natural')}`
+  const start = formatInstant(range.startDate, 'date-medium-natural')
+  const end = formatInstant(range.endDate, 'date-medium-natural')
+  return t`${start} até ${end}`
 }
 
 /** "1 calibração" / "3 calibrações": a count with its noun in the right number. */

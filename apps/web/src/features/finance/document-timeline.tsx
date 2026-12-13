@@ -3,6 +3,8 @@
  * into one chronological event log (newest first) using the shared Timeline
  * primitive, so it reads like every other timeline in the app.
  */
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import {
   Timeline,
@@ -31,23 +33,24 @@ type TimelineEvent = {
 
 // Audit actions arrive namespaced (e.g. "document.issue"); map both the
 // namespaced and bare forms to lab-facing pt-BR labels.
-const AUDIT_ACTION_LABELS: Record<string, string> = {
-  'document.create': 'Documento criado',
-  'document.update': 'Parâmetros atualizados',
-  'document.issue': 'Documento emitido',
-  'document.export': 'Exportado para o ERP',
-  'document.void': 'Documento anulado',
-  'document.receive': 'Baixa registrada',
-  created: 'Documento criado',
-  updated: 'Parâmetros atualizados',
-  issued: 'Documento emitido',
-  exported: 'Exportado para o ERP',
-  voided: 'Documento anulado',
-  received: 'Baixa registrada',
+const AUDIT_ACTION_LABELS: Record<string, MessageDescriptor> = {
+  'document.create': msg`Documento criado`,
+  'document.update': msg`Parâmetros atualizados`,
+  'document.issue': msg`Documento emitido`,
+  'document.export': msg`Exportado para o ERP`,
+  'document.void': msg`Documento anulado`,
+  'document.receive': msg`Baixa registrada`,
+  created: msg`Documento criado`,
+  updated: msg`Parâmetros atualizados`,
+  issued: msg`Documento emitido`,
+  exported: msg`Exportado para o ERP`,
+  voided: msg`Documento anulado`,
+  received: msg`Baixa registrada`,
 }
 
 function auditLabel(action: string): string {
-  return AUDIT_ACTION_LABELS[action] ?? action
+  const label = AUDIT_ACTION_LABELS[action]
+  return label ? i18n._(label) : action
 }
 
 function auditTone(action: string): SignalTone {
@@ -100,7 +103,7 @@ export function DocumentTimeline({
       key: `receipt-${receipt.id}`,
       timestamp: toTimestamp(receipt.receivedAt),
       dateLabel: formatFinanceDate(receipt.receivedAt),
-      title: 'Baixa registrada',
+      title: t`Baixa registrada`,
       detail: receipt.reference
         ? `${receipt.paymentMethod} · ${receipt.reference}`
         : receipt.paymentMethod,
@@ -114,7 +117,7 @@ export function DocumentTimeline({
   if (events.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        Nenhum evento registrado ainda.
+        {t`Nenhum evento registrado ainda.`}
       </p>
     )
   }

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 
 import { routeHead } from '@/app/router/route-registry'
 import { DashboardIndex } from '@/features/dashboard/page'
@@ -10,7 +11,7 @@ export const Route = createFileRoute('/dashboard/')({
     routeHead('/dashboard', [
       {
         name: 'description',
-        content: 'Meu trabalho - o que aguarda você no laboratório',
+        content: t`Meu trabalho - o que aguarda você no laboratório`,
       },
     ]),
   component: DashboardIndex,

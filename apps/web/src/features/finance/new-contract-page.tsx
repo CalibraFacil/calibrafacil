@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { Field, FieldError, FieldLabel } from '@calibra-facil/ui/field'
@@ -61,7 +62,7 @@ export function NewFinanceContractPage() {
       body: Parameters<typeof calibraApi.finance.createContract>[0]['body'],
     ) => calibraApi.finance.createContract({ body }),
     onSuccess: (result) => {
-      toast.success('Contrato comercial criado')
+      toast.success(t`Contrato comercial criado`)
       queryClient.invalidateQueries({
         queryKey: financeKeys.contracts,
         refetchType: 'active',
@@ -99,11 +100,11 @@ export function NewFinanceContractPage() {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Contratos comerciais',
+          label: t`Contratos comerciais`,
           render: <Link to="/dashboard/finance/contracts" />,
         }}
-        title="Novo contrato comercial"
-        description="Vigência, prazo de pagamento e o preço negociado de cada serviço de um cliente."
+        title={t`Novo contrato comercial`}
+        description={t`Vigência, prazo de pagamento e o preço negociado de cada serviço de um cliente.`}
       />
 
       <form
@@ -115,11 +116,11 @@ export function NewFinanceContractPage() {
         }}
       >
         <FormSection
-          title="Cliente e identificação"
-          description="Quem assina o contrato e como ele aparece nas cobranças."
+          title={t`Cliente e identificação`}
+          description={t`Quem assina o contrato e como ele aparece nas cobranças.`}
         >
           <Field>
-            <FieldLabel>Cliente</FieldLabel>
+            <FieldLabel>{t`Cliente`}</FieldLabel>
             <Select
               value={customerId || undefined}
               onValueChange={(value) => setCustomerId(value ?? '')}
@@ -128,7 +129,7 @@ export function NewFinanceContractPage() {
                 className="w-full"
                 aria-invalid={errors.customerId ? true : undefined}
               >
-                <SelectValue placeholder="Selecione um cliente" />
+                <SelectValue placeholder={t`Selecione um cliente`} />
               </SelectTrigger>
               <SelectContent align="start">
                 {customers.map((customer) => (
@@ -143,29 +144,29 @@ export function NewFinanceContractPage() {
             ) : null}
           </Field>
           <FormRow>
-            <Field label="Título" error={errors.title}>
+            <Field label={t`Título`} error={errors.title}>
               <Input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Ex.: Contrato matriz 2026"
+                placeholder={t`Ex.: Contrato matriz 2026`}
               />
             </Field>
-            <Field label="Código do contrato" description="Opcional.">
+            <Field label={t`Código do contrato`} description={t`Opcional.`}>
               <Input
                 value={agreementCode}
                 onChange={(event) => setAgreementCode(event.target.value)}
-                placeholder="Ex.: AC-2026-001"
+                placeholder={t`Ex.: AC-2026-001`}
               />
             </Field>
           </FormRow>
         </FormSection>
 
         <FormSection
-          title="Vigência e pagamento"
-          description="A janela em que os preços valem e o prazo padrão das cobranças."
+          title={t`Vigência e pagamento`}
+          description={t`A janela em que os preços valem e o prazo padrão das cobranças.`}
         >
           <FormRow columns={3}>
-            <Field label="Início" error={errors.effectiveFrom}>
+            <Field label={t`Início`} error={errors.effectiveFrom}>
               <Input
                 type="date"
                 value={effectiveFrom}
@@ -173,8 +174,8 @@ export function NewFinanceContractPage() {
               />
             </Field>
             <Field
-              label="Fim"
-              description="Vazio = sem término."
+              label={t`Fim`}
+              description={t`Vazio = sem término.`}
               error={errors.effectiveTo}
             >
               <Input
@@ -184,7 +185,7 @@ export function NewFinanceContractPage() {
               />
             </Field>
             <Field
-              label="Prazo de pagamento (dias)"
+              label={t`Prazo de pagamento (dias)`}
               error={errors.defaultPaymentTermDays}
             >
               <Input
@@ -202,8 +203,8 @@ export function NewFinanceContractPage() {
         </FormSection>
 
         <FormSection
-          title="Preços por serviço"
-          description="Cada serviço usa o preço negociado nas calibrações novas do cliente."
+          title={t`Preços por serviço`}
+          description={t`Cada serviço usa o preço negociado nas calibrações novas do cliente.`}
         >
           <ServiceTermsEditor
             value={serviceTerms}
@@ -217,22 +218,22 @@ export function NewFinanceContractPage() {
         </FormSection>
 
         <FormSection
-          title="Observações internas"
-          description="Descontos acordados, exceções ou notas operacionais. Não aparecem para o cliente."
+          title={t`Observações internas`}
+          description={t`Descontos acordados, exceções ou notas operacionais. Não aparecem para o cliente.`}
         >
-          <Field label="Observações">
+          <Field label={t`Observações`}>
             <Textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               className="min-h-28"
-              placeholder="Notas internas do contrato…"
+              placeholder={t`Notas internas do contrato…`}
             />
           </Field>
         </FormSection>
 
         <FormActions
           onCancel={() => void cancel()}
-          submitLabel="Criar contrato"
+          submitLabel={t`Criar contrato`}
           pending={createMutation.isPending}
           submitDisabled={!serviceTermsValid}
         />

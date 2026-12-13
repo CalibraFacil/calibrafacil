@@ -7,6 +7,7 @@
  */
 import { useState } from 'react'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 import { CurrencyInput } from '@/components/ui/currency-input'
@@ -25,6 +26,11 @@ export type ServiceTermDraft = {
   id: string
   serviceId: string
   priceCents: number
+}
+
+function removeLabel(index: number) {
+  const position = index + 1
+  return t`Remover serviço ${position}`
 }
 
 export function createEmptyServiceTerm(): ServiceTermDraft {
@@ -84,7 +90,7 @@ export function ServiceTermsEditor({
             className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-end"
           >
             <Field>
-              <FieldLabel>Serviço</FieldLabel>
+              <FieldLabel>{t`Serviço`}</FieldLabel>
               <Select
                 value={term.serviceId || undefined}
                 onValueChange={(serviceId) =>
@@ -92,7 +98,7 @@ export function ServiceTermsEditor({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selecione um serviço" />
+                  <SelectValue placeholder={t`Selecione um serviço`} />
                 </SelectTrigger>
                 <SelectContent align="start">
                   {services.map((service) => (
@@ -105,7 +111,7 @@ export function ServiceTermsEditor({
             </Field>
 
             <Field>
-              <FieldLabel>Preço negociado</FieldLabel>
+              <FieldLabel>{t`Preço negociado`}</FieldLabel>
               <CurrencyInput
                 valueCents={term.priceCents}
                 onValueChange={(priceCents) => updateAt(index, { priceCents })}
@@ -118,7 +124,7 @@ export function ServiceTermsEditor({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={`Remover serviço ${index + 1}`}
+              aria-label={removeLabel(index)}
               disabled={value.length === 1}
               onClick={() => {
                 if (value.length === 1) return
@@ -140,7 +146,7 @@ export function ServiceTermsEditor({
         onClick={() => onChange([...value, createEmptyServiceTerm()])}
       >
         <PlusIcon />
-        Adicionar serviço
+        {t`Adicionar serviço`}
       </Button>
     </div>
   )

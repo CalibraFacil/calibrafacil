@@ -7,10 +7,8 @@ import {
   TriangleAlertIcon,
   UserIcon,
 } from 'lucide-react'
-import {
-  RECEIVABLE_INSTALLMENT_STATUS,
-  type FinancialPaymentMethod,
-} from '@calibra-facil/shared'
+import { plural, t } from '@lingui/core/macro'
+import { RECEIVABLE_INSTALLMENT_STATUS } from '@calibra-facil/shared'
 import { dateOnlyToInputValue } from '@calibra-facil/shared/calendar-date'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -60,20 +58,12 @@ import {
   useVoidDocumentMutation,
 } from '@/features/finance/mutations'
 import { DocumentTimeline } from '@/features/finance/document-timeline'
+import { paymentMethodLabel } from '@/features/finance/payment-methods'
 import type { BillingDocumentDetails } from '@/features/finance/types'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
 import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
-
-const PAYMENT_METHOD_LABELS: Record<FinancialPaymentMethod, string> = {
-  BANK_TRANSFER: 'Transferência bancária',
-  PIX: 'Pix',
-  BOLETO: 'Boleto',
-  CREDIT_CARD: 'Cartão de crédito',
-  CASH: 'Dinheiro',
-  OTHER: 'Outro',
-}
 
 type DialogKind = 'issue' | 'export' | 'void'
 
@@ -81,7 +71,8 @@ type DialogKind = 'issue' | 'export' | 'void'
 const MIN_VOID_REASON = 3
 
 function documentTitle(document: BillingDocumentDetails) {
-  return document.documentNumber ?? `Rascunho #${document.id}`
+  const id = document.id
+  return document.documentNumber ?? t`Rascunho #${id}`
 }
 
 function DocumentDetailSkeleton() {
@@ -125,13 +116,13 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
             icon={ReceiptTextIcon}
             title={
               documentQuery.isError
-                ? 'Não foi possível carregar o documento'
-                : 'Documento não encontrado'
+                ? t`Não foi possível carregar o documento`
+                : t`Documento não encontrado`
             }
             description={
               documentQuery.isError
                 ? documentQuery.error.message
-                : 'Ele pode ter sido removido ou o link está incorreto.'
+                : t`Ele pode ter sido removido ou o link está incorreto.`
             }
             actions={
               <>
@@ -141,11 +132,11 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                     loading={documentQuery.isFetching}
                     onClick={() => void documentQuery.refetch()}
                   >
-                    Tentar novamente
+                    {t`Tentar novamente`}
                   </Button>
                 ) : null}
                 <Button render={<Link to="/dashboard/finance/receivables" />}>
-                  Voltar aos recebíveis
+                  {t`Voltar aos recebíveis`}
                 </Button>
               </>
             }
@@ -173,30 +164,40 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
     )
     .reduce((sum, installment) => sum + installment.amountCents, 0)
 
+  const dueOn = formatFinanceDate(document.dueDate)
+  const itemCount = document.items.length
+  const paidAmount = formatFinanceMoney(paidCents, document.currency)
+  const discountAmount = formatFinanceMoney(
+    document.discountCents,
+    document.currency,
+  )
+  const exportedOn = document.exportedAt
+    ? formatFinanceDate(document.exportedAt)
+    : ''
   const meta: PageMetaItem[] = [
     { icon: UserIcon, label: document.customerName },
     { label: document.unitName },
     {
       icon: CalendarDaysIcon,
-      label: `Vence ${formatFinanceDate(document.dueDate)}`,
+      label: t`Vence ${dueOn}`,
       tone: document.status === 'OVERDUE' ? 'critical' : undefined,
     },
   ]
 
   const exportAction: PageAction | null = canExport
     ? {
-        label: exported ? 'Reenviar ao ERP' : 'Enviar ao ERP',
+        label: exported ? t`Reenviar ao ERP` : t`Enviar ao ERP`,
         icon: CloudIcon,
         onClick: () => setDialog('export'),
       }
     : null
   // One filled button: the next step of the lifecycle.
   const primaryAction = isDraft ? (
-    <Button onClick={() => setDialog('issue')}>Emitir documento</Button>
+    <Button onClick={() => setDialog('issue')}>{t`Emitir documento`}</Button>
   ) : canExport && !exported ? (
     <Button onClick={() => setDialog('export')}>
       <CloudIcon />
-      Enviar ao ERP
+      {t`Enviar ao ERP`}
     </Button>
   ) : undefined
   const actions: PageAction[] =
@@ -213,14 +214,14 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
     if (dialog === 'issue') {
       issueMutation.mutate(document.id, {
         onSuccess: () => {
-          toast.success('Documento emitido')
+          toast.success(t`Documento emitido`)
           setDialog(null)
         },
       })
     } else if (dialog === 'export') {
       exportMutation.mutate(document.id, {
         onSuccess: () => {
-          toast.success('Documento enviado ao ERP')
+          toast.success(t`Documento enviado ao ERP`)
           setDialog(null)
         },
       })
@@ -233,7 +234,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         { id: document.id, reason: voidReason.trim() },
         {
           onSuccess: () => {
-            toast.success('Documento anulado')
+            toast.success(t`Documento anulado`)
             closeVoid()
           },
         },
@@ -243,28 +244,28 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
 
   const dialogCopy = {
     issue: {
-      title: `Emitir ${title}?`,
-      description:
-        'O documento recebe número e suas parcelas são geradas. Depois de emitido, vencimento, desconto e itens não podem mais ser editados; só é possível anulá-lo.',
-      confirm: 'Emitir documento',
+      title: t`Emitir ${title}?`,
+      description: t`O documento recebe número e suas parcelas são geradas. Depois de emitido, vencimento, desconto e itens não podem mais ser editados; só é possível anulá-lo.`,
+      confirm: t`Emitir documento`,
       pending: issueMutation.isPending,
     },
     export: {
-      title: `${exported ? 'Reenviar' : 'Enviar'} ${title} ao ERP?`,
+      title: exported
+        ? t`Reenviar ${title} ao ERP?`
+        : t`Enviar ${title} ao ERP?`,
       description: exported
-        ? 'O documento já consta como enviado. Reenviar o envia de novo à integração financeira.'
-        : 'O documento é enviado à integração financeira e passa a constar como enviado. Se falhar, continua na fila para nova tentativa.',
-      confirm: exported ? 'Reenviar documento' : 'Enviar documento',
+        ? t`O documento já consta como enviado. Reenviar o envia de novo à integração financeira.`
+        : t`O documento é enviado à integração financeira e passa a constar como enviado. Se falhar, continua na fila para nova tentativa.`,
+      confirm: exported ? t`Reenviar documento` : t`Enviar documento`,
       pending: exportMutation.isPending,
     },
     void: {
-      title: `Anular ${title}?`,
-      description: `O documento passa a anulado e não pode ser reativado. Todas as parcelas são anuladas, inclusive as já recebidas${
+      title: t`Anular ${title}?`,
+      description:
         paidCents > 0
-          ? ` (${formatFinanceMoney(paidCents, document.currency)} já recebidos serão anulados)`
-          : ''
-      }. As OS ficam liberadas para um novo faturamento e o motivo é registrado na auditoria.`,
-      confirm: 'Anular documento',
+          ? t`O documento passa a anulado e não pode ser reativado. Todas as parcelas são anuladas, inclusive as já recebidas (${paidAmount} já recebidos serão anulados). As OS ficam liberadas para um novo faturamento e o motivo é registrado na auditoria.`
+          : t`O documento passa a anulado e não pode ser reativado. Todas as parcelas são anuladas, inclusive as já recebidas. As OS ficam liberadas para um novo faturamento e o motivo é registrado na auditoria.`,
+      confirm: t`Anular documento`,
       pending: voidMutation.isPending,
     },
   } as const
@@ -274,7 +275,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Recebíveis',
+          label: t`Recebíveis`,
           render: <Link to="/dashboard/finance/receivables" />,
         }}
         title={
@@ -300,7 +301,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
             ? undefined
             : [
                 {
-                  label: 'Anular documento',
+                  label: t`Anular documento`,
                   destructive: true,
                   onClick: () => setDialog('void'),
                 },
@@ -311,31 +312,36 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
       {isVoid ? (
         <Alert variant="warning">
           <TriangleAlertIcon />
-          <AlertTitle>Documento anulado</AlertTitle>
+          <AlertTitle>{t`Documento anulado`}</AlertTitle>
           <AlertDescription>
-            {document.voidReason ?? 'Sem motivo registrado.'}
+            {document.voidReason ?? t`Sem motivo registrado.`}
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <StatStrip columns={3} aria-label="Valores do documento">
+      <StatStrip columns={3} aria-label={t`Valores do documento`}>
         <SignalTile
-          label="Total"
+          label={t`Total`}
           value={formatFinanceMoney(document.totalCents, document.currency)}
           hint={
             document.discountCents > 0
-              ? `com ${formatFinanceMoney(document.discountCents, document.currency)} de desconto`
-              : `${formatNumber(document.items.length)} ${document.items.length === 1 ? 'item' : 'itens'}`
+              ? t`com ${discountAmount} de desconto`
+              : plural(itemCount, {
+                  one: '# item',
+                  other: '# itens',
+                })
           }
         />
         <SignalTile
-          label="Recebido"
+          label={t`Recebido`}
           tone={paidCents > 0 ? 'ok' : 'neutral'}
           value={formatFinanceMoney(paidCents, document.currency)}
-          hint={isDraft ? 'documento ainda não emitido' : 'baixas registradas'}
+          hint={
+            isDraft ? t`documento ainda não emitido` : t`baixas registradas`
+          }
         />
         <SignalTile
-          label="Em aberto"
+          label={t`Em aberto`}
           tone={
             document.status === 'OVERDUE'
               ? 'critical'
@@ -345,9 +351,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
           }
           value={formatFinanceMoney(openCents, document.currency)}
           hint={
-            document.status === 'OVERDUE'
-              ? 'em atraso'
-              : `vence ${formatFinanceDate(document.dueDate)}`
+            document.status === 'OVERDUE' ? t`em atraso` : t`vence ${dueOn}`
           }
         />
       </StatStrip>
@@ -369,7 +373,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                     notes: draft.notes,
                     discountCents: draft.discountCents,
                   },
-                  { onSuccess: () => toast.success('Rascunho atualizado') },
+                  { onSuccess: () => toast.success(t`Rascunho atualizado`) },
                 )
               }
             />
@@ -380,16 +384,16 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
               id="doc-items"
               className="flex min-h-7 items-center px-0.5 font-medium text-muted-foreground text-sm"
             >
-              Itens
+              {t`Itens`}
             </h2>
-            <ValueTable label="Itens do documento" minWidth="min-w-[36rem]">
+            <ValueTable label={t`Itens do documento`} minWidth="min-w-[36rem]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead>OS</TableHead>
-                  <TableHead numeric>Qtd.</TableHead>
-                  <TableHead numeric>Unitário</TableHead>
-                  <TableHead numeric>Total</TableHead>
+                  <TableHead>{t`Descrição`}</TableHead>
+                  <TableHead>{t`OS`}</TableHead>
+                  <TableHead numeric>{t`Qtd.`}</TableHead>
+                  <TableHead numeric>{t`Unitário`}</TableHead>
+                  <TableHead numeric>{t`Total`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -399,7 +403,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                       colSpan={5}
                       className="h-20 text-center text-muted-foreground"
                     >
-                      Este documento não tem itens.
+                      {t`Este documento não tem itens.`}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -407,7 +411,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                     <TableRow key={item.id}>
                       <TableCell wrap>{item.description}</TableCell>
                       <TableCell className="font-mono">
-                        {item.jobDisplayId ?? 'Manual'}
+                        {item.jobDisplayId ?? t`Manual`}
                       </TableCell>
                       <TableCell numeric className={NUMERIC_CELL}>
                         {formatNumber(item.quantity)}
@@ -441,19 +445,19 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 id="doc-installments"
                 className="flex min-h-7 items-center px-0.5 font-medium text-muted-foreground text-sm"
               >
-                Parcelas
+                {t`Parcelas`}
               </h2>
               <ValueTable
-                label="Parcelas do documento"
+                label={t`Parcelas do documento`}
                 minWidth="min-w-[34rem]"
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Parcela</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Vencimento</TableHead>
-                    <TableHead>Recebimento</TableHead>
-                    <TableHead numeric>Valor</TableHead>
+                    <TableHead>{t`Parcela`}</TableHead>
+                    <TableHead>{t`Status`}</TableHead>
+                    <TableHead>{t`Vencimento`}</TableHead>
+                    <TableHead>{t`Recebimento`}</TableHead>
+                    <TableHead numeric>{t`Valor`}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -463,7 +467,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                         colSpan={5}
                         className="h-20 text-center text-muted-foreground"
                       >
-                        Sem parcelas.
+                        {t`Sem parcelas.`}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -492,7 +496,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                             {installment.paidAt ? (
                               `${formatFinanceDate(installment.paidAt)}${
                                 installment.paymentMethod
-                                  ? ` · ${PAYMENT_METHOD_LABELS[installment.paymentMethod]}`
+                                  ? ` · ${paymentMethodLabel(installment.paymentMethod)}`
                                   : ''
                               }`
                             ) : (
@@ -522,54 +526,57 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
+          <DetailsSection title={t`Detalhes`}>
             <DetailsList>
-              <DetailsItem label="Cliente" icon={UserIcon}>
+              <DetailsItem label={t`Cliente`} icon={UserIcon}>
                 {document.customerName}
               </DetailsItem>
-              <DetailsItem label="Unidade">{document.unitName}</DetailsItem>
-              <DetailsItem label="Status">
+              <DetailsItem label={t`Unidade`}>{document.unitName}</DetailsItem>
+              <DetailsItem label={t`Status`}>
                 <BillingDocumentStatusBadge status={document.status} />
               </DetailsItem>
-              <DetailsItem label="Envio ao ERP">
+              <DetailsItem label={t`Envio ao ERP`}>
                 <span className="flex flex-col items-start gap-0.5">
                   <ExportStatusBadge status={document.exportStatus} />
                   {document.exportedAt ? (
                     <span className="text-muted-foreground text-xs">
-                      em {formatFinanceDate(document.exportedAt)}
+                      {t`em ${exportedOn}`}
                     </span>
                   ) : null}
                 </span>
               </DetailsItem>
-              <DetailsItem label="Emissão" icon={CalendarDaysIcon}>
+              <DetailsItem label={t`Emissão`} icon={CalendarDaysIcon}>
                 {document.issueDate
                   ? formatFinanceDate(document.issueDate)
                   : null}
               </DetailsItem>
-              <DetailsItem label="Vencimento" icon={CalendarDaysIcon}>
+              <DetailsItem label={t`Vencimento`} icon={CalendarDaysIcon}>
                 {formatFinanceDate(document.dueDate)}
               </DetailsItem>
-              <DetailsItem label="Subtotal" className="tabular-nums">
+              <DetailsItem label={t`Subtotal`} className="tabular-nums">
                 {formatFinanceMoney(document.subtotalCents, document.currency)}
               </DetailsItem>
-              <DetailsItem label="Desconto" className="tabular-nums">
+              <DetailsItem label={t`Desconto`} className="tabular-nums">
                 {formatFinanceMoney(document.discountCents, document.currency)}
               </DetailsItem>
-              <DetailsItem label="Total" className="font-medium tabular-nums">
+              <DetailsItem
+                label={t`Total`}
+                className="font-medium tabular-nums"
+              >
                 {formatFinanceMoney(document.totalCents, document.currency)}
               </DetailsItem>
             </DetailsList>
           </DetailsSection>
 
           {document.notes && !isDraft ? (
-            <DetailsSection title="Observações">
+            <DetailsSection title={t`Observações`}>
               <Panel className="p-3.5 text-pretty text-sm">
                 {document.notes}
               </Panel>
             </DetailsSection>
           ) : null}
 
-          <DetailsSection title="Histórico">
+          <DetailsSection title={t`Histórico`}>
             <Panel className="p-4">
               <DocumentTimeline
                 audit={document.audit}
@@ -598,18 +605,18 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
       >
         {dialog === 'void' ? (
           <Field
-            label="Motivo da anulação"
-            description="Obrigatório: fica registrado na auditoria do documento."
+            label={t`Motivo da anulação`}
+            description={t`Obrigatório: fica registrado na auditoria do documento.`}
             error={
               voidTouched && voidReason.trim().length < MIN_VOID_REASON
-                ? 'Descreva o motivo (mínimo de 3 caracteres).'
+                ? t`Descreva o motivo (mínimo de 3 caracteres).`
                 : undefined
             }
           >
             <Textarea
               value={voidReason}
               onChange={(event) => setVoidReason(event.target.value)}
-              placeholder="Ex.: documento emitido em duplicidade"
+              placeholder={t`Ex.: documento emitido em duplicidade`}
             />
           </Field>
         ) : null}
@@ -655,22 +662,22 @@ function DraftAdjustments({
           id="draft-adjustments"
           className="font-medium text-muted-foreground text-sm"
         >
-          Ajustes do rascunho
+          {t`Ajustes do rascunho`}
         </h2>
         <p className="text-muted-foreground text-xs">
-          Vencimento, desconto e observações só podem mudar até a emissão.
+          {t`Vencimento, desconto e observações só podem mudar até a emissão.`}
         </p>
       </div>
       <Panel className="flex flex-col gap-5 p-4 sm:p-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Vencimento">
+          <Field label={t`Vencimento`}>
             <Input
               type="date"
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
             />
           </Field>
-          <Field label="Desconto">
+          <Field label={t`Desconto`}>
             <CurrencyInput
               valueCents={discountCents}
               onValueChange={setDiscountCents}
@@ -679,7 +686,7 @@ function DraftAdjustments({
             />
           </Field>
         </div>
-        <Field label="Observações">
+        <Field label={t`Observações`}>
           <Textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
@@ -689,10 +696,10 @@ function DraftAdjustments({
       <FormActions
         sticky={false}
         className="border-t-0 bg-transparent px-0 py-0 backdrop-blur-none"
-        submitLabel="Salvar rascunho"
+        submitLabel={t`Salvar rascunho`}
         pending={isSaving}
         submitDisabled={!dirty || !discountValid}
-        status={dirty ? 'Alterações não salvas' : undefined}
+        status={dirty ? t`Alterações não salvas` : undefined}
       />
     </form>
   )

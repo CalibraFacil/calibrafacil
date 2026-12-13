@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { PlugIcon, ReceiptTextIcon, SendIcon } from 'lucide-react'
 import type { ColumnDef, Row } from '@tanstack/react-table'
+import { plural, t } from '@lingui/core/macro'
 import {
   BILLING_READINESS_STATUSES,
   type BillingReadinessItem,
@@ -10,6 +11,7 @@ import {
   getBillingReadinessStatusLabel,
 } from '@calibra-facil/shared'
 import { formatNumber } from '@calibra-facil/shared/format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import { formatFinanceDate } from '@/lib/finance-formatters'
 import { Money, billingReadinessTone } from '@/features/finance/finance-display'
@@ -33,15 +35,17 @@ import {
   focusListSearch,
 } from '@/shared/confirm-action-dialog'
 
-const READINESS_OPTIONS = BILLING_READINESS_STATUSES.map((value) => ({
-  value,
-  label: getBillingReadinessStatusLabel(value),
-}))
+function readinessOptions() {
+  return BILLING_READINESS_STATUSES.map((value) => ({
+    value,
+    label: translateUiText(getBillingReadinessStatusLabel(value)),
+  }))
+}
 
 function ReadinessStatusBadge({ status }: { status: BillingReadinessStatus }) {
   return (
     <StatusBadge tone={billingReadinessTone(status)}>
-      {getBillingReadinessStatusLabel(status)}
+      {translateUiText(getBillingReadinessStatusLabel(status))}
     </StatusBadge>
   )
 }
@@ -56,7 +60,7 @@ function BlockersLine({ item }: { item: BillingReadinessItem }) {
   const full = item.blockers
     .map(
       (blocker) =>
-        `${blocker.label} · ${getBillingBlockerOwnerLabel(blocker.owner)}: ${blocker.fixAction}`,
+        `${blocker.label} · ${translateUiText(getBillingBlockerOwnerLabel(blocker.owner))}: ${blocker.fixAction}`,
     )
     .join('; ')
   return (
@@ -65,7 +69,10 @@ function BlockersLine({ item }: { item: BillingReadinessItem }) {
         {first.label}
       </span>
       {rest.length > 0 ? ` +${formatNumber(rest.length)}` : null}
-      <span> · {getBillingBlockerOwnerLabel(first.owner)}</span>
+      <span>
+        {' '}
+        · {translateUiText(getBillingBlockerOwnerLabel(first.owner))}
+      </span>
     </TruncatedText>
   )
 }
@@ -101,7 +108,9 @@ function Blockers({ item }: { item: BillingReadinessItem }) {
           </span>
           <span className="text-muted-foreground">
             {' '}
-            · {getBillingBlockerOwnerLabel(blocker.owner)}: {blocker.fixAction}
+            · {translateUiText(
+              getBillingBlockerOwnerLabel(blocker.owner),
+            )}: {blocker.fixAction}
           </span>
         </li>
       ))}
@@ -126,18 +135,24 @@ function SendPreview({
   return (
     <div className="flex max-h-72 flex-col gap-4 overflow-y-auto">
       {items.map((item) => (
-        <section
-          key={item.serviceOrderId}
-          aria-label={`Cobrança da ${item.serviceOrderNumber}`}
-          className="flex flex-col gap-1.5"
-        >
-          <h3 className="font-medium font-mono text-sm">
-            {item.serviceOrderNumber}
-          </h3>
-          <BillingLinesList lines={item.lines} warnings={item.warnings} />
-        </section>
+        <PreviewSection key={item.serviceOrderId} item={item} />
       ))}
     </div>
+  )
+}
+
+function PreviewSection({ item }: { item: BillingReadinessItem }) {
+  const serviceOrderNumber = item.serviceOrderNumber
+  return (
+    <section
+      aria-label={t`Cobrança da ${serviceOrderNumber}`}
+      className="flex flex-col gap-1.5"
+    >
+      <h3 className="font-medium font-mono text-sm">
+        {item.serviceOrderNumber}
+      </h3>
+      <BillingLinesList lines={item.lines} warnings={item.warnings} />
+    </section>
   )
 }
 
@@ -156,7 +171,8 @@ function sendLabel(items: ReadonlyArray<BillingReadinessItem>) {
   if (items.length === 1 && only) {
     return `${only.serviceOrderNumber} · ${only.customer.name}`
   }
-  return `${formatNumber(items.length)} ordens`
+  const count = items.length
+  return plural(count, { one: '# ordem', other: '# ordens' })
 }
 
 /** " · 2 calibrações": what the order's document charges besides its quote. */
@@ -176,7 +192,7 @@ function makeReadinessColumns({
     {
       id: 'customer',
       accessorFn: (row) => `${row.customer.name} ${row.serviceOrderNumber}`,
-      header: ({ column }) => <SortHeader column={column} title="Ordem" />,
+      header: ({ column }) => <SortHeader column={column} title={t`Ordem`} />,
       enableHiding: false,
       cell: ({ row }) => (
         <TwoLineCell
@@ -199,9 +215,9 @@ function makeReadinessColumns({
     {
       id: 'status',
       accessorFn: (row) => row.readinessStatus,
-      header: 'Situação',
+      header: t`Situação`,
       filterFn: 'arrIncludesSome',
-      meta: { label: 'Situação' },
+      meta: { label: t`Situação` },
       cell: ({ row }) => (
         <TwoLineCell
           primary={
@@ -220,15 +236,17 @@ function makeReadinessColumns({
     {
       id: 'completedAt',
       accessorFn: (row) => row.completedAt ?? '',
-      header: ({ column }) => <SortHeader column={column} title="Concluída" />,
-      meta: { label: 'Concluída' },
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Concluída`} />
+      ),
+      meta: { label: t`Concluída` },
       cell: ({ row }) => <FinanceDateCell value={row.original.completedAt} />,
     },
     {
       id: 'amount',
       accessorFn: (row) => row.amountCents,
-      header: ({ column }) => <SortHeader column={column} title="Valor" />,
-      meta: { label: 'Valor', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
       cell: ({ row }) => (
         <Money
           cents={row.original.amountCents}
@@ -238,7 +256,7 @@ function makeReadinessColumns({
     },
     {
       id: 'action',
-      header: () => <span className="sr-only">Ações</span>,
+      header: () => <span className="sr-only">{t`Ações`}</span>,
       meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
@@ -249,7 +267,7 @@ function makeReadinessColumns({
             size="sm"
             onClick={() => onSend(row.original)}
           >
-            Enviar
+            {t`Enviar`}
           </Button>
         ) : null,
     },
@@ -278,6 +296,7 @@ export function ServiceOrdersTab({
   const [request, setRequest] = useState<SendRequest | null>(null)
   const [query, setQuery] = useState('')
   const canSend = integrationConnected === true
+  const requestLabel = request?.label ?? t`a ordem`
 
   function confirmSend() {
     if (!request) return
@@ -324,9 +343,9 @@ export function ServiceOrdersTab({
       {integrationConnected === false ? (
         <Alert variant="warning">
           <PlugIcon />
-          <AlertTitle>Envio ao financeiro indisponível</AlertTitle>
+          <AlertTitle>{t`Envio ao financeiro indisponível`}</AlertTitle>
           <AlertDescription>
-            Conecte uma integração financeira para enviar as ordens prontas.
+            {t`Conecte uma integração financeira para enviar as ordens prontas.`}
             <Link
               to="/dashboard/settings/integrations"
               className={cn(
@@ -334,7 +353,7 @@ export function ServiceOrdersTab({
                 'w-fit',
               )}
             >
-              Abrir integrações
+              {t`Abrir integrações`}
             </Link>
           </AlertDescription>
         </Alert>
@@ -345,81 +364,87 @@ export function ServiceOrdersTab({
         data={items}
         isLoading={isLoading}
         getRowId={(row) => String(row.serviceOrderId)}
-        searchPlaceholder="Buscar por cliente ou OS…"
+        searchPlaceholder={t`Buscar por cliente ou OS…`}
         search={query}
         onSearchChange={setQuery}
         primaryFilter={{
           columnId: 'status',
-          options: READINESS_OPTIONS,
-          ariaLabel: 'Filtrar por situação',
+          options: readinessOptions(),
+          ariaLabel: t`Filtrar por situação`,
           value: activeFilter,
           onValueChange: (value) =>
             onStatusChange(value === 'all' ? undefined : value),
         }}
         initialSorting={[{ id: 'completedAt', desc: true }]}
         enableRowSelection={canSelectRow}
-        itemNoun={['ordem', 'ordens']}
+        itemNoun={[t`ordem`, t`ordens`]}
         density="rich"
-        mobileLabel="Ordens"
+        mobileLabel={t`Ordens`}
         emptyIcon={ReceiptTextIcon}
-        emptyState="Nenhuma ordem aguardando faturamento"
-        emptyDescription="Quando uma calibração for aprovada e a ordem concluída, ela aparece aqui para ser faturada."
-        renderMobileRow={(item) => (
-          <li className="flex flex-col gap-1.5 px-3.5 py-3">
-            <div className="flex items-start justify-between gap-2">
-              <span className="min-w-0 font-medium text-sm">
-                {item.customer.name}
+        emptyState={t`Nenhuma ordem aguardando faturamento`}
+        emptyDescription={t`Quando uma calibração for aprovada e a ordem concluída, ela aparece aqui para ser faturada.`}
+        renderMobileRow={(item) => {
+          const completedDate = formatFinanceDate(item.completedAt)
+          const completedOn = t`concluída ${completedDate}`
+          return (
+            <li className="flex flex-col gap-1.5 px-3.5 py-3">
+              <div className="flex items-start justify-between gap-2">
+                <span className="min-w-0 font-medium text-sm">
+                  {item.customer.name}
+                </span>
+                <ReadinessStatusBadge status={item.readinessStatus} />
+              </div>
+              <span className="text-muted-foreground text-xs">
+                <span className="font-mono">{item.serviceOrderNumber}</span> ·{' '}
+                {item.unit.name}
+                {calibrationsSuffix(item)} · {completedOn}
               </span>
-              <ReadinessStatusBadge status={item.readinessStatus} />
-            </div>
-            <span className="text-muted-foreground text-xs">
-              <span className="font-mono">{item.serviceOrderNumber}</span> ·{' '}
-              {item.unit.name}
-              {calibrationsSuffix(item)} · concluída{' '}
-              {formatFinanceDate(item.completedAt)}
-            </span>
-            <Blockers item={item} />
-            {item.blockers.length === 0 ? <WarningsLine item={item} /> : null}
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <Money
-                cents={item.amountCents}
-                currency={item.currency}
-                className="font-medium"
-              />
-              {item.readinessStatus === 'READY' && canSend ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setRequest({
-                      ids: [item.serviceOrderId],
-                      label: `${item.serviceOrderNumber} · ${item.customer.name}`,
-                      items: [item],
-                    })
-                  }
-                >
-                  Enviar
-                </Button>
-              ) : null}
-            </div>
-          </li>
-        )}
-        bulkActions={(selected, selection) => (
-          <Button
-            size="sm"
-            onClick={() =>
-              setRequest({
-                ids: selected.map((item) => item.serviceOrderId),
-                label: sendLabel(selected),
-                items: selected,
-                selection,
-              })
-            }
-          >
-            <SendIcon />
-            Enviar ao financeiro ({formatNumber(selected.length)})
-          </Button>
-        )}
+              <Blockers item={item} />
+              {item.blockers.length === 0 ? <WarningsLine item={item} /> : null}
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <Money
+                  cents={item.amountCents}
+                  currency={item.currency}
+                  className="font-medium"
+                />
+                {item.readinessStatus === 'READY' && canSend ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setRequest({
+                        ids: [item.serviceOrderId],
+                        label: `${item.serviceOrderNumber} · ${item.customer.name}`,
+                        items: [item],
+                      })
+                    }
+                  >
+                    {t`Enviar`}
+                  </Button>
+                ) : null}
+              </div>
+            </li>
+          )
+        }}
+        bulkActions={(selected, selection) => {
+          const selectedCount = formatNumber(selected.length)
+          return (
+            <Button
+              size="sm"
+              onClick={() =>
+                setRequest({
+                  ids: selected.map((item) => item.serviceOrderId),
+                  label: sendLabel(selected),
+                  items: selected,
+                  selection,
+                })
+              }
+            >
+              <SendIcon />
+              {t`Enviar ao financeiro (${selectedCount})`}
+            </Button>
+          )
+        }}
       />
 
       <ConfirmActionDialog
@@ -427,14 +452,14 @@ export function ServiceOrdersTab({
         onOpenChange={(open) => {
           if (!open) setRequest(null)
         }}
-        title={`Enviar ${request?.label ?? 'a ordem'} ao financeiro?`}
+        title={t`Enviar ${requestLabel} ao financeiro?`}
         description={
           request && request.ids.length > 1
-            ? 'As ordens saem da fila de prontas, ganham um documento de cobrança e seguem para a integração financeira. Uma ordem que falhar continua na fila, selecionada, e o motivo aparece no aviso.'
-            : 'A ordem sai da fila de prontas, ganha um documento de cobrança e segue para a integração financeira. Se falhar, continua na fila e o motivo aparece no aviso.'
+            ? t`As ordens saem da fila de prontas, ganham um documento de cobrança e seguem para a integração financeira. Uma ordem que falhar continua na fila, selecionada, e o motivo aparece no aviso.`
+            : t`A ordem sai da fila de prontas, ganha um documento de cobrança e segue para a integração financeira. Se falhar, continua na fila e o motivo aparece no aviso.`
         }
         confirmLabel={
-          request && request.ids.length > 1 ? 'Enviar ordens' : 'Enviar ordem'
+          request && request.ids.length > 1 ? t`Enviar ordens` : t`Enviar ordem`
         }
         pending={sendMutation.isPending}
         onConfirm={confirmSend}

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { InfoIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type { CreateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -89,7 +90,7 @@ export function NewServicePage() {
       calibraApi.services.create({ body: data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all })
-      toast.success('Serviço criado com sucesso!')
+      toast.success(t`Serviço criado com sucesso!`)
       navigate({ to: '/dashboard/services' })
     },
     onError: (error) => {
@@ -147,11 +148,11 @@ export function NewServicePage() {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Catálogo de serviços',
+          label: t`Catálogo de serviços`,
           render: <Link to="/dashboard/services" />,
         }}
-        title="Novo serviço"
-        description="Cadastre um item do catálogo, vincule a um método publicado e defina as condições usadas em ordens de serviço."
+        title={t`Novo serviço`}
+        description={t`Cadastre um item do catálogo, vincule a um método publicado e defina as condições usadas em ordens de serviço.`}
       />
 
       <form onSubmit={handleSubmit} className="flex flex-col">
@@ -172,9 +173,9 @@ export function NewServicePage() {
 
         <FormActions
           onCancel={() => navigate({ to: '/dashboard/services' })}
-          submitLabel="Criar serviço"
+          submitLabel={t`Criar serviço`}
           pending={isSaving}
-          status="Serviços ativos ficam disponíveis para orçamentos e ordens."
+          status={t`Serviços ativos ficam disponíveis para orçamentos e ordens.`}
         />
       </form>
     </PageContainer>
@@ -218,41 +219,41 @@ export function ServiceFormFields({
   return (
     <>
       <FormSection
-        title="Identificação"
-        description="Como o serviço aparece no catálogo, nos orçamentos e nas ordens de serviço."
+        title={t`Identificação`}
+        description={t`Como o serviço aparece no catálogo, nos orçamentos e nas ordens de serviço.`}
         disabled={disabled}
       >
-        <Field label="Nome do serviço *" error={errors.name}>
+        <Field label={t`Nome do serviço *`} error={errors.name}>
           <Input
             id="name"
             name="name"
             value={formData.name}
             onChange={(e) => updateField('name', e.target.value)}
-            placeholder="Ex.: Calibração de balança digital 0-220 g"
+            placeholder={t`Ex.: Calibração de balança digital 0-220 g`}
             autoComplete="off"
           />
         </Field>
 
-        <Field label="Descrição">
+        <Field label={t`Descrição`}>
           <Textarea
             id="description"
             name="description"
             value={formData.description}
             onChange={(e) => updateField('description', e.target.value)}
-            placeholder="Escopo, observações comerciais ou condições técnicas…"
+            placeholder={t`Escopo, observações comerciais ou condições técnicas…`}
             rows={3}
           />
         </Field>
       </FormSection>
 
       <FormSection
-        title="Método e instrumento"
-        description="O método publicado define o cálculo e o certificado; o tipo de instrumento filtra o serviço ao abrir uma ordem."
+        title={t`Método e instrumento`}
+        description={t`O método publicado define o cálculo e o certificado; o tipo de instrumento filtra o serviço ao abrir uma ordem.`}
         disabled={disabled}
       >
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="method">Método de calibração</FieldLabel>
+            <FieldLabel htmlFor="method">{t`Método de calibração`}</FieldLabel>
             <Combobox
               value={formData.methodId ? String(formData.methodId) : ''}
               onValueChange={(value) =>
@@ -263,7 +264,7 @@ export function ServiceFormFields({
               <ComboboxInput
                 id="method"
                 name="methodId"
-                placeholder="Selecionar método…"
+                placeholder={t`Selecionar método…`}
                 value={selectedMethodName}
                 autoComplete="off"
                 showClear={Boolean(formData.methodId)}
@@ -272,8 +273,8 @@ export function ServiceFormFields({
                 <ComboboxList>
                   <ComboboxEmpty>
                     {methodsLoading
-                      ? 'Carregando…'
-                      : 'Nenhum método publicado encontrado'}
+                      ? t`Carregando…`
+                      : t`Nenhum método publicado encontrado`}
                   </ComboboxEmpty>
                   {methods.map((method) => (
                     <ComboboxItem key={method.id} value={String(method.id)}>
@@ -291,16 +292,16 @@ export function ServiceFormFields({
               </ComboboxContent>
             </Combobox>
             <FieldDescription>
-              Apenas métodos publicados são exibidos.
+              {t`Apenas métodos publicados são exibidos.`}
             </FieldDescription>
           </Field>
 
           <Field>
             <FieldLabel htmlFor="assetType">
-              Tipo de instrumento
+              {t`Tipo de instrumento`}
               {isAssetTypeLocked && (
                 <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  definido pelo método
+                  {t`definido pelo método`}
                 </span>
               )}
             </FieldLabel>
@@ -314,7 +315,7 @@ export function ServiceFormFields({
               <ComboboxInput
                 id="assetType"
                 name="assetTypeId"
-                placeholder="Selecionar tipo…"
+                placeholder={t`Selecionar tipo…`}
                 value={selectedAssetTypeName}
                 autoComplete="off"
                 disabled={isAssetTypeLocked}
@@ -324,8 +325,8 @@ export function ServiceFormFields({
                 <ComboboxList>
                   <ComboboxEmpty>
                     {assetTypesLoading
-                      ? 'Carregando…'
-                      : 'Nenhum tipo encontrado'}
+                      ? t`Carregando…`
+                      : t`Nenhum tipo encontrado`}
                   </ComboboxEmpty>
                   {assetTypes.map((assetType) => (
                     <ComboboxItem
@@ -341,11 +342,11 @@ export function ServiceFormFields({
             {isAssetTypeLocked ? (
               <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <InfoIcon className="size-3" />
-                Acompanha o método selecionado.
+                {t`Acompanha o método selecionado.`}
               </p>
             ) : (
               <FieldDescription>
-                Filtra serviços ao criar uma ordem de serviço.
+                {t`Filtra serviços ao criar uma ordem de serviço.`}
               </FieldDescription>
             )}
           </Field>
@@ -353,13 +354,13 @@ export function ServiceFormFields({
       </FormSection>
 
       <FormSection
-        title="Condições comerciais"
-        description="Valores de referência usados ao montar orçamentos e ordens de serviço."
+        title={t`Condições comerciais`}
+        description={t`Valores de referência usados ao montar orçamentos e ordens de serviço.`}
         disabled={disabled}
       >
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="price">Preço</FieldLabel>
+            <FieldLabel htmlFor="price">{t`Preço`}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
                 <InputGroupText>R$</InputGroupText>
@@ -380,7 +381,7 @@ export function ServiceFormFields({
               />
             </InputGroup>
             <FieldDescription id="price-description">
-              Em branco = "Sob consulta".
+              {t`Em branco = "Sob consulta".`}
             </FieldDescription>
             {errors.price && (
               <FieldError id="price-error">{errors.price}</FieldError>
@@ -388,7 +389,9 @@ export function ServiceFormFields({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="tat">Prazo</FieldLabel>
+            <FieldLabel htmlFor="tat">
+              {t({ message: 'Prazo', context: 'service turnaround' })}
+            </FieldLabel>
             <InputGroup>
               <InputGroupInput
                 id="tat"
@@ -403,11 +406,11 @@ export function ServiceFormFields({
                 aria-describedby={errors.tat ? 'tat-error' : 'tat-description'}
               />
               <InputGroupAddon align="inline-end">
-                <InputGroupText>dias</InputGroupText>
+                <InputGroupText>{t`dias`}</InputGroupText>
               </InputGroupAddon>
             </InputGroup>
             <FieldDescription id="tat-description">
-              Tempo de execução estimado.
+              {t`Tempo de execução estimado.`}
             </FieldDescription>
             {errors.tat && <FieldError id="tat-error">{errors.tat}</FieldError>}
           </Field>
@@ -415,17 +418,17 @@ export function ServiceFormFields({
       </FormSection>
 
       <FormSection
-        title="Disponibilidade"
-        description="Controla se o serviço pode ser escolhido em novos orçamentos e ordens."
+        title={t`Disponibilidade`}
+        description={t`Controla se o serviço pode ser escolhido em novos orçamentos e ordens.`}
         disabled={disabled}
       >
         <div className="flex items-center justify-between gap-4 rounded-lg border p-3.5">
           <div className="min-w-0 space-y-0.5">
             <FieldLabel htmlFor="isActive" className="text-sm">
-              Serviço ativo
+              {t`Serviço ativo`}
             </FieldLabel>
             <p className="text-xs text-muted-foreground">
-              Serviços inativos ficam fora do catálogo para novos itens.
+              {t`Serviços inativos ficam fora do catálogo para novos itens.`}
             </p>
           </div>
           <Switch

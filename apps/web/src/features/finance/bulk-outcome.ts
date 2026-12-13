@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 export type BulkOutcome = {
@@ -62,34 +64,28 @@ export async function runBulk(
 export function toastBulkOutcome(
   outcome: BulkOutcome,
   copy: {
-    /** "documento emitido" / "documentos emitidos". */
-    done: readonly [string, string]
-    /** Subject of the failure: "documento" / "documentos". */
-    noun: readonly [string, string]
-    /** "Não foi possível emitir". */
-    failure: string
+    /** "3 documentos emitidos", already inflected for the count. */
+    done: (count: number) => string
+    /** "Não foi possível emitir 3 documentos.", already inflected. */
+    failure: (count: number) => string
   },
   remain: 'selected' | 'queue' = 'selected',
 ) {
   const { ok, failed, total, firstError } = outcome
   const reason = firstError ? ` ${firstError}` : ''
   if (failed === 0) {
-    toast.success(`${ok} ${ok === 1 ? copy.done[0] : copy.done[1]}`)
+    toast.success(copy.done(ok))
   } else if (ok === 0) {
-    toast.error(
-      `${copy.failure} ${failed} ${failed === 1 ? copy.noun[0] : copy.noun[1]}.${reason}`,
-    )
+    toast.error(`${copy.failure(failed)}${reason}`)
   } else {
-    const where =
+    toast.warning(
       remain === 'selected'
         ? failed === 1
-          ? 'segue selecionado'
-          : 'seguem selecionados'
+          ? t`${ok} de ${total} concluídos; ${failed} falhou e segue selecionado.${reason}`
+          : t`${ok} de ${total} concluídos; ${failed} falharam e seguem selecionados.${reason}`
         : failed === 1
-          ? 'segue na fila'
-          : 'seguem na fila'
-    toast.warning(
-      `${ok} de ${total} concluídos; ${failed} ${failed === 1 ? 'falhou' : 'falharam'} e ${where}.${reason}`,
+          ? t`${ok} de ${total} concluídos; ${failed} falhou e segue na fila.${reason}`
+          : t`${ok} de ${total} concluídos; ${failed} falharam e seguem na fila.${reason}`,
     )
   }
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { CalendarDaysIcon, FileIcon, UserIcon } from 'lucide-react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { CommercialAgreementStatusBadge } from '@/features/finance/components/finance-status-badges'
@@ -39,13 +41,20 @@ import { NUMERIC_CELL, ValueTable } from '@/shared/value-table'
 import { EmptyValue } from '@calibra-facil/ui/table-cells'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
-const QUALIFICATION: Record<string, { label: string; tone: SignalTone }> = {
-  qualified: { label: 'Qualificado', tone: 'ok' },
-  suspended: { label: 'Suspenso', tone: 'warning' },
-  expired: { label: 'Expirado', tone: 'critical' },
+const QUALIFICATION: Record<
+  string,
+  { label: MessageDescriptor; tone: SignalTone }
+> = {
+  qualified: { label: msg`Qualificado`, tone: 'ok' },
+  suspended: { label: msg`Suspenso`, tone: 'warning' },
+  expired: { label: msg`Expirado`, tone: 'critical' },
 }
 
 type DialogKind = 'activate' | 'cancel'
+
+function unitLabel(unitId: number | string) {
+  return t`Unidade #${unitId}`
+}
 
 export function FinanceContractDetailsPage({ id }: { id: string }) {
   const [dialog, setDialog] = useState<DialogKind | null>(null)
@@ -82,13 +91,13 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
             icon={FileIcon}
             title={
               contractQuery.isError
-                ? 'Não foi possível carregar o contrato'
-                : 'Contrato não encontrado'
+                ? t`Não foi possível carregar o contrato`
+                : t`Contrato não encontrado`
             }
             description={
               contractQuery.isError
                 ? contractQuery.error.message
-                : 'Ele pode ter sido removido ou o link está incorreto.'
+                : t`Ele pode ter sido removido ou o link está incorreto.`
             }
             actions={
               <>
@@ -98,11 +107,11 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                     loading={contractQuery.isFetching}
                     onClick={() => void contractQuery.refetch()}
                   >
-                    Tentar novamente
+                    {t`Tentar novamente`}
                   </Button>
                 ) : null}
                 <Button render={<Link to="/dashboard/finance/contracts" />}>
-                  Voltar aos contratos
+                  {t`Voltar aos contratos`}
                 </Button>
               </>
             }
@@ -114,22 +123,29 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
 
   const serviceName = (serviceId: number) =>
     serviceOptionsQuery.data?.data.find((option) => option.id === serviceId)
-      ?.name ?? `Serviço #${serviceId}`
+      ?.name ?? t`Serviço #${serviceId}`
 
   const compliance = contract.customerCompliance
   const qualification = compliance?.qualificationStatus
     ? (QUALIFICATION[compliance.qualificationStatus] ?? null)
     : null
 
+  const effectiveFrom = formatFinanceDate(contract.effectiveFrom)
+  const effectiveTo = contract.effectiveTo
+    ? formatFinanceDate(contract.effectiveTo)
+    : null
+  const contractId = contract.id
+  const paymentTermDays = contract.defaultPaymentTermDays
+  const contractTitle = contract.title
   const meta: PageMetaItem[] = [
     { icon: UserIcon, label: contract.customerName },
     {
       icon: CalendarDaysIcon,
-      label: contract.effectiveTo
-        ? `Vigência ${formatFinanceDate(contract.effectiveFrom)} – ${formatFinanceDate(contract.effectiveTo)}`
-        : `Vigência desde ${formatFinanceDate(contract.effectiveFrom)}`,
+      label: effectiveTo
+        ? t`Vigência ${effectiveFrom} – ${effectiveTo}`
+        : t`Vigência desde ${effectiveFrom}`,
     },
-    { label: contract.agreementCode || `Contrato #${contract.id}` },
+    { label: contract.agreementCode || t`Contrato #${contractId}` },
   ]
 
   const pending =
@@ -141,14 +157,14 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
     if (dialog === 'activate') {
       activateMutation.mutate(id, {
         onSuccess: () => {
-          toast.success('Contrato ativado')
+          toast.success(t`Contrato ativado`)
           setDialog(null)
         },
       })
     } else if (dialog === 'cancel') {
       cancelMutation.mutate(id, {
         onSuccess: () => {
-          toast.success('Contrato encerrado')
+          toast.success(t`Contrato encerrado`)
           setDialog(null)
         },
       })
@@ -159,7 +175,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Contratos comerciais',
+          label: t`Contratos comerciais`,
           render: <Link to="/dashboard/finance/contracts" />,
         }}
         title={contract.title}
@@ -170,7 +186,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
         primaryAction={
           contract.status === 'DRAFT' ? (
             <Button onClick={() => setDialog('activate')}>
-              Ativar contrato
+              {t`Ativar contrato`}
             </Button>
           ) : undefined
         }
@@ -178,7 +194,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
           contract.status === 'ACTIVE'
             ? [
                 {
-                  label: 'Cancelar contrato',
+                  label: t`Cancelar contrato`,
                   destructive: true,
                   onClick: () => setDialog('cancel'),
                 },
@@ -195,16 +211,16 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                 id="terms"
                 className="font-medium text-muted-foreground text-sm"
               >
-                Preços por serviço
+                {t`Preços por serviço`}
               </h2>
             </div>
-            <ValueTable label="Preços por serviço" minWidth="min-w-[30rem]">
+            <ValueTable label={t`Preços por serviço`} minWidth="min-w-[30rem]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Serviço</TableHead>
-                  <TableHead>Unidade</TableHead>
-                  <TableHead numeric>Prazo de entrega (dias)</TableHead>
-                  <TableHead numeric>Preço negociado</TableHead>
+                  <TableHead>{t`Serviço`}</TableHead>
+                  <TableHead>{t`Unidade`}</TableHead>
+                  <TableHead numeric>{t`Prazo de entrega (dias)`}</TableHead>
+                  <TableHead numeric>{t`Preço negociado`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -214,7 +230,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                       colSpan={4}
                       className="h-20 text-center text-muted-foreground"
                     >
-                      Nenhum preço negociado neste contrato.
+                      {t`Nenhum preço negociado neste contrato.`}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -224,12 +240,12 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                         {serviceName(term.serviceId)}
                         {term.isActive ? null : (
                           <StatusBadge tone="neutral" className="ms-2">
-                            Inativo
+                            {t`Inativo`}
                           </StatusBadge>
                         )}
                       </TableCell>
                       <TableCell>
-                        {term.unitId ? `Unidade #${term.unitId}` : 'Todas'}
+                        {term.unitId ? unitLabel(term.unitId) : t`Todas`}
                       </TableCell>
                       <TableCell numeric className={NUMERIC_CELL}>
                         {term.tatDays === null ? <EmptyValue /> : term.tatDays}
@@ -247,7 +263,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
               </TableBody>
             </ValueTable>
             <p className="px-0.5 text-muted-foreground text-xs">
-              Estes preços valem para as calibrações novas do cliente.
+              {t`Estes preços valem para as calibrações novas do cliente.`}
             </p>
           </section>
 
@@ -257,7 +273,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                 id="notes"
                 className="font-medium text-muted-foreground text-sm"
               >
-                Observações
+                {t`Observações`}
               </h2>
             </div>
             <Panel className="p-4 text-pretty text-sm">
@@ -265,7 +281,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                 contract.notes
               ) : (
                 <span className="text-muted-foreground">
-                  Sem observações registradas.
+                  {t`Sem observações registradas.`}
                 </span>
               )}
             </Panel>
@@ -273,57 +289,64 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Detalhes">
+          <DetailsSection title={t`Detalhes`}>
             <DetailsList>
-              <DetailsItem label="Cliente" icon={UserIcon}>
+              <DetailsItem label={t`Cliente`} icon={UserIcon}>
                 {contract.customerName}
               </DetailsItem>
-              <DetailsItem label="Código" mono>
+              <DetailsItem label={t`Código`} mono>
                 {contract.agreementCode}
               </DetailsItem>
-              <DetailsItem label="Moeda">
-                {contract.currency === 'BRL' ? 'Real (BRL)' : contract.currency}
+              <DetailsItem label={t`Moeda`}>
+                {contract.currency === 'BRL'
+                  ? t`Real (BRL)`
+                  : contract.currency}
               </DetailsItem>
-              <DetailsItem label="Início da vigência" icon={CalendarDaysIcon}>
+              <DetailsItem
+                label={t`Início da vigência`}
+                icon={CalendarDaysIcon}
+              >
                 {formatFinanceDate(contract.effectiveFrom)}
               </DetailsItem>
-              <DetailsItem label="Fim da vigência" icon={CalendarDaysIcon}>
+              <DetailsItem label={t`Fim da vigência`} icon={CalendarDaysIcon}>
                 {contract.effectiveTo
                   ? formatFinanceDate(contract.effectiveTo)
-                  : 'Sem término'}
+                  : t`Sem término`}
               </DetailsItem>
-              <DetailsItem label="Prazo de pagamento">
-                {contract.defaultPaymentTermDays} dias
+              <DetailsItem label={t`Prazo de pagamento`}>
+                {plural(paymentTermDays, {
+                  one: '# dia',
+                  other: '# dias',
+                })}
               </DetailsItem>
             </DetailsList>
           </DetailsSection>
 
-          <DetailsSection title="Conformidade do cliente">
+          <DetailsSection title={t`Conformidade do cliente`}>
             <DetailsList>
-              <DetailsItem label="Qualificação">
+              <DetailsItem label={t`Qualificação`}>
                 {qualification ? (
                   <StatusBadge tone={qualification.tone}>
-                    {qualification.label}
+                    {i18n._(qualification.label)}
                   </StatusBadge>
                 ) : (
-                  <StatusBadge tone="neutral">Pendente</StatusBadge>
+                  <StatusBadge tone="neutral">{t`Pendente`}</StatusBadge>
                 )}
               </DetailsItem>
-              <DetailsItem label="Requisitos reconhecidos">
-                {compliance?.qualityRequirementsAcknowledged ? 'Sim' : 'Não'}
+              <DetailsItem label={t`Requisitos reconhecidos`}>
+                {compliance?.qualityRequirementsAcknowledged ? t`Sim` : t`Não`}
               </DetailsItem>
-              <DetailsItem label="Contrato assinado">
+              <DetailsItem label={t`Contrato assinado`}>
                 {compliance?.contractSignedAt
                   ? formatFinanceDate(compliance.contractSignedAt)
-                  : 'Não registrado'}
+                  : t`Não registrado`}
               </DetailsItem>
-              <DetailsItem label="Nº sincronizado" mono>
-                {compliance?.contractNumber || `Contrato #${contract.id}`}
+              <DetailsItem label={t`Nº sincronizado`} mono>
+                {compliance?.contractNumber || t`Contrato #${contractId}`}
               </DetailsItem>
             </DetailsList>
             <p className="px-0.5 text-muted-foreground text-xs">
-              Um contrato ativo alimenta o cadastro de conformidade do cliente:
-              qualificação, requisitos e datas de reconhecimento.
+              {t`Um contrato ativo alimenta o cadastro de conformidade do cliente: qualificação, requisitos e datas de reconhecimento.`}
             </p>
           </DetailsSection>
         </aside>
@@ -336,16 +359,16 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
         }}
         title={
           dialog === 'cancel'
-            ? `Cancelar “${contract.title}”?`
-            : `Ativar “${contract.title}”?`
+            ? t`Cancelar “${contractTitle}”?`
+            : t`Ativar “${contractTitle}”?`
         }
         description={
           dialog === 'cancel'
-            ? 'O contrato passa a Cancelado e as novas calibrações do cliente deixam de usar os preços negociados. As cobranças já emitidas não mudam.'
-            : 'O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado.'
+            ? t`O contrato passa a Cancelado e as novas calibrações do cliente deixam de usar os preços negociados. As cobranças já emitidas não mudam.`
+            : t`O contrato passa a valer a partir da vigência: as novas calibrações do cliente usam os preços negociados e o cadastro de conformidade do cliente é atualizado.`
         }
         confirmLabel={
-          dialog === 'cancel' ? 'Cancelar contrato' : 'Ativar contrato'
+          dialog === 'cancel' ? t`Cancelar contrato` : t`Ativar contrato`
         }
         destructive={dialog === 'cancel'}
         pending={pending}

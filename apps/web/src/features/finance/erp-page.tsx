@@ -8,6 +8,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
+import { plural, t } from '@lingui/core/macro'
 import { BILLING_DOCUMENT_EXPORT_STATUS } from '@calibra-facil/shared'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -54,7 +55,8 @@ type ExportRequest = {
 }
 
 function documentLabel(row: ErpRow) {
-  return row.documentNumber ?? `Documento #${row.id}`
+  const id = row.id
+  return row.documentNumber ?? t`Documento #${id}`
 }
 
 /** One tap on a row opens the document (in Recebíveis); sending is its own button. */
@@ -82,15 +84,57 @@ function ErpDocumentLink({
 }
 
 function exportNote(row: ErpRow) {
-  if (row.exportStatus === 'FAILED') return 'falha no último envio'
-  if (row.exportedAt) return `enviado em ${formatFinanceDate(row.exportedAt)}`
-  return 'ainda não enviado'
+  if (row.exportStatus === 'FAILED') return t`falha no último envio`
+  if (row.exportedAt) {
+    const exportedOn = formatFinanceDate(row.exportedAt)
+    return t`enviado em ${exportedOn}`
+  }
+  return t`ainda não enviado`
+}
+
+function issueNote(row: ErpRow) {
+  const issuedOn = formatFinanceDate(row.issueDate)
+  return t`emissão ${issuedOn}`
+}
+
+function exportAriaLabel(row: ErpRow) {
+  const action = exportActionLabel(row)
+  const document = documentLabel(row)
+  return t`${action} ${document}`
+}
+
+/** The confirmation's question: one named document, or how many. */
+function exportTitle(request: ExportRequest | null) {
+  const count = request?.ids.length ?? 0
+  const label = request?.label
+  if (request?.resend) {
+    return label
+      ? t`Reenviar ${label} ao ERP?`
+      : plural(count, {
+          one: 'Reenviar # documento ao ERP?',
+          other: 'Reenviar # documentos ao ERP?',
+        })
+  }
+  return label
+    ? t`Enviar ${label} ao ERP?`
+    : plural(count, {
+        one: 'Enviar # documento ao ERP?',
+        other: 'Enviar # documentos ao ERP?',
+      })
+}
+
+function exportConfirmLabel(request: ExportRequest | null) {
+  const single = (request?.ids.length ?? 0) === 1
+  if (request?.resend) {
+    return single ? t`Reenviar documento` : t`Reenviar documentos`
+  }
+  return single ? t`Enviar documento` : t`Enviar documentos`
 }
 
 function exportActionLabel(row: ErpRow) {
-  if (row.exportStatus === 'EXPORTED') return 'Reenviar'
-  if (row.exportStatus === 'FAILED') return 'Tentar de novo'
-  return 'Enviar'
+  if (row.exportStatus === 'EXPORTED') return t`Reenviar`
+  if (row.exportStatus === 'FAILED') return t`Tentar de novo`
+  return t`Enviar`
 }
 
 function makeErpColumns({
@@ -102,7 +146,7 @@ function makeErpColumns({
     {
       accessorKey: 'documentNumber',
       id: 'documentNumber',
-      header: 'Documento',
+      header: t`Documento`,
       enableHiding: false,
       cell: ({ row }) => (
         <TwoLineCell
@@ -114,21 +158,21 @@ function makeErpColumns({
               {documentLabel(row.original)}
             </ErpDocumentLink>
           }
-          secondary={`emissão ${formatFinanceDate(row.original.issueDate)}`}
+          secondary={issueNote(row.original)}
         />
       ),
     },
     {
       accessorKey: 'customerName',
       id: 'customerName',
-      header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-      meta: { label: 'Cliente', truncate: 'md' },
+      header: ({ column }) => <SortHeader column={column} title={t`Cliente`} />,
+      meta: { label: t`Cliente`, truncate: 'md' },
     },
     {
       accessorKey: 'status',
       id: 'status',
-      header: 'Status',
-      meta: { label: 'Status' },
+      header: t`Status`,
+      meta: { label: t`Status` },
       cell: ({ row }) => (
         <BillingDocumentStatusBadge status={row.original.status} />
       ),
@@ -136,9 +180,9 @@ function makeErpColumns({
     {
       accessorKey: 'exportStatus',
       id: 'exportStatus',
-      header: 'Envio ao ERP',
+      header: t`Envio ao ERP`,
       filterFn: 'arrIncludesSome',
-      meta: { label: 'Envio ao ERP' },
+      meta: { label: t`Envio ao ERP` },
       cell: ({ row }) => (
         <TwoLineCell
           truncate="sm"
@@ -150,8 +194,8 @@ function makeErpColumns({
     {
       accessorKey: 'totalCents',
       id: 'totalCents',
-      header: ({ column }) => <SortHeader column={column} title="Valor" />,
-      meta: { label: 'Valor', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
       cell: ({ row }) => (
         <Money
           cents={row.original.totalCents}
@@ -161,7 +205,7 @@ function makeErpColumns({
     },
     {
       id: 'action',
-      header: () => <span className="sr-only">Ações</span>,
+      header: () => <span className="sr-only">{t`Ações`}</span>,
       meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
@@ -214,9 +258,16 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
     toastBulkOutcome(
       outcome,
       {
-        done: ['documento enviado ao ERP', 'documentos enviados ao ERP'],
-        noun: ['documento', 'documentos'],
-        failure: 'Não foi possível enviar',
+        done: (done) =>
+          plural(done, {
+            one: '# documento enviado ao ERP',
+            other: '# documentos enviados ao ERP',
+          }),
+        failure: (refused) =>
+          plural(refused, {
+            one: 'Não foi possível enviar # documento.',
+            other: 'Não foi possível enviar # documentos.',
+          }),
       },
       request.selection ? 'selected' : 'queue',
     )
@@ -241,17 +292,16 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
     () => makeErpColumns({ onExport: requestRow }),
     [requestRow],
   )
-  const count = request?.ids.length ?? 0
-  const verb = request?.resend ? 'Reenviar' : 'Enviar'
-  const subject =
-    request?.label ??
-    `${formatNumber(count)} ${count === 1 ? 'documento' : 'documentos'}`
+  const waitingCount = formatNumber(waitingIds.length)
+  const waitingDocs = waiting.length
+  const failedCount = formatNumber(failedIds.length)
+  const listLimit = ERP_LIST_LIMIT
 
   return (
     <PageContainer>
       <PageHeader
-        title="ERP financeiro"
-        description="Documentos emitidos e o envio de cada um à integração financeira."
+        title={t`ERP financeiro`}
+        description={t`Documentos emitidos e o envio de cada um à integração financeira.`}
         primaryAction={
           // One filled button: the larger of the two queues the tiles count.
           waitingIds.length > 0 ? (
@@ -260,7 +310,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               disabled={pending}
             >
               <CloudIcon />
-              Enviar pendentes ({formatNumber(waitingIds.length)})
+              {t`Enviar pendentes (${waitingCount})`}
             </Button>
           ) : failedIds.length > 0 ? (
             <Button
@@ -268,7 +318,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               disabled={pending}
             >
               <RefreshCwIcon />
-              Tentar de novo ({formatNumber(failedIds.length)})
+              {t`Tentar de novo (${failedCount})`}
             </Button>
           ) : undefined
         }
@@ -276,7 +326,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
           waitingIds.length > 0 && failedIds.length > 0
             ? [
                 {
-                  label: `Tentar de novo (${formatNumber(failedIds.length)})`,
+                  label: t`Tentar de novo (${failedCount})`,
                   icon: RefreshCwIcon,
                   onClick: () => setRequest({ ids: failedIds, resend: false }),
                 },
@@ -288,7 +338,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
       {exportsQuery.isError ? (
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Não foi possível carregar a fila de envio.</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a fila de envio.`}</AlertTitle>
           <AlertDescription>
             {exportsQuery.error.message}
             <Button
@@ -298,19 +348,22 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               loading={exportsQuery.isFetching}
               onClick={() => void exportsQuery.refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
       ) : (
         <>
           {exportsQuery.data ? (
-            <StatStrip columns={3} aria-label="Resumo dos envios ao ERP">
+            <StatStrip columns={3} aria-label={t`Resumo dos envios ao ERP`}>
               <SignalTile
-                label="A enviar"
+                label={t`A enviar`}
                 tone={waiting.length > 0 ? 'info' : 'neutral'}
                 value={formatFinanceMoney(waitingCents)}
-                hint={`${formatNumber(waiting.length)} ${waiting.length === 1 ? 'documento' : 'documentos'}`}
+                hint={plural(waitingDocs, {
+                  one: '# documento',
+                  other: '# documentos',
+                })}
                 render={
                   <Link
                     to="/dashboard/finance/erp"
@@ -319,13 +372,13 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                 }
               />
               <SignalTile
-                label="Enviados"
+                label={t`Enviados`}
                 tone={exported.length > 0 ? 'ok' : 'neutral'}
                 value={formatNumber(exported.length)}
                 hint={
                   exported.length === 1
-                    ? 'documento no ERP'
-                    : 'documentos no ERP'
+                    ? t`documento no ERP`
+                    : t`documentos no ERP`
                 }
                 render={
                   <Link
@@ -335,13 +388,13 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                 }
               />
               <SignalTile
-                label="Com falha"
+                label={t`Com falha`}
                 tone={failed.length > 0 ? 'critical' : 'neutral'}
                 value={formatNumber(failed.length)}
                 hint={
                   failed.length > 0
-                    ? 'precisam de novo envio'
-                    : 'nenhuma falha no último envio'
+                    ? t`precisam de novo envio`
+                    : t`nenhuma falha no último envio`
                 }
                 render={
                   <Link
@@ -355,8 +408,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
 
           {rows.length >= ERP_LIST_LIMIT ? (
             <p className="-mt-3 text-muted-foreground text-xs">
-              Os números e a lista consideram os {ERP_LIST_LIMIT} documentos
-              emitidos mais recentes.
+              {t`Os números e a lista consideram os ${listLimit} documentos emitidos mais recentes.`}
             </p>
           ) : null}
 
@@ -366,22 +418,22 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
             isLoading={exportsQuery.isPending}
             density="rich"
             getRowId={(row) => String(row.id)}
-            searchPlaceholder="Buscar por cliente ou número…"
+            searchPlaceholder={t`Buscar por cliente ou número…`}
             search={query}
             onSearchChange={setQuery}
             primaryFilter={{
               columnId: 'exportStatus',
               options: BILLING_DOCUMENT_EXPORT_STATUS.options,
-              ariaLabel: 'Filtrar por envio ao ERP',
+              ariaLabel: t`Filtrar por envio ao ERP`,
               value: activeFilter,
               onValueChange: setFilter,
             }}
             enableRowSelection
-            itemNoun={['documento', 'documentos']}
-            mobileLabel="Documentos"
+            itemNoun={[t`documento`, t`documentos`]}
+            mobileLabel={t`Documentos`}
             emptyIcon={SendIcon}
-            emptyState="Nada na fila de envio"
-            emptyDescription="Os documentos emitidos aparecem aqui para serem enviados à integração financeira."
+            emptyState={t`Nada na fila de envio`}
+            emptyDescription={t`Os documentos emitidos aparecem aqui para serem enviados à integração financeira.`}
             renderMobileRow={(row) => (
               <li data-slot="stacked-row" className="flex flex-col">
                 <ErpDocumentLink
@@ -423,7 +475,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                       row.exportStatus === 'EXPORTED' ? 'ghost' : 'outline'
                     }
                     size="sm"
-                    aria-label={`${exportActionLabel(row)} ${documentLabel(row)}`}
+                    aria-label={exportAriaLabel(row)}
                     onClick={() => requestRow(row)}
                   >
                     {exportActionLabel(row)}
@@ -435,6 +487,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               const ids = selected
                 .filter((row) => row.exportStatus !== 'EXPORTED')
                 .map((row) => row.id)
+              const sendCount = formatNumber(ids.length)
               return (
                 <Button
                   variant="outline"
@@ -443,7 +496,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
                   onClick={() => setRequest({ ids, resend: false, selection })}
                 >
                   <SendIcon />
-                  Enviar ({formatNumber(ids.length)})
+                  {t`Enviar (${sendCount})`}
                 </Button>
               )
             }}
@@ -456,13 +509,13 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
         onOpenChange={(open) => {
           if (!open) setRequest(null)
         }}
-        title={`${verb} ${subject} ao ERP?`}
+        title={exportTitle(request)}
         description={
           request?.resend
-            ? 'O documento já consta como enviado. Reenviar o envia de novo à integração financeira.'
-            : 'Cada documento é enviado à integração financeira e passa a constar como enviado. Um envio com falha continua na fila para nova tentativa.'
+            ? t`O documento já consta como enviado. Reenviar o envia de novo à integração financeira.`
+            : t`Cada documento é enviado à integração financeira e passa a constar como enviado. Um envio com falha continua na fila para nova tentativa.`
         }
-        confirmLabel={`${verb} ${count === 1 ? 'documento' : 'documentos'}`}
+        confirmLabel={exportConfirmLabel(request)}
         pending={pending}
         onConfirm={() => void confirmExport()}
         finalFocus={() => focusListSearch() ?? true}

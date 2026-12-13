@@ -7,6 +7,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
+import { plural, t } from '@lingui/core/macro'
 import {
   type FinancialPaymentMethod,
   BILLING_DOCUMENT_EXPORT_STATUS,
@@ -83,6 +84,7 @@ import {
   focusListSearch,
 } from '@/shared/confirm-action-dialog'
 import { StackedRow } from '@/shared/stacked-rows'
+import { paymentMethodLabel } from '@/features/finance/payment-methods'
 
 // Display order of the picker; the vocabulary is FINANCIAL_PAYMENT_METHODS.
 const PAYMENT_METHODS: readonly FinancialPaymentMethod[] = [
@@ -93,15 +95,6 @@ const PAYMENT_METHODS: readonly FinancialPaymentMethod[] = [
   'CASH',
   'OTHER',
 ]
-
-const PAYMENT_METHOD_LABELS: Record<FinancialPaymentMethod, string> = {
-  BANK_TRANSFER: 'Transferência bancária',
-  PIX: 'Pix',
-  BOLETO: 'Boleto',
-  CREDIT_CARD: 'Cartão de crédito',
-  CASH: 'Dinheiro',
-  OTHER: 'Outro',
-}
 
 function parsePaymentMethod(value: string): FinancialPaymentMethod {
   return (
@@ -118,135 +111,173 @@ type BulkRequest = {
   selection: BulkSelection
 }
 
-const BULK_COPY: Record<
-  BulkKind,
-  {
-    title: (count: number) => string
-    description: string
-    confirm: (count: number) => string
-    toast: Parameters<typeof toastBulkOutcome>[1]
-  }
-> = {
-  issue: {
-    title: (count) =>
-      `Emitir ${formatNumber(count)} ${count === 1 ? 'documento' : 'documentos'}?`,
-    description:
-      'Os rascunhos passam a emitidos, com número e parcelas geradas. Depois de emitidos, vencimento, desconto e itens não podem mais ser editados; só é possível anular.',
-    confirm: (count) =>
-      count === 1 ? 'Emitir documento' : 'Emitir documentos',
-    toast: {
-      done: ['documento emitido', 'documentos emitidos'],
-      noun: ['documento', 'documentos'],
-      failure: 'Não foi possível emitir',
-    },
-  },
-  export: {
-    title: (count) =>
-      `Enviar ${formatNumber(count)} ${count === 1 ? 'documento' : 'documentos'} ao ERP?`,
-    description:
-      'Os documentos emitidos são enviados à integração financeira e passam a constar como exportados. Um envio com falha continua na fila para nova tentativa.',
-    confirm: (count) =>
-      count === 1 ? 'Enviar documento' : 'Enviar documentos',
-    toast: {
-      done: ['documento enviado ao ERP', 'documentos enviados ao ERP'],
-      noun: ['documento', 'documentos'],
-      failure: 'Não foi possível enviar',
-    },
-  },
+type BulkCopy = {
+  title: (count: number) => string
+  description: string
+  confirm: (count: number) => string
+  toast: Parameters<typeof toastBulkOutcome>[1]
 }
 
-const EXPORT_FACETS: FacetConfig[] = [
-  {
-    columnId: 'exportStatus',
-    title: 'ERP',
-    options: BILLING_DOCUMENT_EXPORT_STATUS.options,
-  },
-]
+function bulkCopy(kind: BulkKind): BulkCopy {
+  if (kind === 'issue') {
+    return {
+      title: (count) =>
+        plural(count, {
+          one: 'Emitir # documento?',
+          other: 'Emitir # documentos?',
+        }),
+      description: t`Os rascunhos passam a emitidos, com número e parcelas geradas. Depois de emitidos, vencimento, desconto e itens não podem mais ser editados; só é possível anular.`,
+      confirm: (count) =>
+        count === 1 ? t`Emitir documento` : t`Emitir documentos`,
+      toast: {
+        done: (count) =>
+          plural(count, {
+            one: '# documento emitido',
+            other: '# documentos emitidos',
+          }),
+        failure: (count) =>
+          plural(count, {
+            one: 'Não foi possível emitir # documento.',
+            other: 'Não foi possível emitir # documentos.',
+          }),
+      },
+    }
+  }
+  return {
+    title: (count) =>
+      plural(count, {
+        one: 'Enviar # documento ao ERP?',
+        other: 'Enviar # documentos ao ERP?',
+      }),
+    description: t`Os documentos emitidos são enviados à integração financeira e passam a constar como exportados. Um envio com falha continua na fila para nova tentativa.`,
+    confirm: (count) =>
+      count === 1 ? t`Enviar documento` : t`Enviar documentos`,
+    toast: {
+      done: (count) =>
+        plural(count, {
+          one: '# documento enviado ao ERP',
+          other: '# documentos enviados ao ERP',
+        }),
+      failure: (count) =>
+        plural(count, {
+          one: 'Não foi possível enviar # documento.',
+          other: 'Não foi possível enviar # documentos.',
+        }),
+    },
+  }
+}
 
-const documentColumns: ColumnDef<BillingDocumentListItem, unknown>[] = [
-  {
-    accessorKey: 'documentNumber',
-    id: 'documentNumber',
-    header: 'Documento',
-    enableHiding: false,
-    cell: ({ row }) => (
-      <TwoLineCell
-        primary={
-          <Link
-            to="/dashboard/finance/documents/$id"
-            params={{ id: row.original.publicId }}
-            // The row is the tab stop (Enter opens it); the link stays for
-            // Cmd/Ctrl-click and a new tab.
-            tabIndex={-1}
-            className="font-medium font-mono hover:underline"
-          >
-            {row.original.documentNumber ?? `Rascunho #${row.original.id}`}
-          </Link>
-        }
-        secondary={
-          row.original.unitName ? (
-            <span className="block max-w-48 truncate">
-              {row.original.unitName}
-            </span>
-          ) : null
-        }
-      />
-    ),
-  },
-  {
-    accessorKey: 'customerName',
-    id: 'customerName',
-    header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-    meta: { label: 'Cliente', truncate: 'md' },
-  },
-  {
-    accessorKey: 'status',
-    id: 'status',
-    header: 'Status',
-    filterFn: 'arrIncludesSome',
-    meta: { label: 'Status' },
-    cell: ({ row }) => (
-      <BillingDocumentStatusBadge status={row.original.status} />
-    ),
-  },
-  {
-    accessorKey: 'exportStatus',
-    id: 'exportStatus',
-    header: 'ERP',
-    filterFn: 'arrIncludesSome',
-    meta: { label: 'Envio ao ERP' },
-    cell: ({ row }) =>
-      row.original.status === 'DRAFT' || row.original.status === 'VOID' ? (
-        <EmptyValue />
-      ) : (
-        <ExportStatusBadge status={row.original.exportStatus} />
+function exportFacets(): FacetConfig[] {
+  return [
+    {
+      columnId: 'exportStatus',
+      title: 'ERP',
+      options: BILLING_DOCUMENT_EXPORT_STATUS.options,
+    },
+  ]
+}
+
+function dueFact(dueDate: string | null | undefined) {
+  const date = formatFinanceDate(dueDate)
+  return t`vence ${date}`
+}
+
+function draftLabel(id: number) {
+  return t`Rascunho #${id}`
+}
+
+function documentLabel(documentId: number | string) {
+  return t`Documento #${documentId}`
+}
+
+function makeDocumentColumns(): ColumnDef<BillingDocumentListItem, unknown>[] {
+  return [
+    {
+      accessorKey: 'documentNumber',
+      id: 'documentNumber',
+      header: t`Documento`,
+      enableHiding: false,
+      cell: ({ row }) => (
+        <TwoLineCell
+          primary={
+            <Link
+              to="/dashboard/finance/documents/$id"
+              params={{ id: row.original.publicId }}
+              // The row is the tab stop (Enter opens it); the link stays for
+              // Cmd/Ctrl-click and a new tab.
+              tabIndex={-1}
+              className="font-medium font-mono hover:underline"
+            >
+              {row.original.documentNumber ?? draftLabel(row.original.id)}
+            </Link>
+          }
+          secondary={
+            row.original.unitName ? (
+              <span className="block max-w-48 truncate">
+                {row.original.unitName}
+              </span>
+            ) : null
+          }
+        />
       ),
-  },
-  {
-    accessorKey: 'dueDate',
-    id: 'dueDate',
-    header: ({ column }) => <SortHeader column={column} title="Vencimento" />,
-    meta: { label: 'Vencimento' },
-    cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
-  },
-  {
-    accessorKey: 'totalCents',
-    id: 'totalCents',
-    header: ({ column }) => <SortHeader column={column} title="Valor" />,
-    meta: { label: 'Valor', numeric: true },
-    cell: ({ row }) => (
-      <Money
-        cents={row.original.totalCents}
-        currency={row.original.currency}
-        tone={
-          row.original.status === 'OVERDUE'
-            ? billingDocumentToneOf(row.original.status)
-            : 'neutral'
-        }
-      />
-    ),
-  },
-]
+    },
+    {
+      accessorKey: 'customerName',
+      id: 'customerName',
+      header: ({ column }) => <SortHeader column={column} title={t`Cliente`} />,
+      meta: { label: t`Cliente`, truncate: 'md' },
+    },
+    {
+      accessorKey: 'status',
+      id: 'status',
+      header: t`Status`,
+      filterFn: 'arrIncludesSome',
+      meta: { label: t`Status` },
+      cell: ({ row }) => (
+        <BillingDocumentStatusBadge status={row.original.status} />
+      ),
+    },
+    {
+      accessorKey: 'exportStatus',
+      id: 'exportStatus',
+      header: 'ERP',
+      filterFn: 'arrIncludesSome',
+      meta: { label: t`Envio ao ERP` },
+      cell: ({ row }) =>
+        row.original.status === 'DRAFT' || row.original.status === 'VOID' ? (
+          <EmptyValue />
+        ) : (
+          <ExportStatusBadge status={row.original.exportStatus} />
+        ),
+    },
+    {
+      accessorKey: 'dueDate',
+      id: 'dueDate',
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Vencimento`} />
+      ),
+      meta: { label: t`Vencimento` },
+      cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
+    },
+    {
+      accessorKey: 'totalCents',
+      id: 'totalCents',
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
+      cell: ({ row }) => (
+        <Money
+          cents={row.original.totalCents}
+          currency={row.original.currency}
+          tone={
+            row.original.status === 'OVERDUE'
+              ? billingDocumentToneOf(row.original.status)
+              : 'neutral'
+          }
+        />
+      ),
+    },
+  ]
+}
 
 function makeInstallmentColumns(
   onReceive: (row: ReceiptRow) => void,
@@ -255,27 +286,27 @@ function makeInstallmentColumns(
     {
       accessorKey: 'documentNumber',
       id: 'documentNumber',
-      header: 'Documento',
+      header: t`Documento`,
       enableHiding: false,
       cell: ({ row }) => (
         <span className="font-medium font-mono">
           {row.original.documentNumber ??
-            `Documento #${row.original.documentId}`}
+            documentLabel(row.original.documentId)}
         </span>
       ),
     },
     {
       accessorKey: 'customerName',
       id: 'customerName',
-      header: ({ column }) => <SortHeader column={column} title="Cliente" />,
-      meta: { label: 'Cliente', truncate: 'md' },
+      header: ({ column }) => <SortHeader column={column} title={t`Cliente`} />,
+      meta: { label: t`Cliente`, truncate: 'md' },
     },
     {
       accessorKey: 'installmentStatus',
       id: 'installmentStatus',
-      header: 'Situação',
+      header: t`Situação`,
       filterFn: 'arrIncludesSome',
-      meta: { label: 'Situação' },
+      meta: { label: t`Situação` },
       cell: ({ row }) => {
         const status =
           RECEIVABLE_INSTALLMENT_STATUS.parse(row.original.installmentStatus) ??
@@ -290,15 +321,17 @@ function makeInstallmentColumns(
     {
       accessorKey: 'dueDate',
       id: 'dueDate',
-      header: ({ column }) => <SortHeader column={column} title="Vencimento" />,
-      meta: { label: 'Vencimento' },
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Vencimento`} />
+      ),
+      meta: { label: t`Vencimento` },
       cell: ({ row }) => <FinanceDateCell value={row.original.dueDate} />,
     },
     {
       accessorKey: 'amountCents',
       id: 'amountCents',
-      header: ({ column }) => <SortHeader column={column} title="Valor" />,
-      meta: { label: 'Valor', numeric: true },
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
       cell: ({ row }) => (
         <Money
           cents={row.original.amountCents}
@@ -313,14 +346,14 @@ function makeInstallmentColumns(
     {
       id: 'receivedAt',
       accessorFn: (row) => row.paidAt ?? '',
-      header: 'Recebimento',
-      meta: { label: 'Recebimento' },
+      header: t`Recebimento`,
+      meta: { label: t`Recebimento` },
       cell: ({ row }) =>
         row.original.paidAt ? (
           <span className="text-muted-foreground">
             {formatFinanceDate(row.original.paidAt)}
             {row.original.paymentMethod
-              ? ` · ${PAYMENT_METHOD_LABELS[row.original.paymentMethod]}`
+              ? ` · ${paymentMethodLabel(row.original.paymentMethod)}`
               : ''}
           </span>
         ) : (
@@ -329,7 +362,7 @@ function makeInstallmentColumns(
     },
     {
       id: 'action',
-      header: () => <span className="sr-only">Ações</span>,
+      header: () => <span className="sr-only">{t`Ações`}</span>,
       meta: { align: 'end' },
       enableSorting: false,
       enableHiding: false,
@@ -342,7 +375,7 @@ function makeInstallmentColumns(
             size="sm"
             onClick={() => onReceive(row.original)}
           >
-            Registrar baixa
+            {t`Registrar baixa`}
           </Button>
         )
       },
@@ -414,6 +447,8 @@ export function FinanceReceivablesPage({
   const [notes, setNotes] = useState('')
   const [receivedAt, setReceivedAt] = useState(defaultReceivedAt())
 
+  const shownCustomer = shownRow?.customerName ?? t`cliente`
+  const shownDueOn = formatFinanceDate(shownRow?.dueDate)
   const documents = documentsQuery.data?.data ?? []
   const installments = receiptsQuery.data?.data ?? []
 
@@ -426,6 +461,7 @@ export function FinanceReceivablesPage({
     setReceivedAt(defaultReceivedAt())
   }, [])
 
+  const documentColumns = useMemo(() => makeDocumentColumns(), [])
   const installmentColumns = useMemo(
     () => makeInstallmentColumns(openReceipt),
     [openReceipt],
@@ -450,7 +486,7 @@ export function FinanceReceivablesPage({
 
   async function confirmBulk() {
     if (!bulk) return
-    const copy = BULK_COPY[bulk.kind]
+    const copy = bulkCopy(bulk.kind)
     const outcome = await (
       bulk.kind === 'issue' ? bulkIssue : bulkExport
     ).mutateAsync(bulk.ids)
@@ -468,19 +504,28 @@ export function FinanceReceivablesPage({
     .reduce((sum, row) => sum + row.amountCents, 0)
   const loaded =
     documentsQuery.data !== undefined && receiptsQuery.data !== undefined
+  const overdueAmount = formatFinanceMoney(overdueCents)
+  const documentCount = documents.length
+  const installmentCount = installments.length
   const meta: PageMetaItem[] | undefined = loaded
     ? [
         {
-          label: `${formatNumber(documents.length)} ${documents.length === 1 ? 'documento' : 'documentos'}`,
+          label: plural(documentCount, {
+            one: '# documento',
+            other: '# documentos',
+          }),
         },
         {
-          label: `${formatNumber(installments.length)} ${installments.length === 1 ? 'parcela' : 'parcelas'}`,
+          label: plural(installmentCount, {
+            one: '# parcela',
+            other: '# parcelas',
+          }),
         },
         ...(overdueCents > 0
           ? [
               {
                 tone: 'critical' as const,
-                label: `${formatFinanceMoney(overdueCents)} em atraso`,
+                label: t`${overdueAmount} em atraso`,
               },
             ]
           : []),
@@ -494,31 +539,31 @@ export function FinanceReceivablesPage({
   return (
     <PageContainer>
       <PageHeader
-        title="Recebíveis"
+        title={t`Recebíveis`}
         description={
-          meta ? undefined : 'Documentos de cobrança e as parcelas a receber.'
+          meta ? undefined : t`Documentos de cobrança e as parcelas a receber.`
         }
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/finance/documents/new" />}>
             <PlusIcon />
-            Nova cobrança
+            {t`Nova cobrança`}
           </Button>
         }
         tabs={
           <PageTabs
             value={tab}
             onValueChange={setTab}
-            aria-label="Visões dos recebíveis"
+            aria-label={t`Visões dos recebíveis`}
             items={[
               {
                 value: 'documentos',
-                label: 'Documentos',
+                label: t`Documentos`,
                 count: documentsQuery.data ? documents.length : undefined,
               },
               {
                 value: 'recebimentos',
-                label: 'Parcelas',
+                label: t`Parcelas`,
                 count: receiptsQuery.data ? installments.length : undefined,
               },
             ]}
@@ -531,8 +576,8 @@ export function FinanceReceivablesPage({
           <TriangleAlertIcon />
           <AlertTitle>
             {tab === 'documentos'
-              ? 'Não foi possível carregar os documentos.'
-              : 'Não foi possível carregar as parcelas.'}
+              ? t`Não foi possível carregar os documentos.`
+              : t`Não foi possível carregar as parcelas.`}
           </AlertTitle>
           <AlertDescription>
             {activeError.message}
@@ -543,7 +588,7 @@ export function FinanceReceivablesPage({
               loading={activeQuery.isFetching}
               onClick={() => void activeQuery.refetch()}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -555,24 +600,24 @@ export function FinanceReceivablesPage({
           isLoading={documentsQuery.isPending}
           density="rich"
           getRowId={(row) => String(row.id)}
-          searchPlaceholder="Buscar por cliente ou número…"
+          searchPlaceholder={t`Buscar por cliente ou número…`}
           search={search.query ?? ''}
           onSearchChange={(query) => setParam({ query: query || undefined })}
           primaryFilter={{
             columnId: 'status',
             options: BILLING_DOCUMENT_STATUS.options,
-            ariaLabel: 'Filtrar documentos por status',
+            ariaLabel: t`Filtrar documentos por status`,
             value: search.status ?? 'all',
             onValueChange: (value) =>
               setParam({ status: value === 'all' ? undefined : value }),
           }}
-          facets={EXPORT_FACETS}
+          facets={exportFacets()}
           enableRowSelection
           initialSorting={[{ id: 'dueDate', desc: false }]}
           facetFilters={facetFilters}
           onFacetFiltersChange={setExportFacet}
-          itemNoun={['documento', 'documentos']}
-          mobileLabel="Documentos"
+          itemNoun={[t`documento`, t`documentos`]}
+          mobileLabel={t`Documentos`}
           onRowClick={(row) =>
             navigate({
               to: '/dashboard/finance/documents/$id',
@@ -580,12 +625,12 @@ export function FinanceReceivablesPage({
             })
           }
           emptyIcon={ReceiptTextIcon}
-          emptyState="Nenhuma cobrança ainda"
-          emptyDescription="Emita a primeira cobrança a partir das ordens de serviço prontas para faturar."
+          emptyState={t`Nenhuma cobrança ainda`}
+          emptyDescription={t`Emita a primeira cobrança a partir das ordens de serviço prontas para faturar.`}
           emptyActions={
             <Button render={<Link to="/dashboard/finance/documents/new" />}>
               <PlusIcon />
-              Nova cobrança
+              {t`Nova cobrança`}
             </Button>
           }
           renderMobileRow={(doc) => (
@@ -600,14 +645,14 @@ export function FinanceReceivablesPage({
               icon={ReceiptTextIcon}
               title={
                 <span className="font-mono text-[0.8125rem]">
-                  {doc.documentNumber ?? `Rascunho #${doc.id}`}
+                  {doc.documentNumber ?? draftLabel(doc.id)}
                 </span>
               }
               subtitle={doc.customerName}
               badge={<BillingDocumentStatusBadge status={doc.status} />}
               facts={[
                 formatFinanceMoney(doc.totalCents, doc.currency),
-                `vence ${formatFinanceDate(doc.dueDate)}`,
+                dueFact(doc.dueDate),
               ]}
             />
           )}
@@ -623,6 +668,8 @@ export function FinanceReceivablesPage({
                   doc.exportStatus !== 'EXPORTED',
               )
               .map((doc) => doc.id)
+            const issueCount = formatNumber(issuableIds.length)
+            const exportCount = formatNumber(exportableIds.length)
             return (
               <>
                 <Button
@@ -633,7 +680,7 @@ export function FinanceReceivablesPage({
                     setBulk({ kind: 'issue', ids: issuableIds, selection })
                   }
                 >
-                  Emitir ({formatNumber(issuableIds.length)})
+                  {t`Emitir (${issueCount})`}
                 </Button>
                 <Button
                   variant="outline"
@@ -644,7 +691,7 @@ export function FinanceReceivablesPage({
                   }
                 >
                   <SendIcon />
-                  Enviar ao ERP ({formatNumber(exportableIds.length)})
+                  {t`Enviar ao ERP (${exportCount})`}
                 </Button>
               </>
             )
@@ -657,65 +704,69 @@ export function FinanceReceivablesPage({
           data={installments}
           isLoading={receiptsQuery.isPending}
           getRowId={(row) => String(row.installmentId)}
-          searchPlaceholder="Buscar por cliente ou documento…"
+          searchPlaceholder={t`Buscar por cliente ou documento…`}
           search={search.query ?? ''}
           onSearchChange={(query) => setParam({ query: query || undefined })}
           primaryFilter={{
             columnId: 'installmentStatus',
             options: RECEIVABLE_INSTALLMENT_STATUS.options,
-            ariaLabel: 'Filtrar parcelas por situação',
+            ariaLabel: t`Filtrar parcelas por situação`,
             value: search.parcela ?? 'all',
             onValueChange: (value) =>
               setParam({ parcela: value === 'all' ? undefined : value }),
           }}
           initialSorting={[{ id: 'dueDate', desc: false }]}
-          itemNoun={['parcela', 'parcelas']}
-          mobileLabel="Parcelas"
+          itemNoun={[t`parcela`, t`parcelas`]}
+          mobileLabel={t`Parcelas`}
           emptyIcon={ReceiptTextIcon}
-          emptyState="Nenhuma parcela ainda"
-          emptyDescription="As parcelas aparecem quando um documento de cobrança é emitido."
-          renderMobileRow={(row) => (
-            <li
-              key={row.installmentId}
-              className="flex items-start gap-3 px-3.5 py-3"
-            >
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="min-w-0 font-medium font-mono text-[0.8125rem]">
-                    {row.documentNumber ?? `Documento #${row.documentId}`}
+          emptyState={t`Nenhuma parcela ainda`}
+          emptyDescription={t`As parcelas aparecem quando um documento de cobrança é emitido.`}
+          renderMobileRow={(row) => {
+            const dueOn = formatFinanceDate(row.dueDate)
+            return (
+              <li
+                key={row.installmentId}
+                className="flex items-start gap-3 px-3.5 py-3"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 font-medium font-mono text-[0.8125rem]">
+                      {row.documentNumber ?? documentLabel(row.documentId)}
+                    </span>
+                    <StatusBadge
+                      tone={installmentToneOf(row.installmentStatus)}
+                      className="shrink-0"
+                    >
+                      {RECEIVABLE_INSTALLMENT_STATUS.parse(
+                        row.installmentStatus,
+                      )
+                        ? RECEIVABLE_INSTALLMENT_STATUS.label(
+                            row.installmentStatus,
+                          )
+                        : row.installmentStatus}
+                    </StatusBadge>
+                  </div>
+                  <span className="truncate text-muted-foreground text-sm">
+                    {row.customerName}
                   </span>
-                  <StatusBadge
-                    tone={installmentToneOf(row.installmentStatus)}
-                    className="shrink-0"
-                  >
-                    {RECEIVABLE_INSTALLMENT_STATUS.parse(row.installmentStatus)
-                      ? RECEIVABLE_INSTALLMENT_STATUS.label(
-                          row.installmentStatus,
-                        )
-                      : row.installmentStatus}
-                  </StatusBadge>
+                  <span className="text-muted-foreground text-xs tabular-nums">
+                    {formatFinanceMoney(row.amountCents)} · {t`vence ${dueOn}`}
+                  </span>
+                  {row.installmentStatus === 'OPEN' ||
+                  row.installmentStatus === 'OVERDUE' ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-2 w-fit"
+                      onClick={() => openReceipt(row)}
+                    >
+                      {t`Registrar baixa`}
+                    </Button>
+                  ) : null}
                 </div>
-                <span className="truncate text-muted-foreground text-sm">
-                  {row.customerName}
-                </span>
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {formatFinanceMoney(row.amountCents)} · vence{' '}
-                  {formatFinanceDate(row.dueDate)}
-                </span>
-                {row.installmentStatus === 'OPEN' ||
-                row.installmentStatus === 'OVERDUE' ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-2 w-fit"
-                    onClick={() => openReceipt(row)}
-                  >
-                    Registrar baixa
-                  </Button>
-                ) : null}
-              </div>
-            </li>
-          )}
+              </li>
+            )
+          }}
         />
       )}
 
@@ -724,9 +775,9 @@ export function FinanceReceivablesPage({
         onOpenChange={(open) => {
           if (!open) setBulk(null)
         }}
-        title={bulk ? BULK_COPY[bulk.kind].title(bulk.ids.length) : ''}
-        description={bulk ? BULK_COPY[bulk.kind].description : ''}
-        confirmLabel={bulk ? BULK_COPY[bulk.kind].confirm(bulk.ids.length) : ''}
+        title={bulk ? bulkCopy(bulk.kind).title(bulk.ids.length) : ''}
+        description={bulk ? bulkCopy(bulk.kind).description : ''}
+        confirmLabel={bulk ? bulkCopy(bulk.kind).confirm(bulk.ids.length) : ''}
         pending={bulkPending}
         onConfirm={() => void confirmBulk()}
         finalFocus={() => focusListSearch() ?? true}
@@ -742,10 +793,9 @@ export function FinanceReceivablesPage({
       >
         <DialogPopup>
           <DialogHeader>
-            <DialogTitle>Registrar baixa</DialogTitle>
+            <DialogTitle>{t`Registrar baixa`}</DialogTitle>
             <DialogDescription>
-              Baixa integral da parcela de {shownRow?.customerName ?? 'cliente'}
-              . A parcela passa a recebida e o documento é atualizado.
+              {t`Baixa integral da parcela de ${shownCustomer}. A parcela passa a recebida e o documento é atualizado.`}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-4">
@@ -753,10 +803,10 @@ export function FinanceReceivablesPage({
               <div className="flex flex-col">
                 <span className="font-medium font-mono text-[0.8125rem]">
                   {shownRow?.documentNumber ??
-                    `Documento #${shownRow?.documentId ?? ''}`}
+                    documentLabel(shownRow?.documentId ?? '')}
                 </span>
                 <span className="text-muted-foreground text-xs">
-                  vence {formatFinanceDate(shownRow?.dueDate)}
+                  {t`vence ${shownDueOn}`}
                 </span>
               </div>
               <Money
@@ -766,7 +816,7 @@ export function FinanceReceivablesPage({
             </div>
             <FieldGroup>
               <Field>
-                <FieldLabel>Forma de pagamento</FieldLabel>
+                <FieldLabel>{t`Forma de pagamento`}</FieldLabel>
                 <NativeSelect
                   value={paymentMethod}
                   onChange={(event) =>
@@ -775,13 +825,13 @@ export function FinanceReceivablesPage({
                 >
                   {PAYMENT_METHODS.map((method) => (
                     <NativeSelectOption key={method} value={method}>
-                      {PAYMENT_METHOD_LABELS[method]}
+                      {paymentMethodLabel(method)}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
               </Field>
               <Field>
-                <FieldLabel>Data do recebimento</FieldLabel>
+                <FieldLabel>{t`Data do recebimento`}</FieldLabel>
                 <Input
                   type="date"
                   value={receivedAt}
@@ -789,15 +839,15 @@ export function FinanceReceivablesPage({
                 />
               </Field>
               <Field>
-                <FieldLabel>Referência</FieldLabel>
+                <FieldLabel>{t`Referência`}</FieldLabel>
                 <Input
                   value={reference}
                   onChange={(event) => setReference(event.target.value)}
-                  placeholder="NSU, número da transferência…"
+                  placeholder={t`NSU, número da transferência…`}
                 />
               </Field>
               <Field>
-                <FieldLabel>Observações</FieldLabel>
+                <FieldLabel>{t`Observações`}</FieldLabel>
                 <Textarea
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
@@ -812,7 +862,7 @@ export function FinanceReceivablesPage({
               disabled={receiveMutation.isPending}
               onClick={() => setReceiptRow(null)}
             >
-              Cancelar
+              {t`Cancelar`}
             </Button>
             <Button
               type="button"
@@ -820,7 +870,7 @@ export function FinanceReceivablesPage({
               loading={receiveMutation.isPending}
               disabled={!receivedAtPayload(receivedAt)}
             >
-              Confirmar baixa
+              {t`Confirmar baixa`}
             </Button>
           </DialogFooter>
         </DialogPopup>

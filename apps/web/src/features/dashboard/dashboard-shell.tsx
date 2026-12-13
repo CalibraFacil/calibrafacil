@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Outlet, useLocation, useMatches } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import {
   useActiveOrganization,
   useListOrganizations,
@@ -142,7 +143,7 @@ export function DashboardLayout() {
             </main>
           ) : shouldBlockCloudOnlyRoute ? (
             <main>
-              <CloudOnlyOfflineState title="Disponível apenas online" />
+              <CloudOnlyOfflineState title={t`Disponível apenas online`} />
             </main>
           ) : (
             <Outlet />
@@ -156,7 +157,7 @@ export function DashboardLayout() {
                 <Skeleton className="h-72 rounded-2xl" />
               </PageContainer>
             ) : shouldBlockCloudOnlyRoute ? (
-              <CloudOnlyOfflineState title="Disponível apenas online" />
+              <CloudOnlyOfflineState title={t`Disponível apenas online`} />
             ) : (
               <Outlet />
             )}

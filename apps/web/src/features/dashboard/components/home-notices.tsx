@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { formatDistanceToNow } from 'date-fns'
+import { t } from '@lingui/core/macro'
 import { dateFnsLocale } from '@calibra-facil/ui/date-fns-locale'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
@@ -54,7 +55,7 @@ export function HomeNotices({
       }),
     onError: () =>
       toast.error(
-        'Não foi possível marcar a notificação como lida. Tente novamente.',
+        t`Não foi possível marcar a notificação como lida. Tente novamente.`,
       ),
   })
 
@@ -66,12 +67,12 @@ export function HomeNotices({
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center gap-2">
         <h2 id={headingId} className="text-sm font-semibold">
-          Avisos
+          {t`Avisos`}
         </h2>
         {unreadCount > 0 ? (
           <span className="text-sm text-muted-foreground tabular-nums">
             {unreadCount}
-            <span className="sr-only"> não lidos</span>
+            <span className="sr-only"> {t`não lidos`}</span>
           </span>
         ) : null}
       </div>
@@ -82,10 +83,10 @@ export function HomeNotices({
         </Card>
       ) : inbox.isError ? (
         <p className="text-sm text-muted-foreground">
-          Não foi possível carregar os avisos agora.
+          {t`Não foi possível carregar os avisos agora.`}
         </p>
       ) : notices.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nenhum aviso por aqui.</p>
+        <p className="text-sm text-muted-foreground">{t`Nenhum aviso por aqui.`}</p>
       ) : (
         <Card size="sm" className="overflow-hidden">
           <ul className="divide-y">
@@ -108,7 +109,7 @@ export function HomeNotices({
               className="ms-auto text-muted-foreground hover:text-foreground"
               onClick={openNotificationCenter}
             >
-              Ver todos no sino
+              {t`Ver todos no sino`}
             </Button>
           </div>
         </Card>
@@ -188,10 +189,10 @@ function HomeNoticeRow({
         </span>
         {notification.priority === 'URGENT' ? (
           <StatusBadge tone="critical" className="shrink-0">
-            Urgente
+            {t`Urgente`}
           </StatusBadge>
         ) : null}
-        {isUnread ? <span className="sr-only">, não lida</span> : null}
+        {isUnread ? <span className="sr-only">{t`, não lida`}</span> : null}
       </button>
       <div
         id={bodyId}
@@ -203,10 +204,10 @@ function HomeNoticeRow({
             to={notification.actionUrl}
             className={buttonVariants({ variant: 'outline', size: 'xs' })}
           >
-            Abrir
+            {t`Abrir`}
           </Link>
         ) : (
-          <p>Este aviso não tem página vinculada.</p>
+          <p>{t`Este aviso não tem página vinculada.`}</p>
         )}
       </div>
     </div>

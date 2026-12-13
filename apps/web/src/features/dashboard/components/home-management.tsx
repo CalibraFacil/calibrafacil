@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { formatCalendarDate } from '@calibra-facil/shared/format'
 import { Card } from '@calibra-facil/ui/card'
 import {
@@ -23,18 +25,18 @@ import {
 } from '@/features/dashboard/dashboard-model'
 import type { DashboardStats } from '@/features/dashboard/queries'
 
-const TREND_WINDOWS: ReadonlyArray<{ value: '30' | '90'; label: string }> = [
-  { value: '30', label: '30 dias' },
-  { value: '90', label: '90 dias' },
-]
-
-const trendChartConfig: ChartConfig = {
-  approved: { label: 'Aprovadas', color: 'var(--primary)' },
-  rejected: { label: 'Devolvidas', color: 'var(--destructive)' },
+function trendWindows(): ReadonlyArray<{ value: '30' | '90'; label: string }> {
+  return [
+    { value: '30', label: t`30 dias` },
+    { value: '90', label: t`90 dias` },
+  ]
 }
 
-function plural(count: number, singular: string, pluralForm: string) {
-  return `${count} ${count === 1 ? singular : pluralForm}`
+function trendChartConfig(): ChartConfig {
+  return {
+    approved: { label: t`Aprovadas`, color: 'var(--primary)' },
+    rejected: { label: t`Devolvidas`, color: 'var(--destructive)' },
+  }
 }
 
 /**
@@ -66,11 +68,16 @@ export function PipelineCard({
   const busiest = open === undefined ? null : busiestStage(stages)
   // Until the returned count is known the stage counts would be short.
   const counting = loading || open === undefined
+  const busiestLabel = busiest?.label
+  const busiestTotal = busiest?.count ?? 0
+  const busiestCount = busiest
+    ? plural(busiestTotal, { one: '# calibração', other: '# calibrações' })
+    : ''
   return (
     <section aria-labelledby="home-pipeline" className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center gap-2">
         <h2 id="home-pipeline" className="text-sm font-semibold">
-          Em aberto
+          {t`Em aberto`}
         </h2>
         {loading ? null : (
           <span className="text-sm text-muted-foreground tabular-nums">
@@ -106,7 +113,7 @@ export function PipelineCard({
         </ul>
         <div className="flex flex-col gap-0.5">
           <p className="text-xs text-muted-foreground">
-            Emissão do certificado (fora da conta em aberto)
+            {t`Emissão do certificado (fora da conta em aberto)`}
           </p>
           <ul className="-mx-2 grid gap-0.5 sm:grid-cols-2 lg:grid-cols-3">
             {issuing.map((stage) => (
@@ -120,9 +127,13 @@ export function PipelineCard({
         </div>
         {!loading && busiest ? (
           <p className="text-xs text-muted-foreground">
-            Etapa com mais calibrações agora:{' '}
-            <span className="font-medium text-foreground">{busiest.label}</span>{' '}
-            ({plural(busiest.count, 'calibração', 'calibrações')})
+            <Trans>
+              Etapa com mais calibrações agora:{' '}
+              <span className="font-medium text-foreground">
+                {busiestLabel}
+              </span>{' '}
+              ({busiestCount})
+            </Trans>
           </p>
         ) : null}
       </Card>
@@ -189,17 +200,26 @@ export function ThroughputCard({
   const days: TrendWindow = range === '90' ? 90 : 30
   const series = buildTrendSeries(data?.calibrationTrend, days)
   const totals = sumTrend(series)
+  const approvedCount = totals.approved
+  const rejectedCount = totals.rejected
 
   return (
     <section aria-labelledby="home-throughput" className="flex flex-col gap-2">
       <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
         <h2 id="home-throughput" className="text-sm font-semibold">
-          Decisões de revisão
+          {t`Decisões de revisão`}
         </h2>
         {loading ? null : (
           <span className="text-xs text-muted-foreground tabular-nums">
-            {plural(totals.approved, 'aprovada', 'aprovadas')} ·{' '}
-            {plural(totals.rejected, 'devolvida', 'devolvidas')}
+            {plural(approvedCount, {
+              one: '# aprovada',
+              other: '# aprovadas',
+            })}{' '}
+            ·{' '}
+            {plural(rejectedCount, {
+              one: '# devolvida',
+              other: '# devolvidas',
+            })}
           </span>
         )}
         <SegmentedControl
@@ -208,7 +228,7 @@ export function ThroughputCard({
           className="ms-auto"
           value={range}
           onValueChange={setRange}
-          options={TREND_WINDOWS}
+          options={trendWindows()}
         />
       </div>
       <Card size="sm" className="p-4">
@@ -217,12 +237,12 @@ export function ThroughputCard({
         ) : totals.approved + totals.rejected === 0 ? (
           <EmptyState
             size="sm"
-            title="Nenhuma decisão no período"
-            description="O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica."
+            title={t`Nenhuma decisão no período`}
+            description={t`O ritmo aparece aqui conforme calibrações forem aprovadas ou devolvidas na revisão técnica.`}
           />
         ) : (
           <ChartContainer
-            config={trendChartConfig}
+            config={trendChartConfig()}
             className="aspect-auto h-44 w-full"
           >
             <AreaChart

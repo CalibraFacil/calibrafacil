@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ReceiptTextIcon, TriangleAlertIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -82,7 +83,7 @@ export function NewFinanceDocumentPage() {
   const createMutation = useMutation({
     mutationFn: async () => {
       if (selectedJobIds.length === 0) {
-        throw new Error('Selecione pelo menos uma OS elegível')
+        throw new Error(t`Selecione pelo menos uma OS elegível`)
       }
       return calibraApi.finance.createDocument({
         body: {
@@ -95,7 +96,7 @@ export function NewFinanceDocumentPage() {
       })
     },
     onSuccess: (result) => {
-      toast.success('Rascunho de cobrança criado')
+      toast.success(t`Rascunho de cobrança criado`)
       queryClient.invalidateQueries({
         queryKey: financeKeys.documents,
         refetchType: 'active',
@@ -129,20 +130,25 @@ export function NewFinanceDocumentPage() {
   }
 
   const count = selectedJobIds.length
+  const countLabel = formatNumber(count)
+  const totalAmount = formatFinanceMoney(documentTotal, FINANCE_CURRENCY)
+  const discountAmount = formatFinanceMoney(discountCents, FINANCE_CURRENCY)
+  const eligibleLimit = ELIGIBLE_JOBS_LIMIT
+  const selectedCountLabel = formatNumber(selectedJobIds.length)
   const summary =
     count === 0
-      ? 'Selecione ao menos uma OS'
-      : `${formatNumber(count)} OS · total ${formatFinanceMoney(documentTotal, FINANCE_CURRENCY)}`
+      ? t`Selecione ao menos uma OS`
+      : t`${countLabel} OS · total ${totalAmount}`
 
   return (
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Recebíveis',
+          label: t`Recebíveis`,
           render: <Link to="/dashboard/finance/receivables" />,
         }}
-        title="Nova cobrança"
-        description="Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho."
+        title={t`Nova cobrança`}
+        description={t`Escolha as OS elegíveis: os itens e os preços vêm do que foi congelado em cada uma. A cobrança nasce como rascunho.`}
       />
 
       <form
@@ -164,12 +170,12 @@ export function NewFinanceDocumentPage() {
         }}
       >
         <FormSection
-          title="Tipo de cobrança"
-          description="Uma cobrança por OS, ou várias OS consolidadas em um só documento."
+          title={t`Tipo de cobrança`}
+          description={t`Uma cobrança por OS, ou várias OS consolidadas em um só documento.`}
         >
           <Field>
             <span id="billing-mode-label" className="font-medium text-sm">
-              Modo
+              {t`Modo`}
             </span>
             <SegmentedControl
               name="billing-mode"
@@ -177,21 +183,21 @@ export function NewFinanceDocumentPage() {
               value={mode}
               onValueChange={requestModeChange}
               options={[
-                { value: 'single', label: 'Por OS' },
-                { value: 'consolidated', label: 'Consolidada' },
+                { value: 'single', label: t`Por OS` },
+                { value: 'consolidated', label: t`Consolidada` },
               ]}
             />
           </Field>
         </FormSection>
 
         <FormSection
-          title="OS elegíveis"
-          description="Calibrações aprovadas ou retificadas, sem documento ativo."
+          title={t`OS elegíveis`}
+          description={t`Calibrações aprovadas ou retificadas, sem documento ativo.`}
         >
           <ListSearch
             value={searchBox.value}
             onValueChange={searchBox.onChange}
-            placeholder="Buscar pelo número da OS…"
+            placeholder={t`Buscar pelo número da OS…`}
             className="sm:w-full"
           />
 
@@ -199,7 +205,7 @@ export function NewFinanceDocumentPage() {
             <Alert variant="error">
               <TriangleAlertIcon />
               <AlertTitle>
-                Não foi possível carregar as OS elegíveis.
+                {t`Não foi possível carregar as OS elegíveis.`}
               </AlertTitle>
               <AlertDescription>
                 {eligibleJobsQuery.error.message}
@@ -211,7 +217,7 @@ export function NewFinanceDocumentPage() {
                   loading={eligibleJobsQuery.isFetching}
                   onClick={() => void eligibleJobsQuery.refetch()}
                 >
-                  Tentar novamente
+                  {t`Tentar novamente`}
                 </Button>
               </AlertDescription>
             </Alert>
@@ -227,12 +233,12 @@ export function NewFinanceDocumentPage() {
                 size="sm"
                 icon={ReceiptTextIcon}
                 title={
-                  eligibleQuery ? 'Nenhum resultado' : 'Nenhuma OS elegível'
+                  eligibleQuery ? t`Nenhum resultado` : t`Nenhuma OS elegível`
                 }
                 description={
                   eligibleQuery
-                    ? 'Nenhuma OS elegível corresponde à busca.'
-                    : 'Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui.'
+                    ? t`Nenhuma OS elegível corresponde à busca.`
+                    : t`Assim que houver calibrações aprovadas ou retificadas sem documento ativo, elas aparecem aqui.`
                 }
                 actions={
                   eligibleQuery ? (
@@ -244,7 +250,7 @@ export function NewFinanceDocumentPage() {
                         setEligibleQuery('')
                       }}
                     >
-                      Limpar busca
+                      {t`Limpar busca`}
                     </Button>
                   ) : null
                 }
@@ -253,12 +259,16 @@ export function NewFinanceDocumentPage() {
           ) : (
             <>
               <ul
-                aria-label="OS elegíveis"
+                aria-label={t`OS elegíveis`}
                 tabIndex={0}
                 className="flex max-h-[26rem] flex-col divide-y overflow-y-auto rounded-xl border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {eligibleJobs.map((job) => {
                   const checked = selectedJobIds.includes(job.id)
+                  const termDays = job.paymentTermDays
+                  const approvedOn = job.approvedAt
+                    ? formatFinanceDate(job.approvedAt)
+                    : ''
                   return (
                     <li key={job.id}>
                       <label className="flex cursor-pointer items-start gap-3 px-3.5 py-3 transition-colors hover:bg-accent/40 has-[:focus-visible]:bg-accent/60">
@@ -296,8 +306,8 @@ export function NewFinanceDocumentPage() {
                           <span className="text-muted-foreground text-xs">
                             {job.serviceName} · {job.unitName} ·{' '}
                             {job.approvedAt
-                              ? `aprovada em ${formatFinanceDate(job.approvedAt)}`
-                              : 'processamento concluído'}
+                              ? t`aprovada em ${approvedOn}`
+                              : t`processamento concluído`}
                           </span>
                         </span>
                         <span className="flex shrink-0 flex-col items-end">
@@ -305,7 +315,10 @@ export function NewFinanceDocumentPage() {
                             {formatFinanceMoney(job.priceCents, job.currency)}
                           </span>
                           <span className="text-muted-foreground text-xs">
-                            prazo {job.paymentTermDays} dias
+                            {plural(termDays, {
+                              one: 'prazo # dia',
+                              other: 'prazo # dias',
+                            })}
                           </span>
                         </span>
                       </label>
@@ -315,8 +328,7 @@ export function NewFinanceDocumentPage() {
               </ul>
               {eligibleJobs.length >= ELIGIBLE_JOBS_LIMIT ? (
                 <p className="text-muted-foreground text-xs">
-                  Mostrando as {ELIGIBLE_JOBS_LIMIT} primeiras OS: busque pelo
-                  número para encontrar outras.
+                  {t`Mostrando as ${eligibleLimit} primeiras OS: busque pelo número para encontrar outras.`}
                 </p>
               ) : null}
             </>
@@ -324,13 +336,13 @@ export function NewFinanceDocumentPage() {
         </FormSection>
 
         <FormSection
-          title="Condições"
-          description="Vencimento, desconto e observações do documento."
+          title={t`Condições`}
+          description={t`Vencimento, desconto e observações do documento.`}
         >
           <FormRow>
             <Field
-              label="Vencimento"
-              description="Vazio usa o prazo do contrato ou do serviço."
+              label={t`Vencimento`}
+              description={t`Vazio usa o prazo do contrato ou do serviço.`}
             >
               <Input
                 type="date"
@@ -338,7 +350,10 @@ export function NewFinanceDocumentPage() {
                 onChange={(event) => setDueDate(event.target.value)}
               />
             </Field>
-            <Field label="Desconto" description="Abatido do total da cobrança.">
+            <Field
+              label={t`Desconto`}
+              description={t`Abatido do total da cobrança.`}
+            >
               <CurrencyInput
                 valueCents={discountCents}
                 onValueChange={setDiscountCents}
@@ -347,12 +362,12 @@ export function NewFinanceDocumentPage() {
               />
             </Field>
           </FormRow>
-          <Field label="Observações">
+          <Field label={t`Observações`}>
             <Textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               className="min-h-24"
-              placeholder="Observações internas da cobrança…"
+              placeholder={t`Observações internas da cobrança…`}
             />
           </Field>
         </FormSection>
@@ -362,14 +377,14 @@ export function NewFinanceDocumentPage() {
             <span className="tabular-nums" aria-live="polite">
               {summary}
               {count > 0 && discountCents > 0
-                ? ` (desconto de ${formatFinanceMoney(discountCents, FINANCE_CURRENCY)})`
+                ? ` ${t`(desconto de ${discountAmount})`}`
                 : null}
             </span>
           }
           onCancel={() =>
             void navigate({ to: '/dashboard/finance/receivables' })
           }
-          submitLabel="Criar rascunho"
+          submitLabel={t`Criar rascunho`}
           pending={createMutation.isPending}
           submitDisabled={count === 0 || !discountValid}
         />
@@ -380,13 +395,13 @@ export function NewFinanceDocumentPage() {
         onOpenChange={(open) => {
           if (!open) setPendingMode(null)
         }}
-        title="Trocar o modo da cobrança?"
-        description={`Alternar entre cobrança por OS e consolidada limpa ${
+        title={t`Trocar o modo da cobrança?`}
+        description={
           selectedJobIds.length === 1
-            ? 'a OS já selecionada'
-            : `as ${formatNumber(selectedJobIds.length)} OS já selecionadas`
-        }. Você escolhe de novo depois da troca.`}
-        confirmLabel="Trocar e limpar seleção"
+            ? t`Alternar entre cobrança por OS e consolidada limpa a OS já selecionada. Você escolhe de novo depois da troca.`
+            : t`Alternar entre cobrança por OS e consolidada limpa as ${selectedCountLabel} OS já selecionadas. Você escolhe de novo depois da troca.`
+        }
+        confirmLabel={t`Trocar e limpar seleção`}
         onConfirm={() => {
           if (pendingMode) {
             setMode(pendingMode)

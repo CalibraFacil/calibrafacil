@@ -1,4 +1,5 @@
 import { parseAsString, useQueryState } from 'nuqs'
+import { t } from '@lingui/core/macro'
 
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader, PageTabs } from '@calibra-facil/ui/page-header'
@@ -8,32 +9,30 @@ import { MarginDashboardsContent } from '@/features/finance/margin-dashboards-pa
 import { RevenueLeakageContent } from '@/features/finance/revenue-leakage-page'
 import { ANALYTICS_TABS } from '@/features/finance/analytics-search'
 
-const VIEWS = [
-  {
-    key: ANALYTICS_TABS.cashForecast,
-    label: 'Previsão de caixa',
-    description:
-      'Quanto deve entrar nos próximos 90 dias, por período de vencimento.',
-  },
-  {
-    key: ANALYTICS_TABS.operationsToCash,
-    label: 'Operação ao caixa',
-    description:
-      'Onde cada ordem concluída está entre o faturamento e o recebimento.',
-  },
-  {
-    key: ANALYTICS_TABS.margins,
-    label: 'Margens',
-    description:
-      'Receita contra custos de terceiros e peças, por cliente e por serviço.',
-  },
-  {
-    key: ANALYTICS_TABS.revenueAlerts,
-    label: 'Alertas de receita',
-    description:
-      'Ordens paradas numa etapa por mais tempo do que o esperado: receita que pode não chegar.',
-  },
-] as const
+function analyticsViews() {
+  return [
+    {
+      key: ANALYTICS_TABS.cashForecast,
+      label: t`Previsão de caixa`,
+      description: t`Quanto deve entrar nos próximos 90 dias, por período de vencimento.`,
+    },
+    {
+      key: ANALYTICS_TABS.operationsToCash,
+      label: t`Operação ao caixa`,
+      description: t`Onde cada ordem concluída está entre o faturamento e o recebimento.`,
+    },
+    {
+      key: ANALYTICS_TABS.margins,
+      label: t`Margens`,
+      description: t`Receita contra custos de terceiros e peças, por cliente e por serviço.`,
+    },
+    {
+      key: ANALYTICS_TABS.revenueAlerts,
+      label: t`Alertas de receita`,
+      description: t`Ordens paradas numa etapa por mais tempo do que o esperado: receita que pode não chegar.`,
+    },
+  ] as const
+}
 
 /**
  * Análises: the four operational-finance analyses (cash forecast,
@@ -43,24 +42,25 @@ const VIEWS = [
  * fire at once.
  */
 export function FinanceAnalyticsHubPage() {
+  const views = analyticsViews()
   const [view, setView] = useQueryState(
     'tab',
-    parseAsString.withDefault(VIEWS[0].key),
+    parseAsString.withDefault(views[0].key),
   )
   const [classFilter, setClassFilter] = useQueryState('class', parseAsString)
-  const active = VIEWS.find((entry) => entry.key === view) ?? VIEWS[0]
+  const active = views.find((entry) => entry.key === view) ?? views[0]
 
   return (
     <PageContainer>
       <PageHeader
-        title="Análises financeiras"
+        title={t`Análises financeiras`}
         description={active.description}
         tabs={
           <PageTabs
             value={active.key}
             onValueChange={(value) => void setView(value)}
-            aria-label="Análises financeiras"
-            items={VIEWS.map((entry) => ({
+            aria-label={t`Análises financeiras`}
+            items={views.map((entry) => ({
               value: entry.key,
               label: entry.label,
             }))}

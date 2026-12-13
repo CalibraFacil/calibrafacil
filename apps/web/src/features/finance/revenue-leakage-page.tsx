@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { RevenueLeakageEnvelope } from '@calibra-facil/contracts'
 import { Link } from '@tanstack/react-router'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
 import { CircleCheckIcon } from 'lucide-react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import { formatNumber } from '@calibra-facil/shared/format'
 import type { RevenueLeakageClass } from '@calibra-facil/shared'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
@@ -34,12 +36,16 @@ const CLASS_ORDER: ReadonlyArray<LeakageClass> = [
   'BLOCKED_TOO_LONG',
 ]
 
-const CLASS_LABEL: Record<LeakageClass, string> = {
-  STUCK_READY_TO_BILL: 'Pronto para faturar há muito tempo',
-  STUCK_SENT_TO_FINANCE: 'Enviado ao financeiro sem fatura emitida',
-  STUCK_INVOICED: 'Faturado sem recebimento',
-  LONG_OVERDUE: 'Vencido há mais de 14 dias',
-  BLOCKED_TOO_LONG: 'Bloqueado há mais de 7 dias',
+const CLASS_LABELS: Record<LeakageClass, MessageDescriptor> = {
+  STUCK_READY_TO_BILL: msg`Pronto para faturar há muito tempo`,
+  STUCK_SENT_TO_FINANCE: msg`Enviado ao financeiro sem fatura emitida`,
+  STUCK_INVOICED: msg`Faturado sem recebimento`,
+  LONG_OVERDUE: msg`Vencido há mais de 14 dias`,
+  BLOCKED_TOO_LONG: msg`Bloqueado há mais de 7 dias`,
+}
+
+function classLabel(cls: LeakageClass): string {
+  return i18n._(CLASS_LABELS[cls])
 }
 
 const CLASS_TONE: Record<LeakageClass, SignalTone> = {
@@ -50,81 +56,97 @@ const CLASS_TONE: Record<LeakageClass, SignalTone> = {
   BLOCKED_TOO_LONG: 'warning',
 }
 
+function ageLabel(days: number) {
+  return plural(days, { one: 'Há # dia', other: 'Há # dias' })
+}
+
+function ageInStageLabel(days: number) {
+  return plural(days, {
+    one: 'Há # dia na etapa atual',
+    other: 'Há # dias na etapa atual',
+  })
+}
+
 function isLeakageClass(value: string | undefined): value is LeakageClass {
   return CLASS_ORDER.some((entry) => entry === value)
 }
 
-const CLASS_OPTIONS = CLASS_ORDER.map((value) => ({
-  value,
-  label: CLASS_LABEL[value],
-}))
+function classOptions() {
+  return CLASS_ORDER.map((value) => ({ value, label: classLabel(value) }))
+}
 
-const alertColumns: ColumnDef<AlertItem, unknown>[] = [
-  {
-    id: 'order',
-    accessorFn: (row) => `${row.serviceOrderNumber} ${row.customer.name}`,
-    header: ({ column }) => <SortHeader column={column} title="OS / Cliente" />,
-    enableHiding: false,
-    cell: ({ row }) => (
-      <TruncatedText
-        size="lg"
-        text={`${row.original.serviceOrderNumber} · ${row.original.customer.name}`}
-      >
-        <Link
-          to="/dashboard/service-orders/$publicId"
-          params={{ publicId: row.original.serviceOrderPublicId }}
-          className="font-medium hover:underline"
-        >
-          <span className="font-mono">{row.original.serviceOrderNumber}</span> ·{' '}
-          {row.original.customer.name}
-        </Link>
-      </TruncatedText>
-    ),
-  },
-  {
-    id: 'classes',
-    accessorFn: (row) => row.classes,
-    header: 'Alertas',
-    filterFn: 'arrIncludesSome',
-    enableSorting: false,
-    meta: { label: 'Alertas' },
-    cell: ({ row }) => (
-      <span className="flex items-center gap-1.5">
-        {row.original.classes.map((cls) => (
-          <StatusBadge key={cls} tone={CLASS_TONE[cls]}>
-            {CLASS_LABEL[cls]}
-          </StatusBadge>
-        ))}
-      </span>
-    ),
-  },
-  {
-    id: 'age',
-    accessorFn: (row) => row.ageInDays ?? -1,
-    header: ({ column }) => <SortHeader column={column} title="Parada há" />,
-    meta: { label: 'Tempo na etapa', numeric: true },
-    cell: ({ row }) =>
-      row.original.ageInDays !== null ? (
-        <span className="text-muted-foreground">
-          Há {row.original.ageInDays} dias
-        </span>
-      ) : (
-        <EmptyValue />
+function makeAlertColumns(): ColumnDef<AlertItem, unknown>[] {
+  return [
+    {
+      id: 'order',
+      accessorFn: (row) => `${row.serviceOrderNumber} ${row.customer.name}`,
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`OS / Cliente`} />
       ),
-  },
-  {
-    id: 'amount',
-    accessorFn: (row) => row.amountCents,
-    header: ({ column }) => <SortHeader column={column} title="Valor" />,
-    meta: { label: 'Valor', numeric: true },
-    cell: ({ row }) => (
-      <Money
-        cents={row.original.amountCents}
-        currency={row.original.currency}
-      />
-    ),
-  },
-]
+      enableHiding: false,
+      cell: ({ row }) => (
+        <TruncatedText
+          size="lg"
+          text={`${row.original.serviceOrderNumber} · ${row.original.customer.name}`}
+        >
+          <Link
+            to="/dashboard/service-orders/$publicId"
+            params={{ publicId: row.original.serviceOrderPublicId }}
+            className="font-medium hover:underline"
+          >
+            <span className="font-mono">{row.original.serviceOrderNumber}</span>{' '}
+            · {row.original.customer.name}
+          </Link>
+        </TruncatedText>
+      ),
+    },
+    {
+      id: 'classes',
+      accessorFn: (row) => row.classes,
+      header: t`Alertas`,
+      filterFn: 'arrIncludesSome',
+      enableSorting: false,
+      meta: { label: t`Alertas` },
+      cell: ({ row }) => (
+        <span className="flex items-center gap-1.5">
+          {row.original.classes.map((cls) => (
+            <StatusBadge key={cls} tone={CLASS_TONE[cls]}>
+              {classLabel(cls)}
+            </StatusBadge>
+          ))}
+        </span>
+      ),
+    },
+    {
+      id: 'age',
+      accessorFn: (row) => row.ageInDays ?? -1,
+      header: ({ column }) => (
+        <SortHeader column={column} title={t`Parada há`} />
+      ),
+      meta: { label: t`Tempo na etapa`, numeric: true },
+      cell: ({ row }) =>
+        row.original.ageInDays !== null ? (
+          <span className="text-muted-foreground">
+            {ageLabel(row.original.ageInDays)}
+          </span>
+        ) : (
+          <EmptyValue />
+        ),
+    },
+    {
+      id: 'amount',
+      accessorFn: (row) => row.amountCents,
+      header: ({ column }) => <SortHeader column={column} title={t`Valor`} />,
+      meta: { label: t`Valor`, numeric: true },
+      cell: ({ row }) => (
+        <Money
+          cents={row.original.amountCents}
+          currency={row.original.currency}
+        />
+      ),
+    },
+  ]
+}
 
 /**
  * The leakage analysis. The class filter is controlled by the caller (URL
@@ -142,11 +164,12 @@ export function RevenueLeakageContent({
     useFinanceRevenueLeakageData()
   const [localClass, setLocalClass] = useState<string | undefined>(classFilter)
   const [query, setQuery] = useState('')
+  const alertColumns = useMemo(() => makeAlertColumns(), [])
 
   if (error) {
     return (
       <AnalyticsError
-        title="Não foi possível carregar os alertas."
+        title={t`Não foi possível carregar os alertas.`}
         message={error.message}
         onRetry={() => void refetch()}
         retrying={isFetching}
@@ -172,7 +195,7 @@ export function RevenueLeakageContent({
   return (
     <div className="flex flex-col gap-6">
       {hasAlerts ? (
-        <StatStrip columns={5} aria-label="Alertas por tipo">
+        <StatStrip columns={5} aria-label={t`Alertas por tipo`}>
           {CLASS_ORDER.map((cls) => {
             const bucket = data.summary.classes[cls]
             const pressed = active === cls
@@ -180,12 +203,12 @@ export function RevenueLeakageContent({
               <SignalTile
                 key={cls}
                 tone={bucket.count > 0 ? CLASS_TONE[cls] : 'neutral'}
-                label={CLASS_LABEL[cls]}
+                label={classLabel(cls)}
                 value={formatNumber(bucket.count)}
                 hint={
                   bucket.count > 0
                     ? formatFinanceMoney(bucket.totalCents)
-                    : 'nenhuma ordem'
+                    : t`nenhuma ordem`
                 }
                 aria-pressed={pressed}
                 className={cn(pressed && 'bg-accent/60')}
@@ -206,13 +229,13 @@ export function RevenueLeakageContent({
         columns={alertColumns}
         data={alerts}
         getRowId={(row) => String(row.serviceOrderId)}
-        searchPlaceholder="Buscar por OS ou cliente…"
+        searchPlaceholder={t`Buscar por OS ou cliente…`}
         search={query}
         onSearchChange={setQuery}
         primaryFilter={{
           columnId: 'classes',
-          options: CLASS_OPTIONS,
-          ariaLabel: 'Filtrar por tipo de alerta',
+          options: classOptions(),
+          ariaLabel: t`Filtrar por tipo de alerta`,
           value: active ?? 'all',
           onValueChange: (value) =>
             select(isLeakageClass(value) ? value : undefined),
@@ -220,11 +243,11 @@ export function RevenueLeakageContent({
         }}
         initialColumnFilters={initialFilters}
         initialSorting={[{ id: 'age', desc: true }]}
-        itemNoun={['alerta', 'alertas']}
-        mobileLabel="Alertas"
+        itemNoun={[t`alerta`, t`alertas`]}
+        mobileLabel={t`Alertas`}
         emptyIcon={CircleCheckIcon}
-        emptyState="Nenhum alerta de vazamento no momento."
-        emptyDescription="Nenhuma ordem está parada numa etapa por mais tempo do que o esperado."
+        emptyState={t`Nenhum alerta de vazamento no momento.`}
+        emptyDescription={t`Nenhuma ordem está parada numa etapa por mais tempo do que o esperado.`}
         renderMobileRow={(item) => (
           <li>
             <Link
@@ -241,13 +264,13 @@ export function RevenueLeakageContent({
               <span className="flex flex-wrap gap-1.5">
                 {item.classes.map((cls) => (
                   <StatusBadge key={cls} tone={CLASS_TONE[cls]}>
-                    {CLASS_LABEL[cls]}
+                    {classLabel(cls)}
                   </StatusBadge>
                 ))}
               </span>
               {item.ageInDays !== null ? (
                 <span className="text-muted-foreground text-xs">
-                  Há {item.ageInDays} dias na etapa atual
+                  {ageInStageLabel(item.ageInDays)}
                 </span>
               ) : null}
             </Link>

@@ -9,6 +9,7 @@ import {
   ShieldUserIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 import { formatNumber, formatPercentPoints } from '@calibra-facil/shared/format'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
@@ -60,7 +61,6 @@ import {
   getHealthTone,
   getNextComparisonSort,
   getNextSelectedUnitIds,
-  pluralize,
   REPORT_PERIOD_LABELS,
   REPORT_PERIOD_OPTIONS,
   sortComparisonRows,
@@ -153,8 +153,8 @@ export function ConsolidatedReportsPage() {
     return (
       <PageContainer aria-busy="true">
         <PageHeader
-          title="Relatórios"
-          description="Carregando o contexto da organização ativa…"
+          title={t`Relatórios`}
+          description={t`Carregando o contexto da organização ativa…`}
         />
         <Skeleton className="h-24 w-full rounded-xl" />
       </PageContainer>
@@ -168,8 +168,8 @@ export function ConsolidatedReportsPage() {
           <EmptyState
             titleAs="h2"
             icon={ShieldUserIcon}
-            title="Relatórios consolidados"
-            description="Disponíveis apenas para administradores globais da organização."
+            title={t`Relatórios consolidados`}
+            description={t`Disponíveis apenas para administradores globais da organização.`}
           />
         </div>
       </PageContainer>
@@ -179,7 +179,7 @@ export function ConsolidatedReportsPage() {
   if (cloudOnlyUnavailable) {
     return (
       <PageContainer width="narrow">
-        <CloudOnlyOfflineState title="Relatórios indisponíveis offline" />
+        <CloudOnlyOfflineState title={t`Relatórios indisponíveis offline`} />
       </PageContainer>
     )
   }
@@ -220,19 +220,36 @@ export function ConsolidatedReportsPage() {
   const scope = executiveQuery.data?.scopeSummary
   const highlights = executiveQuery.data?.highlights
   const multiUnit = availableUnits.length > 1
+  const bestApproval = highlights?.bestApprovalUnit
+  const bestApprovedCount = bestApproval?.approvedInPeriod ?? 0
+  const volumeJobs = highlights?.highestVolumeUnit?.jobsCreatedInPeriod ?? 0
+  const bestRate = formatPercentPoints(bestApproval?.approvalRate ?? 0, {
+    maxDecimals: 1,
+  })
+  const bestApprovals = plural(bestApprovedCount, {
+    one: '# aprovação',
+    other: '# aprovações',
+  })
+  const selectedUnitCount = effectiveSelectedUnitIds.length
+  const availableUnitCount = availableUnits.length
   const unitsLabel =
     selectedUnitIds.length === 0
-      ? 'Todas as unidades'
-      : `${effectiveSelectedUnitIds.length} de ${availableUnits.length} unidades`
+      ? t`Todas as unidades`
+      : t`${selectedUnitCount} de ${availableUnitCount} unidades`
+  const scopeLabel = scope?.label ?? t`Consolidado`
+  const approvalShare = formatPercentPoints(metrics?.approvalRate ?? 0, {
+    maxDecimals: 1,
+  })
+  const unitsIncluded = formatNumber(metrics?.unitsIncluded ?? 0)
 
   return (
     <PageContainer>
       <PageHeader
-        title="Relatórios"
+        title={t`Relatórios`}
         description={
           executiveQuery.data
-            ? `${scope?.label ?? 'Consolidado'} · ${formatReportRange(executiveQuery.data.range)}`
-            : 'Visão executiva multiunidade.'
+            ? `${scopeLabel} · ${formatReportRange(executiveQuery.data.range)}`
+            : t`Visão executiva multiunidade.`
         }
       />
 
@@ -241,7 +258,7 @@ export function ConsolidatedReportsPage() {
           id="report-period-label"
           className="font-medium text-muted-foreground text-sm"
         >
-          Período
+          {t`Período`}
         </span>
         <SegmentedControl
           name="report-period"
@@ -268,7 +285,7 @@ export function ConsolidatedReportsPage() {
             </MenuTrigger>
             <MenuPopup align="end" className="min-w-56">
               <MenuGroup>
-                <MenuGroupLabel>Unidades comparadas</MenuGroupLabel>
+                <MenuGroupLabel>{t`Unidades comparadas`}</MenuGroupLabel>
                 {availableUnits.map((unit) => (
                   <MenuCheckboxItem
                     key={unit.id}
@@ -289,7 +306,7 @@ export function ConsolidatedReportsPage() {
                       className="w-full justify-start"
                       onClick={() => setSelectedUnitIds([])}
                     >
-                      Comparar todas
+                      {t`Comparar todas`}
                     </Button>
                   </div>
                 </>
@@ -302,11 +319,11 @@ export function ConsolidatedReportsPage() {
       {failed ? (
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Falha ao carregar relatórios</AlertTitle>
+          <AlertTitle>{t`Falha ao carregar relatórios`}</AlertTitle>
           <AlertDescription>
             {failed.error instanceof Error
               ? failed.error.message
-              : 'Não foi possível carregar o consolidado multiunidade.'}
+              : t`Não foi possível carregar o consolidado multiunidade.`}
             <Button
               variant="outline"
               size="sm"
@@ -317,14 +334,14 @@ export function ConsolidatedReportsPage() {
                 void trendQuery.refetch()
               }}
             >
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
       ) : (
         <>
           {isLoading ? (
-            <StatStrip columns={6} aria-busy="true" aria-label="Carregando">
+            <StatStrip columns={6} aria-busy="true" aria-label={t`Carregando`}>
               {Array.from({ length: 6 }).map((_item, index) => (
                 <div key={index} className="flex flex-col gap-2.5 bg-card p-4">
                   <Skeleton className="h-3.5 w-16" />
@@ -334,50 +351,50 @@ export function ConsolidatedReportsPage() {
               ))}
             </StatStrip>
           ) : (
-            <StatStrip columns={6} aria-label="Indicadores do período">
+            <StatStrip columns={6} aria-label={t`Indicadores do período`}>
               <SignalTile
-                label="Aprovadas"
+                label={t`Aprovadas`}
                 value={formatNumber(metrics?.approvedInPeriod ?? 0)}
-                hint={`${formatPercentPoints(metrics?.approvalRate ?? 0, { maxDecimals: 1 })} de aprovação`}
+                hint={t`${approvalShare} de aprovação`}
               />
               <SignalTile
-                label="Rejeitadas"
+                label={t`Rejeitadas`}
                 tone={
                   (metrics?.rejectedInPeriod ?? 0) > 0 ? 'critical' : 'neutral'
                 }
                 value={formatNumber(metrics?.rejectedInPeriod ?? 0)}
-                hint="no período"
+                hint={t`no período`}
               />
               <SignalTile
-                label="Pendentes"
+                label={t`Pendentes`}
                 value={formatNumber(metrics?.pendingCalibrations ?? 0)}
-                hint="agora"
+                hint={t`agora`}
               />
               <SignalTile
-                label="Atrasadas"
+                label={t`Atrasadas`}
                 tone={(metrics?.overdueJobs ?? 0) > 0 ? 'critical' : 'neutral'}
                 value={formatNumber(metrics?.overdueJobs ?? 0)}
                 hint={
                   (metrics?.overdueJobs ?? 0) === 1
-                    ? 'calibração'
-                    : 'calibrações'
+                    ? t`calibração`
+                    : t`calibrações`
                 }
               />
               <SignalTile
-                label="Padrões vencendo"
+                label={t`Padrões vencendo`}
                 tone={
                   (metrics?.expiringStandards ?? 0) > 0 ? 'warning' : 'neutral'
                 }
                 value={formatNumber(metrics?.expiringStandards ?? 0)}
-                hint="em breve"
+                hint={t`em breve`}
               />
               <SignalTile
-                label="Unidades em risco"
+                label={t`Unidades em risco`}
                 tone={
                   (metrics?.atRiskUnitsCount ?? 0) > 0 ? 'critical' : 'neutral'
                 }
                 value={formatNumber(metrics?.atRiskUnitsCount ?? 0)}
-                hint={`de ${formatNumber(metrics?.unitsIncluded ?? 0)}`}
+                hint={t`de ${unitsIncluded}`}
               />
             </StatStrip>
           )}
@@ -390,7 +407,7 @@ export function ConsolidatedReportsPage() {
             />
             <Panel className="flex flex-col p-0">
               <h2 className="px-4 pt-4 pb-2 font-semibold text-sm">
-                Destaques
+                {t`Destaques`}
               </h2>
               {isLoading ? (
                 <div className="flex flex-col gap-3 p-4 pt-2">
@@ -401,30 +418,33 @@ export function ConsolidatedReportsPage() {
               ) : (
                 <ul className="flex flex-col divide-y">
                   <Highlight
-                    label="Maior volume"
+                    label={t`Maior volume`}
                     value={highlights?.highestVolumeUnit?.unitName}
-                    empty="Sem destaque"
+                    empty={t`Sem destaque`}
                     detail={
                       highlights?.highestVolumeUnit
-                        ? `${pluralize(highlights.highestVolumeUnit.jobsCreatedInPeriod, 'calibração', 'calibrações')} no período`
-                        : 'Nenhuma unidade com volume registrado.'
+                        ? plural(volumeJobs, {
+                            one: '# calibração no período',
+                            other: '# calibrações no período',
+                          })
+                        : t`Nenhuma unidade com volume registrado.`
                     }
                   />
                   <Highlight
-                    label="Melhor taxa de aprovação"
+                    label={t`Melhor taxa de aprovação`}
                     value={highlights?.bestApprovalUnit?.unitName}
-                    empty="Sem decisões"
+                    empty={t`Sem decisões`}
                     tone="ok"
                     detail={
                       highlights?.bestApprovalUnit
-                        ? `${formatPercentPoints(highlights.bestApprovalUnit.approvalRate, { maxDecimals: 1 })} · ${pluralize(highlights.bestApprovalUnit.approvedInPeriod, 'aprovação', 'aprovações')}`
-                        : 'Nenhuma unidade com decisões suficientes.'
+                        ? t`${bestRate} · ${bestApprovals}`
+                        : t`Nenhuma unidade com decisões suficientes.`
                     }
                   />
                   <Highlight
-                    label="Precisa de atenção"
+                    label={t`Precisa de atenção`}
                     value={highlights?.attentionUnit?.unitName}
-                    empty="Sem alertas"
+                    empty={t`Sem alertas`}
                     tone={
                       highlights?.attentionUnit?.healthStatus === 'critical'
                         ? 'critical'
@@ -435,7 +455,7 @@ export function ConsolidatedReportsPage() {
                     }
                     detail={
                       highlights?.attentionUnit?.healthReason ??
-                      'Nenhuma unidade em atenção neste período.'
+                      t`Nenhuma unidade em atenção neste período.`
                     }
                   />
                 </ul>
@@ -449,11 +469,10 @@ export function ConsolidatedReportsPage() {
                 id="comparison"
                 className="font-medium text-muted-foreground text-sm"
               >
-                Comparativo por unidade
+                {t`Comparativo por unidade`}
               </h2>
               <p className="text-muted-foreground text-xs">
-                Saúde de cada unidade no período; “Abrir” leva ao painel da
-                unidade.
+                {t`Saúde de cada unidade no período; “Abrir” leva ao painel da unidade.`}
               </p>
             </div>
             <ComparisonTable
@@ -524,8 +543,8 @@ function ComparisonTable({
         <EmptyState
           size="sm"
           icon={ChartNoAxesCombinedIcon}
-          title="Nenhuma unidade para comparar"
-          description="Nenhuma unidade disponível para o comparativo selecionado."
+          title={t`Nenhuma unidade para comparar`}
+          description={t`Nenhuma unidade disponível para o comparativo selecionado.`}
         />
       </TableState>
     )
@@ -551,7 +570,7 @@ function ComparisonTable({
   })
   const columns: ColumnDef<ComparisonRow>[] = [
     {
-      ...sortable('unitName', 'Unidade'),
+      ...sortable('unitName', t`Unidade`),
       cell: ({ row }) => (
         <TwoLineCell
           truncate="sm"
@@ -563,7 +582,7 @@ function ComparisonTable({
     {
       // The flexible column: the reason truncates first (tooltip).
       id: 'health',
-      header: 'Saúde',
+      header: t`Saúde`,
       enableSorting: false,
       meta: columnFit({ flex: 'full' }),
       cell: ({ row }) => (
@@ -583,23 +602,23 @@ function ComparisonTable({
         />
       ),
     },
-    count('jobsCreatedInPeriod', 'Volume'),
-    count('approvedInPeriod', 'Aprovadas', undefined, 'xl'),
+    count('jobsCreatedInPeriod', t`Volume`),
+    count('approvedInPeriod', t`Aprovadas`, undefined, 'xl'),
     count(
       'rejectedInPeriod',
-      'Rejeitadas',
+      t`Rejeitadas`,
       (row) => row.rejectedInPeriod > 0 && 'text-destructive-foreground',
       'xl',
     ),
-    count('pendingNow', 'Pendentes', undefined, '1440'),
+    count('pendingNow', t`Pendentes`, undefined, '1440'),
     count(
       'overdueNow',
-      'Atrasadas',
+      t`Atrasadas`,
       (row) => row.overdueNow > 0 && 'font-medium text-destructive-foreground',
     ),
     {
       id: 'expiringStandardsSoon',
-      header: 'Padrões',
+      header: t`Padrões`,
       enableSorting: false,
       meta: { numeric: true, ...columnFit({ showFrom: '1440' }) },
       cell: ({ row }) => (
@@ -613,7 +632,7 @@ function ComparisonTable({
       ),
     },
     {
-      ...sortable('approvalRate', 'Aprovação'),
+      ...sortable('approvalRate', t`Aprovação`),
       cell: ({ row }) =>
         formatPercentPoints(row.original.approvalRate, { maxDecimals: 1 }),
     },
@@ -621,18 +640,21 @@ function ComparisonTable({
       id: 'actions',
       enableSorting: false,
       meta: { align: 'end' },
-      cell: ({ row }) => (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          aria-label={`Abrir painel de ${row.original.unitName}`}
-          onClick={() => onDrilldown(row.original.unitId)}
-        >
-          Abrir
-          <ChevronRightIcon />
-        </Button>
-      ),
+      cell: ({ row }) => {
+        const unitName = row.original.unitName
+        return (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={t`Abrir painel de ${unitName}`}
+            onClick={() => onDrilldown(row.original.unitId)}
+          >
+            {t`Abrir`}
+            <ChevronRightIcon />
+          </Button>
+        )
+      },
     },
   ]
 
@@ -645,8 +667,8 @@ function ComparisonTable({
           isLoading={isLoading}
           loadingRows={3}
           density="rich"
-          label="Comparativo por unidade"
-          itemName="unidades"
+          label={t`Comparativo por unidade`}
+          itemName={t`unidades`}
           // Every unit on one page: the footer is the summary only.
           pagination={{
             page: 1,
@@ -667,35 +689,45 @@ function ComparisonTable({
       </div>
       <div className="md:hidden">
         {isLoading ? (
-          <StackedRowsSkeleton label="Carregando unidades" />
+          <StackedRowsSkeleton label={t`Carregando unidades`} />
         ) : (
-          <StackedRows label="Unidades">
-            {rows.map((row) => (
-              <StackedRow
-                key={row.unitId}
-                link={(props) => (
-                  <button
-                    type="button"
-                    onClick={() => onDrilldown(row.unitId)}
-                    {...props}
-                    className={`${props.className} w-full text-start`}
-                  />
-                )}
-                icon={Building2Icon}
-                title={row.unitName}
-                subtitle={row.healthReason}
-                badge={
-                  <StatusBadge tone={getHealthTone(row.healthStatus)}>
-                    {getHealthLabel(row.healthStatus)}
-                  </StatusBadge>
-                }
-                facts={[
-                  `${formatNumber(row.jobsCreatedInPeriod)} no período`,
-                  pluralize(row.overdueNow, 'atrasada', 'atrasadas'),
-                  `${formatPercentPoints(row.approvalRate, { maxDecimals: 1 })} aprovação`,
-                ]}
-              />
-            ))}
+          <StackedRows label={t`Unidades`}>
+            {rows.map((row) => {
+              const jobsCreated = formatNumber(row.jobsCreatedInPeriod)
+              const overdueNow = row.overdueNow
+              const rowApproval = formatPercentPoints(row.approvalRate, {
+                maxDecimals: 1,
+              })
+              return (
+                <StackedRow
+                  key={row.unitId}
+                  link={(props) => (
+                    <button
+                      type="button"
+                      onClick={() => onDrilldown(row.unitId)}
+                      {...props}
+                      className={`${props.className} w-full text-start`}
+                    />
+                  )}
+                  icon={Building2Icon}
+                  title={row.unitName}
+                  subtitle={row.healthReason}
+                  badge={
+                    <StatusBadge tone={getHealthTone(row.healthStatus)}>
+                      {getHealthLabel(row.healthStatus)}
+                    </StatusBadge>
+                  }
+                  facts={[
+                    t`${jobsCreated} no período`,
+                    plural(overdueNow, {
+                      one: '# atrasada',
+                      other: '# atrasadas',
+                    }),
+                    t`${rowApproval} aprovação`,
+                  ]}
+                />
+              )
+            })}
           </StackedRows>
         )}
       </div>

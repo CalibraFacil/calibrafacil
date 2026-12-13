@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { plural, t } from '@lingui/core/macro'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { formatNumber } from '@calibra-facil/shared/format'
@@ -12,7 +13,7 @@ import type {
 
 function StripSkeleton({ columns }: { columns: 3 | 4 }) {
   return (
-    <StatStrip columns={columns} aria-busy="true" aria-label="Carregando">
+    <StatStrip columns={columns} aria-busy="true" aria-label={t`Carregando`}>
       {Array.from({ length: columns }).map((_cell, index) => (
         <div key={index} className="flex flex-col gap-2.5 bg-card p-4">
           <Skeleton className="h-3.5 w-20" />
@@ -22,10 +23,6 @@ function StripSkeleton({ columns }: { columns: 3 | 4 }) {
       ))}
     </StatStrip>
   )
-}
-
-function plural(count: number, one: string, other: string) {
-  return `${formatNumber(count)} ${count === 1 ? one : other}`
 }
 
 /**
@@ -47,14 +44,14 @@ export function ConsoleAttention({
 
   // Every tile leads with money; the count of orders is the hint.
   return (
-    <StatStrip columns={4} aria-label="O que precisa de atenção">
+    <StatStrip columns={4} aria-label={t`O que precisa de atenção`}>
       <SignalTile
-        label="Vencido"
+        label={t`Vencido`}
         tone={overdueCents > 0 ? 'critical' : 'neutral'}
         value={formatFinanceMoney(overdueCents)}
         // One definition: the sum of the installments past their due date, and
         // the link opens exactly those installments.
-        hint={overdueCents > 0 ? 'em parcelas vencidas' : 'nada em atraso'}
+        hint={overdueCents > 0 ? t`em parcelas vencidas` : t`nada em atraso`}
         render={
           <Link
             to="/dashboard/finance/receivables"
@@ -63,15 +60,18 @@ export function ConsoleAttention({
         }
       />
       <SignalTile
-        label="Faturamento bloqueado"
+        label={t`Faturamento bloqueado`}
         tone={blocked !== null && blocked > 0 ? 'critical' : 'neutral'}
         value={blocked === null ? '—' : formatFinanceMoney(blockedCents)}
         hint={
           blocked === null
-            ? 'indisponível agora'
+            ? t`indisponível agora`
             : blocked > 0
-              ? `${plural(blocked, 'ordem aguarda', 'ordens aguardam')} correção`
-              : 'nenhuma ordem bloqueada'
+              ? plural(blocked, {
+                  one: '# ordem aguarda correção',
+                  other: '# ordens aguardam correção',
+                })
+              : t`nenhuma ordem bloqueada`
         }
         render={
           <Link
@@ -81,15 +81,18 @@ export function ConsoleAttention({
         }
       />
       <SignalTile
-        label="Receita parada"
+        label={t`Receita parada`}
         tone={leakage !== null && leakage > 0 ? 'warning' : 'neutral'}
         value={leakage === null ? '—' : formatFinanceMoney(leakageCents)}
         hint={
           leakage === null
-            ? 'indisponível agora'
+            ? t`indisponível agora`
             : leakage > 0
-              ? `${plural(leakage, 'ordem parada', 'ordens paradas')} numa etapa`
-              : 'nenhum alerta de receita'
+              ? plural(leakage, {
+                  one: '# ordem parada numa etapa',
+                  other: '# ordens paradas numa etapa',
+                })
+              : t`nenhum alerta de receita`
         }
         render={
           <Link
@@ -99,15 +102,18 @@ export function ConsoleAttention({
         }
       />
       <SignalTile
-        label="Pronto para faturar"
+        label={t`Pronto para faturar`}
         tone={ready !== null && ready > 0 ? 'info' : 'neutral'}
         value={ready === null ? '—' : formatFinanceMoney(readyCents)}
         hint={
           ready === null
-            ? 'indisponível agora'
+            ? t`indisponível agora`
             : ready > 0
-              ? plural(ready, 'ordem a faturar', 'ordens a faturar')
-              : 'nada aguardando fatura'
+              ? plural(ready, {
+                  one: '# ordem a faturar',
+                  other: '# ordens a faturar',
+                })
+              : t`nada aguardando fatura`
         }
         render={
           <Link
@@ -132,13 +138,22 @@ export function ConsolePosition({
   // list it opens cover the same three statuses.
   const emittedDocuments =
     counts.issuedDocuments + counts.overdueDocuments + counts.paidDocuments
+  const draftCount = counts.draftDocuments
+  const emittedLabel = plural(emittedDocuments, {
+    one: '# documento',
+    other: '# documentos',
+  })
+  const draftLabel = plural(draftCount, {
+    one: '# rascunho',
+    other: '# rascunhos',
+  })
 
   return (
-    <StatStrip columns={4} aria-label="Posição financeira">
+    <StatStrip columns={4} aria-label={t`Posição financeira`}>
       <SignalTile
-        label="Emitido"
+        label={t`Emitido`}
         value={formatFinanceMoney(totals.issuedCents)}
-        hint={`${plural(emittedDocuments, 'documento', 'documentos')} · ${plural(counts.draftDocuments, 'rascunho', 'rascunhos')}`}
+        hint={t`${emittedLabel} · ${draftLabel}`}
         render={
           <Link
             to="/dashboard/finance/receivables"
@@ -147,9 +162,9 @@ export function ConsolePosition({
         }
       />
       <SignalTile
-        label="Em aberto"
+        label={t`Em aberto`}
         value={formatFinanceMoney(totals.openCents)}
-        hint="a receber"
+        hint={t`a receber`}
         render={
           <Link
             to="/dashboard/finance/receivables"
@@ -158,12 +173,12 @@ export function ConsolePosition({
         }
       />
       <SignalTile
-        label="Recebido"
+        label={t`Recebido`}
         tone={totals.receivedCents > 0 ? 'ok' : 'neutral'}
         value={formatFinanceMoney(totals.receivedCents)}
         // The value sums receipts per installment; a document count would miss a
         // partly paid bill, so the hint names what the value and link cover.
-        hint="Recebimentos registrados"
+        hint={t`Recebimentos registrados`}
         render={
           <Link
             to="/dashboard/finance/receivables"
@@ -172,15 +187,15 @@ export function ConsolePosition({
         }
       />
       <SignalTile
-        label="Envios ao ERP"
+        label={t`Envios ao ERP`}
         tone={pendingExports > 0 ? 'warning' : 'neutral'}
         value={formatNumber(pendingExports)}
         hint={
           pendingExports > 0
             ? pendingExports === 1
-              ? 'documento aguardando envio'
-              : 'documentos aguardando envio'
-            : 'fila de envio vazia'
+              ? t`documento aguardando envio`
+              : t`documentos aguardando envio`
+            : t`fila de envio vazia`
         }
         render={
           <Link
