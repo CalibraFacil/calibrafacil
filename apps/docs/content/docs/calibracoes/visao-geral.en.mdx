@@ -1,6 +1,180 @@
 ---
 title: "Calibrations"
-description: "The calibration in the system: how it starts, its stages and the calibration record with its tabs."
+description: "The calibration list, the board and the page of each calibration: how one starts, the states it goes through and who does what."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, calibracoes/visao-geral). */}
+A **calibration** is the lab's technical record: a customer's instrument, the service ordered,
+the method, the readings, the result and the certificate. You find it under **Operations →
+Calibrations** (shortcut **G** then **O**; see [Command palette and shortcuts](../primeiros-passos/paleta-de-comandos.mdx)).
+
+<Aside type="note">
+  A calibration is not a service order. The calibration is the technical record, governed by
+  ISO/IEC 17025. The [service order](../operacao/ordens-de-servico.mdx) is the commercial and
+  logistics record (receipt, quote, delivery). See [Calibrations and service orders](../conceitos/calibracao-vs-ordem-de-servico.mdx).
+</Aside>
+
+## The calibration list
+
+The **Calibrations** page lists the lab's calibrations, newest first, 25 per page.
+
+- **Status tabs:** **All**, **Drafts**, **In progress**, **In review**, **Returned** and
+  **Approved**. The **More** menu adds **Generating PDF**, **Issuance failed** and **Canceled**.
+  Each tab shows its count.
+- **Search:** by calibration number or certificate number (**No. or certificate…**).
+- **Due date:** the **Due date** filter offers **Any due date**, **Overdue** and **Due in 7 days**.
+  The desktop app does not have it, because it reads the list from the computer itself.
+- **Facts strip at the top:** how many are overdue, how many are awaiting review and how many have
+  an issuance failure. Selecting a fact filters the list to it. With nothing to watch, the strip
+  reads **Nothing overdue or awaiting review**.
+- **Side panel:** selecting a row opens a summary with the stages and the next step, without
+  leaving the list.
+- **Assigned to me:** the **In progress**, **Returned** and **Drafts** queues in **My work** open
+  this list already filtered to your calibrations (the filter shows as **Assigned to me**).
+
+The queues of the **Operations** module (**In progress**, **In review**, **Returned**,
+**Issuance failed** and **Overdue**) and the **All calibrations** view open this same list with
+the matching filter. The number on a queue is always the total of the rows it opens.
+
+Each row shows the number, the status, the instrument (with its tag), the customer, the
+technician and the due date. While the calibration is open, the due date carries a warning:
+**Due in 3 days**, **Due today**, **Overdue by 2 days**. Calibrations already approved or
+canceled show no due-date warning.
+
+### The board
+
+The **Board** button next to **List** shows the same calibrations as a board with one column per
+state: **Draft**, **In progress**, **In review**, **Returned**, **Issuing** (the PDF being
+generated, plus issuance failures, pinned to the top) and **Approved · 7 days** (only the last
+seven days, collapsed at first). Canceled and amended calibrations do not appear on the board;
+they stay in the list. The **Calibration pipeline** view of the Operations module opens the same
+board.
+
+- **Group by** **Status** or **Technician**: by technician, the board draws one lane per person.
+- Each column shows up to 50 cards; its footer links to the list when there are more.
+- Each card has at most one button: **Start** (draft), **Continue** (in progress), **Fix**
+  (returned), **Review** (in review) or **Try issuing again** (issuance failed), depending on your
+  role. **Review** does not appear for the technician assigned to the calibration.
+- Dragging a card from **Draft** or **In progress** to **In review** opens the submission check:
+  it lists what is missing, shows the alerts and sends only what is already saved. Any other move
+  is refused, with a note on where to make the change (approving and returning, for example, only
+  on the calibration page). The card's **Move to** menu does the same from the keyboard.
+
+## Creating a calibration
+
+Select **New calibration** in the list (or **New → Standalone calibration**, the create menu).
+Owners, administrators, technicians and operators can create calibrations. Members can only read.
+
+When the calibration comes from a service order, open it from the order itself with **Open
+calibration**: the customer and the instrument are already filled in and the calibration is tied
+to the order. A calibration that belongs to no service order is a **standalone calibration**.
+
+<Steps>
+
+1. **Source.** Choose the **Customer** (search accepts a name or CNPJ), then the **Instrument**.
+   The instrument list shows only the chosen customer's instruments. If the customer's
+   qualification is **Suspended**, the form says so and will not create the calibration;
+   reactivate the qualification in the customer's **Compliance** tab.
+
+2. **Service.** Choose the **Service**. Only active services that fit the instrument type are
+   listed. Once chosen, the form shows the service's **Price**, its turnaround and its **Method**.
+
+3. **Planning.** The **Technician** and the **Due date** are optional and can wait. When you
+   choose the service, the form suggests a due date based on the service's turnaround.
+
+4. Select **Create calibration**. The calibration starts as a **Draft**.
+
+</Steps>
+
+The summary on the right tracks what is still **Pending**. When the calibration is created, the
+system freezes a copy of the method and of the instrument's data in it: changing the method or
+the instrument record later does not alter a calibration that is already open. See
+[Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx).
+
+## Calibration states
+
+| On screen | Meaning | Who acts |
+| :-- | :-- | :-- |
+| **Draft** | Created, no measurement yet. | The assigned technician (or an operator). |
+| **In progress** | Readings are saved; measurement is under way. | The assigned technician (or an operator). |
+| **In review** | The run was submitted and is waiting for an approver. | Administrator or owner. |
+| **Returned** | The reviewer sent it back with a reason. The technician fixes it and resubmits. | The technician. |
+| **Generating PDF** | Approved; the certificate is being generated. | The system. |
+| **Issuance failed** | Generating the certificate failed. The approval still stands. | Administrator or owner. |
+| **Approved** | The certificate was issued. It changes only through an amendment. | No one. |
+| **Amended** | Replaced by an amendment. | No one. |
+| **Canceled** | Canceled before issuance; no certificate. | No one. |
+
+```text title="Diagram: the path of a calibration"
+Draft → In progress → In review → Generating PDF → Approved → Amended
+
+In review → Returned → (the technician fixes and resubmits) → In review
+Generating PDF → Issuance failed → Generating PDF (Try issuing again)
+Issuance failed → Returned
+Draft, In progress, In review or Returned → Canceled
+```
+
+These are the only moves that exist; the database refuses any other. Saving readings moves a
+**Draft** to **In progress**. A **Returned** calibration stays **Returned** while the technician
+saves corrections and goes back to **In review** when they resubmit it. If issuance cannot be
+started right after an approval, the system puts the calibration back in **In review** and says so.
+
+<Aside type="caution">
+  **Separation of duties.** Whoever performed, created or submitted the calibration for review
+  does not approve it (in accredited labs, with no exception). See [Review and approval](./revisao-e-aprovacao.mdx).
+</Aside>
+
+## The calibration page
+
+Each calibration has its own page with **one focus per state**: the card on the right names the
+next step and the action your role can take now, and nothing else.
+
+| State | The card says | Main action |
+| :-- | :-- | :-- |
+| **Draft**, **In progress**, **Returned** | **Next step** | **Start execution**, **Continue execution** or **Correct execution** (opens [Run](./execucao.mdx)). |
+| **In review** | **Your decision** (for those who can approve) or **Awaiting approval** | **Approve and sign** and **Return for correction**. |
+| **Generating PDF** | **Issuing the certificate** | None: the PDF appears when it is ready. |
+| **Issuance failed** | **Issuance failed** | **Try issuing again** or **Return for correction**. |
+| **Approved** or **Amended** | The immutable record | See [Certificates](../certificados/visao-geral.mdx). |
+
+Below the card are the **Properties**, each fact once: **Due date** (with the due-date warning),
+**Technician**, **Method** (the frozen revision and the GUM engine version), **Service**,
+**Type**, **Location** and **Billing**. The header shows the instrument, the calibration code, the
+status and one line with the customer, the tag and the serial number.
+
+Progress shows in three tabs, the **Calibration stages**. Each tab says in a word where it stands:
+
+| Tab | Not reached yet | When it is the current one | After |
+| :-- | :-- | :-- | :-- |
+| **Execution** | — | **Not started**, **In progress · 3 points**, **Returned to the technician** | **Completed** |
+| **Review** | **After submission** (locked tab) | **Awaiting approval** | **Approved** |
+| **Certificate** | **After approval** (locked tab) | **Issuing** or **Issuance failed** | **Issued** (or **Withdrawn**, **Superseded**) |
+
+A canceled calibration shows all three stages as not performed. When the status changes, the page
+opens the stage the calibration moved to. Under the tabs, **Calibration activity** lists the
+history: creation, execution, return, approval, amendment.
+
+The actions menu (**Calibration actions**) gathers everything allowed right now:
+
+- **Assign technician** (or **Change technician**) while the calibration is open: **Draft**,
+  **In progress**, **In review** or **Returned**. The chosen technician must hold competence for
+  the instrument type (see [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx)).
+  The change goes into the history.
+- **Cancel calibration**, in those same states, with a required **Cancellation reason**. The
+  calibration leaves the queue and cannot be reopened; recorded readings do not become a
+  certificate. Technicians, administrators and owners can cancel.
+- **Record NC**, to open a [nonconformity](../qualidade/nao-conformidades.mdx) from the calibration.
+
+Approving, returning, trying to issue again, canceling and assigning are cloud commands: the
+desktop app without a connection shows the reason instead of running them (see [Desktop app and
+offline mode](../plataforma/aplicativo-desktop.mdx)).
+
+## Next
+
+<CardGrid>
+  <Card title="Running a calibration" href="./execucao.mdx">
+    Record readings, choose the standards and submit for review.
+  </Card>
+  <Card title="Review and approval" href="./revisao-e-aprovacao.mdx">
+    The Decisions queue: approve, return and handle issuance failures.
+  </Card>
+</CardGrid>

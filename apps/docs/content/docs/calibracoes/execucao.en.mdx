@@ -1,6 +1,157 @@
 ---
 title: "Running a calibration"
-description: "Running the calibration: readings, standards used, environmental conditions, as found/as left and the draft."
+description: "The Run page: prepare the calibration, record readings, choose the standards, check the live result and submit for review."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, calibracoes/execucao). */}
+The **Run** page is where the technician does the calibration: records the readings, chooses the
+standards and the location, checks the result and submits for review. It is the same in the
+browser and in the desktop app, which also opens it without a connection (see
+[Offline, on the desktop](#offline-on-the-desktop)).
+
+Technicians, operators, administrators and owners can run calibrations. Members, who can only
+read, see the calibration in read-only mode.
+
+## Opening the page
+
+On the [calibration](./visao-geral.mdx) page, the button on the **Next step** card is **Start
+execution** (draft), **Continue execution** (in progress) or **Correct execution** (returned). The
+board cards (**Start**, **Continue**, **Fix**) and the **In progress**, **Returned** and **Drafts**
+queues in **My work** lead to the same place.
+
+In any state other than **Draft**, **In progress** and **Returned**, the page opens read-only
+(**Read-only**).
+
+## How the page is laid out
+
+- **Top:** the calibration code, the instrument, the method, the point you are on and the
+  environment summary. On the right is the save state (see [Saving, and not losing readings](#saving-and-not-losing-readings)).
+- **Step rail, on the left:** **Preparation**, **Environment**, one **Readings** step for each
+  readings table in the method, **Result** and the last step, labeled **Shipping** in the English screens
+  (it is the submission step). Each step shows whether it is done, blocked or current.
+- **Live result, on the right:** the result for the point you are filling in (on narrow screens, a
+  **Point result** button opens the same panel).
+- **Bottom bar:** **Save draft**, **Send for review** and, when there is more than one point,
+  **Previous point** and **Next point**.
+
+Outside a field, **Esc** goes back to the calibration; inside a field, it cancels the edit.
+
+## Preparation
+
+1. **Instrument.** The summary shows the instrument characteristics the method uses. If the
+   instrument record lacks a specification the method requires, the page warns you (**The
+   instrument does not have every specification**) and **will not let you save** readings until the
+   record is completed. See [Instruments](../cadastros/instrumentos.mdx).
+
+2. **Calibration date.** **Date performed** is the day the readings were taken, as it appears on
+   the certificate. It cannot be in the future. A date more than 7 days back requires the reason
+   for the backdated entry. **Deviations from the method** is optional: what you write is printed
+   on the certificate; leave it blank if the calibration followed the method unchanged.
+
+3. **Reference standards.** Tick the standards used. They form the certificate's traceability
+   chain. The list shows the lab's active standards, each with its certificate number and validity
+   (**Due in 30d**, **Overdue**); **PDF pending** means the standard's original certificate has not
+   been attached yet. In mass calibrations, the weight composition appears alongside: the weights
+   you choose go onto the certificate on their own.
+
+4. **Calibration location.** Choose **At the customer**, **At the laboratory** or **Other** and,
+   where it applies, the address or a description of the place. The location is frozen on the
+   certificate and is required to submit.
+
+### Standards with a problem
+
+The server judges the standards again at every submission, as of the date the calibration was
+performed. It refuses a standard that does not exist in this lab, was deleted, is not **Active**
+(a standard flagged out of tolerance or sent for calibration is not) or whose certificate had
+expired on the calibration date. If the certificate expired after the date performed, the
+submission asks for the reason for the backdated entry.
+
+If a standard the calibration already carries becomes invalid while you work, **saving** keeps
+working: the readings are kept and the page shows **Standard X is no longer valid (expired
+certificate); submission will be blocked until it is replaced**, with a **Remove** button.
+**Submitting** only goes through once the standard is replaced. See [Reference standards](../laboratorio/padroes.mdx).
+
+## Environment
+
+Record the **Temperature**, **Humidity** and **Pressure** during the readings. If the lab has set
+[environmental limits](../laboratorio/condicoes-ambientais.mdx) for the instrument type (or for
+the unit), the page compares your values on the spot. Outside the limits you see **Environment out
+of the method's limits** and the card shows **Out of limits**. This **does not block
+submission**, but whoever approves will have to write a justification. With no limits configured,
+nothing is checked.
+
+## Readings
+
+The form is built from the method linked to the calibration's service (see [Calibration
+methods](../metodos/visao-geral.mdx)). Tables have one row per calibration point.
+
+- **Pasting readings.** Copy a column (or a block) from a spreadsheet and paste it into a table:
+  the points are filled in.
+- **Phases performed.** For tables the method splits into before and after adjustment, the
+  **Phases performed** selector says what was done: **Before and after** (the default), **Before
+  only**, **After only** or **Not performed**. "Before" is the readings as the instrument was
+  found, ahead of any adjustment; "after" is the readings after adjustment. If the "before"
+  readings fall outside tolerance, the approved calibration's record shows the warning **Out of
+  tolerance (as found)**. For **Not performed** you must write the **Reason the block was not
+  performed**; without it the calibration cannot be submitted.
+- **Points.** The submission progress counts the points that have every required reading filled in.
+
+## Live result
+
+As you fill in the readings, the **Live result** panel calculates the current point with the
+method and the standards you chose: the formula results, the **Acceptance criteria** (**Met**,
+**Not met**, **Warning**, **Pending**), the verdict of the method's decision rule and the
+**Uncertainty budget** (**View uncertainty budget**). It also shows the **Standards in use** with
+each one's validity, and the environmental conditions.
+
+It is a **preview**: the server recalculates the official result on submission. If a formula uses
+a value the method does not supply, the panel says which. How the method calculates is covered in
+[Formulas](../metodos/formulas.mdx), [Acceptance criteria and uncertainty](../metodos/criterios-de-aceitacao.mdx)
+and [Uncertainty calculations](../incerteza/motor-matematico.mdx).
+
+## Saving, and not losing readings
+
+- **Save draft** writes the readings to the calibration (which moves from **Draft** to **In
+  progress**) and shows **Data saved successfully!**. The top says whether there are **Unsaved
+  changes** or when the last save was.
+- While you type, the app also keeps a local copy on the device itself (the top shows a note that
+  a copy is kept on this device). If the browser closes or the page reloads, reopening the
+  execution asks **Restore unsaved draft?** when it finds readings newer than the server's:
+  **Restore** or **Discard**. The copy is per person, per laboratory and per calibration.
+- Leaving with unsaved readings asks **Leave without saving?** (**Keep editing** or **Leave
+  without saving**). If the local copy could be kept, it is kept and restored when you return;
+  otherwise the readings are lost.
+
+## Sending for review
+
+The **Send for review** button is in the bottom bar. While something is missing, the bar says
+**Missing:** and the button becomes **Submit for review: see what is missing**, which opens the
+**What is missing to submit** list:
+
+- **Block submission:** the calibration date, the instrument specifications, the location, the
+  reason for a **Not performed** phase, the readings of required tables and the method's required
+  fields.
+- **Alerts (they do not block submission):** for example, environment out of limits, criteria not
+  met, a formula with an error. The reviewer will see them.
+- **Incomplete points:** points without all their readings, each with a shortcut.
+
+On submission the server recalculates the results and checks the release rules: the standards
+(above), the date and, on submission, that the assigned technician holds active competence for the
+instrument type (see [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx)). In an
+accredited lab, submission also classifies the result against the [accredited scope
+(CMC)](../laboratorio/escopo-acreditado.mdx), but that only warns; approval decides.
+
+If everything passes, the calibration moves to **In review** (**Calibration submitted for
+review**), editing is locked and it shows up in the approvers' **Decisions** queue. If the
+reviewer returns it, you correct the run and submit again. See [Review and approval](./revisao-e-aprovacao.mdx).
+
+## Offline, on the desktop
+
+In the [desktop app](../plataforma/aplicativo-desktop.mdx), a calibration assigned to you can be
+run without internet, from the read-only pack (method, standards and environmental limits)
+downloaded at the last sync. **Save draft** and **Send for review** take effect on the computer
+right away (the top shows **Saved on the device · syncs when connected**) and go into the send
+queue. When the connection returns, the cloud checks the submission with the same rules as above.
+If it refuses (an expired standard, a missing competence), the change appears under **Sync
+conflicts**, where you fix it and try again, or discard it with a reason.
+
+Approving, returning and the other review actions still need the cloud.

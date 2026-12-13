@@ -1,115 +1,141 @@
 ---
 title: "Revisão e aprovação"
-description: Revisão, aprovação, rejeição, geração de certificados PDF e assinatura digital ICP-Brasil.
+description: "A fila Decisões: conferir a evidência de uma calibração, aprovar e assinar ou devolver com um motivo, a separação de funções e as falhas de emissão."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, calibracoes/revisao-e-aprovacao). */}
-## Fluxo de Aprovação
+Quando o técnico envia a calibração, ela vira **Em revisão** e espera alguém que possa decidir.
+Aprovar congela a evidência e inicia a emissão do certificado; devolver manda a calibração de
+volta ao técnico, com o motivo.
 
-Quando o técnico submete a calibração para revisão, o responsável técnico (admin ou owner) recebe uma notificação e pode revisar todos os dados.
+**Quem decide.** Só o **administrador** e o **proprietário** têm a permissão de aprovar e de
+devolver calibrações. Para os demais papéis, a página **Decisões** diz **Nada para você decidir
+aqui**. Veja [Papéis e permissões](../plataforma/permissoes.mdx).
 
-<Aside type="caution">
-  **Separação de responsabilidades:** O técnico que executou a calibração **não pode** aprovar a própria calibração. Isso garante conformidade com a **ISO/IEC 17025:2017** sobre imparcialidade e controle de resultados.
-</Aside>
+## A fila Decisões
 
-### Tela de Revisão
+**Decisões** fica em **Meu trabalho**. Reúne, em abas, o que espera uma decisão sua: **Calibrações**,
+**Métodos**, **NC**, **CAPA** e **Competências** (você vê as abas dos tipos que o seu papel decide).
+O número de cada aba é o total da lista que ela abre, o mesmo que a fila correspondente de **Meu
+trabalho** mostra. Esta página trata da aba **Calibrações**; as demais enviam a decisão ao registro
+de cada tipo (veja [Não conformidades](../qualidade/nao-conformidades.mdx), [Ações corretivas
+(CAPA)](../qualidade/capa.mdx) e [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx)).
 
-A página de detalhes da calibração com status **Em revisão** exibe:
+Na aba **Calibrações** a fila tem dois grupos:
 
-- Informações do cliente e do instrumento
-- **Condições ambientais** registradas (temperatura, umidade, pressão) com indicação se estavam dentro dos limites
-- Padrões de referência utilizados (snapshot)
-- Dados de medição preenchidos pelo técnico
-- Resultados de todas as fórmulas calculadas
-- Status de cada critério de aceitação (aprovado/reprovado)
-- Configuração do método (quantidade de campos, fórmulas e critérios)
+- **Em revisão:** calibrações enviadas pelo técnico, esperando aprovação.
+- **Falha na emissão:** calibrações já aprovadas cujo certificado não foi gerado (veja [Falhas de
+  emissão](#falhas-de-emissão)).
 
-### Aprovar
+O topo mostra **N aguardando você** e a idade da calibração mais antiga na fila. Selecione uma
+calibração para ver a evidência à esquerda e a decisão à direita; **J** e **K** passam para a
+próxima e a anterior. Depois de cada decisão, a próxima calibração da fila abre sozinha. **Não há
+aprovação em lote**: cada calibração é decidida por si.
 
-<Steps>
+O mesmo conteúdo existe na página da calibração (em **Calibrações**, no cartão **Sua decisão**).
+A fila só poupa a ida e volta entre elas.
 
-1. Revise todos os dados e resultados
-2. Verifique as **condições ambientais** — se estiverem fora dos limites, será necessário fornecer uma justificativa técnica
-3. Clique em **Aprovar**
-4. Se houver alerta ambiental, preencha a **justificativa obrigatória** explicando por que o resultado é válido apesar das condições
-5. Confirme a aprovação no diálogo
-6. O status muda para **Gerando PDF**
-7. O certificado é gerado automaticamente em segundo plano
-8. Após a geração, o status muda para **Aprovado**
+## A evidência
 
-</Steps>
+Antes de decidir, confira o que a calibração registrou. A evidência traz:
 
-<Aside type="caution">
-  Se as condições ambientais estiverem fora dos limites configurados, a aprovação é **bloqueada** até que uma justificativa técnica seja preenchida. A justificativa é registrada no snapshot ambiental para fins de auditoria. Para mais detalhes, consulte [Monitoramento Ambiental](/laboratorio/condicoes-ambientais).
-</Aside>
+- **Cabeçalho:** o instrumento, o cliente, o método e sua revisão, quem executou e quando, e o
+  histórico (criada, execução registrada, devolvida, aprovada).
+- **Veredito de conformidade:** a **Regra de decisão** do método e, abaixo, a **Evidência do
+  veredito**: **Pontos na tolerância**, **Critérios atendidos** (e quantos com avisos), o
+  **Ambiente** (**Dentro dos limites**, **Fora dos limites** ou **Não registrado**) e a
+  **Rastreabilidade**. Se o método não declara regra, vale a aceitação simples.
+- **Antes e depois do ajuste:** o erro e a margem de conformidade de cada ponto, nas duas fases.
+- **Leituras registradas** e **Resultados calculados:** as tabelas como foram capturadas na
+  execução e as fórmulas com seus valores, para auditoria. As incertezas e o fator de abrangência
+  vêm do orçamento de incerteza do método (veja [Cálculos de incerteza](../incerteza/motor-matematico.mdx)).
+- **Padrões na data da execução:** a validade de cada padrão no dia em que a calibração foi
+  feita, com **Válido até** ou **Vencido em**. Veja [Padrões de referência](../laboratorio/padroes.mdx).
+- **Última calibração deste instrumento:** a calibração aprovada mais recente do mesmo
+  instrumento, e o **Erro por ponto: agora e na última calibração**, para comparar.
+- **Antes de aprovar:** um resumo do que está **Registrado** ou **Faltando** em leituras,
+  resultados, padrões e critérios de aceitação.
 
-### Rejeitar
+## Separação de funções
 
-<Steps>
+Quem fez o trabalho não o aprova. O sistema recusa a aprovação de quem foi o **técnico atribuído**,
+de quem **criou** a calibração ou de quem a **enviou para revisão**:
 
-1. Identifique o problema nos dados ou resultados
-2. Clique em **Rejeitar**
-3. Informe o **motivo da rejeição** (obrigatório)
-4. O status passa para **Rejeitado**
-5. O técnico é notificado e pode ver o motivo da rejeição
-6. O técnico corrige os dados e submete novamente
+- Em um laboratório com a **acreditação ativa**, a regra vale sempre.
+- Em um laboratório sem acreditação, ela vale quando existe outro membro que possa aprovar
+  (outro administrador ou proprietário). Um laboratório de uma pessoa só não fica com a
+  calibração parada.
 
-</Steps>
+Quando você não pode aprovar, o botão **Aprovar e assinar** continua na tela, desativado, com o
+motivo: **Você executou, criou ou enviou este trabalho para revisão: outro aprovador deve liberar
+o certificado.** O botão **Devolver para correção** segue disponível. A linha **Separação de
+funções** da decisão diz quem executou a calibração.
 
-<Aside type="note">
-  A rejeição não descarta os dados — o técnico pode corrigir apenas o necessário e resubmeter. O motivo da rejeição fica visível na página da calibração para referência.
-</Aside>
+Há ainda outras condições para aprovar:
 
-## Geração do Certificado PDF
+- **Signatário autorizado.** Se o laboratório mantém uma lista de signatários, o aprovador precisa
+  estar autorizado a assinar para o tipo daquele instrumento. Um laboratório acreditado com a lista
+  vazia não consegue liberar certificado algum (veja [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx)).
+- **Padrões julgados de novo.** No momento da aprovação, os padrões são conferidos outra vez: a
+  aprovação é recusada se um deles foi excluído, marcado fora de tolerância ou estava com o
+  certificado vencido no dia da execução. Devolva a calibração para o técnico substituir o padrão e
+  reenviar.
 
-Após a aprovação, o sistema gera automaticamente o certificado de calibração em PDF:
+## Aprovar
 
-1. A calibração entra no status **Gerando PDF**
-2. O sistema renderiza o certificado automaticamente em segundo plano
-3. O certificado é convertido em PDF e armazenado com segurança
-4. A calibração passa para o status **Aprovado**
-5. O cliente recebe uma notificação de que o certificado está disponível
+Clique em **Aprovar e assinar** (o botão leva o código da calibração). A janela de confirmação
+lembra que as leituras, os resultados, os padrões e as condições ambientais ficam congelados e o
+certificado é gerado, e que depois disso qualquer correção só vale por retificação, que emite um
+novo certificado.
 
-O certificado inclui:
-- Identificação do laboratório e acreditação
-- Dados do cliente e do instrumento
-- Condições ambientais
-- Resultados da calibração com incerteza expandida
-- Critérios de aceitação e parecer (aprovado/reprovado)
-- Rastreabilidade dos padrões utilizados
+Duas situações pedem uma justificativa por escrito na própria janela:
 
-## Assinatura Digital ICP-Brasil
+- **Ambiente fora dos limites.** A janela mostra **Condições ambientais fora dos limites** com os
+  valores e os limites, e o botão só libera com a **Justificativa (obrigatória)** de por que o
+  resultado continua válido.
+- **Fora do escopo acreditado (CMC).** Se o resultado viola o [escopo acreditado](../laboratorio/escopo-acreditado.mdx),
+  a aprovação é recusada na primeira tentativa. A janela passa a mostrar **Fora do escopo
+  acreditado (CMC)** e o botão **Aprovar sem selo**: com a justificativa, o certificado é emitido
+  **sem o selo de acreditação**.
 
-Certificados aprovados podem ser assinados digitalmente com certificado **ICP-Brasil A1** (padrão PKCS#12), conforme **NIT-DICLA-083**.
+Ao confirmar, a calibração vai para **Gerando PDF**. O certificado é gerado e assinado conforme a
+política de assinatura do laboratório; o que acontece depois está em [Emissão do
+certificado](../certificados/emissao.mdx) e [Assinatura digital](../certificados/assinatura-digital.mdx).
+Na fila, o aviso **Última decisão** acompanha a emissão: **Emitindo o certificado** e, quando o
+servidor confirma, **Certificado pronto: emitido e assinado**, com o botão **Baixar PDF**.
 
-### Pré-requisitos
+## Devolver para correção
 
-1. Certificado A1 (arquivo `.p12`) importado em **Configurações → Certificados**
-2. Certificado dentro do prazo de validade
-3. Usuário com permissão de assinatura (admin ou owner)
+Clique em **Devolver para correção**. A janela pede:
 
-### Processo de Assinatura
+- **Tipo de correção** (na fila Decisões): **Leituras incompletas ou inconsistentes**, **Padrão
+  inadequado ou vencido**, **Condições ambientais**, **Método ou revisão incorretos**, **Dados do
+  instrumento** ou **Outro motivo**.
+- **Motivo da devolução:** o que precisa ser corrigido. É obrigatório.
 
-Na página da calibração aprovada, clique em **Assinar Certificado**. O sistema:
+A calibração vai para **Devolvida** e volta ao técnico, que a encontra na fila **Devolvidas** de
+**Meu trabalho** com o motivo gravado no histórico. Ele corrige as leituras e envia de novo para
+revisão (veja [Execução na bancada](./execucao.mdx)). A devolução é só para calibrações que ainda
+não foram emitidas: depois de **Aprovada**, só a retificação corrige
+(veja [Retificação](../certificados/retificacao.mdx)).
 
-1. Aplica a assinatura digital ao PDF usando o certificado A1
-2. Registra os metadados: assinante, CPF/CNPJ, serial do certificado, hash SHA-256 do PDF, data/hora
-3. Habilita LTV (Long Term Validation) quando possível
+## Falhas de emissão
 
-<Aside type="tip">
-  Configure a assinatura visual (imagem da assinatura manuscrita) em **Configurações → Assinatura** para que ela apareça no PDF assinado.
-</Aside>
+Se o PDF do certificado não pôde ser gerado, a calibração fica em **Falha na emissão** (o cartão
+diz **A emissão falhou**). A aprovação continua registrada e os dados continuam congelados. O
+sistema também marca como falha uma geração que fica parada por tempo demais.
 
-## Verificação Pública de Certificados
+A calibração aparece na fila **Falhas de emissão** de **Meu trabalho** e no grupo **Falha na
+emissão** de **Decisões**. O aprovador tem duas saídas:
 
-Cada certificado recebe um **token de verificação** único (UUID). Este token permite que clientes e auditores verifiquem a autenticidade do certificado sem necessidade de login:
+- **Tentar emitir de novo:** reenvia a geração do certificado com a mesma aprovação e os mesmos
+  dados congelados. Mostra **Emissão do certificado reenviada**.
+- **Devolver para correção:** manda a calibração ao técnico, com motivo, como em qualquer devolução.
 
-- O certificado impresso contém um QR code ou link de verificação
-- O link direciona para uma página pública com os dados do certificado
-- A verificação confirma: emissão pelo laboratório, data, status (válido/retificado) e metadados da assinatura digital
+Se a falha se repete, quem hospeda o sistema deve olhar a geração de PDFs (veja [Logs, saúde e
+métricas](../auto-hospedagem/monitoramento.mdx)).
 
-## Download do Certificado
+## Cancelar
 
-O PDF do certificado pode ser baixado por:
-- **Equipe do laboratório:** Na página de detalhes da calibração aprovada
-- **Cliente (portal):** Na seção de certificados do [Portal do Cliente](/portal-do-cliente/visao-geral)
+Uma calibração **Em revisão** também pode ser cancelada (**Cancelar calibração**, com motivo),
+mas isso é do técnico, do administrador ou do proprietário e não é uma decisão de revisão. Veja
+[Calibrações](./visao-geral.mdx).

@@ -1,6 +1,73 @@
 ---
 title: "Materials"
-description: "The lab's reference materials and consumables."
+description: "The catalog of parts and materials the lab uses in service orders: creating, editing, deactivating, the stock balance and where materials are used."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, cadastros/materiais). */}
+**Materials** is the catalog of **parts and materials** the lab uses when it works on a service
+order (a load cell, a connector, a cable). Each material keeps a name, a code, a unit, a cost, a
+selling price and, if you want, stock-balance tracking. It has nothing to do with reference
+standards or reference materials: for those, see [Reference standards](../laboratorio/padroes.mdx).
+
+The catalog is under **Records → Materials**; the page is called **Parts and materials**.
+
+**Who uses it.** Materials follow the same permission as the service catalog: only **owners** and
+**administrators** create, edit, deactivate and reactivate. Operators and members can look at it.
+Technicians do not have the catalog among the **Records** views.
+
+## The material list
+
+The **Parts and materials** page lists the catalog. Each row shows the **Material**, the **Code**,
+the **Unit**, the **Cost**, the **Price**, the **Stock** and the **Status** (**Active** or
+**Inactive**). The top counts how many materials are inactive.
+
+- **Search** by name or code (**Search by name or code…**) and filter **All**, **Active** or
+  **Inactive**.
+- The row menu offers **Edit** and **Deactivate** (or **Reactivate**).
+
+## Creating a material
+
+Select **New material**.
+
+<Steps>
+
+1. **Identification.** The **Material name** is required (for example, "500 kg load cell"). The
+   **Description** (technical or commercial notes), the **Code (SKU)** and the unit are optional;
+   with no unit, **un** applies.
+
+2. **Commercial terms.** The **Cost** is the unit acquisition cost (left blank, it is not
+   recorded). The **Price** is the unit selling price (left blank, it reads **On request**).
+
+3. **Availability.** **Tracks stock** turns on balance tracking for the material. **Active
+   material** makes the material available in service orders; inactive materials stay hidden for
+   new items.
+
+4. Select **Create material**.
+
+</Steps>
+
+**Edit** opens the same form, with **Save changes**.
+
+## The stock balance
+
+The **Stock** column shows the balance of a material that **tracks stock**: the number, **No
+balance** (when no balance is known yet) and, at zero or below, **(out of stock)**. A material that
+does not track stock shows **Does not track stock**.
+
+The balance is **not typed on this screen**. It comes from the product linked to the material in
+the Conta Azul integration, which is the source of truth for stock: the system keeps its last
+reading. Without the integration, the material still works for quotes, but the balance shows as
+**No balance**. See [Conta Azul](../integracoes/conta-azul.mdx).
+
+## Deactivating and reactivating
+
+**Deactivate material** removes the material from the selection lists of new service orders.
+Orders that already use it and the history stay intact, and you can reactivate it whenever you
+like. Materials are never deleted.
+
+## Where materials are used
+
+In the quote items of a [service order](../operacao/ordens-de-servico.mdx), a line of the **Part
+used** type offers a material search (**Search material...**). Choosing a material fills the line
+with the catalog's name, unit and price (the balance shows as **Stock:**), and you can still edit
+everything. The catalog is a cloud lookup: without a connection, in the desktop app, the search
+comes back empty and the line stays free text.

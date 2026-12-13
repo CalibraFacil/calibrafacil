@@ -1,50 +1,92 @@
 ---
 title: "Calibração e ordem de serviço"
-description: A distinção entre o registro técnico da calibração e o envelope comercial que organiza orçamento, aprovação e entrega.
+description: "Os dois registros do mesmo trabalho: a calibração (técnica) e a ordem de serviço (comercial), cada um com o seu ciclo de estados, e como se relacionam."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, conceitos/calibracao-vs-ordem-de-servico). */}
-O CalibraFácil opera dois registros distintos para o mesmo trabalho. Eles caminham juntos, mas são entidades separadas com responsáveis, ciclos de vida e regras de acesso diferentes. Entender essa separação é o primeiro passo para usar a plataforma com clareza.
+O CalibraFácil guarda dois registros diferentes para o mesmo trabalho. Eles andam juntos, mas são
+registros separados, com estados, responsáveis e regras próprios.
 
-## Ordem de Calibração
+| | **Calibração** | **Ordem de serviço (OS)** |
+| :-- | :-- | :-- |
+| **O que é** | O registro técnico, sujeito à ISO/IEC 17025: método, leituras, resultado, certificado. | O registro comercial e logístico: receber o instrumento, avaliar, orçar, reparar, entregar. |
+| **Onde fica** | **Operação → Calibrações** | **Operação → Ordens de serviço** |
+| **Quem trabalha nele** | O técnico executa; o administrador ou o proprietário revisa e aprova. | O atendimento e o técnico, do balcão à entrega. |
+| **Termina em** | Um certificado emitido. | A entrega do instrumento e o encerramento. |
+| **Depois de pronto** | Imutável: só se corrige por retificação. | Pode ser reaberta. |
 
-A **ordem de calibração** é o registro técnico, regulado pela **ISO/IEC 17025**. Ela é onde as medições acontecem, os resultados são calculados e o certificado é emitido. Operacionalmente, é o que o técnico vê quando entra no laboratório.
+A calibração mede e certifica. A ordem de serviço cuida de tudo o que acontece em volta: o cliente,
+o orçamento, o prazo, o reparo, a entrega. Uma auditoria da qualidade inspeciona calibrações; o
+cliente acompanha a ordem.
 
-- **Quem usa:** técnicos, responsáveis técnicos, gerente da qualidade.
-- **Ciclo de vida:** `Rascunho → Em execução → Em revisão → Gerando PDF → Aprovada → (Substituída)`.
-- **Imutabilidade:** uma vez aprovada, é congelada. Correções exigem [retificação](/certificados/retificacao) — emissão de uma nova ordem que substitui a anterior, mantendo a trilha de auditoria.
-- **Saída:** um [certificado de calibração](/certificados/visao-geral) com assinatura digital ICP-Brasil.
+## Os estados de cada um
 
-Detalhes em [Ordens de Calibração](/calibracoes/visao-geral).
+Cada registro tem a sua máquina de estados; só os movimentos definidos nela existem, e o banco de
+dados recusa os demais (veja [Snapshots e imutabilidade](./snapshots-e-imutabilidade.mdx)).
 
-## Ordem de Serviço
+**Calibração.** Detalhada em [Calibrações](../calibracoes/visao-geral.mdx).
 
-A **ordem de serviço** é o envelope comercial — o registro que o cliente reconhece e que organiza orçamento, aprovação, prazo de entrega, mão de obra adicional, peças e logística. É onde a operação fala com o cliente.
+```text title="Diagrama: o caminho de uma calibração"
+Rascunho → Em execução → Em revisão → Gerando PDF → Aprovada → Retificada
+(Devolvida volta ao técnico; Falha na emissão volta à emissão; Cancelada sai do fluxo)
+```
 
-- **Quem usa:** atendimento comercial, gerente operacional, administrador.
-- **Ciclo de vida:** máquina de estados de 16 etapas, do recebimento ao fechamento (`Aberta → Aguardando avaliação técnica → Em avaliação → Aguardando aprovação do orçamento → ... → Entregue → Fechada`).
-- **Saída:** orçamento aprovado, prazo cumprido, eventuais reparos contabilizados.
+**Ordem de serviço.** Detalhada em [Ordens de serviço](../operacao/ordens-de-servico.mdx).
 
-Detalhes em [Ordens de Serviço](/operacao/ordens-de-servico).
+```text title="Diagrama: o caminho de uma ordem de serviço"
+Aberta → Aguardando avaliação do técnico → Em avaliação técnica
+   → Aguardando aprovação do orçamento → Orçamento aprovado (ou Orçamento recusado)
+   → Reparo em andamento → Aguardando calibração → Calibração em andamento
+   → Aguardando revisão final → Pronta para retirada → Entregue ao cliente → Encerrada
 
-## Como elas se conectam
+Também existem Cancelada e Retorno em garantia. Uma ordem sem necessidade de orçamento,
+reparo ou calibração pula essas etapas: a avaliação a leva direto ao próximo ponto.
+```
 
-Uma ordem de serviço pode disparar uma ou mais ordens de calibração. As ordens de calibração agregadas ao envelope comercial preservam a separação entre os dois domínios:
+Os nomes de estado da ordem que mencionam calibração (**Aguardando calibração**, **Calibração em
+andamento**) dizem apenas em que etapa do atendimento a ordem está.
 
-- A ordem de serviço **não** contém medições nem aplica assinatura digital.
-- A ordem de calibração **não** trata de orçamento, aprovação comercial nem entrega.
+## Como a ordem gera calibrações
 
-Essa separação reflete uma decisão deliberada de governança: o que é regulado pela ISO/IEC 17025 fica isolado do que é comercial. Auditorias inspecionam ordens de calibração; clientes acompanham ordens de serviço.
+A ordem de serviço **não** contém medições e a calibração **não** trata de orçamento nem de entrega.
+A ligação é esta:
 
-## Glossário rápido
+- Quando a ordem chega à etapa de calibração (**Aguardando calibração**, ou quando o reparo pede
+  calibração depois), o botão **Abrir calibração** da ordem abre o formulário **Nova calibração** com
+  o cliente e o instrumento já preenchidos. A calibração criada fica **ligada à ordem**.
+- Uma ordem pode ter mais de uma calibração ligada a ela, e cada uma segue o seu próprio fluxo.
+
+Uma calibração criada pelo botão **Nova calibração** da lista, sem passar por uma ordem, é uma
+**calibração avulsa** (a opção **Novo → Calibração avulsa** do menu de criação). Ela é a mesma
+calibração, com os mesmos estados e o mesmo certificado, só não pertence a nenhuma ordem.
+
+## O que acompanha o quê
+
+Os estados das duas máquinas são **independentes**: aprovar ou emitir uma calibração não muda,
+sozinho, o estado da ordem. A ordem avança pelos seus próprios comandos (avaliação, orçamento,
+execução, entrega). A página da ordem mostra o próximo passo de cada etapa.
+
+O que **acompanha a calibração** é a parte financeira e a documental:
+
+- **Faturamento.** A ordem de serviço cobra o seu próprio trabalho (os itens do orçamento aprovado)
+  e cada uma das suas calibrações, pelo preço do serviço da calibração. Uma retificação nunca é
+  cobrada de novo. Uma calibração avulsa aprovada é cobrada à parte, uma vez, em **Pronto para
+  faturar**. Veja [Pronto para faturar](../financeiro/pronto-para-faturar.mdx).
+- **Certificados.** Os certificados das calibrações da ordem aparecem na ordem, e a liberação
+  e o envio ao cliente seguem as regras do laboratório. Veja [Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).
+- **Envio automático.** Quando o laboratório o usa, o envio do certificado e da cobrança de uma
+  ordem espera que as calibrações pendentes dela terminem.
+
+## Resumo dos termos
 
 | Termo | O que é | Onde aparece |
-| :--- | :--- | :--- |
-| **Solicitação** | Pedido de calibração feito pelo cliente no portal | [Solicitações](/operacao/solicitacoes) |
-| **Ordem de serviço** | Envelope comercial (orçamento, prazo, entrega) | [Ordens de Serviço](/operacao/ordens-de-servico) |
-| **Ordem de calibração** | Registro técnico (medições, incerteza, certificado) | [Ordens de Calibração](/calibracoes/visao-geral) |
-| **Certificado** | Documento emitido pela ordem de calibração aprovada | [Certificados](/certificados/visao-geral) |
+| :-- | :-- | :-- |
+| **Solicitação** | Pedido de calibração feito pelo cliente no portal | [Solicitações de calibração](../operacao/solicitacoes.mdx) |
+| **Ordem de serviço** | Registro comercial: avaliação, orçamento, reparo, entrega | [Ordens de serviço](../operacao/ordens-de-servico.mdx) |
+| **Calibração** | Registro técnico: leituras, resultado, certificado | [Calibrações](../calibracoes/visao-geral.mdx) |
+| **Calibração avulsa** | Uma calibração sem ordem de serviço | [Calibrações](../calibracoes/visao-geral.mdx) |
+| **Certificado** | Documento emitido pela calibração aprovada | [Certificados](../certificados/visao-geral.mdx) |
 
 <Aside type="tip">
-  Quando estiver lendo o resto da documentação, sempre verifique se o texto está falando de "ordem de serviço" (comercial) ou "ordem de calibração" (técnica). A confusão entre as duas é a fonte mais comum de mal-entendido na plataforma.
+  Ao ler o resto da documentação, repare se o texto fala da **calibração** (técnica) ou da **ordem de
+  serviço** (comercial). Confundir as duas é a dúvida mais comum.
 </Aside>

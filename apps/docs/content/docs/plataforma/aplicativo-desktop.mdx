@@ -1,55 +1,128 @@
 ---
 title: "Aplicativo desktop e modo offline"
-description: O que o aplicativo desktop do CalibraFácil faz sem internet (execução de calibração em campo, entrada de ordens e consulta), o que exige a nuvem, a sincronização e o instalador para Windows.
+description: "O aplicativo desktop do laboratório: o que funciona sem internet (execução em campo, entrada e consulta), o que exige a nuvem, a sincronização, os conflitos e a atualização."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, plataforma/aplicativo-desktop). */}
-O **aplicativo desktop** é a mesma interface do laboratório dentro de um aplicativo instalável, com um pequeno servidor local e um banco no próprio computador. Serve para trabalhar **sem internet**, por exemplo em uma calibração em campo, e enviar o que foi feito quando a conexão volta.
+O **aplicativo desktop** é a mesma interface do laboratório dentro de um aplicativo instalável, com
+um pequeno servidor e um banco de dados no próprio computador. Serve para trabalhar **sem
+internet**, por exemplo numa calibração em campo, e enviar o que foi feito quando a conexão volta.
 
-O modo offline é **propositalmente estreito**. Só funciona sem internet o que cabe em três usos; todo o resto continua exigindo a nuvem.
+O modo offline é **propositalmente estreito**. Só funciona sem internet o que cabe em três usos.
+Todo o resto continua exigindo a nuvem, e uma tela nova nasce exigindo a nuvem no desktop.
+
+## Instalar e entrar
+
+Cada versão do Calibra Fácil publica o **instalador para Windows** na página de
+[releases do projeto](https://github.com/CalibraFacil/calibrafacil/releases). Para Linux (AppImage e
+deb) e macOS (dmg) o instalador é gerado a partir do código-fonte. Quem hospeda o sistema cuida do
+instalador e de apontá-lo para a instância do laboratório (veja [Implantação sem Docker
+Compose](../auto-hospedagem/implantacao.mdx)).
+
+<Aside type="caution">
+  O instalador publicado no repositório **não está ligado a nenhuma instância**: sem configuração, ele
+  aponta para um servidor local de desenvolvimento e não consegue entrar. Use o instalador que o
+  seu laboratório (ou quem o hospeda) preparou para a sua instância.
+</Aside>
+
+Entre com a mesma conta que você usa no navegador, na tela de entrada (veja [Entrar no
+sistema](../primeiros-passos/acesso.mdx)). A **primeira entrada precisa de conexão**, e o aplicativo
+precisa baixar o cache local ao menos uma vez antes de funcionar offline. Enquanto isso não
+aconteceu, o indicador de sincronização diz **O cache local ainda não foi baixado** e oferece
+**Sincronizar cache local**.
+
+Ao sair da conta, o aplicativo **esquece o acesso offline** dessa conta neste computador: quem
+abrir o aplicativo em seguida, sem conexão, não cai no banco de dados da conta anterior. Se ainda
+há alterações não enviadas, ele pergunta antes (**Sair mesmo assim**). As alterações continuam
+guardadas no computador, na conta de quem as fez, e só são enviadas quando essa pessoa entrar de
+novo com conexão. Ninguém mais que use o computador as vê.
 
 ## O que funciona offline
 
-| Uso                   | O que dá para fazer                                                                                                                                                                                                                                                                 |
-| :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Execução em campo** | Executar uma [calibração](/calibracoes/execucao) já atribuída, a partir de um pacote somente leitura com o método e os padrões. O que o técnico registra fica salvo como rascunho no computador e é enviado ao sincronizar; a nuvem confere o envio nessa hora. |
-| **Entrada**           | Criar uma [ordem de serviço](/operacao/ordens-de-servico) e cadastrar um ativo mínimo (um registro provisório, a completar depois).                                                                                                                                       |
-| **Consulta**          | Ver clientes, ativos, tipos de ativo, padrões, métodos, limites ambientais e as ordens de serviço que já estão no computador.                                                                                                                                                       |
+| Uso | O que dá para fazer |
+| :-- | :-- |
+| **Execução em campo** | Executar uma [calibração](../calibracoes/execucao.mdx) atribuída a você, a partir de um pacote somente leitura com o método, os padrões e os limites ambientais. O que o técnico registra fica no computador e é enviado ao sincronizar; a nuvem confere o envio nessa hora. |
+| **Entrada** | Criar uma [ordem de serviço](../operacao/ordens-de-servico.mdx) e cadastrar um instrumento mínimo (um registro provisório, a completar depois). |
+| **Consulta** | Ver clientes, instrumentos, padrões, métodos e as ordens de serviço que já estão no computador. |
 
-As telas que mostram isso são as de clientes, ativos, padrões, métodos, ordens de serviço e calibrações, mais a execução da calibração e a tela de **Conflitos de sincronização**.
+Na prática, funcionam sem conexão estas telas: **Meu trabalho** (só com as calibrações e as ordens
+que estão no computador; o resto aparece como **Disponível online**), as listas e as páginas de
+cliente (visão geral, instrumentos e calibrações), de **Instrumentos**, de **Padrões** e de
+**Métodos**, as de **Ordens de serviço** (a lista, **Nova OS** e a página da ordem), as de
+**Calibrações** (a lista, a página da calibração e a página **Executar**) e a de **Conflitos de
+sincronização**. Em **Meu trabalho** e nas listas de calibrações e ordens, o aplicativo mostra as
+do computador, da equipe toda: sem conexão não há como separar só as atribuídas a você.
 
 ## O que exige a nuvem
 
-Fora dessas três coisas, o aplicativo precisa de conexão. Entre elas estão a **aprovação** de calibrações, a emissão e a **assinatura** de certificados, o financeiro, as configurações, a **criação e edição de métodos**, a edição de clientes, não conformidades e CAPA, relatórios e a gestão do portal. As [visitas](/operacao/visitas) também ficam indisponíveis sem internet.
+Fora dessas telas, o aplicativo precisa de conexão. Entre as ações que exigem a nuvem estão a
+**aprovação** e a devolução de calibrações, a emissão e a assinatura de certificados, o financeiro,
+as configurações, a criação e a edição de métodos, a edição de clientes e da conformidade deles,
+não conformidades e CAPA, qualidade, relatórios e a gestão do portal. As [visitas](../operacao/visitas.mdx),
+a entrada e triagem de solicitações e a impressão de etiquetas térmicas também ficam de fora.
 
-Uma tela assim, aberta sem conexão, avisa: _"Esta tela depende da API da nuvem e não está disponível offline"_. Uma tela nova nasce exigindo a nuvem no desktop; só entra no modo offline depois de ser revisada para isso.
+Uma tela assim, aberta sem conexão, avisa: **Esta tela depende da API da nuvem e não está
+disponível offline** e diz o que o desktop permite sem conexão. Uma ação que só a nuvem executa,
+dentro de uma tela que abre offline, fica desativada com o motivo; se a alteração ainda não foi
+enviada, o motivo é para sincronizar antes.
 
-## Sincronização e conflitos
+## Sincronização
 
-Cada alteração feita offline entra numa **fila de envio** (_outbox_) guardada no computador, na conta de quem a fez. Com conexão, o aplicativo envia a fila para a nuvem, e o indicador de status do aplicativo mostra o estado (por exemplo **Pendente**, **Sincronizando**, **Cache offline** ou **Conflitos**).
+Cada alteração feita offline entra numa **fila de envio** guardada no computador. Com conexão, o
+aplicativo envia a fila para a nuvem e baixa o cache local. O **indicador de sincronização**, no
+rodapé do painel de visões, mostra o estado:
 
-Quando a nuvem tem uma versão diferente da que o computador alterou, o item vira um **conflito**. Em **Conflitos de sincronização** (`/dashboard/sync/conflicts`) as duas versões aparecem lado a lado, **Local** e **Nuvem**, e é preciso escolher:
+| Indicador | Significado |
+| :-- | :-- |
+| **Nuvem** / **Cache local** | De onde o aplicativo está lendo os dados. |
+| **Sincronizando** | O cache local está sendo atualizado. |
+| **Pendente** | Há alterações locais esperando o envio. |
+| **Cache offline** | Sem a nuvem; as telas que funcionam offline usam o cache local. |
+| **Cache não pronto** | O cache local ainda não foi baixado: conecte-se e sincronize. |
+| **Conflitos** | Há alterações que precisam de uma decisão sua. |
+| **Recusadas** | A nuvem recusou alterações de vez. |
+| **Aguardando decisão** | Há alterações paradas atrás de outra que foi recusada ou está em conflito. |
+| **Sessão expirada** | A nuvem recusou a sessão: **Entre novamente**. As alterações locais continuam guardadas. |
+| **Atualização necessária** | A versão do aplicativo é antiga demais para sincronizar. |
 
-- **Tentar novamente com local**: reenvia a alteração local;
-- **Descartar minha alteração**: mantém a versão da nuvem e tira a alteração local da fila; ela não é reenviada. O descarte fica registrado com seu nome e a data. Quando a alteração são **leituras de calibração**, o motivo é obrigatório; nos demais casos, opcional.
-
-Ao sair da conta com alterações ainda não enviadas, o aplicativo avisa quantas são. Elas continuam salvas no computador, na conta de quem as fez, e só são enviadas quando essa pessoa entrar de novo com conexão; ninguém mais que use o computador as vê.
+O botão **Sincronizar cache local** (e **Tentar sincronizar**, quando algo falhou) força uma
+sincronização. Uma calibração com leituras ainda na fila de envio não aceita comandos da nuvem
+(como aprovar): o aplicativo pede que você sincronize antes.
 
 No navegador não há fila nem conflitos: tudo vai direto para a nuvem.
 
-## Instalação
+## Conflitos de sincronização
 
-Cada [versão do CalibraFácil](https://github.com/CalibraFacil/calibrafacil/releases) publica o **instalador para Windows**. Para Linux (AppImage e deb) e macOS (dmg) o instalador é gerado a partir do código-fonte.
+A página **Conflitos de sincronização** (o indicador leva até ela com **Revisar conflitos**) reúne as alterações feitas offline que a nuvem recusou ou
+que outra pessoa mudou ao mesmo tempo. Cada uma espera a sua decisão antes de a sincronização
+voltar ao normal.
 
-Para atualizar, instale o instalador de uma versão mais nova: o aplicativo não procura atualizações sozinho. Quando a nuvem passa a exigir uma versão mais recente, a sincronização para e o indicador diz qual versão instalar; as alterações pendentes ficam guardadas e são enviadas depois da atualização.
+**Conflitos.** Quando a nuvem tem uma versão diferente da que o computador alterou, o item vira um
+conflito de um destes tipos: **Atualização concorrente**, **Removido na nuvem**, **Dependência
+ausente na nuvem**, **Transição de status** ou **Validação recusada**. A tabela compara campo a
+campo a **Alteração local** e o **Estado na nuvem**, marcando **Diferente**, **Só local**, **Só
+nuvem** ou **Igual**. Você escolhe:
 
-<Aside type="caution">
-  O instalador publicado neste repositório **não está ligado a nenhuma
-  instância**: sem configuração, ele aponta para um servidor local de
-  desenvolvimento (`localhost`) e não consegue entrar. Quem [hospeda o próprio
-  CalibraFácil](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md)
-  gera o instalador já apontando para a sua instância (variáveis
-  `VITE_DESKTOP_AUTH_API_URL` e `VITE_DESKTOP_AUTH_ORIGIN` na compilação) ou
-  aponta um instalador existente para ela ao abrir o aplicativo, com
-  `CALIBRA_DESKTOP_AUTH_API_URL` e `CALIBRA_DESKTOP_AUTH_ORIGIN`.
-</Aside>
+- **Tentar novamente com local:** reenvia a alteração local (**Editar antes de tentar**, para
+  ajustar antes de reenviar).
+- **Descartar minha alteração:** mantém a versão da nuvem e tira a alteração local da fila; ela
+  nunca mais é reenviada. O descarte fica registrado com o seu nome e a data. Para **leituras de
+  calibração** o motivo é obrigatório (mínimo de 5 caracteres); nos demais casos, opcional.
+
+**Alterações recusadas pela nuvem.** São as que a nuvem não aceitará como estão: a lista traz o
+motivo em linguagem simples (por exemplo, um padrão com o certificado vencido, uma competência
+faltando, o instrumento que não existe mais na nuvem, o perfil de acesso que não permite a
+operação) e a resposta da nuvem. Corrija o problema e use **Tentar novamente**, ou descarte.
+
+**Alterações aguardando outra alteração.** Dependem de uma que foi recusada ou está em conflito e
+seguem sozinhas quando você resolve a outra, ou podem ser descartadas.
+
+Descartar as leituras de uma calibração é definitivo: elas ficam só neste computador e não vão
+para a nuvem, e a calibração segue com o que já está lá.
+
+## Atualizar
+
+O aplicativo **não procura atualizações sozinho**. Para atualizar, instale o instalador de uma
+versão mais nova. Quando a nuvem passa a exigir uma versão mínima, a sincronização para e o
+indicador mostra **Atualização necessária**, com a versão a instalar; as alterações pendentes ficam
+guardadas e são enviadas depois da atualização. O que cada versão traz e como o operador gera e
+distribui os instaladores está em [Implantação sem Docker Compose](../auto-hospedagem/implantacao.mdx).

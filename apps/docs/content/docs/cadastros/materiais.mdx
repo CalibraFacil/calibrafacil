@@ -1,6 +1,74 @@
 ---
 title: "Materiais"
-description: "Materiais de referência e consumíveis do laboratório."
+description: "O catálogo de peças e materiais que o laboratório consome nas ordens de serviço: criar, editar, desativar, o saldo em estoque e onde os materiais são usados."
 ---
 
-{/* TODO(U3): write this page (docs/docs-rewrite-plan.md, cadastros/materiais). */}
+**Materiais** é o catálogo de **peças e materiais** que o laboratório consome ao atender uma
+ordem de serviço (uma célula de carga, um conector, um cabo). Cada material guarda o nome, o
+código, a unidade, o custo, o preço de venda e, se quiser, o controle de saldo em estoque. Ele não
+tem relação com os padrões de referência nem com materiais de referência: para estes, veja
+[Padrões de referência](../laboratorio/padroes.mdx).
+
+O catálogo fica em **Cadastros → Materiais**; a página se chama **Peças e materiais**.
+
+**Quem usa.** Os materiais seguem a mesma permissão do catálogo de serviços: só o **proprietário**
+e o **administrador** criam, editam, desativam e reativam. O operador e o membro consultam. O
+técnico não tem o catálogo entre as visões de **Cadastros**.
+
+## A lista de materiais
+
+A página **Peças e materiais** lista o catálogo. Cada linha mostra o **Material**, o **Código**, a
+**Un.** (unidade), o **Custo**, o **Preço**, o **Estoque** e o **Status** (**Ativo** ou **Inativo**).
+O topo conta quantos materiais estão inativos.
+
+- **Busca** por nome ou código (**Buscar por nome ou código…**) e filtro **Todos**, **Ativos** ou
+  **Inativos**.
+- O menu da linha oferece **Editar** e **Desativar** (ou **Reativar**).
+
+## Criar um material
+
+Clique em **Novo material**.
+
+<Steps>
+
+1. **Identificação.** O **Nome do material** é obrigatório (por exemplo, "Célula de carga 500 kg").
+   A **Descrição** (observações técnicas ou comerciais), o **Código (SKU)** e a unidade são
+   opcionais; sem unidade, vale **un**.
+
+2. **Condições comerciais.** O **Custo** é o custo unitário de aquisição (em branco, não
+   informado). O **Preço** é o preço de venda unitário (em branco, **Sob consulta**).
+
+3. **Disponibilidade.** **Controla estoque** liga o controle de saldo para o material. **Material
+   ativo** deixa o material disponível nas ordens de serviço; materiais inativos ficam ocultos nos
+   itens novos.
+
+4. Clique em **Criar material**.
+
+</Steps>
+
+**Editar** abre o mesmo formulário, com **Salvar alterações**.
+
+## O saldo em estoque
+
+A coluna **Estoque** mostra o saldo de um material que **controla estoque**: o número, **Sem saldo**
+(quando ainda não há um saldo conhecido) e, com saldo zero ou negativo, **(esgotado)**. Um material
+sem controle de estoque mostra **Não controla**.
+
+O saldo **não é digitado nesta tela**. Ele vem do produto ligado ao material na integração com a
+Conta Azul, que é a fonte do estoque: o sistema guarda a última leitura dele. Sem a integração, o
+material continua servindo ao orçamento, mas o saldo aparece como **Sem saldo**. Veja [Conta
+Azul](../integracoes/conta-azul.mdx).
+
+## Desativar e reativar
+
+**Desativar material** tira o material das listas de seleção das ordens de serviço novas. As
+ordens que já o usam e o histórico continuam intactos, e dá para reativá-lo quando quiser. Materiais
+não são excluídos.
+
+## Onde os materiais são usados
+
+Nos itens do orçamento de uma [ordem de serviço](../operacao/ordens-de-servico.mdx), uma linha do
+tipo **Peça utilizada** oferece a busca de material (**Buscar material...**). Escolher um material
+preenche a linha com o nome, a unidade e o preço do catálogo (o saldo aparece como **Estoque:**),
+e você ainda pode editar tudo. O catálogo é uma consulta à nuvem: sem conexão, no aplicativo
+desktop, a busca fica vazia e a linha segue como texto livre.

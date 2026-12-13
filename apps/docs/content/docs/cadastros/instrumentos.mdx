@@ -1,98 +1,138 @@
 ---
 title: "Instrumentos"
-description: Gestão de ativos — cadastro de instrumentos, tipos de ativo, especificações dinâmicas e rastreamento de calibração.
+description: "O cadastro de instrumentos dos clientes: criar e editar, a página do instrumento, a próxima calibração, eventos de fora de tolerância e a etiqueta de calibração."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, cadastros/instrumentos). */}
-## Visão Geral
+Um **instrumento** é o equipamento de um cliente que o laboratório calibra. O cadastro fica em
+**Cadastros → Instrumentos**. Cada instrumento pertence a um cliente e a um **tipo de
+instrumento**, e é a ele que as calibrações e as ordens de serviço se referem.
 
-A seção **Ativos** (`/dashboard/assets`) gerencia os instrumentos e equipamentos dos clientes que são calibrados pelo laboratório. Cada ativo é vinculado a um cliente e a um tipo de ativo, com especificações técnicas personalizáveis.
+**Quem usa.** O proprietário, o administrador, o operador e o técnico criam e editam instrumentos.
+O membro só consulta.
 
-## Cadastro de Ativo
+## A lista de instrumentos
+
+**Instrumentos** mostra os instrumentos dos clientes sob calibração no laboratório, ordenados por
+tag, com paginação. Cada linha traz o instrumento (nome e tag), o **Nº de série**, o **Cliente**, a
+**Situação** e a **Próx. calibração**, com o aviso de **vence em** alguns dias ou **vencida há**.
+
+- **Busca:** por nome, tag ou série (**Buscar por nome, tag ou série…**).
+- **Filtros:** por status (**Filtrar por status**), por **Tipo de instrumento** (**Todos os tipos**)
+  e por cliente (**Filtrar por cliente…**).
+- Selecionar uma linha abre um painel com o resumo (**Dados do instrumento**); abrir o instrumento
+  leva à página dele. Dá para chegar aos instrumentos de um só cliente também pela aba
+  **Instrumentos** da página do [cliente](./clientes.mdx).
+
+## Cadastrar um instrumento
+
+Clique em **Novo instrumento** (também disponível na página do cliente, que leva o cliente para o
+formulário). O formulário se organiza em seções:
 
 <Steps>
 
-1. **Selecionar o cliente**
+1. **Instrumento.** Escolha o **Tipo de instrumento** e o **Cliente**. O tipo define quais
+   especificações o instrumento carrega e o enquadramento dele.
 
-   Escolha o cliente proprietário do instrumento.
+2. **Identificação.** **Nome do instrumento**, **Tag / ID interno** e **Número de série** são
+   obrigatórios; **Fabricante** e **Modelo** são opcionais. É assim que o instrumento aparece na
+   ordem de serviço, na etiqueta e no certificado. A **tag** é única em cada laboratório: use uma
+   convenção que o seu time reconheça.
 
-2. **Selecionar o tipo de ativo**
+3. **Especificações técnicas.** Os campos mudam conforme o tipo escolhido. Elas acompanham o instrumento nas calibrações e nos certificados, e o
+   método de calibração pode exigir algumas delas para executar. A **Unidade base do instrumento**
+   é usada em todo o ciclo dele e **não pode ser alterada depois do cadastro**.
 
-   O tipo define quais especificações técnicas serão solicitadas (ex: "Balança Analítica" exige resolução, capacidade; "Termômetro Digital" exige faixa de medição).
+4. **Regime metrológico.** O enquadramento legal do instrumento. Em **Metrologia legal**, escolha
+   o **Regulamento (catálogo)** e a **Tecnologia (catálogo)** para preencher o tipo de
+   periodicidade, a **Referência do regulamento**, a **Periodicidade (meses)** e a **Âncora da
+   contagem**, que você pode ajustar. O regime vem do enquadramento legal do instrumento, não de
+   uma escolha do laboratório; em metrologia legal ele habilita as marcas de selagem e a Marca de
+   Reparo na ordem de serviço.
 
-3. **Identificação**
+5. **Calibração e situação.** Tudo opcional, para completar depois: **Última calibração**, **Data
+   de instalação** (âncora da verificação legal quando o regulamento conta a partir da
+   instalação), **Status** e **Observações**.
 
-   - **Nome:** Descrição do instrumento (ex: "Balança Mettler XS205")
-   - **Tag:** Identificação interna única do laboratório (ex: "BAL-001")
-   - **Número de série:** Serial do fabricante
-   - **Modelo:** Modelo do equipamento
-   - **Fabricante:** Fabricante do equipamento
-
-4. **Especificações técnicas**
-
-   Campos dinâmicos gerados pelo tipo de ativo selecionado. Exemplo para uma balança:
-   - Resolução: 0,01 mg
-   - Capacidade: 220 g
-   - Classe: II
-
-5. **Salvar**
+6. Clique em **Criar instrumento**.
 
 </Steps>
 
-<Aside type="caution">
-  O **tag** deve ser único em todo o laboratório. Use uma convenção consistente como "TIPO-NÚMERO" (ex: BAL-001, TERM-015, MIC-003).
-</Aside>
+**Editar instrumento** (na página do instrumento) abre o mesmo formulário. O aplicativo não tem
+uma tela para criar ou alterar tipos de instrumento: você escolhe entre os que o sistema oferece.
 
-## Tipos de Ativo
+## Situação do instrumento
 
-Os tipos de ativo definem categorias de instrumentos e suas especificações técnicas. Cada tipo possui uma **definição de campos** que determina quais informações serão coletadas.
+| Na tela | Significado |
+| :-- | :-- |
+| **Ativo** | Em uso, disponível para calibração. |
+| **Inativo** | Fora de uso por ora. |
+| **Em manutenção** | Em reparo ou manutenção. A lista conta quantos há. |
+| **Descartado** | Fora do controle de calibração do laboratório. |
 
-Exemplos de tipos:
+Os quatro estados se alternam livremente: qualquer um pode ir para qualquer outro.
 
-| Tipo de Ativo | Campos Típicos |
-| :--- | :--- |
-| Balança Analítica | Resolução, capacidade, classe |
-| Termômetro Digital | Faixa de medição, resolução |
-| Micrômetro | Faixa, resolução, classe de exatidão |
-| Manômetro | Faixa de pressão, classe, diâmetro |
+## A página do instrumento
 
-Cada campo na definição possui:
-- **Chave:** Identificador interno
-- **Rótulo:** Nome exibido no formulário
-- **Tipo:** `text`, `number` ou `select`
-- **Unidade:** Unidade de medida (para campos numéricos)
-- **Obrigatório:** Se o preenchimento é mandatório
+O cabeçalho mostra o nome, a tag (que dá para copiar com **Copiar tag**), o status, o cliente
+(**Abrir cliente**) e o número de série. As ações dependem do seu papel: **Nova calibração**,
+**Nova OS** e **Editar instrumento**. Se já existe uma calibração aberta para o instrumento, a
+página avisa e oferece **Abrir calibração** em vez de criar outra.
 
-## Status do Ativo
+- **Próxima calibração:** a data e quanto falta, com aviso quando venceu (**Recalibração necessária
+  antes do uso**) ou está perto de vencer. Veja [A próxima calibração](#a-próxima-calibração).
+- **Dados do instrumento:** **Tipo**, **Unidade base**, **Regime**, **Verificação legal** (até quando, para
+  instrumentos de metrologia legal), **Calibrado em** (ou **Nunca calibrado**), **Instalado em** e
+  **Cadastrado em**.
+- **Especificações técnicas** e **Observações**.
+- **Calibrações:** o histórico, com o estado, o **Veredito**, a **U (expandida)** e o certificado
+  para baixar. Veja [Calibrações](../calibracoes/visao-geral.mdx).
+- **Ordens de serviço:** as ordens do instrumento, com a situação de cada uma. Veja
+  [Ordens de serviço](../operacao/ordens-de-servico.mdx).
+- **Eventos de fora de tolerância:** veja abaixo.
+- **Atividade:** o histórico do cadastro (cadastro, alteração de dados), das calibrações e das
+  ordens, com filtro por tipo de evento.
 
-| Status | Descrição |
-| :--- | :--- |
-| **Ativo** | Em uso, disponível para calibração |
-| **Inativo** | Fora de uso temporariamente |
-| **Manutenção** | Em reparo ou manutenção |
-| **Descartado** | Permanentemente fora de uso |
+### A próxima calibração
 
-<Aside type="note">
-  Ativos são **excluídos logicamente** (soft delete) para preservar a trilha de auditoria. Mesmo após a exclusão, os registros históricos de calibração permanecem acessíveis.
-</Aside>
+**Quem define o intervalo é o cliente**, não o laboratório. O cliente fixa a periodicidade de
+calibração de cada instrumento no portal, e o laboratório não a atribui (ISO/IEC 17025, 7.8.4.3).
+O sistema calcula as datas assim:
 
-## Rastreamento de Calibração
+- **Última calibração** avança para a data de execução quando uma calibração do instrumento é
+  **aprovada**, e nunca recua (uma retificação de uma calibração antiga não a reverte).
+- **Próxima calibração** é a última calibração mais o intervalo que o cliente definiu. Sem intervalo
+  definido, o instrumento fica **Sem data definida para a próxima calibração**.
+- A **verificação legal**, nos instrumentos de metrologia legal, segue a periodicidade fixada por
+  regulamento, que o laboratório registra no **Regime metrológico**; ela é independente do
+  intervalo de calibração.
 
-O sistema mantém automaticamente:
+A análise que sugere ao cliente um intervalo melhor (a partir do histórico de resultados "como
+encontrado") aparece no portal, não aqui. Veja [Portal do cliente](../portal-do-cliente/visao-geral.mdx).
 
-- **Última calibração:** Atualizada quando uma calibração é aprovada para este ativo
-- **Próxima calibração:** Calculada com base no intervalo de calibração
+### Eventos de fora de tolerância
 
-Quando a data de próxima calibração se aproxima, o sistema envia notificações de **ativo próximo da recalibração** para os administradores.
+Quando uma calibração é aprovada com o resultado **como encontrado** fora da tolerância, o sistema
+registra um **evento de fora de tolerância** para o instrumento (ISO/IEC 17025, 7.10) e avisa o
+cliente, no portal e por e-mail. O instrumento lista esses eventos (**Detectado em**), cada um com a
+**Avaliação de impacto**. A regra de decisão do método define se o resultado conta como fora de
+tolerância; veja [Critérios de aceitação e incerteza](../metodos/criterios-de-aceitacao.mdx).
 
-## Filtros e Busca
+## Etiqueta de calibração
 
-A lista de ativos oferece múltiplos filtros:
+A etiqueta térmica não sai da página do instrumento, e sim da **calibração aprovada**: no estágio
+**Certificado**, o botão **Etiqueta** oferece **Imprimir na térmica** e **Gerar PDF com QR** (depois
+de gerado, **Baixar PDF com QR**). O PDF é o recurso que funciona em qualquer impressora.
 
-| Filtro | Descrição |
-| :--- | :--- |
-| **Busca** | Por nome, tag ou número de série |
-| **Cliente** | Lista suspensa com busca |
-| **Status** | Ativo, Inativo, Manutenção, Descartado |
+A etiqueta traz o número do certificado, o nome do laboratório, a tag do instrumento, a data da
+calibração e um QR que abre a [verificação pública](../certificados/verificacao-publica.mdx) do
+certificado. A impressão térmica usa comandos nativos, em **ZPL** (Zebra) ou **TSPL** (TSC), a 203
+ou 300 dpi:
 
-Use o botão **Limpar Filtros** para resetar todos os filtros de uma vez.
+- **No navegador:** pelo aplicativo **Zebra Browser Print** (instalado no computador, em
+  execução), ou direto por **WebUSB** ou **Web Serial** (Chrome ou Edge, com HTTPS; o navegador
+  pede a permissão do dispositivo uma vez).
+- **No aplicativo desktop:** por uma impressora de rede (endereço IP e porta), USB ou serial.
+
+Sem impressora configurada, **Imprimir na térmica** abre a janela **Impressoras térmicas**, que
+orienta a configuração (nome, endereço, resolução e linguagem de cada impressora, e um teste de
+impressão). A impressão térmica precisa da nuvem: o PDF e os comandos da etiqueta vêm do servidor.

@@ -1,126 +1,158 @@
 ---
 title: "Execução na bancada"
-description: Como executar uma calibração — seleção de padrões, preenchimento de dados, cálculos em tempo real e validação de critérios.
+description: "A página Executar: preparar a calibração, registrar leituras, escolher os padrões, conferir o resultado ao vivo e enviar para revisão."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, calibracoes/execucao). */}
-## Interface de Execução
+A página **Executar** é onde o técnico faz a calibração: registra as leituras, escolhe os padrões e
+o local, confere o resultado e envia para revisão. Ela é a mesma no navegador e no aplicativo
+desktop, que também a abre sem conexão (veja [Sem conexão, no desktop](#sem-conexão-no-desktop)).
 
-A tela de execução (`/dashboard/jobs/:id/execute`) é dividida em dois painéis:
+Podem executar o técnico, o operador, o administrador e o proprietário. Quem só consulta (o
+membro) abre a calibração em modo leitura.
 
-| Painel | Posição | Conteúdo |
-| :--- | :--- | :--- |
-| **Entrada de Dados** | Esquerda | Seleção de padrões + formulário de medição |
-| **Resultados** | Direita | Fórmulas calculadas + critérios de aceitação |
+## Abrir a página
 
-Os resultados atualizam **em tempo real** conforme os dados são preenchidos — sem necessidade de clicar em botões para calcular.
+Na página da [calibração](./visao-geral.mdx), o botão do cartão **Próximo passo** é **Iniciar
+execução** (rascunho), **Continuar execução** (em execução) ou **Corrigir execução** (devolvida).
+Os cartões do quadro (**Iniciar**, **Continuar**, **Corrigir**) e as filas **Em execução**,
+**Devolvidas** e **Rascunhos** de **Meu trabalho** levam ao mesmo lugar.
 
-## Fluxo de Execução
+Fora dos estados **Rascunho**, **Em execução** e **Devolvida**, a página abre em modo leitura
+(**Somente leitura**).
 
-<Steps>
+## Como a página é organizada
 
-1. **Registrar condições ambientais**
+- **Topo:** o código da calibração, o instrumento, o método, o ponto em que você está e o resumo
+  do ambiente. À direita fica o estado do salvamento (veja [Salvar e não perder leituras](#salvar-e-não-perder-leituras)).
+- **Trilha de etapas, à esquerda:** **Preparação**, **Ambiente**, uma etapa **Leituras** para cada
+  tabela de leituras do método, **Resultado** e **Envio**. Cada etapa mostra se está concluída,
+  bloqueada ou é a atual.
+- **Resultado ao vivo, à direita:** o resultado do ponto que você está preenchendo (em telas
+  estreitas, um botão **Resultado do ponto** abre o mesmo painel).
+- **Barra de baixo:** **Salvar rascunho**, **Enviar para revisão** e, quando há mais de um ponto,
+  **Ponto anterior** e **Próximo ponto**.
 
-   A primeira seção permite registrar as condições ambientais no momento da calibração: **temperatura** (°C), **umidade relativa** (%RH) e **pressão atmosférica** (hPa).
+Fora de um campo, **Esc** volta à calibração; dentro de um campo, cancela a edição.
 
-   Se houver [limites ambientais configurados](/laboratorio/condicoes-ambientais), o sistema valida os valores em tempo real e exibe alertas caso estejam fora da faixa aceitável.
+## Preparação
 
-   Os valores registrados ficam disponíveis como variáveis nas fórmulas (`env_temperature`, `env_humidity`, `env_pressure`) e são congelados em um snapshot imutável ao submeter a calibração.
+1. **Instrumento.** O resumo mostra as características do instrumento que o método usa. Se o
+   cadastro não tem uma especificação que o método exige, a página avisa (**O instrumento não tem
+   todas as especificações**) e **não deixa salvar** as leituras até o cadastro ser completado.
+   Veja [Instrumentos](../cadastros/instrumentos.mdx).
 
-2. **Selecionar padrões de referência**
+2. **Data da calibração.** **Data realizada** é o dia em que as leituras foram feitas, como sai
+   no certificado. Não pode estar no futuro. Uma data de mais de 7 dias atrás exige o motivo do
+   lançamento retroativo. O campo **Desvios em relação ao método** é opcional: o que você escrever
+   é impresso no certificado; deixe em branco se a calibração seguiu o método sem alterações.
 
-   A primeira seção lista os padrões de referência do laboratório. Marque os padrões utilizados nesta calibração.
+3. **Padrões de referência.** Marque os padrões usados. Eles formam a cadeia de rastreabilidade do
+   certificado. A lista traz os padrões ativos do laboratório, cada um com o número do certificado
+   e a validade (**Vence em 30d**, **Vencido**); **PDF pendente** indica que o certificado original
+   do padrão ainda não foi anexado. Em calibrações de massa, a composição de pesos aparece junto: os
+   pesos escolhidos entram no certificado sozinhos.
 
-   Cada padrão mostra:
-   - Nome e número do certificado
-   - Incerteza e fator de abrangência
-   - Data de validade (com indicadores visuais de vencimento)
+4. **Local da calibração.** Escolha **No cliente**, **No laboratório** ou **Outro** e, quando
+   couber, o endereço ou a descrição do local. O local fica congelado no certificado e é
+   obrigatório para enviar.
 
-   Os valores dos padrões selecionados são **congelados (snapshot)** neste momento, garantindo rastreabilidade.
+### Padrões com problema
 
-2. **Preencher os dados de medição**
+O servidor julga os padrões de novo a cada envio, pela data em que a calibração foi realizada.
+Ele recusa um padrão que não existe neste laboratório, foi excluído, não está **Ativo** (um padrão
+fora de tolerância ou enviado para calibração não está) ou estava com o certificado vencido na
+data da calibração. Se o certificado venceu depois da data realizada, o envio pede a justificativa
+do lançamento retroativo.
 
-   O formulário é gerado automaticamente a partir do método de calibração vinculado à ordem de calibração. Os tipos de campo possíveis são:
+Se um padrão que a calibração já carrega ficar inválido enquanto você trabalha, **salvar** continua
+funcionando: as leituras são mantidas e a página mostra o alerta **Padrão X não está mais válido
+(certificado vencido); a submissão será bloqueada até substituí-lo**, com o botão **Remover**. O
+**envio** só passa depois que o padrão for substituído. Veja [Padrões de referência](../laboratorio/padroes.mdx).
 
-   | Tipo | Descrição | Exemplo |
-   | :--- | :--- | :--- |
-   | **Número** | Valor numérico com unidade | Leitura: 10,005 mm |
-   | **Texto** | Texto livre | Observação: "Condição normal" |
-   | **Seleção** | Lista suspensa | Faixa: 0-100 g |
-   | **Tabela** | Múltiplas linhas de leituras | 5 repetições de medição |
+## Ambiente
 
-   Para campos do tipo **tabela**, adicione linhas conforme o número de leituras realizadas. Cada coluna pode ter tipo e unidade próprios.
+Registre **Temperatura**, **Umidade** e **Pressão** durante as leituras. Se o laboratório
+configurou [limites ambientais](../laboratorio/condicoes-ambientais.mdx) para o tipo de instrumento
+(ou para a unidade), a página compara os valores na hora. Fora dos limites aparece **Ambiente fora
+dos limites do método** e o cartão mostra **Fora dos limites**. Isso **não impede o envio**, mas
+quem aprovar terá de escrever uma justificativa. Sem limites configurados, não há verificação.
 
-3. **Verificar resultados em tempo real**
+## Leituras
 
-   No painel direito, acompanhe:
+O formulário é montado pelo método ligado ao serviço da calibração (veja [Métodos de
+calibração](../metodos/visao-geral.mdx)). As tabelas
+têm uma linha por ponto de calibração.
 
-   **Resultados das fórmulas:**
-   - Cada fórmula configurada no método é calculada automaticamente
-   - Exibe o rótulo, valor calculado e unidade
-   - Erros de cálculo são sinalizados (ex: divisão por zero, variável indefinida)
+- **Colar leituras.** Copie uma coluna (ou um bloco) de uma planilha e cole numa tabela: os pontos
+  são preenchidos.
+- **Etapas executadas.** Em tabelas que o método divide em antes e depois do ajuste, o seletor
+  **Etapas executadas** diz o que foi feito: **Antes e após** (o padrão), **Somente antes**,
+  **Somente após** ou **Não executado**. "Antes" são as leituras como o instrumento foi encontrado,
+  antes de qualquer ajuste; "após" são as leituras depois do ajuste. Se as leituras "antes" ficam
+  fora da tolerância, o registro da calibração aprovada mostra o aviso **Fora de tolerância
+  (como encontrado)**.
+  Para **Não executado** é preciso escrever o **Motivo do bloco não executado**; sem ele a
+  calibração não é enviada.
+- **Pontos.** O progresso do envio conta os pontos com todas as leituras obrigatórias preenchidas.
 
-   **Critérios de aceitação:**
-   - Cada critério é avaliado em tempo real
-   - Resultados codificados por cor:
+## Resultado ao vivo
 
-   | Cor | Significado |
-   | :--- | :--- |
-   | Verde | Critério atendido (aprovado) |
-   | Vermelho | Critério não atendido — **Erro** (reprova) |
-   | Amarelo | Critério não atendido — **Aviso** (apenas alerta) |
+À medida que você preenche, o painel **Resultado ao vivo** calcula o ponto atual com o método e os
+padrões escolhidos: os resultados das fórmulas, os **Critérios de aceitação** (**Atendido**,
+**Não atendido**, **Aviso**, **Aguardando**), o veredito da regra de decisão do método e o
+**Orçamento de incerteza** (**Ver orçamento de incerteza**). Ele traz também os **Padrões em
+uso** com a validade de cada um e as condições ambientais.
 
-4. **Salvar ou submeter**
+É uma **prévia**: o resultado oficial é recalculado pelo servidor no envio. Se uma fórmula usa um
+valor que o método não fornece, o painel diz qual. Como o método calcula é assunto de [Fórmulas](../metodos/formulas.mdx),
+[Critérios de aceitação e incerteza](../metodos/criterios-de-aceitacao.mdx) e [Cálculos de
+incerteza](../incerteza/motor-matematico.mdx).
 
-   Duas ações disponíveis:
+## Salvar e não perder leituras
 
-   | Ação | Efeito |
-   | :--- | :--- |
-   | **Salvar Rascunho** | Preserva os dados preenchidos. A calibração permanece em **Em execução**. Você pode continuar depois. |
-   | **Submeter para Revisão** | Envia a calibração para aprovação. O status muda para **Em revisão** e a edição é bloqueada. |
+- **Salvar rascunho** grava as leituras na calibração (que passa de **Rascunho** para **Em
+  execução**) e mostra **Dados salvos com sucesso!**. O topo diz se há **Alterações não
+  salvas** ou quando foi o último salvamento.
+- Enquanto você digita, o aplicativo também guarda uma cópia local no próprio dispositivo (o topo
+  indica **cópia guardada neste aparelho**). Se o navegador fechar ou a página recarregar, ao
+  reabrir a execução o aplicativo pergunta **Restaurar rascunho não salvo?** quando encontra
+  leituras mais novas que as do servidor: **Restaurar** ou **Descartar**. A cópia é por pessoa,
+  por laboratório e por calibração.
+- Ao sair com leituras não salvas, a página pergunta **Sair sem salvar?** (**Continuar editando**
+  ou **Sair sem salvar**). Se a cópia local pôde ser guardada, ela é mantida e restaurada na volta;
+  senão, as leituras são perdidas.
 
-</Steps>
+## Enviar para revisão
 
-<Aside type="tip">
-  Salve rascunhos frequentemente durante calibrações longas. Todos os dados são preservados e você pode retomar de onde parou.
-</Aside>
+O botão **Enviar para revisão** fica na barra de baixo. Enquanto falta algo, a barra diz **Falta:**
+e o botão vira **Enviar para revisão: ver o que falta**, que abre a lista **O que falta para
+enviar**:
 
-## Padrões de Referência e Rastreabilidade
+- **Impedem o envio:** a data da calibração, as especificações do instrumento, o local, o motivo
+  de uma etapa **Não executado**, as leituras de tabelas obrigatórias e os campos obrigatórios
+  do método.
+- **Alertas (não impedem o envio):** por exemplo, ambiente fora dos limites, critérios não
+  atendidos, uma fórmula com erro. O revisor os verá.
+- **Pontos incompletos:** pontos sem todas as leituras, com atalho para cada um.
 
-Ao selecionar padrões, o sistema cria um **snapshot** com os dados do momento:
-- Valor de referência e incerteza
-- Número do certificado e laboratório calibrador
-- Data de calibração e validade
+Ao enviar, o servidor recalcula os resultados e confere as regras de liberação: os padrões (acima),
+a data e, no envio, que o técnico atribuído tenha competência ativa para o tipo de instrumento
+(veja [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx)). Em um laboratório
+acreditado, o envio também classifica o resultado frente ao [escopo acreditado
+(CMC)](../laboratorio/escopo-acreditado.mdx), mas isso só avisa; quem decide é a aprovação.
 
-Esse snapshot é armazenado junto à calibração e **não é afetado** por atualizações posteriores nos padrões (renovação de certificado, atualização de incerteza).
+Se tudo passa, a calibração vai para **Em revisão** (**Calibração enviada para revisão**), a edição
+fica bloqueada e ela aparece na fila **Decisões** dos aprovadores. Se o revisor a devolver, você
+corrige a execução e envia de novo. Veja [Revisão e aprovação](./revisao-e-aprovacao.mdx).
 
-<Aside type="caution">
-  Padrões **vencidos** ou com status **Fora de Tolerância** são sinalizados com indicadores visuais na lista. O uso de padrões vencidos pode comprometer a validade da calibração.
-</Aside>
+## Sem conexão, no desktop
 
-## Condições Ambientais e Rastreabilidade
+No [aplicativo desktop](../plataforma/aplicativo-desktop.mdx), uma calibração atribuída a você
+pode ser executada sem internet, a partir do pacote somente leitura (método, padrões e limites
+ambientais) baixado na última sincronização. **Salvar rascunho** e **Enviar para revisão** valem
+na hora no computador (o topo diz **Salvo no dispositivo · sincroniza ao conectar**) e vão para a
+fila de envio. Quando a conexão volta, a nuvem confere o envio com as mesmas regras de cima. Se
+recusar (um padrão vencido, uma competência faltando), a alteração aparece em **Conflitos de
+sincronização**, onde você a corrige e tenta de novo, ou a descarta com um motivo.
 
-Ao submeter a calibração, o sistema cria um **snapshot ambiental** contendo:
-- Valores registrados (temperatura, umidade, pressão)
-- Limites efetivos no momento do registro (padrão da organização ou específicos do tipo de equipamento)
-- Indicação se as condições estavam dentro dos limites
-- Identificação do técnico e data/hora
-
-Se os valores estiverem fora dos limites, a [aprovação da calibração](/calibracoes/revisao-e-aprovacao) exigirá uma justificativa técnica obrigatória.
-
-Para detalhes sobre configuração de limites, consulte [Monitoramento Ambiental](/laboratorio/condicoes-ambientais).
-
-## Cálculos e Motor Matemático
-
-As fórmulas são avaliadas pelo [motor matemático](/incerteza/motor-matematico) com precisão BigNumber de 32 dígitos. O encadeamento funciona como descrito em [Fórmulas](/metodos/formulas):
-
-1. Campos de entrada são convertidos em variáveis
-2. Variáveis ambientais (`env_temperature`, `env_humidity`, `env_pressure`) são injetadas automaticamente
-3. Colunas de tabela são disponibilizadas como vetores (para `mean()`, `std()`, etc.)
-4. Fórmulas são executadas **na ordem definida no método**
-5. Cada fórmula pode referenciar campos de entrada, variáveis ambientais e resultados de fórmulas anteriores
-6. Critérios de aceitação são avaliados com todas as variáveis disponíveis
-
-## Preenchimento Rápido com Valores Certificados
-
-Para padrões com **múltiplos valores certificados** (como jogos de pesos ou blocos padrão), o sistema oferece opções de preenchimento rápido. Ao selecionar um valor nominal na tabela, o campo correspondente pode ser preenchido automaticamente com o valor certificado do padrão.
+Aprovar, devolver e as demais ações de revisão continuam exigindo a nuvem.

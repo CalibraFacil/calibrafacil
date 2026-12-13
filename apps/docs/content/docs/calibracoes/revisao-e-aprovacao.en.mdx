@@ -1,6 +1,142 @@
 ---
 title: "Review and approval"
-description: "Technical review and approval: what the reviewer checks, returning for correction and approving to issue the certificate."
+description: "The Decisions queue: check a calibration's evidence, approve and sign or return it with a reason, separation of duties and issuance failures."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, calibracoes/revisao-e-aprovacao). */}
+When a technician submits a calibration, it becomes **In review** and waits for someone who can
+decide. Approving freezes the evidence and starts issuing the certificate; returning sends the
+calibration back to the technician with the reason.
+
+**Who decides.** Only **administrators** and **owners** hold the permission to approve and return
+calibrations. For every other role, the **Decisions** page says **Nothing for you to decide
+here**. See [Roles and permissions](../plataforma/permissoes.mdx).
+
+## The Decisions queue
+
+**Decisions** lives in **My work**. It gathers, in tabs, what is waiting on a decision from you:
+**Calibrations**, **Methods**, **NC**, **CAPA** and **Competences** (you see the tabs for the kinds
+your role decides). The number on each tab is the total of the list it opens, the same one the
+matching queue in **My work** shows. This page covers the **Calibrations** tab; the others send the
+decision to the record of each kind (see [Nonconformities](../qualidade/nao-conformidades.mdx),
+[Corrective actions (CAPA)](../qualidade/capa.mdx) and [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx)).
+
+On the **Calibrations** tab the queue has two groups:
+
+- **In review:** calibrations the technician submitted, waiting for approval.
+- **Issuance failed:** calibrations already approved whose certificate was not generated (see
+  [Issuance failures](#issuance-failures)).
+
+The top shows **N waiting for you** and how long ago the oldest calibration in the queue was
+updated. Select a calibration to see the evidence and, beside it, the decision; **J** and **K** move
+to the next and previous one. After each decision the next calibration in the queue opens on its
+own. **There is no bulk approval**: each calibration is decided on its own.
+
+The same content is on the calibration page (under **Calibrations**, on the **Your decision**
+card). The queue just saves the trips back and forth.
+
+## The evidence
+
+Before deciding, check what the calibration recorded. The evidence includes:
+
+- **Header:** the instrument, the customer, the method and its revision, who performed it and when,
+  and the history (created, execution recorded, returned, approved).
+- **Conformity verdict:** the method's **Decision rule** and, below it, the **Verdict evidence**:
+  **Points within tolerance**, **Criteria met** (and how many with warnings), the **Environment**
+  (**Within limits**, **Out of limits** or **Not recorded**) and the **Traceability**. If the
+  method declares no rule, simple acceptance applies.
+- **Before and after adjustment:** the error and the conformity margin of each point, in both
+  phases.
+- **Recorded readings** and **Calculated results:** the tables as they were captured at execution
+  and the formulas with their values, for audit. Uncertainties and the coverage factor come from
+  the method's uncertainty budget (see [Uncertainty calculations](../incerteza/motor-matematico.mdx)).
+- **Standards on the execution date:** each standard's validity on the day the calibration was
+  done, with **Valid until** or **Expired on**. See [Reference standards](../laboratorio/padroes.mdx).
+- **Last calibration of this instrument:** the most recent approved calibration of the same
+  instrument, and the **Error per point: now and in the last calibration**, for comparison.
+- **Before approving:** a summary of what is **Recorded** or **Missing** in readings, results,
+  standards and acceptance criteria.
+
+## Separation of duties
+
+Whoever did the work does not approve it. The system refuses the approval of anyone who was the
+**assigned technician**, who **created** the calibration or who **submitted it for review**:
+
+- In a laboratory with **active accreditation**, the rule always applies.
+- In a laboratory without accreditation, it applies when another member could approve (another
+  administrator or owner). A one-person lab is not left with a calibration nobody can release.
+
+When you cannot approve, the **Approve and sign** button stays on screen, disabled, with the
+reason: **You performed, created or submitted this work for review: another approver must release
+the certificate.** **Return for correction** stays available. The **Separation of duties** line in
+the decision panel says who performed the calibration.
+
+Other conditions apply to approving:
+
+- **Authorized signatory.** If the lab keeps a list of signatories, the approver must be authorized
+  to sign for that instrument's type. An accredited lab with an empty list cannot release any
+  certificate (see [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx)).
+- **Standards judged again.** At approval, the standards are checked once more: approval is refused
+  if one was deleted, flagged out of tolerance or had an expired certificate on the execution day.
+  Return the calibration so the technician can replace the standard and resubmit.
+
+## Approving
+
+Select **Approve and sign** (the button carries the calibration code). The confirmation dialog
+reminds you that the readings, results, standards and environmental conditions are frozen and the
+certificate is generated, and that after that any correction is only possible through an
+amendment, which issues a new certificate.
+
+Two situations ask for a written justification in the dialog itself:
+
+- **Environment out of limits.** The dialog shows **Environmental conditions out of limits** with
+  the values and the limits, and the button only unlocks with the **Justification (required)** of
+  why the result is still valid.
+- **Outside the accredited scope (CMC).** If the result violates the [accredited scope](../laboratorio/escopo-acreditado.mdx),
+  the first attempt is refused. The dialog then shows **Outside the accredited scope (CMC)** and
+  the **Approve without mark** button: with the justification, the certificate is issued **without
+  the accreditation mark**.
+
+On confirmation the calibration moves to **Generating PDF**. The certificate is generated and
+signed according to the lab's signing policy; what happens next is in [Issuing a
+certificate](../certificados/emissao.mdx) and [Digital signature](../certificados/assinatura-digital.mdx).
+In the queue, the **Last decision** notice follows the issuance: **Issuing the certificate** and,
+once the server confirms, **Certificate ready: issued and signed**, with the **Download PDF**
+button.
+
+## Returning for correction
+
+Select **Return for correction**. The dialog asks for:
+
+- **Correction type** (in the Decisions queue): **Incomplete or inconsistent readings**,
+  **Unsuitable or expired standard**, **Environmental conditions**, **Wrong method or revision**,
+  **Instrument data** or **Other reason**.
+- **Reason for the return:** what needs fixing. Required.
+
+The calibration moves to **Returned** and goes back to the technician, who finds it in the
+**Returned** queue in **My work** with the reason recorded in the history. They correct the
+readings and submit again for review (see [Running a calibration](./execucao.mdx)). Returning is
+only for calibrations not yet issued: once **Approved**, only an amendment corrects it (see
+[Amendment](../certificados/retificacao.mdx)).
+
+## Issuance failures
+
+If the certificate PDF could not be generated, the calibration stays in **Issuance failed** (the
+card says **Issuance failed**). The approval still stands and the data stay frozen. The system also
+marks a generation that has been stuck for too long as failed.
+
+The calibration appears in the **Issuance failures** queue in **My work** and in the **Issuance
+failed** group of **Decisions**. The approver has two options:
+
+- **Try issuing again:** resubmits the certificate generation with the same approval and the same
+  frozen data. It shows **Certificate issuance resubmitted**.
+- **Return for correction:** sends the calibration to the technician, with a reason, as in any
+  return.
+
+If a failure keeps recurring, whoever hosts the system should look at PDF generation (see [Logs,
+health and metrics](../auto-hospedagem/monitoramento.mdx)).
+
+## Canceling
+
+A calibration **In review** can also be canceled (**Cancel calibration**, with a reason), but
+that belongs to technicians, administrators and owners and is not a review decision. See
+[Calibrations](./visao-geral.mdx).

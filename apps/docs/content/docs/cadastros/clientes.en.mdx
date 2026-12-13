@@ -1,6 +1,134 @@
 ---
 title: "Customers and groups"
-description: "Register customers, group a customer's sites, and follow their instruments, calibrations, compliance and portal users."
+description: "The customer register: the list, the customer page and its tabs, qualification, portal access and multi-branch customer groups."
 ---
 
-{/* TODO(U3): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, cadastros/clientes). */}
+A **customer** is the company or person that sends instruments in for calibration. The register is
+under **Records → Customers** (shortcut **G** then **C**). Instruments, calibrations, service
+orders and access to the [customer portal](../portal-do-cliente/visao-geral.mdx) all hang off it.
+
+**Who uses it.** Owners, administrators, operators and technicians create and edit customers.
+Members can only read. Inviting and managing portal users belongs to owners, administrators and
+operators; technicians do not manage portal access.
+
+## The customer list
+
+**Customers** lists the registered companies in name order, with pagination. Search looks at name,
+CNPJ or email (**Search by name, CNPJ or email…**). Two buttons sit at the top: **New customer**
+and **Customer groups**. Selecting a row opens a summary panel without leaving the list; opening
+the customer takes you to its page.
+
+## Creating a customer
+
+<Steps>
+
+1. Select **New customer**.
+
+2. **Customer details.** Fill in **Name / Legal name** (required), **Trade name** (optional; the
+   legal name stays the official name on certificates and documents) and **CNPJ / CPF**. A CNPJ
+   with invalid digits raises a warning, but you can still save.
+
+3. **Contact and portal.** **Email** is the main contact channel; when it is filled in, the
+   portal access invitation is sent to it automatically when the customer is created. **Phone** is
+   optional.
+
+4. **Address.** Optional, but useful for commercial documents and deliveries: **CEP**,
+   **Number**, **Street**, **Complement**, **Neighborhood**, **City** and **State**.
+
+5. Select **Create customer**.
+
+</Steps>
+
+## The customer page
+
+The page has a header with what identifies the customer (name, CNPJ, which you can copy, and a
+strip with **Email**, **Phone**, the **Instruments** total, the **Qualification**, the
+**Certificates**, open or overdue **Billing** and the **Portal**, which reads **no portal access**
+when no user has been invited) and the **Customer sections**, tabs that each lead to a page:
+
+| Tab | What it shows |
+| :-- | :-- |
+| **Overview** | The **Open work** (calibrations, service orders and requests), the **Instruments that need attention** (calibration overdue or coming due) and the customer's **Activity**: record changes, invitations, qualification changes, approved calibrations, orders opened. |
+| **Data** | The customer's information and the financial timeline (documents, open and overdue balance). See [Billing documents and receivables](../financeiro/cobrancas-e-recebiveis.mdx). This is also where you **edit** the record and link the customer to a group. |
+| **Users** | Who has portal access, and pending invitations. |
+| **Instruments** | The customer's instruments, with each one's next calibration. |
+| **Calibrations** | The customer's calibration history, searchable by number and filterable by status. |
+| **Compliance** | The customer's qualification and its change history. |
+| **Orders** | The requests sent through the portal and the customer's service orders. |
+| **Certificates** | The issued certificates, with a **Download** for the PDF. |
+
+The header actions depend on your role: **New service order**, **New instrument**, **New
+calibration**, **Edit details**, **Manage portal access** and **Copy CNPJ**. An action your role
+cannot take stays visible, disabled, with the reason.
+
+### Editing the details
+
+**Edit details** opens the customer form: **Identification**, **Contact**, **Group / Network** and
+**Address**. Save with **Save changes**. Changes to the record show up in the customer's
+**Activity** (**Details changed**).
+
+## Qualification and compliance
+
+The **Compliance** tab holds the customer's **Qualification and audit**, for the review of
+requests and contracts (ISO/IEC 17025, clause 7.1):
+
+- **Qualification status:** **Pending**, **Qualified**, **Suspended** or **Expired**.
+- **Qualification date** and **Validity**. The system warns when the qualification has expired or
+  is about to; requalify the customer and update the date.
+- **Contract and agreements:** the active commercial contract comes from the Finance module
+  (**Open contract in Finance**); what is kept here is the customer's acknowledgment (the date and
+  the **Quality requirements acknowledged by the customer** box, which can only be recorded
+  with an active contract) and internal **Notes**. See [Commercial contracts](../financeiro/contratos.mdx).
+
+Every change to this data asks for the **Reason for the change**, and the **Change history**
+(**Compliance change log**) lists date, user, action and reason: creation, update, compliance
+change, invitation, removal, deletion.
+
+<Aside type="caution">
+  A **Suspended** customer gets no new calibrations: the **New calibration** form warns
+  (**Customer suspended. Reactivate the qualification in Compliance before creating new service
+  orders.**) and will not create one. The other statuses do not block the form.
+</Aside>
+
+## Portal users
+
+On the **Users** tab (**Customer access**), whoever manages the portal controls who gets in:
+
+- **Invite user:** enter the **Email** and **Send invitation**. The invitation arrives by email.
+- **Active users:** the list of people who already have access, with **Remove user**. Removing
+  takes away portal access and cannot be undone.
+- **Invitations:** the invitations sent, with their **Expires on** date. You can resend or
+  **Cancel invitation** while it has not been accepted.
+
+What the customer sees and how access is configured are covered in [Customer portal](../portal-do-cliente/visao-geral.mdx)
+and [Setting up the portal and giving access](../portal-do-cliente/configuracao.mdx).
+
+## Customer groups
+
+A network of customers with several branches (for example, the branches of one company) can be put
+together in a **group**. The group manager sees every branch in a consolidated view, through a
+single portal access.
+
+Open **Customer groups** from the customer list (or from the **Groups** view in the Records
+module). **New group** asks for the **Group name** and, optionally, the **Manager email**, which
+receives the invitation to the group's portal. Each group has three tabs:
+
+| Tab | What it does |
+| :-- | :-- |
+| **Overview** | The **Group metrology program**: **Branches**, **Active instruments**, **Overdue** and **Due in 30 days**, and the **Status by branch** (instruments, overdue and coming due for each one). |
+| **Branches** | The customers that make up the network. **Link branch** searches the lab's customers by name, CNPJ or email. A customer belongs to only one group at a time. **Unlink branch** takes the customer out of the group (the customer and its instruments are not deleted) and it disappears from the consolidated view. |
+| **Manager** | The group's consolidated access: **Invite manager**, **Active managers**, the invitations sent with resend and **Cancel invitation**, and **Remove**. |
+
+You can also link a customer to a group in the customer's **Edit details** form (the **Group**
+field; **No group** removes the link).
+
+## Next
+
+<CardGrid>
+  <Card title="Instruments" href="./instrumentos.mdx">
+    Register the customer's instruments.
+  </Card>
+  <Card title="Calibrations" href="../calibracoes/visao-geral.mdx">
+    Open a calibration for one of the customer's instruments.
+  </Card>
+</CardGrid>

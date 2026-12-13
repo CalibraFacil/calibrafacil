@@ -1,97 +1,183 @@
 ---
 title: "Calibrações"
-description: Fluxo completo das ordens de calibração — criação, atribuição, execução, aprovação e emissão de certificados de calibração.
+description: "A lista, o quadro e a página de cada calibração: como ela nasce, os estados por que passa e quem faz o quê."
 ---
 
-{/* TODO(U3): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, calibracoes/visao-geral). */}
-A **ordem de calibração** é o registro técnico do CalibraFácil. Ela representa uma calibração individual — desde o recebimento do instrumento até a emissão do certificado — e vincula um cliente, um ativo (instrumento), um serviço e um técnico responsável. Na interface do produto ela aparece como **calibração**: é o nome do menu, da listagem e do botão **Nova calibração**.
-
-Acesse em **Painel → Operação → Calibrações** (`/dashboard/jobs`).
+A **calibração** é o registro técnico do laboratório: o instrumento de um cliente, o serviço
+contratado, o método, as leituras, o resultado e o certificado. Ela fica em **Operação →
+Calibrações** (atalho **G** e depois **O**; veja [Paleta de comandos e atalhos](../primeiros-passos/paleta-de-comandos.mdx)).
 
 <Aside type="note">
-  A ordem de calibração não é a **ordem de serviço**. A calibração é o registro técnico, regulado pela ISO/IEC 17025 (medições, incerteza, certificado); a [ordem de serviço](/operacao/ordens-de-servico) é o envelope comercial (orçamento, prazo e entrega). Veja [Calibração vs. ordem de serviço](/conceitos/calibracao-vs-ordem-de-servico).
+  A calibração não é a ordem de serviço. A calibração é o registro técnico, sujeito à ISO/IEC
+  17025. A [ordem de serviço](../operacao/ordens-de-servico.mdx) é o registro comercial e logístico
+  (recebimento, orçamento, entrega). Veja [Calibração e ordem de serviço](../conceitos/calibracao-vs-ordem-de-servico.mdx).
 </Aside>
 
-## Fluxo de status
+## A lista de calibrações
 
-Toda ordem de calibração segue este fluxo:
+A página **Calibrações** mostra as calibrações do laboratório, as mais recentes primeiro, 25 por
+página.
 
-```
-Rascunho → Em execução → Em revisão → Gerando PDF → Aprovado
-                                ↓
-                           Rejeitado → (correção) → Em revisão
-```
+- **Abas de estado:** **Todas**, **Rascunhos**, **Em execução**, **Em revisão**, **Devolvidas** e
+  **Aprovadas**. O menu **Mais** traz **Gerando PDF**, **Falha na emissão** e **Canceladas**.
+  Cada aba mostra quantas calibrações tem.
+- **Busca:** por número da calibração ou do certificado (**Nº ou certificado…**).
+- **Prazo:** o filtro **Prazo** oferece **Qualquer prazo**, **Atrasadas** e **Vencem em 7 dias**.
+  Ele não existe no aplicativo desktop, que lê a lista do próprio computador.
+- **Faixa de fatos no topo:** quantas estão atrasadas, quantas aguardam revisão e quantas têm
+  falha na emissão. Clicar em um fato filtra a lista por ele. Sem nada a acompanhar, a faixa diz
+  **Nada atrasado nem aguardando revisão**.
+- **Painel lateral:** ao selecionar uma linha, o painel mostra o resumo da calibração, as etapas
+  e o próximo passo, sem sair da lista.
+- **Atribuídas a mim:** a fila **Em execução**, **Devolvidas** ou **Rascunhos** de **Meu trabalho**
+  abre esta lista já filtrada pelas suas calibrações (o filtro aparece como **Atribuídas a mim**).
 
-| Status | Descrição | Quem atua |
-| :--- | :--- | :--- |
-| **Rascunho** | Calibração criada, aguardando início | Operador, Técnico, Administrador |
-| **Em execução** | Técnico executando a calibração | Técnico (ou Operador, transcrevendo) |
-| **Em revisão** | Submetida para aprovação do responsável | Administrador, Proprietário |
-| **Gerando PDF** | Certificado sendo gerado automaticamente | Sistema |
-| **Falha na emissão** | A geração do certificado falhou; a aprovação é mantida | Administrador, Proprietário (tentam de novo ou rejeitam) |
-| **Aprovado** | Certificado pronto para download e assinatura | — |
-| **Rejeitado** | Devolvida para correção com motivo obrigatório | Técnico, Operador |
-| **Cancelado** | Calibração cancelada (com motivo) antes da aprovação: em rascunho, em execução, em revisão ou rejeitada | Administrador, Proprietário, Técnico |
-| **Retificado** | Substituída por uma retificação | Sistema |
+As filas do módulo **Operação** (**Em execução**, **Em revisão**, **Devolvidas**, **Falha na
+emissão** e **Atrasadas**) e a visão **Todas as calibrações** abrem esta mesma lista com o filtro
+correspondente. O número de cada fila é sempre o total das linhas que ela abre.
 
-<Aside type="caution">
-  **Separação de responsabilidades (ISO 17025):** O técnico que executa a calibração **não pode** aprovar a própria ordem de calibração. Somente administradores ou proprietários podem aprovar ou rejeitar.
-</Aside>
+Cada linha traz o número, o estado, o instrumento (com a tag), o cliente, o técnico e o prazo.
+Enquanto a calibração está aberta, o prazo ganha um aviso: **Vence em 3 dias**, **Vence hoje**,
+**Atrasada há 2 dias**. Calibrações já aprovadas ou canceladas não têm aviso de prazo.
 
-## Criação de uma ordem de calibração
+### O quadro
 
-Clique em **Nova calibração** na listagem. Se a calibração decorre de uma [ordem de serviço](/operacao/ordens-de-servico), abra-a pela página da própria ordem de serviço (botão **Abrir calibração**): o cliente e o ativo já vêm preenchidos e a calibração fica vinculada à ordem de serviço.
+O botão **Quadro**, ao lado de **Lista**, mostra as mesmas calibrações como um quadro, uma coluna
+por estado: **Rascunho**, **Em execução**, **Em revisão**, **Devolvidas**, **Emitindo** (o PDF
+sendo gerado e as falhas na emissão, estas no topo) e **Aprovadas · 7 dias** (só as dos últimos
+sete dias, recolhida de início). Calibrações canceladas e retificadas não aparecem no quadro: elas
+ficam só na lista. A mesma visão abre pela visão **Pipeline de calibrações** do módulo Operação.
+
+- **Agrupar por** **Status** ou **Técnico**: por técnico, o quadro desenha uma faixa por pessoa.
+- Cada coluna mostra até 50 cartões; o rodapé da coluna leva à lista quando há mais.
+- Cada cartão tem no máximo um botão: **Iniciar** (rascunho), **Continuar** (em execução),
+  **Corrigir** (devolvida), **Revisar** (em revisão) ou **Tentar emitir de novo** (falha na
+  emissão), conforme o seu papel. O botão **Revisar** não aparece para o técnico atribuído à
+  calibração.
+- Arrastar um cartão de **Rascunho** ou **Em execução** para **Em revisão** abre a verificação de
+  envio: ela lista o que falta, mostra os alertas e só envia o que já está salvo. Qualquer outro
+  movimento é recusado com a explicação de onde fazer a mudança (por exemplo, aprovar e devolver
+  só na página da calibração). O menu **Mover para** do cartão faz o mesmo pelo teclado.
+
+## Criar uma calibração
+
+Clique em **Nova calibração** na lista (ou em **Novo → Calibração avulsa**, o menu de criação). Podem criar o proprietário, o administrador, o técnico e o operador. O membro só
+consulta.
+
+Quando a calibração decorre de uma ordem de serviço, abra-a pela própria ordem, com **Abrir
+calibração**: o cliente e o instrumento já vêm preenchidos e a calibração fica ligada à ordem.
+Uma calibração que não pertence a nenhuma ordem de serviço é uma **calibração avulsa**.
 
 <Steps>
 
-1. **Selecionar o cliente**
+1. **Origem.** Escolha o **Cliente** (a busca aceita nome e CNPJ) e depois o **Instrumento**. A
+   lista de instrumentos traz só os do cliente escolhido. Se o cliente está com a qualificação
+   **Suspenso**, o formulário avisa e não deixa criar; reative a qualificação na aba
+   **Conformidade** do cliente.
 
-   Escolha o cliente que enviou o instrumento para calibração. O campo possui busca por nome e CNPJ.
+2. **Serviço.** Escolha o **Serviço**. Só aparecem serviços ativos e compatíveis com o tipo do
+   instrumento. Ao escolher, o formulário mostra o **Preço**, o **Prazo** e o **Método** do
+   serviço.
 
-2. **Selecionar o ativo (instrumento)**
+3. **Planejamento.** O **Técnico** e o **Prazo** são opcionais e podem ficar para depois. Ao
+   escolher o serviço, o formulário sugere um prazo a partir do prazo de entrega dele.
 
-   A lista é filtrada automaticamente para exibir apenas os ativos do cliente selecionado. Mostra nome, tag, número de série e tipo.
-
-3. **Selecionar o serviço**
-
-   A lista é filtrada pelo tipo de ativo. Mostra o nome do serviço, método vinculado, preço e prazo (TAT).
-
-4. **Planejamento (opcional)**
-
-   - **Técnico:** Atribuir o responsável pela execução (pode ser feito depois)
-   - **Prazo:** Sugerido automaticamente com base no TAT do serviço
+4. Clique em **Criar calibração**. A calibração nasce em **Rascunho**.
 
 </Steps>
 
-<Aside type="note">
-  Ao criar a ordem de calibração, o sistema faz um **snapshot (congelamento)** do método de calibração. Alterações futuras no método não afetam calibrações já criadas — garantindo reprodutibilidade conforme ISO/IEC 17025.
+O resumo à direita acompanha o que falta (**Pendente**). Ao criar, o sistema congela uma cópia do
+método e dos dados do instrumento na calibração: mudar o método ou o cadastro depois não altera
+uma calibração já aberta. Veja [Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx).
+
+## Estados da calibração
+
+| Na tela (pt-BR) | Significado | Quem age |
+| :-- | :-- | :-- |
+| **Rascunho** | Criada, ainda sem medição. | O técnico atribuído (ou operador). |
+| **Em execução** | Há leituras salvas; a medição está em andamento. | O técnico atribuído (ou operador). |
+| **Em revisão** | A execução foi enviada; espera um aprovador. | Administrador ou proprietário. |
+| **Devolvida** | O revisor devolveu com um motivo. O técnico corrige e reenvia. | O técnico. |
+| **Gerando PDF** | Aprovada; o certificado está sendo gerado. | O sistema. |
+| **Falha na emissão** | A geração do certificado falhou. A aprovação continua registrada. | Administrador ou proprietário. |
+| **Aprovada** | O certificado foi emitido. Só muda por retificação. | Ninguém. |
+| **Retificada** | Substituída por uma retificação. | Ninguém. |
+| **Cancelada** | Cancelada antes da emissão; não gera certificado. | Ninguém. |
+
+```text title="Diagrama: o caminho de uma calibração"
+Rascunho → Em execução → Em revisão → Gerando PDF → Aprovada → Retificada
+
+Em revisão → Devolvida → (o técnico corrige e reenvia) → Em revisão
+Gerando PDF → Falha na emissão → Gerando PDF (Tentar emitir de novo)
+Falha na emissão → Devolvida
+Rascunho, Em execução, Em revisão ou Devolvida → Cancelada
+```
+
+Só estes movimentos existem; o banco de dados recusa qualquer outro. Salvar leituras move um
+**Rascunho** para **Em execução**; uma calibração **Devolvida** continua **Devolvida** enquanto o
+técnico salva correções, e volta para **Em revisão** quando ele a reenvia. Se não for possível
+iniciar a emissão logo depois da aprovação, o sistema devolve a calibração para **Em revisão** e
+avisa.
+
+<Aside type="caution">
+  **Separação de funções.** Quem executou, criou ou enviou a calibração para revisão não a aprova
+  (nos laboratórios acreditados, sem exceção). Veja [Revisão e aprovação](./revisao-e-aprovacao.mdx).
 </Aside>
 
-## Atribuição de técnico
+## A página da calibração
 
-O técnico pode ser atribuído na criação da calibração ou depois, pelo botão **Atribuir técnico** (**Trocar técnico**, se já houver um) na página de detalhes. O técnico recebe uma notificação ao ser atribuído.
+Cada calibração tem uma página própria, com **um foco por estado**: o cartão do lado direito diz o
+próximo passo e a ação que o seu papel pode fazer agora, e nada além disso.
 
-## Emendas e retificações
+| Estado | O cartão diz | Ação principal |
+| :-- | :-- | :-- |
+| **Rascunho**, **Em execução**, **Devolvida** | **Próximo passo** | **Iniciar execução**, **Continuar execução** ou **Corrigir execução** (leva a [Executar](./execucao.mdx)). |
+| **Em revisão** | **Sua decisão** (para quem pode aprovar) ou **Aguardando aprovação** | **Aprovar e assinar** e **Devolver para correção**. |
+| **Gerando PDF** | **Emitindo o certificado** | Nenhuma: o PDF aparece quando fica pronto. |
+| **Falha na emissão** | **A emissão falhou** | **Tentar emitir de novo** ou **Devolver para correção**. |
+| **Aprovada** ou **Retificada** | O registro imutável | Veja [Certificados](../certificados/visao-geral.mdx). |
 
-Se um certificado aprovado precisar de correção (erro de digitação, dados incorretos), o sistema permite criar uma **emenda** conforme **ISO/IEC 17025:2017, cláusula 7.8.8** (Emendas a relatórios):
+Abaixo do cartão ficam as **Propriedades**, cada fato uma vez só: **Prazo** (com o aviso de
+vencimento), **Técnico**, **Método** (a revisão congelada e a versão do motor GUM), **Serviço**,
+**Tipo**, **Local** e **Faturamento**. O cabeçalho mostra o instrumento, o código da calibração, o
+estado e uma linha com o cliente, a tag e o número de série.
 
-1. Na página da calibração aprovada, use **Retificar certificado**
-2. Informe o **motivo da retificação** (obrigatório)
-3. Uma nova ordem de calibração é criada como cópia, em rascunho, vinculada à original
-4. A original continua aprovada e acessível; ela passa a **Retificado** quando o certificado da nova é emitido
-5. A nova ordem de calibração segue o fluxo normal (execução → revisão → aprovação)
+O progresso aparece em três abas, as **Etapas da calibração**. Cada aba diz em uma palavra onde
+está:
 
-O certificado retificado exibe claramente o número da retificação e referência ao original. Detalhes em [Retificação de certificados](/certificados/retificacao).
+| Aba | Enquanto não chegou | Quando é a atual | Depois |
+| :-- | :-- | :-- | :-- |
+| **Execução** | — | **Não iniciada**, **Em andamento · 3 pontos**, **Devolvida ao técnico** | **Concluída** |
+| **Revisão** | **Após o envio** (aba bloqueada) | **Aguardando aprovação** | **Aprovada** |
+| **Certificado** | **Após a aprovação** (aba bloqueada) | **Emitindo** ou **Falha na emissão** | **Emitido** (ou **Retirado**, **Substituído**) |
 
-## Subpáginas
+Uma calibração cancelada mostra as três etapas como não realizadas. Ao mudar de estado, a página
+abre a etapa em que a calibração entrou. Abaixo das abas, **Atividade da calibração** lista o
+histórico: criação, execução, devolução, aprovação, retificação.
+
+O menu de ações (**Ações da calibração**) reúne tudo o que é permitido agora:
+
+- **Atribuir técnico** (ou **Trocar técnico**) enquanto a calibração está aberta: **Rascunho**,
+  **Em execução**, **Em revisão** ou **Devolvida**. O técnico escolhido precisa ter competência
+  para o tipo de instrumento (veja [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx)).
+  A troca fica no histórico.
+- **Cancelar calibração**, nesses mesmos estados, com **Motivo do cancelamento** obrigatório. A
+  calibração sai da fila e não pode ser reaberta; as leituras registradas não viram certificado.
+  Pedem esta permissão o técnico, o administrador e o proprietário.
+- **Registrar NC**, para abrir uma [não conformidade](../qualidade/nao-conformidades.mdx)
+  a partir da calibração.
+
+Aprovar, devolver, tentar emitir de novo, cancelar e atribuir são comandos da nuvem: o aplicativo
+desktop sem conexão mostra o motivo em vez de executá-los (veja [Aplicativo desktop e modo
+offline](../plataforma/aplicativo-desktop.mdx)).
+
+## Próximos passos
 
 <CardGrid>
-  <Card title="Execução e Medição" icon="pencil">
-    Como executar a calibração: selecionar padrões, preencher dados e validar resultados.
-    [Ir para Execução →](/calibracoes/execucao)
+  <Card title="Execução na bancada" href="./execucao.mdx">
+    Registrar leituras, escolher os padrões e enviar para revisão.
   </Card>
-  <Card title="Aprovação e Certificados" icon="approve-check">
-    Revisão, aprovação/rejeição, geração de PDF e assinatura digital.
-    [Ir para Aprovação →](/calibracoes/revisao-e-aprovacao)
+  <Card title="Revisão e aprovação" href="./revisao-e-aprovacao.mdx">
+    A fila Decisões, aprovar, devolver e tratar falhas de emissão.
   </Card>
 </CardGrid>
