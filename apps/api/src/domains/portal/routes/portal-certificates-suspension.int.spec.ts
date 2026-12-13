@@ -26,7 +26,7 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 //
 // The suspension gate lives in requireOrganization (middleware/permission.ts):
 // when the active org's status is "SUSPENDED" it throws HTTPException(403,
-// "Conta suspensa. Entre em contato com o suporte da CalibraFácil."). The gate
+// "Conta suspensa. Fale com o administrador do laboratório."). The gate
 // runs BEFORE the handler, so it fires regardless of the URL cert id.
 
 // The portal resolves the host lab from the request Origin (resolvePortalLabScope).

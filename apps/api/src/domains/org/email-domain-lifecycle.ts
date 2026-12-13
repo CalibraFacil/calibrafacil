@@ -32,13 +32,13 @@ function emailDomainError(
 function emailProviderError(failureClass: ResendFailureClass): never {
   if (failureClass === "invalid_key") {
     return emailDomainError(
-      "O serviço de envio precisa de uma atualização de acesso. Contate o suporte.",
+      "O serviço de envio precisa de uma atualização de acesso. Avise quem administra o servidor.",
       502,
     );
   }
   if (failureClass === "sender_config") {
     return emailDomainError(
-      "Não foi possível configurar este domínio. Confira o nome e contate o suporte se ele já estiver cadastrado em um serviço de envio.",
+      "Não foi possível configurar este domínio. Confira o nome; se ele já estiver cadastrado em outro serviço de envio, avise quem administra o servidor.",
       400,
     );
   }
@@ -52,7 +52,7 @@ function platformKey(): string {
   return (
     readEmailConfig().resendApiKey ||
     emailDomainError(
-      "O serviço de envio ainda não está configurado. Contate o suporte.",
+      "O serviço de envio ainda não está configurado. Avise quem administra o servidor.",
       500,
     )
   );

@@ -448,7 +448,7 @@ export const complianceRecipes = {
         type: "AUDIT_CHAIN_BROKEN",
         priority: "HIGH",
         title: "Trilha de auditoria com inconsistência",
-        message: `A verificação da trilha de auditoria de calibrações (${context.table}) encontrou uma inconsistência: ${what}${where}. Os registros foram preservados como estão. Contate o suporte e preserve o banco de dados e os backups para a investigação.`,
+        message: `A verificação da trilha de auditoria de calibrações (${context.table}) encontrou uma inconsistência: ${what}${where}. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.`,
       };
     }
   },

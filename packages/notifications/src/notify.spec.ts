@@ -566,7 +566,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Trilha de auditoria com inconsistência",
         message:
-          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: um registro foi alterado depois de gravado (posição 5, registro 9). Os registros foram preservados como estão. Contate o suporte e preserve o banco de dados e os backups para a investigação.",
+          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: um registro foi alterado depois de gravado (posição 5, registro 9). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.",
       },
     ],
   },
@@ -590,7 +590,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Trilha de auditoria com inconsistência",
         message:
-          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: a trilha não confere (registro 3). Os registros foram preservados como estão. Contate o suporte e preserve o banco de dados e os backups para a investigação.",
+          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: a trilha não confere (registro 3). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.",
       },
     ],
   },
@@ -614,7 +614,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Trilha de auditoria com inconsistência",
         message:
-          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: há um registro removido da sequência (posição 4). Os registros foram preservados como estão. Contate o suporte e preserve o banco de dados e os backups para a investigação.",
+          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: há um registro removido da sequência (posição 4). Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.",
       },
     ],
   },
@@ -638,7 +638,7 @@ const CASES: readonly {
         priority: "HIGH",
         title: "Trilha de auditoria com inconsistência",
         message:
-          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: há um registro removido da sequência. Os registros foram preservados como estão. Contate o suporte e preserve o banco de dados e os backups para a investigação.",
+          "A verificação da trilha de auditoria de calibrações (t) encontrou uma inconsistência: há um registro removido da sequência. Os registros foram preservados como estão. Avise quem administra o servidor e preserve o banco de dados e os backups para a investigação.",
       },
     ],
   },

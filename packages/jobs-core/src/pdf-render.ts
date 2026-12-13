@@ -247,7 +247,7 @@ export async function gotenbergHtmlToPdf(
     });
     if (!response.ok) {
       throw new Error(
-        `Falha na renderização do PDF — o serviço de conversão retornou ${response.status}. Tente novamente; se persistir, contate o suporte.`,
+        `Falha na renderização do PDF — o serviço de conversão retornou ${response.status}. Tente novamente; se persistir, avise quem administra o servidor.`,
       );
     }
     return new Uint8Array(await response.arrayBuffer());

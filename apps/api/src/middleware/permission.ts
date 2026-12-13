@@ -487,8 +487,7 @@ const requireOrganization = createMiddleware<{
   // organization row is already joined above.
   if (memberInfo.orgStatus === "SUSPENDED") {
     throw new HTTPException(403, {
-      message:
-        "Conta suspensa. Entre em contato com o suporte da CalibraFácil.",
+      message: "Conta suspensa. Fale com o administrador do laboratório.",
     });
   }
 
