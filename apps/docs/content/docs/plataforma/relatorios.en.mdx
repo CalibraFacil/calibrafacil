@@ -1,6 +1,95 @@
 ---
 title: "Reports"
-description: "The management reports of the Reports module."
+description: "The laboratory's executive view by period and by unit, what each number counts, and the fleet and interval reports customers receive through the portal."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, plataforma/relatorios). */}
+The **Reports** module (shortcut **G** then **R**) answers one question for management: how are the
+laboratory's calibrations, and each unit's, doing in this period? It is for the **owner** and the
+**administrators**. Any other role sees the message *Available only to the organization's global
+administrators*. The page also does not work in the desktop app without a connection.
+
+## The Reports page
+
+The page always opens on **30 days** with every active unit.
+
+### Period and units
+
+- **Period**: **7 days**, **30 days**, **90 days** or **Current month**. The day-based periods end
+  now. **Current month** starts at midnight on the 1st, in the laboratory's time zone.
+- **Units compared**: a menu to choose which units go into the numbers. It only appears when the
+  laboratory has more than one active unit. **Compare all** goes back to the full selection. See
+  [Units and governance](./unidades.mdx).
+
+### Period indicators
+
+Six numbers at the top, summed over the chosen units:
+
+| Indicator | What it counts |
+| :--- | :--- |
+| **Approved** | Calibrations approved in the period, with the approval rate (approved over created in the period). |
+| **Rejected** | Calibrations rejected in the period. |
+| **Pending** | Calibrations open right now: draft, in progress or in review. |
+| **Overdue** | Open calibrations whose due date is before the end of the period. |
+| **Standards expiring** | Active reference standards that expire in the next 30 days. |
+| **Units at risk** | How many of the included units are in a critical or attention state (see health, below). |
+
+### Calibration results
+
+A column chart shows the **Approved** and **Rejected** calibrations per day in the period.
+
+### Highlights
+
+Three quick reads: **Highest volume** (the unit that created the most calibrations in the period),
+**Best approval rate** and **Needs attention** (the unit in the worst health, with the reason).
+
+### Comparison by unit
+
+A table with one row per unit. The headers sort it.
+
+| Column | Meaning |
+| :--- | :--- |
+| **Unit** | The unit's name and identifier. |
+| **Health** | **Critical**, **Attention** or **Healthy**, with the reason. |
+| **Volume** | Calibrations created in the period. |
+| **Approved**, **Rejected** | The period's decisions. |
+| **Pending**, **Overdue** | Calibrations open right now, and those past their due date. |
+| **Standards** | Reference standards expiring within 30 days. |
+| **Approval** | The unit's approval rate. |
+
+Health follows a simple rule: a unit is **Critical** if it has an overdue calibration;
+**Attention** if it has no overdue work but had a rejection in the period or has a standard
+expiring within 30 days; **Healthy** otherwise. On narrow screens some columns are left out of the
+table.
+
+**Open**, at the end of the row, switches the active unit to that one and takes you to **My
+work**, already showing the unit's numbers.
+
+## The same numbers through the API
+
+An API key with the `reports:read` scope reads the executive overview
+(`GET /reports/consolidated/executive-overview`) and the comparison by unit
+(`GET /reports/consolidated/comparison`), with the `period` and `unitIds` parameters. The overdue
+and expiring-standards totals can differ slightly from the screen: the API counts by laboratory
+day (overdue means a due date before today; expiring means within 30 days of today), while the
+screen measures from the end of the period. See [API concepts](../integracoes/api/conceitos.mdx).
+
+## Reports customers receive
+
+Two reports go out of the system to the **customer**, through the
+[portal](../portal-do-cliente/visao-geral.mdx). Neither is a certificate: they have no certificate
+number, signature or accreditation mark, and the document says so.
+
+- **Fleet status report.** Part of the **audit package** the customer generates under
+  **Documents**. The package is a ZIP with the certificates of a period, this report (as a PDF and
+  as an XLSX spreadsheet) and an index of verification links. For each of the customer's
+  instruments, the report shows the last and next calibration, the interval and the status on the
+  day it was generated.
+- **Calibration interval analysis report.** The customer downloads it on the instrument's page,
+  under **Interval → Download report**. It carries the instrument's classification (**Stable**,
+  **Drifting** or **Insufficient data**), its reliability and the suggested interval, and states
+  that the interval is the customer's decision.
+
+<Aside type="note">
+  Both reports are generated in Portuguese, like the certificate and the emails, whatever
+  language the customer's screen is in.
+</Aside>

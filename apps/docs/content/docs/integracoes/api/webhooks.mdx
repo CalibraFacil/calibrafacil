@@ -1,119 +1,169 @@
 ---
 title: "Webhooks"
-description: Eventos disponíveis, modelo de entrega, assinatura HMAC, retries automáticos e endpoint de replay para reprocessamento.
+description: "Como assinar eventos da API pública, o formato do aviso, como conferir a assinatura, as tentativas de entrega e o reenvio."
 ---
 
-{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, integracoes/api/webhooks). */}
-Webhooks notificam sistemas externos sobre eventos operacionais sem necessidade de polling. O CalibraFácil entrega cada evento via HTTP POST assinado, com retries automáticos e registro completo de cada tentativa.
+Um **webhook** avisa um sistema externo, por uma requisição `POST`, quando algo muda **pela API
+pública**. Evita consultar a API de tempos em tempos. Os webhooks se gerenciam só pela API (não há
+tela no aplicativo) com uma chave que tenha o escopo `webhooks:manage`; veja
+[Autenticação da API](./autenticacao.mdx).
 
-## Eventos disponíveis
+<Aside type="caution" title="Só as mudanças feitas pela API geram eventos">
+  Hoje os eventos saem das próprias rotas da API pública. Um cliente cadastrado, uma calibração
+  aprovada ou um certificado emitido **pela equipe, no aplicativo, não geram aviso**. Dos eventos
+  que a API aceita assinar, `request.submitted` e `certificate.available` ainda não são enviados por
+  nenhuma rota. Use webhooks para saber o que as **integrações** fizeram, e consulte a API para o
+  resto.
+</Aside>
 
-| Categoria           | Evento                                                                                |
-| :------------------ | :------------------------------------------------------------------------------------ |
-| Cliente             | `customer.created`, `customer.updated`, `customer.deleted`                            |
-| Ativo               | `asset.created`, `asset.updated`, `asset.deleted`                                     |
-| Solicitação         | `request.created`, `request.updated`, `request.submitted`, `request.canceled`         |
-| Ordem de calibração | `job.created`, `job.updated`, `job.results_submitted`, `job.approved`, `job.canceled` |
-| Certificado         | `certificate.available`                                                               |
+## Criar uma assinatura
 
-A subscrição é seletiva: ao criar um webhook, escolha apenas os eventos que interessam.
+`POST /webhooks`, com o cabeçalho `Idempotency-Key` (veja [Conceitos da API](./conceitos.mdx)):
 
-## Criação de webhook
-
-Em **Configurações → Integrações** (`/dashboard/settings/integrations`) ou via API com escopo `webhooks:manage`:
-
-1. Informe o **endpoint** (URL HTTPS pública). Endereços privados, de loopback ou link-local (por exemplo `10.x.x.x`, `192.168.x.x`, `169.254.x.x`) são recusados, e o endereço é verificado novamente a cada entrega.
-2. Selecione os **eventos** desejados.
-3. Defina (opcionalmente) um **segredo compartilhado** para validação HMAC. Se omitido, o sistema gera um.
-4. Ative o webhook.
-
-## Formato do payload
-
-```http
-POST <endpoint> HTTP/1.1
-Content-Type: application/json
-X-Calibra-Event: job.approved
-X-Calibra-Delivery: <delivery-id>
-X-Calibra-Signature: sha256=<hmac>
-X-Calibra-Timestamp: <unix-seconds>
-
+```json title="POST /api/public/v2/webhooks"
 {
-  "event": "job.approved",
-  "occurredAt": "2026-05-27T18:00:00Z",
-  "organizationId": "...",
-  "data": {
-    "id": "...",
-    "status": "APPROVED",
-    "certificateUrl": "..."
-  }
+  "name": "ERP: clientes e calibrações",
+  "targetUrl": "https://erp.seulaboratorio.com.br/hooks/calibrafacil",
+  "events": ["customer.created", "job.approved"],
+  "status": "ACTIVE"
 }
 ```
 
-## Validação da assinatura
+- `name`: de 3 a 80 caracteres.
+- `targetUrl`: o endereço que recebe os avisos. Veja as restrições na seção *Endereços aceitos*, mais abaixo.
+- `events`: de 1 a 32 eventos da lista abaixo.
+- `status`: `ACTIVE` (padrão) ou `INACTIVE`.
 
-O header `X-Calibra-Signature` traz `sha256=<hmac>`, calculado como:
+A resposta (`201`) traz a assinatura e o **segredo**, uma vez só:
 
-```
-HMAC-SHA256(secret, X-Calibra-Timestamp + "." + raw-body)
-```
-
-O receptor deve:
-
-1. Computar o HMAC com o segredo compartilhado.
-2. Compará-lo com a assinatura recebida (comparação em tempo constante).
-3. Rejeitar requisições onde `X-Calibra-Timestamp` esteja a mais de 5 minutos do agora.
-
-Falhas de validação devem retornar `401` — o sistema interpretará como entrega rejeitada e tentará novamente.
-
-## Retries automáticos
-
-As entregas são enfileiradas junto com a alteração que gerou o evento (uma alteração desfeita não envia nada) e enviadas por um worker. Entregas com resposta diferente de `2xx`, erro de conexão ou tempo esgotado (10 s) são retentadas:
-
-- backoff exponencial: 30 s, 2 min, 8 min e 32 min entre as tentativas;
-- até **5 tentativas** por entrega; cada tentativa fica registrada em `attempts`;
-- redirecionamentos não são seguidos (um `3xx` conta como falha);
-- após esgotar as tentativas, a entrega é marcada como `FAILED`.
-
-Após **10 entregas consecutivas** esgotadas, a subscription é desativada automaticamente (`status: INACTIVE`, com `disabledAt` e `disabledReason: consecutive_failures`). Reative-a com `PATCH` (`status: ACTIVE`) depois de corrigir o endpoint.
-
-## Replay manual
-
-Para reprocessar uma entrega — por exemplo, após corrigir um bug no endpoint receptor — use o endpoint de replay:
-
-```
-POST /api/public/v2/webhooks/:id/replay
+```json
+{
+  "data": { "id": "…", "secretPrefix": "whsec_AbC123", "status": "ACTIVE", "…": "…" },
+  "secret": "whsec_…"
+}
 ```
 
-ou o botão **Reenviar** na tela de entregas do painel. O sistema:
+O segredo (`whsec_…`) é gerado pelo servidor, e você não escolhe o valor. Guarde-o: depois só o
+prefixo (`secretPrefix`) aparece. `GET /webhooks` lista as assinaturas, `PATCH /webhooks/{id}`
+muda nome, endereço, eventos e estado, e `DELETE /webhooks/{id}` apaga a assinatura.
 
-- envia novamente a mesma carga;
-- emite um novo `X-Calibra-Delivery` (a entrega original permanece registrada);
-- registra a tentativa na trilha de auditoria.
+## Eventos
 
-## Listagem de entregas
+| Evento | Quando |
+| :--- | :--- |
+| `customer.created`, `customer.updated`, `customer.deleted` | Um cliente é criado, alterado ou excluído pela API. |
+| `asset.created`, `asset.updated`, `asset.deleted` | Um ativo (instrumento) é criado, alterado ou excluído pela API. |
+| `request.created`, `request.updated`, `request.canceled` | Uma solicitação é criada, alterada ou cancelada pela API. |
+| `job.created`, `job.updated`, `job.results_submitted` | Uma calibração é criada, alterada ou tem os resultados registrados pela API. |
+| `job.approved`, `job.canceled` | Uma calibração é aprovada ou cancelada pela API. |
+| `request.submitted`, `certificate.available` | Aceitos na assinatura, mas ainda **não enviados**. |
 
-`GET /api/public/v2/webhooks/deliveries?webhookId=...` retorna o histórico:
+## O aviso
 
-- ID da entrega
-- evento
-- status (`PENDING`, `SUCCESS`, `FAILED`)
-- HTTP status retornado pelo endpoint
-- um trecho (até 512 bytes) da resposta do endpoint, nunca o corpo completo
-- `attempts`: cada tentativa, com horário, duração, status e erro
-- `nextAttemptAt`: quando a próxima tentativa está prevista
-- `consecutiveFailures` corrente do webhook
+Cada entrega é um `POST` com `Content-Type: application/json` e três cabeçalhos:
 
-Use para auditoria ou para reconciliação retroativa.
+| Cabeçalho | Valor |
+| :--- | :--- |
+| `x-calibra-event-id` | Identificador único do evento. É o mesmo `id` do corpo. |
+| `x-calibra-event-type` | O tipo do evento, como `job.approved`. |
+| `x-calibra-signature` | A assinatura do corpo (veja abaixo). |
 
-## Boas práticas no receptor
+O corpo tem sempre o mesmo envelope:
 
-- **Responda rápido (≤ 5 s).** Faça o processamento pesado fora do ciclo de resposta.
-- **Idempotência.** O mesmo evento pode chegar mais de uma vez (retries, replay). Use `X-Calibra-Delivery` como chave de deduplicação.
-- **Verifique a assinatura sempre.** Endpoints públicos sem validação são alvo trivial de spoofing.
-- **Logue tudo.** Mantenha o `X-Calibra-Delivery` no seu próprio log para correlação cruzada com a tela de entregas.
+```json title="Corpo do POST"
+{
+  "id": "d0c1f2a4-0b7e-4e1a-9a55-3a8f0c6f6e21",
+  "type": "job.approved",
+  "occurredAt": "2026-12-13T14:02:31.114Z",
+  "data": { "id": 812, "jobId": "CAL-2026-0101", "status": "GENERATING_PDF" }
+}
+```
 
-<Aside type="note">
-  Webhooks **não substituem** consistência forte. Não dependa exclusivamente
-  deles para invariantes críticas (ex.: cobrança). Para essas, complemente com
-  consulta direta à API após o evento.
-</Aside>
+O conteúdo de `data` depende do evento. Em geral é o mesmo objeto `data` que a rota respondeu
+(`customer.created`, `asset.created`, `request.created`, `job.created`, `job.updated`,
+`job.results_submitted`). Nas exclusões traz `id` e `externalId`; em `job.approved`, `id`, `jobId` e
+`status`. O `data` de `job.canceled` e `request.canceled` identifica o recurso cancelado.
+
+## Conferir a assinatura
+
+`x-calibra-signature` é o **HMAC-SHA256 em hexadecimal do corpo exato da requisição**, usando o
+segredo da assinatura. Não há prefixo nem carimbo de tempo: assine e compare o corpo **como chegou**,
+antes de reler o JSON.
+
+```js title="Node.js"
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function assinaturaValida(secret, rawBody, header) {
+  const esperada = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const a = Buffer.from(esperada);
+  const b = Buffer.from(header ?? "");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+```
+
+Responda `401` se a assinatura não bater: a entrega conta como falha. Como o aviso não leva
+carimbo de tempo, a defesa contra repetição é guardar os `x-calibra-event-id` já tratados.
+
+## Tentativas e reenvio
+
+As entregas entram numa fila **junto com a alteração que as gerou**: uma alteração desfeita não
+envia nada, e uma confirmada não perde o aviso. Um processo de segundo plano chama o seu endereço.
+
+- Uma entrega é **bem-sucedida** com uma resposta `2xx`. Qualquer outra resposta, erro de conexão
+  ou tempo esgotado (10 segundos) é uma falha. Um redirecionamento (`3xx`) também é falha: o
+  servidor não o segue.
+- São até **5 tentativas** por entrega, com esperas de **30 segundos, 2 minutos, 8 minutos e 32
+  minutos** entre elas. Cada tentativa fica registrada em `attempts` (horário, duração, status e
+  erro).
+- Uma falha que não adianta repetir (endereço recusado, URL inválida) encerra a entrega na hora.
+- Esgotadas as tentativas, a entrega fica `FAILED`.
+- Após **10 entregas seguidas** que esgotaram as tentativas, a assinatura é **desativada** sozinha
+  (`status: INACTIVE`, com `disabledAt` e `disabledReason: consecutive_failures`). Reative com
+  `PATCH /webhooks/{id}` e `{ "status": "ACTIVE" }` depois de corrigir o endereço. Isso zera a
+  contagem de falhas.
+- A entrega é **pelo menos uma vez**: o mesmo evento pode chegar mais de uma vez. Use
+  `x-calibra-event-id` para não tratá-lo duas vezes.
+
+Responda rápido e processe depois: tempo esgotado conta como falha.
+
+### Ver as entregas
+
+`GET /webhooks/{id}/deliveries` devolve as 50 mais recentes, com o tipo do evento, o `status`
+(`PENDING`, `SUCCESS` ou `FAILED`), o número de tentativas, `attempts`, o status HTTP da resposta, um
+**trecho** da resposta (até 512 bytes, nunca o corpo inteiro), o último erro e quando é a próxima
+tentativa.
+
+### Reenviar
+
+`POST /webhooks/{id}/deliveries/{deliveryId}/replay` cria uma **nova entrega** do mesmo evento
+(com o mesmo `x-calibra-event-id`), e a original continua registrada. É útil depois de corrigir o
+receptor. Um reenvio vale mesmo com a assinatura desativada e **não conta** para a desativação
+automática.
+
+### Testar
+
+`POST /webhooks/{id}/test` dispara um evento de teste, com `data` igual a
+`{ "test": true, "subscriptionId": "…" }`, usando o primeiro evento da assinatura. Ele chega a
+**todas** as assinaturas ativas do laboratório que escutam esse evento, não só à testada.
+
+## Endereços aceitos
+
+O servidor trata o endereço como não confiável, para que um webhook não alcance a rede interna:
+
+- em produção, só `https://`, sem usuário e senha na URL;
+- um endereço IP literal em faixa privada, de loopback, de link-local (como `169.254.169.254`) ou
+  reservada é recusado ao criar;
+- um **nome** é resolvido a cada entrega, e se **qualquer** endereço dele for privado a entrega é
+  recusada (sem nova tentativa). Depois de resolver, o servidor conecta ao endereço que verificou;
+- não segue redirecionamentos, espera no máximo 10 segundos e lê no máximo 64 KiB da resposta.
+
+Um receptor na rede interna do laboratório só funciona se quem hospeda a instância o liberar em
+`OUTBOUND_ALLOW_PRIVATE_HOSTS`. Veja [Modelo de segurança](../../auto-hospedagem/seguranca.mdx) e
+a [Referência de configuração](../../auto-hospedagem/configuracao.mdx).
+
+## Para quem hospeda a instância
+
+- Os segredos dos webhooks são cifrados com `PUBLIC_API_MASTER_KEY` (ou, na falta dela,
+  `INTEGRATIONS_MASTER_KEY`). Sem uma delas, a API não cria assinaturas e as entregas falham.
+- As entregas são feitas pelo **worker**. Com `BACKGROUND_JOBS_MODE=queue`, ele precisa estar rodando;
+  em `local`, a própria API entrega. Veja [Implantação sem Docker Compose](../../auto-hospedagem/implantacao.mdx).

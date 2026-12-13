@@ -1,6 +1,154 @@
 ---
 title: "Roles and permissions"
-description: "The roles (owner, admin, technician, operator, member) and what each may do, including separation of duties."
+description: "The laboratory's roles, what each one can do, what each module shows, and how the system enforces the separation of duties that ISO/IEC 17025 asks for."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, plataforma/permissoes). */}
+Everyone who joins the laboratory has **one role**. The role decides what the person can do across
+the whole laboratory. The **owner** and the **administrators** assign roles in
+**Settings → Members and invitations** (see [Organization and members](./organizacao-e-membros.mdx)).
+This page shows what each role allows and which rules the system applies even to people who hold
+the permission.
+
+## The roles
+
+There are five roles on the team and one external role. A role does not inherit from another: each
+has its own list of permissions.
+
+| Role | Who it is for |
+| :--- | :--- |
+| **Owner** | Full control of the laboratory. The only role that can delete the organization, and the only one that registers the corporate sign-in (SSO) provider. |
+| **Administrator** | Runs operations, settings, members and finance. Approves and rejects calibrations. |
+| **Technician** | Runs calibrations, evaluates and runs service orders, and takes part in quality work (NC, CAPA, proficiency tests, control charts). Does not approve. |
+| **Operator** | Handles the front desk: registers customers and instruments, opens service orders, triages requests, creates calibrations and submits them for review. Gives customers portal access. Does not approve. |
+| **Member** | Read-only role, the default for new invitations. Can also open service orders and print the intake receipt and the tag. |
+| **Customer** | An external user of the [customer portal](../portal-do-cliente/visao-geral.mdx). Never enters the laboratory app and only sees their own company's data. |
+
+Invitations and role changes offer **Member**, **Operator**, **Technician** and **Administrator**.
+The owner role is not assigned by invitation. The **Customer** role is only given by a portal
+invitation, on the customer's **Users** tab.
+
+## What each role can do
+
+The table below is generated from the access rules in the code (`packages/auth/src/access.ts`).
+**Administrator** and **owner** have the same permissions; the only difference is that only the
+owner deletes the organization. A dash (—) means the role has no permission on that resource.
+
+| Resource | Member | Operator | Technician | Administrator and owner |
+| :--- | :--- | :--- | :--- | :--- |
+| **Calibrations** | view | create, view, assign technician, run, submit for review | create, view, edit, delete, assign technician, run, submit for review | create, view, edit, delete, assign technician, run, submit for review, approve, reject |
+| **Calibration requests** | view | view, edit, convert to calibrations | view, edit, convert to calibrations | create, view, edit, convert to calibrations |
+| **Service orders** | view, create, edit, print intake receipt, print tag | view, create, edit, evaluate, run, print intake receipt, print tag | view, evaluate, run, print intake receipt, print tag | view, create, edit, cancel, close, reopen, assign technician, evaluate, draft quote, send quote, approve quote for the customer, decline quote for the customer, run, deliver, print intake receipt, print tag, view amounts, manage service-order settings |
+| **Certificates** | view, download | view, download, verify | view, download, verify | view, download, verify |
+| **Customers** | view | create, view, edit, delete, give portal access | create, view, edit, delete | create, view, edit, delete, give portal access |
+| **Instruments** | view | create, view, edit, delete | create, view, edit, delete | create, view, edit, delete |
+| **Services** | view | view | view | create, view, edit, delete |
+| **Reference standards** | view | view | view | create, view, edit, delete, renew |
+| **Methods** | view | view | view | create, view, edit, delete, publish |
+| **Personnel and competence** | view | view | create, view | create, view, edit, delete, evaluate, approve |
+| **Nonconformities** | view | view | create, view, edit | create, view, edit, approve disposition, escalate to CAPA |
+| **Corrective actions (CAPA)** | view | view | create, view, edit, implement | create, view, edit, implement, verify effectiveness, close |
+| **Proficiency tests** | view | view | create, view, edit, record results | create, view, edit, delete, record results, close |
+| **Control charts (SPC)** | view | view | create, view, edit, recalculate | create, view, edit, delete, recalculate, open NC/CAPA |
+| **Reports** | view | view | view | view, export |
+| **Audit trail** | — | view | view | view, export |
+| **Finance** | — | — | — | view, create contracts, edit contracts, create billing documents, issue billing documents, void billing documents, record receipts, export |
+| **Laboratory settings** | view | view | view | view, edit |
+
+A few things to read out of the table:
+
+- **Approving and rejecting calibrations** belongs to administrators and owners only. Technicians
+  and operators run calibrations and submit them for review, but they do not release the
+  certificate.
+- **Quote, delivery and closing of a service order** belong to administrators and owners.
+  Operators and technicians evaluate and run; the operator also opens the order and prints the
+  intake receipt.
+- **Giving portal access** (inviting and removing customer users) belongs to operators,
+  administrators and owners. Technicians register customers but cannot invite them to the portal.
+- **Finance** is only for administrators and owners. In the desktop app, the module only appears
+  while the cloud is reachable.
+- **Members, invitations and settings** belong to administrators and owners. The other roles only
+  edit their own account preferences.
+
+## What each module shows
+
+On the module rail, each role sees only the modules that fit their work. This **only hides**:
+what a person can do is decided by the table above, which the server applies to every action.
+
+| Module | Member | Operator | Technician | Administrator and owner |
+| :--- | :---: | :---: | :---: | :---: |
+| **My work** | yes | yes | yes | yes |
+| **Operations** | yes | yes | yes | yes |
+| **Records** | yes | yes | yes | yes |
+| **Laboratory** | — | yes | yes | yes |
+| **Quality** | — | — | yes | yes |
+| **Finance** | — | — | — | yes |
+| **Reports** | — | — | — | yes |
+| **Settings** | **Account** only | **Account** only | **Account** only | every group |
+
+In **Settings**, anyone who is not an administrator or owner sees only the **Account** group
+(**Profile**, **Notifications**, **Appearance**, **Security**, **Authentication**,
+**Passkeys**). The **Laboratory**, **Certificates**, **Portal and integrations** and **Advanced**
+groups are for the people who manage the laboratory.
+
+## Roles per unit
+
+In a laboratory with more than one unit (see [Units and governance](./unidades.mdx)), each member
+can be given a **unit role** on top of the laboratory role:
+
+| Unit role | What changes |
+| :--- | :--- |
+| **Member** | Access to the unit with the role the person already has in the laboratory. |
+| **Technician** | In the unit, the person acts as a technician on the resources the unit separates. |
+| **Unit admin** | In the unit, the person acts as an administrator on the unit's resources and manages the assignments of the people who work there. |
+
+A unit role **raises** what the person can do **only inside the units they are assigned to** and
+only on resources the system filters by unit: calibrations, requests, reference standards,
+instruments, certificates, reports, the audit trail, services and service orders. Creating NCs,
+CAPAs, proficiency tests, control charts and competence records is raised too. Everything else
+(approving an NC disposition, verifying and closing a CAPA, approving competences, finance,
+laboratory settings) follows the laboratory role alone. Owners and administrators reach every unit
+without an assignment.
+
+## Separation of duties
+
+ISO/IEC 17025 expects critical decisions to involve more than one person. The system enforces this
+on the server, on every action, not just by hiding buttons. Someone who holds the permission to
+approve still meets these rules:
+
+**Calibration: whoever did the work does not approve it.** Whoever ran, created or submitted the
+calibration for review cannot approve it (refusal `self_approval_blocked`). An accredited
+laboratory has no exception. In a laboratory without accreditation, the rule only applies when
+there is another eligible approver, so a one-person laboratory is not left with a calibration
+nobody can release.
+
+**Authorized signatories.** When the laboratory keeps a list of authorized signatories, only a
+signatory for that instrument type can approve. In an accredited laboratory the list is mandatory:
+with no active signatory, nobody can release the certificate.
+
+**Standards and scope at approval.** Approval judges the reference standards again (expired,
+inactive or deleted is refused) and checks the accredited scope and the environmental conditions.
+See [Review and approval](../calibracoes/revisao-e-aprovacao.mdx).
+
+**Competence of whoever runs it.** When the laboratory keeps competence records, the technician
+assigned to a calibration must hold an active competence for the instrument type (refusal
+`technician_competence_missing`). See [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx).
+
+**Methods: technical review and quality approval are different people.** Whoever did a method's
+technical review cannot approve or publish it. See the
+[method lifecycle](../metodos/ciclo-de-vida.mdx).
+
+**Nonconformities.** Setting a rework or scrap disposition is up to the technician; use as is and
+concession need the permission to approve dispositions, which only administrators and owners hold.
+See [Nonconformities](../qualidade/nao-conformidades.mdx).
+
+<Aside type="caution">
+  An accredited laboratory needs at least two people: one who runs the work and one who releases
+  it. With one person, approval stays blocked and there is no way around it, in the app or in the
+  API.
+</Aside>
+
+## API keys
+
+An API key acts with the **current** role of the person who created it. Only administrators and
+owners create keys. If the creator leaves the laboratory or loses the role, the key stops working
+at once. See [API authentication](../integracoes/api/autenticacao.mdx).

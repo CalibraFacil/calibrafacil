@@ -1,6 +1,95 @@
 ---
 title: "Relatórios"
-description: "Os relatórios gerenciais do módulo Relatórios."
+description: "A visão executiva do laboratório por período e por unidade, o que cada número conta, e os relatórios de frota e de periodicidade que o cliente recebe pelo portal."
 ---
 
-{/* TODO(U7): write this page (docs/docs-rewrite-plan.md, plataforma/relatorios). */}
+O módulo **Relatórios** (atalho **G** depois **R**) responde, para a gestão, a uma pergunta: como
+vão as calibrações do laboratório e de cada unidade neste período? Ele é para **proprietário** e
+**administradores**. Quem tem outro papel vê a mensagem *Disponíveis apenas para administradores
+globais da organização*. A página também não funciona na versão desktop sem internet.
+
+## A página Relatórios
+
+A página abre sempre com **30 dias** e com todas as unidades ativas.
+
+### Período e unidades
+
+- **Período**: **7 dias**, **30 dias**, **90 dias** ou **Mês atual**. Os períodos de dias terminam
+  agora. **Mês atual** começa à meia-noite do dia 1, no fuso do laboratório.
+- **Unidades comparadas**: um menu para escolher quais unidades entram nos números. Ele só
+  aparece quando o laboratório tem mais de uma unidade ativa. **Comparar todas** volta à seleção
+  completa. Veja [Unidades e governança](./unidades.mdx).
+
+### Indicadores do período
+
+Seis números no alto, somados sobre as unidades escolhidas:
+
+| Indicador | O que conta |
+| :--- | :--- |
+| **Aprovadas** | Calibrações aprovadas no período, com a taxa de aprovação (aprovadas sobre as criadas no período). |
+| **Rejeitadas** | Calibrações rejeitadas no período. |
+| **Pendentes** | Calibrações em aberto agora: em rascunho, em execução ou em revisão. |
+| **Atrasadas** | Calibrações em aberto cujo prazo é anterior ao fim do período. |
+| **Padrões vencendo** | Padrões de referência ativos que vencem nos próximos 30 dias. |
+| **Unidades em risco** | Quantas das unidades incluídas estão em estado crítico ou de atenção (veja a saúde, abaixo). |
+
+### Resultado das calibrações
+
+Um gráfico de colunas mostra, por dia, as calibrações **Aprovadas** e **Rejeitadas** no período.
+
+### Destaques
+
+Três leituras rápidas: **Maior volume** (a unidade que mais criou calibrações no período),
+**Melhor taxa de aprovação** e **Precisa de atenção** (a unidade em pior estado de saúde, com o
+motivo).
+
+### Comparativo por unidade
+
+Uma tabela com uma linha por unidade. Os cabeçalhos ordenam a tabela.
+
+| Coluna | Significado |
+| :--- | :--- |
+| **Unidade** | Nome e identificador da unidade. |
+| **Saúde** | **Crítica**, **Atenção** ou **Saudável**, com o motivo. |
+| **Volume** | Calibrações criadas no período. |
+| **Aprovadas**, **Rejeitadas** | Decisões do período. |
+| **Pendentes**, **Atrasadas** | Calibrações em aberto agora e as que passaram do prazo. |
+| **Padrões** | Padrões de referência vencendo em 30 dias. |
+| **Aprovação** | Taxa de aprovação da unidade. |
+
+A saúde segue uma regra simples: a unidade é **Crítica** se tem calibração atrasada; **Atenção**
+se não tem atraso, mas teve rejeição no período ou tem padrão vencendo em 30 dias; **Saudável**
+nos demais casos. Em telas estreitas, algumas colunas ficam de fora da tabela.
+
+**Abrir**, no fim da linha, muda a unidade ativa para aquela e leva a **Meu trabalho**, já com os
+números da unidade.
+
+## Os mesmos números por API
+
+Uma chave de API com o escopo `reports:read` lê a visão executiva
+(`GET /reports/consolidated/executive-overview`) e o comparativo por unidade
+(`GET /reports/consolidated/comparison`), com os parâmetros `period` e `unitIds`. Os totais de
+atrasadas e de padrões vencendo podem diferir um pouco dos da tela: a API conta por dia do
+laboratório (atrasada é a que tem prazo antes de hoje; vencendo é o que vence em até 30 dias de
+hoje), e a tela mede a partir do fim do período. Veja [Conceitos da API](../integracoes/api/conceitos.mdx).
+
+## Relatórios que o cliente recebe
+
+Dois relatórios saem do sistema para o **cliente**, pelo [portal](../portal-do-cliente/visao-geral.mdx).
+Nenhum é um certificado: não têm número de certificado, assinatura nem selo de acreditação, e
+dizem isso no próprio documento.
+
+- **Relatório de situação da frota.** Faz parte do **pacote de auditoria** que o cliente gera em
+  **Documentos**. O pacote é um ZIP com os certificados de um período, esse relatório (em PDF e
+  em planilha XLSX) e um índice com os links de verificação. O relatório mostra, para cada
+  instrumento do cliente, a última e a próxima calibração, a periodicidade e a situação na data
+  de geração.
+- **Relatório de análise de periodicidade.** O cliente baixa na página do instrumento, em
+  **Periodicidade → Baixar relatório**. Traz a classificação do instrumento (**Estável**,
+  **Derivando** ou **Dados insuficientes**), a confiabilidade e a sugestão de intervalo, e deixa
+  claro que a periodicidade é decisão do cliente.
+
+<Aside type="note">
+  Esses dois relatórios são gerados em português, como o certificado e os e-mails, qualquer que
+  seja o idioma da tela do cliente.
+</Aside>

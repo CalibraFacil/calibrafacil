@@ -1,6 +1,153 @@
 ---
 title: "Setting up the portal and giving access"
-description: "Turn the portal on for the lab: domain, branding, inviting customer users and per-service-order access."
+description: "How to invite a customer's users to the portal, give access to customer group managers, use the portal's own address, and what each user sees."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, portal-do-cliente/configuracao). */}
+This page is for whoever administers the laboratory. It shows how to give access to the
+[customer portal](./visao-geral.mdx), how the portal takes on the laboratory's look, and what the
+customer sees. Inviting users takes the **operator**, **administrator** or **owner** role (the
+permission to give portal access; technicians do not have it). The portal's own address and its
+identity are for administrators and owners. Roles are in
+[Roles and permissions](../plataforma/permissoes.mdx).
+
+## Giving a customer access
+
+Each portal user belongs to **one customer**. Access is given from the customer's record.
+
+<Steps>
+
+### Open the customer
+
+Under **Records**, open the customer and go to the **Users** tab. The page title is **Customer
+access**.
+
+### Invite the person
+
+Select **Invite user**, enter the **Email** and select **Send invitation**. The person gets an
+email, in Portuguese, with the invitation link.
+
+### Follow up
+
+The page counts **Active users**, **Invitations sent** and **Pending invitations**. Under
+**Invitations**, each row shows the state and when it expires, with **Resend invitation** and
+**Cancel invitation** actions. Under **Users**, **Remove** takes the person's portal access away.
+Removing does not delete anything on the customer.
+
+</Steps>
+
+When you register a customer **with an email**, the portal invitation already goes out to that
+email. See [Customers and groups](../cadastros/clientes.mdx).
+
+What happens on the customer's side:
+
+1. The person opens the invitation link and the portal checks the invitation. If it is for another
+   email, has expired or was already used, the screen says so and tells them to ask for another.
+2. The screen *You have been invited to the portal* asks them to get an access link by email
+   (**Get an access link**). When they open that link, the invitation is accepted and they are in.
+   On later visits they sign in with their email and the access link, as in
+   [The portal as customers see it](./visao-geral.mdx#signing-in).
+3. Someone who already had access to that customer sees the message *You already have access*.
+
+There is no password to reset and no account to create. A portal user's email is set only by the
+laboratory: the customer's profile screen says it is set by the laboratory that manages the
+invitation.
+
+## Customer group managers
+
+A **customer group** brings together the branches of one company. The **group manager** sees all
+the group's branches in a single portal.
+
+Under **Records**, open the group and use the **Manager** tab (**Group consolidated access**). The
+steps are the same: **Invite manager**, **Email**, **Send invitation**. The page counts **Active
+managers**, **Invitations sent** and **Pending invitations**, and lets you resend and cancel
+invitations and remove managers. The manager signs in to the portal like any user and sees the
+group's companies. See [Customers and groups](../cadastros/clientes.mdx).
+
+## What each user sees
+
+Every user of a customer has the **Customer** role and sees **the same thing**: the data of the
+company the invitation refers to.
+
+- The company's instruments, requests and service orders.
+- The certificates the laboratory has **released** to the customer. The release rule is under
+  **Settings → Release to customer**; see
+  [Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).
+- The quotes on the company's orders, which the user can approve or decline.
+- Never another customer's data. The portal always answers for the company of the session, and the
+  server checks this on every request.
+
+The portal has no roles inside a customer: there is no "read-only" user. Invite only people who
+can approve quotes and request calibrations on the company's behalf.
+
+## Approving a quote without an account
+
+A customer who receives a quote can also answer it **without signing in to the portal**. When the
+laboratory sends a quote, the customer gets an email with two ways in:
+
+- a **link** that opens the quote directly;
+- an **approval code** of 8 letters and numbers, to type on the portal's **Access a quote with a
+  code** screen.
+
+Both work only for that quote. When the customer approves or declines, or when the quote is
+replaced by a newer version, the link and the code stop giving access. The laboratory's team
+cannot see the code: the system keeps only a hash of it, with no way to recover it, and it exists
+in readable form only in the email that was sent. See [Service orders](../operacao/ordens-de-servico.mdx).
+
+## The portal's own address
+
+By default the portal answers on the instance's portal address. Under **Settings → Portal domain**
+(the **Portal and integrations** group) the laboratory can use its own address, such as
+`portal.yourlab.com`. Only administrators and owners set it up.
+
+<Steps>
+
+### Enter the address
+
+Under **Portal address**, fill in the **Hostname**: just the address name, without `https://`.
+Select **Save domain**. Changing the hostname generates a new verification token.
+
+### Publish the TXT record
+
+The screen shows the **DNS record** to publish: the name (`_calibrafacil-domain.` plus your
+hostname) and the value. Publish it in the service where you manage DNS. Propagation takes from a
+few minutes to a few hours.
+
+### Verify the DNS
+
+Select **Verify DNS**. The screen lists the TXT records it found and marks which **Match** or are
+**Different**. If the value found is another one, the state becomes **TXT mismatch**: fix the
+record and verify again.
+
+### Activate the domain
+
+When the state is **Verified, needs activation**, select **Activate domain**. The portal links the
+system sends to customers start using the new address. The previous address keeps working.
+
+</Steps>
+
+The state shows as **Not configured**, **Waiting for DNS**, **TXT mismatch**, **Ready to verify**,
+**Verified, needs activation** or **Active**. **Status** shows the address in use and the dates of
+the last verification and of activation. **Remove domain** returns the portal to the default
+address; the TXT record stays in your DNS until you delete it.
+
+<Aside type="caution" title="DNS is not enough: the instance has to serve the address">
+  The TXT record only proves the domain is yours. For the portal to open at that address, whoever
+  hosts the instance has to point the name at the server and serve the portal and the API (`/api`)
+  on it, with an HTTPS certificate. The verification reads DNS over HTTPS
+  (`cloudflare-dns.com`), so the server must be able to reach the internet. See
+  [Deploying without Docker Compose](../auto-hospedagem/implantacao.mdx) and the note on custom
+  portal domains in
+  [DEPLOYMENT.md](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).
+</Aside>
+
+## The portal's identity
+
+The portal uses the organization's identity: its **name** and its **logo**. There is no separate
+theme for the portal. On **Portal domain**, the **How the customer sees it** section shows a
+preview, and the **Set up identity** button takes you to the organization record, where you upload
+the logo (PNG, JPG or WebP, up to 2 MB). The logo appears on the sign-in, invitation, quote and
+verification screens. See [Organization and members](../plataforma/organizacao-e-membros.mdx).
+
+Invitation, quote and notice emails go out with the laboratory's branding. For them to come from
+the laboratory's own domain, set up the **Email domain** (also in
+[Organization and members](../plataforma/organizacao-e-membros.mdx)).

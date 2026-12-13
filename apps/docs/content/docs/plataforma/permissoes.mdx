@@ -1,103 +1,152 @@
 ---
 title: "Papéis e permissões"
-description: Papéis da equipe, matriz de permissões e separação de responsabilidades exigida pela ISO/IEC 17025.
+description: "Os papéis do laboratório, o que cada um pode fazer, o que cada módulo mostra e como o sistema impõe a separação de responsabilidades da ISO/IEC 17025."
 ---
 
-{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, plataforma/permissoes). */}
-As configurações administrativas do laboratório ficam em **Painel → Configurações** (`/dashboard/settings`). Esta página descreve o modelo de papéis, a matriz de permissões e a separação de responsabilidades imposta pela plataforma.
+Cada pessoa que entra no laboratório tem **um papel**. O papel define o que ela pode fazer em
+todo o laboratório. Quem decide os papéis são o **proprietário** e os **administradores**, em
+**Configurações → Membros e convites** (veja [Organização e membros](./organizacao-e-membros.mdx)).
+Esta página mostra o que cada papel permite e quais regras o sistema aplica mesmo a quem tem a
+permissão.
 
-## Abas de configuração
+## Os papéis
 
-Todos os papéis abrem **Configurações** para cuidar do próprio perfil, da segurança da conta, da aparência e das notificações. Alterar a organização, os certificados e as demais abas do laboratório é do **Administrador** e do **Proprietário** (as Integrações são só de quem administra), e a exclusão da organização é só do **Proprietário**. A tabela segue a barra lateral de Configurações, com o nome de cada aba como a interface o mostra.
+São cinco papéis na equipe e um externo. Um papel não herda o outro: cada um tem a sua própria
+lista de permissões.
 
-| Grupo | Aba | O que reúne |
-| :--- | :--- | :--- |
-| **Conta** | **Perfil** | Como você aparece para a equipe e para os clientes |
-| | **Notificações** | Quais eventos avisam você (veja [Notificações](/plataforma/notificacoes)) |
-| | **Aparência** | Tema (claro, escuro ou do sistema), só neste navegador |
-| | **Segurança** | Os dispositivos conectados à sua conta, com a opção de encerrar os que você não reconhece |
-| | **Autenticação** | SSO corporativo e chaves de API |
-| | **Passkeys** | Entrar sem senha, com Face ID, Touch ID, Windows Hello ou o gerenciador de senhas |
-| **Laboratório** | **Geral** | Dados da organização: nome, CNPJ, endereço e dados de acreditação |
-| | **Unidades e governança** | Unidades operacionais e quem governa cada uma (veja [Multiunidade](/plataforma/unidades)) |
-| | **Membros e convites** | Quem acessa o laboratório, com qual papel, e os convites pendentes |
-| | **Ambiente** | Condições ambientais: faixas aceitáveis de temperatura, umidade e pressão na hora de calibrar |
-| | **Escopo acreditado (CMC)** | As linhas do escopo publicado pela Cgcre (grandeza, faixa e menor incerteza declarável), contra as quais os certificados acreditados são conferidos |
-| **Certificados** | **Numeração** | Como o laboratório gera o número e o nome de cada certificado |
-| | **Assinatura digital** | A imagem da sua assinatura manuscrita, impressa nos certificados que você aprova |
-| | **Certificados ICP** | A carteira de certificados A1 de cada unidade e o padrão que assina os certificados de calibração |
-| | **Liberação ao cliente** | Quando o cliente passa a ver o certificado no portal: política padrão e exceções |
-| | **Envio automático** | Quando uma ordem pronta para faturar segue sozinha ao financeiro: regra padrão e exceções |
-| **Portal e integrações** | **Domínio do portal** | Domínio personalizado do portal do cliente |
-| | **Domínio de e-mail** | Enviar os e-mails de OS, orçamentos e portal a partir do domínio do laboratório |
-| | **Integrações** | Conexão com o ERP financeiro para sincronizar pessoas, catálogo, faturamento e fiscal |
-| | **Divergências de integração** | Registros locais sem correspondente remoto, para marcar como resolvidos (página fora da barra lateral) |
-| **Avançado** | **Zona de perigo** | Sair de todos os dispositivos (qualquer papel); excluir a organização (Proprietário) |
+| Papel | Quem é |
+| :--- | :--- |
+| **Proprietário** | Controle total do laboratório. É o único que pode excluir a organização e o único que cadastra o provedor de login corporativo (SSO). |
+| **Administrador** | Gerencia a operação, as configurações, os membros e o financeiro. Aprova e rejeita calibrações. |
+| **Técnico** | Executa calibrações, avalia e executa ordens de serviço e participa da qualidade (NC, CAPA, ensaios de proficiência, cartas de controle). Não aprova. |
+| **Operador** | Faz o atendimento: cadastra clientes e instrumentos, abre ordens de serviço, tria solicitações, cria calibrações e as envia para revisão. Dá acesso ao portal aos clientes. Não aprova. |
+| **Membro** | Papel de leitura, o padrão de quem é convidado. Também pode abrir ordens de serviço e imprimir o comprovante de entrada e a etiqueta. |
+| **Cliente** | Usuário externo do [portal do cliente](../portal-do-cliente/visao-geral.mdx). Não entra no sistema do laboratório e só vê os dados da própria empresa. |
 
-## Papéis
+O convite e a troca de papel oferecem **Membro**, **Operador**, **Técnico** e **Administrador**. O
+papel de proprietário não é atribuído por convite. O papel **Cliente** só é dado pelo convite do
+portal, na aba **Usuários** do cliente.
 
-O sistema possui **6 papéis**: cinco na equipe do laboratório (Proprietário, Administrador, Técnico, Operador e Membro) e um externo, o Cliente, usuário do portal e isolado do painel do laboratório. Os papéis **não se herdam uns dos outros**: cada um tem o próprio conjunto de permissões. O Técnico, por exemplo, não abre ordens de serviço nem gerencia o acesso de clientes ao portal, o que o Operador faz.
+## O que cada papel pode fazer
 
-## Matriz de permissões (papéis internos)
+A tabela abaixo é gerada a partir das regras de acesso do código (`packages/auth/src/access.ts`).
+**Administrador** e **proprietário** têm as mesmas permissões; a única diferença é que só o
+proprietário exclui a organização. Um traço (—) quer dizer que o papel não tem nenhuma permissão
+sobre o recurso.
 
-| Recurso | Membro | Operador | Técnico | Administrador | Proprietário |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Painel** | Visualizar | Visualizar | Visualizar | Visualizar | Visualizar |
-| **Clientes** | Visualizar | Criar, editar, excluir, convidar para portal | Criar, editar, excluir | Tudo | Tudo |
-| **Ativos** | Visualizar | Criar, editar, excluir | Criar, editar, excluir | Tudo | Tudo |
-| **Padrões** | Visualizar | Visualizar | Visualizar | Criar, editar, excluir, renovar | Tudo |
-| **Métodos** | Visualizar | Visualizar | Visualizar | Criar, editar, excluir, publicar | Tudo |
-| **Serviços** | Visualizar | Visualizar | Visualizar | Criar, editar, excluir | Tudo |
-| **Competências do pessoal** | Visualizar | Visualizar | Solicitar, visualizar | Tudo + aprovar | Tudo |
-| **Solicitações de calibração** | Visualizar | Visualizar, atualizar, **converter em calibrações** | Visualizar, atualizar, converter em calibrações | Tudo | Tudo |
-| **Ordens de serviço** | Visualizar, criar, atualizar, imprimir comprovante e etiqueta | Criar, atualizar, avaliar, executar, imprimir comprovante de entrada e etiqueta | Avaliar, executar, imprimir | Tudo, inclusive **orçamento, entrega, marca de reparo e fechamento** | Tudo, inclusive orçamento, entrega, marca de reparo e fechamento |
-| **Ordens de calibração** | Visualizar | Criar, atribuir técnico, executar, submeter para revisão | Criar, editar, atribuir técnico, executar, submeter, cancelar | Tudo + **aprovar/rejeitar** | Tudo |
-| **Certificados** | Visualizar, baixar | Visualizar, baixar, verificar | Visualizar, baixar, verificar | Tudo | Tudo |
-| **Relatórios** | Visualizar | Visualizar | Visualizar | Visualizar, exportar | Visualizar, exportar |
-| **Registro de auditoria** | — | Visualizar | Visualizar | Visualizar, exportar | Visualizar, exportar |
-| **Não conformidades** | Visualizar | Visualizar | Criar, atualizar | Tudo + aprovar disposição | Tudo |
-| **CAPA** | Visualizar | Visualizar | Criar, atualizar, implementar | Tudo + verificar, encerrar | Tudo |
-| **Financeiro** (documentos, recebimentos, contratos, ERP) | — | — | — | Tudo | Tudo |
-| **Configurações** | Perfil próprio | Perfil próprio | Perfil próprio | Organização, certificados, templates | Tudo |
-| **Membros** | — | — | — | Convidar, remover | Tudo |
+| Recurso | Membro | Operador | Técnico | Administrador e proprietário |
+| :--- | :--- | :--- | :--- | :--- |
+| **Calibrações** | ver | criar, ver, atribuir técnico, executar, enviar para revisão | criar, ver, editar, excluir, atribuir técnico, executar, enviar para revisão | criar, ver, editar, excluir, atribuir técnico, executar, enviar para revisão, aprovar, rejeitar |
+| **Solicitações de calibração** | ver | ver, editar, converter em calibrações | ver, editar, converter em calibrações | criar, ver, editar, converter em calibrações |
+| **Ordens de serviço** | ver, criar, editar, imprimir comprovante de entrada, imprimir etiqueta | ver, criar, editar, avaliar, executar, imprimir comprovante de entrada, imprimir etiqueta | ver, avaliar, executar, imprimir comprovante de entrada, imprimir etiqueta | ver, criar, editar, cancelar, fechar, reabrir, atribuir técnico, avaliar, elaborar orçamento, enviar orçamento, aprovar orçamento pelo cliente, recusar orçamento pelo cliente, executar, entregar, imprimir comprovante de entrada, imprimir etiqueta, ver valores, configurar ordens de serviço |
+| **Certificados** | ver, baixar | ver, baixar, verificar | ver, baixar, verificar | ver, baixar, verificar |
+| **Clientes** | ver | criar, ver, editar, excluir, dar acesso ao portal | criar, ver, editar, excluir | criar, ver, editar, excluir, dar acesso ao portal |
+| **Instrumentos** | ver | criar, ver, editar, excluir | criar, ver, editar, excluir | criar, ver, editar, excluir |
+| **Serviços** | ver | ver | ver | criar, ver, editar, excluir |
+| **Padrões de referência** | ver | ver | ver | criar, ver, editar, excluir, renovar |
+| **Métodos** | ver | ver | ver | criar, ver, editar, excluir, publicar |
+| **Pessoal e competências** | ver | ver | criar, ver | criar, ver, editar, excluir, avaliar, aprovar |
+| **Não conformidades** | ver | ver | criar, ver, editar | criar, ver, editar, aprovar disposição, escalar para CAPA |
+| **Ações corretivas (CAPA)** | ver | ver | criar, ver, editar, implementar | criar, ver, editar, implementar, verificar eficácia, encerrar |
+| **Ensaios de proficiência** | ver | ver | criar, ver, editar, registrar resultados | criar, ver, editar, excluir, registrar resultados, encerrar |
+| **Cartas de controle (CEP)** | ver | ver | criar, ver, editar, recalcular | criar, ver, editar, excluir, recalcular, abrir NC/CAPA |
+| **Relatórios** | ver | ver | ver | ver, exportar |
+| **Trilha de auditoria** | — | ver | ver | ver, exportar |
+| **Financeiro** | — | — | — | ver, criar contrato, editar contrato, criar cobrança, emitir cobrança, anular cobrança, registrar recebimento, exportar |
+| **Configurações do laboratório** | ver | ver | ver | ver, editar |
+
+Algumas leituras da tabela:
+
+- **Aprovar e rejeitar calibrações** é só do administrador e do proprietário. Técnico e operador
+  executam e enviam para revisão, mas não liberam o certificado.
+- **Orçamento, entrega e fechamento da ordem de serviço** são do administrador e do proprietário.
+  Operador e técnico avaliam e executam; o operador também abre a ordem e imprime o comprovante.
+- **Dar acesso ao portal** (convidar e remover usuários do cliente) é do operador, do administrador
+  e do proprietário. O técnico cadastra clientes, mas não convida para o portal.
+- **Financeiro** só existe para administrador e proprietário. No aplicativo desktop, o módulo só
+  aparece enquanto a nuvem está acessível.
+- **Membros, convites e configurações** são do administrador e do proprietário. Os demais papéis
+  só editam as próprias preferências de conta.
+
+## O que cada módulo mostra
+
+Na barra de módulos, cada papel vê apenas os módulos do seu trabalho. Isso **só esconde**: quem
+define o que se pode fazer é a tabela acima, aplicada pelo servidor em cada ação.
+
+| Módulo | Membro | Operador | Técnico | Administrador e proprietário |
+| :--- | :---: | :---: | :---: | :---: |
+| **Meu trabalho** | sim | sim | sim | sim |
+| **Operação** | sim | sim | sim | sim |
+| **Cadastros** | sim | sim | sim | sim |
+| **Laboratório** | — | sim | sim | sim |
+| **Qualidade** | — | — | sim | sim |
+| **Financeiro** | — | — | — | sim |
+| **Relatórios** | — | — | — | sim |
+| **Configurações** | só **Conta** | só **Conta** | só **Conta** | todos os grupos |
+
+Em **Configurações**, quem não é administrador nem proprietário vê só o grupo **Conta**
+(**Perfil**, **Notificações**, **Aparência**, **Segurança**, **Autenticação**, **Passkeys**). Os
+grupos **Laboratório**, **Certificados**, **Portal e integrações** e **Avançado** são de quem
+gerencia o laboratório.
+
+## Papéis por unidade
+
+Num laboratório com mais de uma unidade (veja [Unidades e governança](./unidades.mdx)), cada
+membro pode receber, além do papel do laboratório, um **papel na unidade**:
+
+| Papel na unidade | O que muda |
+| :--- | :--- |
+| **Membro** | Acesso à unidade com o papel que a pessoa já tem no laboratório. |
+| **Técnico** | Na unidade, a pessoa age como técnico nos recursos que a unidade separa. |
+| **Admin. da unidade** | Na unidade, a pessoa age como administrador nos recursos da unidade e gerencia as atribuições de quem trabalha ali. |
+
+O papel na unidade **eleva** o que a pessoa faz **só dentro das unidades atribuídas** e só nos
+recursos que o sistema filtra por unidade: calibrações, solicitações, padrões de referência,
+instrumentos, certificados, relatórios, trilha de auditoria, serviços e ordens de serviço. Criar
+NC, CAPA, ensaios de proficiência, cartas de controle e competências também é elevado. Todo o
+resto (aprovar disposição de NC, verificar e encerrar CAPA, aprovar competências, o financeiro, as
+configurações do laboratório) segue só o papel do laboratório. Proprietário e administrador têm
+acesso a todas as unidades sem atribuição.
+
+## Separação de responsabilidades
+
+A ISO/IEC 17025 pede que decisões críticas passem por mais de uma pessoa. O sistema aplica isso
+no servidor, em cada ação, e não só escondendo botões. Quem tem a permissão de aprovar ainda
+encontra estas regras:
+
+**Calibração: quem fez o trabalho não aprova.** Quem executou, quem criou e quem enviou a
+calibração para revisão não pode aprová-la (recusa `self_approval_blocked`). Num laboratório
+acreditado não há exceção. Num laboratório sem acreditação, a regra só vale quando existe outro
+aprovador elegível: um laboratório de uma pessoa só não fica com uma calibração que ninguém pode
+liberar.
+
+**Signatários autorizados.** Quando o laboratório mantém a lista de signatários autorizados, só um
+signatário daquele tipo de instrumento pode aprovar. Num laboratório acreditado a lista é
+obrigatória: sem nenhum signatário ativo, ninguém libera o certificado.
+
+**Padrões e escopo na hora da aprovação.** A aprovação julga os padrões de referência de novo
+(vencido, inativo ou excluído recusa) e confere o escopo acreditado e as condições ambientais.
+Veja [Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx).
+
+**Competência de quem executa.** Quando o laboratório mantém competências, o técnico atribuído a
+uma calibração precisa ter competência ativa para o tipo de instrumento (recusa
+`technician_competence_missing`). Veja [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx).
+
+**Métodos: revisão técnica e aprovação da qualidade são de pessoas diferentes.** Quem fez a
+revisão técnica de um método não pode aprová-lo nem publicá-lo. Veja o
+[ciclo de vida dos métodos](../metodos/ciclo-de-vida.mdx).
+
+**Não conformidades.** Definir a disposição de retrabalho ou sucata cabe ao técnico; aceitar
+como está e conceder exigem a permissão de aprovar disposição, que só administrador e proprietário
+têm. Veja [Não conformidades](../qualidade/nao-conformidades.mdx).
 
 <Aside type="caution">
-  **Separação de responsabilidades (ISO 17025):** operadores e técnicos podem executar e submeter calibrações, mas **não podem** aprovar ou rejeitar. Apenas administradores e proprietários têm permissão de aprovação, conforme cláusula 6.2.6 da norma. Veja [Separação de responsabilidades](/plataforma/permissoes).
+  Um laboratório acreditado precisa de pelo menos duas pessoas: quem executa e quem libera. Com uma
+  pessoa só, a aprovação fica bloqueada e não há como contornar isso pela interface nem pela API.
 </Aside>
 
-### Diferença entre Membro, Operador e Técnico
+## Chaves de API
 
-- **Membro** — acesso de leitura à operação do laboratório (as ordens de serviço são a exceção: o papel também pode abri-las, atualizá-las e imprimir o comprovante e a etiqueta). Útil para auditores internos, observadores e funções administrativas sem participação no fluxo operacional.
-- **Operador** — papel de **recepção**. Cadastra clientes e ativos no recebimento, abre ordens de serviço, imprime comprovante de entrada e etiqueta do equipamento, avalia e executa a OS, converte solicitações em calibrações e cria ordens de calibração transcrevendo dados das medições para submissão à revisão. **Não** elabora nem envia orçamento, não registra a marca de reparo, não registra a entrega e não fecha a OS: essas etapas são do Administrador e do Proprietário. Também não aprova calibrações nem modifica dados-mestres técnicos (métodos, padrões, templates).
-- **Técnico** — execução técnica em laboratório: realiza medições, opera padrões de referência e executa calibrações. Cadastra clientes e ativos, cria, edita, atribui, submete e cancela ordens de calibração, avalia e executa ordens de serviço (e imprime os documentos), converte solicitações em calibrações e participa do fluxo de qualidade (NC e CAPA). Diferente do Operador, **não** cria nem atualiza ordens de serviço e não gerencia o acesso de clientes ao portal.
-
-<Aside type="tip" title="Quem faz o quê numa ordem de serviço">
-  1. **Recebimento** — o equipamento chega; o Operador cadastra o cliente (se novo) e o ativo, abre a OS e imprime o comprovante de entrada e a etiqueta do equipamento.
-  2. **Avaliação técnica** — o Técnico (ou o Operador) avalia o equipamento.
-  3. **Orçamento** — o Administrador ou o Proprietário elabora e envia o orçamento; o cliente aprova pelo Portal.
-  4. **Reparo** (se aplicável) — a marca de reparo é registrada na OS pelo Administrador ou pelo Proprietário.
-  5. **Calibração** — o Operador (ou o Técnico) abre a ordem de calibração e atribui o Técnico; o Técnico realiza as medições; o Operador ou o Técnico submete para revisão.
-  6. **Aprovação** — o Administrador (ou o Proprietário) aprova; o certificado é emitido automaticamente e fica disponível no Portal do Cliente.
-  7. **Entrega e fechamento** — o Administrador ou o Proprietário registra a entrega ao cliente e fecha a OS.
-</Aside>
-
-## Papéis ao nível de unidade
-
-Quando a organização opera com mais de uma unidade (veja [Multiunidade](/plataforma/unidades)), há um conjunto adicional de **papéis ao nível de unidade**:
-
-| Papel de unidade | Escopo |
-| :--- | :--- |
-| **Membro** | Membro associado à unidade sem responsabilidade administrativa local. |
-| **Técnico** | Atuação técnica restrita ao escopo da unidade. |
-| **Administrador da Unidade** | Administração local: gestão da equipe e dos recursos operacionais da unidade. |
-
-Os papéis de unidade são ortogonais aos papéis organizacionais e restringem o escopo de atuação ao recorte da unidade atribuída.
-
-## Cliente (usuário do portal)
-
-O papel **Cliente** é externo à equipe do laboratório e exclusivo do [Portal do Cliente](/portal-do-cliente/visao-geral):
-
-- visualiza apenas dados do próprio cliente (ativos, calibrações, certificados);
-- submete solicitações de calibração e aprova orçamentos de ordens de serviço;
-- não tem acesso ao painel do laboratório;
-- não vê dados de outros clientes — isolamento por organização.
+Uma chave de API age com o papel **atual** de quem a criou. Só administrador e proprietário criam
+chaves. Se quem criou a chave sai do laboratório ou perde o papel, a chave deixa de funcionar na
+hora. Veja [Autenticação da API](../integracoes/api/autenticacao.mdx).

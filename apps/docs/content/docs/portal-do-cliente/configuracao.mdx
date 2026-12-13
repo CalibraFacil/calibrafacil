@@ -1,6 +1,151 @@
 ---
 title: "Configurar o portal e dar acesso"
-description: "Ativar o portal para o laboratório: domínio, marca, convidar usuários do cliente e acesso por ordem de serviço."
+description: "Como convidar os usuários de um cliente para o portal, dar acesso a gestores de grupos, usar o endereço próprio do portal e o que cada usuário enxerga."
 ---
 
-{/* TODO(U7): write this page (docs/docs-rewrite-plan.md, portal-do-cliente/configuracao). */}
+Esta página é para quem administra o laboratório. Ela mostra como dar acesso ao
+[portal do cliente](./visao-geral.mdx), como o portal fica com a cara do laboratório e o que o
+cliente vê. Convidar usuários exige o papel **operador**, **administrador** ou **proprietário**
+(permissão de dar acesso ao portal; o técnico não tem). O endereço próprio e a identidade são de
+administrador e proprietário. Os papéis estão em [Papéis e permissões](../plataforma/permissoes.mdx).
+
+## Dar acesso a um cliente
+
+Cada usuário do portal pertence a **um cliente**. O acesso é dado pelo cadastro do cliente.
+
+<Steps>
+
+### Abra o cliente
+
+Em **Cadastros**, abra o cliente e vá à aba **Usuários**. O título da página é **Acesso do
+cliente**.
+
+### Convide a pessoa
+
+Selecione **Convidar usuário**, informe o **Email** e selecione **Enviar convite**. A pessoa recebe
+um e-mail, em português, com o link do convite.
+
+### Acompanhe
+
+A página conta **Usuários ativos**, **Convites enviados** e **Convites pendentes**. Em
+**Convites**, cada linha mostra o estado e quando expira, e tem as ações **Reenviar convite** e
+**Cancelar convite**. Em **Usuários**, **Remover** tira o acesso da pessoa ao portal. Remover não
+apaga nada do cliente.
+
+</Steps>
+
+Ao cadastrar um cliente **com e-mail**, o convite do portal já sai para esse e-mail. Veja
+[Clientes e grupos](../cadastros/clientes.mdx).
+
+O que acontece do lado do cliente:
+
+1. A pessoa abre o link do convite e o portal confere o convite. Se ele é de outro e-mail, expirou
+   ou já foi usado, a tela diz isso e orienta a pedir outro.
+2. A tela *Você foi convidado para o portal* pede que ela receba o link de acesso por e-mail
+   (**Receber link de acesso**). Ao abrir esse link, o convite é aceito e ela entra. Nas vezes
+   seguintes, entra com o e-mail e o link de acesso, como em
+   [O portal visto pelo cliente](./visao-geral.mdx#entrar).
+3. Quem já tinha acesso a esse cliente vê a mensagem *Você já tem acesso*.
+
+Não há senha para trocar nem conta para criar. O e-mail de um usuário do portal só o laboratório
+define: a tela de perfil do cliente avisa que ele é definido pelo laboratório que gerencia o
+convite.
+
+## Gestores de grupos de clientes
+
+Um **grupo de clientes** reúne as filiais de uma mesma empresa. O **gestor do grupo** vê todas
+as unidades do grupo num só portal.
+
+Em **Cadastros**, abra o grupo e use a aba **Gestor** (**Acesso consolidado do grupo**). Os passos
+são os mesmos: **Convidar gestor**, **Email**, **Enviar convite**. A página conta **Gestores
+ativos**, **Convites enviados** e **Convites pendentes**, e permite reenviar e cancelar convites e
+remover gestores. O gestor entra no portal como qualquer usuário e vê as empresas do grupo. Veja [Clientes e grupos](../cadastros/clientes.mdx).
+
+## O que cada usuário enxerga
+
+Todos os usuários de um cliente têm o papel **Cliente** e veem **o mesmo**: os dados da empresa
+a que o convite se refere.
+
+- Os instrumentos, os pedidos e as ordens de serviço da empresa.
+- Os certificados que o laboratório **liberou** ao cliente. A regra de liberação fica em
+  **Configurações → Liberação ao cliente**; veja
+  [Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).
+- Os orçamentos das ordens da empresa, que o usuário pode aprovar ou recusar.
+- Nunca dados de outro cliente. O portal responde sempre pela empresa da sessão, e o servidor
+  confere isso em cada pedido.
+
+O portal não tem papéis dentro do cliente: não existe usuário "só leitura". Convide só quem pode
+aprovar orçamentos e pedir calibrações em nome da empresa.
+
+## Aprovação de orçamento sem conta
+
+Quem recebe o orçamento também pode respondê-lo **sem entrar no portal**. Ao enviar um orçamento,
+o laboratório manda ao cliente um e-mail com dois meios de acesso:
+
+- um **link** que abre o orçamento direto;
+- um **código de aprovação** de 8 letras e números, para digitar na tela **Acessar orçamento com
+  código** do portal.
+
+Os dois valem só para aquele orçamento. Quando o cliente aprova ou recusa, ou quando o orçamento é
+substituído por uma versão mais nova, o link e o código deixam de dar acesso. A equipe do
+laboratório não vê o código: o sistema guarda só um hash dele, sem como recuperá-lo, e ele existe, legível, apenas no
+e-mail enviado. Veja [Ordens de serviço](../operacao/ordens-de-servico.mdx).
+
+## Endereço próprio do portal
+
+Por padrão o portal responde no endereço do portal da instância. Em
+**Configurações → Domínio do portal** (grupo **Portal e integrações**) o laboratório pode usar um
+endereço seu, como `portal.seulaboratorio.com.br`. Só administrador e proprietário configuram.
+
+<Steps>
+
+### Informe o endereço
+
+Em **Endereço do portal**, preencha o **Hostname**, só o nome do endereço, sem `https://`. Selecione
+**Salvar domínio**. Trocar o hostname gera um novo token de verificação.
+
+### Publique o registro TXT
+
+A tela mostra o **Registro DNS** a publicar: o nome (`_calibrafacil-domain.` mais o seu hostname)
+e o valor. Publique-o no serviço onde você gerencia o DNS. A propagação leva de alguns minutos a
+algumas horas.
+
+### Verifique o DNS
+
+Selecione **Verificar DNS**. A tela lista os TXT encontrados e marca o que **Confere** ou está
+**Diferente**. Se o valor encontrado for outro, o estado vira **TXT divergente**: corrija o
+registro e verifique de novo.
+
+### Ative o domínio
+
+Com o estado **Verificado, falta ativar**, selecione **Ativar domínio**. Os links do portal que o
+sistema envia aos clientes passam a usar o novo endereço. O endereço anterior continua
+funcionando.
+
+</Steps>
+
+O estado aparece como **Não configurado**, **Aguardando DNS**, **TXT divergente**, **Pronto para
+verificar**, **Verificado, falta ativar** ou **Ativo**. **Situação** mostra o endereço em uso e
+as datas da última verificação e da ativação. **Remover domínio** devolve o portal ao endereço
+padrão; o TXT continua no seu DNS até você apagá-lo.
+
+<Aside type="caution" title="O DNS não basta: a instância precisa servir o endereço">
+  O TXT só prova que o domínio é seu. Para o portal abrir nesse endereço, quem hospeda a instância
+  precisa apontar o nome para o servidor e servir o portal e a API (`/api`) nele, com certificado
+  HTTPS. A verificação consulta o DNS por DNS sobre HTTPS (`cloudflare-dns.com`), então o servidor
+  precisa alcançar a internet. Veja
+  [Implantação sem Docker Compose](../auto-hospedagem/implantacao.mdx) e a seção sobre domínios
+  do portal no [DEPLOYMENT.md](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).
+</Aside>
+
+## Identidade do portal
+
+O portal usa a identidade da organização: o **nome** e o **logotipo**. Não há um tema separado
+para o portal. Em **Domínio do portal**, a seção **Como o cliente vê** mostra a prévia e o botão
+**Configurar identidade** leva ao cadastro da organização, onde se envia o logotipo (PNG, JPG ou
+WebP, até 2 MB). O logotipo aparece nas telas de entrada, de convite, de orçamento e de verificação.
+Veja [Organização e membros](../plataforma/organizacao-e-membros.mdx).
+
+Os e-mails de convite, de orçamento e de aviso saem com a marca do laboratório. Para que saiam do
+domínio do laboratório, configure o **Domínio de e-mail** (também em
+[Organização e membros](../plataforma/organizacao-e-membros.mdx)).
