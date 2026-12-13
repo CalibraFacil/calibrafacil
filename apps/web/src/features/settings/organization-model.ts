@@ -435,7 +435,11 @@ export function getGovernanceActivityDescription(
         other: '# atribuições ativas',
       },
     )
-    const units = plural(unitCount, { 0: '0 unidades', one: '# unidade', other: '# unidades' })
+    const units = plural(unitCount, {
+      0: '0 unidades',
+      one: '# unidade',
+      other: '# unidades',
+    })
     return t`${assignments} em ${units}.`
   }
 
@@ -581,7 +585,11 @@ export function formatInvitationTimeRemaining(
     return plural(hours, { 0: '0 horas', one: '# hora', other: '# horas' })
   }
   const minutes = Math.floor(diff / (1000 * 60))
-  return plural(minutes, { 0: '0 minutos', one: '# minuto', other: '# minutos' })
+  return plural(minutes, {
+    0: '0 minutos',
+    one: '# minuto',
+    other: '# minutos',
+  })
 }
 
 export function getInviterName(

@@ -60,7 +60,11 @@ export function OutOfTolerancePage() {
             ? [
                 {
                   id: "total",
-                  label: plural(total, { 0: "0 avisos", one: "# aviso", other: "# avisos" }),
+                  label: plural(total, {
+                    0: "0 avisos",
+                    one: "# aviso",
+                    other: "# avisos",
+                  }),
                 },
                 pending > 0
                   ? {

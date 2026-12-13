@@ -329,7 +329,11 @@ function resultStep(input: BenchStepInput): StepDraft {
     return {
       ...base,
       state: 'todo',
-      hint: plural(alertCount, { 0: '0 alertas', one: '# alerta', other: '# alertas' }),
+      hint: plural(alertCount, {
+        0: '0 alertas',
+        one: '# alerta',
+        other: '# alertas',
+      }),
     }
   }
   if (awaitingCount > 0) {

@@ -433,7 +433,11 @@ export function PaletteRoot({
     : waiting
       ? t`Buscando…`
       : hitCount > 0
-        ? plural(hitCount, { 0: '0 resultados', one: '# resultado', other: '# resultados' })
+        ? plural(hitCount, {
+            0: '0 resultados',
+            one: '# resultado',
+            other: '# resultados',
+          })
         : t`Nenhum resultado`
 
   const failedNames = typeNames(

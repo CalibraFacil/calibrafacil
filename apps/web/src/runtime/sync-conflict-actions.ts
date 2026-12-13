@@ -182,7 +182,11 @@ function formatConflictValue(value: unknown): string | null {
   if (value instanceof Date) return value.toISOString()
   if (Array.isArray(value)) {
     if (value.length === 0) return null
-    return plural(value.length, { 0: '0 items', one: '# item', other: '# items' })
+    return plural(value.length, {
+      0: '0 items',
+      one: '# item',
+      other: '# items',
+    })
   }
   if (typeof value === 'object') {
     const record = Object.fromEntries(Object.entries(value))

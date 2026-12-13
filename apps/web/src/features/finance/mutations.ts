@@ -411,7 +411,11 @@ export async function sendInBatches(
 }
 
 function sentOrdersLabel(count: number) {
-  return plural(count, { 0: '0 ordens enviadas', one: '# ordem enviada', other: '# ordens enviadas' })
+  return plural(count, {
+    0: '0 ordens enviadas',
+    one: '# ordem enviada',
+    other: '# ordens enviadas',
+  })
 }
 
 /** Send completed service orders to the financial provider (toasts by outcome). */

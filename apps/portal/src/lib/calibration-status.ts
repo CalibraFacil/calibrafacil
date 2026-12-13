@@ -75,7 +75,11 @@ function describe(status: CalibrationStatus, daysDelta: number | null): string {
       const days = daysDelta ?? 0;
       return days === 0 && status === "DUE_SOON"
         ? t`Vence hoje`
-        : plural(days, { 0: "Vence em 0 dias", one: "Vence em # dia", other: "Vence em # dias" });
+        : plural(days, {
+            0: "Vence em 0 dias",
+            one: "Vence em # dia",
+            other: "Vence em # dias",
+          });
     }
   }
 }

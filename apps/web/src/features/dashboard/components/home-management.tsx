@@ -71,7 +71,11 @@ export function PipelineCard({
   const busiestLabel = busiest?.label
   const busiestTotal = busiest?.count ?? 0
   const busiestCount = busiest
-    ? plural(busiestTotal, { 0: '0 calibrações', one: '# calibração', other: '# calibrações' })
+    ? plural(busiestTotal, {
+        0: '0 calibrações',
+        one: '# calibração',
+        other: '# calibrações',
+      })
     : ''
   return (
     <section aria-labelledby="home-pipeline" className="flex flex-col gap-2">

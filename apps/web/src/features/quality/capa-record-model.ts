@@ -36,7 +36,10 @@ const CAPA_STAGE_LABELS: Record<CorrectiveActionStatus, MessageDescriptor> = {
 
 /** The caption of a stage not reachable yet: when it opens. */
 const CAPA_LOCKED_CAPTION: Record<CorrectiveActionStatus, MessageDescriptor> = {
-  OPEN: msg({ message: 'Início', context: 'stage caption: opens at the start' }),
+  OPEN: msg({
+    message: 'Início',
+    context: 'stage caption: opens at the start',
+  }),
   INVESTIGATION: msg`Com a CAPA aberta`,
   IMPLEMENTATION: msg`Após a investigação`,
   VERIFICATION: msg`Após a implementação`,

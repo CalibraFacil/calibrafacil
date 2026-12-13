@@ -219,5 +219,9 @@ export function orderCalibrationsLabel(
     (ref) => ref.status.toUpperCase() !== 'CANCELED',
   ).length
   if (count === 0) return null
-  return plural(count, { 0: '0 calibrações', one: '# calibração', other: '# calibrações' })
+  return plural(count, {
+    0: '0 calibrações',
+    one: '# calibração',
+    other: '# calibrações',
+  })
 }

@@ -106,14 +106,22 @@ export function qualificationValidity(
       hint:
         days === 0
           ? t`vence hoje`
-          : plural(days, { 0: 'vence em 0 dias', one: 'vence em # dia', other: 'vence em # dias' }),
+          : plural(days, {
+              0: 'vence em 0 dias',
+              one: 'vence em # dia',
+              other: 'vence em # dias',
+            }),
     }
   }
   return {
     level: 'valid',
     tone: 'ok',
     days,
-    hint: plural(days, { 0: 'vence em 0 dias', one: 'vence em # dia', other: 'vence em # dias' }),
+    hint: plural(days, {
+      0: 'vence em 0 dias',
+      one: 'vence em # dia',
+      other: 'vence em # dias',
+    }),
   }
 }
 

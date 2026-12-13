@@ -183,7 +183,11 @@ export function FinanceContractsPage() {
           }),
         },
         {
-          label: plural(activeCount, { 0: '0 ativos', one: '# ativo', other: '# ativos' }),
+          label: plural(activeCount, {
+            0: '0 ativos',
+            one: '# ativo',
+            other: '# ativos',
+          }),
           tone: active.length > 0 ? 'ok' : undefined,
         },
       ]
