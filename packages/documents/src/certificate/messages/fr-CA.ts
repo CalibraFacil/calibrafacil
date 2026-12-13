@@ -122,6 +122,7 @@ export const frCA: CertificateMessages = {
     "Ce certificat ne peut être reproduit qu'intégralement. Toute reproduction partielle exige l'autorisation écrite du laboratoire.",
   declarationLegalMetrology:
     "Ce certificat n'a aucune valeur aux fins de la métrologie légale et n'autorise pas l'utilisation de l'instrument dans les transactions avec les consommateurs.",
+  prescribedTranslation: "Traduction\u00a0: {text}",
   declarationCgcreIlacMra:
     "La Cgcre est signataire de l'Arrangement de reconnaissance mutuelle de l'ILAC.",
   declarationNotAccredited:

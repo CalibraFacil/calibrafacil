@@ -9,7 +9,10 @@ import {
   AccreditationTextMark,
 } from "@calibra-facil/accreditation-seal";
 import { DEFAULT_CERTIFICATE_LANGUAGE } from "@calibra-facil/shared/certificate-language";
-import { CERTIFICATE_PAGE_STYLES } from "./certificate-styles.js";
+import {
+  CERTIFICATE_LANGUAGE_STYLES,
+  CERTIFICATE_PAGE_STYLES,
+} from "./certificate-styles.js";
 import {
   certificateMessages,
   fillMessage,
@@ -275,6 +278,8 @@ export function CalibrationCertificateHtml({
   const showSeal = data.accredited && Boolean(accreditationText);
   const language = data.language ?? DEFAULT_CERTIFICATE_LANGUAGE;
   const m = certificateMessages(language);
+  const pt = certificateMessages(DEFAULT_CERTIFICATE_LANGUAGE);
+  const translated = language !== DEFAULT_CERTIFICATE_LANGUAGE;
 
   let sectionNumber = 0;
   // oxlint-disable-next-line react/immutability
@@ -288,6 +293,11 @@ export function CalibrationCertificateHtml({
           {fillMessage(m.htmlTitle, { number: data.certificateNumber })}
         </title>
         <style dangerouslySetInnerHTML={{ __html: CERTIFICATE_PAGE_STYLES }} />
+        {translated ? (
+          <style
+            dangerouslySetInnerHTML={{ __html: CERTIFICATE_LANGUAGE_STYLES }}
+          />
+        ) : null}
       </head>
       <body>
         <header className="masthead">
@@ -600,7 +610,20 @@ export function CalibrationCertificateHtml({
                 </li>
               )
             ) : showSeal ? (
-              <li>{m.declarationCgcreIlacMra}</li>
+              translated ? (
+                <li>
+                  <span lang={DEFAULT_CERTIFICATE_LANGUAGE}>
+                    {pt.declarationCgcreIlacMra}
+                  </span>
+                  <span className="prescribed-translation" lang={language}>
+                    {fillMessage(m.prescribedTranslation, {
+                      text: m.declarationCgcreIlacMra,
+                    })}
+                  </span>
+                </li>
+              ) : (
+                <li>{m.declarationCgcreIlacMra}</li>
+              )
             ) : (
               <li>{m.declarationNotAccredited}</li>
             )}

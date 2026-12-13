@@ -122,6 +122,7 @@ export const en: CertificateMessages = {
     "This certificate shall not be reproduced except in full. Partial reproduction requires the written approval of the laboratory.",
   declarationLegalMetrology:
     "This certificate has no validity for legal metrology purposes and does not authorize the use of the instrument in consumer transactions.",
+  prescribedTranslation: "Translation: {text}",
   declarationCgcreIlacMra:
     "Cgcre is a signatory to the ILAC Mutual Recognition Arrangement.",
   declarationNotAccredited:

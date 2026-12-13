@@ -518,7 +518,7 @@ describe("es-MX is es with Mexico's numbers", () => {
     it(`${scenario.name}: the same text, only the number separators differ`, () => {
       const words = (html: string) =>
         html
-          .replace(/<html lang="[^"]+"/, "<html")
+          .replace(/lang="es(-MX)?"/g, 'lang="es"')
           .replace(/-?\d[\d., ]*\d|\d/g, "#");
       const es = renderGolden(scenario, "es");
       const mx = renderGolden(scenario, "es-MX");
@@ -532,4 +532,48 @@ describe("es-MX is es with Mexico's numbers", () => {
       }
     });
   }
+});
+
+describe("Cgcre's prescribed sentences are pt-BR in every language", () => {
+  const ptGolden = readFileSync(
+    new URL("./__golden__/pt-BR/amendment-current.html", import.meta.url),
+    "utf8",
+  );
+  const MRA = "A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.";
+  const HEADER =
+    "Laboratório de Calibração acreditado pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025, sob o número CAL 9999";
+  const accredited = SCENARIOS[0];
+  if (!accredited) throw new Error("no accredited scenario");
+
+  it("the pt-BR golden carries both sentences (the bytes the others must repeat)", () => {
+    expect(ptGolden).toContain(`<li>${MRA}</li>`);
+    expect(ptGolden).toContain(`min-width:0;">${HEADER}</span>`);
+  });
+
+  for (const language of [
+    "en",
+    "fr-CA",
+    "es",
+    "es-MX",
+  ] satisfies CertificateLanguage[]) {
+    it(`${language}: both sentences in pt-BR as written, each followed by its marked translation`, () => {
+      const html = renderGolden(accredited, language);
+      expect(html).toContain(`<span lang="pt-BR">${MRA}</span>`);
+      expect(html).toContain(`<span lang="pt-BR">${HEADER}</span>`);
+      expect(html).toMatch(
+        new RegExp(
+          `<span lang="pt-BR">${MRA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</span><span class="prescribed-translation" lang="${language}">`,
+        ),
+      );
+      expect(html).toMatch(
+        /<span lang="[a-zA-Z-]+" style="display:block;font-style:italic;">(Translation|Traduction|Traducción)/,
+      );
+    });
+  }
+
+  it("a certificate without the seal prints no prescribed sentence", () => {
+    const unaccredited = SCENARIOS[1];
+    if (!unaccredited) throw new Error("no unaccredited scenario");
+    expect(renderGolden(unaccredited, "en")).not.toContain(MRA);
+  });
 });
