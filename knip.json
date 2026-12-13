@@ -96,8 +96,9 @@
     "apps/site": {
       // scripts/capture-shots.mjs is run by hand to retake the screenshots.
       "entry": ["scripts/capture-shots.mjs"],
-      // scripts/build-docs.mjs points at apps/docs/node_modules/next by path.
-      "ignoreDependencies": ["next"]
+      // scripts/build-docs.mjs points at apps/docs/node_modules/next by path;
+      // capture-shots.mjs loads @playwright/test from apps/web's install.
+      "ignoreDependencies": ["next", "@playwright/test"]
     },
     "packages/auth": {
       // vite-env.d.ts imports a type from @calibra-facil/contracts.
