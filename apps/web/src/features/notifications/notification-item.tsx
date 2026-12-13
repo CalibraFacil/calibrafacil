@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { dateFnsLocale } from '@calibra-facil/ui/date-fns-locale'
 import {
   BellIcon,
   CalendarDaysIcon,
@@ -86,7 +86,7 @@ export function NotificationItem({
 
   const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
     addSuffix: true,
-    locale: ptBR,
+    locale: dateFnsLocale(),
   })
 
   const content = (
@@ -196,7 +196,7 @@ export function NotificationNoticeRow({
   const isUnread = notification.status === 'UNREAD'
   const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
     addSuffix: true,
-    locale: ptBR,
+    locale: dateFnsLocale(),
   })
   const bodyId = `notice-${notification.id}-body`
   return (

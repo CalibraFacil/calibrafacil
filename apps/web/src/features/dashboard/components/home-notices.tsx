@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { formatDistanceToNow } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { dateFnsLocale } from '@calibra-facil/ui/date-fns-locale'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import { buttonVariants } from '@calibra-facil/ui/button-variants'
@@ -142,7 +142,7 @@ function HomeNoticeRow({
   const isUnread = notification.status === 'UNREAD'
   const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
     addSuffix: true,
-    locale: ptBR,
+    locale: dateFnsLocale(),
   })
   const bodyId = `home-notice-${notification.id}-body`
   return (

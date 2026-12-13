@@ -4,7 +4,6 @@ import {
   ChevronRightIcon,
   ChevronsUpDownIcon,
 } from "lucide-react";
-import { ptBR } from "date-fns/locale";
 import type { ComponentProps, ReactElement } from "react";
 import {
   type ClassNames,
@@ -13,6 +12,7 @@ import {
   getDefaultClassNames,
 } from "react-day-picker";
 
+import { dateFnsLocale } from "../lib/date-fns-locale";
 import { cn } from "../lib/utils";
 
 /*
@@ -117,7 +117,7 @@ function Calendar({
   // The product is pt-BR throughout, so the calendar defaults to it instead of
   // react-day-picker's en-US: month caption, weekday initials and the
   // Sunday-first week all follow the locale. Overridable per instance.
-  locale = ptBR,
+  locale = dateFnsLocale(),
   components,
   formatters,
   ...props
