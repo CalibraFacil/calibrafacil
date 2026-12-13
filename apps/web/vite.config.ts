@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import tanstackRouter from '@tanstack/router-plugin/vite'
 import viteReact from '@vitejs/plugin-react'
+import { lingui } from '@lingui/vite-plugin'
 import viteTsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -62,6 +63,12 @@ export default defineConfig({
       },
     }),
     viteReact(),
+    // Lingui macros (t, msg, Trans) compile natively; .po imports compile to
+    // messages on the fly. One config at the root (lingui.config.ts).
+    lingui({
+      macroTransform: true,
+      configPath: path.resolve(__dirname, '../../lingui.config.ts'),
+    }),
     VitePWA({
       registerType: 'autoUpdate',
       // Registration happens in src/main.tsx behind the desktop-runtime guard,

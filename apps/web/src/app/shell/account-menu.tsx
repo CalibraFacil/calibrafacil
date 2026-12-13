@@ -10,6 +10,7 @@ import {
   MoonIcon,
   SunIcon,
 } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { useTheme } from 'next-themes'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -27,6 +28,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@calibra-facil/ui/menu'
+import { LanguageMenuGroup } from '@calibra-facil/ui/language-menu'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { useIsMobile } from '@calibra-facil/ui/use-mobile'
 
@@ -51,8 +53,8 @@ function initialsOf(name: string) {
 }
 
 /**
- * The signed-in user at the foot of the module rail: profile, theme, the
- * shortcut sheet, documentation and sign-out.
+ * The signed-in user at the foot of the module rail: profile, theme,
+ * language, the shortcut sheet, documentation and sign-out.
  */
 export function AccountMenu({
   onShowShortcuts,
@@ -96,7 +98,7 @@ export function AccountMenu({
   return (
     <Menu>
       <MenuTrigger
-        aria-label={`Conta de ${user.name}`}
+        aria-label={t`Conta de ${user.name}`}
         className="grid size-9 place-items-center rounded-full outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-sidebar-accent"
       >
         <Avatar className="size-7 border border-sidebar-border">
@@ -130,21 +132,21 @@ export function AccountMenu({
         <MenuGroup>
           <MenuItem render={<Link to="/dashboard/settings/profile" />}>
             <CircleUserIcon />
-            Meu perfil
+            {t`Meu perfil`}
           </MenuItem>
           <MenuItem render={<Link to="/dashboard/settings/notifications" />}>
             <BellIcon />
-            Preferências de notificação
+            {t`Preferências de notificação`}
           </MenuItem>
           <MenuItem onClick={onShowShortcuts}>
             <KeyboardIcon />
-            Atalhos de teclado
+            {t`Atalhos de teclado`}
           </MenuItem>
           {/* The tour points at the rail, which a phone keeps in a drawer. */}
           {!isMobile ? (
             <MenuItem onClick={startInterfaceTour}>
               <CompassIcon />
-              Conhecer o sistema
+              {t`Conhecer o sistema`}
             </MenuItem>
           ) : null}
           <MenuItem
@@ -157,14 +159,14 @@ export function AccountMenu({
             }
           >
             <BookOpenIcon />
-            Documentação
+            {t`Documentação`}
             <ArrowUpRightIcon aria-hidden className="ms-auto opacity-70" />
-            <span className="sr-only">(abre em nova aba)</span>
+            <span className="sr-only">{t`(abre em nova aba)`}</span>
           </MenuItem>
         </MenuGroup>
         <MenuSeparator />
         <MenuGroup>
-          <MenuGroupLabel>Tema</MenuGroupLabel>
+          <MenuGroupLabel>{t`Tema`}</MenuGroupLabel>
           <MenuRadioGroup
             value={theme ?? 'system'}
             onValueChange={(value) => {
@@ -173,22 +175,24 @@ export function AccountMenu({
           >
             <MenuRadioItem value="light" closeOnClick={false}>
               <SunIcon />
-              Claro
+              {t`Claro`}
             </MenuRadioItem>
             <MenuRadioItem value="dark" closeOnClick={false}>
               <MoonIcon />
-              Escuro
+              {t`Escuro`}
             </MenuRadioItem>
             <MenuRadioItem value="system" closeOnClick={false}>
               <MonitorIcon />
-              Do sistema
+              {t`Do sistema`}
             </MenuRadioItem>
           </MenuRadioGroup>
         </MenuGroup>
         <MenuSeparator />
+        <LanguageMenuGroup />
+        <MenuSeparator />
         <MenuItem onClick={handleSignOut}>
           <LogOutIcon />
-          Sair
+          {t`Sair`}
         </MenuItem>
       </MenuPopup>
     </Menu>

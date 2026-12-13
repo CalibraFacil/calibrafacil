@@ -28,6 +28,7 @@
     "./action-panel": "./src/components/action-panel.tsx",
     "./focus-shell": "./src/components/focus-shell.tsx",
     "./pdf-preview": "./src/components/pdf-preview.tsx",
+    "./catalog": "./src/locales/index.ts",
     "./*": "./src/components/*.tsx"
   },
   "scripts": {
@@ -39,7 +40,10 @@
   "dependencies": {
     "@base-ui/react": "^1.5.0",
     "@calibra-facil/accreditation-seal": "workspace:^",
+    "@calibra-facil/i18n": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
     "@tanstack/react-table": "8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -57,6 +61,7 @@
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
+    "@lingui/vite-plugin": "6.12.0",
     "@repo/typescript-config": "workspace:^",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^24.13.0",

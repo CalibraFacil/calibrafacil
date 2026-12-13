@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-13 10:00-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "(abre em nova aba)"
+msgstr "(opens in a new tab)"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Atalhos de teclado"
+msgstr "Keyboard shortcuts"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Claro"
+msgstr "Light"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Conhecer o sistema"
+msgstr "Take the tour"
+
+#. placeholder {0}: user.name
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Conta de {0}"
+msgstr "{0}'s account"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Do sistema"
+msgstr "System"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Documentação"
+msgstr "Documentation"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Escuro"
+msgstr "Dark"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Meu perfil"
+msgstr "My profile"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Preferências de notificação"
+msgstr "Notification preferences"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Sair"
+msgstr "Sign out"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Tema"
+msgstr "Theme"

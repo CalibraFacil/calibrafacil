@@ -93,12 +93,12 @@ export function decimalPlacesOf(value: number): number {
 }
 
 /**
- * pt-BR at exactly `decimals` places, no grouping, and never a signed zero:
- * -0,0000012 at five places is "0,00000", not "-0,00000".
+ * At exactly `decimals` places in the active locale, no grouping, and never a
+ * signed zero: -0,0000012 at five places is "0,00000", not "-0,00000".
  */
 export function formatAtDecimalPlaces(value: number, decimals: number): string {
   const text = formatNumber(value, { decimals, grouping: false });
-  return /^-0(?:,0*)?$/.test(text) ? text.slice(1) : text;
+  return /^-0(?:[.,]0*)?$/.test(text) ? text.slice(1) : text;
 }
 
 /** Rounds onto a power of ten above the units (U = 120 → nearest ten). */

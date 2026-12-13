@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-13 10:00-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "(abre em nova aba)"
+msgstr "(abre em nova aba)"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Atalhos de teclado"
+msgstr "Atalhos de teclado"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Claro"
+msgstr "Claro"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Conhecer o sistema"
+msgstr "Conhecer o sistema"
+
+#. placeholder {0}: user.name
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Conta de {0}"
+msgstr "Conta de {0}"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Do sistema"
+msgstr "Do sistema"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Documentação"
+msgstr "Documentação"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Escuro"
+msgstr "Escuro"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Meu perfil"
+msgstr "Meu perfil"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Preferências de notificação"
+msgstr "Preferências de notificação"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Sair"
+msgstr "Sair"
+
+#: apps/web/src/app/shell/account-menu.tsx
+msgid "Tema"
+msgstr "Tema"
