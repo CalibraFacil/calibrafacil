@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 
 import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { dateFnsLocale } from "@calibra-facil/ui/date-fns-locale";
 
 import { cn } from "@calibra-facil/ui/utils";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
@@ -81,7 +81,7 @@ export function NotificationItem({
         <span className="text-muted-foreground block pt-0.5 text-xs">
           {formatDistanceToNow(new Date(notification.createdAt), {
             addSuffix: true,
-            locale: ptBR,
+            locale: dateFnsLocale(),
           })}
         </span>
       </span>

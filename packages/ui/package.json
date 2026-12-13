@@ -29,6 +29,7 @@
     "./focus-shell": "./src/components/focus-shell.tsx",
     "./pdf-preview": "./src/components/pdf-preview.tsx",
     "./catalog": "./src/locales/index.ts",
+    "./date-fns-locale": "./src/lib/date-fns-locale.ts",
     "./*": "./src/components/*.tsx"
   },
   "scripts": {
