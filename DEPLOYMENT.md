@@ -276,8 +276,9 @@ $METRICS_TOKEN`; without `METRICS_TOKEN` it is off. `/api/health` now reports st
   authenticating (401).** Create a replacement under an active administrator before you upgrade.
 - **Error bodies.** Validation failures and other errors answer `{ error, code }` (a stable `code`);
   integrations that parsed the old validation-error shape must read this one.
-- **Sensitive actions** (approving a certificate, managing signing certificates and API keys) ask
-  for a recent sign-in.
+- **Sensitive actions** (approving a certificate, managing signing certificates and API keys)
+  re-read the session from the database instead of the 5-minute session cookie cache, so a session
+  revoked a moment ago, or a user banned since, cannot perform them (401).
 - **Uploaded logos and signatures** must be PNG, JPEG or WebP, checked by their bytes; an SVG is
   refused.
 - **Public verification** masks the signer's CPF.
@@ -595,10 +596,10 @@ byte-identical to what earlier releases produced.
   (247 seconds worst case), and the validation refuses anything larger.
 - While the row still has attempts left (`max_attempts`, default 3), the job stays
   `GENERATING_PDF` and the row is re-queued, so a short outage of the authority heals itself.
-- On the final delivery the job is `REJECTED`, with the reason `Falha na assinatura digital do
-certificado: Falha ao obter carimbo do tempo RFC 3161 ...`, and can be sent for approval again
-  once the authority is back. The `local` runner never redelivers, so it treats the first
-  failure as final.
+- On the final delivery the job is `RENDER_FAILED` ("Falha na emissão"), with the reason `Falha
+na assinatura digital do certificado: Falha ao obter carimbo do tempo RFC 3161 ...`; the approval
+  stands, and a manager retries the issuance once the authority is back. The `local` runner never
+  redelivers, so it treats the first failure as final.
 
 Laboratories that sign certificates therefore depend on the authority being available: monitor
 it, or leave `SIGNING_TSA_URL` empty until you have a contracted one.

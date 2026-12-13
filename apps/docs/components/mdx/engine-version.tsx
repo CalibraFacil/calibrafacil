@@ -13,7 +13,9 @@ export function EngineDossierLink({
 }) {
   return (
     <a href={engineDossierUrl} target="_blank" rel="noreferrer noopener">
-      {children ?? `dossiê da versão ${engineVersion}`}
+      {/* Pages pass their own text, in their language; the bare version
+          reads the same in both. */}
+      {children ?? engineVersion}
     </a>
   );
 }
