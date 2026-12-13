@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   UpdateCertificateNumberingProfileSchema,
@@ -75,7 +76,7 @@ export const certificateNumberingEndpoints = {
     method: "get",
     path: "/api/certificate-numbering",
     response: certificateNumberingProfileResponseSchema,
-    failure: "Falha ao carregar perfil de numeração",
+    failure: uiText("Falha ao carregar perfil de numeração"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -84,7 +85,7 @@ export const certificateNumberingEndpoints = {
     path: "/api/certificate-numbering",
     body: UpdateCertificateNumberingProfileSchema,
     response: updateCertificateNumberingProfileResponseSchema,
-    failure: "Falha ao salvar perfil",
+    failure: uiText("Falha ao salvar perfil"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

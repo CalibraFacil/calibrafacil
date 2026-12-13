@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, routeId, type EndpointGroup } from "./define";
@@ -21,7 +22,7 @@ export const entityLabelEndpoints = {
     path: "/api/nc/:id/label",
     params: idParams,
     response: labelSchema,
-    failure: "Falha ao carregar o rótulo da não conformidade",
+    failure: uiText("Falha ao carregar o rótulo da não conformidade"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { non_conformance: ["read"] },
@@ -31,7 +32,7 @@ export const entityLabelEndpoints = {
     path: "/api/capa/:id/label",
     params: idParams,
     response: labelSchema,
-    failure: "Falha ao carregar o rótulo da ação corretiva",
+    failure: uiText("Falha ao carregar o rótulo da ação corretiva"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { capa: ["read"] },
@@ -41,7 +42,7 @@ export const entityLabelEndpoints = {
     path: "/api/competences/:id/label",
     params: idParams,
     response: labelSchema,
-    failure: "Falha ao carregar o rótulo da competência",
+    failure: uiText("Falha ao carregar o rótulo da competência"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { competence: ["read"] },

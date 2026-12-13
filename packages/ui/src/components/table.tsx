@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import {
@@ -72,7 +73,7 @@ export function Table({
       node ? observeScrollable(node) : undefined,
     [],
   );
-  const regionLabel = scrollLabel ?? props["aria-label"] ?? "Tabela";
+  const regionLabel = scrollLabel ?? props["aria-label"] ?? t`Tabela`;
   const defaultProps = {
     children: (
       <table

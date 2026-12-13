@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   AccreditedScopeLineSchema,
@@ -84,7 +85,7 @@ export const accreditedScopeEndpoints = {
     method: "get",
     path: "/api/accredited-scope",
     response: accreditedScopeResponseSchema,
-    failure: "Falha ao carregar o escopo acreditado",
+    failure: uiText("Falha ao carregar o escopo acreditado"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -93,7 +94,7 @@ export const accreditedScopeEndpoints = {
     path: "/api/accredited-scope",
     body: AccreditedScopeLineSchema,
     response: saveAccreditedScopeLineResponseSchema,
-    failure: "Falha ao salvar",
+    failure: uiText("Falha ao salvar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -102,7 +103,7 @@ export const accreditedScopeEndpoints = {
     path: "/api/accredited-scope/:id",
     params: z.object({ id: routeId }),
     response: z.object({ message: z.string() }),
-    failure: "Falha ao remover",
+    failure: uiText("Falha ao remover"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -114,7 +115,7 @@ export const accreditedScopeEndpoints = {
       message: z.string(),
       enforcementMode: scopeEnforcementModeSchema,
     }),
-    failure: "Falha ao alterar o modo da guarda de escopo",
+    failure: uiText("Falha ao alterar o modo da guarda de escopo"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { PdfDocumentHandle } from "./pdf-types";
 
 /**
@@ -137,14 +138,15 @@ async function openPdf(url: string, signal: AbortSignal): Promise<OpenedPdf> {
   } catch (error) {
     throw new PdfLoadError(
       "network",
-      "Não foi possível baixar o PDF para a prévia.",
+      t`Não foi possível baixar o PDF para a prévia.`,
       error,
     );
   }
   if (!response.ok) {
+    const status = response.status;
     throw new PdfLoadError(
       "http",
-      `O servidor recusou o PDF (HTTP ${response.status}).`,
+      t`O servidor recusou o PDF (HTTP ${status}).`,
     );
   }
   const bytes = new Uint8Array(await response.arrayBuffer());
@@ -155,7 +157,7 @@ async function openPdf(url: string, signal: AbortSignal): Promise<OpenedPdf> {
     const document = await openPdfDocument(bytes);
     return { document, blob };
   } catch (error) {
-    throw new PdfLoadError("parse", "Não foi possível abrir o PDF.", error);
+    throw new PdfLoadError("parse", t`Não foi possível abrir o PDF.`, error);
   }
 }
 

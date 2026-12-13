@@ -19,6 +19,7 @@
  * (reason, typed confirmation, signature) from `onSelect`.
  */
 
+import { t } from "@lingui/core/macro";
 import { EllipsisIcon } from "lucide-react";
 import {
   useState,
@@ -147,14 +148,14 @@ function ShortcutHint({ tokens }: { tokens: string[] }) {
 export function ActionPanel({
   actions,
   primaryId,
-  label = "Ações",
+  label = t`Ações`,
   trigger,
   open,
   defaultOpen = false,
   onOpenChange,
   hotkey,
   bindShortcuts = false,
-  placeholder = "Buscar ações…",
+  placeholder = t`Buscar ações…`,
   align = "end",
   side = "bottom",
   className,
@@ -213,6 +214,7 @@ export function ActionPanel({
   };
 
   const { primary, sections, destructive } = orderActions(actions, primaryId);
+  const searchTarget = label.toLowerCase();
 
   const renderItem = (action: ActionPanelAction, isPrimary: boolean) => {
     const unavailable = action.disabledReason !== undefined;
@@ -221,6 +223,7 @@ export function ActionPanel({
       : isBindable(action.shortcut)
         ? shortcutTokens(action.shortcut, mac)
         : [];
+    const shortcut = tokens.join(" ");
     return (
       <CommandItem
         className={cn(
@@ -255,7 +258,7 @@ export function ActionPanel({
           </span>
           {unavailable ? (
             <span className="text-muted-foreground text-xs leading-4">
-              <span className="sr-only">Indisponível: </span>
+              <span className="sr-only">{t`Indisponível:`} </span>
               {action.disabledReason}
             </span>
           ) : null}
@@ -264,7 +267,7 @@ export function ActionPanel({
           <ShortcutHint tokens={tokens} />
         ) : null}
         {tokens.length > 0 && !unavailable ? (
-          <span className="sr-only">, atalho {tokens.join(" ")}</span>
+          <span className="sr-only">{t`, atalho ${shortcut}`}</span>
         ) : null}
       </CommandItem>
     );
@@ -292,11 +295,11 @@ export function ActionPanel({
       >
         <Command label={label} loop onKeyDown={handlePanelKeyDown}>
           <CommandInput
-            aria-label={`Buscar em ${label.toLowerCase()}`}
+            aria-label={t`Buscar em ${searchTarget}`}
             placeholder={placeholder}
           />
           <CommandList className="max-h-[min(22rem,var(--available-height,22rem))] p-1.5">
-            <CommandEmpty>Nenhuma ação encontrada.</CommandEmpty>
+            <CommandEmpty>{t`Nenhuma ação encontrada.`}</CommandEmpty>
             {primary === undefined ? null : (
               <CommandGroup>{renderItem(primary, true)}</CommandGroup>
             )}
@@ -327,13 +330,14 @@ export function ActionPanel({
                   <Kbd>↑</Kbd>
                   <Kbd>↓</Kbd>
                 </KbdGroup>
-                navegar
+                {t`navegar`}
               </span>
               <span className="flex items-center gap-1.5">
-                <Kbd>↵</Kbd> executar
+                <Kbd>↵</Kbd> {t`executar`}
               </span>
               <span className="flex items-center gap-1.5">
-                <Kbd>Esc</Kbd> fechar
+                {/* oxlint-disable-next-line calibra/no-unlocalized-strings -- the key's name, printed on the keyboard */}
+                <Kbd>Esc</Kbd> {t`fechar`}
               </span>
             </div>
           )}

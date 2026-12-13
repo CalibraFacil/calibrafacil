@@ -14,6 +14,7 @@
 //   settle      the same: every job settled with at least one certificate
 //   complete    domains/visits/routes/visits.ts POST /:id/complete (a confirmed or started trip)
 //   cancel      domains/visits/routes/visits.ts POST /:id/cancel
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine } from "../state-machine";
 
@@ -27,11 +28,11 @@ export const VISIT_STATUSES = [
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
 
 export const VISIT_STATUS = defineStatusVocabulary(VISIT_STATUSES, {
-  PROPOSED: { label: "Proposta", tone: "warning" },
-  CONFIRMED: { label: "Confirmada", tone: "info" },
-  IN_PROGRESS: { label: "Em andamento", tone: "info" },
-  COMPLETED: { label: "Concluída", tone: "ok" },
-  CANCELLED: { label: "Cancelada", tone: "neutral" },
+  PROPOSED: { label: uiText("Proposta"), tone: "warning" },
+  CONFIRMED: { label: uiText("Confirmada"), tone: "info" },
+  IN_PROGRESS: { label: uiText("Em andamento"), tone: "info" },
+  COMPLETED: { label: uiText("Concluída"), tone: "ok" },
+  CANCELLED: { label: uiText("Cancelada"), tone: "neutral" },
 });
 
 const VISIT_COMMANDS = [

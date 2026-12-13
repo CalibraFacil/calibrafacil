@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import {
   ApproveCalibrationRequestSchema,
@@ -128,7 +129,7 @@ export const calibrationRequestEndpoints = {
     path: "/api/calibration-requests",
     query: ListCalibrationRequestsQuerySchema,
     response: calibrationRequestsListResponseSchema,
-    failure: "Falha ao carregar solicitações",
+    failure: uiText("Falha ao carregar solicitações"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
@@ -138,7 +139,7 @@ export const calibrationRequestEndpoints = {
     path: "/api/calibration-requests/:id",
     params: z.object({ id: routeId }),
     response: calibrationRequestDetailSchema,
-    failure: "Falha ao carregar solicitação",
+    failure: uiText("Falha ao carregar solicitação"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["read"] },
@@ -149,7 +150,7 @@ export const calibrationRequestEndpoints = {
     params: z.object({ id: routeId }),
     body: ReviewCalibrationRequestSchema,
     response: successSchema,
-    failure: "Erro ao revisar",
+    failure: uiText("Erro ao revisar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
@@ -160,7 +161,7 @@ export const calibrationRequestEndpoints = {
     params: z.object({ id: routeId }),
     body: ApproveCalibrationRequestSchema,
     response: successSchema,
-    failure: "Erro ao aprovar",
+    failure: uiText("Erro ao aprovar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
@@ -171,7 +172,7 @@ export const calibrationRequestEndpoints = {
     params: z.object({ id: routeId }),
     body: RejectCalibrationRequestSchema,
     response: successSchema,
-    failure: "Erro ao rejeitar",
+    failure: uiText("Erro ao rejeitar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { request: ["update"] },
@@ -182,7 +183,7 @@ export const calibrationRequestEndpoints = {
     params: z.object({ id: routeId }),
     body: ConvertCalibrationRequestSchema,
     response: convertResponseSchema,
-    failure: "Erro ao converter",
+    failure: uiText("Erro ao converter"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: {

@@ -20,6 +20,7 @@
  * applies only to *accredited* issuance (see accreditation.ts).
  */
 
+import { uiText, uiTextOptions } from "./ui-text.js";
 import { isLabDayWithinBounds } from "./accreditation";
 import {
   convertUnitDelta,
@@ -42,21 +43,21 @@ export type CmcExpressionType = "fixed" | "linear";
 export const QUANTITY_KIND_OPTIONS_PT: ReadonlyArray<{
   value: QuantityKind;
   label: string;
-}> = [
-  { value: "mass", label: "Massa" },
-  { value: "length", label: "Comprimento" },
-  { value: "temperature", label: "Temperatura" },
-  { value: "pressure", label: "Pressão" },
-  { value: "volume", label: "Volume" },
-  { value: "time", label: "Tempo" },
-  { value: "torque", label: "Torque" },
-  { value: "humidity", label: "Umidade" },
-  { value: "force", label: "Força" },
-  { value: "voltage", label: "Tensão elétrica" },
-  { value: "current", label: "Corrente elétrica" },
-  { value: "resistance", label: "Resistência elétrica" },
-  { value: "frequency", label: "Frequência" },
-];
+}> = uiTextOptions<{ value: QuantityKind; label: string }>([
+  { value: "mass", label: uiText("Massa") },
+  { value: "length", label: uiText("Comprimento") },
+  { value: "temperature", label: uiText("Temperatura") },
+  { value: "pressure", label: uiText("Pressão") },
+  { value: "volume", label: uiText("Volume") },
+  { value: "time", label: uiText("Tempo") },
+  { value: "torque", label: uiText("Torque") },
+  { value: "humidity", label: uiText("Umidade") },
+  { value: "force", label: uiText("Força") },
+  { value: "voltage", label: uiText("Tensão elétrica") },
+  { value: "current", label: uiText("Corrente elétrica") },
+  { value: "resistance", label: uiText("Resistência elétrica") },
+  { value: "frequency", label: uiText("Frequência") },
+]);
 
 export function quantityKindLabelPt(kind: string): string {
   return (

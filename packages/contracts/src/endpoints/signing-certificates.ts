@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { UnsignedIssuanceSettingSchema } from "@calibra-facil/schemas";
 
@@ -80,7 +81,7 @@ export const signingCertificateEndpoints = {
     method: "get",
     path: "/api/signing/certificates",
     response: signingCertificatesListResponseSchema,
-    failure: "Falha ao carregar os certificados",
+    failure: uiText("Falha ao carregar os certificados"),
     // The desktop answers no certificates locally (`desktop-client.ts`).
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
@@ -104,7 +105,7 @@ export const signingCertificateEndpoints = {
         isDefault: z.boolean(),
       }),
     }),
-    failure: "Falha ao enviar o certificado",
+    failure: uiText("Falha ao enviar o certificado"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -114,7 +115,7 @@ export const signingCertificateEndpoints = {
     path: "/api/signing/certificates/:id/set-default",
     params: certificateIdParams,
     response: messageResponseSchema,
-    failure: "Falha ao definir o certificado padrão",
+    failure: uiText("Falha ao definir o certificado padrão"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -125,7 +126,7 @@ export const signingCertificateEndpoints = {
     params: certificateIdParams,
     body: RevokeSigningCertificateSchema,
     response: messageResponseSchema,
-    failure: "Falha ao revogar o certificado",
+    failure: uiText("Falha ao revogar o certificado"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -136,7 +137,7 @@ export const signingCertificateEndpoints = {
     path: "/api/signing/policy",
     body: SigningPolicySchema,
     response: z.object({ requireSignature: z.boolean() }),
-    failure: "Falha ao atualizar a política de assinatura",
+    failure: uiText("Falha ao atualizar a política de assinatura"),
     policy: "cloud-only",
     desktopLabel: "Política de assinatura",
     desktopFlavor: "cloud-sync",
@@ -147,7 +148,7 @@ export const signingCertificateEndpoints = {
     path: "/api/signing/unsigned-issuance",
     body: UnsignedIssuanceSettingSchema,
     response: z.object({ unsignedIssuance: unsignedIssuanceSchema }),
-    failure: "Falha ao atualizar a emissão sem assinatura",
+    failure: uiText("Falha ao atualizar a emissão sem assinatura"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",

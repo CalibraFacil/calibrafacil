@@ -17,6 +17,7 @@
  * imports a badge or tooltip.
  */
 
+import { t } from "@lingui/core/macro";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -218,7 +219,7 @@ export function DataPlateField({
         {empty ? (
           <>
             <span aria-hidden="true">—</span>
-            <span className="sr-only">não informado</span>
+            <span className="sr-only">{t`não informado`}</span>
           </>
         ) : (
           children

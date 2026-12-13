@@ -1,3 +1,4 @@
+import { uiText } from "./ui-text.js";
 import { defineStatusVocabulary } from "./status-vocabulary";
 
 export const SERVICE_ORDER_STATUSES = [
@@ -23,27 +24,36 @@ export type ServiceOrderStatus = (typeof SERVICE_ORDER_STATUSES)[number];
 export const SERVICE_ORDER_STATUS = defineStatusVocabulary(
   SERVICE_ORDER_STATUSES,
   {
-    opened: { label: "Aberta", tone: "info" },
+    opened: { label: uiText("Aberta"), tone: "info" },
     awaiting_tech_evaluation: {
-      label: "Aguardando avaliação do técnico",
+      label: uiText("Aguardando avaliação do técnico"),
       tone: "info",
     },
-    under_evaluation: { label: "Em avaliação técnica", tone: "info" },
+    under_evaluation: { label: uiText("Em avaliação técnica"), tone: "info" },
     awaiting_quote_approval: {
-      label: "Aguardando aprovação do orçamento",
+      label: uiText("Aguardando aprovação do orçamento"),
       tone: "warning",
     },
-    quote_approved: { label: "Orçamento aprovado", tone: "ok" },
-    quote_rejected: { label: "Orçamento recusado", tone: "critical" },
-    repair_in_progress: { label: "Reparo em andamento", tone: "info" },
-    awaiting_calibration: { label: "Aguardando calibração", tone: "info" },
-    calibration_in_progress: { label: "Calibração em andamento", tone: "info" },
-    awaiting_final_review: { label: "Aguardando revisão final", tone: "info" },
-    ready_for_pickup: { label: "Pronta para retirada", tone: "ok" },
-    delivered: { label: "Entregue ao cliente", tone: "neutral" },
-    closed: { label: "Encerrada", tone: "neutral" },
-    canceled: { label: "Cancelada", tone: "critical" },
-    warranty_return: { label: "Retorno em garantia", tone: "warning" },
+    quote_approved: { label: uiText("Orçamento aprovado"), tone: "ok" },
+    quote_rejected: { label: uiText("Orçamento recusado"), tone: "critical" },
+    repair_in_progress: { label: uiText("Reparo em andamento"), tone: "info" },
+    awaiting_calibration: {
+      label: uiText("Aguardando calibração"),
+      tone: "info",
+    },
+    calibration_in_progress: {
+      label: uiText("Calibração em andamento"),
+      tone: "info",
+    },
+    awaiting_final_review: {
+      label: uiText("Aguardando revisão final"),
+      tone: "info",
+    },
+    ready_for_pickup: { label: uiText("Pronta para retirada"), tone: "ok" },
+    delivered: { label: uiText("Entregue ao cliente"), tone: "neutral" },
+    closed: { label: uiText("Encerrada"), tone: "neutral" },
+    canceled: { label: uiText("Cancelada"), tone: "critical" },
+    warranty_return: { label: uiText("Retorno em garantia"), tone: "warning" },
   },
 );
 
@@ -111,10 +121,10 @@ export type ServiceOrderQuoteStatus =
 export const SERVICE_ORDER_QUOTE_STATUS = defineStatusVocabulary(
   SERVICE_ORDER_QUOTE_STATUSES,
   {
-    draft: { label: "Rascunho", tone: "neutral" },
-    sent: { label: "Enviado", tone: "info" },
-    approved: { label: "Aprovado", tone: "ok" },
-    rejected: { label: "Recusado", tone: "critical" },
+    draft: { label: uiText("Rascunho"), tone: "neutral" },
+    sent: { label: uiText("Enviado"), tone: "info" },
+    approved: { label: uiText("Aprovado"), tone: "ok" },
+    rejected: { label: uiText("Recusado"), tone: "critical" },
   },
 );
 

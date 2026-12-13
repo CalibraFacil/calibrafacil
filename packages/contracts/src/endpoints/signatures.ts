@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -44,7 +45,7 @@ export const signatureEndpoints = {
     method: "get",
     path: "/api/signatures/my-signature",
     response: mySignatureResponseSchema,
-    failure: "Não foi possível carregar a assinatura",
+    failure: uiText("Não foi possível carregar a assinatura"),
     // The desktop answers "no signature" locally instead (`desktop-client.ts`).
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
@@ -58,7 +59,7 @@ export const signatureEndpoints = {
     method: "post",
     path: "/api/signatures/my-signature",
     response: signatureUploadResponseSchema,
-    failure: "Falha ao enviar a assinatura",
+    failure: uiText("Falha ao enviar a assinatura"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -68,7 +69,7 @@ export const signatureEndpoints = {
     method: "delete",
     path: "/api/signatures/my-signature",
     response: z.object({ message: z.string() }),
-    failure: "Falha ao excluir a assinatura",
+    failure: uiText("Falha ao excluir a assinatura"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",

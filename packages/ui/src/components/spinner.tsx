@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { LoaderCircleIcon } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -9,7 +10,7 @@ function Spinner({
   return (
     <LoaderCircleIcon
       role="status"
-      aria-label="Carregando"
+      aria-label={t`Carregando`}
       data-slot="spinner"
       className={cn("size-4 animate-spin", className)}
       {...props}

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
@@ -98,10 +99,10 @@ export function DialogPopup({
           {children}
           {showCloseButton && (
             <DialogPrimitive.Close
-              aria-label="Fechar"
+              aria-label={t`Fechar`}
               className="absolute end-2 top-2"
               render={
-                <Button aria-label="Fechar" size="icon" variant="ghost" />
+                <Button aria-label={t`Fechar`} size="icon" variant="ghost" />
               }
               {...closeProps}
             >

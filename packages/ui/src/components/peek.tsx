@@ -33,6 +33,7 @@
  * </Peek>
  */
 
+import { t } from "@lingui/core/macro";
 import { Dialog as PeekPrimitive } from "@base-ui/react/dialog";
 import { CornerDownLeftIcon, XIcon } from "lucide-react";
 import {
@@ -88,11 +89,11 @@ export function Peek({
   onOpenChange,
   title,
   icon,
-  eyebrow = "Prévia",
+  eyebrow = t`Prévia`,
   description,
   actions,
   onOpenRecord,
-  openLabel = "Abrir",
+  openLabel = t`Abrir`,
   onNavigate,
   returnFocus,
   modal = false,
@@ -175,10 +176,10 @@ export function Peek({
                 </Button>
               ) : null}
               <PeekPrimitive.Close
-                aria-label="Fechar prévia"
+                aria-label={t`Fechar prévia`}
                 render={
                   <Button
-                    aria-label="Fechar prévia"
+                    aria-label={t`Fechar prévia`}
                     size="icon-sm"
                     variant="ghost"
                   />

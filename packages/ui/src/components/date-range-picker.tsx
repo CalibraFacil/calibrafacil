@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { CalendarDaysIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
@@ -33,7 +34,7 @@ function isSameDay(left: Date, right: Date) {
 function DateRangePicker({
   value,
   onChange,
-  placeholder = "Selecione um período",
+  placeholder = t`Selecione um período`,
   disabled = false,
   className,
 }: DateRangePickerProps) {

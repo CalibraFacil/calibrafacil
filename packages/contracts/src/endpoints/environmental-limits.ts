@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { EnvironmentalLimitsSchema } from "@calibra-facil/schemas";
@@ -94,7 +95,7 @@ export const environmentalLimitEndpoints = {
     method: "get",
     path: "/api/environmental-limits",
     response: environmentalLimitsResponseSchema,
-    failure: "Falha ao carregar limites",
+    failure: uiText("Falha ao carregar limites"),
     policy: "local-first-read-through-sync",
   }),
   // The limits that apply to an asset type in the unit (its override, else the
@@ -107,7 +108,7 @@ export const environmentalLimitEndpoints = {
     params: z.object({ assetTypeId: routeId }),
     query: z.object({ unitId: z.string().optional() }),
     response: effectiveEnvironmentalLimitsResponseSchema,
-    failure: "Falha ao carregar limites efetivos",
+    failure: uiText("Falha ao carregar limites efetivos"),
     policy: "local-first-read-through-sync",
   }),
   save: endpoint({
@@ -115,7 +116,7 @@ export const environmentalLimitEndpoints = {
     path: "/api/environmental-limits",
     body: EnvironmentalLimitsSchema,
     response: saveEnvironmentalLimitResponseSchema,
-    failure: "Falha ao salvar",
+    failure: uiText("Falha ao salvar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -124,7 +125,7 @@ export const environmentalLimitEndpoints = {
     path: "/api/environmental-limits/:id",
     params: z.object({ id: routeId }),
     response: deleteEnvironmentalLimitResponseSchema,
-    failure: "Falha ao remover",
+    failure: uiText("Falha ao remover"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

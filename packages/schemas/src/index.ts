@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
   ECCENTRICITY_INDICATOR_VARIANTS,
@@ -96,12 +97,16 @@ export const AddressSchema = z.object({
 }) satisfies z.ZodType<Address>;
 
 export const CreateCustomerSchema = z.object({
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   // Nome Fantasia (trade name). Display-only; the legal `name` stays the
   // identifier on certificates and fiscal integrations.
   tradeName: z.string().optional(),
   taxId: z.string().optional(),
-  email: z.string().email("Email inválido").optional().or(z.literal("")),
+  email: z
+    .string()
+    .email(uiText("Email inválido"))
+    .optional()
+    .or(z.literal("")),
   phone: z.string().optional(),
   address: AddressSchema.optional(),
   // Optional parent group (rede). null detaches; omitted leaves unchanged on update.
@@ -112,8 +117,12 @@ export const CreateCustomerSchema = z.object({
  * Schema for creating/updating a customer group (a network/rede of branches).
  */
 export const CreateCustomerGroupSchema = z.object({
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
-  email: z.string().email("Email inválido").optional().or(z.literal("")),
+  name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
+  email: z
+    .string()
+    .email(uiText("Email inválido"))
+    .optional()
+    .or(z.literal("")),
 });
 
 export const AssignCustomerGroupBranchSchema = z.object({
@@ -144,7 +153,7 @@ export const ListCustomersQuerySchema = z.object({
  * Schema for inviting a portal user
  */
 export const CreatePortalInvitationSchema = z.object({
-  email: z.string().email("Email invalido"),
+  email: z.string().email(uiText("Email invalido")),
   role: z.enum(["client_user"]).default("client_user"),
 });
 
@@ -185,7 +194,7 @@ export const UpdateComplianceSchema = z.object({
   compliance: CustomerComplianceSchema,
   reason: z
     .string()
-    .min(1, "Motivo e obrigatorio para alteracoes de conformidade"),
+    .min(1, uiText("Motivo e obrigatorio para alteracoes de conformidade")),
 });
 
 /**
@@ -211,27 +220,27 @@ export const CertificateNumberingConfigSchema = z.object({
   labCode: z
     .string()
     .trim()
-    .min(1, "Codigo do laboratorio e obrigatorio")
-    .max(32, "Codigo do laboratorio deve ter no maximo 32 caracteres")
+    .min(1, uiText("Codigo do laboratorio e obrigatorio"))
+    .max(32, uiText("Codigo do laboratorio deve ter no maximo 32 caracteres"))
     .default("CAL"),
   projectCode: z
     .string()
     .trim()
-    .max(32, "Codigo do projeto deve ter no maximo 32 caracteres")
+    .max(32, uiText("Codigo do projeto deve ter no maximo 32 caracteres"))
     .nullable()
     .optional()
     .or(z.literal("")),
   numberTemplate: z
     .string()
     .trim()
-    .min(1, "Formato do numero e obrigatorio")
-    .max(160, "Formato do numero deve ter no maximo 160 caracteres")
+    .min(1, uiText("Formato do numero e obrigatorio"))
+    .max(160, uiText("Formato do numero deve ter no maximo 160 caracteres"))
     .default("{labCode}-{yyyy}-{seq}"),
   certificateNameTemplate: z
     .string()
     .trim()
-    .min(1, "Convencao de nome e obrigatoria")
-    .max(200, "Convencao de nome deve ter no maximo 200 caracteres")
+    .min(1, uiText("Convencao de nome e obrigatoria"))
+    .max(200, uiText("Convencao de nome deve ter no maximo 200 caracteres"))
     .default("Certificado {number}"),
   sequence: z
     .object({
@@ -252,8 +261,8 @@ export const UpdateCertificateNumberingProfileSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Nome do perfil e obrigatorio")
-    .max(120, "Nome do perfil deve ter no maximo 120 caracteres")
+    .min(1, uiText("Nome do perfil e obrigatorio"))
+    .max(120, uiText("Nome do perfil deve ter no maximo 120 caracteres"))
     .default("Padrao"),
   config: CertificateNumberingConfigSchema,
 });
@@ -266,8 +275,8 @@ export const UpdateCertificateNumberingProfileSchema = z.object({
  * Field definition for dynamic asset specifications
  */
 export const AssetTypeFieldSchema = z.object({
-  key: z.string().min(1, "Chave é obrigatória"),
-  label: z.string().min(1, "Rótulo é obrigatório"),
+  key: z.string().min(1, uiText("Chave é obrigatória")),
+  label: z.string().min(1, uiText("Rótulo é obrigatório")),
   type: z.enum(["text", "number", "select", "weighing_ranges"]),
   options: z.array(z.string()).optional(),
   unit: z.string().optional(),
@@ -359,13 +368,15 @@ export const MeasurementUnitSchema = z.enum([
 export type MeasurementUnit = z.infer<typeof MeasurementUnitSchema>;
 
 export const CreateAssetSchema = z.object({
-  customerId: z.coerce.number().min(1, "Cliente é obrigatório"),
-  assetTypeId: z.coerce.number().min(1, "Tipo de instrumento é obrigatório"),
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  customerId: z.coerce.number().min(1, uiText("Cliente é obrigatório")),
+  assetTypeId: z.coerce
+    .number()
+    .min(1, uiText("Tipo de instrumento é obrigatório")),
+  name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   manufacturer: z.string().optional(),
   model: z.string().optional(),
-  serialNumber: z.string().min(1, "Número de série é obrigatório"),
-  tag: z.string().min(1, "Tag é obrigatória"),
+  serialNumber: z.string().min(1, uiText("Número de série é obrigatório")),
+  tag: z.string().min(1, uiText("Tag é obrigatória")),
   status: AssetStatusSchema.optional().default("ACTIVE"),
   baseMeasurementUnit: MeasurementUnitSchema.optional().nullable(),
   lastCalibrationDate: z.string().optional(),
@@ -426,10 +437,10 @@ export const ListAssetsQuerySchema = z.object({
 export const SetCalibrationIntervalSchema = z.object({
   intervalMonths: z
     .number()
-    .int("A periodicidade deve ser um número inteiro de meses")
-    .min(1, "A periodicidade deve ser de pelo menos 1 mês")
-    .max(120, "A periodicidade deve ser de no máximo 120 meses"),
-  rationale: z.string().trim().min(1, "Justificativa é obrigatória"),
+    .int(uiText("A periodicidade deve ser um número inteiro de meses"))
+    .min(1, uiText("A periodicidade deve ser de pelo menos 1 mês"))
+    .max(120, uiText("A periodicidade deve ser de no máximo 120 meses")),
+  rationale: z.string().trim().min(1, uiText("Justificativa é obrigatória")),
   // Provenance of the change: "customer" (manual) or "engine" (the customer applied a
   // reliability-engine suggestion → interval_set_by='engine_applied'). Spec REQ-ENGINE-APPLY-001.
   source: z.enum(["customer", "engine"]).default("customer"),
@@ -449,16 +460,16 @@ export type MetrologyRegime = z.infer<typeof MetrologyRegimeSchema>;
 const regulatedMonths = () =>
   z
     .number()
-    .int("A periodicidade deve ser um número inteiro de meses")
-    .min(1, "A periodicidade deve ser de pelo menos 1 mês")
-    .max(600, "A periodicidade deve ser de no máximo 600 meses");
+    .int(uiText("A periodicidade deve ser um número inteiro de meses"))
+    .min(1, uiText("A periodicidade deve ser de pelo menos 1 mês"))
+    .max(600, uiText("A periodicidade deve ser de no máximo 600 meses"));
 
 const regulatedIntervalBase = {
   // The governing act, verbatim (e.g. "Portaria Inmetro nº 157/2022").
   regulationReference: z
     .string()
     .trim()
-    .min(1, "A referência do regulamento (Portaria) é obrigatória"),
+    .min(1, uiText("A referência do regulamento (Portaria) é obrigatória")),
   // true (balanças/bombas/esfigmo) → the Ipem runs the cronograma, so the derived date is
   // indicative, NOT a hard national deadline.
   operationalizedByDelegate: z.boolean(),
@@ -493,7 +504,7 @@ export const RegulatedIntervalSchema = z.discriminatedUnion("kind", [
     technology: z
       .string()
       .trim()
-      .min(1, "A tecnologia do instrumento é obrigatória"),
+      .min(1, uiText("A tecnologia do instrumento é obrigatória")),
     valueMonths: regulatedMonths(),
     anchor: z.enum(["last_verification", "first_verification"]),
     ...regulatedIntervalBase,
@@ -524,17 +535,17 @@ export const CalibrationRequestDeliveryMethodSchema = z.enum([
 
 export const CreateCalibrationRequestSchema = z.object({
   assetIds: z
-    .array(z.coerce.number().min(1, "Instrumento inválido"))
-    .min(1, "Selecione pelo menos um instrumento")
-    .max(100, "Selecione no máximo 100 instrumentos por solicitação")
+    .array(z.coerce.number().min(1, uiText("Instrumento inválido")))
+    .min(1, uiText("Selecione pelo menos um instrumento"))
+    .max(100, uiText("Selecione no máximo 100 instrumentos por solicitação"))
     .refine((assetIds) => new Set(assetIds).size === assetIds.length, {
-      message: "Não repita instrumentos na mesma solicitação",
+      message: uiText("Não repita instrumentos na mesma solicitação"),
     }),
   observations: z.string().trim().max(2000).optional(),
   requestedDueDate: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Prazo solicitado inválido",
+      message: uiText("Prazo solicitado inválido"),
     })
     .optional()
     .nullable(),
@@ -550,13 +561,13 @@ export const CreateCalibrationRequestSchema = z.object({
     .optional()
     .nullable()
     .refine((value) => !value || /^\d{44}$/.test(value.replace(/\D/g, "")), {
-      message: "A chave de acesso deve ter 44 dígitos",
+      message: uiText("A chave de acesso deve ter 44 dígitos"),
     }),
   carrierName: z.string().trim().max(120).optional().nullable(),
   invoiceRemittanceIssuedAt: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data de emissão inválida",
+      message: uiText("Data de emissão inválida"),
     })
     .optional()
     .nullable(),
@@ -567,7 +578,7 @@ export const CreateCalibrationRequestSchema = z.object({
   preferredVisitDate: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data preferida inválida",
+      message: uiText("Data preferida inválida"),
     })
     .optional()
     .nullable(),
@@ -590,18 +601,18 @@ export const ApproveCalibrationRequestSchema = z.object({
 });
 
 export const RejectCalibrationRequestSchema = z.object({
-  reason: z.string().trim().min(3, "Motivo e obrigatorio"),
+  reason: z.string().trim().min(3, uiText("Motivo e obrigatorio")),
   internalNotes: z.string().trim().max(2000).optional(),
 });
 
 const ConvertCalibrationRequestItemSchema = z.object({
-  itemId: z.coerce.number().min(1, "Item invalido"),
-  serviceId: z.coerce.number().min(1, "Servico e obrigatorio"),
+  itemId: z.coerce.number().min(1, uiText("Item invalido")),
+  serviceId: z.coerce.number().min(1, uiText("Servico e obrigatorio")),
   technicianId: z.string().optional().nullable(),
   dueDate: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data prevista invalida",
+      message: uiText("Data prevista invalida"),
     })
     .optional()
     .nullable(),
@@ -610,13 +621,13 @@ const ConvertCalibrationRequestItemSchema = z.object({
 export const ConvertCalibrationRequestSchema = z.object({
   items: z
     .array(ConvertCalibrationRequestItemSchema)
-    .min(1, "Informe ao menos um item para conversao")
-    .max(100, "Converta no maximo 100 itens por vez")
+    .min(1, uiText("Informe ao menos um item para conversao"))
+    .max(100, uiText("Converta no maximo 100 itens por vez"))
     .refine(
       (items) =>
         new Set(items.map((item) => item.itemId)).size === items.length,
       {
-        message: "Nao repita itens na conversao",
+        message: uiText("Nao repita itens na conversao"),
       },
     ),
   // On-site only: schedule one visit for the whole conversion (date + technician).
@@ -626,7 +637,7 @@ export const ConvertCalibrationRequestSchema = z.object({
       scheduledAt: z
         .string()
         .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-          message: "Data da visita invalida",
+          message: uiText("Data da visita invalida"),
         })
         .optional()
         .nullable(),
@@ -648,12 +659,12 @@ const isValidDateString = (value: string) =>
 export const RescheduleVisitSchema = z.object({
   scheduledAt: z
     .string()
-    .refine(isValidDateString, { message: "Data da visita invalida" })
+    .refine(isValidDateString, { message: uiText("Data da visita invalida") })
     .optional()
     .nullable(),
   scheduledEndAt: z
     .string()
-    .refine(isValidDateString, { message: "Data da visita invalida" })
+    .refine(isValidDateString, { message: uiText("Data da visita invalida") })
     .optional()
     .nullable(),
   address: AddressSchema.optional().nullable(),
@@ -663,14 +674,14 @@ export const RescheduleVisitSchema = z.object({
 export const ConfirmVisitSchema = z.object({
   scheduledAt: z
     .string()
-    .refine(isValidDateString, { message: "Data da visita invalida" })
+    .refine(isValidDateString, { message: uiText("Data da visita invalida") })
     .optional()
     .nullable(),
   technicianId: z.string().optional().nullable(),
 });
 
 export const AssignVisitTechnicianSchema = z.object({
-  technicianId: z.string().min(1, "Técnico é obrigatório"),
+  technicianId: z.string().min(1, uiText("Técnico é obrigatório")),
 });
 
 export const CancelVisitSchema = z.object({
@@ -697,7 +708,7 @@ export const VisitReschedulePreferredPeriodSchema = z.enum([
 const VisitReschedulePreferredWindowSchema = z.object({
   date: z
     .string()
-    .refine(isValidDateString, { message: "Data preferida invalida" }),
+    .refine(isValidDateString, { message: uiText("Data preferida invalida") }),
   period: VisitReschedulePreferredPeriodSchema.default("ANY"),
   note: z.string().trim().max(200).optional(),
 });
@@ -707,7 +718,7 @@ export const PortalVisitRescheduleRequestSchema = z.object({
   reason: z.string().trim().max(1000).optional().nullable(),
   preferredWindows: z
     .array(VisitReschedulePreferredWindowSchema)
-    .max(3, "Informe no maximo 3 janelas preferidas")
+    .max(3, uiText("Informe no maximo 3 janelas preferidas"))
     .default([]),
 });
 
@@ -715,10 +726,10 @@ export const PortalVisitRescheduleRequestSchema = z.object({
 export const AcceptVisitRescheduleRequestSchema = z.object({
   scheduledAt: z
     .string()
-    .refine(isValidDateString, { message: "Data da visita invalida" }),
+    .refine(isValidDateString, { message: uiText("Data da visita invalida") }),
   scheduledEndAt: z
     .string()
-    .refine(isValidDateString, { message: "Data da visita invalida" })
+    .refine(isValidDateString, { message: uiText("Data da visita invalida") })
     .optional()
     .nullable(),
   resolutionNote: z.string().trim().max(1000).optional().nullable(),
@@ -730,8 +741,14 @@ export const DeclineVisitRescheduleRequestSchema = z.object({
 
 /** REQ-VISITJOB-011: Add a calibration job (instrument) to an on-site visit. */
 export const AddVisitJobSchema = z.object({
-  assetId: z.number().int().positive("assetId deve ser inteiro positivo"),
-  serviceId: z.number().int().positive("serviceId deve ser inteiro positivo"),
+  assetId: z
+    .number()
+    .int()
+    .positive(uiText("assetId deve ser inteiro positivo")),
+  serviceId: z
+    .number()
+    .int()
+    .positive(uiText("serviceId deve ser inteiro positivo")),
 });
 
 // =============================================================================
@@ -786,12 +803,14 @@ const StandardValueConfigSchema = z.object({
 const MethodTableColumnSchema = z.object({
   key: z
     .string()
-    .min(1, "Chave é obrigatória")
+    .min(1, uiText("Chave é obrigatória"))
     .regex(
       /^[a-zA-Z][a-zA-Z0-9_]*$/,
-      "Chave deve começar com letra e conter apenas letras, números e underscore",
+      uiText(
+        "Chave deve começar com letra e conter apenas letras, números e underscore",
+      ),
     ),
-  label: z.string().min(1, "Rótulo é obrigatório"),
+  label: z.string().min(1, uiText("Rótulo é obrigatório")),
   type: z.enum(METHOD_TABLE_COLUMN_TYPES),
   unit: z.string().optional(),
   role: MethodTableColumnRoleSchema.optional(),
@@ -840,12 +859,14 @@ export const MethodInputFieldSchema = z
   .object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
-    label: z.string().min(1, "Rótulo é obrigatório"),
+    label: z.string().min(1, uiText("Rótulo é obrigatório")),
     type: z.enum(METHOD_INPUT_FIELD_TYPES),
     unit: z.string().optional(),
     // Semantic role used to pick absolute vs. delta unit conversion for affine
@@ -874,7 +895,7 @@ export const MethodInputFieldSchema = z
       }
       return true;
     },
-    { message: "Opções são obrigatórias para campos do tipo 'select'" },
+    { message: uiText("Opções são obrigatórias para campos do tipo 'select'") },
   )
   .refine(
     (data) => {
@@ -887,7 +908,7 @@ export const MethodInputFieldSchema = z
       }
       return true;
     },
-    { message: "Colunas são obrigatórias para campos do tipo 'table'" },
+    { message: uiText("Colunas são obrigatórias para campos do tipo 'table'") },
   )
   .refine(
     (data) => {
@@ -897,17 +918,22 @@ export const MethodInputFieldSchema = z
       return Boolean(data.assetSpecKey?.trim());
     },
     {
-      message:
+      message: uiText(
         "Chave da especificação do instrumento é obrigatória para campos do instrumento",
+      ),
       path: ["assetSpecKey"],
     },
   )
   .refine((data) => data.source !== "asset_spec" || data.type !== "table", {
-    message: "Campos de especificação do instrumento não podem ser tabela",
+    message: uiText(
+      "Campos de especificação do instrumento não podem ser tabela",
+    ),
     path: ["type"],
   })
   .refine((data) => data.source !== "asset_spec" || !data.columns, {
-    message: "Campos de especificação do instrumento não aceitam colunas",
+    message: uiText(
+      "Campos de especificação do instrumento não aceitam colunas",
+    ),
     path: ["columns"],
   });
 
@@ -925,18 +951,20 @@ const MethodFormulaReportingSchema = z.object({
 export const MethodFormulaSchema = z.object({
   outputKey: z
     .string()
-    .min(1, "Chave de saida é obrigatória")
+    .min(1, uiText("Chave de saida é obrigatória"))
     .regex(
       /^[a-zA-Z][a-zA-Z0-9_]*$/,
-      "Chave deve começar com letra e conter apenas letras, números e underscore",
+      uiText(
+        "Chave deve começar com letra e conter apenas letras, números e underscore",
+      ),
     ),
-  expression: z.string().min(1, "Expressão é obrigatória"),
+  expression: z.string().min(1, uiText("Expressão é obrigatória")),
   scope: z
     .discriminatedUnion("kind", [
       z.object({ kind: z.literal("scalar") }),
       z.object({
         kind: z.literal("table_row"),
-        tableKey: z.string().min(1, "Tabela é obrigatória"),
+        tableKey: z.string().min(1, uiText("Tabela é obrigatória")),
       }),
     ])
     .optional(),
@@ -952,23 +980,25 @@ export const MethodMeasurementModelSchema = z
   .object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
-    label: z.string().min(1, "Rótulo é obrigatório"),
+    label: z.string().min(1, uiText("Rótulo é obrigatório")),
     scope: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("scalar") }),
         z.object({
           kind: z.literal("table_row"),
-          tableKey: z.string().min(1, "Tabela é obrigatória"),
+          tableKey: z.string().min(1, uiText("Tabela é obrigatória")),
         }),
       ])
       .optional(),
-    measurand: z.string().min(1, "Mensurando é obrigatório"),
-    expression: z.string().min(1, "Expressão é obrigatória"),
+    measurand: z.string().min(1, uiText("Mensurando é obrigatório")),
+    expression: z.string().min(1, uiText("Expressão é obrigatória")),
     quantities: z.array(z.unknown()).default([]),
     correlations: z.array(z.unknown()).optional(),
     covariances: z.array(z.unknown()).optional(),
@@ -991,10 +1021,10 @@ const MethodValidationOperatorSchema = z.enum(METHOD_VALIDATION_OPERATORS);
 type MethodValidationOperator = z.infer<typeof MethodValidationOperatorSchema>;
 
 const StructuredMethodValidationSchema = z.object({
-  leftExpression: z.string().min(1, "Expressão esquerda é obrigatória"),
+  leftExpression: z.string().min(1, uiText("Expressão esquerda é obrigatória")),
   operator: MethodValidationOperatorSchema,
-  rightExpression: z.string().min(1, "Expressão direita é obrigatória"),
-  message: z.string().min(1, "Mensagem é obrigatória"),
+  rightExpression: z.string().min(1, uiText("Expressão direita é obrigatória")),
+  message: z.string().min(1, uiText("Mensagem é obrigatória")),
   severity: z.enum(METHOD_VALIDATION_SEVERITIES),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
@@ -1003,8 +1033,8 @@ export type MethodValidation = z.infer<typeof StructuredMethodValidationSchema>;
 
 const LegacyMethodValidationSchema = z
   .object({
-    expression: z.string().min(1, "Expressão é obrigatória"),
-    message: z.string().min(1, "Mensagem é obrigatória"),
+    expression: z.string().min(1, uiText("Expressão é obrigatória")),
+    message: z.string().min(1, uiText("Mensagem é obrigatória")),
     severity: z.enum(METHOD_VALIDATION_SEVERITIES),
     metadata: z.record(z.string(), z.unknown()).optional(),
   })
@@ -1021,49 +1051,57 @@ const MethodVariableBindingSchema = z.discriminatedUnion("source", [
   z.object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
     label: z.string().optional(),
     source: z.literal("data_field"),
-    fieldKey: z.string().min(1, "Campo é obrigatório"),
+    fieldKey: z.string().min(1, uiText("Campo é obrigatório")),
   }),
   z.object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
     label: z.string().optional(),
     source: z.literal("table_column"),
-    fieldKey: z.string().min(1, "Tabela é obrigatória"),
-    columnKey: z.string().min(1, "Coluna é obrigatória"),
+    fieldKey: z.string().min(1, uiText("Tabela é obrigatória")),
+    columnKey: z.string().min(1, uiText("Coluna é obrigatória")),
   }),
   z.object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
     label: z.string().optional(),
     source: z.literal("table_statistic"),
-    fieldKey: z.string().min(1, "Tabela é obrigatória"),
-    columnKey: z.string().min(1, "Coluna é obrigatória"),
+    fieldKey: z.string().min(1, uiText("Tabela é obrigatória")),
+    columnKey: z.string().min(1, uiText("Coluna é obrigatória")),
     statistic: z.enum(TABLE_STATISTICS),
   }),
   z.object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
     label: z.string().optional(),
     source: z.literal("environment"),
@@ -1072,28 +1110,32 @@ const MethodVariableBindingSchema = z.discriminatedUnion("source", [
   z.object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
     label: z.string().optional(),
     source: z.literal("standard"),
     standardId: z.number().int().positive().optional(),
-    valueKey: z.string().min(1, "Valor do padrão é obrigatório"),
+    valueKey: z.string().min(1, uiText("Valor do padrão é obrigatório")),
   }),
   z.object({
     key: z
       .string()
-      .min(1, "Chave é obrigatória")
+      .min(1, uiText("Chave é obrigatória"))
       .regex(
         /^[a-zA-Z][a-zA-Z0-9_]*$/,
-        "Chave deve começar com letra e conter apenas letras, números e underscore",
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
       ),
     label: z.string().optional(),
     source: z.literal("standard_channel"),
     standardId: z.number().int().positive().optional(),
-    channelKey: z.string().min(1, "Canal do padrão é obrigatório"),
+    channelKey: z.string().min(1, uiText("Canal do padrão é obrigatório")),
     property: z.enum(STANDARD_CHANNEL_PROPERTIES),
   }),
 ]);
@@ -1151,8 +1193,8 @@ function parseMethodValidationOperator(
  * Type B uncertainty component for method defaults
  */
 const MethodTypeBComponentSchema = z.object({
-  name: z.string().min(1, "Nome é obrigatório"),
-  value: z.number().positive("Valor deve ser positivo"),
+  name: z.string().min(1, uiText("Nome é obrigatório")),
+  value: z.number().positive(uiText("Valor deve ser positivo")),
   distribution: z.enum(UNCERTAINTY_DISTRIBUTIONS),
   coverageFactor: z.number().positive().optional(),
   divisor: z.number().positive().optional(),
@@ -1210,11 +1252,11 @@ export type MethodCertificateContent = z.infer<
 
 export const CreateMethodSchema = z.object({
   assetTypeId: z.coerce.number().nullable().optional(),
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   description: z.string().nullable().optional(),
   dataFields: z
     .array(MethodInputFieldSchema)
-    .min(1, "Defina pelo menos um campo de entrada"),
+    .min(1, uiText("Defina pelo menos um campo de entrada")),
   variableBindings: z.array(MethodVariableBindingSchema).default([]),
   formulas: z.array(MethodFormulaSchema).default([]),
   measurementModels: z.array(MethodMeasurementModelSchema).default([]),
@@ -1235,9 +1277,12 @@ export const UpdateMethodSchema = CreateMethodSchema.partial();
  * payload; the caller may override the asset type and name.
  */
 export const FromTemplateSchema = z.object({
-  templateKey: z.string().min(1, "templateKey é obrigatório"),
+  templateKey: z.string().min(1, uiText("templateKey é obrigatório")),
   assetTypeId: z.coerce.number().nullable().optional(),
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres").optional(),
+  name: z
+    .string()
+    .min(2, uiText("Nome deve ter pelo menos 2 caracteres"))
+    .optional(),
   // Mandatory informed-adoption acknowledgements (ISO/IEC 17025 §7.2.1.5). The
   // three consent booleans are `z.literal(true)`, so a missing or `false` value
   // is a 400 at validation — adoption is cloud-only, there is no legacy caller.
@@ -1270,7 +1315,7 @@ export const ListMethodsQuerySchema = z.object({
  * Schema for returning a method to draft with optional reason
  */
 export const ReturnMethodToDraftSchema = z.object({
-  reason: z.string().trim().min(3, "Motivo é obrigatório"),
+  reason: z.string().trim().min(3, uiText("Motivo é obrigatório")),
 });
 
 // =============================================================================
@@ -1283,21 +1328,21 @@ export const ReturnMethodToDraftSchema = z.object({
  * Nullable price means "Call for Quote" / "Sob Consulta"
  */
 export const CreateServiceSchema = z.object({
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   description: z.string().optional(),
   methodId: z.coerce.number().optional().nullable(),
   assetTypeId: z.coerce.number().optional().nullable(),
   price: z.coerce
     .number()
-    .int("Preço deve ser um número inteiro (centavos)")
-    .min(0, "Preço não pode ser negativo")
+    .int(uiText("Preço deve ser um número inteiro (centavos)"))
+    .min(0, uiText("Preço não pode ser negativo"))
     .optional()
     .nullable(),
   currency: z.string().default("BRL"),
   tat: z.coerce
     .number()
-    .int("Prazo deve ser um número inteiro")
-    .min(1, "Prazo deve ser pelo menos 1 dia")
+    .int(uiText("Prazo deve ser um número inteiro"))
+    .min(1, uiText("Prazo deve ser pelo menos 1 dia"))
     .optional()
     .nullable(),
   isActive: z.boolean().optional().default(true),
@@ -1334,26 +1379,26 @@ export const ListServicesQuerySchema = z.object({
  * cost-not-tracked materials are allowed).
  */
 export const CreateMaterialSchema = z.object({
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
   description: z.string().optional().nullable(),
   sku: z
     .string()
     .trim()
-    .min(1, "Código não pode ser vazio")
-    .max(64, "Código deve ter no máximo 64 caracteres")
+    .min(1, uiText("Código não pode ser vazio"))
+    .max(64, uiText("Código deve ter no máximo 64 caracteres"))
     .optional()
     .nullable(),
   unit: z.string().trim().min(1).max(32).default("un"),
   unitCostCents: z.coerce
     .number()
-    .int("Custo deve ser um número inteiro (centavos)")
-    .min(0, "Custo não pode ser negativo")
+    .int(uiText("Custo deve ser um número inteiro (centavos)"))
+    .min(0, uiText("Custo não pode ser negativo"))
     .optional()
     .nullable(),
   unitPriceCents: z.coerce
     .number()
-    .int("Preço deve ser um número inteiro (centavos)")
-    .min(0, "Preço não pode ser negativo")
+    .int(uiText("Preço deve ser um número inteiro (centavos)"))
+    .min(0, uiText("Preço não pode ser negativo"))
     .optional()
     .nullable(),
   controlsStock: z.boolean().optional().default(false),
@@ -1387,7 +1432,7 @@ export const ListMaterialsQuerySchema = z.object({
 export const AdjustMaterialStockSchema = z.object({
   quantityOnHand: z.coerce
     .number()
-    .min(0, "Quantidade não pode ser negativa")
+    .min(0, uiText("Quantidade não pode ser negativa"))
     .finite(),
 });
 
@@ -1421,7 +1466,7 @@ const ReferenceStandardMetrologyPointSchema = z.object({
   meanReading: z.coerce.number().nullable().optional(),
   correction: z.coerce.number().nullable().optional(),
   uncertainty: z.coerce.number().positive().nullable().optional(),
-  unit: z.string().min(1, "Unidade é obrigatória"),
+  unit: z.string().min(1, uiText("Unidade é obrigatória")),
   coverageFactor: z.coerce.number().positive().nullable().optional(),
   degreesOfFreedom: z.coerce.number().positive().nullable().optional(),
   degreesOfFreedomOperator: z
@@ -1432,13 +1477,13 @@ const ReferenceStandardMetrologyPointSchema = z.object({
 });
 
 const ReferenceStandardMetrologyChannelSchema = z.object({
-  key: z.string().min(1, "Canal é obrigatório"),
-  label: z.string().min(1, "Nome do canal é obrigatório"),
-  quantity: z.string().min(1, "Grandeza é obrigatória"),
+  key: z.string().min(1, uiText("Canal é obrigatório")),
+  label: z.string().min(1, uiText("Nome do canal é obrigatório")),
+  quantity: z.string().min(1, uiText("Grandeza é obrigatória")),
   value: z.coerce.number().nullable().optional(),
   correction: z.coerce.number().nullable().optional(),
   uncertainty: z.coerce.number().positive().nullable().optional(),
-  unit: z.string().min(1, "Unidade é obrigatória"),
+  unit: z.string().min(1, uiText("Unidade é obrigatória")),
   coverageFactor: z.coerce.number().positive().nullable().optional(),
   drift: z.coerce.number().nullable().optional(),
   notes: z.string().nullable().optional(),
@@ -1446,11 +1491,15 @@ const ReferenceStandardMetrologyChannelSchema = z.object({
 });
 
 const ReferenceStandardMassValueSchema = z.object({
-  nominal: z.string().min(1, "Valor nominal é obrigatório"),
+  nominal: z.string().min(1, uiText("Valor nominal é obrigatório")),
   authentication: z.string().nullable().optional(),
-  value: z.coerce.number({ message: "Valor certificado é obrigatório" }),
-  uncertainty: z.coerce.number().positive("Incerteza deve ser positiva"),
-  unit: z.string().min(1, "Unidade é obrigatória"),
+  value: z.coerce.number({
+    message: uiText("Valor certificado é obrigatório"),
+  }),
+  uncertainty: z.coerce
+    .number()
+    .positive(uiText("Incerteza deve ser positiva")),
+  unit: z.string().min(1, uiText("Unidade é obrigatória")),
   maxError: z.coerce.number().nullable().optional(),
   drift: z.coerce.number().nullable().optional(),
   buoyancy: z.coerce.number().nullable().optional(),
@@ -1458,12 +1507,16 @@ const ReferenceStandardMassValueSchema = z.object({
 });
 
 const ReferenceStandardCompositionProfileSchema = z.object({
-  profileKey: z.string().min(1, "Perfil é obrigatório"),
+  profileKey: z.string().min(1, uiText("Perfil é obrigatório")),
   profileClass: z.string().nullable().optional(),
-  nominal: z.string().min(1, "Valor nominal é obrigatório"),
-  value: z.coerce.number({ message: "Valor certificado é obrigatório" }),
-  uncertainty: z.coerce.number().positive("Incerteza deve ser positiva"),
-  unit: z.string().min(1, "Unidade é obrigatória"),
+  nominal: z.string().min(1, uiText("Valor nominal é obrigatório")),
+  value: z.coerce.number({
+    message: uiText("Valor certificado é obrigatório"),
+  }),
+  uncertainty: z.coerce
+    .number()
+    .positive(uiText("Incerteza deve ser positiva")),
+  unit: z.string().min(1, uiText("Unidade é obrigatória")),
   maxError: z.coerce.number().nullable().optional(),
   drift: z.coerce.number().nullable().optional(),
   buoyancy: z.coerce.number().nullable().optional(),
@@ -1477,13 +1530,15 @@ const ReferenceStandardCompositionProfileSchema = z.object({
  * (not per-standard). Metrology numbers are gram-canonical (unit defaults "g").
  */
 export const MassCompositionProfileCreateSchema = z.object({
-  profileKey: z.string().trim().min(1, "Perfil é obrigatório"),
-  profileClass: z.string().trim().min(1, "Classe é obrigatória"),
-  nominal: z.string().trim().min(1, "Valor nominal é obrigatório"),
-  nominalG: z.coerce.number().positive("Nominal (g) deve ser positivo"),
-  value: z.coerce.number({ message: "Valor é obrigatório" }),
-  uncertainty: z.coerce.number().positive("Incerteza deve ser positiva"),
-  unit: z.string().trim().min(1, "Unidade é obrigatória").default("g"),
+  profileKey: z.string().trim().min(1, uiText("Perfil é obrigatório")),
+  profileClass: z.string().trim().min(1, uiText("Classe é obrigatória")),
+  nominal: z.string().trim().min(1, uiText("Valor nominal é obrigatório")),
+  nominalG: z.coerce.number().positive(uiText("Nominal (g) deve ser positivo")),
+  value: z.coerce.number({ message: uiText("Valor é obrigatório") }),
+  uncertainty: z.coerce
+    .number()
+    .positive(uiText("Incerteza deve ser positiva")),
+  unit: z.string().trim().min(1, uiText("Unidade é obrigatória")).default("g"),
   maxError: z.coerce.number().nullable().optional(),
   drift: z.coerce.number().nullable().optional(),
   buoyancy: z.coerce.number().nullable().optional(),
@@ -1533,11 +1588,15 @@ const ReferenceStandardCertificateDocumentSchema = z.object({
  * Each entry represents one value from the calibration certificate
  */
 const CertifiedValueSchema = z.object({
-  nominal: z.string().min(1, "Valor nominal e obrigatorio"),
+  nominal: z.string().min(1, uiText("Valor nominal e obrigatorio")),
   authentication: z.string().nullable().optional(),
-  value: z.coerce.number({ message: "Valor certificado e obrigatorio" }),
-  uncertainty: z.coerce.number().positive("Incerteza deve ser positiva"),
-  unit: z.string().min(1, "Unidade e obrigatoria"),
+  value: z.coerce.number({
+    message: uiText("Valor certificado e obrigatorio"),
+  }),
+  uncertainty: z.coerce
+    .number()
+    .positive(uiText("Incerteza deve ser positiva")),
+  unit: z.string().min(1, uiText("Unidade e obrigatoria")),
   maxError: z.coerce.number().nullable().optional(),
   drift: z.coerce.number().nullable().optional(),
   buoyancy: z.coerce.number().nullable().optional(),
@@ -1572,7 +1631,11 @@ export function providerAccreditationIssue(input: {
 }): string | null {
   return input.calibrationProviderMraRecognized === true &&
     !input.calibrationProviderAccreditationNumber?.trim()
-    ? "Informe o número de acreditação do laboratório que calibrou o padrão"
+    ? translateUiText(
+        uiText(
+          "Informe o número de acreditação do laboratório que calibrou o padrão",
+        ),
+      )
     : null;
 }
 
@@ -1582,18 +1645,24 @@ export function providerAccreditationIssue(input: {
  */
 export const CreateReferenceStandardSchema = z
   .object({
-    name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+    name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
     kind: ReferenceStandardKindSchema.default("generic_scalar"),
     type: z.string().optional(), // Optional category: "Peso", "Bloco Padrão", etc.
-    serialNumber: z.string().min(1, "Número de série é obrigatório"),
+    serialNumber: z.string().min(1, uiText("Número de série é obrigatório")),
     manufacturer: z.string().optional(),
     model: z.string().optional(),
     // Certificate traceability
-    certificateNumber: z.string().min(1, "Número do certificado é obrigatório"),
+    certificateNumber: z
+      .string()
+      .min(1, uiText("Número do certificado é obrigatório")),
     calibratedBy: z.string().optional(),
     ...CalibrationProviderFields,
-    calibrationDate: z.string().min(1, "Data de calibração é obrigatória"),
-    nextCalibrationDate: z.string().min(1, "Próxima calibração é obrigatória"),
+    calibrationDate: z
+      .string()
+      .min(1, uiText("Data de calibração é obrigatória")),
+    nextCalibrationDate: z
+      .string()
+      .min(1, uiText("Próxima calibração é obrigatória")),
     // Single-value metrology data (optional if using certifiedValues)
     referenceValue: z.coerce.number().optional().nullable(),
     uncertainty: z.coerce.number().positive().optional().nullable(),
@@ -1619,13 +1688,15 @@ export const CreateReferenceStandardSchema = z
       return hasSingleValue || hasMultiValue || hasTypedMetrology;
     },
     {
-      message:
+      message: uiText(
         "Informe os dados metrológicos do padrão, como canais, valores de massa ou valor de referência",
+      ),
     },
   )
   .refine((data) => providerAccreditationIssue(data) === null, {
-    message:
+    message: uiText(
       "Informe o número de acreditação do laboratório que calibrou o padrão",
+    ),
     path: ["calibrationProviderAccreditationNumber"],
   });
 
@@ -1669,11 +1740,17 @@ export type UpdateReferenceStandardInput = z.infer<
  */
 export const RenewCertificateSchema = z
   .object({
-    certificateNumber: z.string().min(1, "Número do certificado é obrigatório"),
+    certificateNumber: z
+      .string()
+      .min(1, uiText("Número do certificado é obrigatório")),
     calibratedBy: z.string().optional(),
     ...CalibrationProviderFields,
-    calibrationDate: z.string().min(1, "Data de calibração é obrigatória"),
-    nextCalibrationDate: z.string().min(1, "Próxima calibração é obrigatória"),
+    calibrationDate: z
+      .string()
+      .min(1, uiText("Data de calibração é obrigatória")),
+    nextCalibrationDate: z
+      .string()
+      .min(1, uiText("Próxima calibração é obrigatória")),
     // Updated metrology data
     referenceValue: z.coerce.number().optional().nullable(),
     uncertainty: z.coerce.number().positive().optional().nullable(),
@@ -1682,18 +1759,20 @@ export const RenewCertificateSchema = z
     certifiedValues: z.array(CertifiedValueSchema).optional().nullable(),
     metrologyData: ReferenceStandardMetrologyDataSchema.optional().nullable(),
     // Required for audit trail (ISO 17025)
-    reason: z.string().min(1, "Motivo da renovação é obrigatório"),
+    reason: z.string().min(1, uiText("Motivo da renovação é obrigatório")),
   })
   .refine((data) => providerAccreditationIssue(data) === null, {
-    message:
+    message: uiText(
       "Informe o número de acreditação do laboratório que calibrou o padrão",
+    ),
     path: ["calibrationProviderAccreditationNumber"],
   })
   // A renewal is a new certificate, so it brings its own values;
   // keeping the previous certificate's values under a new number is refused.
   .refine((data) => renewalCarriesValues(data), {
-    message:
+    message: uiText(
       "Informe os valores do novo certificado (incerteza, valores certificados ou canais)",
+    ),
     path: ["uncertainty"],
   })
   .refine(
@@ -1703,8 +1782,9 @@ export const RenewCertificateSchema = z
       data.nextCalibrationDate.slice(0, 10) >=
         data.calibrationDate.slice(0, 10),
     {
-      message:
+      message: uiText(
         "A próxima calibração não pode ser anterior à data de calibração",
+      ),
       path: ["nextCalibrationDate"],
     },
   );
@@ -1762,8 +1842,8 @@ export {
  * The method snapshot is created server-side from the service's linked method
  */
 export const CreateJobSchema = z.object({
-  assetId: z.coerce.number().min(1, "Instrumento é obrigatório"),
-  serviceId: z.coerce.number().min(1, "Serviço é obrigatório"),
+  assetId: z.coerce.number().min(1, uiText("Instrumento é obrigatório")),
+  serviceId: z.coerce.number().min(1, uiText("Serviço é obrigatório")),
   technicianId: z.string().optional().nullable(),
   dueDate: z.string().optional().nullable(), // ISO date string
   // When this calibration is opened from a repair service order
@@ -1794,7 +1874,7 @@ export const UpdateJobSchema = z.object({
  * Schema for assigning a technician to a job
  */
 export const AssignTechnicianSchema = z.object({
-  technicianId: z.string().min(1, "Técnico é obrigatório"),
+  technicianId: z.string().min(1, uiText("Técnico é obrigatório")),
 });
 
 /**
@@ -1813,7 +1893,10 @@ const CalibrationLocationTypeSchema = z.enum(CALIBRATION_LOCATION_TYPES);
 
 const CalibrationLocationInputSchema = z.object({
   type: CalibrationLocationTypeSchema,
-  addressText: z.string().trim().min(1, "Local da calibração é obrigatório"),
+  addressText: z
+    .string()
+    .trim()
+    .min(1, uiText("Local da calibração é obrigatório")),
   notes: z.string().trim().optional().nullable(),
 });
 
@@ -1862,11 +1945,11 @@ export const ApproveJobSchema = z.object({
 });
 
 export const RejectJobSchema = z.object({
-  reason: z.string().min(1, "Motivo da rejeição é obrigatório"),
+  reason: z.string().min(1, uiText("Motivo da rejeição é obrigatório")),
 });
 
 export const CancelJobSchema = z.object({
-  reason: z.string().min(1, "Motivo do cancelamento é obrigatório"),
+  reason: z.string().min(1, uiText("Motivo do cancelamento é obrigatório")),
 });
 
 /**
@@ -1876,7 +1959,7 @@ export const CancelJobSchema = z.object({
 export const AmendJobSchema = z.object({
   reason: z
     .string()
-    .min(10, "Motivo da retificação deve ter pelo menos 10 caracteres"),
+    .min(10, uiText("Motivo da retificação deve ter pelo menos 10 caracteres")),
 });
 
 /**
@@ -1952,7 +2035,7 @@ export const AccreditedScopeLineSchema = z
     rangeMax: z.number(),
     rangeUnit: MeasurementUnitSchema,
     cmcType: CmcTypeSchema.default("fixed"),
-    cmcA: z.number().nonnegative("CMC deve ser positiva"),
+    cmcA: z.number().nonnegative(uiText("CMC deve ser positiva")),
     cmcB: z.number().nonnegative().nullable().optional(),
     cmcUnit: MeasurementUnitSchema,
     // Optional on purpose (no default): an omitted field on update must
@@ -1963,15 +2046,17 @@ export const AccreditedScopeLineSchema = z
     validUntil: z.string().datetime().nullable().optional(),
   })
   .refine((line) => line.rangeMax >= line.rangeMin, {
-    message: "Faixa inválida: o limite superior deve ser maior que o inferior",
+    message: uiText(
+      "Faixa inválida: o limite superior deve ser maior que o inferior",
+    ),
     path: ["rangeMax"],
   })
   .refine((line) => line.cmcType === "fixed" || line.cmcB != null, {
-    message: "CMC linear exige o coeficiente por unidade de leitura",
+    message: uiText("CMC linear exige o coeficiente por unidade de leitura"),
     path: ["cmcB"],
   })
   .refine((line) => line.cmcType === "linear" || line.cmcA > 0, {
-    message: "CMC fixa deve ser maior que zero",
+    message: uiText("CMC fixa deve ser maior que zero"),
     path: ["cmcA"],
   });
 
@@ -2063,7 +2148,7 @@ export const ListNotificationsQuerySchema = z.object({
 export const MarkNotificationsReadSchema = z.object({
   notificationIds: z
     .array(z.number())
-    .min(1, "Selecione ao menos uma notificação"),
+    .min(1, uiText("Selecione ao menos uma notificação")),
 });
 
 /**
@@ -2115,7 +2200,7 @@ export const PortalUpdateNotificationPreferencesSchema = z.object({
     .refine(
       (map) =>
         Object.keys(map).every((key) => PORTAL_NOTIFICATION_TYPE_SET.has(key)),
-      { message: "Tipo de notificação não permitido" },
+      { message: uiText("Tipo de notificação não permitido") },
     )
     .optional(),
   emailEnabled: z.boolean().optional(),
@@ -2172,8 +2257,9 @@ export const SetDispositionSchema = z
       return true;
     },
     {
-      message:
+      message: uiText(
         "Justificativa com pelo menos 10 caracteres é obrigatória para disposição 'uso como esta' ou 'concessão'",
+      ),
     },
   );
 
@@ -2183,7 +2269,7 @@ export const SetDispositionSchema = z
 export const ResolveNonConformanceSchema = z.object({
   correctionTaken: z
     .string()
-    .min(10, "Correção tomada deve ter pelo menos 10 caracteres"),
+    .min(10, uiText("Correção tomada deve ter pelo menos 10 caracteres")),
 });
 
 /**
@@ -2242,7 +2328,10 @@ export const UpdateCorrectiveActionSchema = z.object({
 export const ImplementCorrectiveActionSchema = z.object({
   implementationEvidence: z
     .string()
-    .min(10, "Evidencia de implementação deve ter pelo menos 10 caracteres"),
+    .min(
+      10,
+      uiText("Evidencia de implementação deve ter pelo menos 10 caracteres"),
+    ),
 });
 
 /**
@@ -2255,7 +2344,7 @@ export const VerifyCorrectiveActionSchema = z.object({
   effectivenessConfirmed: z.boolean(),
   verificationNotes: z
     .string()
-    .min(10, "Notas de verificação devem ter pelo menos 10 caracteres"),
+    .min(10, uiText("Notas de verificação devem ter pelo menos 10 caracteres")),
   /**
    * Only honoured when the verifier is not independent of the CAPA AND no other
    * eligible verifier exists in the laboratory: why the sole
@@ -2320,11 +2409,11 @@ export const TrainingTypeSchema = z.enum([
 const TrainingStatusSchema = z.enum(TRAINING_STATUSES);
 
 export const CreateCompetenceRequestSchema = z.object({
-  userId: z.string().min(1, "Técnico é obrigatório"),
+  userId: z.string().min(1, uiText("Técnico é obrigatório")),
   assetTypeId: z.coerce.number().optional().nullable(),
   scopeDescription: z
     .string()
-    .min(5, "Descrição do escopo deve ter pelo menos 5 caracteres"),
+    .min(5, uiText("Descrição do escopo deve ter pelo menos 5 caracteres")),
 });
 
 /**
@@ -2342,7 +2431,7 @@ export const UpdatePersonnelCompetenceSchema = z.object({
 export const AssignTrainingSchema = z.object({
   trainingRecordIds: z
     .array(z.number())
-    .min(1, "Selecione pelo menos um treinamento"),
+    .min(1, uiText("Selecione pelo menos um treinamento")),
 });
 
 /**
@@ -2379,13 +2468,13 @@ export const ListPersonnelCompetenceQuerySchema = z.object({
 // =============================================================================
 
 export const CreateTrainingRecordSchema = z.object({
-  userId: z.string().min(1, "Técnico é obrigatório"),
+  userId: z.string().min(1, uiText("Técnico é obrigatório")),
   competenceId: z.coerce.number().optional().nullable(),
-  title: z.string().min(3, "Título deve ter pelo menos 3 caracteres"),
+  title: z.string().min(3, uiText("Título deve ter pelo menos 3 caracteres")),
   type: TrainingTypeSchema,
   provider: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
-  startDate: z.string().min(1, "Data de início é obrigatória"),
+  startDate: z.string().min(1, uiText("Data de início é obrigatória")),
   endDate: z.string().optional().nullable(),
   hoursCompleted: z.coerce.number().int().min(0).optional().nullable(),
   score: z.coerce.number().optional().nullable(),

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { ComponentProps, useState } from "react";
 import { CalendarIcon } from "lucide-react";
 
@@ -43,7 +44,7 @@ function DatePicker({
   name,
   value,
   onChange,
-  placeholder = "Selecione uma data",
+  placeholder = t`Selecione uma data`,
   disabled = false,
   className,
   formatDate = formatLocalDay,

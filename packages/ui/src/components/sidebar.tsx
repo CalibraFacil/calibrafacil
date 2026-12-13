@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { PanelLeftIcon } from "lucide-react";
@@ -243,9 +244,9 @@ export function Sidebar({
           style={mobileStyle}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Barra lateral</SheetTitle>
+            <SheetTitle>{t`Barra lateral`}</SheetTitle>
             <SheetDescription>
-              Mostra a barra lateral em dispositivos móveis.
+              {t`Mostra a barra lateral em dispositivos móveis.`}
             </SheetDescription>
           </SheetHeader>
           <div
@@ -307,7 +308,7 @@ export function Sidebar({
         {/* The navigation landmark: everything in the sidebar is reachable
             from the screen reader's landmark list. */}
         <nav
-          aria-label="Navegação principal"
+          aria-label={t`Navegação principal`}
           className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
@@ -356,7 +357,7 @@ export function SidebarRail({
 
   return (
     <button
-      aria-label="Alternar barra lateral"
+      aria-label={t`Alternar barra lateral`}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
@@ -370,7 +371,7 @@ export function SidebarRail({
       data-slot="sidebar-rail"
       onClick={toggleSidebar}
       tabIndex={-1}
-      title="Alternar barra lateral"
+      title={t`Alternar barra lateral`}
       type="button"
       {...props}
     />

@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 // =============================================================================
@@ -29,7 +30,7 @@ export type PrinterLanguage = z.infer<typeof PrinterLanguageSchema>;
 const PrinterConnectionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("network"),
-    host: z.string().trim().min(1, "Endereço do host é obrigatório"),
+    host: z.string().trim().min(1, uiText("Endereço do host é obrigatório")),
     // Raw socket port — Zebra/ZPL listens on 9100 by default.
     port: z.coerce.number().int().min(1).max(65535).default(9100),
   }),
@@ -41,7 +42,7 @@ const PrinterConnectionSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("serial"),
-    path: z.string().trim().min(1, "Porta serial é obrigatória"),
+    path: z.string().trim().min(1, uiText("Porta serial é obrigatória")),
     baudRate: z.coerce.number().int().positive().default(9600),
   }),
 ]);
@@ -62,7 +63,7 @@ const PrinterOffsetsSchema = z
  */
 export const PrinterProfileSchema = z.object({
   id: z.string().trim().min(1),
-  name: z.string().trim().min(1, "Nome da impressora é obrigatório"),
+  name: z.string().trim().min(1, uiText("Nome da impressora é obrigatório")),
   connection: PrinterConnectionSchema,
   language: PrinterLanguageSchema.default("zpl"),
   dpi: PrinterDpiSchema,
@@ -107,7 +108,7 @@ export const PrintLabelRequestSchema = z
   })
   .refine(
     (value) => value.jobId !== undefined || value.commands !== undefined,
-    { message: "Informe jobId ou commands" },
+    { message: uiText("Informe jobId ou commands") },
   );
 
 /** A "print a test label" request: just which printer to target. */

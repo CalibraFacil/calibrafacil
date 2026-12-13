@@ -20,6 +20,7 @@
  * `calibra/no-raw-locale-formatting` lint rule enforces that. Formatters are
  * built once per shape and cached at module level.
  */
+import { translateUiText, uiText } from "./ui-text.js";
 import { LAB_TIME_ZONE, getDateOnlyDay } from "./calendar-date.js";
 
 /**
@@ -373,6 +374,6 @@ export function formatPrice(
   priceInCents: number | null,
   currency: string,
 ): string {
-  if (priceInCents === null) return "Sob consulta";
+  if (priceInCents === null) return translateUiText(uiText("Sob consulta"));
   return formatMoney(priceInCents, currency || "BRL");
 }

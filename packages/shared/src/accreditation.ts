@@ -5,6 +5,7 @@
  * calibration prefix ("CAL") is a fixed display concern, never persisted.
  */
 
+import { uiText, uiTextRecord } from "./ui-text.js";
 import { getLabClock } from "./calendar-date.js";
 
 export const ACCREDITATION_NUMBER_PREFIX = "CAL";
@@ -396,29 +397,42 @@ export function shouldRenderAccreditationSeal(
 /** pt-BR explanation of a withheld seal, for the job and the lab's screens. */
 export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
   Record<AccreditationSealWithheldReason, string>
-> = {
-  external_provider_results:
+> = uiTextRecord({
+  external_provider_results: uiText(
     "O certificado tem resultados de provedor externo: o símbolo de acreditação não pode ser aplicado.",
-  lab_accreditation_inactive:
+  ),
+  lab_accreditation_inactive: uiText(
     "A acreditação do laboratório não está ativa nas configurações.",
-  lab_accreditation_incomplete:
+  ),
+  lab_accreditation_incomplete: uiText(
     "O número da acreditação não está preenchido nas configurações do laboratório.",
-  lab_accreditation_expired:
+  ),
+  lab_accreditation_expired: uiText(
     "A data de emissão está fora da vigência da acreditação do laboratório.",
-  method_not_in_scope: "O método não está no escopo acreditado.",
-  scope_override:
+  ),
+  method_not_in_scope: uiText("O método não está no escopo acreditado."),
+  scope_override: uiText(
     "A emissão foi liberada com justificativa de desvio do escopo acreditado.",
-  scope_out_of_scope:
+  ),
+  scope_out_of_scope: uiText(
     "Há ponto calibrado fora do escopo acreditado (faixa ou grandeza sem linha de escopo).",
-  scope_u_below_cmc:
+  ),
+  scope_u_below_cmc: uiText(
     "A incerteza expandida reportada é menor que a CMC do escopo acreditado.",
-  scope_partially_evaluated:
+  ),
+  scope_partially_evaluated: uiText(
     "Parte dos pontos não pôde ser comparada ao escopo acreditado (unidade incompatível com a CMC ou ponto sem incerteza).",
-  scope_not_evaluated: "Nenhum ponto pôde ser comparado ao escopo acreditado.",
-  scope_no_scope_lines:
+  ),
+  scope_not_evaluated: uiText(
+    "Nenhum ponto pôde ser comparado ao escopo acreditado.",
+  ),
+  scope_no_scope_lines: uiText(
     "A unidade não tem linhas de escopo acreditado (CMC) cadastradas; o escopo não pôde ser verificado.",
-  scope_not_assessed: "O escopo acreditado não foi avaliado para este job.",
-};
+  ),
+  scope_not_assessed: uiText(
+    "O escopo acreditado não foi avaliado para este job.",
+  ),
+});
 
 /** The pt-BR text for a stored reason code; null for none, the code itself when unknown. */
 export function accreditationSealWithheldMessage(

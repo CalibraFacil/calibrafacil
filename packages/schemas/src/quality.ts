@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 export const NonConformanceTypeSchema = z.enum([
@@ -12,11 +13,11 @@ export const CreateNonConformanceSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Descrição deve ter pelo menos 10 caracteres"),
+    .min(10, uiText("Descrição deve ter pelo menos 10 caracteres")),
   detectedAt: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data de detecção inválida",
+      message: uiText("Data de detecção inválida"),
     }),
   // null: a client that clears the field sends it explicitly.
   jobId: z.coerce.number().int().positive().nullish(),
@@ -34,7 +35,7 @@ export const FlagJobOutOfToleranceSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Descrição deve ter pelo menos 10 caracteres")
+    .min(10, uiText("Descrição deve ter pelo menos 10 caracteres"))
     .optional(),
   // Manual scope entry: the customer's affected measurement window/context.
   affectedScope: z.string().trim().max(2000).optional(),
@@ -50,13 +51,13 @@ export const ImpactedCertificatesQuerySchema = z.object({
   from: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data inicial inválida",
+      message: uiText("Data inicial inválida"),
     })
     .optional(),
   to: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data final inválida",
+      message: uiText("Data final inválida"),
     })
     .optional(),
 });
@@ -68,18 +69,18 @@ export const ImpactedCertificatesQuerySchema = z.object({
 export const SendStandardRecallSchema = z.object({
   jobIds: z
     .array(z.coerce.number().int().positive())
-    .min(1, "Selecione ao menos um certificado")
-    .max(500, "Máximo de 500 certificados por envio"),
+    .min(1, uiText("Selecione ao menos um certificado"))
+    .max(500, uiText("Máximo de 500 certificados por envio")),
   from: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data inicial inválida",
+      message: uiText("Data inicial inválida"),
     })
     .optional(),
   to: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data final inválida",
+      message: uiText("Data final inválida"),
     })
     .optional(),
 });
@@ -100,7 +101,7 @@ const OotImpactAssessmentItemSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(3, "Descreva o item/medição afetada")
+    .min(3, uiText("Descreva o item/medição afetada"))
     .max(500),
   disposition: OotImpactItemDispositionSchema,
   note: z.string().trim().max(1000).optional(),
@@ -116,7 +117,7 @@ export const SaveOotImpactAssessmentSchema = z.object({
   deviationSummary: z
     .string()
     .trim()
-    .min(10, "Descreva a natureza e magnitude do desvio")
+    .min(10, uiText("Descreva a natureza e magnitude do desvio"))
     .max(4000),
   // Magnitude vs. the customer's tolerance band (same unit). Feeds the
   // ~10%-of-tolerance triage HINT in the UI — never an automatic dismissal.
@@ -126,13 +127,13 @@ export const SaveOotImpactAssessmentSchema = z.object({
   affectedFrom: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data inicial inválida",
+      message: uiText("Data inicial inválida"),
     })
     .optional(),
   affectedTo: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-      message: "Data final inválida",
+      message: uiText("Data final inválida"),
     })
     .optional(),
   items: z.array(OotImpactAssessmentItemSchema).max(100).default([]),
@@ -152,7 +153,7 @@ export const RegisterOotAcknowledgementSchema = z.object({
   note: z
     .string()
     .trim()
-    .min(3, "Descreva como o recebimento foi confirmado")
+    .min(3, uiText("Descreva como o recebimento foi confirmado"))
     .max(2000),
 });
 
@@ -204,23 +205,26 @@ function validIsoDate(message: string) {
  * an explicit null for "none".
  */
 export const CreateCapaSchema = z.object({
-  title: z.string().trim().min(5, "Título deve ter pelo menos 5 caracteres"),
+  title: z
+    .string()
+    .trim()
+    .min(5, uiText("Título deve ter pelo menos 5 caracteres")),
   description: z
     .string()
     .trim()
-    .min(10, "Descrição deve ter pelo menos 10 caracteres"),
+    .min(10, uiText("Descrição deve ter pelo menos 10 caracteres")),
   source: CorrectiveActionSourceSchema,
   sourceReference: z.string().trim().nullish(),
-  detectionDate: validIsoDate("Data de detecção inválida"),
+  detectionDate: validIsoDate(uiText("Data de detecção inválida")),
   type: CorrectiveActionTypeSchema,
   severity: CorrectiveActionSeveritySchema,
   category: CorrectiveActionCategorySchema,
   actionPlan: z
     .string()
     .trim()
-    .min(10, "Plano de ação deve ter pelo menos 10 caracteres"),
-  responsibleId: z.string().trim().min(1, "Responsável é obrigatório"),
-  dueDate: validIsoDate("Data alvo inválida"),
+    .min(10, uiText("Plano de ação deve ter pelo menos 10 caracteres")),
+  responsibleId: z.string().trim().min(1, uiText("Responsável é obrigatório")),
+  dueDate: validIsoDate(uiText("Data alvo inválida")),
   rootCauseAnalysis: z.string().trim().nullish(),
   rootCauseAnalysisMethod: RootCauseAnalysisMethodSchema.nullish(),
   preventiveMeasures: z.string().trim().nullish(),

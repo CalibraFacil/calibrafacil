@@ -15,6 +15,8 @@
  *
  * A rule with a guard band and no U for a point leaves that point undetermined.
  */
+
+import { uiText, uiTextRecord } from "./ui-text.js";
 export const DECISION_RULE_KINDS = [
   "simple_acceptance",
   "guarded_acceptance",
@@ -30,13 +32,18 @@ export type PointDecision =
   | "fail"
   | "undetermined";
 
-export const DECISION_RULE_LABELS: Record<DecisionRuleKind, string> = {
-  simple_acceptance: "Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)",
-  guarded_acceptance:
-    "Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)",
-  non_binary:
-    "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)",
-};
+export const DECISION_RULE_LABELS: Record<DecisionRuleKind, string> =
+  uiTextRecord({
+    simple_acceptance: uiText(
+      "Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)",
+    ),
+    guarded_acceptance: uiText(
+      "Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)",
+    ),
+    non_binary: uiText(
+      "Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)",
+    ),
+  });
 
 export function isDecisionRuleKind(value: unknown): value is DecisionRuleKind {
   return (

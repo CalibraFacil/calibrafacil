@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { isValidCnpj } from "@calibra-facil/shared/cnpj";
 
@@ -49,7 +50,7 @@ const profileInstant = z
   .nullish()
   .refine(
     (value) => !value || !Number.isNaN(new Date(value).getTime()),
-    "Data inválida",
+    uiText("Data inválida"),
   )
   .transform((value) => (value === undefined ? undefined : value || null));
 
@@ -57,7 +58,7 @@ export const UpdateOrganizationProfileSchema = z
   .object({
     cnpj: profileText(32).refine(
       (value) => !value || isValidCnpj(value),
-      "CNPJ inválido",
+      uiText("CNPJ inválido"),
     ),
     accreditationNumber: profileText(64),
     accreditationBody: profileText(120),
@@ -76,11 +77,11 @@ export const UpdateOrganizationProfileSchema = z
     phone: profileText(40),
     email: profileText(254).refine(
       (value) => !value || validEmail.safeParse(value).success,
-      "E-mail inválido",
+      uiText("E-mail inválido"),
     ),
     website: profileText(254).refine(
       (value) => !value || isWebsite(value),
-      "Endereço do site inválido",
+      uiText("Endereço do site inválido"),
     ),
     technicalManagerName: profileText(160),
     technicalManagerTitle: profileText(160),
@@ -92,7 +93,7 @@ export const UpdateOrganizationProfileSchema = z
       new Date(value.accreditationValidFrom).getTime() <=
         new Date(value.accreditationValidUntil).getTime(),
     {
-      message: "O início da vigência não pode ser posterior ao fim",
+      message: uiText("O início da vigência não pode ser posterior ao fim"),
       path: ["accreditationValidUntil"],
     },
   );

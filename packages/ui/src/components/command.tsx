@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
 import { SearchIcon } from "lucide-react";
 import { Command as CommandPrimitive } from "cmdk";
@@ -92,8 +93,8 @@ export function CommandDialogPopup({
  * with a screen-reader title and description.
  */
 export function CommandDialog({
-  title = "Paleta de comandos",
-  description = "Busque um comando para executar.",
+  title = t`Paleta de comandos`,
+  description = t`Busque um comando para executar.`,
   children,
   className,
   ...props

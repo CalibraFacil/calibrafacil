@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { nullableString } from "../common";
@@ -33,7 +34,7 @@ export const publicInvitationEndpoints = {
     method: "get",
     path: "/api/invitations/:id",
     response: publicInvitationResponseSchema,
-    failure: "Falha ao carregar o convite",
+    failure: uiText("Falha ao carregar o convite"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),
@@ -44,7 +45,7 @@ export const publicInvitationEndpoints = {
       setupLinkRequested: z.literal(true),
       userCreated: z.boolean(),
     }),
-    failure: "Falha ao enviar link de acesso",
+    failure: uiText("Falha ao enviar link de acesso"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
   }),

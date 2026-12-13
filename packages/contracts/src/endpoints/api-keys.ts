@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { parseCidr } from "@calibra-facil/shared/ip-range";
 import { PUBLIC_API_SCOPES } from "@calibra-facil/shared";
@@ -19,7 +20,7 @@ const allowedIpSchema = z
   .string()
   .trim()
   .refine((entry) => parseCidr(entry) !== null, {
-    message: "Endereço IP ou faixa CIDR inválido",
+    message: uiText("Endereço IP ou faixa CIDR inválido"),
   });
 
 export const CreateApiKeySchema = z.object({
@@ -75,7 +76,7 @@ export const apiKeyEndpoints = {
     method: "get",
     path: "/api/api-keys",
     response: apiKeysListResponseSchema,
-    failure: "Falha ao carregar API keys",
+    failure: uiText("Falha ao carregar API keys"),
     // The desktop shows an empty list (`desktop-client.ts`).
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
@@ -86,7 +87,7 @@ export const apiKeyEndpoints = {
     body: CreateApiKeySchema,
     response: apiKeySecretResponseSchema,
     status: 201,
-    failure: "Falha ao criar API key",
+    failure: uiText("Falha ao criar API key"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -95,7 +96,7 @@ export const apiKeyEndpoints = {
     method: "post",
     path: "/api/api-keys/:id/rotate",
     response: apiKeySecretResponseSchema,
-    failure: "Falha ao rotacionar API key",
+    failure: uiText("Falha ao rotacionar API key"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -104,7 +105,7 @@ export const apiKeyEndpoints = {
     method: "post",
     path: "/api/api-keys/:id/revoke",
     response: z.object({ success: z.literal(true) }),
-    failure: "Falha ao revogar API key",
+    failure: uiText("Falha ao revogar API key"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },

@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 
 // The desktop store's statuses (the lab app shows them) with the pt-BR label and tone each
@@ -16,12 +17,12 @@ export const OUTBOX_STATUSES = [
 export type OutboxStatus = (typeof OUTBOX_STATUSES)[number];
 
 export const OUTBOX_STATUS = defineStatusVocabulary(OUTBOX_STATUSES, {
-  pending: { label: "Pendente", tone: "warning" },
-  failed: { label: "Falha ao enviar", tone: "critical" },
-  synced: { label: "Sincronizada", tone: "ok" },
-  dead: { label: "Recusada pela nuvem", tone: "critical" },
-  conflict: { label: "Conflito", tone: "critical" },
-  discarded: { label: "Descartada", tone: "neutral" },
+  pending: { label: uiText("Pendente"), tone: "warning" },
+  failed: { label: uiText("Falha ao enviar"), tone: "critical" },
+  synced: { label: uiText("Sincronizada"), tone: "ok" },
+  dead: { label: uiText("Recusada pela nuvem"), tone: "critical" },
+  conflict: { label: uiText("Conflito"), tone: "critical" },
+  discarded: { label: uiText("Descartada"), tone: "neutral" },
 });
 
 /**
@@ -39,9 +40,9 @@ export type LocalRecordSyncState = (typeof LOCAL_RECORD_SYNC_STATES)[number];
 export const LOCAL_RECORD_SYNC_STATE = defineStatusVocabulary(
   LOCAL_RECORD_SYNC_STATES,
   {
-    local: { label: "Pendente", tone: "warning" },
+    local: { label: uiText("Pendente"), tone: "warning" },
     ...OUTBOX_STATUS.presentation,
-    deleted: { label: "Excluído", tone: "neutral" },
+    deleted: { label: uiText("Excluído"), tone: "neutral" },
   },
 );
 
@@ -67,10 +68,13 @@ export type RecordedSyncConflictStatus =
 export const SYNC_CONFLICT_STATUS = defineStatusVocabulary(
   RECORDED_SYNC_CONFLICT_STATUSES,
   {
-    open: { label: "Aberto", tone: "critical" },
-    resolved: { label: "Mantida a alteração local", tone: "ok" },
-    discarded_by_user: { label: "Descartado pelo usuário", tone: "neutral" },
-    ignored: { label: "Ignorado (versão anterior)", tone: "neutral" },
+    open: { label: uiText("Aberto"), tone: "critical" },
+    resolved: { label: uiText("Mantida a alteração local"), tone: "ok" },
+    discarded_by_user: {
+      label: uiText("Descartado pelo usuário"),
+      tone: "neutral",
+    },
+    ignored: { label: uiText("Ignorado (versão anterior)"), tone: "neutral" },
   },
 );
 

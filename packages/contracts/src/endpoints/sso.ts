@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { nullableString } from "../common";
@@ -16,11 +17,11 @@ export const CreateSsoProviderSchema = z.object({
     .trim()
     .min(3)
     .max(64)
-    .regex(/^[a-zA-Z0-9_-]+$/, "providerId invalido"),
-  issuer: z.string().trim().url("Issuer invalido"),
-  domain: z.string().trim().min(1, "Dominio obrigatorio"),
-  clientId: z.string().trim().min(1, "Client ID obrigatorio"),
-  clientSecret: z.string().trim().min(1, "Client Secret obrigatorio"),
+    .regex(/^[a-zA-Z0-9_-]+$/, uiText("providerId invalido")),
+  issuer: z.string().trim().url(uiText("Issuer invalido")),
+  domain: z.string().trim().min(1, uiText("Dominio obrigatorio")),
+  clientId: z.string().trim().min(1, uiText("Client ID obrigatorio")),
+  clientSecret: z.string().trim().min(1, uiText("Client Secret obrigatorio")),
   scopes: z.array(z.string().trim().min(1)).optional(),
 });
 
@@ -86,7 +87,7 @@ export const ssoEndpoints = {
     path: "/api/sso/start",
     body: StartSsoSchema,
     response: z.object({ url: z.string(), redirect: z.boolean() }),
-    failure: "Falha ao iniciar login via SSO",
+    failure: uiText("Falha ao iniciar login via SSO"),
     policy: "cloud-only",
     desktopLabel: "Login SSO",
   }),
@@ -94,7 +95,7 @@ export const ssoEndpoints = {
     method: "get",
     path: "/api/sso/providers",
     response: ssoSettingsResponseSchema,
-    failure: "Falha ao carregar configuração SSO",
+    failure: uiText("Falha ao carregar configuração SSO"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -108,7 +109,7 @@ export const ssoEndpoints = {
       verificationRecord: verificationRecordSchema.nullable(),
     }),
     status: 201,
-    failure: "Falha ao registrar provedor SSO",
+    failure: uiText("Falha ao registrar provedor SSO"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -118,7 +119,7 @@ export const ssoEndpoints = {
     path: "/api/sso/providers/:providerId/request-domain-verification",
     params: providerParams,
     response: z.object({ verificationRecord: verificationRecordSchema }),
-    failure: "Falha ao gerar token DNS",
+    failure: uiText("Falha ao gerar token DNS"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -128,7 +129,7 @@ export const ssoEndpoints = {
     path: "/api/sso/providers/:providerId/verify-domain",
     params: providerParams,
     response: z.object({ provider: ssoProviderSchema }),
-    failure: "Falha ao verificar domínio",
+    failure: uiText("Falha ao verificar domínio"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },
@@ -139,7 +140,7 @@ export const ssoEndpoints = {
     params: providerParams,
     response: noContent,
     status: 204,
-    failure: "Falha ao remover provedor SSO",
+    failure: uiText("Falha ao remover provedor SSO"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     permission: { organization: ["update"] },

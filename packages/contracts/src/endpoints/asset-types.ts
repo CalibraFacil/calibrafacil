@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { ListAssetTypesQuerySchema } from "@calibra-facil/schemas";
 
@@ -34,7 +35,7 @@ export const assetTypeEndpoints = {
     path: "/api/asset-types",
     query: ListAssetTypesQuerySchema,
     response: assetTypesResponseSchema,
-    failure: "Falha ao carregar tipos de instrumento",
+    failure: uiText("Falha ao carregar tipos de instrumento"),
     policy: "local-first-read-through-sync",
   }),
 } as const satisfies EndpointGroup;

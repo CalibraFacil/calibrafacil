@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../lib/utils";
@@ -24,8 +25,8 @@ import { Button } from "./button";
  */
 export function FormActions({
   onCancel,
-  cancelLabel = "Cancelar",
-  submitLabel = "Salvar",
+  cancelLabel = t`Cancelar`,
+  submitLabel = t`Salvar`,
   pending = false,
   submitDisabled = false,
   status,

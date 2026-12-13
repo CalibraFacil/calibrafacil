@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   type ColumnDef,
   type Header,
@@ -155,7 +156,7 @@ export function DataTable<TData, TValue>({
   });
 
   const tableLabel = label ?? (itemName ? capitalize(itemName) : undefined);
-  const scrollLabel = itemName ? `Tabela de ${itemName}` : undefined;
+  const scrollLabel = itemName ? t`Tabela de ${itemName}` : undefined;
 
   // Inside a ListFrame (at any depth: a `hidden md:block` wrapper does not
   // matter) the table draws no frame of its own (tables.css): the list
@@ -182,7 +183,7 @@ export function DataTable<TData, TValue>({
               flexRender(header.column.columnDef.header, header.getContext())
             ) : header.column.id === "actions" ? (
               // A row-actions column still needs a header name.
-              <span className="sr-only">Ações</span>
+              <span className="sr-only">{t`Ações`}</span>
             ) : null}
           </TableHead>
         );
@@ -200,7 +201,7 @@ export function DataTable<TData, TValue>({
         className={frameClassName}
       >
         <span role="status" className="sr-only">
-          {itemName ? `Carregando ${itemName}…` : "Carregando…"}
+          {itemName ? t`Carregando ${itemName}…` : t`Carregando…`}
         </span>
         <Table variant="card" aria-label={tableLabel} scrollLabel={scrollLabel}>
           <TableHeader>{headerRow}</TableHeader>
@@ -252,7 +253,7 @@ export function DataTable<TData, TValue>({
         <TableState>
           {error ?? empty ?? (
             <p className="px-6 py-10 text-center text-muted-foreground text-sm">
-              Nenhum resultado encontrado.
+              {t`Nenhum resultado encontrado.`}
             </p>
           )}
         </TableState>

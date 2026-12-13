@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { ContaAzulAppCredentialsSchema } from "@calibra-facil/schemas";
@@ -105,7 +106,8 @@ const BaseUrlSchema = z
     } catch (error) {
       ctx.addIssue({
         code: "custom",
-        message: error instanceof Error ? error.message : "Base URL inválida",
+        message:
+          error instanceof Error ? error.message : uiText("Base URL inválida"),
       });
       return z.NEVER;
     }
@@ -202,7 +204,7 @@ const OAuthStartBodySchema = z.object({
     .max(500)
     .refine(
       (value) => value.startsWith("/") && !value.startsWith("//"),
-      "returnTo inválido",
+      uiText("returnTo inválido"),
     )
     .nullable()
     .optional()
@@ -323,7 +325,7 @@ const AcknowledgeDriftBodySchema = z.object({
     .min(1)
     .max(500)
     .transform((value) => value.trim())
-    .refine((value) => value.length > 0, "Motivo é obrigatório"),
+    .refine((value) => value.length > 0, uiText("Motivo é obrigatório")),
 });
 
 // ---------------------------------------------------------------------------
@@ -787,7 +789,7 @@ export const integrationEndpoints = {
     method: "get",
     path: "/api/integrations",
     response: integrationsResponseSchema,
-    failure: "Falha ao carregar integrações",
+    failure: uiText("Falha ao carregar integrações"),
     ...cloudOnly,
   }),
   create: endpoint({
@@ -796,7 +798,7 @@ export const integrationEndpoints = {
     body: IntegrationBodySchema,
     response: integrationsResponseSchema,
     status: 201,
-    failure: "Falha ao criar integração",
+    failure: uiText("Falha ao criar integração"),
     ...cloudOnly,
   }),
   update: endpoint({
@@ -804,14 +806,14 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id",
     body: UpdateIntegrationBodySchema,
     response: integrationsResponseSchema,
-    failure: "Falha ao salvar mapeamento",
+    failure: uiText("Falha ao salvar mapeamento"),
     ...cloudOnly,
   }),
   validate: endpoint({
     method: "post",
     path: "/api/integrations/:id/validate",
     response: successResponseSchema,
-    failure: "Falha ao validar conexão",
+    failure: uiText("Falha ao validar conexão"),
     ...cloudOnly,
   }),
   toggle: endpoint({
@@ -819,7 +821,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/toggle",
     body: ToggleSchema,
     response: integrationsResponseSchema,
-    failure: "Falha ao atualizar status",
+    failure: uiText("Falha ao atualizar status"),
     ...cloudOnly,
   }),
   previewSync: endpoint({
@@ -827,7 +829,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/sync/preview",
     body: SyncRequestSchema,
     response: syncPreviewResponseSchema,
-    failure: "Falha ao montar prévia",
+    failure: uiText("Falha ao montar prévia"),
     ...cloudOnly,
   }),
   sync: endpoint({
@@ -835,7 +837,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/sync",
     body: SyncRequestSchema,
     response: syncStartedResponseSchema,
-    failure: "Falha ao iniciar sync",
+    failure: uiText("Falha ao iniciar sync"),
     ...cloudOnly,
   }),
   schedule: endpoint({
@@ -843,7 +845,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/schedule",
     body: ScheduleSchema,
     response: integrationsResponseSchema,
-    failure: "Falha ao atualizar agenda",
+    failure: uiText("Falha ao atualizar agenda"),
     ...cloudOnly,
   }),
   listRunItems: endpoint({
@@ -851,14 +853,14 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/runs/:runId/items",
     query: SyncItemsQuerySchema,
     response: runItemsResponseSchema,
-    failure: "Falha ao carregar itens da execução",
+    failure: uiText("Falha ao carregar itens da execução"),
     ...cloudOnly,
   }),
   retryRun: endpoint({
     method: "post",
     path: "/api/integrations/:id/runs/:runId/retry",
     response: retryStartedResponseSchema,
-    failure: "Falha ao reprocessar sync",
+    failure: uiText("Falha ao reprocessar sync"),
     ...cloudOnly,
   }),
   listDrift: endpoint({
@@ -866,7 +868,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/drift",
     query: DriftQuerySchema,
     response: driftQueueResponseSchema,
-    failure: "Falha ao carregar fila de drift",
+    failure: uiText("Falha ao carregar fila de drift"),
     ...cloudOnly,
   }),
   acknowledgeDrift: endpoint({
@@ -874,7 +876,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/drift/:linkId/acknowledge",
     body: AcknowledgeDriftBodySchema,
     response: acknowledgeDriftResponseSchema,
-    failure: "Falha ao marcar drift como resolvido",
+    failure: uiText("Falha ao marcar drift como resolvido"),
     ...cloudOnly,
   }),
 
@@ -884,14 +886,14 @@ export const integrationEndpoints = {
     path: "/api/integrations/conta-azul/oauth/start",
     body: OAuthStartBodySchema,
     response: oauthStartResponseSchema,
-    failure: "Falha ao iniciar OAuth da Conta Azul",
+    failure: uiText("Falha ao iniciar OAuth da Conta Azul"),
     ...cloudOnly,
   }),
   getContaAzulApp: endpoint({
     method: "get",
     path: "/api/integrations/conta-azul/app",
     response: contaAzulAppSummarySchema,
-    failure: "Falha ao carregar o aplicativo Conta Azul",
+    failure: uiText("Falha ao carregar o aplicativo Conta Azul"),
     ...cloudOnly,
   }),
   saveContaAzulApp: endpoint({
@@ -899,14 +901,14 @@ export const integrationEndpoints = {
     path: "/api/integrations/conta-azul/app",
     body: ContaAzulAppCredentialsSchema,
     response: contaAzulAppSaveResponseSchema,
-    failure: "Falha ao salvar o aplicativo Conta Azul",
+    failure: uiText("Falha ao salvar o aplicativo Conta Azul"),
     ...cloudOnly,
   }),
   removeContaAzulApp: endpoint({
     method: "delete",
     path: "/api/integrations/conta-azul/app",
     response: contaAzulAppSummarySchema,
-    failure: "Falha ao remover o aplicativo Conta Azul",
+    failure: uiText("Falha ao remover o aplicativo Conta Azul"),
     ...cloudOnly,
   }),
   updateContaAzulConfig: endpoint({
@@ -914,7 +916,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/config",
     body: ContaAzulConfigBodySchema,
     response: integrationsResponseSchema,
-    failure: "Falha ao salvar configuração da Conta Azul",
+    failure: uiText("Falha ao salvar configuração da Conta Azul"),
     ...cloudOnly,
   }),
   listContaAzulCatalog: endpoint({
@@ -922,7 +924,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/catalog/:catalog",
     params: z.object({ id: z.string(), catalog: contaAzulCatalogKeySchema }),
     response: catalogResponseSchema,
-    failure: "Falha ao carregar catálogo da Conta Azul",
+    failure: uiText("Falha ao carregar catálogo da Conta Azul"),
     ...cloudOnly,
   }),
   pollContaAzul: endpoint({
@@ -930,7 +932,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/poll",
     body: ContaAzulPollBodySchema,
     response: pollResultSchema,
-    failure: "Falha ao consultar pagamentos da Conta Azul",
+    failure: uiText("Falha ao consultar pagamentos da Conta Azul"),
     ...cloudOnly,
   }),
   pollContaAzulFiscal: endpoint({
@@ -938,7 +940,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/poll-fiscal",
     body: ContaAzulPollBodySchema,
     response: pollResultSchema,
-    failure: "Falha ao consultar documentos fiscais da Conta Azul",
+    failure: uiText("Falha ao consultar documentos fiscais da Conta Azul"),
     ...cloudOnly,
   }),
   linkContaAzulInvoicesToMdfe: endpoint({
@@ -946,7 +948,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/link-mdfe",
     body: ContaAzulMdfeLinkBodySchema,
     response: remoteEntityRefSchema,
-    failure: "Falha ao vincular MDF-e na Conta Azul",
+    failure: uiText("Falha ao vincular MDF-e na Conta Azul"),
     ...cloudOnly,
   }),
   pollContaAzulPayables: endpoint({
@@ -954,7 +956,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/poll-payables",
     body: ContaAzulPollBodySchema,
     response: pollResultSchema,
-    failure: "Falha ao consultar contas a pagar da Conta Azul",
+    failure: uiText("Falha ao consultar contas a pagar da Conta Azul"),
     ...cloudOnly,
   }),
   pollContaAzulProtocols: endpoint({
@@ -962,7 +964,7 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/poll-protocols",
     body: ContaAzulPollBodySchema,
     response: pollResultSchema,
-    failure: "Falha ao consultar protocolos da Conta Azul",
+    failure: uiText("Falha ao consultar protocolos da Conta Azul"),
     ...cloudOnly,
   }),
   pollContaAzulDrift: endpoint({
@@ -970,28 +972,28 @@ export const integrationEndpoints = {
     path: "/api/integrations/:id/conta-azul/poll-drift",
     body: ContaAzulPollBodySchema,
     response: pollResultSchema,
-    failure: "Falha ao verificar drift da Conta Azul",
+    failure: uiText("Falha ao verificar drift da Conta Azul"),
     ...cloudOnly,
   }),
   getContaAzulSchedule: endpoint({
     method: "get",
     path: "/api/integrations/:id/conta-azul/schedule",
     response: scheduleResponseSchema,
-    failure: "Falha ao carregar agenda da Conta Azul",
+    failure: uiText("Falha ao carregar agenda da Conta Azul"),
     ...cloudOnly,
   }),
   refreshContaAzul: endpoint({
     method: "post",
     path: "/api/integrations/:id/conta-azul/refresh",
     response: refreshResponseSchema,
-    failure: "Falha ao renovar token da Conta Azul",
+    failure: uiText("Falha ao renovar token da Conta Azul"),
     ...cloudOnly,
   }),
   disconnectContaAzul: endpoint({
     method: "post",
     path: "/api/integrations/:id/conta-azul/disconnect",
     response: successResponseSchema,
-    failure: "Falha ao desconectar Conta Azul",
+    failure: uiText("Falha ao desconectar Conta Azul"),
     ...cloudOnly,
   }),
 } as const satisfies EndpointGroup;

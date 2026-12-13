@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { Column } from "@tanstack/react-table";
 import { CirclePlusIcon } from "lucide-react";
 
@@ -93,7 +94,7 @@ export function DataTableFacetedFilter<TData, TValue>({
               className={cn("w-full justify-center")}
               onClick={() => column?.setFilterValue(undefined)}
             >
-              Limpar filtro
+              {t`Limpar filtro`}
             </Button>
           </>
         ) : null}

@@ -37,3 +37,44 @@ export function translateUiText(text: string): string {
 export function installUiTextTranslator(next: Translator | null): void {
   translator = next ?? identity;
 }
+
+/**
+ * A label map whose every read is in the active locale: the same keys as
+ * `record`, each a getter that passes the marked text through
+ * {@link translateUiText}. Mark the values with {@link uiText} where the map
+ * is declared; the readers (`LABELS[key]`, `Object.entries(LABELS)`) need no
+ * change.
+ */
+export function uiTextRecord<T extends Readonly<Record<string, string>>>(
+  record: T,
+): { readonly [K in keyof T]: string } {
+  const translated: { readonly [K in keyof T]: string } = { ...record };
+  for (const [key, text] of Object.entries(record)) {
+    Object.defineProperty(translated, key, {
+      enumerable: true,
+      get: () => translateUiText(text),
+    });
+  }
+  return translated;
+}
+
+/**
+ * Select or filter options whose `label` is read in the active locale: each
+ * option is copied with a `label` getter over {@link translateUiText}. Mark
+ * the labels with {@link uiText} where the list is declared.
+ */
+export function uiTextOptions<T extends { readonly label: string }>(
+  options: readonly T[],
+): ReadonlyArray<Omit<T, "label"> & { readonly label: string }> {
+  return options.map((option) => {
+    const text = option.label;
+    const translated: Omit<T, "label"> & { readonly label: string } = {
+      ...option,
+    };
+    Object.defineProperty(translated, "label", {
+      enumerable: true,
+      get: () => translateUiText(text),
+    });
+    return translated;
+  });
+}

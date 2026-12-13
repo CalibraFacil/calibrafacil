@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -36,7 +37,7 @@ export const onboardingEndpoints = {
     method: "get",
     path: "/api/onboarding/checklist",
     response: activationChecklistResponseSchema,
-    failure: "Erro ao carregar a configuração inicial",
+    failure: uiText("Erro ao carregar a configuração inicial"),
     policy: "cloud-only",
     desktopLabel: "Configuração inicial",
   }),

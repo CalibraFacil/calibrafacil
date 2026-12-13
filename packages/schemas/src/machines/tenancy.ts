@@ -1,4 +1,5 @@
 // Tenancy and messaging records as data.
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { defineStateMachine, type Transition } from "../state-machine";
 
@@ -63,11 +64,11 @@ const INVITATION_STATUSES = [
 ] as const;
 
 export const INVITATION_STATUS = defineStatusVocabulary(INVITATION_STATUSES, {
-  pending: { label: "Pendente", tone: "info" },
-  accepted: { label: "Aceito", tone: "ok" },
-  rejected: { label: "Rejeitado", tone: "critical" },
-  canceled: { label: "Cancelado", tone: "neutral" },
-  expired: { label: "Expirado", tone: "critical" },
+  pending: { label: uiText("Pendente"), tone: "info" },
+  accepted: { label: uiText("Aceito"), tone: "ok" },
+  rejected: { label: uiText("Rejeitado"), tone: "critical" },
+  canceled: { label: uiText("Cancelado"), tone: "neutral" },
+  expired: { label: uiText("Expirado"), tone: "critical" },
 });
 
 // organization_email_domain.status: the lab's sending domain, as the provider

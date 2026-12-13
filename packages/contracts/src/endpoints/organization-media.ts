@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -19,7 +20,7 @@ export const organizationMediaEndpoints = {
     method: "post",
     path: "/api/organization-media/logo",
     response: z.object({ logoUrl: z.string() }),
-    failure: "Falha ao enviar logo",
+    failure: uiText("Falha ao enviar logo"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -29,7 +30,7 @@ export const organizationMediaEndpoints = {
     method: "delete",
     path: "/api/organization-media/logo",
     response: z.object({ logoUrl: z.null() }),
-    failure: "Falha ao remover logo",
+    failure: uiText("Falha ao remover logo"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",

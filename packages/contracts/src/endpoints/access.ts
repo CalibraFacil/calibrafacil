@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -22,7 +23,7 @@ export const accessEndpoints = {
     method: "get",
     path: "/api/finance/access",
     response: financeAccessResponseSchema,
-    failure: "Erro ao carregar acesso financeiro",
+    failure: uiText("Erro ao carregar acesso financeiro"),
     policy: "cloud-only",
     desktopLabel: "Acesso financeiro",
   }),

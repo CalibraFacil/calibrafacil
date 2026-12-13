@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 
 import { endpoint, type EndpointGroup } from "./define";
@@ -19,7 +20,7 @@ export const profileMediaEndpoints = {
     method: "post",
     path: "/api/profile-media/avatar",
     response: z.object({ imageUrl: z.string() }),
-    failure: "Falha ao enviar avatar",
+    failure: uiText("Falha ao enviar avatar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",
@@ -28,7 +29,7 @@ export const profileMediaEndpoints = {
     method: "delete",
     path: "/api/profile-media/avatar",
     response: z.object({ success: z.literal(true) }),
-    failure: "Falha ao remover avatar",
+    failure: uiText("Falha ao remover avatar"),
     policy: "cloud-only",
     desktopLabel: DESKTOP_LABEL,
     desktopFlavor: "cloud-sync",

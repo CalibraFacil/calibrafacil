@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import { z } from "zod";
 import { syncEventSchema } from "./sync";
 
@@ -253,7 +254,7 @@ export type SyncOperationDefinition = {
  */
 export const SYNC_OPERATIONS = {
   create_local_asset: {
-    label: "Cadastro de instrumento",
+    label: uiText("Cadastro de instrumento"),
     regulated: false,
     ordering: "create",
     permission: { equipment: ["create"] },
@@ -262,7 +263,7 @@ export const SYNC_OPERATIONS = {
     uploadsFile: false,
   },
   save_local_execution: {
-    label: "Rascunho da execução",
+    label: uiText("Rascunho da execução"),
     regulated: true,
     ordering: "follow",
     permission: { calibration: ["execute"] },
@@ -271,7 +272,7 @@ export const SYNC_OPERATIONS = {
     uploadsFile: false,
   },
   submit_local_execution: {
-    label: "Envio da execução para aprovação",
+    label: uiText("Envio da execução para aprovação"),
     regulated: true,
     ordering: "follow",
     permission: { calibration: ["submit"] },
@@ -280,7 +281,7 @@ export const SYNC_OPERATIONS = {
     uploadsFile: false,
   },
   create_local_service_order_intake: {
-    label: "Recebimento de ordem de serviço",
+    label: uiText("Recebimento de ordem de serviço"),
     regulated: false,
     ordering: "create",
     permission: { service_order: ["create"] },
@@ -289,7 +290,7 @@ export const SYNC_OPERATIONS = {
     uploadsFile: false,
   },
   create_local_attachment: {
-    label: "Anexo",
+    label: uiText("Anexo"),
     regulated: false,
     ordering: "create",
     // The attachment endpoints (`/api/sync/attachments/*`) and the event share this
@@ -330,39 +331,48 @@ export function syncOperationUploadsFile(operation: string): boolean {
  * not members of the protocol: an event of one is `UNSUPPORTED_SYNC_OPERATION`.
  */
 export const RETIRED_SYNC_OPERATIONS = {
-  update_local_asset: { label: "Edição de instrumento", ordering: "follow" },
-  create_local_customer: { label: "Cadastro de cliente", ordering: "create" },
-  update_local_customer: { label: "Edição de cliente", ordering: "follow" },
+  update_local_asset: {
+    label: uiText("Edição de instrumento"),
+    ordering: "follow",
+  },
+  create_local_customer: {
+    label: uiText("Cadastro de cliente"),
+    ordering: "create",
+  },
+  update_local_customer: {
+    label: uiText("Edição de cliente"),
+    ordering: "follow",
+  },
   update_local_customer_compliance: {
-    label: "Conformidade do cliente",
+    label: uiText("Conformidade do cliente"),
     ordering: "follow",
   },
   create_local_job_draft: {
-    label: "Abertura de calibração",
+    label: uiText("Abertura de calibração"),
     ordering: "create",
   },
   create_local_non_conformance: {
-    label: "Registro de não conformidade",
+    label: uiText("Registro de não conformidade"),
     ordering: "create",
   },
   create_local_service_order_quote_draft: {
-    label: "Orçamento da ordem de serviço",
+    label: uiText("Orçamento da ordem de serviço"),
     ordering: "create",
   },
   save_local_service_order_execution_notes: {
-    label: "Notas da execução da OS",
+    label: uiText("Notas da execução da OS"),
     ordering: "follow",
   },
   create_local_service_order_delivery_document_draft: {
-    label: "Documento de entrega",
+    label: uiText("Documento de entrega"),
     ordering: "create",
   },
   create_local_certificate_draft: {
-    label: "Rascunho de certificado",
+    label: uiText("Rascunho de certificado"),
     ordering: "create",
   },
   generate_local_certificate_pdf: {
-    label: "Publicação de certificado",
+    label: uiText("Publicação de certificado"),
     ordering: "follow",
   },
 } as const satisfies Record<
@@ -396,11 +406,12 @@ export function syncOperationLabel(
   operation: string | null,
 ): string | undefined {
   if (operation === null) return undefined;
-  if (isSyncCommandOperation(operation))
-    return SYNC_OPERATIONS[operation].label;
-  return Object.entries(RETIRED_SYNC_OPERATIONS).find(
-    ([candidate]) => candidate === operation,
-  )?.[1].label;
+  const label = isSyncCommandOperation(operation)
+    ? SYNC_OPERATIONS[operation].label
+    : Object.entries(RETIRED_SYNC_OPERATIONS).find(
+        ([candidate]) => candidate === operation,
+      )?.[1].label;
+  return label === undefined ? undefined : translateUiText(label);
 }
 
 /** Whether the operation's events carry regulated calibration readings. */

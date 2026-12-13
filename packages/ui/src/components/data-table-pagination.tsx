@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { ListFooter, ListPagination } from "./list-frame";
 
 interface DataTablePaginationProps {
@@ -22,7 +23,7 @@ export function DataTablePagination({
   total,
   limit,
   onPageChange,
-  itemName = "itens",
+  itemName = t`itens`,
 }: DataTablePaginationProps) {
   return (
     <ListFooter>
@@ -32,7 +33,7 @@ export function DataTablePagination({
         total={total}
         onPageChange={onPageChange}
         itemLabel={itemName}
-        label={`Paginação de ${itemName}`}
+        label={t`Paginação de ${itemName}`}
       />
     </ListFooter>
   );

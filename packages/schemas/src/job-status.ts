@@ -1,3 +1,4 @@
+import { uiText } from "@calibra-facil/shared/ui-text";
 import { defineStatusVocabulary } from "@calibra-facil/shared/status-vocabulary";
 import { z } from "zod";
 
@@ -20,15 +21,15 @@ export type JobStatus = z.infer<typeof JobStatusSchema>;
 // One calibração's state: feminine, agreeing with the noun and with the list
 // views that name the rows ("Aprovadas", "Devolvidas").
 export const JOB_STATUS = defineStatusVocabulary(JobStatusSchema.options, {
-  DRAFT: { label: "Rascunho", tone: "neutral" },
-  IN_PROGRESS: { label: "Em execução", tone: "info" },
-  REVIEW: { label: "Em revisão", tone: "warning" },
-  GENERATING_PDF: { label: "Gerando PDF", tone: "info" },
-  RENDER_FAILED: { label: "Falha na emissão", tone: "critical" },
-  APPROVED: { label: "Aprovada", tone: "ok" },
-  REJECTED: { label: "Devolvida", tone: "critical" },
-  CANCELED: { label: "Cancelada", tone: "neutral" },
-  SUPERSEDED: { label: "Retificada", tone: "neutral" },
+  DRAFT: { label: uiText("Rascunho"), tone: "neutral" },
+  IN_PROGRESS: { label: uiText("Em execução"), tone: "info" },
+  REVIEW: { label: uiText("Em revisão"), tone: "warning" },
+  GENERATING_PDF: { label: uiText("Gerando PDF"), tone: "info" },
+  RENDER_FAILED: { label: uiText("Falha na emissão"), tone: "critical" },
+  APPROVED: { label: uiText("Aprovada"), tone: "ok" },
+  REJECTED: { label: uiText("Devolvida"), tone: "critical" },
+  CANCELED: { label: uiText("Cancelada"), tone: "neutral" },
+  SUPERSEDED: { label: uiText("Retificada"), tone: "neutral" },
 });
 
 /** Not yet released: the job can still change before a certificate exists. */

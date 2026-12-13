@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
@@ -227,10 +228,10 @@ export function DrawerPopup({
           {children}
           {showCloseButton && (
             <DrawerPrimitive.Close
-              aria-label="Fechar"
+              aria-label={t`Fechar`}
               className="absolute end-2 top-2 z-1"
               render={
-                <Button aria-label="Fechar" size="icon" variant="ghost" />
+                <Button aria-label={t`Fechar`} size="icon" variant="ghost" />
               }
             >
               <XIcon />

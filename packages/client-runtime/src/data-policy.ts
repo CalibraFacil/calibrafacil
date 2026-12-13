@@ -1,3 +1,4 @@
+import { uiText, uiTextRecord } from "@calibra-facil/shared/ui-text";
 import {
   ENDPOINT_GROUPS,
   endpointGroupPolicies,
@@ -49,16 +50,20 @@ export type CalibraApiMethodsWithPolicy<
     : never;
 }[CalibraApiMethod<TNamespace>];
 
-const desktopDataPolicyUnavailableMessages = {
-  "cloud-only":
+const desktopDataPolicyUnavailableMessages = uiTextRecord({
+  "cloud-only": uiText(
     "Esta tela depende da API da nuvem e não está disponível offline. Verifique a conexão e tente novamente.",
-  "local-first-read-through-sync":
+  ),
+  "local-first-read-through-sync": uiText(
     "O cache local ainda não está pronto para esta tela. Conecte-se à internet e sincronize antes de depender do modo offline.",
-  "local-command-sync":
+  ),
+  "local-command-sync": uiText(
     "Esta ação precisa ser salva no outbox local antes de sincronizar com a nuvem. Tente novamente ou verifique o status de sincronização.",
-  "local-only":
+  ),
+  "local-only": uiText(
     "Este recurso depende do runtime local do desktop. Reinicie o app se o serviço local não estiver disponível.",
-} as const satisfies Record<DataPolicy, string>;
+  ),
+} as const satisfies Record<DataPolicy, string>);
 
 /**
  * Where every client method runs on desktop. Offline scope is deliberately

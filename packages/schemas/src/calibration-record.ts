@@ -1,3 +1,4 @@
+import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
 import {
   CALIBRATION_LOCATION_TYPES,
   CALIBRATION_PHASE_MODES,
@@ -18,19 +19,22 @@ import { z } from "zod";
 export function validateCalibrationLocationForSubmit(
   snapshot: unknown,
 ): string | null {
-  if (!isRecord(snapshot)) return "Local da calibração é obrigatório";
+  if (!isRecord(snapshot))
+    return translateUiText(uiText("Local da calibração é obrigatório"));
   if (
     snapshot.type !== "customer_site" &&
     snapshot.type !== "lab" &&
     snapshot.type !== "other"
   ) {
-    return "Tipo de local da calibração é inválido";
+    return translateUiText(uiText("Tipo de local da calibração é inválido"));
   }
   if (
     typeof snapshot.addressText !== "string" ||
     !snapshot.addressText.trim()
   ) {
-    return "Endereço/local da calibração é obrigatório";
+    return translateUiText(
+      uiText("Endereço/local da calibração é obrigatório"),
+    );
   }
   return null;
 }
