@@ -15,6 +15,7 @@ export type StorageCategory =
   | "SYNC_ATTACHMENT"
   | "PORTAL_EXPORT"
   | "OOT_NOTIFICATION"
+  | "NFSE_DOCUMENT"
   | "ORG_LOGO"
   | "SIGNATURE"
   | "AVATAR"
@@ -34,6 +35,7 @@ export function bucketFor(category: StorageCategory): StorageBucket {
     case "SYNC_ATTACHMENT":
     case "PORTAL_EXPORT":
     case "OOT_NOTIFICATION":
+    case "NFSE_DOCUMENT":
       return "documents";
   }
 }
@@ -240,6 +242,30 @@ export function ootNotificationKey(
   return {
     bucket: bucketFor("OOT_NOTIFICATION"),
     key: `org/${part}/${params.year}/oot-notifications/${params.notificationId}/notificacao-7-10-${slugify(params.ncNumber, KEY_SLUG_MAX)}.pdf`,
+  };
+}
+
+export interface NfseDocumentKeyParams {
+  org: OrgRef;
+  /** The access key of the NFS-e (50 characters): the note's own identity. */
+  accessKey: string;
+  /** `xml`: the authorised NFS-e, the fiscal document. `pdf`: its DANFSe. */
+  kind: "xml" | "pdf";
+}
+
+/**
+ * An NFS-e of the laboratory. Fiscal evidence: it lives with the other
+ * regulated documents, under the note's access key (year and month of issue
+ * are part of the key, so it needs no date folder of its own).
+ */
+export function nfseDocumentKey(params: NfseDocumentKeyParams): StorageObject {
+  const part = orgPartition(params.org);
+  const accessKey = encodeKeyPart("accessKey", params.accessKey);
+  const file =
+    params.kind === "xml" ? `nfse-${accessKey}.xml` : `danfse-${accessKey}.pdf`;
+  return {
+    bucket: bucketFor("NFSE_DOCUMENT"),
+    key: `org/${part}/nfse/${accessKey}/${file}`,
   };
 }
 

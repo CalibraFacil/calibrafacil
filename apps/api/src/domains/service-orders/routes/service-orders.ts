@@ -78,6 +78,11 @@ import {
 import { listServiceOrderCommunications } from "../service-order.communications";
 import { buildPortalServiceOrderFinancialSummary } from "../portal-financial-summary";
 import {
+  listCustomerNfseOfServiceOrder,
+  nfseObjectStore,
+  toPortalNfseRows,
+} from "../../finance";
+import {
   approveQuoteWithPublicServiceOrderAccess,
   redeemServiceOrderAccessCode,
   rejectQuoteWithPublicServiceOrderAccess,
@@ -825,6 +830,37 @@ mount(
     return {
       data: summary,
     };
+  },
+);
+
+mount(
+  portalServiceOrdersRouter,
+  PORTAL_PREFIX,
+  portalServiceOrderEndpoints.nfse,
+  [...requirePortalProtected, requirePermission({ service_order: ["read"] })],
+  async (c, { params }) => {
+    if (c.get("authSource") !== "portal") throw serviceOrderNotFound();
+
+    const member = c.get("member");
+    const linkedCustomer = await getPortalCustomerForAuthOrganization(
+      member.organizationId,
+    );
+    if (!linkedCustomer) throw serviceOrderNotFound();
+
+    const id = await resolvePortalServiceOrderIdByPublicId(
+      params.id,
+      linkedCustomer.id,
+      linkedCustomer.labOrganizationId,
+    );
+    if (id === null) throw serviceOrderNotFound();
+
+    // The order was resolved as the customer's own; the notes are those of
+    // its billing document, read in the laboratory's transaction.
+    const rows = await orgDb(linkedCustomer.labOrganizationId).transaction(
+      (o) =>
+        listCustomerNfseOfServiceOrder(o, linkedCustomer.labOrganizationId, id),
+    );
+    return { data: await toPortalNfseRows(rows, nfseObjectStore) };
   },
 );
 

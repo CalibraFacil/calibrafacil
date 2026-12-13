@@ -8,6 +8,7 @@ export * from "./quality";
 export * from "./people";
 export * from "./derived";
 export * from "./billing";
+export * from "./nfse";
 export * from "./integrations";
 export * from "./webhooks";
 export * from "./tenancy";

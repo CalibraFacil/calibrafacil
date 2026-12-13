@@ -83,6 +83,23 @@ const responses: Array<[EndpointDef, unknown]> = [
     serviceOrders.financialSummary,
     { data: fixtures.buildPortalFinancialSummary() },
   ],
+  [
+    serviceOrders.nfse,
+    {
+      data: [
+        {
+          publicId: "0b2c9a52-5a0f-4f0e-9a53-0f5d0d5a8c11",
+          nfseNumber: "12",
+          accessKey: "3550308221122233300018100000000000122612000015A7K3",
+          issuedAt: "2026-12-10T17:32:07.000Z",
+          serviceAmountCents: 45000,
+          xmlUrl: "https://storage.example/nfse.xml",
+          pdfUrl: null,
+          consultUrl: null,
+        },
+      ],
+    },
+  ],
   [serviceOrders.approveQuote, { ok: true }],
   [serviceOrders.rejectQuote, { ok: true }],
 ];

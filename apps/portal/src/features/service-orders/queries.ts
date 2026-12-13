@@ -61,6 +61,20 @@ export function useServiceOrderFinancialSummary(id: string) {
   });
 }
 
+/** The service invoices of the order the customer may download (`id` is the order's `publicId`). */
+export function useServiceOrderNfse(id: string) {
+  const keys = usePortalKeys();
+  return useQuery({
+    queryKey: keys.serviceOrderNfse(id),
+    queryFn: async () => {
+      const result = await portalApi.serviceOrders.nfse({ params: { id } });
+      return result.data;
+    },
+    retry: retryUnlessClientError,
+  });
+}
+
+/** What a quote decision changes: the order, the lists that show its status and the dashboard counters. */
 function useInvalidateAfterQuoteDecision(id: string) {
   const queryClient = useQueryClient();
   const keys = usePortalKeys();

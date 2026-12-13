@@ -14,6 +14,7 @@ import {
 
 import {
   portalFinancialSummaryResponseSchema,
+  portalServiceOrderNfseResponseSchema,
   portalNotificationCountResponseSchema,
   portalNotificationFeedResponseSchema,
   portalNotificationMarkReadResponseSchema,
@@ -197,6 +198,15 @@ export const portalServiceOrderEndpoints = {
     params: portalServiceOrderParamsSchema,
     response: portalFinancialSummaryResponseSchema,
     failure: uiText("Falha ao carregar informações financeiras."),
+    policy: "cloud-only",
+    desktopLabel: PORTAL_DESKTOP_LABEL,
+  }),
+  nfse: endpoint({
+    method: "get",
+    path: "/api/portal/service-orders/:id/nfse",
+    params: portalServiceOrderParamsSchema,
+    response: portalServiceOrderNfseResponseSchema,
+    failure: uiText("Falha ao carregar as notas fiscais."),
     policy: "cloud-only",
     desktopLabel: PORTAL_DESKTOP_LABEL,
   }),

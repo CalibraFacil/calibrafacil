@@ -1422,6 +1422,9 @@ importers:
 
   packages/nfse:
     dependencies:
+      '@calibra-facil/schemas':
+        specifier: workspace:^
+        version: link:../schemas
       '@calibra-facil/shared':
         specifier: workspace:^
         version: link:../shared

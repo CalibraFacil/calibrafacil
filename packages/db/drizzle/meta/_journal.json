@@ -1065,6 +1065,13 @@
       "when": 1795400000000,
       "tag": "0152_nfse_fiscal_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1795200000000,
+      "tag": "0150_nfse_documents",
+      "breakpoints": true
     }
   ]
 }

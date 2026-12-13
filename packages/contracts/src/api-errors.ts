@@ -276,6 +276,17 @@ export const API_ERROR_CODES = [
   "nfse_dps_number_lowered",
   "nfse_service_not_found",
   "nfse_settings_incomplete",
+  "nfse_billing_document_not_issued",
+  "nfse_xml_invalid",
+  "nfse_pdf_invalid",
+  "nfse_access_key_invalid",
+  "nfse_access_key_mismatch",
+  "nfse_other_emitter",
+  "nfse_already_linked",
+  "nfse_document_not_found",
+  "nfse_not_removable",
+  "nfse_file_not_available",
+  "nfse_storage_unavailable",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

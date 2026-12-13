@@ -1028,6 +1028,16 @@ DROP POLICY IF EXISTS tenant_isolation ON public."method_audit_log";
 CREATE POLICY tenant_isolation ON public."method_audit_log" AS PERMISSIVE FOR ALL TO calibra_app
   USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
   WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."nfse_document" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."nfse_document";
+CREATE POLICY tenant_isolation ON public."nfse_document" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
+ALTER TABLE public."nfse_document_line" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON public."nfse_document_line";
+CREATE POLICY tenant_isolation ON public."nfse_document_line" AS PERMISSIVE FOR ALL TO calibra_app
+  USING ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text)
+  WITH CHECK ("organization_id" = NULLIF(current_setting('calibra.organization_id', true), '')::text);
 ALTER TABLE public."nfse_fiscal_profile" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation ON public."nfse_fiscal_profile";
 CREATE POLICY tenant_isolation ON public."nfse_fiscal_profile" AS PERMISSIVE FOR ALL TO calibra_app
@@ -3700,3 +3710,53 @@ ALTER TABLE organization
       'ukas', 'dakks', 'cofrac', 'enac', 'accredia', 'other'
     )
   );
+
+-- BEGIN generated: calibra_nfse_document_status_guard
+CREATE OR REPLACE FUNCTION calibra_nfse_document_status_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF calibra_history_rewrite_allowed()
+     OR (calibra_session_is_owner()
+         AND coalesce(current_setting('calibra.allow_status_repair', true), '') = 'on') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('DRAFT', 'AUTHORIZED') THEN
+      RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'calibra: illegal NFS-e creation status %', NEW.status
+      USING ERRCODE = 'CF001',
+            TABLE = TG_TABLE_NAME,
+            COLUMN = 'status',
+            HINT = 'A NFS-e is created in DRAFT, AUTHORIZED.';
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  IF (OLD.status, NEW.status) IN (
+    ('DRAFT', 'SENT'),
+    ('SENT', 'AUTHORIZED'),
+    ('SENT', 'REJECTED'),
+    ('AUTHORIZED', 'CANCELED'),
+    ('AUTHORIZED', 'SUBSTITUTED')
+  ) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'calibra: illegal NFS-e transition % -> %', OLD.status, NEW.status
+    USING ERRCODE = 'CF001',
+          TABLE = TG_TABLE_NAME,
+          COLUMN = 'status',
+          HINT = 'Move the NFS-e with its lifecycle commands (packages/schemas state machines); an audited repair sets calibra.allow_status_repair = on for one transaction.';
+END
+$$;
+-- END generated: calibra_nfse_document_status_guard
+DROP TRIGGER IF EXISTS nfse_document_status_transition_guard ON public.nfse_document;
+CREATE TRIGGER nfse_document_status_transition_guard
+  BEFORE INSERT OR UPDATE OF status ON public.nfse_document
+  FOR EACH ROW EXECUTE FUNCTION calibra_nfse_document_status_guard();

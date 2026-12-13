@@ -15,3 +15,14 @@ export type {
   NfseCertificateInspection,
   NfseCertificateKeyUsage,
 } from "./certificate";
+
+export {
+  NFSE_ACCESS_KEY_PATTERN,
+  isNfseAccessKey,
+  normalizeNfseAccessKey,
+  parseNfseAccessKey,
+} from "./access-key";
+export type { NfseAccessKeyParts } from "./access-key";
+export { bpsToPercent, centsToDecimal, decimalToCents } from "./money";
+export { NFSE_NAMESPACE, NFSE_XML_MAX_BYTES, parseNfseXml } from "./nfse-xml";
+export type { NfseXmlRefusal, NfseXmlResult, ParsedNfse } from "./nfse-xml";

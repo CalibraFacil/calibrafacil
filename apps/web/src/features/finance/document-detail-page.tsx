@@ -58,6 +58,7 @@ import {
   useVoidDocumentMutation,
 } from '@/features/finance/mutations'
 import { DocumentTimeline } from '@/features/finance/document-timeline'
+import { NfseSection } from '@/features/nfse/nfse-section'
 import { paymentMethodLabel } from '@/features/finance/payment-methods'
 import type { BillingDocumentDetails } from '@/features/finance/types'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
@@ -519,6 +520,14 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
                 </TableBody>
               </ValueTable>
             </section>
+          )}
+
+          {isDraft || isVoid ? null : (
+            <NfseSection
+              billingDocumentId={document.id}
+              currency={document.currency}
+              canManage={Boolean(financeAccess.data?.canManageFinancial)}
+            />
           )}
         </div>
 
