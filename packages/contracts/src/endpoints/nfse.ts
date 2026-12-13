@@ -67,7 +67,7 @@ const certificateOptionSchema = z.object({
 });
 export type NfseCertificateOption = z.infer<typeof certificateOptionSchema>;
 
-export const nfseSettingsResponseSchema = z.object({
+const nfseSettingsResponseSchemaShape = z.object({
   unit: unitContextSchema,
   /** Who issues: the unit when it declares a CNPJ, else the organization. */
   emitter: z.object({
@@ -82,7 +82,11 @@ export const nfseSettingsResponseSchema = z.object({
   /** What stops the unit from issuing; empty when the settings are complete. */
   blockers: z.array(profileBlockerSchema),
 });
-export type NfseSettingsResponse = z.infer<typeof nfseSettingsResponseSchema>;
+export type NfseSettingsResponse = z.infer<
+  typeof nfseSettingsResponseSchemaShape
+>;
+export const nfseSettingsResponseSchema: z.ZodType<NfseSettingsResponse> =
+  nfseSettingsResponseSchemaShape;
 
 const serviceFiscalCodeSchema = z.object({
   nationalTaxCode: z.string(),
@@ -104,13 +108,15 @@ const serviceFiscalCodeRowSchema = z.object({
 });
 export type ServiceFiscalCodeRow = z.infer<typeof serviceFiscalCodeRowSchema>;
 
-export const serviceFiscalCodesResponseSchema = z.object({
+const serviceFiscalCodesResponseSchemaShape = z.object({
   unit: unitContextSchema,
   data: z.array(serviceFiscalCodeRowSchema),
 });
 export type ServiceFiscalCodesResponse = z.infer<
-  typeof serviceFiscalCodesResponseSchema
+  typeof serviceFiscalCodesResponseSchemaShape
 >;
+export const serviceFiscalCodesResponseSchema: z.ZodType<ServiceFiscalCodesResponse> =
+  serviceFiscalCodesResponseSchemaShape;
 
 const serviceIdParams = z.object({ serviceId: routeId });
 
@@ -120,7 +126,7 @@ const serviceIdParams = z.object({ serviceId: routeId });
 
 const nfseRejectionSchema = z.object({ code: z.string(), message: z.string() });
 
-export const nfseDocumentSchema = z.object({
+const nfseDocumentSchemaShape = z.object({
   id: z.number(),
   publicId: z.string(),
   billingDocumentId: z.number(),
@@ -164,7 +170,9 @@ export const nfseDocumentSchema = z.object({
   lastError: nullableString,
   createdAt: z.string(),
 });
-export type NfseDocument = z.infer<typeof nfseDocumentSchema>;
+export type NfseDocument = z.infer<typeof nfseDocumentSchemaShape>;
+export const nfseDocumentSchema: z.ZodType<NfseDocument> =
+  nfseDocumentSchemaShape;
 
 /**
  * Differences between a linked note and the billing document it was linked
@@ -177,10 +185,14 @@ export const NFSE_LINK_WARNINGS = [
 ] as const;
 export type NfseLinkWarning = (typeof NFSE_LINK_WARNINGS)[number];
 
-export const nfseDocumentsResponseSchema = z.object({
+const nfseDocumentsResponseSchemaShape = z.object({
   data: z.array(nfseDocumentSchema),
 });
-export type NfseDocumentsResponse = z.infer<typeof nfseDocumentsResponseSchema>;
+export type NfseDocumentsResponse = z.infer<
+  typeof nfseDocumentsResponseSchemaShape
+>;
+export const nfseDocumentsResponseSchema: z.ZodType<NfseDocumentsResponse> =
+  nfseDocumentsResponseSchemaShape;
 
 const nfseDocumentIdParams = z.object({ id: routeId });
 
@@ -195,7 +207,7 @@ export const NFSE_REMOTE_STATES = [
  * The outcome of importing a note from the national system by its access key:
  * the record as it is now, and what the import found.
  */
-export const nfseImportResponseSchema = z.object({
+const nfseImportResponseSchemaShape = z.object({
   data: nfseDocumentSchema,
   result: z.object({
     /** The environment the note was found in. */
@@ -206,15 +218,30 @@ export const nfseImportResponseSchema = z.object({
     updatedFields: z.array(z.string()),
   }),
 });
-export type NfseImportResponse = z.infer<typeof nfseImportResponseSchema>;
+export type NfseImportResponse = z.infer<typeof nfseImportResponseSchemaShape>;
+export const nfseImportResponseSchema: z.ZodType<NfseImportResponse> =
+  nfseImportResponseSchemaShape;
 
-const nfseDocumentResponseSchema = z.object({ data: nfseDocumentSchema });
+type NfseDocumentResponse = { data: NfseDocument };
+const nfseDocumentResponseSchema: z.ZodType<NfseDocumentResponse> = z.object({
+  data: nfseDocumentSchema,
+});
+
+/** A linked note and what differs between it and the billing document. */
+export type NfseLinkResponse = {
+  data: NfseDocument;
+  warnings: NfseLinkWarning[];
+};
+const nfseLinkResponseSchema: z.ZodType<NfseLinkResponse> = z.object({
+  data: nfseDocumentSchema,
+  warnings: z.array(z.enum(NFSE_LINK_WARNINGS)),
+});
 
 /**
  * Whether the NFS-e of a billing document can be prepared, and every reason
  * it cannot: what the person reads before they are asked anything.
  */
-export const nfseIssueCheckResponseSchema = z.object({
+const nfseIssueCheckResponseSchemaShape = z.object({
   canIssue: z.boolean(),
   /** The environment the unit issues in; null without fiscal settings. */
   environment: z.enum(NFSE_ENVIRONMENTS).nullable(),
@@ -223,8 +250,10 @@ export const nfseIssueCheckResponseSchema = z.object({
   blockers: z.array(z.object({ code: z.string(), message: z.string() })),
 });
 export type NfseIssueCheckResponse = z.infer<
-  typeof nfseIssueCheckResponseSchema
+  typeof nfseIssueCheckResponseSchemaShape
 >;
+export const nfseIssueCheckResponseSchema: z.ZodType<NfseIssueCheckResponse> =
+  nfseIssueCheckResponseSchemaShape;
 
 export const nfseEndpoints = {
   getSettings: endpoint({
@@ -293,10 +322,7 @@ export const nfseEndpoints = {
     method: "post",
     path: "/api/finance/nfse/documents/link",
     body: LinkNfseInputSchema,
-    response: z.object({
-      data: nfseDocumentSchema,
-      warnings: z.array(z.enum(NFSE_LINK_WARNINGS)),
-    }),
+    response: nfseLinkResponseSchema,
     status: 201,
     failure: uiText("Erro ao vincular a NFS-e"),
     policy: "cloud-only",
