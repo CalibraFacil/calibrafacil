@@ -32144,7 +32144,6 @@ msgstr "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi 
 msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
 msgstr "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
 
-
 #: apps/web/src/features/nfse/forms.ts
 msgid "{code} (item {lc116} da LC 116)"
 msgstr "{code} (item {lc116} da LC 116)"
@@ -32415,3 +32414,29 @@ msgstr "Valor líquido"
 #: apps/web/src/features/nfse/forms.ts
 msgid "Valores"
 msgstr "Valores"
+
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "3 dígitos, quando o município exige um código complementar."
+msgstr "3 dígitos, quando o município exige um código complementar."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
+msgstr "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação municipal"
+msgstr "Código de tributação municipal"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe a alíquota em percentual, ou deixe em branco"
+msgstr "Informe a alíquota em percentual, ou deixe em branco"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Não conferida"
+msgstr "Não conferida"

@@ -31571,3 +31571,822 @@ msgstr "σ_pt"
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "σ_pt (desvio-padrão)"
 msgstr "σ_pt (écart-type)"
+
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "{changed} Os eventos da nota não puderam ser lidos; confira se ela não foi cancelada."
+msgstr "{changed} Les événements de la note n’ont pas pu être lus; vérifiez qu’elle n’a pas été annulée."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "{code} (item {lc116} da LC 116)"
+msgstr "{code} (poste {lc116} de la LC 116)"
+
+#: apps/web/src/app/shell/module-rail.tsx
+msgid "{label} · G {chord}"
+msgstr "{label} · G {chord}"
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "{rangeStart}–{rangeEnd} de {rangeTotal}"
+msgstr "{rangeStart}–{rangeEnd} sur {rangeTotal}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "3 dígitos, quando o município exige um código complementar."
+msgstr "3 chiffres, quand la municipalité exige un code complémentaire."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "50 caracteres, como no DANFSe. Com o XML, a chave é lida do arquivo."
+msgstr "50 caractères, comme sur le DANFSe. Avec le XML, la clé est lue dans le fichier."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "6 dígitos: item e subitem da LC 116 mais o desdobro nacional (ex.: 17.09.01)."
+msgstr "6 chiffres : poste et sous-poste de la LC 116 plus la subdivision nationale (p. ex. 17.09.01)."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "7 dígitos. É o município emissor da nota."
+msgstr "7 chiffres. C’est la municipalité émettrice de la note."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "9 dígitos (ex.: 1.1404.42.00). Exigido com os campos de IBS e CBS."
+msgstr "9 chiffres (p. ex. 1.1404.42.00). Exigé avec les champs d’IBS et de CBS."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A carteira desta unidade está vazia. Envie o e-CNPJ A1 do laboratório em Configurações → Certificados ICP."
+msgstr "Le portefeuille de cette succursale est vide. Téléversez l’e-CNPJ A1 du laboratoire dans Paramètres → Certificats ICP."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A chave de acesso tem 50 caracteres; confira o que foi digitado"
+msgstr "La clé d’accès a 50 caractères; vérifiez la saisie"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A data do serviço não pode ser futura"
+msgstr "La date du service ne peut pas être dans le futur"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A explicação tem no máximo 255 caracteres"
+msgstr "L’explication a au plus 255 caractères"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota ainda não foi autorizada"
+msgstr "La note n’a pas encore été autorisée"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "A nota ainda não foi conferida no sistema nacional."
+msgstr "La note n’a pas encore été vérifiée dans le système national."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "A nota foi emitida no ambiente de testes e não tem valor fiscal. O registro sai deste documento e as linhas ficam livres para a nota de verdade."
+msgstr "La note a été émise dans l’environnement d’essai et n’a pas de valeur fiscale. L’enregistrement quitte ce document et les lignes redeviennent libres pour la vraie note."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A partir de agora, cada nota emitida por esta unidade tem valor fiscal e vale como confissão dos tributos declarados. Confirme com o contador os dados desta página e os códigos de cada serviço antes de continuar."
+msgstr "Dès maintenant, chaque note émise par cette succursale a une valeur fiscale et vaut aveu des impôts déclarés. Confirmez avec le comptable les données de cette page et les codes de chaque service avant de continuer."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "A unidade está no ambiente de testes do sistema nacional: a nota não tem valor fiscal."
+msgstr "La succursale est dans l’environnement d’essai du système national : la note n’a pas de valeur fiscale."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "A visão consolidada está ativa. A identidade fiscal é de cada unidade: selecione uma no seletor da barra lateral para configurar a NFS-e."
+msgstr "La vue consolidée est active. L’identité fiscale est propre à chaque succursale : sélectionnez-en une dans le sélecteur de la barre latérale pour configurer la NFS-e."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Aguardando a resposta do sistema nacional."
+msgstr "En attente de la réponse du système national."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Alíquota do ISS (%)"
+msgstr "Taux de l’ISS (%)"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Ambiente de testes do sistema nacional: a nota não tem valor fiscal."
+msgstr "Environnement d’essai du système national : la note n’a pas de valeur fiscale."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "as configurações da NFS-e"
+msgstr "les paramètres de la NFS-e"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "As notas desta unidade são emitidas em produção e têm valor fiscal."
+msgstr "Les notes de cette succursale sont émises en production et ont une valeur fiscale."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Baixar DANFSe"
+msgstr "Télécharger le DANFSe"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Baixar XML"
+msgstr "Télécharger le XML"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Buscar ({shortcut})"
+msgstr "Rechercher ({shortcut})"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Cadastre os serviços da unidade para informar os códigos fiscais de cada um."
+msgstr "Enregistrez les services de la succursale pour indiquer les codes fiscaux de chacun."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Cancelar a NFS-e nº {number}"
+msgstr "Annuler la NFS-e nº {number}"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Cancelar a nota"
+msgstr "Annuler la note"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Cancelar nota"
+msgstr "Annuler la note"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificado da NFS-e"
+msgstr "Certificat de la NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificado digital"
+msgstr "Certificat numérique"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Certificados que não podem emitir NFS-e"
+msgstr "Certificats qui ne peuvent pas émettre de NFS-e"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Chave de acesso"
+msgstr "Clé d’accès"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "CNPJ do perfil da organização"
+msgstr "CNPJ du profil de l’organisation"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "CNPJ ou CPF"
+msgstr "CNPJ ou CPF"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "CNPJ próprio da unidade"
+msgstr "CNPJ propre à la succursale"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação municipal"
+msgstr "Code de taxation municipal"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código de tributação nacional"
+msgstr "Code de taxation national"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Código IBGE do município"
+msgstr "Code IBGE de la municipalité"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Código NBS"
+msgstr "Code NBS"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "códigos fiscais"
+msgstr "codes fiscaux"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais de {serviceName}"
+msgstr "Codes fiscaux de {serviceName}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais dos serviços"
+msgstr "Codes fiscaux des services"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais removidos"
+msgstr "Codes fiscaux retirés"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Códigos fiscais salvos"
+msgstr "Codes fiscaux enregistrés"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Como aparece no certificado de acreditação"
+msgstr "Tel qu’il figure sur le certificat d’accréditation"
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Como a unidade se identifica perante o município em cada nota."
+msgstr "Comment la succursale s’identifie auprès de la municipalité sur chaque note."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferida em {verifiedAt}"
+msgstr "Vérifiée le {verifiedAt}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir de novo"
+msgstr "Vérifier de nouveau"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir e enviar"
+msgstr "Vérifier et envoyer"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Conferir e enviar a NFS-e"
+msgstr "Vérifier et envoyer la NFS-e"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Conferir no sistema nacional"
+msgstr "Vérifier dans le système national"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Configurações da NFS-e salvas"
+msgstr "Paramètres de la NFS-e enregistrés"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirmar e emitir a nota"
+msgstr "Confirmer et émettre la note"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Confirmar e enviar a nota de teste"
+msgstr "Confirmer et envoyer la note d’essai"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Consulta pública"
+msgstr "Consultation publique"
+
+#. Completes "As alterações ___ ainda não foram salvas" (unsaved changes)
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "das configurações da NFS-e"
+msgstr "des paramètres de la NFS-e"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Data do serviço"
+msgstr "Date du service"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Data em que o serviço foi concluído"
+msgstr "Date à laquelle le service a été terminé"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "De 1 a 49999, a faixa de emissão por aplicativo."
+msgstr "De 1 à 49999, la plage d’émission par application."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "De 15 a 255 caracteres. Vai no registro do cancelamento."
+msgstr "De 15 à 255 caractères. Elle figure dans l’enregistrement de l’annulation."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Define o município do local da prestação na nota."
+msgstr "Détermine la municipalité du lieu de prestation sur la note."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Descartar este rascunho?"
+msgstr "Supprimer ce brouillon?"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Desconto incondicionado"
+msgstr "Remise inconditionnelle"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Desvincular"
+msgstr "Délier"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Desvincular esta NFS-e?"
+msgstr "Délier cette NFS-e?"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "É a data de competência da nota."
+msgstr "C’est la date de compétence de la note."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Em branco para optante do Simples Nacional que apura o ISS no regime: a nota não destaca a alíquota."
+msgstr "Laissez vide pour un adhérent au Simples Nacional qui calcule l’ISS dans le régime : la note n’indique pas le taux."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Em produção desde {productionSince}."
+msgstr "En production depuis le {productionSince}."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Emitente"
+msgstr "Émetteur"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitida em {issuedAt}"
+msgstr "Émise le {issuedAt}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitida fora do sistema"
+msgstr "Émise hors du système"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Emitir NFS-e"
+msgstr "Émettre la NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Emitir NFS-e em produção?"
+msgstr "Émettre des NFS-e en production?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo"
+msgstr "Envoyer de nouveau"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Enviar de novo manda a mesma declaração e nunca cria uma segunda nota."
+msgstr "Envoyer de nouveau transmet la même déclaration et ne crée jamais une deuxième note."
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Escolha a regra de retenção do ISS"
+msgstr "Choisissez la règle de retenue de l’ISS"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Escolha a situação perante o Simples Nacional"
+msgstr "Choisissez la situation à l’égard du Simples Nacional"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+#: apps/web/src/features/nfse/forms.ts
+msgid "Escolha o motivo do cancelamento"
+msgstr "Choisissez le motif de l’annulation"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Escolha…"
+msgstr "Choisir…"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Esta é a declaração que será assinada com o certificado do laboratório e enviada ao sistema nacional. Confira cada valor: depois de autorizada, uma nota só é corrigida com cancelamento."
+msgstr "Voici la déclaration qui sera signée avec le certificat du laboratoire et envoyée au système national. Vérifiez chaque valeur : une fois autorisée, une note ne se corrige que par annulation."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Esta nota ainda não pode ser emitida"
+msgstr "Cette note ne peut pas encore être émise"
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Esta nota tem valor fiscal: ao confirmar, ela é emitida de verdade."
+msgstr "Cette note a une valeur fiscale : en confirmant, elle est réellement émise."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Esta unidade ainda não pode emitir NFS-e"
+msgstr "Cette succursale ne peut pas encore émettre de NFS-e"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Este documento tem serviços com códigos fiscais diferentes e vira {noteCount} notas, uma por código. Cada uma é conferida e confirmada à parte."
+msgstr "Ce document comporte des services aux codes fiscaux différents et devient {noteCount} notes, une par code. Chacune est vérifiée et confirmée séparément."
+
+#: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
+msgid "Este rascunho não pode mais ser enviado. Descarte-o e prepare a NFS-e de novo."
+msgstr "Ce brouillon ne peut plus être envoyé. Supprimez-le et préparez la NFS-e de nouveau."
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "Explicação"
+msgstr "Explication"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Explique o motivo com pelo menos 15 caracteres"
+msgstr "Expliquez le motif en au moins 15 caractères"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Gerar DANFSe"
+msgstr "Générer le DANFSe"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Identificação fiscal"
+msgstr "Identification fiscale"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Informar códigos"
+msgstr "Indiquer les codes"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe a alíquota em percentual, ou deixe em branco"
+msgstr "Indiquez le taux en pourcentage, ou laissez vide"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Informe a chave de acesso ou envie o XML da NFS-e"
+msgstr "Indiquez la clé d’accès ou envoyez le XML de la NFS-e"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Informe a data em que o serviço foi concluído"
+msgstr "Indiquez la date à laquelle le service a été terminé"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe o código de tributação nacional"
+msgstr "Indiquez le code de taxation national"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Informe onde o serviço foi prestado"
+msgstr "Indiquez où le service a été rendu"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe um número inteiro a partir de 1"
+msgstr "Indiquez un nombre entier à partir de 1"
+
+#: apps/web/src/features/settings/nfse/forms.ts
+msgid "Informe um percentual entre 0 e 99,99, ou deixe em branco"
+msgstr "Indiquez un pourcentage entre 0 et 99,99, ou laissez vide"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Inscrição municipal"
+msgstr "Inscription municipale"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "ISS"
+msgstr "ISS"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "ISS {rate}"
+msgstr "ISS {rate}"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Itens de orçamento e taxa de avaliação não têm serviço. Os códigos fiscais do serviço escolhido valem para essas linhas; sem escolha, elas não podem ser faturadas em NFS-e."
+msgstr "Les postes de soumission et les frais d’évaluation n’ont pas de service. Les codes fiscaux du service choisi valent pour ces lignes; sans choix, elles ne peuvent pas être facturées en NFS-e."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Lei 12.741/2012. Em branco, a nota não declara o percentual."
+msgstr "Loi 12.741/2012. Laissé vide, la note ne déclare pas le pourcentage."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Local da prestação"
+msgstr "Lieu de prestation"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Motivo do cancelamento:"
+msgstr "Motif de l’annulation :"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Muda quando a empresa ultrapassa um sublimite."
+msgstr "Change quand l’entreprise dépasse un sous-plafond."
+
+#: apps/web/src/features/settings/organization/currency-section.tsx
+msgid "Mudar moeda"
+msgstr "Changer la devise"
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Mudar para produção"
+msgstr "Passer en production"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "municipal {municipalCode}"
+msgstr "municipal {municipalCode}"
+
+#: apps/web/src/features/nfse/forms.ts
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Município"
+msgstr "Municipalité"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nada foi enviado ainda. Confira a declaração e confirme para emitir."
+msgstr "Rien n’a encore été envoyé. Vérifiez la déclaration et confirmez pour émettre."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nada foi enviado ao sistema nacional. As linhas do documento ficam livres para uma nova nota."
+msgstr "Rien n’a été envoyé au système national. Les lignes du document redeviennent libres pour une nouvelle note."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Não conferida"
+msgstr "Non vérifiée"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não foi possível ler o arquivo"
+msgstr "Impossible de lire le fichier"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informada na nota"
+msgstr "Non indiquée sur la note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informado na nota (o cadastro do cliente está incompleto)"
+msgstr "Non indiquée sur la note (la fiche du client est incomplète)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Não informados na nota"
+msgstr "Non indiqués sur la note"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Não pode ser faturado em NFS-e"
+msgstr "Ne peut pas être facturé en NFS-e"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Não pode voltar dentro da mesma série."
+msgstr "Ne peut pas reculer dans la même série."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NBS"
+msgstr "NBS"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "NBS {nbs}"
+msgstr "NBS {nbs}"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Nenhum serviço cadastrado"
+msgstr "Aucun service enregistré"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nenhuma NFS-e para este documento. Emita a nota por aqui, ou vincule uma nota emitida fora do sistema para guardá-la e entregá-la ao cliente pelo portal."
+msgstr "Aucune NFS-e pour ce document. Émettez la note ici, ou liez une note émise hors du système pour la conserver et la remettre au client par le portail."
+
+#: apps/web/src/app/router/route-registry.ts
+#: apps/web/src/features/nfse/nfse-section.tsx
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "NFS-e"
+msgstr "NFS-e"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e cancelada"
+msgstr "NFS-e annulée"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: o registro confere com a nota."
+msgstr "NFS-e vérifiée : l’enregistrement concorde avec la note."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "NFS-e conferida: os dados do registro foram atualizados com os da nota."
+msgstr "NFS-e vérifiée : les données de l’enregistrement ont été mises à jour avec celles de la note."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e desvinculada"
+msgstr "NFS-e déliée"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e em rascunho"
+msgstr "NFS-e en brouillon"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e enviada ao sistema nacional"
+msgstr "NFS-e envoyée au système national"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e enviada de novo ao sistema nacional"
+msgstr "NFS-e envoyée de nouveau au système national"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e nº {number}"
+msgstr "NFS-e nº {number}"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e sem número"
+msgstr "NFS-e sans numéro"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "NFS-e vinculada"
+msgstr "NFS-e liée"
+
+#: apps/web/src/app/router/route-registry.ts
+msgid "NFS-e: dados fiscais"
+msgstr "NFS-e : données fiscales"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nota de teste removida"
+msgstr "Note d’essai retirée"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "nota fiscal"
+msgstr "facture"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "nota fiscal de serviço"
+msgstr "facture de services"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Nota vinculada. Confira:"
+msgstr "Note liée. Vérifiez :"
+
+#: apps/web/src/app/shell/create-menu.tsx
+msgid "Novo (C)"
+msgstr "Nouveau (C)"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "O arquivo da nota autorizada. É o documento fiscal: fica guardado e o cliente pode baixá-lo no portal."
+msgstr "Le fichier de la note autorisée. C’est le document fiscal : il est conservé et le client peut le télécharger dans le portail."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "O código de tributação nacional (item da LC 116), o NBS, a alíquota e a retenção do ISS de cada serviço, como o contador definiu."
+msgstr "Le code de taxation national (poste de la LC 116), le NBS, le taux et la retenue de l’ISS de chaque service, tels que le comptable les a définis."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O DANFSe está sendo gerado e aparece aqui em instantes"
+msgstr "Le DANFSe est en cours de génération et apparaîtra ici dans un instant"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "O e-CNPJ do laboratório, da carteira de certificados ICP da unidade, que assina a declaração e abre a conexão com o sistema nacional. Um e-CPF não é aceito."
+msgstr "L’e-CNPJ du laboratoire, du portefeuille de certificats ICP de la succursale, qui signe la déclaration et ouvre la connexion avec le système national. Un e-CPF n’est pas accepté."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O PDF do DANFSe tem no máximo 2 MB"
+msgstr "Le PDF du DANFSe fait au plus 2 Mo"
+
+#: apps/web/src/features/nfse/cancel-nfse-dialog.tsx
+msgid "O pedido de cancelamento é assinado e enviado ao sistema nacional. O prazo e as condições são do município da nota: se ele não permitir mais o cancelamento, a resposta do sistema nacional aparece aqui e nada muda."
+msgstr "La demande d’annulation est signée et envoyée au système national. Le délai et les conditions relèvent de la municipalité de la note : si elle ne permet plus l’annulation, la réponse du système national s’affiche ici et rien ne change."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O registro e os arquivos guardados saem deste documento. A nota em si não muda: ela continua válida onde foi emitida."
+msgstr "L’enregistrement et les fichiers conservés quittent ce document. La note elle-même ne change pas : elle reste valide là où elle a été émise."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi cancelada. O registro foi atualizado."
+msgstr "Le système national indique que cette NFS-e a été annulée. L’enregistrement a été mis à jour."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O sistema nacional informa que esta NFS-e foi substituída por outra. O registro foi atualizado."
+msgstr "Le système national indique que cette NFS-e a été remplacée par une autre. L’enregistrement a été mis à jour."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "O sistema nacional recusou a declaração"
+msgstr "Le système national a refusé la déclaration"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "O sistema prepara a nota a partir deste documento e mostra tudo o que será declarado. Nada é enviado antes de você conferir e confirmar."
+msgstr "Le système prépare la note à partir de ce document et montre tout ce qui sera déclaré. Rien n’est envoyé avant que vous ayez vérifié et confirmé."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O tomador da nota é diferente do cliente deste documento."
+msgstr "Le client de la note diffère du client de ce document."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O valor do serviço na nota é diferente do total deste documento."
+msgstr "Le montant du service sur la note diffère du total de ce document."
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "O XML da NFS-e tem no máximo 512 KB"
+msgstr "Le XML de la NFS-e fait au plus 512 Ko"
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Onde o serviço foi prestado?"
+msgstr "Où le service a-t-il été rendu?"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Opcional no leiaute nacional; alguns municípios exigem."
+msgstr "Facultatif dans le modèle national; certaines municipalités l’exigent."
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "os códigos fiscais dos serviços"
+msgstr "les codes fiscaux des services"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Os dados fiscais da unidade para emitir a nota fiscal de serviço pelo sistema nacional. São decisões do contador do laboratório: o sistema não preenche nem sugere nenhum código."
+msgstr "Les données fiscales de la succursale pour émettre la facture de services par le système national. Ce sont des décisions du comptable du laboratoire : le système ne remplit ni ne suggère aucun code."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Para uma nota já emitida fora do sistema, no emissor nacional ou pelo contador. Informe a chave de acesso, envie o XML, ou os dois. Nada é enviado ao sistema nacional."
+msgstr "Pour une note déjà émise hors du système, dans l’émetteur national ou par le comptable. Indiquez la clé d’accès, envoyez le XML, ou les deux. Rien n’est envoyé au système national."
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "PDF do DANFSe"
+msgstr "PDF du DANFSe"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Preencha com os códigos que o contador do laboratório indicou para este serviço neste município. O sistema não sugere nem confere a classificação."
+msgstr "Saisissez les codes que le comptable du laboratoire a indiqués pour ce service dans cette municipalité. Le système ne suggère ni ne vérifie la classification."
+
+#: apps/web/src/features/nfse/issue-nfse-dialog.tsx
+msgid "Preparar nota"
+msgstr "Préparer la note"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Prestador"
+msgstr "Prestataire"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Produção restrita é o ambiente de testes do sistema nacional: as notas não têm valor fiscal. A produção só é usada depois de uma confirmação explícita."
+msgstr "La production restreinte est l’environnement d’essai du système national : les notes n’ont pas de valeur fiscale. La production n’est utilisée qu’après une confirmation explicite."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Próximo número da DPS"
+msgstr "Prochain numéro de la DPS"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Quem decide é o contador do laboratório. Nenhuma opção vem escolhida."
+msgstr "C’est le comptable du laboratoire qui décide. Aucune option n’est présélectionnée."
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Rascunho descartado"
+msgstr "Brouillon supprimé"
+
+#: apps/web/src/app/shell/views-panel.tsx
+msgid "Recolher painel ([)"
+msgstr "Réduire le panneau ([)"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime de apuração do Simples Nacional"
+msgstr "Régime de calcul du Simples Nacional"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime especial de tributação municipal"
+msgstr "Régime spécial de taxation municipale"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Regime tributário"
+msgstr "Régime fiscal"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Remover códigos"
+msgstr "Retirer les codes"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Remover esta nota de teste?"
+msgstr "Retirer cette note d’essai?"
+
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Remover nota de teste"
+msgstr "Retirer la note d’essai"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Remover os códigos fiscais deste serviço?"
+msgstr "Retirer les codes fiscaux de ce service?"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Retenção do ISS"
+msgstr "Retenue de l’ISS"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Revise os campos destacados"
+msgstr "Vérifiez les champs signalés"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Salvar códigos"
+msgstr "Enregistrer les codes"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Salvar configurações"
+msgstr "Enregistrer les paramètres"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sem códigos fiscais"
+msgstr "Sans codes fiscaux"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Sem códigos fiscais, o serviço deixa de poder ser faturado em NFS-e até que sejam informados de novo."
+msgstr "Sans codes fiscaux, le service ne peut plus être facturé en NFS-e tant qu’ils ne sont pas indiqués de nouveau."
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Série da DPS"
+msgstr "Série de la DPS"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Serviço das linhas sem serviço do catálogo"
+msgstr "Service des lignes sans service du catalogue"
+
+#: apps/web/src/app/router/settings-search.ts
+msgid "simples nacional"
+msgstr "simples nacional"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Simples Nacional"
+msgstr "Simples Nacional"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Situação perante o Simples Nacional"
+msgstr "Situation à l’égard du Simples Nacional"
+
+#: apps/web/src/features/settings/organization/profile-section.tsx
+msgid "Só o selo da Cgcre (RBC) está implementado. Com outro organismo, o certificado não traz símbolo: imprime o nome do organismo e o número, como texto."
+msgstr "Seul le symbole de la Cgcre (RBC) est pris en charge. Avec un autre organisme, le certificat ne porte aucun symbole : il imprime le nom de l’organisme et le numéro, sous forme de texte."
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Só proprietários e administradores alteram os dados fiscais. Você pode consultar o que está configurado."
+msgstr "Seuls les propriétaires et les administrateurs modifient les données fiscales. Vous pouvez consulter ce qui est configuré."
+
+#: apps/web/src/features/notifications/notification-center.tsx
+msgid "Sua caixa de entrada"
+msgstr "Votre boîte de réception"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Tomador"
+msgstr "Client"
+
+#: apps/web/src/features/settings/nfse/service-codes-section.tsx
+msgid "Tributação nacional {nationalCode}"
+msgstr "Taxation nationale {nationalCode}"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Tributos aproximados"
+msgstr "Impôts approximatifs"
+
+#: apps/web/src/features/settings/nfse/nfse-settings-page.tsx
+msgid "Tributos aproximados (%)"
+msgstr "Impôts approximatifs (%)"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valor do serviço"
+msgstr "Montant du service"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valor líquido"
+msgstr "Montant net"
+
+#: apps/web/src/features/nfse/forms.ts
+msgid "Valores"
+msgstr "Montants"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+#: apps/web/src/features/nfse/nfse-section.tsx
+msgid "Vincular NFS-e"
+msgstr "Lier une NFS-e"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "Vincular nota"
+msgstr "Lier la note"
+
+#: apps/web/src/features/nfse/link-nfse-dialog.tsx
+msgid "XML da NFS-e"
+msgstr "XML de la NFS-e"
