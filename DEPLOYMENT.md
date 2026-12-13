@@ -520,6 +520,20 @@ below are a summary.
 | `SYNC_MIN_DESKTOP_VERSION`                                                                          | Optional, raises the built-in floor `0.3.0`: see _Minimum desktop version_                                     |
 | `SYNC_CHANGE_LOG_RETENTION_DAYS`                                                                    | Optional, default `90` (at least `7`): see _Desktop change log (sync protocol 3)_                              |
 
+**NFS-e.** A laboratory that issues its own NFS-e (Finance → a billing document → NFS-e) needs
+nothing set here: the addresses of the national NFS-e API are built in, and each laboratory
+configures its fiscal data and chooses its e-CNPJ in Settings → NFS-e. What the server must have:
+
+- outbound HTTPS from the API and the worker to `sefin.nfse.gov.br` (production) and
+  `sefin.producaorestrita.nfse.gov.br` (the national test environment), with the laboratory's
+  certificate as the TLS client certificate (no proxy that terminates TLS in between);
+- the worker running (`BACKGROUND_JOBS_MODE=queue`): it transmits the notes and draws the DANFSe;
+- `SIGNING_MASTER_KEY`, which already protects the certificate wallet, and Gotenberg for the DANFSe.
+
+The built-in addresses were derived from the official documentation addresses. If the national
+system answers elsewhere, set `NFSE_NATIONAL_PRODUCTION_URL` and/or `NFSE_NATIONAL_RESTRICTED_URL`
+(API and worker). Migrations 0147 and 0148 add the NFS-e tables; the start-up applies them.
+
 An installation that serves one laboratory can make that laboratory's SSO provider one button on
 the sign-in page ("Entrar com Microsoft", with no organization slug or e-mail): set
 `SSO_DEFAULT_ORGANIZATION` to the laboratory's slug (in `deploy/.env` for the Docker setup). The
