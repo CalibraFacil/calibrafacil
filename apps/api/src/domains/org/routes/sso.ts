@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { createRouter } from "../../../server/router";
 import { ssoEndpoints } from "@calibra-facil/contracts";
 import { z } from "zod";
@@ -198,6 +199,20 @@ async function forwardBetterAuthError(
 
   const text = await response.text().catch(() => "");
   return c.json({ error: text || fallbackMessage }, response.status);
+}
+
+/**
+ * Copies every `Set-Cookie` of a Better Auth response onto the route's own
+ * answer. `signInSSO` keeps the OAuth state in a signed cookie (`lab.state`)
+ * that its callback compares with the `state` the IdP sends back: a route that
+ * reads only the JSON body drops it, and every callback then fails with
+ * `state_security_mismatch`. The cookie is the only header the browser needs
+ * from that response (the body carries the IdP URL).
+ */
+function forwardSetCookies(c: Context, response: Response) {
+  for (const cookie of response.headers.getSetCookie()) {
+    c.header("Set-Cookie", cookie, { append: true });
+  }
 }
 
 /**
@@ -574,6 +589,7 @@ mount(ssoRouter, PREFIX, ssoEndpoints.start, [], async (c, { body }) => {
   }
 
   const payload = ssoStartResponseSchema.parse(await response.json());
+  forwardSetCookies(c, response);
 
   return payload;
 });
