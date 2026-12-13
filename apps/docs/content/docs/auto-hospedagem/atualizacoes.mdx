@@ -1,6 +1,164 @@
 ---
 title: "Atualizações e migrações"
-description: "Atualizar para uma nova versão: imagens, migrações do banco e notas de cada versão."
+description: "Atualizar para uma nova versão: o procedimento com Docker e sem ele, como as migrações rodam, as notas de cada versão e como voltar atrás."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/atualizacoes). */}
+As versões seguem o [changelog](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md),
+escrito a partir dos commits a cada release. Cada release gera a tag `vX.Y.Z`, as imagens Docker e o
+instalador Windows do desktop. Só o código mais recente da branch `main` recebe correções de
+segurança: não há versões com suporte longo.
+
+## Antes de atualizar
+
+1. Leia o changelog de todas as versões entre a sua e a nova, e as
+   [notas por versão](#notas-por-versão) abaixo.
+2. Faça um backup agora ([Backups e restauração](./backups.mdx)). Com o Docker Compose:
+   `docker compose --profile backup run --rm backup once`.
+3. Confira a configuração com a versão nova (`pnpm config:check`, veja
+   [Referência de configuração](./configuracao.mdx#conferir-antes-de-implantar)). Uma versão pode
+   passar a exigir uma variável ou a recusar um valor; a API e o worker não sobem com a
+   configuração inválida.
+
+## Com o Docker Compose
+
+```bash
+cd deploy
+# em .env: CALIBRA_VERSION=<nova versão>
+docker compose pull
+docker compose up -d
+```
+
+O `init` aplica as migrações novas antes que a API e o worker novos subam; se ele falhar, eles não
+sobem. Acompanhe com `docker compose logs -f init api worker` e confira com `docker compose ps`.
+
+Se você alterou arquivos do `deploy/` (o `Caddyfile`, por exemplo), traga as mudanças da versão
+nova para o seu checkout (`git pull` ou `git checkout vX.Y.Z`) antes do `up`.
+
+A API e o worker param com calma no `SIGTERM` que o `docker compose` envia: a API para de aceitar
+requisições, o worker para de reservar tarefas e os dois esperam até `SHUTDOWN_GRACE_MS` (25
+segundos) pelo que está em andamento, como a geração de um certificado. O `stop_grace_period` do
+compose (40 segundos) fica acima disso; aumente os dois se as suas gerações demoram mais. Uma
+tarefa ainda rodando no prazo não se perde: a concessão dela expira e um worker a retoma.
+
+## Sem o Docker Compose
+
+1. Atualize o checkout para a versão nova e rode `pnpm install --frozen-lockfile`.
+2. Rode `pnpm --dir apps/api init` **antes** de publicar o código novo: o código lê as colunas novas
+   assim que entra no ar.
+3. Publique a API, o worker e os frontends juntos.
+4. Distribua o app desktop novo quando a versão pedir.
+
+## Como as migrações rodam
+
+As migrações ficam em `packages/db/drizzle/` (`NNNN_nome.sql`), em ordem. O `init` (ou
+`pnpm --dir packages/db db:bootstrap`) conecta como dono das tabelas e:
+
+- num banco vazio, cria o esquema atual direto e registra todas as migrações como aplicadas;
+- num banco existente, aplica as pendentes (`drizzle-kit migrate`), cada uma registrada em
+  `drizzle.__drizzle_migrations`.
+
+Rodar de novo sem migração pendente não muda nada. Na CI, um teste sobe um banco preparado pela
+versão anterior, aplica as migrações da nova e compara o resultado, objeto por objeto, com um banco
+criado do zero: a atualização é testada, não só a instalação nova.
+
+Algumas migrações começam com `lock_timeout` de 5 segundos. Se uma consulta longa segura uma
+tabela, a migração falha rápido (`canceling statement due to lock timeout`), nada muda, e você roda
+de novo num momento calmo.
+
+## Voltar atrás
+
+Não há migrações de reversão: o `init` só leva o banco para a frente. Um código antigo sobre um
+banco já migrado pode não funcionar. Para voltar à versão anterior:
+
+1. pare a API e o worker;
+2. restaure o backup feito antes da atualização (`./restore.sh --force`, veja
+   [Restaurar](./backups.mdx#restaurar));
+3. volte `CALIBRA_VERSION` para a versão anterior e suba.
+
+O que foi registrado entre o backup e a reversão se perde. Por isso, decida cedo.
+
+## Notas por versão
+
+As notas que pedem ação do operador ficam em
+[`DEPLOYMENT.md`, "Upgrading to this release"](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md#upgrading-to-this-release),
+uma seção por salto de versão; o resto está no changelog. O `DEPLOYMENT.md` não traz notas para
+as versões 0.4.1 a 0.5.1.
+
+### De 0.3.x para 0.4.0
+
+O `init` aplica sozinho as migrações 0125 a 0139. São curtas, exceto a 0138, que converte as
+colunas de valor de `reference_standard` de `real` para `double precision` (um bloqueio breve numa
+tabela pequena). Antes de implantar, confira:
+
+- **Fuso da sessão.** Toda conexão roda em UTC, e a API e o worker recusam subir quando o banco ou
+  o papel define outro `TimeZone`. Remova essa configuração ou defina `UTC`.
+- **URLs configuradas pelos laboratórios** (webhooks, conector HTTP de ERP) precisam ser `https://`
+  em produção e não podem resolver para endereços privados. `OUTBOUND_ALLOW_INSECURE_HTTP` e
+  `OUTBOUND_ALLOW_PRIVATE_HOSTS` abrem exceções ([Modelo de segurança](./seguranca.mdx#requisições-para-urls-configuradas-pelos-laboratórios)).
+  Os webhooks passam a ser entregues pelo worker, com novas tentativas.
+- **Evidências só por acréscimo (migração 0130).** `calibra_app` não altera nem apaga mais os logs
+  de auditoria e de eventos, os snapshots de certificados emitidos e `certificate_input`. Um script
+  seu que os edite como papel da aplicação passa a falhar.
+- **Tempos limite do banco.** As conexões da aplicação ganham `statement_timeout` e
+  `idle_in_transaction_session_timeout` (`DB_APP_*` no compose; `DATABASE_*_TIMEOUT_MS` fora dele).
+- **Credenciais de assinatura** passam a ser envelopes com id de chave. As antigas continuam
+  funcionando; `reencrypt-signing-credentials` as migra (opcional).
+- **Métricas.** `/api/metrics` só responde com `METRICS_TOKEN`; `/api/health` passa a relatar
+  tarefas agendadas paradas e tarefas mortas da fila.
+- **Chaves de API** agem com o papel atual de quem as criou: a chave de alguém que saiu do
+  laboratório ou perdeu o papel para de autenticar (401). Crie uma substituta antes.
+- **Falhas na geração de certificados** passam ao status novo `RENDER_FAILED` (Falha na emissão).
+  Integrações que leem status de calibração precisam aceitá-lo.
+- **Links mágicos** enviados antes da atualização deixam de funcionar.
+- **Bordas da API:** um domínio próprio de portal precisa servir a API em `/api`; requisições com
+  cookie de outra origem recebem 403 `CROSS_SITE_REQUEST_BLOCKED`; `TRUSTED_PROXY_HOPS`, os limites
+  de requisição e `API_MAX_BODY_BYTES` entram em vigor.
+- **Compose endurecido:** os contêineres do app rodam como `bun` (uid 1000), todo serviço ganha
+  rotação de logs, limite de memória e verificação de saúde, o Caddy envia CSP e bloqueia
+  `/api/cron/*`, e os backups agendados ficam disponíveis (opcionais).
+- **Desktop:** atualize o app desktop.
+
+A lista completa, com o que os laboratórios vão notar, está no `DEPLOYMENT.md`.
+
+### De antes de 0.3.0
+
+- **A configuração é validada na subida.** A API, o worker e o servidor local recusam subir quando
+  falta uma variável obrigatória ou uma tem o formato errado. Passaram a ser obrigatórias em
+  produção: `CRON_SECRET`, `QUOTE_APPROVAL_CODE_PEPPER`, `API_URL`, `APP_URL` e
+  `R2_MEDIA_BUCKET_NAME` (no worker). As chaves mestras precisam ser 32 bytes em base64 e
+  `BETTER_AUTH_SECRET` ter 32 caracteres ou mais.
+- **A segurança por linha é obrigatória.** Com o Docker Compose, acrescente
+  `CALIBRA_APP_PASSWORD` ao `deploy/.env` (qualquer texto aleatório seguro para URL) antes do
+  `docker compose up -d`:
+
+  ```bash
+  echo "CALIBRA_APP_PASSWORD=$(openssl rand -base64 24 | tr '+/' '-_' | tr -d '=')" >> .env
+  ```
+
+  Fora do compose, com a aplicação antiga ainda no ar, rode o `init` como dono com
+  `DATABASE_OWNER_URL=<a DATABASE_URL de hoje>` e `DATABASE_URL=postgres://calibra_app:<senha nova>@host/db`;
+  depois aponte a API e o worker para essas duas URLs e reinicie.
+- **A Vercel deixou de ser alvo de implantação.** A API roda no Bun e as tarefas esperam na fila
+  do banco. `BACKGROUND_JOBS_MODE=vercel` e `inline` são recusados (use `queue` com o worker, ou
+  `local` em desenvolvimento), assim como qualquer variável `DOCUMENT_WORKER_*`. `VERCEL` não
+  implica mais produção: defina `NODE_ENV=production`.
+- **Carimbo do tempo.** As variáveis `SIGNING_TSA_*` passaram a chegar ao worker. Com
+  `SIGNING_TSA_URL` definida, os certificados emitidos depois da atualização são carimbados, e um
+  certificado não é emitido enquanto a autoridade não responde. Confira a autoridade, ou remova a
+  variável, antes de implantar.
+
+### Onde ficam as notas futuras
+
+Quando uma versão pede ação do operador, a nota entra no `DEPLOYMENT.md`, na seção "Upgrading to
+this release", com um título "From X to Y". Esta página resume essas notas.
+
+## Runbooks de migrações pontuais
+
+Algumas migrações antigas tiveram procedimento próprio. Uma instalação nova não precisa deles; uma
+instalação que pulou versões, sim:
+
+- [Migração 0118: organização em toda tabela de laboratório](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/migration-0118-organization.md)
+  (implante junto com o app, fora do horário de pico; pré-crie os índices em tabelas grandes).
+- [Migração 0119: guarda de status das calibrações e reparo auditado](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/migration-0119-job-status-guard.md).
+- [Migração 0123: segurança por linha e a divisão de papéis](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/row-level-security.md).
+- [Migração 0130: imutabilidade das evidências](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md).

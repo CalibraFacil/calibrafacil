@@ -1,6 +1,187 @@
 ---
 title: "Início rápido com Docker"
-description: "Subir o CalibraFácil em um servidor com Docker Compose, ou experimentar no seu computador."
+description: "Subir o CalibraFácil em um servidor com Docker Compose, criar o primeiro laboratório e entrar, ou experimentar no seu computador."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/inicio-rapido). */}
+O diretório [`deploy/`](https://github.com/CalibraFacil/calibrafacil/tree/main/deploy) do repositório
+roda o sistema inteiro em uma máquina: o app do laboratório, o portal do cliente, a API, o worker
+de tarefas em segundo plano, o PostgreSQL, o armazenamento de arquivos, a geração de PDF e o Caddy
+para HTTPS. É o caminho recomendado para um laboratório.
+
+Quem opera a instância responde por ela: infraestrutura, backups, atualizações, proteção de dados
+(LGPD) e os termos ou avisos de privacidade devidos aos usuários. O software vem sem garantia
+(licença MIT).
+
+## O que você precisa
+
+- Um servidor Linux com Docker e o plugin Compose. 2 vCPUs e 4 GB de RAM bastam para um
+  laboratório; x86-64 ou ARM64.
+- Três nomes DNS apontando para ele, com as portas 80 e 443 abertas. Por exemplo:
+  `calibra.example.com` (app do laboratório), `portal.example.com` (portal do cliente) e
+  `files.example.com` (download de arquivos).
+- Uma conta SMTP para enviar e-mail (o seu provedor, Amazon SES, Brevo, Mailgun...), ou uma chave
+  da Resend. O acesso é sem senha, então o sistema não funciona sem e-mail.
+
+## Instalar
+
+<Steps>
+
+1. **Baixar o repositório e gerar o `.env`**
+
+   ```bash
+   git clone --depth 1 https://github.com/CalibraFacil/calibrafacil.git
+   cd calibrafacil/deploy
+   ./setup.sh
+   ```
+
+   `setup.sh` copia `.env.example` para `.env` e preenche todos os segredos com valores
+   aleatórios novos: as senhas do PostgreSQL (`POSTGRES_PASSWORD`, `CALIBRA_APP_PASSWORD`), a do
+   armazenamento (`S3_SECRET_KEY`), `BETTER_AUTH_SECRET`, `CRON_SECRET`,
+   `QUOTE_APPROVAL_CODE_PEPPER` e as quatro chaves mestras. Ele nunca sobrescreve um `.env`
+   existente.
+
+2. **Preencher endereços e e-mail**
+
+   Edite `deploy/.env`:
+
+   ```ini title="deploy/.env"
+   APP_URL=https://calibra.example.com
+   PORTAL_URL=https://portal.example.com
+   FILES_URL=https://files.example.com
+   EMAIL_FROM="Laboratório Exemplo <calibra@example.com>"
+   SMTP_HOST=smtp.example.com
+   SMTP_PORT=587
+   SMTP_USER=calibra@example.com
+   SMTP_PASSWORD=...
+   ```
+
+   Sem barra no fim dos endereços. Para usar a Resend no lugar do SMTP, deixe `SMTP_HOST` vazio
+   e defina `RESEND_API_KEY`. `CALIBRA_VERSION` fixa a versão das imagens: mantenha-a fixa e
+   troque-a só para atualizar.
+
+3. **Guardar uma cópia do `.env`**
+
+   As chaves mestras do `.env` cifram os certificados de assinatura e os tokens de integração
+   guardados no banco. Sem elas, um backup do banco não se restaura por inteiro. Guarde o
+   arquivo num gerenciador de senhas, fora do servidor e longe dos backups.
+
+4. **Subir**
+
+   ```bash
+   docker compose up -d
+   ```
+
+   O Caddy obtém os certificados HTTPS sozinho (Let's Encrypt). A cada subida, o serviço `init`
+   atualiza o esquema do banco, carrega os catálogos de referência e cria os dois buckets e a
+   conta de serviço do portal; só então a API e o worker sobem. `docker compose ps` mostra o
+   estado de cada serviço.
+
+5. **Criar o primeiro laboratório**
+
+   ```bash
+   docker compose exec api bun src/cli/create-lab.ts \
+     --name "Laboratório Exemplo" --email voce@laboratorio.com.br --owner "Seu Nome"
+   ```
+
+   `--owner` é o nome do primeiro administrador (padrão: o próprio e-mail). Também aceita
+   `--cnpj` e `--no-email` (não envia o link por e-mail).
+
+6. **Entrar**
+
+   `create-lab` imprime um link de acesso (e o envia por e-mail quando o e-mail está
+   configurado). Abra-o, crie uma passkey e você entra como proprietário do laboratório. O link
+   vale uma vez e tem validade, impressa ao lado dele. Daí em diante, entre pela página de acesso
+   do app ([Entrar no sistema](../primeiros-passos/acesso.mdx)) e convide a equipe pelo próprio app
+   ([Organização e membros](../plataforma/organizacao-e-membros.mdx)).
+
+</Steps>
+
+`create-lab` é a única forma de abrir um laboratório: não há cadastro público. Para outro
+laboratório na mesma instância, rode `create-lab` de novo. Todo laboratório tem todas as funções;
+não há planos nem limites a configurar.
+
+## O que roda
+
+| Serviço     | O que faz                                                                         |
+| :---------- | :-------------------------------------------------------------------------------- |
+| `caddy`     | HTTPS para os três nomes; `/api` no app e no portal vai para a API                |
+| `init`      | Uma vez a cada subida: esquema, login `calibra_app`, catálogos, buckets, conta do portal |
+| `api`       | API REST e autenticação; executa as tarefas agendadas (`CRON_SCHEDULER=internal`) |
+| `worker`    | PDFs de certificados e documentos, assinatura, e-mails da fila, sincronizações    |
+| `web`       | O app do laboratório (`APP_URL`)                                                  |
+| `portal`    | O portal do cliente, incluindo a página pública de verificação (`PORTAL_URL`)     |
+| `postgres`  | PostgreSQL 17 (volume `postgres-data`)                                            |
+| `s3`        | Armazenamento compatível com S3 (volume `s3-data`, servido em `FILES_URL`)        |
+| `gotenberg` | HTML para PDF                                                                     |
+| `mailpit`   | Opcional (`COMPOSE_PROFILES=mailpit`): caixa de e-mail de teste                   |
+| `backup`    | Opcional (`COMPOSE_PROFILES=backup`): dump diário do banco e cópia dos arquivos   |
+
+### O Caddy na frente
+
+O `Caddyfile` serve os três endereços do `.env`:
+
+- **`APP_URL`**: `/api/*` vai para a API; o resto, para o app do laboratório.
+- **`PORTAL_URL`**: `/api/*` vai para a API; o resto, para o portal. Por isso o portal chama a
+  própria origem e não precisa de CORS.
+- **`FILES_URL`**: o armazenamento. Os links de download e upload são assinados para esse
+  endereço.
+
+Nos três, o Caddy envia HSTS, `X-Content-Type-Options`, `Referrer-Policy` e `Permissions-Policy`;
+no app e no portal, também `X-Frame-Options: DENY` e uma Content-Security-Policy. Ele responde 404
+para `/api/cron/*`: as tarefas agendadas rodam dentro da API e não precisam passar pelo proxy. Os
+detalhes estão em [Modelo de segurança](./seguranca.mdx#o-compose-endurecido).
+
+Se outro proxy ou balanceador fica na frente do Caddy, defina `TRUSTED_PROXY_HOPS=2` no `.env`
+(o padrão do compose é 1, o próprio Caddy). Para publicar as portas do Caddy em outro endereço, use
+`HTTP_BIND` e `HTTPS_BIND`.
+
+## Experimentar no seu computador
+
+```bash
+cd deploy
+./setup.sh --local
+docker compose up -d
+docker compose exec api bun src/cli/create-lab.ts --name "Laboratório Teste" --email voce@example.com
+```
+
+Com `--local`, os endereços passam a ser `http://app.localhost`, `http://portal.localhost` e
+`http://files.localhost`, e todo e-mail cai na caixa de teste em http://localhost:8025 (o Mailpit,
+ligado por `COMPOSE_PROFILES=mailpit`), sem ser entregue. Abra o link que `create-lab` imprimiu.
+
+Isso roda as mesmas imagens de produção. Para mexer no código, o ambiente de desenvolvimento é
+outro: [Ambiente de desenvolvimento](../desenvolvimento/ambiente-local.mdx).
+
+## Imagens
+
+Cada versão publica as imagens no GitHub Container Registry, para x86-64 e ARM64:
+`ghcr.io/calibrafacil/calibrafacil-api`, `-worker`, `-web` e `-portal`, com as tags `X.Y.Z`, `X.Y`
+e `latest`. `CALIBRA_VERSION` no `.env` escolhe a versão (sem ela, o compose usa `latest`).
+
+As imagens só são publicadas depois que a verificação pós-merge passou no commit da versão. Cada
+uma traz SBOM e atestado de proveniência SLSA, passa pelo Trivy (uma vulnerabilidade CRITICAL com
+correção disponível impede a publicação) e é assinada sem chave com cosign. Para conferir que uma
+imagem saiu do fluxo de release deste repositório:
+
+```bash
+cosign verify ghcr.io/calibrafacil/calibrafacil-api:<versão> \
+  --certificate-identity-regexp 'https://github.com/CalibraFacil/calibrafacil/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Para construir as imagens a partir do seu checkout (código ainda não lançado, ou um fork):
+
+```bash
+docker compose -f compose.yaml -f compose.build.yaml up -d --build
+```
+
+## Próximos passos
+
+- [Backups e restauração](./backups.mdx): ligue os backups agendados e guarde uma cópia fora do
+  servidor.
+- [Atualizações e migrações](./atualizacoes.mdx): como trocar de versão e o que ler antes.
+- [Referência de configuração](./configuracao.mdx): todas as variáveis, com padrão e
+  obrigatoriedade.
+- [Logs, saúde e métricas](./monitoramento.mdx): onde ler os erros e o que monitorar.
+
+A referência completa do operador continua em
+[`DEPLOYMENT.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md).

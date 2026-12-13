@@ -1,6 +1,243 @@
 ---
 title: "Backups e restauração"
-description: "O que copiar (banco e arquivos), com que frequência, e como restaurar e testar a restauração."
+description: "O que copiar (banco, arquivos e chaves), os backups agendados do Docker Compose, cópias fora do servidor, como restaurar e como testar a restauração."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/backups). */}
+Um backup que nunca foi restaurado é uma esperança, não um backup. Esta página segue a
+instalação de um servidor com Docker (`deploy/`); com banco ou armazenamento gerenciados, veja
+[Com banco ou armazenamento gerenciados](#com-banco-ou-armazenamento-gerenciados).
+
+## O que guarda os dados
+
+| Estado                                                         | Onde fica                                    | Como é copiado                                         |
+| :------------------------------------------------------------- | :------------------------------------------- | :----------------------------------------------------- |
+| O banco (todos os laboratórios, trilhas de auditoria, dados dos certificados) | Volume `postgres-data`        | `pg_dump` diário (perfil `backup`)                     |
+| Arquivos (PDFs de certificados emitidos, anexos, logos)       | Volume `s3-data`, ou o seu armazenamento     | Espelho dos dois buckets, logo após o dump             |
+| **`deploy/.env`** (as chaves mestras)                          | O servidor                                   | **Não é automático: guarde uma cópia fora da máquina** |
+| Certificados HTTPS (`caddy-data`)                              | Volume                                       | Não precisa: o Caddy obtém novos ao subir              |
+| Logs dos contêineres                                           | Docker                                       | Não são copiados (rotacionados)                        |
+
+<Aside type="danger" title="Sem o .env, o backup não se restaura por inteiro">
+`SIGNING_MASTER_KEY`, `INTEGRATIONS_MASTER_KEY`, `PUBLIC_API_MASTER_KEY` e
+`EMAIL_DOMAIN_MASTER_KEY` cifram, dentro do banco, os certificados de assinatura dos laboratórios e
+os tokens das integrações. Um backup restaurado com outras chaves carrega, mas esses segredos não
+abrem: nenhum certificado é assinado até cada laboratório enviar de novo o certificado de
+assinatura. Guarde o `.env` num gerenciador de senhas ou cofre cifrado, separado dos dumps: quem
+tem os dois lê tudo.
+</Aside>
+
+O dump é feito antes do espelho, e o espelho nunca apaga. Assim, todo arquivo para o qual uma linha
+do dump aponta já estava no armazenamento e está no espelho. Um arquivo enviado entre os dois fica
+órfão no espelho, sem dano.
+
+**Metas padrão:** RPO de 24 horas (no máximo um dia de trabalho perdido) e RTO de 4 horas, da
+decisão de restaurar até o app no ar. Meça o seu RTO no teste de restauração e anote o número.
+
+## Ligar os backups agendados
+
+O serviço é o perfil `backup` do `deploy/compose.yaml`, construído a partir de `deploy/backup/`
+(ferramentas do PostgreSQL 17, AWS CLI e `age`).
+
+```bash
+cd deploy
+# no .env:
+#   COMPOSE_PROFILES=backup        (com a caixa de teste: mailpit,backup)
+docker compose up -d
+docker compose logs backup         # "dump written: dumps/calibra-<hora>.dump", "backup finished"
+sudo ls -l backups/dumps           # os dumps pertencem ao root, com modo 0600
+```
+
+Cada execução grava o dump com um nome temporário, confere que `pg_restore --list` o lê, cifra-o
+se pedido, renomeia-o e grava um `.sha256` ao lado; `dumps/latest` aponta para o mais novo. Uma
+execução que falha não deixa dump pela metade, registra `ERROR: ...` e tenta de novo no próximo
+horário.
+
+Um backup manual, antes de uma atualização ou de uma mudança arriscada:
+
+```bash
+docker compose --profile backup run --rm backup once
+```
+
+### Configurações
+
+| Variável                                    | Padrão      | Significado                                                        |
+| :------------------------------------------ | :---------- | :----------------------------------------------------------------- |
+| `BACKUP_DIR`                                | `./backups` | Onde ficam os dumps (`dumps/`) e o espelho (`files/`)              |
+| `BACKUP_SCHEDULE`                           | `02:30`     | Horário diário, em UTC                                             |
+| `BACKUP_ON_START`                           | `true`      | Também faz um backup logo depois que o serviço sobe (todo `up`)    |
+| `BACKUP_RETENTION_DAYS` / `BACKUP_KEEP_MIN` | `14` / `3`  | Dumps mais velhos que isso saem, mas os três mais novos sempre ficam |
+| `BACKUP_AGE_RECIPIENT`                      | vazio       | Chave(s) pública(s) `age`: os dumps são cifrados                   |
+| `BACKUP_FILES`                              | `true`      | Espelha os buckets                                                 |
+| `BACKUP_OFFSITE_*`                          | vazio       | Copia o `BACKUP_DIR` para um bucket compatível com S3              |
+| `MEM_LIMIT_BACKUP`                          | `256m`      | Limite de memória do serviço                                       |
+
+### Cifrar os dumps
+
+Os dumps têm os dados de todos os laboratórios, inclusive dados pessoais. Cifre-os para que uma
+cópia fora da máquina, ou um disco roubado, não revele nada:
+
+```bash
+age-keygen -o calibra-backup.key     # no SEU computador, não no servidor
+# Public key: age1xxxx...            # vai para o .env como BACKUP_AGE_RECIPIENT
+```
+
+Guarde `calibra-backup.key` (a chave privada) no gerenciador de senhas, e em papel num cofre,
+**fora do servidor**: o servidor cifra mas não pode decifrar. Sem a chave, os dumps cifrados não se
+leem. Vários destinatários (`BACKUP_AGE_RECIPIENT=age1aaa...,age1bbb...`) deixam duas pessoas
+restaurarem. Teste agora: `age -d -i calibra-backup.key backups/dumps/latest | head -c 5` mostra
+`PGDMP`.
+
+O espelho dos arquivos não é cifrado por este serviço. Proteja-o com as regras de acesso de onde
+ele fica e cifre o disco ou o bucket externo.
+
+### Uma cópia fora da máquina
+
+Um backup no mesmo disco do banco não sobrevive à perda da máquina. Aponte `BACKUP_OFFSITE_URI`
+para um bucket compatível com S3 em outro provedor ou conta (o serviço copia `dumps/` e `files/`
+depois de cada execução, sem nunca apagar lá) ou use sua própria ferramenta sobre o `BACKUP_DIR`
+(rsync, restic, borg, rclone).
+
+```ini title="deploy/.env"
+BACKUP_OFFSITE_URI=s3://meus-backups/calibra
+BACKUP_OFFSITE_ENDPOINT=https://<conta>.r2.cloudflarestorage.com   # vazio para AWS S3
+BACKUP_OFFSITE_REGION=auto
+BACKUP_OFFSITE_ACCESS_KEY_ID=...
+BACKUP_OFFSITE_SECRET_ACCESS_KEY=...
+```
+
+Dê à chave externa só permissão de escrita, se o provedor permitir, e expire os dumps antigos com
+uma regra de ciclo de vida do bucket (a cópia não apaga).
+
+### Está funcionando?
+
+- `docker compose ps` mostra o `backup` como `healthy` enquanto um backup terminou nas últimas 36
+  horas. Alerte quando ficar `unhealthy`.
+- `docker compose logs backup | grep ERROR` diz o motivo.
+- `sudo ls -l backups/dumps` mostra um dump de hoje com tamanho plausível (uma queda súbita é um
+  aviso).
+- O teste de restauração, abaixo, é a única resposta de verdade.
+
+Para um RPO menor que um dia, use arquivamento contínuo do WAL (um Postgres gerenciado com
+recuperação para um ponto no tempo, ou WAL-G ou pgBackRest no Postgres embutido) e mantenha o dump
+diário como segunda cópia independente.
+
+## Restaurar
+
+Recuperação de desastre numa máquina nova, a partir do dump e do espelho.
+
+<Steps>
+
+1. **Um servidor** com Docker e o plugin Compose, o repositório clonado (na mesma versão do backup
+   ou mais nova: o `init` só migra para a frente) e o **`.env` original** (as mesmas chaves
+   mestras, `POSTGRES_PASSWORD`, `CALIBRA_APP_PASSWORD` e `S3_SECRET_KEY`), com
+   `CALIBRA_VERSION` fixa. Aponte os nomes DNS para ele.
+
+2. **Subir os armazenamentos vazios:**
+
+   ```bash
+   cd deploy
+   docker compose up -d postgres s3
+   ```
+
+3. **Copiar os backups** para `deploy/backups/`, mantendo o formato:
+   `backups/dumps/calibra-<hora>.dump[.age]` com o `.sha256`, e `backups/files/`.
+
+4. **Restaurar o banco** (como root se os arquivos pertencem ao root; um dump cifrado precisa do
+   `age` nesta máquina e da chave privada):
+
+   ```bash
+   sudo ./restore.sh backups/dumps/latest
+   sudo ./restore.sh --identity ~/calibra-backup.key backups/dumps/latest   # dump cifrado
+   ```
+
+   O `restore.sh` confere o checksum e se o arquivo é legível, **recusa sobrescrever um banco que
+   já tem tabelas** (sai com 2; passe `--force` só quando quiser mesmo substituir os dados),
+   restaura numa única transação e então verifica: tabelas e linhas presentes, as políticas de
+   segurança por linha e os privilégios de `calibra_app` de volta, as migrações aplicadas
+   (`docker compose run --rm init`, que também dá a `calibra_app` o login do `.env`) e a trilha
+   de auditoria de cada laboratório íntegra (`verify-audit-chain`). Ele para na primeira
+   verificação que falha. A API e o worker precisam estar parados.
+
+5. **Restaurar os arquivos** nos buckets vazios e subir tudo:
+
+   ```bash
+   docker compose --profile backup run --rm backup restore-files
+   docker compose up -d
+   ```
+
+6. **Conferir à mão:** entre, abra um certificado recente e baixe o PDF, abra a página de
+   verificação pública dele. `docker compose exec -T api bun src/cli/check-storage.ts` prova o
+   armazenamento.
+
+</Steps>
+
+Se o `verify-audit-chain` acusar uma quebra, **pare e leia a saída**: ela nomeia o laboratório, a
+posição na cadeia e a linha. Uma quebra depois de uma restauração quer dizer que o dump ou a
+máquina alterou o registro: é um incidente para o gerente da qualidade, não algo a reparar. A
+tarefa diária `audit-chain-verify` faz a mesma verificação.
+
+### Num Postgres gerenciado ou em outro host
+
+```bash
+./restore.sh --target-url postgres://dono:senha@host:5432/calibra backups/dumps/latest
+```
+
+Usa o `psql` e o `pg_restore` da máquina em que roda (mesma versão maior do servidor ou mais nova).
+O papel precisa ser dono do banco e poder criar as extensões (`pg_trgm`, `unaccent`); num provedor
+que restringe isso, crie-as antes. As migrações e a verificação da trilha rodam a partir do
+checkout (`pnpm db:migrate`, `pnpm --dir apps/api verify-audit-chain`; faça `pnpm install` antes);
+`--migrate-cmd` e `--audit-cmd` trocam os comandos, `--no-migrate` e `--no-audit` os pulam. Depois,
+rode o `init` uma vez para `calibra_app` ganhar o login e os tempos limite.
+
+### Um só laboratório
+
+Não há restauração por laboratório: todas as tabelas são compartilhadas. Restaure o dump inteiro
+num banco **separado** (`--target-url` com outro nome de banco) e extraia o que precisa com SQL, em
+vez de sobrescrever o banco em uso.
+
+## O teste de restauração
+
+**Na CI**, toda semana e a cada mudança em `deploy/`, um teste monta um Postgres com a preparação
+real e um laboratório, faz o dump com a imagem de backup (simples e cifrado), restaura cada um num
+banco novo, roda as migrações e o `verify-audit-chain`, e exige que toda tabela tenha exatamente a
+contagem de linhas da origem. Também confere as recusas: um banco existente não é sobrescrito sem
+`--force`, e um dump truncado ou adulterado é rejeitado. O mesmo script roda à mão:
+`deploy/backup/drill.sh <url-do-banco>`.
+
+A CI não cobre o espelho de arquivos, os seus hosts, as chaves nem o tempo. **Uma pessoa, a cada
+trimestre** (e depois de qualquer mudança no host, no armazenamento ou na guarda das chaves):
+numa máquina limpa, siga [Restaurar](#restaurar) só com o que teria num desastre (a cópia externa,
+a chave `age` privada e o `.env` guardado). Cronometre. Anote a data, o dump usado, o tempo contra
+o RTO de 4 horas, o que faltou ou ficou confuso, e o resultado da conferência à mão.
+
+## Proteger os PDFs emitidos
+
+Os PDFs dos certificados no bucket de documentos (`R2_BUCKET_NAME`, `calibra-documents` no
+compose) são registros da ISO/IEC 17025. A aplicação nunca sobrescreve nem apaga um PDF emitido,
+mas um erro no armazenamento, uma chave vazada ou um ransomware poderiam. Faça o **bucket** recusar
+isso também:
+
+- **Versionamento** (uma sobrescrita ou exclusão guarda a versão anterior) e, onde houver,
+  **bloqueio de objetos** em modo compliance ou governance, com retenção igual ao seu prazo de
+  guarda de registros. Um objeto bloqueado não pode ser expurgado pela tarefa `records-purge` antes
+  do fim da retenção.
+- Uma chave para a aplicação sem permissão de mudar versionamento, bloqueio ou ciclo de vida.
+- **Amazon S3:** `aws s3api put-bucket-versioning` e `put-object-lock-configuration`.
+  **Cloudflare R2:** não tem versionamento; use as regras de bloqueio do bucket.
+  **MinIO:** `mc version enable` e `mc retention set`.
+- **O armazenamento embutido (`s3`)** guarda os objetos como arquivos no volume `s3-data` e não
+  oferece bloqueio. A proteção aqui é o espelho mais a cópia externa; ponha o bucket externo sob um
+  dos bloqueios acima.
+
+Os comandos completos estão no runbook
+[`docs/operations/backup-restore.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/backup-restore.md).
+
+## Com banco ou armazenamento gerenciados
+
+O serviço `backup` lê `DATABASE_OWNER_URL` e as variáveis `R2_*` do seu próprio bloco
+`environment` no `compose.yaml`: ao tirar o PostgreSQL ou o armazenamento do compose, mude-os ali
+também, como no bloco `x-app-env`. O dump precisa do dono das tabelas (a segurança por linha
+esconde linhas de `calibra_app`), e o `pg_dump` precisa da mesma versão maior do servidor ou mais
+nova: troque `FROM postgres:17-alpine` em `deploy/backup/Dockerfile` quando o servidor não for o 17.
+Com um Postgres gerenciado, ligue também os backups e a recuperação para um ponto no tempo do
+provedor.

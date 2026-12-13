@@ -1,6 +1,239 @@
 ---
 title: "Backups and restore"
-description: "What to back up (database and files), how often, and how to restore and test a restore."
+description: "What to back up (database, files and keys), the scheduled backups of the Docker Compose setup, off-site copies, how to restore and how to test a restore."
 ---
 
-{/* TODO(D1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, auto-hospedagem/backups). */}
+A backup that has never been restored is a hope, not a backup. This page follows the one-server
+Docker setup (`deploy/`); with a managed database or object store, see
+[With a managed database or object store](#with-a-managed-database-or-object-store).
+
+## What holds the data
+
+| State                                                       | Where it lives                            | How it is backed up                                   |
+| :---------------------------------------------------------- | :---------------------------------------- | :---------------------------------------------------- |
+| The database (every lab, audit trails, certificate data)    | Volume `postgres-data`                    | Daily `pg_dump` (the `backup` profile)                |
+| Files (issued certificate PDFs, attachments, logos)         | Volume `s3-data`, or your object store    | Mirror of both buckets, right after the dump          |
+| **`deploy/.env`** (the master keys)                         | The server                                | **Not automatic: keep a copy off the machine**        |
+| HTTPS certificates (`caddy-data`)                           | Volume                                    | Not needed: Caddy gets new ones on start              |
+| Container logs                                              | Docker                                    | Not backed up (rotated)                               |
+
+<Aside type="danger" title="Without .env, a backup cannot be fully restored">
+`SIGNING_MASTER_KEY`, `INTEGRATIONS_MASTER_KEY`, `PUBLIC_API_MASTER_KEY` and
+`EMAIL_DOMAIN_MASTER_KEY` encrypt, inside the database, the labs' signing certificates and the
+integration tokens. A backup restored with different keys loads, but those secrets do not open: no
+certificate can be signed until each lab uploads its signing certificate again. Keep `.env` in a
+password manager or an encrypted vault, apart from the dumps: whoever has both can read everything.
+</Aside>
+
+The dump is taken before the mirror, and the mirror never deletes. Every file a row of the dump
+points to was already in storage, so it is in the mirror. A file uploaded between the two is an
+orphan in the mirror, which is harmless.
+
+**Default targets:** RPO 24 hours (at most a day of work lost) and RTO 4 hours, from the decision to
+restore to the app being up. Measure your own RTO in the restore drill and write the number down.
+
+## Turn on the scheduled backups
+
+The service is the `backup` profile of `deploy/compose.yaml`, built from `deploy/backup/`
+(PostgreSQL 17 client tools, the AWS CLI and `age`).
+
+```bash
+cd deploy
+# in .env:
+#   COMPOSE_PROFILES=backup        (with the test inbox: mailpit,backup)
+docker compose up -d
+docker compose logs backup         # "dump written: dumps/calibra-<time>.dump", "backup finished"
+sudo ls -l backups/dumps           # dumps are owned by root, mode 0600
+```
+
+Each run writes the dump under a temporary name, checks that `pg_restore --list` can read it,
+encrypts it if asked, renames it and writes a `.sha256` next to it; `dumps/latest` points at the
+newest. A failed run leaves no half-written dump, logs `ERROR: ...` and tries again at the next
+scheduled time.
+
+A manual backup, before an upgrade or a risky change:
+
+```bash
+docker compose --profile backup run --rm backup once
+```
+
+### Settings
+
+| Variable                                    | Default     | Meaning                                                           |
+| :------------------------------------------ | :---------- | :---------------------------------------------------------------- |
+| `BACKUP_DIR`                                | `./backups` | Where the dumps (`dumps/`) and the mirror (`files/`) go           |
+| `BACKUP_SCHEDULE`                           | `02:30`     | Daily time, UTC                                                   |
+| `BACKUP_ON_START`                           | `true`      | Also back up shortly after the service starts (every `up`)        |
+| `BACKUP_RETENTION_DAYS` / `BACKUP_KEEP_MIN` | `14` / `3`  | Older dumps are deleted, but the newest three always stay         |
+| `BACKUP_AGE_RECIPIENT`                      | empty       | `age` public key(s): the dumps are encrypted                      |
+| `BACKUP_FILES`                              | `true`      | Mirror the buckets                                                |
+| `BACKUP_OFFSITE_*`                          | empty       | Copy `BACKUP_DIR` to an S3-compatible bucket                      |
+| `MEM_LIMIT_BACKUP`                          | `256m`      | Memory limit of the service                                       |
+
+### Encrypt the dumps
+
+The dumps hold every lab's data, personal data included. Encrypt them so that a copy that leaves the
+machine, or a stolen disk, discloses nothing:
+
+```bash
+age-keygen -o calibra-backup.key     # on YOUR computer, not on the server
+# Public key: age1xxxx...            # goes into .env as BACKUP_AGE_RECIPIENT
+```
+
+Keep `calibra-backup.key` (the private key) in your password manager, and on paper in a safe,
+**not on the server**: the server encrypts but must not be able to decrypt. Lose the key and the
+encrypted dumps are unreadable. Several recipients (`BACKUP_AGE_RECIPIENT=age1aaa...,age1bbb...`)
+let two people restore. Test it now: `age -d -i calibra-backup.key backups/dumps/latest | head -c 5`
+prints `PGDMP`.
+
+This service does not encrypt the file mirror. Protect it with the access rules of where it lives,
+and encrypt the disk or the off-site bucket.
+
+### A copy off the machine
+
+A backup on the same disk as the database does not survive losing the machine. Point
+`BACKUP_OFFSITE_URI` at an S3-compatible bucket with another provider or account (the service copies
+`dumps/` and `files/` after each run and never deletes there) or run your own tool over
+`BACKUP_DIR` (rsync, restic, borg, rclone).
+
+```ini title="deploy/.env"
+BACKUP_OFFSITE_URI=s3://my-backups/calibra
+BACKUP_OFFSITE_ENDPOINT=https://<account>.r2.cloudflarestorage.com   # empty for AWS S3
+BACKUP_OFFSITE_REGION=auto
+BACKUP_OFFSITE_ACCESS_KEY_ID=...
+BACKUP_OFFSITE_SECRET_ACCESS_KEY=...
+```
+
+Give the off-site key write-only access if your provider allows it, and expire old dumps with a
+bucket lifecycle rule (the copy never deletes).
+
+### Is it working?
+
+- `docker compose ps` shows `backup` as `healthy` while a backup finished in the last 36 hours.
+  Alert when it turns `unhealthy`.
+- `docker compose logs backup | grep ERROR` gives the reason.
+- `sudo ls -l backups/dumps` shows a dump from today with a plausible size (sudden shrinkage is a
+  warning).
+- The restore drill, below, is the only real answer.
+
+For an RPO shorter than a day, use continuous WAL archiving (a managed Postgres with point-in-time
+recovery, or WAL-G or pgBackRest on the bundled Postgres) and keep the daily dump as a second,
+independent copy.
+
+## Restore
+
+Disaster recovery on a new machine, from the dump and the mirror.
+
+<Steps>
+
+1. **A server** with Docker and the Compose plugin, the repository cloned (at the backup's release
+   or newer: `init` only migrates forward) and the **original `.env`** (the same master keys,
+   `POSTGRES_PASSWORD`, `CALIBRA_APP_PASSWORD` and `S3_SECRET_KEY`), with `CALIBRA_VERSION` pinned.
+   Point the DNS names at it.
+
+2. **Start the data stores empty:**
+
+   ```bash
+   cd deploy
+   docker compose up -d postgres s3
+   ```
+
+3. **Copy the backups** to `deploy/backups/`, keeping the layout:
+   `backups/dumps/calibra-<time>.dump[.age]` with its `.sha256`, and `backups/files/`.
+
+4. **Restore the database** (as root if the files are root-owned; an encrypted dump needs `age` on
+   this machine and the private key):
+
+   ```bash
+   sudo ./restore.sh backups/dumps/latest
+   sudo ./restore.sh --identity ~/calibra-backup.key backups/dumps/latest   # encrypted dump
+   ```
+
+   `restore.sh` checks the checksum and that the archive is readable, **refuses to overwrite a
+   database that already has tables** (exit 2; pass `--force` only when you mean to replace the
+   data), restores in one transaction, then verifies: tables and rows are present, the row-level
+   security policies and the `calibra_app` privileges came back, the migrations are applied
+   (`docker compose run --rm init`, which also gives `calibra_app` its login from `.env`), and every
+   lab's audit trail is intact (`verify-audit-chain`). It stops at the first failed check. The API
+   and the worker must be stopped.
+
+5. **Restore the files** into the empty buckets, then start everything:
+
+   ```bash
+   docker compose --profile backup run --rm backup restore-files
+   docker compose up -d
+   ```
+
+6. **Check by hand:** sign in, open a recent certificate and download its PDF, open its public
+   verification page. `docker compose exec -T api bun src/cli/check-storage.ts` proves the storage.
+
+</Steps>
+
+If `verify-audit-chain` reports a break, **stop and read the output**: it names the lab, the
+position in the chain and the row. A break after a restore means the dump or the machine altered the
+record: it is an incident for the quality manager, not something to repair. The daily
+`audit-chain-verify` job runs the same check.
+
+### Into a managed Postgres or another host
+
+```bash
+./restore.sh --target-url postgres://owner:password@host:5432/calibra backups/dumps/latest
+```
+
+It uses the `psql` and `pg_restore` of the machine it runs on (the server's major version or newer).
+The role must own the database and be allowed to create the extensions (`pg_trgm`, `unaccent`); on a
+provider that restricts that, create them first. The migrations and the audit-trail check run from
+the checkout (`pnpm db:migrate`, `pnpm --dir apps/api verify-audit-chain`; run `pnpm install`
+first); `--migrate-cmd` and `--audit-cmd` replace those commands, `--no-migrate` and `--no-audit`
+skip them. Afterwards, run `init` once so that `calibra_app` gets its login and timeouts.
+
+### A single lab
+
+There is no per-lab restore: every table is shared by the labs. Restore the whole dump into a
+**separate** database (`--target-url` with another database name) and extract what you need with
+SQL, rather than overwriting the live one.
+
+## The restore drill
+
+**In CI**, every week and on every change to `deploy/`, a test builds a Postgres with the real
+bootstrap and a lab, dumps it with the backup image (plain and encrypted), restores each dump into a
+new database, runs the migrations and `verify-audit-chain`, and requires every table to have exactly
+the source's row count. It also checks the refusals: an existing database is not overwritten without
+`--force`, and a truncated or tampered dump is rejected. The same script runs by hand:
+`deploy/backup/drill.sh <database-url>`.
+
+CI cannot cover the file mirror, your hosts, the keys or the time it takes. **A person, every
+quarter** (and after any change to the host, the object store or how the keys are kept): on a clean
+machine, follow [Restore](#restore) with only what you would have in a disaster (the off-site copy,
+the private `age` key and the stored `.env`). Time it. Write down the date, the dump used, the time
+against the 4-hour RTO, anything missing or unclear, and the result of the check by hand.
+
+## Protect the issued PDFs
+
+The certificate PDFs in the documents bucket (`R2_BUCKET_NAME`, `calibra-documents` in compose) are
+ISO/IEC 17025 records. The application never overwrites or deletes an issued PDF, but a mistake in
+the store, a leaked key or ransomware could. Make the **bucket** refuse it too:
+
+- **Versioning** (an overwrite or delete keeps the previous version) and, where available, an
+  **object lock** in compliance or governance mode, with a retention as long as your
+  records-retention period. A locked object cannot be purged by the `records-purge` job before its
+  retention ends.
+- A key for the application with no permission to change versioning, lock or lifecycle settings.
+- **Amazon S3:** `aws s3api put-bucket-versioning` and `put-object-lock-configuration`.
+  **Cloudflare R2:** no versioning; use bucket lock rules. **MinIO:** `mc version enable` and
+  `mc retention set`.
+- **The bundled store (`s3`)** keeps objects as plain files on the `s3-data` volume and offers no
+  lock. The protection here is the mirror plus the off-site copy; put the off-site bucket under one
+  of the locks above.
+
+The full commands are in the runbook
+[`docs/operations/backup-restore.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/backup-restore.md).
+
+## With a managed database or object store
+
+The `backup` service reads `DATABASE_OWNER_URL` and the `R2_*` variables from its own `environment`
+block in `compose.yaml`: when you move PostgreSQL or the object store out of the compose file,
+change them there too, as in the `x-app-env` block. The dump needs the table owner (row-level
+security hides rows from `calibra_app`), and `pg_dump` needs the server's major version or newer:
+change `FROM postgres:17-alpine` in `deploy/backup/Dockerfile` when the server is not 17. With a
+managed Postgres, turn on the provider's backups and point-in-time recovery as well.

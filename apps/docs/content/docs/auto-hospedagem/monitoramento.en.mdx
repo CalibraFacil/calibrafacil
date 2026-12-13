@@ -1,6 +1,171 @@
 ---
 title: "Logs, health and metrics"
-description: "Keep an eye on an installation: structured logs, health checks, alerts and metrics."
+description: "Keep an eye on an instance: the JSON error line, the access log, health checks, alerts, Prometheus metrics, the job queue and certificates stuck in generation."
 ---
 
-{/* TODO(D1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, auto-hospedagem/monitoramento). */}
+There is no error-tracking service to configure and no DSN: nothing leaves your server. The API and
+the worker write to stdout and stderr; the browser apps only write to the browser's own console.
+
+## Logs
+
+### The error line
+
+Every unhandled error (a failed request, job, scheduled run or queue run) becomes one JSON line on
+stderr:
+
+```json
+{
+  "level": "error",
+  "message": "relation \"x\" does not exist",
+  "name": "Error",
+  "stack": "...",
+  "tags": { "surface": "api" },
+  "service": "api",
+  "environment": "production",
+  "release": "abc123",
+  "timestamp": "2026-01-01T12:00:00.000Z"
+}
+```
+
+The message and the stack are scrubbed of credentials, tokens and connection-string passwords;
+request bodies, headers, cookies and environment values are never included. `service` is `api` or
+`worker`, `environment` comes from `NODE_ENV` and `release` from `APP_RELEASE` (the commit or the
+image tag) when set.
+
+### The access log
+
+Every API response carries `X-Request-Id`: the caller's own when it is a plain token, otherwise a new
+one. The API writes one line per request on stdout, with the path minus its query string:
+
+```json
+{"level":"info","event":"http_request","requestId":"...","method":"GET","path":"/api/customers","status":200,"durationMs":12}
+```
+
+Other useful lines: `[cron] /api/cron/<job>: 200 in ... ms` (one per scheduled run) and
+`cron_task_failed`; `[outbound] refused ...` (a call to a lab-configured URL was refused);
+`[Queue] fenced out ...` and `[QueueReceipt] duplicate delivery` (see [The job queue](#the-job-queue)).
+
+### Reading and keeping them
+
+With Docker Compose:
+
+```bash
+docker compose logs -f api worker                                          # follow
+docker compose logs --no-log-prefix api worker | grep '"level":"error"'    # errors only
+```
+
+The compose file rotates the logs (`json-file`, `LOG_MAX_SIZE` of `10m` times `LOG_MAX_FILE` of 5
+per container), so they cannot fill the disk, but they do not last long either. To keep or alert on
+them, point Docker's logging driver at your collector (journald, Loki, Fluent Bit, CloudWatch...)
+or ship `docker compose logs` to it, matching on `"level":"error"`. Outside Docker, set up rotation
+in whatever collects stdout and stderr.
+
+## Health
+
+| Endpoint                 | Answers                                                                                    |
+| :----------------------- | :----------------------------------------------------------------------------------------- |
+| `GET /api`               | Always `{"name":"CalibraFácil API","status":"ok"}`: the process is alive                   |
+| `GET /api/health`        | Readiness: checks the database, the object store and the queue. 503 when one is unreachable |
+| `GET /api/health/alerts` | 503 while any alert is open. Point an uptime monitor at it                                 |
+
+`/api/health` needs no authentication; each check has a short timeout, and an error shows only by
+its name, never its message. When everything answers but something needs an operator, `status` is
+`degraded` and `alerts` lists the problem:
+
+```json
+{
+  "status": "ok",
+  "checks": {
+    "database": { "ok": true, "latencyMs": 30 },
+    "storage": { "ok": true, "latencyMs": 54 },
+    "queue": { "ok": true, "latencyMs": 37, "depth": { "pending": 0, "processing": 0, "failed": 0 } }
+  },
+  "alerts": { "ok": true, "staleCrons": [], "failingCrons": [], "deadLetters": 0 }
+}
+```
+
+- **`staleCrons`**: a scheduled job whose last success is older than twice its interval plus ten
+  minutes.
+- **`failingCrons`**: a job that failed three times in a row.
+- **`deadLetters`**: queue jobs that ran out of attempts.
+
+Queue depth is informational: a long queue does not take the API out of service.
+
+With Docker Compose every service has its own healthcheck, and `docker compose ps` shows the state.
+The worker has no port: it touches a heartbeat file (`/tmp/calibra-worker-heartbeat`) on every poll
+and turns `unhealthy` when the file is more than five minutes old (a PDF render longer than five
+minutes shows up that way too). Docker does not restart a container just because it is
+`unhealthy`: the status is for you. Watch it with `docker events --filter event=health_status`.
+
+## Metrics
+
+`GET /api/metrics` serves Prometheus text to a client sending
+`Authorization: Bearer $METRICS_TOKEN`. Without `METRICS_TOKEN` it answers 404.
+
+```bash
+curl -s -H "Authorization: Bearer $METRICS_TOKEN" https://calibra.example.com/api/metrics
+```
+
+| Metric                                   | Type      | What it measures                                            |
+| :--------------------------------------- | :-------- | :---------------------------------------------------------- |
+| `calibra_http_requests_total`            | counter   | Requests by method and status class                         |
+| `calibra_http_request_duration_seconds`  | histogram | Request duration                                            |
+| `calibra_queue_jobs`                     | gauge     | Queue jobs by status (`pending`, `processing`, `failed`)    |
+| `calibra_cron_last_success_age_seconds`  | gauge     | Seconds since each scheduled job last succeeded             |
+
+Request counters are per API process: with several replicas, scrape each one.
+
+## The job queue
+
+With `BACKGROUND_JOBS_MODE=queue`, background jobs (rendering and signing certificates, documents,
+email, webhooks, syncs) wait in the `app_queue_job` table and the worker runs them. Delivery is
+at-least-once:
+
+- **Leases.** A claimed job idle for longer than `QUEUE_STALE_AFTER_MS` (10 minutes) goes back to
+  another worker. A worker that lost its lease can no longer complete or fail the job: its attempt
+  is ignored and logged as `[Queue] fenced out ...`.
+- **Idempotency receipts** (`QUEUE_RECEIPTS_MODE`). `enforce`, the default: a duplicate of a unit
+  that already completed is skipped, and a unit whose lease another worker holds is retried later.
+  `shadow`: duplicates are only logged (`[QueueReceipt] duplicate delivery`) and still run. `off`:
+  no receipts. If the receipts table is unreachable, the job runs anyway.
+- **Dead letters.** A job that runs out of attempts becomes `failed`: it shows in `deadLetters` on
+  the health endpoint and in `calibra_queue_jobs{status="failed"}`.
+
+## Certificates stuck in generation
+
+After approval, a calibration is **Generating PDF** until the worker issues the certificate. When
+the render fails for good, the worker itself moves it to **Issuance failed** (`RENDER_FAILED`): the
+approval stands, and an approver issues it again or sends it back to the technician.
+
+If the worker dies mid-render (out of memory, a crash) or the queue row is gone, the
+`queue-backstop` job (every 30 minutes) does the same:
+
+- a queue row whose lease expired on its last attempt becomes a dead letter, and the certificate it
+  was rendering moves to **Issuance failed**;
+- so does a certificate that has been **Generating PDF** for longer than `STUCK_RENDER_AFTER_MS`
+  (60 minutes, from its last update) with no live queue row.
+
+Only a certificate still being generated is touched; an issued certificate, its snapshot and its
+number never are. Each automatic move is in the calibration's audit trail with
+`changes.source = "queue-backstop"` and `changes.reason` set to `dead-lettered` or `stuck-render`.
+Recovery is not immediate: the expired lease (10 minutes) plus up to 30 minutes until the next run.
+
+With `SIGNING_TSA_URL` set, issuance depends on the time-stamp authority: if it does not answer, the
+certificate is not issued. Monitor the authority as well.
+
+The daily `certificate-drift` job (06:00 UTC) flags PDFs whose bytes in storage differ from what
+was issued, and `audit-chain-verify` (04:45 UTC) checks the audit trails' hash chains: a break fails
+the run, with an error line in the log, and counts toward `failingCrons`.
+
+## Runbooks
+
+The operational procedures live in `docs/operations/` in the repository:
+
+- [Queue idempotency and lease fencing](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/queue-idempotency.md)
+- [Certificates stuck in generation](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/certificates-stuck-in-generation.md)
+- [Records retention (purging deleted labs)](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md)
+- [Minimum desktop version](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/minimum-desktop-version.md)
+- [Desktop change log](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/desktop-change-log.md)
+- [Desktop push permissions and offline attachments](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/desktop-push-permissions.md)
+- [Compose hardening](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/compose-hardening.md)
+- [Backup and restore](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/backup-restore.md)

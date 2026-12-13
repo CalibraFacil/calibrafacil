@@ -1,6 +1,333 @@
 ---
 title: "Referência de configuração"
-description: "Todas as variáveis de ambiente, por processo, com padrão e obrigatoriedade em produção."
+description: "Todas as variáveis de ambiente da API, do worker, do servidor local e dos frontends, com tipo, padrão e obrigatoriedade em produção."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/configuracao). */}
+Toda variável que a API, o worker, o servidor local do desktop e os frontends leem é declarada uma
+única vez, com tipo, padrão, obrigatoriedade em produção e descrição, em
+[`packages/config`](https://github.com/CalibraFacil/calibrafacil/tree/main/packages/config/src).
+Esse esquema é a fonte da verdade; as tabelas abaixo saem dele.
+
+Com o Docker Compose você edita só o `deploy/.env`: o `compose.yaml` monta a partir dele as
+variáveis da API e do worker (bloco `x-app-env`). As variáveis próprias do compose estão em
+[Variáveis do `deploy/.env`](#variáveis-do-deployenv).
+
+## Validação na subida
+
+Cada processo valida a configuração ao subir: a API (`apps/api/src/bun.ts`), o worker e o servidor
+local. Uma configuração inválida para o processo na hora, com uma única mensagem que lista todos os
+problemas, pelo nome da variável e o motivo, nunca com o valor:
+
+```text
+Invalid api configuration (2 problems):
+  - DATABASE_URL: is required in production (PostgreSQL connection string)
+  - BETTER_AUTH_SECRET: must be at least 32 characters in production
+```
+
+- Com `NODE_ENV=production`, as variáveis marcadas como obrigatórias passam a ser exigidas, os
+  segredos têm tamanho mínimo (`BETTER_AUTH_SECRET`, 32 caracteres) e as chaves mestras precisam
+  ser 32 bytes em base64 (`openssl rand -base64 32`).
+- Em qualquer ambiente, uma variável definida precisa ter o tipo certo: um número precisa ser
+  inteiro, um endereço precisa ser uma URL `http://` ou `https://`, e uma escolha precisa ser um
+  dos valores listados. Um valor vazio (`NOME=`) conta como não definido.
+- Algumas chaves de segurança documentam um valor seguro de reserva: para elas, um valor ilegível
+  vale o padrão em vez de erro (`SHUTDOWN_GRACE_MS`, `TRUSTED_PROXY_HOPS`, os limites da API,
+  `DATABASE_POOL_MAX`, os tempos do banco, `STUCK_RENDER_AFTER_MS`, `QUEUE_STALE_AFTER_MS`,
+  `QUEUE_RECEIPTS_MODE`, `CRON_SCHEDULER`, `SYNC_CHANGE_LOG_RETENTION_DAYS`,
+  `PORTAL_INVITATION_EXPIRES_IN`, `RECORDS_PURGE_ENABLED` e `RECORDS_PURGE_MODE`).
+- Regras entre variáveis: em produção, a API precisa de `R2_ACCOUNT_ID` ou `R2_ENDPOINT` e de
+  `SMTP_HOST` ou `RESEND_API_KEY` (o acesso é por e-mail). O worker precisa do armazenamento
+  sempre, mesmo fora de produção. `SIGNING_MASTER_KEY_ID`, `SIGNING_MASTER_KEY_PREVIOUS` e
+  `SYNC_MIN_DESKTOP_VERSION` são conferidas no formato.
+- Depois da configuração, a API e o worker conferem o banco: o papel da conexão, a segurança por
+  linha e o fuso da sessão (UTC). Veja [Banco de dados e papéis](./banco-de-dados.mdx#o-que-a-subida-recusa).
+
+### Conferir antes de implantar
+
+Valide um arquivo de ambiente sem subir nada, a partir de um checkout da versão que vai implantar
+(na raiz do repositório, com o pnpm fixado: `corepack enable` e `pnpm install`):
+
+```bash
+pnpm config:check --runtime api --env-file /caminho/producao.env
+pnpm config:check --runtime worker --env-file /caminho/producao.env
+```
+
+O arquivo é lido no lugar do ambiente do shell e deve ter linhas `NOME=valor` com
+`NODE_ENV=production`; sem isso, acrescente `--production`. `--runtime` aceita `api`, `worker` e
+`local-server`. O relatório lista nomes e motivos, nunca valores. Código de saída: 0 válido,
+1 inválido, 2 erro de uso.
+
+Com o Docker Compose, o ambiente da API é montado pelo `compose.yaml`; confira-o dentro da imagem,
+como os contêineres o verão:
+
+```bash
+docker compose run --rm --no-deps api bun ../../packages/config/scripts/check-config.ts --runtime api
+docker compose run --rm --no-deps worker bun ../../packages/config/scripts/check-config.ts --runtime worker
+```
+
+### Os arquivos `.env.example`
+
+`apps/api/.env.example` e `deploy/.env.example` são gerados do esquema (`pnpm config:env-example`)
+e um teste falha quando divergem dele. Use-os como modelo. Fora de produção, a API e o worker
+carregam também o `.env` e o `.env.local` da própria pasta (`apps/api/`, `apps/worker/`); em
+produção, só o ambiente do processo.
+
+<Aside type="caution" title="Chaves mestras">
+`SIGNING_MASTER_KEY`, `INTEGRATIONS_MASTER_KEY`, `PUBLIC_API_MASTER_KEY` e
+`EMAIL_DOMAIN_MASTER_KEY` cifram dados guardados no banco. Gere cada uma com
+`openssl rand -base64 32`, nunca use a mesma chave para duas finalidades e nunca troque uma depois
+que houver dados cifrados com ela. Só a `SIGNING_MASTER_KEY` pode ser girada, pelo procedimento em
+[Modelo de segurança](./seguranca.mdx#girar-a-signing_master_key).
+</Aside>
+
+## API e worker
+
+As duas colunas de obrigatoriedade: **Processos** diz quem lê a variável; **Produção** diz quem
+recusa subir sem ela com `NODE_ENV=production`. "worker (sempre)" quer dizer que o worker a exige
+também fora de produção.
+
+### Processo
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `NODE_ENV` | texto | `development` | API, worker | não | `production` torna obrigatórias as variáveis marcadas para produção. |
+| `PORT` | inteiro | `3000` | API, worker | não | Porta HTTP da API. |
+| `SHUTDOWN_GRACE_MS` | inteiro | `25000` | API, worker | não | Espera pelo trabalho em andamento no SIGTERM/SIGINT antes de sair. Mantenha o `stop_grace_period` do contêiner acima. |
+| `HOST` | texto | `0.0.0.0` | API, worker | não | Endereço em que a API escuta. |
+| `TRUSTED_PROXY_HOPS` | inteiro | `0` | API, worker | não | Proxies confiáveis que acrescentam o IP do cliente ao `X-Forwarded-For` (0 a 5). Com 0, vale o endereço da conexão. |
+| `API_MAX_BODY_BYTES` | inteiro | `26214400` | API, worker | não | Maior corpo de requisição aceito, em bytes (413 acima). Padrão 25 MiB. |
+| `API_RATE_LIMIT_PER_MINUTE` | inteiro | `600` | API, worker | não | Requisições por minuto por usuário, chave de API ou endereço (429 acima). 0 desliga. |
+| `API_PUBLIC_RATE_LIMIT_PER_MINUTE` | inteiro | `60` | API, worker | não | Requisições por minuto por endereço nos endpoints sem autenticação. 0 desliga. |
+
+### Banco de dados
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `DATABASE_URL` | texto | — | API, worker | API e worker (sempre) | Conexão do papel da aplicação, `calibra_app` (a segurança por linha o restringe). |
+| `DATABASE_POOL_MAX` | inteiro | `5` | API, worker | não | Conexões por processo. |
+| `DATABASE_STATEMENT_TIMEOUT_MS` | inteiro | `60000` | API, worker | não | `statement_timeout` das conexões da aplicação, em ms. 0 desliga. |
+| `DATABASE_IDLE_IN_TRANSACTION_TIMEOUT_MS` | inteiro | `60000` | API, worker | não | `idle_in_transaction_session_timeout` das conexões da aplicação, em ms. 0 desliga. |
+| `DATABASE_OWNER_URL` | texto | — | API, worker | com `enforced` | Conexão do dono das tabelas: o caminho de sistema e as migrações. Obrigatória com `DATABASE_RLS_MODE=enforced`. |
+| `DATABASE_RLS_MODE` | `shadow` ou `enforced` | `enforced` | API, worker | não | `enforced`: a aplicação conecta como `calibra_app`. `shadow`: só para diagnóstico, conecta como dono. |
+
+### Endereços e origens
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `API_URL` | URL | — | API, worker | API | Endereço público da API. |
+| `APP_URL` | URL | — | API, worker | API | Endereço público do app do laboratório. |
+| `PORTAL_APP_URL` | URL | derivado de APP_URL | API, worker | não | Endereço público do portal do cliente. |
+| `SITE_URL` | URL | — | API, worker | não | Site público do projeto; a origem é aceita pela autenticação e pelo CORS. |
+| `VERIFY_URL` | URL | PORTAL_APP_URL | API, worker | não | Endereço da página pública de verificação de certificados. |
+| `CORS_ALLOWED_ORIGINS` | lista | — | API, worker | não | Origens extras para o CORS, separadas por vírgula. As de APP_URL, PORTAL_APP_URL, SITE_URL, API_URL e VERIFY_URL já entram. |
+| `AUTH_TRUSTED_ORIGINS` | lista | — | API, worker | não | Origens extras aceitas pela autenticação, separadas por vírgula. |
+| `AUTH_COOKIE_DOMAIN` | texto | — | API, worker | não | Compartilha o cookie de sessão entre subdomínios (ex.: `.example.com`) quando a API tem host próprio. |
+
+### Autenticação
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `BETTER_AUTH_SECRET` | texto | — | API | API | Segredo que assina as sessões, com 32 caracteres ou mais. |
+| `AUTH_DEV_ALLOWED_HOSTS` | lista | — | API | não | Só em desenvolvimento: hosts extras (túneis, rede local) aceitos pela autenticação. |
+| `PASSKEY_RP_ID` | texto | — | API | não | Passkeys: id da parte confiável (derivado de APP_URL quando vazio). |
+| `PASSKEY_EXTRA_ORIGINS` | lista | — | API | não | Passkeys: origens extras, separadas por vírgula. |
+| `PORTAL_SERVICE_USER_ID` | texto | — | API | API | Conta de serviço dona das organizações do portal (o `init` cria). |
+| `PORTAL_INVITATION_EXPIRES_IN` | inteiro | `604800` (7 dias) | API | não | Segundos de validade de um convite do portal. |
+| `QUOTE_APPROVAL_CODE_PEPPER` | texto | — | API | API | Pepper dos códigos de aprovação de orçamento. Trocar invalida os códigos em aberto. |
+
+### E-mail
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `EMAIL_TRANSPORT` | `smtp` ou `resend` | — | API, worker | não | Escolhe o transporte quando SMTP_HOST e RESEND_API_KEY estão ambos definidos (sem ele, vence o SMTP). |
+| `SMTP_HOST` | texto | — | API, worker | API: um dos dois | Servidor SMTP. Vazio para usar a Resend. |
+| `SMTP_PORT` | inteiro | `587` (`465` com SMTP_SECURE) | API, worker | não | Porta SMTP. |
+| `SMTP_SECURE` | booleano | `false` | API, worker | não | TLS implícito (porta 465); senão STARTTLS quando o servidor oferece. |
+| `SMTP_USER` | texto | — | API, worker | não | Usuário SMTP. |
+| `SMTP_PASSWORD` | texto | — | API, worker | não | Senha SMTP. |
+| `RESEND_API_KEY` | texto | — | API, worker | API: um dos dois | Chave da Resend: remetente da plataforma quando SMTP_HOST está vazio, e reserva para os domínios próprios dos laboratórios. |
+| `EMAIL_FROM` | texto | — | API, worker | não | Remetente dos e-mails, ex.: `"Laboratório <calibra@example.com>"`. |
+| `EMAIL_LOGO_URL` | texto | — | API, worker | não | Logo no cabeçalho dos e-mails (padrão: o do app). |
+| `RESEND_WEBHOOK_SECRET` | texto | — | API, worker | não | Segredo do webhook de entrega da Resend (devoluções e reclamações). |
+| `EMAIL_DOMAIN_MASTER_KEY` | texto | — | API, worker | não | Chave (32 bytes, base64) que cifra as chaves Resend dos laboratórios. Sem ela, todo envio usa o remetente da plataforma. |
+
+### Armazenamento de objetos (S3)
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `R2_ACCOUNT_ID` | texto | — | API, worker | um dos dois | Conta do Cloudflare R2; o endpoint é derivado dela, a não ser que R2_ENDPOINT esteja definido. |
+| `R2_ENDPOINT` | URL | — | API, worker | um dos dois | Endpoint de qualquer armazenamento compatível com S3. Tem precedência sobre R2_ACCOUNT_ID. |
+| `R2_PUBLIC_ENDPOINT` | URL | — | API, worker | não | Endereço público do armazenamento quando R2_ENDPOINT é interno: os links são assinados para ele. |
+| `R2_REGION` | texto | `us-east-1` (`auto` no R2) | API, worker | não | Região S3. |
+| `R2_ACCESS_KEY_ID` | texto | — | API, worker | API e worker (sempre) | Chave de acesso do armazenamento. |
+| `R2_SECRET_ACCESS_KEY` | texto | — | API, worker | API e worker (sempre) | Chave secreta do armazenamento. |
+| `R2_BUCKET_NAME` | texto | — | API, worker | API e worker (sempre) | Bucket de documentos: registros regulados (certificados, documentos de OS, padrões). |
+| `R2_MEDIA_BUCKET_NAME` | texto | — | API, worker | API e worker | Bucket de mídia: logos, assinaturas, avatares. |
+
+### Geração de PDF (Gotenberg)
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `GOTENBERG_URL` | URL | — | API, worker | não | Serviço Gotenberg que gera os PDFs. |
+| `GOTENBERG_TOKEN` | texto | — | API, worker | não | Cabeçalho `X-Gotenberg-Token`, só se o seu Gotenberg estiver atrás de um portão que o exija. |
+
+### Tarefas em segundo plano
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `BACKGROUND_JOBS_MODE` | `local` ou `queue` | `local` | API, worker | não | Onde as tarefas em segundo plano rodam: `local` (no processo da API) ou `queue` (o worker). |
+| `STUCK_RENDER_AFTER_MS` | inteiro | `3600000` | API, worker | não | Um certificado em geração há mais que isso, sem linha viva na fila, passa a Falha na emissão. |
+| `QUEUE_STALE_AFTER_MS` | inteiro | `600000` | API, worker | não | Uma tarefa reservada e parada por mais que isso é liberada para outro worker. |
+| `QUEUE_RECEIPTS_MODE` | `off` ou `shadow` ou `enforce` | `enforce` | API, worker | não | Recibos de idempotência da fila: `enforce` pula duplicatas concluídas, `shadow` só registra, `off` desliga. |
+| `CRON_SCHEDULER` | `internal` ou `external` | `external` | API, worker | não | `internal` executa as tarefas agendadas dentro da API; outro valor deixa para um agendador externo. |
+| `CRON_SECRET` | texto | — | API, worker | API | Segredo dos endpoints `/api/cron/*` (`Authorization: Bearer`). Sem ele, respondem 503. |
+
+### Sincronização com o desktop
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `SYNC_MIN_DESKTOP_VERSION` | texto | — | API | não | Versão mínima do desktop que sincroniza (MAJOR.MINOR.PATCH), acima do piso 0.3.0. |
+| `SYNC_CHANGE_LOG_RETENTION_DAYS` | inteiro | `90` | API | não | Dias de retenção do log de mudanças do desktop (mínimo 7). |
+
+### Integrações e API pública
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `INTEGRATIONS_MASTER_KEY` | texto | — | API, worker | API e worker (sempre) | Chave (32 bytes, base64) que cifra os tokens das integrações. |
+| `PUBLIC_API_MASTER_KEY` | texto | — | API, worker | API | Chave (32 bytes, base64) que cifra os segredos dos webhooks da API pública. |
+| `CONTA_AZUL_CLIENT_ID` | texto | — | API, worker | não | Aplicativo Conta Azul fornecido a todos os laboratórios: client id. |
+| `CONTA_AZUL_CLIENT_SECRET` | texto | — | API, worker | não | Aplicativo Conta Azul fornecido a todos os laboratórios: client secret. |
+| `CONTA_AZUL_OAUTH_REDIRECT_URI` | URL | — | API, worker | não | Substitui a URL de retorno OAuth da Conta Azul. |
+
+### Requisições de saída para URLs configuradas
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `OUTBOUND_ALLOW_PRIVATE_HOSTS` | lista | — | API, worker | não | Hosts, curingas `*.sufixo`, IPs ou faixas CIDR de rede privada que webhooks e o conector ERP podem chamar. |
+| `OUTBOUND_ALLOW_INSECURE_HTTP` | booleano | `false` | API, worker | não | `true` permite `http://` em URLs configuradas pelos laboratórios em produção. |
+
+### Assinatura de certificados (ICP-Brasil)
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `SIGNING_MASTER_KEY` | texto | — | API, worker | API e worker (sempre) | Chave de cifragem de chaves (KEK) atual, 32 bytes em base64, que protege os certificados de assinatura. |
+| `SIGNING_MASTER_KEY_ID` | texto | `k1` | API, worker | não | Id da KEK atual (1 a 64 letras, dígitos, `_`, `.` ou `-`). |
+| `SIGNING_MASTER_KEY_PREVIOUS` | texto | — | API, worker | não | KEKs anteriores, `id:chave` separados por vírgula, enquanto houver credencial selada com elas. |
+| `SIGNING_TRUST_STORE_FILE` | texto | — | API, worker | não | Pacote PEM que substitui as raízes ICP-Brasil embutidas na validação de upload. |
+| `SIGNING_TSA_URL` | URL | — | API, worker | não | Autoridade de carimbo do tempo RFC 3161. Definida, todo certificado é carimbado. |
+| `SIGNING_TSA_AUTH` | texto | — | API, worker | não | Valor completo do cabeçalho `Authorization` da autoridade contratada. |
+| `SIGNING_TSA_ICP_CONFORMANT` | booleano | `false` | API, worker | não | `true` só para uma autoridade credenciada na ICP-Brasil. |
+| `SIGNING_TSA_TIMEOUT_MS` | inteiro | `30000` | API, worker | não | Tempo limite de cada pedido de carimbo, de 1000 a 60000 ms. |
+
+### Retenção de registros
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `RECORDS_PURGE_ENABLED` | booleano | `false` | API | não | Liga a tarefa `records-purge`. Só `true` liga. |
+| `RECORDS_PURGE_MODE` | `dry-run` ou `execute` | `dry-run` | API | não | `execute` apaga; qualquer outro valor só registra o que seria apagado. |
+
+### Logs e erros
+
+| Variável | Tipo | Padrão | Processos | Produção | Descrição |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `METRICS_TOKEN` | texto | — | API, worker | não | Token Bearer de `GET /api/metrics`. Vazio: o endpoint responde 404. |
+
+### Nomes antigos e ajustes internos
+
+Não aparecem nos `.env.example`, mas são lidas:
+
+| Variável                                                        | O que é                                                                            |
+| :-------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `WEB_URL`, `PORTAL_URL`                                         | Nomes antigos de `APP_URL` e `PORTAL_APP_URL`, usados só quando os novos faltam    |
+| `RESEND_FROM_EMAIL`                                             | Remetente; tem precedência sobre `EMAIL_FROM`                                      |
+| `APP_ENV`                                                       | Apelido antigo de `NODE_ENV` lido pela autenticação                                |
+| `API_PORT`                                                      | Porta da API quando `PORT` falta                                                   |
+| `APP_RELEASE`                                                   | Rótulo de versão nas linhas de erro do log (o commit ou a tag da imagem)           |
+| `WORKER_ID`                                                     | Identifica um worker na fila (padrão `<host>-<pid>-<aleatório>`); único por réplica |
+| `QUEUE_BATCH_SIZE`, `QUEUE_POLL_INTERVAL_MS`                    | Tarefas por leitura da fila (padrão 10) e pausa entre leituras (padrão 2000 ms)    |
+| `QUEUE_RECEIPT_LEASE_MS`                                        | Duração da reserva de um recibo da fila (padrão 600000)                            |
+
+## Variáveis do `deploy/.env`
+
+Estas existem só no Docker Compose. O `compose.yaml` as converte nas variáveis acima (por exemplo,
+`PORTAL_URL` vira `PORTAL_APP_URL`, `FILES_URL` vira `R2_PUBLIC_ENDPOINT`) ou as usa nos próprios
+serviços. As variáveis de e-mail, carimbo do tempo, rotação de chave, requisições de saída,
+`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS` e os segredos do `.env` seguem as tabelas acima.
+
+| Variável                                | Padrão          | Descrição                                                                          |
+| :-------------------------------------- | :-------------- | :--------------------------------------------------------------------------------- |
+| `CALIBRA_VERSION`                       | `latest`        | Tag das imagens em `ghcr.io/calibrafacil`. O `.env.example` traz a versão atual    |
+| `APP_URL`                               | obrigatória     | Endereço do app do laboratório (e da API, em `/api`); vira `API_URL` e `APP_URL`   |
+| `PORTAL_URL`                            | obrigatória     | Endereço do portal do cliente                                                      |
+| `FILES_URL`                             | obrigatória     | Endereço de onde os arquivos são baixados (o armazenamento)                        |
+| `POSTGRES_PASSWORD`                     | gerada          | Senha do dono `calibra` do PostgreSQL embutido                                     |
+| `CALIBRA_APP_PASSWORD`                  | gerada          | Senha de `calibra_app`; o `init` a aplica a cada subida                            |
+| `S3_SECRET_KEY`                         | gerada          | Chave secreta do armazenamento embutido                                            |
+| `HTTP_BIND`, `HTTPS_BIND`               | `80`, `443`     | Onde o Caddy publica as portas, por exemplo `127.0.0.1:8080`                       |
+| `MAILPIT_BIND`                          | `127.0.0.1:8025` | Onde a caixa de teste é publicada                                                 |
+| `COMPOSE_PROFILES`                      | vazio           | Perfis opcionais: `backup`, `mailpit` (separados por vírgula)                      |
+| `DB_APP_STATEMENT_TIMEOUT_MS`           | `120000`        | `statement_timeout` de `calibra_app`, aplicado no papel e em cada conexão          |
+| `DB_APP_IDLE_IN_TRANSACTION_TIMEOUT_MS` | `60000`         | `idle_in_transaction_session_timeout` de `calibra_app`                             |
+| `LOG_MAX_SIZE`, `LOG_MAX_FILE`          | `10m`, `5`      | Rotação dos logs dos contêineres                                                   |
+| `MEM_LIMIT_*`                           | por serviço     | Limite de memória de cada serviço (veja [Modelo de segurança](./seguranca.mdx#o-compose-endurecido)) |
+| `BACKUP_*`                              | veja Backups    | Backups agendados: [Backups e restauração](./backups.mdx#configurações)            |
+
+## Servidor local (desktop)
+
+O app desktop inicia o servidor local e passa a configuração a ele, normalmente pelo envelope
+`CALIBRA_LOCAL_SERVER_BOOTSTRAP`. Você só define estas variáveis para rodar o servidor local à mão,
+em desenvolvimento.
+
+| Variável | Tipo | Padrão | Descrição |
+| :-- | :-- | :-- | :-- |
+| `CALIBRA_LOCAL_SERVER_BOOTSTRAP` | texto | — | Envelope de inicialização (JSON em base64url) vindo do app desktop; tem precedência sobre as demais. |
+| `CALIBRA_LOCAL_SERVER_BOOTSTRAP_STDIN` | texto | — | `1` lê o envelope da entrada padrão. |
+| `CALIBRA_LOCAL_DB_PATH` | texto | — | Arquivo SQLite (padrão `.calibra-local/calibra.sqlite` no repositório). |
+| `CALIBRA_LOCAL_DATA_ROOT` | texto | — | Raiz das partições de banco por conta. |
+| `CALIBRA_LOCAL_REQUIRE_PARTITION` | booleano | `false` | Recusa subir sem conta e organização (builds empacotados). |
+| `CALIBRA_LOCAL_HOST` | texto | `127.0.0.1` | Endereço em que o servidor local escuta. |
+| `CALIBRA_LOCAL_PORT` | inteiro | `4317` | Porta do servidor local. |
+| `CALIBRA_APP_VERSION` | texto | `0.0.0-dev` | Versão do app desktop. |
+| `CALIBRA_LOCAL_SERVER_VERSION` | texto | `0.0.0-dev` | Versão do servidor local. |
+| `CALIBRA_LOCAL_STORAGE_DIR` | texto | — | Pasta dos arquivos locais (padrão: ao lado do banco). |
+| `CALIBRA_DEVICE_ID` | texto | `local-dev-device` | Identifica o dispositivo na sincronização. |
+| `CALIBRA_TENANT_ID` | texto | — | Tenant da conta conectada. |
+| `CALIBRA_ORGANIZATION_ID` | texto | — | Organização da conta conectada. |
+| `CALIBRA_UNIT_ID` | inteiro | — | Unidade da conta conectada. |
+| `CALIBRA_USER_ID` | texto | — | Usuário conectado. |
+| `CALIBRA_SYNC_ENABLED` | booleano | `true` | Sincroniza com a nuvem (`false` para desenvolvimento isolado). |
+| `CALIBRA_LOCAL_AUTO_START_SYNC` | booleano | `true` | Inicia a sincronização assim que o servidor sobe. |
+| `CALIBRA_LOCAL_BOOTSTRAP_TOKEN` | texto | — | Token com que o app desktop fala com o servidor local. |
+| `CALIBRA_CLOUD_API_URL` | URL | — | API na nuvem com que o servidor local sincroniza. |
+| `CALIBRA_CLOUD_AUTH_TOKEN` | texto | — | Token de sessão na nuvem. |
+| `CALIBRA_CLOUD_PROXY_TOKEN` | texto | — | Token do proxy para a nuvem. |
+| `CALIBRA_DESKTOP_RUN_ID` | texto | `desktop-dev-run` | Identifica esta execução do desktop nos logs. |
+| `CALIBRA_LOCAL_SERVER_RUN_ID` | texto | `local-server-dev-run` | Identifica esta execução do servidor local nos logs. |
+
+## Frontends
+
+O Vite embute as variáveis `VITE_*` no build. As imagens Docker também as leem quando o contêiner
+sobe (o servidor estático responde `/runtime-env.js` com as `VITE_*` do contêiner), então uma
+mesma imagem serve qualquer domínio. A exceção é `VITE_API_URL`, que continua sendo argumento de
+build: deixe-a vazia quando um proxy serve a API em `/api` na mesma origem.
+
+### App do laboratório (`apps/web`)
+
+| Variável | Tipo | Padrão | Descrição |
+| :-- | :-- | :-- | :-- |
+| `VITE_API_URL` | URL | — | Endereço da API quando ela não está em `/api` na mesma origem. Nas imagens Docker, argumento de build. |
+| `VITE_PORTAL_APP_URL` | URL | — | Endereço do portal, para os links mostrados no app. |
+| `VITE_LOCAL_API_URL` | URL | — | Só desktop: endereço do servidor local. |
+| `VITE_DESKTOP_AUTH_API_URL` | URL | — | Só desktop: API na nuvem usada no acesso. |
+| `VITE_DESKTOP_AUTH_ORIGIN` | URL | — | Só desktop: origem das páginas de acesso na nuvem. |
+| `VITE_RESPONSE_VALIDATION` | texto | — | `warn` registra no console respostas da API fora do contrato. |
+
+### Portal do cliente (`apps/portal`)
+
+| Variável | Tipo | Padrão | Descrição |
+| :-- | :-- | :-- | :-- |
+| `VITE_API_URL` | URL | — | Endereço da API quando ela não está em `/api` na mesma origem. Nas imagens Docker, argumento de build. |
+| `VITE_WEB_URL` | URL | — | Endereço do app do laboratório, para os links mostrados no portal. |
+
+O build do app desktop recebe também `VITE_DESKTOP_AUTH_API_URL` e `VITE_DESKTOP_AUTH_ORIGIN`;
+veja [Implantação sem Docker Compose](./implantacao.mdx#o-aplicativo-desktop).

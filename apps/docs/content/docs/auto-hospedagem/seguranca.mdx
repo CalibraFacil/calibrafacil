@@ -1,6 +1,242 @@
 ---
 title: "Modelo de segurança"
-description: "Como o sistema protege os dados: isolamento por laboratório, chaves mestras, custódia do certificado de assinatura e requisições de saída."
+description: "Como o sistema protege os dados: fronteiras de confiança, isolamento por laboratório, autenticação, chaves mestras, custódia do certificado de assinatura, requisições de saída, o compose endurecido e o desktop."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/seguranca). */}
+Esta página é para quem opera uma instância e para quem a avalia. Quem opera responde pela
+segurança da instalação: infraestrutura, segredos, backups e atualizações.
+
+## Fronteiras de confiança
+
+```text title="Diagrama: quem fala com quem"
+navegador (app do laboratório, portal, página de verificação)
+   │  HTTPS, cookie de sessão
+   ▼
+proxy (Caddy) ──► API ──► PostgreSQL (calibra_app com RLS; dono no caminho de sistema)
+                   │  └──► armazenamento S3 (links assinados para o navegador)
+                   │  └──► SMTP ou Resend
+                   ▼
+              fila no banco ──► worker ──► Gotenberg (HTML → PDF)
+                                   └──► URLs configuradas pelos laboratórios (webhooks, ERP)
+app desktop ──► servidor local (127.0.0.1) ──► API (sincronização)
+```
+
+- **Sem autenticação:** a verificação pública de certificados, a aprovação pública de orçamentos,
+  os pedidos de link e de código de acesso e os convites. A verificação, os orçamentos públicos,
+  os pedidos de acesso e os códigos de aprovação têm um limite mais baixo por endereço
+  (`API_PUBLIC_RATE_LIMIT_PER_MINUTE`, 60 por minuto).
+- **Com sessão:** o app do laboratório e o portal do cliente, cada um com o próprio cookie.
+- **Com chave de API:** a API pública, com o papel atual de quem criou a chave.
+- **Nada sai do servidor** para rastreamento de erros ou telemetria: os erros vão para o log
+  ([Logs, saúde e métricas](./monitoramento.mdx)).
+
+## Isolamento por laboratório
+
+Vários laboratórios podem dividir uma instância. A aplicação filtra cada consulta pelo laboratório
+e, por baixo, o PostgreSQL aplica segurança por linha: a aplicação conecta como `calibra_app`, que
+só vê as linhas do laboratório declarado na transação, e uma consulta sem laboratório não vê nada.
+A API e o worker se recusam a subir conectados como um papel que a RLS não restringe. Detalhes em
+[Banco de dados e papéis](./banco-de-dados.mdx).
+
+Dentro de um laboratório, o acesso é por papel e unidade:
+[Papéis e permissões](../plataforma/permissoes.mdx).
+
+## Autenticação
+
+A autenticação usa o [Better Auth](https://www.better-auth.com).
+
+- **App do laboratório:** código de 6 dígitos ou link por e-mail (válidos por 10 minutos) ou
+  passkey. Não há cadastro: uma pessoa entra por convite, e um laboratório só é criado pelo
+  `create-lab`. Os tokens são guardados como hash, e os pedidos de código e de link têm limite de 5
+  por minuto.
+- **Portal do cliente:** link por e-mail, válido por 10 minutos.
+- **Sessões:** valem 7 dias e se renovam a cada dia de uso. Cookies separados para o app e o
+  portal (prefixos `lab` e `portal`), `Secure` em produção, `SameSite=Lax`; com
+  `AUTH_COOKIE_DOMAIN`, o cookie vale nos subdomínios e passa a `SameSite=None`.
+- **Ações sensíveis** (aprovar uma calibração, gerenciar certificados de assinatura e chaves de
+  API) revalidam a sessão no banco, sem o cache de 5 minutos do cookie: uma sessão encerrada ou um
+  usuário bloqueado há pouco já não passa.
+- **Origem:** uma requisição que muda estado com o cookie de sessão precisa vir da origem da API ou
+  de uma origem configurada do app ou do portal; senão, 403 `CROSS_SITE_REQUEST_BLOCKED`.
+- **Limites:** `API_RATE_LIMIT_PER_MINUTE` (600 por usuário, chave ou endereço) e
+  `API_MAX_BODY_BYTES` (25 MiB). O endereço do cliente vem da conexão; o `X-Forwarded-For` só vale
+  até `TRUSTED_PROXY_HOPS` proxies.
+
+## Segredos e chaves mestras
+
+| Variável                     | Protege                                                      | Trocar                                      |
+| :--------------------------- | :----------------------------------------------------------- | :------------------------------------------ |
+| `SIGNING_MASTER_KEY`         | Os certificados de assinatura A1 (arquivo P12 e senha)       | Só pela rotação abaixo                      |
+| `INTEGRATIONS_MASTER_KEY`    | Os tokens das integrações (ERP)                              | Nunca, com dados cifrados                   |
+| `PUBLIC_API_MASTER_KEY`      | Os segredos dos webhooks da API pública (reserva: `INTEGRATIONS_MASTER_KEY`) | Nunca, com dados cifrados   |
+| `EMAIL_DOMAIN_MASTER_KEY`    | As chaves Resend dos domínios de envio dos laboratórios      | Nunca, com dados cifrados                   |
+| `BETTER_AUTH_SECRET`         | A assinatura das sessões                                     | —                                           |
+| `QUOTE_APPROVAL_CODE_PEPPER` | Os códigos de aprovação de orçamento                         | Invalida os códigos em aberto               |
+| `CRON_SECRET`                | Os endpoints `/api/cron/*`                                   | Livre                                       |
+| `METRICS_TOKEN`              | `/api/metrics`                                               | Livre                                       |
+
+As quatro chaves mestras são 32 bytes aleatórios em base64 (`openssl rand -base64 32`); o
+`setup.sh` as gera. Nunca use a mesma chave para duas finalidades. A API e o worker precisam
+receber as mesmas. Elas não estão nos backups: guarde o `.env` à parte
+([Backups e restauração](./backups.mdx)).
+
+## Custódia do certificado de assinatura
+
+O certificado A1 de cada laboratório (o P12 e a senha) é guardado como **envelope**: cada campo é
+cifrado com uma chave de dados AES-256-GCM aleatória própria, e essa chave é cifrada pela chave de
+cifragem de chaves (KEK), que é a `SIGNING_MASTER_KEY`. Os dados autenticados das duas cifragens
+amarram o laboratório, a unidade, o número de série do certificado e o campo: um valor copiado
+para outra linha não abre. Cada registro guarda o id da KEK e a versão do formato (1, o antigo,
+cifrado direto pela chave mestra; 2, o envelope). Registros no formato 1 continuam abrindo.
+
+No envio, um P12 é recusado (HTTP 422, com o motivo em português) quando está vencido, ainda não
+vale, não permite assinatura digital nem não repúdio, ou quando a cadeia não chega às raízes
+ICP-Brasil embutidas (ou ao pacote de `SIGNING_TRUST_STORE_FILE`). Nada é guardado nesse caso.
+
+Criar, trocar ou apagar uma credencial, as políticas de assinatura e o perfil de acreditação ficam
+no log `organization_compliance_audit_log`, que a aplicação não pode alterar, com quem fez e os
+valores antes e depois (nunca um segredo).
+
+### Girar a `SIGNING_MASTER_KEY`
+
+<Steps>
+
+1. Gere uma chave nova (`openssl rand -base64 32`). Defina `SIGNING_MASTER_KEY` com ela e
+   `SIGNING_MASTER_KEY_ID` com um id novo (por exemplo `k2`). Passe a chave antiga para
+   `SIGNING_MASTER_KEY_PREVIOUS=k1:<chave antiga>` (sem id definido antes, o id antigo é `k1`).
+   Reinicie a API e o worker. Nada quebra: toda credencial continua abrindo.
+
+2. Veja o que mudaria, sem gravar nada:
+
+   ```bash
+   docker compose exec api bun src/cli/reencrypt-signing-credentials.ts --dry-run
+   ```
+
+3. Rode sem `--dry-run` (fora do Docker: `pnpm --dir apps/api reencrypt-signing-credentials`). Ele
+   leva toda credencial, as antigas inclusive, para o envelope sob a KEK atual, com uma chave de
+   dados nova e uma linha de auditoria por credencial. Pode rodar de novo sem efeito. Sai com
+   erro se alguma credencial não abre (essa fica intacta).
+
+4. Quando ele relatar `failed 0`, remova `SIGNING_MASTER_KEY_PREVIOUS` e reinicie. Antes disso,
+   não: uma credencial selada com uma chave que não está configurada impede a emissão de
+   certificados daquela unidade.
+
+</Steps>
+
+### Carimbo do tempo
+
+Com `SIGNING_TSA_URL`, todo certificado assinado recebe um carimbo do tempo RFC 3161. Defina
+`SIGNING_TSA_ICP_CONFORMANT=true` **só** para uma autoridade credenciada na ICP-Brasil; senão a
+assinatura registra que não é conforme. Cada entrega tenta a autoridade até quatro vezes (esperas de
+1, 2 e 4 segundos, cada pedido limitado por `SIGNING_TSA_TIMEOUT_MS`, até 60 segundos). Sem carimbo,
+o certificado não é emitido: nenhum PDF é guardado e nenhum e-mail sai. A tarefa é tentada de novo
+pela fila e, na última tentativa, a calibração vai para **Falha na emissão**. Veja
+[Assinatura digital](../certificados/assinatura-digital.mdx).
+
+## Requisições para URLs configuradas pelos laboratórios
+
+Webhooks da API pública e o conector HTTP de ERP chamam URLs que um laboratório digita. O servidor
+as trata como não confiáveis:
+
+- em produção, só `https:` (`OUTBOUND_ALLOW_INSECURE_HTTP=true` reabre `http:`);
+- o host é resolvido uma vez, e a chamada é recusada se **qualquer** endereço for privado, de
+  loopback, link-local (o endereço de metadados da nuvem incluído), CGNAT, local único, multicast,
+  não especificado ou reservado, inclusive em formas IPv6 que embrulham um desses; a conexão vai
+  para o endereço conferido, então uma resposta DNS que muda no meio não desvia a chamada;
+- webhooks não seguem redirecionamentos (um 3xx conta como falha); o ERP segue até três,
+  conferindo cada salto;
+- desiste em 10 segundos e lê no máximo 64 KiB da resposta de um webhook (alguns MiB para o ERP).
+
+Para alcançar um ERP na sua rede, liste-o em `OUTBOUND_ALLOW_PRIVATE_HOSTS` (separados por vírgula,
+vazio por padrão): um nome (`erp.lan`), um curinga (`*.corp.example`), um IP ou uma faixa CIDR
+(`10.20.0.0/24`).
+
+<Aside type="danger" title="Um nome liberado aceita qualquer endereço">
+Um nome de host na lista permite **qualquer** endereço para o qual ele resolva, inclusive
+`127.0.0.1`, o banco, o armazenamento e o endereço de metadados da nuvem: quem controla o DNS desse
+nome controla para onde a chamada vai. Liste um nome só se você controla o DNS dele; prefira um IP
+ou uma faixa CIDR. Todo laboratório da instância pode então apontar um webhook ou o ERP para o que
+você listou.
+</Aside>
+
+A recusa é vaga para quem chamou ("destino não permitido ou não encontrado", o mesmo texto de um
+host desconhecido), para que um laboratório não use um webhook para sondar sua rede; o motivo vai
+para o log do servidor (`[outbound] refused ...`).
+
+## O compose endurecido
+
+O `deploy/compose.yaml` e o `deploy/Caddyfile` já vêm assim:
+
+- **Contêineres sem privilégio.** As imagens do app (API, worker, app, portal) rodam como `bun`
+  (uid 1000), com o código só para leitura; o compose tira todas as capabilities do Linux e define
+  `no-new-privileges` em `init`, `api`, `worker`, `web` e `portal`. Só o Caddy publica portas.
+- **Limites.** Todo serviço tem limite de memória (`MEM_LIMIT_*`; os padrões servem a um servidor
+  de 4 GB), política de reinício e rotação de logs. Um serviço que reinicia com código 137 foi morto
+  por memória: aumente o limite dele.
+- **Banco.** `calibra_app` tem `statement_timeout` de 2 minutos e
+  `idle_in_transaction_session_timeout` de 1 minuto (`DB_APP_*`); o dono não é afetado.
+- **Cabeçalhos.** Nos três endereços: `Strict-Transport-Security` (`max-age=31536000`, sem
+  `includeSubDomains` nem `preload`, para não prender o resto do seu domínio),
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy` e uma `Permissions-Policy` que desliga
+  câmera, microfone, geolocalização, pagamento e USB. No app e no portal, `X-Frame-Options: DENY` e
+  uma Content-Security-Policy: só scripts da própria origem, sem plugins, sem ser emoldurado, mais o
+  endereço de arquivos (`FILES_URL`). Se uma página sua chama outro serviço externo, acrescente a
+  origem dele ao `deploy/Caddyfile`.
+- **`/api/cron/*` bloqueado no proxy** (404). As tarefas agendadas rodam dentro da API e continuam
+  atrás de `CRON_SECRET`.
+
+Confira:
+
+```bash
+curl -sI https://calibra.example.com/ | grep -iE 'content-security|strict-transport|x-content|referrer|permissions|x-frame'
+curl -s -o /dev/null -w '%{http_code}\n' https://calibra.example.com/api/cron/queue-backstop   # 404
+```
+
+Detalhes no runbook
+[`compose-hardening.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/compose-hardening.md).
+As imagens publicadas são assinadas e verificáveis com cosign
+([Imagens](./inicio-rapido.mdx#imagens)).
+
+## Registros imutáveis
+
+Desde a migração 0130, o papel da aplicação não altera nem apaga as trilhas de auditoria e de
+eventos, os snapshots dos certificados emitidos e os dados de entrada deles. As trilhas de
+auditoria são encadeadas por hash, e a tarefa diária `audit-chain-verify` confere a cadeia de cada
+laboratório. A correção de um registro desses só existe pelo dono do banco, com um procedimento
+auditado
+([`evidence-immutability.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md)).
+Veja também [Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx).
+
+## O aplicativo desktop
+
+A janela do app desktop tem uma ponte privilegiada (chamadas à nuvem com a sessão guardada, o token
+da API local, abrir links). O que a protege:
+
+- **Remetente conferido.** Cada método da ponte confere a origem do quadro que chama (esquema e host
+  exatos), o esquema dos argumentos e o da resposta.
+- **Navegação.** Uma navegação da janela principal para fora das origens confiáveis é cancelada; um
+  link `http(s)` abre no navegador do sistema. Novas janelas e `webview` são negadas.
+- **Content-Security-Policy** em toda página `app://`, como a do app web, mais o servidor local e a
+  API configurada.
+- **Permissões.** Só a escrita na área de transferência é concedida; câmera, microfone,
+  geolocalização, notificações, USB e o resto são negados.
+- **Segredos locais.** No Linux, só os chaveiros `gnome_libsecret` e `kwallet` contam como
+  armazenamento cifrado; a página não grava segredos.
+- **Fuses do Electron** no binário empacotado: cookies cifrados, sem `NODE_OPTIONS`, sem
+  `--inspect`, integridade do asar (macOS e Windows), só carregar o app do asar. `RunAsNode`
+  continua ligado, porque o servidor local roda assim: um processo local que consegue iniciar o
+  binário com `ELECTRON_RUN_AS_NODE` ganha um Node assinado como CalibraFácil.
+
+Os instaladores não têm assinatura de código. Veja
+[`docs/desktop-security.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/desktop-security.md)
+e [Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx).
+
+## Relatar uma vulnerabilidade
+
+Não abra uma issue pública. Relate em particular pelo GitHub:
+**Security → Advisories →
+[Report a vulnerability](https://github.com/CalibraFacil/calibrafacil/security/advisories/new)**,
+com o que encontrou, como reproduzir e o impacto esperado. É um projeto de voluntários: não há
+prazo de resposta garantido nem recompensa. Só o código mais recente da branch `main` recebe
+correções. A política está em
+[`SECURITY.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/SECURITY.md).
