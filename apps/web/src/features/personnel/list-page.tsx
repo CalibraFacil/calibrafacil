@@ -1,6 +1,8 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from 'nuqs'
 import { UsersIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import {
   COMPETENCE_STATUS,
@@ -88,6 +90,26 @@ const OTHER_STATUSES: ReadonlyArray<CompetenceStatus> = [
   'CANCELLED',
 ]
 
+function competenceFacts(competence: CompetenceRow) {
+  const qualifiedOn = competence.qualifiedAt
+    ? formatCalendarDate(competence.qualifiedAt, 'date')
+    : null
+  return [
+    competence.expiresAt ? (
+      <span key="validity">
+        <Trans>
+          Validade{' '}
+          <CompetenceValidity
+            status={competence.status}
+            expiresAt={competence.expiresAt}
+          />
+        </Trans>
+      </span>
+    ) : null,
+    qualifiedOn ? t`Qualificada em ${qualifiedOn}` : null,
+  ]
+}
+
 export function PersonnelPage() {
   const navigate = useNavigate()
   const cloudOnlyUnavailable = useDesktopCloudOnlyUnavailable()
@@ -146,7 +168,9 @@ export function PersonnelPage() {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Competências do pessoal indisponíveis offline" />
+      <CloudOnlyOfflineState
+        title={t`Competências do pessoal indisponíveis offline`}
+      />
     )
   }
 
@@ -165,39 +189,48 @@ export function PersonnelPage() {
         : counts.all
       : counts.all
 
+  const pendingEvaluation = attention?.pendingEvaluation ?? 0
+  const expiring = attention?.expiring ?? 0
+
   const meta: PageMetaItem[] | undefined = attention
     ? [
         attention.pendingEvaluation > 0
           ? {
-              label: `${attention.pendingEvaluation} ${attention.pendingEvaluation === 1 ? 'aguarda avaliação' : 'aguardam avaliação'}`,
+              label: plural(pendingEvaluation, {
+                one: '# aguarda avaliação',
+                other: '# aguardam avaliação',
+              }),
               tone: 'warning',
             }
-          : { label: 'Nenhuma avaliação pendente' },
+          : { label: t`Nenhuma avaliação pendente` },
         attention.expiring > 0
           ? {
-              label: `${attention.expiring} ${attention.expiring === 1 ? 'expira' : 'expiram'} em 30 dias`,
+              label: plural(expiring, {
+                one: '# expira em 30 dias',
+                other: '# expiram em 30 dias',
+              }),
               tone: 'warning',
             }
-          : { label: 'Nenhuma expira em 30 dias' },
+          : { label: t`Nenhuma expira em 30 dias` },
         ...(totalCount !== undefined
-          ? [{ label: `${totalCount} no total` }]
+          ? [{ label: t`${totalCount} no total` }]
           : []),
       ]
     : undefined
 
   const header = (
     <PageHeader
-      title="Competências do pessoal"
+      title={t`Competências do pessoal`}
       media={<IconTile icon={UsersIcon} />}
       description={
         meta
           ? undefined
-          : 'Qualificação dos técnicos por escopo (ISO/IEC 17025, 6.2): treinamento, avaliação e validade.'
+          : t`Qualificação dos técnicos por escopo (ISO/IEC 17025, 6.2): treinamento, avaliação e validade.`
       }
       meta={meta}
       primaryAction={
         <Button render={<Link to="/dashboard/personnel/new" />}>
-          Nova solicitação de competência
+          {t`Nova solicitação de competência`}
         </Button>
       }
       tabs={
@@ -208,8 +241,8 @@ export function PersonnelPage() {
             if (match) void setView(match)
           }}
           items={[
-            { value: 'list', label: 'Lista' },
-            { value: 'matrix', label: 'Matriz' },
+            { value: 'list', label: t`Lista` },
+            { value: 'matrix', label: t`Matriz` },
           ]}
         />
       }
@@ -246,7 +279,7 @@ export function PersonnelPage() {
             }}
             items={TAB_STATUSES.map((status) => ({
               value: status,
-              label: status ? COMPETENCE_STATUS.label(status) : 'Todas',
+              label: status ? COMPETENCE_STATUS.label(status) : t`Todas`,
               count: tabCount(status),
             }))}
           />
@@ -261,17 +294,17 @@ export function PersonnelPage() {
             >
               <SelectTrigger
                 size="sm"
-                aria-label="Outros status"
+                aria-label={t`Outros status`}
                 className="w-48"
               >
                 <SelectValue>
                   {otherSelected
                     ? COMPETENCE_STATUS.label(otherSelected)
-                    : 'Outros status'}
+                    : t`Outros status`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Outros status</SelectItem>
+                <SelectItem value="">{t`Outros status`}</SelectItem>
                 {OTHER_STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
                     {COMPETENCE_STATUS.label(status)}
@@ -284,7 +317,7 @@ export function PersonnelPage() {
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as competências"
+            title={t`Não foi possível carregar as competências`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -294,8 +327,8 @@ export function PersonnelPage() {
               <EmptyState
                 size="sm"
                 icon={UsersIcon}
-                title="Nenhum resultado"
-                description="Nenhuma competência está neste status."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma competência está neste status.`}
                 actions={
                   <Button
                     variant="outline"
@@ -304,7 +337,7 @@ export function PersonnelPage() {
                       void setPage(1)
                     }}
                   >
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -312,14 +345,14 @@ export function PersonnelPage() {
               <EmptyState
                 size="sm"
                 icon={UsersIcon}
-                title="Nenhuma competência ainda"
-                description="Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui."
+                title={t`Nenhuma competência ainda`}
+                description={t`Peça a qualificação de um técnico para um escopo de calibração: o treinamento e a avaliação ficam registrados aqui.`}
                 actions={
                   <Button
                     variant="outline"
                     render={<Link to="/dashboard/personnel/new" />}
                   >
-                    Nova solicitação de competência
+                    {t`Nova solicitação de competência`}
                   </Button>
                 }
               />
@@ -333,14 +366,14 @@ export function PersonnelPage() {
                 data={rows}
                 isLoading={isLoading}
                 onRowClick={openCompetence}
-                itemName="competências"
+                itemName={t`competências`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
-                <StackedRowsSkeleton label="Carregando competências" />
+                <StackedRowsSkeleton label={t`Carregando competências`} />
               ) : (
-                <StackedRows label="Competências">
+                <StackedRows label={t`Competências`}>
                   {rows.map((competence) => (
                     <StackedRow
                       key={competence.id}
@@ -353,24 +386,11 @@ export function PersonnelPage() {
                       )}
                       icon={UsersIcon}
                       title={competence.userName}
-                      subtitle={competence.assetTypeName || 'Escopo geral'}
+                      subtitle={competence.assetTypeName || t`Escopo geral`}
                       badge={
                         <CompetenceStatusBadge status={competence.status} />
                       }
-                      facts={[
-                        competence.expiresAt ? (
-                          <span key="validity">
-                            Validade{' '}
-                            <CompetenceValidity
-                              status={competence.status}
-                              expiresAt={competence.expiresAt}
-                            />
-                          </span>
-                        ) : null,
-                        competence.qualifiedAt
-                          ? `Qualificada em ${formatCalendarDate(competence.qualifiedAt, 'date')}`
-                          : null,
-                      ]}
+                      facts={competenceFacts(competence)}
                     />
                   ))}
                 </StackedRows>
@@ -383,8 +403,8 @@ export function PersonnelPage() {
                   pageSize={COMPETENCES_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="competências"
-                  label="Paginação de competências"
+                  itemLabel={t`competências`}
+                  label={t`Paginação de competências`}
                 />
               </ListFooter>
             ) : null}
@@ -411,11 +431,11 @@ function MatrixView({
 }) {
   if (isLoading) {
     return (
-      <div role="status" aria-label="Carregando a matriz de competências">
-        <TableFrame label="Matriz de competências" aria-busy="true">
+      <div role="status" aria-label={t`Carregando a matriz de competências`}>
+        <TableFrame label={t`Matriz de competências`} aria-busy="true">
           <TableHeader>
             <TableRow>
-              <TableHead>Técnico</TableHead>
+              <TableHead>{t`Técnico`}</TableHead>
               {Array.from({ length: 4 }).map((_, index) => (
                 <TableHead key={index} className="min-w-36">
                   <Skeleton className="mx-auto h-3.5 w-20" />
@@ -448,8 +468,8 @@ function MatrixView({
         <EmptyState
           size="sm"
           icon={UsersIcon}
-          title="Nenhum técnico encontrado"
-          description="Adicione membros com papel de técnico para ver a matriz de competências."
+          title={t`Nenhum técnico encontrado`}
+          description={t`Adicione membros com papel de técnico para ver a matriz de competências.`}
         />
       </TableState>
     )
@@ -461,8 +481,8 @@ function MatrixView({
         <EmptyState
           size="sm"
           icon={UsersIcon}
-          title="Nenhum tipo de instrumento cadastrado"
-          description="Cadastre tipos de instrumento para ver a matriz de competências."
+          title={t`Nenhum tipo de instrumento cadastrado`}
+          description={t`Cadastre tipos de instrumento para ver a matriz de competências.`}
         />
       </TableState>
     )
@@ -475,10 +495,10 @@ function MatrixView({
     cells.get(`${userId}:${assetTypeId}`)
 
   return (
-    <TableFrame label="Matriz de competências" pinFirstColumn>
+    <TableFrame label={t`Matriz de competências`} pinFirstColumn>
       <TableHeader>
         <TableRow>
-          <TableHead>Técnico</TableHead>
+          <TableHead>{t`Técnico`}</TableHead>
           {data.assetTypes.map((assetType) => (
             <TableHead key={assetType.id} className="min-w-36 text-center">
               {assetType.name}
@@ -494,6 +514,11 @@ function MatrixView({
             </TableHead>
             {data.assetTypes.map((assetType) => {
               const competence = getCell(technician.userId, assetType.id)
+              const technicianName = technician.userName
+              const assetTypeName = assetType.name
+              const statusLabel = competence
+                ? statusName(competence.status)
+                : ''
               return (
                 <TableCell key={assetType.id} className="text-center">
                   {competence ? (
@@ -502,7 +527,7 @@ function MatrixView({
                       params={{ id: String(competence.id) }}
                       // The name starts with what the badge shows (label in
                       // name), then says which cell it is.
-                      aria-label={`${statusName(competence.status)}: ${technician.userName}, ${assetType.name}`}
+                      aria-label={t`${statusLabel}: ${technicianName}, ${assetTypeName}`}
                       className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <CompetenceStatusBadge status={competence.status} />
@@ -513,8 +538,7 @@ function MatrixView({
                         —
                       </span>
                       <span className="sr-only">
-                        {technician.userName}, {assetType.name}: sem competência
-                        registrada
+                        {t`${technicianName}, ${assetTypeName}: sem competência registrada`}
                       </span>
                     </>
                   )}

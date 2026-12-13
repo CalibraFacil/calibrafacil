@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type { CreateMaterialInput } from '@calibra-facil/schemas'
 
@@ -56,7 +57,7 @@ export function NewMaterialPage() {
       calibraApi.materials.create({ body: data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: materialKeys.all })
-      toast.success('Material criado com sucesso!')
+      toast.success(t`Material criado com sucesso!`)
       navigate({ to: '/dashboard/materials' })
     },
     onError: (error) => {
@@ -97,11 +98,11 @@ export function NewMaterialPage() {
     <PageContainer>
       <PageHeader
         back={{
-          label: 'Peças e materiais',
+          label: t`Peças e materiais`,
           render: <Link to="/dashboard/materials" />,
         }}
-        title="Novo material"
-        description="Cadastre uma peça ou material do catálogo para uso em ordens de serviço."
+        title={t`Novo material`}
+        description={t`Cadastre uma peça ou material do catálogo para uso em ordens de serviço.`}
       />
 
       <form onSubmit={handleSubmit} className="flex flex-col">
@@ -114,9 +115,9 @@ export function NewMaterialPage() {
 
         <FormActions
           onCancel={() => navigate({ to: '/dashboard/materials' })}
-          submitLabel="Criar material"
+          submitLabel={t`Criar material`}
           pending={isSaving}
-          status="Materiais ativos ficam disponíveis em ordens de serviço."
+          status={t`Materiais ativos ficam disponíveis em ordens de serviço.`}
         />
       </form>
     </PageContainer>
@@ -144,52 +145,52 @@ export function MaterialFormFields({
   return (
     <>
       <FormSection
-        title="Identificação"
-        description="Como a peça aparece no catálogo e nos itens das ordens de serviço."
+        title={t`Identificação`}
+        description={t`Como a peça aparece no catálogo e nos itens das ordens de serviço.`}
         disabled={disabled}
       >
-        <Field label="Nome do material *" error={errors.name}>
+        <Field label={t`Nome do material *`} error={errors.name}>
           <Input
             id="name"
             name="name"
             value={formData.name}
             onChange={(e) => updateField('name', e.target.value)}
-            placeholder="Ex.: Célula de carga 500 kg"
+            placeholder={t`Ex.: Célula de carga 500 kg`}
             autoComplete="off"
           />
         </Field>
 
-        <Field label="Descrição">
+        <Field label={t`Descrição`}>
           <Textarea
             id="description"
             name="description"
             value={formData.description}
             onChange={(e) => updateField('description', e.target.value)}
-            placeholder="Observações técnicas ou comerciais…"
+            placeholder={t`Observações técnicas ou comerciais…`}
             rows={3}
           />
         </Field>
 
         <FormRow>
-          <Field label="Código (SKU)" error={errors.sku}>
+          <Field label={t`Código (SKU)`} error={errors.sku}>
             <Input
               id="sku"
               name="sku"
               value={formData.sku}
               onChange={(e) => updateField('sku', e.target.value)}
-              placeholder="Ex.: SC-500"
+              placeholder={t`Ex.: SC-500`}
               autoComplete="off"
               className="font-mono"
             />
           </Field>
 
-          <Field label="Unidade" description='Em branco = "un".'>
+          <Field label={t`Unidade`} description={t`Em branco = "un".`}>
             <Input
               id="unit"
               name="unit"
               value={formData.unit}
               onChange={(e) => updateField('unit', e.target.value)}
-              placeholder="un"
+              placeholder={t`un`}
               autoComplete="off"
             />
           </Field>
@@ -197,13 +198,13 @@ export function MaterialFormFields({
       </FormSection>
 
       <FormSection
-        title="Condições comerciais"
-        description="Custo de aquisição e preço de venda por unidade."
+        title={t`Condições comerciais`}
+        description={t`Custo de aquisição e preço de venda por unidade.`}
         disabled={disabled}
       >
         <FormRow>
           <Field>
-            <FieldLabel htmlFor="unitCostCents">Custo</FieldLabel>
+            <FieldLabel htmlFor="unitCostCents">{t`Custo`}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
                 <InputGroupText>R$</InputGroupText>
@@ -226,7 +227,7 @@ export function MaterialFormFields({
               />
             </InputGroup>
             <FieldDescription id="unitCostCents-description">
-              Custo unitário de aquisição. Em branco = não informado.
+              {t`Custo unitário de aquisição. Em branco = não informado.`}
             </FieldDescription>
             {errors.unitCostCents && (
               <FieldError id="unitCostCents-error">
@@ -236,7 +237,7 @@ export function MaterialFormFields({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="unitPriceCents">Preço</FieldLabel>
+            <FieldLabel htmlFor="unitPriceCents">{t`Preço`}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
                 <InputGroupText>R$</InputGroupText>
@@ -259,7 +260,7 @@ export function MaterialFormFields({
               />
             </InputGroup>
             <FieldDescription id="unitPriceCents-description">
-              Preço de venda unitário. Em branco = "Sob consulta".
+              {t`Preço de venda unitário. Em branco = "Sob consulta".`}
             </FieldDescription>
             {errors.unitPriceCents && (
               <FieldError id="unitPriceCents-error">
@@ -271,21 +272,21 @@ export function MaterialFormFields({
       </FormSection>
 
       <FormSection
-        title="Disponibilidade"
-        description="Estoque e visibilidade do material nas ordens de serviço."
+        title={t`Disponibilidade`}
+        description={t`Estoque e visibilidade do material nas ordens de serviço.`}
         disabled={disabled}
       >
         <SwitchRow
           id="controlsStock"
-          title="Controla estoque"
-          description="Habilita o controle de saldo em estoque para este material."
+          title={t`Controla estoque`}
+          description={t`Habilita o controle de saldo em estoque para este material.`}
           checked={formData.controlsStock}
           onCheckedChange={(checked) => updateField('controlsStock', checked)}
         />
         <SwitchRow
           id="isActive"
-          title="Material ativo"
-          description="Materiais inativos ficam ocultos para novos itens de OS."
+          title={t`Material ativo`}
+          description={t`Materiais inativos ficam ocultos para novos itens de OS.`}
           checked={formData.isActive}
           onCheckedChange={(checked) => updateField('isActive', checked)}
         />

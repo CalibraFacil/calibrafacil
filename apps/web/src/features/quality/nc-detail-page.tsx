@@ -1,5 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { OOT_NOTIFICATION_STATUS } from '@calibra-facil/schemas/machines'
@@ -204,7 +206,7 @@ export function NCDetailPage({ id }: { id: string }) {
       calibraApi.nonConformances.setDisposition({ params: { id }, body: data }),
     onSuccess: () => {
       invalidateRecord()
-      toast.success('Disposição definida')
+      toast.success(t`Disposição definida`)
       closeDialog()
     },
     // A 409 ("já resolvida") means the record moved on: reload it so the page
@@ -218,7 +220,7 @@ export function NCDetailPage({ id }: { id: string }) {
       calibraApi.nonConformances.resolve({ params: { id }, body: data }),
     onSuccess: () => {
       invalidateRecord()
-      toast.success('NC resolvida')
+      toast.success(t`NC resolvida`)
       closeDialog()
     },
     onError: () => invalidateRecord(),
@@ -232,7 +234,7 @@ export function NCDetailPage({ id }: { id: string }) {
       // Escalating creates a CAPA: its lists and summary are stale too.
       void queryClient.invalidateQueries({ queryKey: capaKeys.all })
       void queryClient.invalidateQueries({ queryKey: capaKeys.summaries })
-      toast.success('CAPA criada a partir da NC')
+      toast.success(t`CAPA criada a partir da NC`)
       closeDialog()
     },
     onError: () => invalidateRecord(),
@@ -251,7 +253,7 @@ export function NCDetailPage({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.audit(id),
       })
-      toast.success('Confirmação de recebimento registrada')
+      toast.success(t`Confirmação de recebimento registrada`)
       closeDialog()
     },
     // A 409 means the receipt was confirmed first (e.g. through the e-mailed
@@ -269,7 +271,7 @@ export function NCDetailPage({ id }: { id: string }) {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Não conformidade indisponível offline" />
+      <CloudOnlyOfflineState title={t`Não conformidade indisponível offline`} />
     )
   }
 
@@ -279,21 +281,21 @@ export function NCDetailPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          title="Não conformidade"
+          title={t`Não conformidade`}
           back={{
-            label: 'Não conformidades',
+            label: t`Não conformidades`,
             render: <Link to="/dashboard/nc" />,
           }}
         />
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar a não conformidade</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a não conformidade`}</AlertTitle>
           <AlertDescription>
             {loadError?.message ??
-              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+              t`Ela pode ter sido removida ou você não tem acesso a ela.`}
           </AlertDescription>
           <div className="mt-2">
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         </Alert>
@@ -349,6 +351,16 @@ export function NCDetailPage({ id }: { id: string }) {
   const title = ncTitle(nc.description)
   const fullDescription = ncDescriptionBeyondTitle(nc.description)
   const stageInput = { status: nc.status, disposition: nc.disposition }
+  const jobCode = nc.job?.jobId ?? ''
+  const acknowledgedVia = ootNotification?.acknowledgedVia
+    ? getAcknowledgedViaLabel(ootNotification.acknowledgedVia)
+    : null
+  const detectedAt = formatInstant(nc.detectedAt, 'date-time')
+  const detectedBy = nc.detectedByName ?? nc.detectedBy
+  const approverName = nc.dispositionApproverName
+  const approvedAt = formatInstant(nc.dispositionApprovedAt, 'date-time')
+  const resolverName = nc.resolverName
+  const resolvedAt = formatInstant(nc.resolvedAt, 'date-time')
 
   const commandButton =
     primary.kind === 'command' ? (
@@ -359,8 +371,8 @@ export function NCDetailPage({ id }: { id: string }) {
           : {})}
       >
         {primary.command === 'disposition'
-          ? 'Definir disposição'
-          : 'Resolver NC'}
+          ? t`Definir disposição`
+          : t`Resolver NC`}
       </PrimaryCommandButton>
     ) : null
 
@@ -369,9 +381,9 @@ export function NCDetailPage({ id }: { id: string }) {
       <RecordLayout
         header={
           <RecordHeader
-            label="Dados da não conformidade"
+            label={t`Dados da não conformidade`}
             back={{
-              label: 'Não conformidades',
+              label: t`Não conformidades`,
               render: <Link to="/dashboard/nc" />,
             }}
             // An NC has no subject line: the description's first sentence is
@@ -381,7 +393,7 @@ export function NCDetailPage({ id }: { id: string }) {
             code={nc.ncNumber}
             status={<NcStatusBadge nc={nc} />}
             actions={panelActions}
-            actionsLabel="Ações da NC"
+            actionsLabel={t`Ações da NC`}
             primaryId={primary.kind === 'command' ? primary.command : undefined}
           />
         }
@@ -393,20 +405,20 @@ export function NCDetailPage({ id }: { id: string }) {
               primary={commandButton}
               note={
                 primary.kind === 'command' && primary.command === 'disposition'
-                  ? '“Uso como está” e “concessão” exigem justificativa e um gerente técnico.'
+                  ? t`“Uso como está” e “concessão” exigem justificativa e um gerente técnico.`
                   : primary.kind === 'command'
-                    ? 'A correção tomada é obrigatória.'
+                    ? t`A correção tomada é obrigatória.`
                     : undefined
               }
             />
             <PropertiesList>
-              <Property label="Tipo">
+              <Property label={t`Tipo`}>
                 {labelOf(NC_TYPE_LABELS, nc.type)}
               </Property>
               {isResolved ? null : (
                 <Property
-                  label="Idade"
-                  detail={ageing ? 'acima do prazo de tratamento' : null}
+                  label={t`Idade`}
+                  detail={ageing ? t`acima do prazo de tratamento` : null}
                   detailTone="warning"
                 >
                   <span className="tabular-nums">
@@ -422,7 +434,7 @@ export function NCDetailPage({ id }: { id: string }) {
         <RecordStages
           // A status change opens the stage the NC moved to.
           key={`${nc.status}:${nc.disposition ?? ''}`}
-          label="Etapas da não conformidade"
+          label={t`Etapas da não conformidade`}
           stages={buildNcStageTabs(stageInput)}
           defaultValue={defaultNcStage(stageInput)}
           panels={{
@@ -436,75 +448,74 @@ export function NCDetailPage({ id }: { id: string }) {
                     </p>
                   ) : null}
                   <p className="text-muted-foreground text-sm">
-                    Detectada em{' '}
-                    <span className="text-foreground tabular-nums">
-                      {formatInstant(nc.detectedAt, 'date-time')}
-                    </span>{' '}
-                    por{' '}
-                    <span className="text-foreground">
-                      {nc.detectedByName ?? nc.detectedBy}
-                    </span>
-                    .
+                    <Trans>
+                      Detectada em{' '}
+                      <span className="text-foreground tabular-nums">
+                        {detectedAt}
+                      </span>{' '}
+                      por <span className="text-foreground">{detectedBy}</span>.
+                    </Trans>
                   </p>
                 </div>
               </RecordSection>
             ),
             disposition: (
-              <RecordSection description="O que fazer com o trabalho não conforme (7.10).">
+              <RecordSection
+                description={t`O que fazer com o trabalho não conforme (7.10).`}
+              >
                 {
                   nc.disposition ? (
                     <div className="flex flex-col gap-4">
-                      <RecordText label="Decisão">
+                      <RecordText label={t`Decisão`}>
                         <span className="font-medium">
                           {getDispositionLabel(nc.disposition)}
                         </span>
                       </RecordText>
                       {nc.dispositionJustification ? (
-                        <RecordText label="Justificativa">
+                        <RecordText label={t`Justificativa`}>
                           {nc.dispositionJustification}
                         </RecordText>
                       ) : null}
-                      {nc.dispositionApproverName ? (
-                        <RecordText label="Aprovada por">
-                          {nc.dispositionApproverName} em{' '}
-                          <span className="tabular-nums">
-                            {formatInstant(
-                              nc.dispositionApprovedAt,
-                              'date-time',
-                            )}
-                          </span>
+                      {approverName ? (
+                        <RecordText label={t`Aprovada por`}>
+                          <Trans>
+                            {approverName} em{' '}
+                            <span className="tabular-nums">{approvedAt}</span>
+                          </Trans>
                         </RecordText>
                       ) : null}
                     </div>
                   ) : isResolved ? (
                     <p className="text-muted-foreground text-sm">
-                      Não registrada.
+                      {t`Não registrada.`}
                     </p>
                   ) : null /* "sem disposição" is said once: the badge and the rail card */
                 }
               </RecordSection>
             ),
             resolution: (
-              <RecordSection description="A correção tomada fecha a NC; depois dela o registro não aceita alterações.">
+              <RecordSection
+                description={t`A correção tomada fecha a NC; depois dela o registro não aceita alterações.`}
+              >
                 {nc.correctionTaken || nc.resolverName ? (
                   <div className="flex flex-col gap-4">
                     {nc.correctionTaken ? (
-                      <RecordText label="Correção tomada">
+                      <RecordText label={t`Correção tomada`}>
                         {nc.correctionTaken}
                       </RecordText>
                     ) : null}
-                    {nc.resolverName ? (
-                      <RecordText label="Registrada por">
-                        {nc.resolverName} em{' '}
-                        <span className="tabular-nums">
-                          {formatInstant(nc.resolvedAt, 'date-time')}
-                        </span>
+                    {resolverName ? (
+                      <RecordText label={t`Registrada por`}>
+                        <Trans>
+                          {resolverName} em{' '}
+                          <span className="tabular-nums">{resolvedAt}</span>
+                        </Trans>
                       </RecordText>
                     ) : null}
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Ainda não resolvida.
+                    {t`Ainda não resolvida.`}
                   </p>
                 )}
               </RecordSection>
@@ -519,12 +530,12 @@ export function NCDetailPage({ id }: { id: string }) {
             className="flex min-w-0 scroll-mt-6 flex-col gap-8 outline-none"
           >
             <RecordSection
-              title="Impacto 7.10"
-              description="Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto."
+              title={t`Impacto 7.10`}
+              description={t`Aviso do resultado fora de tolerância ao cliente afetado e avaliação do impacto.`}
             >
               {ootNotification ? (
                 <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                  <NotificationFact label="Notificação">
+                  <NotificationFact label={t`Notificação`}>
                     <StatusBadge
                       tone={OOT_NOTIFICATION_STATUS.tone(
                         ootNotification.status,
@@ -533,7 +544,7 @@ export function NCDetailPage({ id }: { id: string }) {
                       {OOT_NOTIFICATION_STATUS.label(ootNotification.status)}
                     </StatusBadge>
                   </NotificationFact>
-                  <NotificationFact label="Destinatário">
+                  <NotificationFact label={t`Destinatário`}>
                     <span className="font-medium">
                       {ootNotification.recipientName || '—'}
                     </span>
@@ -543,52 +554,49 @@ export function NCDetailPage({ id }: { id: string }) {
                       </span>
                     ) : (
                       <span className="block text-destructive-foreground text-xs">
-                        Sem e-mail cadastrado
+                        {t`Sem e-mail cadastrado`}
                       </span>
                     )}
                   </NotificationFact>
                   {ootNotification.certificateNumber ? (
-                    <NotificationFact label="Certificado">
+                    <NotificationFact label={t`Certificado`}>
                       <span className="font-mono">
                         {ootNotification.certificateNumber}
                       </span>
                     </NotificationFact>
                   ) : null}
                   {ootNotification.sentAt ? (
-                    <NotificationFact label="Enviada em">
+                    <NotificationFact label={t`Enviada em`}>
                       <span className="tabular-nums">
                         {formatInstant(ootNotification.sentAt, 'date-time')}
                       </span>
                     </NotificationFact>
                   ) : null}
                   {ootNotification.acknowledgedAt ? (
-                    <NotificationFact label="Confirmada em">
+                    <NotificationFact label={t`Confirmada em`}>
                       <span className="tabular-nums">
                         {formatInstant(
                           ootNotification.acknowledgedAt,
                           'date-time',
                         )}
                       </span>
-                      {ootNotification.acknowledgedVia ? (
+                      {acknowledgedVia ? (
                         <span className="block text-muted-foreground text-xs">
-                          via{' '}
-                          {getAcknowledgedViaLabel(
-                            ootNotification.acknowledgedVia,
-                          )}
+                          {t`via ${acknowledgedVia}`}
                         </span>
                       ) : null}
                     </NotificationFact>
                   ) : null}
                   {ootNotification.affectedScope ? (
                     <div className="sm:col-span-2">
-                      <RecordText label="Escopo potencialmente afetado">
+                      <RecordText label={t`Escopo potencialmente afetado`}>
                         {ootNotification.affectedScope}
                       </RecordText>
                     </div>
                   ) : null}
                   {ootNotification.acknowledgedNote ? (
                     <div className="sm:col-span-2">
-                      <RecordText label="Nota da confirmação">
+                      <RecordText label={t`Nota da confirmação`}>
                         {ootNotification.acknowledgedNote}
                       </RecordText>
                     </div>
@@ -597,18 +605,17 @@ export function NCDetailPage({ id }: { id: string }) {
               ) : (
                 <p className="text-muted-foreground text-sm">
                   {nc.triggerSource === 'standard_recall'
-                    ? 'Os clientes afetados são notificados pelo recall do padrão, na página do padrão.'
-                    : 'Nenhuma notificação ao cliente foi gerada para esta NC.'}
+                    ? t`Os clientes afetados são notificados pelo recall do padrão, na página do padrão.`
+                    : t`Nenhuma notificação ao cliente foi gerada para esta NC.`}
                 </p>
               )}
               {nc.job && nc.job.status === 'SUPERSEDED' ? (
                 <p className="text-muted-foreground text-sm">
-                  Certificado já retificado.
+                  {t`Certificado já retificado.`}
                 </p>
               ) : nc.job && nc.job.status === 'APPROVED' ? (
                 <p className="text-pretty text-muted-foreground text-xs">
-                  O certificado da calibração {nc.job.jobId} segue válido até a
-                  retificação ser emitida (Ações da NC › Retificar certificado).
+                  {t`O certificado da calibração ${jobCode} segue válido até a retificação ser emitida (Ações da NC › Retificar certificado).`}
                 </p>
               ) : null}
             </RecordSection>
@@ -624,10 +631,12 @@ export function NCDetailPage({ id }: { id: string }) {
               // next action in the rail, and the form is long.
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3.5">
                 <p className="min-w-0 text-sm">
-                  Avaliação de impacto{' '}
+                  {t`Avaliação de impacto`}{' '}
                   <span className="text-muted-foreground">
                     ·{' '}
-                    {isImpactAssessmentLoading ? 'carregando…' : 'não iniciada'}
+                    {isImpactAssessmentLoading
+                      ? t`carregando…`
+                      : t`não iniciada`}
                   </span>
                 </p>
                 <Button
@@ -636,7 +645,7 @@ export function NCDetailPage({ id }: { id: string }) {
                   disabled={isImpactAssessmentLoading}
                   onClick={() => setImpactOpen(true)}
                 >
-                  Iniciar avaliação
+                  {t`Iniciar avaliação`}
                 </Button>
               </div>
             )}
@@ -645,7 +654,7 @@ export function NCDetailPage({ id }: { id: string }) {
 
         <QualityChain nodes={chain} onOpenTab={openSection} />
 
-        <RecordActivity label="Atividade da NC" events={timelineEvents} />
+        <RecordActivity label={t`Atividade da NC`} events={timelineEvents} />
       </RecordLayout>
 
       <DispositionDialog
@@ -768,13 +777,13 @@ function DispositionDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Definir disposição"
+      title={t`Definir disposição`}
       description={
         canApprove
-          ? 'A NC passa a “Em análise” e a decisão entra no histórico. “Uso como está” e “concessão” exigem justificativa: ao defini-las você as aprova, com seu nome e a data no registro.'
-          : 'A NC passa a “Em análise” e a decisão entra no histórico. “Uso como está” e “concessão” aceitam o trabalho não conforme e só um gerente técnico pode defini-las.'
+          ? t`A NC passa a “Em análise” e a decisão entra no histórico. “Uso como está” e “concessão” exigem justificativa: ao defini-las você as aprova, com seu nome e a data no registro.`
+          : t`A NC passa a “Em análise” e a decisão entra no histórico. “Uso como está” e “concessão” aceitam o trabalho não conforme e só um gerente técnico pode defini-las.`
       }
-      submitLabel="Confirmar disposição"
+      submitLabel={t`Confirmar disposição`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
@@ -787,7 +796,7 @@ function DispositionDialog({
         })
       }}
     >
-      <Field label="Disposição">
+      <Field label={t`Disposição`}>
         <Select
           value={disposition}
           onValueChange={(value) => setDisposition(parseDisposition(value))}
@@ -798,38 +807,37 @@ function DispositionDialog({
                 labelOf(NC_DISPOSITION_LABELS, disposition)
               ) : (
                 <span className="text-muted-foreground">
-                  Selecione a disposição
+                  {t`Selecione a disposição`}
                 </span>
               )}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="rework">Retrabalho</SelectItem>
-            <SelectItem value="scrap">Sucata</SelectItem>
+            <SelectItem value="rework">{t`Retrabalho`}</SelectItem>
+            <SelectItem value="scrap">{t`Sucata`}</SelectItem>
             <SelectItem value="use_as_is" disabled={!canApprove}>
-              Uso como está
+              {t`Uso como está`}
             </SelectItem>
             <SelectItem value="concession" disabled={!canApprove}>
-              Concessão
+              {t`Concessão`}
             </SelectItem>
           </SelectContent>
         </Select>
         {canApprove ? null : (
           <p className="mt-1.5 text-muted-foreground text-xs">
-            “Uso como está” e “concessão” estão indisponíveis: exigem um gerente
-            técnico.
+            {t`“Uso como está” e “concessão” estão indisponíveis: exigem um gerente técnico.`}
           </p>
         )}
       </Field>
       {needsJustification ? (
         <Field
-          label="Justificativa"
-          description={minTextDescription(justification, 'Obrigatória.')}
+          label={t`Justificativa`}
+          description={minTextDescription(justification, t`Obrigatória.`)}
         >
           <Textarea
             value={justification}
             onChange={(event) => setJustification(event.target.value)}
-            placeholder="Por que o trabalho pode ser aceito nesta condição?"
+            placeholder={t`Por que o trabalho pode ser aceito nesta condição?`}
             rows={3}
           />
         </Field>
@@ -851,9 +859,9 @@ function ResolveDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Resolver não conformidade"
-      description="A NC passa a “Resolvida” e deixa de aceitar alterações: a correção fica registrada, com autor e data, e não pode ser reaberta."
-      submitLabel="Resolver NC"
+      title={t`Resolver não conformidade`}
+      description={t`A NC passa a “Resolvida” e deixa de aceitar alterações: a correção fica registrada, com autor e data, e não pode ser reaberta.`}
+      submitLabel={t`Resolver NC`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
@@ -861,16 +869,16 @@ function ResolveDialog({
       onSubmit={() => onSubmit({ correctionTaken: correctionTaken.trim() })}
     >
       <Field
-        label="Correção tomada"
+        label={t`Correção tomada`}
         description={minTextDescription(
           correctionTaken,
-          'Descreva o que foi feito.',
+          t`Descreva o que foi feito.`,
         )}
       >
         <Textarea
           value={correctionTaken}
           onChange={(event) => setCorrectionTaken(event.target.value)}
-          placeholder="Descreva a correção aplicada…"
+          placeholder={t`Descreva a correção aplicada…`}
           rows={4}
         />
       </Field>
@@ -897,9 +905,9 @@ function EscalateDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Escalar para CAPA"
-      description="Abre uma ação corretiva vinculada a esta NC. O vínculo é permanente; a NC segue o próprio fluxo. Os dois campos são opcionais e podem ser preenchidos depois na CAPA."
-      submitLabel="Criar CAPA"
+      title={t`Escalar para CAPA`}
+      description={t`Abre uma ação corretiva vinculada a esta NC. O vínculo é permanente; a NC segue o próprio fluxo. Os dois campos são opcionais e podem ser preenchidos depois na CAPA.`}
+      submitLabel={t`Criar CAPA`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
@@ -910,19 +918,19 @@ function EscalateDialog({
         })
       }
     >
-      <Field label="Análise de causa raiz (opcional)">
+      <Field label={t`Análise de causa raiz (opcional)`}>
         <Textarea
           value={rootCause}
           onChange={(event) => setRootCause(event.target.value)}
-          placeholder="Qual foi a causa do problema?"
+          placeholder={t`Qual foi a causa do problema?`}
           rows={3}
         />
       </Field>
-      <Field label="Plano de ação (opcional)">
+      <Field label={t`Plano de ação (opcional)`}>
         <Textarea
           value={actionPlan}
           onChange={(event) => setActionPlan(event.target.value)}
-          placeholder="O que será feito para corrigir e evitar a repetição?"
+          placeholder={t`O que será feito para corrigir e evitar a repetição?`}
           rows={3}
         />
       </Field>
@@ -943,20 +951,20 @@ function AcknowledgementDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Registrar confirmação de recebimento"
-      description="Registra que o cliente confirmou a notificação 7.10 por outro canal. O registro entra no histórico e não pode ser desfeito."
-      submitLabel="Registrar confirmação"
+      title={t`Registrar confirmação de recebimento`}
+      description={t`Registra que o cliente confirmou a notificação 7.10 por outro canal. O registro entra no histórico e não pode ser desfeito.`}
+      submitLabel={t`Registrar confirmação`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
       submitDisabled={note.trim().length === 0}
       onSubmit={() => onSubmit({ note: note.trim() })}
     >
-      <Field label="Como o recebimento foi confirmado?">
+      <Field label={t`Como o recebimento foi confirmado?`}>
         <Textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="Ex.: telefone, e-mail, reunião"
+          placeholder={t`Ex.: telefone, e-mail, reunião`}
           rows={3}
         />
       </Field>
@@ -977,7 +985,8 @@ function AmendCertificateDialog({
   ncNumber: string
 }) {
   const navigate = useNavigate()
-  const defaultReason = `Resultado fora de tolerância (${ncNumber}). Retificação do certificado após avaliação de impacto.`
+  const defaultReason = t`Resultado fora de tolerância (${ncNumber}). Retificação do certificado após avaliação de impacto.`
+  const jobCode = job.jobId
   const [reason, setReason] = useState(defaultReason)
   useResetWhenClosed(open, () => setReason(defaultReason))
 
@@ -985,7 +994,8 @@ function AmendCertificateDialog({
     mutationFn: () =>
       calibraApi.jobs.amend({ params: { id: job.id }, body: { reason } }),
     onSuccess: (result) => {
-      toast.success(`Retificação criada: ${result.amendedJob.jobId}`)
+      const amendedCode = result.amendedJob.jobId
+      toast.success(t`Retificação criada: ${amendedCode}`)
       onOpenChange(false)
       void navigate({
         to: '/dashboard/jobs/$id',
@@ -1001,15 +1011,15 @@ function AmendCertificateDialog({
         if (!next) amendMutation.reset()
         onOpenChange(next)
       }}
-      title="Retificar certificado"
-      description={`Abre um rascunho de retificação para a calibração ${job.jobId}. O certificado original permanece válido e só passa a constar como substituído quando a retificação for emitida.`}
-      submitLabel="Criar retificação"
+      title={t`Retificar certificado`}
+      description={t`Abre um rascunho de retificação para a calibração ${jobCode}. O certificado original permanece válido e só passa a constar como substituído quando a retificação for emitida.`}
+      submitLabel={t`Criar retificação`}
       pending={amendMutation.isPending}
       error={amendMutation.error?.message}
       submitDisabled={reason.trim().length < 10}
       onSubmit={() => amendMutation.mutate()}
     >
-      <Field label="Motivo da retificação">
+      <Field label={t`Motivo da retificação`}>
         <Textarea
           value={reason}
           onChange={(event) => setReason(event.target.value)}

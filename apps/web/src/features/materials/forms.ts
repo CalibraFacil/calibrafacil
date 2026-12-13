@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   CreateMaterialSchema,
   UpdateMaterialSchema,
@@ -5,6 +7,7 @@ import {
   type UpdateMaterialInput,
 } from '@calibra-facil/schemas'
 import { parseMoneyToCents } from '@calibra-facil/shared/money'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import {
   zodFormError,
@@ -51,21 +54,21 @@ function parseMaterialPayload<TInput>(
   if (!name) {
     fieldErrors.push({
       field: 'name',
-      message: 'Nome é obrigatório',
+      message: t`Nome é obrigatório`,
     })
   }
 
   if (unitCostCents === 'invalid') {
     fieldErrors.push({
       field: 'unitCostCents',
-      message: 'Custo inválido',
+      message: t`Custo inválido`,
     })
   }
 
   if (unitPriceCents === 'invalid') {
     fieldErrors.push({
       field: 'unitPriceCents',
-      message: 'Preço inválido',
+      message: t`Preço inválido`,
     })
   }
 
@@ -87,7 +90,7 @@ function parseMaterialPayload<TInput>(
   })
 
   if (!parsed.success) {
-    const schemaErrors = zodFormError(parsed.error.issues, [
+    const schemaErrors = zodFormError(translatedIssues(parsed.error.issues), [
       'name',
       'description',
       'sku',
@@ -107,7 +110,7 @@ function parseMaterialPayload<TInput>(
   if (fieldErrors.length > 0) {
     return {
       success: false,
-      message: fieldErrors[0]?.message ?? 'Dados inválidos',
+      message: fieldErrors[0]?.message ?? t`Dados inválidos`,
       fieldErrors,
     }
   }
@@ -115,12 +118,24 @@ function parseMaterialPayload<TInput>(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors,
     }
   }
 
   return { success: true, data: parsed.data }
+}
+
+/** The issues of a schema in the active language (the schema's text is pt-BR). */
+function translatedIssues(
+  issues: Array<{ path: Array<PropertyKey>; message: string }>,
+) {
+  return issues.map((issue) => ({
+    ...issue,
+    message: translateUiText(issue.message),
+  }))
 }
 
 function optionalText(value: string) {

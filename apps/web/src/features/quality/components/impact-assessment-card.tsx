@@ -1,4 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
@@ -43,11 +46,11 @@ import { nonConformanceKeys } from '@/features/quality/keys'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { RecordSection, RecordText } from '@/shared/record-section'
 
-const ITEM_DISPOSITION_LABELS: Record<string, string> = {
-  no_impact: 'Sem impacto',
-  recheck: 'Reavaliar medição',
-  notify_downstream: 'Notificar cadeia a jusante',
-  other: 'Outro',
+const ITEM_DISPOSITION_LABELS: Record<string, MessageDescriptor> = {
+  no_impact: msg`Sem impacto`,
+  recheck: msg`Reavaliar medição`,
+  notify_downstream: msg`Notificar cadeia a jusante`,
+  other: msg`Outro`,
 }
 
 const ITEM_DISPOSITION_TONES: Record<string, SignalTone> = {
@@ -57,10 +60,20 @@ const ITEM_DISPOSITION_TONES: Record<string, SignalTone> = {
   other: 'neutral',
 }
 
-const CONCLUSION_LABELS: Record<string, string> = {
-  no_significant_impact: 'Sem impacto significativo',
-  impact_confirmed: 'Impacto confirmado',
-  inconclusive: 'Inconclusivo',
+const CONCLUSION_LABELS: Record<string, MessageDescriptor> = {
+  no_significant_impact: msg`Sem impacto significativo`,
+  impact_confirmed: msg`Impacto confirmado`,
+  inconclusive: msg`Inconclusivo`,
+}
+
+function itemDispositionLabel(disposition: string): string {
+  const label = ITEM_DISPOSITION_LABELS[disposition]
+  return label ? i18n._(label) : disposition
+}
+
+function conclusionLabel(conclusion: string): string {
+  const label = CONCLUSION_LABELS[conclusion]
+  return label ? i18n._(label) : conclusion
 }
 
 const CONCLUSION_TONES: Record<string, SignalTone> = {
@@ -95,14 +108,14 @@ export function ImpactAssessmentCard({
 
   return (
     <RecordSection
-      title="Avaliação de impacto"
-      description="Avaliação guiada do impacto do resultado fora de tolerância nas medições do cliente (7.10)."
+      title={t`Avaliação de impacto`}
+      description={t`Avaliação guiada do impacto do resultado fora de tolerância nas medições do cliente (7.10).`}
     >
       {isLoading ? (
         <div
           role="status"
           aria-busy="true"
-          aria-label="Carregando a avaliação de impacto"
+          aria-label={t`Carregando a avaliação de impacto`}
           className="flex flex-col gap-2"
         >
           <Skeleton className="h-4 w-1/3" />
@@ -254,7 +267,7 @@ function ImpactAssessmentForm({
       queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.audit(ncId),
       })
-      toast.success('Avaliação de impacto salva')
+      toast.success(t`Avaliação de impacto salva`)
     },
     // A failure shows under the button (`saveMutation.error`), not as a toast.
   })
@@ -306,21 +319,21 @@ function ImpactAssessmentForm({
       className="flex flex-col gap-5"
     >
       <Field
-        label="Natureza e magnitude do desvio"
+        label={t`Natureza e magnitude do desvio`}
         error={errors.fields.deviationSummary}
       >
         <Textarea
           id={fieldInputId('deviationSummary')}
           value={form.deviationSummary}
           onChange={(e) => setField('deviationSummary', e.target.value)}
-          placeholder="Descreva a natureza do desvio observado e sua magnitude…"
+          placeholder={t`Descreva a natureza do desvio observado e sua magnitude…`}
           rows={3}
         />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
-          label="Desvio (valor absoluto)"
+          label={t`Desvio (valor absoluto)`}
           error={errors.fields.deviationMagnitude}
         >
           <Input
@@ -332,11 +345,11 @@ function ImpactAssessmentForm({
               if (isPartialPtBrMeasurementInput(e.target.value))
                 setField('deviationMagnitude', e.target.value)
             }}
-            placeholder="ex.: 0,02"
+            placeholder={t`ex.: 0,02`}
           />
         </Field>
         <Field
-          label="Tolerância do cliente"
+          label={t`Tolerância do cliente`}
           error={errors.fields.customerTolerance}
         >
           <Input
@@ -348,15 +361,15 @@ function ImpactAssessmentForm({
               if (isPartialPtBrMeasurementInput(e.target.value))
                 setField('customerTolerance', e.target.value)
             }}
-            placeholder="ex.: 0,5"
+            placeholder={t`ex.: 0,5`}
           />
         </Field>
-        <Field label="Unidade" error={errors.fields.toleranceUnit}>
+        <Field label={t`Unidade`} error={errors.fields.toleranceUnit}>
           <Input
             id={fieldInputId('toleranceUnit')}
             value={form.toleranceUnit}
             onChange={(e) => setField('toleranceUnit', e.target.value)}
-            placeholder="ex.: mm"
+            placeholder={t`ex.: mm`}
           />
         </Field>
       </div>
@@ -364,123 +377,128 @@ function ImpactAssessmentForm({
       {showTriageHint && (
         <Alert>
           <AlertDescription>
-            Desvio ≤ 10% da banda de tolerância do cliente — desvios dessa ordem
-            raramente alteram decisões de aprovação/reprovação. A avaliação
-            continua obrigatória.
+            {t`Desvio ≤ 10% da banda de tolerância do cliente — desvios dessa ordem raramente alteram decisões de aprovação/reprovação. A avaliação continua obrigatória.`}
           </AlertDescription>
         </Alert>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Período afetado (de)" error={errors.fields.affectedFrom}>
+        <Field
+          label={t`Período afetado (de)`}
+          error={errors.fields.affectedFrom}
+        >
           <DatePicker
             id={fieldInputId('affectedFrom')}
             value={dayStringToDate(form.affectedFrom)}
             onChange={(date) => setField('affectedFrom', dateToDayString(date))}
-            placeholder="Selecione a data"
+            placeholder={t`Selecione a data`}
           />
         </Field>
-        <Field label="Período afetado (até)" error={errors.fields.affectedTo}>
+        <Field
+          label={t`Período afetado (até)`}
+          error={errors.fields.affectedTo}
+        >
           <DatePicker
             id={fieldInputId('affectedTo')}
             value={dayStringToDate(form.affectedTo)}
             onChange={(date) => setField('affectedTo', dateToDayString(date))}
-            placeholder="Selecione a data"
+            placeholder={t`Selecione a data`}
           />
         </Field>
       </div>
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-medium text-sm">Itens/medições avaliados</h3>
+          <h3 className="font-medium text-sm">{t`Itens/medições avaliados`}</h3>
           <Button type="button" variant="outline" size="sm" onClick={addItem}>
-            Adicionar item
+            {t`Adicionar item`}
           </Button>
         </div>
         {form.items.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Nenhum item avaliado. Adicione os itens/medições potencialmente
-            afetados.
+            {t`Nenhum item avaliado. Adicione os itens/medições potencialmente afetados.`}
           </p>
         ) : (
           <ol className="flex flex-col gap-3">
-            {form.items.map((item, index) => (
-              <li
-                key={item.key}
-                className="grid gap-3 rounded-xl border p-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto]"
-              >
-                <div className="flex min-w-0 flex-col gap-3">
-                  <Field
-                    label={`Item ${index + 1}`}
-                    error={errors.items[item.key]}
-                  >
+            {form.items.map((item, index) => {
+              const position = index + 1
+              return (
+                <li
+                  key={item.key}
+                  className="grid gap-3 rounded-xl border p-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto]"
+                >
+                  <div className="flex min-w-0 flex-col gap-3">
+                    <Field
+                      label={t`Item ${position}`}
+                      error={errors.items[item.key]}
+                    >
+                      <Input
+                        id={itemInputId(item.key)}
+                        value={item.description}
+                        onChange={(e) =>
+                          updateItem(item.key, { description: e.target.value })
+                        }
+                        placeholder={t`Descrição do item/medição`}
+                      />
+                    </Field>
                     <Input
-                      id={itemInputId(item.key)}
-                      value={item.description}
+                      aria-label={t`Nota do item ${position} (opcional)`}
+                      value={item.note}
                       onChange={(e) =>
-                        updateItem(item.key, { description: e.target.value })
+                        updateItem(item.key, { note: e.target.value })
                       }
-                      placeholder="Descrição do item/medição"
+                      placeholder={t`Nota (opcional)`}
                     />
-                  </Field>
-                  <Input
-                    aria-label={`Nota do item ${index + 1} (opcional)`}
-                    value={item.note}
-                    onChange={(e) =>
-                      updateItem(item.key, { note: e.target.value })
-                    }
-                    placeholder="Nota (opcional)"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <FieldLabel
-                    htmlFor={`impact-${item.key}-disposition`}
-                    className="max-sm:mt-0 sm:min-h-5"
-                  >
-                    Destinação
-                  </FieldLabel>
-                  <Select
-                    value={item.disposition}
-                    onValueChange={(value) =>
-                      updateItem(item.key, {
-                        disposition: value ?? 'no_impact',
-                      })
-                    }
-                  >
-                    <SelectTrigger id={`impact-${item.key}-disposition`}>
-                      <SelectValue>
-                        {ITEM_DISPOSITION_LABELS[item.disposition] ??
-                          item.disposition}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="no_impact">Sem impacto</SelectItem>
-                      <SelectItem value="recheck">Reavaliar medição</SelectItem>
-                      <SelectItem value="notify_downstream">
-                        Notificar cadeia a jusante
-                      </SelectItem>
-                      <SelectItem value="other">Outro</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="sm:self-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`Remover item ${index + 1}`}
-                    onClick={() => removeItem(item.key)}
-                  >
-                    Remover
-                  </Button>
-                </div>
-              </li>
-            ))}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <FieldLabel
+                      htmlFor={`impact-${item.key}-disposition`}
+                      className="max-sm:mt-0 sm:min-h-5"
+                    >
+                      {t`Destinação`}
+                    </FieldLabel>
+                    <Select
+                      value={item.disposition}
+                      onValueChange={(value) =>
+                        updateItem(item.key, {
+                          disposition: value ?? 'no_impact',
+                        })
+                      }
+                    >
+                      <SelectTrigger id={`impact-${item.key}-disposition`}>
+                        <SelectValue>
+                          {itemDispositionLabel(item.disposition)}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="no_impact">{t`Sem impacto`}</SelectItem>
+                        <SelectItem value="recheck">{t`Reavaliar medição`}</SelectItem>
+                        <SelectItem value="notify_downstream">
+                          {t`Notificar cadeia a jusante`}
+                        </SelectItem>
+                        <SelectItem value="other">{t`Outro`}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="sm:self-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={t`Remover item ${position}`}
+                      onClick={() => removeItem(item.key)}
+                    >
+                      {t`Remover`}
+                    </Button>
+                  </div>
+                </li>
+              )
+            })}
           </ol>
         )}
       </div>
 
-      <Field label="Conclusão" error={errors.fields.conclusion}>
+      <Field label={t`Conclusão`} error={errors.fields.conclusion}>
         <Select
           value={form.conclusion}
           onValueChange={(value) => setField('conclusion', value ?? '')}
@@ -488,32 +506,34 @@ function ImpactAssessmentForm({
           <SelectTrigger>
             <SelectValue>
               {form.conclusion ? (
-                (CONCLUSION_LABELS[form.conclusion] ?? form.conclusion)
+                conclusionLabel(form.conclusion)
               ) : (
                 <span className="text-muted-foreground">
-                  Selecione a conclusão
+                  {t`Selecione a conclusão`}
                 </span>
               )}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="no_significant_impact">
-              Sem impacto significativo
+              {t`Sem impacto significativo`}
             </SelectItem>
-            <SelectItem value="impact_confirmed">Impacto confirmado</SelectItem>
-            <SelectItem value="inconclusive">Inconclusivo</SelectItem>
+            <SelectItem value="impact_confirmed">
+              {t`Impacto confirmado`}
+            </SelectItem>
+            <SelectItem value="inconclusive">{t`Inconclusivo`}</SelectItem>
           </SelectContent>
         </Select>
       </Field>
 
       <Field
-        label="Ação corretiva relacionada (opcional)"
+        label={t`Ação corretiva relacionada (opcional)`}
         error={errors.fields.correctiveActionNote}
       >
         <Textarea
           value={form.correctiveActionNote}
           onChange={(e) => setField('correctiveActionNote', e.target.value)}
-          placeholder="Descreva a ação corretiva relacionada, se houver…"
+          placeholder={t`Descreva a ação corretiva relacionada, se houver…`}
           rows={3}
         />
       </Field>
@@ -528,7 +548,7 @@ function ImpactAssessmentForm({
 
       <div className="flex justify-end border-t pt-4">
         <Button type="submit" loading={saveMutation.isPending}>
-          Salvar avaliação
+          {t`Salvar avaliação`}
         </Button>
       </div>
     </form>
@@ -559,7 +579,7 @@ function SignAssessmentSection({
       queryClient.invalidateQueries({
         queryKey: nonConformanceKeys.audit(ncId),
       })
-      toast.success('Avaliação de impacto assinada')
+      toast.success(t`Avaliação de impacto assinada`)
       setSignDialogOpen(false)
     },
     // A failure shows inside the dialog (`error`), not as a second toast.
@@ -570,15 +590,15 @@ function SignAssessmentSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 flex-1 text-pretty text-muted-foreground text-sm">
           {assessment.conclusion
-            ? 'A assinatura congela a avaliação: depois dela o registro não pode ser editado nem desfeito.'
-            : 'Salve uma conclusão antes de assinar a avaliação.'}
+            ? t`A assinatura congela a avaliação: depois dela o registro não pode ser editado nem desfeito.`
+            : t`Salve uma conclusão antes de assinar a avaliação.`}
         </p>
         <Button
           variant="outline"
           disabled={!assessment.conclusion}
           onClick={() => setSignDialogOpen(true)}
         >
-          Assinar avaliação
+          {t`Assinar avaliação`}
         </Button>
       </div>
       <ConfirmActionDialog
@@ -587,9 +607,9 @@ function SignAssessmentSection({
           if (!open) signMutation.reset()
           setSignDialogOpen(open)
         }}
-        title="Assinar avaliação de impacto?"
-        description="A assinatura congela o registro: a avaliação não poderá ser editada nem a assinatura desfeita. Ela passa a constar no histórico da NC."
-        confirmLabel="Assinar avaliação"
+        title={t`Assinar avaliação de impacto?`}
+        description={t`A assinatura congela o registro: a avaliação não poderá ser editada nem a assinatura desfeita. Ela passa a constar no histórico da NC.`}
+        confirmLabel={t`Assinar avaliação`}
         pending={signMutation.isPending}
         error={signMutation.error?.message}
         onConfirm={() => signMutation.mutate()}
@@ -644,6 +664,15 @@ function SignedAssessmentView({
   assessment: OotImpactAssessmentData
 }) {
   const unit = assessment.toleranceUnit ?? ''
+  const signedAt = formatInstant(assessment.signedAt, 'date-time', {
+    empty: '—',
+  })
+  const periodFrom = formatCalendarDate(assessment.affectedFrom, 'date', {
+    empty: '—',
+  })
+  const periodTo = formatCalendarDate(assessment.affectedTo, 'date', {
+    empty: '—',
+  })
   const items = assessment.items ?? []
   const keys = itemKeys(items)
   const hasPeriod = Boolean(assessment.affectedFrom || assessment.affectedTo)
@@ -654,31 +683,25 @@ function SignedAssessmentView({
 
   return (
     <div className="flex flex-col gap-5">
-      <RecordText label="Natureza e magnitude do desvio">
+      <RecordText label={t`Natureza e magnitude do desvio`}>
         {assessment.deviationSummary}
       </RecordText>
 
       {hasFacts ? (
         <dl className="grid gap-4 sm:grid-cols-3">
           {assessment.deviationMagnitude != null && (
-            <Fact label="Desvio (valor absoluto)">
+            <Fact label={t`Desvio (valor absoluto)`}>
               {withUnit(assessment.deviationMagnitude, unit)}
             </Fact>
           )}
           {assessment.customerTolerance != null && (
-            <Fact label="Tolerância do cliente">
+            <Fact label={t`Tolerância do cliente`}>
               {withUnit(assessment.customerTolerance, unit)}
             </Fact>
           )}
           {hasPeriod && (
-            <Fact label="Período afetado">
-              {formatCalendarDate(assessment.affectedFrom, 'date', {
-                empty: '—',
-              })}
-              {' até '}
-              {formatCalendarDate(assessment.affectedTo, 'date', {
-                empty: '—',
-              })}
+            <Fact label={t`Período afetado`}>
+              {t`${periodFrom} até ${periodTo}`}
             </Fact>
           )}
         </dl>
@@ -687,7 +710,7 @@ function SignedAssessmentView({
       {items.length > 0 && (
         <div className="flex flex-col gap-2">
           <h3 className="text-muted-foreground text-xs">
-            Itens/medições avaliados
+            {t`Itens/medições avaliados`}
           </h3>
           <ul className="divide-y overflow-hidden rounded-xl border">
             {items.map((item, index) => (
@@ -704,8 +727,7 @@ function SignedAssessmentView({
                 <StatusBadge
                   tone={ITEM_DISPOSITION_TONES[item.disposition] ?? 'neutral'}
                 >
-                  {ITEM_DISPOSITION_LABELS[item.disposition] ??
-                    item.disposition}
+                  {itemDispositionLabel(item.disposition)}
                 </StatusBadge>
               </li>
             ))}
@@ -715,29 +737,27 @@ function SignedAssessmentView({
 
       {assessment.conclusion ? (
         <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-xs">Conclusão</p>
+          <p className="text-muted-foreground text-xs">{t`Conclusão`}</p>
           <div>
             <StatusBadge
               tone={CONCLUSION_TONES[assessment.conclusion] ?? 'neutral'}
             >
-              {CONCLUSION_LABELS[assessment.conclusion] ??
-                assessment.conclusion}
+              {conclusionLabel(assessment.conclusion)}
             </StatusBadge>
           </div>
         </div>
       ) : null}
 
       {assessment.correctiveActionNote && (
-        <RecordText label="Ação corretiva relacionada">
+        <RecordText label={t`Ação corretiva relacionada`}>
           {assessment.correctiveActionNote}
         </RecordText>
       )}
 
       <p className="border-t pt-4 text-muted-foreground text-sm">
-        Assinada em{' '}
-        <span className="tabular-nums">
-          {formatInstant(assessment.signedAt, 'date-time', { empty: '—' })}
-        </span>
+        <Trans>
+          Assinada em <span className="tabular-nums">{signedAt}</span>
+        </Trans>
       </p>
     </div>
   )

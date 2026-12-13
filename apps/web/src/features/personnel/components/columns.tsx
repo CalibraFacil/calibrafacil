@@ -1,5 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import { ClockIcon } from 'lucide-react'
 
 import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
@@ -56,7 +57,7 @@ export function CompetenceValidity({
 export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     accessorKey: 'userName',
-    header: 'Técnico',
+    header: () => t`Técnico`,
     meta: { truncate: 'sm' },
     cell: ({ row }) => (
       <Link
@@ -74,10 +75,10 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   {
     // One line (a register): the instrument type, then the scope's words.
     accessorKey: 'assetTypeName',
-    header: 'Escopo',
+    header: () => t`Escopo`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => {
-      const type = row.original.assetTypeName || 'Escopo geral'
+      const type = row.original.assetTypeName || t`Escopo geral`
       const scope = row.original.scopeDescription
       return (
         <TruncatedText
@@ -94,7 +95,7 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   },
   {
     accessorKey: 'qualifiedAt',
-    header: 'Qualificada em',
+    header: () => t`Qualificada em`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) =>
       row.original.qualifiedAt ? (
@@ -105,7 +106,7 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   },
   {
     accessorKey: 'expiresAt',
-    header: 'Validade',
+    header: () => t`Validade`,
     cell: ({ row }) => (
       <CompetenceValidity
         status={row.original.status}
@@ -115,7 +116,7 @@ export const competenceColumns: ColumnDef<CompetenceRow>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     // A badge off the text baseline keeps the 40 px row.
     meta: { cellClassName: '*:align-top' },
     cell: ({ row }) => <CompetenceStatusBadge status={row.original.status} />,

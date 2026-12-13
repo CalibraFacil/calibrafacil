@@ -1,10 +1,13 @@
 import { useId, useState } from 'react'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { ChevronDownIcon } from 'lucide-react'
 
 import { Card } from '@calibra-facil/ui/card'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { cn } from '@calibra-facil/ui/utils'
+import { formatLocale } from '@calibra-facil/shared/format'
 
 import {
   splitChain,
@@ -13,11 +16,11 @@ import {
   type ChainNodeState,
 } from '@/features/quality/chain-model'
 
-const STATE_SPOKEN: Record<ChainNodeState, string> = {
-  done: 'concluída',
-  current: 'em andamento',
-  pending: 'pendente',
-  none: 'não se aplica',
+const STATE_SPOKEN: Record<ChainNodeState, MessageDescriptor> = {
+  done: msg`concluída`,
+  current: msg`em andamento`,
+  pending: msg`pendente`,
+  none: msg`não se aplica`,
 }
 
 const LINK_CLASS =
@@ -137,7 +140,7 @@ export function QualityChain({
   const summary = rows.map((node) => node.title).join(' → ')
   const absentLine =
     absent.length > 0
-      ? `${absent.join(' · ').replace(/^./, (letter) => letter.toUpperCase())}.`
+      ? `${absent.join(' · ').replace(/^./, (letter) => letter.toLocaleUpperCase(formatLocale()))}.`
       : null
   return (
     <section
@@ -149,7 +152,7 @@ export function QualityChain({
         id={titleId}
         className="font-semibold text-[0.9375rem] text-foreground leading-6"
       >
-        Cadeia da qualidade
+        {t`Cadeia da qualidade`}
       </h2>
       {collapsible ? (
         // Phone and tablet: one line that opens the steps.
@@ -161,7 +164,7 @@ export function QualityChain({
           className="flex w-full min-w-0 items-center gap-2 rounded-lg border bg-card px-4 py-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
         >
           <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground text-xs tabular-nums">
-            {expanded ? 'Ocultar etapas' : summary}
+            {expanded ? t`Ocultar etapas` : summary}
           </span>
           <ChevronDownIcon
             aria-hidden
@@ -174,7 +177,9 @@ export function QualityChain({
       ) : null}
       {rows.length > 0 ? (
         <Card
-          render={<ol id={listId} aria-label="Etapas da cadeia da qualidade" />}
+          render={
+            <ol id={listId} aria-label={t`Etapas da cadeia da qualidade`} />
+          }
           className={cn(
             'divide-y px-5 py-0.5',
             collapsible && !expanded && 'max-lg:hidden',
@@ -188,7 +193,9 @@ export function QualityChain({
             >
               <span className="pt-px text-muted-foreground text-xs leading-5">
                 {node.step}
-                <span className="sr-only">, {STATE_SPOKEN[node.state]}</span>
+                <span className="sr-only">
+                  , {i18n._(STATE_SPOKEN[node.state])}
+                </span>
               </span>
               <div className="flex min-w-0 flex-col gap-0.5">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

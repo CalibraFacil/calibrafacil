@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import type { CreateNonConformanceInput } from '@calibra-facil/schemas/quality'
@@ -40,31 +41,30 @@ import { standardDetailQueryOptions } from '@/features/standards/queries'
 import { IconTile } from '@/shared/icon-tile'
 import { RadioOptionList, type RadioOption } from '@/shared/radio-option-list'
 
-const NC_TYPES: ReadonlyArray<RadioOption<NonConformanceFormData['type']>> = [
-  {
-    value: 'work',
-    label: 'Trabalho',
-    hint: 'Leitura fora de faixa, padrão inadequado ou método não seguido.',
-  },
-  {
-    value: 'equipment',
-    label: 'Equipamento',
-    hint: 'Falha de um instrumento ou item fora de tolerância.',
-  },
-  {
-    value: 'documentation',
-    label: 'Documentação',
-    hint: 'Erro em documento, certificado ou registro.',
-  },
-  {
-    value: 'out_of_tolerance',
-    label: 'Fora de tolerância',
-    hint: 'Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto (7.10).',
-  },
-]
-
-const DESCRIPTION_PLACEHOLDER =
-  'O que foi observado, onde, como foi detectado e qual o impacto potencial.'
+function ncTypes(): ReadonlyArray<RadioOption<NonConformanceFormData['type']>> {
+  return [
+    {
+      value: 'work',
+      label: t`Trabalho`,
+      hint: t`Leitura fora de faixa, padrão inadequado ou método não seguido.`,
+    },
+    {
+      value: 'equipment',
+      label: t`Equipamento`,
+      hint: t`Falha de um instrumento ou item fora de tolerância.`,
+    },
+    {
+      value: 'documentation',
+      label: t`Documentação`,
+      hint: t`Erro em documento, certificado ou registro.`,
+    },
+    {
+      value: 'out_of_tolerance',
+      label: t`Fora de tolerância`,
+      hint: t`Resultado “como encontrado” fora de tolerância: exige notificar o cliente e avaliar o impacto (7.10).`,
+    },
+  ]
+}
 
 /**
  * "Registrar NC". Raised from a source record (spec §3.7), the form starts
@@ -89,6 +89,10 @@ export function NewNCPage({ search = NO_SOURCE }: { search?: NewNcSearch }) {
     )
   }
   const standard = standardQuery.data
+  const standardName = standard?.name ?? ''
+  const jobCode = search.jobCode ?? search.jobId ?? ''
+  const orderCode = search.serviceOrderCode ?? `#${search.serviceOrderId}`
+  const assetCode = search.assetCode ?? `#${search.assetId}`
   return (
     <NewNCForm
       search={search}
@@ -101,13 +105,13 @@ export function NewNCPage({ search = NO_SOURCE }: { search?: NewNcSearch }) {
       }
       sourceLabel={
         standard
-          ? `Aberta a partir do padrão ${standard.name}.`
+          ? t`Aberta a partir do padrão ${standardName}.`
           : search.jobId
-            ? `Aberta a partir da calibração ${search.jobCode ?? search.jobId}.`
+            ? t`Aberta a partir da calibração ${jobCode}.`
             : search.serviceOrderId
-              ? `Aberta a partir da ordem de serviço ${search.serviceOrderCode ?? `#${search.serviceOrderId}`}.`
+              ? t`Aberta a partir da ordem de serviço ${orderCode}.`
               : search.assetId
-                ? `Aberta a partir do instrumento ${search.assetCode ?? `#${search.assetId}`}.`
+                ? t`Aberta a partir do instrumento ${assetCode}.`
                 : null
       }
     />
@@ -161,7 +165,8 @@ function NewNCForm({
       })
       // A new NC starts without a disposition: the sidebar badge counts it.
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      toast.success(`NC ${result.ncNumber} registrada com sucesso`)
+      const ncNumber = result.ncNumber
+      toast.success(t`NC ${ncNumber} registrada com sucesso`)
       void navigate({
         to: '/dashboard/nc/$id',
         params: { id: String(result.id) },
@@ -186,15 +191,15 @@ function NewNCForm({
     <PageContainer width="narrow">
       <PageHeader
         back={{
-          label: 'Não conformidades',
+          label: t`Não conformidades`,
           render: <Link to="/dashboard/nc" />,
         }}
         media={<IconTile icon={NonconformityIcon} />}
-        title="Registrar não conformidade"
+        title={t`Registrar não conformidade`}
         description={
           sourceLabel
-            ? `${sourceLabel} Depois do registro vêm a disposição e a resolução.`
-            : 'O registro abre o tratamento de um trabalho não conforme: depois dele vêm a disposição e a resolução.'
+            ? t`${sourceLabel} Depois do registro vêm a disposição e a resolução.`
+            : t`O registro abre o tratamento de um trabalho não conforme: depois dele vêm a disposição e a resolução.`
         }
       />
 
@@ -204,32 +209,32 @@ function NewNCForm({
         noValidate
       >
         <FormSection
-          title="Tipo"
-          description="Escolha o que melhor descreve o que foi detectado."
+          title={t`Tipo`}
+          description={t`Escolha o que melhor descreve o que foi detectado.`}
         >
           <RadioOptionList
-            aria-label="Tipo de não conformidade"
+            aria-label={t`Tipo de não conformidade`}
             value={typeValue}
             onValueChange={(value) => setValue('type', value)}
-            options={NC_TYPES}
+            options={ncTypes()}
             disabled={createMutation.isPending}
           />
         </FormSection>
 
         <FormSection
-          title="Detecção"
-          description="Quando foi detectada e a que trabalho se refere."
+          title={t`Detecção`}
+          description={t`Quando foi detectada e a que trabalho se refere.`}
           disabled={createMutation.isPending}
         >
           <FormRow>
-            <Field label="Data da detecção">
+            <Field label={t`Data da detecção`}>
               <DatePicker
                 value={detectedDate}
                 onChange={setDetectedDate}
-                placeholder="Selecione a data"
+                placeholder={t`Selecione a data`}
               />
             </Field>
-            <Field label="Hora">
+            <Field label={t`Hora`}>
               <Input
                 type="time"
                 value={detectedTime}
@@ -239,8 +244,8 @@ function NewNCForm({
             </Field>
           </FormRow>
           <Field
-            label="Calibração (opcional)"
-            description="Vincule se a NC estiver ligada a um trabalho específico."
+            label={t`Calibração (opcional)`}
+            description={t`Vincule se a NC estiver ligada a um trabalho específico.`}
           >
             <Select
               value={jobIdValue || ''}
@@ -257,13 +262,13 @@ function NewNCForm({
                     </span>
                   ) : (
                     <span className="text-muted-foreground">
-                      Nenhuma calibração vinculada
+                      {t`Nenhuma calibração vinculada`}
                     </span>
                   )}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="min-w-[280px]">
-                <SelectItem value="">Nenhuma</SelectItem>
+                <SelectItem value="">{t`Nenhuma`}</SelectItem>
                 {search.jobId &&
                 !jobsData?.data.some((job) => job.id === search.jobId) ? (
                   <SelectItem value={String(search.jobId)}>
@@ -281,24 +286,24 @@ function NewNCForm({
         </FormSection>
 
         <FormSection
-          title="Descrição"
-          description="O texto aparece na lista e no histórico da NC."
+          title={t`Descrição`}
+          description={t`O texto aparece na lista e no histórico da NC.`}
           disabled={createMutation.isPending}
         >
           <Field
-            label="Descrição da não conformidade"
-            description="Mínimo de 10 caracteres."
+            label={t`Descrição da não conformidade`}
+            description={t`Mínimo de 10 caracteres.`}
             error={errors.description?.message}
           >
             <Textarea
               {...register('description', {
-                required: 'Descrição é obrigatória',
+                required: t`Descrição é obrigatória`,
                 minLength: {
                   value: 10,
-                  message: 'Descrição deve ter pelo menos 10 caracteres',
+                  message: t`Descrição deve ter pelo menos 10 caracteres`,
                 },
               })}
-              placeholder={DESCRIPTION_PLACEHOLDER}
+              placeholder={t`O que foi observado, onde, como foi detectado e qual o impacto potencial.`}
               rows={6}
             />
           </Field>
@@ -306,7 +311,7 @@ function NewNCForm({
 
         <FormActions
           onCancel={() => void navigate({ to: '/dashboard/nc' })}
-          submitLabel="Registrar NC"
+          submitLabel={t`Registrar NC`}
           pending={createMutation.isPending}
         />
       </form>

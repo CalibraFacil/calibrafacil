@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import type {
   AssignableTrainingRecord,
   CompetenceStatus,
@@ -16,11 +18,21 @@ export const COMPETENCE_WORKFLOW_STEPS: CompetenceStatus[] = [
   'ACTIVE',
 ]
 
+// Getters: the text is read where it renders, in the active language (a plain
+// string here would freeze at import, before any locale is active).
 export const TRAINING_TYPE_LABELS: Record<TrainingType, string> = {
-  internal: 'Interno',
-  external: 'Externo',
-  ojt: 'Em serviço',
-  proficiency_test: 'Teste de proficiência',
+  get internal() {
+    return t`Interno`
+  },
+  get external() {
+    return t`Externo`
+  },
+  get ojt() {
+    return t`Em serviço`
+  },
+  get proficiency_test() {
+    return t`Teste de proficiência`
+  },
 }
 
 const TRAINING_TYPE_SET = new Set<string>(Object.keys(TRAINING_TYPE_LABELS))
@@ -169,10 +181,6 @@ export type CompetenceExpiry = {
  * comfortably valid (neutral). Only an active competence has a deadline to
  * watch: every other status, and an active one without an expiry, has none.
  */
-function plural(n: number) {
-  return `${n} ${n === 1 ? 'dia' : 'dias'}`
-}
-
 export function competenceExpiry(
   status: CompetenceStatus,
   expiresAt: string | null | undefined,
@@ -182,11 +190,23 @@ export function competenceExpiry(
   // An expiry is a date field: it names its own day.
   const days = dateOnlyDaysBetween(today, new Date(expiresAt))
   if (days < 0) {
-    return { tone: 'critical', days, label: `Vencida há ${plural(-days)}` }
+    const late = -days
+    return {
+      tone: 'critical',
+      days,
+      label: plural(late, {
+        one: 'Vencida há # dia',
+        other: 'Vencida há # dias',
+      }),
+    }
   }
-  if (days === 0) return { tone: 'warning', days, label: 'Expira hoje' }
+  if (days === 0) return { tone: 'warning', days, label: t`Expira hoje` }
+  const expiresIn = plural(days, {
+    one: 'Expira em # dia',
+    other: 'Expira em # dias',
+  })
   if (days <= COMPETENCE_EXPIRY_WARNING_DAYS) {
-    return { tone: 'warning', days, label: `Expira em ${plural(days)}` }
+    return { tone: 'warning', days, label: expiresIn }
   }
-  return { tone: 'neutral', days, label: `Expira em ${plural(days)}` }
+  return { tone: 'neutral', days, label: expiresIn }
 }

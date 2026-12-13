@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import { useForm } from 'react-hook-form'
 import { NotebookIcon, Trash2Icon } from 'lucide-react'
 
@@ -56,13 +58,15 @@ const DUE_SOON_WINDOW_DAYS = 90
 
 type DueState = 'overdue' | 'due_soon' | 'ok' | 'unscheduled'
 
-const DUE_PRESENTATION: Record<DueState, { label: string; tone: SignalTone }> =
-  {
-    overdue: { label: 'Vencido', tone: 'critical' },
-    due_soon: { label: 'Vence em breve', tone: 'warning' },
-    ok: { label: 'Em dia', tone: 'ok' },
-    unscheduled: { label: 'Sem histórico', tone: 'neutral' },
-  }
+const DUE_PRESENTATION: Record<
+  DueState,
+  { label: MessageDescriptor; tone: SignalTone }
+> = {
+  overdue: { label: msg`Vencido`, tone: 'critical' },
+  due_soon: { label: msg`Vence em breve`, tone: 'warning' },
+  ok: { label: msg`Em dia`, tone: 'ok' },
+  unscheduled: { label: msg`Sem histórico`, tone: 'neutral' },
+}
 
 function dueState(item: PtPlanItem, now = new Date()): DueState {
   if (!item.nextDueAt) return 'unscheduled'
@@ -76,7 +80,7 @@ function dueState(item: PtPlanItem, now = new Date()): DueState {
 
 function DueBadge({ state }: { state: DueState }) {
   const { label, tone } = DUE_PRESENTATION[state]
-  return <StatusBadge tone={tone}>{label}</StatusBadge>
+  return <StatusBadge tone={tone}>{i18n._(label)}</StatusBadge>
 }
 
 export function ProficiencyTestPlanPage() {
@@ -105,7 +109,8 @@ export function ProficiencyTestPlanPage() {
     removeMutation.mutate(item.id, {
       onSuccess: () => {
         void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-        toast.success(`“${item.scopePart}” removido do plano`)
+        const scopePart = item.scopePart
+        toast.success(t`“${scopePart}” removido do plano`)
         setRemoving(null)
       },
       // A failure shows inside the dialog (`error`), not as a toast.
@@ -114,7 +119,9 @@ export function ProficiencyTestPlanPage() {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Plano de participação indisponível offline" />
+      <CloudOnlyOfflineState
+        title={t`Plano de participação indisponível offline`}
+      />
     )
   }
 
@@ -123,45 +130,62 @@ export function ProficiencyTestPlanPage() {
   const states = new Map(items.map((item) => [item.id, dueState(item, now)]))
   const overdue = items.filter((item) => states.get(item.id) === 'overdue')
   const dueSoon = items.filter((item) => states.get(item.id) === 'due_soon')
+  const windowDays = DUE_SOON_WINDOW_DAYS
+  const overdueCount = overdue.length
+  const dueSoonCount = dueSoon.length
+  const itemCount = items.length
 
   const meta: PageMetaItem[] | undefined = data
     ? [
         overdue.length > 0
           ? {
-              label: `${overdue.length} ${overdue.length === 1 ? 'item vencido' : 'itens vencidos'}`,
+              label: plural(overdueCount, {
+                one: '# item vencido',
+                other: '# itens vencidos',
+              }),
               tone: 'critical',
             }
-          : { label: 'Nenhum item vencido' },
+          : { label: t`Nenhum item vencido` },
         ...(dueSoon.length > 0
           ? [
               {
-                label: `${dueSoon.length} ${dueSoon.length === 1 ? 'vence' : 'vencem'} em ${DUE_SOON_WINDOW_DAYS} dias`,
+                label: plural(dueSoonCount, {
+                  one: `# vence em ${windowDays} dias`,
+                  other: `# vencem em ${windowDays} dias`,
+                }),
                 tone: 'warning' as const,
               },
             ]
           : []),
         {
-          label: `${items.length} ${items.length === 1 ? 'parte do escopo' : 'partes do escopo'}`,
+          label: plural(itemCount, {
+            one: '# parte do escopo',
+            other: '# partes do escopo',
+          }),
         },
       ]
     : undefined
 
+  const removingScope = removing?.scopePart ?? ''
+
   const header = (
     <PageHeader
       back={{
-        label: 'Ensaios de proficiência',
+        label: t`Ensaios de proficiência`,
         render: <Link to="/dashboard/proficiency-tests" />,
       }}
       media={<IconTile icon={ProficiencyTestIcon} />}
-      title="Plano de participação"
+      title={t`Plano de participação`}
       description={
         meta
           ? undefined
-          : 'Cada parte do escopo deve ter participação satisfatória dentro da frequência planejada (padrão: ciclo de 4 anos).'
+          : t`Cada parte do escopo deve ter participação satisfatória dentro da frequência planejada (padrão: ciclo de 4 anos).`
       }
       meta={meta}
       primaryAction={
-        <Button onClick={() => setAddOpen(true)}>Adicionar ao plano</Button>
+        <Button onClick={() => setAddOpen(true)}>
+          {t`Adicionar ao plano`}
+        </Button>
       }
     />
   )
@@ -171,11 +195,11 @@ export function ProficiencyTestPlanPage() {
       <PageContainer>
         {header}
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar o plano</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar o plano`}</AlertTitle>
           <AlertDescription>{error.message}</AlertDescription>
           <div className="mt-2">
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         </Alert>
@@ -191,7 +215,7 @@ export function ProficiencyTestPlanPage() {
         <div
           role="status"
           aria-busy="true"
-          aria-label="Carregando o plano"
+          aria-label={t`Carregando o plano`}
           className="flex flex-col gap-2 rounded-xl border bg-card p-4"
         >
           <Skeleton className="h-8 w-full" />
@@ -203,11 +227,11 @@ export function ProficiencyTestPlanPage() {
           <EmptyState
             size="sm"
             icon={NotebookIcon}
-            title="Nenhuma parte do escopo planejada"
-            description="Liste as partes do escopo e a frequência de participação: os vencimentos são calculados a partir da última participação satisfatória."
+            title={t`Nenhuma parte do escopo planejada`}
+            description={t`Liste as partes do escopo e a frequência de participação: os vencimentos são calculados a partir da última participação satisfatória.`}
             actions={
               <Button variant="outline" onClick={() => setAddOpen(true)}>
-                Adicionar ao plano
+                {t`Adicionar ao plano`}
               </Button>
             }
           />
@@ -215,22 +239,23 @@ export function ProficiencyTestPlanPage() {
       ) : (
         <>
           <div className="hidden md:block">
-            <TableFrame label="Itens do plano" density="rich">
+            <TableFrame label={t`Itens do plano`} density="rich">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Parte do escopo</TableHead>
-                  <TableHead numeric>Frequência (meses)</TableHead>
-                  <TableHead>Última satisfatória</TableHead>
-                  <TableHead>Próximo vencimento</TableHead>
-                  <TableHead>Situação</TableHead>
+                  <TableHead>{t`Parte do escopo`}</TableHead>
+                  <TableHead numeric>{t`Frequência (meses)`}</TableHead>
+                  <TableHead>{t`Última satisfatória`}</TableHead>
+                  <TableHead>{t`Próximo vencimento`}</TableHead>
+                  <TableHead>{t`Situação`}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Ações</span>
+                    <span className="sr-only">{t`Ações`}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {items.map((item) => {
                   const state = states.get(item.id) ?? 'unscheduled'
+                  const scopePart = item.scopePart
                   return (
                     <TableRow key={item.id}>
                       <TableCell>
@@ -276,7 +301,7 @@ export function ProficiencyTestPlanPage() {
                           variant="ghost"
                           size="icon-sm"
                           onClick={() => setRemoving(item)}
-                          aria-label={`Remover ${item.scopePart} do plano`}
+                          aria-label={t`Remover ${scopePart} do plano`}
                         >
                           <Trash2Icon />
                         </Button>
@@ -289,11 +314,20 @@ export function ProficiencyTestPlanPage() {
           </div>
 
           <ul
-            aria-label="Itens do plano"
+            aria-label={t`Itens do plano`}
             className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs/5 md:hidden"
           >
             {items.map((item) => {
               const state = states.get(item.id) ?? 'unscheduled'
+              const scopePart = item.scopePart
+              const frequencyMonths = item.frequencyMonths
+              const every = plural(frequencyMonths, {
+                one: 'A cada # mês',
+                other: 'A cada # meses',
+              })
+              const dueOn = item.nextDueAt
+                ? formatInstant(item.nextDueAt, 'date')
+                : null
               return (
                 <li
                   key={item.id}
@@ -307,10 +341,7 @@ export function ProficiencyTestPlanPage() {
                       <DueBadge state={state} />
                     </div>
                     <span className="text-muted-foreground text-xs tabular-nums">
-                      A cada {item.frequencyMonths} meses
-                      {item.nextDueAt
-                        ? ` · vence em ${formatInstant(item.nextDueAt, 'date')}`
-                        : ''}
+                      {dueOn ? t`${every} · vence em ${dueOn}` : every}
                     </span>
                     {item.riskJustification ? (
                       <span className="text-muted-foreground text-xs">
@@ -323,7 +354,7 @@ export function ProficiencyTestPlanPage() {
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setRemoving(item)}
-                    aria-label={`Remover ${item.scopePart} do plano`}
+                    aria-label={t`Remover ${scopePart} do plano`}
                   >
                     <Trash2Icon />
                   </Button>
@@ -345,9 +376,9 @@ export function ProficiencyTestPlanPage() {
           }
         }}
         error={removeMutation.error?.message}
-        title={`Remover “${removing?.scopePart ?? ''}” do plano?`}
-        description="O item é excluído do plano de vez, com a frequência, a justificativa de risco e a data da última participação satisfatória. Não fica registro no histórico e não pode ser desfeito. Os ensaios já registrados para esse escopo não são afetados."
-        confirmLabel="Remover do plano"
+        title={t`Remover “${removingScope}” do plano?`}
+        description={t`O item é excluído do plano de vez, com a frequência, a justificativa de risco e a data da última participação satisfatória. Não fica registro no histórico e não pode ser desfeito. Os ensaios já registrados para esse escopo não são afetados.`}
+        confirmLabel={t`Remover do plano`}
         destructive
         pending={removeMutation.isPending}
         // The row (and its remove button) is gone once the item is removed.
@@ -402,7 +433,7 @@ function AddPlanItemDialog({
     createMutation.mutate(parsed.data, {
       onSuccess: () => {
         void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-        toast.success('Item adicionado ao plano de participação')
+        toast.success(t`Item adicionado ao plano de participação`)
         onOpenChange(false)
       },
       // A failure shows inside the dialog (`error`), not as a second toast.
@@ -416,28 +447,28 @@ function AddPlanItemDialog({
         if (!next) createMutation.reset()
         onOpenChange(next)
       }}
-      title="Adicionar parte do escopo"
-      description="Defina a frequência de participação com base no risco da atividade. Sem uma participação satisfatória informada, o item já nasce vencido (o próximo vencimento é hoje) e só passa a contar a frequência depois do primeiro ensaio satisfatório."
-      submitLabel="Adicionar ao plano"
+      title={t`Adicionar parte do escopo`}
+      description={t`Defina a frequência de participação com base no risco da atividade. Sem uma participação satisfatória informada, o item já nasce vencido (o próximo vencimento é hoje) e só passa a contar a frequência depois do primeiro ensaio satisfatório.`}
+      submitLabel={t`Adicionar ao plano`}
       pending={createMutation.isPending}
       error={createMutation.error?.message}
       onSubmit={() => void handleSubmit(onSubmit)()}
     >
-      <Field label="Parte do escopo" error={errors.scopePart?.message}>
+      <Field label={t`Parte do escopo`} error={errors.scopePart?.message}>
         <Input
           {...register('scopePart', {
-            required: 'Parte do escopo é obrigatória',
+            required: t`Parte do escopo é obrigatória`,
             minLength: {
               value: 2,
-              message: 'Escopo deve ter pelo menos 2 caracteres',
+              message: t`Escopo deve ter pelo menos 2 caracteres`,
             },
           })}
-          placeholder="Ex.: Massa, pesos classe M1"
+          placeholder={t`Ex.: Massa, pesos classe M1`}
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Frequência (meses)"
+          label={t`Frequência (meses)`}
           error={errors.frequencyMonths?.message}
         >
           <Input
@@ -447,18 +478,18 @@ function AddPlanItemDialog({
             placeholder="48"
           />
         </Field>
-        <Field label="Última participação satisfatória (opcional)">
+        <Field label={t`Última participação satisfatória (opcional)`}>
           <DatePicker
             value={lastSatisfactoryAt}
             onChange={setLastSatisfactoryAt}
-            placeholder="Selecione a data"
+            placeholder={t`Selecione a data`}
           />
         </Field>
       </div>
-      <Field label="Justificativa de risco (opcional)">
+      <Field label={t`Justificativa de risco (opcional)`}>
         <Textarea
           {...register('riskJustification')}
-          placeholder="Por que esta frequência? Considere o risco, o volume e a criticidade da atividade."
+          placeholder={t`Por que esta frequência? Considere o risco, o volume e a criticidade da atividade.`}
           rows={3}
         />
       </Field>

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   CreateCapaSchema,
   CreateNonConformanceSchema,
@@ -11,17 +13,28 @@ import {
   ambiguousNumberMessage,
   parsePtBrMeasurement,
 } from '@calibra-facil/shared/calibration-format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   zodFormError,
   type FeatureFormValidationResult,
 } from '@/shared/forms/validation'
+
+/** The issues of a schema in the active language (the schema's text is pt-BR). */
+function translatedIssues(
+  issues: Array<{ path: Array<PropertyKey>; message: string }>,
+) {
+  return issues.map((issue) => ({
+    ...issue,
+    message: translateUiText(issue.message),
+  }))
+}
 
 /** The per-field issues of a refused payload (`zodFormError`'s `fieldErrors`). */
 function zodFormErrors<TField extends string>(
   issues: Array<{ path: Array<PropertyKey>; message: string }>,
   fields: readonly TField[],
 ): Array<{ field: TField; message: string }> {
-  const failure = zodFormError(issues, fields)
+  const failure = zodFormError(translatedIssues(issues), fields)
   return failure.success ? [] : failure.fieldErrors
 }
 
@@ -80,7 +93,7 @@ export function parseNonConformanceForm(
   if (!detectedDate) {
     return {
       success: false,
-      message: 'Data de detecção é obrigatória',
+      message: t`Data de detecção é obrigatória`,
       fieldErrors: [],
     }
   }
@@ -94,7 +107,11 @@ export function parseNonConformanceForm(
 
   const parsed = CreateNonConformanceSchema.safeParse(payload)
   if (!parsed.success) {
-    return zodFormError(parsed.error.issues, ['type', 'description', 'jobId'])
+    return zodFormError(translatedIssues(parsed.error.issues), [
+      'type',
+      'description',
+      'jobId',
+    ])
   }
 
   return { success: true, data: parsed.data }
@@ -145,11 +162,11 @@ export function parseCapaForm(
   if (!detectionDate) {
     dayErrors.push({
       field: 'detectionDate',
-      message: 'Informe a data de detecção',
+      message: t`Informe a data de detecção`,
     })
   }
   if (!dueDate) {
-    dayErrors.push({ field: 'dueDate', message: 'Informe o prazo' })
+    dayErrors.push({ field: 'dueDate', message: t`Informe o prazo` })
   }
 
   const fieldErrors = [...dayErrors, ...schemaErrors]
@@ -159,9 +176,10 @@ export function parseCapaForm(
       message:
         fieldErrors[0]?.message ??
         (parsed.success
-          ? 'Dados inválidos'
-          : parsed.error.issues[0]?.message) ??
-        'Dados inválidos',
+          ? t`Dados inválidos`
+          : translateUiText(
+              parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+            )),
       fieldErrors,
     }
   }
@@ -218,16 +236,17 @@ function optionalPositiveMeasurement(text: string): Measurement {
   if (text.trim() === '') return { ok: true, value: undefined }
   const parsed = parsePtBrMeasurement(text)
   if (!parsed.ok) {
+    const typed = text.trim()
     return {
       ok: false,
       message:
         parsed.reason === 'ambiguous'
-          ? ambiguousNumberMessage(text, parsed.suggestions)
-          : `“${text.trim()}” não é um número`,
+          ? translateUiText(ambiguousNumberMessage(text, parsed.suggestions))
+          : t`“${typed}” não é um número`,
     }
   }
   if (parsed.value <= 0) {
-    return { ok: false, message: 'Informe um valor maior que zero' }
+    return { ok: false, message: t`Informe um valor maior que zero` }
   }
   return { ok: true, value: parsed.value }
 }
@@ -272,7 +291,7 @@ export function parseImpactAssessmentForm(
 
   const parsed = SaveOotImpactAssessmentSchema.safeParse(payload)
   if (!parsed.success || numberErrors.length > 0) {
-    const issues = parsed.success ? [] : parsed.error.issues
+    const issues = parsed.success ? [] : translatedIssues(parsed.error.issues)
     const failure = zodFormError(issues, [
       'deviationSummary',
       'toleranceUnit',
@@ -291,7 +310,7 @@ export function parseImpactAssessmentForm(
     return {
       success: false,
       message:
-        numberErrors[0]?.message ?? issues[0]?.message ?? 'Dados inválidos',
+        numberErrors[0]?.message ?? issues[0]?.message ?? t`Dados inválidos`,
       fieldErrors: [...schemaErrors, ...numberErrors],
       itemErrors,
     }

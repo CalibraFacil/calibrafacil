@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { UsersIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { Field } from '@calibra-facil/ui/field'
 import { FormActions } from '@calibra-facil/ui/form-actions'
@@ -65,7 +66,7 @@ export function NewCompetencePage() {
       void queryClient.invalidateQueries({ queryKey: competenceKeys.counts })
       void queryClient.invalidateQueries({ queryKey: competenceKeys.matrices })
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-      toast.success('Solicitação de competência criada')
+      toast.success(t`Solicitação de competência criada`)
       void navigate({
         to: '/dashboard/personnel/$id',
         params: { id: String(result.id) },
@@ -96,7 +97,7 @@ export function NewCompetencePage() {
   }
 
   const selectedTechnician = matrixData?.technicians.find(
-    (t) => t.userId === formData.userId,
+    (tech) => tech.userId === formData.userId,
   )
   const selectedAssetType = matrixData?.assetTypes.find(
     (at) => String(at.id) === formData.assetTypeId,
@@ -106,21 +107,21 @@ export function NewCompetencePage() {
     <PageContainer width="narrow">
       <PageHeader
         back={{
-          label: 'Competências do pessoal',
+          label: t`Competências do pessoal`,
           render: <Link to="/dashboard/personnel" />,
         }}
         media={<IconTile icon={UsersIcon} />}
-        title="Nova solicitação de competência"
-        description="Abre o ciclo de qualificação de um técnico para um escopo de calibração: solicitação, treinamento, avaliação e, aprovado, competência ativa."
+        title={t`Nova solicitação de competência`}
+        description={t`Abre o ciclo de qualificação de um técnico para um escopo de calibração: solicitação, treinamento, avaliação e, aprovado, competência ativa.`}
       />
 
       <form onSubmit={handleSubmit} className="flex flex-col" noValidate>
         <FormSection
-          title="Técnico"
-          description="Quem será qualificado."
+          title={t`Técnico`}
+          description={t`Quem será qualificado.`}
           disabled={createMutation.isPending}
         >
-          <Field label="Técnico" error={errors.userId}>
+          <Field label={t`Técnico`} error={errors.userId}>
             <Select
               id={inputId('userId')}
               value={formData.userId}
@@ -132,7 +133,7 @@ export function NewCompetencePage() {
                     selectedTechnician.userName
                   ) : (
                     <span className="text-muted-foreground">
-                      Selecione o técnico
+                      {t`Selecione o técnico`}
                     </span>
                   )}
                 </SelectValue>
@@ -149,13 +150,13 @@ export function NewCompetencePage() {
         </FormSection>
 
         <FormSection
-          title="Escopo"
-          description="O que o técnico poderá calibrar. Descreva como aparece no certificado: faixa, exatidão e tipo de instrumento."
+          title={t`Escopo`}
+          description={t`O que o técnico poderá calibrar. Descreva como aparece no certificado: faixa, exatidão e tipo de instrumento.`}
           disabled={createMutation.isPending}
         >
           <Field
-            label="Tipo de instrumento (opcional)"
-            description="Deixe em “Escopo geral” para uma competência que não se limita a um tipo."
+            label={t`Tipo de instrumento (opcional)`}
+            description={t`Deixe em “Escopo geral” para uma competência que não se limita a um tipo.`}
           >
             <Select
               value={formData.assetTypeId}
@@ -168,11 +169,11 @@ export function NewCompetencePage() {
             >
               <SelectTrigger>
                 <SelectValue>
-                  {selectedAssetType ? selectedAssetType.name : 'Escopo geral'}
+                  {selectedAssetType ? selectedAssetType.name : t`Escopo geral`}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Escopo geral</SelectItem>
+                <SelectItem value="">{t`Escopo geral`}</SelectItem>
                 {matrixData?.assetTypes.map((assetType) => (
                   <SelectItem key={assetType.id} value={String(assetType.id)}>
                     {assetType.name}
@@ -181,14 +182,14 @@ export function NewCompetencePage() {
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Descrição do escopo" error={errors.scopeDescription}>
+          <Field label={t`Descrição do escopo`} error={errors.scopeDescription}>
             <Textarea
               id={inputId('scopeDescription')}
               value={formData.scopeDescription}
               onChange={(event) =>
                 edit({ scopeDescription: event.target.value })
               }
-              placeholder="Ex.: Calibração de balanças analíticas até 220 g"
+              placeholder={t`Ex.: Calibração de balanças analíticas até 220 g`}
               rows={3}
             />
           </Field>
@@ -196,7 +197,7 @@ export function NewCompetencePage() {
 
         <FormActions
           onCancel={() => void navigate({ to: '/dashboard/personnel' })}
-          submitLabel="Criar solicitação"
+          submitLabel={t`Criar solicitação`}
           pending={createMutation.isPending}
         />
       </form>

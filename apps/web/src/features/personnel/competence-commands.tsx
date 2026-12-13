@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { COMPETENCE_MACHINE } from '@calibra-facil/schemas/machines'
@@ -107,7 +108,7 @@ export function useCompetenceCommands(
     onSuccess: (_result, action) => {
       invalidateAll()
       toast.success(
-        action === 'suspend' ? 'Competência suspensa' : 'Status atualizado',
+        action === 'suspend' ? t`Competência suspensa` : t`Status atualizado`,
       )
       if (action === 'suspend') closeDialog()
     },
@@ -125,8 +126,8 @@ export function useCompetenceCommands(
       invalidateAll()
       toast.success(
         data.passed
-          ? 'Avaliação registrada: competência ativa'
-          : 'Avaliação registrada: o técnico volta ao treinamento',
+          ? t`Avaliação registrada: competência ativa`
+          : t`Avaliação registrada: o técnico volta ao treinamento`,
       )
       closeDialog()
     },
@@ -138,7 +139,7 @@ export function useCompetenceCommands(
       calibraApi.competences.renew({ params: { id }, body: data }),
     onSuccess: () => {
       invalidateAll()
-      toast.success('Competência renovada')
+      toast.success(t`Competência renovada`)
       closeDialog()
     },
   })
@@ -148,7 +149,7 @@ export function useCompetenceCommands(
       calibraApi.competences.cancel({ params: { id }, body: { notes } }),
     onSuccess: () => {
       invalidateAll()
-      toast.success('Competência cancelada')
+      toast.success(t`Competência cancelada`)
       closeDialog()
     },
     // A failure shows inside the dialog (`error`), not as a second toast.
@@ -158,7 +159,7 @@ export function useCompetenceCommands(
     mutationFn: () => calibraApi.competences.delete({ params: { id } }),
     onSuccess: async () => {
       invalidateAll()
-      toast.success('Competência excluída')
+      toast.success(t`Competência excluída`)
       closeDialog()
       await navigate({ to: '/dashboard/personnel' })
     },
@@ -187,35 +188,37 @@ export function useCompetenceCommands(
   const transitioning = transitionMutation.isPending
 
   const primaryAction = canAssign ? (
-    <Button onClick={() => setDialog('assign')}>Atribuir treinamento</Button>
+    <Button onClick={() => setDialog('assign')}>
+      {t`Atribuir treinamento`}
+    </Button>
   ) : canStart ? (
     <Button
       loading={transitioning}
       onClick={() => transitionMutation.mutate('start-training')}
     >
-      Iniciar treinamento
+      {t`Iniciar treinamento`}
     </Button>
   ) : canComplete ? (
     <Button
       loading={transitioning}
       onClick={() => transitionMutation.mutate('complete-training')}
     >
-      Concluir treinamento
+      {t`Concluir treinamento`}
     </Button>
   ) : canEvaluate ? (
-    <Button onClick={() => setDialog('evaluate')}>Avaliar</Button>
+    <Button onClick={() => setDialog('evaluate')}>{t`Avaliar`}</Button>
   ) : canRenew ? (
-    <Button onClick={() => setDialog('renew')}>Renovar</Button>
+    <Button onClick={() => setDialog('renew')}>{t`Renovar`}</Button>
   ) : null
 
   const actions: PageAction[] = canSuspend
-    ? [{ label: 'Suspender', onClick: () => setDialog('suspend') }]
+    ? [{ label: t`Suspender`, onClick: () => setDialog('suspend') }]
     : []
   const menuActions: PageAction[] = [
     ...(canCancel
       ? [
           {
-            label: 'Cancelar competência',
+            label: t`Cancelar competência`,
             destructive: true,
             onClick: () => setDialog('cancel'),
           },
@@ -224,7 +227,7 @@ export function useCompetenceCommands(
     ...(canDelete
       ? [
           {
-            label: 'Excluir competência',
+            label: t`Excluir competência`,
             destructive: true,
             onClick: () => setDialog('delete'),
           },
@@ -232,7 +235,7 @@ export function useCompetenceCommands(
       : []),
   ]
 
-  const subject = competence.userName ?? 'o técnico'
+  const subject = competence.userName ?? t`o técnico`
 
   const dialogs = (
     <>
@@ -242,7 +245,7 @@ export function useCompetenceCommands(
           onOpenChange={setOpen('assign')}
           competenceId={id}
           userId={competence.userId}
-          userName={competence.userName ?? 'Técnico'}
+          userName={competence.userName ?? t`Técnico`}
           onAssigned={() => {
             invalidateAll()
           }}
@@ -267,9 +270,9 @@ export function useCompetenceCommands(
       <ConfirmActionDialog
         open={dialog === 'suspend'}
         onOpenChange={setOpen('suspend')}
-        title={`Suspender a competência de ${subject}?`}
-        description="A competência passa a “Suspensa”: o técnico deixa de constar como qualificado neste escopo até uma renovação. O histórico é mantido."
-        confirmLabel="Suspender"
+        title={t`Suspender a competência de ${subject}?`}
+        description={t`A competência passa a “Suspensa”: o técnico deixa de constar como qualificado neste escopo até uma renovação. O histórico é mantido.`}
+        confirmLabel={t`Suspender`}
         destructive
         pending={transitioning}
         error={
@@ -291,9 +294,9 @@ export function useCompetenceCommands(
       <ConfirmActionDialog
         open={dialog === 'delete'}
         onOpenChange={setOpen('delete')}
-        title={`Excluir a competência de ${subject}?`}
-        description="A competência sai da visualização principal e não pode ser recuperada por aqui; o registro é mantido como exclusão lógica para fins internos. Use apenas para cadastros feitos por engano."
-        confirmLabel="Excluir"
+        title={t`Excluir a competência de ${subject}?`}
+        description={t`A competência sai da visualização principal e não pode ser recuperada por aqui; o registro é mantido como exclusão lógica para fins internos. Use apenas para cadastros feitos por engano.`}
+        confirmLabel={t`Excluir`}
         destructive
         pending={deleteMutation.isPending}
         error={deleteMutation.error?.message}
@@ -327,22 +330,22 @@ function CancelDialog({
     <ConfirmActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={`Cancelar a competência de ${subject}?`}
-      description="A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação."
-      confirmLabel="Cancelar competência"
+      title={t`Cancelar a competência de ${subject}?`}
+      description={t`A qualificação deixa de prosseguir e a competência fica no histórico como “Cancelada”. Não é possível retomá-la: para qualificar o técnico de novo, abra uma nova solicitação.`}
+      confirmLabel={t`Cancelar competência`}
       // "Cancelar" next to "Cancelar competência" would read as the same button.
-      cancelLabel="Voltar"
+      cancelLabel={t`Voltar`}
       destructive
       pending={pending}
       error={error}
       finalFocus={() => pageHeaderFocusTarget()}
       onConfirm={() => onSubmit(notes.trim() || undefined)}
     >
-      <Field label="Motivo (opcional)">
+      <Field label={t`Motivo (opcional)`}>
         <Textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="Por que esta competência foi cancelada?"
+          placeholder={t`Por que esta competência foi cancelada?`}
           rows={3}
           disabled={pending}
         />
@@ -397,13 +400,13 @@ export function EvaluationDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={isRenewal ? 'Renovar competência' : 'Avaliar competência'}
+      title={isRenewal ? t`Renovar competência` : t`Avaliar competência`}
       description={
         isRenewal
-          ? 'Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico.'
-          : 'Registre se o técnico está qualificado para este escopo. Aprovado, a competência fica ativa; reprovado, volta para “Treinamento atribuído” para nova capacitação.'
+          ? t`Reativa a competência. Informe a nova data de expiração ou deixe vazio para uma competência sem expiração. A renovação fica registrada no histórico.`
+          : t`Registre se o técnico está qualificado para este escopo. Aprovado, a competência fica ativa; reprovado, volta para “Treinamento atribuído” para nova capacitação.`
       }
-      submitLabel={isRenewal ? 'Renovar' : 'Aprovar'}
+      submitLabel={isRenewal ? t`Renovar` : t`Aprovar`}
       pending={pending}
       submitLoading={pending && outcome === 'approve'}
       error={error}
@@ -420,32 +423,32 @@ export function EvaluationDialog({
             disabled={pending}
             onClick={() => send(false)}
           >
-            Reprovar
+            {t`Reprovar`}
           </Button>
         )
       }
     >
       <Field
-        label="Data de expiração (opcional)"
+        label={t`Data de expiração (opcional)`}
         description={
           isRenewal
-            ? 'Deixe vazio para uma competência sem expiração.'
-            : 'Vale só para “Aprovar”: “Reprovar” não registra data de expiração. Deixe vazio para uma competência sem expiração.'
+            ? t`Deixe vazio para uma competência sem expiração.`
+            : t`Vale só para “Aprovar”: “Reprovar” não registra data de expiração. Deixe vazio para uma competência sem expiração.`
         }
       >
         <DatePicker
           value={expiresAt}
           onChange={setExpiresAt}
-          placeholder="Sem expiração"
+          placeholder={t`Sem expiração`}
           // An expiry in the past would approve a competence already expired.
           calendarProps={{ disabled: { before: startOfToday() } }}
         />
       </Field>
-      <Field label="Observações (opcional)">
+      <Field label={t`Observações (opcional)`}>
         <Textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="Observações sobre a avaliação"
+          placeholder={t`Observações sobre a avaliação`}
           rows={3}
         />
       </Field>

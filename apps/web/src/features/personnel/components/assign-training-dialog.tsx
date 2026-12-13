@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { t } from '@lingui/core/macro'
 
 import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -94,7 +95,7 @@ export function AssignTrainingDialog({
   const done = () => {
     void queryClient.invalidateQueries({ queryKey: trainingRecordKeys.all })
     onAssigned()
-    toast.success('Treinamento atribuído')
+    toast.success(t`Treinamento atribuído`)
     onOpenChange(false)
   }
 
@@ -151,10 +152,9 @@ export function AssignTrainingDialog({
     >
       <DialogPopup showCloseButton={!isSubmitting} className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Atribuir treinamento</DialogTitle>
+          <DialogTitle>{t`Atribuir treinamento`}</DialogTitle>
           <DialogDescription>
-            Vincule um treinamento existente ou crie um novo registro. A
-            competência de {userName} passa para “Treinamento atribuído”.
+            {t`Vincule um treinamento existente ou crie um novo registro. A competência de ${userName} passa para “Treinamento atribuído”.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -163,7 +163,7 @@ export function AssignTrainingDialog({
             <div
               role="status"
               aria-busy="true"
-              aria-label="Carregando treinamentos"
+              aria-label={t`Carregando treinamentos`}
               className="flex flex-col gap-2"
             >
               <Skeleton className="h-16 w-full rounded-lg" />
@@ -179,10 +179,10 @@ export function AssignTrainingDialog({
             </DialogPanel>
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button onClick={() => setCreateMode(true)}>
-                Criar novo treinamento
+                {t`Criar novo treinamento`}
               </Button>
             </DialogFooter>
           </>
@@ -201,19 +201,19 @@ export function AssignTrainingDialog({
                     onClick={() => setCreateMode(false)}
                     disabled={isSubmitting}
                   >
-                    Selecionar treinamento existente
+                    {t`Selecionar treinamento existente`}
                   </Button>
                 ) : null}
-                <Field label="Título do treinamento">
+                <Field label={t`Título do treinamento`}>
                   <Input
                     value={title}
                     onChange={(event) => setTitle(event.target.value)}
-                    placeholder="Ex.: Treinamento interno de calibração"
+                    placeholder={t`Ex.: Treinamento interno de calibração`}
                     disabled={isSubmitting}
                     required
                   />
                 </Field>
-                <Field label="Tipo">
+                <Field label={t`Tipo`}>
                   <Select
                     value={type}
                     onValueChange={(value) => {
@@ -237,7 +237,7 @@ export function AssignTrainingDialog({
                   </Select>
                 </Field>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Data de início">
+                  <Field label={t`Data de início`}>
                     <Input
                       type="date"
                       value={startDate}
@@ -246,7 +246,7 @@ export function AssignTrainingDialog({
                       required
                     />
                   </Field>
-                  <Field label="Data de término (opcional)">
+                  <Field label={t`Data de término (opcional)`}>
                     <Input
                       type="date"
                       value={endDate}
@@ -255,19 +255,19 @@ export function AssignTrainingDialog({
                     />
                   </Field>
                 </div>
-                <Field label="Provedor (opcional)">
+                <Field label={t`Provedor (opcional)`}>
                   <Input
                     value={provider}
                     onChange={(event) => setProvider(event.target.value)}
-                    placeholder="Ex.: SENAI, fabricante, treinamento interno"
+                    placeholder={t`Ex.: SENAI, fabricante, treinamento interno`}
                     disabled={isSubmitting}
                   />
                 </Field>
-                <Field label="Descrição (opcional)">
+                <Field label={t`Descrição (opcional)`}>
                   <Textarea
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
-                    placeholder="Conteúdo ou evidência do treinamento"
+                    placeholder={t`Conteúdo ou evidência do treinamento`}
                     rows={3}
                     disabled={isSubmitting}
                   />
@@ -281,14 +281,14 @@ export function AssignTrainingDialog({
                 disabled={isSubmitting}
                 onClick={() => onOpenChange(false)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 type="submit"
                 loading={isSubmitting}
                 disabled={!title.trim() || !startDate}
               >
-                Criar e atribuir
+                {t`Criar e atribuir`}
               </Button>
             </DialogFooter>
           </form>
@@ -296,9 +296,14 @@ export function AssignTrainingDialog({
           <>
             <DialogPanel>
               <fieldset className="flex flex-col gap-2">
-                <legend className="sr-only">Treinamentos do técnico</legend>
+                <legend className="sr-only">{t`Treinamentos do técnico`}</legend>
                 {availableTrainingRecords.map((record) => {
                   const checked = selectedTrainingIds.includes(record.id)
+                  const typeLabel = TRAINING_TYPE_LABELS[record.type]
+                  const startedOn = formatCompetenceDate(record.startDate)
+                  const endedOn = record.endDate
+                    ? formatCompetenceDate(record.endDate)
+                    : null
                   return (
                     <label
                       key={record.id}
@@ -326,11 +331,9 @@ export function AssignTrainingDialog({
                           <TrainingStatusBadge status={record.status} />
                         </span>
                         <span className="text-muted-foreground text-xs tabular-nums">
-                          {TRAINING_TYPE_LABELS[record.type]} · início{' '}
-                          {formatCompetenceDate(record.startDate)}
-                          {record.endDate
-                            ? ` · término ${formatCompetenceDate(record.endDate)}`
-                            : ''}
+                          {endedOn
+                            ? t`${typeLabel} · início ${startedOn} · término ${endedOn}`
+                            : t`${typeLabel} · início ${startedOn}`}
                         </span>
                         {record.provider ? (
                           <span className="text-muted-foreground text-xs">
@@ -350,7 +353,7 @@ export function AssignTrainingDialog({
                 disabled={isSubmitting}
                 onClick={() => onOpenChange(false)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 type="button"
@@ -358,7 +361,7 @@ export function AssignTrainingDialog({
                 onClick={() => setCreateMode(true)}
                 disabled={isSubmitting}
               >
-                Novo treinamento
+                {t`Novo treinamento`}
               </Button>
               <Button
                 type="button"
@@ -368,7 +371,7 @@ export function AssignTrainingDialog({
                   assignTrainingMutation.mutate(selectedTrainingIds)
                 }
               >
-                Atribuir selecionados
+                {t`Atribuir selecionados`}
               </Button>
             </DialogFooter>
           </>

@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { CalendarDaysIcon, UsersIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
@@ -72,21 +73,21 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          title="Competência"
+          title={t`Competência`}
           back={{
-            label: 'Competências do pessoal',
+            label: t`Competências do pessoal`,
             render: <Link to="/dashboard/personnel" />,
           }}
         />
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar a competência</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a competência`}</AlertTitle>
           <AlertDescription>
             {error?.message ??
-              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+              t`Ela pode ter sido removida ou você não tem acesso a ela.`}
           </AlertDescription>
           <div className="mt-2">
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         </Alert>
@@ -96,13 +97,16 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
 
   const activeTab = activeTabOf(location.pathname, id)
   const expiry = competenceExpiry(competence.status, competence.expiresAt)
+  const qualifiedOn = formatCompetenceDate(competence.qualifiedAt)
+  const expiresOn = formatCompetenceDate(competence.expiresAt)
+  const expiryLabel = expiry?.label ?? ''
 
   const meta: PageMetaItem[] = [
-    { label: competence.assetTypeName ?? 'Escopo geral' },
+    { label: competence.assetTypeName ?? t`Escopo geral` },
     ...(competence.qualifiedAt
       ? [
           {
-            label: `Qualificada em ${formatCompetenceDate(competence.qualifiedAt)}`,
+            label: t`Qualificada em ${qualifiedOn}`,
             icon: CalendarDaysIcon,
           },
         ]
@@ -111,8 +115,8 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
       ? [
           {
             label: expiry
-              ? `${expiry.label} (${formatCompetenceDate(competence.expiresAt)})`
-              : `Validade ${formatCompetenceDate(competence.expiresAt)}`,
+              ? t`${expiryLabel} (${expiresOn})`
+              : t`Validade ${expiresOn}`,
             tone:
               expiry?.tone === 'critical' || expiry?.tone === 'warning'
                 ? expiry.tone
@@ -126,11 +130,11 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
     <PageContainer width="wide">
       <PageHeader
         back={{
-          label: 'Competências do pessoal',
+          label: t`Competências do pessoal`,
           render: <Link to="/dashboard/personnel" />,
         }}
         media={<IconTile icon={UsersIcon} />}
-        title={competence.userName ?? 'Técnico'}
+        title={competence.userName ?? t`Técnico`}
         titleAdornment={<CompetenceStatusBadge status={competence.status} />}
         meta={meta}
         primaryAction={commands.primaryAction}
@@ -142,12 +146,12 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
             items={[
               {
                 value: 'detail',
-                label: 'Detalhes',
+                label: t`Detalhes`,
                 render: <Link to="/dashboard/personnel/$id" params={{ id }} />,
               },
               {
                 value: 'training',
-                label: 'Treinamentos',
+                label: t`Treinamentos`,
                 count: competence.trainingRecords.length,
                 render: (
                   <Link
@@ -158,7 +162,7 @@ export function CompetenceDetailLayout({ id }: { id: string }) {
               },
               {
                 value: 'audit',
-                label: 'Histórico',
+                label: t`Histórico`,
                 render: (
                   <Link to="/dashboard/personnel/$id/audit" params={{ id }} />
                 ),

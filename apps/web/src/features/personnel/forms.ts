@@ -1,4 +1,7 @@
+import { t } from '@lingui/core/macro'
+
 import { CreateCompetenceRequestSchema } from '@calibra-facil/schemas'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 import {
   zodFormError,
@@ -18,6 +21,16 @@ export type CompetenceRequestPayload = {
   scopeDescription: string
 }
 
+/** The issues of a schema in the active language (the schema's text is pt-BR). */
+function translatedIssues(
+  issues: Array<{ path: Array<PropertyKey>; message: string }>,
+) {
+  return issues.map((issue) => ({
+    ...issue,
+    message: translateUiText(issue.message),
+  }))
+}
+
 export function parseCompetenceRequestForm(
   data: CompetenceRequestFormData,
 ): FeatureFormValidationResult<
@@ -32,7 +45,7 @@ export function parseCompetenceRequestForm(
   const parsed = CreateCompetenceRequestSchema.safeParse(payload)
 
   if (!parsed.success) {
-    const schemaErrors = zodFormError(parsed.error.issues, [
+    const schemaErrors = zodFormError(translatedIssues(parsed.error.issues), [
       'userId',
       'assetTypeId',
       'scopeDescription',
@@ -51,7 +64,9 @@ export function parseCompetenceRequestForm(
 
     return {
       success: false,
-      message: parsed.error.issues[0]?.message ?? 'Dados inválidos',
+      message: translateUiText(
+        parsed.error.issues[0]?.message ?? t`Dados inválidos`,
+      ),
       fieldErrors: [],
     }
   }
@@ -64,7 +79,7 @@ function mapCompetenceSchemaError(error: {
   message: string
 }) {
   if (error.field === 'userId') {
-    return { ...error, message: 'Selecione um técnico' }
+    return { ...error, message: t`Selecione um técnico` }
   }
 
   return error

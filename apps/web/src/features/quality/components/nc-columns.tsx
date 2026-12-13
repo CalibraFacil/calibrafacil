@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { ClockIcon } from 'lucide-react'
@@ -27,7 +29,7 @@ import { formatInstant } from '@calibra-facil/shared/format'
  * What `open` means for the lab: no disposition decided yet. The list's tab, the
  * header count and the sidebar badge say the same, so the row badge does too.
  */
-export const NC_OPEN_LABEL = 'Sem disposição'
+export const NC_OPEN_LABEL = msg`Sem disposição`
 
 function NcTypeBadge({ type }: { type: string }) {
   return (
@@ -49,7 +51,7 @@ export function NcStatusBadge({
       description={STATUS_HELP.nonConformance[nc.status]}
     >
       {nc.status === 'open'
-        ? NC_OPEN_LABEL
+        ? i18n._(NC_OPEN_LABEL)
         : NON_CONFORMANCE_STATUS.label(nc.status)}
     </StatusBadge>
   )
@@ -62,7 +64,7 @@ export function isAgeingNc(nc: Pick<NonConformanceRow, 'ageDays' | 'status'>) {
 export const ncColumns: ColumnDef<NonConformanceRow>[] = [
   {
     accessorKey: 'ncNumber',
-    header: 'NC',
+    header: () => t`NC`,
     cell: ({ row }) => (
       <Link
         to="/dashboard/nc/$id"
@@ -78,34 +80,37 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
   },
   {
     accessorKey: 'description',
-    header: 'Descrição',
+    header: () => t`Descrição`,
     meta: columnFit({ flex: 'full' }),
-    cell: ({ row }) => (
-      <TwoLineCell
-        primary={
-          <TruncatedText className={FLEX_FILL}>
-            {row.original.description}
-          </TruncatedText>
-        }
-        secondary={
-          row.original.detectedByName ? (
+    cell: ({ row }) => {
+      const detectedByName = row.original.detectedByName
+      return (
+        <TwoLineCell
+          primary={
             <TruncatedText className={FLEX_FILL}>
-              {`Detectada por ${row.original.detectedByName}`}
+              {row.original.description}
             </TruncatedText>
-          ) : null
-        }
-      />
-    ),
+          }
+          secondary={
+            detectedByName ? (
+              <TruncatedText className={FLEX_FILL}>
+                {t`Detectada por ${detectedByName}`}
+              </TruncatedText>
+            ) : null
+          }
+        />
+      )
+    },
   },
   {
     accessorKey: 'type',
-    header: 'Tipo',
+    header: () => t`Tipo`,
     meta: columnFit({ showFrom: 'xl' }),
     cell: ({ row }) => <NcTypeBadge type={row.original.type} />,
   },
   {
     accessorKey: 'disposition',
-    header: 'Disposição',
+    header: () => t`Disposição`,
     meta: columnFit({ showFrom: '1440' }),
     cell: ({ row }) =>
       row.original.disposition ? (
@@ -113,17 +118,17 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
       ) : row.original.status === 'resolved' ? (
         <EmptyValue />
       ) : (
-        <span className="text-muted-foreground">Aguardando</span>
+        <span className="text-muted-foreground">{t`Aguardando`}</span>
       ),
   },
   {
     accessorKey: 'detectedAt',
-    header: 'Detectada em',
+    header: () => t`Detectada em`,
     cell: ({ row }) => formatInstant(row.original.detectedAt, 'date'),
   },
   {
     accessorKey: 'ageDays',
-    header: 'Idade',
+    header: () => t`Idade`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => {
       const ageing = isAgeingNc(row.original)
@@ -131,7 +136,7 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
         <span
           title={
             ageing
-              ? `Detectada há mais de ${NC_AGEING_DAYS} dias, sem disposição`
+              ? t`Detectada há mais de ${NC_AGEING_DAYS} dias, sem disposição`
               : undefined
           }
           className={
@@ -148,7 +153,7 @@ export const ncColumns: ColumnDef<NonConformanceRow>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => (
       <span className="flex items-center gap-1.5">
         <NcStatusBadge nc={row.original} />

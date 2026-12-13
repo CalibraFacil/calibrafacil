@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { i18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { formatCalendarDate, formatInstant } from '@calibra-facil/shared/format'
@@ -145,7 +148,7 @@ export function CAPADetailPage({ id }: { id: string }) {
       actionPlan?: string
     }) => calibraApi.capas.update({ params: { id }, body: input }),
     onSuccess: () => {
-      toast.success('Investigação registrada')
+      toast.success(t`Investigação registrada`)
       invalidate()
       closeDialog()
     },
@@ -159,7 +162,7 @@ export function CAPADetailPage({ id }: { id: string }) {
         body: { implementationEvidence },
       }),
     onSuccess: () => {
-      toast.success('Implementação registrada')
+      toast.success(t`Implementação registrada`)
       invalidate()
       closeDialog()
     },
@@ -174,8 +177,8 @@ export function CAPADetailPage({ id }: { id: string }) {
     onSuccess: (_result, input) => {
       toast.success(
         input.effectivenessConfirmed
-          ? 'Verificação registrada: eficácia confirmada'
-          : 'Verificação registrada: a CAPA voltou para implementação',
+          ? t`Verificação registrada: eficácia confirmada`
+          : t`Verificação registrada: a CAPA voltou para implementação`,
       )
       invalidate()
       closeDialog()
@@ -190,14 +193,14 @@ export function CAPADetailPage({ id }: { id: string }) {
         body: { reason: reason || undefined },
       }),
     onSuccess: () => {
-      toast.success('CAPA fechada')
+      toast.success(t`CAPA fechada`)
       invalidate()
       closeDialog()
     },
   })
 
   if (cloudOnlyUnavailable) {
-    return <CloudOnlyOfflineState title="CAPA indisponível offline" />
+    return <CloudOnlyOfflineState title={t`CAPA indisponível offline`} />
   }
 
   if (isLoading || !enabled) return <DetailSkeleton />
@@ -206,21 +209,21 @@ export function CAPADetailPage({ id }: { id: string }) {
     return (
       <PageContainer>
         <PageHeader
-          title="Ação corretiva"
+          title={t`Ação corretiva`}
           back={{
-            label: 'Ações corretivas',
+            label: t`Ações corretivas`,
             render: <Link to="/dashboard/capa" />,
           }}
         />
         <Alert variant="error">
-          <AlertTitle>Não foi possível carregar a ação corretiva</AlertTitle>
+          <AlertTitle>{t`Não foi possível carregar a ação corretiva`}</AlertTitle>
           <AlertDescription>
             {loadError?.message ??
-              'Ela pode ter sido removida ou você não tem acesso a ela.'}
+              t`Ela pode ter sido removida ou você não tem acesso a ela.`}
           </AlertDescription>
           <div className="mt-2">
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </div>
         </Alert>
@@ -249,22 +252,30 @@ export function CAPADetailPage({ id }: { id: string }) {
   )
   const closed = capa.status === 'CLOSED'
   const next = capaNextAction(capa)
+  const detectedOn = formatInstant(capa.detectionDate, 'date')
+  const methodLabel =
+    labelOf(RCA_METHOD_LABELS, capa.rootCauseAnalysisMethod) ?? ''
+  const implementedOn = formatInstant(capa.implementedAt, 'date')
+  const verifiedOn = formatInstant(capa.verifiedAt, 'date')
+  const verifiedBy = capa.verifiedByName ?? '—'
+  const closedAt = formatInstant(capa.closedAt, 'date-time')
+  const closedByName = capa.closedByName
 
   return (
     <>
       <RecordLayout
         header={
           <RecordHeader
-            label="Dados da ação corretiva"
+            label={t`Dados da ação corretiva`}
             back={{
-              label: 'Ações corretivas',
+              label: t`Ações corretivas`,
               render: <Link to="/dashboard/capa" />,
             }}
             title={capa.title}
             code={capa.capaNumber}
             status={<CapaStatusBadge status={capa.status} />}
             actions={panelActions}
-            actionsLabel="Ações da CAPA"
+            actionsLabel={t`Ações da CAPA`}
             primaryId={primaryCommand?.command}
           />
         }
@@ -281,20 +292,20 @@ export function CAPADetailPage({ id }: { id: string }) {
                       ? { disabledReason: primaryCommand.disabledReason }
                       : {})}
                   >
-                    {CAPA_COMMAND_LABELS[primaryCommand.command]}
+                    {i18n._(CAPA_COMMAND_LABELS[primaryCommand.command])}
                   </PrimaryCommandButton>
                 ) : null
               }
             />
             <PropertiesList>
-              <Property label="Responsável" empty="Sem responsável">
+              <Property label={t`Responsável`} empty={t`Sem responsável`}>
                 {capa.responsibleName}
               </Property>
               <Property
-                label="Prazo"
-                detail={capa.isOverdue ? 'atrasada' : null}
+                label={t`Prazo`}
+                detail={capa.isOverdue ? t`atrasada` : null}
                 detailTone="critical"
-                empty="Sem prazo"
+                empty={t`Sem prazo`}
               >
                 {capa.dueDate ? (
                   <span className="tabular-nums">
@@ -302,17 +313,17 @@ export function CAPADetailPage({ id }: { id: string }) {
                   </span>
                 ) : null}
               </Property>
-              <Property label="Tipo">
+              <Property label={t`Tipo`}>
                 {labelOf(CAPA_TYPE_LABELS, capa.type)}
               </Property>
-              <Property label="Severidade">
+              <Property label={t`Severidade`}>
                 {labelOf(CAPA_SEVERITY_LABELS, capa.severity)}
               </Property>
-              <Property label="Categoria">
+              <Property label={t`Categoria`}>
                 {labelOf(CAPA_CATEGORY_LABELS, capa.category)}
               </Property>
               {closed ? null : (
-                <Property label="Idade">
+                <Property label={t`Idade`}>
                   <span className="tabular-nums">
                     {formatAgeDays(capa.ageDays)}
                   </span>
@@ -326,7 +337,7 @@ export function CAPADetailPage({ id }: { id: string }) {
         <RecordStages
           // A status change opens the stage the CAPA moved to.
           key={`${capa.status}:${capa.implementedAt ?? ''}`}
-          label="Etapas da CAPA"
+          label={t`Etapas da CAPA`}
           stages={buildCapaStageTabs(capa)}
           // The tab of the rail's command, not the status's: an OPEN CAPA
           // opens on its investigation.
@@ -340,11 +351,13 @@ export function CAPADetailPage({ id }: { id: string }) {
                   {capa.description}
                 </p>
                 <p className="text-muted-foreground text-sm">
-                  Problema detectado em{' '}
-                  <span className="text-foreground tabular-nums">
-                    {formatInstant(capa.detectionDate, 'date')}
-                  </span>
-                  .
+                  <Trans>
+                    Problema detectado em{' '}
+                    <span className="text-foreground tabular-nums">
+                      {detectedOn}
+                    </span>
+                    .
+                  </Trans>
                 </p>
               </div>
             ),
@@ -353,33 +366,33 @@ export function CAPADetailPage({ id }: { id: string }) {
                 description={
                   capa.status === 'OPEN' &&
                   (capa.rootCauseAnalysis || capa.actionPlan)
-                    ? 'Rascunho da análise (ainda não registrada).'
+                    ? t`Rascunho da análise (ainda não registrada).`
                     : capa.rootCauseAnalysisMethod
-                      ? `Análise de causa raiz · método: ${labelOf(RCA_METHOD_LABELS, capa.rootCauseAnalysisMethod)}`
-                      : 'Análise de causa raiz e plano de ação.'
+                      ? t`Análise de causa raiz · método: ${methodLabel}`
+                      : t`Análise de causa raiz e plano de ação.`
                 }
               >
                 {capa.rootCauseAnalysis || capa.actionPlan ? (
                   <div className="flex flex-col gap-4">
                     {capa.rootCauseAnalysis ? (
-                      <RecordText label="Causa raiz">
+                      <RecordText label={t`Causa raiz`}>
                         {capa.rootCauseAnalysis}
                       </RecordText>
                     ) : null}
                     {capa.actionPlan ? (
-                      <RecordText label="Plano de ação">
+                      <RecordText label={t`Plano de ação`}>
                         {capa.actionPlan}
                       </RecordText>
                     ) : null}
                     {capa.preventiveMeasures ? (
-                      <RecordText label="Medidas preventivas">
+                      <RecordText label={t`Medidas preventivas`}>
                         {capa.preventiveMeasures}
                       </RecordText>
                     ) : null}
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Nenhuma análise de causa registrada.
+                    {t`Nenhuma análise de causa registrada.`}
                   </p>
                 )}
               </RecordSection>
@@ -388,8 +401,8 @@ export function CAPADetailPage({ id }: { id: string }) {
               <RecordSection
                 description={
                   capa.implementedAt
-                    ? `Registrada em ${formatInstant(capa.implementedAt, 'date')}`
-                    : 'O que foi feito, com as evidências.'
+                    ? t`Registrada em ${implementedOn}`
+                    : t`O que foi feito, com as evidências.`
                 }
               >
                 {capa.implementationEvidence ? (
@@ -398,7 +411,7 @@ export function CAPADetailPage({ id }: { id: string }) {
                   </p>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Nenhuma implementação registrada.
+                    {t`Nenhuma implementação registrada.`}
                   </p>
                 )}
               </RecordSection>
@@ -407,24 +420,24 @@ export function CAPADetailPage({ id }: { id: string }) {
               <RecordSection
                 description={
                   capa.verifiedAt
-                    ? `Em ${formatInstant(capa.verifiedAt, 'date')} por ${capa.verifiedByName ?? '—'}`
-                    : 'Feita por um gerente técnico, independente de quem implementou.'
+                    ? t`Em ${verifiedOn} por ${verifiedBy}`
+                    : t`Feita por um gerente técnico, independente de quem implementou.`
                 }
               >
                 {capa.verifiedAt ? (
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-2 text-sm">
                       <span className="text-muted-foreground">
-                        Eficácia confirmada
+                        {t`Eficácia confirmada`}
                       </span>
                       <StatusBadge
                         tone={capa.effectivenessConfirmed ? 'ok' : 'critical'}
                       >
-                        {capa.effectivenessConfirmed ? 'Sim' : 'Não'}
+                        {capa.effectivenessConfirmed ? t`Sim` : t`Não`}
                       </StatusBadge>
                     </div>
                     {capa.verificationNotes ? (
-                      <RecordText label="Notas da verificação">
+                      <RecordText label={t`Notas da verificação`}>
                         {capa.verificationNotes}
                       </RecordText>
                     ) : null}
@@ -432,10 +445,10 @@ export function CAPADetailPage({ id }: { id: string }) {
                     'waived_single_verifier' ? (
                       <div className="flex flex-col gap-2">
                         <Badge variant="outline" className="w-fit">
-                          Verificação sem independência (único verificador)
+                          {t`Verificação sem independência (único verificador)`}
                         </Badge>
                         {capa.verificationIndependenceJustification ? (
-                          <RecordText label="Justificativa">
+                          <RecordText label={t`Justificativa`}>
                             {capa.verificationIndependenceJustification}
                           </RecordText>
                         ) : null}
@@ -444,24 +457,33 @@ export function CAPADetailPage({ id }: { id: string }) {
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Ainda não verificada.
+                    {t`Ainda não verificada.`}
                   </p>
                 )}
               </RecordSection>
             ),
             CLOSED: (
-              <RecordSection description="Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta.">
+              <RecordSection
+                description={t`Depois do encerramento a CAPA não aceita alterações e não pode ser reaberta.`}
+              >
                 {closed ? (
                   <p className="text-sm">
-                    Encerrada em{' '}
-                    <span className="tabular-nums">
-                      {formatInstant(capa.closedAt, 'date-time')}
-                    </span>
-                    {capa.closedByName ? ` por ${capa.closedByName}` : ''}.
+                    {closedByName ? (
+                      <Trans>
+                        Encerrada em{' '}
+                        <span className="tabular-nums">{closedAt}</span> por{' '}
+                        {closedByName}.
+                      </Trans>
+                    ) : (
+                      <Trans>
+                        Encerrada em{' '}
+                        <span className="tabular-nums">{closedAt}</span>.
+                      </Trans>
+                    )}
                   </p>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Ainda não encerrada.
+                    {t`Ainda não encerrada.`}
                   </p>
                 )}
               </RecordSection>
@@ -471,7 +493,7 @@ export function CAPADetailPage({ id }: { id: string }) {
 
         <QualityChain nodes={chain} />
 
-        <RecordActivity label="Atividade da CAPA" events={timelineEvents} />
+        <RecordActivity label={t`Atividade da CAPA`} events={timelineEvents} />
       </RecordLayout>
 
       <InvestigateDialog
@@ -569,9 +591,9 @@ function InvestigateDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Registrar investigação"
-      description="A CAPA passa para “Em investigação” e a análise entra no registro, com autor e data. O próximo passo é registrar a implementação."
-      submitLabel="Registrar investigação"
+      title={t`Registrar investigação`}
+      description={t`A CAPA passa para “Em investigação” e a análise entra no registro, com autor e data. O próximo passo é registrar a implementação.`}
+      submitLabel={t`Registrar investigação`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
@@ -585,20 +607,20 @@ function InvestigateDialog({
       }
     >
       <Field
-        label="Causa raiz"
+        label={t`Causa raiz`}
         description={minTextDescription(
           rootCause,
-          'Por que o problema aconteceu.',
+          t`Por que o problema aconteceu.`,
         )}
       >
         <Textarea
           value={rootCause}
           onChange={(event) => setRootCause(event.target.value)}
-          placeholder="Qual foi a causa do problema?"
+          placeholder={t`Qual foi a causa do problema?`}
           rows={4}
         />
       </Field>
-      <Field label="Método de análise (opcional)">
+      <Field label={t`Método de análise (opcional)`}>
         <Select
           value={method}
           onValueChange={(value) => setMethod(parseRcaMethod(value))}
@@ -609,7 +631,7 @@ function InvestigateDialog({
                 labelOf(RCA_METHOD_LABELS, method)
               ) : (
                 <span className="text-muted-foreground">
-                  Selecione o método
+                  {t`Selecione o método`}
                 </span>
               )}
             </SelectValue>
@@ -623,11 +645,11 @@ function InvestigateDialog({
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Plano de ação (opcional)">
+      <Field label={t`Plano de ação (opcional)`}>
         <Textarea
           value={actionPlan}
           onChange={(event) => setActionPlan(event.target.value)}
-          placeholder="O que será feito para corrigir e evitar a repetição?"
+          placeholder={t`O que será feito para corrigir e evitar a repetição?`}
           rows={3}
         />
       </Field>
@@ -648,9 +670,9 @@ function ImplementDialog({
     <RecordActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Registrar implementação"
-      description="A CAPA passa para “Implementação” e a evidência entra no registro, com autor e data. O próximo passo é a verificação de eficácia."
-      submitLabel="Registrar implementação"
+      title={t`Registrar implementação`}
+      description={t`A CAPA passa para “Implementação” e a evidência entra no registro, com autor e data. O próximo passo é a verificação de eficácia.`}
+      submitLabel={t`Registrar implementação`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
@@ -658,16 +680,16 @@ function ImplementDialog({
       onSubmit={() => onSubmit(evidence.trim())}
     >
       <Field
-        label="Evidência de implementação"
+        label={t`Evidência de implementação`}
         description={minTextDescription(
           evidence,
-          'O que foi feito e onde está a evidência.',
+          t`O que foi feito e onde está a evidência.`,
         )}
       >
         <Textarea
           value={evidence}
           onChange={(event) => setEvidence(event.target.value)}
-          placeholder="Descreva o que foi feito para implementar as ações, com as evidências…"
+          placeholder={t`Descreva o que foi feito para implementar as ações, com as evidências…`}
           rows={5}
         />
       </Field>
@@ -688,19 +710,19 @@ function CloseDialog({
     <ConfirmActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Fechar CAPA?"
-      description="A CAPA passa a “Fechada” e deixa de aceitar alterações: o ciclo, as evidências e a verificação ficam congelados no registro. Não é possível reabri-la."
-      confirmLabel="Fechar CAPA"
+      title={t`Fechar CAPA?`}
+      description={t`A CAPA passa a “Fechada” e deixa de aceitar alterações: o ciclo, as evidências e a verificação ficam congelados no registro. Não é possível reabri-la.`}
+      confirmLabel={t`Fechar CAPA`}
       pending={pending}
       error={error}
       finalFocus={focusHeaderAfterCommand}
       onConfirm={() => onSubmit(reason.trim())}
     >
-      <Field label="Motivo do fechamento (opcional)">
+      <Field label={t`Motivo do fechamento (opcional)`}>
         <Textarea
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          placeholder="Observações finais sobre o fechamento"
+          placeholder={t`Observações finais sobre o fechamento`}
           rows={3}
         />
       </Field>

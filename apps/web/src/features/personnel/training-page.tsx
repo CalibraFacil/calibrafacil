@@ -1,4 +1,5 @@
 import { FileBadgeIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import { COMPETENCE_STATUS } from '@calibra-facil/schemas/machines'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -18,7 +19,7 @@ export function TrainingTab({ id }: { id: string }) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Carregando treinamentos"
+        aria-label={t`Carregando treinamentos`}
         className="flex flex-col gap-3"
       >
         <Skeleton className="h-28 w-full rounded-xl" />
@@ -30,17 +31,23 @@ export function TrainingTab({ id }: { id: string }) {
   const trainings = comp?.trainingRecords ?? []
   const competenceStatus = comp ? COMPETENCE_STATUS.parse(comp.status) : null
 
+  const trainingCount = trainings.length
+  const linked = plural(trainingCount, {
+    one: '# treinamento vinculado',
+    other: '# treinamentos vinculados',
+  })
+
   if (trainings.length === 0) {
     return (
       <div className="rounded-xl border bg-card">
         <EmptyState
           size="sm"
           icon={FileBadgeIcon}
-          title="Nenhum treinamento vinculado"
+          title={t`Nenhum treinamento vinculado`}
           description={
             competenceStatus === 'REQUESTED'
-              ? 'Atribua um treinamento para a qualificação seguir adiante.'
-              : 'Os treinamentos atribuídos a esta competência aparecem aqui.'
+              ? t`Atribua um treinamento para a qualificação seguir adiante.`
+              : t`Os treinamentos atribuídos a esta competência aparecem aqui.`
           }
         />
       </div>
@@ -49,64 +56,66 @@ export function TrainingTab({ id }: { id: string }) {
 
   return (
     <RecordSection
-      title="Registros de treinamento"
-      description={`${trainings.length} ${trainings.length === 1 ? 'treinamento vinculado' : 'treinamentos vinculados'}. O status da competência é independente do status de cada treinamento.`}
+      title={t`Registros de treinamento`}
+      description={t`${linked}. O status da competência é independente do status de cada treinamento.`}
     >
       <ul className="-mx-4 flex flex-col divide-y border-t sm:-mx-5">
-        {trainings.map((training) => (
-          <li
-            key={training.id}
-            className="flex flex-col gap-3 px-4 py-4 sm:px-5"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="font-medium text-sm">{training.title}</h3>
-              <TrainingStatusBadge status={training.status} />
-            </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
-              <Fact label="Tipo">
-                {TRAINING_TYPE_LABELS[training.type] ?? training.type}
-              </Fact>
-              <Fact label="Início">
-                <span className="tabular-nums">
-                  {formatInstant(training.startDate, 'date')}
-                </span>
-              </Fact>
-              <Fact label="Término">
-                <span className="tabular-nums">
-                  {formatInstant(training.endDate, 'date')}
-                </span>
-              </Fact>
-              <Fact label="Horas">
-                <span className="tabular-nums">
-                  {training.hoursCompleted ?? 0} h
-                </span>
-              </Fact>
-              {training.provider ? (
-                <Fact label="Provedor">{training.provider}</Fact>
-              ) : null}
-              {training.score != null ? (
-                <Fact label="Nota">
-                  <span className="flex flex-wrap items-center gap-1.5 tabular-nums">
-                    {training.score}
-                    {training.passingScore != null
-                      ? ` (mínimo ${training.passingScore})`
-                      : ''}
-                    {training.passed != null ? (
-                      <StatusBadge tone={training.passed ? 'ok' : 'critical'}>
-                        {training.passed ? 'Aprovado' : 'Reprovado'}
-                      </StatusBadge>
-                    ) : null}
+        {trainings.map((training) => {
+          const hours = training.hoursCompleted ?? 0
+          const passingScore = training.passingScore
+          return (
+            <li
+              key={training.id}
+              className="flex flex-col gap-3 px-4 py-4 sm:px-5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h3 className="font-medium text-sm">{training.title}</h3>
+                <TrainingStatusBadge status={training.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+                <Fact label={t`Tipo`}>
+                  {TRAINING_TYPE_LABELS[training.type] ?? training.type}
+                </Fact>
+                <Fact label={t`Início`}>
+                  <span className="tabular-nums">
+                    {formatInstant(training.startDate, 'date')}
                   </span>
                 </Fact>
+                <Fact label={t`Término`}>
+                  <span className="tabular-nums">
+                    {formatInstant(training.endDate, 'date')}
+                  </span>
+                </Fact>
+                <Fact label={t`Horas`}>
+                  <span className="tabular-nums">{t`${hours} h`}</span>
+                </Fact>
+                {training.provider ? (
+                  <Fact label={t`Provedor`}>{training.provider}</Fact>
+                ) : null}
+                {training.score != null ? (
+                  <Fact label={t`Nota`}>
+                    <span className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                      {training.score}
+                      {passingScore != null
+                        ? ` ${t`(mínimo ${passingScore})`}`
+                        : ''}
+                      {training.passed != null ? (
+                        <StatusBadge tone={training.passed ? 'ok' : 'critical'}>
+                          {training.passed ? t`Aprovado` : t`Reprovado`}
+                        </StatusBadge>
+                      ) : null}
+                    </span>
+                  </Fact>
+                ) : null}
+              </dl>
+              {training.description ? (
+                <p className="whitespace-pre-wrap text-pretty text-muted-foreground text-sm">
+                  {training.description}
+                </p>
               ) : null}
-            </dl>
-            {training.description ? (
-              <p className="whitespace-pre-wrap text-pretty text-muted-foreground text-sm">
-                {training.description}
-              </p>
-            ) : null}
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
     </RecordSection>
   )

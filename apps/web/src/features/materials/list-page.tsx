@@ -9,6 +9,8 @@ import {
   useQueryState,
 } from 'nuqs'
 import { BoxIcon, PlusIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { calibraApi } from '@/utils/api'
 import { Button } from '@calibra-facil/ui/button'
@@ -55,6 +57,20 @@ import { materialKeys } from '@/features/materials/keys'
 
 type StatusTab = 'all' | (typeof MATERIALS_LIST_STATUSES)[number]
 
+function materialFacts(material: Material) {
+  const price = formatMaterialMoney(material.unitPriceCents)
+  return [
+    t`Preço ${price}`,
+    material.controlsStock ? (
+      <span key="stock">
+        <Trans>
+          Estoque <MaterialStock material={material} />
+        </Trans>
+      </span>
+    ) : null,
+  ]
+}
+
 export function MaterialsListPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -98,7 +114,7 @@ export function MaterialsListPage() {
       calibraApi.materials.deactivate({ params: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: materialKeys.all })
-      toast.success('Material desativado com sucesso')
+      toast.success(t`Material desativado com sucesso`)
       setToDeactivate(null)
     },
     onError: (mutationError) => {
@@ -114,7 +130,7 @@ export function MaterialsListPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: materialKeys.all })
-      toast.success('Material reativado com sucesso')
+      toast.success(t`Material reativado com sucesso`)
     },
     onError: (mutationError) => {
       toast.error(mutationError.message)
@@ -150,6 +166,8 @@ export function MaterialsListPage() {
   const tab: StatusTab = statusFilter || 'all'
   const catalogEmpty = !error && !hasFilters && !isLoading && total === 0
 
+  const deactivateName = toDeactivate?.name ?? ''
+
   const clearFilters = () => {
     searchBox.reset()
     void setSearch('')
@@ -158,29 +176,34 @@ export function MaterialsListPage() {
   }
 
   const meta = []
+  const catalogCount = counts.all ?? 0
   if (counts.all && !hasFilters) {
     meta.push({
-      label: `${formatNumber(counts.all)} ${counts.all === 1 ? 'item' : 'itens'} no catálogo`,
+      label: plural(catalogCount, {
+        one: '# item no catálogo',
+        other: '# itens no catálogo',
+      }),
     })
     if (counts.inactive) {
-      meta.push({ label: `${formatNumber(counts.inactive)} inativos` })
+      const inactiveCount = formatNumber(counts.inactive)
+      meta.push({ label: t`${inactiveCount} inativos` })
     }
   }
 
   return (
     <PageContainer>
       <PageHeader
-        title="Peças e materiais"
+        title={t`Peças e materiais`}
         description={
           meta.length === 0
-            ? 'Catálogo de peças e materiais consumidos nas ordens de serviço.'
+            ? t`Catálogo de peças e materiais consumidos nas ordens de serviço.`
             : undefined
         }
         meta={meta}
         primaryAction={
           <Button render={<Link to="/dashboard/materials/new" />}>
             <PlusIcon />
-            Novo material
+            {t`Novo material`}
           </Button>
         }
       />
@@ -190,12 +213,12 @@ export function MaterialsListPage() {
           <EmptyState
             titleAs="h2"
             icon={BoxIcon}
-            title="Nenhuma peça ou material ainda"
-            description="Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque."
+            title={t`Nenhuma peça ou material ainda`}
+            description={t`Cadastre as peças que o laboratório consome para usá-las nos itens das ordens de serviço, com custo, preço e saldo em estoque.`}
             actions={
               <Button render={<Link to="/dashboard/materials/new" />}>
                 <PlusIcon />
-                Novo material
+                {t`Novo material`}
               </Button>
             }
           />
@@ -206,7 +229,7 @@ export function MaterialsListPage() {
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar por nome ou código…"
+              placeholder={t`Buscar por nome ou código…`}
             />
             <ListFilterTabs<StatusTab>
               value={tab}
@@ -215,11 +238,11 @@ export function MaterialsListPage() {
                 void setPage(1)
               }}
               items={[
-                { value: 'all', label: 'Todos', count: counts.all },
-                { value: 'active', label: 'Ativos', count: counts.active },
+                { value: 'all', label: t`Todos`, count: counts.all },
+                { value: 'active', label: t`Ativos`, count: counts.active },
                 {
                   value: 'inactive',
-                  label: 'Inativos',
+                  label: t`Inativos`,
                   count: counts.inactive,
                 },
               ]}
@@ -228,7 +251,7 @@ export function MaterialsListPage() {
 
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os materiais"
+              title={t`Não foi possível carregar os materiais`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -237,11 +260,11 @@ export function MaterialsListPage() {
               <EmptyState
                 size="sm"
                 icon={BoxIcon}
-                title="Nenhum resultado"
-                description="Nenhum material corresponde à busca ou ao filtro aplicado."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum material corresponde à busca ou ao filtro aplicado.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -254,7 +277,7 @@ export function MaterialsListPage() {
                   data={rows}
                   isLoading={isLoading}
                   meta={tableMeta}
-                  itemName="materiais"
+                  itemName={t`materiais`}
                   onRowClick={(material) =>
                     navigate({
                       to: '/dashboard/materials/$id/edit',
@@ -267,7 +290,7 @@ export function MaterialsListPage() {
                 {isLoading ? (
                   <StackedRowsSkeleton />
                 ) : (
-                  <StackedRows label="Materiais">
+                  <StackedRows label={t`Materiais`}>
                     {rows.map((material) => (
                       <StackedRow
                         key={material.id}
@@ -284,14 +307,7 @@ export function MaterialsListPage() {
                         badge={
                           <MaterialStatusBadge isActive={material.isActive} />
                         }
-                        facts={[
-                          `Preço ${formatMaterialMoney(material.unitPriceCents)}`,
-                          material.controlsStock ? (
-                            <span key="stock">
-                              Estoque <MaterialStock material={material} />
-                            </span>
-                          ) : null,
-                        ]}
+                        facts={materialFacts(material)}
                       />
                     ))}
                   </StackedRows>
@@ -307,8 +323,8 @@ export function MaterialsListPage() {
                 pageSize={MATERIALS_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="materiais"
-                label="Paginação de materiais"
+                itemLabel={t`materiais`}
+                label={t`Paginação de materiais`}
               />
             </ListFooter>
           ) : null}
@@ -320,9 +336,13 @@ export function MaterialsListPage() {
         onOpenChange={(open) => {
           if (!open) setToDeactivate(null)
         }}
-        title={`Desativar ${toDeactivate?.name ?? 'material'}?`}
-        description="O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser."
-        confirmLabel="Desativar material"
+        title={
+          toDeactivate
+            ? t`Desativar ${deactivateName}?`
+            : t`Desativar material?`
+        }
+        description={t`O material deixa de aparecer ao adicionar itens em novas ordens de serviço. As ordens que já o usam e o histórico continuam intactos, e você pode reativá-lo quando quiser.`}
+        confirmLabel={t`Desativar material`}
         destructive
         pending={deactivateMutation.isPending}
         finalFocus={focusListSearch}
