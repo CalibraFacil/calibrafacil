@@ -23,6 +23,10 @@ and the [generic HTTP connector](./conectores-erp.mdx).
   can be connected or enabled.
 - **Clean records.** Customers with a valid CNPJ or CPF and a full address, and services with a
   price, go to Omie without rework.
+- **Amounts in reais.** Omie only takes amounts in reais (BRL). Services and billing documents (the
+  receivables or the service order) in another currency are not sent: the item fails with the
+  reason, and no amount reaches Omie as if it were in reais. Customers always go. See
+  [Currency](../plataforma/organizacao-e-membros.mdx#currency).
 
 ## Step 1 — Copy the app key and app secret in Omie
 
@@ -208,5 +212,6 @@ The messages come from the server in Portuguese; the English below is what they 
 | _Escolha a categoria de receita padrão do Omie_ (choose the default revenue category)                 | The **Revenue category** is missing on the **Defaults** tab.                                                                                            |
 | _Sincronize o serviço da linha … ou configure o código de serviço municipal e o item da LC 116_       | Service-order mode: sync the catalog or fill in both default codes.                                                                                     |
 | _Desative a integração … antes de conectar o Omie_ (disable the other integration first)              | Another financial ERP is active. Disable it and connect Omie.                                                                                           |
+| _O Omie recebe valores em reais (BRL), e este registro está em CAD_ (Omie takes reais; this record is in CAD) | The service or document is in another currency (see [Currency](../plataforma/organizacao-e-membros.mdx#currency)). It was not sent and no amount is converted: enter it in Omie by hand. |
 
 CalibraFácil paces its calls to Omie (one at a time per app), within the limits Omie publishes.

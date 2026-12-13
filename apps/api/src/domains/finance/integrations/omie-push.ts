@@ -25,6 +25,7 @@ import {
 import { loadCustomerPayloadByExternalId } from "./payloads-parties";
 import { writeIntegrationEvent } from "./records";
 import { getExistingLink, upsertLink } from "./sync-state";
+import { assertErpCurrency } from "../lab-currency";
 import type { GenericConnectionRecord, IntegrationSyncPayload } from "./types";
 
 /**
@@ -223,6 +224,22 @@ async function pushWithAdapter(params: {
 }
 
 /**
+ * Omie books every amount in reais and its API takes no currency: a service,
+ * a billing document (its receivables or its OS) or any other record in
+ * another currency is refused before a client is built or a call is made, so
+ * 1.234,56 CAD never lands there as R$ 1.234,56. A customer carries no
+ * amount and always goes.
+ */
+function assertOmieCurrency(payload: IntegrationSyncPayload) {
+  assertErpCurrency(
+    "O Omie",
+    "currency" in payload && typeof payload.currency === "string"
+      ? payload.currency
+      : null,
+  );
+}
+
+/**
  * Pushes one record to Omie the way a sync run, the document's "send to ERP"
  * and the automatic send after approval do. Omie refusing the credentials
  * moves the integration to ACTION_REQUIRED before the error goes up.
@@ -234,6 +251,7 @@ export async function pushOmieTargetRecord(params: {
   payload: IntegrationSyncPayload;
   client?: OmieClient;
 }): Promise<RemoteEntityRef> {
+  assertOmieCurrency(params.payload);
   const adapter = createOmieAdapterForRecord(params);
   try {
     return await pushWithAdapter({ ...params, adapter });
