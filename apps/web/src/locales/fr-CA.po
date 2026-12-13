@@ -372,7 +372,7 @@ msgstr "{awaitingApproval} en attente d’approbation de la soumission"
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 msgid "{awaitingCount} aguardando leituras; os valores aparecem conforme você preenche."
-msgstr "{awaitingCount} en attente de lectures ; les valeurs apparaissent à mesure que vous remplissez."
+msgstr "{awaitingCount} en attente de lectures; les valeurs apparaissent à mesure que vous remplissez."
 
 #: apps/web/src/features/requests/list-page.tsx
 msgid "{awaitingTriage, plural, =0 {0 aguardam triagem} one {# aguarda triagem} other {# aguardam triagem}}"
@@ -436,7 +436,7 @@ msgstr "{capaNumber} créée"
 
 #: apps/web/src/features/customers/open-work.ts
 msgid "{capitalized}; pode haver mais entre os registros antigos."
-msgstr "{capitalized} ; il peut y en avoir d’autres parmi les anciens enregistrements."
+msgstr "{capitalized}; il peut y en avoir d’autres parmi les anciens enregistrements."
 
 #: apps/web/src/features/customers/open-work.ts
 msgid "{capitalized}."
@@ -719,12 +719,12 @@ msgstr "{count, plural, =0 {En cours · 0 point} one {En cours · # point} other
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "{count, plural, =0 {Emitir 0 documentos?} one {Emitir # documento?} other {Emitir # documentos?}}"
-msgstr "{count, plural, =0 {Émettre 0 document ?} one {Émettre # document ?} other {Émettre # documents ?}}"
+msgstr "{count, plural, =0 {Émettre 0 document?} one {Émettre # document?} other {Émettre # documents?}}"
 
 #: apps/web/src/features/finance/erp-page.tsx
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "{count, plural, =0 {Enviar 0 documentos ao ERP?} one {Enviar # documento ao ERP?} other {Enviar # documentos ao ERP?}}"
-msgstr "{count, plural, =0 {Envoyer 0 document à l’ERP ?} one {Envoyer # document à l’ERP ?} other {Envoyer # documents à l’ERP ?}}"
+msgstr "{count, plural, =0 {Envoyer 0 document à l’ERP?} one {Envoyer # document à l’ERP?} other {Envoyer # documents à l’ERP?}}"
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "{count, plural, =0 {Não foi possível emitir 0 documentos.} one {Não foi possível emitir # documento.} other {Não foi possível emitir # documentos.}}"
@@ -740,7 +740,7 @@ msgstr "{count, plural, =0 {étalon} one {étalon} other {étalons}}"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "{count, plural, =0 {Reenviar 0 documentos ao ERP?} one {Reenviar # documento ao ERP?} other {Reenviar # documentos ao ERP?}}"
-msgstr "{count, plural, =0 {Renvoyer 0 document à l’ERP ?} one {Renvoyer # document à l’ERP ?} other {Renvoyer # documents à l’ERP ?}}"
+msgstr "{count, plural, =0 {Renvoyer 0 document à l’ERP?} one {Renvoyer # document à l’ERP?} other {Renvoyer # documents à l’ERP?}}"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{count, plural, =0 {Solicitação aprovada e convertida em 0 calibrações} one {Solicitação aprovada e convertida em # calibração} other {Solicitação aprovada e convertida em # calibrações}}"
@@ -1094,7 +1094,7 @@ msgstr "{humidity} %HR"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "{id} · gerando o PDF. Você pode fechar; ele aparece na calibração quando ficar pronto."
-msgstr "{id} · génération du PDF. Vous pouvez fermer ; il apparaîtra dans l’étalonnage lorsqu’il sera prêt."
+msgstr "{id} · génération du PDF. Vous pouvez fermer; il apparaîtra dans l’étalonnage lorsqu’il sera prêt."
 
 #: apps/web/src/features/services/list-page.tsx
 msgid "{inactiveCount, plural, =0 {0 inativos} one {# inativo} other {# inativos}}"
@@ -1235,7 +1235,7 @@ msgstr "{linkedCount}/{localCount} clients liés."
 
 #: apps/web/src/components/record/partial-pages.ts
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
-msgstr "{listed} en cours parmi les {pageSize} enregistrements les plus récents ; il peut y en avoir d’autres"
+msgstr "{listed} en cours parmi les {pageSize} enregistrements les plus récents; il peut y en avoir d’autres"
 
 #: apps/web/src/features/assets/list-page.tsx
 msgid "{maintenanceCount} em manutenção"
@@ -1370,19 +1370,19 @@ msgstr "{officialDiagnosticCount, plural, =0 {0 diagnostic} one {# diagnostic} o
 
 #: apps/web/src/features/finance/bulk-outcome.ts
 msgid "{ok} de {total} concluídos; {failed} falharam e seguem na fila.{reason}"
-msgstr "{ok} sur {total} terminés ; {failed} ont échoué et restent dans la file.{reason}"
+msgstr "{ok} sur {total} terminés; {failed} ont échoué et restent dans la file.{reason}"
 
 #: apps/web/src/features/finance/bulk-outcome.ts
 msgid "{ok} de {total} concluídos; {failed} falharam e seguem selecionados.{reason}"
-msgstr "{ok} sur {total} terminés ; {failed} ont échoué et restent sélectionnés.{reason}"
+msgstr "{ok} sur {total} terminés; {failed} ont échoué et restent sélectionnés.{reason}"
 
 #: apps/web/src/features/finance/bulk-outcome.ts
 msgid "{ok} de {total} concluídos; {failed} falhou e segue na fila.{reason}"
-msgstr "{ok} sur {total} terminés ; {failed} a échoué et reste dans la file.{reason}"
+msgstr "{ok} sur {total} terminés; {failed} a échoué et reste dans la file.{reason}"
 
 #: apps/web/src/features/finance/bulk-outcome.ts
 msgid "{ok} de {total} concluídos; {failed} falhou e segue selecionado.{reason}"
-msgstr "{ok} sur {total} terminés ; {failed} a échoué et reste sélectionné.{reason}"
+msgstr "{ok} sur {total} terminés; {failed} a échoué et reste sélectionné.{reason}"
 
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "{onlyChannelLabel} · {onlyChannelPoints, plural, =0 {# pontos calibrados} one {# ponto calibrado} other {# pontos calibrados}}"
@@ -1439,7 +1439,7 @@ msgstr "{organizationName} a préparé un compte pour {email}."
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "{otherCount, plural, =0 {Encerrar 0 outras sessões?} one {Encerrar # outra sessão?} other {Encerrar # outras sessões?}}"
-msgstr "{otherCount, plural, =0 {Fermer 0 autre session ?} one {Fermer # autre session ?} other {Fermer # autres sessions ?}}"
+msgstr "{otherCount, plural, =0 {Fermer 0 autre session?} one {Fermer # autre session?} other {Fermer # autres sessions?}}"
 
 #: apps/web/src/features/standards/list-page.tsx
 msgid "{outOfToleranceCount} fora de tolerância"
@@ -1625,7 +1625,7 @@ msgstr "{refused, plural, =0 {Impossible d’envoyer 0 document.} one {Impossibl
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "{regimeLabel}. Definido pelo enquadramento legal do instrumento, não pelo laboratório. “Metrologia legal” fixa a periodicidade de verificação por regulamento (Inmetro); habilita marcas de selagem e Marca de Reparo na OS."
-msgstr "{regimeLabel}. Défini par la classification légale de l’instrument, et non par le laboratoire. « Métrologie légale » fixe la périodicité de vérification par règlement (Inmetro) ; active les marques de scellement et la marque de réparation sur le BT."
+msgstr "{regimeLabel}. Défini par la classification légale de l’instrument, et non par le laboratoire. « Métrologie légale » fixe la périodicité de vérification par règlement (Inmetro); active les marques de scellement et la marque de réparation sur le BT."
 
 #: apps/web/src/features/reports/trend-chart.tsx
 msgid "{rejected, plural, =0 {0 rejeitadas} one {# rejeitada} other {# rejeitadas}}"
@@ -1721,27 +1721,27 @@ msgstr "{sent} aux finances"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro, mas a exportação ao ERP falhou: {exportError} O documento foi emitido; exporte-o de novo na fila do ERP."
-msgstr "{sent} aux finances, mais l’exportation vers l’ERP a échoué : {exportError} Le document a été émis ; exportez-le de nouveau depuis la file de l’ERP."
+msgstr "{sent} aux finances, mais l’exportation vers l’ERP a échoué : {exportError} Le document a été émis; exportez-le de nouveau depuis la file de l’ERP."
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent} ao financeiro, mas a exportação ao ERP falhou. O documento foi emitido; exporte-o de novo na fila do ERP."
-msgstr "{sent} aux finances, mais l’exportation vers l’ERP a échoué. Le document a été émis ; exportez-le de nouveau depuis la file de l’ERP."
+msgstr "{sent} aux finances, mais l’exportation vers l’ERP a échoué. Le document a été émis; exportez-le de nouveau depuis la file de l’ERP."
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent}; {failed} falharam e seguem selecionadas: {firstError}"
-msgstr "{sent} ; {failed} ont échoué et restent sélectionnés : {firstError}"
+msgstr "{sent}; {failed} ont échoué et restent sélectionnés : {firstError}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent}; {failed} falharam e seguem selecionadas."
-msgstr "{sent} ; {failed} ont échoué et restent sélectionnés."
+msgstr "{sent}; {failed} ont échoué et restent sélectionnés."
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent}; {failed} falhou e segue selecionada: {firstError}"
-msgstr "{sent} ; {failed} a échoué et reste sélectionné : {firstError}"
+msgstr "{sent}; {failed} a échoué et reste sélectionné : {firstError}"
 
 #: apps/web/src/features/finance/mutations.ts
 msgid "{sent}; {failed} falhou e segue selecionada."
-msgstr "{sent} ; {failed} a échoué et reste sélectionné."
+msgstr "{sent}; {failed} a échoué et reste sélectionné."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
@@ -2075,7 +2075,7 @@ msgstr "<0>Entrée</0> ajoute"
 
 #: apps/web/src/features/jobs/bench/bench-steps.tsx
 msgid "<0>Esc</0> fora de um campo volta à calibração; num campo, cancela a edição. Colar uma coluna de planilha preenche os pontos."
-msgstr "<0>Échap</0> hors d’un champ revient à l’étalonnage ; dans un champ, annule la modification. Coller une colonne de chiffrier remplit les points."
+msgstr "<0>Échap</0> hors d’un champ revient à l’étalonnage; dans un champ, annule la modification. Coller une colonne de chiffrier remplit les points."
 
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "<0>U</0>: incerteza expandida do padrão. <1>k</1>: fator de abrangência; k = 2 corresponde a cerca de 95% de confiança. Soma-se ao orçamento de incerteza desta calibração."
@@ -2612,7 +2612,7 @@ msgstr "À partir d’un modèle"
 
 #: apps/web/src/features/assets/components/asset-record-header.tsx
 msgid "A periodicidade é definida pelo cliente no portal; o laboratório não atribui periodicidade."
-msgstr "La périodicité est définie par le client dans le portail ; le laboratoire n’attribue pas de périodicité."
+msgstr "La périodicité est définie par le client dans le portail; le laboratoire n’attribue pas de périodicité."
 
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "A pessoa recebe um link por email para entrar no laboratório com a função escolhida."
@@ -4369,7 +4369,7 @@ msgstr "Approuver et convertir"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Aprovar e converter a solicitação #{requestId}?"
-msgstr "Approuver et convertir la demande no {requestId} ?"
+msgstr "Approuver et convertir la demande no {requestId}?"
 
 #: apps/web/src/features/standards/components/standard-recall-panel.tsx
 msgid "Aprovar e enviar"
@@ -4439,7 +4439,7 @@ msgstr "Archiver"
 
 #: apps/web/src/features/settings/organization/units-section.tsx
 msgid "Arquivar {archiveName}?"
-msgstr "Archiver {archiveName} ?"
+msgstr "Archiver {archiveName}?"
 
 #: apps/web/src/features/methods/detail-page.tsx
 msgid "Arquivar {methodName}?"
@@ -4803,7 +4803,7 @@ msgstr "Activer « {contractTitle} »?"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Ativar {domainName} como endereço do portal?"
-msgstr "Activer {domainName} comme adresse du portail ?"
+msgstr "Activer {domainName} comme adresse du portail?"
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
@@ -6357,7 +6357,7 @@ msgstr "Annuler l’invitation pour {invEmail}"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Cancelar esta calibração?"
-msgstr "Annuler cet étalonnage ?"
+msgstr "Annuler cet étalonnage?"
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Cancelar revisão"
@@ -8650,7 +8650,7 @@ msgstr "Convertir"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Converter a solicitação #{requestId}?"
-msgstr "Convertir la demande no {requestId} ?"
+msgstr "Convertir la demande no {requestId}?"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 #: apps/web/src/features/requests/detail-page.tsx
@@ -9678,7 +9678,7 @@ msgstr "Défini"
 
 #: apps/web/src/components/eccentricity-indicator.tsx
 msgid "Definido no cadastro do instrumento; esta posição não é alterada durante a execução."
-msgstr "Défini dans la fiche de l’instrument ; cette position ne change pas pendant l’exécution."
+msgstr "Défini dans la fiche de l’instrument; cette position ne change pas pendant l’exécution."
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "definido pelo método"
@@ -10266,7 +10266,7 @@ msgstr "Retourner pour correction"
 
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "Devolver para correção?"
-msgstr "Retourner pour correction ?"
+msgstr "Retourner pour correction?"
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Devolver sem reparo"
@@ -11114,7 +11114,7 @@ msgstr "bientôt"
 
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Em cada página, a aprovação mais recente primeiro; as páginas seguem a ordem de abertura da calibração."
-msgstr "Sur chaque page, l’approbation la plus récente en premier ; les pages suivent l’ordre d’ouverture des étalonnages."
+msgstr "Sur chaque page, l’approbation la plus récente en premier; les pages suivent l’ordre d’ouverture des étalonnages."
 
 #: apps/web/src/features/standards/list-page.tsx
 msgid "Em calibração"
@@ -11356,7 +11356,7 @@ msgstr "Émettre ({issueCount})"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Emitir {title}?"
-msgstr "Émettre {title} ?"
+msgstr "Émettre {title}?"
 
 #: apps/web/src/features/onboarding/steps.ts
 msgid "Emitir a primeira calibração"
@@ -11458,7 +11458,7 @@ msgstr "Fermer la session sur {deviceLabel}, connectée le {when}"
 
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Encerrar a sessão em {pendingDevice}?"
-msgstr "Fermer la session sur {pendingDevice} ?"
+msgstr "Fermer la session sur {pendingDevice}?"
 
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "encerrar logout desconectar"
@@ -11880,7 +11880,7 @@ msgstr "Envoyer ({sendCount})"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "Enviar {label} ao ERP?"
-msgstr "Envoyer {label} à l’ERP ?"
+msgstr "Envoyer {label} à l’ERP?"
 
 #: apps/web/src/features/finance/billing-readiness/service-orders-tab.tsx
 msgid "Enviar {requestLabel} ao financeiro?"
@@ -11888,7 +11888,7 @@ msgstr "Envoyer {requestLabel} aux finances?"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Enviar {title} ao ERP?"
-msgstr "Envoyer {title} à l’ERP ?"
+msgstr "Envoyer {title} à l’ERP?"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Enviar ao ERP"
@@ -12302,7 +12302,7 @@ msgstr "Escaladée en CAPA"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Escalar a carta para CAPA?"
-msgstr "Escalader la carte vers une CAPA ?"
+msgstr "Escalader la carte vers une CAPA?"
 
 #: apps/web/src/features/quality/nc-detail-page.tsx
 #: apps/web/src/features/quality/nc-record-model.ts
@@ -12361,7 +12361,7 @@ msgstr "Choisissez le type"
 
 #: apps/web/src/features/assets/new-page.tsx
 msgid "Escolha o tipo de instrumento e o cliente; as especificações necessárias para calibração aparecem conforme o tipo."
-msgstr "Choisissez le type d’instrument et le client ; les spécifications nécessaires à l’étalonnage apparaissent selon le type."
+msgstr "Choisissez le type d’instrument et le client; les spécifications nécessaires à l’étalonnage apparaissent selon le type."
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Escolha o tipo para poder salvar."
@@ -12516,7 +12516,7 @@ msgstr "Gauche"
 
 #: apps/web/src/features/jobs/components/approved-record-dialogs.tsx
 msgid "Esta ação criará um rascunho de retificação com todo o registro técnico do certificado atual. O certificado atual <0>permanece válido</0> e só passa a substituído quando a retificação for emitida; se o rascunho for cancelado, nada muda. A ação é registrada no histórico de auditoria."
-msgstr "Cette action créera un brouillon de modification avec tout le dossier technique du certificat actuel. Le certificat actuel <0>reste valide</0> et ne devient remplacé que lorsque la modification est émise ; si le brouillon est annulé, rien ne change. L’action est consignée dans l’historique d’audit."
+msgstr "Cette action créera un brouillon de modification avec tout le dossier technique du certificat actuel. Le certificat actuel <0>reste valide</0> et ne devient remplacé que lorsque la modification est émise; si le brouillon est annulé, rien ne change. L’action est consignée dans l’historique d’audit."
 
 #: apps/web/src/runtime/sync-dead-events.ts
 msgid "Esta alteração não está no formato que a nuvem aceita. Atualize o aplicativo e, se persistir, descarte-a."
@@ -13290,7 +13290,7 @@ msgstr "Ex. : SC-500"
 
 #: apps/web/src/features/assets/components/metrology-regime-fields.tsx
 msgid "Ex.: sem periodicidade Inmetro; ANEEL é regime distinto."
-msgstr "Ex. : sans périodicité Inmetro ; l’ANEEL relève d’un régime distinct."
+msgstr "Ex. : sans périodicité Inmetro; l’ANEEL relève d’un régime distinct."
 
 #: apps/web/src/features/personnel/components/assign-training-dialog.tsx
 msgid "Ex.: SENAI, fabricante, treinamento interno"
@@ -13377,7 +13377,7 @@ msgstr "Supprimer"
 
 #: apps/web/src/features/settings/organization/delete-organization-card.tsx
 msgid "Excluir {organizationName}?"
-msgstr "Supprimer {organizationName} ?"
+msgstr "Supprimer {organizationName}?"
 
 #: apps/web/src/features/personnel/competence-commands.tsx
 msgid "Excluir a competência de {subject}?"
@@ -17588,11 +17588,11 @@ msgstr "Modifications distantes d’enregistrements liés."
 
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Mudar a função de {changeMemberName} para {changeRoleLabel}?"
-msgstr "Changer le rôle de {changeMemberName} pour {changeRoleLabel} ?"
+msgstr "Changer le rôle de {changeMemberName} pour {changeRoleLabel}?"
 
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Mudar a função?"
-msgstr "Changer le rôle ?"
+msgstr "Changer le rôle?"
 
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "Mudar a política de {changeTarget} para “{modeLabel}”?"
@@ -17664,7 +17664,7 @@ msgstr "Rien n’est envoyé automatiquement : quelqu’un envoie chaque bon de
 
 #: apps/web/src/features/customers/open-work.ts
 msgid "Nada em aberto entre os registros mais recentes; pode haver mais antigos."
-msgstr "Rien d’ouvert parmi les enregistrements les plus récents ; il peut y en avoir de plus anciens."
+msgstr "Rien d’ouvert parmi les enregistrements les plus récents; il peut y en avoir de plus anciens."
 
 #: apps/web/src/features/customers/open-work.ts
 msgid "Nada em aberto para este cliente."
@@ -17672,7 +17672,7 @@ msgstr "Rien d’ouvert pour ce client."
 
 #: apps/web/src/components/record/partial-pages.ts
 msgid "Nada em andamento entre os {pageSize} registros mais recentes; pode haver mais antigos"
-msgstr "Rien en cours parmi les {pageSize} enregistrements les plus récents ; il peut y en avoir de plus anciens"
+msgstr "Rien en cours parmi les {pageSize} enregistrements les plus récents; il peut y en avoir de plus anciens"
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "nada em atraso"
@@ -18438,7 +18438,7 @@ msgstr "Sans objet"
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
 msgid "Não vale mais como evidência de calibração; o registro continua para auditoria."
-msgstr "N’a plus valeur de preuve d’étalonnage ; l’enregistrement est conservé pour l’audit."
+msgstr "N’a plus valeur de preuve d’étalonnage; l’enregistrement est conservé pour l’audit."
 
 #: apps/web/src/features/settings/authentication-page.tsx
 #: apps/web/src/features/settings/domain-setup.tsx
@@ -20233,7 +20233,7 @@ msgstr "Le contenu collé a un nombre de colonnes irrégulier. Vérifiez la sél
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "O contrato comercial ativo vem do módulo Financeiro; aqui ficam o reconhecimento do cliente e o controle de qualificação."
-msgstr "Le contrat commercial actif provient du module Finances ; ici se trouvent la reconnaissance du client et le contrôle de la qualification."
+msgstr "Le contrat commercial actif provient du module Finances; ici se trouvent la reconnaissance du client et le contrôle de la qualification."
 
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/finance/contracts-list-page.tsx
@@ -20284,7 +20284,7 @@ msgstr "Le document devient annulé et ne peut pas être réactivé. Tous les ve
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "O documento recebe número e suas parcelas são geradas. Depois de emitido, vencimento, desconto e itens não podem mais ser editados; só é possível anulá-lo."
-msgstr "Le document reçoit un numéro et ses versements sont générés. Une fois émis, l’échéance, le rabais et les articles ne peuvent plus être modifiés ; il peut seulement être annulé."
+msgstr "Le document reçoit un numéro et ses versements sont générés. Une fois émis, l’échéance, le rabais et les articles ne peuvent plus être modifiés; il peut seulement être annulé."
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "o domínio"
@@ -20328,7 +20328,7 @@ msgstr "La soumission sera refusée"
 
 #: apps/web/src/app/router/route-boundaries.tsx
 msgid "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
-msgstr "L’erreur a été consignée. Réessayez ; si le problème persiste, revenez à l’accueil."
+msgstr "L’erreur a été consignée. Réessayez; si le problème persiste, revenez à l’accueil."
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "o escopo acreditado"
@@ -20464,7 +20464,7 @@ msgstr "la méthode ne déclare pas de règle de décision; l’acceptation simp
 
 #: apps/web/src/features/jobs/bench/bench-result-rail.tsx
 msgid "O método não define a conformidade por ponto; os critérios de aceitação abaixo valem para a calibração."
-msgstr "La méthode ne définit pas la conformité par point ; les critères d’acceptation ci-dessous s’appliquent à l’étalonnage."
+msgstr "La méthode ne définit pas la conformité par point; les critères d’acceptation ci-dessous s’appliquent à l’étalonnage."
 
 #: apps/web/src/features/jobs/components/execute-results-panels.tsx
 #: apps/web/src/features/jobs/components/job-record-evidence.tsx
@@ -21621,7 +21621,7 @@ msgstr "BT prêts"
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "Os rascunhos passam a emitidos, com número e parcelas geradas. Depois de emitidos, vencimento, desconto e itens não podem mais ser editados; só é possível anular."
-msgstr "Les brouillons deviennent émis, avec un numéro et des versements générés. Une fois émis, l’échéance, le rabais et les articles ne peuvent plus être modifiés ; ils peuvent seulement être annulés."
+msgstr "Les brouillons deviennent émis, avec un numéro et des versements générés. Une fois émis, l’échéance, le rabais et les articles ne peuvent plus être modifiés; ils peuvent seulement être annulés."
 
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "OS reaberta"
@@ -21714,7 +21714,7 @@ msgstr "Étalon · nº de série {serialNumber}"
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "Padrão {name} não está entre os padrões ativos; a submissão será bloqueada até substituí-lo."
-msgstr "L’étalon {name} ne fait pas partie des étalons actifs ; la soumission sera bloquée jusqu’à son remplacement."
+msgstr "L’étalon {name} ne fait pas partie des étalons actifs; la soumission sera bloquée jusqu’à son remplacement."
 
 #: apps/web/src/features/jobs/standard-warnings.ts
 msgid "Padrão {name} não está mais válido ({reason}); a submissão será bloqueada até substituí-lo."
@@ -21722,7 +21722,7 @@ msgstr "L’étalon {name} n’est plus valide ({reason}); la soumission sera bl
 
 #: apps/web/src/features/jobs/board/board-submit-warnings.ts
 msgid "Padrão {name} venceu depois da data da calibração; o envio exige justificar o registro retroativo na bancada."
-msgstr "L’étalon {name} est échu après la date de l’étalonnage ; la soumission exige de justifier l’enregistrement rétroactif au banc."
+msgstr "L’étalon {name} est échu après la date de l’étalonnage; la soumission exige de justifier l’enregistrement rétroactif au banc."
 
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/spc/chart-page.tsx
@@ -23125,7 +23125,7 @@ msgstr "Première vérification"
 
 #: apps/web/src/features/auth/sign-in-page.tsx
 msgid "Primeiro acesso? O administrador do seu laboratório envia o convite."
-msgstr "Première visite ? L’administrateur de votre laboratoire envoie l’invitation."
+msgstr "Première visite? L’administrateur de votre laboratoire envoie l’invitation."
 
 #: apps/web/src/features/onboarding/interface-tour.ts
 msgid "Primeiros passos"
@@ -24210,7 +24210,7 @@ msgstr "Refuser"
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "Recusar a solicitação #{requestId}?"
-msgstr "Refuser la demande no {requestId} ?"
+msgstr "Refuser la demande no {requestId}?"
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Recusar a solicitação #{requestNumber}?"
@@ -24247,11 +24247,11 @@ msgstr "Renvoyer"
 
 #: apps/web/src/features/finance/erp-page.tsx
 msgid "Reenviar {label} ao ERP?"
-msgstr "Renvoyer {label} à l’ERP ?"
+msgstr "Renvoyer {label} à l’ERP?"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Reenviar {title} ao ERP?"
-msgstr "Renvoyer {title} à l’ERP ?"
+msgstr "Renvoyer {title} à l’ERP?"
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "Reenviar ao ERP"
@@ -24818,7 +24818,7 @@ msgstr "Retirer {assetName} de la visite"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Remover {domainName}?"
-msgstr "Supprimer {domainName} ?"
+msgstr "Supprimer {domainName}?"
 
 #: apps/web/src/features/settings/organization/members-section.tsx
 msgid "Remover {name}"
@@ -24860,15 +24860,15 @@ msgstr "Retirer {userName}"
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Remover a exceção de {deleteTargetName}?"
-msgstr "Supprimer l’exception de {deleteTargetName} ?"
+msgstr "Supprimer l’exception de {deleteTargetName}?"
 
 #: apps/web/src/features/settings/profile-page.tsx
 msgid "Remover a foto do perfil?"
-msgstr "Supprimer la photo de profil ?"
+msgstr "Supprimer la photo de profil?"
 
 #: apps/web/src/features/settings/signature-page.tsx
 msgid "Remover a imagem da sua assinatura?"
-msgstr "Supprimer l’image de votre signature ?"
+msgstr "Supprimer l’image de votre signature?"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Remover a leitura de {when}"
@@ -24876,7 +24876,7 @@ msgstr "Supprimer la lecture du {when}"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Remover a leitura de {when}?"
-msgstr "Supprimer la lecture du {when} ?"
+msgstr "Supprimer la lecture du {when}?"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Remover a linha de {deleteQuantity}?"
@@ -24973,7 +24973,7 @@ msgstr "Supprimer la lecture"
 
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Remover leitura?"
-msgstr "Supprimer la lecture ?"
+msgstr "Supprimer la lecture?"
 
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 #: apps/web/src/features/settings/accredited-scope-page.tsx
@@ -24998,11 +24998,11 @@ msgstr "Retirer le modèle"
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Remover o aplicativo Conta Azul?"
-msgstr "Supprimer l’application Conta Azul ?"
+msgstr "Supprimer l’application Conta Azul?"
 
 #: apps/web/src/features/settings/organization/profile-section.tsx
 msgid "Remover o logotipo?"
-msgstr "Supprimer le logo ?"
+msgstr "Supprimer le logo?"
 
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "Remover o perfil {deletingKey}?"
@@ -25305,7 +25305,7 @@ msgstr "Restaurer"
 
 #: apps/web/src/features/jobs/components/execution-unsaved-guard.tsx
 msgid "Restaurar rascunho não salvo?"
-msgstr "Restaurer le brouillon non enregistré ?"
+msgstr "Restaurer le brouillon non enregistré?"
 
 #: apps/web/src/features/jobs/bench/bench-gate-bar.tsx
 #: apps/web/src/features/jobs/bench/bench-model.ts
@@ -25494,7 +25494,7 @@ msgstr "modifié → <0>{supersededBy}</0>"
 
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "Retificado e retirado são situações diferentes: um retificado foi substituído por uma retificação (aba Retificados); um retirado foi cancelado, sem substituto. Os retirados também aparecem aqui, porque a lista ainda não informa a situação de cada certificado; ela aparece na prévia e no registro, e um retirado que você já abriu fica marcado."
-msgstr "Modifié et retiré sont deux situations différentes : un certificat modifié a été remplacé par une modification (onglet Modifiés) ; un certificat retiré a été annulé, sans remplacement. Les certificats retirés apparaissent aussi ici, car la liste n’indique pas encore la situation de chaque certificat ; elle s’affiche dans l’aperçu et dans l’enregistrement, et un certificat retiré que vous avez déjà ouvert est marqué."
+msgstr "Modifié et retiré sont deux situations différentes : un certificat modifié a été remplacé par une modification (onglet Modifiés); un certificat retiré a été annulé, sans remplacement. Les certificats retirés apparaissent aussi ici, car la liste n’indique pas encore la situation de chaque certificat; elle s’affiche dans l’aperçu et dans l’enregistrement, et un certificat retiré que vous avez déjà ouvert est marqué."
 
 #: apps/web/src/lib/status-help.ts
 msgid "Retificado: substituído por um certificado novo, que é o que vale."
@@ -25853,7 +25853,7 @@ msgstr "Quitter sans enregistrer"
 #: apps/web/src/features/jobs/components/execution-unsaved-guard.tsx
 #: apps/web/src/features/settings/leave-guard.tsx
 msgid "Sair sem salvar?"
-msgstr "Quitter sans enregistrer ?"
+msgstr "Quitter sans enregistrer?"
 
 #: apps/web/src/features/intake/components/detail-parts.tsx
 msgid "Saiu da Entrada"
@@ -28586,7 +28586,7 @@ msgstr "Tolérance du client"
 
 #: apps/web/src/features/jobs/components/execute-standards-card.tsx
 msgid "Toque nos padrões usados nesta calibração; eles formam a cadeia de rastreabilidade do certificado."
-msgstr "Touchez les étalons utilisés pour cet étalonnage ; ils forment la chaîne de traçabilité du certificat."
+msgstr "Touchez les étalons utilisés pour cet étalonnage; ils forment la chaîne de traçabilité du certificat."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Tornar a assinatura opcional nesta unidade?"
@@ -28747,7 +28747,7 @@ msgstr "Changer le logo"
 
 #: apps/web/src/features/finance/new-document-page.tsx
 msgid "Trocar o modo da cobrança?"
-msgstr "Changer le mode de facturation ?"
+msgstr "Changer le mode de facturation?"
 
 #: apps/web/src/features/jobs/detail-page.tsx
 msgid "Trocar técnico"
@@ -28995,12 +28995,12 @@ msgstr "Une ligne par grandeur et étendue, avec la CMC déclarée à k=2. Les �
 
 #: apps/web/src/features/finance/billing-readiness/billing-readiness-page.tsx
 msgid "Uma ordem de serviço é faturada inteira, pela OS, com as calibrações abertas nela; calibrações fora de OS, uma a uma ou juntas por cliente."
-msgstr "Un bon de travail est facturé en entier, par le BT, avec les étalonnages qui y sont ouverts ; les étalonnages hors BT, un à un ou regroupés par client."
+msgstr "Un bon de travail est facturé en entier, par le BT, avec les étalonnages qui y sont ouverts; les étalonnages hors BT, un à un ou regroupés par client."
 
 #: apps/web/src/features/certificates/record-page.tsx
 #: apps/web/src/features/jobs/components/approved-job-record.tsx
 msgid "Uma retificação emitiu um novo certificado; este fica como registro histórico."
-msgstr "Une modification a émis un nouveau certificat ; celui-ci reste comme registre historique."
+msgstr "Une modification a émis un nouveau certificat; celui-ci reste comme registre historique."
 
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Uma sequência independente por chave"
@@ -29243,7 +29243,7 @@ msgstr "URL de redirection"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Usada em todo o ciclo do instrumento; não pode ser alterada após o cadastro."
-msgstr "Utilisée tout au long du cycle de vie de l’instrument ; ne peut pas être modifiée après l’enregistrement."
+msgstr "Utilisée tout au long du cycle de vie de l’instrument; ne peut pas être modifiée après l’enregistrement."
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 msgid "Usada no histórico e nos alertas de recalibração."

@@ -185,6 +185,7 @@ function exportBatches(locale: string, outDir: string, size: number): void {
   mkdirSync(outDir, { recursive: true });
   // By the file that uses each message, so a batch holds whole screens and its
   // translator sees what a label sits next to.
+  // oxlint-disable-next-line unicorn/no-array-sort -- sorts a fresh copy (the lib target has no toSorted)
   const items = [...pending.values()].sort((a, b) =>
     (a.files[0] ?? "").localeCompare(b.files[0] ?? ""),
   );
@@ -216,11 +217,13 @@ function isStringRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * French typography (OQLF), applied on merge so a translator types plain
- * spaces: a no-break space before a colon and inside « », and the
- * typographic apostrophe (a straight one before `{` would start an ICU quote).
+ * spaces: a no-break space before a colon and inside « », none before ; ? !
+ * (Quebec practice), and the typographic apostrophe (a straight one before
+ * `{` would start an ICU quote).
  */
 function frenchTypography(text: string): string {
   return text
+    .replace(/[ \u00a0]+([;?!])/g, "$1")
     .replace(/ :/g, "\u00a0:")
     .replace(/« /g, "«\u00a0")
     .replace(/ »/g, "\u00a0»")
