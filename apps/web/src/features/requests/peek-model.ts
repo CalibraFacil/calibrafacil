@@ -102,6 +102,7 @@ export function requestNextStep(
       ).length
       return {
         sentence: plural(converted, {
+          0: 'Convertida em 0 calibrações.',
           one: 'Convertida em # calibração.',
           other: 'Convertida em # calibrações.',
         }),

@@ -179,6 +179,7 @@ function GenericConnectorsSection({
                   ? plural(
                       { connectors: integrations.length },
                       {
+                        0: '0 conectores configurados.',
                         one: '# conector configurado.',
                         other: '# conectores configurados.',
                       },

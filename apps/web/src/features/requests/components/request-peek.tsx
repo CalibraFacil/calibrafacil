@@ -72,6 +72,7 @@ export function RequestPeek({
       id: 'more-items',
       label: '',
       value: plural(hiddenItems, {
+        0: 'e mais 0 instrumentos',
         one: 'e mais # instrumento',
         other: 'e mais # instrumentos',
       }),

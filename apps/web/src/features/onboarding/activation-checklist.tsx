@@ -131,6 +131,7 @@ export function ActivationChecklist({
 
       <ul
         aria-label={plural(remainingCount, {
+          0: '0 etapas pendentes',
           one: '# etapa pendente',
           other: '# etapas pendentes',
         })}
@@ -154,6 +155,7 @@ export function ActivationChecklist({
               className={cn('size-3.5', STATUS_TONE.ok.icon)}
             />
             {plural(view.completed.length, {
+              0: '0 concluídas',
               one: '# concluída',
               other: '# concluídas',
             })}

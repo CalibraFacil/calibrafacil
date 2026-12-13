@@ -327,6 +327,7 @@ export function FinanceDocumentDetailsPage({ id }: { id: string }) {
             document.discountCents > 0
               ? t`com ${discountAmount} de desconto`
               : plural(itemCount, {
+                  0: '0 itens',
                   one: '# item',
                   other: '# itens',
                 })

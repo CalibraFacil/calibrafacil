@@ -296,6 +296,7 @@ export function CertificatesPage({
               {
                 id: "available",
                 label: plural(available, {
+                  0: "0 certificados disponíveis",
                   one: "# certificado disponível",
                   other: "# certificados disponíveis",
                 }),

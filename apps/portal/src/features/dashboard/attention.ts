@@ -167,6 +167,7 @@ export function yourItems(
       tone: "warning",
       icon: ReceiptIcon,
       title: plural(moreQuotes, {
+        0: "Mais 0 orçamentos para aprovar",
         one: "Mais # orçamento para aprovar",
         other: "Mais # orçamentos para aprovar",
       }),
@@ -186,6 +187,7 @@ export function yourItems(
       tone: "critical",
       icon: OutOfToleranceIcon,
       title: plural(ootNoticesPending, {
+        0: "Confirmar 0 avisos de fora de tolerância",
         one: "Confirmar aviso de fora de tolerância",
         other: "Confirmar # avisos de fora de tolerância",
       }),
@@ -221,6 +223,7 @@ export function yourItems(
       tone: "critical",
       icon: MeasuringInstrumentIcon,
       title: plural(toRequest, {
+        0: "0 instrumentos vencidos",
         one: "# instrumento vencido",
         other: "# instrumentos vencidos",
       }),
@@ -230,6 +233,7 @@ export function yourItems(
           toRequest,
         ) || t`Calibração em atraso`,
       cta: plural(toRequest, {
+        0: "Solicitar os 0",
         one: "Solicitar o vencido",
         other: "Solicitar os #",
       }),
@@ -259,6 +263,7 @@ export function yourItems(
       tone: "ok",
       icon: PackageOpenIcon,
       title: plural(pickup, {
+        0: "0 instrumentos prontos para retirada",
         one: "# instrumento pronto para retirada",
         other: "# instrumentos prontos para retirada",
       }),
@@ -319,6 +324,7 @@ export function labItems(
     const instruments = plural(
       { itemCount: request.itemCount },
       {
+        0: "0 instrumentos",
         one: "# instrumento",
         other: "# instrumentos",
       },

@@ -80,6 +80,7 @@ export function InstallmentsBlock({
           {summary.voidCount > 0 && (
             <Badge variant="outline" className="text-muted-foreground">
               {plural(voidCount, {
+                0: '0 anuladas',
                 one: '# anulada',
                 other: '# anuladas',
               })}

@@ -60,6 +60,7 @@ export function ReviewEvidenceAside({ review }: { review: JobReviewModel }) {
                 ? plural(
                     { count: reviewStandards.length },
                     {
+                      0: '0 vinculados',
                       one: '# vinculado',
                       other: '# vinculados',
                     },

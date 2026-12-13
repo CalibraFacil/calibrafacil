@@ -119,6 +119,7 @@ export function minTextDescription(
   if (missing <= 0) return base
   if (missing >= min) return t`${base} Escreva ao menos ${min} caracteres.`
   return plural(missing, {
+    0: `${base} Escreva ao menos ${min} caracteres (faltam 0).`,
     one: `${base} Escreva ao menos ${min} caracteres (falta #).`,
     other: `${base} Escreva ao menos ${min} caracteres (faltam #).`,
   })

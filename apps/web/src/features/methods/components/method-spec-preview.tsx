@@ -332,6 +332,7 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
             {(method.certificateContent?.sections?.length ?? 0) > 0 ? (
               <DetailsItem label={t`Blocos de texto`}>
                 {plural(sectionCount, {
+                  0: '0 seções',
                   one: '# seção',
                   other: '# seções',
                 })}

@@ -53,6 +53,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
   const currentLabel =
     currentMonths != null
       ? plural(currentMonths, {
+          0: "0 meses · definida por você",
           one: "# mês · definida por você",
           other: "# meses · definida por você",
         })

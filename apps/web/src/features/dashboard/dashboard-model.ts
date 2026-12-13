@@ -222,6 +222,7 @@ export function formatDueDate(
   if (difference < 0 || isOverdue) {
     const days = Math.max(1, Math.abs(difference))
     return plural(days, {
+      0: `Atrasada há ${days} dias`,
       one: `Atrasada há ${days} dia`,
       other: `Atrasada há ${days} dias`,
     })

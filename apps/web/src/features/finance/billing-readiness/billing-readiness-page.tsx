@@ -106,6 +106,7 @@ export function FinanceBillingReadinessPage({
 
   const readyCount = orders.ready.count
   const readyOrders = plural(readyCount, {
+    0: 'em 0 ordens prontas',
     one: 'em # ordem pronta',
     other: 'em # ordens prontas',
   })

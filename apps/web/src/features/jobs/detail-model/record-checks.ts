@@ -62,6 +62,7 @@ export function standardValidity(
         left === 0
           ? t`vence hoje (${until})`
           : plural(left, {
+              0: `vence em ${until} (0 dias)`,
               one: `vence em ${until} (# dia)`,
               other: `vence em ${until} (# dias)`,
             }),
@@ -109,7 +110,7 @@ export function buildRecordChecks(input: {
       ? input.pointsCount > 0
         ? plural(
             { count: input.pointsCount },
-            { one: '# ponto', other: '# pontos' },
+            { 0: '0 pontos', one: '# ponto', other: '# pontos' },
           )
         : t`Tabelas do método preenchidas`
       : t`Nenhuma leitura foi registrada.`,
@@ -223,12 +224,14 @@ function resultsDetail(
   diagnosticsCount: number,
 ) {
   const formulas = plural(formulasCount, {
+    0: '0 fórmulas',
     one: '# fórmula',
     other: '# fórmulas',
   })
   const diagnostics =
     diagnosticsCount > 0
       ? plural(diagnosticsCount, {
+          0: '0 diagnósticos',
           one: '# diagnóstico',
           other: '# diagnósticos',
         })

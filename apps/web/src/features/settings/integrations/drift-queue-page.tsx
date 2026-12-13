@@ -156,6 +156,7 @@ export function IntegrationDriftQueuePage() {
                     : plural(
                         { pendingCount: rows.length },
                         {
+                          0: '0 pendentes',
                           one: '# pendente',
                           other: '# pendentes',
                         },

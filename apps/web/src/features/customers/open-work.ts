@@ -130,19 +130,22 @@ export function openWorkSummary(counts: {
     part(counts.jobs, {
       exact: (n) =>
         plural(n, {
+          0: '0 calibrações abertas',
           one: '# calibração aberta',
           other: '# calibrações abertas',
         }),
       floor: (n) =>
         plural(n, {
+          0: 'ao menos 0 calibrações abertas',
           one: 'ao menos # calibração aberta',
           other: 'ao menos # calibrações abertas',
         }),
     }),
     part(counts.orders, {
-      exact: (n) => plural(n, { one: '# OS aberta', other: '# OS abertas' }),
+      exact: (n) => plural(n, { 0: '0 OS abertas', one: '# OS aberta', other: '# OS abertas' }),
       floor: (n) =>
         plural(n, {
+          0: 'ao menos 0 OS abertas',
           one: 'ao menos # OS aberta',
           other: 'ao menos # OS abertas',
         }),
@@ -150,11 +153,13 @@ export function openWorkSummary(counts: {
     part(counts.requests, {
       exact: (n) =>
         plural(n, {
+          0: '0 solicitações pendentes',
           one: '# solicitação pendente',
           other: '# solicitações pendentes',
         }),
       floor: (n) =>
         plural(n, {
+          0: 'ao menos 0 solicitações pendentes',
           one: 'ao menos # solicitação pendente',
           other: 'ao menos # solicitações pendentes',
         }),

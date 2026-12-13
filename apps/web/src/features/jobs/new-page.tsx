@@ -213,6 +213,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
           ? plural(
               { days: selectedService.tat },
               {
+                0: '0 dias sugeridos',
                 one: '# dia sugerido',
                 other: '# dias sugeridos',
               },
@@ -431,7 +432,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                             <span className="text-xs text-muted-foreground">
                               {formatPrice(service.price, service.currency)}
                               {service.tat &&
-                                ` | ${plural({ days: service.tat }, { one: '# dia', other: '# dias' })}`}
+                                ` | ${plural({ days: service.tat }, { 0: '0 dias', one: '# dia', other: '# dias' })}`}
                             </span>
                           </div>
                         </ComboboxItem>
@@ -471,6 +472,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                         ? plural(
                             { days: selectedService.tat },
                             {
+                              0: '0 dias',
                               one: '# dia',
                               other: '# dias',
                             },
@@ -557,6 +559,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       {plural(
                         { days: selectedService.tat },
                         {
+                          0: 'Sugerido com base no TAT do serviço (0 dias).',
                           one: 'Sugerido com base no TAT do serviço (# dia).',
                           other:
                             'Sugerido com base no TAT do serviço (# dias).',
@@ -625,6 +628,7 @@ export function NewJobPage({ search = {} }: { search?: NewJobSearch }) {
                       ? plural(
                           { days: selectedService.tat },
                           {
+                            0: '0 dias',
                             one: '# dia',
                             other: '# dias',
                           },

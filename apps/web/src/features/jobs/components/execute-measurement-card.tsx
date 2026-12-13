@@ -42,7 +42,7 @@ export function ExecuteMeasurementCard({
       title={t`Leituras`}
       status={
         <span className="text-muted-foreground text-sm tabular-nums">
-          {plural(manualFieldCount, { one: '# campo', other: '# campos' })}
+          {plural(manualFieldCount, { 0: '0 campos', one: '# campo', other: '# campos' })}
         </span>
       }
       description={`${job.methodSnapshot.methodName} v${job.methodSnapshot.methodVersion}`}

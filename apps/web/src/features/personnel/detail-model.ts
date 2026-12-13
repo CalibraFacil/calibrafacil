@@ -195,6 +195,7 @@ export function competenceExpiry(
       tone: 'critical',
       days,
       label: plural(late, {
+        0: 'Vencida há 0 dias',
         one: 'Vencida há # dia',
         other: 'Vencida há # dias',
       }),
@@ -202,6 +203,7 @@ export function competenceExpiry(
   }
   if (days === 0) return { tone: 'warning', days, label: t`Expira hoje` }
   const expiresIn = plural(days, {
+    0: 'Expira em 0 dias',
     one: 'Expira em # dia',
     other: 'Expira em # dias',
   })

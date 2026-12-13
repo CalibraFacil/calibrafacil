@@ -36,6 +36,7 @@ function badgeLabel(kind: PortalNavBadge, count: number): string {
   return kind === "overdue"
     ? t`${count} com calibração vencida`
     : plural(count, {
+        0: "0 orçamentos aguardam sua resposta",
         one: "# orçamento aguarda sua resposta",
         other: "# orçamentos aguardam sua resposta",
       });

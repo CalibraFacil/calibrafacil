@@ -43,6 +43,7 @@ export function ListFilterMenu({
               variant="outline"
               size="sm"
               aria-label={plural(activeCount, {
+                0: 'Filtros (0 aplicados)',
                 one: 'Filtros (# aplicado)',
                 other: 'Filtros (# aplicados)',
               })}

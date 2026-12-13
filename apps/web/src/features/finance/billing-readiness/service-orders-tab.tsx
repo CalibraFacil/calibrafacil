@@ -172,7 +172,7 @@ function sendLabel(items: ReadonlyArray<BillingReadinessItem>) {
     return `${only.serviceOrderNumber} · ${only.customer.name}`
   }
   const count = items.length
-  return plural(count, { one: '# ordem', other: '# ordens' })
+  return plural(count, { 0: '0 ordens', one: '# ordem', other: '# ordens' })
 }
 
 /** " · 2 calibrações": what the order's document charges besides its quote. */

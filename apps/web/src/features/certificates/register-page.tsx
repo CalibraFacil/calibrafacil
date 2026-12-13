@@ -179,6 +179,7 @@ export function CertificatesRegisterPage() {
       // Withdrawn certificates are inside this number: the list cannot
       // tell them apart.
       label: plural(issuedCount, {
+        0: '0 emitidos (inclui retirados)',
         one: '# emitido (inclui retirados)',
         other: '# emitidos (inclui retirados)',
       }),
@@ -188,6 +189,7 @@ export function CertificatesRegisterPage() {
     facts.push({
       id: 'superseded',
       label: plural(supersededCount, {
+        0: '0 retificados',
         one: '# retificado',
         other: '# retificados',
       }),

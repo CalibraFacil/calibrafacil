@@ -178,6 +178,7 @@ export function IntegrationTargetList({
                 ? ` · ${plural(
                     { failures: summary.consecutiveFailures },
                     {
+                      0: '0 falhas seguidas',
                       one: '# falha seguida',
                       other: '# falhas seguidas',
                     },

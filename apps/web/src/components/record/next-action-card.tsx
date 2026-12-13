@@ -60,10 +60,12 @@ function ChecksSummary({ checks }: { checks: ReadonlyArray<NextActionCheck> }) {
   const summary =
     attentionCount === 0
       ? plural(checks.length, {
+          0: '0 verificações ok',
           one: '# verificação ok',
           other: '# verificações ok',
         })
       : plural(checks.length, {
+          0: `${attentionCount} de 0 verificações pedem atenção`,
           one: `${attentionCount} de # verificação pede atenção`,
           other: `${attentionCount} de # verificações pedem atenção`,
         })

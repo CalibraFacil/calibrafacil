@@ -46,7 +46,7 @@ function validityLabel(contract: ContractListItem) {
 }
 
 function paymentTermLabel(days: number) {
-  return plural(days, { one: '# dia', other: '# dias' })
+  return plural(days, { 0: '0 dias', one: '# dia', other: '# dias' })
 }
 
 function contractCode(contract: ContractListItem) {
@@ -177,12 +177,13 @@ export function FinanceContractsPage() {
     ? [
         {
           label: plural(contractCount, {
+            0: '0 contratos',
             one: '# contrato',
             other: '# contratos',
           }),
         },
         {
-          label: plural(activeCount, { one: '# ativo', other: '# ativos' }),
+          label: plural(activeCount, { 0: '0 ativos', one: '# ativo', other: '# ativos' }),
           tone: active.length > 0 ? 'ok' : undefined,
         },
       ]

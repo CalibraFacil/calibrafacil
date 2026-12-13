@@ -124,6 +124,7 @@ export function VerdictFacts({
                   ? plural(
                       { count: verdict.criteriaFailed },
                       {
+                        0: '0 reprovados',
                         one: '# reprovado',
                         other: '# reprovados',
                       },
@@ -188,7 +189,7 @@ function StandardsCount({ count }: { count: number }) {
   return (
     <span>
       <span className="text-[0.8125rem] tabular-nums">{count}</span>{' '}
-      {plural(count, { one: 'padrão', other: 'padrões' })}
+      {plural(count, { 0: 'padrões', one: 'padrão', other: 'padrões' })}
     </span>
   )
 }

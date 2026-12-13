@@ -92,6 +92,7 @@ function view(row: PedidoRow): PedidoView {
         plural(
           { itemCount: request.itemCount },
           {
+            0: "0 instrumentos",
             one: "# instrumento",
             other: "# instrumentos",
           },

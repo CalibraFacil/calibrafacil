@@ -7,6 +7,488 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
 
+#: packages/ui/src/components/stage-tracker.tsx
+msgid ", {focusState}, etapa {position} de {stageCount}"
+msgstr ", {focusState}, etapa {position} de {stageCount}"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid ", atalho {shortcut}"
+msgstr ", atalho {shortcut}"
+
+#: packages/ui/src/components/focus-shell.tsx
+msgid ", bloqueada"
+msgstr ", bloqueada"
+
+#: packages/ui/src/components/focus-shell.tsx
+msgid ", concluída"
+msgstr ", concluída"
+
+#: packages/ui/src/components/focus-shell.tsx
+msgid ", etapa atual"
+msgstr ", etapa atual"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid ", por"
+msgstr ", por"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid ", por {actor}"
+msgstr ", por {actor}"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "(vazio)"
+msgstr "(vazio)"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "{currentPage} de {pageCount}"
+msgstr "{currentPage} de {pageCount}"
+
+#: packages/ui/src/components/list-frame.tsx
+msgid "{from}–{to} de {count}"
+msgstr "{from}–{to} de {count}"
+
+#: packages/ui/src/components/pdf-preview-model.ts
+msgid "{pageCount, plural, =0 {0 páginas} one {# página} other {# páginas}}"
+msgstr "{pageCount, plural, =0 {0 páginas} one {# página} other {# páginas}}"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "{title}: páginas"
+msgstr "{title}: páginas"
+
+#: packages/ui/src/components/stage-tabs.tsx
+msgid "<0>{label}</0> ainda não está disponível."
+msgstr "<0>{label}</0> ainda não está disponível."
+
+#: packages/ui/src/components/list-frame.tsx
+msgid "0 de 0"
+msgstr "0 de 0"
+
+#: packages/ui/src/components/peek.tsx
+msgid "Abrir"
+msgstr "Abrir"
+
+#: packages/ui/src/components/pdf-preview.tsx
+msgid "Abrir {title}"
+msgstr "Abrir {title}"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Abrir em nova aba"
+msgstr "Abrir em nova aba"
+
+#: packages/ui/src/components/pdf-preview.tsx
+msgid "Abrir PDF"
+msgstr "Abrir PDF"
+
+#: packages/ui/src/components/action-panel.tsx
+#: packages/ui/src/components/data-table.tsx
+msgid "Ações"
+msgstr "Ações"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Ajustar à largura"
+msgstr "Ajustar à largura"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Alerta"
+msgstr "Alerta"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Alteração"
+msgstr "Alteração"
+
+#: packages/ui/src/components/sidebar.tsx
+msgid "Alternar barra lateral"
+msgstr "Alternar barra lateral"
+
+#: packages/ui/src/components/pagination.tsx
+msgid "Anterior"
+msgstr "Anterior"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Assinatura"
+msgstr "Assinatura"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Aumentar zoom"
+msgstr "Aumentar zoom"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Baixar"
+msgstr "Baixar"
+
+#: packages/ui/src/components/sidebar.tsx
+msgid "Barra lateral"
+msgstr "Barra lateral"
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "bloqueada"
+msgstr "bloqueada"
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "bloqueada: {reason}"
+msgstr "bloqueada: {reason}"
+
+#: packages/ui/src/components/breadcrumb.tsx
+msgid "breadcrumb"
+msgstr "breadcrumb"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "Buscar ações…"
+msgstr "Buscar ações…"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "Buscar em {searchTarget}"
+msgstr "Buscar em {searchTarget}"
+
+#: packages/ui/src/components/list-frame.tsx
+msgid "Buscar…"
+msgstr "Buscar…"
+
+#: packages/ui/src/components/command.tsx
+msgid "Busque um comando para executar."
+msgstr "Busque um comando para executar."
+
+#: packages/ui/src/components/form-actions.tsx
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: packages/ui/src/components/spinner.tsx
+msgid "Carregando"
+msgstr "Carregando"
+
+#: packages/ui/src/components/data-table.tsx
+msgid "Carregando {itemName}…"
+msgstr "Carregando {itemName}…"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Carregando PDF"
+msgstr "Carregando PDF"
+
+#: packages/ui/src/components/pdf-preview.tsx
+msgid "Carregando prévia do PDF"
+msgstr "Carregando prévia do PDF"
+
+#: packages/ui/src/components/data-table.tsx
+msgid "Carregando…"
+msgstr "Carregando…"
+
+#: packages/ui/src/components/data-table-view-options.tsx
+msgid "Colunas"
+msgstr "Colunas"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Comentário"
+msgstr "Comentário"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Compacto"
+msgstr "Compacto"
+
+#: packages/ui/src/components/stage-tabs.tsx
+msgid "Conclua as etapas anteriores."
+msgstr "Conclua as etapas anteriores."
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "concluída"
+msgstr "concluída"
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "Concluído"
+msgstr "Concluído"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Criação"
+msgstr "Criação"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "de"
+msgstr "de"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Densidade da linha do tempo"
+msgstr "Densidade da linha do tempo"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Detalhado"
+msgstr "Detalhado"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Diminuir zoom"
+msgstr "Diminuir zoom"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Documento"
+msgstr "Documento"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "documento.pdf"
+msgstr "documento.pdf"
+
+#: packages/ui/src/components/keyboard.ts
+msgid "Espaço"
+msgstr "Espaço"
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "etapa atual"
+msgstr "etapa atual"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Evento"
+msgstr "Evento"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "executar"
+msgstr "executar"
+
+#: packages/ui/src/components/data-table-view-options.tsx
+msgid "Exibir colunas"
+msgstr "Exibir colunas"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "fechar"
+msgstr "fechar"
+
+#: packages/ui/src/components/dialog.tsx
+#: packages/ui/src/components/drawer.tsx
+#: packages/ui/src/components/pdf-viewer.tsx
+#: packages/ui/src/components/sheet.tsx
+msgid "Fechar"
+msgstr "Fechar"
+
+#: packages/ui/src/components/peek.tsx
+msgid "Fechar prévia"
+msgstr "Fechar prévia"
+
+#: packages/ui/src/components/list-frame.tsx
+msgid "Filtrar por status"
+msgstr "Filtrar por status"
+
 #: packages/ui/src/components/language-menu.tsx
 msgid "Idioma"
 msgstr "Idioma"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "Indisponível:"
+msgstr "Indisponível:"
+
+#: packages/ui/src/components/pagination.tsx
+msgid "Ir para a página anterior"
+msgstr "Ir para a página anterior"
+
+#: packages/ui/src/components/pagination.tsx
+msgid "Ir para a próxima página"
+msgstr "Ir para a próxima página"
+
+#: packages/ui/src/components/data-table-pagination.tsx
+msgid "itens"
+msgstr "itens"
+
+#: packages/ui/src/components/autocomplete.tsx
+#: packages/ui/src/components/combobox.tsx
+msgid "Limpar"
+msgstr "Limpar"
+
+#: packages/ui/src/components/list-frame.tsx
+msgid "Limpar busca"
+msgstr "Limpar busca"
+
+#: packages/ui/src/components/data-table-faceted-filter.tsx
+msgid "Limpar filtro"
+msgstr "Limpar filtro"
+
+#: packages/ui/src/components/breadcrumb.tsx
+msgid "Mais"
+msgstr "Mais"
+
+#: packages/ui/src/components/page-header.tsx
+msgid "Mais ações"
+msgstr "Mais ações"
+
+#: packages/ui/src/components/instrument-panel.tsx
+msgid "Mais informações"
+msgstr "Mais informações"
+
+#: packages/ui/src/components/pagination.tsx
+msgid "Mais páginas"
+msgstr "Mais páginas"
+
+#: packages/ui/src/components/revision-stamp.tsx
+msgid "método {method}"
+msgstr "método {method}"
+
+#: packages/ui/src/components/sidebar.tsx
+msgid "Mostra a barra lateral em dispositivos móveis."
+msgstr "Mostra a barra lateral em dispositivos móveis."
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Mostrar detalhes"
+msgstr "Mostrar detalhes"
+
+#: packages/ui/src/components/autocomplete.tsx
+#: packages/ui/src/components/combobox.tsx
+msgid "Mostrar opções"
+msgstr "Mostrar opções"
+
+#: packages/ui/src/components/revision-stamp.tsx
+msgid "motor GUM {engine}"
+msgstr "motor GUM {engine}"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Mudança de status"
+msgstr "Mudança de status"
+
+#: packages/ui/src/components/pdf-document.ts
+#: packages/ui/src/components/pdf-page.tsx
+msgid "Não foi possível abrir o PDF."
+msgstr "Não foi possível abrir o PDF."
+
+#: packages/ui/src/components/pdf-document.ts
+msgid "Não foi possível baixar o PDF para a prévia."
+msgstr "Não foi possível baixar o PDF para a prévia."
+
+#: packages/ui/src/components/pdf-preview.tsx
+msgid "Não foi possível desenhar o PDF."
+msgstr "Não foi possível desenhar o PDF."
+
+#: packages/ui/src/components/pdf-preview.tsx
+msgid "Não foi possível exibir a prévia."
+msgstr "Não foi possível exibir a prévia."
+
+#: packages/ui/src/components/data-plate.tsx
+msgid "não informado"
+msgstr "não informado"
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "Não iniciado"
+msgstr "Não iniciado"
+
+#: packages/ui/src/components/sidebar.tsx
+msgid "Navegação principal"
+msgstr "Navegação principal"
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "navegar"
+msgstr "navegar"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Nenhum evento registrado."
+msgstr "Nenhum evento registrado."
+
+#: packages/ui/src/components/data-table.tsx
+msgid "Nenhum resultado encontrado."
+msgstr "Nenhum resultado encontrado."
+
+#: packages/ui/src/components/action-panel.tsx
+msgid "Nenhuma ação encontrada."
+msgstr "Nenhuma ação encontrada."
+
+#: packages/ui/src/components/pdf-document.ts
+msgid "O servidor recusou o PDF (HTTP {status})."
+msgstr "O servidor recusou o PDF (HTTP {status})."
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "ocultar"
+msgstr "ocultar"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "Ocultar detalhes"
+msgstr "Ocultar detalhes"
+
+#: packages/ui/src/components/list-frame.tsx
+msgid "Página"
+msgstr "Página"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Página {pageNumber} de {pageCount}"
+msgstr "Página {pageNumber} de {pageCount}"
+
+#: packages/ui/src/components/list-frame.tsx
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Página anterior"
+msgstr "Página anterior"
+
+#: packages/ui/src/components/list-frame.tsx
+#: packages/ui/src/components/pagination.tsx
+msgid "Paginação"
+msgstr "Paginação"
+
+#: packages/ui/src/components/data-table-pagination.tsx
+msgid "Paginação de {itemName}"
+msgstr "Paginação de {itemName}"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Páginas"
+msgstr "Páginas"
+
+#: packages/ui/src/components/command.tsx
+msgid "Paleta de comandos"
+msgstr "Paleta de comandos"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "para"
+msgstr "para"
+
+#: packages/ui/src/components/stage-tracker.tsx
+msgid "pendente"
+msgstr "pendente"
+
+#: packages/ui/src/components/peek.tsx
+msgid "Prévia"
+msgstr "Prévia"
+
+#: packages/ui/src/components/pagination.tsx
+msgid "Próxima"
+msgstr "Próxima"
+
+#: packages/ui/src/components/list-frame.tsx
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Próxima página"
+msgstr "Próxima página"
+
+#: packages/ui/src/components/combobox.tsx
+msgid "Remover"
+msgstr "Remover"
+
+#: packages/ui/src/components/revision-stamp.tsx
+msgid "Rev. {revision}"
+msgstr "Rev. {revision}"
+
+#: packages/ui/src/components/revision-stamp.tsx
+msgid "revisão {revision}"
+msgstr "revisão {revision}"
+
+#: packages/ui/src/components/form-actions.tsx
+msgid "Salvar"
+msgstr "Salvar"
+
+#: packages/ui/src/components/date-range-picker.tsx
+msgid "Selecione um período"
+msgstr "Selecione um período"
+
+#: packages/ui/src/components/date-picker.tsx
+msgid "Selecione uma data"
+msgstr "Selecione uma data"
+
+#: packages/ui/src/components/table-cells.tsx
+msgid "sem valor"
+msgstr "sem valor"
+
+#: packages/ui/src/components/table.tsx
+msgid "Tabela"
+msgstr "Tabela"
+
+#: packages/ui/src/components/data-table.tsx
+msgid "Tabela de {itemName}"
+msgstr "Tabela de {itemName}"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "ver alterações ({changeCount})"
+msgstr "ver alterações ({changeCount})"
+
+#: packages/ui/src/components/record-timeline.tsx
+msgid "ver detalhes"
+msgstr "ver detalhes"
+
+#: packages/ui/src/components/pdf-viewer.tsx
+msgid "Zoom"
+msgstr "Zoom"

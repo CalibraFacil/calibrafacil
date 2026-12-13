@@ -149,6 +149,7 @@ function ScopedNotificationCenter({
             aria-label={
               unreadCount > 0
                 ? plural(unreadCount, {
+                    0: 'Notificações, 0 não lidas',
                     one: 'Notificações, # não lida',
                     other: 'Notificações, # não lidas',
                   })
@@ -157,6 +158,7 @@ function ScopedNotificationCenter({
             title={
               indicator === 'dot' && unreadCount > 0
                 ? plural(unreadCount, {
+                    0: '0 não lidas',
                     one: '# não lida',
                     other: '# não lidas',
                   })

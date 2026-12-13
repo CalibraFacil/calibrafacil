@@ -165,6 +165,7 @@ function pagerText(first: number, last: number, total: number): string {
 
 function hiddenGapsText(count: number, sectionTitle: string): string {
   return plural(count, {
+    0: `0 leituras vazias em "${sectionTitle}", fora desta visualização`,
     one: `# leitura vazia em "${sectionTitle}", fora desta visualização`,
     other: `# leituras vazias em "${sectionTitle}", fora desta visualização`,
   })

@@ -123,6 +123,7 @@ function bulkCopy(kind: BulkKind): BulkCopy {
     return {
       title: (count) =>
         plural(count, {
+          0: 'Emitir 0 documentos?',
           one: 'Emitir # documento?',
           other: 'Emitir # documentos?',
         }),
@@ -132,11 +133,13 @@ function bulkCopy(kind: BulkKind): BulkCopy {
       toast: {
         done: (count) =>
           plural(count, {
+            0: '0 documentos emitidos',
             one: '# documento emitido',
             other: '# documentos emitidos',
           }),
         failure: (count) =>
           plural(count, {
+            0: 'Não foi possível emitir 0 documentos.',
             one: 'Não foi possível emitir # documento.',
             other: 'Não foi possível emitir # documentos.',
           }),
@@ -146,6 +149,7 @@ function bulkCopy(kind: BulkKind): BulkCopy {
   return {
     title: (count) =>
       plural(count, {
+        0: 'Enviar 0 documentos ao ERP?',
         one: 'Enviar # documento ao ERP?',
         other: 'Enviar # documentos ao ERP?',
       }),
@@ -155,11 +159,13 @@ function bulkCopy(kind: BulkKind): BulkCopy {
     toast: {
       done: (count) =>
         plural(count, {
+          0: '0 documentos enviados ao ERP',
           one: '# documento enviado ao ERP',
           other: '# documentos enviados ao ERP',
         }),
       failure: (count) =>
         plural(count, {
+          0: 'Não foi possível enviar 0 documentos.',
           one: 'Não foi possível enviar # documento.',
           other: 'Não foi possível enviar # documentos.',
         }),
@@ -511,12 +517,14 @@ export function FinanceReceivablesPage({
     ? [
         {
           label: plural(documentCount, {
+            0: '0 documentos',
             one: '# documento',
             other: '# documentos',
           }),
         },
         {
           label: plural(installmentCount, {
+            0: '0 parcelas',
             one: '# parcela',
             other: '# parcelas',
           }),

@@ -15,6 +15,7 @@ function missingCertificatePdfText(standards: ReferenceStandard[]) {
     : plural(
         { count: standards.length },
         {
+          0: '0 padrões selecionados ainda não possuem PDF do certificado original.',
           one: '# padrão selecionado ainda não possui PDF do certificado original.',
           other:
             '# padrões selecionados ainda não possuem PDF do certificado original.',
@@ -70,6 +71,7 @@ export function ExecuteStandardsCard({
             {plural(
               { count: selectedStandardIds.length },
               {
+                0: '0 selecionados',
                 one: '# selecionado',
                 other: '# selecionados',
               },

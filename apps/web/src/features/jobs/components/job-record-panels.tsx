@@ -128,6 +128,7 @@ export function JobExecutionInWork({
           description={
             pointsRecorded > 0
               ? plural(pointsRecorded, {
+                  0: '0 pontos registrados até agora. Resultados provisórios até o envio.',
                   one: '# ponto registrado até agora. Resultados provisórios até o envio.',
                   other:
                     '# pontos registrados até agora. Resultados provisórios até o envio.',

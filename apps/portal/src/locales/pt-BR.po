@@ -6,3 +6,4997 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid " em {date}"
+msgstr " em {date}"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid " nº {number}"
+msgstr " nº {number}"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "{available, plural, =0 {0 certificados disponíveis} one {# certificado disponível} other {# certificados disponíveis}}"
+msgstr "{available, plural, =0 {0 certificados disponíveis} one {# certificado disponível} other {# certificados disponíveis}}"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "{certificateCount, plural, =0 {0 certificados} one {# certificado} other {# certificados}}"
+msgstr "{certificateCount, plural, =0 {0 certificados} one {# certificado} other {# certificados}}"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "{count, plural, =0 {0 instrumentos selecionados} one {# instrumento selecionado} other {# instrumentos selecionados}}"
+msgstr "{count, plural, =0 {0 instrumentos selecionados} one {# instrumento selecionado} other {# instrumentos selecionados}}"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "{count, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
+msgstr "{count, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
+
+#: apps/portal/src/features/shell/portal-nav-main.tsx
+msgid "{count, plural, =0 {0 orçamentos aguardam sua resposta} one {# orçamento aguarda sua resposta} other {# orçamentos aguardam sua resposta}}"
+msgstr "{count, plural, =0 {0 orçamentos aguardam sua resposta} one {# orçamento aguarda sua resposta} other {# orçamentos aguardam sua resposta}}"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "{count, plural, =0 {0 padrões} one {# padrão} other {# padrões}}"
+msgstr "{count, plural, =0 {0 padrões} one {# padrão} other {# padrões}}"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "{count, plural, =0 {0 vencimentos neste dia} one {# vencimento neste dia} other {# vencimentos neste dia}}"
+msgstr "{count, plural, =0 {0 vencimentos neste dia} one {# vencimento neste dia} other {# vencimentos neste dia}}"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "{count, plural, =0 {0 vencimentos} one {# vencimento} other {# vencimentos}}"
+msgstr "{count, plural, =0 {0 vencimentos} one {# vencimento} other {# vencimentos}}"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "{count} a vencer"
+msgstr "{count} a vencer"
+
+#: apps/portal/src/features/shell/portal-nav-main.tsx
+msgid "{count} com calibração vencida"
+msgstr "{count} com calibração vencida"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "{count} instrumentos na solicitação"
+msgstr "{count} instrumentos na solicitação"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "{count} no laboratório agora"
+msgstr "{count} no laboratório agora"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "{count} sem data de calibração"
+msgstr "{count} sem data de calibração"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "{count} solicitações enviadas"
+msgstr "{count} solicitações enviadas"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "{currentMonths, plural, =0 {0 meses · definida por você} one {# mês · definida por você} other {# meses · definida por você}}"
+msgstr "{currentMonths, plural, =0 {0 meses · definida por você} one {# mês · definida por você} other {# meses · definida por você}}"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "{dayLabel}, {dueCount}"
+msgstr "{dayLabel}, {dueCount}"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "{days, plural, =0 {Vence em 0 dias} one {Vence em # dia} other {Vence em # dias}}"
+msgstr "{days, plural, =0 {Vence em 0 dias} one {Vence em # dia} other {Vence em # dias}}"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "{days, plural, =0 {Vencida há 0 dias} one {Vencida há # dia} other {Vencida há # dias}}"
+msgstr "{days, plural, =0 {Vencida há 0 dias} one {Vencida há # dia} other {Vencida há # dias}}"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "{days, plural, =0 {Vencido há 0 dias · {amount} em aberto} one {Vencido há # dia · {amount} em aberto} other {Vencido há # dias · {amount} em aberto}}"
+msgstr "{days, plural, =0 {Vencido há 0 dias · {amount} em aberto} one {Vencido há # dia · {amount} em aberto} other {Vencido há # dias · {amount} em aberto}}"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "{description}. Peça a calibração para regularizar."
+msgstr "{description}. Peça a calibração para regularizar."
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "{description}. Peça com antecedência para não ficar sem o instrumento."
+msgstr "{description}. Peça com antecedência para não ficar sem o instrumento."
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "{dueSoon, plural, =0 {0 vencem em 30 dias} one {# vence em 30 dias} other {# vencem em 30 dias}}"
+msgstr "{dueSoon, plural, =0 {0 vencem em 30 dias} one {# vence em 30 dias} other {# vencem em 30 dias}}"
+
+#: apps/portal/src/features/reliability/trend-bar-chart.tsx
+msgid "{formatPercentPoints} de {known} com parecer"
+msgstr "{formatPercentPoints} de {known} com parecer"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{head} e {last}"
+msgstr "{head} e {last}"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "{issued} de {total} certificados emitidos"
+msgstr "{issued} de {total} certificados emitidos"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "{issued} de {total} certificados já foram emitidos; os demais instrumentos seguem em calibração."
+msgstr "{issued} de {total} certificados já foram emitidos; os demais instrumentos seguem em calibração."
+
+#: apps/portal/src/features/dashboard/attention.ts
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "{itemCount, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
+msgstr "{itemCount, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "{legalExcluded} calibrações de instrumentos em regime legal (Inmetro) não entram nos indicadores."
+msgstr "{legalExcluded} calibrações de instrumentos em regime legal (Inmetro) não entram nos indicadores."
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{list} e mais {more}"
+msgstr "{list} e mais {more}"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "{monthInLab} no laboratório"
+msgstr "{monthInLab} no laboratório"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "{monthOverdue, plural, =0 {0 vencidos} one {# vencido} other {# vencidos}}"
+msgstr "{monthOverdue, plural, =0 {0 vencidos} one {# vencido} other {# vencidos}}"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "{months, plural, =0 {0 meses} one {# mês} other {# meses}}"
+msgstr "{months, plural, =0 {0 meses} one {# mês} other {# meses}}"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "{months, plural, =0 {Encurtar para 0 meses} one {Encurtar para # mês} other {Encurtar para # meses}}"
+msgstr "{months, plural, =0 {Encurtar para 0 meses} one {Encurtar para # mês} other {Encurtar para # meses}}"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "{months, plural, =0 {Estender para 0 meses} one {Estender para # mês} other {Estender para # meses}}"
+msgstr "{months, plural, =0 {Estender para 0 meses} one {Estender para # mês} other {Estender para # meses}}"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "{months, plural, =0 {Manter para 0 meses} one {Manter para # mês} other {Manter para # meses}}"
+msgstr "{months, plural, =0 {Manter para 0 meses} one {Manter para # mês} other {Manter para # meses}}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{moreQuotes, plural, =0 {Mais 0 orçamentos para aprovar} one {Mais # orçamento para aprovar} other {Mais # orçamentos para aprovar}}"
+msgstr "{moreQuotes, plural, =0 {Mais 0 orçamentos para aprovar} one {Mais # orçamento para aprovar} other {Mais # orçamentos para aprovar}}"
+
+#: apps/portal/src/features/branding/branding-context.tsx
+msgid "{name} | Portal do Cliente"
+msgstr "{name} | Portal do Cliente"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{ootNoticesPending, plural, =0 {Confirmar 0 avisos de fora de tolerância} one {Confirmar aviso de fora de tolerância} other {Confirmar # avisos de fora de tolerância}}"
+msgstr "{ootNoticesPending, plural, =0 {Confirmar 0 avisos de fora de tolerância} one {Confirmar aviso de fora de tolerância} other {Confirmar # avisos de fora de tolerância}}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{orderNumber} · {assetName}"
+msgstr "{orderNumber} · {assetName}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{orderNumber} · {summaryTitle}"
+msgstr "{orderNumber} · {summaryTitle}"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "{overdue, plural, =0 {0 vencidos} one {# vencido} other {# vencidos}}"
+msgstr "{overdue, plural, =0 {0 vencidos} one {# vencido} other {# vencidos}}"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "{pending, plural, =0 {0 aguardam sua confirmação} one {# aguarda sua confirmação} other {# aguardam sua confirmação}}"
+msgstr "{pending, plural, =0 {0 aguardam sua confirmação} one {# aguarda sua confirmação} other {# aguardam sua confirmação}}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{pickup, plural, =0 {0 instrumentos prontos para retirada} one {# instrumento pronto para retirada} other {# instrumentos prontos para retirada}}"
+msgstr "{pickup, plural, =0 {0 instrumentos prontos para retirada} one {# instrumento pronto para retirada} other {# instrumentos prontos para retirada}}"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "{pointsWithin} de {pointsTotal} pontos dentro da tolerância."
+msgstr "{pointsWithin} de {pointsTotal} pontos dentro da tolerância."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "{quantity} {unit} × {amount}"
+msgstr "{quantity} {unit} × {amount}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{summaryTitle} · {instruments}"
+msgstr "{summaryTitle} · {instruments}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{tag} · Vencido, já está no laboratório"
+msgstr "{tag} · Vencido, já está no laboratório"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{toRequest, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
+msgstr "{toRequest, plural, =0 {0 instrumentos vencidos} one {# instrumento vencido} other {# instrumentos vencidos}}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "{toRequest, plural, =0 {Solicitar os 0} one {Solicitar o vencido} other {Solicitar os #}}"
+msgstr "{toRequest, plural, =0 {Solicitar os 0} one {Solicitar o vencido} other {Solicitar os #}}"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "{total, plural, =0 {0 avisos} one {# aviso} other {# avisos}}"
+msgstr "{total, plural, =0 {0 avisos} one {# aviso} other {# avisos}}"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "{total, plural, =0 {0 calibrações em andamento} one {# calibração em andamento} other {# calibrações em andamento}}"
+msgstr "{total, plural, =0 {0 calibrações em andamento} one {# calibração em andamento} other {# calibrações em andamento}}"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "{total, plural, =0 {0 instrumentos ativos} one {# instrumento ativo} other {# instrumentos ativos}}"
+msgstr "{total, plural, =0 {0 instrumentos ativos} one {# instrumento ativo} other {# instrumentos ativos}}"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "{total, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
+msgstr "{total, plural, =0 {0 instrumentos} one {# instrumento} other {# instrumentos}}"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "{unknown} de {jobs} calibrações sem parecer “como recebido” no período."
+msgstr "{unknown} de {jobs} calibrações sem parecer “como recebido” no período."
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "{unreadCount, plural, =0 {0 não lidas} one {# não lida} other {# não lidas}}"
+msgstr "{unreadCount, plural, =0 {0 não lidas} one {# não lida} other {# não lidas}}"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "× {amount}"
+msgstr "× {amount}"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "44 dígitos"
+msgstr "44 dígitos"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "A assinatura digital é válida e foi conferida criptograficamente."
+msgstr "A assinatura digital é válida e foi conferida criptograficamente."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "A assinatura não é mais confiável. Fale com o laboratório emissor."
+msgstr "A assinatura não é mais confiável. Fale com o laboratório emissor."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "A calibração terminou e o certificado está disponível."
+msgstr "A calibração terminou e o certificado está disponível."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "A chave de acesso deve ter 44 dígitos."
+msgstr "A chave de acesso deve ter 44 dígitos."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "A data de uma visita no local foi alterada."
+msgstr "A data de uma visita no local foi alterada."
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "A justificativa fica registrada no histórico do instrumento."
+msgstr "A justificativa fica registrada no histórico do instrumento."
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "A ordem de serviço {serviceOrderNumber} só continua depois da sua decisão."
+msgstr "A ordem de serviço {serviceOrderNumber} só continua depois da sua decisão."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "A ordem de serviço foi cancelada pelo laboratório."
+msgstr "A ordem de serviço foi cancelada pelo laboratório."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "A periodicidade atual já está adequada."
+msgstr "A periodicidade atual já está adequada."
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "A situação de calibração de cada instrumento da sua empresa."
+msgstr "A situação de calibração de cada instrumento da sua empresa."
+
+#: apps/portal/src/features/service-orders/quote-decision-messages.ts
+msgid "A validade deste orçamento passou: o laboratório pode rever o valor ao receber sua decisão."
+msgstr "A validade deste orçamento passou: o laboratório pode rever o valor ao receber sua decisão."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "A verificação da assinatura não respondeu. O registro do laboratório existe."
+msgstr "A verificação da assinatura não respondeu. O registro do laboratório existe."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "A visita de {visitDate} continua marcada até o laboratório aceitar uma nova data. Informe o motivo e até {maxWindows} janelas preferidas."
+msgstr "A visita de {visitDate} continua marcada até o laboratório aceitar uma nova data. Informe o motivo e até {maxWindows} janelas preferidas."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Abra o link que enviamos para concluir o convite."
+msgstr "Abra o link que enviamos para concluir o convite."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Abrir"
+msgstr "Abrir"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Abrir o instrumento {assetName}"
+msgstr "Abrir o instrumento {assetName}"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Abrir o painel do laboratório"
+msgstr "Abrir o painel do laboratório"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Abrir verificação"
+msgstr "Abrir verificação"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Ação requerida"
+msgstr "Ação requerida"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Aceitando o convite…"
+msgstr "Aceitando o convite…"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Acessar orçamento"
+msgstr "Acessar orçamento"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Acessar orçamento com código"
+msgstr "Acessar orçamento com código"
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Acesso"
+msgstr "Acesso"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Acesso ao orçamento"
+msgstr "Acesso ao orçamento"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Acesso não disponível"
+msgstr "Acesso não disponível"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Acessórios"
+msgstr "Acessórios"
+
+#: apps/portal/src/features/shell/command-menu.tsx
+msgid "Ações"
+msgstr "Ações"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Acompanha o dispositivo"
+msgstr "Acompanha o dispositivo"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Acompanhar a ordem de serviço"
+msgstr "Acompanhar a ordem de serviço"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Acompanhe os instrumentos e certificados de <0>{organizationName}</0>. Enviamos um link de acesso para o seu e-mail; não é preciso senha."
+msgstr "Acompanhe os instrumentos e certificados de <0>{organizationName}</0>. Enviamos um link de acesso para o seu e-mail; não é preciso senha."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Acreditação"
+msgstr "Acreditação"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Adicionar janela"
+msgstr "Adicionar janela"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Agendar próxima calibração"
+msgstr "Agendar próxima calibração"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Agora não"
+msgstr "Agora não"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Agrupamento"
+msgstr "Agrupamento"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Aguardam sua aprovação"
+msgstr "Aguardam sua aprovação"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Aguardando análise do laboratório"
+msgstr "Aguardando análise do laboratório"
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/lib/status-labels.ts
+msgid "Aguardando avaliação"
+msgstr "Aguardando avaliação"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Aguardando calibração"
+msgstr "Aguardando calibração"
+
+#: apps/portal/src/features/out-of-tolerance/status.ts
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Aguardando confirmação"
+msgstr "Aguardando confirmação"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "aguardando definição do cliente"
+msgstr "aguardando definição do cliente"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Aguardando resposta do laboratório sobre o reagendamento — janelas: {windowList}."
+msgstr "Aguardando resposta do laboratório sobre o reagendamento — janelas: {windowList}."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Aguardando resposta do laboratório sobre o reagendamento."
+msgstr "Aguardando resposta do laboratório sobre o reagendamento."
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+#: apps/portal/src/lib/status-labels.ts
+msgid "Aguardando sua aprovação"
+msgstr "Aguardando sua aprovação"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Aguardando sua resposta"
+msgstr "Aguardando sua resposta"
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Ainda não há calibrações suficientes para mostrar a deriva: são precisas 3 com medições na chegada, e este instrumento tem {withMargins} de {total}."
+msgstr "Ainda não há calibrações suficientes para mostrar a deriva: são precisas 3 com medições na chegada, e este instrumento tem {withMargins} de {total}."
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Ainda não tem acesso? Peça um convite ao laboratório que calibra seus instrumentos."
+msgstr "Ainda não tem acesso? Peça um convite ao laboratório que calibra seus instrumentos."
+
+#: apps/portal/src/components/route-boundaries.tsx
+msgid "Algo deu errado ao carregar esta página"
+msgstr "Algo deu errado ao carregar esta página"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Análise de periodicidade"
+msgstr "Análise de periodicidade"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Análise iniciada"
+msgstr "Análise iniciada"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Andamento"
+msgstr "Andamento"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre, no valor de {total}."
+msgstr "Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre, no valor de {total}."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre."
+msgstr "Ao aprovar, você autoriza o laboratório a acrescentar ao serviço em andamento o que este orçamento cobre."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Ao aprovar, você autoriza o laboratório a executar o serviço orçado, no valor de {total}. Se recusar, o serviço orçado não é feito."
+msgstr "Ao aprovar, você autoriza o laboratório a executar o serviço orçado, no valor de {total}. Se recusar, o serviço orçado não é feito."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Ao aprovar, você autoriza o laboratório a executar o serviço orçado. Se recusar, o serviço orçado não é feito."
+msgstr "Ao aprovar, você autoriza o laboratório a executar o serviço orçado. Se recusar, o serviço orçado não é feito."
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Aparência"
+msgstr "Aparência"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Aplicando…"
+msgstr "Aplicando…"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Aplicar a sugestão do motor?"
+msgstr "Aplicar a sugestão do motor?"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Aplicar sugestão"
+msgstr "Aplicar sugestão"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Aprovada"
+msgstr "Aprovada"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Aprovada em"
+msgstr "Aprovada em"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Aprovada; as calibrações vão ser abertas"
+msgstr "Aprovada; as calibrações vão ser abertas"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "aprovadas pelo laboratório"
+msgstr "aprovadas pelo laboratório"
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Aprovado"
+msgstr "Aprovado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "aprovado em {date}"
+msgstr "aprovado em {date}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Aprovado em {date}"
+msgstr "Aprovado em {date}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Aprovar orçamento"
+msgstr "Aprovar orçamento"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Aprovar orçamento de {total}"
+msgstr "Aprovar orçamento de {total}"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Aqui aparecem os {count} certificados mais recentes; os outros {hiddenCertificates} estão em Documentos."
+msgstr "Aqui aparecem os {count} certificados mais recentes; os outros {hiddenCertificates} estão em Documentos."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Arquivo sem a assinatura registrada"
+msgstr "Arquivo sem a assinatura registrada"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "As {total} calibrações terminaram e os certificados estão disponíveis."
+msgstr "As {total} calibrações terminaram e os certificados estão disponíveis."
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+msgid "As atualizações do laboratório aparecerão aqui."
+msgstr "As atualizações do laboratório aparecerão aqui."
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Às segundas-feiras."
+msgstr "Às segundas-feiras."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil."
+msgstr "Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Assinado em"
+msgstr "Assinado em"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Assinatura"
+msgstr "Assinatura"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Assinatura digital"
+msgstr "Assinatura digital"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Assinatura digital com certificado A1 (PAdES/PKCS#7)."
+msgstr "Assinatura digital com certificado A1 (PAdES/PKCS#7)."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Assinatura digital íntegra e confiável."
+msgstr "Assinatura digital íntegra e confiável."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Assinatura íntegra"
+msgstr "Assinatura íntegra"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Assinatura íntegra e confiável"
+msgstr "Assinatura íntegra e confiável"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Atividade"
+msgstr "Atividade"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Atual"
+msgstr "Atual"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Atual: <0>{currentLabel}</0>"
+msgstr "Atual: <0>{currentLabel}</0>"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Atualização pendente"
+msgstr "Atualização pendente"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Atualizado em"
+msgstr "Atualizado em"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Atualizando…"
+msgstr "Atualizando…"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Atualizar"
+msgstr "Atualizar"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Atualize a página ou fale com o laboratório."
+msgstr "Atualize a página ou fale com o laboratório."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Autenticidade"
+msgstr "Autenticidade"
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Autenticidade não confirmada"
+msgstr "Autenticidade não confirmada"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Avaliação concluída"
+msgstr "Avaliação concluída"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Avaliação de impacto"
+msgstr "Avaliação de impacto"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Avaliação de impacto registrada"
+msgstr "Avaliação de impacto registrada"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Avaliação iniciada"
+msgstr "Avaliação iniciada"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Avaliação registrada"
+msgstr "Avaliação registrada"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Avaliado em {date}"
+msgstr "Avaliado em {date}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Avaliar"
+msgstr "Avaliar"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Avaliar impacto"
+msgstr "Avaliar impacto"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Avaliar o impacto: {assetTag}"
+msgstr "Avaliar o impacto: {assetTag}"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Avalie o impacto do fora de tolerância"
+msgstr "Avalie o impacto do fora de tolerância"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Aviso <0>{ncNumber}</0>"
+msgstr "Aviso <0>{ncNumber}</0>"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Aviso de fora de tolerância enviado"
+msgstr "Aviso de fora de tolerância enviado"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Aviso de fora de tolerância para confirmar"
+msgstr "Aviso de fora de tolerância para confirmar"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele."
+msgstr "Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Bairro"
+msgstr "Bairro"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Baixar em lote"
+msgstr "Baixar em lote"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Baixar o PDF do certificado {jobId}"
+msgstr "Baixar o PDF do certificado {jobId}"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/certificate-pdf-preview.tsx
+msgid "Baixar PDF"
+msgstr "Baixar PDF"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Baixar PDF (retirado)"
+msgstr "Baixar PDF (retirado)"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Baixar PDF (substituído)"
+msgstr "Baixar PDF (substituído)"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Baixar PDF original"
+msgstr "Baixar PDF original"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Baixar PDF original (retirado)"
+msgstr "Baixar PDF original (retirado)"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Baixar PDF original (substituído)"
+msgstr "Baixar PDF original (substituído)"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Baixar relatório"
+msgstr "Baixar relatório"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Baixar ZIP"
+msgstr "Baixar ZIP"
+
+#: apps/portal/src/features/reliability/trend-bar-chart.tsx
+msgid "Barras sobre os ciclos com parecer conhecido; “—” indica período sem parecer registrado."
+msgstr "Barras sobre os ciclos com parecer conhecido; “—” indica período sem parecer registrado."
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+msgid "Bem-vindo de volta"
+msgstr "Bem-vindo de volta"
+
+#: apps/portal/src/features/shell/portal-header.tsx
+msgid "Buscar"
+msgstr "Buscar"
+
+#: apps/portal/src/features/shell/command-menu.tsx
+msgid "Buscar instrumentos, certificados, solicitações…"
+msgstr "Buscar instrumentos, certificados, solicitações…"
+
+#: apps/portal/src/features/shell/command-menu.tsx
+msgid "Buscar no portal"
+msgstr "Buscar no portal"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Buscar por certificado, instrumento ou serviço…"
+msgstr "Buscar por certificado, instrumento ou serviço…"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Buscar por nome, tag ou nº de série…"
+msgstr "Buscar por nome, tag ou nº de série…"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Buscar por número ou instrumento…"
+msgstr "Buscar por número ou instrumento…"
+
+#: apps/portal/src/features/shell/portal-header.tsx
+msgid "Buscar…"
+msgstr "Buscar…"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Cadeia de retificações deste certificado, da emissão original à versão vigente."
+msgstr "Cadeia de retificações deste certificado, da emissão original à versão vigente."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Cadeia ICP-Brasil"
+msgstr "Cadeia ICP-Brasil"
+
+#: apps/portal/src/features/assets/legal-verification-panel.tsx
+msgid "Cadência operacionalizada pelo Ipem — data indicativa, não é prazo nacional fixo."
+msgstr "Cadência operacionalizada pelo Ipem — data indicativa, não é prazo nacional fixo."
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Calendário"
+msgstr "Calendário"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Calibração"
+msgstr "Calibração"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Calibração acreditada ABNT NBR ISO/IEC 17025"
+msgstr "Calibração acreditada ABNT NBR ISO/IEC 17025"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Calibração acreditada NBR ISO/IEC 17025"
+msgstr "Calibração acreditada NBR ISO/IEC 17025"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Calibração aprovada e registrada como documento de qualidade."
+msgstr "Calibração aprovada e registrada como documento de qualidade."
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Calibração em atraso"
+msgstr "Calibração em atraso"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Calibração programada"
+msgstr "Calibração programada"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Calibração vence em breve"
+msgstr "Calibração vence em breve"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Calibração vencida"
+msgstr "Calibração vencida"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Calibrações"
+msgstr "Calibrações"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Calibrações abertas"
+msgstr "Calibrações abertas"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Calibrações abertas no laboratório"
+msgstr "Calibrações abertas no laboratório"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Calibrações no período"
+msgstr "Calibrações no período"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Canais"
+msgstr "Canais"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Cancelada"
+msgstr "Cancelada"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Cancelado"
+msgstr "Cancelado"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+#: apps/portal/src/features/certificates/audit-packs.tsx
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Capacidade"
+msgstr "Capacidade"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Capacidade do Totalizador"
+msgstr "Capacidade do Totalizador"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Capacidade Máxima"
+msgstr "Capacidade Máxima"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Carimbo do tempo"
+msgstr "Carimbo do tempo"
+
+#: apps/portal/src/components/stacked-rows.tsx
+msgid "Carregando"
+msgstr "Carregando"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Carregando avisos"
+msgstr "Carregando avisos"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Carregando certificados"
+msgstr "Carregando certificados"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Carregando instrumentos"
+msgstr "Carregando instrumentos"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Carregando o convite"
+msgstr "Carregando o convite"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Carregando o histórico"
+msgstr "Carregando o histórico"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Carregando o orçamento"
+msgstr "Carregando o orçamento"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Carregando pedidos"
+msgstr "Carregando pedidos"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Carregando vencimentos…"
+msgstr "Carregando vencimentos…"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Carregando visitas…"
+msgstr "Carregando visitas…"
+
+#: apps/portal/src/components/route-boundaries.tsx
+#: apps/portal/src/features/notifications/notification-bell.tsx
+msgid "Carregando…"
+msgstr "Carregando…"
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Carregar mais"
+msgstr "Carregar mais"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Certificado"
+msgstr "Certificado"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Certificado {certificateJobId}"
+msgstr "Certificado {certificateJobId}"
+
+#: apps/portal/src/features/certificates/certificate-pdf-preview.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Certificado {jobId}"
+msgstr "Certificado {jobId}"
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Certificado autêntico"
+msgstr "Certificado autêntico"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Certificado disponível"
+msgstr "Certificado disponível"
+
+#: apps/portal/src/features/verification/hero-state.ts
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Certificado do assinante revogado"
+msgstr "Certificado do assinante revogado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Certificado do padrão"
+msgstr "Certificado do padrão"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Certificado emitido"
+msgstr "Certificado emitido"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Certificado inválido"
+msgstr "Certificado inválido"
+
+#: apps/portal/src/features/certificates/certificate-detail-page.tsx
+msgid "Certificado não encontrado"
+msgstr "Certificado não encontrado"
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Certificado não encontrado ou inválido."
+msgstr "Certificado não encontrado ou inválido."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Certificado retificado"
+msgstr "Certificado retificado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/hero-state.ts
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Certificado retirado"
+msgstr "Certificado retirado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Certificado revogado"
+msgstr "Certificado revogado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/hero-state.ts
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Certificado substituído"
+msgstr "Certificado substituído"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Certificado vinculado"
+msgstr "Certificado vinculado"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "certificados"
+msgstr "certificados"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/features/notifications/lib.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+#: apps/portal/src/features/shell/command-menu.tsx
+msgid "Certificados"
+msgstr "Certificados"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Certificados (PDF)"
+msgstr "Certificados (PDF)"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Certificados emitidos"
+msgstr "Certificados emitidos"
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Certificados liberados, solicitações, visitas e avisos de qualidade dos últimos 90 dias."
+msgstr "Certificados liberados, solicitações, visitas e avisos de qualidade dos últimos 90 dias."
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Certificados, vencimentos e solicitações dos seus instrumentos. Entre com o e‑mail cadastrado pelo laboratório."
+msgstr "Certificados, vencimentos e solicitações dos seus instrumentos. Entre com o e‑mail cadastrado pelo laboratório."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Chave de acesso"
+msgstr "Chave de acesso"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Chave de acesso da NF-e"
+msgstr "Chave de acesso da NF-e"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Chegou fora de tolerância"
+msgstr "Chegou fora de tolerância"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Chegou fora de tolerância em {date}. Registre se as medições feitas com ele foram afetadas."
+msgstr "Chegou fora de tolerância em {date}. Registre se as medições feitas com ele foram afetadas."
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Chegou fora de tolerância na calibração <0>{jobIdentifier}</0> ({detectedDate})."
+msgstr "Chegou fora de tolerância na calibração <0>{jobIdentifier}</0> ({detectedDate})."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "ciclos sem parecer “como recebido”"
+msgstr "ciclos sem parecer “como recebido”"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Cidade"
+msgstr "Cidade"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Ciência do aviso confirmada"
+msgstr "Ciência do aviso confirmada"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Claro"
+msgstr "Claro"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe"
+msgstr "Classe"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe de Exatidão"
+msgstr "Classe de Exatidão"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe de Exatidão (OIML R 111)"
+msgstr "Classe de Exatidão (OIML R 111)"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Classe Metrológica (razão R)"
+msgstr "Classe Metrológica (razão R)"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Cliente"
+msgstr "Cliente"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Clientes afetados foram notificados?"
+msgstr "Clientes afetados foram notificados?"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Clientes notificados"
+msgstr "Clientes notificados"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "coberto pela garantia"
+msgstr "coberto pela garantia"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Cobertura"
+msgstr "Cobertura"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Código de aprovação"
+msgstr "Código de aprovação"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Código inválido ou expirado. Verifique o código no e-mail recebido."
+msgstr "Código inválido ou expirado. Verifique o código no e-mail recebido."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Coeficiente de Expansão Térmica"
+msgstr "Coeficiente de Expansão Térmica"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/requests/order-status-card.tsx
+msgid "Com o laboratório"
+msgstr "Com o laboratório"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Com parecer"
+msgstr "Com parecer"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Com quem"
+msgstr "Com quem"
+
+#: apps/portal/src/features/requests/order-status-card.tsx
+msgid "Com você"
+msgstr "Com você"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Como o impacto foi avaliado: produtos verificados, medições repetidas, tolerâncias de processo…"
+msgstr "Como o impacto foi avaliado: produtos verificados, medições repetidas, tolerâncias de processo…"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Como o instrumento chegou"
+msgstr "Como o instrumento chegou"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Como o laboratório fala com você fora do portal."
+msgstr "Como o laboratório fala com você fora do portal."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Como vai enviar?"
+msgstr "Como vai enviar?"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Complemento"
+msgstr "Complemento"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Complemento (opcional)"
+msgstr "Complemento (opcional)"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Complete seu perfil"
+msgstr "Complete seu perfil"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Comprovante de entrada emitido"
+msgstr "Comprovante de entrada emitido"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Comprovante de entrega emitido"
+msgstr "Comprovante de entrega emitido"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Comprovantes"
+msgstr "Comprovantes"
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Concluído"
+msgstr "Concluído"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Concluído em {date}"
+msgstr "Concluído em {date}"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Condenado"
+msgstr "Condenado"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Condição aparente"
+msgstr "Condição aparente"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Confere"
+msgstr "Confere"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Confiabilidade"
+msgstr "Confiabilidade"
+
+#: apps/portal/src/components/settings-nav.tsx
+#: apps/portal/src/features/settings/layout.tsx
+#: apps/portal/src/features/shell/portal-sidebar.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Configurações"
+msgstr "Configurações"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Confira o seu arquivo"
+msgstr "Confira o seu arquivo"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Confira seu e-mail"
+msgstr "Confira seu e-mail"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Confirmando…"
+msgstr "Confirmando…"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Confirmar alteração"
+msgstr "Confirmar alteração"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Confirmar presença"
+msgstr "Confirmar presença"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Confirmar recebimento"
+msgstr "Confirmar recebimento"
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Confirmar recusa"
+msgstr "Confirmar recusa"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento."
+msgstr "Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento."
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
+msgstr "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Confirme que você recebeu este aviso."
+msgstr "Confirme que você recebeu este aviso."
+
+#: apps/portal/src/features/certificates/verdict.ts
+msgid "Conforme"
+msgstr "Conforme"
+
+#: apps/portal/src/components/sign-in-shader-panel.tsx
+msgid "Consulte certificados, acompanhe o status dos seus instrumentos e baixe documentos a qualquer momento."
+msgstr "Consulte certificados, acompanhe o status dos seus instrumentos e baixe documentos a qualquer momento."
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Conteúdo"
+msgstr "Conteúdo"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Convertida em calibração"
+msgstr "Convertida em calibração"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Convite"
+msgstr "Convite"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Convite aceito com sucesso!"
+msgstr "Convite aceito com sucesso!"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Convite expirado"
+msgstr "Convite expirado"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Convite indisponível"
+msgstr "Convite indisponível"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Convite inválido ou expirado."
+msgstr "Convite inválido ou expirado."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Convite já utilizado"
+msgstr "Convite já utilizado"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Convite não encontrado"
+msgstr "Convite não encontrado"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Copiado"
+msgstr "Copiado"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Copiar link"
+msgstr "Copiar link"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Copiar link de verificação"
+msgstr "Copiar link de verificação"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Copiar link de verificação do certificado {jobId}"
+msgstr "Copiar link de verificação do certificado {jobId}"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Dados insuficientes"
+msgstr "Dados insuficientes"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Data"
+msgstr "Data"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Data a confirmar"
+msgstr "Data a confirmar"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Data confirmada"
+msgstr "Data confirmada"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Data de emissão"
+msgstr "Data de emissão"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Data preferida"
+msgstr "Data preferida"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Data preferida {position}"
+msgstr "Data preferida {position}"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Decisão"
+msgstr "Decisão"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Decisão da avaliação de impacto"
+msgstr "Decisão da avaliação de impacto"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Defeito informado"
+msgstr "Defeito informado"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Defeito reclamado"
+msgstr "Defeito reclamado"
+
+#: apps/portal/src/features/reliability/drift-chart.tsx
+msgid "deriva"
+msgstr "deriva"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Deriva"
+msgstr "Deriva"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Deriva detectada no histórico. <0>Ver análise</0>"
+msgstr "Deriva detectada no histórico. <0>Ver análise</0>"
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Deriva do instrumento"
+msgstr "Deriva do instrumento"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Derivando"
+msgstr "Derivando"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Desativado"
+msgstr "Desativado"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Desative para pausar todos os e-mails de notificação e o resumo de vencimentos."
+msgstr "Desative para pausar todos os e-mails de notificação e o resumo de vencimentos."
+
+#: apps/portal/src/features/service-orders/quote-lib.ts
+msgid "Desconto"
+msgstr "Desconto"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Detalhes"
+msgstr "Detalhes"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Detalhes técnicos"
+msgstr "Detalhes técnicos"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Devolvido sem serviço"
+msgstr "Devolvido sem serviço"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Diagnóstico"
+msgstr "Diagnóstico"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Diagnóstico do laboratório"
+msgstr "Diagnóstico do laboratório"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Diâmetro do Mostrador"
+msgstr "Diâmetro do Mostrador"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Diâmetro Nominal (DN)"
+msgstr "Diâmetro Nominal (DN)"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Diário"
+msgstr "Diário"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Difere"
+msgstr "Difere"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Digite o código de aprovação enviado com o orçamento por e-mail."
+msgstr "Digite o código de aprovação enviado com o orçamento por e-mail."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Dígitos"
+msgstr "Dígitos"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Dimensão Nominal"
+msgstr "Dimensão Nominal"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Disponível"
+msgstr "Disponível"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "disponível no laboratório"
+msgstr "disponível no laboratório"
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Divisão de escala"
+msgstr "Divisão de escala"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Divisão de Escala"
+msgstr "Divisão de Escala"
+
+#: apps/portal/src/features/shell/portal-sidebar.tsx
+msgid "Documentação"
+msgstr "Documentação"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Documento ainda não disponível para download."
+msgstr "Documento ainda não disponível para download."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/hero-state.ts
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Documento alterado"
+msgstr "Documento alterado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Documentos"
+msgstr "Documentos"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Documentos disponíveis"
+msgstr "Documentos disponíveis"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Dom"
+msgstr "Dom"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "dos ciclos têm parecer “como recebido”"
+msgstr "dos ciclos têm parecer “como recebido”"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Download expirado. Gere um novo pacote se necessário."
+msgstr "Download expirado. Gere um novo pacote se necessário."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Dúvidas sobre este certificado?"
+msgstr "Dúvidas sobre este certificado?"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "E-mail"
+msgstr "E-mail"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "E-mails estão desativados. A coluna E-mail volta a valer quando você reativar o canal acima."
+msgstr "E-mails estão desativados. A coluna E-mail volta a valer quando você reativar o canal acima."
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Em “Todos” aparecem os {MERGED_ROW_CAP} pedidos mais recentes. Filtre por solicitações ou por ordens de serviço para ver os anteriores."
+msgstr "Em “Todos” aparecem os {MERGED_ROW_CAP} pedidos mais recentes. Filtre por solicitações ou por ordens de serviço para ver os anteriores."
+
+#: apps/portal/src/features/certificates/verdict.ts
+msgid "em {days} d"
+msgstr "em {days} d"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Em atendimento no laboratório"
+msgstr "Em atendimento no laboratório"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Em avaliação"
+msgstr "Em avaliação"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Em avaliação técnica"
+msgstr "Em avaliação técnica"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "em branco: o endereço cadastrado"
+msgstr "em branco: o endereço cadastrado"
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Em calibração"
+msgstr "Em calibração"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Em calibração. O certificado aparece na linha do tempo quando for emitido."
+msgstr "Em calibração. O certificado aparece na linha do tempo quando for emitido."
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Em dia"
+msgstr "Em dia"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Em preparação"
+msgstr "Em preparação"
+
+#: apps/portal/src/features/out-of-tolerance/status.ts
+msgid "Em processamento"
+msgstr "Em processamento"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Em reparo"
+msgstr "Em reparo"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Em revisão final"
+msgstr "Em revisão final"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Em serviço"
+msgstr "Em serviço"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Emissão"
+msgstr "Emissão"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Emissão original"
+msgstr "Emissão original"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Emissividade (ajuste)"
+msgstr "Emissividade (ajuste)"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Emitido em"
+msgstr "Emitido em"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Emitido em {date}"
+msgstr "Emitido em {date}"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Emitido por {lab}, calibração de {date}."
+msgstr "Emitido por {lab}, calibração de {date}."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Emitido por {lab}."
+msgstr "Emitido por {lab}."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Emitido sob o escopo acreditado do laboratório (CAL {number})."
+msgstr "Emitido sob o escopo acreditado do laboratório (CAL {number})."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Emitido sob o escopo acreditado do laboratório."
+msgstr "Emitido sob o escopo acreditado do laboratório."
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/auth/magic-link-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Empresa"
+msgstr "Empresa"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Encaixe"
+msgstr "Encaixe"
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Encerra a sessão neste navegador."
+msgstr "Encerra a sessão neste navegador."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Encerrada"
+msgstr "Encerrada"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Endereço"
+msgstr "Endereço"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Endereço cadastrado da empresa"
+msgstr "Endereço cadastrado da empresa"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Endereço da visita"
+msgstr "Endereço da visita"
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Entrada"
+msgstr "Entrada"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Entrada {documentNumber}"
+msgstr "Entrada {documentNumber}"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Entrada em {date}"
+msgstr "Entrada em {date}"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Entrar"
+msgstr "Entrar"
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+msgid "Entrar no portal"
+msgstr "Entrar no portal"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Entrega {documentNumber}"
+msgstr "Entrega {documentNumber}"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Entrega no balcão"
+msgstr "Entrega no balcão"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Entrega no laboratório"
+msgstr "Entrega no laboratório"
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Entregue"
+msgstr "Entregue"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Entregue em {date} a {name}."
+msgstr "Entregue em {date} a {name}."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Entregue em {date}."
+msgstr "Entregue em {date}."
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Enviada em {date}"
+msgstr "Enviada em {date}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Enviado"
+msgstr "Enviado"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Enviado a terceiros"
+msgstr "Enviado a terceiros"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "enviado em {date}"
+msgstr "enviado em {date}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Enviado em {date}"
+msgstr "Enviado em {date}"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Enviamos um link de acesso para <0>{sentTo}</0>. Ele expira em poucos minutos."
+msgstr "Enviamos um link de acesso para <0>{sentTo}</0>. Ele expira em poucos minutos."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Enviando…"
+msgstr "Enviando…"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Enviar nova solicitação"
+msgstr "Enviar nova solicitação"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Enviar novo link"
+msgstr "Enviar novo link"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Enviar PDF"
+msgstr "Enviar PDF"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Enviar solicitação"
+msgstr "Enviar solicitação"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Enviar solicitação ({count})"
+msgstr "Enviar solicitação ({count})"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Envie o PDF que você recebeu para conferir se é idêntico ao documento emitido. O arquivo não é guardado."
+msgstr "Envie o PDF que você recebeu para conferir se é idêntico ao documento emitido. O arquivo não é guardado."
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Envio"
+msgstr "Envio"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Envio com nota fiscal"
+msgstr "Envio com nota fiscal"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Erro ao aceitar convite"
+msgstr "Erro ao aceitar convite"
+
+#: apps/portal/src/features/verification/queries.ts
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Erro ao baixar certificado"
+msgstr "Erro ao baixar certificado"
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+msgid "Erro ao carregar as notificações."
+msgstr "Erro ao carregar as notificações."
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Erro ao carregar suas preferências. Recarregue a página."
+msgstr "Erro ao carregar suas preferências. Recarregue a página."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Erro ao enviar link de acesso"
+msgstr "Erro ao enviar link de acesso"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Erro ao enviar resposta."
+msgstr "Erro ao enviar resposta."
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Erro ao verificar a assinatura."
+msgstr "Erro ao verificar a assinatura."
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Erro ao verificar certificado."
+msgstr "Erro ao verificar certificado."
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Escolha como o portal se apresenta neste dispositivo. A interface muda na hora."
+msgstr "Escolha como o portal se apresenta neste dispositivo. A interface muda na hora."
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Escolha onde receber cada tipo de atualização."
+msgstr "Escolha onde receber cada tipo de atualização."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
+msgstr "Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Escolha um dia"
+msgstr "Escolha um dia"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Escopo afetado"
+msgstr "Escopo afetado"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Escopo afetado: {affectedScope}."
+msgstr "Escopo afetado: {affectedScope}."
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Escuro"
+msgstr "Escuro"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Esta ordem de serviço não existe ou não está disponível para o seu acesso."
+msgstr "Esta ordem de serviço não existe ou não está disponível para o seu acesso."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Esta ordem de serviço não tem orçamento disponível para o seu acesso."
+msgstr "Esta ordem de serviço não tem orçamento disponível para o seu acesso."
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Esta solicitação não existe ou não está disponível para o seu acesso."
+msgstr "Esta solicitação não existe ou não está disponível para o seu acesso."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Estável"
+msgstr "Estável"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Este arquivo não corresponde ao registro do laboratório."
+msgstr "Este arquivo não corresponde ao registro do laboratório."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "este certificado"
+msgstr "este certificado"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Este certificado consta no registro, mas foi retirado pelo laboratório emissor em {date}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
+msgstr "Este certificado consta no registro, mas foi retirado pelo laboratório emissor em {date}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório."
+msgstr "Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
+msgstr "Este certificado foi retirado pelo laboratório emissor{withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Este certificado foi substituído pela retificação{numberSuffix} (<0>{replacementJobId}</0>){dateSuffix}. Não o utilize como referência."
+msgstr "Este certificado foi substituído pela retificação{numberSuffix} (<0>{replacementJobId}</0>){dateSuffix}. Não o utilize como referência."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Este certificado foi substituído por uma nova emissão, que será disponibilizada no portal assim que concluída{dateSuffix}. Não o utilize como referência."
+msgstr "Este certificado foi substituído por uma nova emissão, que será disponibilizada no portal assim que concluída{dateSuffix}. Não o utilize como referência."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Este certificado foi substituído por uma versão mais recente em {date}."
+msgstr "Este certificado foi substituído por uma versão mais recente em {date}."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Este certificado foi substituído por uma versão mais recente."
+msgstr "Este certificado foi substituído por uma versão mais recente."
+
+#: apps/portal/src/features/certificates/certificate-detail-page.tsx
+msgid "Este certificado não existe ou não está disponível para o seu acesso."
+msgstr "Este certificado não existe ou não está disponível para o seu acesso."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
+msgstr "Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Este certificado não tem assinatura digital."
+msgstr "Este certificado não tem assinatura digital."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Este convite é para outro e-mail"
+msgstr "Este convite é para outro e-mail"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Este convite expirou. Peça um novo convite ao laboratório."
+msgstr "Este convite expirou. Peça um novo convite ao laboratório."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
+msgstr "Este convite já foi aceito ou cancelado. Se já tem acesso, entre com o seu e-mail."
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Este instrumento foi reprovado na condição “como recebido” na calibração <0>{jobIdentifier}</0> ({detectedDate}). Cabe a você, como responsável pelo processo, determinar se resultados de medição anteriores foram afetados e registrar a decisão — este registro é a sua evidência de auditoria."
+msgstr "Este instrumento foi reprovado na condição “como recebido” na calibração <0>{jobIdentifier}</0> ({detectedDate}). Cabe a você, como responsável pelo processo, determinar se resultados de medição anteriores foram afetados e registrar a decisão — este registro é a sua evidência de auditoria."
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Este instrumento não está em uso; não há calibração a pedir."
+msgstr "Este instrumento não está em uso; não há calibração a pedir."
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Este instrumento não existe ou não está disponível para o seu acesso."
+msgstr "Este instrumento não existe ou não está disponível para o seu acesso."
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+msgid "Este link de acesso está incompleto. Peça um novo link na tela de entrada."
+msgstr "Este link de acesso está incompleto. Peça um novo link na tela de entrada."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Este link deixa de dar acesso aos detalhes do orçamento."
+msgstr "Este link deixa de dar acesso aos detalhes do orçamento."
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Este link deixa de funcionar."
+msgstr "Este link deixa de funcionar."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
+msgstr "Este link é inválido, expirou ou foi substituído por um orçamento mais recente. Use o link do e-mail mais recente do laboratório."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório."
+msgstr "Este orçamento já foi aprovado ou recusado, e o link deixou de dar acesso aos detalhes. Em caso de dúvida, fale com o laboratório."
+
+#: apps/portal/src/features/public-access/queries.ts
+msgid "Este orçamento já foi respondido."
+msgstr "Este orçamento já foi respondido."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Este PDF não tem assinatura digital. Para conferir que é autêntico, use o link de verificação."
+msgstr "Este PDF não tem assinatura digital. Para conferir que é autêntico, use o link de verificação."
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Etapa {position} de {count}"
+msgstr "Etapa {position} de {count}"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Etapa {step}:"
+msgstr "Etapa {step}:"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Etapas da ordem de serviço"
+msgstr "Etapas da ordem de serviço"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Etapas da solicitação"
+msgstr "Etapas da solicitação"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Etapas do pedido"
+msgstr "Etapas do pedido"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Evento"
+msgstr "Evento"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Ex.: 12"
+msgstr "Ex.: 12"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Ex.: 12345"
+msgstr "Ex.: 12345"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Ex.: a planta estará parada nesta semana…"
+msgstr "Ex.: a planta estará parada nesta semana…"
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Ex.: valor acima do esperado, prazo, vamos substituir o instrumento…"
+msgstr "Ex.: valor acima do esperado, prazo, vamos substituir o instrumento…"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Exatidão (% leitura + dígitos)"
+msgstr "Exatidão (% leitura + dígitos)"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Executada em"
+msgstr "Executada em"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Expirado"
+msgstr "Expirado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Fabricante"
+msgstr "Fabricante"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Fabricante / Modelo"
+msgstr "Fabricante / Modelo"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Fabricante e modelo"
+msgstr "Fabricante e modelo"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Corrente Máx."
+msgstr "Faixa de Corrente Máx."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Resistência Máx."
+msgstr "Faixa de Resistência Máx."
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Faixa de temperatura máx."
+msgstr "Faixa de temperatura máx."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Temperatura Máx."
+msgstr "Faixa de Temperatura Máx."
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Faixa de temperatura mín."
+msgstr "Faixa de temperatura mín."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Temperatura Mín."
+msgstr "Faixa de Temperatura Mín."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Tensão Máx."
+msgstr "Faixa de Tensão Máx."
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Faixa de umidade máx."
+msgstr "Faixa de umidade máx."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Umidade Máx."
+msgstr "Faixa de Umidade Máx."
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Faixa de umidade mín."
+msgstr "Faixa de umidade mín."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa de Umidade Mín."
+msgstr "Faixa de Umidade Mín."
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Faixa máx."
+msgstr "Faixa máx."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa Máx."
+msgstr "Faixa Máx."
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Faixa mín."
+msgstr "Faixa mín."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixa Mín."
+msgstr "Faixa Mín."
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Faixas de pesagem"
+msgstr "Faixas de pesagem"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Falha"
+msgstr "Falha"
+
+#: apps/portal/src/routes/_authenticated/route.tsx
+msgid "Falha ao ativar a organização"
+msgstr "Falha ao ativar a organização"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Falha ao atualizar perfil"
+msgstr "Falha ao atualizar perfil"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Falha ao baixar o pacote."
+msgstr "Falha ao baixar o pacote."
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Falha ao enviar link de acesso"
+msgstr "Falha ao enviar link de acesso"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Falha ao solicitar o pacote."
+msgstr "Falha ao solicitar o pacote."
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Falhou"
+msgstr "Falhou"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Fatura disponível"
+msgstr "Fatura disponível"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Filtrar por situação"
+msgstr "Filtrar por situação"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Filtrar por tipo"
+msgstr "Filtrar por tipo"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Filtrar por unidade"
+msgstr "Filtrar por unidade"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Filtros dos indicadores"
+msgstr "Filtros dos indicadores"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Fim do período afetado"
+msgstr "Fim do período afetado"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Financeiro"
+msgstr "Financeiro"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Fora / com parecer"
+msgstr "Fora / com parecer"
+
+#: apps/portal/src/features/reliability/drift-chart.tsx
+msgid "fora de tolerância"
+msgstr "fora de tolerância"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+#: apps/portal/src/features/reliability/drift-chart.tsx
+#: apps/portal/src/features/reliability/reliability-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Fora de tolerância"
+msgstr "Fora de tolerância"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Fora de tolerância ao chegar na calibração {jobIdentifier}"
+msgstr "Fora de tolerância ao chegar na calibração {jobIdentifier}"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Fora de tolerância na condição “como recebido”, por família de instrumento."
+msgstr "Fora de tolerância na condição “como recebido”, por família de instrumento."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Fora de tolerância por período"
+msgstr "Fora de tolerância por período"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Fora de tolerância por tipo de instrumento"
+msgstr "Fora de tolerância por tipo de instrumento"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Forma"
+msgstr "Forma"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Forma de envio"
+msgstr "Forma de envio"
+
+#: apps/portal/src/features/service-orders/quote-lib.ts
+msgid "Frete"
+msgstr "Frete"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Garantia"
+msgstr "Garantia"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Garantia até {date}"
+msgstr "Garantia até {date}"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Garantia do serviço"
+msgstr "Garantia do serviço"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Garantia:"
+msgstr "Garantia:"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Gerando PDF"
+msgstr "Gerando PDF"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Gerar pacote"
+msgstr "Gerar pacote"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Grau"
+msgstr "Grau"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Histórico de emissões"
+msgstr "Histórico de emissões"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Histórico insuficiente para uma sugestão (mín. 3 calibrações com dados de conformidade)."
+msgstr "Histórico insuficiente para uma sugestão (mín. 3 calibrações com dados de conformidade)."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Hoje"
+msgstr "Hoje"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "ICP-Brasil"
+msgstr "ICP-Brasil"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Identificação"
+msgstr "Identificação"
+
+#: apps/portal/src/features/auth/language-select.tsx
+msgid "Idioma"
+msgstr "Idioma"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Impacto contido"
+msgstr "Impacto contido"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Impacto escalado"
+msgstr "Impacto escalado"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Impacto identificado — ação escalada"
+msgstr "Impacto identificado — ação escalada"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Impacto identificado e contido"
+msgstr "Impacto identificado e contido"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Incerteza expandida máxima {expandedUncertainty}."
+msgstr "Incerteza expandida máxima {expandedUncertainty}."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Indicadores do período"
+msgstr "Indicadores do período"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Índice com links de verificação"
+msgstr "Índice com links de verificação"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Informações indisponíveis."
+msgstr "Informações indisponíveis."
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Informe o motivo da recusa para o laboratório."
+msgstr "Informe o motivo da recusa para o laboratório."
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Informe seu nome para atualizar o perfil"
+msgstr "Informe seu nome para atualizar o perfil"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Informe seu nome para o laboratório identificar suas aprovações e solicitações."
+msgstr "Informe seu nome para o laboratório identificar suas aprovações e solicitações."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Iniciado em {date}"
+msgstr "Iniciado em {date}"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Início"
+msgstr "Início"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Início do período afetado"
+msgstr "Início do período afetado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/features/dashboard/attention.ts
+#: apps/portal/src/features/fleet/columns.tsx
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Instrumento"
+msgstr "Instrumento"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Instrumento <0>{assetFilterLabel}</0>"
+msgstr "Instrumento <0>{assetFilterLabel}</0>"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Instrumento entregue"
+msgstr "Instrumento entregue"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Instrumento inativo"
+msgstr "Instrumento inativo"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Instrumento não encontrado"
+msgstr "Instrumento não encontrado"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Instrumento recebido"
+msgstr "Instrumento recebido"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "instrumentos"
+msgstr "instrumentos"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/shell/command-menu.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Instrumentos"
+msgstr "Instrumentos"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Instrumentos da solicitação"
+msgstr "Instrumentos da solicitação"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Instrumentos que mais reincidem"
+msgstr "Instrumentos que mais reincidem"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Instrumentos vencidos ou a vencer nos próximos 30 dias. {digestDescription}"
+msgstr "Instrumentos vencidos ou a vencer nos próximos 30 dias. {digestDescription}"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Intervalo (meses)"
+msgstr "Intervalo (meses)"
+
+#: apps/portal/src/features/shell/command-menu.tsx
+msgid "Ir para"
+msgstr "Ir para"
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Ir para a entrada"
+msgstr "Ir para a entrada"
+
+#: apps/portal/src/components/route-boundaries.tsx
+msgid "Ir para o início"
+msgstr "Ir para o início"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Item"
+msgstr "Item"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Itens do orçamento"
+msgstr "Itens do orçamento"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Já está no laboratório"
+msgstr "Já está no laboratório"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Janela suspeita: da última calibração aprovada até a reprovação."
+msgstr "Janela suspeita: da última calibração aprovada até a reprovação."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Janelas preferidas"
+msgstr "Janelas preferidas"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Justificativa"
+msgstr "Justificativa"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Laboratório"
+msgstr "Laboratório"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Leia o aviso e confirme o recebimento em Fora de tolerância."
+msgstr "Leia o aviso e confirme o recebimento em Fora de tolerância."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Leitura por Volta"
+msgstr "Leitura por Volta"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Lembrete de visita"
+msgstr "Lembrete de visita"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Ler e confirmar"
+msgstr "Ler e confirmar"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Ler o aviso"
+msgstr "Ler o aviso"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Levar ao laboratório"
+msgstr "Levar ao laboratório"
+
+#: apps/portal/src/features/service-orders/quote-acknowledgement.tsx
+msgid "Li os itens e autorizo o serviço no valor de <0>{total}</0>."
+msgstr "Li os itens e autorizo o serviço no valor de <0>{total}</0>."
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Liberação pendente"
+msgstr "Liberação pendente"
+
+#: apps/portal/src/features/reliability/drift-chart.tsx
+msgid "Limite de tolerância"
+msgstr "Limite de tolerância"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Limpar filtros"
+msgstr "Limpar filtros"
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Linearidade"
+msgstr "Linearidade"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Linha do tempo"
+msgstr "Linha do tempo"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Linha do tempo do instrumento"
+msgstr "Linha do tempo do instrumento"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Link copiado"
+msgstr "Link copiado"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Link copiado do certificado {jobId}"
+msgstr "Link copiado do certificado {jobId}"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Link de acesso"
+msgstr "Link de acesso"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Link de acesso enviado"
+msgstr "Link de acesso enviado"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Link de convite incompleto"
+msgstr "Link de convite incompleto"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Link de verificação copiado"
+msgstr "Link de verificação copiado"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "link do e-mail"
+msgstr "link do e-mail"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Link indisponível"
+msgstr "Link indisponível"
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+msgid "Link inválido"
+msgstr "Link inválido"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Link inválido ou expirado. Peça um novo link de acesso."
+msgstr "Link inválido ou expirado. Peça um novo link de acesso."
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Link por e-mail, sem senha"
+msgstr "Link por e-mail, sem senha"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Lista"
+msgstr "Lista"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Local"
+msgstr "Local"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Logradouro"
+msgstr "Logradouro"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Logradouro (rua, avenida…)"
+msgstr "Logradouro (rua, avenida…)"
+
+#: apps/portal/src/features/visits/queries.ts
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Manhã"
+msgstr "Manhã"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Marca de Reparo"
+msgstr "Marca de Reparo"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Marca de Reparo atualizada"
+msgstr "Marca de Reparo atualizada"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Marca de selagem aposta"
+msgstr "Marca de selagem aposta"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Marca de selagem retirada"
+msgstr "Marca de selagem retirada"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Marcados os vencidos entre os {count} mais antigos de {total}."
+msgstr "Marcados os vencidos entre os {count} mais antigos de {total}."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Marcar o vencido"
+msgstr "Marcar o vencido"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Marcar os {overdueTotal} vencidos"
+msgstr "Marcar os {overdueTotal} vencidos"
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+msgid "Marcar todas"
+msgstr "Marcar todas"
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Marcar todas como lidas"
+msgstr "Marcar todas como lidas"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Marcas de Reparo e de Selagem"
+msgstr "Marcas de Reparo e de Selagem"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Marque ao menos um instrumento"
+msgstr "Marque ao menos um instrumento"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
+msgstr "Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Material"
+msgstr "Material"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Menor Divisão"
+msgstr "Menor Divisão"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Menor Divisão do Totalizador"
+msgstr "Menor Divisão do Totalizador"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Mensagem do laboratório"
+msgstr "Mensagem do laboratório"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "mês"
+msgstr "mês"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Mês anterior"
+msgstr "Mês anterior"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Método"
+msgstr "Método"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Método <0>{method}</0>"
+msgstr "Método <0>{method}</0>"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Método <0>{method}</0> · meta de confiabilidade {reliabilityTarget}%"
+msgstr "Método <0>{method}</0> · meta de confiabilidade {reliabilityTarget}%"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Mínimo de 10 caracteres — descreva a avaliação realizada."
+msgstr "Mínimo de 10 caracteres — descreva a avaliação realizada."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Modelo"
+msgstr "Modelo"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Modo de Calibração"
+msgstr "Modo de Calibração"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Modo de Carga"
+msgstr "Modo de Carga"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Motivo (histórico de estabilidade, recomendação do fabricante, intensidade de uso…)."
+msgstr "Motivo (histórico de estabilidade, recomendação do fabricante, intensidade de uso…)."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Motivo (opcional)"
+msgstr "Motivo (opcional)"
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Motivo da recusa"
+msgstr "Motivo da recusa"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Motivo:"
+msgstr "Motivo:"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Motivo: {rejectionReason}"
+msgstr "Motivo: {rejectionReason}"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Muitas tentativas. Aguarde alguns minutos e tente novamente."
+msgstr "Muitas tentativas. Aguarde alguns minutos e tente novamente."
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Na calibração do certificado {jobIdentifier}"
+msgstr "Na calibração do certificado {jobIdentifier}"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "na condição “como recebido”"
+msgstr "na condição “como recebido”"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Na fila de avaliação"
+msgstr "Na fila de avaliação"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Nada pendente com você"
+msgstr "Nada pendente com você"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Nada registrado ainda. O certificado aparece aqui quando a calibração for aprovada."
+msgstr "Nada registrado ainda. O certificado aparece aqui quando a calibração for aprovada."
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Nada registrado ainda. Solicite uma calibração para enviar este instrumento ao laboratório."
+msgstr "Nada registrado ainda. Solicite uma calibração para enviar este instrumento ao laboratório."
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Não"
+msgstr "Não"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Não acreditada"
+msgstr "Não acreditada"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Não confirmada"
+msgstr "Não confirmada"
+
+#: apps/portal/src/features/certificates/verdict.ts
+msgid "Não conforme"
+msgstr "Não conforme"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Não foi possível aceitar o convite"
+msgstr "Não foi possível aceitar o convite"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Não foi possível aplicar a sugestão."
+msgstr "Não foi possível aplicar a sugestão."
+
+#: apps/portal/src/features/service-orders/quote-decision-messages.ts
+msgid "Não foi possível aprovar o orçamento. Tente novamente."
+msgstr "Não foi possível aprovar o orçamento. Tente novamente."
+
+#: apps/portal/src/components/query-error-alert.tsx
+msgid "Não foi possível atualizar agora"
+msgstr "Não foi possível atualizar agora"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Não foi possível baixar o certificado do padrão"
+msgstr "Não foi possível baixar o certificado do padrão"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Não foi possível baixar o certificado."
+msgstr "Não foi possível baixar o certificado."
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Não foi possível carregar a análise de deriva."
+msgstr "Não foi possível carregar a análise de deriva."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Não foi possível carregar a análise de periodicidade."
+msgstr "Não foi possível carregar a análise de periodicidade."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Não foi possível carregar a ordem de serviço"
+msgstr "Não foi possível carregar a ordem de serviço"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Não foi possível carregar a solicitação"
+msgstr "Não foi possível carregar a solicitação"
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Não foi possível carregar as notificações"
+msgstr "Não foi possível carregar as notificações"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Não foi possível carregar o calendário"
+msgstr "Não foi possível carregar o calendário"
+
+#: apps/portal/src/features/certificates/certificate-detail-page.tsx
+msgid "Não foi possível carregar o certificado"
+msgstr "Não foi possível carregar o certificado"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Não foi possível carregar o convite"
+msgstr "Não foi possível carregar o convite"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Não foi possível carregar o início"
+msgstr "Não foi possível carregar o início"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Não foi possível carregar o instrumento"
+msgstr "Não foi possível carregar o instrumento"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Não foi possível carregar o orçamento"
+msgstr "Não foi possível carregar o orçamento"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Não foi possível carregar os avisos"
+msgstr "Não foi possível carregar os avisos"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Não foi possível carregar os avisos e as avaliações de fora de tolerância nem os instrumentos vencidos."
+msgstr "Não foi possível carregar os avisos e as avaliações de fora de tolerância nem os instrumentos vencidos."
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Não foi possível carregar os avisos e as avaliações de fora de tolerância."
+msgstr "Não foi possível carregar os avisos e as avaliações de fora de tolerância."
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Não foi possível carregar os certificados"
+msgstr "Não foi possível carregar os certificados"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Não foi possível carregar os indicadores"
+msgstr "Não foi possível carregar os indicadores"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Não foi possível carregar os instrumentos"
+msgstr "Não foi possível carregar os instrumentos"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Não foi possível carregar os instrumentos vencidos."
+msgstr "Não foi possível carregar os instrumentos vencidos."
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Não foi possível carregar os pedidos"
+msgstr "Não foi possível carregar os pedidos"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Não foi possível carregar os vencimentos."
+msgstr "Não foi possível carregar os vencimentos."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Não foi possível conferir a assinatura agora. O link de verificação continua valendo."
+msgstr "Não foi possível conferir a assinatura agora. O link de verificação continua valendo."
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Não foi possível conferir o arquivo."
+msgstr "Não foi possível conferir o arquivo."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Não foi possível conferir o arquivo. Tente novamente."
+msgstr "Não foi possível conferir o arquivo. Tente novamente."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Não foi possível confirmar"
+msgstr "Não foi possível confirmar"
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Não foi possível confirmar a assinatura agora. O registro do laboratório existe."
+msgstr "Não foi possível confirmar a assinatura agora. O registro do laboratório existe."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Não foi possível confirmar a presença."
+msgstr "Não foi possível confirmar a presença."
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Não foi possível confirmar o recebimento"
+msgstr "Não foi possível confirmar o recebimento"
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+msgid "Não foi possível copiar o link"
+msgstr "Não foi possível copiar o link"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Não foi possível gerar o pacote. Tente novamente."
+msgstr "Não foi possível gerar o pacote. Tente novamente."
+
+#: apps/portal/src/features/certificates/certificate-pdf-preview.tsx
+msgid "Não foi possível mostrar a prévia aqui."
+msgstr "Não foi possível mostrar a prévia aqui."
+
+#: apps/portal/src/features/service-orders/quote-decision-messages.ts
+msgid "Não foi possível recusar o orçamento. Tente novamente."
+msgstr "Não foi possível recusar o orçamento. Tente novamente."
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Não foi possível salvar — tente novamente."
+msgstr "Não foi possível salvar — tente novamente."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Não foi possível solicitar o reagendamento."
+msgstr "Não foi possível solicitar o reagendamento."
+
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+msgid "Não foi possível trocar de organização."
+msgstr "Não foi possível trocar de organização."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Não foi possível verificar a integridade da assinatura no momento."
+msgstr "Não foi possível verificar a integridade da assinatura no momento."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Não foi possível verificar agora"
+msgstr "Não foi possível verificar agora"
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "Não foi possível verificar o código agora. Tente novamente em instantes."
+msgstr "Não foi possível verificar o código agora. Tente novamente em instantes."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Não há certificado verificável neste link. Confira se o link ou o QR Code foi copiado inteiro; em caso de dúvida, fale com o laboratório que emitiu o certificado."
+msgstr "Não há certificado verificável neste link. Confira se o link ou o QR Code foi copiado inteiro; em caso de dúvida, fale com o laboratório que emitiu o certificado."
+
+#: apps/portal/src/features/notifications/notification-item.tsx
+msgid "Não lida"
+msgstr "Não lida"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Não reparado"
+msgstr "Não reparado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Nas instalações do cliente"
+msgstr "Nas instalações do cliente"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Nenhum aviso de fora de tolerância"
+msgstr "Nenhum aviso de fora de tolerância"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Nenhum certificado ainda"
+msgstr "Nenhum certificado ainda"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Nenhum certificado combina com a busca e os filtros aplicados."
+msgstr "Nenhum certificado combina com a busca e os filtros aplicados."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Nenhum comprovante emitido ainda."
+msgstr "Nenhum comprovante emitido ainda."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Nenhum instrumento"
+msgstr "Nenhum instrumento"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Nenhum instrumento ainda"
+msgstr "Nenhum instrumento ainda"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Nenhum instrumento combina com a busca e os filtros aplicados."
+msgstr "Nenhum instrumento combina com a busca e os filtros aplicados."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Nenhum instrumento combina com a busca."
+msgstr "Nenhum instrumento combina com a busca."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Nenhum instrumento marcado ainda."
+msgstr "Nenhum instrumento marcado ainda."
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Nenhum instrumento vence nos próximos 30 dias."
+msgstr "Nenhum instrumento vence nos próximos 30 dias."
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Nenhum orçamento para aprovar, aviso para confirmar ou instrumento vencido."
+msgstr "Nenhum orçamento para aprovar, aviso para confirmar ou instrumento vencido."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Nenhum orçamento publicado"
+msgstr "Nenhum orçamento publicado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Nenhum padrão de referência registrado neste certificado."
+msgstr "Nenhum padrão de referência registrado neste certificado."
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Nenhum pedido ainda"
+msgstr "Nenhum pedido ainda"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Nenhum pedido combina com a busca e o filtro aplicados."
+msgstr "Nenhum pedido combina com a busca e o filtro aplicados."
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Nenhum resultado"
+msgstr "Nenhum resultado"
+
+#: apps/portal/src/features/shell/command-menu.tsx
+msgid "Nenhum resultado para “{term}”."
+msgstr "Nenhum resultado para “{term}”."
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Nenhum resumo por e-mail."
+msgstr "Nenhum resumo por e-mail."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Nenhum vencimento neste dia."
+msgstr "Nenhum vencimento neste dia."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Nenhum vencimento no mês"
+msgstr "Nenhum vencimento no mês"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Nenhuma calibração com parecer “como recebido” no período — sem dados para a tendência."
+msgstr "Nenhuma calibração com parecer “como recebido” no período — sem dados para a tendência."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Nenhuma calibração no período."
+msgstr "Nenhuma calibração no período."
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Nenhuma notificação"
+msgstr "Nenhuma notificação"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Nenhuma ordem de serviço ainda"
+msgstr "Nenhuma ordem de serviço ainda"
+
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+msgid "Nenhuma organização encontrada"
+msgstr "Nenhuma organização encontrada"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Nenhuma reprovação “como recebido” no período."
+msgstr "Nenhuma reprovação “como recebido” no período."
+
+#: apps/portal/src/features/settings/profile-page.tsx
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+msgid "Nenhuma selecionada"
+msgstr "Nenhuma selecionada"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "No app"
+msgstr "No app"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Nº de série"
+msgstr "Nº de série"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/lib/calibration-status.ts
+msgid "No laboratório"
+msgstr "No laboratório"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "No local"
+msgstr "No local"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "No local (em loco)"
+msgstr "No local (em loco)"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Nome"
+msgstr "Nome"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Nome completo"
+msgstr "Nome completo"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Nota fiscal de remessa"
+msgstr "Nota fiscal de remessa"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Nota fiscal de remessa para conserto"
+msgstr "Nota fiscal de remessa para conserto"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Notas técnicas"
+msgstr "Notas técnicas"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Notificação"
+msgstr "Notificação"
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+#: apps/portal/src/features/notifications/notifications-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Notificações"
+msgstr "Notificações"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Notificações por e-mail"
+msgstr "Notificações por e-mail"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Nova solicitação"
+msgstr "Nova solicitação"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Nova solicitação de calibração"
+msgstr "Nova solicitação de calibração"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Número"
+msgstr "Número"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Número da nota"
+msgstr "Número da nota"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Número de Canais"
+msgstr "Número de Canais"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Número de Memórias"
+msgstr "Número de Memórias"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Número de série"
+msgstr "Número de série"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "O arquivo é idêntico ao documento emitido."
+msgstr "O arquivo é idêntico ao documento emitido."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "O arquivo não traz a assinatura registrada. O registro do laboratório existe."
+msgstr "O arquivo não traz a assinatura registrada. O registro do laboratório existe."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O certificado de assinatura estava válido na data em que o documento foi assinado."
+msgstr "O certificado de assinatura estava válido na data em que o documento foi assinado."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O certificado registra os valores medidos e a incerteza, sem declarar se o instrumento atende a uma tolerância."
+msgstr "O certificado registra os valores medidos e a incerteza, sem declarar se o instrumento atende a uma tolerância."
+
+#: apps/portal/src/features/public-access/code-entry-page.tsx
+msgid "O código tem 8 letras e números; espaços e hífens são ignorados. Ele deixa de funcionar quando o orçamento é respondido ou expira."
+msgstr "O código tem 8 letras e números; espaços e hífens são ignorados. Ele deixa de funcionar quando o orçamento é respondido ou expira."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "O conteúdo deste arquivo não corresponde ao que o laboratório assinou. Não o utilize."
+msgstr "O conteúdo deste arquivo não corresponde ao que o laboratório assinou. Não o utilize."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O conteúdo do certificado não foi alterado depois de assinado."
+msgstr "O conteúdo do certificado não foi alterado depois de assinado."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "O convite foi enviado para {email}, mas você entrou como {sessionEmail}. Saia e entre com o e-mail do convite."
+msgstr "O convite foi enviado para {email}, mas você entrou como {sessionEmail}. Saia e entre com o e-mail do convite."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
+msgstr "O convite que você tentou abrir não existe ou expirou. Peça um novo ao laboratório."
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "O e-mail de acesso é definido pelo laboratório que gerencia o seu convite."
+msgstr "O e-mail de acesso é definido pelo laboratório que gerencia o seu convite."
+
+#: apps/portal/src/components/route-boundaries.tsx
+msgid "O endereço pode ter mudado ou o conteúdo não está mais disponível."
+msgstr "O endereço pode ter mudado ou o conteúdo não está mais disponível."
+
+#: apps/portal/src/components/route-boundaries.tsx
+msgid "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
+msgstr "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento deu entrada e aguarda a avaliação técnica."
+msgstr "O instrumento deu entrada e aguarda a avaliação técnica."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento está liberado e pode ser retirado."
+msgstr "O instrumento está liberado e pode ser retirado."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento está na fila de calibração do laboratório."
+msgstr "O instrumento está na fila de calibração do laboratório."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento está na fila para a avaliação técnica."
+msgstr "O instrumento está na fila para a avaliação técnica."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento está sendo calibrado."
+msgstr "O instrumento está sendo calibrado."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento foi devolvido e a ordem de serviço encerrada."
+msgstr "O instrumento foi devolvido e a ordem de serviço encerrada."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento foi devolvido."
+msgstr "O instrumento foi devolvido."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O instrumento voltou dentro da garantia e aguarda a avaliação técnica."
+msgstr "O instrumento voltou dentro da garantia e aguarda a avaliação técnica."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "O intervalo entre calibrações deste instrumento muda para o proposto, e a mudança fica no histórico com o motivo: a sugestão calculada pelo histórico de calibrações."
+msgstr "O intervalo entre calibrações deste instrumento muda para o proposto, e a mudança fica no histórico com o motivo: a sugestão calculada pelo histórico de calibrações."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O laboratório abriu as calibrações deste pedido. Abra o pedido para ver o andamento de cada instrumento."
+msgstr "O laboratório abriu as calibrações deste pedido. Abra o pedido para ver o andamento de cada instrumento."
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "O laboratório aguarda a confirmação de recebimento"
+msgstr "O laboratório aguarda a confirmação de recebimento"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "O laboratório ainda não cadastrou instrumentos para a sua empresa."
+msgstr "O laboratório ainda não cadastrou instrumentos para a sua empresa."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O laboratório ainda vai analisar o pedido. Você recebe um e-mail quando ele for aprovado."
+msgstr "O laboratório ainda vai analisar o pedido. Você recebe um e-mail quando ele for aprovado."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O laboratório aprovou o pedido e vai abrir as calibrações dos instrumentos."
+msgstr "O laboratório aprovou o pedido e vai abrir as calibrações dos instrumentos."
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "O laboratório avisou em {date} que este instrumento chegou fora de tolerância (aviso {ncNumber}, certificado {certificateNumber})."
+msgstr "O laboratório avisou em {date} que este instrumento chegou fora de tolerância (aviso {ncNumber}, certificado {certificateNumber})."
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "O laboratório avisou em {date} que este instrumento chegou fora de tolerância (aviso {ncNumber})."
+msgstr "O laboratório avisou em {date} que este instrumento chegou fora de tolerância (aviso {ncNumber})."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "O laboratório começou a analisar sua solicitação."
+msgstr "O laboratório começou a analisar sua solicitação."
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "O laboratório é avisado e não executa o que este orçamento acrescenta; o serviço em andamento continua."
+msgstr "O laboratório é avisado e não executa o que este orçamento acrescenta; o serviço em andamento continua."
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "O laboratório é avisado e não executa o serviço orçado."
+msgstr "O laboratório é avisado e não executa o serviço orçado."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O laboratório está analisando"
+msgstr "O laboratório está analisando"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O laboratório está conferindo os instrumentos e o serviço pedido."
+msgstr "O laboratório está conferindo os instrumentos e o serviço pedido."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "O laboratório foi avisado e segue com o serviço."
+msgstr "O laboratório foi avisado e segue com o serviço."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "O laboratório foi avisado."
+msgstr "O laboratório foi avisado."
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "O laboratório manteve a data original: {resolutionNote}"
+msgstr "O laboratório manteve a data original: {resolutionNote}"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "O laboratório manteve a data original."
+msgstr "O laboratório manteve a data original."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "O laboratório não detalhou os itens deste orçamento."
+msgstr "O laboratório não detalhou os itens deste orçamento."
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "o laboratório não informou o motivo."
+msgstr "o laboratório não informou o motivo."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "O laboratório não pôde atender sua solicitação de reagendamento."
+msgstr "O laboratório não pôde atender sua solicitação de reagendamento."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "O laboratório segue com o serviço."
+msgstr "O laboratório segue com o serviço."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O laboratório vai iniciar o serviço aprovado."
+msgstr "O laboratório vai iniciar o serviço aprovado."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "O link não traz o código do convite. Abra o link do e-mail inteiro ou peça um novo convite ao laboratório."
+msgstr "O link não traz o código do convite. Abra o link do e-mail inteiro ou peça um novo convite ao laboratório."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O orçamento está pronto. O serviço começa depois que você aprovar."
+msgstr "O orçamento está pronto. O serviço começa depois que você aprovar."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "O pacote de certificados solicitado está pronto."
+msgstr "O pacote de certificados solicitado está pronto."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O PDF é liberado depois da confirmação do pagamento junto ao laboratório. O certificado já está aprovado e válido."
+msgstr "O PDF é liberado depois da confirmação do pagamento junto ao laboratório. O certificado já está aprovado e válido."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "O PDF está sendo gerado e aparece aqui em instantes."
+msgstr "O PDF está sendo gerado e aparece aqui em instantes."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "O que a aprovação autoriza"
+msgstr "O que a aprovação autoriza"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "O que precisa de você, o que está com o laboratório e como estão seus instrumentos."
+msgstr "O que precisa de você, o que está com o laboratório e como estão seus instrumentos."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O serviço continua; o que este orçamento cobre só é feito depois que você aprovar."
+msgstr "O serviço continua; o que este orçamento cobre só é feito depois que você aprovar."
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "O serviço de verificação não respondeu. Isso não diz nada sobre o certificado: tente de novo em instantes."
+msgstr "O serviço de verificação não respondeu. Isso não diz nada sobre o certificado: tente de novo em instantes."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "O serviço não respondeu. Isso não diz nada sobre o convite: tente de novo em instantes."
+msgstr "O serviço não respondeu. Isso não diz nada sobre o convite: tente de novo em instantes."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "O serviço orçado não vai ser feito."
+msgstr "O serviço orçado não vai ser feito."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O serviço orçado não vai ser feito. O laboratório combina com você a devolução do instrumento."
+msgstr "O serviço orçado não vai ser feito. O laboratório combina com você a devolução do instrumento."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O serviço terminou e o laboratório faz a conferência final antes de liberar."
+msgstr "O serviço terminou e o laboratório faz a conferência final antes de liberar."
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "O serviço terminou; retire no laboratório"
+msgstr "O serviço terminou; retire no laboratório"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "O servidor não respondeu agora. O link continua válido: tente novamente em instantes."
+msgstr "O servidor não respondeu agora. O link continua válido: tente novamente em instantes."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O técnico está avaliando o instrumento para propor o serviço."
+msgstr "O técnico está avaliando o instrumento para propor o serviço."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "O técnico está executando o reparo aprovado."
+msgstr "O técnico está executando o reparo aprovado."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "O técnico vai até você"
+msgstr "O técnico vai até você"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Obrigado! O laboratório foi avisado e segue com o serviço."
+msgstr "Obrigado! O laboratório foi avisado e segue com o serviço."
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "obrigatório"
+msgstr "obrigatório"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Observações"
+msgstr "Observações"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "opcional"
+msgstr "opcional"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "opcional: o laboratório confirma"
+msgstr "opcional: o laboratório confirma"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Orçamento"
+msgstr "Orçamento"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Orçamento <0>{quoteNumber}</0>"
+msgstr "Orçamento <0>{quoteNumber}</0>"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Orçamento <0>{quoteNumber}</0> aprovado"
+msgstr "Orçamento <0>{quoteNumber}</0> aprovado"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Orçamento <0>{quoteNumber}</0> recusado"
+msgstr "Orçamento <0>{quoteNumber}</0> recusado"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Orçamento adicional aguardando sua aprovação"
+msgstr "Orçamento adicional aguardando sua aprovação"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Orçamento aguardando sua aprovação"
+msgstr "Orçamento aguardando sua aprovação"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Orçamento aprovado"
+msgstr "Orçamento aprovado"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Orçamento aprovado (registrado pelo laboratório)"
+msgstr "Orçamento aprovado (registrado pelo laboratório)"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Orçamento aprovado por você"
+msgstr "Orçamento aprovado por você"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Orçamento aprovado; aguardando o início"
+msgstr "Orçamento aprovado; aguardando o início"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Orçamento enviado para aprovação"
+msgstr "Orçamento enviado para aprovação"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Orçamento enviado para sua aprovação"
+msgstr "Orçamento enviado para sua aprovação"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Orçamento já respondido"
+msgstr "Orçamento já respondido"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Orçamento não encontrado"
+msgstr "Orçamento não encontrado"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+#: apps/portal/src/lib/status-labels.ts
+msgid "Orçamento recusado"
+msgstr "Orçamento recusado"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Orçamento recusado (registrado pelo laboratório)"
+msgstr "Orçamento recusado (registrado pelo laboratório)"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Orçamento recusado por você"
+msgstr "Orçamento recusado por você"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Ordem de serviço"
+msgstr "Ordem de serviço"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Ordem de serviço {number}"
+msgstr "Ordem de serviço {number}"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Ordem de serviço {serviceOrderNumber}: {status}. O certificado aparece na linha do tempo quando for emitido."
+msgstr "Ordem de serviço {serviceOrderNumber}: {status}. O certificado aparece na linha do tempo quando for emitido."
+
+#: apps/portal/src/features/requests/order-stages.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Ordem de serviço aberta"
+msgstr "Ordem de serviço aberta"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Ordem de serviço cancelada"
+msgstr "Ordem de serviço cancelada"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Ordem de serviço não encontrada"
+msgstr "Ordem de serviço não encontrada"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Ordens de serviço"
+msgstr "Ordens de serviço"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "OS"
+msgstr "OS"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Os instrumentos estão na fila de calibração do laboratório."
+msgstr "Os instrumentos estão na fila de calibração do laboratório."
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui."
+msgstr "Os instrumentos que o laboratório cadastrar para a sua empresa aparecem aqui."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Os padrões usados nesta calibração e seus certificados."
+msgstr "Os padrões usados nesta calibração e seus certificados."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Os que mais chegaram fora de tolerância. Investigue primeiro estes: encurtar a periodicidade ou substituir pode ser necessário."
+msgstr "Os que mais chegaram fora de tolerância. Investigue primeiro estes: encurtar a periodicidade ou substituir pode ser necessário."
+
+#: apps/portal/src/features/service-orders/quote-lib.ts
+msgid "Outro"
+msgstr "Outro"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Pacote de auditoria"
+msgstr "Pacote de auditoria"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Pacote de auditoria pronto"
+msgstr "Pacote de auditoria pronto"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Pacote em preparação. Você receberá um e-mail quando estiver pronto."
+msgstr "Pacote em preparação. Você receberá um e-mail quando estiver pronto."
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Pacotes por período"
+msgstr "Pacotes por período"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Pagamento confirmado"
+msgstr "Pagamento confirmado"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Pagamento confirmado em {paidAt}"
+msgstr "Pagamento confirmado em {paidAt}"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Pagamento pendente"
+msgstr "Pagamento pendente"
+
+#: apps/portal/src/components/route-boundaries.tsx
+msgid "Página não encontrada"
+msgstr "Página não encontrada"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Paginação de certificados"
+msgstr "Paginação de certificados"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Paginação de instrumentos"
+msgstr "Paginação de instrumentos"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Paginação de pedidos"
+msgstr "Paginação de pedidos"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Pago"
+msgstr "Pago"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Parte do histórico não carregou; a lista pode estar incompleta."
+msgstr "Parte do histórico não carregou; a lista pode estar incompleta."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Patrimônio"
+msgstr "Patrimônio"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "PDF indisponível"
+msgstr "PDF indisponível"
+
+#: apps/portal/src/features/service-orders/quote-lib.ts
+msgid "Peça"
+msgstr "Peça"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Peça uma calibração quando precisar."
+msgstr "Peça uma calibração quando precisar."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Peças utilizadas"
+msgstr "Peças utilizadas"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Pedido"
+msgstr "Pedido"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "pedidos"
+msgstr "pedidos"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Pedidos"
+msgstr "Pedidos"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Pendente"
+msgstr "Pendente"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Percentual de calibrações fora de tolerância na condição “como recebido”, sobre os ciclos com parecer."
+msgstr "Percentual de calibrações fora de tolerância na condição “como recebido”, sobre os ciclos com parecer."
+
+#: apps/portal/src/features/settings/profile-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Perfil"
+msgstr "Perfil"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Perfil atualizado"
+msgstr "Perfil atualizado"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Periodicidade"
+msgstr "Periodicidade"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Periodicidade atualizada a partir da sugestão."
+msgstr "Periodicidade atualizada a partir da sugestão."
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Periodicidade atualizada."
+msgstr "Periodicidade atualizada."
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Periodicidade de calibração"
+msgstr "Periodicidade de calibração"
+
+#: apps/portal/src/features/assets/legal-verification-panel.tsx
+msgid "Periodicidade fixada por regulamento (Inmetro / RBMLQ-I) — definida pela regulamentação, não editável."
+msgstr "Periodicidade fixada por regulamento (Inmetro / RBMLQ-I) — definida pela regulamentação, não editável."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Período"
+msgstr "Período"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Período (data de aprovação)"
+msgstr "Período (data de aprovação)"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Período afetado"
+msgstr "Período afetado"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Período de emissão"
+msgstr "Período de emissão"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Período preferido {position}"
+msgstr "Período preferido {position}"
+
+#: apps/portal/src/features/reliability/drift-chart.tsx
+msgid "Ponto {point}"
+msgstr "Ponto {point}"
+
+#: apps/portal/src/features/reliability/drift-chart.tsx
+msgid "Pontos medidos sem repetição suficiente entre ciclos para traçar a deriva."
+msgstr "Pontos medidos sem repetição suficiente entre ciclos para traçar a deriva."
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Por {assessmentBy}"
+msgstr "Por {assessmentBy}"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "por {labName}"
+msgstr "por {labName}"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "por {signer}"
+msgstr "por {signer}"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Por ano"
+msgstr "Por ano"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Por evento"
+msgstr "Por evento"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Por tipo de instrumento"
+msgstr "Por tipo de instrumento"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Por trimestre"
+msgstr "Por trimestre"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Por unidade"
+msgstr "Por unidade"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "portal"
+msgstr "portal"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/settings/profile-page.tsx
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+msgid "Portal do cliente"
+msgstr "Portal do cliente"
+
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+msgid "Portal do Cliente"
+msgstr "Portal do Cliente"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Portaria"
+msgstr "Portaria"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Prazo desejado"
+msgstr "Prazo desejado"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Precisa de você"
+msgstr "Precisa de você"
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+msgid "Preferências de notificação"
+msgstr "Preferências de notificação"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Preparando"
+msgstr "Preparando"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Preparando pacote… Você receberá um e-mail quando estiver pronto."
+msgstr "Preparando pacote… Você receberá um e-mail quando estiver pronto."
+
+#: apps/portal/src/features/auth/magic-link-page.tsx
+msgid "Preparando seu acesso…"
+msgstr "Preparando seu acesso…"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Presença confirmada"
+msgstr "Presença confirmada"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Presença confirmada. Obrigado!"
+msgstr "Presença confirmada. Obrigado!"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Princípio de Medição"
+msgstr "Princípio de Medição"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Problemas detectados"
+msgstr "Problemas detectados"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Processando"
+msgstr "Processando"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Produto suspeito expedido"
+msgstr "Produto suspeito expedido"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Produto suspeito foi expedido?"
+msgstr "Produto suspeito foi expedido?"
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Profundidade de imersão"
+msgstr "Profundidade de imersão"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Profundidade de Imersão"
+msgstr "Profundidade de Imersão"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Pronta para retirada"
+msgstr "Pronta para retirada"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Pronto"
+msgstr "Pronto"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Pronto para retirada"
+msgstr "Pronto para retirada"
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Proposta"
+msgstr "Proposta"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Propriedades"
+msgstr "Propriedades"
+
+#: apps/portal/src/features/fleet/columns.tsx
+msgid "Próx. calibração"
+msgstr "Próx. calibração"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Próxima {date}"
+msgstr "Próxima {date}"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Próxima calibração"
+msgstr "Próxima calibração"
+
+#: apps/portal/src/features/assets/legal-verification-panel.tsx
+msgid "Próxima verificação:"
+msgstr "Próxima verificação:"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Próximas visitas"
+msgstr "Próximas visitas"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Próximo mês"
+msgstr "Próximo mês"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Próximos vencimentos"
+msgstr "Próximos vencimentos"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Pular para o conteúdo"
+msgstr "Pular para o conteúdo"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Qtd."
+msgstr "Qtd."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Qua"
+msgstr "Qua"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Qualidade"
+msgstr "Qualidade"
+
+#: apps/portal/src/features/visits/queries.ts
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Qualquer horário"
+msgstr "Qualquer horário"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar."
+msgstr "Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar."
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Quando o laboratório liberar um certificado, responder uma solicitação ou marcar uma visita, você é avisado aqui."
+msgstr "Quando o laboratório liberar um certificado, responder uma solicitação ou marcar uma visita, você é avisado aqui."
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Quando o laboratório receber um instrumento seu para avaliação ou reparo, a ordem aparece aqui."
+msgstr "Quando o laboratório receber um instrumento seu para avaliação ou reparo, a ordem aparece aqui."
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Quando um instrumento seu chegar ao laboratório fora de tolerância, o aviso aparece aqui para você confirmar e avaliar o impacto."
+msgstr "Quando um instrumento seu chegar ao laboratório fora de tolerância, o aviso aparece aqui para você confirmar e avaliar o impacto."
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Quanto cada ponto medido estava dentro da tolerância quando o instrumento chegou ao laboratório, calibração após calibração."
+msgstr "Quanto cada ponto medido estava dentro da tolerância quando o instrumento chegou ao laboratório, calibração após calibração."
+
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+msgid "Quanto cada ponto medido estava dentro da tolerância quando o instrumento chegou ao laboratório, calibração após calibração. Abaixo de 0, fora de tolerância."
+msgstr "Quanto cada ponto medido estava dentro da tolerância quando o instrumento chegou ao laboratório, calibração após calibração. Abaixo de 0, fora de tolerância."
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Quantos instrumentos chegaram ao laboratório fora de tolerância, na condição “como recebido”, e quais reincidem."
+msgstr "Quantos instrumentos chegaram ao laboratório fora de tolerância, na condição “como recebido”, e quais reincidem."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Qui"
+msgstr "Qui"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Rastreabilidade"
+msgstr "Rastreabilidade"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Reaberta"
+msgstr "Reaberta"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Reagendamento não atendido"
+msgstr "Reagendamento não atendido"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Reagendamento solicitado"
+msgstr "Reagendamento solicitado"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Reagendamento solicitado. O laboratório vai responder em breve."
+msgstr "Reagendamento solicitado. O laboratório vai responder em breve."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Recalibração recomendada após o reparo."
+msgstr "Recalibração recomendada após o reparo."
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Receber link de acesso"
+msgstr "Receber link de acesso"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Recebido"
+msgstr "Recebido"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Recebido em garantia"
+msgstr "Recebido em garantia"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Recebido pelo laboratório"
+msgstr "Recebido pelo laboratório"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+#: apps/portal/src/features/out-of-tolerance/status.ts
+msgid "Recebimento confirmado"
+msgstr "Recebimento confirmado"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Recebimento confirmado em {date} (via {viaLabel})."
+msgstr "Recebimento confirmado em {date} (via {viaLabel})."
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Recebimento confirmado em {date}."
+msgstr "Recebimento confirmado em {date}."
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Recomendamos avaliar o impacto nas medições feitas com o instrumento."
+msgstr "Recomendamos avaliar o impacto nas medições feitas com o instrumento."
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Recusada"
+msgstr "Recusada"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Recusada pelo laboratório"
+msgstr "Recusada pelo laboratório"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Recusado"
+msgstr "Recusado"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Recusado em {date}"
+msgstr "Recusado em {date}"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Recusado pelo laboratório"
+msgstr "Recusado pelo laboratório"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Recusar"
+msgstr "Recusar"
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Recusar este orçamento?"
+msgstr "Recusar este orçamento?"
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Recusar o orçamento <0>{shownNumber}</0>?"
+msgstr "Recusar o orçamento <0>{shownNumber}</0>?"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Recusar orçamento"
+msgstr "Recusar orçamento"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "registrado em {date}"
+msgstr "registrado em {date}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Registrado em {date}."
+msgstr "Registrado em {date}."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Registrado pelo laboratório."
+msgstr "Registrado pelo laboratório."
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Registrado por {author} em {date}."
+msgstr "Registrado por {author} em {date}."
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Registrando…"
+msgstr "Registrando…"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Registrar avaliação"
+msgstr "Registrar avaliação"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Registro"
+msgstr "Registro"
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Registro encontrado"
+msgstr "Registro encontrado"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "registro manual"
+msgstr "registro manual"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Registro/Aprovação Inmetro"
+msgstr "Registro/Aprovação Inmetro"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Relação Distância:Alvo (D:S)"
+msgstr "Relação Distância:Alvo (D:S)"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Relatório de situação da frota (PDF + XLSX)"
+msgstr "Relatório de situação da frota (PDF + XLSX)"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Remover"
+msgstr "Remover"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Remover {name}"
+msgstr "Remover {name}"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Remover janela {position}"
+msgstr "Remover janela {position}"
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Remover o filtro {statusChip}"
+msgstr "Remover o filtro {statusChip}"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Remover o filtro do instrumento {assetFilterLabel}"
+msgstr "Remover o filtro do instrumento {assetFilterLabel}"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Reparado"
+msgstr "Reparado"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Reparo concluído"
+msgstr "Reparo concluído"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Reparo iniciado"
+msgstr "Reparo iniciado"
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Repetitividade"
+msgstr "Repetitividade"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Requisitos, condições do instrumento ou o que o laboratório precisa saber."
+msgstr "Requisitos, condições do instrumento ou o que o laboratório precisa saber."
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução"
+msgstr "Resolução"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução (d)"
+msgstr "Resolução (d)"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução (menor divisão)"
+msgstr "Resolução (menor divisão)"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução de Massa (d)"
+msgstr "Resolução de Massa (d)"
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Resolução de temperatura"
+msgstr "Resolução de temperatura"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução de Temperatura"
+msgstr "Resolução de Temperatura"
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Resolução de umidade"
+msgstr "Resolução de umidade"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução de Umidade"
+msgstr "Resolução de Umidade"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Resolução do Indicador"
+msgstr "Resolução do Indicador"
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Resposta de conferência inválida."
+msgstr "Resposta de conferência inválida."
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Resposta de verificação inesperada."
+msgstr "Resposta de verificação inesperada."
+
+#: apps/portal/src/features/verification/queries.ts
+msgid "Resposta de verificação inválida."
+msgstr "Resposta de verificação inválida."
+
+#: apps/portal/src/features/requests/queries.ts
+msgid "Resposta inválida ao criar solicitação"
+msgstr "Resposta inválida ao criar solicitação"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Resultado"
+msgstr "Resultado"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Resultado fora de tolerância"
+msgstr "Resultado fora de tolerância"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Resumo de vencimentos"
+msgstr "Resumo de vencimentos"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Retificação"
+msgstr "Retificação"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Retificação nº {amendmentNumber}"
+msgstr "Retificação nº {amendmentNumber}"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Retificação nº {number}"
+msgstr "Retificação nº {number}"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Retire o instrumento no laboratório; está pronto desde {date}."
+msgstr "Retire o instrumento no laboratório; está pronto desde {date}."
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Retire o instrumento no laboratório."
+msgstr "Retire o instrumento no laboratório."
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Retorno em garantia"
+msgstr "Retorno em garantia"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+#: apps/portal/src/features/dashboard/attention.ts
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Revisar orçamento"
+msgstr "Revisar orçamento"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Revogação (LCR)"
+msgstr "Revogação (LCR)"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Rosca de Conexão"
+msgstr "Rosca de Conexão"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Sáb"
+msgstr "Sáb"
+
+#: apps/portal/src/features/settings/profile-page.tsx
+#: apps/portal/src/features/shell/portal-layout.tsx
+#: apps/portal/src/features/shell/portal-nav-user.tsx
+msgid "Sair"
+msgstr "Sair"
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Sair do portal"
+msgstr "Sair do portal"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Salvando…"
+msgstr "Salvando…"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Salvar"
+msgstr "Salvar"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Salvar periodicidade"
+msgstr "Salvar periodicidade"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Seg"
+msgstr "Seg"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "selecionado"
+msgstr "selecionado"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Selecionados"
+msgstr "Selecionados"
+
+#: apps/portal/src/features/shell/portal-org-switcher.tsx
+msgid "Selecionar organização"
+msgstr "Selecionar organização"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Selecione a decisão"
+msgstr "Selecione a decisão"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Selecione ao menos um conteúdo para o pacote."
+msgstr "Selecione ao menos um conteúdo para o pacote."
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Selecione o período"
+msgstr "Selecione o período"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Sem agenda"
+msgstr "Sem agenda"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Sem assinatura"
+msgstr "Sem assinatura"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "sem dados com parecer “como recebido”"
+msgstr "sem dados com parecer “como recebido”"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Sem dados com parecer “como recebido” no período: não há como dizer se algum instrumento reincide."
+msgstr "Sem dados com parecer “como recebido” no período: não há como dizer se algum instrumento reincide."
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Sem data"
+msgstr "Sem data"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Sem data de calibração"
+msgstr "Sem data de calibração"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Sem data de validade informada"
+msgstr "Sem data de validade informada"
+
+#: apps/portal/src/features/certificates/verdict.ts
+msgid "Sem declaração"
+msgstr "Sem declaração"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/certificates/verdict.ts
+msgid "Sem declaração de conformidade"
+msgstr "Sem declaração de conformidade"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Sem impacto"
+msgstr "Sem impacto"
+
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Sem impacto em resultados anteriores"
+msgstr "Sem impacto em resultados anteriores"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Sem parecer"
+msgstr "Sem parecer"
+
+#: apps/portal/src/features/reliability/trend-bar-chart.tsx
+msgid "sem parecer registrado"
+msgstr "sem parecer registrado"
+
+#: apps/portal/src/features/assets/legal-verification-panel.tsx
+msgid "sem periodicidade nacional fixada"
+msgstr "sem periodicidade nacional fixada"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+msgid "Sem próxima calibração"
+msgstr "Sem próxima calibração"
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Semanal"
+msgstr "Semanal"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Sempre claro"
+msgstr "Sempre claro"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Sempre escuro"
+msgstr "Sempre escuro"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Série do certificado"
+msgstr "Série do certificado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/service-orders/quote-lib.ts
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Serviço"
+msgstr "Serviço"
+
+#: apps/portal/src/features/service-orders/quote-lib.ts
+msgid "Serviço externo"
+msgstr "Serviço externo"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Serviço realizado"
+msgstr "Serviço realizado"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Seu nome completo"
+msgstr "Seu nome completo"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Seus certificados de calibração e pacotes por período, para baixar e verificar."
+msgstr "Seus certificados de calibração e pacotes por período, para baixar e verificar."
+
+#: apps/portal/src/features/settings/profile-page.tsx
+msgid "Seus dados de acesso ao portal do cliente."
+msgstr "Seus dados de acesso ao portal do cliente."
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Seus instrumentos"
+msgstr "Seus instrumentos"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Sex"
+msgstr "Sex"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Signatário"
+msgstr "Signatário"
+
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/reliability/oot-assessment-panel.tsx
+msgid "Sim"
+msgstr "Sim"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Sistema"
+msgstr "Sistema"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/certificates/certificates-page.tsx
+#: apps/portal/src/features/fleet/columns.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Situação"
+msgstr "Situação"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Situação atual: {statusLabel}"
+msgstr "Situação atual: {statusLabel}"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Situação desconhecida"
+msgstr "Situação desconhecida"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Só um instante: estamos conferindo o seu acesso."
+msgstr "Só um instante: estamos conferindo o seu acesso."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Só um instante: estamos liberando o seu acesso."
+msgstr "Só um instante: estamos liberando o seu acesso."
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/lib/route-registry.ts
+msgid "Solicitação"
+msgstr "Solicitação"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Solicitação #{requestId}"
+msgstr "Solicitação #{requestId}"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Solicitação #{requestId} recusada"
+msgstr "Solicitação #{requestId} recusada"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Solicitação aceita"
+msgstr "Solicitação aceita"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Solicitação aprovada"
+msgstr "Solicitação aprovada"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+msgid "Solicitação de calibração enviada"
+msgstr "Solicitação de calibração enviada"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Solicitação em análise"
+msgstr "Solicitação em análise"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Solicitação enviada"
+msgstr "Solicitação enviada"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Solicitação enviada com sucesso"
+msgstr "Solicitação enviada com sucesso"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Solicitação não encontrada"
+msgstr "Solicitação não encontrada"
+
+#: apps/portal/src/features/assets/instrument-timeline.ts
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Solicitação recusada"
+msgstr "Solicitação recusada"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Solicitação virou calibrações"
+msgstr "Solicitação virou calibrações"
+
+#: apps/portal/src/features/notifications/lib.ts
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Solicitações"
+msgstr "Solicitações"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Solicitações: só as suas {TIMELINE_REQUEST_LIMIT} mais recentes entram nesta lista."
+msgstr "Solicitações: só as suas {TIMELINE_REQUEST_LIMIT} mais recentes entram nesta lista."
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Solicitar"
+msgstr "Solicitar"
+
+#: apps/portal/src/features/assets/next-action-card.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Solicitar calibração"
+msgstr "Solicitar calibração"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/columns.tsx
+msgid "Solicitar calibração de {name}"
+msgstr "Solicitar calibração de {name}"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Solicitar calibração destes ({selectedCount})"
+msgstr "Solicitar calibração destes ({selectedCount})"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Solicitar reagendamento"
+msgstr "Solicitar reagendamento"
+
+#: apps/portal/src/lib/status-labels.ts
+msgid "Status desconhecido ({status})"
+msgstr "Status desconhecido ({status})"
+
+#: apps/portal/src/features/shell/portal-layout.tsx
+msgid "Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
+msgstr "Sua conta não está vinculada a nenhum cliente no portal. Se você trabalha no laboratório, use o painel do laboratório; se é cliente, peça um novo convite ao laboratório."
+
+#: apps/portal/src/features/settings/layout.tsx
+msgid "Sua conta, a aparência do portal e como você recebe os avisos do laboratório."
+msgstr "Sua conta, a aparência do portal e como você recebe os avisos do laboratório."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Sua decisão"
+msgstr "Sua decisão"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato."
+msgstr "Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Sua solicitação de calibração foi aprovada."
+msgstr "Sua solicitação de calibração foi aprovada."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Sua solicitação de calibração foi recusada."
+msgstr "Sua solicitação de calibração foi recusada."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Sua solicitação foi convertida em calibrações."
+msgstr "Sua solicitação foi convertida em calibrações."
+
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Suas solicitações de calibração e as ordens de serviço do laboratório, com a etapa de cada uma."
+msgstr "Suas solicitações de calibração e as ordens de serviço do laboratório, com a etapa de cada uma."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Substitui o certificado <0>{originalJobId}</0>."
+msgstr "Substitui o certificado <0>{originalJobId}</0>."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Substitui uma emissão anterior deste certificado."
+msgstr "Substitui uma emissão anterior deste certificado."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Sugestão do motor de confiabilidade (ILAC-G24 / NCSL RP-1) aplicada — {classification}, método {method}."
+msgstr "Sugestão do motor de confiabilidade (ILAC-G24 / NCSL RP-1) aplicada — {classification}, método {method}."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Sugestão: <0>{suggestion}</0>."
+msgstr "Sugestão: <0>{suggestion}</0>."
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Tag"
+msgstr "Tag"
+
+#: apps/portal/src/features/fleet/columns.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Tag / série"
+msgstr "Tag / série"
+
+#: apps/portal/src/features/visits/queries.ts
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Tarde"
+msgstr "Tarde"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Taxa"
+msgstr "Taxa"
+
+#: apps/portal/src/features/service-orders/quote-lib.ts
+msgid "Taxa de avaliação"
+msgstr "Taxa de avaliação"
+
+#: apps/portal/src/features/reliability/trend-bar-chart.tsx
+msgid "Taxa fora de tolerância"
+msgstr "Taxa fora de tolerância"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Técnico"
+msgstr "Técnico"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Técnico designado"
+msgstr "Técnico designado"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tecnologia de Aquecimento"
+msgstr "Tecnologia de Aquecimento"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tecnologia de Medição"
+msgstr "Tecnologia de Medição"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Tema"
+msgstr "Tema"
+
+#: apps/portal/src/features/settings/appearance-page.tsx
+msgid "Tema do portal"
+msgstr "Tema do portal"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Temperatura Máx. de Secagem"
+msgstr "Temperatura Máx. de Secagem"
+
+#: apps/portal/src/features/reliability/drift-chart.tsx
+msgid "Tendência estatisticamente significativa em direção ao limite de tolerância — considere encurtar a periodicidade."
+msgstr "Tendência estatisticamente significativa em direção ao limite de tolerância — considere encurtar a periodicidade."
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Tentar de novo"
+msgstr "Tentar de novo"
+
+#: apps/portal/src/components/list-load-error.tsx
+#: apps/portal/src/components/query-error-alert.tsx
+#: apps/portal/src/components/route-boundaries.tsx
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+#: apps/portal/src/features/reliability/drift-chart-panel.tsx
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Tentar novamente"
+msgstr "Tentar novamente"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Tente atualizar antes de decidir: o orçamento mostrado pode estar desatualizado."
+msgstr "Tente atualizar antes de decidir: o orçamento mostrado pode estar desatualizado."
+
+#: apps/portal/src/features/certificates/certificate-actions.tsx
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "Tente novamente em instantes."
+msgstr "Tente novamente em instantes."
+
+#: apps/portal/src/components/list-load-error.tsx
+#: apps/portal/src/components/query-error-alert.tsx
+msgid "Tente novamente em instantes. Se o problema continuar, fale com o laboratório."
+msgstr "Tente novamente em instantes. Se o problema continuar, fale com o laboratório."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgctxt "weekday abbreviation"
+msgid "Ter"
+msgstr "Ter"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/assets/lib.ts
+#: apps/portal/src/features/assets/spec-catalog.ts
+#: apps/portal/src/features/reliability/reliability-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Tipo"
+msgstr "Tipo"
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Tipo de bico"
+msgstr "Tipo de bico"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tipo de Bico"
+msgstr "Tipo de Bico"
+
+#: apps/portal/src/features/assets/lib.ts
+msgid "Tipo de imersão"
+msgstr "Tipo de imersão"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tipo de Imersão"
+msgstr "Tipo de Imersão"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tipo de Indicação"
+msgstr "Tipo de Indicação"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tipo de Sensor"
+msgstr "Tipo de Sensor"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Tipo de Volume"
+msgstr "Tipo de Volume"
+
+#: apps/portal/src/features/certificates/certificates-page.tsx
+msgid "Tipos de documento"
+msgstr "Tipos de documento"
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+#: apps/portal/src/features/certificates/audit-packs.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Todas as unidades"
+msgstr "Todas as unidades"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+msgid "Todos"
+msgstr "Todos"
+
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+msgid "todos confirmados"
+msgstr "todos confirmados"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Todos os {pointsTotal} pontos avaliados estão dentro da tolerância."
+msgstr "Todos os {pointsTotal} pontos avaliados estão dentro da tolerância."
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Todos os certificados de um período em um único ZIP, com os links públicos de verificação."
+msgstr "Todos os certificados de um período em um único ZIP, com os links públicos de verificação."
+
+#: apps/portal/src/features/notifications/preferences-section.tsx
+msgid "Todos os dias pela manhã."
+msgstr "Todos os dias pela manhã."
+
+#: apps/portal/src/features/calendar/calendar-page.tsx
+msgid "Toque em um dia do calendário para ver os instrumentos."
+msgstr "Toque em um dia do calendário para ver os instrumentos."
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Total"
+msgstr "Total"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "Total do orçamento: {amount}."
+msgstr "Total do orçamento: {amount}."
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Transportadora"
+msgstr "Transportadora"
+
+#: apps/portal/src/components/sign-in-shader-panel.tsx
+msgid "Tudo da sua calibração em um só lugar."
+msgstr "Tudo da sua calibração em um só lugar."
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "Tudo lido"
+msgstr "Tudo lido"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Última calibração"
+msgstr "Última calibração"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Última reprovação"
+msgstr "Última reprovação"
+
+#: apps/portal/src/features/fleet/columns.tsx
+msgid "Último certificado"
+msgstr "Último certificado"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Último resultado"
+msgstr "Último resultado"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Últimos 12 meses"
+msgstr "Últimos 12 meses"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Últimos 24 meses"
+msgstr "Últimos 24 meses"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Últimos 36 meses"
+msgstr "Últimos 36 meses"
+
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Últimos 60 meses"
+msgstr "Últimos 60 meses"
+
+#: apps/portal/src/features/notifications/notifications-page.tsx
+msgid "últimos 90 dias"
+msgstr "últimos 90 dias"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Um certificado emitido foi substituído por versão corrigida."
+msgstr "Um certificado emitido foi substituído por versão corrigida."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Um instrumento seu foi encontrado fora de tolerância."
+msgstr "Um instrumento seu foi encontrado fora de tolerância."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Um novo certificado de calibração foi liberado."
+msgstr "Um novo certificado de calibração foi liberado."
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+msgid "Um único ZIP com os certificados do período, o relatório de situação dos instrumentos e o índice com os links de verificação, pronto para apresentar em auditorias."
+msgstr "Um único ZIP com os certificados do período, o relatório de situação dos instrumentos e o índice com os links de verificação, pronto para apresentar em auditorias."
+
+#: apps/portal/src/features/assets/interval-insight-panel.tsx
+msgid "Uma sugestão de intervalo a partir de como o instrumento chegou nas últimas calibrações. Só indicativa: você decide. <0>Método ILAC-G24 / NCSL RP-1.</0>"
+msgstr "Uma sugestão de intervalo a partir de como o instrumento chegou nas últimas calibrações. Só indicativa: você decide. <0>Método ILAC-G24 / NCSL RP-1.</0>"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Uma visita no local está próxima."
+msgstr "Uma visita no local está próxima."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Uma visita no local foi cancelada."
+msgstr "Uma visita no local foi cancelada."
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Uma visita no local foi confirmada com data e técnico."
+msgstr "Uma visita no local foi confirmada com data e técnico."
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "un"
+msgstr "un"
+
+#: apps/portal/src/features/certificates/audit-packs.tsx
+#: apps/portal/src/features/out-of-tolerance/out-of-tolerance-page.tsx
+#: apps/portal/src/features/reliability/reliability-page.tsx
+msgid "Unidade"
+msgstr "Unidade"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Unidade de Força"
+msgstr "Unidade de Força"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Unidade de Pressão"
+msgstr "Unidade de Pressão"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Unitário"
+msgstr "Unitário"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "Usar outro e-mail"
+msgstr "Usar outro e-mail"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Validade"
+msgstr "Validade"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "válido até {date}"
+msgstr "válido até {date}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Válido até {date}"
+msgstr "Válido até {date}"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Valor Nominal"
+msgstr "Valor Nominal"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Vazão Máx. (Qmax)"
+msgstr "Vazão Máx. (Qmax)"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Vazão Mín. (Qmin)"
+msgstr "Vazão Mín. (Qmin)"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Vazão Permanente (Q3)"
+msgstr "Vazão Permanente (Q3)"
+
+#: apps/portal/src/features/requests/order-stages.ts
+msgid "Veja o motivo abaixo e envie um novo pedido com os mesmos instrumentos."
+msgstr "Veja o motivo abaixo e envie um novo pedido com os mesmos instrumentos."
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Veja o motivo e envie uma nova solicitação"
+msgstr "Veja o motivo e envie uma nova solicitação"
+
+#: apps/portal/src/features/certificates/verdict.ts
+msgid "vence em {days} d"
+msgstr "vence em {days} d"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Vence em {dueDate}"
+msgstr "Vence em {dueDate}"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Vence em breve"
+msgstr "Vence em breve"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Vence hoje"
+msgstr "Vence hoje"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Vencem em 30 dias"
+msgstr "Vencem em 30 dias"
+
+#: apps/portal/src/lib/calibration-status.ts
+msgid "Vencida"
+msgstr "Vencida"
+
+#: apps/portal/src/features/service-orders/financial-summary-card.tsx
+msgid "Vencido"
+msgstr "Vencido"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Vencidos"
+msgstr "Vencidos"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Ver"
+msgstr "Ver"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Ver certificado"
+msgstr "Ver certificado"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Ver certificado substituído"
+msgstr "Ver certificado substituído"
+
+#: apps/portal/src/features/certificates/certificate-detail-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Ver certificados"
+msgstr "Ver certificados"
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Ver instrumentos"
+msgstr "Ver instrumentos"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Ver motivo"
+msgstr "Ver motivo"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Ver o certificado em Documentos"
+msgstr "Ver o certificado em Documentos"
+
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Ver orçamento"
+msgstr "Ver orçamento"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+msgid "Ver os {certificateCount} certificados em Documentos"
+msgstr "Ver os {certificateCount} certificados em Documentos"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Ver os {count}"
+msgstr "Ver os {count}"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/requests/request-detail-page.tsx
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+#: apps/portal/src/features/service-orders/service-order-detail-page.tsx
+msgid "Ver pedidos"
+msgstr "Ver pedidos"
+
+#: apps/portal/src/features/notifications/notification-bell.tsx
+msgid "Ver todas as notificações"
+msgstr "Ver todas as notificações"
+
+#: apps/portal/src/features/dashboard/attention.ts
+msgid "Ver todos"
+msgstr "Ver todos"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Ver versão vigente"
+msgstr "Ver versão vigente"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Ver versão vigente: {jobId}"
+msgstr "Ver versão vigente: {jobId}"
+
+#: apps/portal/src/features/assets/legal-verification-panel.tsx
+msgid "Verificação — metrologia legal"
+msgstr "Verificação — metrologia legal"
+
+#: apps/portal/src/lib/route-registry.ts
+msgid "Verificação de certificado"
+msgstr "Verificação de certificado"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Verificação pública de certificado de calibração. Qualquer pessoa com este link pode conferir a autenticidade do documento."
+msgstr "Verificação pública de certificado de calibração. Qualquer pessoa com este link pode conferir a autenticidade do documento."
+
+#: apps/portal/src/features/verification/hero-state.ts
+msgid "Verificando a assinatura digital…"
+msgstr "Verificando a assinatura digital…"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Verificando a integridade da assinatura…"
+msgstr "Verificando a integridade da assinatura…"
+
+#: apps/portal/src/features/certificates/certificate-detail-view.tsx
+msgid "Verificando assinatura…"
+msgstr "Verificando assinatura…"
+
+#: apps/portal/src/features/verification/verification-page.tsx
+msgid "Verificando o certificado"
+msgstr "Verificando o certificado"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Verificando o convite…"
+msgstr "Verificando o convite…"
+
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+msgid "Verificando o que precisa de você"
+msgstr "Verificando o que precisa de você"
+
+#: apps/portal/src/features/public-access/public-quote-page.tsx
+msgid "versão {version}"
+msgstr "versão {version}"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Versão {version}"
+msgstr "Versão {version}"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Visita cancelada"
+msgstr "Visita cancelada"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Visita confirmada"
+msgstr "Visita confirmada"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Visita remarcada"
+msgstr "Visita remarcada"
+
+#: apps/portal/src/features/requests/request-detail-page.tsx
+msgid "Visita técnica"
+msgstr "Visita técnica"
+
+#: apps/portal/src/features/requests/new-request-page.tsx
+msgid "Visita técnica no local"
+msgstr "Visita técnica no local"
+
+#: apps/portal/src/features/notifications/lib.ts
+msgid "Visitas"
+msgstr "Visitas"
+
+#: apps/portal/src/features/visits/visits-panel.tsx
+msgid "Visitas de calibração in loco agendadas para você."
+msgstr "Visitas de calibração in loco agendadas para você."
+
+#: apps/portal/src/features/assets/asset-detail-page.tsx
+msgid "Visões do instrumento"
+msgstr "Visões do instrumento"
+
+#: apps/portal/src/features/fleet/fleet-page.tsx
+msgid "Visões dos instrumentos"
+msgstr "Visões dos instrumentos"
+
+#: apps/portal/src/features/assets/instrument-timeline-section.tsx
+#: apps/portal/src/features/dashboard/dashboard-page.tsx
+#: apps/portal/src/features/requests/requests-page.tsx
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Você"
+msgstr "Você"
+
+#: apps/portal/src/features/assets/interval-editor-panel.tsx
+msgid "Você define com que frequência este instrumento deve ser recalibrado — o laboratório não atribui periodicidade."
+msgstr "Você define com que frequência este instrumento deve ser recalibrado — o laboratório não atribui periodicidade."
+
+#: apps/portal/src/components/query-error-alert.tsx
+msgid "Você está vendo as últimas informações carregadas."
+msgstr "Você está vendo as últimas informações carregadas."
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Você foi convidado para o portal"
+msgstr "Você foi convidado para o portal"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Você já é membro desta organização!"
+msgstr "Você já é membro desta organização!"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Você já faz parte desta empresa no portal. Abrindo o painel…"
+msgstr "Você já faz parte desta empresa no portal. Abrindo o painel…"
+
+#: apps/portal/src/features/invitations/accept-invite-page.tsx
+msgid "Você já tem acesso"
+msgstr "Você já tem acesso"
+
+#: apps/portal/src/features/auth/sign-in-page.tsx
+msgid "voce@empresa.com.br"
+msgstr "voce@empresa.com.br"
+
+#: apps/portal/src/features/service-orders/quote-reject-dialog.tsx
+msgid "Voltar"
+msgstr "Voltar"
+
+#: apps/portal/src/features/service-orders/quote-approval-page.tsx
+msgid "Voltar ao pedido"
+msgstr "Voltar ao pedido"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Volume Cíclico"
+msgstr "Volume Cíclico"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Volume da Câmara"
+msgstr "Volume da Câmara"
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Volume Máx."
+msgstr "Volume Máx."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Volume Mín."
+msgstr "Volume Mín."
+
+#: apps/portal/src/features/assets/spec-catalog.ts
+msgid "Volume Nominal"
+msgstr "Volume Nominal"

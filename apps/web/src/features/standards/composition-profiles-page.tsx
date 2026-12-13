@@ -92,7 +92,7 @@ function classHeading(profileClass: string) {
 }
 
 function profileCount(count: number) {
-  return plural(count, { one: '# perfil', other: '# perfis' })
+  return plural(count, { 0: '0 perfis', one: '# perfil', other: '# perfis' })
 }
 
 export function StandardsCompositionProfilesPage() {

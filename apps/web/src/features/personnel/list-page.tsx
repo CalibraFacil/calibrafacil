@@ -197,6 +197,7 @@ export function PersonnelPage() {
         attention.pendingEvaluation > 0
           ? {
               label: plural(pendingEvaluation, {
+                0: '0 aguardam avaliação',
                 one: '# aguarda avaliação',
                 other: '# aguardam avaliação',
               }),
@@ -206,6 +207,7 @@ export function PersonnelPage() {
         attention.expiring > 0
           ? {
               label: plural(expiring, {
+                0: '0 expiram em 30 dias',
                 one: '# expira em 30 dias',
                 other: '# expiram em 30 dias',
               }),

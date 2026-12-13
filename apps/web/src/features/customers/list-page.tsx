@@ -115,6 +115,7 @@ export function ClientsPage({
                 {
                   id: 'total',
                   label: plural(total, {
+                    0: '0 clientes',
                     one: '# cliente',
                     other: '# clientes',
                   }),

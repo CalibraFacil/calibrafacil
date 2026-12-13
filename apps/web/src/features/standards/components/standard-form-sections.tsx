@@ -1055,7 +1055,7 @@ function ChannelPointsTable({
               {t`Média`}
             </TableHead>
             <TableHead numeric className="min-w-28">
-              {t`Tendência`}
+              {t({ message: 'Tendência', context: 'bias of a standard' })}
             </TableHead>
             <TableHead numeric className="min-w-24">
               U

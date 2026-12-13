@@ -316,6 +316,7 @@ export function NewFinanceDocumentPage() {
                           </span>
                           <span className="text-muted-foreground text-xs">
                             {plural(termDays, {
+                              0: 'prazo 0 dias',
                               one: 'prazo # dia',
                               other: 'prazo # dias',
                             })}

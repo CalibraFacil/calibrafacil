@@ -768,6 +768,7 @@ export function CertificateDetailView({
                       {plural(
                         { count: referenceStandards.length },
                         {
+                          0: "0 padrões",
                           one: "# padrão",
                           other: "# padrões",
                         },

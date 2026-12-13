@@ -516,10 +516,12 @@ function overflowText(
 ) {
   return isRequest
     ? plural(shown, {
+        0: `Mostrando as 0 mais recentes de ${total} solicitações em “${status}”.`,
         one: `Mostrando a mais recente de ${total} solicitações em “${status}”.`,
         other: `Mostrando as # mais recentes de ${total} solicitações em “${status}”.`,
       })
     : plural(shown, {
+        0: `Mostrando as 0 mais recentes de ${total} OS em “${status}”.`,
         one: `Mostrando a mais recente de ${total} OS em “${status}”.`,
         other: `Mostrando as # mais recentes de ${total} OS em “${status}”.`,
       })

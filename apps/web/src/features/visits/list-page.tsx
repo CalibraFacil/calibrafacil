@@ -233,10 +233,12 @@ export function VisitsPage() {
       : {
           label: mine
             ? plural(counts.all, {
+                0: '0 visitas atribuídas a você',
                 one: '# visita atribuída a você',
                 other: '# visitas atribuídas a você',
               })
             : plural(counts.all, {
+                0: '0 visitas na unidade',
                 one: '# visita na unidade',
                 other: '# visitas na unidade',
               }),
@@ -244,6 +246,7 @@ export function VisitsPage() {
     proposed > 0
       ? {
           label: plural(proposed, {
+            0: '0 aguardam confirmação',
             one: '# aguarda confirmação',
             other: '# aguardam confirmação',
           }),
@@ -441,6 +444,7 @@ export function VisitsPage() {
                       }
                       facts={[
                         plural(visit.assetCount, {
+                          0: '0 instrumentos',
                           one: '# instrumento',
                           other: '# instrumentos',
                         }),

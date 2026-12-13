@@ -83,7 +83,7 @@ function jobCodes(jobs: ReadonlyArray<FinanceEligibleJob>): string {
 }
 
 function termLabel(days: number) {
-  return plural(days, { one: '# dia', other: '# dias' })
+  return plural(days, { 0: '0 dias', one: '# dia', other: '# dias' })
 }
 
 function JobIdentity({ job }: { job: FinanceEligibleJob }) {
@@ -322,7 +322,7 @@ export function CalibrationsTab({
   const createdNumber = created?.document.documentNumber ?? t`Sem número`
   const createdJobs = created?.jobCount ?? 0
   const createdCount = created
-    ? plural(createdJobs, { one: '# calibração', other: '# calibrações' })
+    ? plural(createdJobs, { 0: '0 calibrações', one: '# calibração', other: '# calibrações' })
     : ''
   const createdDueDate = created
     ? formatFinanceDate(created.document.dueDate)

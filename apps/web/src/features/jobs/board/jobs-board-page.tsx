@@ -812,6 +812,7 @@ export function JobsBoardPage({
                       {plural(
                         { open: lane.open },
                         {
+                          0: '0 em aberto',
                           one: '# em aberto',
                           other: '# em aberto',
                         },
@@ -890,6 +891,7 @@ function countLabel(column: BoardColumnData): string {
 /** A swimlane's name: the technician and the open work. */
 function laneLabel(name: string, open: number) {
   return plural(open, {
+    0: `${name}: 0 calibrações em aberto`,
     one: `${name}: # calibração em aberto`,
     other: `${name}: # calibrações em aberto`,
   })

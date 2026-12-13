@@ -33,6 +33,7 @@ export function TrainingTab({ id }: { id: string }) {
 
   const trainingCount = trainings.length
   const linked = plural(trainingCount, {
+    0: '0 treinamentos vinculados',
     one: '# treinamento vinculado',
     other: '# treinamentos vinculados',
   })
@@ -76,7 +77,7 @@ export function TrainingTab({ id }: { id: string }) {
                 <Fact label={t`Tipo`}>
                   {TRAINING_TYPE_LABELS[training.type] ?? training.type}
                 </Fact>
-                <Fact label={t`Início`}>
+                <Fact label={t({ message: 'Início', context: 'start date' })}>
                   <span className="tabular-nums">
                     {formatInstant(training.startDate, 'date')}
                   </span>

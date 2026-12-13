@@ -46,7 +46,7 @@ function cashForecastQueryOptions() {
 }
 
 function installments(count: number) {
-  return plural(count, { one: '# parcela', other: '# parcelas' })
+  return plural(count, { 0: '0 parcelas', one: '# parcela', other: '# parcelas' })
 }
 
 export function CashForecastContent() {

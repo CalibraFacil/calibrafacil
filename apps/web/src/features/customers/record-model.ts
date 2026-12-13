@@ -57,7 +57,7 @@ export const CUSTOMER_TABS = [
   {
     value: 'orders',
     get label() {
-      return t`Pedidos`
+      return t({ message: 'Pedidos', context: 'customer orders tab' })
     },
   },
 ] as const
@@ -321,6 +321,7 @@ function jobEvents(job: RecordJob): TimelineEvent[] {
 
 function requestEvent(request: CalibrationRequestListItem): TimelineEvent {
   const items = plural(request.itemCount, {
+    0: '0 instrumentos',
     one: '# instrumento',
     other: '# instrumentos',
   })

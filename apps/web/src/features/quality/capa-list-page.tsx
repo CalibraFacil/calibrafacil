@@ -205,6 +205,7 @@ export function CAPAListPage() {
         overdueCount > 0
           ? {
               label: plural(overdueCount, {
+                0: '0 atrasadas',
                 one: '# atrasada',
                 other: '# atrasadas',
               }),

@@ -68,6 +68,7 @@ export function ConsoleAttention({
             ? t`indisponível agora`
             : blocked > 0
               ? plural(blocked, {
+                  0: '0 ordens aguardam correção',
                   one: '# ordem aguarda correção',
                   other: '# ordens aguardam correção',
                 })
@@ -89,6 +90,7 @@ export function ConsoleAttention({
             ? t`indisponível agora`
             : leakage > 0
               ? plural(leakage, {
+                  0: '0 ordens paradas numa etapa',
                   one: '# ordem parada numa etapa',
                   other: '# ordens paradas numa etapa',
                 })
@@ -110,6 +112,7 @@ export function ConsoleAttention({
             ? t`indisponível agora`
             : ready > 0
               ? plural(ready, {
+                  0: '0 ordens a faturar',
                   one: '# ordem a faturar',
                   other: '# ordens a faturar',
                 })
@@ -140,10 +143,12 @@ export function ConsolePosition({
     counts.issuedDocuments + counts.overdueDocuments + counts.paidDocuments
   const draftCount = counts.draftDocuments
   const emittedLabel = plural(emittedDocuments, {
+    0: '0 documentos',
     one: '# documento',
     other: '# documentos',
   })
   const draftLabel = plural(draftCount, {
+    0: '0 rascunhos',
     one: '# rascunho',
     other: '# rascunhos',
   })

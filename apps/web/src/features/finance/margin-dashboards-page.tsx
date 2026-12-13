@@ -203,10 +203,12 @@ export function MarginDashboardsContent() {
             hint={
               view === 'customer'
                 ? plural(rowCount, {
+                    0: '0 clientes',
                     one: '# cliente',
                     other: '# clientes',
                   })
                 : plural(rowCount, {
+                    0: '0 serviços',
                     one: '# serviço',
                     other: '# serviços',
                   })

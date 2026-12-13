@@ -140,6 +140,7 @@ export function ProficiencyTestPlanPage() {
         overdue.length > 0
           ? {
               label: plural(overdueCount, {
+                0: '0 itens vencidos',
                 one: '# item vencido',
                 other: '# itens vencidos',
               }),
@@ -150,6 +151,7 @@ export function ProficiencyTestPlanPage() {
           ? [
               {
                 label: plural(dueSoonCount, {
+                  0: `0 vencem em ${windowDays} dias`,
                   one: `# vence em ${windowDays} dias`,
                   other: `# vencem em ${windowDays} dias`,
                 }),
@@ -159,6 +161,7 @@ export function ProficiencyTestPlanPage() {
           : []),
         {
           label: plural(itemCount, {
+            0: '0 partes do escopo',
             one: '# parte do escopo',
             other: '# partes do escopo',
           }),
@@ -322,6 +325,7 @@ export function ProficiencyTestPlanPage() {
               const scopePart = item.scopePart
               const frequencyMonths = item.frequencyMonths
               const every = plural(frequencyMonths, {
+                0: 'A cada 0 meses',
                 one: 'A cada # mês',
                 other: 'A cada # meses',
               })

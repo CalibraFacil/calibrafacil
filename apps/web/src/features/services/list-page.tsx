@@ -167,6 +167,7 @@ export function ServicesListPage() {
   if (counts.all && !hasFilters) {
     meta.push({
       label: plural(catalogCount, {
+        0: '0 serviços no catálogo',
         one: '# serviço no catálogo',
         other: '# serviços no catálogo',
       }),
@@ -174,6 +175,7 @@ export function ServicesListPage() {
     if (counts.inactive) {
       meta.push({
         label: plural(inactiveCount, {
+          0: '0 inativos',
           one: '# inativo',
           other: '# inativos',
         }),

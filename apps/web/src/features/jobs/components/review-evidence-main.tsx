@@ -101,6 +101,7 @@ export function ReviewEvidenceMain({
               {plural(
                 { count: adjustmentSummaryRows.length },
                 {
+                  0: '0 pontos',
                   one: '# ponto',
                   other: '# pontos',
                 },

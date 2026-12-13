@@ -280,6 +280,7 @@ export function executionSubmitGate({
               ? t`justifique as fases não executadas.`
               : missingReadings > 0
                 ? plural(missingReadings, {
+                    0: 'preencha as 0 leituras obrigatórias que faltam.',
                     one: 'preencha a leitura obrigatória que falta.',
                     other: 'preencha as # leituras obrigatórias que faltam.',
                   })

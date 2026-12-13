@@ -80,6 +80,7 @@ export function CustomerGroupsPage() {
             ? [
                 {
                   label: plural(groups.length, {
+                    0: '0 grupos',
                     one: '# grupo',
                     other: '# grupos',
                   }),
@@ -178,6 +179,7 @@ export function CustomerGroupsPage() {
                         title={group.name}
                         facts={[
                           plural(group.branchCount, {
+                            0: '0 unidades',
                             one: '# unidade',
                             other: '# unidades',
                           }),

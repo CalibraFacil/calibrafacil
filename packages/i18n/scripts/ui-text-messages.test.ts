@@ -25,3 +25,16 @@ describe("ui-text.generated.ts", () => {
     ).toThrow(/braces/);
   });
 });
+
+describe("uiText contexts", () => {
+  it("keeps the same text under two contexts as two messages", () => {
+    const file = renderGeneratedFile([
+      { text: "Recebido", context: "payment status", file: "a.ts" },
+      { text: "Recebido", file: "b.ts" },
+    ]);
+    expect(file).toContain("msg`Recebido`,");
+    expect(file).toContain(
+      'msg({ message: "Recebido", context: "payment status" }),',
+    );
+  });
+});

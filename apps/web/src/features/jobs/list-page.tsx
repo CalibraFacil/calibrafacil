@@ -364,6 +364,7 @@ function JobsList({
         label: plural(
           { count: attention.overdue },
           {
+            0: '0 atrasadas',
             one: '# atrasada',
             other: '# atrasadas',
           },

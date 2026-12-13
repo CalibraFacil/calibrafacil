@@ -147,5 +147,5 @@ export function canvasPixelRatio(devicePixelRatio: number | undefined): number {
 
 /** "1 página" / "3 páginas". */
 export function pageCountLabel(pageCount: number): string {
-  return plural(pageCount, { one: "# página", other: "# páginas" });
+  return plural(pageCount, { 0: "0 páginas", one: "# página", other: "# páginas" });
 }

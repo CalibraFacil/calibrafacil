@@ -744,6 +744,7 @@ function ReadinessSummary({ missing }: { missing: string[] }) {
     <p aria-live="polite" className="truncate text-xs tabular-nums">
       <span className="font-medium text-foreground/80">
         {plural(missingCount, {
+          0: 'Faltam 0 campos obrigatórios',
           one: 'Falta # campo obrigatório',
           other: 'Faltam # campos obrigatórios',
         })}
