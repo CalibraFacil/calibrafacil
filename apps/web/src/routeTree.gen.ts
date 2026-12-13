@@ -67,7 +67,6 @@ import { Route as DashboardSettingsPasskeysRouteImport } from './routes/dashboar
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/dashboard/settings/organization'
 import { Route as DashboardSettingsNotificationsRouteImport } from './routes/dashboard/settings/notifications'
 import { Route as DashboardSettingsMembersRouteImport } from './routes/dashboard/settings/members'
-import { Route as DashboardSettingsIntegrationsRouteImport } from './routes/dashboard/settings/integrations'
 import { Route as DashboardSettingsEnvironmentRouteImport } from './routes/dashboard/settings/environment'
 import { Route as DashboardSettingsEmailDomainRouteImport } from './routes/dashboard/settings/email-domain'
 import { Route as DashboardSettingsDangerRouteImport } from './routes/dashboard/settings/danger'
@@ -103,6 +102,7 @@ import { Route as DashboardClientsNewRouteImport } from './routes/dashboard/clie
 import { Route as DashboardCertificatesIdRouteImport } from './routes/dashboard/certificates/$id'
 import { Route as DashboardCapaNewRouteImport } from './routes/dashboard/capa/new'
 import { Route as DashboardAssetsNewRouteImport } from './routes/dashboard/assets/new'
+import { Route as DashboardSettingsIntegrationsRouteRouteImport } from './routes/dashboard/settings/integrations/route'
 import { Route as DashboardPersonnelIdRouteRouteImport } from './routes/dashboard/personnel/$id/route'
 import { Route as DashboardFinanceDocumentsRouteRouteImport } from './routes/dashboard/finance/documents/route'
 import { Route as DashboardFinanceContractsRouteRouteImport } from './routes/dashboard/finance/contracts/route'
@@ -111,6 +111,7 @@ import { Route as DashboardAssetsIdRouteRouteImport } from './routes/dashboard/a
 import { Route as DashboardVisitsIdIndexRouteImport } from './routes/dashboard/visits/$id/index'
 import { Route as DashboardStandardsIdIndexRouteImport } from './routes/dashboard/standards/$id/index'
 import { Route as DashboardSpcIdIndexRouteImport } from './routes/dashboard/spc/$id/index'
+import { Route as DashboardSettingsIntegrationsIndexRouteImport } from './routes/dashboard/settings/integrations/index'
 import { Route as DashboardServicesIdIndexRouteImport } from './routes/dashboard/services/$id/index'
 import { Route as DashboardRequestsIdIndexRouteImport } from './routes/dashboard/requests/$id/index'
 import { Route as DashboardProficiencyTestsIdIndexRouteImport } from './routes/dashboard/proficiency-tests/$id/index'
@@ -456,12 +457,6 @@ const DashboardSettingsMembersRoute =
     path: '/members',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
-const DashboardSettingsIntegrationsRoute =
-  DashboardSettingsIntegrationsRouteImport.update({
-    id: '/integrations',
-    path: '/integrations',
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any)
 const DashboardSettingsEnvironmentRoute =
   DashboardSettingsEnvironmentRouteImport.update({
     id: '/environment',
@@ -660,6 +655,12 @@ const DashboardAssetsNewRoute = DashboardAssetsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => DashboardAssetsRouteRoute,
 } as any)
+const DashboardSettingsIntegrationsRouteRoute =
+  DashboardSettingsIntegrationsRouteRouteImport.update({
+    id: '/integrations',
+    path: '/integrations',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
 const DashboardPersonnelIdRouteRoute =
   DashboardPersonnelIdRouteRouteImport.update({
     id: '/$id',
@@ -704,6 +705,12 @@ const DashboardSpcIdIndexRoute = DashboardSpcIdIndexRouteImport.update({
   path: '/$id/',
   getParentRoute: () => DashboardSpcRouteRoute,
 } as any)
+const DashboardSettingsIntegrationsIndexRoute =
+  DashboardSettingsIntegrationsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => DashboardSettingsIntegrationsRouteRoute,
+  } as any)
 const DashboardServicesIdIndexRoute =
   DashboardServicesIdIndexRouteImport.update({
     id: '/$id/',
@@ -792,7 +799,7 @@ const DashboardSettingsIntegrationsDriftRoute =
   DashboardSettingsIntegrationsDriftRouteImport.update({
     id: '/drift',
     path: '/drift',
-    getParentRoute: () => DashboardSettingsIntegrationsRoute,
+    getParentRoute: () => DashboardSettingsIntegrationsRouteRoute,
   } as any)
 const DashboardServicesIdEditRoute = DashboardServicesIdEditRouteImport.update({
   id: '/$id/edit',
@@ -968,6 +975,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsRouteRouteWithChildren
   '/dashboard/finance/documents': typeof DashboardFinanceDocumentsRouteRouteWithChildren
   '/dashboard/personnel/$id': typeof DashboardPersonnelIdRouteRouteWithChildren
+  '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteRouteWithChildren
   '/dashboard/assets/new': typeof DashboardAssetsNewRoute
   '/dashboard/capa/new': typeof DashboardCapaNewRoute
   '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
@@ -1003,7 +1011,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/danger': typeof DashboardSettingsDangerRoute
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
-  '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteWithChildren
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
@@ -1069,6 +1076,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/proficiency-tests/$id/': typeof DashboardProficiencyTestsIdIndexRoute
   '/dashboard/requests/$id/': typeof DashboardRequestsIdIndexRoute
   '/dashboard/services/$id/': typeof DashboardServicesIdIndexRoute
+  '/dashboard/settings/integrations/': typeof DashboardSettingsIntegrationsIndexRoute
   '/dashboard/spc/$id/': typeof DashboardSpcIdIndexRoute
   '/dashboard/standards/$id/': typeof DashboardStandardsIdIndexRoute
   '/dashboard/visits/$id/': typeof DashboardVisitsIdIndexRoute
@@ -1126,7 +1134,6 @@ export interface FileRoutesByTo {
   '/dashboard/settings/danger': typeof DashboardSettingsDangerRoute
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
-  '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteWithChildren
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
@@ -1191,6 +1198,7 @@ export interface FileRoutesByTo {
   '/dashboard/proficiency-tests/$id': typeof DashboardProficiencyTestsIdIndexRoute
   '/dashboard/requests/$id': typeof DashboardRequestsIdIndexRoute
   '/dashboard/services/$id': typeof DashboardServicesIdIndexRoute
+  '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsIndexRoute
   '/dashboard/spc/$id': typeof DashboardSpcIdIndexRoute
   '/dashboard/standards/$id': typeof DashboardStandardsIdIndexRoute
   '/dashboard/visits/$id': typeof DashboardVisitsIdIndexRoute
@@ -1235,6 +1243,7 @@ export interface FileRoutesById {
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsRouteRouteWithChildren
   '/dashboard/finance/documents': typeof DashboardFinanceDocumentsRouteRouteWithChildren
   '/dashboard/personnel/$id': typeof DashboardPersonnelIdRouteRouteWithChildren
+  '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteRouteWithChildren
   '/dashboard/assets/new': typeof DashboardAssetsNewRoute
   '/dashboard/capa/new': typeof DashboardCapaNewRoute
   '/dashboard/certificates/$id': typeof DashboardCertificatesIdRoute
@@ -1270,7 +1279,6 @@ export interface FileRoutesById {
   '/dashboard/settings/danger': typeof DashboardSettingsDangerRoute
   '/dashboard/settings/email-domain': typeof DashboardSettingsEmailDomainRoute
   '/dashboard/settings/environment': typeof DashboardSettingsEnvironmentRoute
-  '/dashboard/settings/integrations': typeof DashboardSettingsIntegrationsRouteWithChildren
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
@@ -1336,6 +1344,7 @@ export interface FileRoutesById {
   '/dashboard/proficiency-tests/$id/': typeof DashboardProficiencyTestsIdIndexRoute
   '/dashboard/requests/$id/': typeof DashboardRequestsIdIndexRoute
   '/dashboard/services/$id/': typeof DashboardServicesIdIndexRoute
+  '/dashboard/settings/integrations/': typeof DashboardSettingsIntegrationsIndexRoute
   '/dashboard/spc/$id/': typeof DashboardSpcIdIndexRoute
   '/dashboard/standards/$id/': typeof DashboardStandardsIdIndexRoute
   '/dashboard/visits/$id/': typeof DashboardVisitsIdIndexRoute
@@ -1381,6 +1390,7 @@ export interface FileRouteTypes {
     | '/dashboard/finance/contracts'
     | '/dashboard/finance/documents'
     | '/dashboard/personnel/$id'
+    | '/dashboard/settings/integrations'
     | '/dashboard/assets/new'
     | '/dashboard/capa/new'
     | '/dashboard/certificates/$id'
@@ -1416,7 +1426,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/danger'
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
-    | '/dashboard/settings/integrations'
     | '/dashboard/settings/members'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
@@ -1482,6 +1491,7 @@ export interface FileRouteTypes {
     | '/dashboard/proficiency-tests/$id/'
     | '/dashboard/requests/$id/'
     | '/dashboard/services/$id/'
+    | '/dashboard/settings/integrations/'
     | '/dashboard/spc/$id/'
     | '/dashboard/standards/$id/'
     | '/dashboard/visits/$id/'
@@ -1539,7 +1549,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/danger'
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
-    | '/dashboard/settings/integrations'
     | '/dashboard/settings/members'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
@@ -1604,6 +1613,7 @@ export interface FileRouteTypes {
     | '/dashboard/proficiency-tests/$id'
     | '/dashboard/requests/$id'
     | '/dashboard/services/$id'
+    | '/dashboard/settings/integrations'
     | '/dashboard/spc/$id'
     | '/dashboard/standards/$id'
     | '/dashboard/visits/$id'
@@ -1647,6 +1657,7 @@ export interface FileRouteTypes {
     | '/dashboard/finance/contracts'
     | '/dashboard/finance/documents'
     | '/dashboard/personnel/$id'
+    | '/dashboard/settings/integrations'
     | '/dashboard/assets/new'
     | '/dashboard/capa/new'
     | '/dashboard/certificates/$id'
@@ -1682,7 +1693,6 @@ export interface FileRouteTypes {
     | '/dashboard/settings/danger'
     | '/dashboard/settings/email-domain'
     | '/dashboard/settings/environment'
-    | '/dashboard/settings/integrations'
     | '/dashboard/settings/members'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
@@ -1748,6 +1758,7 @@ export interface FileRouteTypes {
     | '/dashboard/proficiency-tests/$id/'
     | '/dashboard/requests/$id/'
     | '/dashboard/services/$id/'
+    | '/dashboard/settings/integrations/'
     | '/dashboard/spc/$id/'
     | '/dashboard/standards/$id/'
     | '/dashboard/visits/$id/'
@@ -2175,13 +2186,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsMembersRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
-    '/dashboard/settings/integrations': {
-      id: '/dashboard/settings/integrations'
-      path: '/integrations'
-      fullPath: '/dashboard/settings/integrations'
-      preLoaderRoute: typeof DashboardSettingsIntegrationsRouteImport
-      parentRoute: typeof DashboardSettingsRouteRoute
-    }
     '/dashboard/settings/environment': {
       id: '/dashboard/settings/environment'
       path: '/environment'
@@ -2427,6 +2431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAssetsNewRouteImport
       parentRoute: typeof DashboardAssetsRouteRoute
     }
+    '/dashboard/settings/integrations': {
+      id: '/dashboard/settings/integrations'
+      path: '/integrations'
+      fullPath: '/dashboard/settings/integrations'
+      preLoaderRoute: typeof DashboardSettingsIntegrationsRouteRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
     '/dashboard/personnel/$id': {
       id: '/dashboard/personnel/$id'
       path: '/$id'
@@ -2482,6 +2493,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/spc/$id/'
       preLoaderRoute: typeof DashboardSpcIdIndexRouteImport
       parentRoute: typeof DashboardSpcRouteRoute
+    }
+    '/dashboard/settings/integrations/': {
+      id: '/dashboard/settings/integrations/'
+      path: '/'
+      fullPath: '/dashboard/settings/integrations/'
+      preLoaderRoute: typeof DashboardSettingsIntegrationsIndexRouteImport
+      parentRoute: typeof DashboardSettingsIntegrationsRouteRoute
     }
     '/dashboard/services/$id/': {
       id: '/dashboard/services/$id/'
@@ -2593,7 +2611,7 @@ declare module '@tanstack/react-router' {
       path: '/drift'
       fullPath: '/dashboard/settings/integrations/drift'
       preLoaderRoute: typeof DashboardSettingsIntegrationsDriftRouteImport
-      parentRoute: typeof DashboardSettingsIntegrationsRoute
+      parentRoute: typeof DashboardSettingsIntegrationsRouteRoute
     }
     '/dashboard/services/$id/edit': {
       id: '/dashboard/services/$id/edit'
@@ -3145,22 +3163,26 @@ const DashboardServicesRouteRouteWithChildren =
     DashboardServicesRouteRouteChildren,
   )
 
-interface DashboardSettingsIntegrationsRouteChildren {
+interface DashboardSettingsIntegrationsRouteRouteChildren {
   DashboardSettingsIntegrationsDriftRoute: typeof DashboardSettingsIntegrationsDriftRoute
+  DashboardSettingsIntegrationsIndexRoute: typeof DashboardSettingsIntegrationsIndexRoute
 }
 
-const DashboardSettingsIntegrationsRouteChildren: DashboardSettingsIntegrationsRouteChildren =
+const DashboardSettingsIntegrationsRouteRouteChildren: DashboardSettingsIntegrationsRouteRouteChildren =
   {
     DashboardSettingsIntegrationsDriftRoute:
       DashboardSettingsIntegrationsDriftRoute,
+    DashboardSettingsIntegrationsIndexRoute:
+      DashboardSettingsIntegrationsIndexRoute,
   }
 
-const DashboardSettingsIntegrationsRouteWithChildren =
-  DashboardSettingsIntegrationsRoute._addFileChildren(
-    DashboardSettingsIntegrationsRouteChildren,
+const DashboardSettingsIntegrationsRouteRouteWithChildren =
+  DashboardSettingsIntegrationsRouteRoute._addFileChildren(
+    DashboardSettingsIntegrationsRouteRouteChildren,
   )
 
 interface DashboardSettingsRouteRouteChildren {
+  DashboardSettingsIntegrationsRouteRoute: typeof DashboardSettingsIntegrationsRouteRouteWithChildren
   DashboardSettingsAccreditedScopeRoute: typeof DashboardSettingsAccreditedScopeRoute
   DashboardSettingsAppearanceRoute: typeof DashboardSettingsAppearanceRoute
   DashboardSettingsAuthenticationRoute: typeof DashboardSettingsAuthenticationRoute
@@ -3172,7 +3194,6 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsDangerRoute: typeof DashboardSettingsDangerRoute
   DashboardSettingsEmailDomainRoute: typeof DashboardSettingsEmailDomainRoute
   DashboardSettingsEnvironmentRoute: typeof DashboardSettingsEnvironmentRoute
-  DashboardSettingsIntegrationsRoute: typeof DashboardSettingsIntegrationsRouteWithChildren
   DashboardSettingsMembersRoute: typeof DashboardSettingsMembersRoute
   DashboardSettingsNotificationsRoute: typeof DashboardSettingsNotificationsRoute
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
@@ -3186,6 +3207,8 @@ interface DashboardSettingsRouteRouteChildren {
 
 const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
   {
+    DashboardSettingsIntegrationsRouteRoute:
+      DashboardSettingsIntegrationsRouteRouteWithChildren,
     DashboardSettingsAccreditedScopeRoute:
       DashboardSettingsAccreditedScopeRoute,
     DashboardSettingsAppearanceRoute: DashboardSettingsAppearanceRoute,
@@ -3200,8 +3223,6 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsDangerRoute: DashboardSettingsDangerRoute,
     DashboardSettingsEmailDomainRoute: DashboardSettingsEmailDomainRoute,
     DashboardSettingsEnvironmentRoute: DashboardSettingsEnvironmentRoute,
-    DashboardSettingsIntegrationsRoute:
-      DashboardSettingsIntegrationsRouteWithChildren,
     DashboardSettingsMembersRoute: DashboardSettingsMembersRoute,
     DashboardSettingsNotificationsRoute: DashboardSettingsNotificationsRoute,
     DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,

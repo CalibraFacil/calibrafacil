@@ -7,7 +7,7 @@ import {
 } from '@/features/settings/integrations/search'
 import { routeHead } from '@/app/router/route-registry'
 
-export const Route = createFileRoute('/dashboard/settings/integrations')({
+export const Route = createFileRoute('/dashboard/settings/integrations/')({
   head: () => routeHead('/dashboard/settings/integrations'),
   validateSearch: validateIntegrationsSearch,
   component: IntegrationsSettingsRoute,

@@ -32,7 +32,10 @@
     // alias `collections/*`; the folder only exists after `fumadocs-mdx` runs, so a
     // fresh CI checkout reports it as an unlisted dependency.
     "apps/docs": {
-      "ignoreDependencies": ["collections"]
+      // scripts/capture-omie.mjs is run by hand to retake the Omie guide's
+      // screenshots; it loads Playwright from apps/web and tsx from the root.
+      "entry": ["scripts/capture-omie.mjs"],
+      "ignoreDependencies": ["collections", "@playwright/test"]
     },
     ".": {
       "entry": ["scripts/*.{mjs,ts}", "lingui.config.ts"],
