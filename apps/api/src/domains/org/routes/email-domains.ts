@@ -48,12 +48,12 @@ const CreateEmailDomainSchema = z.object({
 function resendFailureMessage(failureClass: ResendFailureClass): string {
   switch (failureClass) {
     case "invalid_key":
-      return "O serviço de envio precisa de uma atualização de acesso. Contate o suporte.";
+      return "O serviço de envio precisa de uma atualização de acesso. Avise quem administra o servidor.";
     case "quota_exhausted":
     case "rate_limited":
       return "O Resend recusou a chamada por limite de uso. Aguarde alguns instantes e tente novamente.";
     case "sender_config":
-      return "Não foi possível consultar este domínio no serviço de envio. Contate o suporte.";
+      return "Não foi possível consultar este domínio no serviço de envio. Avise quem administra o servidor.";
     default:
       return "Não foi possível falar com o Resend agora. Tente novamente em instantes.";
   }
@@ -76,10 +76,10 @@ function noEmailDomain() {
 }
 
 const MASTER_KEY_MISSING_MESSAGE =
-  "Configuração do servidor incompleta para armazenar a chave (EMAIL_DOMAIN_MASTER_KEY ausente). Contate o suporte.";
+  "Configuração do servidor incompleta para armazenar a chave (EMAIL_DOMAIN_MASTER_KEY ausente). Avise quem administra o servidor.";
 
 const PLATFORM_KEY_MISSING_MESSAGE =
-  "Configuração do servidor incompleta para criar o domínio de envio (RESEND_API_KEY ausente). Contate o suporte.";
+  "Configuração do servidor incompleta para criar o domínio de envio (RESEND_API_KEY ausente). Avise quem administra o servidor.";
 
 /**
  * Which Resend account this row lives in.
