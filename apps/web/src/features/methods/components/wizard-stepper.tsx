@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { Fragment } from 'react'
 
 import { cn } from '@calibra-facil/ui/utils'
@@ -8,12 +10,16 @@ import { cn } from '@calibra-facil/ui/utils'
  * 1-Modelo / 2-Contexto / 3-Confirmação wizard step index.
  */
 const FROM_TEMPLATE_STEPS = [
-  { key: 'catalog', label: 'Modelo' },
-  { key: 'context', label: 'Contexto' },
-  { key: 'confirm', label: 'Confirmação' },
+  { key: 'catalog', label: msg`Modelo` },
+  { key: 'context', label: msg`Contexto` },
+  { key: 'confirm', label: msg`Confirmação` },
 ] as const
 
 export type FromTemplateStepKey = (typeof FROM_TEMPLATE_STEPS)[number]['key']
+
+function backToStepLabel(step: string): string {
+  return t`Voltar para ${step}`
+}
 
 export function WizardStepper({
   current,
@@ -38,6 +44,7 @@ export function WizardStepper({
         const active = index === currentIndex
         const isLast = index === FROM_TEMPLATE_STEPS.length - 1
         const canGoBack = done && onStepSelect != null
+        const label = i18n._(step.label)
         return (
           <Fragment key={step.key}>
             <button
@@ -45,7 +52,7 @@ export function WizardStepper({
               disabled={!canGoBack}
               aria-current={active ? 'step' : undefined}
               onClick={canGoBack ? () => onStepSelect(step.key) : undefined}
-              aria-label={canGoBack ? `Voltar para ${step.label}` : undefined}
+              aria-label={canGoBack ? backToStepLabel(label) : undefined}
               className={cn(
                 'flex shrink-0 items-center gap-2 text-left',
                 canGoBack
@@ -74,7 +81,7 @@ export function WizardStepper({
                       : 'text-muted-foreground',
                 )}
               >
-                {step.label}
+                {label}
               </span>
             </button>
             {!isLast && (

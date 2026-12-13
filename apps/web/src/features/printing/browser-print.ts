@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { toRecord } from '@calibra-facil/shared/record'
 /**
  * Zebra Browser Print integration — cloud-mode thermal printing.
@@ -88,7 +89,7 @@ export async function isBrowserPrintAvailable(): Promise<boolean> {
 export async function listBrowserPrintDevices(): Promise<BrowserPrintDevice[]> {
   const response = await agentFetch('/available')
   if (!response.ok) {
-    throw new Error('Não foi possível listar as impressoras do Browser Print')
+    throw new Error(t`Não foi possível listar as impressoras do Browser Print`)
   }
   const data: unknown = await response.json()
   const printers = toRecord(data).printer
@@ -131,7 +132,7 @@ export async function sendViaBrowserPrint(
     WRITE_TIMEOUT_MS,
   )
   if (!response.ok) {
-    throw new Error('Falha ao enviar a etiqueta para o Browser Print')
+    throw new Error(t`Falha ao enviar a etiqueta para o Browser Print`)
   }
 }
 

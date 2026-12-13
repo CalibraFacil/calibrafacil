@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type {
   MethodDraft,
   MethodDraftCertificateContent,
@@ -24,7 +25,7 @@ export function addDraftInput(draft: MethodDraft): MethodDraft {
       ...draft.inputs,
       {
         key: `input_${draft.inputs.length + 1}`,
-        label: 'Novo campo',
+        label: t`Novo campo`,
         type: 'number',
         required: false,
       },
@@ -74,7 +75,7 @@ export function setDraftInputType(
         ? (input.columns ?? [
             {
               key: 'value',
-              label: 'Valor',
+              label: t`Valor`,
               type: 'number',
             },
           ])
@@ -94,7 +95,7 @@ export function addDraftFormula(draft: MethodDraft): MethodDraft {
       ...draft.formulas,
       {
         outputKey: `result_${draft.formulas.length + 1}`,
-        label: 'Resultado',
+        label: t`Resultado`,
         expression: '',
         scope: { kind: 'scalar' },
       },
@@ -121,7 +122,7 @@ export function addDraftMeasurementModel(draft: MethodDraft): MethodDraft {
       ...draft.measurementModels,
       {
         key: `gum_model_${draft.measurementModels.length + 1}`,
-        label: 'Modelo GUM',
+        label: t`Modelo GUM`,
         scope: firstTable
           ? { kind: 'table_row', tableKey: firstTable.key }
           : { kind: 'scalar' },
@@ -168,7 +169,7 @@ export function addDraftValidation(draft: MethodDraft): MethodDraft {
         leftExpression: '',
         operator: '<=',
         rightExpression: '',
-        message: 'Critério não atendido',
+        message: t`Critério não atendido`,
         severity: 'error',
       },
     ],
@@ -192,7 +193,7 @@ export function addDraftUncertainty(draft: MethodDraft): MethodDraft {
     uncertainty: [
       ...draft.uncertainty,
       {
-        name: 'Componente',
+        name: t`Componente`,
         value: 0.01,
         distribution: 'normal',
         degreesOfFreedom: 50,
@@ -219,7 +220,7 @@ export function addDraftVariable(draft: MethodDraft): MethodDraft {
       ...draft.variables,
       {
         key: `var_${draft.variables.length + 1}`,
-        label: 'Variável',
+        label: t`Variável`,
         source: 'data_field',
         fieldKey: draft.inputs[0]?.key ?? '',
       },
@@ -259,7 +260,7 @@ export function addDraftCertificateSection(draft: MethodDraft): MethodDraft {
       ...(draft.certificate?.sections ?? []),
       {
         kind: 'paragraphs',
-        title: 'Seção',
+        title: t`Seção`,
         paragraphs: [''],
       },
     ],

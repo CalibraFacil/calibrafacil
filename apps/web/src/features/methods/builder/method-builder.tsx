@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core'
+import { msg, plural, t } from '@lingui/core/macro'
 import { useMemo, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -103,14 +105,14 @@ const validationOperators = METHOD_VALIDATION_OPERATORS
 const distributionOptions = UNCERTAINTY_DISTRIBUTIONS
 
 const SECTION_NAV = [
-  { id: 'mb-identificacao', label: 'Identificação' },
-  { id: 'mb-campos', label: 'Campos' },
-  { id: 'mb-variaveis', label: 'Variáveis' },
-  { id: 'mb-formulas', label: 'Fórmulas' },
-  { id: 'mb-validacoes', label: 'Validações' },
-  { id: 'mb-modelos', label: 'Modelos GUM' },
-  { id: 'mb-incerteza', label: 'Incerteza' },
-  { id: 'mb-certificado', label: 'Certificado' },
+  { id: 'mb-identificacao', label: msg`Identificação` },
+  { id: 'mb-campos', label: msg`Campos` },
+  { id: 'mb-variaveis', label: msg`Variáveis` },
+  { id: 'mb-formulas', label: msg`Fórmulas` },
+  { id: 'mb-validacoes', label: msg`Validações` },
+  { id: 'mb-modelos', label: msg`Modelos GUM` },
+  { id: 'mb-incerteza', label: msg`Incerteza` },
+  { id: 'mb-certificado', label: msg`Certificado` },
 ]
 
 /** Inset surface for inline editor rows (validations, uncertainty). */
@@ -199,27 +201,32 @@ export function MethodBuilder({
       ).length
       if (errors > 0) {
         toast.error(
-          `Compilação com ${errors} ${errors === 1 ? 'erro' : 'erros'}`,
-          { description: 'Veja os diagnósticos e corrija antes de publicar.' },
+          plural(errors, {
+            one: 'Compilação com # erro',
+            other: 'Compilação com # erros',
+          }),
+          { description: t`Veja os diagnósticos e corrija antes de publicar.` },
         )
       } else if (warnings > 0) {
         toast.warning(
-          `Compilação concluída com ${warnings} ${
-            warnings === 1 ? 'aviso' : 'avisos'
-          }`,
+          plural(warnings, {
+            one: 'Compilação concluída com # aviso',
+            other: 'Compilação concluída com # avisos',
+          }),
         )
       } else {
-        toast.success('Compilação concluída')
+        toast.success(t`Compilação concluída`)
       }
     },
     onError: (error) => {
       toast.error(error.message)
       setCompileFailed(true)
+      const reason = error.message
       setCompileResult({
         diagnostics: [
           {
             severity: 'warning',
-            message: `Endpoint de compilação ainda não respondeu: ${error.message}`,
+            message: t`Endpoint de compilação ainda não respondeu: ${reason}`,
           },
         ],
         normalizedFormulas: [],
@@ -243,29 +250,33 @@ export function MethodBuilder({
       ).length
       if (errors > 0) {
         toast.error(
-          `Preview com ${errors} ${errors === 1 ? 'erro' : 'erros'}`,
+          plural(errors, {
+            one: 'Preview com # erro',
+            other: 'Preview com # erros',
+          }),
           {
-            description:
-              'Veja os diagnósticos antes de confiar nos resultados.',
+            description: t`Veja os diagnósticos antes de confiar nos resultados.`,
           },
         )
       } else if (warnings > 0) {
         toast.warning(
-          `Preview calculado com ${warnings} ${
-            warnings === 1 ? 'aviso' : 'avisos'
-          }`,
+          plural(warnings, {
+            one: 'Preview calculado com # aviso',
+            other: 'Preview calculado com # avisos',
+          }),
         )
       } else {
-        toast.success('Preview calculado')
+        toast.success(t`Preview calculado`)
       }
     },
     onError: (error) => {
       toast.error(error.message)
+      const reason = error.message
       setPreviewResult({
         diagnostics: [
           {
             severity: 'warning',
-            message: `Endpoint de preview ainda não respondeu: ${error.message}`,
+            message: t`Endpoint de preview ainda não respondeu: ${reason}`,
           },
         ],
         results: {},
@@ -276,7 +287,7 @@ export function MethodBuilder({
   const publishMutation = useMutation({
     mutationFn: async () => {
       if (!draft.id) {
-        throw new Error('Salve o método antes de enviar para revisão')
+        throw new Error(t`Salve o método antes de enviar para revisão`)
       }
 
       if (draft.status === 'DRAFT') {
@@ -295,8 +306,8 @@ export function MethodBuilder({
     onSuccess: () => {
       toast.success(
         draft.status === 'DRAFT'
-          ? 'Método enviado para revisão'
-          : 'Método publicado',
+          ? t`Método enviado para revisão`
+          : t`Método publicado`,
       )
       onPublished?.()
     },
@@ -421,10 +432,10 @@ export function MethodBuilder({
         // The same header as the method's record: the way back, the method's
         // name with its status and revision, then what identifies it.
         back={{
-          label: 'Métodos de calibração',
+          label: t`Métodos de calibração`,
           render: <button type="button" onClick={onCancel} />,
         }}
-        title={isNew ? 'Novo método' : draft.name.trim() || 'Método sem nome'}
+        title={isNew ? t`Novo método` : draft.name.trim() || t`Método sem nome`}
         titleAdornment={
           isNew ? null : (
             <>
@@ -443,22 +454,22 @@ export function MethodBuilder({
                         label:
                           assetTypesData?.data.find(
                             (type) => type.id === draft.assetTypeId,
-                          )?.name ?? 'Tipo de instrumento',
+                          )?.name ?? t`Tipo de instrumento`,
                       },
                     ]
                   : []),
                 ...(draft.accreditedScope
-                  ? [{ label: 'Escopo acreditado (RBC)' }]
+                  ? [{ label: t`Escopo acreditado (RBC)` }]
                   : []),
               ]
         }
-        description="Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão."
+        description={t`Monte o rascunho por seções, compile as fórmulas e confira o resultado no preview antes de enviar para revisão.`}
       />
 
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <nav
-            aria-label="Seções do método"
+            aria-label={t`Seções do método`}
             className="sticky top-0 z-10 -mx-1 flex gap-1 overflow-x-auto bg-background/88 px-1 py-2 backdrop-blur"
           >
             {SECTION_NAV.map((section) => (
@@ -468,27 +479,27 @@ export function MethodBuilder({
                 onClick={() => jumpToSection(section.id)}
                 className="shrink-0 rounded-lg px-2.5 py-1 font-medium text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {section.label}
+                {i18n._(section.label)}
               </button>
             ))}
           </nav>
           <div className="space-y-4">
             <Panel id="mb-identificacao" className="scroll-mt-16 p-4 sm:p-5">
               <PanelHeader
-                title="Dados do método"
-                description="Dados persistidos no rascunho."
+                title={t`Dados do método`}
+                description={t`Dados persistidos no rascunho.`}
               />
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <Field label="Nome">
+                <Field label={t`Nome`}>
                   <Input
                     value={draft.name}
                     onChange={(event) =>
                       updateDraft({ name: event.target.value })
                     }
-                    placeholder="Ex.: Calibração de balança"
+                    placeholder={t`Ex.: Calibração de balança`}
                   />
                 </Field>
-                <Field label="Tipo de instrumento">
+                <Field label={t`Tipo de instrumento`}>
                   <Select
                     value={
                       draft.assetTypeId ? String(draft.assetTypeId) : 'none'
@@ -505,12 +516,12 @@ export function MethodBuilder({
                         {draft.assetTypeId
                           ? (assetTypesData?.data.find(
                               (type) => type.id === draft.assetTypeId,
-                            )?.name ?? 'Tipo selecionado')
-                          : 'Sem vínculo'}
+                            )?.name ?? t`Tipo selecionado`)
+                          : t`Sem vínculo`}
                       </span>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Sem vínculo</SelectItem>
+                      <SelectItem value="none">{t`Sem vínculo`}</SelectItem>
                       {assetTypesData?.data.map((type) => (
                         <SelectItem key={type.id} value={String(type.id)}>
                           {type.name}
@@ -520,7 +531,7 @@ export function MethodBuilder({
                   </Select>
                 </Field>
                 <div className="md:col-span-2">
-                  <Field label="Descrição">
+                  <Field label={t`Descrição`}>
                     <Textarea
                       value={draft.description ?? ''}
                       onChange={(event) =>
@@ -543,13 +554,10 @@ export function MethodBuilder({
                       htmlFor="mb-accredited-scope"
                       className="text-sm font-medium leading-none"
                     >
-                      Escopo acreditado (RBC)
+                      {t`Escopo acreditado (RBC)`}
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Certificados emitidos por este método recebem o selo de
-                      acreditação NBR ISO/IEC 17025 quando a acreditação do
-                      laboratório está ativa. Métodos apenas rastreáveis devem
-                      manter esta opção desligada.
+                      {t`Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada.`}
                     </p>
                   </div>
                 </div>
@@ -568,12 +576,12 @@ export function MethodBuilder({
 
             <SectionCard
               id="mb-variaveis"
-              title="Variáveis"
-              description="Bindings usados pelas fórmulas compiladas."
-              actionLabel="Adicionar variável"
+              title={t`Variáveis`}
+              description={t`Bindings usados pelas fórmulas compiladas.`}
+              actionLabel={t`Adicionar variável`}
               onAction={addVariable}
               count={draft.variables.length}
-              emptyText="Sem variáveis: as fórmulas usam os campos de entrada diretamente."
+              emptyText={t`Sem variáveis: as fórmulas usam os campos de entrada diretamente.`}
             >
               {draft.variables.map((variable, index) => (
                 <VariableEditor
@@ -594,12 +602,12 @@ export function MethodBuilder({
 
             <SectionCard
               id="mb-formulas"
-              title="Fórmulas"
-              description="Expressões que serão normalizadas pelo compilador."
-              actionLabel="Adicionar fórmula"
+              title={t`Fórmulas`}
+              description={t`Expressões que serão normalizadas pelo compilador.`}
+              actionLabel={t`Adicionar fórmula`}
               onAction={addFormula}
               count={draft.formulas.length}
-              emptyText="Nenhuma fórmula ainda. Adicione a primeira para calcular o resultado."
+              emptyText={t`Nenhuma fórmula ainda. Adicione a primeira para calcular o resultado.`}
             >
               {draft.formulas.map((formula, index) => (
                 <FormulaEditor
@@ -620,17 +628,17 @@ export function MethodBuilder({
 
             <SectionCard
               id="mb-validacoes"
-              title="Validações"
-              description="Critérios avaliados pelo servidor."
-              actionLabel="Adicionar validação"
+              title={t`Validações`}
+              description={t`Critérios avaliados pelo servidor.`}
+              actionLabel={t`Adicionar validação`}
               onAction={addValidation}
               count={draft.validations.length}
-              emptyText="Nenhum critério de aceitação. Adicione um para o servidor validar o resultado."
+              emptyText={t`Nenhum critério de aceitação. Adicione um para o servidor validar o resultado.`}
             >
               {draft.validations.map((validation, index) => (
                 <div key={index} className={INSET_ROW}>
                   <div className="grid gap-3 md:grid-cols-[1fr_90px_1fr_120px_auto]">
-                    <Field label="Esquerda">
+                    <Field label={t`Esquerda`}>
                       <Input
                         value={validation.leftExpression}
                         onChange={(event) =>
@@ -640,7 +648,7 @@ export function MethodBuilder({
                         }
                       />
                     </Field>
-                    <Field label="Operador">
+                    <Field label={t`Operador`}>
                       <Select
                         value={validation.operator}
                         onValueChange={(value) =>
@@ -661,7 +669,7 @@ export function MethodBuilder({
                         </SelectContent>
                       </Select>
                     </Field>
-                    <Field label="Direita">
+                    <Field label={t`Direita`}>
                       <Input
                         value={validation.rightExpression}
                         onChange={(event) =>
@@ -671,7 +679,7 @@ export function MethodBuilder({
                         }
                       />
                     </Field>
-                    <Field label="Severidade">
+                    <Field label={t`Severidade`}>
                       <Select
                         value={validation.severity}
                         onValueChange={(value) =>
@@ -684,14 +692,16 @@ export function MethodBuilder({
                           <span>{validation.severity}</span>
                         </SelectTrigger>
                         <SelectContent>
+                          {/* oxlint-disable calibra/no-unlocalized-strings -- method-definition enum values, shown as written */}
                           <SelectItem value="error">error</SelectItem>
                           <SelectItem value="warning">warning</SelectItem>
+                          {/* oxlint-enable calibra/no-unlocalized-strings */}
                         </SelectContent>
                       </Select>
                     </Field>
                     <div className="flex items-end justify-end">
                       <IconButton
-                        label="Remover validação"
+                        label={t`Remover validação`}
                         icon={Trash2Icon}
                         onClick={() =>
                           updateDraft({
@@ -703,7 +713,7 @@ export function MethodBuilder({
                       />
                     </div>
                   </div>
-                  <Field label="Mensagem">
+                  <Field label={t`Mensagem`}>
                     <Input
                       value={validation.message}
                       onChange={(event) =>
@@ -717,12 +727,12 @@ export function MethodBuilder({
 
             <SectionCard
               id="mb-modelos"
-              title="Modelos GUM"
-              description="Modelos explícitos de mensurando, fontes de incerteza, fator de abrangência e orçamento."
-              actionLabel="Adicionar modelo"
+              title={t`Modelos GUM`}
+              description={t`Modelos explícitos de mensurando, fontes de incerteza, fator de abrangência e orçamento.`}
+              actionLabel={t`Adicionar modelo`}
               onAction={addMeasurementModel}
               count={draft.measurementModels.length}
-              emptyText="Sem modelo GUM. Adicione um para declarar mensurando, fontes de incerteza e orçamento."
+              emptyText={t`Sem modelo GUM. Adicione um para declarar mensurando, fontes de incerteza e orçamento.`}
             >
               {draft.measurementModels.map((model, index) => (
                 <MeasurementModelEditor
@@ -744,19 +754,18 @@ export function MethodBuilder({
 
             <SectionCard
               id="mb-incerteza"
-              title="Incerteza Tipo B"
-              description="Componentes padrão do orçamento de incerteza."
-              actionLabel="Adicionar componente"
+              title={t`Incerteza Tipo B`}
+              description={t`Componentes padrão do orçamento de incerteza.`}
+              actionLabel={t`Adicionar componente`}
               onAction={addUncertainty}
               count={draft.uncertainty.length}
-              emptyText="Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM."
+              emptyText={t`Sem componentes tipo B. Prefira declarar as fontes de incerteza em um modelo GUM.`}
             >
               {draft.uncertainty.length > 0 ? (
                 <Alert variant="warning">
                   <CircleAlertIcon />
                   <AlertDescription>
-                    Componentes Type B legados exigem modelo GUM explícito antes
-                    da publicação regulada.
+                    {t`Componentes Type B legados exigem modelo GUM explícito antes da publicação regulada.`}
                   </AlertDescription>
                 </Alert>
               ) : null}
@@ -768,7 +777,7 @@ export function MethodBuilder({
                     INSET_ROW,
                   )}
                 >
-                  <Field label="Nome">
+                  <Field label={t`Nome`}>
                     <Input
                       value={component.name}
                       onChange={(event) =>
@@ -776,7 +785,7 @@ export function MethodBuilder({
                       }
                     />
                   </Field>
-                  <Field label="Valor">
+                  <Field label={t`Valor`}>
                     <Input
                       type="number"
                       value={component.value}
@@ -787,7 +796,7 @@ export function MethodBuilder({
                       }
                     />
                   </Field>
-                  <Field label="Distribuição">
+                  <Field label={t`Distribuição`}>
                     <Select
                       value={component.distribution}
                       onValueChange={(value) =>
@@ -808,7 +817,7 @@ export function MethodBuilder({
                       </SelectContent>
                     </Select>
                   </Field>
-                  <Field label="Graus">
+                  <Field label={t`Graus`}>
                     <Input
                       type="number"
                       value={component.degreesOfFreedom ?? 50}
@@ -821,7 +830,7 @@ export function MethodBuilder({
                   </Field>
                   <div className="flex items-end justify-end">
                     <IconButton
-                      label="Remover componente"
+                      label={t`Remover componente`}
                       icon={Trash2Icon}
                       onClick={() =>
                         updateDraft({
@@ -863,14 +872,17 @@ export function MethodBuilder({
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {errorCount > 0 ? (
               <StatusBadge tone="critical">
-                {errorCount} {errorCount === 1 ? 'erro' : 'erros'} na compilação
+                {plural(errorCount, {
+                  one: '# erro na compilação',
+                  other: '# erros na compilação',
+                })}
               </StatusBadge>
             ) : compileFailed ? (
-              <StatusBadge tone="warning">Compilação não concluída</StatusBadge>
+              <StatusBadge tone="warning">{t`Compilação não concluída`}</StatusBadge>
             ) : compileResult ? (
-              <StatusBadge tone="ok">Compilado sem erros</StatusBadge>
+              <StatusBadge tone="ok">{t`Compilado sem erros`}</StatusBadge>
             ) : (
-              <span className="max-sm:hidden">Ainda não compilado</span>
+              <span className="max-sm:hidden">{t`Ainda não compilado`}</span>
             )}
             {compileResult ? (
               <Button
@@ -880,7 +892,7 @@ export function MethodBuilder({
                 className="max-sm:hidden xl:hidden"
                 onClick={jumpToDiagnostics}
               >
-                Ver diagnósticos
+                {t`Ver diagnósticos`}
               </Button>
             ) : null}
           </span>
@@ -892,7 +904,7 @@ export function MethodBuilder({
           onClick={onCancel}
           className="max-sm:hidden"
         >
-          Cancelar
+          {t`Cancelar`}
         </Button>
         <Button
           type="button"
@@ -902,7 +914,7 @@ export function MethodBuilder({
           className="max-sm:hidden"
         >
           <CircleCheckIcon />
-          Compilar
+          {t`Compilar`}
         </Button>
         <Button
           type="button"
@@ -912,7 +924,7 @@ export function MethodBuilder({
           className="max-sm:hidden"
         >
           <PlayIcon />
-          Preview
+          {t`Preview`}
         </Button>
         <Button
           type="button"
@@ -922,7 +934,7 @@ export function MethodBuilder({
           loading={publishMutation.isPending}
           className="max-sm:hidden"
         >
-          {draft.status === 'DRAFT' ? 'Enviar para revisão' : 'Publicar'}
+          {draft.status === 'DRAFT' ? t`Enviar para revisão` : t`Publicar`}
         </Button>
         {/* Phone: the secondary actions fold into one menu so the bar stays a
             single row with the status and Salvar. */}
@@ -943,7 +955,7 @@ export function MethodBuilder({
                 type="button"
                 variant="outline"
                 size="icon"
-                aria-label="Mais ações do método"
+                aria-label={t`Mais ações do método`}
                 className="sm:hidden"
               />
             }
@@ -959,7 +971,7 @@ export function MethodBuilder({
                 className="xl:hidden"
               >
                 <CircleAlertIcon className="mr-2 size-4" />
-                Ver diagnósticos
+                {t`Ver diagnósticos`}
               </MenuItem>
             ) : null}
             <MenuItem
@@ -967,14 +979,14 @@ export function MethodBuilder({
               disabled={compileMutation.isPending}
             >
               <CircleCheckIcon className="mr-2 size-4" />
-              Compilar
+              {t`Compilar`}
             </MenuItem>
             <MenuItem
               onClick={() => previewMutation.mutate()}
               disabled={previewMutation.isPending}
             >
               <PlayIcon className="mr-2 size-4" />
-              Preview
+              {t`Preview`}
             </MenuItem>
             <MenuItem
               onClick={() => publishMutation.mutate()}
@@ -983,14 +995,14 @@ export function MethodBuilder({
               }
             >
               <SendIcon className="mr-2 size-4" />
-              {draft.status === 'DRAFT' ? 'Enviar para revisão' : 'Publicar'}
+              {draft.status === 'DRAFT' ? t`Enviar para revisão` : t`Publicar`}
             </MenuItem>
-            <MenuItem onClick={onCancel}>Cancelar</MenuItem>
+            <MenuItem onClick={onCancel}>{t`Cancelar`}</MenuItem>
           </MenuPopup>
         </Menu>
         <Button type="button" onClick={handleSave} loading={isSaving}>
           <SaveIcon />
-          Salvar
+          {t`Salvar`}
         </Button>
       </FormActions>
     </PageContainer>

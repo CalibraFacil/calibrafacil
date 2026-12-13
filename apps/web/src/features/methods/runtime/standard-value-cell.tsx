@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { type KeyboardEvent, useRef, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 
@@ -199,13 +200,13 @@ export function StandardValueCell({
               {...props}
               variant="ghost"
               size="icon"
-              aria-label="Preencher a partir do padrão"
+              aria-label={t`Preencher a partir do padrão`}
               disabled={disabled}
               className={cn(
                 'h-8 w-8 shrink-0 pointer-coarse:size-11',
                 presentation === 'field' && 'max-sm:size-11',
               )}
-              title="Preencher a partir do padrão"
+              title={t`Preencher a partir do padrão`}
             >
               <ChevronDownIcon className="h-4 w-4" />
             </Button>

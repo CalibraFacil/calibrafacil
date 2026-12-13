@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 import { PlusIcon } from 'lucide-react'
 
@@ -5,8 +6,12 @@ import { Button } from '@calibra-facil/ui/button'
 import { Panel, PanelHeader } from '@calibra-facil/ui/instrument-panel'
 import { useDesktopCloudOnlyUnavailable } from '@/runtime/sync-status'
 import { useSpcStandardChartsData } from '@/features/spc/queries'
-import { SPC_CHART_TYPE_LABELS } from '@/features/spc/types'
+import { spcChartTypeLabel } from '@/features/spc/types'
 import { SpcStatusBadge } from '@/features/spc/components/spc-status-badge'
+
+function chartSummary(chartType: string, count: number): string {
+  return t`${chartType} · ${count} leituras`
+}
 
 /**
  * §7.7.1 tie-in on the standard detail page: this standard's control charts
@@ -32,8 +37,8 @@ export function StandardSpcPanel({ standardId }: { standardId: string }) {
   return (
     <Panel className="p-4 sm:p-5">
       <PanelHeader
-        title="CEP — Cartas de controle"
-        description="Monitoramento estatístico das leituras de verificação intermediária deste padrão."
+        title={t`CEP — Cartas de controle`}
+        description={t`Monitoramento estatístico das leituras de verificação intermediária deste padrão.`}
         action={
           <Button
             variant="outline"
@@ -43,18 +48,18 @@ export function StandardSpcPanel({ standardId }: { standardId: string }) {
             }
           >
             <PlusIcon className="mr-2 size-4" />
-            Nova carta
+            {t`Nova carta`}
           </Button>
         }
       />
       <div className="mt-4">
         {isLoading ? (
           <p className="py-4 text-center text-sm text-muted-foreground">
-            Carregando...
+            {t`Carregando...`}
           </p>
         ) : charts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Nenhuma carta de controle para este padrão ainda.
+            {t`Nenhuma carta de controle para este padrão ainda.`}
           </p>
         ) : (
           <div className="space-y-2">
@@ -70,8 +75,10 @@ export function StandardSpcPanel({ standardId }: { standardId: string }) {
                     {chart.parameter}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {SPC_CHART_TYPE_LABELS[chart.chartType]} ·{' '}
-                    {chart.lastEvaluation?.sampleSize ?? 0} leituras
+                    {chartSummary(
+                      spcChartTypeLabel(chart.chartType),
+                      chart.lastEvaluation?.sampleSize ?? 0,
+                    )}
                   </span>
                 </span>
                 <SpcStatusBadge status={chart.status} />

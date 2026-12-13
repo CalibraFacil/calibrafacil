@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from '@tanstack/react-router'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -7,6 +8,11 @@ import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
  * reference standard may have issued out-of-tolerance results. Points to the
  * standard detail page, where the reverse-traceability recall panel lives.
  */
+function openStandardLabel(standardName: string | null, standardId: number) {
+  if (standardName) return t`Abrir ${standardName}`
+  return t`Abrir padrão #${standardId}`
+}
+
 export function StandardRecallCallout({
   standardId,
   standardName,
@@ -18,7 +24,7 @@ export function StandardRecallCallout({
 }) {
   return (
     <Alert variant="warning">
-      <AlertTitle>Validade dos resultados em risco</AlertTitle>
+      <AlertTitle>{t`Validade dos resultados em risco`}</AlertTitle>
       <AlertDescription>
         {message}{' '}
         <Link
@@ -26,7 +32,7 @@ export function StandardRecallCallout({
           params={{ id: String(standardId) }}
           className="font-medium underline underline-offset-2 hover:no-underline"
         >
-          Abrir {standardName ?? `padrão #${standardId}`}
+          {openStandardLabel(standardName, standardId)}
         </Link>
       </AlertDescription>
     </Alert>

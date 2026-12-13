@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   convertMassValue,
   normalizeMassUnit,
@@ -319,7 +320,7 @@ function formatDeltaNumber(value: number): string {
   return String(Number(value.toPrecision(10)))
 }
 
-/** Describes how a composed total compares to the target, in pt-BR. */
+/** Describes how a composed total compares to the target, in the UI language. */
 export function describeMassDelta(
   total: number,
   target: number | null,
@@ -334,16 +335,18 @@ export function describeMassDelta(
   const tol = relativeTolerance(target)
 
   if (Math.abs(delta) <= tol) {
-    return { status: 'met', text: 'Alvo atingido' }
+    return { status: 'met', text: t`Alvo atingido` }
   }
   if (delta < 0) {
+    const missing = formatDeltaNumber(target - total)
     return {
       status: 'short',
-      text: `Faltam ${formatDeltaNumber(target - total)} ${unit}`,
+      text: t`Faltam ${missing} ${unit}`,
     }
   }
+  const excess = formatDeltaNumber(delta)
   return {
     status: 'over',
-    text: `Excede em ${formatDeltaNumber(delta)} ${unit}`,
+    text: t`Excede em ${excess} ${unit}`,
   }
 }

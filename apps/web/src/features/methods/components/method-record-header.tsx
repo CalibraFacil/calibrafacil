@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { formatInstant } from '@calibra-facil/shared/format'
@@ -33,26 +34,30 @@ export function MethodRecordHeader({
   identity.push({
     key: 'scope',
     node: method.accreditedScope
-      ? 'Escopo acreditado (RBC)'
-      : 'Fora do escopo acreditado',
+      ? t`Escopo acreditado (RBC)`
+      : t`Fora do escopo acreditado`,
   })
 
   return (
     <RecordHeader
-      label="Dados do método"
+      label={t`Dados do método`}
       back={{
-        label: 'Métodos de calibração',
+        label: t`Métodos de calibração`,
         render: <Link to="/dashboard/methods" />,
       }}
       title={method.name}
-      code={`rev. ${method.version}`}
+      code={revisionCode(method.version)}
       status={<MethodStatusBadge status={method.status} />}
       identity={identity}
       actions={actions}
-      actionsLabel="Ações do método"
+      actionsLabel={t`Ações do método`}
       primaryId={primaryId}
     />
   )
+}
+
+function revisionCode(version: number): string {
+  return t`rev. ${version}`
 }
 
 function when(value: string | null | undefined): string | null {
@@ -69,21 +74,21 @@ export function MethodProperties({ method }: { method: MethodDetail }) {
     method.methodEngine?.version || method.publicationEvidence?.engineVersion
   return (
     <PropertiesList>
-      <Property label="Criado por" detail={when(method.createdAt)}>
+      <Property label={t`Criado por`} detail={when(method.createdAt)}>
         {method.createdByName}
       </Property>
-      <Property label="Revisão técnica" empty="Pendente">
+      <Property label={t`Revisão técnica`} empty={t`Pendente`}>
         {method.technicalReviewedByName}
       </Property>
       <Property
-        label="Aprovação"
+        label={t`Aprovação`}
         detail={when(method.publishedAt)}
-        empty="Pendente"
+        empty={t`Pendente`}
       >
         {method.approvedByName}
       </Property>
-      <Property label="Arquivado em">{when(method.archivedAt)}</Property>
-      <Property label="Motor">
+      <Property label={t`Arquivado em`}>{when(method.archivedAt)}</Property>
+      <Property label={t`Motor`}>
         {engineVersion ? (
           <span className="font-mono text-[0.8125rem] tabular-nums">
             GUM {engineVersion}

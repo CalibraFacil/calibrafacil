@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { ChevronDownIcon, PrinterIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
@@ -16,10 +17,10 @@ import {
   usePrintJobLabelCloud,
 } from './use-printers'
 
-const reportSuccess = () => toast.success('Etiqueta enviada para impressão.')
+const reportSuccess = () => toast.success(t`Etiqueta enviada para impressão.`)
 const reportError = (error: unknown) =>
   toast.error(
-    error instanceof Error ? error.message : 'Falha ao imprimir etiqueta',
+    error instanceof Error ? error.message : t`Falha ao imprimir etiqueta`,
   )
 
 /**
@@ -60,7 +61,7 @@ export function LabelMenuButton({
   const printDesktopLabel = () => {
     const profiles = profilesQuery.data ?? []
     if (profiles.length === 0) {
-      toast.info('Configure uma impressora térmica para imprimir etiquetas.')
+      toast.info(t`Configure uma impressora térmica para imprimir etiquetas.`)
       setSettingsOpen(true)
       return
     }
@@ -80,7 +81,7 @@ export function LabelMenuButton({
     } catch (error) {
       if (error instanceof NoCloudPrinterError) {
         toast.info(
-          'Configure uma impressora térmica (Browser Print, USB ou serial).',
+          t`Configure uma impressora térmica (Browser Print, USB ou serial).`,
         )
         setSettingsOpen(true)
       } else {
@@ -116,11 +117,11 @@ export function LabelMenuButton({
           ) : (
             <PrinterIcon className="mr-2 h-4 w-4" />
           )}
-          Etiqueta
+          {t`Etiqueta`}
           <ChevronDownIcon className="ml-1 size-4" />
         </MenuTrigger>
         <MenuPopup align="end">
-          <MenuItem onClick={handlePrint}>Imprimir na térmica</MenuItem>
+          <MenuItem onClick={handlePrint}>{t`Imprimir na térmica`}</MenuItem>
           <MenuItem
             onClick={pdf.onSelect}
             disabled={Boolean(pdf.disabledReason)}

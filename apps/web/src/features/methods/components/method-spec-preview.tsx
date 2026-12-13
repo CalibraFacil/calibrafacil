@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro'
+import { plural, t } from '@lingui/core/macro'
 import { useState, type ReactNode } from 'react'
 import {
   ClipboardCheckIcon,
@@ -110,27 +112,28 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
   // certificate content follow when the method has them.
   const budgetNumber = 4
   const certificateNumber = hasBudget ? 5 : 4
+  const sectionCount = method.certificateContent?.sections?.length ?? 0
 
   return (
     <Panel className="divide-y">
       <SpecBlock
         number={1}
         icon={TypeIcon}
-        title="Campos de entrada"
-        description="O que o técnico informa ou o sistema lê a cada ponto."
+        title={t`Campos de entrada`}
+        description={t`O que o técnico informa ou o sistema lê a cada ponto.`}
         count={method.dataFields.length}
       >
         {method.dataFields.length === 0 ? (
-          <EmptyNote>Nenhum campo de entrada definido.</EmptyNote>
+          <EmptyNote>{t`Nenhum campo de entrada definido.`}</EmptyNote>
         ) : (
-          <ValueTable label="Campos de entrada" minWidth="min-w-[32rem]">
+          <ValueTable label={t`Campos de entrada`} minWidth="min-w-[32rem]">
             <TableHeader>
               <TableRow>
-                <TableHead>Campo</TableHead>
-                <TableHead>Chave</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Unidade</TableHead>
-                <TableHead>Obrigatório</TableHead>
+                <TableHead>{t`Campo`}</TableHead>
+                <TableHead>{t`Chave`}</TableHead>
+                <TableHead>{t`Tipo`}</TableHead>
+                <TableHead>{t`Unidade`}</TableHead>
+                <TableHead>{t`Obrigatório`}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -149,9 +152,9 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                   <TableCell>
                     {/* A property of the field, not a fault: plain text. */}
                     {field.required ? (
-                      'obrigatório'
+                      t`obrigatório`
                     ) : (
-                      <span className="text-muted-foreground">opcional</span>
+                      <span className="text-muted-foreground">{t`opcional`}</span>
                     )}
                   </TableCell>
                 </TableRow>
@@ -164,15 +167,15 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
       <SpecBlock
         number={2}
         icon={SquareFunctionIcon}
-        title="Fórmulas"
-        description="Cálculo do resultado, em ordem de avaliação."
+        title={t`Fórmulas`}
+        description={t`Cálculo do resultado, em ordem de avaliação.`}
         count={method.formulas.length}
       >
         {method.formulas.length === 0 ? (
           <EmptyNote>
             {modelCount > 0
-              ? 'Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo.'
-              : 'Nenhuma fórmula definida.'}
+              ? t`Sem fórmulas explícitas — resultado via modelo de medição (GUM) abaixo.`
+              : t`Nenhuma fórmula definida.`}
           </EmptyNote>
         ) : (
           <FormulaList formulas={method.formulas} />
@@ -182,12 +185,12 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
       <SpecBlock
         number={3}
         icon={ClipboardCheckIcon}
-        title="Critérios de aceitação"
-        description="Condições avaliadas antes de aprovar o resultado."
+        title={t`Critérios de aceitação`}
+        description={t`Condições avaliadas antes de aprovar o resultado.`}
         count={method.validations.length}
       >
         {method.validations.length === 0 ? (
-          <EmptyNote>Nenhum critério definido.</EmptyNote>
+          <EmptyNote>{t`Nenhum critério definido.`}</EmptyNote>
         ) : (
           <ul className="space-y-2.5">
             {method.validations.map((validation, index) => (
@@ -206,7 +209,7 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                     }
                     className="shrink-0"
                   >
-                    {validation.severity === 'error' ? 'Erro' : 'Aviso'}
+                    {validation.severity === 'error' ? t`Erro` : t`Aviso`}
                   </StatusBadge>
                 </div>
                 {validation.message ? (
@@ -224,14 +227,14 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
         <SpecBlock
           number={budgetNumber}
           icon={UncertaintyBudgetIcon}
-          title="Orçamento de incerteza"
-          description="Fontes de incerteza combinadas no resultado (GUM)."
+          title={t`Orçamento de incerteza`}
+          description={t`Fontes de incerteza combinadas no resultado (GUM).`}
           count={budgetCount}
         >
           <div className="space-y-6">
             {modelCount > 0 ? (
               <div className="space-y-2.5">
-                <h4 className="font-medium text-sm">Modelo de medição (GUM)</h4>
+                <h4 className="font-medium text-sm">{t`Modelo de medição (GUM)`}</h4>
                 <ul className="space-y-3">
                   {method.measurementModels?.map((model, index) => (
                     <li key={model.key ?? model.measurand ?? `gum-${index}`}>
@@ -240,7 +243,10 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
                           {model.label ||
                             model.measurand ||
                             model.key ||
-                            'Modelo'}
+                            t({
+                              message: 'Modelo',
+                              context: 'GUM measurement model',
+                            })}
                         </span>
                         {model.measurand && (model.label || model.key) ? (
                           <span className="font-mono text-muted-foreground text-xs">
@@ -265,18 +271,18 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
             {method.uncertaintyParams.length > 0 ? (
               <div className="space-y-2.5">
                 <h4 className="font-medium text-sm">
-                  Componentes de incerteza (tipo B)
+                  {t`Componentes de incerteza (tipo B)`}
                 </h4>
                 <ValueTable
-                  label="Componentes de incerteza tipo B"
+                  label={t`Componentes de incerteza tipo B`}
                   minWidth="min-w-[28rem]"
                 >
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Componente</TableHead>
-                      <TableHead numeric>Valor</TableHead>
-                      <TableHead>Distribuição</TableHead>
-                      <TableHead numeric>ν efetivo</TableHead>
+                      <TableHead>{t`Componente`}</TableHead>
+                      <TableHead numeric>{t`Valor`}</TableHead>
+                      <TableHead>{t`Distribuição`}</TableHead>
+                      <TableHead numeric>{t`ν efetivo`}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -308,27 +314,27 @@ export function MethodSpecPreview({ method }: { method: MethodSpec }) {
         <SpecBlock
           number={certificateNumber}
           icon={CalibrationCertificateIcon}
-          title="Conteúdo do certificado"
-          description="Textos e blocos que acompanham os certificados gerados."
+          title={t`Conteúdo do certificado`}
+          description={t`Textos e blocos que acompanham os certificados gerados.`}
         >
           <DetailsList>
             {method.certificateContent?.procedureCode ? (
-              <DetailsItem label="Procedimento" mono>
+              <DetailsItem label={t`Procedimento`} mono>
                 {method.certificateContent.procedureCode}
               </DetailsItem>
             ) : null}
             {(method.certificateContent?.referenceStandards?.length ?? 0) >
             0 ? (
-              <DetailsItem label="Normas de referência">
+              <DetailsItem label={t`Normas de referência`}>
                 {method.certificateContent?.referenceStandards?.join(', ')}
               </DetailsItem>
             ) : null}
             {(method.certificateContent?.sections?.length ?? 0) > 0 ? (
-              <DetailsItem label="Blocos de texto">
-                {method.certificateContent?.sections?.length} seç
-                {(method.certificateContent?.sections?.length ?? 0) === 1
-                  ? 'ão'
-                  : 'ões'}
+              <DetailsItem label={t`Blocos de texto`}>
+                {plural(sectionCount, {
+                  one: '# seção',
+                  other: '# seções',
+                })}
               </DetailsItem>
             ) : null}
           </DetailsList>
@@ -357,6 +363,33 @@ function commonValue(
   return best
 }
 
+/** "Salvo indicação, …": the unit and role most formulas share, or null. */
+function formulaLegend(unit: string | null, role: string | null) {
+  if (unit && role)
+    return t`Salvo indicação, unidade ${unit} e papel “${role}”.`
+  if (unit) return t`Salvo indicação, unidade ${unit}.`
+  if (role) return t`Salvo indicação, papel “${role}”.`
+  return null
+}
+
+function ResultLine({
+  name,
+  unit,
+}: {
+  name: string
+  unit: string | null | undefined
+}) {
+  return unit ? (
+    <Trans>
+      Resultado: <span className="font-medium">{name}</span> ({unit})
+    </Trans>
+  ) : (
+    <Trans>
+      Resultado: <span className="font-medium">{name}</span>
+    </Trans>
+  )
+}
+
 /**
  * The formulas, collapsed behind ONE disclosure: the summary line says how
  * many there are and what the result is; the list opens on demand. The unit
@@ -370,10 +403,10 @@ function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
   const result = formulas.find(
     (formula) => formula.reporting?.role === 'primary_result',
   )
-  const legend = [
-    unit ? `unidade ${unit}` : null,
-    role ? `papel “${reportingRoleLabel(role).toLowerCase()}”` : null,
-  ].filter((part): part is string => part !== null)
+  const legend = formulaLegend(
+    unit,
+    role ? reportingRoleLabel(role).toLowerCase() : null,
+  )
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} data-slot="method-formulas">
@@ -381,29 +414,24 @@ function FormulaList({ formulas }: { formulas: MethodSpec['formulas'] }) {
         <span className="min-w-0 text-pretty">
           {/* The count is the block's; the line names the result. */}
           {result ? (
-            <>
-              Resultado:{' '}
-              <span className="font-medium">
-                {result.label || result.outputKey}
-              </span>
-              {result.unit ? ` (${result.unit})` : null}
-            </>
+            <ResultLine
+              name={result.label || result.outputKey}
+              unit={result.unit}
+            />
           ) : (
             <span className="text-muted-foreground">
-              Nenhuma fórmula marcada como resultado principal.
+              {t`Nenhuma fórmula marcada como resultado principal.`}
             </span>
           )}
         </span>
         <CollapsibleTrigger className="shrink-0 rounded-sm text-link text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-          {open ? 'Ocultar fórmulas' : 'Ver fórmulas'}
+          {open ? t`Ocultar fórmulas` : t`Ver fórmulas`}
         </CollapsibleTrigger>
       </div>
       <CollapsiblePanel hiddenUntilFound>
         <div className="flex flex-col gap-3 pt-4">
-          {legend.length > 0 ? (
-            <p className="text-muted-foreground text-xs">
-              {`Salvo indicação, ${legend.join(' e ')}.`}
-            </p>
+          {legend ? (
+            <p className="text-muted-foreground text-xs">{legend}</p>
           ) : null}
           <ol className="space-y-3">
             {formulas.map((formula, index) => {

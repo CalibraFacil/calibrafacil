@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import { z } from 'zod'
 
 import type { MethodSpec } from './components/method-spec-preview'
@@ -97,26 +99,26 @@ export function parseTemplateSpec(spec: unknown): MethodSpec {
   return parsed.success ? parsed.data : EMPTY_SPEC
 }
 
-/** pt-BR labels for the catalog's discipline grouping headers. */
-const DISCIPLINE_LABELS: Record<string, string> = {
-  mass: 'Massa',
-  force: 'Força',
-  torque: 'Torque',
-  voltage: 'Tensão (DC)',
-  current: 'Corrente',
-  resistance: 'Resistência',
-  frequency: 'Frequência / RPM',
-  volume: 'Volume',
-  humidity: 'Umidade',
-  temperature: 'Temperatura',
-  pressure: 'Pressão',
+/** Labels for the catalog's discipline grouping headers. */
+const DISCIPLINE_LABELS: Record<string, MessageDescriptor> = {
+  mass: msg`Massa`,
+  force: msg`Força`,
+  torque: msg`Torque`,
+  voltage: msg`Tensão (DC)`,
+  current: msg`Corrente`,
+  resistance: msg`Resistência`,
+  frequency: msg`Frequência / RPM`,
+  volume: msg`Volume`,
+  humidity: msg`Umidade`,
+  temperature: msg`Temperatura`,
+  pressure: msg`Pressão`,
 }
 
 export function disciplineLabel(discipline: string): string {
-  return (
-    DISCIPLINE_LABELS[discipline] ??
-    discipline.charAt(0).toUpperCase() + discipline.slice(1)
-  )
+  const label = DISCIPLINE_LABELS[discipline]
+  return label
+    ? i18n._(label)
+    : discipline.charAt(0).toUpperCase() + discipline.slice(1)
 }
 
 /**

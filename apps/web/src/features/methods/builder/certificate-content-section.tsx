@@ -1,3 +1,5 @@
+import { translateUiText } from '@calibra-facil/shared/ui-text'
+import { t } from '@lingui/core/macro'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -44,11 +46,11 @@ export function CertificateContentSection({
   return (
     <Panel className="p-4 sm:p-5">
       <PanelHeader
-        title="Certificado"
-        description="Conteúdo persistido no rascunho para emissão."
+        title={t`Certificado`}
+        description={t`Conteúdo persistido no rascunho para emissão.`}
       />
       <div className="mt-4 space-y-4">
-        <Field label="Código do procedimento">
+        <Field label={t`Código do procedimento`}>
           <Input
             value={certificate?.procedureCode ?? ''}
             onChange={(event) =>
@@ -65,7 +67,7 @@ export function CertificateContentSection({
             configured and can rely on. Restore the controls with the blocks. */}
         <div className="grid gap-3 md:grid-cols-3">
           <CertificateDisplaySelect
-            label="Orçamento de incerteza"
+            label={t`Orçamento de incerteza`}
             value={certificate?.uncertaintyBudgetDisplay ?? 'full'}
             onChange={(value) =>
               onCertificateChange({ uncertaintyBudgetDisplay: value })
@@ -78,7 +80,7 @@ export function CertificateContentSection({
             onCertificateChange({ decisionRuleKind })
           }
         />
-        <Field label="Padrões de referência">
+        <Field label={t`Padrões de referência`}>
           <Textarea
             value={(certificate?.referenceStandards ?? []).join('\n')}
             onChange={(event) =>
@@ -94,7 +96,7 @@ export function CertificateContentSection({
         </Field>
         <Separator />
         <div className="flex items-center justify-between gap-3">
-          <Label>Seções fixas</Label>
+          <Label>{t`Seções fixas`}</Label>
           <Button
             type="button"
             variant="outline"
@@ -102,7 +104,7 @@ export function CertificateContentSection({
             onClick={onAddSection}
           >
             <PlusIcon className="mr-2 h-4 w-4" />
-            Adicionar seção
+            {t`Adicionar seção`}
           </Button>
         </div>
         <div className="space-y-3">
@@ -137,11 +139,11 @@ function DecisionRuleSelect({
   const current = value ?? UNDECLARED
   return (
     <Field
-      label="Regra de decisão"
+      label={t`Regra de decisão`}
       description={
         value
-          ? 'Usada no veredito como encontrado e no alerta de fora de tolerância ao cliente.'
-          : 'Não declarada: a conformidade é julgada por aceitação simples. Declare a regra do laboratório (ISO/IEC 17025 7.8.6).'
+          ? t`Usada no veredito como encontrado e no alerta de fora de tolerância ao cliente.`
+          : t`Não declarada: a conformidade é julgada por aceitação simples. Declare a regra do laboratório (ISO/IEC 17025 7.8.6).`
       }
     >
       <Select
@@ -152,13 +154,17 @@ function DecisionRuleSelect({
         }}
       >
         <SelectTrigger>
-          <span>{value ? DECISION_RULE_LABELS[value] : 'Não declarada'}</span>
+          <span>
+            {value
+              ? translateUiText(DECISION_RULE_LABELS[value])
+              : t`Não declarada`}
+          </span>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={UNDECLARED}>Não declarada</SelectItem>
+          <SelectItem value={UNDECLARED}>{t`Não declarada`}</SelectItem>
           {DECISION_RULE_KINDS.map((kind) => (
             <SelectItem key={kind} value={kind}>
-              {DECISION_RULE_LABELS[kind]}
+              {translateUiText(DECISION_RULE_LABELS[kind])}
             </SelectItem>
           ))}
         </SelectContent>
@@ -187,12 +193,12 @@ function CertificateDisplaySelect({
         }}
       >
         <SelectTrigger>
-          <span>{value === 'full' ? 'Exibir' : 'Ocultar'}</span>
+          <span>{value === 'full' ? t`Exibir` : t`Ocultar`}</span>
         </SelectTrigger>
         <SelectContent>
           {certificateDisplayOptions.map((option) => (
             <SelectItem key={option} value={option}>
-              {option === 'full' ? 'Exibir' : 'Ocultar'}
+              {option === 'full' ? t`Exibir` : t`Ocultar`}
             </SelectItem>
           ))}
         </SelectContent>
@@ -222,14 +228,14 @@ function CertificateSectionEditor({
   return (
     <div className="rounded-md border p-3">
       <div className="grid gap-3 md:grid-cols-[150px_1fr_auto]">
-        <Field label="Tipo">
+        <Field label={t`Tipo`}>
           <Select
             value={section.kind}
             onValueChange={(kind) => {
               if (kind === 'definition_list') {
                 onChange({
                   kind,
-                  title: section.title ?? 'Definições',
+                  title: section.title ?? t`Definições`,
                   items: [],
                 })
                 return
@@ -244,7 +250,7 @@ function CertificateSectionEditor({
               }
               onChange({
                 kind: 'paragraphs',
-                title: section.title ?? 'Seção',
+                title: section.title ?? t`Seção`,
                 paragraphs: [],
               })
             }}
@@ -253,13 +259,13 @@ function CertificateSectionEditor({
               <span>{section.kind}</span>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="paragraphs">Parágrafos</SelectItem>
-              <SelectItem value="bullets">Lista</SelectItem>
-              <SelectItem value="definition_list">Definições</SelectItem>
+              <SelectItem value="paragraphs">{t`Parágrafos`}</SelectItem>
+              <SelectItem value="bullets">{t`Lista`}</SelectItem>
+              <SelectItem value="definition_list">{t`Definições`}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Título">
+        <Field label={t`Título`}>
           <Input
             value={section.title ?? ''}
             onChange={(event) =>
@@ -272,14 +278,14 @@ function CertificateSectionEditor({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Remover seção"
+            aria-label={t`Remover seção`}
             onClick={onRemove}
           >
             <Trash2Icon className="h-4 w-4" />
           </Button>
         </div>
       </div>
-      <Field label="Conteúdo">
+      <Field label={t`Conteúdo`}>
         <Textarea
           value={textValue}
           onChange={(event) => {
@@ -301,7 +307,7 @@ function CertificateSectionEditor({
               items: lines.map((line) => {
                 const [term, ...definition] = line.split(':')
                 return {
-                  term: term?.trim() || 'Termo',
+                  term: term?.trim() || t`Termo`,
                   definition: definition.join(':').trim(),
                 }
               }),

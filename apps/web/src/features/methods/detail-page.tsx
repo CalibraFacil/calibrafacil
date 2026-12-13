@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
@@ -146,7 +147,7 @@ export function MethodDetailPage({ id }: { id: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Revisão técnica registrada')
+      toast.success(t`Revisão técnica registrada`)
       closePendingSign()
     },
     onError: (mutationError) => toast.error(mutationError.message),
@@ -154,7 +155,7 @@ export function MethodDetailPage({ id }: { id: string }) {
 
   const qualityApproveMutation = useMutation({
     mutationFn: async () => {
-      if (!method) throw new Error('Método não carregado')
+      if (!method) throw new Error(t`Método não carregado`)
       return calibraApi.methods.qualityApprove({
         params: { id: method.id ?? id },
         body: {},
@@ -163,7 +164,7 @@ export function MethodDetailPage({ id }: { id: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Método aprovado e publicado')
+      toast.success(t`Método aprovado e publicado`)
       closePendingSign()
     },
     onError: (mutationError) => toast.error(mutationError.message),
@@ -178,20 +179,20 @@ export function MethodDetailPage({ id }: { id: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Método retornou para rascunho')
+      toast.success(t`Método retornou para rascunho`)
     },
     onError: (mutationError) => toast.error(mutationError.message),
   })
 
   const archiveMutation = useMutation({
     mutationFn: async () => {
-      if (!method?.id) throw new Error('Método não carregado')
+      if (!method?.id) throw new Error(t`Método não carregado`)
       return calibraApi.methods.archive({ params: { id: method.id } })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Método arquivado')
+      toast.success(t`Método arquivado`)
       closePendingSign()
     },
     onError: (mutationError) => toast.error(mutationError.message),
@@ -200,12 +201,12 @@ export function MethodDetailPage({ id }: { id: string }) {
   // A new revision is a new draft: it opens in the editor once the API made it.
   const newVersionMutation = useMutation({
     mutationFn: async () => {
-      if (!method?.id) throw new Error('Método não carregado')
+      if (!method?.id) throw new Error(t`Método não carregado`)
       return calibraApi.methods.createNewVersion({ params: { id: method.id } })
     },
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Nova revisão criada')
+      toast.success(t`Nova revisão criada`)
       void navigate({
         to: '/dashboard/methods/$id/edit',
         params: { id: methodRouteId(created) },
@@ -225,14 +226,14 @@ export function MethodDetailPage({ id }: { id: string }) {
           <CircleAlertIcon />
           <AlertTitle>
             {error
-              ? 'Não foi possível carregar o método'
-              : 'Método não encontrado'}
+              ? t`Não foi possível carregar o método`
+              : t`Método não encontrado`}
           </AlertTitle>
           <AlertDescription>
             <p>
               {error
                 ? error.message
-                : 'Ele pode ter sido removido ou o endereço está incorreto.'}
+                : t`Ele pode ter sido removido ou o endereço está incorreto.`}
             </p>
             <div>
               <Button
@@ -240,7 +241,7 @@ export function MethodDetailPage({ id }: { id: string }) {
                 size="sm"
                 render={<Link to="/dashboard/methods" />}
               >
-                Voltar para os métodos
+                {t`Voltar para os métodos`}
               </Button>
             </div>
           </AlertDescription>
@@ -286,7 +287,7 @@ export function MethodDetailPage({ id }: { id: string }) {
             }
           >
             <CircleCheckIcon />
-            {technicalReviewMutation.isPending ? 'Revisando…' : command.label}
+            {technicalReviewMutation.isPending ? t`Revisando…` : command.label}
           </PrimaryCommandButton>
         )
       case 'quality-approve':
@@ -301,7 +302,7 @@ export function MethodDetailPage({ id }: { id: string }) {
             }
           >
             <CircleCheckIcon />
-            {qualityApproveMutation.isPending ? 'Aprovando…' : command.label}
+            {qualityApproveMutation.isPending ? t`Aprovando…` : command.label}
           </PrimaryCommandButton>
         )
       case 'new-version':
@@ -360,7 +361,7 @@ export function MethodDetailPage({ id }: { id: string }) {
   ) {
     actions.push({
       id: 'return-to-draft',
-      label: 'Retornar para rascunho',
+      label: t`Retornar para rascunho`,
       icon: <RefreshCwIcon />,
       onSelect: () => setReturnOpen(true),
       ...(returnToDraftAvailability.available
@@ -371,12 +372,12 @@ export function MethodDetailPage({ id }: { id: string }) {
   if (METHOD_MACHINE.canTransition(method.status, 'archive')) {
     actions.push({
       id: 'archive',
-      label: 'Arquivar método',
+      label: t`Arquivar método`,
       icon: <ArchiveIcon />,
       destructive: true,
       onSelect: () => setPendingSign({ step: 'archive', open: true }),
       ...(!can({ template: ['update'] })
-        ? { disabledReason: 'Seu papel não permite arquivar métodos.' }
+        ? { disabledReason: t`Seu papel não permite arquivar métodos.` }
         : archiveAvailability.available
           ? {}
           : { disabledReason: archiveAvailability.message }),
@@ -388,16 +389,16 @@ export function MethodDetailPage({ id }: { id: string }) {
       case 'PUBLISHED':
         return (
           <NextActionCard
-            title="Método vigente"
-            description="Oferecido em novas calibrações. Mudanças só por uma nova revisão, que passa de novo pela aprovação."
+            title={t`Método vigente`}
+            description={t`Oferecido em novas calibrações. Mudanças só por uma nova revisão, que passa de novo pela aprovação.`}
             primary={primary}
           />
         )
       case 'ARCHIVED':
         return (
           <NextActionCard
-            title="Método arquivado"
-            description="Não é mais oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam."
+            title={t`Método arquivado`}
+            description={t`Não é mais oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam.`}
             primary={primary}
           />
         )
@@ -407,24 +408,27 @@ export function MethodDetailPage({ id }: { id: string }) {
           <NextActionCard
             title={
               method.status === 'PENDING_APPROVAL'
-                ? 'Revisão técnica'
-                : 'Aprovação da qualidade'
+                ? t`Revisão técnica`
+                : t`Aprovação da qualidade`
             }
             description={methodStageSentence(method)}
             primary={primary}
-            note="A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova."
+            note={t`A assinatura pede confirmação e fica registrada com o seu nome e a data. Quem revisa não aprova.`}
           />
         )
       default:
         return (
           <NextActionCard
-            title="Próximo passo"
+            title={t`Próximo passo`}
             description={methodStageSentence(method)}
             primary={primary}
           />
         )
     }
   })()
+
+  const methodName = method.name
+  const version = method.version
 
   return (
     <>
@@ -445,22 +449,22 @@ export function MethodDetailPage({ id }: { id: string }) {
         phoneBar
       >
         {method.description ? (
-          <RecordSection title="Escopo">
+          <RecordSection title={t`Escopo`}>
             <p className="max-w-3xl text-pretty text-sm leading-6">
               {method.description}
             </p>
           </RecordSection>
         ) : null}
 
-        <RecordSection title="Especificação">
+        <RecordSection title={t`Especificação`}>
           <div className="@container min-w-0">
             <MethodSpecPreview method={method} />
           </div>
         </RecordSection>
 
         {revisions.length > 1 ? (
-          <RecordSection title="Revisões">
-            <RecordItemList label="Revisões do método">
+          <RecordSection title={t`Revisões`}>
+            <RecordItemList label={t`Revisões do método`}>
               {revisions.map((revision) => {
                 const current = revision.version === method.version
                 return (
@@ -469,9 +473,9 @@ export function MethodDetailPage({ id }: { id: string }) {
                     title={
                       current ? (
                         <span className="font-mono tabular-nums">
-                          rev. {revision.version}{' '}
+                          {revisionCode(revision.version)}{' '}
                           <span className="font-normal font-sans text-muted-foreground">
-                            (esta)
+                            {t`(esta)`}
                           </span>
                         </span>
                       ) : (
@@ -480,7 +484,7 @@ export function MethodDetailPage({ id }: { id: string }) {
                           params={{ id: methodRouteId(revision) }}
                           className="font-mono text-link tabular-nums hover:underline"
                         >
-                          rev. {revision.version}
+                          {revisionCode(revision.version)}
                         </Link>
                       )
                     }
@@ -494,7 +498,10 @@ export function MethodDetailPage({ id }: { id: string }) {
 
         {hasEvidence ? <PublicationEvidence method={method} /> : null}
 
-        <RecordActivity label="Atividade do método" events={timelineEvents} />
+        <RecordActivity
+          label={t`Atividade do método`}
+          events={timelineEvents}
+        />
       </RecordLayout>
 
       <ReturnToDraftDialog
@@ -523,9 +530,9 @@ export function MethodDetailPage({ id }: { id: string }) {
         onOpenChange={(open) => {
           if (!open) closePendingSign()
         }}
-        title={`Registrar a revisão técnica de ${method.name}?`}
-        description="A revisão fica registrada com o seu nome e a data. Depois dela, só o proprietário da conta, em outro usuário, pode aprovar a qualidade e publicar a revisão."
-        confirmLabel="Registrar revisão técnica"
+        title={t`Registrar a revisão técnica de ${methodName}?`}
+        description={t`A revisão fica registrada com o seu nome e a data. Depois dela, só o proprietário da conta, em outro usuário, pode aprovar a qualidade e publicar a revisão.`}
+        confirmLabel={t`Registrar revisão técnica`}
         pending={technicalReviewMutation.isPending}
         onConfirm={() => technicalReviewMutation.mutate()}
       />
@@ -536,9 +543,9 @@ export function MethodDetailPage({ id }: { id: string }) {
         onOpenChange={(open) => {
           if (!open) closePendingSign()
         }}
-        title={`Aprovar a qualidade e publicar ${method.name}?`}
-        description={`A revisão v${method.version} é publicada e passa a ser oferecida em novas calibrações. Ela deixa de poder ser editada: mudanças exigem uma nova revisão. A aprovação fica registrada com o seu nome e a data.`}
-        confirmLabel="Aprovar e publicar"
+        title={t`Aprovar a qualidade e publicar ${methodName}?`}
+        description={t`A revisão v${version} é publicada e passa a ser oferecida em novas calibrações. Ela deixa de poder ser editada: mudanças exigem uma nova revisão. A aprovação fica registrada com o seu nome e a data.`}
+        confirmLabel={t`Aprovar e publicar`}
         pending={qualityApproveMutation.isPending}
         onConfirm={() => qualityApproveMutation.mutate()}
       />
@@ -547,9 +554,9 @@ export function MethodDetailPage({ id }: { id: string }) {
         onOpenChange={(open) => {
           if (!open) closePendingSign()
         }}
-        title={`Arquivar ${method.name}?`}
-        description="O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois."
-        confirmLabel="Arquivar método"
+        title={t`Arquivar ${methodName}?`}
+        description={t`O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova revisão pode ser criada a partir dele depois.`}
+        confirmLabel={t`Arquivar método`}
         destructive
         pending={archiveMutation.isPending}
         onConfirm={() => archiveMutation.mutate()}
@@ -583,33 +590,32 @@ function ReturnToDraftDialog({
   finalFocus: () => boolean | HTMLElement | null
 }) {
   const trimmedReason = reason.trim()
+  const methodName = method.name
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogPopup finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Retornar {method.name} para rascunho?
+            {t`Retornar ${methodName} para rascunho?`}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            O método volta a ser editável e precisa passar de novo pela revisão
-            técnica e pela aprovação da qualidade antes de ser usado em
-            calibrações. O motivo fica registrado no histórico.
+            {t`O método volta a ser editável e precisa passar de novo pela revisão técnica e pela aprovação da qualidade antes de ser usado em calibrações. O motivo fica registrado no histórico.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="px-6 pb-6">
-          <Field label="Motivo" description="Mínimo de 3 caracteres.">
+          <Field label={t`Motivo`} description={t`Mínimo de 3 caracteres.`}>
             <Textarea
               value={reason}
               onChange={(event) => onReasonChange(event.target.value)}
               rows={3}
-              placeholder="Ex.: corrigir a fórmula do erro de indicação"
+              placeholder={t`Ex.: corrigir a fórmula do erro de indicação`}
             />
           </Field>
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={mutation.isPending}>
-            Cancelar
+            {t`Cancelar`}
           </AlertDialogCancel>
           <AlertDialogAction
             loading={mutation.isPending}
@@ -618,7 +624,7 @@ function ReturnToDraftDialog({
               mutation.mutate(trimmedReason, { onSuccess: onReturned })
             }
           >
-            Retornar para rascunho
+            {t`Retornar para rascunho`}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogPopup>
@@ -626,8 +632,8 @@ function ReturnToDraftDialog({
   )
 }
 
-function countOf(count: number, singular: string, plural: string) {
-  return `${count} ${count === 1 ? singular : plural}`
+function revisionCode(version: number): string {
+  return t`rev. ${version}`
 }
 
 /** When the revision was compiled and what its publication checked. */
@@ -636,15 +642,25 @@ function publicationSummary(method: MethodDetail): string {
     method.methodCompiledAt || method.publicationEvidence?.compiledAt
   const previews = method.publicationEvidence?.previewResults?.length ?? 0
   const diagnostics = method.publicationEvidence?.diagnostics?.length ?? 0
+  const compiledLabel = compiledAt
+    ? formatInstant(compiledAt, 'date-time')
+    : null
   return [
-    compiledAt
-      ? `Compilado em ${formatInstant(compiledAt, 'date-time')}`
-      : null,
-    countOf(previews, 'prévia', 'prévias'),
-    countOf(diagnostics, 'diagnóstico', 'diagnósticos'),
+    compiledLabel ? t`Compilado em ${compiledLabel}` : null,
+    plural(previews, { 0: '# prévias', one: '# prévia', other: '# prévias' }),
+    plural(diagnostics, {
+      0: '# diagnósticos',
+      one: '# diagnóstico',
+      other: '# diagnósticos',
+    }),
   ]
     .filter((part): part is string => part !== null)
     .join(' · ')
+}
+
+function publicationLine(method: MethodDetail): string {
+  const summary = publicationSummary(method)
+  return t`Publicação: ${summary}`
 }
 
 /**
@@ -664,24 +680,24 @@ function PublicationEvidence({ method }: { method: MethodDetail }) {
       data-slot="publication-evidence"
     >
       <p className="flex flex-wrap items-baseline gap-x-2 text-muted-foreground text-sm">
-        <span>Publicação: {publicationSummary(method)}</span>
+        <span>{publicationLine(method)}</span>
         {hasFingerprints ? (
           <CollapsibleTrigger className="rounded-sm text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-            {open ? 'Ocultar impressões digitais' : 'Ver impressões digitais'}
+            {open ? t`Ocultar impressões digitais` : t`Ver impressões digitais`}
           </CollapsibleTrigger>
         ) : null}
       </p>
       {hasFingerprints ? (
         <CollapsiblePanel hiddenUntilFound>
           <dl className="grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 pt-2 text-sm">
-            <Property label="Método">
+            <Property label={t`Método`}>
               {method.methodFingerprint ? (
                 <span className="break-all font-mono text-[0.8125rem]">
                   {method.methodFingerprint}
                 </span>
               ) : null}
             </Property>
-            <Property label="Publicação">
+            <Property label={t`Publicação`}>
               {publication ? (
                 <span className="break-all font-mono text-[0.8125rem]">
                   {publication}

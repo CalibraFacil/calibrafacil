@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useState } from 'react'
 import { methodRouteId } from '@calibra-facil/shared/route-identifiers'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -129,7 +130,7 @@ export function MethodsListPage({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Método arquivado')
+      toast.success(t`Método arquivado`)
       closeArchive()
     },
     onError: (error) => {
@@ -152,7 +153,7 @@ export function MethodsListPage({
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
-      toast.success('Nova versão criada')
+      toast.success(t`Nova versão criada`)
       navigate({
         to: '/dashboard/methods/$id/edit',
         params: { id: methodRouteId(data) },
@@ -173,7 +174,7 @@ export function MethodsListPage({
     label: string
     count: number | undefined
   }> = [
-    { value: 'all', label: 'Todos', count: counts[''] },
+    { value: 'all', label: t`Todos`, count: counts[''] },
     ...METHOD_STATUS.options.map((option) => ({
       value: option.value,
       label: option.label,
@@ -223,7 +224,7 @@ export function MethodsListPage({
           data-tour="methods-from-template"
         >
           <PlusIcon />
-          Novo a partir de modelo
+          {t`Novo a partir de modelo`}
         </Button>
       )}
     </ActionAvailabilityGate>
@@ -236,7 +237,7 @@ export function MethodsListPage({
           disabled={disabled}
           variant="outline"
         >
-          Método em branco
+          {t`Método em branco`}
         </Button>
       )}
     </ActionAvailabilityGate>
@@ -244,12 +245,12 @@ export function MethodsListPage({
 
   const header = (
     <PageHeader
-      title="Métodos de calibração"
-      description="Procedimentos validados, com fórmulas, critérios de aceitação e orçamento de incerteza. Só métodos publicados entram em novas calibrações."
+      title={t`Métodos de calibração`}
+      description={t`Procedimentos validados, com fórmulas, critérios de aceitação e orçamento de incerteza. Só métodos publicados entram em novas calibrações.`}
       primaryAction={fromTemplateButton}
       actions={[
         {
-          label: 'Método em branco',
+          label: t`Método em branco`,
           icon: PencilLineIcon,
           render: <Link to="/dashboard/methods/new" />,
           disabled: !createMethodAvailability.available,
@@ -269,8 +270,8 @@ export function MethodsListPage({
           <EmptyState
             titleAs="h2"
             icon={CalibrationMethodIcon}
-            title="Nenhum método ainda"
-            description="Parta de um modelo do catálogo, já com fórmulas, fontes e orçamento de incerteza, ou monte um método do zero."
+            title={t`Nenhum método ainda`}
+            description={t`Parta de um modelo do catálogo, já com fórmulas, fontes e orçamento de incerteza, ou monte um método do zero.`}
             actions={
               <>
                 {fromTemplateButton}
@@ -285,7 +286,7 @@ export function MethodsListPage({
             <ListSearch
               value={searchBox.value}
               onValueChange={searchBox.onChange}
-              placeholder="Buscar método pelo nome…"
+              placeholder={t`Buscar método pelo nome…`}
             />
             <ListFilterTabs
               value={statusFilter || 'all'}
@@ -294,13 +295,13 @@ export function MethodsListPage({
                 void setPage(1)
               }}
               items={filterItems}
-              aria-label="Filtrar métodos por status"
+              aria-label={t`Filtrar métodos por status`}
             />
           </ListToolbar>
 
           {error ? (
             <ListErrorState
-              title="Não foi possível carregar os métodos"
+              title={t`Não foi possível carregar os métodos`}
               error={error}
               onRetry={() => void refetch()}
             />
@@ -309,11 +310,11 @@ export function MethodsListPage({
               <EmptyState
                 size="sm"
                 icon={SearchIcon}
-                title="Nenhum resultado"
-                description="Nenhum método corresponde à busca e ao status escolhidos."
+                title={t`Nenhum resultado`}
+                description={t`Nenhum método corresponde à busca e ao status escolhidos.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -326,7 +327,7 @@ export function MethodsListPage({
                   data={rows}
                   isLoading={isLoading}
                   meta={tableMeta}
-                  itemName="métodos"
+                  itemName={t`métodos`}
                   onRowClick={(method) =>
                     navigate({
                       to: '/dashboard/methods/$id',
@@ -350,8 +351,8 @@ export function MethodsListPage({
                 pageSize={METHODS_LIST_LIMIT}
                 total={total}
                 onPageChange={setPage}
-                itemLabel="métodos"
-                label="Paginação de métodos"
+                itemLabel={t`métodos`}
+                label={t`Paginação de métodos`}
               />
             </ListFooter>
           )}
@@ -363,9 +364,9 @@ export function MethodsListPage({
         onOpenChange={(open) => {
           if (!open) closeArchive()
         }}
-        title={`Arquivar ${pendingArchive?.method.name ?? 'método'}?`}
-        description="O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova versão pode ser criada a partir dele depois."
-        confirmLabel="Arquivar método"
+        title={archiveTitle(pendingArchive?.method.name)}
+        description={t`O método deixa de ser oferecido em novas calibrações. Calibrações e certificados já emitidos com ele não mudam, e uma nova versão pode ser criada a partir dele depois.`}
+        confirmLabel={t`Arquivar método`}
         finalFocus={focusListSearch}
         destructive
         pending={archiveMutation.isPending}
@@ -396,7 +397,7 @@ function MethodsMobileList({
   }
 
   return (
-    <StackedRows label="Métodos de calibração" className="md:hidden">
+    <StackedRows label={t`Métodos de calibração`} className="md:hidden">
       {rows.map((method) => (
         <li
           key={method.id}
@@ -429,4 +430,9 @@ function MethodsMobileList({
       ))}
     </StackedRows>
   )
+}
+
+function archiveTitle(name: string | undefined): string {
+  if (name) return t`Arquivar ${name}?`
+  return t`Arquivar método?`
 }

@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro'
 import { useId, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
@@ -69,33 +70,35 @@ import {
   useSpcStandardOptionsData,
 } from '@/features/spc/queries'
 import {
-  SPC_CHART_TYPE_LABELS,
+  spcChartTypeLabel,
   type SpcChart,
   type SpcChartType,
 } from '@/features/spc/types'
 
-const CHART_TYPE_OPTIONS: ReadonlyArray<RadioOption<SpcChartType>> = [
-  {
-    value: 'i_mr',
-    label: SPC_CHART_TYPE_LABELS.i_mr,
-    hint: 'Uma leitura por verificação. A escolha padrão para monitorar um ponto.',
-  },
-  {
-    value: 'xbar_r',
-    label: SPC_CHART_TYPE_LABELS.xbar_r,
-    hint: 'Médias de subgrupos de 2 a 10 leituras feitas na mesma sessão.',
-  },
-  {
-    value: 'cusum',
-    label: SPC_CHART_TYPE_LABELS.cusum,
-    hint: 'Soma acumulada. Detecta desvios pequenos e persistentes da média.',
-  },
-  {
-    value: 'ewma',
-    label: SPC_CHART_TYPE_LABELS.ewma,
-    hint: 'Média móvel ponderada. Sensível a mudanças graduais no processo.',
-  },
-]
+function chartTypeOptions(): ReadonlyArray<RadioOption<SpcChartType>> {
+  return [
+    {
+      value: 'i_mr',
+      label: spcChartTypeLabel('i_mr'),
+      hint: t`Uma leitura por verificação. A escolha padrão para monitorar um ponto.`,
+    },
+    {
+      value: 'xbar_r',
+      label: spcChartTypeLabel('xbar_r'),
+      hint: t`Médias de subgrupos de 2 a 10 leituras feitas na mesma sessão.`,
+    },
+    {
+      value: 'cusum',
+      label: spcChartTypeLabel('cusum'),
+      hint: t`Soma acumulada. Detecta desvios pequenos e persistentes da média.`,
+    },
+    {
+      value: 'ewma',
+      label: spcChartTypeLabel('ewma'),
+      hint: t`Média móvel ponderada. Sensível a mudanças graduais no processo.`,
+    },
+  ]
+}
 
 // Signals first: what needs a decision leads the tabs.
 const TAB_STATUSES: ReadonlyArray<SpcStatus | ''> = [
@@ -105,6 +108,27 @@ const TAB_STATUSES: ReadonlyArray<SpcStatus | ''> = [
   'in_control',
   'insufficient_data',
 ]
+
+function inControlLabel(count: number): string {
+  return t`${count} em controle`
+}
+
+function standardFallbackName(standardId: number): string {
+  return t`Padrão #${standardId}`
+}
+
+function readingsLabel(count: number): string {
+  return plural(count, {
+    0: '# leituras',
+    one: '# leitura',
+    other: '# leituras',
+  })
+}
+
+function evaluatedOnLabel(evaluatedAt: string): string {
+  const date = formatInstant(evaluatedAt, 'date')
+  return t`Avaliada em ${date}`
+}
 
 function numericStandardId(value: string): number | undefined {
   if (!value) return undefined
@@ -168,7 +192,9 @@ export function SpcOverviewPage() {
 
   if (cloudOnlyUnavailable) {
     return (
-      <CloudOnlyOfflineState title="Cartas de controle indisponíveis offline" />
+      <CloudOnlyOfflineState
+        title={t`Cartas de controle indisponíveis offline`}
+      />
     )
   }
 
@@ -202,36 +228,39 @@ export function SpcOverviewPage() {
     summary && (populationComplete || aggregateSignals !== undefined)
       ? signalCount > 0
         ? {
-            label: `${signalCount} ${signalCount === 1 ? 'carta com sinal' : 'cartas com sinal'}`,
+            label: plural(signalCount, {
+              one: '# carta com sinal',
+              other: '# cartas com sinal',
+            }),
             tone:
               populationComplete && countOf('out_of_control') > 0
                 ? 'critical'
                 : 'warning',
           }
-        : { label: 'Nenhuma carta com sinal', tone: undefined }
+        : { label: t`Nenhuma carta com sinal`, tone: undefined }
       : undefined
   const meta: PageMetaItem[] | undefined = summary
     ? [
         ...(signalMeta ? [signalMeta] : []),
         ...(populationComplete
-          ? [{ label: `${countOf('in_control')} em controle` }]
+          ? [{ label: inControlLabel(countOf('in_control')) }]
           : []),
-        { label: `${totalCount} no total` },
+        { label: t`${totalCount} no total` },
       ]
     : undefined
 
   const header = (
     <PageHeader
-      title="Cartas de controle (CEP)"
+      title={t`Cartas de controle (CEP)`}
       media={<IconTile icon={ControlChartIcon} />}
       description={
         meta
           ? undefined
-          : 'Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado (ISO/IEC 17025, 7.7.1).'
+          : t`Acompanhe as leituras de verificação dos padrões de referência e receba sinais quando algo sair do esperado (ISO/IEC 17025, 7.7.1).`
       }
       meta={meta}
       primaryAction={
-        <Button onClick={() => setCreateOpen(true)}>Nova carta</Button>
+        <Button onClick={() => setCreateOpen(true)}>{t`Nova carta`}</Button>
       }
     />
   )
@@ -252,7 +281,7 @@ export function SpcOverviewPage() {
             }}
             items={TAB_STATUSES.map((status) => ({
               value: status,
-              label: status ? SPC_STATUS.label(status) : 'Todas',
+              label: status ? SPC_STATUS.label(status) : t`Todas`,
               count: tabCount(status),
             }))}
           />
@@ -266,9 +295,9 @@ export function SpcOverviewPage() {
                   void setPage(1)
                 }}
               >
-                Padrão #{standardId}
+                {t`Padrão #${standardId}`}
                 <XIcon />
-                <span className="sr-only">Limpar filtro de padrão</span>
+                <span className="sr-only">{t`Limpar filtro de padrão`}</span>
               </Button>
             </ListToolbarEnd>
           ) : null}
@@ -276,7 +305,7 @@ export function SpcOverviewPage() {
 
         {error ? (
           <ListErrorState
-            title="Não foi possível carregar as cartas de controle"
+            title={t`Não foi possível carregar as cartas de controle`}
             error={error}
             onRetry={() => void refetch()}
           />
@@ -286,11 +315,11 @@ export function SpcOverviewPage() {
               <EmptyState
                 size="sm"
                 icon={ControlChartIcon}
-                title="Nenhum resultado"
-                description="Nenhuma carta combina com os filtros aplicados."
+                title={t`Nenhum resultado`}
+                description={t`Nenhuma carta combina com os filtros aplicados.`}
                 actions={
                   <Button variant="outline" onClick={clearFilters}>
-                    Limpar filtros
+                    {t`Limpar filtros`}
                   </Button>
                 }
               />
@@ -298,11 +327,11 @@ export function SpcOverviewPage() {
               <EmptyState
                 size="sm"
                 icon={ControlChartIcon}
-                title="Nenhuma carta de controle ainda"
-                description="Crie a primeira carta para monitorar as leituras de verificação de um padrão de referência."
+                title={t`Nenhuma carta de controle ainda`}
+                description={t`Crie a primeira carta para monitorar as leituras de verificação de um padrão de referência.`}
                 actions={
                   <Button variant="outline" onClick={() => setCreateOpen(true)}>
-                    Nova carta
+                    {t`Nova carta`}
                   </Button>
                 }
               />
@@ -317,14 +346,14 @@ export function SpcOverviewPage() {
                 data={rows}
                 isLoading={isLoading}
                 onRowClick={openChart}
-                itemName="cartas"
+                itemName={t`cartas`}
               />
             </div>
             <div className="md:hidden">
               {isLoading ? (
-                <StackedRowsSkeleton label="Carregando cartas" />
+                <StackedRowsSkeleton label={t`Carregando cartas`} />
               ) : (
-                <StackedRows label="Cartas de controle">
+                <StackedRows label={t`Cartas de controle`}>
                   {rows.map((chart) => (
                     <StackedRow
                       key={chart.id}
@@ -338,14 +367,15 @@ export function SpcOverviewPage() {
                       icon={ControlChartIcon}
                       title={chart.parameter}
                       subtitle={
-                        chart.standardName ?? `Padrão #${chart.standardId}`
+                        chart.standardName ??
+                        standardFallbackName(chart.standardId)
                       }
                       badge={<SpcStatusBadge status={chart.status} />}
                       facts={[
-                        SPC_CHART_TYPE_LABELS[chart.chartType],
-                        `${chart.lastEvaluation?.sampleSize ?? 0} leituras`,
+                        spcChartTypeLabel(chart.chartType),
+                        readingsLabel(chart.lastEvaluation?.sampleSize ?? 0),
                         chart.lastEvaluatedAt
-                          ? `Avaliada em ${formatInstant(chart.lastEvaluatedAt, 'date')}`
+                          ? evaluatedOnLabel(chart.lastEvaluatedAt)
                           : null,
                         chart.capaId ? `CAPA #${chart.capaId}` : null,
                       ]}
@@ -361,8 +391,8 @@ export function SpcOverviewPage() {
                   pageSize={SPC_LIST_LIMIT}
                   total={data.pagination.total}
                   onPageChange={setPage}
-                  itemLabel="cartas"
-                  label="Paginação de cartas"
+                  itemLabel={t`cartas`}
+                  label={t`Paginação de cartas`}
                 />
               </ListFooter>
             ) : null}
@@ -447,7 +477,7 @@ function NewChartDialog({
     }
     createMutation.mutate(parsed.data, {
       onSuccess: (chart) => {
-        toast.success('Carta de controle criada')
+        toast.success(t`Carta de controle criada`)
         onOpenChange(false)
         void navigate({
           to: '/dashboard/spc/$id',
@@ -465,14 +495,14 @@ function NewChartDialog({
         if (!next) createMutation.reset()
         onOpenChange(next)
       }}
-      title="Nova carta de controle"
-      description="Escolha o padrão e o ponto monitorado. Os limites de controle são calculados automaticamente a partir das primeiras leituras."
-      submitLabel="Criar carta"
+      title={t`Nova carta de controle`}
+      description={t`Escolha o padrão e o ponto monitorado. Os limites de controle são calculados automaticamente a partir das primeiras leituras.`}
+      submitLabel={t`Criar carta`}
       pending={createMutation.isPending}
       error={createMutation.error?.message}
       onSubmit={submit}
     >
-      <Field label="Padrão de referência" error={errors.standardId}>
+      <Field label={t`Padrão de referência`} error={errors.standardId}>
         <Select
           id={inputId('standardId')}
           value={form.standardId}
@@ -484,7 +514,7 @@ function NewChartDialog({
                 selectedStandard.name
               ) : (
                 <span className="text-muted-foreground">
-                  Selecione o padrão
+                  {t`Selecione o padrão`}
                 </span>
               )}
             </SelectValue>
@@ -499,29 +529,29 @@ function NewChartDialog({
         </Select>
       </Field>
       <Field
-        label="Parâmetro ou ponto de medição"
-        description="O ponto verificado. Cada ponto do padrão tem a própria carta."
+        label={t`Parâmetro ou ponto de medição`}
+        description={t`O ponto verificado. Cada ponto do padrão tem a própria carta.`}
         error={errors.parameter}
       >
         <Input
           id={inputId('parameter')}
           value={form.parameter}
           onChange={(event) => update('parameter', event.target.value)}
-          placeholder="Ex.: Ponto 100 g"
+          placeholder={t`Ex.: Ponto 100 g`}
         />
       </Field>
-      <Field label="Tipo de carta">
+      <Field label={t`Tipo de carta`}>
         <RadioOptionList
-          aria-label="Tipo de carta"
+          aria-label={t`Tipo de carta`}
           value={form.chartType}
           onValueChange={(chartType) => update('chartType', chartType)}
-          options={CHART_TYPE_OPTIONS}
+          options={chartTypeOptions()}
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Janela base (opcional)"
-          description="Quantas leituras iniciais definem os limites (4 a 200)."
+          label={t`Janela base (opcional)`}
+          description={t`Quantas leituras iniciais definem os limites (4 a 200).`}
           error={errors.baselineWindow}
         >
           <Input
@@ -530,13 +560,13 @@ function NewChartDialog({
             className="tabular-nums"
             value={form.baselineWindow}
             onChange={(event) => update('baselineWindow', event.target.value)}
-            placeholder="Ex.: 20"
+            placeholder={t`Ex.: 20`}
           />
         </Field>
         {form.chartType === 'xbar_r' ? (
           <Field
-            label="Tamanho do subgrupo"
-            description="Leituras por sessão de verificação (2 a 10)."
+            label={t`Tamanho do subgrupo`}
+            description={t`Leituras por sessão de verificação (2 a 10).`}
             error={errors.subgroupSize}
           >
             <Input
@@ -545,7 +575,7 @@ function NewChartDialog({
               className="tabular-nums"
               value={form.subgroupSize}
               onChange={(event) => update('subgroupSize', event.target.value)}
-              placeholder="Ex.: 4"
+              placeholder={t`Ex.: 4`}
             />
           </Field>
         ) : null}

@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 
-import { SPC_CHART_TYPE_LABELS, type SpcChart } from '@/features/spc/types'
+import { spcChartTypeLabel, type SpcChart } from '@/features/spc/types'
 import { SpcStatusBadge } from '@/features/spc/components/spc-status-badge'
 import { formatInstant } from '@calibra-facil/shared/format'
 import {
@@ -11,10 +12,14 @@ import {
 } from '@calibra-facil/ui/table-cells'
 import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 
+function standardFallbackName(standardId: number): string {
+  return t`Padrão #${standardId}`
+}
+
 export const spcChartColumns: ColumnDef<SpcChart>[] = [
   {
     accessorKey: 'parameter',
-    header: 'Parâmetro',
+    header: () => t`Parâmetro`,
     meta: columnFit({ flex: 'full' }),
     cell: ({ row }) => (
       <TwoLineCell
@@ -34,7 +39,8 @@ export const spcChartColumns: ColumnDef<SpcChart>[] = [
         }
         secondary={
           <TruncatedText className={FLEX_FILL}>
-            {row.original.standardName ?? `Padrão #${row.original.standardId}`}
+            {row.original.standardName ??
+              standardFallbackName(row.original.standardId)}
           </TruncatedText>
         }
       />
@@ -42,24 +48,24 @@ export const spcChartColumns: ColumnDef<SpcChart>[] = [
   },
   {
     accessorKey: 'chartType',
-    header: 'Tipo de carta',
+    header: () => t`Tipo de carta`,
     meta: columnFit({ showFrom: 'xl' }),
-    cell: ({ row }) => SPC_CHART_TYPE_LABELS[row.original.chartType],
+    cell: ({ row }) => spcChartTypeLabel(row.original.chartType),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: () => t`Status`,
     cell: ({ row }) => <SpcStatusBadge status={row.original.status} />,
   },
   {
     id: 'sampleSize',
-    header: 'Leituras',
+    header: () => t`Leituras`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => row.original.lastEvaluation?.sampleSize ?? 0,
   },
   {
     accessorKey: 'lastEvaluatedAt',
-    header: 'Última avaliação',
+    header: () => t`Última avaliação`,
     cell: ({ row }) =>
       row.original.lastEvaluatedAt ? (
         formatInstant(row.original.lastEvaluatedAt, 'date-time')

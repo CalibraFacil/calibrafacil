@@ -9,7 +9,7 @@ export function methodDataToDraft(
   method?: MethodRecordData | null,
 ): MethodDraft {
   if (!method) {
-    return structuredClone(emptyMethodDraft)
+    return emptyMethodDraft()
   }
 
   return {

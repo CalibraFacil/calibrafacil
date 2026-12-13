@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { METHOD_STATUS } from '@calibra-facil/schemas/machines'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 
@@ -18,7 +19,7 @@ export function MethodStatusBadge({
       description={known ? STATUS_HELP.method[known] : undefined}
       className={className}
     >
-      {known ? METHOD_STATUS.label(known) : status || 'Sem status'}
+      {known ? METHOD_STATUS.label(known) : status || t`Sem status`}
     </StatusBadge>
   )
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   convertMassValue,
   isMassUnit,
@@ -150,17 +151,18 @@ export function buildMassCompositionValue(
       Number.isFinite(item.profileQuantityAvailable) &&
       item.quantity > item.profileQuantityAvailable
     ) {
+      const quantity = item.quantity
+      const profile = item.profileKey ?? item.nominal
+      const available = item.profileQuantityAvailable
       warnings.push(
-        `Quantidade ${item.quantity} excede a disponibilidade do perfil ${
-          item.profileKey ?? item.nominal
-        } (${item.profileQuantityAvailable}).`,
+        t`Quantidade ${quantity} excede a disponibilidade do perfil ${profile} (${available}).`,
       )
     }
   }
 
   for (const unit of unsupportedUnits) {
     warnings.push(
-      `Unidade ${unit} não suportada para composição de massa. Use mg, g ou kg.`,
+      t`Unidade ${unit} não suportada para composição de massa. Use mg, g ou kg.`,
     )
   }
 
@@ -174,9 +176,9 @@ export function buildMassCompositionValue(
     for (const item of items) {
       const raw = item[key]
       if (raw == null || raw === undefined) {
-        warnings.push(
-          `${label} indisponível para ${item.nominal} ${item.standardName}.`,
-        )
+        const nominal = item.nominal
+        const standardName = item.standardName
+        warnings.push(t`${label} indisponível para ${nominal} ${standardName}.`)
         return null
       }
 
@@ -203,9 +205,9 @@ export function buildMassCompositionValue(
         : uncertaintyMode === 'expanded_arithmetic'
           ? uncertaintySum
           : Math.sqrt(uncertaintySquares),
-      maxError: totalOptional('maxError', 'Erro máximo'),
-      drift: totalOptional('drift', 'Deriva'),
-      buoyancy: totalOptional('buoyancy', 'Empuxo'),
+      maxError: totalOptional('maxError', t`Erro máximo`),
+      drift: totalOptional('drift', t`Deriva`),
+      buoyancy: totalOptional('buoyancy', t`Empuxo`),
     },
     warnings,
   }

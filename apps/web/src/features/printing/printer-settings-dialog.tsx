@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { isDesktopRuntime } from '@calibra-facil/client-runtime'
 import type { PrinterProfile } from '@calibra-facil/schemas'
 import { useState } from 'react'
@@ -69,6 +71,16 @@ function dimensionsForDpi(dpi: 203 | 300) {
     : { widthDots: 400, heightDots: 240 }
 }
 
+function profileSummary(profile: PrinterProfile): string {
+  const connection =
+    profile.connection.type === 'network'
+      ? `${profile.connection.host}:${profile.connection.port}`
+      : profile.connection.type
+  const dpi = profile.dpi
+  const language = profile.language.toUpperCase()
+  return t`${connection} · ${dpi} dpi · ${language}`
+}
+
 // ---------------------------------------------------------------------------
 // Desktop — network printer profiles persisted in the local-server SQLite store
 // ---------------------------------------------------------------------------
@@ -104,10 +116,10 @@ function DesktopPrinterSettings() {
         isDefault: profiles.length === 0,
       },
       {
-        onSuccess: () => toast.success(`"${name}" adicionada.`),
+        onSuccess: () => toast.success(t`"${name}" adicionada.`),
         onError: (error) =>
           toast.error(
-            error instanceof Error ? error.message : 'Falha ao adicionar',
+            error instanceof Error ? error.message : t`Falha ao adicionar`,
           ),
       },
     )
@@ -115,7 +127,7 @@ function DesktopPrinterSettings() {
 
   const handleAdd = () => {
     if (!draft.name.trim() || !draft.host.trim()) {
-      toast.error('Informe o nome e o endereço (IP) da impressora.')
+      toast.error(t`Informe o nome e o endereço (IP) da impressora.`)
       return
     }
     const dpi = draft.dpi === '300' ? 300 : 203
@@ -134,14 +146,14 @@ function DesktopPrinterSettings() {
       },
       {
         onSuccess: () => {
-          toast.success('Impressora salva.')
+          toast.success(t`Impressora salva.`)
           setDraft(EMPTY_DRAFT)
         },
         onError: (error) =>
           toast.error(
             error instanceof Error
               ? error.message
-              : 'Falha ao salvar impressora',
+              : t`Falha ao salvar impressora`,
           ),
       },
     )
@@ -151,11 +163,13 @@ function DesktopPrinterSettings() {
     saveMutation.mutate(
       { ...profile, isDefault: true },
       {
-        onSuccess: () =>
-          toast.success(`"${profile.name}" definida como padrão.`),
+        onSuccess: () => {
+          const name = profile.name
+          toast.success(t`"${name}" definida como padrão.`)
+        },
         onError: (error) =>
           toast.error(
-            error instanceof Error ? error.message : 'Falha ao salvar',
+            error instanceof Error ? error.message : t`Falha ao salvar`,
           ),
       },
     )
@@ -165,19 +179,22 @@ function DesktopPrinterSettings() {
     testMutation.mutate(profileId, {
       onSuccess: (result) =>
         result.success
-          ? toast.success('Etiqueta de teste enviada.')
-          : toast.error(result.error ?? 'Falha no teste de impressão'),
+          ? toast.success(t`Etiqueta de teste enviada.`)
+          : toast.error(result.error ?? t`Falha no teste de impressão`),
       onError: (error) =>
-        toast.error(error instanceof Error ? error.message : 'Falha no teste'),
+        toast.error(error instanceof Error ? error.message : t`Falha no teste`),
     })
   }
 
   const handleDelete = (profile: PrinterProfile) => {
     deleteMutation.mutate(profile.id, {
-      onSuccess: () => toast.success(`"${profile.name}" removida.`),
+      onSuccess: () => {
+        const name = profile.name
+        toast.success(t`"${name}" removida.`)
+      },
       onError: (error) =>
         toast.error(
-          error instanceof Error ? error.message : 'Falha ao remover',
+          error instanceof Error ? error.message : t`Falha ao remover`,
         ),
     })
   }
@@ -187,11 +204,11 @@ function DesktopPrinterSettings() {
       <div className="space-y-2">
         {profilesQuery.isLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner className="h-4 w-4" /> Carregando impressoras...
+            <Spinner className="h-4 w-4" /> {t`Carregando impressoras...`}
           </div>
         ) : profiles.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Nenhuma impressora configurada.
+            {t`Nenhuma impressora configurada.`}
           </p>
         ) : (
           profiles.map((profile) => (
@@ -202,13 +219,10 @@ function DesktopPrinterSettings() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">
                   {profile.name}
-                  {profile.isDefault ? ' · padrão' : ''}
+                  {profile.isDefault ? t` · padrão` : ''}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {profile.connection.type === 'network'
-                    ? `${profile.connection.host}:${profile.connection.port}`
-                    : profile.connection.type}{' '}
-                  · {profile.dpi} dpi · {profile.language.toUpperCase()}
+                  {profileSummary(profile)}
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
@@ -219,7 +233,10 @@ function DesktopPrinterSettings() {
                     onClick={() => handleSetDefault(profile)}
                     disabled={saveMutation.isPending}
                   >
-                    Padrão
+                    {t({
+                      message: 'Padrão',
+                      context: 'set as the default printer',
+                    })}
                   </Button>
                 )}
                 <Button
@@ -228,7 +245,7 @@ function DesktopPrinterSettings() {
                   onClick={() => handleTest(profile.id)}
                   disabled={testMutation.isPending}
                 >
-                  Teste
+                  {t`Teste`}
                 </Button>
                 <Button
                   variant="ghost"
@@ -236,7 +253,7 @@ function DesktopPrinterSettings() {
                   onClick={() => handleDelete(profile)}
                   disabled={deleteMutation.isPending}
                 >
-                  Remover
+                  {t`Remover`}
                 </Button>
               </div>
             </div>
@@ -246,7 +263,7 @@ function DesktopPrinterSettings() {
 
       <div className="space-y-2 border-t pt-4">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">Impressoras USB / serial</p>
+          <p className="text-sm font-medium">{t`Impressoras USB / serial`}</p>
           <Button
             variant="outline"
             size="sm"
@@ -256,14 +273,14 @@ function DesktopPrinterSettings() {
             {discoverMutation.isPending ? (
               <Spinner className="mr-2 h-4 w-4" />
             ) : null}
-            Detectar
+            {t`Detectar`}
           </Button>
         </div>
         {discoverMutation.data ? (
           discoverMutation.data.usb.length === 0 &&
           discoverMutation.data.serial.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              Nenhuma impressora USB/serial encontrada.
+              {t`Nenhuma impressora USB/serial encontrada.`}
             </p>
           ) : (
             <>
@@ -291,7 +308,7 @@ function DesktopPrinterSettings() {
                       )
                     }
                   >
-                    Adicionar
+                    {t`Adicionar`}
                   </Button>
                 </div>
               ))}
@@ -315,7 +332,7 @@ function DesktopPrinterSettings() {
                       })
                     }
                   >
-                    Adicionar
+                    {t`Adicionar`}
                   </Button>
                 </div>
               ))}
@@ -325,22 +342,22 @@ function DesktopPrinterSettings() {
       </div>
 
       <div className="space-y-3 border-t pt-4">
-        <p className="text-sm font-medium">Adicionar impressora de rede</p>
+        <p className="text-sm font-medium">{t`Adicionar impressora de rede`}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor="printer-name">Nome</Label>
+            <Label htmlFor="printer-name">{t`Nome`}</Label>
             <input
               id="printer-name"
               className={FIELD_CLASS}
               value={draft.name}
-              placeholder="Zebra da bancada"
+              placeholder={t`Zebra da bancada`}
               onChange={(event) =>
                 setDraft({ ...draft, name: event.target.value })
               }
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="printer-host">Endereço (IP)</Label>
+            <Label htmlFor="printer-host">{t`Endereço (IP)`}</Label>
             <input
               id="printer-host"
               className={FIELD_CLASS}
@@ -352,7 +369,7 @@ function DesktopPrinterSettings() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="printer-port">Porta</Label>
+            <Label htmlFor="printer-port">{t`Porta`}</Label>
             <input
               id="printer-port"
               className={FIELD_CLASS}
@@ -364,7 +381,7 @@ function DesktopPrinterSettings() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="printer-dpi">Resolução</Label>
+            <Label htmlFor="printer-dpi">{t`Resolução`}</Label>
             <select
               id="printer-dpi"
               className={FIELD_CLASS}
@@ -376,12 +393,12 @@ function DesktopPrinterSettings() {
                 })
               }
             >
-              <option value="203">203 dpi</option>
-              <option value="300">300 dpi</option>
+              <option value="203">{t`203 dpi`}</option>
+              <option value="300">{t`300 dpi`}</option>
             </select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="printer-language">Linguagem</Label>
+            <Label htmlFor="printer-language">{t`Linguagem`}</Label>
             <select
               id="printer-language"
               className={FIELD_CLASS}
@@ -393,14 +410,14 @@ function DesktopPrinterSettings() {
                 })
               }
             >
-              <option value="zpl">ZPL (Zebra)</option>
-              <option value="tspl">TSPL (TSC)</option>
+              <option value="zpl">{t`ZPL (Zebra)`}</option>
+              <option value="tspl">{t`TSPL (TSC)`}</option>
             </select>
           </div>
         </div>
         <Button onClick={handleAdd} disabled={saveMutation.isPending}>
           {saveMutation.isPending ? <Spinner className="mr-2 h-4 w-4" /> : null}
-          Salvar impressora
+          {t`Salvar impressora`}
         </Button>
       </div>
     </div>
@@ -423,7 +440,7 @@ function BrowserPrintSection() {
   if (availableQuery.isLoading) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner className="h-4 w-4" /> Procurando o Zebra Browser Print...
+        <Spinner className="h-4 w-4" /> {t`Procurando o Zebra Browser Print...`}
       </div>
     )
   }
@@ -432,14 +449,14 @@ function BrowserPrintSection() {
     return (
       <div className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          O Zebra Browser Print não foi detectado neste computador. Instale o
-          aplicativo gratuito da Zebra e mantenha-o em execução para imprimir
-          etiquetas térmicas diretamente do navegador.
+          {t`O Zebra Browser Print não foi detectado neste computador. Instale o aplicativo gratuito da Zebra e mantenha-o em execução para imprimir etiquetas térmicas diretamente do navegador.`}
         </p>
         <p className="text-xs text-muted-foreground">
-          Em conexões HTTPS, abra{' '}
-          <span className="font-mono">https://localhost:9101</span> uma vez e
-          aceite o certificado do Browser Print.
+          <Trans>
+            Em conexões HTTPS, abra{' '}
+            <span className="font-mono">https://localhost:9101</span> uma vez e
+            aceite o certificado do Browser Print.
+          </Trans>
         </p>
         <div className="flex gap-2">
           <a
@@ -448,14 +465,14 @@ function BrowserPrintSection() {
             target="_blank"
             rel="noreferrer"
           >
-            Baixar Browser Print
+            {t`Baixar Browser Print`}
           </a>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => void availableQuery.refetch()}
           >
-            Detectar novamente
+            {t`Detectar novamente`}
           </Button>
         </div>
       </div>
@@ -467,14 +484,15 @@ function BrowserPrintSection() {
   const handleSelect = (device: BrowserPrintDevice) => {
     setPreferredBrowserPrintDeviceUid(device.uid)
     setSelectedUid(device.uid)
-    toast.success(`"${device.name}" será usada para impressão.`)
+    const name = device.name
+    toast.success(t`"${name}" será usada para impressão.`)
   }
 
   const handleTest = (device: BrowserPrintDevice) => {
     testMutation.mutate(device, {
-      onSuccess: () => toast.success('Etiqueta de teste enviada.'),
+      onSuccess: () => toast.success(t`Etiqueta de teste enviada.`),
       onError: (error) =>
-        toast.error(error instanceof Error ? error.message : 'Falha no teste'),
+        toast.error(error instanceof Error ? error.message : t`Falha no teste`),
     })
   }
 
@@ -482,11 +500,11 @@ function BrowserPrintSection() {
     <div className="space-y-2">
       {devicesQuery.isLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner className="h-4 w-4" /> Carregando impressoras...
+          <Spinner className="h-4 w-4" /> {t`Carregando impressoras...`}
         </div>
       ) : devices.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma impressora encontrada no Browser Print.
+          {t`Nenhuma impressora encontrada no Browser Print.`}
         </p>
       ) : (
         devices.map((device) => {
@@ -499,7 +517,7 @@ function BrowserPrintSection() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">
                   {device.name}
-                  {isSelected ? ' · selecionada' : ''}
+                  {isSelected ? t` · selecionada` : ''}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
                   {device.connection || device.deviceType}
@@ -512,7 +530,7 @@ function BrowserPrintSection() {
                     size="sm"
                     onClick={() => handleSelect(device)}
                   >
-                    Usar
+                    {t`Usar`}
                   </Button>
                 )}
                 <Button
@@ -521,7 +539,7 @@ function BrowserPrintSection() {
                   onClick={() => handleTest(device)}
                   disabled={testMutation.isPending}
                 >
-                  Teste
+                  {t`Teste`}
                 </Button>
               </div>
             </div>
@@ -535,6 +553,16 @@ function BrowserPrintSection() {
 // ---------------------------------------------------------------------------
 // Cloud — no-install WebUSB / Web Serial (Chromium, HTTPS, per-device prompt)
 // ---------------------------------------------------------------------------
+
+function usbConnectedMessage(productName: string | null | undefined): string {
+  if (productName) return t`"${productName}" conectada.`
+  return t`"Impressora USB" conectada.`
+}
+
+function usbStatusLine(productName: string | null | undefined): string {
+  if (productName) return t`USB: ${productName}`
+  return t`USB: conectada`
+}
 
 function CloudNoInstallSection() {
   const usbSupported = isWebUsbSupported()
@@ -554,13 +582,11 @@ function CloudNoInstallSection() {
     connectUsb.mutate(undefined, {
       onSuccess: (device) =>
         device
-          ? toast.success(
-              `"${device.productName ?? 'Impressora USB'}" conectada.`,
-            )
-          : toast.info('Nenhuma impressora selecionada.'),
+          ? toast.success(usbConnectedMessage(device.productName))
+          : toast.info(t`Nenhuma impressora selecionada.`),
       onError: (error) =>
         toast.error(
-          error instanceof Error ? error.message : 'Falha ao conectar',
+          error instanceof Error ? error.message : t`Falha ao conectar`,
         ),
     })
   }
@@ -569,9 +595,9 @@ function CloudNoInstallSection() {
     const device = usbGranted.data
     if (!device) return
     testUsb.mutate(device, {
-      onSuccess: () => toast.success('Etiqueta de teste enviada.'),
+      onSuccess: () => toast.success(t`Etiqueta de teste enviada.`),
       onError: (error) =>
-        toast.error(error instanceof Error ? error.message : 'Falha no teste'),
+        toast.error(error instanceof Error ? error.message : t`Falha no teste`),
     })
   }
 
@@ -579,11 +605,11 @@ function CloudNoInstallSection() {
     connectSerial.mutate(undefined, {
       onSuccess: (port) =>
         port
-          ? toast.success('Porta serial conectada.')
-          : toast.info('Nenhuma porta selecionada.'),
+          ? toast.success(t`Porta serial conectada.`)
+          : toast.info(t`Nenhuma porta selecionada.`),
       onError: (error) =>
         toast.error(
-          error instanceof Error ? error.message : 'Falha ao conectar',
+          error instanceof Error ? error.message : t`Falha ao conectar`,
         ),
     })
   }
@@ -592,28 +618,26 @@ function CloudNoInstallSection() {
     const port = serialGranted.data
     if (!port) return
     testSerial.mutate(port, {
-      onSuccess: () => toast.success('Etiqueta de teste enviada.'),
+      onSuccess: () => toast.success(t`Etiqueta de teste enviada.`),
       onError: (error) =>
-        toast.error(error instanceof Error ? error.message : 'Falha no teste'),
+        toast.error(error instanceof Error ? error.message : t`Falha no teste`),
     })
   }
 
   return (
     <div className="space-y-2 border-t pt-4">
       <p className="text-sm font-medium">
-        Sem instalação (WebUSB / Web Serial)
+        {t`Sem instalação (WebUSB / Web Serial)`}
       </p>
       <p className="text-xs text-muted-foreground">
-        Conecte uma impressora direto pelo navegador (Chrome/Edge, requer
-        HTTPS). Será solicitada permissão para o dispositivo uma vez.
+        {t`Conecte uma impressora direto pelo navegador (Chrome/Edge, requer HTTPS). Será solicitada permissão para o dispositivo uma vez.`}
       </p>
       {usbSupported && (
         <div className="flex items-center justify-between gap-2 rounded-md border p-2">
           <p className="truncate text-sm">
-            USB:{' '}
             {usbGranted.data
-              ? (usbGranted.data.productName ?? 'conectada')
-              : 'não conectada'}
+              ? usbStatusLine(usbGranted.data.productName)
+              : t`USB: não conectada`}
           </p>
           <div className="flex shrink-0 gap-1">
             <Button
@@ -622,7 +646,7 @@ function CloudNoInstallSection() {
               onClick={handleConnectUsb}
               disabled={connectUsb.isPending}
             >
-              {usbGranted.data ? 'Reconectar' : 'Conectar'}
+              {usbGranted.data ? t`Reconectar` : t`Conectar`}
             </Button>
             {usbGranted.data && (
               <Button
@@ -631,7 +655,7 @@ function CloudNoInstallSection() {
                 onClick={handleTestUsb}
                 disabled={testUsb.isPending}
               >
-                Teste
+                {t`Teste`}
               </Button>
             )}
           </div>
@@ -640,7 +664,9 @@ function CloudNoInstallSection() {
       {serialSupported && (
         <div className="flex items-center justify-between gap-2 rounded-md border p-2">
           <p className="truncate text-sm">
-            Serial: {serialGranted.data ? 'conectada' : 'não conectada'}
+            {serialGranted.data
+              ? t`Serial: conectada`
+              : t`Serial: não conectada`}
           </p>
           <div className="flex shrink-0 gap-1">
             <Button
@@ -649,7 +675,7 @@ function CloudNoInstallSection() {
               onClick={handleConnectSerial}
               disabled={connectSerial.isPending}
             >
-              {serialGranted.data ? 'Reconectar' : 'Conectar'}
+              {serialGranted.data ? t`Reconectar` : t`Conectar`}
             </Button>
             {serialGranted.data && (
               <Button
@@ -658,7 +684,7 @@ function CloudNoInstallSection() {
                 onClick={handleTestSerial}
                 disabled={testSerial.isPending}
               >
-                Teste
+                {t`Teste`}
               </Button>
             )}
           </div>
@@ -690,11 +716,11 @@ export function PrinterSettingsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Impressoras térmicas</DialogTitle>
+          <DialogTitle>{t`Impressoras térmicas`}</DialogTitle>
           <DialogDescription>
             {isDesktop
-              ? 'Impressoras Zebra (ZPL) na rede local. A impressão usa a impressora padrão.'
-              : 'Impressoras Zebra via Zebra Browser Print. A impressão usa a impressora selecionada.'}
+              ? t`Impressoras Zebra (ZPL) na rede local. A impressão usa a impressora padrão.`
+              : t`Impressoras Zebra via Zebra Browser Print. A impressão usa a impressora selecionada.`}
           </DialogDescription>
         </DialogHeader>
 
