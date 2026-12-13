@@ -15,6 +15,7 @@ export {
   loadFrozenSeal,
   publicAccreditationOf,
 } from "./certificates/frozen-seal";
+export { loadIssuedCertificateLanguage } from "./certificates/issued-language";
 export { approveJob } from "./commands/approve-job";
 export { cancelJob } from "./commands/cancel-job";
 export { editJob } from "./commands/edit-job";

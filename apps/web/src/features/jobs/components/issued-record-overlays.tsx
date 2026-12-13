@@ -48,6 +48,9 @@ export function IssuedRecordOverlays({
         setIsAmendDialogOpen={actions.setIsAmendDialogOpen}
         amendmentReason={actions.amendmentReason}
         setAmendmentReason={actions.setAmendmentReason}
+        originalLanguage={actions.originalCertificateLanguage}
+        amendmentLanguage={actions.amendmentLanguage}
+        setAmendmentLanguage={actions.setAmendmentLanguage}
         isAmending={actions.isAmending}
         handleAmendCertificate={actions.handleAmendCertificate}
         availability={actions.amendAvailability}

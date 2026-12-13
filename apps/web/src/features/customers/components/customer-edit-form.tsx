@@ -39,6 +39,8 @@ import {
 } from '@/lib/cnpj-lookup'
 import { formValuesEqual } from '@/shared/forms/form-equality'
 import { VariantSection } from '@/shared/variant-section'
+import type { CertificateLanguage } from '@calibra-facil/shared/certificate-language'
+import { CertificateLanguageSelect } from '@/features/certificates/certificate-language'
 import { customerKeys } from '@/features/customers/keys'
 import { customerGroupKeys } from '@/features/customer-groups/keys'
 
@@ -73,6 +75,8 @@ export function CustomerEditForm({
   const [email, setEmail] = useState(customer.email || '')
   const [phone, setPhone] = useState(customer.phone || '')
   const [address, setAddress] = useState<Address>(customer.address || {})
+  const [certificateLanguage, setCertificateLanguage] =
+    useState<CertificateLanguage | null>(customer.certificateLanguage ?? null)
   const [groupId, setGroupId] = useState<number | null>(
     customer.group?.id ?? customer.groupId ?? null,
   )
@@ -84,6 +88,7 @@ export function CustomerEditForm({
     email: customer.email || '',
     phone: customer.phone || '',
     address: customer.address || {},
+    certificateLanguage: customer.certificateLanguage ?? null,
     groupId: customer.group?.id ?? customer.groupId ?? null,
   }))
   const isDirty = !formValuesEqual(initial, {
@@ -93,6 +98,7 @@ export function CustomerEditForm({
     email,
     phone,
     address,
+    certificateLanguage,
     groupId,
   })
 
@@ -104,6 +110,7 @@ export function CustomerEditForm({
       email?: string
       phone?: string
       address?: Address
+      certificateLanguage?: CertificateLanguage | null
       groupId?: number | null
     }) => {
       return calibraApi.customers.update({
@@ -146,6 +153,7 @@ export function CustomerEditForm({
       email: email.trim() || undefined,
       phone: phone.trim() || undefined,
       address: hasAddressData ? address : undefined,
+      certificateLanguage,
       ...(showGroupField ? { groupId } : {}),
     })
   }
@@ -329,6 +337,22 @@ export function CustomerEditForm({
               disabled={isSaving}
               placeholder={t`Ex.: (11) 99999-9999…`}
             />
+          </Field>
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="certificateLanguage">
+              {t`Idioma dos certificados`}
+            </FieldLabel>
+            <CertificateLanguageSelect
+              id="certificateLanguage"
+              aria-describedby="certificateLanguage-description"
+              value={certificateLanguage}
+              onChange={setCertificateLanguage}
+              inheritLabel={t`Padrão do laboratório`}
+              disabled={isSaving}
+            />
+            <FieldDescription id="certificateLanguage-description">
+              {t`Os certificados deste cliente são emitidos neste idioma. Sem escolha, vale o padrão do laboratório. Um certificado já emitido não muda de idioma.`}
+            </FieldDescription>
           </Field>
         </div>
       </VariantSection>

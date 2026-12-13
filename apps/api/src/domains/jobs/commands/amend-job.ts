@@ -1,5 +1,13 @@
 import { appendJobEvent } from "@calibra-facil/db/job-events";
-import { calibrationJob, type JobStatus } from "@calibra-facil/db/schema";
+import {
+  calibrationJob,
+  certificateInput,
+  type JobStatus,
+} from "@calibra-facil/db/schema";
+import {
+  certificateLanguageOrDefault,
+  type CertificateLanguage,
+} from "@calibra-facil/shared/certificate-language";
 import {
   requireTargetOf,
   targetOf,
@@ -48,6 +56,7 @@ export type AmendJobCommand = {
   organizationId: string;
   unitScope: UnitScope | null;
   reason: string;
+  certificateLanguage?: CertificateLanguage;
 };
 
 export type AmendJobResult =
@@ -160,6 +169,21 @@ export async function amendJob(
     };
   }
 
+  const [originalInput] = await tx
+    .select({ language: certificateInput.language })
+    .from(certificateInput)
+    .where(
+      and(
+        eq(certificateInput.jobId, originalJob.id),
+        eq(certificateInput.organizationId, organizationId),
+      ),
+    )
+    .limit(1);
+  const originalLanguage = certificateLanguageOrDefault(
+    originalInput?.language,
+  );
+  const certificateLanguage = command.certificateLanguage ?? originalLanguage;
+
   const amendmentNumber = originalJob.supersedesId
     ? (originalJob.amendmentNumber || 0) + 1
     : 1;
@@ -185,6 +209,7 @@ export async function amendJob(
       supersedesId: originalJob.id,
       amendmentNumber,
       amendmentReason: command.reason,
+      certificateLanguage,
       createdBy: actor.userId,
     })
     .returning();
@@ -217,6 +242,10 @@ export async function amendJob(
       supersedesId: originalJob.id,
       amendmentNumber,
       reason: command.reason,
+      certificateLanguage,
+      ...(certificateLanguage === originalLanguage
+        ? {}
+        : { originalCertificateLanguage: originalLanguage }),
     },
     ipAddress: actor.ipAddress ?? null,
     reason: command.reason,

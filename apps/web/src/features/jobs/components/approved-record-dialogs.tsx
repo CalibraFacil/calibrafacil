@@ -17,12 +17,20 @@ import { Spinner } from '@calibra-facil/ui/spinner'
 import type { OperationAvailability } from '@calibra-facil/client-runtime'
 import { OperationUnavailableNotice } from '@/components/availability/action-availability-gate'
 import type { Dispatch, SetStateAction } from 'react'
+import type { CertificateLanguage } from '@calibra-facil/shared/certificate-language'
+import {
+  CertificateLanguageSelect,
+  certificateLanguageName,
+} from '@/features/certificates/certificate-language'
 
 export function AmendCertificateDialog({
   isAmendDialogOpen,
   setIsAmendDialogOpen,
   amendmentReason,
   setAmendmentReason,
+  originalLanguage,
+  amendmentLanguage,
+  setAmendmentLanguage,
   isAmending,
   handleAmendCertificate,
   availability,
@@ -31,11 +39,15 @@ export function AmendCertificateDialog({
   setIsAmendDialogOpen: Dispatch<SetStateAction<boolean>>
   amendmentReason: string
   setAmendmentReason: Dispatch<SetStateAction<string>>
+  originalLanguage: CertificateLanguage
+  amendmentLanguage: CertificateLanguage | null
+  setAmendmentLanguage: Dispatch<SetStateAction<CertificateLanguage | null>>
   isAmending: boolean
   handleAmendCertificate: () => void
   availability: OperationAvailability
 }) {
   const reasonLength = amendmentReason.length
+  const originalLanguageName = certificateLanguageName(originalLanguage)
   return (
     <Dialog open={isAmendDialogOpen} onOpenChange={setIsAmendDialogOpen}>
       <DialogContent className="sm:max-w-md">
@@ -82,6 +94,23 @@ export function AmendCertificateDialog({
               {t`${reasonLength}/10 caracteres mínimos`}
             </p>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="amendment-language">
+              <Trans>Idioma da retificação</Trans>
+            </Label>
+            <CertificateLanguageSelect
+              id="amendment-language"
+              aria-describedby="amendment-language-help"
+              value={amendmentLanguage ?? originalLanguage}
+              onChange={(language) => setAmendmentLanguage(language)}
+            />
+            <p
+              id="amendment-language-help"
+              className="text-xs text-muted-foreground"
+            >
+              {t`O certificado original foi emitido em ${originalLanguageName}. A retificação mantém esse idioma, a menos que você escolha outro.`}
+            </p>
+          </div>
         </div>
         <DialogFooter>
           <Button
@@ -89,6 +118,7 @@ export function AmendCertificateDialog({
             onClick={() => {
               setIsAmendDialogOpen(false)
               setAmendmentReason('')
+              setAmendmentLanguage(null)
             }}
             disabled={isAmending}
           >

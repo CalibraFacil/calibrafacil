@@ -35,6 +35,7 @@ import {
   ReferenceStandardKindSchema,
   UncertaintyDistributionSchema,
   AddressSchema,
+  CertificateLanguageSchema,
 } from "@calibra-facil/schemas";
 
 export type ServerShape<T> = T extends string
@@ -469,6 +470,14 @@ const jobAccreditationSealSchema = z.object({
   bodyCode: z.string().optional(),
 });
 
+const jobCertificateLanguageSchema = z.object({
+  language: CertificateLanguageSchema,
+  source: z.enum(["frozen", "job", "customer", "laboratory"]),
+});
+export type JobCertificateLanguage = z.infer<
+  typeof jobCertificateLanguageSchema
+>;
+
 const scopeComplianceFindingSchema = z.object({
   kind: z.enum(["out_of_scope", "u_below_cmc", "not_evaluated"]),
   pointValue: z.number(),
@@ -599,6 +608,7 @@ export const jobDetailSchema = z.object({
   scopeComplianceFindings: z.array(scopeComplianceFindingSchema).nullable(),
   scopeOverrideJustification: nullableString,
   accreditationSeal: jobAccreditationSealSchema.nullable().optional(),
+  certificateLanguage: jobCertificateLanguageSchema.optional(),
   certificateLifecycle: jobCertificateLifecycleSchema.nullable().optional(),
   amendmentInProgress: jobAmendmentInProgressSchema.nullable().optional(),
   allowedActions: jobAllowedActionsSchema.optional(),

@@ -1,4 +1,7 @@
-import type { JobAllowedActions } from '@calibra-facil/contracts'
+import type {
+  JobAllowedActions,
+  JobCertificateLanguage,
+} from '@calibra-facil/contracts'
 import { type MeasurementUnit } from '@calibra-facil/shared/units'
 import type { MethodInputType } from '@/features/methods/runtime/types'
 
@@ -118,6 +121,7 @@ export type ApprovedJobRecordData = {
     evaluatedAt: string
     bodyCode?: string
   } | null
+  certificateLanguage?: JobCertificateLanguage
 }
 
 export type ReviewValidation = {

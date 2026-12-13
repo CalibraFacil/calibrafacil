@@ -17,6 +17,7 @@ import {
   labSetupRouter,
   organizationLifecycleRouter,
   organizationProfileRouter,
+  certificateLanguageRouter,
   organizationMediaRouter,
   emailDomainsRouter,
   portalDomainsRouter,
@@ -175,6 +176,7 @@ export function mountApiRoutes(
     .route("/api/portal-domains", portalDomainsRouter)
     .route("/api/email-domains", emailDomainsRouter)
     .route("/api/certificate-numbering", certificateNumberingRouter)
+    .route("/api/certificate-language", certificateLanguageRouter)
     .route("/api/units", unitsRouter)
     .route("/api/integrations", integrationsRouter)
     .route("/api/integrations", omieIntegrationsRouter)

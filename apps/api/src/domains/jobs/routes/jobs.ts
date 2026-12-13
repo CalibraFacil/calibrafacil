@@ -101,6 +101,10 @@ import {
   frozenSealJoin,
   frozenSealOf,
 } from "../certificates/frozen-seal";
+import {
+  certificateLanguageOrDefault,
+  resolveCertificateLanguageWithSource,
+} from "@calibra-facil/shared/certificate-language";
 import { alias } from "drizzle-orm/pg-core";
 import { buildUnitScopeCondition } from "../../../lib/units";
 import { r2EnvFromUnknown, methodSnapshotDisplay } from "../commands/helpers";
@@ -405,6 +409,10 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
           rejectorName: rejectorUser.name,
           frozenSeal: frozenSealColumn,
           frozenAccreditationBodyCode: frozenAccreditationBodyCodeColumn,
+          frozenCertificateLanguage: certificateInput.language,
+          jobCertificateLanguage: calibrationJob.certificateLanguage,
+          customerCertificateLanguage: customer.certificateLanguage,
+          labCertificateLanguage: organization.certificateLanguage,
         })
         .from(calibrationJob)
         .leftJoin(customer, eq(calibrationJob.customerId, customer.id))
@@ -493,6 +501,10 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
   const {
     frozenSeal,
     frozenAccreditationBodyCode,
+    frozenCertificateLanguage,
+    jobCertificateLanguage,
+    customerCertificateLanguage,
+    labCertificateLanguage,
     submittedBy: _submittedBy,
     ...job
   } = loadedJob;
@@ -522,6 +534,16 @@ mount(jobsRouter, PREFIX, jobEndpoints.get, async (c, { params }) => {
     ...job,
     assetSnapshot: derivedAssetSnapshot,
     accreditationSeal: frozenSealOf(frozenSeal, frozenAccreditationBodyCode),
+    certificateLanguage: frozenCertificateLanguage
+      ? {
+          language: certificateLanguageOrDefault(frozenCertificateLanguage),
+          source: "frozen" as const,
+        }
+      : resolveCertificateLanguageWithSource({
+          job: jobCertificateLanguage,
+          customer: customerCertificateLanguage,
+          laboratory: labCertificateLanguage,
+        }),
     certificateLifecycle: certificateLifecycle
       ? {
           status: certificateLifecycle.status,
@@ -927,6 +949,9 @@ mount(
             organizationId: ctx.org,
             unitScope: memberData,
             reason: input.reason,
+            ...(input.certificateLanguage
+              ? { certificateLanguage: input.certificateLanguage }
+              : {}),
           }),
         );
 

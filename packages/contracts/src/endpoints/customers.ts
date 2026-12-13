@@ -10,6 +10,7 @@ import {
   QualificationStatusSchema,
   AssetOotImpactDecisionSchema,
   AddressSchema,
+  CertificateLanguageSchema,
 } from "@calibra-facil/schemas";
 import { ASSET_OOT_EVENT_STATUSES } from "@calibra-facil/schemas/machines";
 
@@ -40,6 +41,7 @@ const customerSchema = z.object({
   authOrganizationId: nullableString,
   groupId: nullableNumber.optional(),
   groupName: nullableString.optional(),
+  certificateLanguage: CertificateLanguageSchema.nullable().optional(),
   compliance: customerComplianceSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),

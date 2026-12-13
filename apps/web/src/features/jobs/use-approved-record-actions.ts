@@ -1,6 +1,10 @@
 import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
 import { toast } from '@calibra-facil/ui/toast-facade'
+import {
+  DEFAULT_CERTIFICATE_LANGUAGE,
+  type CertificateLanguage,
+} from '@calibra-facil/shared/certificate-language'
 import { useCallback, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { jobEventQueryKeys } from './query-effects'
@@ -49,6 +53,10 @@ export function useApprovedRecordActions({
   const [isDownloadingLabel, setIsDownloadingLabel] = useState(false)
   const [isAmendDialogOpen, setIsAmendDialogOpen] = useState(false)
   const [amendmentReason, setAmendmentReason] = useState('')
+  const originalCertificateLanguage: CertificateLanguage =
+    job.certificateLanguage?.language ?? DEFAULT_CERTIFICATE_LANGUAGE
+  const [amendmentLanguage, setAmendmentLanguage] =
+    useState<CertificateLanguage | null>(null)
   const [isAmending, setIsAmending] = useState(false)
   const isOutOfToleranceAsFound = job.asFoundConformity === 'NON_CONFORMING'
   const flagOutOfToleranceAvailability = useOperationAvailability(
@@ -142,7 +150,13 @@ export function useApprovedRecordActions({
     try {
       const result = await calibraApi.jobs.amend({
         params: { id: job.id },
-        body: { reason: amendmentReason },
+        body: {
+          reason: amendmentReason,
+          ...(amendmentLanguage &&
+          amendmentLanguage !== originalCertificateLanguage
+            ? { certificateLanguage: amendmentLanguage }
+            : {}),
+        },
       })
 
       await refreshAfter('amended')
@@ -150,6 +164,7 @@ export function useApprovedRecordActions({
       toast.success(t`Retificação criada: ${amendedCode}`)
       setIsAmendDialogOpen(false)
       setAmendmentReason('')
+      setAmendmentLanguage(null)
 
       navigate({
         to: '/dashboard/jobs/$id',
@@ -231,6 +246,9 @@ export function useApprovedRecordActions({
     setIsAmendDialogOpen,
     amendmentReason,
     setAmendmentReason,
+    originalCertificateLanguage,
+    amendmentLanguage,
+    setAmendmentLanguage,
     isAmending,
     canAmend,
     canWithdraw,

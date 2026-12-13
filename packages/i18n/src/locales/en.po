@@ -1776,6 +1776,10 @@ msgid "Falha ao carregar o escopo acreditado"
 msgstr "Could not load the accredited scope"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar o idioma dos certificados"
+msgstr "Failed to load the certificate language"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar o painel"
 msgstr "Could not load the dashboard"
 
@@ -2182,6 +2186,10 @@ msgstr "Could not save mapping"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar o aplicativo Conta Azul"
 msgstr "Could not save the Conta Azul app"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar o idioma dos certificados"
+msgstr "Failed to save the certificate language"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar perfil"

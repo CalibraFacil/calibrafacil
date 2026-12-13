@@ -49,6 +49,10 @@ import {
 } from "@calibra-facil/ui/instrument-panel";
 import { PageHeader } from "@calibra-facil/ui/page-header";
 import { Card, CardPanel } from "@calibra-facil/ui/card";
+import {
+  CERTIFICATE_LANGUAGE_NAMES,
+  DEFAULT_CERTIFICATE_LANGUAGE,
+} from "@calibra-facil/shared/certificate-language";
 import { AccreditationSeal } from "@calibra-facil/ui/accreditation-seal";
 import { PortalPage } from "@/components/portal-page";
 import { StatusPill } from "@/components/status-pill";
@@ -465,6 +469,8 @@ export function CertificateDetailView({
   const accreditedByCgcre =
     !certificate.accreditation?.bodyCode ||
     certificate.accreditation.bodyCode === "cgcre";
+  const certificateLanguage =
+    certificate.certificateLanguage ?? DEFAULT_CERTIFICATE_LANGUAGE;
   const scalarResults = buildScalarResults(
     certificate.methodSnapshot,
     certificate.results,
@@ -861,6 +867,11 @@ export function CertificateDetailView({
               </DetailsItem>
               <DetailsItem label={t`Laboratório`}>
                 {certificate.labName}
+              </DetailsItem>
+              <DetailsItem label={t`Idioma do certificado`}>
+                <span lang={certificateLanguage}>
+                  {CERTIFICATE_LANGUAGE_NAMES[certificateLanguage]}
+                </span>
               </DetailsItem>
             </DetailsList>
           </DetailsSection>

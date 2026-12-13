@@ -73,6 +73,7 @@ import { Route as DashboardSettingsDangerRouteImport } from './routes/dashboard/
 import { Route as DashboardSettingsCertificatesRouteImport } from './routes/dashboard/settings/certificates'
 import { Route as DashboardSettingsCertificateReleaseRouteImport } from './routes/dashboard/settings/certificate-release'
 import { Route as DashboardSettingsCertificateNumberingRouteImport } from './routes/dashboard/settings/certificate-numbering'
+import { Route as DashboardSettingsCertificateLanguageRouteImport } from './routes/dashboard/settings/certificate-language'
 import { Route as DashboardSettingsBrandingRouteImport } from './routes/dashboard/settings/branding'
 import { Route as DashboardSettingsAutomaticSendRouteImport } from './routes/dashboard/settings/automatic-send'
 import { Route as DashboardSettingsAuthenticationRouteImport } from './routes/dashboard/settings/authentication'
@@ -490,6 +491,12 @@ const DashboardSettingsCertificateNumberingRoute =
   DashboardSettingsCertificateNumberingRouteImport.update({
     id: '/certificate-numbering',
     path: '/certificate-numbering',
+    getParentRoute: () => DashboardSettingsRouteRoute,
+  } as any)
+const DashboardSettingsCertificateLanguageRoute =
+  DashboardSettingsCertificateLanguageRouteImport.update({
+    id: '/certificate-language',
+    path: '/certificate-language',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
 const DashboardSettingsBrandingRoute =
@@ -1005,6 +1012,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
   '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
+  '/dashboard/settings/certificate-language': typeof DashboardSettingsCertificateLanguageRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
   '/dashboard/settings/certificate-release': typeof DashboardSettingsCertificateReleaseRoute
   '/dashboard/settings/certificates': typeof DashboardSettingsCertificatesRoute
@@ -1128,6 +1136,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
   '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
+  '/dashboard/settings/certificate-language': typeof DashboardSettingsCertificateLanguageRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
   '/dashboard/settings/certificate-release': typeof DashboardSettingsCertificateReleaseRoute
   '/dashboard/settings/certificates': typeof DashboardSettingsCertificatesRoute
@@ -1273,6 +1282,7 @@ export interface FileRoutesById {
   '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
   '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
+  '/dashboard/settings/certificate-language': typeof DashboardSettingsCertificateLanguageRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
   '/dashboard/settings/certificate-release': typeof DashboardSettingsCertificateReleaseRoute
   '/dashboard/settings/certificates': typeof DashboardSettingsCertificatesRoute
@@ -1420,6 +1430,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
     | '/dashboard/settings/branding'
+    | '/dashboard/settings/certificate-language'
     | '/dashboard/settings/certificate-numbering'
     | '/dashboard/settings/certificate-release'
     | '/dashboard/settings/certificates'
@@ -1543,6 +1554,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
     | '/dashboard/settings/branding'
+    | '/dashboard/settings/certificate-language'
     | '/dashboard/settings/certificate-numbering'
     | '/dashboard/settings/certificate-release'
     | '/dashboard/settings/certificates'
@@ -1687,6 +1699,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
     | '/dashboard/settings/branding'
+    | '/dashboard/settings/certificate-language'
     | '/dashboard/settings/certificate-numbering'
     | '/dashboard/settings/certificate-release'
     | '/dashboard/settings/certificates'
@@ -2226,6 +2239,13 @@ declare module '@tanstack/react-router' {
       path: '/certificate-numbering'
       fullPath: '/dashboard/settings/certificate-numbering'
       preLoaderRoute: typeof DashboardSettingsCertificateNumberingRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/dashboard/settings/certificate-language': {
+      id: '/dashboard/settings/certificate-language'
+      path: '/certificate-language'
+      fullPath: '/dashboard/settings/certificate-language'
+      preLoaderRoute: typeof DashboardSettingsCertificateLanguageRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/branding': {
@@ -3188,6 +3208,7 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsAuthenticationRoute: typeof DashboardSettingsAuthenticationRoute
   DashboardSettingsAutomaticSendRoute: typeof DashboardSettingsAutomaticSendRoute
   DashboardSettingsBrandingRoute: typeof DashboardSettingsBrandingRoute
+  DashboardSettingsCertificateLanguageRoute: typeof DashboardSettingsCertificateLanguageRoute
   DashboardSettingsCertificateNumberingRoute: typeof DashboardSettingsCertificateNumberingRoute
   DashboardSettingsCertificateReleaseRoute: typeof DashboardSettingsCertificateReleaseRoute
   DashboardSettingsCertificatesRoute: typeof DashboardSettingsCertificatesRoute
@@ -3215,6 +3236,8 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsAuthenticationRoute: DashboardSettingsAuthenticationRoute,
     DashboardSettingsAutomaticSendRoute: DashboardSettingsAutomaticSendRoute,
     DashboardSettingsBrandingRoute: DashboardSettingsBrandingRoute,
+    DashboardSettingsCertificateLanguageRoute:
+      DashboardSettingsCertificateLanguageRoute,
     DashboardSettingsCertificateNumberingRoute:
       DashboardSettingsCertificateNumberingRoute,
     DashboardSettingsCertificateReleaseRoute:

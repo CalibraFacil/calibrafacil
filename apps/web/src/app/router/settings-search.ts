@@ -98,6 +98,14 @@ export const SETTINGS_PAGE_KEYWORDS: Record<
     msg`formato`,
     msg`prefixo`,
   ],
+  '/dashboard/settings/certificate-language': [
+    msg`idioma do certificado`,
+    msg`língua`,
+    'english',
+    'français',
+    'español',
+    msg`tradução`,
+  ],
   '/dashboard/settings/signature': [
     msg`assinatura manuscrita`,
     msg`imagem da assinatura`,

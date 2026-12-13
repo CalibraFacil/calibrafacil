@@ -15,6 +15,7 @@ import { apiKeyEndpoints } from "./api-keys";
 import { notificationEndpoints } from "./notifications";
 import { calibrationRequestEndpoints } from "./calibration-requests";
 import { capaEndpoints } from "./capa";
+import { certificateLanguageEndpoints } from "./certificate-language";
 import { certificateNumberingEndpoints } from "./certificate-numbering";
 import { competenceEndpoints } from "./competences";
 import { customerGroupEndpoints } from "./customer-groups";
@@ -79,6 +80,7 @@ export * from "./entity-labels";
 export * from "./reports";
 export * from "./standards";
 export * from "./services";
+export * from "./certificate-language";
 export * from "./certificate-numbering";
 export * from "./competences";
 export * from "./proficiency-tests";
@@ -109,6 +111,7 @@ export const ENDPOINT_GROUPS = {
   reports: reportEndpoints,
   standards: standardEndpoints,
   services: serviceEndpoints,
+  certificateLanguage: certificateLanguageEndpoints,
   certificateNumbering: certificateNumberingEndpoints,
   competences: competenceEndpoints,
   trainingRecords: trainingRecordEndpoints,

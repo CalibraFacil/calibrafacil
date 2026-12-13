@@ -1,4 +1,5 @@
 export { apiKeysRouter } from "./api-keys";
+export { certificateLanguageRouter } from "./certificate-language";
 export { emailDomainsRouter } from "./email-domains";
 export { invitationsRouter } from "./invitations";
 export { labSetupRouter } from "./lab-setup";

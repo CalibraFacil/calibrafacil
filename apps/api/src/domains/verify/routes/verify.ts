@@ -133,6 +133,7 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       lab: job.labName,
       accreditation: publicAccreditationOf(seal),
       customer: job.customerName,
+      certificateLanguage: job.certificateLanguage,
       asset: {
         name: job.assetName,
         tag: job.assetTag,
