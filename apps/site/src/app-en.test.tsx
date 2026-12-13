@@ -30,10 +30,11 @@ function text(markup: string): string {
     else if (character === ">") insideTag = false;
     else if (!insideTag) visible += character;
   }
+  // One pass, so a decoded "&" never starts another entity ("&amp;quot;").
   return visible
-    .replace(/&amp;/g, "&")
-    .replace(/&#x27;/g, "'")
-    .replace(/&quot;/g, '"')
+    .replace(/&(amp|#x27|quot);/g, (_, entity: string) =>
+      entity === "amp" ? "&" : entity === "quot" ? '"' : "'",
+    )
     .replace(/\s+/g, " ")
     .trim();
 }
