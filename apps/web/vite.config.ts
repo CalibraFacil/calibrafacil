@@ -21,6 +21,14 @@ export default defineConfig({
   test: {
     globalSetup: ['./vitest.global-setup.js'],
     setupFiles: ['./vitest.setup.js'],
+    // A test's whole budget. Testing Library's waitFor already waits up to
+    // 5 s (asyncUtilTimeout, vitest.setup.js), the same as Vitest's default
+    // test timeout, so a page that takes a moment to render on a busy CI
+    // runner overran the test before waitFor could report anything (the
+    // billing-readiness, intake and job-dialog suites failed this way on
+    // main and passed on rerun). Three times waitFor's budget leaves room for
+    // the render; a real hang still fails, with waitFor's own message.
+    testTimeout: 15_000,
   },
   server: {
     host: true,
