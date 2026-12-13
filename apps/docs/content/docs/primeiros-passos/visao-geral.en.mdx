@@ -1,6 +1,101 @@
 ---
 title: "Overview"
-description: "What CalibraFácil does and how it is split: the lab app, the customer portal and the desktop app."
+description: "What CalibraFácil covers, the three apps, and the modules of the lab app with who sees each one."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, primeiros-passos/visao-geral). */}
+CalibraFácil organizes a calibration laboratory's work around one flow: the instrument
+arrives, is evaluated and calibrated, a second person reviews the calibration, and the
+certificate goes out signed. This page shows what exists and where, for someone meeting the
+system for the first time. Each module has its own section in this guide.
+
+## What the system covers
+
+```text title="Diagram: the workflow"
+Request ─→ Service order ─→ Calibration ─→ Review ─→ Certificate ─→ Delivery
+           technical        run and        approval   signed PDF,     pickup,
+           evaluation,      uncertainty    by a       public          billing
+           quote                           second     verification
+                                           person
+```
+
+- **Operations:** the customer's [calibration request](../operacao/solicitacoes.mdx) (through
+  the portal, or entered at the counter) becomes a [service order](../operacao/ordens-de-servico.mdx),
+  which spawns the [calibrations](../calibracoes/visao-geral.mdx). A calibration can also
+  exist without a service order: the standalone calibration
+  ([Calibrations and service orders](../conceitos/calibracao-vs-ordem-de-servico.mdx)).
+- **Measurement:** the technician [runs the calibration](../calibracoes/execucao.mdx)
+  following a [method](../metodos/visao-geral.mdx), with valid
+  [reference standards](../laboratorio/padroes.mdx). The
+  [uncertainty calculation](../incerteza/motor-matematico.mdx) follows the GUM.
+- **Decision:** [review and approval](../calibracoes/revisao-e-aprovacao.mdx) are done by a
+  second person. Whoever ran the calibration, or sent it to review, does not approve it.
+- **Certificate:** approval produces the PDF [certificate](../certificados/visao-geral.mdx)
+  with an ICP-Brasil [digital signature](../certificados/assinatura-digital.mdx) and
+  [public verification](../certificados/verificacao-publica.mdx) by QR code.
+- **Quality and management:** [nonconformities](../qualidade/nao-conformidades.mdx),
+  [CAPA](../qualidade/capa.mdx), proficiency tests, control charts, personnel competence,
+  [finance](../financeiro/visao-geral.mdx) and reports.
+
+<Aside type="caution" title="Validation is the lab's job">
+  CalibraFácil is distributed without warranty, under the MIT license. Each laboratory is
+  responsible for validating the system for its own use (ISO/IEC 17025:2017, clauses 7.2.2
+  and 7.11) and for the results and certificates it issues. The validation dossiers of the
+  calculation engine are technical references, not approvals.
+</Aside>
+
+## The three apps
+
+| App                | Who uses it                              | What it does                                                                                                                                                                         |
+| :----------------- | :--------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lab app**        | The laboratory's staff                   | Everything this guide describes, in the browser. The sections below call it "the app".                                                                                                |
+| **Customer portal** | The laboratory's customers              | Customers follow their instruments, requests, service orders, visits and certificates, and ask for calibrations. See [The portal as customers see it](../portal-do-cliente/visao-geral.mdx). |
+| **Desktop app**    | Technicians and operators in the field and at the counter | The same lab interface inside an app that keeps data on the computer and keeps working without internet on a limited set of screens. See [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx). |
+
+The portal and the lab app have separate accounts and separate sign-in pages. A customer who
+reaches the lab app is told that the area is for the laboratory's team, with a link to the
+portal.
+
+## The modules of the lab app
+
+The module rail, on the left, has seven modules and **Settings** at its foot. Each module
+opens its own views panel. The **G** shortcuts followed by a letter open each module
+([Command palette and shortcuts](./paleta-de-comandos.mdx)). The
+[Navigation](./navegacao.mdx) page explains the rail, the views panel and record pages.
+
+| Module            | Shortcut | Who sees it                                      | What it is for                                                                                                                       |
+| :---------------- | :------: | :----------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **My work**       |   G M    | Everyone                                         | What waits on you, by role, and your queues. [My work](./meu-trabalho.mdx)                                                           |
+| **Operations**    |   G O    | Everyone                                         | **Intake**, requests, service orders, calibrations, certificates and on-site visits. [Operations](../operacao/ordens-de-servico.mdx) |
+| **Records**       |   G C    | Everyone (**Services** and **Materials** are not shown to technicians) | Customers, customer groups, instruments, services and materials. [Records](../cadastros/clientes.mdx)           |
+| **Laboratory**    |   G L    | Owner, administrator, technician and operator    | Reference standards, methods, personnel and competences, accredited scope. [Laboratory](../laboratorio/padroes.mdx)                  |
+| **Quality**       |   G Q    | Owner, administrator and technician              | Nonconformities, CAPA, proficiency tests and control charts. [Quality](../qualidade/nao-conformidades.mdx)                           |
+| **Finance**       |   G F    | Owner and administrator                          | Ready to bill, receivables, contracts, analytics and ERP. [Finance](../financeiro/visao-geral.mdx)                                   |
+| **Reports**       |   G R    | Owner and administrator                          | Consolidated reports. [Reports](../plataforma/relatorios.mdx)                                                                        |
+| **Settings**      |   G S    | Everyone (each person sees the pages for their role) | Account and preferences for everyone; organization, certificates, portal and integrations for owners and administrators.        |
+
+The roles are the ones in [Roles and permissions](../plataforma/permissoes.mdx): owner,
+administrator, technician, operator and member. Hiding a module only removes its shortcut
+from the screen: what each role can do is decided by permissions, on every page and for every
+action. In the desktop app without a connection, **Finance** disappears from the rail and the
+modules that need the cloud appear dimmed.
+
+In **Settings**, anyone who is not an owner or administrator sees only the **Account** group:
+**Profile**, **Notifications**, **Appearance**, **Security**, **Authentication** and
+**Passkeys**. The other groups (**Laboratory**, **Certificates**, **Portal and integrations**,
+**Advanced**) belong to whoever manages the laboratory.
+
+## Where to start
+
+1. [Sign in](./acesso.mdx) with the invitation the administrator sent.
+2. Open [My work](./meu-trabalho.mdx): the first screen shows what is yours.
+3. Learn to [navigate](./navegacao.mdx) and use the [command palette](./paleta-de-comandos.mdx)
+   (**Ctrl+K**, or **⌘K** on a Mac) to go anywhere.
+4. Choose your [language and preferences](./idioma-e-preferencias.mdx).
+5. Check the [glossary](../conceitos/glossario.mdx) if a term is new.
+
+The account menu, at the foot of the module rail, has **Take the tour**: a short walk through
+the main areas. Owners and administrators also see, at the foot of the views panel, the
+**Setup** card with the steps left before the first calibration can be issued (laboratory
+details, a published method, a reference standard, the ICP-Brasil A1 certificate, a first
+customer and the calibration itself). It disappears on its own after the first certificate,
+or with the **×**.

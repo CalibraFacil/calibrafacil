@@ -1,6 +1,160 @@
 ---
 title: "Glossary"
-description: "The terms of the system and of metrology, with their Portuguese equivalents."
+description: "The terms of the system, of metrology (VIM, GUM) and of ISO/IEC 17025, each with the Portuguese label you will meet on Brazilian documents."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, conceitos/glossario). */}
+This page defines the words used in the app and in this documentation. The metrology terms
+follow the **VIM (JCGM 200:2012)** and the **GUM (JCGM 100:2008)**; those about running the
+laboratory follow **ISO/IEC 17025:2017**. The **In Portuguese** column gives the label
+Brazilian documents and the Portuguese interface use, which matters because the PDF
+certificate, the emails and your customers' paperwork are in Portuguese.
+
+## The workflow
+
+| Term | In Portuguese | What it is |
+| :--- | :------------ | :--------- |
+| **Calibration request** | Solicitação (de calibração) | A customer's request for calibration, made through the portal or entered by the laboratory. [Calibration requests](../operacao/solicitacoes.mdx) |
+| **Service order** (SO) | Ordem de serviço (OS) | The record that follows an instrument from receipt to return: technical evaluation, quote, execution and delivery. [Service orders](../operacao/ordens-de-servico.mdx) |
+| **Intake · triage** | Entrada · triagem | Receiving the instrument at the counter, and the first look at requests and open SOs. [Intake and triage](../operacao/entrada-e-triagem.mdx) |
+| **Calibration** | Calibração | The work of measuring an instrument with a method and reference standards, from preparation to the certificate. [Calibrations](../calibracoes/visao-geral.mdx) |
+| **Standalone calibration** | Calibração avulsa | A calibration opened without a service order. [Calibrations and service orders](./calibracao-vs-ordem-de-servico.mdx) |
+| **Bench** | Bancada | Where the calibration is carried out. The **Run** page is the bench in the app. |
+| **Draft** | Rascunho | A calibration that was created and not started yet. |
+| **Execution** / **Run** | Execução / Executar | Recording the calibration's readings. [Running a calibration](../calibracoes/execucao.mdx) |
+| **In review** | Em revisão | A calibration sent to technical review, waiting for another person. |
+| **Technical review** | Revisão técnica | Checking the results by someone who did not run the calibration. |
+| **Returned** | Devolvida | A calibration the reviewer sent back to the technician, with the reason, for correction. |
+| **Approval** / **Approve** | Aprovação / Aprovar | The decision that closes the review and triggers certificate generation. [Review and approval](../calibracoes/revisao-e-aprovacao.mdx) |
+| **Issuance failed** | Falha na emissão | The calibration was approved, but the PDF certificate was not generated. |
+| **On-site visit** | Visita (em campo) | The technician going to the customer to calibrate on location. [On-site visits](../operacao/visitas.mdx) |
+| **Ready to bill** | Pronto para faturar | A service order whose work is finished and that can now be billed. [Ready to bill](../financeiro/pronto-para-faturar.mdx) |
+| **Quote** | Orçamento | The price proposal of a service order, approved by the customer. |
+
+## Certificates
+
+| Term | In Portuguese | What it is |
+| :--- | :------------ | :--------- |
+| **Calibration certificate** | Certificado de calibração | The PDF document that states the results and the uncertainty of a calibration. [Certificates](../certificados/visao-geral.mdx) |
+| **Issuance** / **Issue** | Emissão / Emitir | Generating the certificate after approval. |
+| **Release** (to the customer) | Liberação (ao cliente) | Making the certificate visible to the customer in the portal and sending it. [Release and delivery](../certificados/liberacao-e-envio.mdx) |
+| **Amendment** | Retificação | A new certificate that replaces one already issued, keeping the history. [Amendment](../certificados/retificacao.mdx) |
+| **Signatory** | Signatário | The authorized person whose name and title appear on the certificate. It is the authorized-signatory record of whoever approved, and it is frozen into the certificate. |
+| **Digital signature** | Assinatura digital | The PAdES signature of the PDF with an ICP-Brasil A1 certificate. [Digital signature](../certificados/assinatura-digital.mdx) |
+| **Snapshot** | Snapshot | The frozen copy of the data that applies to a certificate (method and version, standards, results, signatory), taken at approval. An issued certificate does not change when the records change. [Snapshots and immutability](./snapshots-e-imutabilidade.mdx) |
+| **Public verification** | Verificação pública | The page opened by the certificate's QR code, which confirms it is authentic. [Public verification](../certificados/verificacao-publica.mdx) |
+| **Accreditation mark** | Selo de acreditação | The accreditation mark printed on the certificate while the accreditation is in force. |
+
+## Records and laboratory
+
+| Term | In Portuguese | What it is |
+| :--- | :------------ | :--------- |
+| **Instrument** | Instrumento | The customer's item that is calibrated. In the API and in technical names it is called *asset*. [Instruments](../cadastros/instrumentos.mdx) |
+| **Instrument type** / **Family** | Tipo de instrumento / Família | The classification that ties an instrument to methods and competences. |
+| **Customer** / **Customer group** | Cliente / Grupo de clientes | Whoever hires the laboratory, and groupings of customers. [Customers and groups](../cadastros/clientes.mdx) |
+| **Reference standard** | Padrão (de referência) | The laboratory's own traceable instrument, used to calibrate the others. [Reference standards](../laboratorio/padroes.mdx) |
+| **Reference material** | Material de referência | Material with a known property value, used as a reference. |
+| **Method** / **Procedure** | Método / Procedimento | The definition of how to calibrate a type of instrument: fields, formulas, criteria and uncertainty. [Methods](../metodos/visao-geral.mdx) |
+| **Competence** | Competência | A person's authorization to perform a type of calibration (ISO/IEC 17025, 6.2). |
+| **Accredited scope** (CMC) | Escopo acreditado (CMC) | The ranges and smallest uncertainties (calibration and measurement capability) the laboratory is accredited to state. [Accredited scope](../laboratorio/escopo-acreditado.mdx) |
+| **Unit** | Unidade | A branch or operational unit of the organization. [Units and governance](../plataforma/unidades.mdx) |
+
+## Roles
+
+| Term | In Portuguese | What they do |
+| :--- | :------------ | :----------- |
+| **Owner** | Proprietário | The organization's owner in the system. Besides what an administrator does, only the owner registers corporate SSO. |
+| **Administrator** | Administrador | Manages the laboratory and decides reviews, methods, NCs, CAPAs and competences. |
+| **Technician** | Técnico | Runs calibrations and technical evaluations. |
+| **Operator** | Operador | Handles intake, requests, service orders and delivery. |
+| **Member** | Membro | Follows the work, without running or deciding anything. |
+| **Technical manager** | Responsável técnico | The person technically responsible for the laboratory, whose details are kept in the organization's settings. |
+
+What each role can do is in [Roles and permissions](../plataforma/permissoes.mdx).
+
+## The interface
+
+| Term | In Portuguese | What it is |
+| :--- | :------------ | :--------- |
+| **My work** | Meu trabalho | The home screen: what is waiting on you. [My work](../primeiros-passos/meu-trabalho.mdx) |
+| **Queue** | Fila | A list already filtered by what needs attention, with a count. |
+| **Record** | Registro | Each item of a register (a customer, a calibration, a service order), and the page that shows it. |
+| **Views panel** | Painel de visões | The panel beside the module rail, with the module's queues and records. [Navigation](../primeiros-passos/navegacao.mdx) |
+| **Lens** | Lente | The point of view of **My work** that owners and administrators choose. |
+| **Pinned** / **Recent** | Fixados / Recentes | The records you pinned or opened last. |
+| **Decisions** | Decisões | The approver's queue. |
+
+## Measurement and uncertainty
+
+| Term | In Portuguese | Symbol | Definition |
+| :--- | :------------ | :----: | :--------- |
+| **Quantity** | Grandeza | | A property of a phenomenon, body or substance that can be expressed as a number and a reference (VIM). |
+| **Measurand** | Mensurando | | The quantity intended to be measured. |
+| **Indication** / **Reading** | Indicação / Leitura | | The value the calibrated instrument displays. |
+| **Reference value** | Valor de referência | | The value given by the reference standard. |
+| **Error** / **Bias** | Erro / Tendência | | The difference between the indication and the reference value (measurement error), or a standard's systematic error. |
+| **Correction** | Correção | | The value added to the indication to compensate for systematic error. |
+| **Resolution** | Resolução | | The smallest change in indication the instrument can distinguish. |
+| **Repeatability** | Repetibilidade | | The agreement between repeated measurements under the same conditions. |
+| **Tolerance** | Tolerância | | The permitted limit of error. **Out of tolerance** (*fora de tolerância*) is a result that exceeds it. |
+| **Decision rule** | Regra de decisão | | How the uncertainty enters the statement of conformity (ISO/IEC 17025, 7.8.6). |
+| **Guard band** | Zona de guarda | | The margin that tightens the acceptance limit to control the risk of a wrong decision. |
+| **Standard uncertainty** | Incerteza padrão | $u(x_i)$ | Uncertainty of a measurement result expressed as a standard deviation. |
+| **Combined standard uncertainty** | Incerteza padrão combinada | $u_c(y)$ | Standard uncertainty of a result obtained from several quantities, by the root sum of squares. |
+| **Expanded uncertainty** | Incerteza expandida | $U$ | An interval around the result expected to cover a significant fraction of the values. $U = k \cdot u_c$. |
+| **Coverage factor** | Fator de abrangência | $k$ | The factor that multiplies $u_c$ to give $U$, set by the Student $t$ distribution from $\nu_{\text{eff}}$ and the coverage probability. |
+| **Coverage probability** | Probabilidade de abrangência | | The fraction of values the interval of $U$ is meant to cover. |
+| **Degrees of freedom** | Graus de liberdade | $\nu$ | The number of independent terms in a sum of squares. For Type A, $\nu = n - 1$. |
+| **Effective degrees of freedom** | Graus de liberdade efetivos | $\nu_{\text{eff}}$ | Degrees of freedom of the combined uncertainty, by the Welch–Satterthwaite formula. |
+| **Type A evaluation** | Avaliação Tipo A | | Statistical, from a series of observations: $u_A = s / \sqrt{n}$. |
+| **Type B evaluation** | Avaliação Tipo B | | By other means: calibration certificates, specifications, resolution, experience. |
+| **Uncertainty budget** | Orçamento de incerteza | | The list of the uncertainty sources of a calibration, with distribution, sensitivity and contribution. |
+| **Uncertainty source** | Fonte de incerteza | | Each contribution to the uncertainty (standard, resolution, repeatability...). |
+| **Sensitivity coefficient** | Coeficiente de sensibilidade | $c_i$ | How much the result changes with an input quantity: $c_i = \partial f / \partial x_i$. |
+| **Traceability** (metrological) | Rastreabilidade | | The documented chain of calibrations that links a result to a reference, with the uncertainty of each link. [Metrological traceability](./rastreabilidade.mdx) |
+| **Calibration interval** | Intervalo de calibração | | The time between two calibrations of an instrument or standard. |
+| **Intermediate check** | Verificação intermediária | | A check between calibrations to keep confidence in a standard's condition (ISO/IEC 17025, 6.4.10). |
+| **Control chart** (SPC) | Carta de controle (CEP) | | A graph of a standard or process over time, with control limits. [Control charts](../qualidade/cartas-de-controle.mdx) |
+
+### Probability distributions
+
+In a Type B evaluation, the **distribution** says how the values are expected to spread, and
+the **divisor** converts the half-width of the interval into a standard uncertainty.
+
+| Distribution | In Portuguese | Divisor | When it is used |
+| :----------- | :------------ | :-----: | :-------------- |
+| **Normal** | Normal | $k$ | The uncertainty comes from a certificate as an expanded uncertainty, with a known factor $k$. |
+| **Rectangular** | Retangular | $\sqrt{3}$ | All values in the interval are equally likely. Typical for resolution and specifications. |
+| **Triangular** | Triangular | $\sqrt{6}$ | Central values are more likely than the extremes. |
+| **U-shaped** | Em U | $\sqrt{2}$ | Values at the extremes are more likely. Typical for cyclic variations. |
+
+## Quality
+
+| Term | In Portuguese | What it is |
+| :--- | :------------ | :--------- |
+| **Nonconformity** (NC) | Não conformidade (NC) | Work, a result or a record that does not meet the requirement. [Nonconformities](../qualidade/nao-conformidades.mdx) |
+| **Disposition** | Disposição | The decision on what to do with the nonconforming work. |
+| **Corrective action** (CAPA) | Ação corretiva (CAPA) | The action to eliminate the cause of an NC and keep it from recurring. [CAPA](../qualidade/capa.mdx) |
+| **Root cause analysis** | Análise de causa | The investigation of an NC's cause. |
+| **Effectiveness check** | Verificação de eficácia | Checking that the corrective action worked. |
+| **Proficiency test** (PT) | Ensaio de proficiência (EP) | Comparing the laboratory's performance with an external provider. [Proficiency tests](../qualidade/ensaios-de-proficiencia.mdx) |
+| **Interlaboratory comparison** | Comparação interlaboratorial | Measurements of the same item by more than one laboratory, to compare results. |
+| **Personnel** / **Competence** | Pessoal / Competência | Who works in the laboratory and what they are authorized to do. [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx) |
+| **Audit** | Auditoria | The systematic examination that the laboratory meets the requirements. |
+
+## Acronyms
+
+| Acronym | Meaning |
+| :------ | :------ |
+| **GUM** | *Guide to the Expression of Uncertainty in Measurement* (JCGM 100:2008) |
+| **VIM** | *International Vocabulary of Metrology* (JCGM 200:2012) |
+| **SI** | International System of Units |
+| **RBC** | *Rede Brasileira de Calibração*, the Brazilian Calibration Network (Inmetro) |
+| **Cgcre** | *Coordenação Geral de Acreditação*, Inmetro's accreditation body |
+| **ICP-Brasil** | *Infraestrutura de Chaves Públicas Brasileira*, the Brazilian public-key infrastructure that issues signing certificates |
+| **CMC** | Calibration and measurement capability of the accredited scope |
+| **SO** | Service order (*OS*) |
+| **NC** | Nonconformity (*não conformidade*) |
+| **CAPA** | Corrective and preventive action |
+| **PT** | Proficiency test (*EP*) |
+| **SPC** | Statistical process control (*CEP*) |
+| **RSS** | Root sum of squares: the combination of independent uncertainties |

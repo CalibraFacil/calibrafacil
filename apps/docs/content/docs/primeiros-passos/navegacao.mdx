@@ -3,4 +3,173 @@ title: "Navegação: módulos, filas e registros"
 description: "Como o aplicativo se organiza: a barra de módulos, o painel de visões, as listas e a página de cada registro com suas abas de etapa."
 ---
 
-{/* TODO(U1): write this page (docs/docs-rewrite-plan.md, primeiros-passos/navegacao). */}
+O aplicativo do laboratório tem duas faixas de navegação à esquerda e a página à direita, sem
+barra no topo. Entender essas faixas e os dois tipos de página (a **lista** e o
+**registro**) basta para se achar em qualquer módulo. Cada página de domínio descreve os
+seus próprios registros.
+
+```text title="Diagrama: a tela do aplicativo"
+┌─────────┬─────────────────┬──────────────────────────────────┐
+│ Barra   │ Painel de       │ Página                           │
+│ de      │ visões          │                                  │
+│ módulos │                 │   lista → prévia → registro      │
+│         │ Buscar    Novo  │                                  │
+│ Meu tr. │ Filas (n)       │   registro: abas de etapa        │
+│ Operação│ Registros       │                                  │
+│ ...     │ Fixados         │                                  │
+│ Config. │ Recentes        │                                  │
+│         │ Laboratório ·   │                                  │
+│         │ Unidade         │                                  │
+└─────────┴─────────────────┴──────────────────────────────────┘
+```
+
+Em um celular, as duas faixas ficam em uma gaveta, aberta por uma barra fina no topo.
+
+## A barra de módulos
+
+A coluna mais à esquerda tem um botão por módulo, com o ícone e o nome embaixo: **Meu
+trabalho**, **Operação**, **Cadastros**, **Laboratório**, **Qualidade**, **Financeiro** e
+**Relatórios**, conforme o seu papel ([Visão geral](./visao-geral.mdx) diz quem vê cada um).
+Ao pé ficam **Config.** (Configurações), o sino de notificações e o menu da conta.
+
+- O módulo aberto leva uma barra colorida ao lado. Passar o mouse sobre um botão mostra o
+  nome e o atalho (por exemplo, "Operação · G O"); veja os atalhos em
+  [Paleta de comandos e atalhos](./paleta-de-comandos.mdx).
+- Um **ponto vermelho** no botão diz que há algo atrasado ou bloqueado esperando por você
+  naquele módulo. É um sinal, nunca um número: os números ficam no painel de visões.
+- O módulo **Configurações** não tem painel de visões: a própria página de configurações
+  traz a sua lista de páginas.
+
+## O painel de visões
+
+Ao lado da barra, o painel mostra o módulo ativo. De cima para baixo:
+
+1. **Buscar** (com o atalho **Ctrl K**, ou **⌘K**) abre a
+   [paleta de comandos](./paleta-de-comandos.mdx), e o botão **+** (**Novo**) abre o
+   [menu de criação](#o-menu-novo).
+2. **Início** ou **Visão geral**, quando o módulo tem uma página de abertura.
+3. **Filas** (**Minhas filas** para o técnico em Meu trabalho): listas já filtradas pelo
+   que pede atenção, como **Em revisão**, **Atrasadas** ou **Prontas para retirada**. Cada
+   fila mostra a contagem ao lado.
+4. **Registros**: as listas completas do módulo (**Todas as calibrações**, **Clientes**,
+   **Padrões**...).
+5. **Fixados** e **Recentes**, descritos abaixo.
+6. No pé, o quadro **Configuração** (proprietário e administrador, até o laboratório
+   emitir o primeiro certificado), a sugestão de criar uma passkey, no desktop o indicador
+   de dados e o botão de sincronização, e o seletor de laboratório e unidade.
+
+O botão **Recolher painel** (ou a tecla **[**) esconde o painel para dar mais espaço à
+página; a mesma tecla o reabre. A escolha fica guardada neste navegador. Enquanto o painel
+está escondido, **Buscar** e **Novo** aparecem na barra de módulos.
+
+### As contagens
+
+A contagem de cada fila é o total da lista que ela abre, com o mesmo filtro: o número e as
+linhas nunca divergem. Contagem zero não aparece. A cor diz a urgência: **vermelha** para o
+que está atrasado ou bloqueado hoje, **âmbar** para o que pede atenção sem estar atrasado,
+neutra para o resto. Cada pessoa vê as filas do seu papel; as de **Meu trabalho** estão
+descritas em [Meu trabalho](./meu-trabalho.mdx).
+
+### As visões de cada módulo
+
+| Módulo           | Filas                                                                                                                                            | Registros                                                                                         |
+| :--------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| **Meu trabalho** | As do seu papel ([Meu trabalho](./meu-trabalho.mdx))                                                                                             |                                                                                                   |
+| **Operação**     | **Entrada · triagem**, **Aguardando avaliação**, **Aguardando cliente**, **Em execução**, **Em revisão**, **Devolvidas**, **Falha na emissão**, **Prontas para retirada**, **Atrasadas** | **Pipeline de calibrações**, **Todas as calibrações**, **Todas as OS**, **Todas as solicitações**, **Certificados**, **Visitas** |
+| **Cadastros**    |                                                                                                                                                  | **Clientes**, **Grupos**, **Instrumentos**, **Serviços**, **Materiais**                          |
+| **Laboratório**  | **Padrões a vencer**, **Padrões fora de tolerância**, **Métodos em aprovação**, **Competências a avaliar**                                       | **Padrões**, **Perfis de composição**, **Métodos**, **Pessoal e competências**, **Escopo acreditado** |
+| **Qualidade**    | **NC sem disposição**, **CAPA atrasadas**, **CAPA em verificação**, **Plano de EP**                                                              | **Visão geral**, **Não conformidades**, **CAPA**, **Proficiência**, **Cartas CEP**               |
+| **Financeiro**   | **Pronto para faturar**                                                                                                                          | **Visão geral**, **Recebíveis**, **Contratos**, **Análises**, **ERP**                            |
+| **Relatórios**   |                                                                                                                                                  | **Relatórios**                                                                                    |
+
+### Fixados e Recentes
+
+Quando você abre um registro (um cliente, instrumento, método, calibração, serviço, ordem de
+serviço, padrão, não conformidade, CAPA ou competência), ele entra em **Recentes**. Para
+guardar um registro, passe o mouse sobre ele e use **Fixar**: ele passa para **Fixados**
+(**Desafixar** o tira; no toque o botão fica sempre visível). Cada lista guarda até cinco
+registros.
+
+A memória é por usuário e por laboratório, **neste navegador**: não acompanha você a outro
+computador. Ao sair do sistema ela é apagada, para não deixar nomes de clientes e
+instrumentos em um computador compartilhado.
+
+### O seletor de laboratório e unidade
+
+O botão do pé do painel mostra o laboratório e a unidade em que você está. Tudo o que as
+listas mostram vale para esse escopo. Ele abre um menu com:
+
+- **Laboratórios**: troque de laboratório se a sua conta pertence a mais de um (a paleta de
+  comandos tem o comando **Trocar de laboratório**);
+- **Matrizes e unidades**, quando a organização tem mais de uma unidade: escolha uma unidade,
+  ou **Todas as unidades** (visão consolidada) se o seu papel permite;
+- **Gerenciar organização e unidades**, que abre **Configurações → Organização**.
+
+Veja [Unidades e governança](../plataforma/unidades.mdx).
+
+### O menu Novo
+
+O botão **+** (**Novo**), ou a tecla **C**, lista o que o seu papel pode criar:
+**Ordem de serviço**, **Calibração avulsa**, **Cliente**, **Instrumento**, **Não
+conformidade**, **CAPA**, **Padrão** e **Método**. Cada item abre a página de criação do
+registro. Quem não tem permissão para um tipo não o vê.
+
+## Listas
+
+Uma lista (**Todas as calibrações**, **Clientes** e assim por diante) tem sempre a mesma
+estrutura:
+
+- uma **busca** e abas de **status**, que filtram as linhas, e filtros adicionais;
+- a tabela e, embaixo, a paginação (por exemplo "1–25 de 134") com **Página anterior** e
+  **Próxima página**;
+- **os filtros ficam na URL**: copiar o endereço compartilha a lista exatamente como você a
+  vê, e recarregar a página não perde nada. As filas do painel de visões são links para essas
+  mesmas listas, já filtradas;
+- **Visões da lista**: quando você filtra além das abas, **Salvar visão** guarda a busca e
+  os filtros como uma aba nova da lista. A visão é só sua e fica neste navegador; dá para
+  renomeá-la e excluí-la.
+
+A tecla **/** leva o foco para o campo de busca da lista.
+
+### A prévia
+
+Clicar em uma linha (ou **Espaço**) abre a **Prévia** do registro em uma gaveta ao lado da
+lista, sem sair dela: dados, etapas, registros relacionados e últimos eventos. **J** e **K**
+movem a seleção, e a prévia acompanha. **Enter**, ou **Abrir** na prévia, abre a página do
+registro. **Esc** (ou **Fechar prévia**) fecha a gaveta. A prévia também fica na URL
+(`?peek=`), então o botão Voltar do navegador a fecha e o link pode ser compartilhado.
+
+## A página de um registro
+
+A página de um registro (uma ordem de serviço, uma calibração, uma não conformidade...) mostra
+**um foco por estado**: o que importa para o ponto em que o registro está, com a ação
+principal em destaque no alto e as demais no menu **Mais ações**. Os mesmos fatos não se
+repetem em várias partes da página.
+
+### Abas de etapa
+
+Um registro que passa por um fluxo tem **abas de etapa**: cada aba é uma etapa do fluxo, com
+uma legenda embaixo do nome que diz onde ela está.
+
+- Etapas já feitas mostram um visto e a legenda **Concluída** (ou **Aprovada**, na revisão).
+- A etapa atual é a aba aberta quando você entra, com uma legenda como **Em andamento** ou
+  **Aguardando diagnóstico**.
+- As etapas futuras ficam **bloqueadas**, esmaecidas, com uma legenda que diz quando abrem
+  (**Após a avaliação**, **Após a aprovação**, **Quando pronta**). Ao tocar em uma, a página
+  diz o que a libera, por exemplo "Disponível após a aprovação do orçamento".
+- Uma etapa que o registro nunca precisou mostra **Não necessário**.
+
+Por isso não há um quadro de progresso separado: as abas são o progresso. Uma calibração tem
+as etapas **Execução**, **Revisão** e **Certificado**; uma ordem de serviço, **Avaliação**,
+**Orçamento**, **Execução** e **Entrega**
+([Calibrações](../calibracoes/visao-geral.mdx), [Ordens de serviço](../operacao/ordens-de-servico.mdx)).
+Uma frase de status sob as abas resume o estado atual.
+
+## No aplicativo desktop, sem conexão
+
+Sem conexão, o painel marca o que não funciona offline: as visões e os módulos ficam
+esmaecidos, com o aviso **Disponível online**, e os itens do menu **Novo** que dependem da
+nuvem mostram **Online**. O botão de um módulo leva à primeira tela dele que funciona
+offline; se nenhuma funciona, o módulo fica esmaecido e o atalho **G** não faz nada. A lista do que vale offline está em
+[Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx). No desktop também
+voltam e avançam o histórico as teclas **Alt+←** e **Alt+→** (**⌘[** e **⌘]** no Mac).

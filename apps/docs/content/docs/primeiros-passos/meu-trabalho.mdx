@@ -1,82 +1,135 @@
 ---
 title: "Meu trabalho"
-description: Visão geral do Painel — o que está atrasado ou vence hoje, a fila de trabalho, o andamento das calibrações, as decisões de revisão e o sistema da qualidade.
+description: "A tela inicial do aplicativo, o que ela mostra para cada papel e as filas do módulo Meu trabalho."
 ---
 
-{/* TODO(U1): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, primeiros-passos/meu-trabalho). */}
-## Visão geral
+**Meu trabalho** é a primeira tela depois de entrar. Ela responde a uma pergunta: o que está
+esperando por mim agora? O conteúdo muda conforme o seu papel: um técnico vê as próprias
+calibrações, um operador vê a entrada, proprietários e administradores veem o que precisa de
+decisão. É também o primeiro módulo da barra de módulos (atalho **G M**).
 
-O **Painel** (`/dashboard`) é a página inicial após o login. Ele responde, de cima para baixo, às perguntas de quem gerencia o laboratório ao chegar: o que está atrasado ou vence hoje, em que trabalhar a seguir, como está o andamento das calibrações e se o sistema da qualidade está em ordem.
+## A página
 
-Abaixo do título, uma linha de resumo mostra **Prazos em dia** (ou o número de calibrações atrasadas), quantas calibrações estão em aberto, as decisões de qualidade pendentes, quando houver, e a hora da última atualização manual.
+No alto, a saudação (**Bom dia**, **Boa tarde** ou **Boa noite**, com o seu primeiro nome),
+a data e a hora da última atualização. **Atualizar** recarrega tudo na hora; sem isso, a
+página se atualiza sozinha cerca de uma vez por minuto.
 
-## O que precisa de atenção
+Abaixo vêm três partes:
 
-A faixa no topo tem quatro indicadores. Os dois primeiros, **Atrasadas** e **Vencem hoje**, abrem a **Fila de trabalho** na visão **Prazo**; os outros dois levam à lista correspondente.
+1. **O número principal**, com os números que o compõem. Cada número que leva a uma lista é
+   um link para essa lista.
+2. **As filas**, em seções: cada uma mostra o título, quantos itens há, os primeiros itens
+   e **Ver todos**. Uma seção vazia vira uma linha só ("nada aguardando você"). Cada item
+   tem um botão com o próximo passo (**Corrigir**, **Continuar**, **Iniciar**, **Revisar**,
+   **Triar**, **Registrar avaliação**, **Ver orçamento**, **Registrar entrega**,
+   **Faturar** ou **Abrir**); o botão só abre a página onde o passo acontece. Nada é
+   aprovado ou liberado daqui.
+3. **A coluna lateral**, com o contexto do dia e **Avisos**: as cinco notificações mais
+   recentes, com **Ver todos no sino** para o histórico
+   ([Notificações](../plataforma/notificacoes.mdx)).
 
-| Indicador | O que mostra | Interpretação |
-| :--- | :--- | :--- |
-| **Atrasadas** | Calibrações em aberto que passaram do prazo | Atenção imediata. Sem atrasos, o indicador mostra "nenhuma em atraso" |
-| **Vencem hoje** | Calibrações com prazo hoje, sem contar as que já estão atrasadas | A dica informa quantas vencem nos próximos 7 dias |
-| **Em revisão** | Calibrações aguardando aprovação técnica | Abre a lista de calibrações já filtrada por **Revisão** |
-| **Padrões a vencer** | Padrões de referência cuja calibração vence em 30 dias | Renove antes que expirem para manter a rastreabilidade. Abre a lista de [padrões](/laboratorio/padroes) |
-
-## Fila de trabalho
-
-A **Fila de trabalho** lista as calibrações em que agir, com título, cliente, técnico, situação e prazo ("Hoje", "Amanhã", "Em 3 dias" ou "Atrasada há 2 dias"). Um seletor alterna entre três visões:
-
-- **Prazo** — as calibrações vencidas ou com prazo mais próximo. Quem está em execução abre direto na tela de execução.
-- **Revisão** — o que aguarda aprovação técnica.
-- **Recentes** — as últimas calibrações criadas, com a data de criação.
-
-Quem aprova calibrações (administradores e proprietários) abre o Painel na visão **Revisão** quando há algo a revisar. Os demais papéis abrem em **Prazo**. Clique em uma linha para ir à calibração.
-
-Quando há [solicitações](/operacao/solicitacoes) pendentes, uma linha abaixo da lista avisa quantas aguardam triagem e leva à lista delas. Os links no rodapé abrem todas as calibrações ou, na visão **Revisão**, a fila de revisão.
-
-## Em andamento
-
-O painel **Em andamento** mostra quantas calibrações estão abertas e como se distribuem nas etapas do fluxo. Cada etapa leva à lista de calibrações filtrada por ela.
-
-| Etapa | O que significa |
-| :--- | :--- |
-| **Preparação** | Calibração criada, ainda em rascunho |
-| **Em execução** | Medições em andamento |
-| **Revisão** | Submetida e aguardando aprovação |
-| **Emitindo** | Aprovada, com o certificado em geração |
-| **Falha na emissão** | A geração do certificado falhou e precisa de atenção |
-
-Logo abaixo, **Decisões de revisão no mês** resume o mês corrente:
-
-- **Aprovadas** — calibrações aprovadas no mês;
-- **Rejeitadas** — calibrações rejeitadas no mês;
-- **Aprovação** — percentual de aprovadas entre as decididas. Sem decisões no mês, mostra "—".
-
-## Decisões de revisão
-
-O gráfico **Decisões de revisão** traz a tendência de calibrações aprovadas e rejeitadas por dia. O seletor alterna entre **30 dias** e **90 dias**, e o cabeçalho do painel soma as aprovadas e rejeitadas do período. Se não houve decisões, o painel avisa "Nenhuma decisão no período".
-
-## Sistema da qualidade
-
-O painel **Sistema da qualidade** reúne os sinais que pedem uma decisão, cada um com um link para a lista correspondente:
-
-| Sinal | O que mostra |
-| :--- | :--- |
-| **NC abertas** | Não conformidades abertas, destacando as sem disposição |
-| **CAPA abertas** | Ações corretivas e preventivas abertas, destacando as atrasadas |
-| **Competências** | Competências que expiram em 30 dias e avaliações pendentes |
-| **Proficiência · CEP** | Cartas de controle com sinal, plano de proficiência atrasado e rodadas pendentes |
-
-O resumo do painel indica as decisões pendentes, os pontos em acompanhamento ou "tudo em ordem". Veja [Não conformidades](/qualidade/nao-conformidades), [CAPA](/qualidade/capa) e [Competências](/laboratorio/pessoal-e-competencias).
-
-## Padrões a vencer
-
-A lista de **Padrões a vencer** traz os padrões cuja calibração vence nos próximos 30 dias, com número de série, número do certificado e a data. Sem nenhum, aparece "Rastreabilidade em dia". O link **Ver todos os padrões** abre o cadastro completo.
-
-## Ações no topo
-
-- **Nova calibração** — atalho para criar uma calibração.
-- **Atualizar** — recarrega os dados do painel imediatamente.
-
-<Aside type="note">
-  Os dados do Painel são atualizados automaticamente a cada 60 segundos. Use **Atualizar** para forçar um recarregamento imediato.
+<Aside type="note" title="O número é sempre o das linhas">
+  Cada contagem vem da mesma lista que o **Ver todos** abre, com o mesmo filtro. Se a seção
+  diz 3, a lista aberta tem 3 linhas. Os números do painel de visões, à esquerda, seguem a
+  mesma regra, por isso o painel e a página nunca discordam.
 </Aside>
+
+## O que cada papel vê
+
+### Técnico
+
+O número principal é **Na sua bancada**: calibrações **Devolvidas**, **Em execução** e
+**Rascunhos** atribuídas a você, mais as **Avaliações de OS**. Se alguma estiver atrasada, a
+página avisa ("1 atrasada: CAL-…" ou "N atrasadas").
+
+O botão principal do alto leva ao item mais urgente: primeiro uma calibração devolvida
+(**Corrigir**), depois a em execução com o prazo mais próximo (**Continuar**) e por fim o
+rascunho mais antigo (**Iniciar**). Ele abre a página
+[Executar](../calibracoes/execucao.mdx).
+
+Seções: **Devolvidas para correção**, **Em execução**, **Rascunhos atribuídos a você** e
+**Avaliações técnicas de OS**. Na lateral: **Agenda de hoje** (as suas visitas do dia) e
+**Padrões a vencer em 30 dias**.
+
+### Operador
+
+O número principal é **Na entrada**: **Solicitações** para triar, **OS abertas**,
+**Aguardando cliente** e **Prontas**. O botão do alto é **Nova OS**.
+
+Seções: **Solicitações para triar**, **OS abertas sem avaliação**, **Aguardando cliente** e
+**Prontas para retirada**. Na lateral: **Visitas de hoje**, as da unidade.
+
+### Proprietário e administrador
+
+Uma **Lente** escolhe o ponto de vista: **Revisão**, **Operação**, **Financeiro** (só quando o
+financeiro está disponível), **Qualidade** e **Gestão**. A lente só muda o que a página
+mostra, nunca o que você pode fazer. A escolha fica guardada por usuário neste navegador; sem
+ela, a página abre em **Revisão**.
+
+| Lente          | Número principal                                                                 | Seções e links                                                                                                                              |
+| :------------- | :------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Revisão**    | **Aguardando sua decisão**: a soma de todas as filas de decisão                  | **Calibrações em revisão**, **Falhas de emissão**; links em **Outras decisões**: **NC sem disposição**, **Métodos em aprovação**, **CAPA em verificação**, **Competências a avaliar** |
+| **Operação**   | **Em execução**, com a barra **Em aberto por etapa** e **Abrir quadro**          | **Solicitações para triar**, **Aguardando avaliação técnica**, **Aguardando cliente**, **Prontas para retirada**, **Calibrações atrasadas** |
+| **Financeiro** | **Pronto para faturar**, em reais, com **OS prontas**, **A receber**, **Cobranças vencidas** e **Exportações ERP pendentes** | **Pronto para faturar** ([Financeiro](../financeiro/visao-geral.mdx))                                                        |
+| **Qualidade**  | **Decisões de qualidade pendentes**: **NC sem disposição**, **CAPA atrasadas**, **Cartas com sinal** e **Plano de EP atrasado** | **Padrões fora de tolerância**, **Padrões a vencer**; **Fila da qualidade**                                                      |
+| **Gestão**     | **Atrasadas**, com **Vencem hoje**, **Próximos 7 dias**, **Em aberto**, **Aprovadas no mês** e **Aprovação no mês** | **Atrasadas**; os quadros **Em aberto por etapa** e o ritmo de decisões de revisão (30 ou 90 dias); **Qualidade e rastreabilidade** |
+
+Na lente **Revisão**, o número soma também as calibrações que você mesmo executou ou enviou
+para revisão: elas contam, mas precisam de outro aprovador.
+
+### Membro
+
+A página é só de leitura: o número principal é **Calibrações em aberto**, com **Em revisão**,
+**Atrasadas** e **Aprovadas no mês**; a seção **Em execução no laboratório**; e **Fixados e
+recentes**, com um botão **Buscar** para abrir a [paleta de comandos](./paleta-de-comandos.mdx).
+
+## As filas do módulo
+
+O painel de visões de **Meu trabalho** lista, em **Filas** (para o técnico, **Minhas
+filas**), as filas do seu papel. Cada fila é uma lista já filtrada, com a contagem ao lado.
+Uma fila sem itens não mostra número, e o número só fica vermelho quando algo está atrasado
+ou bloqueado. Quando algo assim espera por você, a barra de módulos mostra um ponto no módulo.
+
+| Fila                           | Quem vê                      | O que abre                                                       |
+| :----------------------------- | :--------------------------- | :--------------------------------------------------------------- |
+| **Início**                     | Todos                        | Esta página                                                      |
+| **Decisões**                   | Proprietário e administrador | A página **Decisões**, descrita abaixo                           |
+| **Calibrações em revisão**     | Proprietário e administrador | Calibrações com status **Em revisão**                            |
+| **Falhas de emissão**          | Proprietário e administrador | Calibrações cujo certificado não foi gerado (em vermelho)        |
+| **Métodos em aprovação**       | Proprietário e administrador | Métodos aguardando aprovação                                     |
+| **NC sem disposição**          | Proprietário e administrador | Não conformidades abertas                                        |
+| **CAPA em verificação**        | Proprietário e administrador | Ações corretivas em verificação                                  |
+| **Competências a avaliar**     | Proprietário e administrador | Competências do pessoal aguardando avaliação                     |
+| **Devolvidas**                 | Técnico                      | Suas calibrações devolvidas para correção (em vermelho)          |
+| **Em execução**                | Técnico                      | Suas calibrações em execução                                     |
+| **Rascunhos**                  | Técnico                      | Seus rascunhos                                                   |
+| **Avaliações de OS**           | Técnico                      | Ordens de serviço aguardando a sua avaliação técnica             |
+| **Padrões a vencer**           | Técnico                      | Padrões de referência perto do vencimento                        |
+| **Solicitações para triar**    | Operador                     | Solicitações pendentes                                           |
+| **OS abertas**                 | Operador                     | Ordens de serviço abertas                                        |
+| **Aguardando cliente**         | Operador                     | Ordens de serviço com orçamento aguardando o cliente             |
+| **Prontas para retirada**      | Operador                     | Ordens de serviço prontas para retirada                          |
+
+As filas do técnico usam o filtro "atribuídas a mim": a contagem e a lista mostram só o que é
+seu. As filas dos demais papéis são as do laboratório. Os outros módulos têm as suas próprias
+filas ([Navegação](./navegacao.mdx)).
+
+## Decisões
+
+**Decisões** é a fila de quem aprova. A página tem uma aba por tipo de decisão
+(**Calibrações**, **Métodos**, **NC**, **CAPA** e **Competências**) com a sua contagem, e
+cada aba só aparece para quem tem a permissão daquele tipo. Ela se divide em três: a lista, a
+evidência do item selecionado e o painel de decisão. As teclas **J** e **K** movem a seleção, e depois de uma decisão o
+próximo item abre sozinho. Calibrações são decididas aqui, com os mesmos diálogos da página
+da calibração; métodos, NC, CAPA e competências mostram o resumo da evidência e levam ao
+registro, onde a decisão acontece. Quem não decide nada vê **Nada para você decidir aqui**.
+O detalhe está em [Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx).
+
+## No aplicativo desktop, sem conexão
+
+Sem conexão com a nuvem, **Meu trabalho** mostra as calibrações (e, para o operador, as
+ordens de serviço) que estão neste computador, de toda a equipe: offline não dá para separar
+as atribuídas a você. Os títulos dizem "neste dispositivo". O que depende da nuvem (as filas
+de decisão, **Avisos**, solicitações, visitas e financeiro) aparece em **Disponível online**.
+O que for salvo aqui sincroniza ao reconectar
+([Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx)).

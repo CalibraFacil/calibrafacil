@@ -1,98 +1,99 @@
 ---
 title: "Visão geral"
-description: Conheça os módulos e funcionalidades do CalibraFácil — sistema de gestão laboratorial para laboratórios de calibração.
+description: "O que o CalibraFácil cobre, os três aplicativos e os módulos do aplicativo do laboratório, com quem vê cada um."
 ---
 
-{/* TODO(U1): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, primeiros-passos/visao-geral). */}
-O **CalibraFácil** organiza as atividades do laboratório de calibração em módulos integrados, cobrindo desde o cadastro de clientes até a emissão de certificados com assinatura digital.
+O CalibraFácil organiza o trabalho de um laboratório de calibração em torno de um fluxo: o
+instrumento chega, é avaliado e calibrado, a calibração é revisada por outra pessoa e o
+certificado sai assinado. Esta página mostra o que existe e onde, para quem está
+conhecendo o sistema. Cada módulo tem a sua seção neste guia.
 
-## Módulos da Plataforma
+## O que o sistema cobre
 
-<CardGrid>
-  <Card title="Painel de controle" icon="laptop">
-    Visão em tempo real das calibrações pendentes, aprovações, padrões vencendo e indicadores de desempenho do laboratório.
-  </Card>
-  <Card title="Clientes" icon="add-document">
-    Cadastro de clientes com rastreabilidade de dados, controle de qualificação e convite para acesso ao portal.
-  </Card>
-  <Card title="Ativos e instrumentos" icon="setting">
-    Registro de instrumentos com especificações técnicas, status e histórico de calibração.
-  </Card>
-  <Card title="Padrões de referência" icon="approve-check">
-    Gestão de padrões com controle de validade, alertas de vencimento e registro de certificados.
-  </Card>
-</CardGrid>
-
-<CardGrid>
-  <Card title="Ordens de calibração" icon="document">
-    Fluxo completo: criação, execução, revisão, aprovação e emissão de certificado, com separação de responsabilidades.
-  </Card>
-  <Card title="Métodos de calibração" icon="pencil">
-    Construtor visual de métodos reutilizáveis com campos de entrada, fórmulas, critérios de aceitação e incerteza Tipo B.
-  </Card>
-  <Card title="Qualidade (NC e CAPA)" icon="warning">
-    Registro e acompanhamento de não conformidades com escalonamento para ações corretivas e preventivas.
-  </Card>
-  <Card title="Competências do pessoal" icon="approve-check">
-    Qualificação técnica por tipo de instrumento, com trilha de auditoria e controle de validade (ISO 17025 §6.2.3).
-  </Card>
-  <Card title="Portal do cliente" icon="external">
-    Acesso exclusivo para clientes acompanharem serviços, consultarem ativos e baixarem certificados.
-  </Card>
-  <Card title="Governança multiunidade" icon="list">
-    Estruture unidades operacionais, atribuições locais, escopo global e visões consolidadas para grupos e redes.
-  </Card>
-  <Card title="API e integrações" icon="set-square">
-    Exponha dados operacionais via API, webhooks e conectores corporativos com mapeamento de campos.
-  </Card>
-  <Card title="Autenticação corporativa" icon="approve-check">
-    SSO via SAML/OIDC para laboratórios que precisam centralizar identidade.
-  </Card>
-</CardGrid>
-
-## Fluxo de Trabalho Principal
-
-O fluxo típico de uma calibração no CalibraFácil segue estas etapas:
-
-```
-Recebimento     Execução da       Revisão e        Certificado
-do instrumento → calibração      → aprovação      → digital
-(Ordem de        (Medições +       (Responsável     (PDF + assinatura
- Serviço)         incerteza)        técnico)         ICP-Brasil)
+```text title="Diagrama: o fluxo de trabalho"
+Solicitação ─→ Ordem de serviço ─→ Calibração ─→ Revisão ─→ Certificado ─→ Entrega
+              avaliação técnica,    execução e    aprovação   PDF assinado,    retirada,
+              orçamento             incerteza     por outra   verificação      faturamento
+                                                  pessoa      pública
 ```
 
-1. **Recebimento:** O instrumento do cliente é recebido e uma ordem de serviço é criada com os dados do cliente, instrumento e serviço solicitado.
-2. **Execução:** O técnico seleciona o método de calibração, registra as leituras e o sistema calcula automaticamente os resultados e a incerteza de medição conforme o GUM.
-3. **Revisão:** O responsável técnico revisa os dados, resultados e critérios de aceitação. A plataforma garante que o técnico executor não pode aprovar a própria calibração.
-4. **Certificado:** Após a aprovação, o certificado de calibração é gerado automaticamente em PDF, com opção de assinatura digital ICP-Brasil e verificação pública via QR code.
+- **Operação:** a [solicitação](../operacao/solicitacoes.mdx) do cliente (pelo portal ou
+  registrada no balcão) vira uma [ordem de serviço](../operacao/ordens-de-servico.mdx), que
+  gera as [calibrações](../calibracoes/visao-geral.mdx). Uma calibração também pode existir
+  sem ordem de serviço: a calibração avulsa
+  ([Calibração e ordem de serviço](../conceitos/calibracao-vs-ordem-de-servico.mdx)).
+- **Medição:** o técnico [executa a calibração](../calibracoes/execucao.mdx) seguindo um
+  [método](../metodos/visao-geral.mdx), com [padrões de referência](../laboratorio/padroes.mdx)
+  válidos. O [cálculo da incerteza](../incerteza/motor-matematico.mdx) segue o GUM.
+- **Decisão:** a [revisão e a aprovação](../calibracoes/revisao-e-aprovacao.mdx) são feitas
+  por outra pessoa. Quem executou ou enviou a calibração para revisão não a aprova.
+- **Certificado:** a aprovação gera o [certificado](../certificados/visao-geral.mdx) em PDF,
+  com [assinatura digital](../certificados/assinatura-digital.mdx) ICP-Brasil e
+  [verificação pública](../certificados/verificacao-publica.mdx) por QR code.
+- **Qualidade e gestão:** [não conformidades](../qualidade/nao-conformidades.mdx),
+  [CAPA](../qualidade/capa.mdx), ensaios de proficiência, cartas de controle, competência do
+  pessoal, [financeiro](../financeiro/visao-geral.mdx) e relatórios.
 
-## Cálculos de Incerteza
-
-O CalibraFácil realiza cálculos de incerteza de medição em conformidade com o **GUM (JCGM 100:2008)**:
-
-- **Tipo A** — avaliação estatística a partir de séries de leituras
-- **Tipo B** — contribuições de certificados de padrões, resolução e especificações
-- **Incerteza combinada** — soma em quadratura (RSS) de todas as contribuições
-- **Incerteza expandida** — com fator de abrangência $k$ determinado pela tabela t-Student
-
-Os cálculos são realizados automaticamente durante a execução da calibração. Para mais detalhes, consulte [Cálculos de Incerteza](/incerteza/motor-matematico).
-
-## Conformidade ISO/IEC 17025
-
-A plataforma foi projetada para apoiar laboratórios na conformidade com a **ISO/IEC 17025:2017**:
-
-- **Rastreabilidade** de cada medição e cálculo realizado
-- **Separação de responsabilidades** entre execução e aprovação
-- **Gestão de competência do pessoal** com workflow, evidências de treinamento e validade (cláusula 6.2.3)
-- **Gestão de não conformidades** com fluxos NC e CAPA
-- **Controle de validade** de padrões de referência
-- **Trilha de auditoria** completa em todas as operações
-- **Escopo multiunidade** para laboratórios com mais de uma unidade
-- **Autenticação corporativa (SSO)** para times maiores
-- **Integrações externas** via API e conectores dedicados
-
-Para o mapeamento detalhado de cláusulas, consulte [Conformidade ISO 17025](/conceitos/iso-17025).
-
-<Aside type="tip">
-  Comece pelo [Painel](/primeiros-passos/meu-trabalho) para entender a operação no dia a dia, ou pelo [Glossário](/conceitos/glossario) para alinhar a terminologia.
+<Aside type="caution" title="Validação é do laboratório">
+  O CalibraFácil é distribuído sem garantia, sob a licença MIT. Cada laboratório é
+  responsável por validar o sistema para o próprio uso (ISO/IEC 17025:2017, itens 7.2.2 e
+  7.11) e pelos resultados e certificados que emite. Os dossiês de validação do motor de
+  cálculo são referências técnicas, não aprovações.
 </Aside>
+
+## Os três aplicativos
+
+| Aplicativo                  | Quem usa                              | O que faz                                                                                                                                                     |
+| :-------------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Aplicativo do laboratório** | A equipe do laboratório               | Tudo o que este guia descreve, no navegador. É o que as seções abaixo chamam de "o aplicativo".                                                                |
+| **Portal do cliente**       | Os clientes do laboratório            | O cliente acompanha instrumentos, solicitações, ordens de serviço, visitas e certificados, e pede calibrações. Veja [O portal visto pelo cliente](../portal-do-cliente/visao-geral.mdx). |
+| **Aplicativo desktop**      | Técnicos e operadores em campo e no balcão | A mesma interface do laboratório dentro de um aplicativo que guarda dados no computador e continua funcionando sem internet em um conjunto limitado de telas. Veja [Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx). |
+
+O portal e o aplicativo do laboratório têm contas e páginas de entrada separadas. Um cliente
+que chega ao aplicativo do laboratório vê o aviso de que a área é da equipe, com o link para
+o portal.
+
+## Os módulos do aplicativo do laboratório
+
+A barra de módulos, na lateral esquerda, tem sete módulos e **Configurações** ao pé. Cada
+módulo abre o seu próprio painel de visões. Os atalhos **G** seguido de uma letra abrem
+cada módulo ([Paleta de comandos e atalhos](./paleta-de-comandos.mdx)). A página
+[Navegação](./navegacao.mdx) explica a barra, o painel de visões e as páginas de registro.
+
+| Módulo               | Atalho | Quem vê                                       | Para que serve                                                                                                                  |
+| :------------------- | :----: | :-------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| **Meu trabalho**     |  G M   | Todos                                         | O que espera por você, conforme o seu papel, e as suas filas. [Meu trabalho](./meu-trabalho.mdx)                                  |
+| **Operação**         |  G O   | Todos                                         | **Entrada**, solicitações, ordens de serviço, calibrações, certificados e visitas. [Operação](../operacao/ordens-de-servico.mdx) |
+| **Cadastros**        |  G C   | Todos (**Serviços** e **Materiais** não aparecem para o técnico) | Clientes, grupos de clientes, instrumentos, serviços e materiais. [Cadastros](../cadastros/clientes.mdx)       |
+| **Laboratório**      |  G L   | Proprietário, administrador, técnico e operador | Padrões de referência, métodos, pessoal e competências, escopo acreditado. [Laboratório](../laboratorio/padroes.mdx)             |
+| **Qualidade**        |  G Q   | Proprietário, administrador e técnico         | Não conformidades, CAPA, ensaios de proficiência e cartas de controle. [Qualidade](../qualidade/nao-conformidades.mdx)         |
+| **Financeiro**       |  G F   | Proprietário e administrador                  | Pronto para faturar, recebíveis, contratos, análises e ERP. [Financeiro](../financeiro/visao-geral.mdx)                          |
+| **Relatórios**       |  G R   | Proprietário e administrador                  | Relatórios consolidados. [Relatórios](../plataforma/relatorios.mdx)                                                              |
+| **Configurações**    |  G S   | Todos (cada um vê as páginas do seu papel)    | Conta e preferências para todos; organização, certificados, portal e integrações para proprietário e administrador.             |
+
+Os papéis são os de [Papéis e permissões](../plataforma/permissoes.mdx): proprietário,
+administrador, técnico, operador e membro. Esconder um módulo só tira o atalho da tela: o
+que cada papel pode fazer é decidido pelas permissões, em cada página e em cada ação. No
+aplicativo desktop sem conexão, o **Financeiro** some da barra e os módulos que dependem da
+nuvem aparecem esmaecidos.
+
+Em **Configurações**, quem não é proprietário nem administrador vê só o grupo **Conta**:
+**Perfil**, **Notificações**, **Aparência**, **Segurança**, **Autenticação** e **Passkeys**.
+Os demais grupos (**Laboratório**, **Certificados**, **Portal e integrações**, **Avançado**)
+são de quem gerencia o laboratório.
+
+## Por onde começar
+
+1. [Entre no sistema](./acesso.mdx) com o convite que o administrador enviou.
+2. Abra [Meu trabalho](./meu-trabalho.mdx): a primeira tela mostra o que é seu.
+3. Aprenda a [navegar](./navegacao.mdx) e use a [paleta de comandos](./paleta-de-comandos.mdx)
+   (**Ctrl+K**, ou **⌘K** no Mac) para ir a qualquer lugar.
+4. Escolha o [idioma e as preferências](./idioma-e-preferencias.mdx).
+5. Confira o [glossário](../conceitos/glossario.mdx) se algum termo for novo.
+
+O menu da conta, ao pé da barra de módulos, tem a opção **Conhecer o sistema**: um passeio
+curto pelas áreas principais. Proprietários e administradores veem ainda, no pé do painel
+de visões, o quadro **Configuração** com as etapas que faltam para emitir a primeira
+calibração (dados do laboratório, método publicado, padrão de referência, certificado
+ICP-Brasil A1, primeiro cliente e a própria calibração). Ele some sozinho depois do primeiro
+certificado, ou pelo **×**.

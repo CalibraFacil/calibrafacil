@@ -1,6 +1,87 @@
 ---
 title: "Language and preferences"
-description: "Choose the language (Portuguese or English), the theme and your profile details."
+description: "How to choose the app's language, what is and is not translated, and the personal preferences for profile and appearance."
 ---
 
-{/* TODO(U1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, primeiros-passos/idioma-e-preferencias). */}
+The lab app and the customer portal come in two languages: **Português (Brasil)** and
+**English**. This page shows how to choose, what changes with your choice, and where the other
+personal preferences live.
+
+## Choosing the language
+
+- **In the lab app:** open the account menu (your initials, at the foot of the module rail)
+  and, in the **Language** group, choose **Português (Brasil)** or **English**.
+- **Before signing in:** the sign-in page has a button in the lower corner showing the current
+  language (**Language: English**) that opens the same options.
+- **In the customer portal:** the sign-in page has a **Language** selector, and once signed in
+  you will find the same **Language** group in the account menu at the foot of the side menu.
+
+Each language is written in itself, so someone who cannot read the current one can still find
+theirs. When you choose, the app stores the choice **in this browser** and **reloads the
+page**, so that no text stays in the old language. Because of the reload, a change in progress
+that is not saved yet can be lost: save before switching.
+
+If you have never chosen, the app uses the first browser language it offers (English from the
+United States or Canada counts as **English**) and, failing that, Portuguese. The choice
+applies per browser: on another computer, or after clearing the site's data, it goes back to
+the default.
+
+Today these are the only two languages.
+
+## What changes with the language
+
+**Translated**, in the lab interface and in the portal:
+
+- menus, buttons, titles, messages, queues, notices and screen captions;
+- the names of statuses (for example, **In review** and **Em revisão**) and of roles;
+- **dates, times and numbers**, which follow the language: in English, `1,234.5`; in
+  Portuguese, `1.234,5`. Amounts of money stay in reais; only the format changes.
+
+**Not translated**, whichever language you choose:
+
+- **the PDF certificate** and the other documents generated on the server: they always come
+  out in Portuguese, with dates and numbers in the Brazilian format. Choosing **English** does
+  not change that: certificates are still issued in Portuguese
+  ([Calibration certificates](../certificados/visao-geral.mdx));
+- **the emails** the system sends (invitations, sign-in codes, notifications);
+- **the text of notifications** in the bell and under **Notices**, which the server writes;
+- **API error messages**, which still arrive in Portuguese;
+- **what people type or import**: names of customers, instruments and methods, descriptions,
+  remarks, justifications. A catalog method, for example, keeps its Portuguese name even with
+  the interface in English.
+
+When a translation does not exist yet, the text shows in Portuguese, never as a code.
+
+## Profile
+
+**Settings → Profile** shows how you appear to the team and to customers:
+
+- **Photo**: **Upload photo** (PNG, JPG or WebP, up to 2 MB), **Change photo** and **Remove
+  photo**. It appears in the laboratory's and the portal's navigation; without a photo, your
+  initials appear;
+- **Identification**: your **Name**, which appears on calibrations, reviews and signatures,
+  and your **Email**, your sign-in identity, which cannot be changed on this page.
+
+Use **Save changes** to store the name, or **Discard** to go back to the saved value.
+
+## Appearance
+
+**Settings → Appearance** sets the interface **Theme**: **Light**, **Dark** or **System**
+(follows the computer's theme). The change is immediate and there is nothing to save. It
+applies only to you, in this browser: certificate branding and the portal domain are on other
+pages. The account menu has the same choice, in the **Theme** group.
+
+## Other personal preferences
+
+These are in **Settings**, under the **Account** group, or in shortcuts inside the app:
+
+| Preference                      | Where                                                                       |
+| :------------------------------ | :-------------------------------------------------------------------------- |
+| Which notices to get, and how   | **Settings → Notifications** ([Notifications](../plataforma/notificacoes.mdx)) |
+| Passkeys and open sessions      | **Settings → Passkeys** and **Security** ([Signing in](./acesso.mdx))       |
+| Single-key shortcuts            | The **Single-key shortcuts** switch on the shortcuts sheet ([Command palette and shortcuts](./paleta-de-comandos.mdx)) |
+
+Some choices are kept only in the browser, per user: the language, the theme, whether the
+views panel is collapsed, the **My work** lens for owners and administrators, **Pinned** and
+**Recent**, saved list views and the **Setup** card, when you hide it. They do not follow you
+to another computer and go back to the defaults if the site's data is cleared.

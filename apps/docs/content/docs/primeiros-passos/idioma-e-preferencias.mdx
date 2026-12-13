@@ -1,6 +1,86 @@
 ---
 title: "Idioma e preferências"
-description: "Escolher o idioma (português ou inglês), o tema e os dados do seu perfil."
+description: "Como escolher o idioma do aplicativo, o que é e o que não é traduzido, e as preferências pessoais de perfil e aparência."
 ---
 
-{/* TODO(U1): write this page (docs/docs-rewrite-plan.md, primeiros-passos/idioma-e-preferencias). */}
+O aplicativo do laboratório e o portal do cliente existem em dois idiomas: **Português
+(Brasil)** e **English**. Esta página mostra como escolher, o que muda com a escolha e onde
+ficam as outras preferências pessoais.
+
+## Escolher o idioma
+
+- **No aplicativo do laboratório:** abra o menu da conta (as suas iniciais, ao pé da barra de
+  módulos) e, no grupo **Idioma**, escolha **Português (Brasil)** ou **English**.
+- **Antes de entrar:** a página de entrada tem, no canto inferior, um botão com o idioma atual
+  (**Idioma: Português (Brasil)**) que abre as mesmas opções.
+- **No portal do cliente:** a página de entrada tem um seletor **Idioma**, e quem já entrou
+  encontra o mesmo grupo **Idioma** no menu da conta, ao pé do menu lateral.
+
+Cada idioma aparece escrito no próprio idioma, para que quem não lê o atual ache o seu. Ao
+escolher, o aplicativo grava a escolha **neste navegador** e **recarrega a página**, para que
+nenhum texto fique no idioma antigo. Por isso, uma alteração em andamento que ainda não foi
+salva pode se perder: salve antes de trocar.
+
+Se você nunca escolheu, o aplicativo usa o primeiro idioma do navegador que ele oferece
+(inglês dos Estados Unidos ou do Canadá vira **English**) e, sem nenhum, o português. A
+escolha vale por navegador: em outro computador, ou depois de apagar os dados do site, ela
+volta ao padrão.
+
+Hoje são só esses dois idiomas.
+
+## O que muda com o idioma
+
+**Traduzido**, na interface do laboratório e na do portal:
+
+- menus, botões, títulos, mensagens, filas, avisos e legendas das telas;
+- os nomes dos status (por exemplo, **Em revisão** e **In review**) e dos papéis;
+- **datas, horas e números**, que seguem o idioma: em português, `1.234,5`; em inglês,
+  `1,234.5`. Os valores em reais continuam em reais, só o formato muda.
+
+**Não traduzido**, em qualquer idioma:
+
+- **o certificado em PDF** e os demais documentos gerados no servidor: saem sempre em
+  português, com datas e números no formato brasileiro. Quem escolhe **English** continua
+  emitindo certificados em português ([Certificados de calibração](../certificados/visao-geral.mdx));
+- **os e-mails** que o sistema envia (convites, códigos de acesso, notificações);
+- **o texto das notificações** no sino e em **Avisos**, que é escrito pelo servidor;
+- **as mensagens de erro da API**, que ainda chegam em português;
+- **o que as pessoas digitam ou importam**: nomes de clientes, de instrumentos, de métodos,
+  descrições, observações, justificativas. Um método do catálogo, por exemplo, mantém o nome
+  em português mesmo com a interface em inglês.
+
+Quando uma tradução ainda não existe, o texto aparece em português, nunca como um código.
+
+## Perfil
+
+**Configurações → Perfil** mostra como você aparece para a equipe e para os clientes:
+
+- **Foto**: **Enviar foto** (PNG, JPG ou WebP, até 2 MB), **Trocar foto** e **Remover foto**.
+  Ela aparece na navegação do laboratório e do portal; sem foto, aparecem as suas iniciais;
+- **Identificação**: o **Nome**, que aparece em calibrações, revisões e assinaturas, e o
+  **Email**, a sua identidade de acesso, que não pode ser alterado nesta página.
+
+Use **Salvar alterações** para gravar o nome, ou **Descartar** para voltar ao valor salvo.
+
+## Aparência
+
+**Configurações → Aparência** define o **Tema** da interface: **Claro**, **Escuro** ou
+**Sistema** (acompanha o tema do computador). A mudança vale na hora e não há nada para
+salvar. Ela vale só para você, neste navegador: a marca dos certificados e o domínio do portal
+ficam em outras páginas. O menu da conta tem a mesma escolha, no grupo **Tema**.
+
+## Outras preferências pessoais
+
+Estas ficam em **Configurações**, no grupo **Conta**, ou em atalhos do próprio aplicativo:
+
+| Preferência                    | Onde                                                                      |
+| :----------------------------- | :------------------------------------------------------------------------ |
+| Que avisos receber e por onde  | **Configurações → Notificações** ([Notificações](../plataforma/notificacoes.mdx)) |
+| Passkeys e sessões abertas     | **Configurações → Passkeys** e **Segurança** ([Entrar no sistema](./acesso.mdx)) |
+| Atalhos de uma tecla           | A chave **Atalhos de uma tecla**, na folha de atalhos ([Paleta de comandos e atalhos](./paleta-de-comandos.mdx)) |
+
+Algumas escolhas ficam guardadas só no navegador, por usuário: o idioma, o tema, o painel de
+visões recolhido ou não, a lente de **Meu trabalho** do proprietário e do administrador, os
+**Fixados** e **Recentes**, as visões salvas das listas e o quadro **Configuração**, quando
+você o oculta. Elas não acompanham você a outro computador e voltam ao padrão se os dados do
+site forem apagados.

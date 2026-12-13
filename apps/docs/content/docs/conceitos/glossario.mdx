@@ -1,48 +1,159 @@
 ---
 title: "Glossário"
-description: Termos técnicos, símbolos e abreviações utilizados na plataforma CalibraFácil.
+description: "Os termos do sistema, da metrologia (VIM, GUM) e da ISO/IEC 17025, cada um com o seu equivalente em inglês."
 ---
 
-{/* TODO(U1): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, conceitos/glossario). */}
-Esta seção define os termos e símbolos utilizados na plataforma e nesta documentação. As definições estão alinhadas com o **VIM (JCGM 200:2012)** e o **GUM (JCGM 100:2008)**.
+Esta página define as palavras usadas no aplicativo e nesta documentação. Os termos de
+metrologia seguem o **VIM (JCGM 200:2012)** e o **GUM (JCGM 100:2008)**; os da gestão do
+laboratório seguem a **ISO/IEC 17025:2017**. A coluna **Em inglês** traz o termo usado na
+interface em inglês e na documentação em inglês, para quem trabalha com os dois idiomas.
 
-## Termos de Incerteza
+## O fluxo de trabalho
 
-| Termo | Símbolo | Definição |
-| :--- | :--- | :--- |
-| **Incerteza padrão** | $u(x_i)$ | Incerteza do resultado de uma medição expressa como um desvio padrão. |
-| **Incerteza padrão combinada** | $u_c(y)$ | Incerteza padrão do resultado obtido a partir de várias grandezas, calculada pela raiz da soma dos quadrados (RSS). |
-| **Incerteza expandida** | $U$ | Grandeza que define um intervalo em torno do resultado com o qual se espera abranger uma fração significativa da distribuição de valores. $U = k \cdot u_c$. |
-| **Fator de abrangência** | $k$ | Fator numérico multiplicador da incerteza padrão combinada para obter a incerteza expandida. Determinado pela distribuição $t$-Student em função de $\nu_{\text{eff}}$ e do nível de confiança. |
-| **Graus de liberdade** | $\nu$ | Número de termos independentes em uma soma de quadrados. Para Tipo A: $\nu = n - 1$. |
-| **Graus de liberdade efetivos** | $\nu_{\text{eff}}$ | Graus de liberdade da incerteza combinada, calculados pela fórmula de Welch-Satterthwaite. |
+| Termo | Em inglês | O que é |
+| :---- | :-------- | :------ |
+| **Solicitação** (de calibração) | Calibration request | O pedido de calibração de um cliente, feito pelo portal ou registrado pelo laboratório. [Solicitações](../operacao/solicitacoes.mdx) |
+| **Ordem de serviço** (OS) | Service order (SO) | O registro que acompanha o instrumento do recebimento à devolução: avaliação técnica, orçamento, execução e entrega. [Ordens de serviço](../operacao/ordens-de-servico.mdx) |
+| **Entrada · triagem** | Intake · triage | O recebimento do instrumento no balcão e a análise inicial das solicitações e das OS abertas. [Entrada e triagem](../operacao/entrada-e-triagem.mdx) |
+| **Calibração** | Calibration | O trabalho de medir um instrumento com um método e padrões de referência, da preparação ao certificado. [Calibrações](../calibracoes/visao-geral.mdx) |
+| **Calibração avulsa** | Standalone calibration | Uma calibração aberta sem ordem de serviço. [Calibração e ordem de serviço](./calibracao-vs-ordem-de-servico.mdx) |
+| **Bancada** | Bench | Onde a calibração é executada. A página **Executar** é a bancada no aplicativo. |
+| **Rascunho** | Draft | Calibração criada e ainda não iniciada. |
+| **Execução** / **Executar** | Execution / Run | O registro das leituras da calibração. [Execução na bancada](../calibracoes/execucao.mdx) |
+| **Em revisão** | In review | Calibração enviada para a revisão técnica, esperando outra pessoa. |
+| **Revisão técnica** | Technical review | A conferência dos resultados por quem não executou a calibração. |
+| **Devolvida** | Returned | Calibração que o revisor devolveu ao técnico, com o motivo, para correção. |
+| **Aprovação** / **Aprovar** | Approval / Approve | A decisão que encerra a revisão e dispara a geração do certificado. [Revisão e aprovação](../calibracoes/revisao-e-aprovacao.mdx) |
+| **Falha na emissão** | Issuance failed | A calibração foi aprovada, mas o certificado em PDF não foi gerado. |
+| **Visita** (em campo) | On-site visit | A ida do técnico ao cliente para calibrar no local. [Visitas](../operacao/visitas.mdx) |
+| **Pronto para faturar** | Ready to bill | Ordem de serviço cujo trabalho terminou e que já pode ser cobrada. [Pronto para faturar](../financeiro/pronto-para-faturar.mdx) |
+| **Orçamento** | Quote | A proposta de preço de uma ordem de serviço, aprovada pelo cliente. |
 
-## Tipos de Avaliação
+## Certificados
 
-| Termo | Definição |
-| :--- | :--- |
-| **Avaliação Tipo A** | Avaliação da incerteza pela análise estatística de uma série de observações. Baseada no desvio padrão experimental da média: $u_A = s / \sqrt{n}$. |
-| **Avaliação Tipo B** | Avaliação da incerteza por meios não estatísticos — certificados de calibração, especificações do fabricante, resolução do instrumento, experiência prévia. |
+| Termo | Em inglês | O que é |
+| :---- | :-------- | :------ |
+| **Certificado de calibração** | Calibration certificate | O documento em PDF que declara os resultados e a incerteza de uma calibração. [Certificados](../certificados/visao-geral.mdx) |
+| **Emissão** / **Emitir** | Issuance / Issue | A geração do certificado depois da aprovação. |
+| **Liberação** (ao cliente) | Release | O ato de tornar o certificado visível ao cliente no portal e de enviá-lo. [Liberação e envio](../certificados/liberacao-e-envio.mdx) |
+| **Retificação** | Amendment | Um novo certificado que substitui um já emitido, mantendo o histórico. [Retificação](../certificados/retificacao.mdx) |
+| **Signatário** | Signatory | A pessoa autorizada cujo nome e cargo saem no certificado. É o registro de signatário autorizado de quem aprovou, e fica congelado no certificado. |
+| **Assinatura digital** | Digital signature | A assinatura PAdES do PDF com um certificado ICP-Brasil A1. [Assinatura digital](../certificados/assinatura-digital.mdx) |
+| **Snapshot** | Snapshot | A cópia congelada dos dados que valem para um certificado (método e versão, padrões, resultados, signatário), tirada na aprovação. O certificado emitido não muda quando os cadastros mudam. [Snapshots e imutabilidade](./snapshots-e-imutabilidade.mdx) |
+| **Verificação pública** | Public verification | A página aberta pelo QR code do certificado, que confirma se ele é autêntico. [Verificação pública](../certificados/verificacao-publica.mdx) |
+| **Selo de acreditação** | Accreditation mark | A marca de acreditação impressa no certificado, enquanto a acreditação está em vigor. |
 
-## Distribuições de Probabilidade
+## Cadastros e laboratório
 
-| Distribuição | Divisor | Descrição |
-| :--- | :--- | :--- |
-| **Normal** | $k$ (fator de abrangência) | Utilizada quando a incerteza é informada como incerteza expandida com fator $k$ conhecido. |
-| **Retangular** | $\sqrt{3}$ | Todos os valores dentro do intervalo são igualmente prováveis. Típica para resolução e especificações. |
-| **Triangular** | $\sqrt{6}$ | Valores centrais são mais prováveis que os extremos. |
-| **U-shaped** | $\sqrt{2}$ | Valores nos extremos são mais prováveis. Típica para histerese e variações cíclicas. |
+| Termo | Em inglês | O que é |
+| :---- | :-------- | :------ |
+| **Instrumento** | Instrument | O item do cliente que é calibrado. Na API e nos nomes técnicos ele se chama *asset*. [Instrumentos](../cadastros/instrumentos.mdx) |
+| **Tipo de instrumento** / **Família** | Instrument type / Family | A classificação que liga um instrumento a métodos e a competências. |
+| **Cliente** / **Grupo de clientes** | Customer / Customer group | Quem contrata o laboratório e os agrupamentos de clientes. [Clientes e grupos](../cadastros/clientes.mdx) |
+| **Padrão de referência** | Reference standard | O instrumento do laboratório, rastreável, usado para calibrar os outros. [Padrões de referência](../laboratorio/padroes.mdx) |
+| **Material de referência** | Reference material | Material com valor de propriedade conhecido usado como referência. |
+| **Método** / **Procedimento** | Method / Procedure | A definição de como calibrar um tipo de instrumento: campos, fórmulas, critérios e incerteza. [Métodos](../metodos/visao-geral.mdx) |
+| **Competência** | Competence | A autorização de uma pessoa para executar um tipo de calibração (ISO/IEC 17025, 6.2). |
+| **Escopo acreditado** (CMC) | Accredited scope (CMC) | As faixas e as menores incertezas (capacidade de medição e calibração) que o laboratório está acreditado a declarar. [Escopo acreditado](../laboratorio/escopo-acreditado.mdx) |
+| **Unidade** | Unit | Uma filial ou unidade operacional da organização. [Unidades e governança](../plataforma/unidades.mdx) |
 
-## Abreviações
+## Papéis
+
+| Termo | Em inglês | O que faz |
+| :---- | :-------- | :-------- |
+| **Proprietário** | Owner | O dono da organização no sistema. Além do que o administrador faz, só ele cadastra o SSO corporativo. |
+| **Administrador** | Administrator | Gerencia o laboratório e decide revisões, métodos, NC, CAPA e competências. |
+| **Técnico** | Technician | Executa calibrações e avaliações técnicas. |
+| **Operador** | Operator | Cuida da entrada, das solicitações, das ordens de serviço e da entrega. |
+| **Membro** | Member | Acompanha o trabalho, sem executar nem decidir. |
+| **Responsável técnico** | Technical manager | A pessoa tecnicamente responsável pelo laboratório, cujos dados ficam nas configurações da organização. |
+
+O que cada papel pode fazer está em [Papéis e permissões](../plataforma/permissoes.mdx).
+
+## A interface
+
+| Termo | Em inglês | O que é |
+| :---- | :-------- | :------ |
+| **Meu trabalho** | My work | A tela inicial: o que espera por você. [Meu trabalho](../primeiros-passos/meu-trabalho.mdx) |
+| **Fila** | Queue | Uma lista já filtrada pelo que pede atenção, com contagem. |
+| **Registro** | Record | Cada item de um cadastro (um cliente, uma calibração, uma OS), e a página que o mostra. |
+| **Painel de visões** | Views panel | O painel ao lado da barra de módulos, com as filas e os registros do módulo. [Navegação](../primeiros-passos/navegacao.mdx) |
+| **Lente** | Lens | O ponto de vista de **Meu trabalho** que proprietários e administradores escolhem. |
+| **Fixados** / **Recentes** | Pinned / Recent | Os registros que você fixou ou abriu por último. |
+| **Decisões** | Decisions | A fila de quem aprova. |
+
+## Medição e incerteza
+
+| Termo | Em inglês | Símbolo | Definição |
+| :---- | :-------- | :-----: | :-------- |
+| **Grandeza** | Quantity | | Propriedade de um fenômeno, corpo ou substância que pode ser expressa por um número e uma referência (VIM). |
+| **Mensurando** | Measurand | | A grandeza que se pretende medir. |
+| **Indicação** / **Leitura** | Indication / Reading | | O valor que o instrumento calibrado apresenta. |
+| **Valor de referência** | Reference value | | O valor dado pelo padrão de referência. |
+| **Erro** / **Tendência** | Error / Bias | | A diferença entre a indicação e o valor de referência (erro de medição) ou o erro sistemático de um padrão. |
+| **Correção** | Correction | | O valor somado à indicação para compensar o erro sistemático. |
+| **Resolução** | Resolution | | A menor variação da indicação que o instrumento distingue. |
+| **Repetibilidade** | Repeatability | | A concordância entre medições repetidas nas mesmas condições. |
+| **Tolerância** | Tolerance | | O limite de erro admitido. **Fora de tolerância** (*out of tolerance*) é o resultado que o excede. |
+| **Regra de decisão** | Decision rule | | Como a incerteza entra na declaração de conformidade (ISO/IEC 17025, 7.8.6). |
+| **Zona de guarda** | Guard band | | A margem que reduz o limite de aceitação para controlar o risco de uma decisão errada. |
+| **Incerteza padrão** | Standard uncertainty | $u(x_i)$ | Incerteza do resultado de uma medição expressa como um desvio padrão. |
+| **Incerteza padrão combinada** | Combined standard uncertainty | $u_c(y)$ | Incerteza padrão do resultado obtido a partir de várias grandezas, pela raiz da soma dos quadrados. |
+| **Incerteza expandida** | Expanded uncertainty | $U$ | Intervalo em torno do resultado que se espera abranger uma fração significativa dos valores. $U = k \cdot u_c$. |
+| **Fator de abrangência** | Coverage factor | $k$ | O fator que multiplica $u_c$ para dar $U$, determinado pela distribuição $t$ de Student a partir de $\nu_{\text{eff}}$ e da probabilidade de abrangência. |
+| **Probabilidade de abrangência** | Coverage probability | | A fração de valores que o intervalo de $U$ deve abranger. |
+| **Graus de liberdade** | Degrees of freedom | $\nu$ | Número de termos independentes em uma soma de quadrados. Para o Tipo A, $\nu = n - 1$. |
+| **Graus de liberdade efetivos** | Effective degrees of freedom | $\nu_{\text{eff}}$ | Graus de liberdade da incerteza combinada, pela fórmula de Welch–Satterthwaite. |
+| **Avaliação Tipo A** | Type A evaluation | | Estatística de uma série de observações: $u_A = s / \sqrt{n}$. |
+| **Avaliação Tipo B** | Type B evaluation | | Por outros meios: certificados de calibração, especificações, resolução, experiência. |
+| **Orçamento de incerteza** | Uncertainty budget | | A lista das fontes de incerteza de uma calibração, com distribuição, sensibilidade e contribuição. |
+| **Fonte de incerteza** | Uncertainty source | | Cada contribuição para a incerteza (padrão, resolução, repetibilidade...). |
+| **Coeficiente de sensibilidade** | Sensitivity coefficient | $c_i$ | Quanto o resultado varia com a grandeza de entrada: $c_i = \partial f / \partial x_i$. |
+| **Rastreabilidade** (metrológica) | Traceability | | A cadeia documentada de calibrações que liga o resultado a uma referência, com a incerteza de cada elo. [Rastreabilidade metrológica](./rastreabilidade.mdx) |
+| **Intervalo de calibração** | Calibration interval | | O prazo entre duas calibrações de um instrumento ou padrão. |
+| **Verificação intermediária** | Intermediate check | | A conferência entre calibrações para manter a confiança no estado de um padrão (ISO/IEC 17025, 6.4.10). |
+| **Carta de controle** (CEP) | Control chart (SPC) | | O gráfico de um padrão ou processo ao longo do tempo, com limites de controle. [Cartas de controle](../qualidade/cartas-de-controle.mdx) |
+
+### Distribuições de probabilidade
+
+Na avaliação Tipo B, a **distribuição** diz como se espera que os valores se espalhem, e o
+**divisor** converte a semiamplitude do intervalo em incerteza padrão.
+
+| Distribuição | Em inglês | Divisor | Quando se usa |
+| :----------- | :-------- | :-----: | :------------ |
+| **Normal** | Normal | $k$ | A incerteza vem de um certificado como incerteza expandida, com fator $k$ conhecido. |
+| **Retangular** | Rectangular | $\sqrt{3}$ | Todos os valores do intervalo são igualmente prováveis. Típica da resolução e de especificações. |
+| **Triangular** | Triangular | $\sqrt{6}$ | Os valores centrais são mais prováveis que os extremos. |
+| **Em U** | U-shaped | $\sqrt{2}$ | Os valores nos extremos são mais prováveis. Típica de variações cíclicas. |
+
+## Qualidade
+
+| Termo | Em inglês | O que é |
+| :---- | :-------- | :------ |
+| **Não conformidade** (NC) | Nonconformity (NC) | Um trabalho, resultado ou registro que não atende ao requisito. [Não conformidades](../qualidade/nao-conformidades.mdx) |
+| **Disposição** | Disposition | A decisão sobre o que fazer com o trabalho não conforme. |
+| **Ação corretiva** (CAPA) | Corrective action (CAPA) | A ação para eliminar a causa de uma NC e evitar que se repita. [CAPA](../qualidade/capa.mdx) |
+| **Análise de causa** | Root cause analysis | A investigação da causa de uma NC. |
+| **Verificação de eficácia** | Effectiveness check | A conferência de que a ação corretiva funcionou. |
+| **Ensaio de proficiência** (EP) | Proficiency test (PT) | A comparação do desempenho do laboratório com um provedor externo. [Ensaios de proficiência](../qualidade/ensaios-de-proficiencia.mdx) |
+| **Comparação interlaboratorial** | Interlaboratory comparison | Medições do mesmo item por mais de um laboratório, para comparar resultados. |
+| **Pessoal** / **Competência** | Personnel / Competence | Quem trabalha no laboratório e o que está autorizado a fazer. [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx) |
+| **Auditoria** | Audit | O exame sistemático de que o laboratório cumpre os requisitos. |
+
+## Siglas
 
 | Sigla | Significado |
-| :--- | :--- |
+| :---- | :---------- |
 | **GUM** | *Guide to the Expression of Uncertainty in Measurement* (JCGM 100:2008) |
 | **VIM** | *International Vocabulary of Metrology* (JCGM 200:2012) |
 | **SI** | Sistema Internacional de Unidades |
 | **RBC** | Rede Brasileira de Calibração (Inmetro) |
-| **LIMS** | *Laboratory Information Management System* |
-| **NC** | Não Conformidade |
-| **CAPA** | *Corrective and Preventive Action* — Ação Corretiva e Preventiva |
-| **RSS** | *Root Sum of Squares* — raiz da soma dos quadrados. Método de combinação de incertezas independentes. |
-| **OS** | Ordem de Serviço |
+| **Cgcre** | Coordenação Geral de Acreditação do Inmetro |
+| **ICP-Brasil** | Infraestrutura de Chaves Públicas Brasileira, que emite os certificados de assinatura |
+| **CMC** | *Calibration and Measurement Capability*, a capacidade de medição e calibração do escopo acreditado |
+| **OS** | Ordem de serviço |
+| **NC** | Não conformidade |
+| **CAPA** | *Corrective and Preventive Action*: ação corretiva e preventiva |
+| **EP** | Ensaio de proficiência |
+| **CEP** | Controle estatístico de processo |
+| **RSS** | *Root sum of squares*: raiz da soma dos quadrados, a combinação de incertezas independentes |

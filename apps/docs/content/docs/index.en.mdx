@@ -3,6 +3,15 @@ title: "Welcome to CalibraFácil"
 description: "Documentation for CalibraFácil, open-source software for ISO/IEC 17025 calibration laboratories."
 ---
 
+CalibraFácil is a management system for calibration laboratories that work under
+**ISO/IEC 17025:2017**. It covers an instrument's path from the customer's request to the
+signed certificate: calibration request, service order, calibration with GUM uncertainty,
+review, certificate and delivery.
+
+The code is open source (MIT license) and each laboratory runs its own installation, or has
+someone run it for them. There is no hosted service and no company behind it: the project
+lives on [GitHub](https://github.com/CalibraFacil/calibrafacil).
+
 ## Choose your path
 
 <CardGrid>
@@ -39,4 +48,65 @@ description: "Documentation for CalibraFácil, open-source software for ISO/IEC 
   </Card>
 </CardGrid>
 
-{/* TODO(U1): keep the "Choose your path" heading and its four cards (lib/landing-cards.ts reads them for the search); write the rest of the landing page natively in English (docs/docs-rewrite-plan.md, index). */}
+## The path of an instrument
+
+```text title="Diagram: from the request to the certificate"
+Calibration  →  Service order  →  Calibration  →  Review and  →  Certificate  →  Delivery and
+request          (evaluation,      (bench,          approval        (PDF, ICP-Brasil   billing
+(portal or        quote)            uncertainty)     (a second       signature, QR)
+ counter)                                            person)
+```
+
+1. The customer asks through the [portal](./portal-do-cliente/visao-geral.mdx), or the lab
+   receives the instrument at the counter: [intake and triage](./operacao/entrada-e-triagem.mdx)
+   and [calibration requests](./operacao/solicitacoes.mdx).
+2. The [service order](./operacao/ordens-de-servico.mdx) holds the technical evaluation, the
+   quote and the customer's approval. A calibration can also exist without a service order:
+   the [standalone calibration](./conceitos/calibracao-vs-ordem-de-servico.mdx).
+3. The technician [runs the calibration](./calibracoes/execucao.mdx) and the system
+   calculates the [uncertainty](./incerteza/motor-matematico.mdx) with the chosen
+   [method](./metodos/visao-geral.mdx).
+4. A second person does the [review and approval](./calibracoes/revisao-e-aprovacao.mdx).
+   Whoever ran the calibration does not approve it.
+5. Approval produces the [certificate](./certificados/visao-geral.mdx), with a
+   [digital signature](./certificados/assinatura-digital.mdx) and
+   [public verification](./certificados/verificacao-publica.mdx).
+6. The certificate reaches the customer at [release](./certificados/liberacao-e-envio.mdx),
+   and the service order becomes [ready to bill](./financeiro/pronto-para-faturar.mdx).
+
+## What the guide covers
+
+| Section                                                      | What you will find                                                                   |
+| :----------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| [Getting started](./primeiros-passos/visao-geral.mdx)        | Signing in, My work, navigation, the command palette, language and preferences       |
+| [Concepts](./conceitos/glossario.mdx)                        | Glossary, ISO/IEC 17025, traceability, snapshots and immutability                    |
+| [Operations](./operacao/ordens-de-servico.mdx)               | Intake, requests, service orders and on-site visits                                  |
+| [Calibrations](./calibracoes/visao-geral.mdx)                | The list, running a calibration at the bench, review and approval                    |
+| [Certificates](./certificados/visao-geral.mdx)               | Issuing, signing, release to the customer, amendments, verification, numbering       |
+| [Records](./cadastros/clientes.mdx)                          | Customers, instruments, services and materials                                       |
+| [Laboratory](./laboratorio/padroes.mdx)                      | Reference standards, environmental conditions, personnel and accredited scope        |
+| [Methods](./metodos/visao-geral.mdx)                         | Creating and maintaining calibration methods                                         |
+| [Measurement uncertainty](./incerteza/motor-matematico.mdx)  | The calculation engine and its validation                                            |
+| [Quality](./qualidade/nao-conformidades.mdx)                 | Nonconformities, CAPA, proficiency tests and control charts                          |
+| [Finance](./financeiro/visao-geral.mdx)                      | Ready to bill, billing documents, receivables and contracts                          |
+| [Customer portal](./portal-do-cliente/visao-geral.mdx)       | What customers see and how to give them access                                       |
+| [Administration](./plataforma/organizacao-e-membros.mdx)     | Organization, members, roles, units, notifications, reports and the desktop app      |
+| [Integrations](./integracoes/api/conceitos.mdx)              | The public API, webhooks, Conta Azul and the generic HTTP connector                  |
+
+## Who it is for
+
+- **Technicians and operators** use the day-to-day guide, especially
+  [My work](./primeiros-passos/meu-trabalho.mdx), the operations and calibrations sections
+  and the [desktop app](./plataforma/aplicativo-desktop.mdx).
+- **Owners and administrators** decide reviews, publish methods and look after quality,
+  finance and settings.
+- **The lab's customers** use the [portal](./portal-do-cliente/visao-geral.mdx).
+- **Whoever installs and maintains the system** goes straight to
+  [Self-hosting](./auto-hospedagem/inicio-rapido.mdx); **whoever changes the code or
+  translates it** goes to [Development](./desenvolvimento/ambiente-local.mdx).
+
+## Languages
+
+The lab app and the portal come in Portuguese (Brazil) and English, and so does this
+documentation. The PDF certificate and the e-mails are always in Portuguese, whichever
+language you choose. See [Language and preferences](./primeiros-passos/idioma-e-preferencias.mdx).

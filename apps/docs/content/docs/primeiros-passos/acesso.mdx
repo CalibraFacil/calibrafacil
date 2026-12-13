@@ -1,72 +1,148 @@
 ---
 title: "Entrar no sistema"
-description: Métodos de autenticação do laboratório, SSO corporativo e gestão de chaves de API.
+description: "Como entrar no aplicativo do laboratório sem senha, aceitar um convite, criar uma passkey e encerrar a sessão."
 ---
 
-{/* TODO(U1): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, primeiros-passos/acesso). */}
-As configurações de autenticação ficam em **Configurações → Autenticação** (`/dashboard/settings/authentication`).
+O aplicativo do laboratório não usa senha. Você entra com um **código por e-mail**, com um
+**link de acesso** enviado ao seu e-mail ou com uma **passkey** do dispositivo. Há ainda o
+**SSO corporativo**, quando o proprietário do laboratório o configurou. O sistema não abre
+contas sozinho: só entra quem foi convidado.
 
-## Métodos de Autenticação
-
-O CalibraFácil mantém áreas de autenticação separadas para:
-
-- **dashboard do laboratório**;
-- **portal do cliente**.
-
-No dashboard do laboratório, cada usuário pode acompanhar:
-
-- status da senha;
-- verificação de email;
-- configuração de autenticação corporativa da organização;
-- chaves da API pública.
-
-## SSO Corporativo
-
-O **SSO corporativo** centraliza o login do dashboard do laboratório no provedor de identidade da organização. É indicado para times que precisam unificar identidade, MFA e revogação de acesso.
-
-### O que o SSO cobre
-
-- login no **dashboard do laboratório**;
-- autenticação via provedor **OIDC**;
-- verificação de domínio antes da ativação;
-- configuração de issuer, endpoints, escopos e estratégia de autenticação no token endpoint.
-
-### Fluxo recomendado
-
-1. Cadastrar o provedor OIDC.
-2. Publicar o registro TXT de verificação do domínio.
-3. Confirmar a verificação do domínio.
-4. Testar o login SSO com usuário corporativo.
-5. Só então adotar o fluxo como padrão operacional.
-
-<Aside type="caution">
-  O SSO não substitui o portal do cliente. Ele é voltado ao acesso corporativo do **dashboard do laboratório**.
+<Aside type="note" title="O e-mail é parte do acesso">
+  O código e o link chegam por e-mail, enviado pelo servidor do laboratório. Se o
+  servidor de e-mail não estiver configurado, não há como receber nenhum dos dois. Quem
+  instala o sistema encontra isso em [Hospedagem própria](../auto-hospedagem/inicio-rapido.mdx).
 </Aside>
 
-## Chaves de API
+## Primeiro acesso
 
-As **chaves de API** ficam disponíveis a partir do painel de Configurações para Administradores e Proprietários. Cada chave possui escopos restritos e pode ser rotacionada ou revogada a qualquer momento.
+Existem dois caminhos, conforme a sua função.
 
-### Escopos disponíveis
+### O primeiro administrador do laboratório
 
-- `customers:read`, `customers:write`
-- `assets:read`, `assets:write`
-- `requests:read`, `requests:write`
-- `jobs:read`, `jobs:write`
-- `services:read`
-- `units:read`
-- `reports:read`
-- `certificates:read`
-- `webhooks:manage`
+Quem instala o sistema cria o laboratório pela linha de comando (`create-lab`) e recebe um
+link de configuração, também enviado ao e-mail do administrador. O link serve uma vez e tem
+prazo. Ao abri-lo, a página **Configurar acesso** diz qual laboratório preparou a conta e
+oferece:
 
-### Boas práticas
+- **Criar passkey e acessar**, o caminho recomendado;
+- **Receber código** e **Receber link de acesso**, quando o navegador não oferece passkeys.
 
-- criar uma chave por integração ou contexto operacional;
-- restringir os escopos ao mínimo necessário;
-- rotacionar chaves periodicamente;
-- guardar o segredo apenas no sistema cliente — ele é exibido integralmente uma única vez;
-- revogar imediatamente chaves obsoletas ou suspeitas.
+Se o laboratório ainda precisa dos contatos, o aplicativo abre a página **Complete o
+laboratório**: informe **Email do laboratório**, **Telefone** e CNPJ e use **Concluir e abrir o
+painel**. O endereço, a acreditação e o responsável técnico ficam em
+**Configurações → Organização**.
 
-## Referência da API Pública
+### Quem recebe um convite
 
-O contrato OpenAPI e a referência interativa ficam disponíveis para Administradores e Proprietários na área autenticada do produto. A API pública usa autenticação por chave e modelo **resource-first**, cobrindo clientes, ativos, solicitações, ordens, serviços, unidades, relatórios, certificados e webhooks.
+O proprietário ou o administrador convida novas pessoas em
+**Configurações → Membros e convites** ([Organização e membros](../plataforma/organizacao-e-membros.mdx)).
+O convite chega por e-mail, com um link para a página **Convite para** o nome do laboratório.
+
+<Steps>
+
+### Abra o link do convite
+
+A página mostra o **Laboratório**, a **Função** (proprietário, administrador, operador,
+técnico ou membro) e quem a enviou (**Convidado por**).
+
+### Entre
+
+Sem sessão, use **Entrar** (e depois o código, o link ou a passkey, como abaixo) ou
+**Enviar link**, que manda um link de acesso ao e-mail convidado. O e-mail da conta precisa
+ser o que recebeu o convite.
+
+### Aceite
+
+Com a sessão aberta, use **Aceitar convite**. O laboratório passa a aparecer na sua conta com
+a função indicada. **Recusar** descarta o convite. Um convite já aceito ou recusado mostra
+**Convite já utilizado**.
+
+</Steps>
+
+## A página de entrada
+
+Em **Entrar no CalibraFácil**, digite o seu e-mail e escolha como continuar.
+
+### Código por e-mail
+
+1. Digite o e-mail e use **Receber código**.
+2. Digite o código de 6 dígitos que chegou. Ele expira em 10 minutos e é conferido assim
+   que você digita o último dígito.
+3. Se não chegou, use **Reenviar código** depois da contagem regressiva (30 segundos). Para
+   corrigir o endereço, use **Usar outro e-mail**.
+
+Um código errado ou vencido é apagado: peça um novo. A página responde do mesmo jeito
+quando o e-mail não tem acesso ao laboratório, por isso ela não diz se um endereço existe.
+
+### Link de acesso
+
+**Receber link de acesso** envia um link de uso único, válido por 10 minutos. Ao abri-lo, o
+navegador mostra **Bem-vindo de volta** e pede que você confirme que foi você para concluir o
+acesso. O link serve uma vez só.
+
+### Passkey
+
+**Entrar com passkey** usa Face ID, Touch ID, Windows Hello ou o gerenciador de senhas, sem
+código. Em navegadores que oferecem o preenchimento automático de passkeys, o campo de
+e-mail já sugere as que você tem salvas.
+
+### SSO corporativo
+
+**Entrar com SSO corporativo** abre a tela **SSO corporativo**: informe o **Slug da
+organização** (o identificador que aparece em **Configurações → Organização**) e,
+opcionalmente, o e-mail corporativo, e use **Entrar com SSO**. Você é levado ao provedor de
+identidade do laboratório e volta já com a sessão aberta. **Voltar para passkey ou email**
+retorna à tela anterior.
+
+O SSO só existe para organizações do tipo laboratório e só entra quem já tem conta no
+laboratório: ele não cria usuários.
+
+## Criar uma passkey
+
+Depois de entrar, **Configurações → Passkeys** lista as suas passkeys, cada uma com o nome,
+a data (**Adicionada em**) e se é **Sincronizada** ou fica **Neste dispositivo**.
+
+1. Use **Adicionar passkey** (ou **Criar passkey**, se ainda não há nenhuma).
+2. Confirme com a biometria ou o gerenciador de senhas.
+3. Se quiser, use **Renomear** para dar um nome que reconheça o dispositivo.
+
+**Remover** apaga a passkey, e você não poderá mais entrar com ela: antes, confirme que ainda
+tem outra forma de acesso. Passkeys exigem um navegador atualizado e uma conexão segura
+(HTTPS); sem isso a página avisa **Passkeys indisponíveis neste navegador**.
+
+O pé do painel de visões também pode sugerir uma passkey (**Entre mais rápido com uma
+passkey, sem código por e-mail.**). Use **Criar passkey** ou **Agora não**.
+
+## Sessões
+
+- A sessão dura 7 dias e é renovada quando você usa o sistema. Depois desse prazo, ou se ela
+  for encerrada, o aplicativo mostra **Sessão expirada** com a ação de entrar de novo e voltar
+  à tela em que você estava. Leituras ainda não salvas de uma calibração podem ser mantidas
+  como rascunho antes de sair.
+- **Configurações → Segurança** lista as **Sessões ativas** da sua conta, com navegador,
+  sistema, data e IP. Use **Encerrar** em uma sessão que você não reconhece, ou **Encerrar
+  outras sessões** para sair de todos os outros dispositivos e manter só o atual.
+
+### Sair
+
+No menu da conta (as suas iniciais, ao pé da barra de módulos), use **Sair**. O aplicativo
+esquece os registros fixados e recentes deste navegador e limpa os dados em cache, para que o
+próximo usuário de um computador compartilhado não veja nomes de clientes e instrumentos. No
+aplicativo desktop, se houver alterações ainda não enviadas, ele avisa antes de sair: elas
+continuam guardadas na conta deste computador
+([Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx)).
+
+## O que é do laboratório, não da sua conta
+
+**Configurações → Autenticação** mostra os **Métodos de acesso** da sua conta (**Email e
+código**, **Passkeys**) e, para proprietários e administradores, o **SSO corporativo** e as
+**API keys**.
+
+- O **SSO corporativo** usa o protocolo OIDC. Só o proprietário da organização cadastra,
+  verifica ou remove o provedor: informa o issuer, o Client ID e o Client secret, publica o
+  registro TXT de verificação no DNS do domínio e usa **Verificar domínio**. Remover o
+  provedor bloqueia novos logins por SSO na hora; os membros continuam entrando com e-mail e
+  código ou passkey.
+- As **API keys** para integrar sistemas externos estão em
+  [Autenticação da API](../integracoes/api/autenticacao.mdx).
