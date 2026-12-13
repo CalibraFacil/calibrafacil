@@ -1,3 +1,6 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 import { settingsNavGroupsFor } from './route-meta'
 import type { SettingsNavRouteId } from './route-registry'
 
@@ -10,125 +13,138 @@ import type { SettingsNavRouteId } from './route-registry'
  * page; the page owns the id (see `settings-search.test.ts`, which fails when
  * an index anchor has no element behind it).
  */
+/** A search word: a message, or a plain string where every language writes it alike ("api", "dns"). */
+type SettingsKeyword = MessageDescriptor | string
+
+function keywordText(keyword: SettingsKeyword): string {
+  return typeof keyword === 'string' ? keyword : i18n._(keyword)
+}
+
 export type SettingsSetting = {
   to: SettingsNavRouteId
   /** The `id` of the section on the page. */
   anchor: string
-  label: string
-  keywords?: ReadonlyArray<string>
+  label: MessageDescriptor
+  keywords?: ReadonlyArray<SettingsKeyword>
 }
 
 /** Words that find a page whose own title does not carry them. */
 export const SETTINGS_PAGE_KEYWORDS: Record<
   SettingsNavRouteId,
-  ReadonlyArray<string>
+  ReadonlyArray<SettingsKeyword>
 > = {
-  '/dashboard/settings/profile': ['nome', 'foto', 'avatar', 'email', 'conta'],
-  '/dashboard/settings/notifications': [
-    'avisos',
-    'alertas',
-    'sino',
+  '/dashboard/settings/profile': [
+    msg`nome`,
+    msg`foto`,
+    'avatar',
     'email',
-    'eventos',
+    msg`conta`,
+  ],
+  '/dashboard/settings/notifications': [
+    msg`avisos`,
+    msg`alertas`,
+    msg`sino`,
+    'email',
+    msg`eventos`,
   ],
   '/dashboard/settings/appearance': [
-    'tema',
-    'modo escuro',
-    'modo claro',
-    'cores',
+    msg`tema`,
+    msg`modo escuro`,
+    msg`modo claro`,
+    msg`cores`,
   ],
   '/dashboard/settings/security': [
-    'sessões',
-    'dispositivos',
-    'encerrar sessão',
-    'acessos',
+    msg`sessões`,
+    msg`dispositivos`,
+    msg`encerrar sessão`,
+    msg`acessos`,
   ],
   '/dashboard/settings/authentication': [
     'login',
-    'entrar',
-    'código',
+    msg`entrar`,
+    msg`código`,
     'sso',
     'oidc',
     'api',
-    'chaves',
+    msg`chaves`,
   ],
   '/dashboard/settings/passkeys': [
-    'biometria',
-    'chave de acesso',
+    msg`biometria`,
+    msg`chave de acesso`,
     'webauthn',
-    'sem senha',
+    msg`sem senha`,
   ],
   '/dashboard/settings/organization': [
-    'laboratório',
-    'razão social',
+    msg`laboratório`,
+    msg`razão social`,
     'cnpj',
-    'logotipo',
-    'endereço',
-    'contato',
+    msg`logotipo`,
+    msg`endereço`,
+    msg`contato`,
   ],
-  '/dashboard/settings/units': ['filiais', 'governança', 'permissões'],
+  '/dashboard/settings/units': [msg`filiais`, msg`governança`, msg`permissões`],
   '/dashboard/settings/members': [
-    'usuários',
-    'convites',
-    'equipe',
-    'funções',
-    'administradores',
+    msg`usuários`,
+    msg`convites`,
+    msg`equipe`,
+    msg`funções`,
+    msg`administradores`,
   ],
   '/dashboard/settings/environment': [
-    'condições ambientais',
-    'temperatura',
-    'umidade',
-    'pressão',
-    'limites',
+    msg`condições ambientais`,
+    msg`temperatura`,
+    msg`umidade`,
+    msg`pressão`,
+    msg`limites`,
   ],
   '/dashboard/settings/accredited-scope': [
     'cmc',
-    'acreditação',
+    msg`acreditação`,
     'cgcre',
-    'escopo',
+    msg`escopo`,
   ],
   '/dashboard/settings/certificate-numbering': [
-    'numeração de certificados',
-    'número',
-    'sequência',
-    'formato',
-    'prefixo',
+    msg`numeração de certificados`,
+    msg`número`,
+    msg`sequência`,
+    msg`formato`,
+    msg`prefixo`,
   ],
   '/dashboard/settings/signature': [
-    'assinatura manuscrita',
-    'imagem da assinatura',
-    'rubrica',
+    msg`assinatura manuscrita`,
+    msg`imagem da assinatura`,
+    msg`rubrica`,
   ],
   '/dashboard/settings/certificates': [
-    'certificado icp',
+    msg`certificado icp`,
     'icp-brasil',
     'a1',
     'p12',
-    'certificado digital',
+    msg`certificado digital`,
     'pades',
   ],
   '/dashboard/settings/certificate-release': [
-    'liberação ao cliente',
-    'aprovação',
-    'portal',
-    'política',
-    'cliente',
+    msg`liberação ao cliente`,
+    msg`aprovação`,
+    msg`portal`,
+    msg`política`,
+    msg`cliente`,
   ],
   '/dashboard/settings/automatic-send': [
-    'envio automático',
+    msg`envio automático`,
     'email',
-    'regra',
-    'exceções',
+    msg`regra`,
+    msg`exceções`,
   ],
   '/dashboard/settings/portal-domain': [
-    'domínio',
+    msg`domínio`,
     'dns',
-    'marca',
-    'branding',
-    'portal do cliente',
+    msg`marca`,
+    msg`branding`,
+    msg`portal do cliente`,
   ],
   '/dashboard/settings/email-domain': [
-    'remetente',
+    msg`remetente`,
     'spf',
     'dkim',
     'dmarc',
@@ -137,19 +153,19 @@ export const SETTINGS_PAGE_KEYWORDS: Record<
   '/dashboard/settings/integrations': [
     'conta azul',
     'erp',
-    'conector',
+    msg`conector`,
     'webhook',
-    'financeiro',
+    msg`financeiro`,
     // Its "Divergências" page sits under Integrações, outside the nav.
-    'divergências',
+    msg`divergências`,
     'drift',
-    'sincronização',
+    msg`sincronização`,
   ],
   '/dashboard/settings/danger': [
-    'excluir laboratório',
-    'apagar',
-    'remover',
-    'revogar',
+    msg`excluir laboratório`,
+    msg`apagar`,
+    msg`remover`,
+    msg`revogar`,
   ],
 }
 
@@ -161,146 +177,146 @@ export const SETTINGS_SETTINGS: ReadonlyArray<SettingsSetting> = [
   {
     to: '/dashboard/settings/profile',
     anchor: 'foto',
-    label: 'Foto do perfil',
-    keywords: ['avatar', 'imagem'],
+    label: msg`Foto do perfil`,
+    keywords: ['avatar', msg`imagem`],
   },
   {
     to: '/dashboard/settings/profile',
     anchor: 'identificacao',
-    label: 'Nome',
-    keywords: ['identificação', 'email'],
+    label: msg`Nome`,
+    keywords: [msg`identificação`, 'email'],
   },
   {
     to: '/dashboard/settings/notifications',
     anchor: 'canais',
-    label: 'Canais de notificação',
-    keywords: ['email', 'próprias ações'],
+    label: msg`Canais de notificação`,
+    keywords: ['email', msg`próprias ações`],
   },
   {
     to: '/dashboard/settings/notifications',
     anchor: 'por-evento',
-    label: 'Notificações por evento',
-    keywords: ['sino', 'email'],
+    label: msg`Notificações por evento`,
+    keywords: [msg`sino`, 'email'],
   },
   {
     to: '/dashboard/settings/authentication',
     anchor: 'metodos-de-acesso',
-    label: 'Métodos de acesso',
-    keywords: ['email e código', 'passkeys', 'login'],
+    label: msg`Métodos de acesso`,
+    keywords: [msg`email e código`, 'passkeys', 'login'],
   },
   {
     to: '/dashboard/settings/authentication',
     anchor: 'api-keys',
-    label: 'API keys',
-    keywords: ['chaves', 'integração', 'api pública'],
+    label: msg`API keys`,
+    keywords: [msg`chaves`, msg`integração`, msg`api pública`],
   },
   {
     to: '/dashboard/settings/authentication',
     anchor: 'sso',
-    label: 'SSO corporativo',
-    keywords: ['oidc', 'login corporativo', 'provedor'],
+    label: msg`SSO corporativo`,
+    keywords: ['oidc', msg`login corporativo`, msg`provedor`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'identificacao',
-    label: 'Identificação do laboratório',
-    keywords: ['nome', 'razão social', 'nome fantasia'],
+    label: msg`Identificação do laboratório`,
+    keywords: [msg`nome`, msg`razão social`, msg`nome fantasia`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'logotipo',
-    label: 'Logotipo',
-    keywords: ['logo', 'marca', 'imagem'],
+    label: msg`Logotipo`,
+    keywords: ['logo', msg`marca`, msg`imagem`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'dados-fiscais',
-    label: 'Dados fiscais',
-    keywords: ['cnpj', 'inscrição estadual', 'municipal'],
+    label: msg`Dados fiscais`,
+    keywords: ['cnpj', msg`inscrição estadual`, msg`municipal`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'acreditacao',
-    label: 'Acreditação',
-    keywords: ['cgcre', 'iso 17025', 'número da acreditação'],
+    label: msg`Acreditação`,
+    keywords: ['cgcre', 'iso 17025', msg`número da acreditação`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'autorizacao-de-reparo',
-    label: 'Autorização de reparo',
-    keywords: ['inmetro', 'portaria'],
+    label: msg`Autorização de reparo`,
+    keywords: [msg`inmetro`, msg`portaria`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'endereco',
-    label: 'Endereço do laboratório',
-    keywords: ['cep', 'cidade', 'rua'],
+    label: msg`Endereço do laboratório`,
+    keywords: ['cep', msg`cidade`, msg`rua`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'contato',
-    label: 'Contato do laboratório',
-    keywords: ['telefone', 'email', 'site'],
+    label: msg`Contato do laboratório`,
+    keywords: [msg`telefone`, 'email', msg`site`],
   },
   {
     to: '/dashboard/settings/organization',
     anchor: 'responsavel-tecnico',
-    label: 'Responsável técnico',
-    keywords: ['signatário', 'crea', 'registro'],
+    label: msg`Responsável técnico`,
+    keywords: [msg`signatário`, 'crea', msg`registro`],
   },
   {
     to: '/dashboard/settings/environment',
     anchor: 'limites-padrao',
-    label: 'Limites ambientais padrão',
-    keywords: ['temperatura', 'umidade', 'pressão'],
+    label: msg`Limites ambientais padrão`,
+    keywords: [msg`temperatura`, msg`umidade`, msg`pressão`],
   },
   {
     to: '/dashboard/settings/environment',
     anchor: 'excecoes',
-    label: 'Limites ambientais por tipo de instrumento',
-    keywords: ['exceção', 'temperatura', 'umidade', 'pressão'],
+    label: msg`Limites ambientais por tipo de instrumento`,
+    keywords: [msg`exceção`, msg`temperatura`, msg`umidade`, msg`pressão`],
   },
   {
     to: '/dashboard/settings/certificates',
     anchor: 'carteira',
-    label: 'Carteira de certificados ICP',
-    keywords: ['a1', 'p12', 'validade', 'certificado padrão'],
+    label: msg`Carteira de certificados ICP`,
+    keywords: ['a1', 'p12', msg`validade`, msg`certificado padrão`],
   },
   {
     to: '/dashboard/settings/certificates',
     anchor: 'politica-de-assinatura',
-    label: 'Política de assinatura',
-    keywords: ['assinatura opcional', 'emissão sem assinatura', 'pades'],
+    label: msg`Política de assinatura`,
+    keywords: [msg`assinatura opcional`, msg`emissão sem assinatura`, 'pades'],
   },
   {
     to: '/dashboard/settings/certificate-release',
     anchor: 'politica-padrao',
-    label: 'Política padrão de liberação',
-    keywords: ['aprovação', 'cliente', 'portal'],
+    label: msg`Política padrão de liberação`,
+    keywords: [msg`aprovação`, msg`cliente`, msg`portal`],
   },
   {
     to: '/dashboard/settings/certificate-release',
     anchor: 'excecoes',
-    label: 'Exceções de liberação por cliente',
-    keywords: ['cliente', 'política'],
+    label: msg`Exceções de liberação por cliente`,
+    keywords: [msg`cliente`, msg`política`],
   },
   {
     to: '/dashboard/settings/automatic-send',
     anchor: 'regra-padrao',
-    label: 'Regra padrão de envio automático',
-    keywords: ['email', 'certificado'],
+    label: msg`Regra padrão de envio automático`,
+    keywords: ['email', msg`certificado`],
   },
   {
     to: '/dashboard/settings/automatic-send',
     anchor: 'excecoes',
-    label: 'Exceções de envio automático',
-    keywords: ['cliente', 'regra'],
+    label: msg`Exceções de envio automático`,
+    keywords: [msg`cliente`, msg`regra`],
   },
   {
     to: '/dashboard/settings/email-domain',
     anchor: 'remetente',
-    label: 'Remetente dos e-mails',
-    keywords: ['nome do remetente', 'resposta'],
+    label: msg`Remetente dos e-mails`,
+    keywords: [msg`nome do remetente`, msg`resposta`],
   },
 ]
 
@@ -343,26 +359,33 @@ function buildIndex(isLabManager: boolean): IndexEntry[] {
           path: group.label,
         },
         haystack: normalizeSearchText(
-          [page.label, group.label, ...SETTINGS_PAGE_KEYWORDS[page.to]].join(
-            ' ',
-          ),
+          [
+            page.label,
+            group.label,
+            ...SETTINGS_PAGE_KEYWORDS[page.to].map(keywordText),
+          ].join(' '),
         ),
         labelKey: normalizeSearchText(page.label),
       })
       for (const setting of SETTINGS_SETTINGS) {
         if (setting.to !== page.to) continue
+        const settingLabel = i18n._(setting.label)
         entries.push({
           result: {
             kind: 'setting',
             to: setting.to,
             anchor: setting.anchor,
-            label: setting.label,
+            label: settingLabel,
             path,
           },
           haystack: normalizeSearchText(
-            [setting.label, page.label, ...(setting.keywords ?? [])].join(' '),
+            [
+              settingLabel,
+              page.label,
+              ...(setting.keywords ?? []).map(keywordText),
+            ].join(' '),
           ),
-          labelKey: normalizeSearchText(setting.label),
+          labelKey: normalizeSearchText(settingLabel),
         })
       }
     }

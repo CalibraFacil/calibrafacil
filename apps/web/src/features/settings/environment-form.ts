@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 export interface LimitFormState {
   assetTypeId: number | null
   temperatureMin: string
@@ -24,7 +26,7 @@ export type LimitDialogMode = 'default' | 'override'
 export function rangeError(min: string, max: string): string | undefined {
   if (min === '' || max === '') return undefined
   return Number(min) > Number(max)
-    ? 'O mínimo não pode ser maior que o máximo.'
+    ? t`O mínimo não pode ser maior que o máximo.`
     : undefined
 }
 

@@ -4,6 +4,7 @@ import {
   type NotificationType,
 } from '@calibra-facil/schemas'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { Switch } from '@calibra-facil/ui/switch'
@@ -26,180 +27,176 @@ interface NotificationSetting {
   category: 'operational' | 'compliance' | 'quality'
 }
 
-const notificationSettings: NotificationSetting[] = [
+const getNotificationSettings = (): NotificationSetting[] => [
   // Operational notifications
   {
     id: 'JOB_SUBMITTED_FOR_REVIEW',
-    title: 'Calibração submetida para revisão',
-    description: 'Quando uma calibração é enviada para aprovação',
+    title: t`Calibração submetida para revisão`,
+    description: t`Quando uma calibração é enviada para aprovação`,
     category: 'operational',
   },
   {
     id: 'JOB_APPROVED',
-    title: 'Calibração aprovada',
-    description: 'Quando sua calibração é aprovada',
+    title: t`Calibração aprovada`,
+    description: t`Quando sua calibração é aprovada`,
     category: 'operational',
   },
   {
     id: 'JOB_REJECTED',
-    title: 'Calibração rejeitada',
-    description: 'Quando sua calibração é rejeitada',
+    title: t`Calibração rejeitada`,
+    description: t`Quando sua calibração é rejeitada`,
     category: 'operational',
   },
   {
     id: 'JOB_ASSIGNED',
-    title: 'Calibração atribuída',
-    description: 'Quando uma calibração é atribuída a você',
+    title: t`Calibração atribuída`,
+    description: t`Quando uma calibração é atribuída a você`,
     category: 'operational',
   },
   {
     id: 'CERTIFICATE_READY',
-    title: 'Certificado disponível',
-    description: 'Quando um certificado está pronto para download',
+    title: t`Certificado disponível`,
+    description: t`Quando um certificado está pronto para download`,
     category: 'operational',
   },
   {
     id: 'CERTIFICATE_AMENDED',
-    title: 'Certificado retificado',
-    description: 'Quando um certificado é retificado',
+    title: t`Certificado retificado`,
+    description: t`Quando um certificado é retificado`,
     category: 'operational',
   },
   {
     id: 'CALIBRATION_REQUEST_SUBMITTED',
-    title: 'Solicitação de calibração enviada',
-    description: 'Quando um cliente envia uma nova solicitação pelo portal',
+    title: t`Solicitação de calibração enviada`,
+    description: t`Quando um cliente envia uma nova solicitação pelo portal`,
     category: 'operational',
   },
   {
     id: 'CALIBRATION_REQUEST_UNDER_REVIEW',
-    title: 'Solicitação em análise',
-    description: 'Quando o laboratório começa a analisar uma solicitação',
+    title: t`Solicitação em análise`,
+    description: t`Quando o laboratório começa a analisar uma solicitação`,
     category: 'operational',
   },
   {
     id: 'CALIBRATION_REQUEST_APPROVED',
-    title: 'Solicitação aprovada',
-    description: 'Quando uma solicitação de calibração é aprovada',
+    title: t`Solicitação aprovada`,
+    description: t`Quando uma solicitação de calibração é aprovada`,
     category: 'operational',
   },
   {
     id: 'CALIBRATION_REQUEST_REJECTED',
-    title: 'Solicitação recusada',
-    description: 'Quando uma solicitação de calibração é recusada',
+    title: t`Solicitação recusada`,
+    description: t`Quando uma solicitação de calibração é recusada`,
     category: 'operational',
   },
   {
     id: 'CALIBRATION_REQUEST_CONVERTED',
-    title: 'Solicitação convertida em calibrações',
-    description: 'Quando uma solicitação vira calibrações (uma por item)',
+    title: t`Solicitação convertida em calibrações`,
+    description: t`Quando uma solicitação vira calibrações (uma por item)`,
     category: 'operational',
   },
   {
     id: 'VISIT_SCHEDULED',
-    title: 'Visita no local agendada',
-    description: 'Quando uma visita de calibração in loco é atribuída a você',
+    title: t`Visita no local agendada`,
+    description: t`Quando uma visita de calibração in loco é atribuída a você`,
     category: 'operational',
   },
   {
     id: 'VISIT_CONFIRMED',
-    title: 'Visita no local confirmada',
-    description:
-      'Quando o laboratório confirma uma visita de calibração in loco',
+    title: t`Visita no local confirmada`,
+    description: t`Quando o laboratório confirma uma visita de calibração in loco`,
     category: 'operational',
   },
   {
     id: 'VISIT_RESCHEDULED',
-    title: 'Visita no local reagendada',
-    description: 'Quando a data de uma visita de calibração in loco muda',
+    title: t`Visita no local reagendada`,
+    description: t`Quando a data de uma visita de calibração in loco muda`,
     category: 'operational',
   },
   {
     id: 'VISIT_CANCELLED',
-    title: 'Visita no local cancelada',
-    description: 'Quando uma visita de calibração in loco é cancelada',
+    title: t`Visita no local cancelada`,
+    description: t`Quando uma visita de calibração in loco é cancelada`,
     category: 'operational',
   },
   {
     id: 'VISIT_REMINDER',
-    title: 'Lembrete de visita no local',
-    description: 'Lembrete antes de uma visita de calibração in loco agendada',
+    title: t`Lembrete de visita no local`,
+    description: t`Lembrete antes de uma visita de calibração in loco agendada`,
     category: 'operational',
   },
   {
     id: 'VISIT_CUSTOMER_CONFIRMED',
-    title: 'Cliente confirmou presença',
-    description:
-      'Quando o cliente confirma pelo portal que receberá a visita in loco',
+    title: t`Cliente confirmou presença`,
+    description: t`Quando o cliente confirma pelo portal que receberá a visita in loco`,
     category: 'operational',
   },
   {
     id: 'VISIT_RESCHEDULE_REQUESTED',
-    title: 'Cliente solicitou reagendamento',
-    description:
-      'Quando o cliente pede pelo portal para mudar a data de uma visita',
+    title: t`Cliente solicitou reagendamento`,
+    description: t`Quando o cliente pede pelo portal para mudar a data de uma visita`,
     category: 'operational',
   },
   // Compliance notifications
   {
     id: 'ASSET_DUE_FOR_RECALIBRATION',
-    title: 'Instrumento vencendo calibração',
-    description:
-      'Quando um instrumento do cliente está próximo da recalibração',
+    title: t`Instrumento vencendo calibração`,
+    description: t`Quando um instrumento do cliente está próximo da recalibração`,
     category: 'compliance',
   },
   {
     id: 'STANDARD_EXPIRING',
-    title: 'Padrão de referência vencendo',
-    description: 'Quando um padrão de referência está próximo do vencimento',
+    title: t`Padrão de referência vencendo`,
+    description: t`Quando um padrão de referência está próximo do vencimento`,
     category: 'compliance',
   },
   {
     id: 'STANDARD_EXPIRED',
-    title: 'Padrão de referência vencido',
-    description: 'Quando um padrão de referência passa do vencimento',
+    title: t`Padrão de referência vencido`,
+    description: t`Quando um padrão de referência passa do vencimento`,
     category: 'compliance',
   },
   {
     id: 'JOB_OVERDUE',
-    title: 'Calibração atrasada',
-    description: 'Quando uma calibração passa da data de entrega',
+    title: t`Calibração atrasada`,
+    description: t`Quando uma calibração passa da data de entrega`,
     category: 'compliance',
   },
   {
     id: 'COMPETENCE_REQUESTED',
-    title: 'Competência solicitada',
-    description: 'Quando uma nova solicitação de competência é criada',
+    title: t`Competência solicitada`,
+    description: t`Quando uma nova solicitação de competência é criada`,
     category: 'compliance',
   },
   {
     id: 'COMPETENCE_APPROVED',
-    title: 'Competência aprovada',
-    description: 'Quando uma competência é aprovada',
+    title: t`Competência aprovada`,
+    description: t`Quando uma competência é aprovada`,
     category: 'compliance',
   },
   {
     id: 'COMPETENCE_EXPIRING',
-    title: 'Competência expirando',
-    description: 'Quando uma competência está próxima da expiração',
+    title: t`Competência expirando`,
+    description: t`Quando uma competência está próxima da expiração`,
     category: 'compliance',
   },
   {
     id: 'COMPETENCE_EXPIRED',
-    title: 'Competência expirada',
-    description: 'Quando uma competência expira',
+    title: t`Competência expirada`,
+    description: t`Quando uma competência expira`,
     category: 'compliance',
   },
   // Quality notifications (ISO 17025 Clause 8.7)
   {
     id: 'NC_CREATED',
-    title: 'Não conformidade registrada',
-    description: 'Quando uma nova NC é registrada no sistema',
+    title: t`Não conformidade registrada`,
+    description: t`Quando uma nova NC é registrada no sistema`,
     category: 'quality',
   },
   {
     id: 'NC_ESCALATED_TO_CAPA',
-    title: 'NC escalada para CAPA',
-    description: 'Quando uma NC é escalada para ação corretiva',
+    title: t`NC escalada para CAPA`,
+    description: t`Quando uma NC é escalada para ação corretiva`,
     category: 'quality',
   },
 ]
@@ -255,7 +252,7 @@ export function NotificationsSettingsPage() {
           context.previousData,
         )
       }
-      toast.error('Erro ao atualizar preferências')
+      toast.error(t`Erro ao atualizar preferências`)
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -300,6 +297,7 @@ export function NotificationsSettingsPage() {
     })
   }
 
+  const notificationSettings = getNotificationSettings()
   const operationalSettings = notificationSettings.filter(
     (s) => s.category === 'operational',
   )
@@ -311,15 +309,14 @@ export function NotificationsSettingsPage() {
   )
 
   const groups = [
-    { title: 'Operacionais', items: operationalSettings },
-    { title: 'Conformidade', items: complianceSettings },
-    { title: 'Qualidade', items: qualitySettings },
+    { title: t`Operacionais`, items: operationalSettings },
+    { title: t`Conformidade`, items: complianceSettings },
+    { title: t`Qualidade`, items: qualitySettings },
   ]
 
   const pageProps = {
-    title: 'Notificações',
-    description:
-      'Escolha o que avisa você e por onde. As mudanças valem na hora.',
+    title: t`Notificações`,
+    description: t`Escolha o que avisa você e por onde. As mudanças valem na hora.`,
   }
 
   if (isLoading) {
@@ -340,7 +337,7 @@ export function NotificationsSettingsPage() {
       <SettingsPage {...pageProps}>
         <SettingsLoadError
           error={prefsError}
-          what="as preferências de notificação"
+          what={t`as preferências de notificação`}
           onRetry={() => void refetchPrefs()}
           retrying={isRefetchingPrefs}
         />
@@ -353,22 +350,22 @@ export function NotificationsSettingsPage() {
       <div className="flex flex-col">
         <SettingsSection
           id="canais"
-          title="Canais"
-          description="O que vale para todos os eventos abaixo."
+          title={t`Canais`}
+          description={t`O que vale para todos os eventos abaixo.`}
         >
           <div className="divide-y rounded-xl border bg-card">
             <ChannelRow
               id="global-email"
-              title="Receber notificações por email"
-              description="Desligado, nenhum email de notificação é enviado, nem os que você ativou por evento."
+              title={t`Receber notificações por email`}
+              description={t`Desligado, nenhum email de notificação é enviado, nem os que você ativou por evento.`}
               checked={emailEnabled}
               onCheckedChange={toggleGlobalEmail}
               disabled={updateMutation.isPending}
             />
             <ChannelRow
               id="self-notifications"
-              title="Notificar minhas próprias ações"
-              description="Avisa você quando você mesmo atribui uma calibração a si."
+              title={t`Notificar minhas próprias ações`}
+              description={t`Avisa você quando você mesmo atribui uma calibração a si.`}
               checked={notifySelfActions}
               onCheckedChange={toggleSelfNotifications}
               disabled={updateMutation.isPending}
@@ -378,8 +375,8 @@ export function NotificationsSettingsPage() {
 
         <SettingsSection
           id="por-evento"
-          title="Por evento"
-          description="No app é o sino do cabeçalho. Email só chega com o canal de email ligado."
+          title={t`Por evento`}
+          description={t`No app é o sino do cabeçalho. Email só chega com o canal de email ligado.`}
         >
           <div className="flex flex-col gap-4">
             {groups.map((group) => (
@@ -396,10 +393,10 @@ export function NotificationsSettingsPage() {
                     </span>
                   </h3>
                   <span className="text-center font-medium text-muted-foreground text-xs">
-                    No app
+                    {t`No app`}
                   </span>
                   <span className="text-center font-medium text-muted-foreground text-xs">
-                    Email
+                    {t`Email`}
                   </span>
                 </div>
                 <ul className="divide-y">
@@ -408,6 +405,7 @@ export function NotificationsSettingsPage() {
                       inApp: true,
                       email: true,
                     }
+                    const settingTitle = setting.title
                     return (
                       <li
                         key={setting.id}
@@ -421,7 +419,7 @@ export function NotificationsSettingsPage() {
                         </div>
                         <div className="flex justify-center">
                           <Switch
-                            aria-label={`${setting.title}: no app`}
+                            aria-label={t`${settingTitle}: no app`}
                             checked={pref.inApp}
                             onCheckedChange={() =>
                               togglePreference(setting.id, 'inApp')
@@ -431,7 +429,7 @@ export function NotificationsSettingsPage() {
                         </div>
                         <div className="flex justify-center">
                           <Switch
-                            aria-label={`${setting.title}: email`}
+                            aria-label={t`${settingTitle}: email`}
                             checked={pref.email && emailEnabled}
                             onCheckedChange={() =>
                               togglePreference(setting.id, 'email')

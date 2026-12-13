@@ -4,6 +4,8 @@
  * `UnsignedIssuanceSettingSchema` before it leaves the client, so the regulated
  * workflow never depends on a JSX handler.
  */
+import { t } from '@lingui/core/macro'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   UNSIGNED_ISSUANCE_REASON_MIN_LENGTH,
   UnsignedIssuanceSettingSchema,
@@ -25,13 +27,13 @@ export function buildUnsignedIssuancePayload(
   if (!parsed.success) {
     return {
       ok: false,
-      error:
-        parsed.error.issues[0]?.message ??
-        'Informe a justificativa para emitir sem assinatura digital',
+      error: parsed.error.issues[0]?.message
+        ? translateUiText(parsed.error.issues[0].message)
+        : t`Informe a justificativa para emitir sem assinatura digital`,
     }
   }
   if (!parsed.data.enabled) {
-    return { ok: false, error: 'Informe a justificativa' }
+    return { ok: false, error: t`Informe a justificativa` }
   }
   return {
     ok: true,

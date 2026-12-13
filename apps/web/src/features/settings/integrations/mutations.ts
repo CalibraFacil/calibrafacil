@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type {
@@ -24,12 +25,12 @@ export function useConnectorMutations({
     mutationFn: async () =>
       calibraApi.integrations.validate({ params: { id: integrationId } }),
     onSuccess: async () => {
-      toast.success('Conexão validada')
+      toast.success(t`Conexão validada`)
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao validar conexão',
+        error instanceof Error ? error.message : t`Falha ao validar conexão`,
       )
     },
   })
@@ -41,12 +42,12 @@ export function useConnectorMutations({
         body: { enabled },
       }),
     onSuccess: async () => {
-      toast.success('Status da integração atualizado')
+      toast.success(t`Status da integração atualizado`)
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao atualizar status',
+        error instanceof Error ? error.message : t`Falha ao atualizar status`,
       )
     },
   })
@@ -60,16 +61,17 @@ export function useConnectorMutations({
     onSuccess: async (data, variables) => {
       const queued =
         data && typeof data === 'object' && 'queued' in data && data.queued
+      const targetLabel = integrationTargetMeta(variables.target).label
       toast.success(
         queued
-          ? `${integrationTargetMeta[variables.target].label} enfileirados`
-          : `${integrationTargetMeta[variables.target].label} sincronizados`,
+          ? t`${targetLabel} enfileirados`
+          : t`${targetLabel} sincronizados`,
       )
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao iniciar sync',
+        error instanceof Error ? error.message : t`Falha ao iniciar sync`,
       )
     },
   })
@@ -89,12 +91,12 @@ export function useConnectorMutations({
         body: { target, mode, frequency },
       }),
     onSuccess: async () => {
-      toast.success('Agendamento atualizado')
+      toast.success(t`Agendamento atualizado`)
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao atualizar agenda',
+        error instanceof Error ? error.message : t`Falha ao atualizar agenda`,
       )
     },
   })
@@ -105,12 +107,12 @@ export function useConnectorMutations({
         params: { id: integrationId, runId },
       }),
     onSuccess: async () => {
-      toast.success('Reprocessamento disparado')
+      toast.success(t`Reprocessamento disparado`)
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao reprocessar sync',
+        error instanceof Error ? error.message : t`Falha ao reprocessar sync`,
       )
     },
   })

@@ -10,6 +10,8 @@ import {
   Trash2Icon,
   UsersIcon,
 } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
@@ -27,7 +29,7 @@ import {
   describeRoleChange,
   isGlobalMemberRole,
   roleChangeNeedsConfirmation,
-  ORGANIZATION_AVAILABLE_ROLES,
+  getOrganizationAvailableRoles,
   organizationInvitationsQueryKey,
   organizationMembersQueryKey,
   organizationRoleGovernanceQueryKeys,
@@ -129,7 +131,7 @@ export function OrganizationMembersSection({
   canManageGlobalRoles: boolean
 }) {
   const queryClient = useQueryClient()
-  const availableRoles = ORGANIZATION_AVAILABLE_ROLES
+  const availableRoles = getOrganizationAvailableRoles()
 
   const [cancellingInvitation, setCancellingInvitation] = useState<
     string | null
@@ -142,6 +144,8 @@ export function OrganizationMembersSection({
   const [memberToRemove, setMemberToRemove] =
     useState<OrganizationMember | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
+  const removeName = memberToRemove?.user.name ?? t`o membro`
+  const removeEmail = memberToRemove?.user.email
   const [isRemoving, setIsRemoving] = useState(false)
   const [updatingRoleFor, setUpdatingRoleFor] = useState<string | null>(null)
   // A change to or from the administrator role waits for a confirmation. Its
@@ -187,11 +191,11 @@ export function OrganizationMembersSection({
           queryClient.invalidateQueries({ queryKey }),
         ),
       )
-      toast.success('Função atualizada com sucesso')
+      toast.success(t`Função atualizada com sucesso`)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao atualizar função',
+        error instanceof Error ? error.message : t`Erro ao atualizar função`,
       )
     },
   })
@@ -201,7 +205,7 @@ export function OrganizationMembersSection({
     setInviteError(null)
 
     if (!inviteEmail.trim()) {
-      setInviteError('Email é obrigatório')
+      setInviteError(t`Email é obrigatório`)
       return
     }
 
@@ -214,10 +218,10 @@ export function OrganizationMembersSection({
       })
       if (result.error) {
         throw new Error(
-          authClientErrorMessage(result.error, 'Falha ao enviar convite'),
+          authClientErrorMessage(result.error, t`Falha ao enviar convite`),
         )
       }
-      toast.success(`Convite enviado para ${inviteEmail.trim()}`)
+      toast.success(t`Convite enviado para ${{ email: inviteEmail.trim() }}`)
       setInviteEmail('')
       setInviteOpen(false)
       await queryClient.invalidateQueries({
@@ -226,7 +230,7 @@ export function OrganizationMembersSection({
     } catch (err) {
       // One place for the failure: next to the field it is about, inside the
       // dialog that is still open (a toast on top of it would say it twice).
-      setInviteError(authClientErrorMessage(err, 'Falha ao enviar convite'))
+      setInviteError(authClientErrorMessage(err, t`Falha ao enviar convite`))
     } finally {
       setIsInviting(false)
     }
@@ -243,16 +247,16 @@ export function OrganizationMembersSection({
       })
       if (result.error) {
         throw new Error(
-          authClientErrorMessage(result.error, 'Falha ao remover membro'),
+          authClientErrorMessage(result.error, t`Falha ao remover membro`),
         )
       }
-      toast.success('Membro removido com sucesso')
+      toast.success(t`Membro removido com sucesso`)
       setRemoveOpen(false)
       await queryClient.invalidateQueries({
         queryKey: organizationMembersQueryKey(activeOrg.id),
       })
     } catch (err) {
-      toast.error(authClientErrorMessage(err, 'Falha ao remover membro'))
+      toast.error(authClientErrorMessage(err, t`Falha ao remover membro`))
     } finally {
       setIsRemoving(false)
     }
@@ -282,7 +286,7 @@ export function OrganizationMembersSection({
   ) => {
     if (!canManageGlobalRoles || value === member.role) return
     if (!isGlobalMemberRole(value)) {
-      toast.error('Função inválida')
+      toast.error(t`Função inválida`)
       return
     }
     if (roleChangeNeedsConfirmation(member.role, value)) {
@@ -301,17 +305,17 @@ export function OrganizationMembersSection({
       })
       if (result.error) {
         throw new Error(
-          authClientErrorMessage(result.error, 'Falha ao cancelar convite'),
+          authClientErrorMessage(result.error, t`Falha ao cancelar convite`),
         )
       }
-      toast.success('Convite cancelado com sucesso')
+      toast.success(t`Convite cancelado com sucesso`)
       await queryClient.invalidateQueries({
         queryKey: organizationInvitationsQueryKey(activeOrg.id),
       })
       // The button that was pressed left with its row's actions.
       focusSettingsHeadingAfterRender()
     } catch (err) {
-      toast.error(authClientErrorMessage(err, 'Falha ao cancelar convite'))
+      toast.error(authClientErrorMessage(err, t`Falha ao cancelar convite`))
     } finally {
       setCancellingInvitation(null)
     }
@@ -321,25 +325,41 @@ export function OrganizationMembersSection({
     return (
       <SettingsEmpty
         icon={LockIcon}
-        title="Só administradores gerenciam membros"
-        description="Peça a um proprietário ou administrador para convidar pessoas ou mudar funções."
+        title={t`Só administradores gerenciam membros`}
+        description={t`Peça a um proprietário ou administrador para convidar pessoas ou mudar funções.`}
       />
     )
   }
 
+  const memberCount = plural(
+    { memberTotal: members.length },
+    {
+      0: '# pessoas',
+      one: '# pessoa',
+      other: '# pessoas',
+    },
+  )
+  const changeMemberName = roleChange?.member.user.name ?? ''
+  const changeRoleLabel = roleChange
+    ? getOrganizationRoleLabel(roleChange.role)
+    : ''
   const pendingInvitations = invitations.filter(
     (invitation) => invitation.status === 'pending',
   ).length
+  const invitationCounts = describeInvitationCounts(
+    pendingInvitations,
+    invitations.length,
+  )
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4" aria-label="Membros">
+      <section className="flex flex-col gap-4" aria-label={t`Membros`}>
         <BlockTitle
-          title="Membros"
+          title={t`Membros`}
           description={
             membersLoading || membersError
-              ? 'Quem acessa o laboratório e com qual função.'
-              : `${members.length} ${members.length === 1 ? 'pessoa' : 'pessoas'} com acesso. A função define o que cada uma pode fazer em todo o laboratório.`
+              ? t`Quem acessa o laboratório e com qual função.`
+              : t`${memberCount} com acesso. A função define o que cada uma pode fazer em todo o laboratório.`
           }
           action={
             <Button
@@ -349,7 +369,7 @@ export function OrganizationMembersSection({
               }}
             >
               <PlusIcon />
-              Convidar membro
+              {t`Convidar membro`}
             </Button>
           }
         />
@@ -358,23 +378,23 @@ export function OrganizationMembersSection({
         ) : membersError ? (
           <SettingsLoadError
             error={membersError}
-            what="os membros"
+            what={t`os membros`}
             onRetry={() => void membersQuery.refetch()}
             retrying={membersQuery.isRefetching}
           />
         ) : members.length === 0 ? (
           <SettingsEmpty
             icon={UsersIcon}
-            title="Nenhum membro encontrado"
-            description="Convide a primeira pessoa da equipe por email."
+            title={t`Nenhum membro encontrado`}
+            description={t`Convide a primeira pessoa da equipe por email.`}
             actions={
               <Button variant="outline" onClick={() => setInviteOpen(true)}>
-                Convidar membro
+                {t`Convidar membro`}
               </Button>
             }
           />
         ) : (
-          <RowList aria-label="Membros da organização">
+          <RowList aria-label={t`Membros da organização`}>
             {members.map((member) => (
               <SettingsRow
                 key={member.id}
@@ -411,13 +431,13 @@ export function OrganizationMembersSection({
                                 roleTriggers.current.set(member.id, node)
                               else roleTriggers.current.delete(member.id)
                             }}
-                            aria-label={`Função de ${member.user.name}`}
+                            aria-label={t`Função de ${{ name: member.user.name }}`}
                             size="sm"
                             className="w-36"
                           >
                             <SelectValue>
                               {updatingRoleFor === member.id
-                                ? 'Atualizando...'
+                                ? t`Atualizando...`
                                 : getOrganizationRoleLabel(member.role)}
                             </SelectValue>
                           </SelectTrigger>
@@ -432,7 +452,7 @@ export function OrganizationMembersSection({
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Remover ${member.user.name}`}
+                          aria-label={t`Remover ${{ name: member.user.name }}`}
                           onClick={() => {
                             setMemberToRemove(member)
                             setRemoveOpen(true)
@@ -451,13 +471,13 @@ export function OrganizationMembersSection({
       </section>
 
       {invitationsLoading || invitationsError || invitations.length > 0 ? (
-        <section className="flex flex-col gap-4" aria-label="Convites">
+        <section className="flex flex-col gap-4" aria-label={t`Convites`}>
           <BlockTitle
-            title="Convites"
+            title={t`Convites`}
             description={
               invitationsLoading || invitationsError
-                ? 'Convites enviados para a organização.'
-                : `${describeInvitationCounts(pendingInvitations, invitations.length)}. Convites pendentes expiram sozinhos.`
+                ? t`Convites enviados para a organização.`
+                : t`${invitationCounts}. Convites pendentes expiram sozinhos.`
             }
           />
           {invitationsLoading ? (
@@ -465,16 +485,19 @@ export function OrganizationMembersSection({
           ) : invitationsError ? (
             <SettingsLoadError
               error={invitationsError}
-              what="os convites"
+              what={t`os convites`}
               onRetry={() => void invitationsQuery.refetch()}
               retrying={invitationsQuery.isRefetching}
             />
           ) : (
-            <RowList aria-label="Convites enviados">
+            <RowList aria-label={t`Convites enviados`}>
               {invitations.map((invitation) => {
                 const isPending = invitation.status === 'pending'
                 const isExpired = isPending && invitation.expiresAt < new Date()
                 const inviter = getInviterName(members, invitation.inviterId)
+                const timeRemaining = formatInvitationTimeRemaining(
+                  invitation.expiresAt,
+                )
                 return (
                   <SettingsRow
                     key={invitation.id}
@@ -494,14 +517,14 @@ export function OrganizationMembersSection({
                     subtitle={
                       <>
                         {getOrganizationRoleLabel(invitation.role)}
-                        {inviter ? ` · convidado por ${inviter}` : ''}
+                        {inviter ? ` · ${t`convidado por ${inviter}`}` : ''}
                         {isPending && !isExpired
-                          ? ` · expira em ${formatInvitationTimeRemaining(invitation.expiresAt)}`
+                          ? ` · ${t`expira em ${timeRemaining}`}`
                           : ''}
                         {isExpired ? (
                           <span className="text-destructive-foreground">
-                            {' '}
-                            · expirado
+                            {' · '}
+                            {t`expirado`}
                           </span>
                         ) : null}
                       </>
@@ -513,9 +536,9 @@ export function OrganizationMembersSection({
                           size="sm"
                           loading={cancellingInvitation === invitation.id}
                           onClick={() => handleCancelInvitation(invitation.id)}
-                          aria-label={`Cancelar convite de ${invitation.email}`}
+                          aria-label={t`Cancelar convite de ${{ email: invitation.email }}`}
                         >
-                          Cancelar convite
+                          {t`Cancelar convite`}
                         </Button>
                       ) : null
                     }
@@ -541,14 +564,13 @@ export function OrganizationMembersSection({
             noValidate
           >
             <DialogHeader>
-              <DialogTitle>Convidar membro</DialogTitle>
+              <DialogTitle>{t`Convidar membro`}</DialogTitle>
               <DialogDescription>
-                A pessoa recebe um link por email para entrar no laboratório com
-                a função escolhida.
+                {t`A pessoa recebe um link por email para entrar no laboratório com a função escolhida.`}
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-4">
-              <Field label="Email" error={inviteError}>
+              <Field label={t`Email`} error={inviteError}>
                 <Input
                   type="email"
                   autoFocus
@@ -558,10 +580,10 @@ export function OrganizationMembersSection({
                     setInviteError(null)
                   }}
                   readOnly={isInviting}
-                  placeholder="email@exemplo.com"
+                  placeholder={t`email@exemplo.com`}
                 />
               </Field>
-              <Field label="Função">
+              <Field label={t`Função`}>
                 <Select
                   value={inviteRole}
                   onValueChange={(value) => {
@@ -574,10 +596,10 @@ export function OrganizationMembersSection({
                   }}
                   disabled={isInviting}
                 >
-                  <SelectTrigger aria-label="Função do convidado">
+                  <SelectTrigger aria-label={t`Função do convidado`}>
                     <SelectValue>
                       {availableRoles.find((r) => r.value === inviteRole)
-                        ?.label || 'Membro'}
+                        ?.label || t`Membro`}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -597,11 +619,11 @@ export function OrganizationMembersSection({
                 disabled={isInviting}
                 onClick={() => setInviteOpen(false)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button type="submit" loading={isInviting}>
                 <MailIcon />
-                Enviar convite
+                {t`Enviar convite`}
               </Button>
             </DialogFooter>
           </form>
@@ -614,8 +636,8 @@ export function OrganizationMembersSection({
         pending={updatingRoleFor !== null}
         title={
           roleChange
-            ? `Mudar a função de ${roleChange.member.user.name} para ${getOrganizationRoleLabel(roleChange.role)}?`
-            : 'Mudar a função?'
+            ? t`Mudar a função de ${changeMemberName} para ${changeRoleLabel}?`
+            : t`Mudar a função?`
         }
         description={
           roleChange
@@ -626,7 +648,7 @@ export function OrganizationMembersSection({
               )
             : ''
         }
-        confirmLabel="Mudar função"
+        confirmLabel={t`Mudar função`}
         finalFocus={() =>
           (roleChange && roleTriggers.current.get(roleChange.member.id)) ?? true
         }
@@ -645,15 +667,17 @@ export function OrganizationMembersSection({
         onOpenChange={setRemoveOpen}
         destructive
         pending={isRemoving}
-        title={`Remover ${memberToRemove?.user.name ?? 'o membro'}?`}
+        title={t`Remover ${removeName}?`}
         description={
           <>
-            {memberToRemove?.user.email} perde o acesso ao laboratório agora. Os
-            registros que a pessoa criou continuam no histórico. Para devolver o
-            acesso, é preciso convidar de novo.
+            <Trans>
+              {removeEmail} perde o acesso ao laboratório agora. Os registros
+              que a pessoa criou continuam no histórico. Para devolver o acesso,
+              é preciso convidar de novo.
+            </Trans>
           </>
         }
-        confirmLabel="Remover membro"
+        confirmLabel={t`Remover membro`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => void handleRemoveMember()}
       />

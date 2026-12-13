@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core'
 import { useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -10,6 +11,7 @@ import {
   type QuantityKind,
 } from '@calibra-facil/shared'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
+import { msg, plural, t } from '@lingui/core/macro'
 import { AccreditedScopeIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -62,26 +64,25 @@ import {
   SettingsSection,
 } from './settings-page'
 
-const PAGE_TITLE = 'Escopo acreditado (CMC)'
-const PAGE_DESCRIPTION =
-  'As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.'
+const PAGE_TITLE = msg`Escopo acreditado (CMC)`
+const PAGE_DESCRIPTION = msg`As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
 
 type EnforcementMode = 'warn' | 'enforce'
 
-const ENFORCEMENT_OPTIONS: ReadonlyArray<{
+const ENFORCEMENT_OPTIONS = (): ReadonlyArray<{
   value: EnforcementMode
   label: string
   hint: string
-}> = [
+}> => [
   {
     value: 'enforce',
-    label: 'Bloquear emissão acreditada',
-    hint: 'A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação.',
+    label: t`Bloquear emissão acreditada`,
+    hint: t`A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação.`,
   },
   {
     value: 'warn',
-    label: 'Apenas avisar',
-    hint: 'O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição.',
+    label: t`Apenas avisar`,
+    hint: t`O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição.`,
   },
 ]
 
@@ -127,14 +128,14 @@ export function AccreditedScopeSettingsPage() {
     },
     onSuccess: () => {
       invalidate()
-      toast.success('Linha de escopo salva')
+      toast.success(t`Linha de escopo salva`)
       setDialogOpen(false)
       setForm(emptyScopeLineForm)
       setEditingId(null)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao salvar a linha',
+        error instanceof Error ? error.message : t`Erro ao salvar a linha`,
       )
     },
   })
@@ -145,10 +146,10 @@ export function AccreditedScopeSettingsPage() {
     onSuccess: () => {
       invalidate()
       setDeleteOpen(false)
-      toast.success('Linha de escopo removida')
+      toast.success(t`Linha de escopo removida`)
     },
     onError: () => {
-      toast.error('Erro ao remover a linha')
+      toast.error(t`Erro ao remover a linha`)
     },
   })
 
@@ -161,7 +162,7 @@ export function AccreditedScopeSettingsPage() {
       toast.success(result.message)
     },
     onError: () => {
-      toast.error('Erro ao alterar o modo da guarda')
+      toast.error(t`Erro ao alterar o modo da guarda`)
     },
   })
 
@@ -197,7 +198,10 @@ export function AccreditedScopeSettingsPage() {
 
   if (isCheckingAccess) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-40 w-full rounded-xl" />
@@ -208,18 +212,21 @@ export function AccreditedScopeSettingsPage() {
 
   if (isConsolidated || !selectedUnit) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsEmpty
           icon={AccreditedScopeIcon}
           title={
             isConsolidated
-              ? 'Escolha uma unidade'
-              : 'Nenhuma unidade ativa encontrada'
+              ? t`Escolha uma unidade`
+              : t`Nenhuma unidade ativa encontrada`
           }
           description={
             isConsolidated
-              ? 'A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para editar o escopo acreditado dela.'
-              : 'Esta organização ainda não tem uma unidade ativa para configurar.'
+              ? t`A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para editar o escopo acreditado dela.`
+              : t`Esta organização ainda não tem uma unidade ativa para configurar.`
           }
         />
       </SettingsPage>
@@ -230,13 +237,13 @@ export function AccreditedScopeSettingsPage() {
   if (scopeError && !scopeData) {
     return (
       <SettingsPage
-        title={PAGE_TITLE}
+        title={i18n._(PAGE_TITLE)}
         titleAdornment={unitBadge}
-        description={PAGE_DESCRIPTION}
+        description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsLoadError
           error={scopeError}
-          what="o escopo acreditado"
+          what={t`o escopo acreditado`}
           onRetry={() => void refetchScope()}
           retrying={isRefetchingScope}
         />
@@ -247,25 +254,46 @@ export function AccreditedScopeSettingsPage() {
   const enforcementMode: EnforcementMode =
     scopeData?.enforcementMode === 'warn' ? 'warn' : 'enforce'
   const guardTone = enforcementMode === 'enforce' ? 'ok' : 'warning'
+  const formRangeUnit = form.rangeUnit
+  const formCmcUnit = form.cmcUnit
+  const linearHint = `${t`CMC(x) = a + b·x, com x em ${formRangeUnit} e o resultado em ${formCmcUnit}, ou seja, b em ${formCmcUnit} por ${formRangeUnit}.`} ${
+    form.cmcUnit === form.rangeUnit
+      ? t`Para CMC percentual da leitura, use a = 0 e b igual à fração (0,02% = 0,0002).`
+      : t`Com unidades diferentes, converta a fração percentual para essas unidades antes de preencher b.`
+  }`
+  const deleteQuantity = deleteTarget
+    ? quantityKindLabelPt(deleteTarget.quantityKind)
+    : t`escopo`
+  const deleteRangeMin = deleteTarget ? formatNumber(deleteTarget.rangeMin) : ''
+  const deleteRangeMax = deleteTarget ? formatNumber(deleteTarget.rangeMax) : ''
+  const deleteRangeUnit = deleteTarget?.rangeUnit ?? ''
+  const deleteCmc = deleteTarget ? formatCmcExpression(deleteTarget) : ''
 
   return (
     <SettingsPage
-      title={PAGE_TITLE}
+      title={i18n._(PAGE_TITLE)}
       titleAdornment={unitBadge}
-      description={PAGE_DESCRIPTION}
+      description={i18n._(PAGE_DESCRIPTION)}
       meta={
         isLoading
           ? undefined
           : [
               {
-                label: `${lines.length} ${lines.length === 1 ? 'linha de escopo' : 'linhas de escopo'}`,
+                label: plural(
+                  { lineCount: lines.length },
+                  {
+                    0: '# linhas de escopo',
+                    one: '# linha de escopo',
+                    other: '# linhas de escopo',
+                  },
+                ),
               },
               {
                 tone: guardTone,
                 label:
                   enforcementMode === 'enforce'
-                    ? 'Guarda: bloqueia emissão'
-                    : 'Guarda: apenas avisa',
+                    ? t`Guarda: bloqueia emissão`
+                    : t`Guarda: apenas avisa`,
               },
             ]
       }
@@ -273,23 +301,23 @@ export function AccreditedScopeSettingsPage() {
         lines.length > 0 ? (
           <Button onClick={openNewDialog}>
             <PlusIcon />
-            Nova linha
+            {t`Nova linha`}
           </Button>
         ) : undefined
       }
     >
       <div className="flex flex-col">
         <SettingsSection
-          title="Guarda de emissão"
-          description="Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC."
+          title={t`Guarda de emissão`}
+          description={t`Como o sistema reage quando um certificado acreditado viola o escopo: ponto fora da faixa ou incerteza menor que a CMC.`}
         >
           {scopeData ? (
             <StagedChoice
-              aria-label="Reação a violação do escopo"
+              aria-label={t`Reação a violação do escopo`}
               value={enforcementMode}
               disabled={!canSetEnforcement}
               pending={enforcementMutation.isPending}
-              options={ENFORCEMENT_OPTIONS}
+              options={ENFORCEMENT_OPTIONS()}
               onApply={(mode) => {
                 // Tightening the guard needs no second look; loosening it does.
                 if (mode === 'enforce') {
@@ -304,22 +332,20 @@ export function AccreditedScopeSettingsPage() {
             <Skeleton className="h-28 w-full rounded-xl" />
           )}
           <p className="text-muted-foreground text-sm">
-            Em qualquer modo, o selo só é aplicado quando todos os pontos foram
-            comparados ao escopo e nenhum é adverso.
             {scopeData?.enforcementModeIsDefault
-              ? ' Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.'
-              : ''}
+              ? t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.`
+              : t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso.`}
           </p>
           {canSetEnforcement ? null : (
             <p className="text-muted-foreground text-sm">
-              Só o administrador da organização altera a guarda.
+              {t`Só o administrador da organização altera a guarda.`}
             </p>
           )}
         </SettingsSection>
 
         <SettingsSection
-          title="Linhas de escopo"
-          description="Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas."
+          title={t`Linhas de escopo`}
+          description={t`Uma linha por grandeza e faixa, com a CMC declarada em k=2. Faixas com CMC em degraus entram como linhas separadas.`}
         >
           {isLoading ? (
             <div className="space-y-3">
@@ -329,14 +355,19 @@ export function AccreditedScopeSettingsPage() {
           ) : lines.length === 0 ? (
             <SettingsEmpty
               icon={AccreditedScopeIcon}
-              title="Nenhuma linha de escopo"
-              description="Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC."
-              actions={<Button onClick={openNewDialog}>Adicionar linha</Button>}
+              title={t`Nenhuma linha de escopo`}
+              description={t`Sem linhas cadastradas, os certificados acreditados são emitidos sem conferir escopo e CMC.`}
+              actions={
+                <Button onClick={openNewDialog}>{t`Adicionar linha`}</Button>
+              }
             />
           ) : (
-            <RowList aria-label="Linhas do escopo acreditado">
+            <RowList aria-label={t`Linhas do escopo acreditado`}>
               {lines.map((line) => {
                 const vigencia = formatVigencia(line)
+                const rangeMin = formatNumber(line.rangeMin)
+                const rangeMax = formatNumber(line.rangeMax)
+                const rangeUnit = line.rangeUnit
                 return (
                   <SettingsRow
                     key={line.id}
@@ -356,8 +387,7 @@ export function AccreditedScopeSettingsPage() {
                     subtitle={
                       <span className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono">
                         <span>
-                          Faixa {formatNumber(line.rangeMin)} a{' '}
-                          {formatNumber(line.rangeMax)} {line.rangeUnit}
+                          {t`Faixa ${rangeMin} a ${rangeMax} ${rangeUnit}`}
                         </span>
                         <span>CMC {formatCmcExpression(line)}</span>
                         <span>k={formatNumber(line.coverageFactor)}</span>
@@ -370,12 +400,12 @@ export function AccreditedScopeSettingsPage() {
                           size="sm"
                           onClick={() => openEditDialog(line)}
                         >
-                          Editar
+                          {t`Editar`}
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Remover linha de ${quantityKindLabelPt(line.quantityKind)}`}
+                          aria-label={t`Remover linha de ${{ quantity: quantityKindLabelPt(line.quantityKind) }}`}
                           onClick={() => {
                             setDeleteTarget(line)
                             setDeleteOpen(true)
@@ -411,17 +441,18 @@ export function AccreditedScopeSettingsPage() {
           >
             <DialogHeader>
               <DialogTitle>
-                {editingId ? 'Editar linha de escopo' : 'Nova linha de escopo'}
+                {editingId
+                  ? t`Editar linha de escopo`
+                  : t`Nova linha de escopo`}
               </DialogTitle>
               <DialogDescription>
-                Copie os valores da linha correspondente do escopo publicado
-                pela Cgcre. A CMC vale para k=2.
+                {t`Copie os valores da linha correspondente do escopo publicado pela Cgcre. A CMC vale para k=2.`}
               </DialogDescription>
             </DialogHeader>
 
             <div className="flex flex-col gap-5">
               <FormRow>
-                <Field label="Grandeza">
+                <Field label={t`Grandeza`}>
                   <Select
                     value={form.quantityKind}
                     onValueChange={(value) => {
@@ -443,9 +474,9 @@ export function AccreditedScopeSettingsPage() {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label="Descrição (opcional)">
+                <Field label={t`Descrição (opcional)`}>
                   <Input
-                    placeholder="Ex.: Balanças classe II"
+                    placeholder={t`Ex.: Balanças classe II`}
                     value={form.description}
                     onChange={(e) =>
                       setForm((f) => ({ ...f, description: e.target.value }))
@@ -455,33 +486,33 @@ export function AccreditedScopeSettingsPage() {
               </FormRow>
 
               <fieldset className="flex flex-col gap-3">
-                <legend className="mb-2 font-medium text-sm">Faixa</legend>
+                <legend className="mb-2 font-medium text-sm">{t`Faixa`}</legend>
                 <FormRow columns={3}>
-                  <Field label="De">
+                  <Field label={t`De`}>
                     <Input
                       type="number"
                       inputMode="decimal"
                       className="tabular-nums"
-                      placeholder="Ex.: 0"
+                      placeholder={t`Ex.: 0`}
                       value={form.rangeMin}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, rangeMin: e.target.value }))
                       }
                     />
                   </Field>
-                  <Field label="Até">
+                  <Field label={t`Até`}>
                     <Input
                       type="number"
                       inputMode="decimal"
                       className="tabular-nums"
-                      placeholder="Ex.: 500"
+                      placeholder={t`Ex.: 500`}
                       value={form.rangeMax}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, rangeMax: e.target.value }))
                       }
                     />
                   </Field>
-                  <Field label="Unidade">
+                  <Field label={t`Unidade`}>
                     <Select
                       value={form.rangeUnit}
                       onValueChange={(value) =>
@@ -506,10 +537,10 @@ export function AccreditedScopeSettingsPage() {
 
               <fieldset className="flex flex-col gap-3">
                 <legend className="mb-2 font-medium text-sm">
-                  Menor incerteza declarada (CMC)
+                  {t`Menor incerteza declarada (CMC)`}
                 </legend>
                 <FormRow columns={3}>
-                  <Field label="Tipo">
+                  <Field label={t`Tipo`}>
                     <Select
                       value={form.cmcType}
                       onValueChange={(value) =>
@@ -521,33 +552,35 @@ export function AccreditedScopeSettingsPage() {
                     >
                       <SelectTrigger>
                         {form.cmcType === 'linear'
-                          ? 'Fórmula (a + b·x)'
-                          : 'Valor fixo'}
+                          ? t`Fórmula (a + b·x)`
+                          : t`Valor fixo`}
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="fixed">Valor fixo</SelectItem>
+                        <SelectItem value="fixed">{t`Valor fixo`}</SelectItem>
                         <SelectItem value="linear">
-                          Fórmula (a + b·x)
+                          {t`Fórmula (a + b·x)`}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </Field>
                   <Field
-                    label={form.cmcType === 'linear' ? 'Termo fixo (a)' : 'CMC'}
+                    label={
+                      form.cmcType === 'linear' ? t`Termo fixo (a)` : t`CMC`
+                    }
                   >
                     <Input
                       type="number"
                       step="any"
                       inputMode="decimal"
                       className="tabular-nums"
-                      placeholder="Ex.: 0,01"
+                      placeholder={t`Ex.: 0,01`}
                       value={form.cmcA}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, cmcA: e.target.value }))
                       }
                     />
                   </Field>
-                  <Field label="Unidade">
+                  <Field label={t`Unidade`}>
                     <Select
                       value={form.cmcUnit}
                       onValueChange={(value) =>
@@ -567,19 +600,15 @@ export function AccreditedScopeSettingsPage() {
                 </FormRow>
                 {form.cmcType === 'linear' ? (
                   <Field
-                    label="Coeficiente por unidade de leitura (b)"
-                    description={`CMC(x) = a + b·x, com x em ${form.rangeUnit} e o resultado em ${form.cmcUnit}, ou seja, b em ${form.cmcUnit} por ${form.rangeUnit}. ${
-                      form.cmcUnit === form.rangeUnit
-                        ? 'Para CMC percentual da leitura, use a = 0 e b igual à fração (0,02% = 0,0002).'
-                        : 'Com unidades diferentes, converta a fração percentual para essas unidades antes de preencher b.'
-                    }`}
+                    label={t`Coeficiente por unidade de leitura (b)`}
+                    description={linearHint}
                   >
                     <Input
                       type="number"
                       step="any"
                       inputMode="decimal"
                       className="tabular-nums"
-                      placeholder="Ex.: 0,0001"
+                      placeholder={t`Ex.: 0,0001`}
                       value={form.cmcB}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, cmcB: e.target.value }))
@@ -590,7 +619,7 @@ export function AccreditedScopeSettingsPage() {
               </fieldset>
 
               <FormRow>
-                <Field label="Vigente de (opcional)">
+                <Field label={t`Vigente de (opcional)`}>
                   <DateInput
                     value={form.validFrom}
                     onChange={(date) =>
@@ -598,7 +627,7 @@ export function AccreditedScopeSettingsPage() {
                     }
                   />
                 </Field>
-                <Field label="Vigente até (opcional)">
+                <Field label={t`Vigente até (opcional)`}>
                   <DateInput
                     value={form.validUntil}
                     onChange={(date) =>
@@ -616,14 +645,14 @@ export function AccreditedScopeSettingsPage() {
                 disabled={saveMutation.isPending}
                 onClick={() => setDialogOpen(false)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 type="submit"
                 loading={saveMutation.isPending}
                 disabled={!canSave}
               >
-                Salvar linha
+                {t`Salvar linha`}
               </Button>
             </DialogFooter>
           </form>
@@ -635,9 +664,9 @@ export function AccreditedScopeSettingsPage() {
         onOpenChange={setModeOpen}
         destructive
         pending={enforcementMutation.isPending}
-        title="Deixar a guarda só avisar?"
-        description="Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização."
-        confirmLabel="Só avisar"
+        title={t`Deixar a guarda só avisar?`}
+        description={t`Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização.`}
+        confirmLabel={t`Só avisar`}
         onConfirm={() => {
           if (pendingMode) enforcementMutation.mutate(pendingMode)
         }}
@@ -648,13 +677,13 @@ export function AccreditedScopeSettingsPage() {
         onOpenChange={setDeleteOpen}
         destructive
         pending={deleteMutation.isPending}
-        title={`Remover a linha de ${deleteTarget ? quantityKindLabelPt(deleteTarget.quantityKind) : 'escopo'}?`}
+        title={t`Remover a linha de ${deleteQuantity}?`}
         description={
           deleteTarget
-            ? `Faixa ${formatNumber(deleteTarget.rangeMin)} a ${formatNumber(deleteTarget.rangeMax)} ${deleteTarget.rangeUnit}, CMC ${formatCmcExpression(deleteTarget)}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados.`
+            ? t`Faixa ${deleteRangeMin} a ${deleteRangeMax} ${deleteRangeUnit}, CMC ${deleteCmc}. Certificados acreditados nessa faixa deixam de ser conferidos contra ela e podem ser bloqueados.`
             : ''
         }
-        confirmLabel="Remover linha"
+        confirmLabel={t`Remover linha`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (deleteTarget) deleteMutation.mutate(deleteTarget.id)

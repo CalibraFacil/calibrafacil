@@ -4,6 +4,7 @@
  * The payload is validated against `SoftDeleteOrganizationSchema`
  * (the same schema the API enforces) before it leaves the client.
  */
+import { t } from '@lingui/core/macro'
 import {
   SOFT_DELETE_REASON_MIN_LENGTH,
   SoftDeleteOrganizationSchema,
@@ -14,9 +15,6 @@ import {
 export type SoftDeleteOrganizationFormResult =
   | { ok: true; value: SoftDeleteOrganizationInput }
   | { ok: false; error: string }
-
-const CONFIRMATION_MISMATCH_MESSAGE =
-  'O nome digitado não confere com o nome da organização'
 
 export function parseSoftDeleteOrganizationForm(input: {
   organizationName: string
@@ -29,7 +27,10 @@ export function parseSoftDeleteOrganizationForm(input: {
       input.organizationName,
     )
   ) {
-    return { ok: false, error: CONFIRMATION_MISMATCH_MESSAGE }
+    return {
+      ok: false,
+      error: t`O nome digitado não confere com o nome da organização`,
+    }
   }
 
   const parsed = SoftDeleteOrganizationSchema.safeParse({
@@ -39,7 +40,7 @@ export function parseSoftDeleteOrganizationForm(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: `Informe o motivo da exclusão (mínimo de ${SOFT_DELETE_REASON_MIN_LENGTH} caracteres)`,
+      error: t`Informe o motivo da exclusão (mínimo de ${SOFT_DELETE_REASON_MIN_LENGTH} caracteres)`,
     }
   }
   return { ok: true, value: parsed.data }

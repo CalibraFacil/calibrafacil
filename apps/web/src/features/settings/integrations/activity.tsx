@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { Badge } from '@calibra-facil/ui/badge'
 import {
@@ -39,18 +41,23 @@ export function IntegrationActivity({
     <div className="grid gap-4 @3xl:grid-cols-2">
       <section className="space-y-2">
         <h3 className="text-sm font-semibold text-foreground">
-          Execuções recentes
+          {t`Execuções recentes`}
         </h3>
         <ScrollArea className="h-[26rem]">
           <div className="space-y-2 pr-3">
             {integration.recentRuns.length === 0 ? (
-              <EmptyState>Nenhuma execução registrada.</EmptyState>
+              <EmptyState>{t`Nenhuma execução registrada.`}</EmptyState>
             ) : (
               integration.recentRuns.map((run) => {
                 const isOpen = selectedRunId === run.id
                 const runItems = isOpen ? (runItemsQuery.data?.data ?? []) : []
                 const canRetry =
                   run.status !== 'PENDING' && run.status !== 'RUNNING'
+                const successCount = run.successCount
+                const processedCount = run.processedCount
+                const createdAt = formatIntegrationDateTime(run.createdAt)
+                const returnedCount =
+                  runItemsQuery.data?.summary.returnedCount ?? runItems.length
 
                 return (
                   <div
@@ -60,7 +67,7 @@ export function IntegrationActivity({
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-medium">
-                          {integrationTargetMeta[run.target].label}
+                          {integrationTargetMeta(run.target).label}
                         </span>
                         <Badge variant="outline" className="font-normal">
                           {integrationRunTriggerLabel(run.trigger)}
@@ -78,7 +85,7 @@ export function IntegrationActivity({
                             )
                           }
                         >
-                          {isOpen ? 'Ocultar' : 'Itens'}
+                          {isOpen ? t`Ocultar` : t`Itens`}
                         </Button>
                         {canRetry ? (
                           <Button
@@ -88,17 +95,20 @@ export function IntegrationActivity({
                             onClick={() => retry.mutate({ runId: run.id })}
                             disabled={retry.isPending}
                           >
-                            {retry.isPending ? 'Reprocessando…' : 'Reprocessar'}
+                            {retry.isPending
+                              ? t`Reprocessando…`
+                              : t`Reprocessar`}
                           </Button>
                         ) : null}
                       </div>
                     </div>
                     <p className="mt-1.5 text-xs text-muted-foreground">
-                      <span className="tabular-nums">
-                        {run.successCount}/{run.processedCount}
-                      </span>{' '}
-                      itens com sucesso ·{' '}
-                      {formatIntegrationDateTime(run.createdAt)}
+                      <Trans>
+                        <span className="tabular-nums">
+                          {successCount}/{processedCount}
+                        </span>{' '}
+                        itens com sucesso · {createdAt}
+                      </Trans>
                     </p>
                     {run.errorSummary ? (
                       <p className="mt-1 text-xs text-destructive-foreground">
@@ -111,16 +121,17 @@ export function IntegrationActivity({
                           <Skeleton className="h-12 w-full" />
                         ) : runItems.length === 0 ? (
                           <p className="text-xs text-muted-foreground">
-                            Nenhum item por registro retornado para esta
-                            execução.
+                            {t`Nenhum item por registro retornado para esta execução.`}
                           </p>
                         ) : (
                           <>
                             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                               <span className="tabular-nums">
-                                {runItemsQuery.data?.summary.returnedCount ??
-                                  runItems.length}{' '}
-                                itens
+                                {plural(returnedCount, {
+                                  0: '# itens',
+                                  one: '# item',
+                                  other: '# itens',
+                                })}
                               </span>
                               {Object.entries(
                                 runItemsQuery.data?.summary.statusCounts ?? {},
@@ -146,15 +157,7 @@ export function IntegrationActivity({
                                     </span>
                                     <RunItemStatusBadge status={item.status} />
                                   </div>
-                                  <p className="mt-1 text-xs text-muted-foreground">
-                                    {item.operation} · tentativa{' '}
-                                    <span className="tabular-nums">
-                                      {item.attemptCount}
-                                    </span>
-                                    {item.remoteEntityId
-                                      ? ` · remoto ${item.remoteEntityId}`
-                                      : ''}
-                                  </p>
+                                  <RunItemLine item={item} />
                                   {item.lastErrorMessage ? (
                                     <p className="mt-1 text-xs text-destructive-foreground">
                                       {item.lastErrorCode
@@ -180,12 +183,12 @@ export function IntegrationActivity({
 
       <section className="space-y-2">
         <h3 className="text-sm font-semibold text-foreground">
-          Eventos recentes
+          {t`Eventos recentes`}
         </h3>
         <ScrollArea className="h-[26rem]">
           <div className="space-y-2 pr-3">
             {integration.recentEvents.length === 0 ? (
-              <EmptyState>Nenhum evento registrado.</EmptyState>
+              <EmptyState>{t`Nenhum evento registrado.`}</EmptyState>
             ) : (
               integration.recentEvents.map((event) => (
                 <div
@@ -205,10 +208,10 @@ export function IntegrationActivity({
                       className="font-normal"
                     >
                       {event.level === 'error'
-                        ? 'Erro'
+                        ? t`Erro`
                         : event.level === 'warning'
-                          ? 'Aviso'
-                          : 'Info'}
+                          ? t`Aviso`
+                          : t`Info`}
                     </StatusBadge>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -224,6 +227,29 @@ export function IntegrationActivity({
         </ScrollArea>
       </section>
     </div>
+  )
+}
+
+function RunItemLine({
+  item,
+}: {
+  item: {
+    operation: string
+    attemptCount: number
+    remoteEntityId?: string | null
+  }
+}) {
+  const operation = item.operation
+  const attemptCount = item.attemptCount
+  const remoteEntityId = item.remoteEntityId
+  return (
+    <p className="mt-1 text-xs text-muted-foreground">
+      <Trans>
+        {operation} · tentativa{' '}
+        <span className="tabular-nums">{attemptCount}</span>
+      </Trans>
+      {remoteEntityId ? ` · ${t`remoto ${remoteEntityId}`}` : ''}
+    </p>
   )
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '@lingui/core/macro'
 
 import { Button } from '@calibra-facil/ui/button'
 
@@ -50,21 +51,21 @@ export function StagedChoice<TValue extends string>({
           onClick={() => onApply(selected)}
           {...keepFocusWhenDisabled(!dirty || Boolean(disabled), pending)}
         >
-          Aplicar
+          {t`Aplicar`}
         </Button>
         <Button
           variant="ghost"
           onClick={() => setStaged(null)}
           {...keepFocusWhenDisabled(!dirty || Boolean(pending))}
         >
-          Descartar
+          {t`Descartar`}
         </Button>
         <span
           role="status"
           className="text-muted-foreground text-sm"
           aria-live="polite"
         >
-          {dirty ? 'Escolha ainda não aplicada' : ''}
+          {dirty ? t`Escolha ainda não aplicada` : ''}
         </span>
       </div>
     </div>

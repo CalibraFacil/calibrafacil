@@ -1,7 +1,9 @@
+import { i18n } from '@lingui/core'
 import { useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation } from '@tanstack/react-query'
 import { CloudUploadIcon, Trash2Icon, UserIcon } from 'lucide-react'
+import { msg, t } from '@lingui/core/macro'
 
 import { useSettings } from '@/contexts/settings-context'
 import { calibraApi } from '@/utils/api'
@@ -27,8 +29,8 @@ import {
   SettingsEmpty,
 } from './settings-page'
 
-const PAGE_TITLE = 'Perfil'
-const PAGE_DESCRIPTION = 'Como você aparece para a equipe e para os clientes.'
+const PAGE_TITLE = msg`Perfil`
+const PAGE_DESCRIPTION = msg`Como você aparece para a equipe e para os clientes.`
 
 export function ProfileSettingsPage({
   UnsavedChangesGate = NoUnsavedChangesGate,
@@ -45,11 +47,14 @@ export function ProfileSettingsPage({
 
   if (!user) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsEmpty
           icon={UserIcon}
-          title="Usuário não encontrado"
-          description="Entre novamente para carregar o seu perfil."
+          title={t`Usuário não encontrado`}
+          description={t`Entre novamente para carregar o seu perfil.`}
         />
       </SettingsPage>
     )
@@ -105,12 +110,12 @@ function ProfileSettingsForm({
     onSuccess: async (data) => {
       await updateProfile({ image: data.imageUrl })
       setPreviewUrl(null)
-      toast.success('Avatar atualizado')
+      toast.success(t`Avatar atualizado`)
     },
     onError: (error) => {
       setPreviewUrl(null)
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao enviar avatar',
+        error instanceof Error ? error.message : t`Falha ao enviar avatar`,
       )
     },
   })
@@ -121,11 +126,11 @@ function ProfileSettingsForm({
       await updateProfile({ image: '' })
       setPreviewUrl(null)
       setConfirmRemove(false)
-      toast.success('Avatar removido')
+      toast.success(t`Avatar removido`)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao remover avatar',
+        error instanceof Error ? error.message : t`Falha ao remover avatar`,
       )
     },
   })
@@ -137,12 +142,12 @@ function ProfileSettingsForm({
 
   const handleAvatarSelect = (file: File) => {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      toast.error('Use PNG, JPG ou WebP')
+      toast.error(t`Use PNG, JPG ou WebP`)
       return
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Arquivo muito grande. Máximo 2MB.')
+      toast.error(t`Arquivo muito grande. Máximo 2MB.`)
       return
     }
 
@@ -161,17 +166,17 @@ function ProfileSettingsForm({
     clearError()
 
     if (!name.trim()) {
-      setFormError('Nome é obrigatório')
+      setFormError(t`Nome é obrigatório`)
       return
     }
 
     try {
       await updateProfile({ name: name.trim() })
       markSaved()
-      toast.success('Perfil atualizado com sucesso!')
+      toast.success(t`Perfil atualizado com sucesso!`)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Falha ao atualizar perfil'
+        err instanceof Error ? err.message : t`Falha ao atualizar perfil`
       toast.error(message)
     }
   }
@@ -179,12 +184,15 @@ function ProfileSettingsForm({
   const hasAvatar = Boolean(user.image || previewUrl)
 
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <form onSubmit={handleSubmit} className="flex flex-col">
         <SettingsSection
           id="foto"
-          title="Foto"
-          description="Aparece na navegação do laboratório e do portal. PNG, JPG ou WebP, até 2 MB."
+          title={t`Foto`}
+          description={t`Aparece na navegação do laboratório e do portal. PNG, JPG ou WebP, até 2 MB.`}
         >
           <div className="flex flex-wrap items-center gap-4">
             <Avatar className="size-16">
@@ -202,7 +210,7 @@ function ProfileSettingsForm({
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 className="hidden"
-                aria-label="Arquivo do avatar"
+                aria-label={t`Arquivo do avatar`}
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   if (file) {
@@ -220,7 +228,7 @@ function ProfileSettingsForm({
                 onClick={() => fileInputRef.current?.click()}
               >
                 <CloudUploadIcon />
-                {user.image ? 'Trocar foto' : 'Enviar foto'}
+                {user.image ? t`Trocar foto` : t`Enviar foto`}
               </Button>
               <Button
                 type="button"
@@ -229,7 +237,7 @@ function ProfileSettingsForm({
                 onClick={() => setConfirmRemove(true)}
               >
                 <Trash2Icon />
-                Remover
+                {t`Remover`}
               </Button>
             </div>
           </div>
@@ -237,10 +245,10 @@ function ProfileSettingsForm({
 
         <SettingsSection
           id="identificacao"
-          title="Identificação"
-          description="O nome aparece em calibrações, revisões e assinaturas."
+          title={t`Identificação`}
+          description={t`O nome aparece em calibrações, revisões e assinaturas.`}
         >
-          <Field label="Nome" error={formError}>
+          <Field label={t`Nome`} error={formError}>
             <Input
               value={name}
               onChange={(e) => {
@@ -252,12 +260,12 @@ function ProfileSettingsForm({
               readOnly={busy}
               aria-busy={busy || undefined}
               autoComplete="name"
-              placeholder="Seu nome completo"
+              placeholder={t`Seu nome completo`}
             />
           </Field>
           <Field
-            label="Email"
-            description="O email é a sua identidade de acesso e não pode ser alterado aqui. Fale com o suporte para trocá-lo."
+            label={t`Email`}
+            description={t`O email é a sua identidade de acesso e não pode ser alterado aqui. Fale com o suporte para trocá-lo.`}
           >
             <Input value={user.email} disabled readOnly />
           </Field>
@@ -267,7 +275,7 @@ function ProfileSettingsForm({
           dirty={dirty}
           pending={isUpdating}
           submitDisabled={busy}
-          submitLabel="Salvar alterações"
+          submitLabel={t`Salvar alterações`}
           savedAt={savedAt}
           onDiscard={() => {
             setName(savedName)
@@ -279,15 +287,19 @@ function ProfileSettingsForm({
       <SettingsLeaveGuard
         Gate={UnsavedChangesGate}
         dirty={dirty}
-        what="do seu perfil"
+        what={t({
+          message: 'do seu perfil',
+          comment:
+            'Completes "As alterações ___ ainda não foram salvas" (unsaved changes)',
+        })}
       />
 
       <ConfirmActionDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title="Remover a foto do perfil?"
-        description="O arquivo é apagado do armazenamento e você volta a aparecer com as iniciais na navegação. Você pode enviar outra foto depois."
-        confirmLabel="Remover foto"
+        title={t`Remover a foto do perfil?`}
+        description={t`O arquivo é apagado do armazenamento e você volta a aparecer com as iniciais na navegação. Você pode enviar outra foto depois.`}
+        confirmLabel={t`Remover foto`}
         finalFocus={uploadButtonRef}
         destructive
         pending={deleteAvatarMutation.isPending}
@@ -299,7 +311,10 @@ function ProfileSettingsForm({
 
 function ProfileSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col gap-8" aria-busy="true">
         <div className="flex items-center gap-4">
           <Skeleton className="size-16 rounded-full" />

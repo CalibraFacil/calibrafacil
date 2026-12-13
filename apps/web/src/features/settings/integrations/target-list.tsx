@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ChevronDownIcon, TriangleAlertIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import type {
   IntegrationRunMode,
@@ -35,17 +36,18 @@ type ScheduleChoice = {
   frequency?: IntegrationScheduleFrequency
 }
 
-const scheduleChoices: ScheduleChoice[] = [
-  { label: 'Manual', mode: 'manual_only' },
-  { label: 'Diário', mode: 'scheduled', frequency: 'daily' },
-  { label: 'Semanal', mode: 'scheduled', frequency: 'weekly' },
-  { label: 'Desligado', mode: 'disabled' },
+const scheduleChoices = (): ScheduleChoice[] => [
+  { label: t`Manual`, mode: 'manual_only' },
+  { label: t`Diário`, mode: 'scheduled', frequency: 'daily' },
+  { label: t`Semanal`, mode: 'scheduled', frequency: 'weekly' },
+  { label: t`Desligado`, mode: 'disabled' },
 ]
 
 function activeScheduleLabel(mode: IntegrationRunMode, frequency: string) {
-  if (mode === 'disabled') return 'Desligado'
-  if (mode === 'scheduled') return frequency === 'weekly' ? 'Semanal' : 'Diário'
-  return 'Manual'
+  if (mode === 'disabled') return t`Desligado`
+  if (mode === 'scheduled')
+    return frequency === 'weekly' ? t`Semanal` : t`Diário`
+  return t`Manual`
 }
 
 export function IntegrationTargetList({
@@ -68,9 +70,12 @@ export function IntegrationTargetList({
     <div className={cn('grid gap-3 @lg:grid-cols-2', className)}>
       {targets.map((target) => {
         const summary = getIntegrationTargetSummary(integration, target)
-        const meta = integrationTargetMeta[target]
+        const meta = integrationTargetMeta(target)
         const percentage = integrationCoveragePercentage(summary.coverage)
         const targetWarnings = getTargetSpecificWarnings(summary)
+        const scheduleStatus = integrationScheduleStatusLabel(
+          summary.schedule.status,
+        )
         const scheduleStatusProblem =
           summary.schedule.status === 'blocked' ||
           summary.schedule.status === 'failing'
@@ -117,8 +122,8 @@ export function IntegrationTargetList({
                 </MenuTrigger>
                 <MenuPopup align="end" className="w-44">
                   <MenuGroup>
-                    <MenuGroupLabel>Agendamento</MenuGroupLabel>
-                    {scheduleChoices.map((choice) => {
+                    <MenuGroupLabel>{t`Agendamento`}</MenuGroupLabel>
+                    {scheduleChoices().map((choice) => {
                       const active =
                         choice.mode === summary.schedule.mode &&
                         (choice.mode !== 'scheduled' ||
@@ -140,7 +145,7 @@ export function IntegrationTargetList({
                           {choice.label}
                           {active ? (
                             <span className="ml-auto text-xs text-muted-foreground">
-                              atual
+                              {t`atual`}
                             </span>
                           ) : null}
                         </MenuItem>
@@ -149,8 +154,7 @@ export function IntegrationTargetList({
                   </MenuGroup>
                   <MenuSeparator />
                   <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                    Status:{' '}
-                    {integrationScheduleStatusLabel(summary.schedule.status)}
+                    {t`Status: ${scheduleStatus}`}
                   </div>
                 </MenuPopup>
               </Menu>
@@ -158,7 +162,7 @@ export function IntegrationTargetList({
 
             <div className="mt-3 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Cobertura remota</span>
+                <span className="text-muted-foreground">{t`Cobertura remota`}</span>
                 <span className="font-medium tabular-nums">
                   {summary.coverage.linkedCount}/{summary.coverage.localCount}
                 </span>
@@ -168,10 +172,16 @@ export function IntegrationTargetList({
 
             <p className="mt-2.5 text-xs text-muted-foreground">
               {summary.lastSuccessfulRunAt
-                ? `Último sucesso · ${formatIntegrationDateTime(summary.lastSuccessfulRunAt)}`
-                : 'Ainda não sincronizado'}
+                ? t`Último sucesso · ${{ date: formatIntegrationDateTime(summary.lastSuccessfulRunAt) }}`
+                : t`Ainda não sincronizado`}
               {summary.consecutiveFailures > 0
-                ? ` · ${summary.consecutiveFailures} ${summary.consecutiveFailures === 1 ? 'falha seguida' : 'falhas seguidas'}`
+                ? ` · ${plural(
+                    { failures: summary.consecutiveFailures },
+                    {
+                      one: '# falha seguida',
+                      other: '# falhas seguidas',
+                    },
+                  )}`
                 : ''}
             </p>
 
@@ -208,7 +218,7 @@ export function IntegrationTargetList({
                 {thisTargetSyncing ? (
                   <>
                     <Spinner className="mr-1.5 size-3.5" />
-                    Sincronizando…
+                    {t`Sincronizando…`}
                   </>
                 ) : (
                   meta.syncLabel

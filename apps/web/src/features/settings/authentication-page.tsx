@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -11,6 +12,7 @@ import {
   RefreshCwIcon,
   Trash2Icon,
 } from 'lucide-react'
+import { msg, t } from '@lingui/core/macro'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import { useSettings } from '@/contexts/settings-context'
@@ -44,9 +46,8 @@ import {
 
 type VerificationRecord = SsoVerificationRecord
 
-const PAGE_TITLE = 'Autenticação'
-const PAGE_DESCRIPTION =
-  'Como você acessa a conta e como a organização usa login corporativo e chaves de API.'
+const PAGE_TITLE = msg`Autenticação`
+const PAGE_DESCRIPTION = msg`Como você acessa a conta e como a organização usa login corporativo e chaves de API.`
 
 export function AuthenticationSettingsPage() {
   const { user, isLoading } = useSettings()
@@ -62,35 +63,38 @@ export function AuthenticationSettingsPage() {
       : 'LAB'
 
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col">
         <SettingsSection
           id="metodos-de-acesso"
-          title="Métodos de acesso"
-          description="Como você entra na sua conta."
+          title={t`Métodos de acesso`}
+          description={t`Como você entra na sua conta.`}
         >
-          <RowList aria-label="Métodos de acesso">
+          <RowList aria-label={t`Métodos de acesso`}>
             <SettingsRow
               media={<RowIcon icon={MailIcon} />}
-              title="Email e código"
-              subtitle={user?.email ?? 'Email não disponível'}
+              title={t`Email e código`}
+              subtitle={user?.email ?? t`Email não disponível`}
               badges={
                 <StatusBadge tone={user?.emailVerified ? 'ok' : 'warning'}>
-                  {user?.emailVerified ? 'Verificado' : 'Não verificado'}
+                  {user?.emailVerified ? t`Verificado` : t`Não verificado`}
                 </StatusBadge>
               }
             />
             <SettingsRow
               media={<RowIcon icon={FingerprintPatternIcon} />}
-              title="Passkeys"
-              subtitle="Entre sem senha com biometria ou o gerenciador de senhas."
+              title={t`Passkeys`}
+              subtitle={t`Entre sem senha com biometria ou o gerenciador de senhas.`}
               actions={
                 <Button
                   variant="ghost"
                   size="sm"
                   render={<Link to="/dashboard/settings/passkeys" />}
                 >
-                  Gerenciar
+                  {t`Gerenciar`}
                   <ChevronRightIcon />
                 </Button>
               }
@@ -109,11 +113,11 @@ export function AuthenticationSettingsPage() {
         ) : (
           <SettingsSection
             id="sso"
-            title="SSO corporativo"
-            description="O login corporativo está disponível só para organizações do tipo laboratório."
+            title={t`SSO corporativo`}
+            description={t`O login corporativo está disponível só para organizações do tipo laboratório.`}
           >
             <p className="text-muted-foreground text-sm">
-              Esta organização não é um laboratório.
+              {t`Esta organização não é um laboratório.`}
             </p>
           </SettingsSection>
         )}
@@ -147,12 +151,12 @@ function ApiKeysSection() {
     onSuccess: async (data) => {
       setLatestSecret(data.secret)
       setName('')
-      toast.success('API key criada')
+      toast.success(t`API key criada`)
       await queryClient.invalidateQueries({ queryKey: settingsKeys.apiKeys })
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao criar API key',
+        error instanceof Error ? error.message : t`Falha ao criar API key`,
       )
     },
   })
@@ -163,12 +167,12 @@ function ApiKeysSection() {
     onSuccess: async (data) => {
       setLatestSecret(data.secret)
       setKeyActionOpen(false)
-      toast.success('API key rotacionada')
+      toast.success(t`API key rotacionada`)
       await queryClient.invalidateQueries({ queryKey: settingsKeys.apiKeys })
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao rotacionar API key',
+        error instanceof Error ? error.message : t`Falha ao rotacionar API key`,
       )
     },
   })
@@ -178,12 +182,12 @@ function ApiKeysSection() {
       calibraApi.apiKeys.revoke({ params: { id: id } }),
     onSuccess: async () => {
       setKeyActionOpen(false)
-      toast.success('API key revogada')
+      toast.success(t`API key revogada`)
       await queryClient.invalidateQueries({ queryKey: settingsKeys.apiKeys })
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao revogar API key',
+        error instanceof Error ? error.message : t`Falha ao revogar API key`,
       )
     },
   })
@@ -194,13 +198,12 @@ function ApiKeysSection() {
   return (
     <SettingsSection
       id="api-keys"
-      title="API keys"
-      description="Chaves para integrar sistemas externos à API pública do laboratório. A chave nasce com escopos de leitura para clientes, instrumentos, ordens e certificados."
+      title={t`API keys`}
+      description={t`Chaves para integrar sistemas externos à API pública do laboratório. A chave nasce com escopos de leitura para clientes, instrumentos, ordens e certificados.`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
         <p className="min-w-0 text-muted-foreground text-sm">
-          A referência técnica interativa da API fica disponível a quem tem uma
-          sessão válida no laboratório.
+          {t`A referência técnica interativa da API fica disponível a quem tem uma sessão válida no laboratório.`}
         </p>
         <Button
           variant="outline"
@@ -214,31 +217,30 @@ function ApiKeysSection() {
             />
           }
         >
-          Abrir referência
+          {t`Abrir referência`}
         </Button>
       </div>
 
       {latestSecret ? (
         <Alert variant="warning">
           <CircleAlertIcon aria-hidden />
-          <AlertTitle>Guarde esta chave agora</AlertTitle>
+          <AlertTitle>{t`Guarde esta chave agora`}</AlertTitle>
           <AlertDescription className="space-y-2">
             <p>
-              Este segredo é exibido só uma vez. Depois de fechar, não dá para
-              vê-lo de novo.
+              {t`Este segredo é exibido só uma vez. Depois de fechar, não dá para vê-lo de novo.`}
             </p>
             <div className="flex items-start gap-2 rounded-lg border bg-background px-3 py-2">
               <code className="min-w-0 flex-1 break-all font-mono text-xs leading-5 select-all">
                 {latestSecret}
               </code>
-              <CopyButton value={latestSecret} subject="a chave criada" />
+              <CopyButton value={latestSecret} subject={t`a chave criada`} />
             </div>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setLatestSecret(null)}
             >
-              Já guardei
+              {t`Já guardei`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -251,11 +253,11 @@ function ApiKeysSection() {
           createMutation.mutate()
         }}
       >
-        <Field label="Nome da chave" className="flex-1">
+        <Field label={t`Nome da chave`} className="flex-1">
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Ex.: ERP principal"
+            placeholder={t`Ex.: ERP principal`}
             disabled={createMutation.isPending}
           />
         </Field>
@@ -266,7 +268,7 @@ function ApiKeysSection() {
           loading={createMutation.isPending}
           disabled={!name.trim()}
         >
-          Criar API key
+          {t`Criar API key`}
         </Button>
       </form>
 
@@ -275,85 +277,90 @@ function ApiKeysSection() {
       ) : apiKeysQuery.error && !apiKeysQuery.data ? (
         <SettingsLoadError
           error={apiKeysQuery.error}
-          what="as API keys"
+          what={t`as API keys`}
           onRetry={() => void apiKeysQuery.refetch()}
           retrying={apiKeysQuery.isRefetching}
         />
       ) : apiKeys.length === 0 ? (
         <SettingsEmpty
-          title="Nenhuma API key"
-          description="As chaves que você criar aparecem aqui, com o último uso e a validade."
+          title={t`Nenhuma API key`}
+          description={t`As chaves que você criar aparecem aqui, com o último uso e a validade.`}
         />
       ) : (
-        <RowList aria-label="API keys">
-          {apiKeys.map((key) => (
-            <SettingsRow
-              key={key.id}
-              title={key.name}
-              badges={
-                key.revokedAt ? (
-                  <StatusBadge tone="neutral">Revogada</StatusBadge>
-                ) : (
-                  <StatusBadge tone="ok">Ativa</StatusBadge>
-                )
-              }
-              subtitle={
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-mono">{key.keyPrefix}…</span>
-                  <span>Escopos: {key.scopes.join(', ')}</span>
-                  <span>
-                    Último uso:{' '}
-                    {key.lastUsedAt
-                      ? formatInstant(key.lastUsedAt, 'date-time')
-                      : 'nunca utilizada'}
-                    {' · '}
-                    {key.expiresAt
-                      ? `válida até ${formatInstant(key.expiresAt, 'date')}`
-                      : 'sem validade (chave antiga: rotacione para definir uma)'}
+        <RowList aria-label={t`API keys`}>
+          {apiKeys.map((key) => {
+            const scopes = key.scopes.join(', ')
+            const allowedIps = key.allowedIps?.join(', ') ?? ''
+            const lastUsed = key.lastUsedAt
+              ? formatInstant(key.lastUsedAt, 'date-time')
+              : t`nunca utilizada`
+            const validity = key.expiresAt
+              ? t`válida até ${{ date: formatInstant(key.expiresAt, 'date') }}`
+              : t`sem validade (chave antiga: rotacione para definir uma)`
+            return (
+              <SettingsRow
+                key={key.id}
+                title={key.name}
+                badges={
+                  key.revokedAt ? (
+                    <StatusBadge tone="neutral">{t`Revogada`}</StatusBadge>
+                  ) : (
+                    <StatusBadge tone="ok">{t`Ativa`}</StatusBadge>
+                  )
+                }
+                subtitle={
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-mono">{key.keyPrefix}…</span>
+                    <span>{t`Escopos: ${scopes}`}</span>
+                    <span>
+                      {t`Último uso: ${lastUsed}`}
+                      {' · '}
+                      {validity}
+                    </span>
+                    {key.allowedIps && key.allowedIps.length > 0 ? (
+                      <span>{t`Aceita apenas: ${allowedIps}`}</span>
+                    ) : null}
                   </span>
-                  {key.allowedIps && key.allowedIps.length > 0 ? (
-                    <span>Aceita apenas: {key.allowedIps.join(', ')}</span>
-                  ) : null}
-                </span>
-              }
-              actions={
-                key.revokedAt ? null : (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setKeyAction({
-                          kind: 'rotate',
-                          id: key.id,
-                          name: key.name,
-                        })
-                        setKeyActionOpen(true)
-                      }}
-                    >
-                      Rotacionar
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setKeyAction({
-                          kind: 'revoke',
-                          id: key.id,
-                          name: key.name,
-                        })
-                        setKeyActionOpen(true)
-                      }}
-                    >
-                      Revogar
-                    </Button>
-                  </>
-                )
-              }
-            />
-          ))}
+                }
+                actions={
+                  key.revokedAt ? null : (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setKeyAction({
+                            kind: 'rotate',
+                            id: key.id,
+                            name: key.name,
+                          })
+                          setKeyActionOpen(true)
+                        }}
+                      >
+                        {t`Rotacionar`}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setKeyAction({
+                            kind: 'revoke',
+                            id: key.id,
+                            name: key.name,
+                          })
+                          setKeyActionOpen(true)
+                        }}
+                      >
+                        {t`Revogar`}
+                      </Button>
+                    </>
+                  )
+                }
+              />
+            )
+          })}
         </RowList>
       )}
 
@@ -364,16 +371,16 @@ function ApiKeysSection() {
         pending={actionPending}
         title={
           keyAction?.kind === 'rotate'
-            ? `Rotacionar “${keyAction.name}”?`
-            : `Revogar “${keyAction?.name ?? ''}”?`
+            ? t`Rotacionar “${{ name: keyAction.name }}”?`
+            : t`Revogar “${{ name: keyAction?.name ?? '' }}”?`
         }
         description={
           keyAction?.kind === 'rotate'
-            ? 'A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar.'
-            : 'A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API.'
+            ? t`A chave atual para de funcionar na hora e uma nova é gerada, exibida uma única vez. Atualize o sistema que a usa antes de fechar.`
+            : t`A chave para de funcionar na hora e não pode ser reativada. Os sistemas que a usam perdem o acesso à API.`
         }
         confirmLabel={
-          keyAction?.kind === 'rotate' ? 'Rotacionar chave' : 'Revogar chave'
+          keyAction?.kind === 'rotate' ? t`Rotacionar chave` : t`Revogar chave`
         }
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
@@ -428,7 +435,7 @@ function SsoSettingsSection({
     onSuccess: async (data) => {
       setVerificationRecord(data.verificationRecord)
       setClientSecret('')
-      toast.success('Provedor SSO registrado')
+      toast.success(t`Provedor SSO registrado`)
       await queryClient.invalidateQueries({
         queryKey: settingsKeys.ssoSettings(activeOrganizationKey),
       })
@@ -437,7 +444,7 @@ function SsoSettingsSection({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao registrar provedor SSO',
+          : t`Falha ao registrar provedor SSO`,
       )
     },
   })
@@ -449,11 +456,11 @@ function SsoSettingsSection({
       }),
     onSuccess: (data) => {
       setVerificationRecord(data.verificationRecord)
-      toast.success('Novo token DNS gerado')
+      toast.success(t`Novo token DNS gerado`)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao gerar token DNS',
+        error instanceof Error ? error.message : t`Falha ao gerar token DNS`,
       )
     },
   })
@@ -463,14 +470,14 @@ function SsoSettingsSection({
       calibraApi.sso.verifyDomain({ params: { providerId: targetProviderId } }),
     onSuccess: async () => {
       setVerificationRecord(null)
-      toast.success('Domínio verificado com sucesso')
+      toast.success(t`Domínio verificado com sucesso`)
       await queryClient.invalidateQueries({
         queryKey: settingsKeys.ssoSettings(activeOrganizationKey),
       })
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao verificar domínio',
+        error instanceof Error ? error.message : t`Falha ao verificar domínio`,
       )
     },
   })
@@ -487,7 +494,7 @@ function SsoSettingsSection({
       setClientId('')
       setClientSecret('')
       setRemoveOpen(false)
-      toast.success('Provedor SSO removido')
+      toast.success(t`Provedor SSO removido`)
       await queryClient.invalidateQueries({
         queryKey: settingsKeys.ssoSettings(activeOrganizationKey),
       })
@@ -496,7 +503,7 @@ function SsoSettingsSection({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao remover provedor SSO',
+          : t`Falha ao remover provedor SSO`,
       )
     },
   })
@@ -505,11 +512,11 @@ function SsoSettingsSection({
     return (
       <SettingsSection
         id="sso"
-        title="SSO corporativo"
-        description="Login corporativo via OIDC para o laboratório."
+        title={t`SSO corporativo`}
+        description={t`Login corporativo via OIDC para o laboratório.`}
       >
         <p className="text-muted-foreground text-sm">
-          Selecione uma organização para configurar a autenticação corporativa.
+          {t`Selecione uma organização para configurar a autenticação corporativa.`}
         </p>
       </SettingsSection>
     )
@@ -523,12 +530,12 @@ function SsoSettingsSection({
     return (
       <SettingsSection
         id="sso"
-        title="SSO corporativo"
-        description="Login corporativo via OIDC para o laboratório."
+        title={t`SSO corporativo`}
+        description={t`Login corporativo via OIDC para o laboratório.`}
       >
         <SettingsLoadError
           error={ssoQuery.error}
-          what="a configuração do SSO"
+          what={t`a configuração do SSO`}
           onRetry={() => void ssoQuery.refetch()}
           retrying={ssoQuery.isRefetching}
         />
@@ -549,16 +556,16 @@ function SsoSettingsSection({
     <>
       <SettingsSection
         id="sso"
-        title="SSO corporativo"
-        description="Login corporativo via OIDC para o laboratório. Só o proprietário da organização cadastra, verifica ou remove o provedor."
+        title={t`SSO corporativo`}
+        description={t`Login corporativo via OIDC para o laboratório. Só o proprietário da organização cadastra, verifica ou remove o provedor.`}
       >
         <div className="flex flex-wrap items-center gap-2">
           {provider ? (
             <StatusBadge tone={verified ? 'ok' : 'warning'}>
-              {verified ? 'Domínio verificado' : 'Domínio pendente'}
+              {verified ? t`Domínio verificado` : t`Domínio pendente`}
             </StatusBadge>
           ) : (
-            <StatusBadge tone="neutral">Não configurado</StatusBadge>
+            <StatusBadge tone="neutral">{t`Não configurado`}</StatusBadge>
           )}
           {provider ? (
             <Badge variant="outline" className="font-mono">
@@ -570,90 +577,88 @@ function SsoSettingsSection({
         {!canManage ? (
           <Alert variant="info">
             <AlertDescription>
-              Você pode consultar o estado do SSO, mas só o proprietário da
-              organização cadastra, verifica ou remove o provedor.
+              {t`Você pode consultar o estado do SSO, mas só o proprietário da organização cadastra, verifica ou remove o provedor.`}
             </AlertDescription>
           </Alert>
         ) : null}
 
         <div className="flex flex-col gap-1.5">
-          <p className="font-medium text-sm">URL de callback</p>
+          <p className="font-medium text-sm">{t`URL de callback`}</p>
           <div className="flex items-start gap-2 rounded-lg border bg-muted/32 px-3 py-2">
             <span className="min-w-0 flex-1 break-all font-mono text-xs leading-5">
               {provider?.redirectURI ??
-                'Aparece depois de cadastrar o provedor'}
+                t`Aparece depois de cadastrar o provedor`}
             </span>
             {provider?.redirectURI ? (
               <CopyButton
                 value={provider.redirectURI}
-                subject="a URL de callback"
+                subject={t`a URL de callback`}
               />
             ) : null}
           </div>
           <p className="text-muted-foreground text-xs">
-            Cadastre esta URL no provedor OIDC como redirect/callback URI.
+            {t`Cadastre esta URL no provedor OIDC como redirect/callback URI.`}
           </p>
         </div>
 
         {provider ? (
           <>
             <DetailsList>
-              <DetailsItem label="Provider ID" mono>
+              <DetailsItem label={t`Provider ID`} mono>
                 {provider.providerId}
               </DetailsItem>
-              <DetailsItem label="Issuer" mono>
+              <DetailsItem label={t`Issuer`} mono>
                 <span className="break-all">{provider.issuer}</span>
               </DetailsItem>
-              <DetailsItem label="Client ID" mono>
+              <DetailsItem label={t`Client ID`} mono>
                 {provider.oidcConfig?.clientIdLastFour
                   ? `••••${provider.oidcConfig.clientIdLastFour}`
                   : null}
               </DetailsItem>
-              <DetailsItem label="Discovery endpoint" mono>
+              <DetailsItem label={t`Discovery endpoint`} mono>
                 <span className="break-all">
-                  {provider.oidcConfig?.discoveryEndpoint ?? 'Não disponível'}
+                  {provider.oidcConfig?.discoveryEndpoint ?? t`Não disponível`}
                 </span>
               </DetailsItem>
-              <DetailsItem label="Scopes" mono>
+              <DetailsItem label={t`Scopes`} mono>
                 {(provider.oidcConfig?.scopes ?? []).join(', ') ||
-                  'openid, email, profile'}
+                  t`openid, email, profile`}
               </DetailsItem>
-              <DetailsItem label="Autenticação do token" mono>
+              <DetailsItem label={t`Autenticação do token`} mono>
                 {provider.oidcConfig?.tokenEndpointAuthentication ??
-                  'client_secret_basic'}
+                  t`client_secret_basic`}
               </DetailsItem>
             </DetailsList>
 
             {!verified ? (
               <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
                 <SetupSteps
-                  aria-label="Verificação do domínio"
+                  aria-label={t`Verificação do domínio`}
                   steps={[
                     {
                       id: 'registered',
-                      title: 'Provedor cadastrado',
+                      title: t`Provedor cadastrado`,
                       state: 'done',
                     },
                     {
                       id: 'txt',
-                      title: 'Publique o registro TXT no DNS do domínio',
+                      title: t`Publique o registro TXT no DNS do domínio`,
                       description: verificationRecord
-                        ? 'Prove que o domínio é do laboratório com o registro abaixo.'
-                        : 'Gere um token DNS para ver o registro a publicar.',
+                        ? t`Prove que o domínio é do laboratório com o registro abaixo.`
+                        : t`Gere um token DNS para ver o registro a publicar.`,
                       state: 'current',
                     },
                     {
                       id: 'verify',
-                      title: 'Verifique o domínio',
-                      description:
-                        'Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível.',
+                      title: t`Verifique o domínio`,
+                      description: t`Depois de publicar, confirmamos o registro. Até lá, o login por SSO fica indisponível.`,
                       state: 'todo',
                     },
                   ]}
                 />
                 {verificationRecord ? (
                   <DnsRecordList
-                    aria-label="Registro DNS de verificação do SSO"
+                    aria-label={t`Registro DNS de verificação do SSO`}
                     records={[
                       {
                         type: verificationRecord.type,
@@ -672,7 +677,7 @@ function SsoSettingsSection({
                     loading={verifyDomainMutation.isPending}
                     disabled={!canManage}
                   >
-                    Verificar domínio
+                    {t`Verificar domínio`}
                   </Button>
                   <Button
                     type="button"
@@ -685,8 +690,8 @@ function SsoSettingsSection({
                   >
                     <RefreshCwIcon />
                     {verificationRecord
-                      ? 'Reemitir token DNS'
-                      : 'Gerar token DNS'}
+                      ? t`Reemitir token DNS`
+                      : t`Gerar token DNS`}
                   </Button>
                 </div>
               </div>
@@ -702,7 +707,7 @@ function SsoSettingsSection({
                 onClick={() => setRemoveOpen(true)}
               >
                 <Trash2Icon />
-                Remover provedor
+                {t`Remover provedor`}
               </Button>
             </div>
           </>
@@ -715,24 +720,24 @@ function SsoSettingsSection({
             }}
           >
             <SettingsFormRow>
-              <Field label="Provider ID">
+              <Field label={t`Provider ID`}>
                 <Input
                   value={providerId}
                   onChange={(event) => setProviderId(event.target.value)}
-                  placeholder="laboratorio-oidc"
+                  placeholder={t`laboratorio-oidc`}
                   className="font-mono"
                   disabled={!canManage || createProviderMutation.isPending}
                   required
                 />
               </Field>
               <Field
-                label="Domínio corporativo"
-                description="Pode ser um domínio simples; o sistema normaliza para HTTPS."
+                label={t`Domínio corporativo`}
+                description={t`Pode ser um domínio simples; o sistema normaliza para HTTPS.`}
               >
                 <Input
                   value={domain}
                   onChange={(event) => setDomain(event.target.value)}
-                  placeholder="laboratorio.com.br"
+                  placeholder={t`laboratorio.com.br`}
                   className="font-mono"
                   disabled={!canManage || createProviderMutation.isPending}
                   required
@@ -740,17 +745,17 @@ function SsoSettingsSection({
               </Field>
             </SettingsFormRow>
             <SettingsFormRow>
-              <Field label="Issuer OIDC">
+              <Field label={t`Issuer OIDC`}>
                 <Input
                   value={issuer}
                   onChange={(event) => setIssuer(event.target.value)}
-                  placeholder="https://idp.empresa.com/realms/lab"
+                  placeholder={t`https://idp.empresa.com/realms/lab`}
                   className="font-mono"
                   disabled={!canManage || createProviderMutation.isPending}
                   required
                 />
               </Field>
-              <Field label="Client ID">
+              <Field label={t`Client ID`}>
                 <Input
                   value={clientId}
                   onChange={(event) => setClientId(event.target.value)}
@@ -760,7 +765,7 @@ function SsoSettingsSection({
                 />
               </Field>
             </SettingsFormRow>
-            <Field label="Client secret">
+            <Field label={t`Client secret`}>
               <Input
                 type="password"
                 autoComplete="off"
@@ -771,8 +776,8 @@ function SsoSettingsSection({
               />
             </Field>
             <Field
-              label="Scopes OIDC"
-              description="Separe os scopes por vírgula. O padrão é openid, email, profile."
+              label={t`Scopes OIDC`}
+              description={t`Separe os scopes por vírgula. O padrão é openid, email, profile.`}
             >
               <Textarea
                 value={scopes}
@@ -788,7 +793,7 @@ function SsoSettingsSection({
                 loading={createProviderMutation.isPending}
                 disabled={!canManage}
               >
-                Configurar SSO
+                {t`Configurar SSO`}
               </Button>
             </div>
           </form>
@@ -800,9 +805,9 @@ function SsoSettingsSection({
         onOpenChange={setRemoveOpen}
         destructive
         pending={deleteProviderMutation.isPending}
-        title="Remover o provedor SSO?"
-        description="A configuração OIDC da organização é removida e novos logins por SSO são bloqueados na hora. Os membros continuam entrando com email e código ou passkey. Para voltar ao SSO, será preciso cadastrar o provedor e verificar o domínio de novo."
-        confirmLabel="Remover provedor"
+        title={t`Remover o provedor SSO?`}
+        description={t`A configuração OIDC da organização é removida e novos logins por SSO são bloqueados na hora. Os membros continuam entrando com email e código ou passkey. Para voltar ao SSO, será preciso cadastrar o provedor e verificar o domínio de novo.`}
+        confirmLabel={t`Remover provedor`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (provider) deleteProviderMutation.mutate(provider.providerId)
@@ -814,7 +819,10 @@ function SsoSettingsSection({
 
 function AuthenticationSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-28 w-full max-w-2xl rounded-xl" />
         <SsoSkeleton />

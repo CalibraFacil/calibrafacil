@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import { useRef } from 'react'
 
 import { AccreditationSealSvg } from '@calibra-facil/documents'
@@ -5,15 +7,11 @@ import type { AccreditationStatus } from '@calibra-facil/shared'
 
 import './accreditation-seal-preview.css'
 
-const STATUS_HINTS: Record<AccreditationStatus, string> = {
-  inactive:
-    'Ative a acreditação para emitir o selo nos certificados de métodos com escopo acreditado.',
-  incomplete:
-    'Informe o número de acreditação para concluir a ativação do selo.',
-  active:
-    'Acreditação ativa. O selo será emitido nos certificados de métodos com escopo acreditado.',
-  expired:
-    'Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM o selo até a janela ser atualizada.',
+const STATUS_HINTS: Record<AccreditationStatus, MessageDescriptor> = {
+  inactive: msg`Ative a acreditação para emitir o selo nos certificados de métodos com escopo acreditado.`,
+  incomplete: msg`Informe o número de acreditação para concluir a ativação do selo.`,
+  active: msg`Acreditação ativa. O selo será emitido nos certificados de métodos com escopo acreditado.`,
+  expired: msg`Vigência da acreditação expirada (ou ainda não iniciada). Certificados são emitidos SEM o selo até a janela ser atualizada.`,
 }
 
 /**
@@ -77,7 +75,7 @@ export function AccreditationSealPreview({
         </div>
       </div>
       <p className="text-muted-foreground max-w-60 text-center text-xs leading-relaxed">
-        {STATUS_HINTS[status]}
+        {i18n._(STATUS_HINTS[status])}
       </p>
     </div>
   )

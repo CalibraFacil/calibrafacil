@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { CircleCheckIcon, type LucideIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { cn } from '@calibra-facil/ui/utils'
 
@@ -137,7 +138,7 @@ export function ContaAzulLogo({ className }: { className?: string }) {
     >
       <img
         src="/integrations/conta-azul.svg"
-        alt="Conta Azul"
+        alt={t`Conta Azul`}
         className="h-5 w-auto select-none"
         draggable={false}
       />

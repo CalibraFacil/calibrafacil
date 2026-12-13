@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { t } from '@lingui/core/macro'
 
 import {
   getDashboardRedirectTarget,
@@ -19,7 +20,7 @@ export const Route = createFileRoute('/dashboard/settings')({
     routeHead('/dashboard/settings', [
       {
         name: 'description',
-        content: 'Configurações da sua conta CalibraFácil',
+        content: t`Configurações da sua conta CalibraFácil`,
       },
     ]),
   component: SettingsLayout,

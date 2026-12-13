@@ -1,5 +1,7 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import { msg, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type {
   CertificateNumberingConfig,
@@ -38,9 +40,8 @@ import {
   SettingsSection,
 } from './settings-page'
 
-const PAGE_TITLE = 'Numeração de certificados'
-const PAGE_DESCRIPTION =
-  'Como o laboratório gera o número e o nome de cada certificado. Certificados já emitidos mantêm a numeração que receberam.'
+const PAGE_TITLE = msg`Numeração de certificados`
+const PAGE_DESCRIPTION = msg`Como o laboratório gera o número e o nome de cada certificado. Certificados já emitidos mantêm a numeração que receberam.`
 
 type ResetScope = CertificateNumberingResetScope
 
@@ -136,10 +137,13 @@ export function CertificateNumberingSettingsPage({
   if (isLoading) return <CertificateNumberingSkeleton />
 
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <SettingsLoadError
         error={error}
-        what="o perfil de numeração"
+        what={t`o perfil de numeração`}
         onRetry={() => void refetch()}
         retrying={isRefetching}
       />
@@ -169,15 +173,18 @@ function CertificateNumberingForm({
   const preview = useMemo(() => buildLocalPreview(form), [form])
   const dirty = !formValuesEqual(form, baseline)
   const [savedAt, markSaved] = useSavedAt()
+  const sequenceToken = SEQUENCE_TOKEN
   const templateError =
     form.numberTemplate.trim() !== '' &&
     !form.numberTemplate.includes(SEQUENCE_TOKEN)
-      ? `O formato do número precisa conter ${SEQUENCE_TOKEN}.`
+      ? t`O formato do número precisa conter ${sequenceToken}.`
       : null
-  const tokenHint = `Tokens: ${(data.supportedTokens.length > 0
-    ? data.supportedTokens.filter((token) => token !== '{number}')
-    : ['{labCode}', '{yyyy}', '{mon}', SEQUENCE_TOKEN]
-  ).join(', ')}. ${SEQUENCE_TOKEN} é obrigatório.`
+  const tokenList = (
+    data.supportedTokens.length > 0
+      ? data.supportedTokens.filter((token) => token !== '{number}')
+      : ['{labCode}', '{yyyy}', '{mon}', SEQUENCE_TOKEN]
+  ).join(', ')
+  const tokenHint = t`Tokens: ${tokenList}. ${sequenceToken} é obrigatório.`
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -198,10 +205,10 @@ function CertificateNumberingForm({
         queryKey: settingsKeys.certificateNumberingProfile,
       })
       markSaved()
-      toast.success('Perfil de numeração salvo')
+      toast.success(t`Perfil de numeração salvo`)
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : 'Erro ao salvar')
+      toast.error(error instanceof Error ? error.message : t`Erro ao salvar`)
     },
   })
   // Fields stay readable but frozen during the save: what is typed meanwhile
@@ -212,26 +219,28 @@ function CertificateNumberingForm({
     setForm((prev) => ({ ...prev, [key]: value }))
 
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       {canSave ? null : (
         <Alert variant="info">
           <AlertDescription>
-            Só o administrador da organização altera a numeração. Você pode
-            consultar o perfil atual e o exemplo.
+            {t`Só o administrador da organização altera a numeração. Você pode consultar o perfil atual e o exemplo.`}
           </AlertDescription>
         </Alert>
       )}
 
-      <PropertiesList title="Exemplo de número" className="max-w-xl">
-        <Property label="Número" detail="Sequência ilustrativa">
+      <PropertiesList title={t`Exemplo de número`} className="max-w-xl">
+        <Property label={t`Número`} detail={t`Sequência ilustrativa`}>
           <span className="break-all font-mono tabular-nums">
             {preview.number}
           </span>
         </Property>
-        <Property label="Nome do certificado">{preview.name}</Property>
+        <Property label={t`Nome do certificado`}>{preview.name}</Property>
         <Property
-          label="Chave da sequência"
-          detail="Uma sequência independente por chave"
+          label={t`Chave da sequência`}
+          detail={t`Uma sequência independente por chave`}
         >
           <span className="break-all font-mono">{preview.sequenceKey}</span>
         </Property>
@@ -246,19 +255,19 @@ function CertificateNumberingForm({
         }}
       >
         <SettingsSection
-          title="Perfil"
-          description="Identifica o perfil e o laboratório nos números emitidos."
+          title={t`Perfil`}
+          description={t`Identifica o perfil e o laboratório nos números emitidos.`}
           disabled={!canSave}
         >
           <SettingsFormRow>
-            <Field label="Nome do perfil">
+            <Field label={t`Nome do perfil`}>
               <Input
                 value={form.name}
                 readOnly={frozen}
                 onChange={(event) => set('name', event.target.value)}
               />
             </Field>
-            <Field label="Código do laboratório">
+            <Field label={t`Código do laboratório`}>
               <Input
                 className="font-mono"
                 value={form.labCode}
@@ -271,12 +280,12 @@ function CertificateNumberingForm({
         </SettingsSection>
 
         <SettingsSection
-          title="Formato"
-          description="Modelos com tokens entre chaves. O exemplo acima mostra o resultado."
+          title={t`Formato`}
+          description={t`Modelos com tokens entre chaves. O exemplo acima mostra o resultado.`}
           disabled={!canSave}
         >
           <Field
-            label="Formato do número"
+            label={t`Formato do número`}
             description={tokenHint}
             error={templateError}
           >
@@ -285,12 +294,12 @@ function CertificateNumberingForm({
               value={form.numberTemplate}
               readOnly={frozen}
               onChange={(event) => set('numberTemplate', event.target.value)}
-              placeholder="{labCode}-{yyyy}-{seq}"
+              placeholder={fallbackForm.numberTemplate}
             />
           </Field>
           <Field
-            label="Nome do certificado"
-            description="Use {number} para inserir o número gerado."
+            label={t`Nome do certificado`}
+            description={t`Use ${{ token: '{number}' }} para inserir o número gerado.`}
           >
             <Input
               className="font-mono"
@@ -299,11 +308,11 @@ function CertificateNumberingForm({
               onChange={(event) =>
                 set('certificateNameTemplate', event.target.value)
               }
-              placeholder="Certificado {number}"
+              placeholder={fallbackForm.certificateNameTemplate}
             />
           </Field>
           <div className="space-y-2 rounded-xl border bg-muted/32 p-3.5">
-            <p className="font-medium text-sm">Formatos de exemplo</p>
+            <p className="font-medium text-sm">{t`Formatos de exemplo`}</p>
             <div className="flex flex-wrap gap-2">
               {examples.map((example) => (
                 <span
@@ -318,11 +327,11 @@ function CertificateNumberingForm({
         </SettingsSection>
 
         <SettingsSection
-          title="Sequência"
-          description="Quando o contador volta ao início e como ele avança."
+          title={t`Sequência`}
+          description={t`Quando o contador volta ao início e como ele avança.`}
           disabled={!canSave}
         >
-          <Field label="Reinício da sequência">
+          <Field label={t`Reinício da sequência`}>
             <Select
               value={form.resetScope}
               readOnly={frozen}
@@ -331,11 +340,13 @@ function CertificateNumberingForm({
                 if (next) set('resetScope', next)
               }}
             >
-              <SelectTrigger>{resetScopeLabels[form.resetScope]}</SelectTrigger>
+              <SelectTrigger>
+                {i18n._(resetScopeLabels[form.resetScope])}
+              </SelectTrigger>
               <SelectContent>
                 {RESET_SCOPES.map((scope) => (
                   <SelectItem key={scope} value={scope}>
-                    {resetScopeLabels[scope]}
+                    {i18n._(resetScopeLabels[scope])}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -343,8 +354,8 @@ function CertificateNumberingForm({
           </Field>
           <SettingsFormRow columns={3}>
             <Field
-              label="Iniciar em"
-              description="Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão."
+              label={t`Iniciar em`}
+              description={t`Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão.`}
             >
               <Input
                 type="number"
@@ -355,7 +366,7 @@ function CertificateNumberingForm({
                 onChange={(event) => set('startAt', event.target.value)}
               />
             </Field>
-            <Field label="Incremento">
+            <Field label={t`Incremento`}>
               <Input
                 type="number"
                 min={1}
@@ -365,7 +376,7 @@ function CertificateNumberingForm({
                 onChange={(event) => set('increment', event.target.value)}
               />
             </Field>
-            <Field label="Dígitos">
+            <Field label={t`Dígitos`}>
               <Input
                 type="number"
                 min={1}
@@ -378,7 +389,7 @@ function CertificateNumberingForm({
             </Field>
           </SettingsFormRow>
           {form.resetScope === 'project' && (
-            <Field label="Código do projeto padrão">
+            <Field label={t`Código do projeto padrão`}>
               <Input
                 className="font-mono"
                 value={form.projectCode}
@@ -395,7 +406,7 @@ function CertificateNumberingForm({
             dirty={dirty}
             pending={saveMutation.isPending}
             submitDisabled={templateError !== null}
-            submitLabel="Salvar perfil"
+            submitLabel={t`Salvar perfil`}
             savedAt={savedAt}
             onDiscard={() => setForm(baseline)}
           />
@@ -404,7 +415,11 @@ function CertificateNumberingForm({
       <SettingsLeaveGuard
         Gate={UnsavedChangesGate}
         dirty={dirty}
-        what="do perfil de numeração"
+        what={t({
+          message: 'do perfil de numeração',
+          comment:
+            'Completes "As alterações ___ ainda não foram salvas" (unsaved changes)',
+        })}
       />
     </SettingsPage>
   )
@@ -417,11 +432,11 @@ const RESET_SCOPES: ReadonlyArray<ResetScope> = [
   'project',
 ]
 
-const resetScopeLabels: Record<ResetScope, string> = {
-  never: 'Nunca',
-  year: 'A cada ano',
-  month: 'A cada mês',
-  project: 'Por projeto',
+const resetScopeLabels: Record<ResetScope, MessageDescriptor> = {
+  never: msg`Nunca`,
+  year: msg`A cada ano`,
+  month: msg`A cada mês`,
+  project: msg`Por projeto`,
 }
 
 function buildLocalPreview(form: FormState) {
@@ -487,7 +502,10 @@ function render(template: string, tokens: Record<string, string>) {
 
 function CertificateNumberingSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-24 w-full rounded-xl" />
         <Skeleton className="h-10 w-full max-w-2xl" />

@@ -1,5 +1,6 @@
 import { useTheme } from 'next-themes'
 import { CircleCheckIcon, MoonIcon, SettingsIcon, SunIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { cn } from '@calibra-facil/ui/utils'
@@ -14,10 +15,10 @@ interface ThemeOption {
   icon: typeof SunIcon
 }
 
-const themeOptions: Array<ThemeOption> = [
-  { value: 'light', label: 'Claro', icon: SunIcon },
-  { value: 'dark', label: 'Escuro', icon: MoonIcon },
-  { value: 'system', label: 'Sistema', icon: SettingsIcon },
+const themeOptions = (): Array<ThemeOption> => [
+  { value: 'light', label: t`Claro`, icon: SunIcon },
+  { value: 'dark', label: t`Escuro`, icon: MoonIcon },
+  { value: 'system', label: t`Sistema`, icon: SettingsIcon },
 ]
 
 /** A miniature window that always renders its OWN theme, not the active one. */
@@ -85,27 +86,27 @@ export function AppearanceSettingsPage() {
 
   const handleThemeChange = (newTheme: ThemeValue) => {
     setTheme(newTheme)
-    const option = themeOptions.find((item) => item.value === newTheme)
+    const option = themeOptions().find((item) => item.value === newTheme)
     if (option) {
-      toast.success(`Tema alterado para ${option.label}`)
+      toast.success(t`Tema alterado para ${{ label: option.label }}`)
     }
   }
 
   return (
     <SettingsPage
-      title="Aparência"
-      description="Vale só para você, neste navegador. A marca dos certificados e o domínio do portal ficam em outras páginas."
+      title={t`Aparência`}
+      description={t`Vale só para você, neste navegador. A marca dos certificados e o domínio do portal ficam em outras páginas.`}
     >
       <SettingsSection
-        title="Tema"
-        description="A interface muda na hora; não há nada para salvar."
+        title={t`Tema`}
+        description={t`A interface muda na hora; não há nada para salvar.`}
       >
         <div
           role="radiogroup"
-          aria-label="Tema da interface"
+          aria-label={t`Tema da interface`}
           className="grid gap-3 @lg:grid-cols-3"
         >
-          {themeOptions.map((option) => {
+          {themeOptions().map((option) => {
             const selected = theme === option.value
             return (
               <button

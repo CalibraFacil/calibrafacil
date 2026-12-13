@@ -1,6 +1,9 @@
+import { i18n } from '@lingui/core'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 
 import { CheckIcon, CircleAlertIcon, LockIcon } from 'lucide-react'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { formatInstant } from '@calibra-facil/shared/format'
 import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
@@ -102,7 +105,7 @@ export function SettingsFormRow({
 }
 
 /** The "Alterações não salvas" marker of a sticky save bar. */
-const UNSAVED_STATUS = 'Alterações não salvas'
+const UNSAVED_STATUS = msg`Alterações não salvas`
 
 /**
  * When a settings form last saved, for the save bar's "Salvo às 17:18". Call
@@ -141,6 +144,7 @@ export function SaveStatus({
     setWasDirty(dirty)
     if (dirty && shownSavedAt) setShownSavedAt(null)
   }
+  const savedTime = shownSavedAt ? formatInstant(shownSavedAt, 'time') : ''
 
   return (
     <span role="status" aria-live="polite" className="flex items-center gap-2">
@@ -153,7 +157,7 @@ export function SaveStatus({
               STATUS_TONE.warning.dot,
             )}
           />
-          {UNSAVED_STATUS}
+          {i18n._(UNSAVED_STATUS)}
         </>
       ) : shownSavedAt ? (
         <>
@@ -161,9 +165,7 @@ export function SaveStatus({
             aria-hidden
             className={cn('size-4 shrink-0', STATUS_TONE.ok.icon)}
           />
-          <span className="tabular-nums">
-            Salvo às {formatInstant(shownSavedAt, 'time')}
-          </span>
+          <span className="tabular-nums">{t`Salvo às ${savedTime}`}</span>
         </>
       ) : null}
     </span>
@@ -220,7 +222,7 @@ export function SettingsFormActions({
           keepFocusWhenDisabled(!dirty || pending).className,
         )}
       >
-        Descartar
+        {t`Descartar`}
       </Button>
       <Button
         type="submit"
@@ -356,10 +358,12 @@ export function SettingsLoadError({
     return (
       <Alert variant="info">
         <LockIcon aria-hidden />
-        <AlertTitle>Sem acesso</AlertTitle>
+        <AlertTitle>{t`Sem acesso`}</AlertTitle>
         <AlertDescription>
-          Sua função não permite consultar {what}. Peça a um administrador da
-          organização.
+          <Trans>
+            Sua função não permite consultar {what}. Peça a um administrador da
+            organização.
+          </Trans>
         </AlertDescription>
       </Alert>
     )
@@ -367,11 +371,11 @@ export function SettingsLoadError({
   return (
     <Alert variant="error">
       <CircleAlertIcon aria-hidden />
-      <AlertTitle>Não foi possível carregar {what}</AlertTitle>
+      <AlertTitle>{t`Não foi possível carregar ${what}`}</AlertTitle>
       <AlertDescription>
         {(errorStatus(error) ?? 0) >= 500
-          ? 'O servidor não respondeu como esperado. Tente de novo em instantes. Nada foi alterado.'
-          : 'Verifique a conexão e tente de novo. Nada foi alterado.'}
+          ? t`O servidor não respondeu como esperado. Tente de novo em instantes. Nada foi alterado.`
+          : t`Verifique a conexão e tente de novo. Nada foi alterado.`}
       </AlertDescription>
       <AlertAction>
         <Button
@@ -380,7 +384,7 @@ export function SettingsLoadError({
           loading={retrying}
           onClick={onRetry}
         >
-          Tentar novamente
+          {t`Tentar novamente`}
         </Button>
       </AlertAction>
     </Alert>

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import type { ContaAzulConfigInput } from '@calibra-facil/contracts'
@@ -111,7 +112,7 @@ export function useContaAzulMutations({
         INTEGRATIONS_QUERY_KEY,
         data,
       )
-      toast.success('Configuração da Conta Azul salva')
+      toast.success(t`Configuração da Conta Azul salva`)
     },
     onError: (error, _input, context) => {
       if (context?.previous) {
@@ -123,7 +124,7 @@ export function useContaAzulMutations({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao salvar configuração da Conta Azul',
+          : t`Falha ao salvar configuração da Conta Azul`,
       )
     },
   })
@@ -137,8 +138,8 @@ export function useContaAzulMutations({
           params: { id },
           body: { limit: 100 },
         }),
-      successMessage: 'Consulta de pagamentos concluída',
-      errorMessage: 'Falha ao consultar pagamentos da Conta Azul',
+      successMessage: t`Consulta de pagamentos concluída`,
+      errorMessage: t`Falha ao consultar pagamentos da Conta Azul`,
     }),
   )
 
@@ -151,8 +152,8 @@ export function useContaAzulMutations({
           params: { id },
           body: { limit: 100 },
         }),
-      successMessage: 'Consulta de contas a pagar concluída',
-      errorMessage: 'Falha ao consultar contas a pagar da Conta Azul',
+      successMessage: t`Consulta de contas a pagar concluída`,
+      errorMessage: t`Falha ao consultar contas a pagar da Conta Azul`,
     }),
   )
 
@@ -165,8 +166,8 @@ export function useContaAzulMutations({
           params: { id },
           body: { limit: 100 },
         }),
-      successMessage: 'Consulta fiscal concluída',
-      errorMessage: 'Falha ao consultar documentos fiscais da Conta Azul',
+      successMessage: t`Consulta fiscal concluída`,
+      errorMessage: t`Falha ao consultar documentos fiscais da Conta Azul`,
     }),
   )
 
@@ -179,8 +180,8 @@ export function useContaAzulMutations({
           params: { id },
           body: { limit: 100 },
         }),
-      successMessage: 'Consulta de protocolos concluída',
-      errorMessage: 'Falha ao consultar protocolos da Conta Azul',
+      successMessage: t`Consulta de protocolos concluída`,
+      errorMessage: t`Falha ao consultar protocolos da Conta Azul`,
     }),
   )
 
@@ -193,8 +194,8 @@ export function useContaAzulMutations({
           params: { id },
           body: { limit: 100 },
         }),
-      successMessage: 'Verificação de drift concluída',
-      errorMessage: 'Falha ao verificar drift da Conta Azul',
+      successMessage: t`Verificação de drift concluída`,
+      errorMessage: t`Falha ao verificar drift da Conta Azul`,
     }),
   )
 
@@ -204,7 +205,7 @@ export function useContaAzulMutations({
         params: { id: integrationId },
       }),
     onSuccess: async () => {
-      toast.success('Token Conta Azul renovado')
+      toast.success(t`Token Conta Azul renovado`)
       await refreshCatalogs()
       await onRefresh()
     },
@@ -212,7 +213,7 @@ export function useContaAzulMutations({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao renovar token da Conta Azul',
+          : t`Falha ao renovar token da Conta Azul`,
       )
     },
   })
@@ -223,14 +224,14 @@ export function useContaAzulMutations({
         params: { id: integrationId },
       }),
     onSuccess: async () => {
-      toast.success('Conta Azul desconectada')
+      toast.success(t`Conta Azul desconectada`)
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao desconectar Conta Azul',
+          : t`Falha ao desconectar Conta Azul`,
       )
     },
   })

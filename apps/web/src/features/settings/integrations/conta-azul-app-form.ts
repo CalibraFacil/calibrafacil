@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 import {
   ContaAzulAppCredentialsSchema,
   type ContaAzulAppCredentialsInput,
@@ -37,7 +39,7 @@ export function parseContaAzulAppDraft(
   for (const issue of result.error.issues) {
     const field = issue.path[0]
     if ((field === 'clientId' || field === 'clientSecret') && !errors[field]) {
-      errors[field] = issue.message
+      errors[field] = translateUiText(issue.message)
     }
   }
   return { ok: false, errors }
@@ -47,20 +49,20 @@ export function contaAzulAppSavedMessage(
   check: ContaAzulAppSaveResponse['check'],
 ) {
   return check === 'accepted'
-    ? 'Aplicativo salvo e confirmado pelo Conta Azul.'
-    : 'Aplicativo salvo. O Conta Azul não respondeu à verificação agora; a conexão vai confirmar as credenciais.'
+    ? t`Aplicativo salvo e confirmado pelo Conta Azul.`
+    : t`Aplicativo salvo. O Conta Azul não respondeu à verificação agora; a conexão vai confirmar as credenciais.`
 }
 
 /** The `reason` the OAuth callback adds when it sends the browser back. */
 export function contaAzulOAuthErrorMessage(reason: string | null) {
   switch (reason) {
     case 'invalid_state':
-      return 'O pedido de conexão expirou ou não é mais válido. Clique em Conectar de novo.'
+      return t`O pedido de conexão expirou ou não é mais válido. Clique em Conectar de novo.`
     case 'exchange_failed':
-      return 'O Conta Azul não aceitou a autorização. Confira se a URL de redirecionamento do aplicativo é exatamente a mostrada aqui e conecte de novo.'
+      return t`O Conta Azul não aceitou a autorização. Confira se a URL de redirecionamento do aplicativo é exatamente a mostrada aqui e conecte de novo.`
     case 'app_missing':
-      return 'Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret abaixo.'
+      return t`Nenhum aplicativo Conta Azul configurado. Cadastre o Client ID e o Client Secret abaixo.`
     default:
-      return 'Não foi possível conectar o Conta Azul. Tente de novo.'
+      return t`Não foi possível conectar o Conta Azul. Tente de novo.`
   }
 }

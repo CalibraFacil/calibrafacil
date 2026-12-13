@@ -1,3 +1,4 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
 import { useRef, useState } from 'react'
 import {
   queryOptions,
@@ -11,6 +12,7 @@ import {
   type AutomaticSendMilestone,
 } from '@calibra-facil/shared'
 import { ArchiveIcon, PlusIcon } from 'lucide-react'
+import { msg, plural, t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -65,26 +67,23 @@ interface RuleDTO {
   updatedAt: string
 }
 
-const MILESTONE_LABEL: Record<AutomaticSendMilestone, string> = {
-  certificate_approved: 'Após aprovação do certificado',
-  service_order_delivered: 'Após entrega da OS',
-  contract_anniversary: 'No aniversário do contrato',
-  manual_only: 'Apenas manual',
+const MILESTONE_LABEL: Record<AutomaticSendMilestone, MessageDescriptor> = {
+  certificate_approved: msg`Após aprovação do certificado`,
+  service_order_delivered: msg`Após entrega da OS`,
+  contract_anniversary: msg`No aniversário do contrato`,
+  manual_only: msg`Apenas manual`,
 }
 
 // `AUTOMATIC_SEND_MILESTONE_FIRES` (@calibra-facil/shared) is the pinned fact:
 // only the certificate approval raises a milestone today (the API spec checks
 // the call sites), so a rule on the other two behaves like "Apenas manual".
-const NOT_FIRING =
-  'Ainda não dispara automaticamente: na prática equivale a Apenas manual.'
-
-const MILESTONE_DESCRIPTION: Record<AutomaticSendMilestone, string> = {
-  certificate_approved:
-    'A ordem pronta para faturar segue ao financeiro assim que o certificado é aprovado.',
-  service_order_delivered: `${NOT_FIRING} Previsto: a ordem seguiria ao financeiro quando a OS é marcada como entregue.`,
-  contract_anniversary: `${NOT_FIRING} Previsto: a ordem seguiria ao financeiro no aniversário do contrato.`,
-  manual_only: 'Nada é enviado sozinho: alguém envia cada ordem ao financeiro.',
-}
+const MILESTONE_DESCRIPTION: Record<AutomaticSendMilestone, MessageDescriptor> =
+  {
+    certificate_approved: msg`A ordem pronta para faturar segue ao financeiro assim que o certificado é aprovado.`,
+    service_order_delivered: msg`Ainda não dispara automaticamente: na prática equivale a Apenas manual. Previsto: a ordem seguiria ao financeiro quando a OS é marcada como entregue.`,
+    contract_anniversary: msg`Ainda não dispara automaticamente: na prática equivale a Apenas manual. Previsto: a ordem seguiria ao financeiro no aniversário do contrato.`,
+    manual_only: msg`Nada é enviado sozinho: alguém envia cada ordem ao financeiro.`,
+  }
 
 /** A milestone nobody raises yet: shown, explained, and not offered for a new rule. */
 function neverFires(milestone: AutomaticSendMilestone): boolean {
@@ -95,9 +94,8 @@ function neverFires(milestone: AutomaticSendMilestone): boolean {
 
 /** The label with the caveat that belongs in a list of choices. */
 function milestoneChoiceLabel(milestone: AutomaticSendMilestone): string {
-  return neverFires(milestone)
-    ? `${MILESTONE_LABEL[milestone]} (ainda não dispara)`
-    : MILESTONE_LABEL[milestone]
+  const label = i18n._(MILESTONE_LABEL[milestone])
+  return neverFires(milestone) ? t`${label} (ainda não dispara)` : label
 }
 
 /**
@@ -121,22 +119,23 @@ export function milestoneChangeDescription(
 ): string {
   const scope =
     target === null
-      ? 'Vale para todas as OS sem exceção'
-      : `Vale para as OS de ${target}`
+      ? t`Vale para todas as OS sem exceção`
+      : t`Vale para as OS de ${target}`
+  const description = i18n._(MILESTONE_DESCRIPTION[milestone])
   // "Apenas manual" has no trigger to wait for: it applies from now on.
   if (milestone === 'manual_only') {
-    return `${MILESTONE_DESCRIPTION[milestone]} ${scope}, a partir de agora. O que já foi enviado ao financeiro não é desfeito.`
+    return t`${description} ${scope}, a partir de agora. O que já foi enviado ao financeiro não é desfeito.`
   }
-  return `${MILESTONE_DESCRIPTION[milestone]} ${scope}, a partir da próxima vez que o gatilho ocorrer. As ordens que já passaram por ele não são avaliadas de novo.`
+  return t`${description} ${scope}, a partir da próxima vez que o gatilho ocorrer. As ordens que já passaram por ele não são avaliadas de novo.`
 }
 
 const MILESTONE_KEYS = AUTOMATIC_SEND_MILESTONES
 
-const SCOPE_LABEL: Record<Scope, string> = {
-  customer: 'Cliente',
-  agreement: 'Contrato',
-  service: 'Serviço',
-  organization: 'Organização (padrão)',
+const SCOPE_LABEL: Record<Scope, MessageDescriptor> = {
+  customer: msg`Cliente`,
+  agreement: msg`Contrato`,
+  service: msg`Serviço`,
+  organization: msg`Organização (padrão)`,
 }
 
 function isMilestone(value: string | null): value is AutomaticSendMilestone {
@@ -156,18 +155,17 @@ function listRulesQueryOptions() {
   })
 }
 
-const PAGE_TITLE = 'Regras de envio automático'
-const PAGE_DESCRIPTION =
-  'Quando uma ordem pronta para faturar segue sozinha ao financeiro. A regra padrão vale para todas as OS; exceções valem para um cliente, contrato ou serviço.'
+const PAGE_TITLE = msg`Regras de envio automático`
+const PAGE_DESCRIPTION = msg`Quando uma ordem pronta para faturar segue sozinha ao financeiro. A regra padrão vale para todas as OS; exceções valem para um cliente, contrato ou serviço.`
 
 function ruleTarget(rule: RuleDTO) {
   return (
     rule.customerName ||
     (rule.customerId
-      ? `Cliente #${rule.customerId}`
+      ? t`Cliente #${{ id: rule.customerId }}`
       : rule.commercialAgreementId
-        ? `Contrato #${rule.commercialAgreementId}`
-        : rule.serviceCategory || 'Escopo')
+        ? t`Contrato #${{ id: rule.commercialAgreementId }}`
+        : rule.serviceCategory || t`Escopo`)
   )
 }
 
@@ -217,7 +215,7 @@ export function AutomaticSendSettingsPage({
         body: { milestone: input.milestone, archived: input.archived },
       }),
     onSuccess: () => {
-      toast.success('Regra atualizada')
+      toast.success(t`Regra atualizada`)
       setMilestoneConfirmOpen(false)
       setArchiveOpen(false)
       queryClient.invalidateQueries({
@@ -226,7 +224,7 @@ export function AutomaticSendSettingsPage({
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : 'Erro ao atualizar regra',
+        err instanceof Error ? err.message : t`Erro ao atualizar regra`,
       )
     },
   })
@@ -243,8 +241,8 @@ export function AutomaticSendSettingsPage({
         input.customerId == null &&
           input.commercialAgreementId == null &&
           input.serviceCategory == null
-          ? 'Regra padrão definida'
-          : 'Exceção criada',
+          ? t`Regra padrão definida`
+          : t`Exceção criada`,
       )
       setCreateOpen(false)
       queryClient.invalidateQueries({
@@ -252,7 +250,7 @@ export function AutomaticSendSettingsPage({
       })
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Erro ao criar exceção')
+      toast.error(err instanceof Error ? err.message : t`Erro ao criar exceção`)
     },
   })
 
@@ -262,14 +260,30 @@ export function AutomaticSendSettingsPage({
   )
   const overrides = rules.filter((rule) => rule.scope !== 'organization')
   const activeOverrides = overrides.filter((rule) => !rule.archivedAt)
-  const overridesCount = `${activeOverrides.length} ${activeOverrides.length === 1 ? 'exceção ativa' : 'exceções ativas'}`
+  const overridesCount = plural(
+    { exceptions: activeOverrides.length },
+    {
+      0: '# exceções ativas',
+      one: '# exceção ativa',
+      other: '# exceções ativas',
+    },
+  )
+  const milestoneLabel = milestoneChange
+    ? i18n._(MILESTONE_LABEL[milestoneChange.milestone])
+    : ''
+  const changeTarget = milestoneChange
+    ? ruleTarget(milestoneChange.rule)
+    : t`este escopo`
+  const archiveTargetName = archiveTarget
+    ? ruleTarget(archiveTarget)
+    : t`este escopo`
 
   if (isLoading) {
     return (
       <SettingsPage
         embedded={embedded}
-        title={PAGE_TITLE}
-        description={PAGE_DESCRIPTION}
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
       >
         <div className="flex flex-col gap-3" aria-busy="true">
           {[1, 2, 3].map((i) => (
@@ -284,12 +298,12 @@ export function AutomaticSendSettingsPage({
     return (
       <SettingsPage
         embedded={embedded}
-        title={PAGE_TITLE}
-        description={PAGE_DESCRIPTION}
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsLoadError
           error={error}
-          what="as regras de envio"
+          what={t`as regras de envio`}
           onRetry={() => void refetch()}
         />
       </SettingsPage>
@@ -299,8 +313,8 @@ export function AutomaticSendSettingsPage({
   return (
     <SettingsPage
       embedded={embedded}
-      title={PAGE_TITLE}
-      description={PAGE_DESCRIPTION}
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
       // Hosted by the finance hub (no header of its own) the count moves into
       // the Exceções section, next to what it counts.
       meta={embedded ? undefined : [{ label: overridesCount }]}
@@ -308,7 +322,7 @@ export function AutomaticSendSettingsPage({
         embedded ? undefined : (
           <Button onClick={() => openCreate('exception')}>
             <PlusIcon />
-            Nova exceção
+            {t`Nova exceção`}
           </Button>
         )
       }
@@ -316,18 +330,18 @@ export function AutomaticSendSettingsPage({
       <div className="flex flex-col">
         <SettingsSection
           id="regra-padrao"
-          title="Regra padrão da organização"
-          description="Aplica-se a todas as OS sem exceção configurada."
+          title={t`Regra padrão da organização`}
+          description={t`Aplica-se a todas as OS sem exceção configurada.`}
         >
           {orgDefault ? (
             <StagedChoice
-              aria-label="Regra padrão da organização"
+              aria-label={t`Regra padrão da organização`}
               value={orgDefault.milestone}
               pending={updateMutation.isPending}
               options={MILESTONE_KEYS.map((milestone) => ({
                 value: milestone,
-                label: MILESTONE_LABEL[milestone],
-                hint: MILESTONE_DESCRIPTION[milestone],
+                label: i18n._(MILESTONE_LABEL[milestone]),
+                hint: i18n._(MILESTONE_DESCRIPTION[milestone]),
                 // Not offered for a new choice; an already-saved one stays shown.
                 disabled:
                   neverFires(milestone) && milestone !== orgDefault.milestone,
@@ -340,11 +354,11 @@ export function AutomaticSendSettingsPage({
           ) : (
             <SettingsEmpty
               icon={ServiceOrderIcon}
-              title="Sem regra padrão"
-              description="Sem regra padrão, nada é enviado sozinho ao financeiro: alguém envia cada ordem. Exceções por cliente, contrato ou serviço continuam valendo."
+              title={t`Sem regra padrão`}
+              description={t`Sem regra padrão, nada é enviado sozinho ao financeiro: alguém envia cada ordem. Exceções por cliente, contrato ou serviço continuam valendo.`}
               actions={
                 <Button variant="outline" onClick={() => openCreate('default')}>
-                  Definir regra padrão
+                  {t`Definir regra padrão`}
                 </Button>
               }
             />
@@ -353,33 +367,33 @@ export function AutomaticSendSettingsPage({
 
         <SettingsSection
           id="excecoes"
-          title="Exceções"
+          title={t`Exceções`}
           description={
             embedded
-              ? `Sobrescrevem a regra padrão para o escopo escolhido. ${overridesCount}.`
-              : 'Sobrescrevem a regra padrão para o escopo escolhido.'
+              ? t`Sobrescrevem a regra padrão para o escopo escolhido. ${overridesCount}.`
+              : t`Sobrescrevem a regra padrão para o escopo escolhido.`
           }
         >
           {overrides.length === 0 ? (
             <SettingsEmpty
               icon={ServiceOrderIcon}
-              title="Nenhuma exceção"
+              title={t`Nenhuma exceção`}
               description={
                 orgDefault
-                  ? 'Todas as OS seguem a regra padrão.'
-                  : 'Nenhum cliente, contrato ou serviço tem regra própria.'
+                  ? t`Todas as OS seguem a regra padrão.`
+                  : t`Nenhum cliente, contrato ou serviço tem regra própria.`
               }
               actions={
                 <Button
                   variant="outline"
                   onClick={() => openCreate('exception')}
                 >
-                  Nova exceção
+                  {t`Nova exceção`}
                 </Button>
               }
             />
           ) : (
-            <RowList aria-label="Exceções de envio">
+            <RowList aria-label={t`Exceções de envio`}>
               {overrides.map((rule) => (
                 <SettingsRow
                   key={rule.id}
@@ -387,16 +401,18 @@ export function AutomaticSendSettingsPage({
                   title={ruleTarget(rule)}
                   badges={
                     <>
-                      <Badge variant="outline">{SCOPE_LABEL[rule.scope]}</Badge>
+                      <Badge variant="outline">
+                        {i18n._(SCOPE_LABEL[rule.scope])}
+                      </Badge>
                       {rule.archivedAt ? (
-                        <StatusBadge tone="neutral">Arquivada</StatusBadge>
+                        <StatusBadge tone="neutral">{t`Arquivada`}</StatusBadge>
                       ) : null}
                     </>
                   }
                   subtitle={
                     rule.archivedAt
-                      ? `Arquivada em ${formatInstant(rule.archivedAt, 'date')}`
-                      : MILESTONE_DESCRIPTION[rule.milestone]
+                      ? t`Arquivada em ${{ date: formatInstant(rule.archivedAt, 'date') }}`
+                      : i18n._(MILESTONE_DESCRIPTION[rule.milestone])
                   }
                   actionsClassName="max-sm:w-full"
                   actions={
@@ -421,12 +437,12 @@ export function AutomaticSendSettingsPage({
                               milestoneTriggers.current.delete(rule.id)
                             }
                           }}
-                          aria-label={`Momento do envio de ${ruleTarget(rule)}`}
+                          aria-label={t`Momento do envio de ${{ target: ruleTarget(rule) }}`}
                           size="sm"
                           className="w-full sm:w-72"
                         >
                           <span className="truncate">
-                            {MILESTONE_LABEL[rule.milestone]}
+                            {i18n._(MILESTONE_LABEL[rule.milestone])}
                           </span>
                         </SelectTrigger>
                         <SelectContent
@@ -457,7 +473,7 @@ export function AutomaticSendSettingsPage({
                           }}
                         >
                           <ArchiveIcon />
-                          Arquivar
+                          {t`Arquivar`}
                         </Button>
                       )}
                     </>
@@ -470,7 +486,7 @@ export function AutomaticSendSettingsPage({
             <div>
               <Button variant="outline" onClick={() => openCreate('exception')}>
                 <PlusIcon />
-                Nova exceção
+                {t`Nova exceção`}
               </Button>
             </div>
           ) : null}
@@ -493,8 +509,8 @@ export function AutomaticSendSettingsPage({
         pending={updateMutation.isPending}
         title={
           milestoneChange?.rule.scope === 'organization'
-            ? `Mudar a regra padrão para “${MILESTONE_LABEL[milestoneChange.milestone]}”?`
-            : `Mudar a regra de ${milestoneChange ? ruleTarget(milestoneChange.rule) : 'este escopo'} para “${milestoneChange ? MILESTONE_LABEL[milestoneChange.milestone] : ''}”?`
+            ? t`Mudar a regra padrão para “${milestoneLabel}”?`
+            : t`Mudar a regra de ${changeTarget} para “${milestoneLabel}”?`
         }
         description={
           milestoneChange
@@ -506,7 +522,7 @@ export function AutomaticSendSettingsPage({
               )
             : ''
         }
-        confirmLabel="Mudar regra"
+        confirmLabel={t`Mudar regra`}
         finalFocus={() =>
           (milestoneChange &&
             milestoneTriggers.current.get(milestoneChange.rule.id)) ??
@@ -527,9 +543,9 @@ export function AutomaticSendSettingsPage({
         onOpenChange={setArchiveOpen}
         destructive
         pending={updateMutation.isPending}
-        title={`Arquivar a exceção de ${archiveTarget ? ruleTarget(archiveTarget) : 'este escopo'}?`}
-        description="O escopo volta a seguir a regra padrão da organização. A exceção fica no histórico como arquivada."
-        confirmLabel="Arquivar exceção"
+        title={t`Arquivar a exceção de ${archiveTargetName}?`}
+        description={t`O escopo volta a seguir a regra padrão da organização. A exceção fica no histórico como arquivada.`}
+        confirmLabel={t`Arquivar exceção`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (archiveTarget) {
@@ -624,14 +640,14 @@ function CreateOverrideForm({
     }
     const trimmed = scopeValue.trim()
     if (!trimmed) {
-      fail('Escolha o escopo da exceção')
+      fail(t`Escolha o escopo da exceção`)
       return
     }
 
     if (scope === 'customer' || scope === 'agreement') {
       const id = Number.parseInt(trimmed, 10)
       if (!Number.isFinite(id) || id <= 0) {
-        fail('Escolha um registro válido')
+        fail(t`Escolha um registro válido`)
         return
       }
       onSubmit({
@@ -658,18 +674,18 @@ function CreateOverrideForm({
     >
       <DialogHeader>
         <DialogTitle>
-          {isDefault ? 'Definir regra padrão' : 'Nova exceção de envio'}
+          {isDefault ? t`Definir regra padrão` : t`Nova exceção de envio`}
         </DialogTitle>
         <DialogDescription>
           {isDefault
-            ? 'Vale para todas as OS sem exceção configurada.'
-            : 'O escopo escolhido deixa de seguir a regra padrão e passa a usar o gatilho abaixo.'}
+            ? t`Vale para todas as OS sem exceção configurada.`
+            : t`O escopo escolhido deixa de seguir a regra padrão e passa a usar o gatilho abaixo.`}
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-4">
         {isDefault ? null : (
           <>
-            <Field label="Escopo">
+            <Field label={t`Escopo`}>
               <Select
                 value={scope}
                 onValueChange={(value) => {
@@ -680,19 +696,19 @@ function CreateOverrideForm({
                   }
                 }}
               >
-                <SelectTrigger>{SCOPE_LABEL[scope]}</SelectTrigger>
+                <SelectTrigger>{i18n._(SCOPE_LABEL[scope])}</SelectTrigger>
                 <SelectContent
                   alignItemWithTrigger={false}
                   className="w-auto min-w-56"
                 >
-                  <SelectItem value="customer">Cliente</SelectItem>
-                  <SelectItem value="agreement">Contrato</SelectItem>
-                  <SelectItem value="service">Serviço</SelectItem>
+                  <SelectItem value="customer">{t`Cliente`}</SelectItem>
+                  <SelectItem value="agreement">{t`Contrato`}</SelectItem>
+                  <SelectItem value="service">{t`Serviço`}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
             <Field
-              label={scope === 'service' ? 'Serviço' : 'Registro'}
+              label={scope === 'service' ? t`Serviço` : t`Registro`}
               error={error}
             >
               <div ref={targetRef}>
@@ -708,14 +724,14 @@ function CreateOverrideForm({
             </Field>
           </>
         )}
-        <Field label="Gatilho do envio">
+        <Field label={t`Gatilho do envio`}>
           <Select
             value={milestone}
             onValueChange={(value) => {
               if (isMilestone(value)) setMilestone(value)
             }}
           >
-            <SelectTrigger>{MILESTONE_LABEL[milestone]}</SelectTrigger>
+            <SelectTrigger>{i18n._(MILESTONE_LABEL[milestone])}</SelectTrigger>
             <SelectContent
               alignItemWithTrigger={false}
               className="w-auto min-w-56"
@@ -732,7 +748,7 @@ function CreateOverrideForm({
             </SelectContent>
           </Select>
           <p className="text-muted-foreground text-xs">
-            {MILESTONE_DESCRIPTION[milestone]}
+            {i18n._(MILESTONE_DESCRIPTION[milestone])}
           </p>
         </Field>
       </div>
@@ -743,10 +759,10 @@ function CreateOverrideForm({
           disabled={pending}
           onClick={onCancel}
         >
-          Cancelar
+          {t`Cancelar`}
         </Button>
         <Button type="submit" loading={pending}>
-          {isDefault ? 'Definir regra' : 'Criar exceção'}
+          {isDefault ? t`Definir regra` : t`Criar exceção`}
         </Button>
       </DialogFooter>
     </form>

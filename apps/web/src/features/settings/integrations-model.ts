@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   INTEGRATION_CANONICAL_FIELDS,
   getDefaultIntegrationMappings,
@@ -19,68 +21,72 @@ import type {
   SyncTarget,
 } from '@/features/settings/types'
 import { formatInstant } from '@calibra-facil/shared/format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
-export const defaultIntegrationDraft = {
-  name: 'ERP Financeiro',
+export const getDefaultIntegrationDraft = () => ({
+  name: t`ERP Financeiro`,
   baseUrl: '',
   authToken: '',
   healthPath: '/health',
   customerPath: '/customers',
   serviceOrderPath: '/service-orders',
   billingDocumentPath: '/billing-documents',
-}
+})
 
 export type IntegrationMappingDrafts = Record<string, IntegrationMappingsConfig>
 
-export const integrationTargetMeta: Record<
-  SyncTarget,
-  {
-    label: string
-    description: string
-    syncLabel: string
+type IntegrationTargetMeta = {
+  label: string
+  description: string
+  syncLabel: string
+}
+
+export function integrationTargetMeta(
+  target: SyncTarget,
+): IntegrationTargetMeta {
+  const meta: Record<SyncTarget, IntegrationTargetMeta> = {
+    catalog_item: {
+      label: t`Catálogo`,
+      description: t`Produtos e serviços usados em vendas, contratos e OS.`,
+      syncLabel: t`Sincronizar catálogo`,
+    },
+    contract: {
+      label: t`Contratos`,
+      description: t`Acordos recorrentes com venda/receita gerada no ERP.`,
+      syncLabel: t`Sincronizar contratos`,
+    },
+    customer: {
+      label: t`Clientes`,
+      description: t`Base mínima para liberar ordens e faturamento.`,
+      syncLabel: t`Sincronizar clientes`,
+    },
+    supplier: {
+      label: t`Fornecedores`,
+      description: t`Terceiros e laboratórios externos usados nas OS.`,
+      syncLabel: t`Sincronizar fornecedores`,
+    },
+    transporter: {
+      label: t`Transportadoras`,
+      description: t`Transportadoras registradas no recebimento das OS.`,
+      syncLabel: t`Sincronizar transportadoras`,
+    },
+    service_order: {
+      label: t`Ordens de serviço`,
+      description: t`Depende de cliente remoto; na Conta Azul exporta venda ou orçamento.`,
+      syncLabel: t`Sincronizar OS`,
+    },
+    billing_document: {
+      label: t`Documentos financeiros`,
+      description: t`Depende de clientes e ordens já resolvidos no ERP.`,
+      syncLabel: t`Sincronizar faturamento`,
+    },
+    payable: {
+      label: t`Contas a pagar`,
+      description: t`Custos de terceiros dependem de fornecedor remoto.`,
+      syncLabel: t`Sincronizar contas a pagar`,
+    },
   }
-> = {
-  catalog_item: {
-    label: 'Catálogo',
-    description: 'Produtos e serviços usados em vendas, contratos e OS.',
-    syncLabel: 'Sincronizar catálogo',
-  },
-  contract: {
-    label: 'Contratos',
-    description: 'Acordos recorrentes com venda/receita gerada no ERP.',
-    syncLabel: 'Sincronizar contratos',
-  },
-  customer: {
-    label: 'Clientes',
-    description: 'Base mínima para liberar ordens e faturamento.',
-    syncLabel: 'Sincronizar clientes',
-  },
-  supplier: {
-    label: 'Fornecedores',
-    description: 'Terceiros e laboratórios externos usados nas OS.',
-    syncLabel: 'Sincronizar fornecedores',
-  },
-  transporter: {
-    label: 'Transportadoras',
-    description: 'Transportadoras registradas no recebimento das OS.',
-    syncLabel: 'Sincronizar transportadoras',
-  },
-  service_order: {
-    label: 'Ordens de serviço',
-    description:
-      'Depende de cliente remoto; na Conta Azul exporta venda ou orçamento.',
-    syncLabel: 'Sincronizar OS',
-  },
-  billing_document: {
-    label: 'Documentos financeiros',
-    description: 'Depende de clientes e ordens já resolvidos no ERP.',
-    syncLabel: 'Sincronizar faturamento',
-  },
-  payable: {
-    label: 'Contas a pagar',
-    description: 'Custos de terceiros dependem de fornecedor remoto.',
-    syncLabel: 'Sincronizar contas a pagar',
-  },
+  return meta[target]
 }
 
 const genericHttpTargets = [
@@ -108,20 +114,20 @@ export function getIntegrationVisibleTargets(
     : genericHttpTargets
 }
 
-export const integrationFormatterOptions: Array<{
+export const integrationFormatterOptions = (): Array<{
   value: IntegrationMappingFormatter
   label: string
-}> = [
-  { value: 'none', label: 'Sem formatação' },
-  { value: 'string', label: 'Texto' },
-  { value: 'number', label: 'Número' },
-  { value: 'boolean', label: 'Booleano' },
-  { value: 'upper_case', label: 'Maiúsculas' },
-  { value: 'lower_case', label: 'Minúsculas' },
-  { value: 'digits_only', label: 'Somente dígitos' },
-  { value: 'date_only', label: 'Data' },
-  { value: 'iso_datetime', label: 'Data e hora ISO' },
-  { value: 'currency_major', label: 'Moeda em unidade' },
+}> => [
+  { value: 'none', label: t`Sem formatação` },
+  { value: 'string', label: t`Texto` },
+  { value: 'number', label: t`Número` },
+  { value: 'boolean', label: t`Booleano` },
+  { value: 'upper_case', label: t`Maiúsculas` },
+  { value: 'lower_case', label: t`Minúsculas` },
+  { value: 'digits_only', label: t`Somente dígitos` },
+  { value: 'date_only', label: t`Data` },
+  { value: 'iso_datetime', label: t`Data e hora ISO` },
+  { value: 'currency_major', label: t`Moeda em unidade` },
 ]
 
 export function cloneIntegrationMappings(
@@ -236,7 +242,7 @@ export function formatIntegrationPreviewPayload(
 }
 
 export function formatIntegrationDateTime(value: string | null) {
-  return formatInstant(value, 'date-time', { empty: 'Ainda não disponível' })
+  return formatInstant(value, 'date-time', { empty: t`Ainda não disponível` })
 }
 
 export function integrationReadinessBadgeVariant(
@@ -264,32 +270,32 @@ export function integrationScheduleStatusLabel(
 ) {
   switch (status) {
     case 'disabled':
-      return 'Desligado'
+      return t`Desligado`
     case 'manual_only':
-      return 'Manual'
+      return t`Manual`
     case 'scheduled':
-      return 'Agendado'
+      return t`Agendado`
     case 'due':
-      return 'Vencido'
+      return t`Vencido`
     case 'running':
-      return 'Executando'
+      return t`Executando`
     case 'blocked':
-      return 'Bloqueado'
+      return t`Bloqueado`
     case 'failing':
-      return 'Falhando'
+      return t`Falhando`
   }
 }
 
 export function integrationRunTriggerLabel(trigger: IntegrationRun['trigger']) {
   switch (trigger) {
     case 'scheduled':
-      return 'Agendado'
+      return t`Agendado`
     case 'retry':
-      return 'Reprocessado'
+      return t`Reprocessado`
     case 'event':
-      return 'Evento'
+      return t`Evento`
     default:
-      return 'Manual'
+      return t`Manual`
   }
 }
 
@@ -349,45 +355,49 @@ export function buildIntegrationChecklist(integration: IntegrationSummary) {
     'billing_document',
   )
 
+  const validatedAt = formatIntegrationDateTime(integration.lastValidatedAt)
+  const linkedCount = customerTarget.coverage.linkedCount
+  const localCount = customerTarget.coverage.localCount
+
   return [
     {
-      label: 'Endpoint configurado',
+      label: t`Endpoint configurado`,
       done: Boolean(integration.connection.config?.baseUrl),
       help:
         integration.connection.config?.baseUrl ??
-        'Informe a Base URL do conector.',
+        t`Informe a Base URL do conector.`,
     },
     {
-      label: 'Conexão validada',
+      label: t`Conexão validada`,
       done:
         Boolean(integration.lastValidatedAt) &&
         !integration.lastValidationError,
       help: integration.lastValidationError
         ? integration.lastValidationError
         : integration.lastValidatedAt
-          ? `Validada em ${formatIntegrationDateTime(integration.lastValidatedAt)}`
-          : 'Execute a validação do health endpoint.',
+          ? t`Validada em ${validatedAt}`
+          : t`Execute a validação do health endpoint.`,
     },
     {
-      label: 'Clientes com vínculo remoto',
+      label: t`Clientes com vínculo remoto`,
       done:
         customerTarget.coverage.localCount === 0 ||
         customerTarget.coverage.unlinkedCount === 0,
-      help: `${customerTarget.coverage.linkedCount}/${customerTarget.coverage.localCount} clientes vinculados.`,
+      help: t`${linkedCount}/${localCount} clientes vinculados.`,
     },
     {
-      label: 'Ordens liberadas para sync',
+      label: t`Ordens liberadas para sync`,
       done: !serviceOrderTarget.blocked,
       help:
         serviceOrderTarget.warnings[0]?.message ??
-        'Ordens podem ser sincronizadas.',
+        t`Ordens podem ser sincronizadas.`,
     },
     {
-      label: 'Faturamento liberado',
+      label: t`Faturamento liberado`,
       done: !billingTarget.blocked,
       help:
         billingTarget.warnings[0]?.message ??
-        'Documentos financeiros podem ser enviados.',
+        t`Documentos financeiros podem ser enviados.`,
     },
   ]
 }
@@ -399,7 +409,9 @@ export function validateIntegrationBaseUrl(baseUrl: string) {
     normalizeIntegrationBaseUrl(baseUrl)
     return null
   } catch (error) {
-    return error instanceof Error ? error.message : 'Base URL inválida'
+    return error instanceof Error
+      ? translateUiText(error.message)
+      : t`Base URL inválida`
   }
 }
 

@@ -1,3 +1,4 @@
+import { i18n, type MessageDescriptor } from '@lingui/core'
 import { useRef, useState } from 'react'
 import {
   queryOptions,
@@ -11,6 +12,7 @@ import {
   type CertificateReleasePolicyMode,
 } from '@calibra-facil/shared'
 import { ArchiveIcon, PlusIcon } from 'lucide-react'
+import { msg, plural, t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
 import { ConfirmActionDialog } from '@/shared/confirm-action-dialog'
 import { Badge } from '@calibra-facil/ui/badge'
@@ -65,37 +67,36 @@ interface PolicyDTO {
   updatedAt: string
 }
 
-const MODE_LABEL: Record<CertificateReleasePolicyMode, string> = {
-  release_after_invoice: 'Após emissão da fatura',
-  release_after_first_installment: 'Após primeira parcela paga',
-  release_after_full_payment: 'Após pagamento integral',
-  trusted_customer: 'Cliente de confiança (sempre liberar)',
-  manual_only: 'Sem retenção por pagamento',
+const MODE_LABEL: Record<CertificateReleasePolicyMode, MessageDescriptor> = {
+  release_after_invoice: msg`Após emissão da fatura`,
+  release_after_first_installment: msg`Após primeira parcela paga`,
+  release_after_full_payment: msg`Após pagamento integral`,
+  trusted_customer: msg`Cliente de confiança (sempre liberar)`,
+  manual_only: msg`Sem retenção por pagamento`,
 }
 
 // What each mode does. `MODE_HOLDS_FOR_PAYMENT` (@calibra-facil/shared) is the
 // pinned fact behind it: the API spec asserts it against `evaluateReleaseStatus`.
-const MODE_DESCRIPTION: Record<CertificateReleasePolicyMode, string> = {
-  release_after_invoice:
-    'O cliente acessa o certificado no portal assim que a fatura é emitida.',
-  release_after_first_installment:
-    'O certificado é liberado quando a primeira parcela é paga.',
-  release_after_full_payment:
-    'O certificado só é liberado depois do pagamento integral.',
+const MODE_DESCRIPTION: Record<
+  CertificateReleasePolicyMode,
+  MessageDescriptor
+> = {
+  release_after_invoice: msg`O cliente acessa o certificado no portal assim que a fatura é emitida.`,
+  release_after_first_installment: msg`O certificado é liberado quando a primeira parcela é paga.`,
+  release_after_full_payment: msg`O certificado só é liberado depois do pagamento integral.`,
   // Same effect as `manual_only`: the evaluator returns RELEASED for both.
-  trusted_customer:
-    'Sempre liberado, sem olhar o pagamento: mesmo efeito que “Sem retenção por pagamento”. Use para clientes de confiança.',
+  trusted_customer: msg`Sempre liberado, sem olhar o pagamento: mesmo efeito que “Sem retenção por pagamento”. Use para clientes de confiança.`,
   // The API releases on this mode (evaluateReleaseStatus): it is the fallback
   // with no payment gate, not a hold until someone releases by hand.
-  manual_only:
-    'O pagamento não segura o certificado: o cliente o acessa assim que ele é aprovado.',
+  manual_only: msg`O pagamento não segura o certificado: o cliente o acessa assim que ele é aprovado.`,
 }
 
 /** The default policy's option hint: what applies without any policy is worth saying there. */
 function defaultModeHint(mode: CertificateReleasePolicyMode): string {
+  const description = i18n._(MODE_DESCRIPTION[mode])
   return mode === 'manual_only'
-    ? `${MODE_DESCRIPTION[mode]} É também o que vale quando não há política.`
-    : MODE_DESCRIPTION[mode]
+    ? t`${description} É também o que vale quando não há política.`
+    : description
 }
 
 const MODE_KEYS = CERTIFICATE_RELEASE_POLICY_MODES
@@ -112,11 +113,11 @@ function isScope(
   return value === 'customer' || value === 'agreement' || value === 'service'
 }
 
-const SCOPE_LABEL: Record<Scope, string> = {
-  customer: 'Cliente',
-  agreement: 'Contrato',
-  service: 'Serviço',
-  organization: 'Organização (padrão)',
+const SCOPE_LABEL: Record<Scope, MessageDescriptor> = {
+  customer: msg`Cliente`,
+  agreement: msg`Contrato`,
+  service: msg`Serviço`,
+  organization: msg`Organização (padrão)`,
 }
 
 function listPoliciesQueryOptions() {
@@ -126,18 +127,17 @@ function listPoliciesQueryOptions() {
   })
 }
 
-const PAGE_TITLE = 'Liberação ao cliente'
-const PAGE_DESCRIPTION =
-  'Quando o cliente passa a ver o certificado no portal. A política padrão vale para todos; exceções valem para um cliente, contrato ou serviço.'
+const PAGE_TITLE = msg`Liberação ao cliente`
+const PAGE_DESCRIPTION = msg`Quando o cliente passa a ver o certificado no portal. A política padrão vale para todos; exceções valem para um cliente, contrato ou serviço.`
 
 function policyTarget(policy: PolicyDTO) {
   return (
     policy.customerName ||
     (policy.customerId
-      ? `Cliente #${policy.customerId}`
+      ? t`Cliente #${{ id: policy.customerId }}`
       : policy.commercialAgreementId
-        ? `Contrato #${policy.commercialAgreementId}`
-        : policy.serviceCategory || 'Escopo')
+        ? t`Contrato #${{ id: policy.commercialAgreementId }}`
+        : policy.serviceCategory || t`Escopo`)
   )
 }
 
@@ -153,12 +153,17 @@ export function modeChangeDescription(
 ): string {
   const noWait = MODE_HOLDS_FOR_PAYMENT[mode]
     ? ''
-    : ` Nenhum certificado ${target === null ? 'sem exceção' : `de ${target}`} passa a esperar fatura ou pagamento.`
+    : ` ${
+        target === null
+          ? t`Nenhum certificado sem exceção passa a esperar fatura ou pagamento.`
+          : t`Nenhum certificado de ${target} passa a esperar fatura ou pagamento.`
+      }`
   const scopeText =
     target === null
-      ? 'todos os certificados sem exceção'
-      : `os certificados de ${target}`
-  return `${MODE_DESCRIPTION[mode]}${noWait} Vale para ${scopeText}; o que já está no ciclo de liberação é reavaliado na próxima atualização.`
+      ? t`todos os certificados sem exceção`
+      : t`os certificados de ${target}`
+  const description = i18n._(MODE_DESCRIPTION[mode])
+  return t`${description}${noWait} Vale para ${scopeText}; o que já está no ciclo de liberação é reavaliado na próxima atualização.`
 }
 
 export function CertificateReleasePolicyPage({
@@ -210,7 +215,7 @@ export function CertificateReleasePolicyPage({
         body: { mode: input.mode, archived: input.archived },
       }),
     onSuccess: () => {
-      toast.success('Política atualizada')
+      toast.success(t`Política atualizada`)
       setModeConfirmOpen(false)
       setArchiveOpen(false)
       queryClient.invalidateQueries({
@@ -219,7 +224,7 @@ export function CertificateReleasePolicyPage({
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : 'Erro ao atualizar política',
+        err instanceof Error ? err.message : t`Erro ao atualizar política`,
       )
     },
   })
@@ -236,8 +241,8 @@ export function CertificateReleasePolicyPage({
         input.customerId == null &&
           input.commercialAgreementId == null &&
           input.serviceCategory == null
-          ? 'Política padrão definida'
-          : 'Exceção criada',
+          ? t`Política padrão definida`
+          : t`Exceção criada`,
       )
       setCreateOpen(false)
       queryClient.invalidateQueries({
@@ -245,7 +250,7 @@ export function CertificateReleasePolicyPage({
       })
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Erro ao criar exceção')
+      toast.error(err instanceof Error ? err.message : t`Erro ao criar exceção`)
     },
   })
 
@@ -260,8 +265,8 @@ export function CertificateReleasePolicyPage({
     return (
       <SettingsPage
         embedded={embedded}
-        title={PAGE_TITLE}
-        description={PAGE_DESCRIPTION}
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
       >
         <div className="flex flex-col gap-3" aria-busy="true">
           {[1, 2, 3].map((i) => (
@@ -276,30 +281,44 @@ export function CertificateReleasePolicyPage({
     return (
       <SettingsPage
         embedded={embedded}
-        title={PAGE_TITLE}
-        description={PAGE_DESCRIPTION}
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsLoadError
           error={error}
-          what="as políticas de liberação"
+          what={t`as políticas de liberação`}
           onRetry={() => void refetch()}
         />
       </SettingsPage>
     )
   }
 
-  const overridesCount = `${activeOverrides.length} ${activeOverrides.length === 1 ? 'exceção ativa' : 'exceções ativas'}`
+  const modeLabel = modeChange ? i18n._(MODE_LABEL[modeChange.mode]) : ''
+  const changeTarget = modeChange
+    ? policyTarget(modeChange.policy)
+    : t`este escopo`
+  const archiveTargetName = archiveTarget
+    ? policyTarget(archiveTarget)
+    : t`este escopo`
+  const overridesCount = plural(
+    { exceptions: activeOverrides.length },
+    {
+      0: '# exceções ativas',
+      one: '# exceção ativa',
+      other: '# exceções ativas',
+    },
+  )
   return (
     <SettingsPage
       embedded={embedded}
-      title={PAGE_TITLE}
-      description={PAGE_DESCRIPTION}
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
       meta={embedded ? undefined : [{ label: overridesCount }]}
       primaryAction={
         embedded ? undefined : (
           <Button onClick={() => openCreate('exception')}>
             <PlusIcon />
-            Nova exceção
+            {t`Nova exceção`}
           </Button>
         )
       }
@@ -307,17 +326,17 @@ export function CertificateReleasePolicyPage({
       <div className="flex flex-col">
         <SettingsSection
           id="politica-padrao"
-          title="Política padrão"
-          description="Aplica-se a todos os certificados sem exceção configurada."
+          title={t`Política padrão`}
+          description={t`Aplica-se a todos os certificados sem exceção configurada.`}
         >
           {orgDefault ? (
             <StagedChoice
-              aria-label="Política padrão da organização"
+              aria-label={t`Política padrão da organização`}
               value={orgDefault.mode}
               pending={updateMutation.isPending}
               options={MODE_KEYS.map((mode) => ({
                 value: mode,
-                label: MODE_LABEL[mode],
+                label: i18n._(MODE_LABEL[mode]),
                 hint: defaultModeHint(mode),
               }))}
               onApply={(mode) => {
@@ -328,11 +347,11 @@ export function CertificateReleasePolicyPage({
           ) : (
             <SettingsEmpty
               icon={CalibrationCertificateIcon}
-              title="Sem política padrão"
-              description="Sem política, o cliente acessa o certificado assim que ele é aprovado: o pagamento não segura nada. Defina uma política padrão para exigir fatura ou pagamento."
+              title={t`Sem política padrão`}
+              description={t`Sem política, o cliente acessa o certificado assim que ele é aprovado: o pagamento não segura nada. Defina uma política padrão para exigir fatura ou pagamento.`}
               actions={
                 <Button variant="outline" onClick={() => openCreate('default')}>
-                  Definir política padrão
+                  {t`Definir política padrão`}
                 </Button>
               }
             />
@@ -341,33 +360,33 @@ export function CertificateReleasePolicyPage({
 
         <SettingsSection
           id="excecoes"
-          title="Exceções"
+          title={t`Exceções`}
           description={
             embedded
-              ? `Sobrescrevem a política padrão para o escopo escolhido. ${overridesCount}.`
-              : 'Sobrescrevem a política padrão para o escopo escolhido.'
+              ? t`Sobrescrevem a política padrão para o escopo escolhido. ${overridesCount}.`
+              : t`Sobrescrevem a política padrão para o escopo escolhido.`
           }
         >
           {overrides.length === 0 ? (
             <SettingsEmpty
               icon={CalibrationCertificateIcon}
-              title="Nenhuma exceção"
+              title={t`Nenhuma exceção`}
               description={
                 orgDefault
-                  ? 'Todos os certificados seguem a política padrão.'
-                  : 'Nenhum cliente, contrato ou serviço tem política própria.'
+                  ? t`Todos os certificados seguem a política padrão.`
+                  : t`Nenhum cliente, contrato ou serviço tem política própria.`
               }
               actions={
                 <Button
                   variant="outline"
                   onClick={() => openCreate('exception')}
                 >
-                  Nova exceção
+                  {t`Nova exceção`}
                 </Button>
               }
             />
           ) : (
-            <RowList aria-label="Exceções de liberação">
+            <RowList aria-label={t`Exceções de liberação`}>
               {overrides.map((policy) => (
                 <SettingsRow
                   key={policy.id}
@@ -375,17 +394,17 @@ export function CertificateReleasePolicyPage({
                   badges={
                     <>
                       <Badge variant="outline">
-                        {SCOPE_LABEL[policy.scope]}
+                        {i18n._(SCOPE_LABEL[policy.scope])}
                       </Badge>
                       {policy.archivedAt ? (
-                        <StatusBadge tone="neutral">Arquivada</StatusBadge>
+                        <StatusBadge tone="neutral">{t`Arquivada`}</StatusBadge>
                       ) : null}
                     </>
                   }
                   subtitle={
                     policy.archivedAt
-                      ? `Arquivada em ${formatInstant(policy.archivedAt, 'date')}`
-                      : MODE_DESCRIPTION[policy.mode]
+                      ? t`Arquivada em ${{ date: formatInstant(policy.archivedAt, 'date') }}`
+                      : i18n._(MODE_DESCRIPTION[policy.mode])
                   }
                   actionsClassName="max-sm:w-full"
                   actions={
@@ -409,12 +428,12 @@ export function CertificateReleasePolicyPage({
                             if (node) modeTriggers.current.set(policy.id, node)
                             else modeTriggers.current.delete(policy.id)
                           }}
-                          aria-label={`Modo de liberação de ${policyTarget(policy)}`}
+                          aria-label={t`Modo de liberação de ${{ target: policyTarget(policy) }}`}
                           size="sm"
                           className="w-full sm:w-72"
                         >
                           <span className="truncate">
-                            {MODE_LABEL[policy.mode]}
+                            {i18n._(MODE_LABEL[policy.mode])}
                           </span>
                         </SelectTrigger>
                         <SelectContent
@@ -423,7 +442,7 @@ export function CertificateReleasePolicyPage({
                         >
                           {MODE_KEYS.map((mode) => (
                             <SelectItem key={mode} value={mode}>
-                              {MODE_LABEL[mode]}
+                              {i18n._(MODE_LABEL[mode])}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -438,7 +457,7 @@ export function CertificateReleasePolicyPage({
                           }}
                         >
                           <ArchiveIcon />
-                          Arquivar
+                          {t`Arquivar`}
                         </Button>
                       )}
                     </>
@@ -451,7 +470,7 @@ export function CertificateReleasePolicyPage({
             <div>
               <Button variant="outline" onClick={() => openCreate('exception')}>
                 <PlusIcon />
-                Nova exceção
+                {t`Nova exceção`}
               </Button>
             </div>
           ) : null}
@@ -473,8 +492,8 @@ export function CertificateReleasePolicyPage({
         pending={updateMutation.isPending}
         title={
           modeChange?.policy.scope === 'organization'
-            ? `Mudar a política padrão para “${MODE_LABEL[modeChange.mode]}”?`
-            : `Mudar a política de ${modeChange ? policyTarget(modeChange.policy) : 'este escopo'} para “${modeChange ? MODE_LABEL[modeChange.mode] : ''}”?`
+            ? t`Mudar a política padrão para “${modeLabel}”?`
+            : t`Mudar a política de ${changeTarget} para “${modeLabel}”?`
         }
         description={
           modeChange
@@ -486,7 +505,7 @@ export function CertificateReleasePolicyPage({
               )
             : ''
         }
-        confirmLabel="Mudar política"
+        confirmLabel={t`Mudar política`}
         finalFocus={() =>
           (modeChange && modeTriggers.current.get(modeChange.policy.id)) ?? true
         }
@@ -505,9 +524,9 @@ export function CertificateReleasePolicyPage({
         onOpenChange={setArchiveOpen}
         destructive
         pending={updateMutation.isPending}
-        title={`Arquivar a exceção de ${archiveTarget ? policyTarget(archiveTarget) : 'este escopo'}?`}
-        description="O escopo volta a seguir a política padrão da organização. A exceção fica no histórico como arquivada."
-        confirmLabel="Arquivar exceção"
+        title={t`Arquivar a exceção de ${archiveTargetName}?`}
+        description={t`O escopo volta a seguir a política padrão da organização. A exceção fica no histórico como arquivada.`}
+        confirmLabel={t`Arquivar exceção`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (archiveTarget) {
@@ -606,14 +625,14 @@ function CreateOverrideForm({
     }
     const trimmed = scopeValue.trim()
     if (!trimmed) {
-      fail('Escolha o escopo da exceção')
+      fail(t`Escolha o escopo da exceção`)
       return
     }
 
     if (scope === 'customer' || scope === 'agreement') {
       const id = Number.parseInt(trimmed, 10)
       if (!Number.isFinite(id) || id <= 0) {
-        fail('Escolha um registro válido')
+        fail(t`Escolha um registro válido`)
         return
       }
       onSubmit({
@@ -640,18 +659,20 @@ function CreateOverrideForm({
     >
       <DialogHeader>
         <DialogTitle>
-          {isDefault ? 'Definir política padrão' : 'Nova exceção de liberação'}
+          {isDefault
+            ? t`Definir política padrão`
+            : t`Nova exceção de liberação`}
         </DialogTitle>
         <DialogDescription>
           {isDefault
-            ? 'Vale para todos os certificados sem exceção configurada.'
-            : 'O escopo escolhido deixa de seguir a política padrão e passa a usar o modo abaixo.'}
+            ? t`Vale para todos os certificados sem exceção configurada.`
+            : t`O escopo escolhido deixa de seguir a política padrão e passa a usar o modo abaixo.`}
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-4">
         {isDefault ? null : (
           <>
-            <Field label="Escopo">
+            <Field label={t`Escopo`}>
               <Select
                 value={scope}
                 onValueChange={(value) => {
@@ -662,19 +683,19 @@ function CreateOverrideForm({
                   }
                 }}
               >
-                <SelectTrigger>{SCOPE_LABEL[scope]}</SelectTrigger>
+                <SelectTrigger>{i18n._(SCOPE_LABEL[scope])}</SelectTrigger>
                 <SelectContent
                   alignItemWithTrigger={false}
                   className="w-auto min-w-56"
                 >
-                  <SelectItem value="customer">Cliente</SelectItem>
-                  <SelectItem value="agreement">Contrato</SelectItem>
-                  <SelectItem value="service">Serviço</SelectItem>
+                  <SelectItem value="customer">{t`Cliente`}</SelectItem>
+                  <SelectItem value="agreement">{t`Contrato`}</SelectItem>
+                  <SelectItem value="service">{t`Serviço`}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
             <Field
-              label={scope === 'service' ? 'Serviço' : 'Registro'}
+              label={scope === 'service' ? t`Serviço` : t`Registro`}
               error={error}
             >
               <div ref={targetRef}>
@@ -690,27 +711,27 @@ function CreateOverrideForm({
             </Field>
           </>
         )}
-        <Field label="Modo de liberação">
+        <Field label={t`Modo de liberação`}>
           <Select
             value={mode}
             onValueChange={(value) => {
               if (isPolicyMode(value)) setMode(value)
             }}
           >
-            <SelectTrigger>{MODE_LABEL[mode]}</SelectTrigger>
+            <SelectTrigger>{i18n._(MODE_LABEL[mode])}</SelectTrigger>
             <SelectContent
               alignItemWithTrigger={false}
               className="w-auto min-w-56"
             >
               {MODE_KEYS.map((option) => (
                 <SelectItem key={option} value={option}>
-                  {MODE_LABEL[option]}
+                  {i18n._(MODE_LABEL[option])}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <p className="text-muted-foreground text-xs">
-            {MODE_DESCRIPTION[mode]}
+            {i18n._(MODE_DESCRIPTION[mode])}
           </p>
         </Field>
       </div>
@@ -721,10 +742,10 @@ function CreateOverrideForm({
           disabled={pending}
           onClick={onCancel}
         >
-          Cancelar
+          {t`Cancelar`}
         </Button>
         <Button type="submit" loading={pending}>
-          {isDefault ? 'Definir política' : 'Criar exceção'}
+          {isDefault ? t`Definir política` : t`Criar exceção`}
         </Button>
       </DialogFooter>
     </form>
