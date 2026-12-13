@@ -4,9 +4,9 @@ import { Trans } from "@lingui/react/macro";
 
 import {
   CONTRIBUTING_URL,
-  DOCS_LANGUAGE,
   DEPLOYMENT_URL,
   DOCS_URL,
+  docsUrl,
   LICENSE_URL,
   REPOSITORY_URL,
   SECURITY_URL,
@@ -22,7 +22,6 @@ type FooterLink = {
   label: MessageDescriptor;
   href: string;
   external?: boolean;
-  hrefLang?: string;
 };
 
 const LINKS: FooterLink[] = [
@@ -30,7 +29,6 @@ const LINKS: FooterLink[] = [
   {
     label: msg({ message: "Documentação", context: "footer" }),
     href: DOCS_URL,
-    hrefLang: DOCS_LANGUAGE,
   },
   { label: msg`Hospedagem`, href: DEPLOYMENT_URL, external: true },
   { label: msg`Dossiês de validação`, href: VALIDATION_URL, external: true },
@@ -49,8 +47,7 @@ export function LandingFooter() {
               {LINKS.map((link) => (
                 <li key={link.href}>
                   <a
-                    href={link.href}
-                    hrefLang={link.hrefLang}
+                    href={link.href === DOCS_URL ? docsUrl() : link.href}
                     {...(link.external ? EXTERNAL : {})}
                     className="inline-flex min-h-9 items-center text-sm text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11"
                   >

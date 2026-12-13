@@ -206,7 +206,7 @@ msgstr "Documentation"
 #: apps/site/src/components/landing/landing-footer.tsx
 msgctxt "footer"
 msgid "Documentação"
-msgstr "Docs (Portuguese)"
+msgstr "Docs"
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgctxt "nav"
@@ -307,7 +307,7 @@ msgstr "Go to the home page"
 
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Ler a documentação"
-msgstr "Read the documentation (in Portuguese)"
+msgstr "Read the documentation"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Modelos de método no catálogo:"
