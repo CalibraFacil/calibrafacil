@@ -65,7 +65,7 @@ import {
   SERVICE_ORDER_STATUS,
   type ServiceOrderStatus,
 } from '@calibra-facil/shared'
-import { formatInstant, formatMoneyBRL } from '@calibra-facil/shared/format'
+import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 import { useSession } from '@calibra-facil/auth/client'
 import {
   technicianIdForScope,
@@ -233,7 +233,11 @@ const serviceOrderColumns: ColumnDef<ServiceOrderListItem>[] = [
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
     cell: ({ row }) => {
       const value = orderValue(row.original)
-      return value > 0 ? formatMoneyBRL(value) : <EmptyValue />
+      return value > 0 ? (
+        formatMoney(value, row.original.currency)
+      ) : (
+        <EmptyValue />
+      )
     },
   },
   {
@@ -550,7 +554,7 @@ export function ServiceOrdersPage({
                           />,
                           order.assetName,
                           formatInstant(order.openedAt, 'date'),
-                          value > 0 ? formatMoneyBRL(value) : null,
+                          value > 0 ? formatMoney(value, order.currency) : null,
                         ]}
                       />
                     )

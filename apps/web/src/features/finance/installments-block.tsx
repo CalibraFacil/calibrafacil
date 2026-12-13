@@ -5,10 +5,7 @@ import {
   type FinancialInstallmentsSummary,
   type ReceivableInstallmentStatus,
 } from '@calibra-facil/shared'
-import {
-  formatCalendarDate,
-  formatMoneyBRL,
-} from '@calibra-facil/shared/format'
+import { formatCalendarDate, formatMoney } from '@calibra-facil/shared/format'
 import { Badge } from '@calibra-facil/ui/badge'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import {
@@ -53,8 +50,10 @@ export function InstallmentsBlock({
   const paidCount = summary.paidCount
   const voidCount = summary.voidCount
   const payableCount = summary.total - summary.voidCount
-  const openAmount = formatMoneyBRL(summary.openCents)
-  const overdueAmount = formatMoneyBRL(summary.overdueCents)
+  // A document's installments share its one currency.
+  const currency = sorted[0]?.currency
+  const openAmount = formatMoney(summary.openCents, currency)
+  const overdueAmount = formatMoney(summary.overdueCents, currency)
   const shownCount = visible.length
   const totalCount = sorted.length
 
@@ -113,7 +112,7 @@ export function InstallmentsBlock({
                   </span>
                 )}
                 <span className="font-mono tabular-nums">
-                  {formatMoneyBRL(row.amountCents)}
+                  {formatMoney(row.amountCents, row.currency)}
                 </span>
                 <StatusBadge
                   tone={RECEIVABLE_INSTALLMENT_STATUS.tone(row.status)}

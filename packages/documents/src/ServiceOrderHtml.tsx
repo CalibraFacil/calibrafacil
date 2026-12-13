@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
+import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 import type { ReactNode } from "react";
 
 type ServiceOrderDocumentItem = {
@@ -13,6 +13,11 @@ type ServiceOrderDocumentItem = {
 
 export type ServiceOrderDocumentData = {
   serviceOrderNumber: string;
+  /**
+   * ISO 4217 code of the order's money (quote and execution amounts): the
+   * laboratory's currency when the order was opened. BRL when absent.
+   */
+  currency?: string | null;
   openedAt: Date | string;
   lab: {
     name: string;
@@ -297,8 +302,8 @@ const pageStyles = `
   .sign-date-cells { white-space: nowrap; }
 `;
 
-function money(cents: number) {
-  return formatMoneyBRL(cents);
+function money(cents: number, currency?: string | null) {
+  return formatMoney(cents, currency ?? undefined);
 }
 
 function text(value: unknown, fallback = "—") {
@@ -743,8 +748,12 @@ function DeliveryReceiptCopy({
               <td>{item.description}</td>
               <td className="num">{item.quantity}</td>
               <td>{item.unit}</td>
-              <td className="num">{money(item.unitPriceCents)}</td>
-              <td className="num">{money(item.totalPriceCents)}</td>
+              <td className="num">
+                {money(item.unitPriceCents, data.currency)}
+              </td>
+              <td className="num">
+                {money(item.totalPriceCents, data.currency)}
+              </td>
             </tr>
           ))}
           {data.execution.items.length === 0 ? (
@@ -760,16 +769,16 @@ function DeliveryReceiptCopy({
           <tr>
             <Cell
               label="Serviços"
-              value={money(data.execution.subtotalServicesCents)}
+              value={money(data.execution.subtotalServicesCents, data.currency)}
             />
             <Cell
               label="Peças"
-              value={money(data.execution.subtotalPartsCents)}
+              value={money(data.execution.subtotalPartsCents, data.currency)}
             />
             <td className="total-strong">
               <span className="cell-label">Total do reparo</span>
               <span className="cell-value receipt-total">
-                {money(data.execution.totalCents)}
+                {money(data.execution.totalCents, data.currency)}
               </span>
             </td>
           </tr>
@@ -1373,8 +1382,12 @@ export function ServiceOrderQuoteHtml({
                   <td>{item.description}</td>
                   <td className="num">{item.quantity}</td>
                   <td>{item.unit}</td>
-                  <td className="num">{money(item.unitPriceCents)}</td>
-                  <td className="num">{money(item.totalPriceCents)}</td>
+                  <td className="num">
+                    {money(item.unitPriceCents, data.currency)}
+                  </td>
+                  <td className="num">
+                    {money(item.totalPriceCents, data.currency)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1394,18 +1407,23 @@ export function ServiceOrderQuoteHtml({
             <div>
               <Field
                 label="Serviços"
-                value={money(data.quote.subtotalServicesCents)}
+                value={money(data.quote.subtotalServicesCents, data.currency)}
               />
               <Field
                 label="Peças"
-                value={money(data.quote.subtotalPartsCents)}
+                value={money(data.quote.subtotalPartsCents, data.currency)}
               />
-              <Field label="Frete" value={money(data.quote.freightCents)} />
+              <Field
+                label="Frete"
+                value={money(data.quote.freightCents, data.currency)}
+              />
               <Field
                 label="Descontos"
-                value={money(data.quote.discountCents)}
+                value={money(data.quote.discountCents, data.currency)}
               />
-              <div className="total">Total: {money(data.quote.totalCents)}</div>
+              <div className="total">
+                Total: {money(data.quote.totalCents, data.currency)}
+              </div>
             </div>
           </div>
         </main>

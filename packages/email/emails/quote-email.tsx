@@ -15,7 +15,7 @@ import {
   HighlightValue,
 } from "./components/email-layout";
 import { Section, Text } from "@react-email/components";
-import { formatMoneyBRL } from "@calibra-facil/shared/format";
+import { formatMoney } from "@calibra-facil/shared/format";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -110,6 +110,12 @@ export interface QuoteEmailProps {
    */
   totalCents: number;
 
+  /**
+   * ISO 4217 code of every amount (the order's: the laboratory's currency
+   * when the order was opened). BRL when absent.
+   */
+  currency?: string;
+
   // ---- REQ-SOEMAIL-023: Approval URL [HIGH RISK] ----
 
   /**
@@ -184,23 +190,26 @@ function groupItems(items: QuoteEmailItem[]): {
 // Rendering helpers
 // ---------------------------------------------------------------------------
 
-// REQ-SOEMAIL-024: BRL from integer cents through the shared formatting layer
-// (formatMoneyBRL): "R$ 1.460,00" for 146000 — no float drift.
+// REQ-SOEMAIL-024: money from integer cents through the shared formatting
+// layer (formatMoney, in the order's currency): "R$ 1.460,00" for 146000 —
+// no float drift.
 
 interface ItemRowProps {
   item: QuoteEmailItem;
+  currency: string | undefined;
 }
 
-function ItemRow({ item }: ItemRowProps) {
+function ItemRow({ item, currency }: ItemRowProps) {
   return (
     <Section className="mb-[8px]">
       <Text className="m-0 font-sans text-[14px] font-[500] leading-[1.4] text-fg">
         {item.description}
       </Text>
       <Text className="m-0 font-sans text-[13px] font-[420] leading-[1.4] text-fg-3">
-        {item.quantity} {item.unit} × {formatMoneyBRL(item.unitPriceCents)} ={" "}
+        {item.quantity} {item.unit} ×{" "}
+        {formatMoney(item.unitPriceCents, currency)} ={" "}
         <span className="font-bold text-fg">
-          {formatMoneyBRL(item.totalPriceCents)}
+          {formatMoney(item.totalPriceCents, currency)}
         </span>
       </Text>
     </Section>
@@ -211,9 +220,10 @@ interface ItemGroupProps {
   label: string;
   items: QuoteEmailItem[];
   subtotal: number;
+  currency: string | undefined;
 }
 
-function ItemGroup({ label, items, subtotal }: ItemGroupProps) {
+function ItemGroup({ label, items, subtotal, currency }: ItemGroupProps) {
   if (items.length === 0) return null;
   return (
     <Section className="mb-4">
@@ -221,10 +231,10 @@ function ItemGroup({ label, items, subtotal }: ItemGroupProps) {
         {label}
       </Text>
       {items.map((item) => (
-        <ItemRow key={item.id} item={item} />
+        <ItemRow key={item.id} item={item} currency={currency} />
       ))}
       <Text className="m-0 mt-2 border-t border-t-[rgba(0,0,0,0.06)] pt-2 text-right font-sans text-[13px] font-bold leading-[1.4] text-fg">
-        Subtotal: {formatMoneyBRL(subtotal)}
+        Subtotal: {formatMoney(subtotal, currency)}
       </Text>
     </Section>
   );
@@ -244,7 +254,8 @@ function ItemGroup({ label, items, subtotal }: ItemGroupProps) {
  * values — NOT recomputed in JSX.
  * REQ-SOEMAIL-023: highlighted approval URL from captured public access token;
  * no internalNotes (no such prop on this component).
- * REQ-SOEMAIL-024: BRL from integer cents via formatMoney — no float drift.
+ * REQ-SOEMAIL-024: money from integer cents via formatMoney, in the order's
+ * currency — no float drift.
  */
 export function QuoteEmail({
   brand,
@@ -264,6 +275,7 @@ export function QuoteEmail({
   freightCents,
   discountCents,
   totalCents,
+  currency,
   approvalUrl,
   approvalCode,
   codeEntryUrl,
@@ -273,7 +285,7 @@ export function QuoteEmail({
   const { services, parts, optionals } = groupItems(items);
 
   const assetDesc = [assetManufacturer, assetModel].filter(Boolean).join(" ");
-  const previewText = `Orçamento ${serviceOrderNumber} — ${assetDesc || "instrumento"} — ${formatMoneyBRL(totalCents)}`;
+  const previewText = `Orçamento ${serviceOrderNumber} — ${assetDesc || "instrumento"} — ${formatMoney(totalCents, currency)}`;
 
   const hasOptionals =
     freightCents > 0 || discountCents > 0 || optionals.length > 0;
@@ -333,6 +345,7 @@ export function QuoteEmail({
             label="Serviços"
             items={services}
             subtotal={subtotalServicesCents}
+            currency={currency}
           />
 
           {/* Peças: part */}
@@ -340,6 +353,7 @@ export function QuoteEmail({
             label="Peças"
             items={parts}
             subtotal={subtotalPartsCents}
+            currency={currency}
           />
 
           {/* Opcionais: freight | discount (from persisted freightCents / discountCents) */}
@@ -349,16 +363,16 @@ export function QuoteEmail({
                 Opcionais
               </Text>
               {optionals.map((item) => (
-                <ItemRow key={item.id} item={item} />
+                <ItemRow key={item.id} item={item} currency={currency} />
               ))}
               {freightCents > 0 ? (
                 <Text className="m-0 mt-1 font-sans text-[13px] font-[420] leading-[1.4] text-fg-3">
-                  Frete: {formatMoneyBRL(freightCents)}
+                  Frete: {formatMoney(freightCents, currency)}
                 </Text>
               ) : null}
               {discountCents > 0 ? (
                 <Text className="m-0 mt-1 font-sans text-[13px] font-[420] leading-[1.4] text-fg-3">
-                  Desconto: -{formatMoneyBRL(discountCents)}
+                  Desconto: -{formatMoney(discountCents, currency)}
                 </Text>
               ) : null}
             </Section>
@@ -367,7 +381,7 @@ export function QuoteEmail({
           {/* REQ-SOEMAIL-022: Total from persisted totalCents — NOT recomputed */}
           <Section className="mt-2 border-t-2 border-t-brand pt-3">
             <Text className="m-0 text-right font-sans text-[18px] font-bold leading-[1.3] text-fg">
-              Total: {formatMoneyBRL(totalCents)}
+              Total: {formatMoney(totalCents, currency)}
             </Text>
           </Section>
         </Section>

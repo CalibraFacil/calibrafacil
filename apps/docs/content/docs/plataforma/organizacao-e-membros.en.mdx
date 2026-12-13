@@ -43,6 +43,38 @@ Certificate numbering is covered in [Layout and numbering](../certificados/layou
   whatever language the screen is in. The details on this screen go into them as you typed them.
 </Aside>
 
+### Currency
+
+On the same screen, the **Currency** section sets the **Laboratory currency**: the currency of the
+prices, quotes and charges the laboratory creates. The default is **Brazilian Real (BRL)**. The list
+offers the real, the US dollar, the Canadian dollar, the euro, the pound sterling and the Mexican,
+Argentine, Chilean and Colombian pesos; through the API, any other ISO 4217 code is accepted.
+
+Pick the currency and select **Save currency**. The system asks for confirmation (**Change
+currency**), because the change only applies to what is created after it:
+
+- new services, materials, commercial contracts and service orders are in the new currency;
+- what already exists keeps the currency it was created in. **No amount is converted**;
+- a service order and its billing document use one currency. If a calibration of the order is
+  priced in another currency, billing the order is blocked until the price is fixed (see
+  [Ready to bill](../financeiro/pronto-para-faturar.mdx)).
+
+Each amount shows the symbol of its own currency, in the format of the reader's language:
+`R$1,234.56`, `$1,234.56` and `CA$1,234.56` in English; `R$ 1.234,56`, `US$ 1.234,56` and
+`CA$ 1.234,56` in Portuguese. The symbol always tells one dollar from another. Money fields show the
+symbol of the record's currency (the laboratory's, on a new record).
+
+<Aside type="caution">
+  Conta Azul only takes amounts in reais. In another currency, documents are not sent to it: the
+  send fails with the reason, so you can enter the document in your own finance system. The
+  [generic HTTP connector](../integracoes/conectores-erp.mdx) sends another currency only when its
+  mapping includes the `currency` field (the default one does).
+</Aside>
+
+The Finance dashboards add up the amounts as they were stored and show the totals in the
+laboratory's current currency. Change the currency before you start billing in it, not in the
+middle of an open period.
+
 ## Members and invitations
 
 **Settings → Members and invitations** lists who accesses the laboratory and with which role. Only

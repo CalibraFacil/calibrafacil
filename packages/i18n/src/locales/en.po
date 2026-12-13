@@ -900,6 +900,10 @@ msgid "Erro ao carregar a configuração inicial"
 msgstr "Could not load the initial setup"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao carregar a moeda do laboratório"
+msgstr "Could not load the laboratory currency"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao carregar acesso financeiro"
 msgstr "Could not load finance access"
 
@@ -2148,6 +2152,10 @@ msgid "Falha ao salvar"
 msgstr "Could not save"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar a moeda do laboratório"
+msgstr "Could not save the laboratory currency"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar as preferências de notificação"
 msgstr "Could not save the notification preferences"
 
@@ -2454,6 +2462,10 @@ msgstr "Message is required"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Mensurando é obrigatório"
 msgstr "Measurand is required"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Moeda inválida. Use um código ISO 4217, como BRL ou CAD"
+msgstr "Invalid currency. Use an ISO 4217 code, such as BRL or CAD"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Motivo da rejeição é obrigatório"

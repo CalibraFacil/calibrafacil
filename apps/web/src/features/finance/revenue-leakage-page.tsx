@@ -24,6 +24,7 @@ import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { EmptyValue, TruncatedText } from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
 import { useFinanceRevenueLeakageData } from '@/features/finance/queries'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 type LeakageClass = RevenueLeakageClass
 type AlertItem = RevenueLeakageEnvelope['alerts'][number]
@@ -161,6 +162,7 @@ export function RevenueLeakageContent({
   classFilter?: string
   onClassFilterChange?: (value: string | undefined) => void
 }) {
+  const labCurrency = useLabCurrency()
   const { data, isPending, error, refetch, isFetching } =
     useFinanceRevenueLeakageData()
   const [localClass, setLocalClass] = useState<string | undefined>(classFilter)
@@ -208,7 +210,7 @@ export function RevenueLeakageContent({
                 value={formatNumber(bucket.count)}
                 hint={
                   bucket.count > 0
-                    ? formatFinanceMoney(bucket.totalCents)
+                    ? formatFinanceMoney(bucket.totalCents, labCurrency)
                     : t`nenhuma ordem`
                 }
                 aria-pressed={pressed}

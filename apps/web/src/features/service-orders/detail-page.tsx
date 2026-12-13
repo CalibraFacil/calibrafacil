@@ -1029,7 +1029,7 @@ function ServiceOrderDetailContent({
   }
 
   function selectQuoteItemMaterial(itemId: string, material: MaterialOption) {
-    updateQuoteItem(itemId, materialToQuoteItemPatch(material))
+    updateQuoteItem(itemId, materialToQuoteItemPatch(material, order.currency))
   }
 
   function clearQuoteItemMaterial(itemId: string) {
@@ -1562,6 +1562,7 @@ function ServiceOrderDetailContent({
                       <QuoteItemsTable
                         items={quoteItems}
                         total={quoteTotal}
+                        currency={order.currency}
                         catalogAvailable={materialCatalogAvailability.available}
                         onChange={updateQuoteItem}
                         onChangeType={changeQuoteItemType}
@@ -1712,7 +1713,7 @@ function ServiceOrderDetailContent({
                               />
                             </div>
                             <span className="font-semibold text-sm tabular-nums">
-                              {money(quote.totalCents)}
+                              {money(quote.totalCents, order.currency)}
                             </span>
                           </div>
                           {quote.items.length ? (
@@ -1732,7 +1733,10 @@ function ServiceOrderDetailContent({
                                     </span>
                                   </span>
                                   <span className="shrink-0 tabular-nums">
-                                    {money(item.totalPriceCents)}
+                                    {money(
+                                      item.totalPriceCents,
+                                      order.currency,
+                                    )}
                                   </span>
                                 </li>
                               ))}

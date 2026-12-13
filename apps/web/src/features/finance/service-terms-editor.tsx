@@ -19,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@calibra-facil/ui/select'
-import { FINANCE_CURRENCY } from '@/lib/finance-formatters'
 import type { FinanceContractServiceOption } from '@/features/finance/types'
 
 export type ServiceTermDraft = {
@@ -42,10 +41,13 @@ export function ServiceTermsEditor({
   onChange,
   services,
   onValidityChange,
+  currency,
 }: {
   value: ServiceTermDraft[]
   onChange: (next: ServiceTermDraft[]) => void
   services: FinanceContractServiceOption[]
+  /** ISO 4217 code of the agreement's prices. */
+  currency: string
   /** False while any price field holds text that is not an amount. */
   onValidityChange?: (valid: boolean) => void
 }) {
@@ -116,7 +118,7 @@ export function ServiceTermsEditor({
                 valueCents={term.priceCents}
                 onValueChange={(priceCents) => updateAt(index, { priceCents })}
                 onValidityChange={(valid) => setTermValidity(term.id, valid)}
-                currency={FINANCE_CURRENCY}
+                currency={currency}
               />
             </Field>
 

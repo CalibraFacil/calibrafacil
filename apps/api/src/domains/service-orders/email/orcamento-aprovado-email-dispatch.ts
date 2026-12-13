@@ -58,6 +58,8 @@ export interface OrcamentoAprovadoEmailDispatchInput {
    * approval time. Passed as-is — never recomputed here.
    */
   totalApprovedCents: number;
+  /** ISO 4217 code of the total (the order's); BRL when absent. */
+  currency?: string;
 }
 
 /**
@@ -101,6 +103,7 @@ export async function dispatchOrcamentoAprovadoEmail(
           customerName: input.customerName,
           // REQ-SOEMAIL-031: pass persisted totalApprovedCents — not recomputed.
           totalApprovedCents: input.totalApprovedCents,
+          currency: input.currency,
         }),
     });
   } catch (error) {

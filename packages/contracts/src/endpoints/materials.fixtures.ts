@@ -16,6 +16,7 @@ export function buildMaterialRecord(
     unit: "un",
     unitCostCents: 12000,
     unitPriceCents: 18000,
+    currency: "BRL",
     controlsStock: false,
     stockQuantity: null,
     stockSyncedAt: null,

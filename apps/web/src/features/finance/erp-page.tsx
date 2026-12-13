@@ -38,6 +38,7 @@ import {
   focusListSearch,
 } from '@/shared/confirm-action-dialog'
 import { cn } from '@calibra-facil/ui/utils'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 type ErpRow = ErpExportsResponse['data'][number]
 
@@ -227,6 +228,7 @@ function makeErpColumns({
 }
 
 export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const exportsQuery = useFinanceErpData()
   const bulkExport = useBulkExportErpDocumentsMutation()
@@ -363,7 +365,7 @@ export function FinanceErpPage({ exportFilter }: { exportFilter?: string }) {
               <SignalTile
                 label={t`A enviar`}
                 tone={waiting.length > 0 ? 'info' : 'neutral'}
-                value={formatFinanceMoney(waitingCents)}
+                value={formatFinanceMoney(waitingCents, labCurrency)}
                 hint={plural(waitingDocs, {
                   0: '0 documentos',
                   one: '# documento',

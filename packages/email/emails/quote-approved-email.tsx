@@ -11,7 +11,7 @@ import {
   DetailRow,
 } from "./components/email-layout";
 import { Section, Text } from "@react-email/components";
-import { formatMoneyBRL } from "@calibra-facil/shared/format";
+import { formatMoney } from "@calibra-facil/shared/format";
 
 export interface QuoteApprovedEmailProps {
   /** White-label brand for the sending lab. */
@@ -21,9 +21,11 @@ export interface QuoteApprovedEmailProps {
   customerName: string;
   /**
    * REQ-SOEMAIL-031: The approved total from serviceOrder.totalApprovedCents.
-   * Rendered in BRL from integer cents — no recomputation.
+   * Rendered from integer cents in `currency` — no recomputation.
    */
   totalApprovedCents: number;
+  /** ISO 4217 code of the total (the order's). BRL when absent. */
+  currency?: string;
 }
 
 /**
@@ -31,16 +33,17 @@ export interface QuoteApprovedEmailProps {
  *
  * Sent when a quote is approved — either manually (approveServiceOrderQuoteManually)
  * or via the portal (approveServiceOrderQuoteByPortalUser).
- * Displays the approved total (totalApprovedCents) formatted as BRL.
+ * Displays the approved total (totalApprovedCents) in the order's currency.
  */
 export function QuoteApprovedEmail({
   brand,
   serviceOrderNumber,
   customerName,
   totalApprovedCents,
+  currency,
 }: QuoteApprovedEmailProps) {
   const labName = emailBrandName(brand);
-  const totalBrl = formatMoneyBRL(totalApprovedCents);
+  const totalBrl = formatMoney(totalApprovedCents, currency);
   const previewText = `Orçamento ${serviceOrderNumber} aprovado — Total: ${totalBrl}`;
 
   return (

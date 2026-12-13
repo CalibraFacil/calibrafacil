@@ -106,6 +106,12 @@ the value cannot be empty.
 records already transformed by the mapping, and says whether the preview is **Ready** or
 **Blocked** (for example, by a required field with no value).
 
+The `currency` field carries the record's currency (an ISO 4217 code such as `BRL` or `CAD`; see
+[Currency](../plataforma/organizacao-e-membros.mdx#currency)), and no amount is converted. A record
+in a currency other than the real is only sent when the target's mapping has an active line that
+reads the **Source field** `currency`. Without it, the remote would read the amount as reais, and
+the record fails with the reason.
+
 ## Scheduling and runs
 
 Under **Sync pipelines**, each target shows its **Remote coverage** (how many local records already

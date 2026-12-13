@@ -98,6 +98,8 @@ export interface NovoOrcamentoEmailDispatchInput {
   discountCents: number;
   /** From serviceOrderQuote.totalCents — passed as-is. */
   totalCents: number;
+  /** ISO 4217 code of every amount above (the order's); BRL when absent. */
+  currency?: string;
 
   // ---- Approval URL (REQ-SOEMAIL-023) [HIGH RISK] ----
   /**
@@ -187,6 +189,7 @@ export async function dispatchNovoOrcamentoEmail(
           freightCents: input.freightCents,
           discountCents: input.discountCents,
           totalCents: input.totalCents,
+          currency: input.currency,
           // REQ-SOEMAIL-023 [HIGH RISK]: approval URL from captured token.
           approvalUrl,
           // REQ-QPUB-020/021: code + entry URL; template renders conditionally.

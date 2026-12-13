@@ -245,6 +245,7 @@ export const API_ERROR_CODES = [
   "integration_run_in_progress",
   "integration_catalog_invalid",
   "integration_reason_required",
+  "erp_currency_unsupported",
   "conta_azul_app_missing",
   "conta_azul_app_rejected",
   "conta_azul_oauth_unavailable",

@@ -341,6 +341,35 @@ describe('service order detail model', () => {
     ).toBe('')
   })
 
+  it('REQ-CUR-020: a material priced in another currency than the order prefills no price (amounts are never carried across currencies)', () => {
+    const cadMaterial = {
+      id: 7,
+      name: 'Célula de carga',
+      description: null,
+      sku: 'CEL-7',
+      unit: 'un',
+      unitCostCents: 800,
+      unitPriceCents: 1990,
+      currency: 'CAD',
+      controlsStock: false,
+      stockQuantity: null,
+      stockSyncedAt: null,
+      isActive: true,
+      createdAt: '2026-01-10T12:00:00.000Z',
+      updatedAt: '2026-01-10T12:00:00.000Z',
+    }
+    expect(materialToQuoteItemPatch(cadMaterial, 'CAD').unitPrice).toBe('19,90')
+    expect(materialToQuoteItemPatch(cadMaterial, 'BRL')).toEqual({
+      materialId: 7,
+      description: 'Célula de carga',
+      unit: 'un',
+      unitPrice: '',
+    })
+    // A material without a currency (an older answer) is in reais.
+    const { currency: _currency, ...legacy } = cadMaterial
+    expect(materialToQuoteItemPatch(legacy, 'BRL').unitPrice).toBe('19,90')
+  })
+
   it('maps service order events to timeline items', () => {
     const items = buildServiceOrderTimelineItems([
       {

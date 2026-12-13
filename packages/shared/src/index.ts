@@ -1,5 +1,6 @@
 export * from "./domain-utils";
 export * from "./finance";
+export * from "./currency";
 export * from "./fleet-due";
 export * from "./integrations";
 export * from "./cnpj";

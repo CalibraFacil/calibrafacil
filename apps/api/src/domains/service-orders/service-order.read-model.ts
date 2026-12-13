@@ -107,6 +107,7 @@ export async function getServiceOrderDetail(
       deliveryMethod: serviceOrder.deliveryMethod,
       internalNotes: serviceOrder.internalNotes,
       clientVisibleNotes: serviceOrder.clientVisibleNotes,
+      currency: serviceOrder.currency,
       totalQuotedCents: serviceOrder.totalQuotedCents,
       totalApprovedCents: serviceOrder.totalApprovedCents,
       evaluationFeeCents: serviceOrder.evaluationFeeCents,

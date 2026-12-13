@@ -20,6 +20,15 @@ page.
 The module uses the cloud. In the desktop app it only shows while there is a connection. Amounts
 respect the units your session has access to.
 
+## Currency
+
+Each amount stays in the currency it was created in: a service, a material, a contract, a service
+order and its billing document. A new record takes the laboratory's currency, set in
+**Settings → Organization → Currency** (see [Currency](../plataforma/organizacao-e-membros.mdx#currency)).
+No amount is converted, and a billing document never adds up two currencies. The figures on the
+dashboard and in the analytics add up the amounts as they were stored and are shown in the
+laboratory's current currency.
+
 ## What is in the module
 
 | View                  | What it is for                                                                                         |

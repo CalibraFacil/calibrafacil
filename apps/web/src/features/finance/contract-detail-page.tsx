@@ -6,7 +6,7 @@ import { msg, plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import { CommercialAgreementStatusBadge } from '@/features/finance/components/finance-status-badges'
-import { formatFinanceDate } from '@/lib/finance-formatters'
+import { currencyLabel, formatFinanceDate } from '@/lib/finance-formatters'
 import { Money } from '@/features/finance/finance-display'
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -298,9 +298,7 @@ export function FinanceContractDetailsPage({ id }: { id: string }) {
                 {contract.agreementCode}
               </DetailsItem>
               <DetailsItem label={t`Moeda`}>
-                {contract.currency === 'BRL'
-                  ? t`Real (BRL)`
-                  : contract.currency}
+                {currencyLabel(contract.currency)}
               </DetailsItem>
               <DetailsItem
                 label={t`Início da vigência`}

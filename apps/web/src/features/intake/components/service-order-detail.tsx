@@ -6,7 +6,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared'
-import { formatInstant, formatMoneyBRL } from '@calibra-facil/shared/format'
+import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import { DataPlate, DataPlateField } from '@calibra-facil/ui/data-plate'
 import {
@@ -195,7 +195,7 @@ export function IntakeServiceOrderDetail({
           {order.assetSerialNumber}
         </DataPlateField>
         <DataPlateField label={t`Valor`} mono>
-          {value > 0 ? formatMoneyBRL(value) : null}
+          {value > 0 ? formatMoney(value, order.currency) : null}
         </DataPlateField>
         <DataPlateField
           label={t({ message: 'Unidade', context: 'organization unit' })}

@@ -106,6 +106,12 @@ cada um, e o valor não pode ficar vazio.
 candidatos já transformados pelo mapeamento, e diz se a prévia está **Pronta** ou **Bloqueada** (por
 exemplo, por um campo obrigatório sem valor).
 
+O campo `currency` leva a moeda do registro (código ISO 4217, como `BRL` ou `CAD`; veja
+[Moeda](../plataforma/organizacao-e-membros.mdx#moeda)), e nenhum valor é convertido. Um registro
+em outra moeda que não o real só é enviado quando o mapeamento do alvo tem uma linha ativa que lê o
+**Campo fonte** `currency`. Sem ela, o remoto leria o valor como reais, e o registro falha com o
+motivo.
+
 ## Agendamento e execuções
 
 Em **Pipelines de sincronização**, cada alvo mostra a **Cobertura remota** (quantos registros

@@ -32,6 +32,7 @@ import { invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { orgDb } from "../../../lib/org-db";
 import { requestActor } from "../../../middleware/request-actor";
+import { readLabCurrency } from "../lab-currency";
 
 async function customerBelongsToOrganization(
   executor: OrgDb,
@@ -302,6 +303,11 @@ mount(
           input,
         );
 
+        // Named on the request, or the laboratory's currency of today.
+        const currency =
+          input.currency ??
+          (await readLabCurrency(ctx.o, member.organizationId));
+
         const [created] = await ctx.o
           .insert(commercialAgreement)
           .values({
@@ -311,7 +317,7 @@ mount(
             agreementCode: input.agreementCode?.trim() || null,
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
-            currency: input.currency,
+            currency,
             effectiveFrom: new Date(input.effectiveFrom),
             effectiveTo: input.effectiveTo ? new Date(input.effectiveTo) : null,
             defaultPaymentTermDays: input.defaultPaymentTermDays,
@@ -342,7 +348,7 @@ mount(
             serviceId: term.serviceId,
             unitId: term.unitId ?? null,
             priceCents: term.priceCents,
-            currency: term.currency,
+            currency: term.currency ?? currency,
             tatDays: term.tatDays ?? null,
             isActive: term.isActive,
           })),
@@ -422,7 +428,8 @@ financeContractsRouter.put(
             agreementCode: input.agreementCode?.trim() || null,
             title: input.title,
             externalReference: input.externalReference?.trim() || null,
-            currency: input.currency,
+            // An agreement keeps its currency unless the request names one.
+            currency: input.currency ?? existing.currency,
             effectiveFrom: new Date(input.effectiveFrom),
             effectiveTo: input.effectiveTo ? new Date(input.effectiveTo) : null,
             defaultPaymentTermDays: input.defaultPaymentTermDays,
@@ -462,7 +469,7 @@ financeContractsRouter.put(
             serviceId: term.serviceId,
             unitId: term.unitId ?? null,
             priceCents: term.priceCents,
-            currency: term.currency,
+            currency: term.currency ?? input.currency ?? existing.currency,
             tatDays: term.tatDays ?? null,
             isActive: term.isActive,
           })),

@@ -160,6 +160,7 @@ function EditMaterialForm({ materialData }: { materialData: MaterialDetail }) {
           errors={errors}
           disabled={isSaving}
           updateField={updateField}
+          currency={materialData.currency}
         />
 
         <FormActions

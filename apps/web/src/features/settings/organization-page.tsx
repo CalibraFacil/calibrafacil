@@ -9,6 +9,7 @@ import {
 } from '@/features/settings/queries'
 import type { ActiveOrganization } from '@/features/settings/organization/shared'
 import { OrganizationProfileSection } from '@/features/settings/organization/profile-section'
+import { OrganizationCurrencySection } from '@/features/settings/organization/currency-section'
 import { OrganizationUnitsSection } from '@/features/settings/organization/units-section'
 import { OrganizationMembersSection } from '@/features/settings/organization/members-section'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -120,6 +121,10 @@ function OrganizationSettingsPage({
           UnsavedChangesGate={UnsavedChangesGate}
         />
       )}
+
+      {section === 'profile' && canManageOrganizationSettings ? (
+        <OrganizationCurrencySection organizationId={activeOrg.id} />
+      ) : null}
 
       {section === 'units' && (
         <OrganizationUnitsSection

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro'
-import { formatNumber } from '@calibra-facil/shared/format'
+import { currencySymbol, formatNumber } from '@calibra-facil/shared/format'
+import { cn } from '@calibra-facil/ui/utils'
 import { Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -58,9 +59,12 @@ export function QuoteItemsTable({
   onRemove,
   onSelectMaterial,
   onClearMaterial,
+  currency,
 }: {
   items: ReadonlyArray<QuoteDraftItem>
   total: number
+  /** ISO 4217 code of the order's money; BRL when absent (the desktop mirror). */
+  currency?: string
   /** The parts catalog is a cloud read; offline the rows stay free text. */
   catalogAvailable: boolean
   onChange: (itemId: string, patch: Partial<QuoteDraftItem>) => void
@@ -174,11 +178,14 @@ export function QuoteItemsTable({
               <TableCell numeric className="align-top">
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-muted-foreground text-sm">
-                    R$
+                    {currencySymbol(currency)}
                   </span>
                   <Input
                     aria-label={t`Valor unitário do item ${position}`}
-                    className="h-8 ps-9 text-end tabular-nums pointer-coarse:h-11"
+                    className={cn(
+                      currencySymbol(currency).length > 2 ? 'ps-11' : 'ps-9',
+                      'h-8 text-end tabular-nums pointer-coarse:h-11',
+                    )}
                     inputMode="decimal"
                     value={item.unitPrice}
                     onChange={(event) =>
@@ -202,7 +209,7 @@ export function QuoteItemsTable({
                   {lineTotal === null ? (
                     <span className="text-muted-foreground">—</span>
                   ) : (
-                    money(lineTotal)
+                    money(lineTotal, currency)
                   )}
                 </span>
               </TableCell>
@@ -229,7 +236,7 @@ export function QuoteItemsTable({
             {t`Total previsto`}
           </TableCell>
           <TableCell numeric className="font-semibold tabular-nums">
-            {money(total)}
+            {money(total, currency)}
           </TableCell>
           <TableCell />
         </TableRow>

@@ -33,7 +33,7 @@ import {
   submitQuoteDecision,
 } from "./queries";
 import type { QuoteDecision } from "./queries";
-import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
+import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 
 /**
  * Public tokenized quote page (spec quote-approval-public-access, mini-spec E):
@@ -218,7 +218,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                   ? t`Obrigado! O laboratório foi avisado e segue com o serviço.`
                   : t`Sua recusa foi registrada. O laboratório foi avisado e pode entrar em contato.`,
                 quote
-                  ? t`Total do orçamento: ${{ amount: formatMoneyBRL(quote.totalCents) }}.`
+                  ? t`Total do orçamento: ${{ amount: formatMoney(quote.totalCents, order.currency) }}.`
                   : null,
               ]
                 .filter(Boolean)
@@ -267,7 +267,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                 {quoteStatusLabel}
               </p>
               <p className="text-2xl font-semibold tabular-nums">
-                {formatMoneyBRL(quote.totalCents)}
+                {formatMoney(quote.totalCents, order.currency)}
               </p>
             </div>
           ) : null}
@@ -285,11 +285,11 @@ export function PublicQuotePage({ token }: { token: string }) {
                     <p className="text-sm font-medium">{item.description}</p>
                     <p className="text-xs text-muted-foreground tabular-nums">
                       {item.quantity ?? 1} {item.unit ?? t`un`}{" "}
-                      {t`× ${{ amount: formatMoneyBRL(item.unitPriceCents) }}`}
+                      {t`× ${{ amount: formatMoney(item.unitPriceCents, order.currency) }}`}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-medium tabular-nums">
-                    {formatMoneyBRL(item.totalPriceCents)}
+                    {formatMoney(item.totalPriceCents, order.currency)}
                   </p>
                 </li>
               ))}
@@ -319,7 +319,7 @@ export function PublicQuotePage({ token }: { token: string }) {
                   checked={acknowledged}
                   onCheckedChange={setAcknowledged}
                   disabled={decisionMutation.isPending}
-                  total={formatMoneyBRL(quote.totalCents)}
+                  total={formatMoney(quote.totalCents, order.currency)}
                 />
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
                   <Button

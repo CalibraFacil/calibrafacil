@@ -15,7 +15,10 @@ const pageSources: Record<string, ReadonlyArray<string>> = {
   profile: ['profile-page.tsx'],
   notifications: ['notifications-page.tsx'],
   authentication: ['authentication-page.tsx'],
-  organization: ['organization/profile-section.tsx'],
+  organization: [
+    'organization/profile-section.tsx',
+    'organization/currency-section.tsx',
+  ],
   environment: ['environment-page.tsx'],
   certificates: ['certificates-page.tsx'],
   'certificate-release': ['certificate-release-page.tsx'],

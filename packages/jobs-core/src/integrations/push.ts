@@ -8,6 +8,10 @@ import type {
   GenericFinancialErpConnectionConfig,
   IntegrationSyncTarget,
 } from "@calibra-facil/shared";
+import {
+  erpCurrencyRefusal,
+  mappingSendsCurrency,
+} from "@calibra-facil/shared/currency";
 import { type SyncPayload, buildMappedTargetPayload } from "./helpers.js";
 
 function getTargetPath(
@@ -137,6 +141,17 @@ export async function pushRecord(
     payload: SyncPayload;
   },
 ) {
+  // A record in another currency than reais goes only when the mapping sends
+  // its `currency`: otherwise the ERP would book the amount as reais.
+  const refusal = erpCurrencyRefusal(
+    "O conector de ERP",
+    "currency" in params.payload && typeof params.payload.currency === "string"
+      ? params.payload.currency
+      : null,
+    mappingSendsCurrency(params.config.mappings[params.target].fields),
+  );
+  if (refusal !== null) throw new Error(refusal);
+
   const { mappedPayload, issues } = buildMappedTargetPayload(
     params.config,
     params.target,

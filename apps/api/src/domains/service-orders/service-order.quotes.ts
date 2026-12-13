@@ -504,6 +504,7 @@ export async function sendServiceOrderQuote(
       freightCents: quote.freightCents,
       discountCents: quote.discountCents,
       totalCents: quote.totalCents,
+      currency: detail.currency,
       // REQ-SOEMAIL-023 [HIGH RISK]: token captured above, not reminted
       publicAccessToken: token.token,
       // REQ-QPUB-021 [HIGH RISK]: the emailed code is the one minted above.
@@ -644,6 +645,7 @@ export async function approveServiceOrderQuoteManually(
     customerName: customerRow?.name ?? "",
     customerEmail: customerRow?.email ?? null,
     totalApprovedCents: quote.totalCents,
+    currency: order.currency,
   } satisfies QuoteApprovedOutboxPayload;
   await enqueueServiceOrderEmail(
     {
@@ -889,6 +891,7 @@ export async function approveServiceOrderQuoteByPortalUser(
     customerName: linkedCustomer.name,
     customerEmail: linkedCustomer.email,
     totalApprovedCents: quote.totalCents,
+    currency: order.currency,
   } satisfies QuoteApprovedOutboxPayload;
   await enqueueServiceOrderEmail(
     {

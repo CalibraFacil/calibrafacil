@@ -588,8 +588,9 @@ export function serviceOrderOwnAmountCents(order: {
 }
 
 /**
- * The currency of the order's own work: the quote and the evaluation fee carry
- * none, and both are written in reais.
+ * The currency of an order's own work (its quotes, items and evaluation fee)
+ * when the caller does not read the order's `currency` column: every order
+ * opened before the laboratory currency setting (migration 0148) is in reais.
  */
 export const SERVICE_ORDER_OWN_CURRENCY = "BRL";
 
@@ -599,13 +600,18 @@ export const SERVICE_ORDER_OWN_CURRENCY = "BRL";
  * `evaluateOrderBlockers`.
  */
 export function serviceOrderBillingFacts(
-  order: Parameters<typeof serviceOrderOwnAmountCents>[0],
+  order: Parameters<typeof serviceOrderOwnAmountCents>[0] & {
+    /** The order's own currency (its column); BRL when absent. */
+    currency?: string;
+  },
   calibrations: readonly ServiceOrderCalibration[],
 ) {
   const billed = calibrations.filter((job) => isCalibrationBilled(job.status));
   const ownCents = serviceOrderOwnAmountCents(order);
+  const ownCurrency = order.currency ?? SERVICE_ORDER_OWN_CURRENCY;
   const currency = resolveServiceOrderCurrency({
     hasOwnAmount: ownCents > 0,
+    ownCurrency,
     calibrations: billed.flatMap((job) =>
       job.priceCents !== null && job.currency !== null
         ? [{ jobNumber: job.jobNumber, currency: job.currency }]
@@ -618,8 +624,8 @@ export function serviceOrderBillingFacts(
     certificateJobStatuses: calibrations.map((job) => job.status),
     unpricedCalibrationCount: billed.filter((job) => job.priceCents === null)
       .length,
-    /** The document's currency; BRL when the order's currencies conflict. */
-    currency: currency.ok ? currency.currency : SERVICE_ORDER_OWN_CURRENCY,
+    /** The document's currency; the order's own when its currencies conflict. */
+    currency: currency.ok ? currency.currency : ownCurrency,
     /** Why the order cannot be billed in one currency, or null. */
     currencyConflict: currency.ok ? null : currency.message,
   };
@@ -627,19 +633,23 @@ export function serviceOrderBillingFacts(
 
 /**
  * The one currency of an order's document (spec §3.6): the order's own work is
- * in reais, and each calibration is priced in its snapshot's (or service's)
- * currency. A document carries one currency, so an order whose prices are in
- * more than one is refused (`service_order_currency_mixed`) instead of summing
- * reais with another currency; an order with no own amount bills in its
- * calibrations' one currency.
+ * in the order's currency (the laboratory's when it was opened; reais for every
+ * order opened before the setting), and each calibration is priced in its
+ * snapshot's (or service's) currency. A document carries one currency, so an
+ * order whose prices are in more than one is refused
+ * (`service_order_currency_mixed`) instead of summing two currencies; an order
+ * with no own amount bills in its calibrations' one currency.
  */
 export function resolveServiceOrderCurrency(input: {
   hasOwnAmount: boolean;
+  /** The order's own currency; BRL when absent. */
+  ownCurrency?: string;
   calibrations: readonly { jobNumber: string; currency: string }[];
 }): { ok: true; currency: string } | { ok: false; message: string } {
-  const own = input.hasOwnAmount ? SERVICE_ORDER_OWN_CURRENCY : null;
+  const ownCurrency = input.ownCurrency ?? SERVICE_ORDER_OWN_CURRENCY;
+  const own = input.hasOwnAmount ? ownCurrency : null;
   const first = input.calibrations[0];
-  const currency = own ?? first?.currency ?? SERVICE_ORDER_OWN_CURRENCY;
+  const currency = own ?? first?.currency ?? ownCurrency;
   const other = input.calibrations.find((job) => job.currency !== currency);
   if (!other) return { ok: true, currency };
   const message = own

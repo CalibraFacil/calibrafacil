@@ -1,4 +1,5 @@
 import { translateUiText, uiText } from "@calibra-facil/shared/ui-text";
+import { isIsoCurrencyCode } from "@calibra-facil/shared/currency";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
   ECCENTRICITY_INDICATOR_VARIANTS,
@@ -1323,9 +1324,22 @@ export const ReturnMethodToDraftSchema = z.object({
 // =============================================================================
 
 /**
+ * An ISO 4217 currency code ("BRL", "CAD"), upper-cased: the laboratory's
+ * currency setting and a money record's own currency.
+ */
+export const CurrencyCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .refine(isIsoCurrencyCode, {
+    error: uiText("Moeda inválida. Use um código ISO 4217, como BRL ou CAD"),
+  });
+
+/**
  * Schema for creating a new service
- * Price is stored in cents (e.g., 15000 = R$ 150,00)
+ * Price is stored in cents of `currency` (e.g., 15000 = R$ 150,00)
  * Nullable price means "Call for Quote" / "Sob Consulta"
+ * Without a currency the service takes the laboratory's.
  */
 export const CreateServiceSchema = z.object({
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
@@ -1338,7 +1352,7 @@ export const CreateServiceSchema = z.object({
     .min(0, uiText("Preço não pode ser negativo"))
     .optional()
     .nullable(),
-  currency: z.string().default("BRL"),
+  currency: CurrencyCodeSchema.optional(),
   tat: z.coerce
     .number()
     .int(uiText("Prazo deve ser um número inteiro"))

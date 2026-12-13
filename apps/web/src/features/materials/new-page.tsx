@@ -2,7 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { formatNumber } from '@calibra-facil/shared/format'
+import { currencySymbol, formatNumber } from '@calibra-facil/shared/format'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import type { CreateMaterialInput } from '@calibra-facil/schemas'
 
@@ -32,6 +32,7 @@ import { FormRow, FormSection } from '@calibra-facil/ui/form-section'
 import { PageContainer } from '@calibra-facil/ui/page-container'
 import { PageHeader } from '@calibra-facil/ui/page-header'
 import { materialKeys } from '@/features/materials/keys'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 const initialFormData: MaterialFormData = {
   name: '',
@@ -45,6 +46,7 @@ const initialFormData: MaterialFormData = {
 }
 
 export function NewMaterialPage() {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -112,6 +114,7 @@ export function NewMaterialPage() {
           errors={errors}
           disabled={isSaving}
           updateField={updateField}
+          currency={labCurrency}
         />
 
         <FormActions
@@ -134,15 +137,22 @@ export function MaterialFormFields({
   errors,
   disabled,
   updateField,
+  currency,
 }: {
   formData: MaterialFormData
   errors: Partial<Record<MaterialFormField, string>>
   disabled: boolean
+  /**
+   * ISO 4217 code of the cost and price: the material's own when editing, the
+   * laboratory's when creating one. BRL when absent.
+   */
+  currency?: string
   updateField: <TKey extends keyof MaterialFormData>(
     field: TKey,
     value: MaterialFormData[TKey],
   ) => void
 }) {
+  const symbol = currencySymbol(currency)
   return (
     <>
       <FormSection
@@ -208,7 +218,7 @@ export function MaterialFormFields({
             <FieldLabel htmlFor="unitCostCents">{t`Custo`}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
-                <InputGroupText>R$</InputGroupText>
+                <InputGroupText>{symbol}</InputGroupText>
               </InputGroupAddon>
               <InputGroupInput
                 id="unitCostCents"
@@ -244,7 +254,7 @@ export function MaterialFormFields({
             <FieldLabel htmlFor="unitPriceCents">{t`Preço`}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
-                <InputGroupText>R$</InputGroupText>
+                <InputGroupText>{symbol}</InputGroupText>
               </InputGroupAddon>
               <InputGroupInput
                 id="unitPriceCents"

@@ -89,6 +89,7 @@ mount(
             status: billingDocument.status,
             exportStatus: billingDocument.exportStatus,
             totalCents: billingDocument.totalCents,
+            currency: billingDocument.currency,
             dueDate: billingDocument.dueDate,
             issueDate: billingDocument.issueDate,
             createdAt: billingDocument.createdAt,

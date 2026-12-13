@@ -23,6 +23,7 @@ import { financeKeys } from '@/features/finance/keys'
 import { TruncatedText } from '@calibra-facil/ui/table-cells'
 import { cn } from '@calibra-facil/ui/utils'
 import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 interface MarginRow {
   entityId: number
@@ -140,6 +141,7 @@ function marginDashboardsQueryOptions() {
 }
 
 export function MarginDashboardsContent() {
+  const labCurrency = useLabCurrency()
   const { data, isPending, error, refetch, isFetching } = useQuery(
     marginDashboardsQueryOptions(),
   )
@@ -199,7 +201,7 @@ export function MarginDashboardsContent() {
         <StatStrip columns={3} aria-label={t`Resumo das margens`}>
           <SignalTile
             label={t`Receita`}
-            value={formatFinanceMoney(revenue)}
+            value={formatFinanceMoney(revenue, labCurrency)}
             hint={
               view === 'customer'
                 ? plural(rowCount, {
@@ -216,13 +218,13 @@ export function MarginDashboardsContent() {
           />
           <SignalTile
             label={t`Custos`}
-            value={formatFinanceMoney(costs)}
+            value={formatFinanceMoney(costs, labCurrency)}
             hint={t`terceiros e peças`}
           />
           <SignalTile
             label={t`Margem`}
             tone={marginTone(margin)}
-            value={formatFinanceMoney(margin)}
+            value={formatFinanceMoney(margin, labCurrency)}
             hint={
               negative > 0
                 ? t`${negativeCount} com margem negativa`

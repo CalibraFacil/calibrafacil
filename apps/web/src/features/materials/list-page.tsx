@@ -58,7 +58,7 @@ import { materialKeys } from '@/features/materials/keys'
 type StatusTab = 'all' | (typeof MATERIALS_LIST_STATUSES)[number]
 
 function materialFacts(material: Material) {
-  const price = formatMaterialMoney(material.unitPriceCents)
+  const price = formatMaterialMoney(material.unitPriceCents, material.currency)
   return [
     t`Preço ${price}`,
     material.controlsStock ? (

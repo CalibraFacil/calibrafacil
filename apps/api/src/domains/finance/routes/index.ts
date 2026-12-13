@@ -1,6 +1,7 @@
 import { createRouter } from "../../../server/router";
 import type { AuthVariables } from "../../../middleware/permission";
 import { financeAccessRouter } from "./access";
+import { financeCurrencyRouter } from "./currency";
 import { financeOverviewRouter } from "./overview";
 import { financeContractsRouter } from "./contracts";
 import { financeDocumentsRouter } from "./documents";
@@ -20,6 +21,7 @@ import { financeMarginDashboardsRouter } from "./margin-dashboards";
 
 export const financeRouter = createRouter<{ Variables: AuthVariables }>()
   .route("/access", financeAccessRouter)
+  .route("/currency", financeCurrencyRouter)
   .route("/overview", financeOverviewRouter)
   .route("/contracts", financeContractsRouter)
   .route("/documents", financeDocumentsRouter)

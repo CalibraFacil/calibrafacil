@@ -17,6 +17,7 @@ import { ROW_ACTIONS_TRIGGER_CLASS } from '@/components/list/row-actions'
 import { columnFit, FLEX_FILL } from '@/components/list/column-fit'
 import { formatNumber } from '@calibra-facil/shared/format'
 import type { MaterialListItem } from '@/features/materials/types'
+import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 import { formatFinanceMoney } from '@/lib/finance-formatters'
 
 export type Material = MaterialListItem
@@ -26,12 +27,16 @@ export interface MaterialsTableMeta {
   onReactivate?: (material: Material) => void
 }
 
-export function formatMaterialMoney(valueInCents: number | null): string {
+/** A material's cost or price in its own currency (BRL when absent), or "Sob consulta". */
+export function formatMaterialMoney(
+  valueInCents: number | null,
+  currency: string = DEFAULT_LAB_CURRENCY,
+): string {
   if (valueInCents === null) {
     return t`Sob consulta`
   }
 
-  return formatFinanceMoney(valueInCents, 'BRL')
+  return formatFinanceMoney(valueInCents, currency)
 }
 
 /** The stock cell: a balance, "Sem saldo" or nothing when stock is not tracked. */
@@ -107,13 +112,15 @@ export const materialsColumns: ColumnDef<Material>[] = [
     accessorKey: 'unitCostCents',
     header: () => t`Custo`,
     meta: { numeric: true, ...columnFit({ showFrom: '1440' }) },
-    cell: ({ row }) => formatMaterialMoney(row.original.unitCostCents),
+    cell: ({ row }) =>
+      formatMaterialMoney(row.original.unitCostCents, row.original.currency),
   },
   {
     accessorKey: 'unitPriceCents',
     header: () => t`Preço`,
     meta: { numeric: true, ...columnFit({ showFrom: 'xl' }) },
-    cell: ({ row }) => formatMaterialMoney(row.original.unitPriceCents),
+    cell: ({ row }) =>
+      formatMaterialMoney(row.original.unitPriceCents, row.original.currency),
   },
   {
     accessorKey: 'stockQuantity',

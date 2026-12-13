@@ -7,6 +7,7 @@ import {
 import { t } from '@lingui/core/macro'
 import { parseMoneyToCents } from '@calibra-facil/shared/money'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
+import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 
 import {
   zodFormError,
@@ -25,21 +26,32 @@ export type ServiceFormData = {
 
 export type ServiceFormField = keyof ServiceFormData
 
+/**
+ * The create payload. `currency` is the new service's: the laboratory's
+ * (`useLabCurrency`).
+ */
 export function parseServiceForm(
   data: ServiceFormData,
+  currency: string = DEFAULT_LAB_CURRENCY,
 ): FeatureFormValidationResult<CreateServiceInput, ServiceFormField> {
-  return parseServicePayload(data, CreateServiceSchema)
+  return parseServicePayload(data, CreateServiceSchema, currency)
 }
 
+/**
+ * The update payload. `currency` is the service's own, sent back unchanged: an
+ * edit never moves a price into another currency.
+ */
 export function parseServiceEditForm(
   data: ServiceFormData,
+  currency: string = DEFAULT_LAB_CURRENCY,
 ): FeatureFormValidationResult<UpdateServiceInput, ServiceFormField> {
-  return parseServicePayload(data, UpdateServiceSchema)
+  return parseServicePayload(data, UpdateServiceSchema, currency)
 }
 
 function parseServicePayload<TInput>(
   data: ServiceFormData,
   schema: { safeParse: (value: unknown) => SafeParseResult<TInput> },
+  currency: string,
 ): FeatureFormValidationResult<TInput, ServiceFormField> {
   const fieldErrors: Array<{ field: ServiceFormField; message: string }> = []
   const name = data.name.trim()
@@ -74,6 +86,7 @@ function parseServicePayload<TInput>(
     methodId: data.methodId,
     assetTypeId: data.assetTypeId,
     price: price === 'empty' || price === 'invalid' ? null : price,
+    currency,
     tat: tat === 'empty' || tat === 'invalid' ? null : tat,
     isActive: data.isActive,
   })

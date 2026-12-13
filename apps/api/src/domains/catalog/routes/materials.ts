@@ -1,7 +1,11 @@
 import { createRouter } from "../../../server/router";
 import { materialEndpoints } from "@calibra-facil/contracts";
 import { material } from "@calibra-facil/db/schema";
-import { adjustMaterialErpStock, type IntegrationsEnv } from "../../finance";
+import {
+  adjustMaterialErpStock,
+  readLabCurrency,
+  type IntegrationsEnv,
+} from "../../finance";
 import {
   type AuthVariables,
   type MemberData,
@@ -108,6 +112,7 @@ mount(
           description: material.description,
           sku: material.sku,
           unit: material.unit,
+          currency: material.currency,
           unitCostCents: material.unitCostCents,
           unitPriceCents: material.unitPriceCents,
           controlsStock: material.controlsStock,
@@ -178,6 +183,8 @@ mount(
               unit: input.unit || "un",
               unitCostCents: input.unitCostCents ?? null,
               unitPriceCents: input.unitPriceCents ?? null,
+              // The laboratory's currency of today; kept when it changes.
+              currency: await readLabCurrency(ctx.o, member.organizationId),
               controlsStock: input.controlsStock ?? false,
               isActive: input.isActive ?? true,
             })

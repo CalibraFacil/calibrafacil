@@ -37,6 +37,7 @@ import {
 import {
   generateBillingDocumentNumber,
   planServiceOrderBilling,
+  readLabCurrency,
   settleAutomaticSendsOnManualBilling,
 } from "../finance";
 import type { OrgContext } from "../../lib/org-context";
@@ -517,10 +518,17 @@ export async function createInitialServiceOrderRecords(
     tx,
   );
 
+  // The order's money (quotes, items, the evaluation fee) is in the
+  // laboratory's currency of today, kept when the setting changes later.
+  const currency =
+    params.values.currency ??
+    (await readLabCurrency(tx, params.organizationId));
+
   const [created] = await tx
     .insert(serviceOrder)
     .values({
       ...params.values,
+      currency,
       organizationId: params.organizationId,
       unitId: params.unitId,
       serviceOrderNumber: identity.number,
@@ -815,6 +823,7 @@ export async function createBillingDocumentFromServiceOrder(
       id: order.id,
       serviceOrderNumber: order.serviceOrderNumber,
       totalApprovedCents: order.totalApprovedCents,
+      currency: order.currency,
       evaluationFeeApplied: order.evaluationFeeApplied,
       evaluationFeeCents: order.evaluationFeeCents,
     },

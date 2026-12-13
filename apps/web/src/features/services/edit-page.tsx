@@ -170,7 +170,7 @@ function EditServiceForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    const parsed = parseServiceEditForm(formData)
+    const parsed = parseServiceEditForm(formData, serviceData.currency)
     if (!parsed.success) {
       setErrors(
         Object.fromEntries(
@@ -235,6 +235,7 @@ function EditServiceForm({
           methodsLoading={methodsLoading}
           assetTypesLoading={assetTypesLoading}
           isAssetTypeLocked={isAssetTypeLocked}
+          currency={serviceData.currency}
           selectedMethodName={selectedMethodName}
           selectedAssetTypeName={selectedAssetTypeName}
           updateField={updateField}

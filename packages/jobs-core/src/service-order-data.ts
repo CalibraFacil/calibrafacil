@@ -90,6 +90,7 @@ async function readServiceOrderDocumentRow(
       so.organization_id,
       so.unit_id,
       so.service_order_number,
+      so.currency,
       so.priority,
       so.intake_type,
       so.is_external_service,
@@ -186,6 +187,7 @@ async function buildServiceOrderDocumentData(
 
   return {
     serviceOrderNumber: row.service_order_number,
+    currency: row.currency,
     openedAt: row.opened_at,
     intakeType: row.intake_type,
     isExternalService: row.is_external_service ?? false,

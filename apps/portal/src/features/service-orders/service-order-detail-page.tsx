@@ -20,7 +20,7 @@ import { PageHeader } from "@calibra-facil/ui/page-header";
 import { Skeleton } from "@calibra-facil/ui/skeleton";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import type { PortalServiceOrderDetail } from "@calibra-facil/contracts/portal-client";
-import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
+import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 import { PortalPage } from "@/components/portal-page";
 import {
   QueryErrorAlert,
@@ -151,7 +151,14 @@ function Section({
   );
 }
 
-function LineItem({ item }: { item: ExecutionItem }) {
+function LineItem({
+  item,
+  currency,
+}: {
+  item: ExecutionItem;
+  /** ISO 4217 code of the order's money; BRL when absent. */
+  currency: string | undefined;
+}) {
   return (
     <div className="flex items-start justify-between gap-3 py-2">
       <div className="min-w-0">
@@ -160,12 +167,12 @@ function LineItem({ item }: { item: ExecutionItem }) {
           {itemTypeLabel(item.type)}
           {" · "}
           <span className="tabular-nums">
-            {t`${{ quantity: item.quantity }} ${{ unit: item.unit }} × ${{ amount: formatMoneyBRL(item.unitPriceCents) }}`}
+            {t`${{ quantity: item.quantity }} ${{ unit: item.unit }} × ${{ amount: formatMoney(item.unitPriceCents, currency) }}`}
           </span>
         </p>
       </div>
       <span className="shrink-0 text-sm font-medium tabular-nums">
-        {formatMoneyBRL(item.totalPriceCents)}
+        {formatMoney(item.totalPriceCents, currency)}
       </span>
     </div>
   );
@@ -405,7 +412,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
             >
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className="text-base font-semibold tabular-nums">
-                  {formatMoneyBRL(latestQuote.totalCents)}
+                  {formatMoney(latestQuote.totalCents, order.currency)}
                 </span>
                 {QUOTE_STATE_LABEL[latestQuote.status] ? (
                   <StatusPill tone={QUOTE_STATE_LABEL[latestQuote.status].tone}>
@@ -467,7 +474,11 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
               {execution.items && execution.items.length > 0 ? (
                 <div className="divide-y">
                   {execution.items.map((item) => (
-                    <LineItem key={item.id} item={item} />
+                    <LineItem
+                      key={item.id}
+                      item={item}
+                      currency={order.currency}
+                    />
                   ))}
                 </div>
               ) : null}

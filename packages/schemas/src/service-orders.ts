@@ -231,6 +231,8 @@ export const RedeemServiceOrderAccessCodeResponseSchema = z.object({
  */
 export const PublicServiceOrderAccessViewSchema = z.object({
   serviceOrderNumber: z.string(),
+  /** ISO 4217 code of the quotes' amounts (the order's). BRL when absent. */
+  currency: z.string().optional(),
   status: z.string(),
   statusLabel: z.string().optional(),
   openedAt: z.string().nullable().optional(),
