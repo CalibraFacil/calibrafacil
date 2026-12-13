@@ -1,0 +1,79 @@
+---
+title: "Certificate language"
+description: Which language a certificate is issued in (Portuguese, English, Canadian French or Spanish), where to choose it, when it is decided and what stays the same in all of them.
+---
+
+A calibration certificate can be issued in **Brazilian Portuguese**, **English**, **Canadian French** or
+**Spanish**. Portuguese stays the default: a laboratory that never chooses keeps issuing exactly the
+certificate it always did.
+
+## Where to choose
+
+A certificate's language comes from the first of these that has a value:
+
+1. **The calibration itself.** Today only an amendment chooses one (see below).
+2. **The customer.** On the customer record, the **Certificate language** field. Leave it on
+   **Laboratory default** to follow the default.
+3. **The laboratory.** In **Settings → Language** (**Certificate language**), the default language. Only
+   the administrator and the owner change it; other roles can see it. The page shows how a number, the
+   coverage factor and a date print in the chosen language.
+
+In the decision queue, before approving, the calibration says which language the certificate will be
+issued in and why, for example **Certificate language: English (customer preference)**.
+
+## When the language is decided
+
+**At approval**, together with everything the certificate prints, and frozen. Changing the laboratory's
+default or the customer's language later applies to the next approvals: a certificate already approved
+**never changes language**, not even when its PDF is generated again. The certificate record shows the
+language on the **Language** line; so do the customer portal and the
+[public verification](./verificacao-publica.mdx) page.
+
+### Amendments
+
+An [amendment](./retificacao.mdx) keeps the language the original certificate was **issued** in, even
+if the customer or the laboratory changed their preference since. To issue the amendment in another
+language, choose it in the **Language of the amendment** field of the **Amend certificate** dialog. The
+change is recorded in the calibration's history.
+
+## What changes with the language
+
+- **The certificate's fixed text**: title, sections, labels, the uncertainty statement, the traceability
+  statement, the closing statements, the running header and the footer (**Page X of Y**).
+- **The decimal separator and the dates**:
+
+| Language | Number | Date |
+| :--- | :--- | :--- |
+| Português (Brasil) | `1.013,3` | `26/06/2026` |
+| English | `1,013.3` | `2026-06-26` |
+| Français (Canada) | `1 013,3` | `2026-06-26` |
+| Español | `1.013,3` | `26/06/2026` |
+
+English and Canadian French print the date in ISO format (year-month-day), which nobody reads with the
+month swapped. Spanish uses the decimal comma, as the Spanish VIM and the metrology institutes of Spain
+and most of South America do.
+
+## What stays the same
+
+- **The numbers.** Rounding is the same in every language: expanded uncertainty with at most two
+  significant figures, the value on the last digit of the uncertainty, k with two decimals and ν(eff)
+  truncated. Only the decimal separator changes.
+- **Units and symbols** (SI): U, k, ν(eff), g, °C, hPa, %.
+- **What the laboratory wrote**: the method name, the item description, the condition on receipt, the
+  deviations, the amendment reason, the signatory's title and the remarks print as typed. For an English
+  certificate, write them in English.
+- **Names and identifiers**: CNPJ, Inmetro, Cgcre, standard names (ABNT NBR ISO/IEC 17025,
+  NIT-DICLA-021) and the Cgcre accreditation mark, which is the same in every language.
+
+<Aside type="note">
+  The metrology terms follow the official versions of the VIM and the GUM in each language: in English,
+  *expanded uncertainty* and *coverage factor*; in French, *incertitude élargie* and *facteur
+  d'élargissement*; in Spanish, *incertidumbre expandida* and *factor de cobertura*.
+</Aside>
+
+The e-mails that notify the customer stay in Portuguese.
+
+## Bilingual certificates
+
+There is no bilingual certificate yet (for example, French and English on the same page). Each
+certificate is issued in one language.

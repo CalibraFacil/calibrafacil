@@ -1,0 +1,78 @@
+---
+title: "Idioma do certificado"
+description: Em que idioma o certificado é emitido (português, inglês, francês canadense ou espanhol), onde escolher, quando o idioma é decidido e o que fica igual em todos.
+---
+
+O certificado de calibração pode ser emitido em **português do Brasil**, **inglês**, **francês
+canadense** ou **espanhol**. O português continua sendo o padrão: um laboratório que não escolhe nada
+emite exatamente o certificado de sempre.
+
+## Onde escolher
+
+O idioma de um certificado vem do primeiro destes que tiver um valor:
+
+1. **A própria calibração.** Hoje, só uma retificação escolhe o idioma (veja abaixo).
+2. **O cliente.** No cadastro do cliente, o campo **Idioma dos certificados**. Deixe em **Padrão do
+   laboratório** para seguir o padrão.
+3. **O laboratório.** Em **Configurações → Idioma** (**Idioma dos certificados**), o idioma padrão. Só o
+   administrador e o proprietário alteram; os demais papéis consultam. A página mostra como um número, o
+   fator de abrangência e uma data saem no idioma escolhido.
+
+Na fila de decisões, antes de aprovar, a calibração diz em que idioma o certificado vai sair e por quê,
+por exemplo **Idioma do certificado: English (preferência do cliente)**.
+
+## Quando o idioma é decidido
+
+**Na aprovação**, junto com tudo o que o certificado imprime, e congelado. Mudar o padrão do laboratório
+ou o idioma do cliente depois vale para as próximas aprovações: um certificado já aprovado **nunca muda
+de idioma**, nem quando o PDF é gerado de novo. O registro do certificado mostra o idioma na linha
+**Idioma**; o portal do cliente e a [verificação pública](./verificacao-publica.mdx) também.
+
+### Retificação
+
+A [retificação](./retificacao.mdx) mantém o idioma em que o certificado original foi **emitido**, mesmo
+que o cliente ou o laboratório tenham mudado de preferência depois. Para emitir a retificação em outro
+idioma, escolha-o no campo **Idioma da retificação** da janela **Retificar certificado**. A troca fica no
+histórico da calibração.
+
+## O que muda com o idioma
+
+- **Os textos fixos do certificado**: título, seções, rótulos, a frase da incerteza, a de
+  rastreabilidade, as declarações finais, o cabeçalho corrido e o rodapé (**Página X de Y**, **Page X of Y**...).
+- **O separador decimal e as datas**:
+
+| Idioma | Número | Data |
+| :--- | :--- | :--- |
+| Português (Brasil) | `1.013,3` | `26/06/2026` |
+| English | `1,013.3` | `2026-06-26` |
+| Français (Canada) | `1 013,3` | `2026-06-26` |
+| Español | `1.013,3` | `26/06/2026` |
+
+Em inglês e em francês canadense a data sai no formato ISO (ano-mês-dia), que ninguém lê com o mês
+trocado. O espanhol usa a vírgula decimal, como o VIM em espanhol e os institutos de metrologia da
+Espanha e da maior parte da América do Sul.
+
+## O que não muda
+
+- **Os números.** O arredondamento é o mesmo em todos os idiomas: a incerteza expandida com no máximo
+  dois algarismos significativos, o valor no último algarismo da incerteza, k com duas casas e ν(eff)
+  truncado. Só o separador decimal muda.
+- **Unidades e símbolos** (SI): U, k, ν(eff), g, °C, hPa, %.
+- **O que o laboratório escreveu**: nome do método, descrição do item, estado na entrada, desvios, motivo
+  da retificação, cargo do signatário e observações saem como foram digitados. Para um certificado em
+  inglês, escreva-os em inglês.
+- **Nomes e identificadores**: CNPJ, Inmetro, Cgcre, os nomes das normas (ABNT NBR ISO/IEC 17025,
+  NIT-DICLA-021) e o símbolo de acreditação da Cgcre, que é o mesmo em todos os idiomas.
+
+<Aside type="note">
+  Os termos de metrologia seguem as versões oficiais do VIM e do GUM em cada idioma: em inglês,
+  *expanded uncertainty* e *coverage factor*; em francês, *incertitude élargie* e *facteur
+  d'élargissement*; em espanhol, *incertidumbre expandida* e *factor de cobertura*.
+</Aside>
+
+Os e-mails que avisam o cliente continuam em português.
+
+## Certificado bilíngue
+
+Ainda não há certificado bilíngue (por exemplo, francês e inglês na mesma página). Cada certificado sai
+em um idioma.

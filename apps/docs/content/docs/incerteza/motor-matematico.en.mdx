@@ -163,7 +163,7 @@ $b_2$ triangular with half-width 0.041 and $\nu = \infty$, and $p$ = 95.45 %.
 All sensitivities are 1. The engine gives $u_c = 0.041533$, $\nu_{\text{eff}} = 35.86$,
 $k = 2.0722$ (the t quantile at $\nu = 35.86$) and $U = 0.086062$. On the certificate, by the
 rules below: $y$ = 0,197, $U$ = 0,086, $k$ = 2,07, $\nu_{\text{eff}}$ = 35 and $u_c$ = 0,0415
-(the certificate is in Portuguese, with a decimal comma).
+(on a Portuguese certificate, with a decimal comma; an English one prints 0.197, 0.086, 2.07).
 
 In a second case from the dossier, $L = L_0\,(1 + \alpha\,(T - 20)) + \delta l$, the symbolic
 sensitivities are $c_{L_0} = 1 + \alpha\,(T - 20)$, $c_\alpha = L_0\,(T - 20)$ and
@@ -194,8 +194,10 @@ never disagree on a digit. The values the engine stored do not change.
 6. **Coverage factor $k$**: two decimals (2.02), as in NIT-DICLA-021 A.6.2's "k = XX".
 
 Numbers are written without a thousands separator (a column of results is read digit by
-digit), and a value that rounds to zero has no sign. The certificate always uses a decimal
-comma; the record follows the interface language. To know what each number is, the formatter
+digit), and a value that rounds to zero has no sign. The certificate uses its language's
+decimal separator (a comma in Portuguese, French and Spanish, a point in English, see
+[Certificate language](../certificados/idioma.mdx)); the digits are the same in all of them.
+The record follows the interface language. To know what each number is, the formatter
 uses the formula's **Role** (see [Formulas](../metodos/formulas.mdx)).
 
 ## Determinism and auditability
