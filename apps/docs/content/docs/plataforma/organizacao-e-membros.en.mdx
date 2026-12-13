@@ -1,6 +1,156 @@
 ---
 title: "Organization and members"
-description: "The lab's details, inviting and removing members, the email domain and the danger zone."
+description: "The laboratory's details, who has access and with which role, its own email domain, and deleting the organization."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, plataforma/organizacao-e-membros). */}
+This page is for the **owner** and the **administrators**. Every screen lives under **Settings**,
+and only the people who manage the laboratory see them. Everyone else sees just the **Account**
+group (see [Roles and permissions](./permissoes.mdx)).
+
+## Organization
+
+**Settings → Organization** (**General** in the side menu) holds the laboratory's identity. The
+name, the logo and the contact details appear in the header of certificates, in the customer portal
+and in the emails the system sends.
+
+At the top, the **Your scope** block shows where you work right now: the **Active scope**, **Your
+role**, the **Accessible units**, how many are **Under your management**, and whether the
+**Consolidated view** is **Available**. Every role sees this block. The rest of the screen is for
+administrators and owners.
+
+The form has these sections. **Save changes** saves only what changed.
+
+| Section | What you fill in |
+| :--- | :--- |
+| **Identification** | The organization **Name** and the **Slug**, a short identifier used in the organization's addresses. |
+| **Logo** | **Upload logo** (**Change logo** if there is one). PNG, JPG or WebP, up to 2 MB. **Remove** takes the logo off new certificates and the portal; certificates already issued do not change. |
+| **Tax data** | The **CNPJ**. When you enter a valid CNPJ, the system fills in the blank address and contact fields. It never overwrites what you typed. If the lookup fails, fill the fields in by hand. A CNPJ with wrong digits shows a warning but can still be saved. |
+| **Accreditation** | **Accreditation active**, **Accreditation number** (the number only; the CAL prefix is fixed), **Accreditation body**, **Start of validity** and **End of validity**. It previews the mark and its state. Outside the validity period, certificates are issued without the mark. |
+| **Repair authorization** | The **Authorization no.** and **UF** (state) of the authorized repair shop (RBMLQ-I, legal metrology). It is separate from accreditation and appears on repair documents. |
+| **Address** | Street, number, complement, neighborhood, city, state and postal code (CEP). It goes in the certificate header. |
+| **Contact** | **Phone**, **Email** and **Website**. The contact email is also where customer replies go (see the Email domain section below). |
+| **Technical manager** | The **Name** and **Job title** shown on calibration certificates. |
+
+The accreditation mark shows one of these states: **Mark active**, **Mark disabled**, **Number
+missing** or **Validity expired**. The accredited scope (CMC) lines live in
+**Settings → Accredited scope (CMC)**; see [Accredited scope](../laboratorio/escopo-acreditado.mdx).
+Certificate numbering is covered in [Layout and numbering](../certificados/layout-e-numeracao.mdx).
+
+<Aside type="note">
+  Calibration certificates (PDF) and the system's emails are always in Brazilian Portuguese,
+  whatever language the screen is in. The details on this screen go into them as you typed them.
+</Aside>
+
+## Members and invitations
+
+**Settings → Members and invitations** lists who accesses the laboratory and with which role. Only
+administrators and owners use it; for everyone else the screen reads **Only administrators manage
+members**.
+
+### Inviting a person
+
+<Steps>
+
+### Open the invitation
+
+Under **Members**, select **Invite member**.
+
+### Enter the email and the role
+
+Fill in **Email** and choose the **Role**: **Member**, **Operator**, **Technician** or
+**Administrator**. What each role can do is in [Roles and permissions](./permissoes.mdx).
+
+### Send it
+
+Select **Send invitation**. The person gets an email with a link to join the laboratory with the
+chosen role. The invitation email is in Portuguese.
+
+</Steps>
+
+Sent invitations appear in the **Invitations** section, with the role, who invited and how long is
+left. Pending invitations expire on their own. To undo a pending invitation, use
+**Cancel invitation**.
+
+People who accept the invitation sign in the same ways as any laboratory user; see
+[Signing in](../primeiros-passos/acesso.mdx).
+
+### Changing a role or removing someone
+
+- **Changing a role.** On the person's row, pick another role in the **Role** list. A change **to
+  or from Administrator** asks for confirmation (**Change role**), because it changes who can edit
+  settings, units and roles across the whole laboratory. Other changes apply right away.
+- **The owner** shows only an **Owner** badge: the owner's role is not changed on this screen.
+- **Removing.** The trash icon opens **Remove member**. The person loses access immediately. What
+  they created stays in the history. To give access back, you have to invite them again.
+
+Role changes are listed in **Governance activity** (see [Units and governance](./unidades.mdx)).
+
+**Customer portal** users do not appear here. They are invited from the customer record; see
+[Setting up the portal and giving access](../portal-do-cliente/configuracao.mdx).
+
+## Email domain
+
+By default, service order, quote and portal emails go out from the instance's default sender. In
+**Settings → Email domain** (the **Portal and integrations** group) the laboratory can send them
+from its own domain. You publish a few records in the domain's DNS. Administrators and owners set
+it up.
+
+<Aside type="caution" title="Depends on the instance">
+  The sending domain is created in the instance's **Resend** account. If the server sends email
+  through SMTP only, without `RESEND_API_KEY`, the screen cannot generate the records and answers
+  that the sending service is not configured yet. Whoever hosts the instance sets this up in the
+  [Configuration reference](../auto-hospedagem/configuracao.mdx).
+</Aside>
+
+<Steps>
+
+### Enter the domain and the sender
+
+Under **Sender**, fill in the **Sending domain** and the **Sender address** (the part before the
+@). Use a **dedicated subdomain**, such as `certificates.yourlab.com`: it keeps the reputation of
+the system's emails apart from the domain your team uses every day. If you type the main domain,
+the screen suggests the subdomain. Select **Generate DNS records**.
+
+### Publish the records and verify
+
+The screen lists the **DNS records** to publish. Copy them exactly as they are into the service
+where you manage the laboratory's DNS. Propagation takes from a few minutes to a few hours. Then
+select **Verify again**. A host cannot have a CNAME next to other records of the same name: if
+your DNS refuses a record, look for a name conflict.
+
+### Activate sending
+
+When the state reaches **Verified, needs activation**, select **Activate sending** and confirm.
+From then on, emails go out from your domain.
+
+</Steps>
+
+The state shows at the top of the screen: **Not configured**, **Awaiting verification**,
+**Verified, needs activation** or **Active**. The **Current status** section shows the domain, the
+**Current sender**, the **Last verification**, and when it was verified and activated.
+
+- **Where replies go.** Emails carry the organization's contact email (**Contact**, on the
+  **Organization** screen) as the reply address. If it is blank, the screen warns you, because
+  customer replies would be lost.
+- **Nothing stops sending.** While the domain is not active and verified, or if the sending key
+  fails, the email goes out from the instance's default sender.
+- **Changing domain.** Remove the current setup (**Remove configuration**) and create another.
+  Emails go back to the default sender, and the records stay in your DNS until you delete them.
+
+## Danger zone
+
+**Settings → Danger zone** (the **Advanced** group) holds two actions. Each one asks for
+confirmation and says what changes.
+
+- **Sign out of all devices** ends all of your sessions, including this one. Nothing in the
+  laboratory is deleted. You sign in again with email and code, or with a passkey.
+- **Delete organization** is for the **owner** only. You enter a **Reason for deletion** (at least
+  10 characters) and type the organization's name to confirm. When you select **Delete and lock**:
+  - nobody on the team can sign in any more, and the API keys are revoked;
+  - calibrations, certificates and audit trails are **kept**, and issued certificates remain
+    verifiable on the public page;
+  - your session ends.
+
+  The regulated records stay on file for the retention period, 10 years by default and never less
+  than 5 (see [Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx)). The screen
+  has no way to undo a deletion.

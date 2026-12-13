@@ -1,108 +1,193 @@
 ---
 title: "Conceitos da API"
-description: Convenções compartilhadas pelos endpoints — versionamento, paginação, idempotência, externalId e tratamento de erros.
+description: "Como é a API pública do laboratório: endereço, recursos, paginação, identificadores externos, idempotência, erros e limite de requisições."
 ---
 
-{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, integracoes/api/conceitos). */}
-A API do CalibraFácil segue um conjunto pequeno e estável de convenções. Conhecê-las elimina a maior parte das dúvidas em integrações.
+Cada laboratório tem a sua **API pública**, servida pela própria instância. Com ela, um sistema
+externo (um ERP, um portal próprio, uma planilha automatizada) lê e grava clientes, instrumentos,
+solicitações e calibrações e recebe avisos de eventos. Esta página reúne as convenções comuns. Para
+entrar com uma chave, veja [Autenticação da API](./autenticacao.mdx); para receber eventos, veja
+[Webhooks](./webhooks.mdx).
 
-## Versionamento
+## Endereço
 
-A API está em **v2** (`/api/public/v2/...`). A versão 1 (`/api/public/v1/...`) permanece disponível para compatibilidade, mas não recebe novos recursos. Novas integrações devem usar v2.
+A API fica no mesmo endereço do sistema do laboratório, sob `/api/public/v2`. Na instalação padrão
+com Docker, isso é o endereço do aplicativo, por exemplo:
 
-Quebras semânticas só acontecem entre versões maiores. Mudanças aditivas (campos novos, valores enumerados adicionais) acontecem dentro da mesma versão e devem ser tratadas com tolerância pelos clientes — não assuma que o conjunto de campos é fechado.
-
-## Paginação
-
-Listagens paginadas usam query string:
-
-```
-GET /api/public/v2/jobs?page=1&limit=20
+```text title="Endereço base"
+https://app.seulaboratorio.com.br/api/public/v2
 ```
 
-- `page` começa em 1.
-- `limit` máximo é **100**.
-- Resposta inclui metadados: `total`, `page`, `limit`, `hasMore`.
+Cada instância tem o seu endereço: use o que o laboratório (ou quem hospeda a instância) informar.
+Não há um servidor central.
 
-Para listagens grandes, prefira filtros (`?customerId=...`) em vez de incrementar `limit`.
+A **versão 2** é a atual. A **versão 1** (`/api/public/v1`) continua no ar só para leitura de
+quem já a usa, e não ganha recursos: `GET /customers`, `GET /assets`, `GET /jobs`,
+`GET /jobs/{jobId}`, `GET /certificates` e `GET /certificates/{jobId}/download`. Integrações novas
+devem usar a v2.
 
-## Idempotência
+## Referência interativa
 
-Mutações (`POST`, `PUT`, `DELETE`) aceitam o header:
+A instância publica a especificação OpenAPI 3.1 da v2 e uma tela de referência com os campos de
+cada rota. Elas são abertas em `/api/public/v2/openapi` e `/api/public/v2/reference`, mas só a
+**quem está com uma sessão de administrador ou proprietário** no laboratório: em
+**Configurações → Autenticação**, o botão **Abrir referência** leva até lá. A referência é a fonte
+dos campos de cada corpo e de cada resposta. Esta página explica o que vale para todas as rotas.
 
-```
-Idempotency-Key: <chave-única>
-```
+## Recursos
 
-Se a mesma chave for usada novamente com o mesmo payload, o servidor retorna a resposta original (mesmo status e corpo, inclusive recusas como `404` e `409`) sem reexecutar. Use para retries seguros em integrações de rede instável.
+Cada rota exige um **escopo** da chave (veja [Autenticação da API](./autenticacao.mdx)).
 
-- A chave é reservada antes da execução e o registro da resposta é gravado na mesma transação da mutação: o registro só existe se a mutação foi confirmada.
-- Duas requisições simultâneas com a mesma chave executam a mutação uma única vez; a segunda recebe `409` com o código `idempotency_in_progress` (reenvie em instantes e receba a resposta original).
-- A mesma chave com payload diferente responde `409` `idempotency_conflict`.
-- Respostas `5xx` não são registradas: a chave volta a ficar livre e o retry executa a requisição de novo.
+| Recurso | Rotas | Escopo |
+| :--- | :--- | :--- |
+| **Clientes** | `GET /customers`, `GET /customers/{id}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}` | `customers:read`, `customers:write` |
+| **Ativos** (instrumentos) | `GET /assets`, `GET /assets/{id}`, `POST /assets`, `PUT /assets/{id}`, `DELETE /assets/{id}` | `assets:read`, `assets:write` |
+| **Solicitações** | `GET /requests`, `GET /requests/{id}`, `POST /requests`, `PATCH /requests/{id}`, `POST /requests/{id}/cancel` | `requests:read`, `requests:write` |
+| **Calibrações** (`jobs`) | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs`, `PATCH /jobs/{id}`, `DELETE /jobs/{id}` (cancela), `POST /jobs/{id}/results`, `POST /jobs/{id}/submit`, `POST /jobs/{id}/approve`, `POST /jobs/{id}/reject` | `jobs:read`, `jobs:write` |
+| **Serviços** | `GET /services`, `GET /services/{id}` | `services:read` |
+| **Unidades** | `GET /units`, `GET /units/{id}` | `units:read` |
+| **Certificados** | `GET /certificates`, `GET /certificates/{jobId}`, `GET /certificates/{jobId}/download` | `certificates:read` |
+| **Relatórios** | `GET /reports/consolidated/executive-overview`, `GET /reports/consolidated/comparison` | `reports:read` |
+| **Webhooks** | `GET /webhooks`, `POST /webhooks`, `PATCH /webhooks/{id}`, `DELETE /webhooks/{id}`, `POST /webhooks/{id}/test`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/deliveries/{deliveryId}/replay` | `webhooks:manage` |
 
-Geração recomendada: UUIDv4 por operação lógica do lado cliente. Reutilize a mesma chave em todas as tentativas da mesma operação.
+Algumas observações:
 
-## `externalId` para reconciliação
+- **`jobs` são as calibrações** (os registros da página **Calibrações** do sistema), não as
+  ordens de serviço. A especificação OpenAPI ainda os chama de "ordens de serviço" em alguns
+  textos, num sentido antigo. A ordem de serviço do sistema não tem rota na API.
+- A rota `POST /jobs/{id}/approve` **libera o certificado** e segue as mesmas regras da tela de
+  aprovação, em nome de quem criou a chave. Veja [Autenticação da API](./autenticacao.mdx).
+- O `status` de uma calibração não se altera por `PATCH`. Cada mudança tem a sua rota
+  (`submit`, `reject`, `DELETE`).
+- Num laboratório com **mais de uma unidade**, as gravações (ativos, solicitações, calibrações)
+  pedem o `unitId`. Num laboratório de uma unidade só, ele é opcional. `GET /units` lista as
+  unidades. Veja [Unidades e governança](../../plataforma/unidades.mdx).
+- Os números dos relatórios podem diferir um pouco dos da tela **Relatórios**; veja
+  [Relatórios](../../plataforma/relatorios.mdx).
 
-Recursos sincronizados a partir de sistemas externos podem carregar um `externalId` — uma chave estrangeira opaca para o sistema de origem. O CalibraFácil:
+## Identificadores e `externalId`
 
-- aceita `externalId` na criação;
-- garante unicidade dentro da organização;
-- expõe o campo em todas as listagens e detalhes;
-- permite consulta direta por `externalId` (ex.: `GET /customers?externalId=ERP-12345`).
+Os recursos têm um `id` numérico do laboratório. Para guardar a ligação com o seu sistema, crie o
+recurso com um **`externalId`** (clientes, ativos, solicitações e calibrações aceitam). Depois você
+pode usar o seu identificador no lugar do `id`:
 
-Use para evitar duplicação quando o mesmo cliente, ativo ou ordem existe nos dois sistemas.
+- nos **caminhos**: `GET /customers/ERP-12345`. O valor numérico é lido como `id`; qualquer outro é
+  procurado entre os `externalId`;
+- nos **filtros** de listas: `customerExternalId`, `assetExternalId`;
+- ao **criar** algo que se refere a outro recurso: `customerExternalId` em ativos e solicitações,
+  `assetExternalId` em calibrações e `assetExternalIds` em solicitações.
 
-## Filtros e busca
+Todas as respostas trazem o `externalId` (ou `null`). Um `externalId` só vale dentro do
+laboratório e do tipo de recurso.
 
-Endpoints de listagem aceitam filtros como query string. Convenções comuns:
+## Paginação e busca
+
+As listas aceitam:
 
 | Parâmetro | Uso |
 | :--- | :--- |
-| `q` | Busca textual livre (nome, CNPJ, tag) |
-| `<recurso>Id` | Filtro por relação (ex.: `customerId`) |
-| `status` | Filtro por status enumerado |
-| `createdAfter`, `createdBefore` | Janela temporal ISO 8601 |
-| `externalId` | Busca exata pela chave externa |
+| `page` | Página, a partir de 1 (padrão 1). |
+| `limit` | Itens por página, de 1 a 100 (padrão 20). |
+| `query` | Busca textual (nome, documento, e-mail, tag, conforme o recurso). |
+| filtros do recurso | Por exemplo `status`, `unitId`, `customerId`, `customerExternalId`, `assetId`, `serviceId`, `isActive`. Veja a referência de cada rota. |
 
-Combine livremente. Filtros não suportados são ignorados silenciosamente — verifique a documentação do endpoint específico se um filtro parecer não fazer efeito.
+A resposta traz `data` (a lista) e `meta`:
 
-## Formatos
-
-- **Datas**: ISO 8601 com timezone (`2026-05-27T18:00:00-03:00`). Sempre que possível, envie e receba em UTC.
-- **Identificadores**: UUID v4 ou ULID — não dependa do formato exato; trate como strings opacas.
-- **Valores monetários**: inteiros em centavos quando aplicável.
-
-## Erros
-
-Respostas de erro seguem o padrão:
-
-```json
+```json title="GET /customers?limit=2"
 {
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Mensagem legível em pt-BR",
-    "details": [
-      { "path": "customer.taxId", "message": "CNPJ inválido" }
-    ]
+  "data": [
+    {
+      "id": 41,
+      "name": "Laticínios Coxilha Branca Ltda",
+      "taxId": "00.000.000/0001-00",
+      "email": "qualidade@coxilhabranca.example",
+      "phone": null,
+      "address": null,
+      "createdAt": "2026-01-12T14:03:11.000Z",
+      "updatedAt": "2026-01-12T14:03:11.000Z",
+      "externalId": "ERP-12345"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 2,
+    "total": 37,
+    "hasNextPage": true,
+    "filters": { "query": null }
   }
 }
 ```
 
-Códigos comuns:
+Os detalhes (`GET /customers/{id}`) respondem `{ "data": { ... } }`.
 
-| HTTP | Código | Significado |
-| :--- | :--- | :--- |
-| 400 | `VALIDATION_ERROR` | Payload mal formado ou inválido |
-| 401 | `UNAUTHENTICATED` | Chave ausente ou inválida |
-| 403 | `FORBIDDEN` | Chave sem escopo para a ação |
-| 404 | `NOT_FOUND` | Recurso inexistente ou fora da organização |
-| 409 | `CONFLICT` | Conflito de estado (ex.: aprovar ordem já aprovada) |
-| 422 | `BUSINESS_RULE` | Regra de domínio violada (ex.: técnico sem competência ativa) |
-| 429 | `RATE_LIMITED` | Limite de requisições excedido |
-| 500 | `INTERNAL_ERROR` | Erro inesperado — abra um chamado |
+## Idempotência
 
-## Limites
+As rotas que **criam, apagam ou executam um comando** exigem o cabeçalho `Idempotency-Key`:
+`POST /customers`, `POST /assets`, `POST /requests`, `POST /jobs`, `POST /webhooks`, as rotas
+`DELETE` de clientes, ativos, calibrações e webhooks, `POST /requests/{id}/cancel` e os comandos
+`POST /jobs/{id}/results`, `/submit`, `/approve` e `/reject`. As rotas `PUT` e `PATCH` não
+usam a chave. Sem o cabeçalho, a resposta é `400` com o código `missing_idempotency_key`.
 
-Limites de requisições por chave existem para proteger a plataforma. Em condições normais não são alcançados por integrações bem comportadas. Em caso de `429`, aplique backoff exponencial com jitter.
+```text title="Exemplo"
+POST /api/public/v2/customers
+x-api-key: cf_live_...
+Idempotency-Key: 6f1b7e0e-2a52-4c8f-9d56-8f2f4d3a9b10
+```
+
+- Repetir a mesma chave, no mesmo caminho e com o mesmo corpo, devolve a **resposta original**
+  (mesmo status e mesmo corpo, inclusive uma recusa) sem executar de novo. O registro vale 7
+  dias.
+- A mesma chave com **outro corpo** responde `409` `idempotency_conflict`.
+- Dois pedidos simultâneos com a mesma chave executam **uma vez**: o segundo responde `409`
+  `idempotency_in_progress`. Tente de novo em instantes.
+- Uma resposta `5xx` não é gravada: a chave fica livre e a nova tentativa roda de verdade.
+
+Use um UUID por operação lógica e reutilize a mesma chave em todas as tentativas dela.
+
+## Erros
+
+As rotas da v2 respondem as falhas no formato:
+
+```json title="404"
+{
+  "error": {
+    "code": "customer_not_found",
+    "message": "Cliente não encontrado",
+    "details": null
+  }
+}
+```
+
+Outras falhas (chave ausente ou inválida, escopo, validação, limite de requisições) respondem
+`{ "error": "<mensagem>", "code": "<código>" }`. Uma validação reprovada traz o `code`
+`invalid_request` e `details.issues`, com o `path` e a `message` de cada campo.
+
+| Status | Quando |
+| :--- | :--- |
+| `400` | Corpo ou parâmetro inválido; falta `Idempotency-Key`. |
+| `401` | Chave ausente, inválida, revogada ou expirada. |
+| `403` | A chave não tem o escopo, vem de um endereço não permitido, ou a organização está suspensa ou excluída. |
+| `404` | O recurso não existe nesse laboratório. |
+| `409` | Conflito de estado ou de idempotência (por exemplo, aprovar uma calibração que não está em revisão). |
+| `422` | Uma regra do laboratório recusou a operação (padrão vencido, técnico sem competência, violação do escopo acreditado). |
+| `429` | Limite de requisições. |
+
+O `code` é estável: trate-o, e não o texto, que está **sempre em português** e pode mudar. Os
+códigos completos estão em `packages/contracts/src/api-errors.ts`, no
+[repositório](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/contracts/src/api-errors.ts).
+
+## Limite de requisições
+
+Cada chave tem um limite por **janela fixa de um minuto**: 600 requisições por padrão. Passou
+disso, a API responde `429` com `Retry-After` (em segundos) e `{ "error": "...", "code": "RATE_LIMITED" }`.
+Espere o tempo indicado e tente de novo, com espera crescente se o erro se repetir.
+
+Quem hospeda a instância ajusta o limite em `API_RATE_LIMIT_PER_MINUTE` (0 desliga). O contador
+fica em cada processo da API, então com mais de uma réplica o limite efetivo é a soma delas. Veja
+a [Referência de configuração](../../auto-hospedagem/configuracao.mdx).
+
+## Compatibilidade
+
+Campos novos podem aparecer nas respostas dentro da mesma versão: não assuma que o conjunto de
+campos é fechado. Mudanças de **comportamento** que podem fazer uma chamada antes aceita ser
+recusada ficam datadas em [Mudanças da API](./mudancas.mdx).

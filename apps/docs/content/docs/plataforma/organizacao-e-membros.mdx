@@ -1,6 +1,157 @@
 ---
 title: "Organização e membros"
-description: "Os dados do laboratório, convidar e remover membros, domínio de e-mail e a zona de perigo."
+description: "Os dados do laboratório, quem tem acesso e com qual papel, o domínio de e-mail próprio e a exclusão da organização."
 ---
 
-{/* TODO(U7): write this page (docs/docs-rewrite-plan.md, plataforma/organizacao-e-membros). */}
+Esta página é para o **proprietário** e os **administradores**. Todas as telas ficam em
+**Configurações**, e só quem gerencia o laboratório as vê. As outras pessoas veem apenas o grupo
+**Conta** (veja [Papéis e permissões](./permissoes.mdx)).
+
+## Organização
+
+**Configurações → Organização** (no menu lateral, **Geral**) guarda a identidade do laboratório.
+O nome, o logotipo e os dados de contato aparecem no cabeçalho dos certificados, no portal do
+cliente e nos e-mails que o sistema envia.
+
+No alto da tela, o bloco **Seu escopo** mostra onde você opera agora: o **Escopo ativo**, **Seu
+papel**, as **Unidades acessíveis**, quantas estão **Sob sua gestão** e se a **Visão consolidada**
+está **Disponível**. Todos os papéis veem esse bloco. O restante da tela é de administrador e
+proprietário.
+
+O formulário tem estas seções. **Salvar alterações** grava só o que mudou.
+
+| Seção | O que você preenche |
+| :--- | :--- |
+| **Identificação** | **Nome** da organização e **Slug**, um identificador curto usado em endereços da organização. |
+| **Logotipo** | **Enviar logo** (**Trocar logo**, se já houver um). PNG, JPG ou WebP, até 2 MB. **Remover** tira o logotipo dos novos certificados e do portal; os certificados já emitidos não mudam. |
+| **Dados fiscais** | O **CNPJ**. Ao informar um CNPJ válido, o sistema preenche os campos em branco do endereço e do contato. Ele nunca sobrescreve o que você já digitou. Se a consulta falhar, preencha à mão. Um CNPJ com dígitos errados avisa, mas ainda deixa salvar. |
+| **Acreditação** | **Acreditação ativa**, **Número de acreditação** (só o número; o prefixo CAL é fixo), **Órgão acreditador**, **Início da vigência** e **Fim da vigência**. Mostra uma prévia do selo e o seu estado. Fora da vigência, os certificados saem sem o selo. |
+| **Autorização de reparo** | **Nº de autorização** e **UF** da oficina permissionária (RBMLQ-I, metrologia legal). É distinta da acreditação e aparece nos documentos de reparo. |
+| **Endereço** | Rua, número, complemento, bairro, cidade, UF e CEP. Sai no cabeçalho dos certificados. |
+| **Contato** | **Telefone**, **Email** e **Website**. O e-mail de contato é também o endereço para onde vão as respostas dos clientes (veja a seção Domínio de e-mail, mais abaixo). |
+| **Responsável técnico** | **Nome** e **Cargo ou título** que aparecem nos certificados de calibração. |
+
+O selo de acreditação mostra um destes estados: **Selo ativo**, **Selo desativado**, **Falta o
+número** ou **Vigência expirada**. As linhas do escopo acreditado (CMC) ficam em
+**Configurações → Escopo acreditado (CMC)**; veja [Escopo acreditado](../laboratorio/escopo-acreditado.mdx).
+A numeração dos certificados fica em [Layout e numeração](../certificados/layout-e-numeracao.mdx).
+
+<Aside type="note">
+  Os certificados em PDF e os e-mails do sistema saem sempre em português do Brasil, qualquer que
+  seja o idioma da tela. Os dados desta tela entram neles do jeito que você digitou.
+</Aside>
+
+## Membros e convites
+
+**Configurações → Membros e convites** lista quem acessa o laboratório e com qual papel. Só
+administrador e proprietário a usam; para os outros a tela mostra **Só administradores gerenciam
+membros**.
+
+### Convidar uma pessoa
+
+<Steps>
+
+### Abra o convite
+
+Em **Membros**, selecione **Convidar membro**.
+
+### Informe o e-mail e o papel
+
+Preencha **Email** e escolha a **Função**: **Membro**, **Operador**, **Técnico** ou
+**Administrador**. O que cada papel pode fazer está em [Papéis e permissões](./permissoes.mdx).
+
+### Envie
+
+Selecione **Enviar convite**. A pessoa recebe por e-mail um link para entrar no laboratório com o
+papel escolhido. O e-mail do convite sai em português.
+
+</Steps>
+
+Os convites enviados aparecem na seção **Convites**, com o papel, quem convidou e quanto falta
+para expirar. Convites pendentes expiram sozinhos. Para desfazer um convite pendente, use
+**Cancelar convite**.
+
+Quem aceita o convite entra pelas mesmas formas de qualquer usuário do laboratório; veja
+[Entrar no sistema](../primeiros-passos/acesso.mdx).
+
+### Mudar o papel ou remover
+
+- **Mudar o papel.** Na linha da pessoa, escolha outro papel na lista **Função**. Uma mudança **para
+  ou de Administrador** pede confirmação (**Mudar função**), porque muda quem pode alterar as
+  configurações, as unidades e os papéis de todo o laboratório. As outras mudanças valem na hora.
+- **O proprietário** aparece só com a etiqueta **Proprietário**: o papel dele não se muda por esta tela.
+- **Remover.** O ícone da lixeira abre **Remover membro**. A pessoa perde o acesso na hora. O que
+  ela criou continua no histórico. Para devolver o acesso, é preciso convidar de novo.
+
+Mudanças de papel entram na **Atividade de governança** (veja [Unidades e governança](./unidades.mdx)).
+
+Os usuários do **portal do cliente** não aparecem aqui. Eles são convidados pelo cadastro do
+cliente; veja [Configurar o portal e dar acesso](../portal-do-cliente/configuracao.mdx).
+
+## Domínio de e-mail
+
+Por padrão, os e-mails de ordem de serviço, orçamento e portal saem do remetente padrão da
+instância. Em **Configurações → Domínio de e-mail** (grupo **Portal e integrações**) o laboratório
+pode enviá-los a partir do próprio domínio. É preciso publicar alguns registros no DNS do
+domínio. Administrador e proprietário configuram.
+
+<Aside type="caution" title="Depende da instância">
+  O domínio de envio é criado na conta do **Resend** da instância. Se o servidor envia e-mail só
+  por SMTP, sem `RESEND_API_KEY`, a tela não consegue gerar os registros e responde que o serviço
+  de envio ainda não está configurado. Quem hospeda a instância configura isso em
+  [Referência de configuração](../auto-hospedagem/configuracao.mdx).
+</Aside>
+
+<Steps>
+
+### Informe o domínio e o remetente
+
+Em **Remetente**, preencha o **Domínio de envio** e o **Endereço do remetente** (a parte antes
+do @). Use um **subdomínio dedicado**, como `certificados.seulaboratorio.com.br`: ele separa a
+reputação dos e-mails do sistema da do domínio que a equipe usa no dia a dia. Se você digitar o
+domínio principal, a tela sugere o subdomínio. Selecione **Gerar registros DNS**.
+
+### Publique os registros e verifique
+
+A tela lista os **Registros DNS** a publicar. Copie-os exatamente como estão no serviço onde você
+gerencia o DNS do laboratório. A propagação leva de alguns minutos a algumas horas. Depois,
+selecione **Verificar novamente**. Um host não pode ter um CNAME junto de outros registros com o
+mesmo nome: se o seu DNS recusar um registro, procure um conflito de nome.
+
+### Ative o envio
+
+Quando o estado chegar a **Verificado, falta ativar**, selecione **Ativar envio** e confirme. A
+partir daí os e-mails saem do seu domínio.
+
+</Steps>
+
+O estado aparece no alto da tela: **Não configurado**, **Aguardando verificação**, **Verificado,
+falta ativar** ou **Ativo**. A seção **Situação atual** mostra o domínio, o **Remetente atual**, a
+**Última verificação** e quando foi verificado e ativado.
+
+- **Para onde vão as respostas.** O cabeçalho dos e-mails leva o e-mail de contato da organização
+  (**Contato**, na tela **Organização**) como endereço de resposta. Se ele estiver em branco, a tela
+  avisa, porque as respostas dos clientes se perderiam.
+- **Nada deixa de ser enviado.** Enquanto o domínio não estiver ativo e verificado, ou se a chave
+  de envio falhar, o e-mail sai pelo remetente padrão da instância.
+- **Trocar de domínio.** Remova a configuração atual (**Remover configuração**) e crie outra. Os
+  e-mails voltam ao remetente padrão e os registros continuam no seu DNS até você apagá-los.
+
+## Zona de perigo
+
+**Configurações → Zona de perigo** (grupo **Avançado**) reúne duas ações. Cada uma pede
+confirmação e diz o que muda.
+
+- **Sair de todos os dispositivos** encerra todas as suas sessões, inclusive a atual. Nada do
+  laboratório é apagado. Você entra de novo com e-mail e código ou com uma passkey.
+- **Excluir organização** é só do **proprietário**. Você informa o **Motivo da exclusão** (mínimo
+  de 10 caracteres) e digita o nome da organização para confirmar. Ao selecionar **Excluir e
+  bloquear**:
+  - ninguém da equipe consegue mais entrar e as chaves de API são revogadas;
+  - as calibrações, os certificados e as trilhas de auditoria são **mantidos**, e os certificados
+    emitidos continuam verificáveis na página pública;
+  - a sua sessão é encerrada.
+
+  Os registros regulados ficam guardados pelo período de retenção, de 10 anos por padrão e nunca
+  menos de 5 (veja [Snapshots e imutabilidade](../conceitos/snapshots-e-imutabilidade.mdx)). A tela
+  não tem como desfazer a exclusão.

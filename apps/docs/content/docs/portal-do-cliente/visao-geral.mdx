@@ -1,164 +1,196 @@
 ---
 title: "O portal visto pelo cliente"
-description: Portal de acesso para clientes do laboratório acompanharem ativos, calibrações e certificados de forma autônoma.
+description: "O que o cliente do laboratório vê e faz no portal: entrar, acompanhar instrumentos, pedir calibrações, aprovar orçamentos, baixar certificados e receber avisos."
 ---
 
-{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, portal-do-cliente/visao-geral). */}
-## O Que é o Portal
+O **portal do cliente** é um aplicativo separado, servido pela mesma instância do laboratório.
+Nele, a empresa que manda instrumentos para calibrar acompanha tudo sozinha: a situação de cada
+instrumento, os pedidos e as ordens de serviço, os orçamentos e os certificados. Esta página
+descreve o portal como o cliente o vê, para a equipe do laboratório saber o que responder. Para
+dar acesso a um cliente e personalizar o portal, veja
+[Configurar o portal e dar acesso](./configuracao.mdx).
 
-O **Portal do Cliente** é uma aplicação dedicada, publicada em um endereço próprio da instância (por exemplo, `portal.seudominio.com.br`), que permite aos clientes do laboratório acompanhar suas calibrações de forma autônoma — sem necessidade de contato direto com a equipe.
+O portal é separado do sistema do laboratório: tem entrada própria e o cliente nunca vê dados de
+outra empresa. Funciona só com internet. Os nomes de tela abaixo são os do portal em português; o
+portal tem também versão em inglês.
 
-O portal pode operar no domínio padrão da instância ou em um domínio próprio de cada laboratório.
+## Entrar
 
-## Acesso ao Portal
+O cliente não cria conta. O laboratório cadastra o e-mail dele e o convida (veja
+[Configurar o portal e dar acesso](./configuracao.mdx)). Depois disso, a entrada é sem senha:
 
-O acesso é gerenciado pelo laboratório:
+1. Na tela **Portal do cliente**, o cliente informa o e-mail e seleciona **Receber link de acesso**.
+2. O portal envia um e-mail com um link. O link vale por **10 minutos**.
+3. Ao abrir o link, o cliente confirma a entrada na tela **Bem-vindo de volta** e cai em **Início**.
 
-1. O administrador do laboratório acessa o cadastro do cliente em `/dashboard/clients/:id`.
-2. Na aba **Usuários**, clica em **Convidar Usuário**.
-3. Informa o email do colaborador do cliente.
-4. O colaborador recebe um convite por email.
-5. Ao aceitar, cria uma conta e acessa o portal.
+Se o link vence, a tela avisa e basta pedir outro (**Enviar novo link**). Só entram e-mails que o
+laboratório cadastrou. O e-mail do convite e o do link de acesso saem em
+português, qualquer que seja o idioma escolhido no portal.
 
-O portal utiliza autenticação independente do painel do laboratório.
+O **idioma** do portal (**Português (Brasil)** ou **English**) se escolhe na própria tela de
+entrada e fica salvo no navegador.
 
-## Domínio Personalizado
+Quem recebe um orçamento por e-mail pode também respondê-lo **sem entrar**, pelo link ou pelo
+código do e-mail (veja *Aprovar orçamentos*, mais abaixo).
 
-Laboratórios podem operar o portal em domínio próprio (`portal.seu-laboratorio.com.br`) configurando-o em **Configurações → Domínio do portal** (`/dashboard/settings/portal-domain`).
+## O menu
 
-O ciclo de vida do domínio segue estas etapas:
+O menu lateral tem quatro entradas: **Início**, **Instrumentos**, **Pedidos** e **Documentos**.
+No pé ficam **Configurações** e **Documentação**. No topo, o seletor troca de empresa, para quem
+pertence a mais de uma. **Instrumentos** mostra um contador de instrumentos vencidos, e **Pedidos**
+mostra quantos orçamentos esperam resposta. A busca (**Ctrl K**) encontra instrumentos e
+certificados de qualquer tela. O sino leva às notificações.
 
-1. cadastrar o hostname desejado;
-2. publicar o registro TXT de verificação;
-3. validar o domínio no painel;
-4. ativar o domínio para uso em produção.
+## Início
 
-O portal é o **cockpit do programa de metrologia do cliente**: toda a frota de instrumentos, situação de calibração, arquivo de certificados, calendário de vencimentos e recalibração self-service em um só lugar.
+**Início** diz o que precisa do cliente, o que está com o laboratório e como estão os instrumentos.
 
-## Funcionalidades
+- **Precisa de você** reúne o que só o cliente resolve: orçamento para aprovar (**Revisar
+  orçamento**), instrumentos vencidos (**Solicitar os N**), solicitação recusada (**Ver motivo**),
+  avisos de fora de tolerância para confirmar e instrumentos prontos para retirada.
+- **Com o laboratório** lista o que está em andamento: instrumentos que já estão no laboratório,
+  solicitações recebidas e ordens de serviço em avaliação ou em serviço.
+- **Seus instrumentos** conta **Em dia**, **Vencem em 30 dias**, **Vencidos** e **Fora de
+  tolerância**. Os números abrem a lista de
+  instrumentos já filtrada.
+- **Próximos vencimentos** traz os próximos a vencer, com **Solicitar** em cada um.
 
-<CardGrid>
-  <Card title="Painel de controle" icon="open-book">
-    Central de ações, não apenas um resumo: instrumentos vencidos e a vencer, certificados disponíveis, orçamentos aguardando aprovação do cliente, ordens em andamento e atividade recente — cada bloco leva direto à ação correspondente.
-  </Card>
-  <Card title="Frota de instrumentos" icon="setting">
-    Lista completa dos instrumentos do cliente, com tag, número de série, tipo, situação de calibração, último certificado e próxima calibração. Busca, ordenação por coluna e filtros por situação — incluindo **No laboratório** para os que estão em atendimento.
-  </Card>
-  <Card title="Calendário de calibrações" icon="open-book">
-    Visão mensal dos vencimentos da frota, com cada dia colorido pela situação mais crítica. Clicar em um dia lista os instrumentos que vencem ali e permite solicitar a recalibração de todos de uma vez.
-  </Card>
-  <Card title="Solicitações de Calibração" icon="add-document">
-    Submissão de novas solicitações pelo próprio cliente — incluindo forma de entrega e nota fiscal de remessa para conserto quando o envio é por transportadora — com acompanhamento de status até a conversão em calibrações pelo laboratório.
-  </Card>
-  <Card title="Ordens de Serviço" icon="document">
-    Acompanhamento das ordens de serviço do cliente: diagnóstico, peças e serviços executados, lacres, garantia e linha do tempo de eventos, com aprovação eletrônica de orçamento e visibilidade do prazo.
-  </Card>
-  <Card title="Certificados" icon="document">
-    Acesso direto aos certificados de calibração aprovados, com filtro por instrumento (arquivo por equipamento), download do PDF com um clique e link de verificação pública.
-  </Card>
-  <Card title="Configurações" icon="pencil">
-    Preferências de aparência (tema claro/escuro) e do **Resumo de vencimentos** por email (desativado, diário ou semanal).
-  </Card>
-</CardGrid>
+## Instrumentos
 
-Uma **busca global** localiza instrumentos e certificados a partir de qualquer tela.
+**Instrumentos** tem três visões: **Lista**, **Calendário** e **Confiabilidade**.
 
-## Situação de Calibração da Frota
+### Lista
 
-A situação de cada instrumento deriva da mesma fonte de verdade em todas as telas (painel, frota, detalhe do instrumento, calendário): a **data da próxima calibração** comparada com a data de hoje, e o **estado operacional** do instrumento no laboratório.
+Mostra os instrumentos da empresa com tag, número de série, tipo, situação, próxima calibração e o
+último certificado. Os filtros são **Todos**, **Vencidos**, **Vencem em 30 dias**, **Em dia**,
+**No laboratório** e **Sem data**. A situação vem da data da próxima calibração: vencido é o que
+já passou da data; vence em 30 dias é o que vence no próximo mês; **No laboratório** é o
+instrumento que já está com uma calibração ou ordem de serviço em andamento.
 
-| Situação | Significado |
-| :--- | :--- |
-| **Vencida** | A data de próxima calibração já passou |
-| **Vence em breve** | Vence nos próximos 30 dias |
-| **Em dia** | Vence em mais de 30 dias |
-| **Sem agenda** | Sem data de próxima calibração registrada |
-| **No laboratório** | Há uma calibração em andamento ou uma ordem de serviço aberta para o instrumento |
+**Solicitar calibração** abre uma nova solicitação. Ela também começa já preenchida a partir de
+**Solicitar** no instrumento, no painel de **Início** ou no calendário.
 
-O painel e a tela de frota trazem essas situações como indicadores que **também funcionam como filtros** — clicar em "Vencidas" filtra a frota para os instrumentos vencidos. A situação **No laboratório** tem precedência sobre a data: um instrumento vencido que já está em atendimento no laboratório aparece como "No laboratório", e não como "Vencida".
+### O instrumento
 
-<Aside type="note">
-  A situação reflete o estado registrado pelo laboratório no momento da consulta. A tela de frota mostra o horário da última atualização dos dados ("Dados atualizados em…").
-</Aside>
+A página de cada instrumento tem as abas **Linha do tempo** (certificados e eventos), **Periodicidade**
+e **Deriva**, e as propriedades (tipo, fabricante, modelo, série, capacidade, resolução, última e
+próxima calibração).
 
-## Calendário de Calibrações
+Na aba **Periodicidade**, o cliente **define a periodicidade** do instrumento: o intervalo em meses e
+uma justificativa, que fica no histórico. O laboratório não impõe um intervalo. Há também uma
+sugestão calculada pelo histórico de calibrações, que o cliente pode aplicar (**Aplicar
+sugestão**), e o **relatório de análise de periodicidade** (**Baixar relatório**; veja
+[Relatórios](../plataforma/relatorios.mdx)). O cadastro do instrumento em si é mantido pelo
+laboratório.
 
-O **Calendário** (`/calendar`) apresenta os vencimentos da frota em uma grade mensal:
+### Calendário
 
-- cada dia exibe quantos instrumentos vencem e a cor da situação mais crítica daquele dia;
-- selecionar um dia lista os instrumentos correspondentes, com a situação de cada um;
-- o botão **Solicitar calibração (N)** abre uma nova solicitação já com todos os instrumentos do dia pré-selecionados.
+Uma grade mensal com os vencimentos. Ao escolher um dia, a lista mostra os instrumentos que
+vencem nele, e **Solicitar calibração destes** abre uma solicitação com todos marcados. O filtro
+**Filtrar por unidade** aparece quando a empresa tem mais de uma unidade. Na página do calendário, **Próximas
+visitas** mostra as visitas do laboratório ao cliente: o cliente pode **Confirmar presença** ou
+**Solicitar reagendamento**, com um motivo e até três janelas preferidas (data e **Manhã**, **Tarde**
+ou **Qualquer horário**). A visita continua marcada até o laboratório aceitar uma nova data.
+Veja [Visitas](../operacao/visitas.mdx).
 
-Os tiles do topo resumem o mês: total de vencimentos, vencidas e instrumentos no laboratório.
+### Confiabilidade
 
-## Arquivo de Certificados por Instrumento
+Mostra quantos instrumentos chegaram **fora de tolerância** na condição "como recebido", por
+período (**Últimos 24 meses**, **Por trimestre**) e por tipo de instrumento, e quais reincidem.
+Os pareceres são os que o laboratório registrou em cada certificado; o portal não os reavalia.
 
-Além da lista geral de certificados, o cliente pode abrir o **arquivo de um instrumento específico**. No detalhe do instrumento, "Ver todos (N)" leva à lista de certificados já filtrada por aquele equipamento, exibida com um chip removível "Instrumento: TAG". É o histórico de rastreabilidade completo do equipamento, do mais recente ao mais antigo.
+### Fora de tolerância
 
-## Solicitação de Recalibração com Um Clique
+Quando um instrumento chega ao laboratório fora de tolerância, o laboratório envia um aviso. A
+página **Fora de tolerância** lista os avisos. O cliente seleciona **Confirmar recebimento**, que
+registra só que ele recebeu o aviso, e avalia o impacto nas medições feitas com o instrumento na
+página do instrumento.
 
-A solicitação de calibração pode ser iniciada já com os instrumentos selecionados, a partir de qualquer ponto em que o cliente vê um equipamento que precisa de atenção:
+## Pedidos
 
-- no **detalhe do instrumento**, em **Solicitar calibração**;
-- na **tabela da frota**, pela ação de recalibração na linha do instrumento;
-- no **calendário**, pelo botão do dia selecionado (recall em lote dos vencimentos daquele dia).
+**Pedidos** reúne, numa lista só, as **Solicitações** de calibração do cliente e as **Ordens de
+serviço** do laboratório, com a etapa e quem está com a bola (**Você** ou **Laboratório**).
 
-Em todos os casos a tela de nova solicitação abre com os instrumentos pré-marcados; o cliente ainda pode remover, adicionar outros, definir a forma de envio e enviar. A partir daí o fluxo é o mesmo de qualquer solicitação: o laboratório revisa e converte em ordens de calibração, com o status visível de ponta a ponta.
+### Nova solicitação
 
-## O Que o Cliente Pode Fazer
+**Nova solicitação** tem etapas: escolher os **Instrumentos** (o botão **Marcar os N vencidos**
+adianta) e dizer **Como vai enviar?**:
 
-| Ação | Disponível |
-| :--- | :--- |
-| Visualizar seus ativos/instrumentos | Sim |
-| Acompanhar a frota por situação, calendário e arquivo por instrumento | Sim |
-| **Solicitar recalibração com um clique** | **Sim** — a partir do instrumento, da frota ou do calendário |
-| **Submeter solicitações de calibração** | **Sim** — veja [Solicitações](/operacao/solicitacoes) |
-| **Acompanhar ordens de serviço** | **Sim** — veja [Ordens de Serviço](/operacao/ordens-de-servico) |
-| **Aprovar ou rejeitar orçamentos** | **Sim** — eletronicamente, com carimbo de tempo e identidade |
-| **Confirmar presença e pedir reagendamento de visitas no local** | **Sim** — veja [Visitas](/operacao/visitas) |
-| Visualizar status de calibrações | Sim |
-| Fazer download de certificados | Sim |
-| Editar dados de ativos | Não — o cadastro de ativos é mantido pelo laboratório |
-| Criar ordens de serviço diretamente | Não — o cliente envia uma solicitação, que o atendimento converte em calibrações; a ordem de serviço é aberta pelo laboratório |
-| Acessar dados de outros clientes | Não — isolamento total por organização |
+- **Levar ao laboratório**: entrega no balcão;
+- **Transportadora**: envio com nota fiscal. Para conserto, o portal pede o número da nota, a chave
+  de acesso da NF-e (44 dígitos), a transportadora e a data de emissão;
+- **No local**: o técnico vai até o cliente, numa visita técnica.
 
-O portal **não é somente leitura**: o cliente participa ativamente do ciclo comercial (submeter solicitações, aprovar orçamentos) sem tocar nos registros técnicos (ativos, calibrações, certificados) — esses ficam sob controle do laboratório.
+O cliente pode informar um prazo desejado e observações. Do outro lado, a equipe do laboratório
+recebe a solicitação em [Solicitações de calibração](../operacao/solicitacoes.mdx).
 
-## Notificações
+### Acompanhar
 
-Usuários do portal recebem notificações por email nos seguintes eventos:
+Cada pedido tem uma página com a etapa atual e o que vem a seguir:
 
-| Evento | Descrição |
-| :--- | :--- |
-| **Certificado disponível** | Certificado de calibração pronto para download |
-| **Certificado retificado** | Uma nova versão do certificado foi emitida em substituição |
+- uma **solicitação** passa por **Recebido**, **Em avaliação**, **Em calibração** e **Certificado
+  emitido**. Se o laboratório a recusa, o cliente vê o motivo e pode **Enviar nova solicitação**;
+- uma **ordem de serviço** passa por **Recebido**, **Em avaliação**, **Orçamento**, **Em serviço**,
+  **Pronto** e **Entregue**, e mostra o diagnóstico, como o instrumento chegou, os comprovantes
+  (como o de entrada) e a linha do tempo.
 
-### Resumo de vencimentos (opcional)
+Veja [Ordens de serviço](../operacao/ordens-de-servico.mdx) para o outro lado do processo.
 
-Em **Configurações → Notificações**, o usuário pode ativar o **Resumo de vencimentos**, um resumo periódico por email dos instrumentos vencidos ou que vencem nos próximos 30 dias:
+### Aprovar orçamentos
 
-| Frequência | Quando é enviado |
-| :--- | :--- |
-| **Desativado** | Nenhum resumo (padrão) |
-| **Diário** | Todas as manhãs |
-| **Semanal** | Às segundas-feiras |
+Quando o laboratório envia um orçamento, a ordem passa a **Aguardando sua aprovação**. A página
+**Orçamento** mostra os itens, o total, a validade e a mensagem do laboratório. Para decidir, o
+cliente marca que leu os itens e autoriza o valor e seleciona **Aprovar orçamento**, ou seleciona
+**Recusar** e informa o motivo (obrigatório). A decisão só vale depois de confirmada pelo
+servidor, e a tela mostra o resultado já salvo.
 
-O resumo é **opt-in** — nenhum email é enviado até o usuário escolher diário ou semanal. Quando a frota não tem nada vencido ou a vencer, nenhum resumo é disparado. O email leva a marca do laboratório e direciona ao portal (ao filtro de vencidos ou ao calendário).
+O mesmo orçamento pode ser respondido **sem conta**, pelo link do e-mail do orçamento, ou na tela
+**Acessar orçamento com código**, digitando o **Código de aprovação** do e-mail (8 letras e
+números; espaços e hifens são ignorados). Depois que o orçamento é aprovado ou recusado, o link e o
+código deixam de dar acesso aos detalhes. Depois de 10 códigos errados em 15 minutos, o portal bloqueia novas tentativas daquele
+endereço por um tempo.
 
-<Aside type="note">
-  Cada usuário do portal controla sua própria frequência de resumo, de forma independente dos demais usuários da mesma organização.
-</Aside>
+## Documentos
 
-## Verificação Pública de Certificados
+**Documentos** lista os certificados emitidos para a empresa, com instrumento, data de emissão e
+situação: **Vigente**, **Substituído** (há uma retificação) ou **Retirado**. Em cada linha, **PDF**
+baixa o certificado e **Copiar link** copia o link de verificação pública (veja
+[Verificação pública](../certificados/verificacao-publica.mdx)).
 
-Cada certificado emitido pelo CalibraFácil possui um **token de verificação** único. Qualquer pessoa (cliente, auditor, terceiros) pode verificar a autenticidade de um certificado:
+A página de um certificado mostra o resultado (inclusive quando o certificado não declara
+conformidade), a autenticidade (se o PDF tem assinatura digital), a rastreabilidade (os padrões
+usados e os certificados deles), o instrumento e os dados da calibração, e traz **Agendar próxima
+calibração**.
 
-1. Acessar o link de verificação impresso no certificado (ou escanear o QR code).
-2. A página pública exibe os dados do certificado e confirma sua autenticidade.
-3. Não é necessário login para verificação.
+**Baixar em lote** abre o **pacote de auditoria**: o cliente escolhe um período e o conteúdo, e
+recebe um ZIP com os certificados do período, o relatório de situação da frota e o índice com os
+links de verificação. O pacote é preparado em segundo plano, e o portal avisa por e-mail quando
+está pronto.
 
-A verificação confirma:
+O cliente só vê os certificados que o laboratório **liberou**. Quando o certificado fica visível
+depende da regra de liberação do laboratório; veja
+[Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).
 
-- que o certificado foi emitido pelo laboratório;
-- a data de emissão e o status (válido ou retificado);
-- os metadados da assinatura digital (quando assinado).
+## Notificações e configurações
+
+O sino e a página **Notificações** guardam os avisos dos últimos 90 dias: certificado disponível,
+certificado retificado, solicitação recusada, visitas, fora de tolerância, entre outros.
+**Marcar todas como lidas** limpa a lista.
+
+Em **Configurações** o cliente tem:
+
+- **Perfil**: os dados de acesso. O e-mail de acesso é definido pelo laboratório que gerencia o
+  convite. **Sair** encerra a sessão neste navegador;
+- **Aparência**: tema **Claro**, **Escuro** ou **Sistema**, neste dispositivo;
+- **Notificações**: liga ou desliga os e-mails e escolhe, para cada tipo de aviso, se chega **no
+  app**, **por e-mail** ou nos dois. O **Resumo de vencimentos** é um e-mail com os instrumentos
+  vencidos ou que vencem em 30 dias: **Desativado** (padrão), **Diário** ou **Semanal** (às
+  segundas-feiras, em UTC). Nada é enviado quando não há instrumentos vencidos nem a vencer.
+
+Os e-mails de aviso saem em português, com a marca do laboratório.
+
+## O que o cliente não faz
+
+- Editar o cadastro dos instrumentos (só a periodicidade).
+- Abrir uma ordem de serviço: o cliente envia uma solicitação, e o laboratório abre a ordem.
+- Ver dados de outra empresa. Um cliente que pertence a mais de uma empresa troca no seletor do topo.

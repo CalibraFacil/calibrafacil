@@ -1,82 +1,100 @@
 ---
 title: "Unidades e governança"
-description: Operação por unidades, escopo de acesso, atribuições locais e visões consolidadas para laboratórios com mais de uma unidade.
+description: "Como organizar um laboratório com mais de um local em unidades, quem opera e quem governa cada uma, e como trocar de unidade na tela."
 ---
 
-{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, plataforma/unidades). */}
-A governança multiunidade do CalibraFácil é desenhada para laboratórios que operam mais de uma unidade, filial ou laboratório sob a mesma organização. Ela introduz escopo por unidade nas configurações operacionais sensíveis, papéis locais e visões consolidadas para a gestão global.
+Uma **unidade** é um local ou setor do laboratório com os próprios registros e a própria equipe:
+uma filial, um laboratório de massa, uma bancada de campo. Toda organização nasce com **uma
+unidade padrão**, chamada **Matriz**. Um laboratório de um local só fica com ela e não precisa
+fazer nada. Esta página é para o **proprietário** e os **administradores** de laboratórios com
+mais de um local.
 
-## O Que a Funcionalidade Adiciona
+## Quem vê o quê
 
-- cadastro de **unidades ativas** dentro da organização;
-- definição de unidade padrão;
-- atribuição de membros por unidade;
-- papéis locais, como **Administrador da Unidade**;
-- separação entre visão **global** e visão **por unidade**;
-- relatórios consolidados com filtro por unidade;
-- configurações operacionais sensíveis com escopo por unidade.
+- **Proprietário e administrador** têm acesso a **todas** as unidades, sem precisar de atribuição.
+  São os **administradores globais**: só eles criam, renomeiam e arquivam unidades e mudam os
+  papéis do laboratório.
+- **Os demais membros** só veem as unidades em que foram atribuídos. As listas, as filas e as
+  aprovações respeitam a **unidade ativa**.
+- **Admin. da unidade** é um papel dentro de uma unidade. Quem o tem governa **só aquela unidade**:
+  atribui a equipe e ajusta as configurações da unidade, mas não cria unidades nem muda papéis
+  do laboratório.
 
-## Modelo de Acesso
+O que cada papel faz, e como o papel na unidade eleva as permissões, está em
+[Papéis e permissões](./permissoes.mdx).
 
-Existem dois níveis de administração:
+## Unidades e governança
 
-- **gestão global**, com visão consolidada e administração transversal;
-- **gestão local por unidade**, com atuação restrita ao escopo atribuído.
+**Configurações → Unidades e governança** (grupo **Laboratório**) tem três blocos.
 
-Na prática, um membro pode:
+### As unidades
 
-- operar apenas uma unidade específica;
-- administrar várias unidades selecionadas;
-- atuar como administrador global para toda a organização.
+A lista mostra o nome e o identificador (o *slug*) de cada unidade, a etiqueta **Padrão** na
+unidade padrão e o estado **Ativa** ou **Arquivada**. Administradores globais têm estas ações:
 
-## Configurações Sensíveis por Unidade
+- **Nova unidade**: informe o nome (por exemplo, "Laboratório de massa") e selecione **Criar
+  unidade**. O identificador é gerado a partir do nome. Depois você atribui a equipe a ela.
+- **Renomear**: o nome muda em todo o sistema, e o identificador continua o mesmo.
+- **Arquivar** e **Reativar**: uma unidade arquivada continua com os registros que já tinha, e
+  você pode reativá-la quando quiser. **A unidade padrão não pode ser arquivada.**
 
-Com o modelo multiunidade ativo, o sistema passa a suportar escopo por unidade para itens operacionais como:
+Quem não é administrador global consulta a lista, mas não vê essas ações.
 
-- limites ambientais;
-- certificados de assinatura;
-- leituras e relatórios consolidados.
+### Governança por unidade
 
-<Aside type="note">
-  A plataforma preserva a distinção entre configuração global e configuração por unidade. Nem toda tela de configuração é automaticamente compartilhada entre filiais.
-</Aside>
+Aparece para quem pode gerenciar atribuições: administradores globais e admins de unidade. Para
+cada membro, uma lista por unidade define o papel dele ali:
 
-## Quando Usar
+| Papel na unidade | Significado |
+| :--- | :--- |
+| **Sem acesso** | A pessoa não opera nessa unidade. |
+| **Membro** | Opera na unidade com o papel que tem no laboratório. |
+| **Técnico** | Age como técnico na unidade. |
+| **Admin. da unidade** | Governa a unidade. |
 
-Adote multiunidade quando sua organização atende pelo menos um destes cenários:
+Depois de ajustar as listas de um membro, selecione **Salvar atribuições**. Proprietário e
+administrador aparecem com **Acesso global**: as atribuições por unidade não os restringem. Um
+admin de unidade só vê e atribui dentro das unidades que governa.
 
-- mais de um laboratório operacional com equipe própria;
-- filial com ativos, ordens e padrões segregados;
-- governança central com operação local;
-- consolidação executiva sem misturar o escopo operacional das unidades.
+### Atividade de governança
 
-## Relatórios Consolidados
+Lista as mudanças recentes de unidades, papéis e atribuições dentro do seu escopo: unidade criada,
+renomeada, arquivada ou reativada, atribuições atualizadas e papel do laboratório alterado, com
+quem fez e quando.
 
-Os **Relatórios Consolidados** ficam em `/dashboard/reports` e são voltados à leitura executiva da operação. O acesso exige perfil com visão global da organização — administradores globais.
+## Trocar de unidade
 
-### O que a tela oferece
+O **seletor de laboratório e unidade** fica no pé do painel de visões. Ele mostra o laboratório e
+a unidade ativos. Ao abri-lo:
 
-- resumo consolidado do período;
-- tendência temporal de aprovados e rejeitados;
-- comparativo entre unidades;
-- filtro por período: `7d`, `30d`, `90d` e `mês atual`;
-- filtro por conjunto de unidades, quando aplicável.
+- **Laboratórios** lista as organizações a que você pertence, se for mais de uma;
+- **Matrizes e unidades** aparece quando o laboratório tem mais de uma unidade. Cada unidade traz
+  o seu papel nela (**Administrador da unidade**, **Técnico da unidade** ou **Escopo
+  operacional**). **Todas as unidades**, a **visão consolidada da organização**, só aparece para
+  quem acessa todas;
+- **Gerenciar organização e unidades** leva a **Configurações → Organização**.
 
-### Métricas acompanhadas
+Ao escolher uma unidade, as listas, as filas e os números passam a mostrar só os registros dela.
+Na visão consolidada, mostram todas as unidades que você acessa. A escolha fica salva neste
+navegador.
 
-- calibrações pendentes;
-- ordens aprovadas no período;
-- ordens rejeitadas no período;
-- taxa de aprovação;
-- ordens em atraso;
-- padrões próximos do vencimento.
+## Configurações por unidade
 
-### Quando usar os relatórios consolidados
+Nem toda configuração é do laboratório inteiro. Estas são **por unidade**, e administradores e
+admins da unidade as editam na unidade ativa:
 
-- comparar unidades da mesma organização;
-- acompanhar gargalos de aprovação;
-- medir impacto de atrasos operacionais;
-- identificar unidades com maior rejeição ou backlog;
-- apoiar governança e acompanhamento gerencial.
+- a numeração dos certificados;
+- os certificados ICP de assinatura;
+- as condições ambientais (**Ambiente**);
+- o escopo acreditado (CMC).
 
-As mesmas métricas podem ser consumidas pela API com uma chave com escopo `reports:read`.
+Os ensaios de proficiência e as cartas de controle também se vinculam a uma unidade. Veja as
+páginas de cada assunto: [Layout e numeração](../certificados/layout-e-numeracao.mdx),
+[Assinatura digital](../certificados/assinatura-digital.mdx),
+[Condições ambientais](../laboratorio/condicoes-ambientais.mdx) e
+[Escopo acreditado](../laboratorio/escopo-acreditado.mdx).
+
+## Relatórios consolidados
+
+A página **Relatórios** compara as unidades do laboratório num só lugar. Só administradores globais
+a abrem. Veja [Relatórios](./relatorios.mdx).

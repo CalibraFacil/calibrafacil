@@ -1,6 +1,98 @@
 ---
 title: "Units and governance"
-description: "Labs with more than one site: registering units, member scope and the consolidated view."
+description: "How to organize a laboratory with more than one site into units, who works in and who governs each one, and how to switch units on screen."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, plataforma/unidades). */}
+A **unit** is a site or section of the laboratory with its own records and its own team: a branch,
+a mass laboratory, a field bench. Every organization starts with **one default unit**, called
+**Matriz**. A single-site laboratory keeps it and has nothing to do. This page is for the
+**owner** and the **administrators** of laboratories with more than one site.
+
+## Who sees what
+
+- **Owners and administrators** reach **every** unit, with no assignment needed. They are the
+  **global administrators**: only they create, rename and archive units and change laboratory
+  roles.
+- **Other members** only see the units they are assigned to. Lists, queues and approvals follow
+  the **active unit**.
+- **Unit admin** is a role inside a unit. Whoever holds it governs **that unit only**: they assign
+  the team and adjust the unit's settings, but they do not create units or change laboratory
+  roles.
+
+What each role does, and how the unit role raises permissions, is in
+[Roles and permissions](./permissoes.mdx).
+
+## Units and governance
+
+**Settings → Units and governance** (the **Laboratory** group) has three blocks.
+
+### The units
+
+The list shows each unit's name and identifier (the *slug*), a **Default** badge on the default
+unit, and the state **Active** or **Archived**. Global administrators have these actions:
+
+- **New unit**: enter the name (for example, "Mass laboratory") and select **Create unit**. The
+  identifier is generated from the name. You assign the team to it afterwards.
+- **Rename**: the name changes everywhere in the system, and the identifier stays the same.
+- **Archive** and **Reactivate**: an archived unit keeps the records it already had, and you can
+  reactivate it whenever you like. **The default unit cannot be archived.**
+
+Anyone who is not a global administrator can read the list but does not see these actions.
+
+### Governance by unit
+
+This appears for people who can manage assignments: global administrators and unit admins. For
+each member, one list per unit sets their role there:
+
+| Unit role | Meaning |
+| :--- | :--- |
+| **No access** | The person does not work in that unit. |
+| **Member** | Works in the unit with the role they have in the laboratory. |
+| **Technician** | Acts as a technician in the unit. |
+| **Unit admin** | Governs the unit. |
+
+After adjusting a member's lists, select **Save assignments**. Owners and administrators show
+**Global access**: unit assignments do not restrict them. A unit admin only sees and assigns
+within the units they govern.
+
+### Governance activity
+
+Lists recent changes to units, roles and assignments within your scope: a unit created, renamed,
+archived or reactivated, assignments updated and laboratory roles changed, with who did it and
+when.
+
+## Switching units
+
+The **laboratory and unit switcher** sits at the foot of the views panel. It shows the active
+laboratory and unit. When you open it:
+
+- **Laboratories** lists the organizations you belong to, if more than one;
+- **Head offices and units** appears when the laboratory has more than one unit. Each unit shows
+  your role in it (**Unit administrator**, **Unit technician** or **Operational scope**).
+  **All units**, the organization-wide consolidated view, only appears for people who reach every
+  unit;
+- **Manage organization and units** takes you to **Settings → Organization**.
+
+When you pick a unit, lists, queues and numbers show only that unit's records. In the
+consolidated view they show every unit you can reach. The choice is remembered in this browser.
+
+## Settings per unit
+
+Not every setting belongs to the whole laboratory. These are **per unit**, and administrators and
+unit admins edit them for the active unit:
+
+- certificate numbering;
+- the ICP signing certificates;
+- environmental conditions (**Environment**);
+- the accredited scope (CMC).
+
+Proficiency tests and control charts are also tied to a unit. See the page for each topic:
+[Layout and numbering](../certificados/layout-e-numeracao.mdx),
+[Digital signature](../certificados/assinatura-digital.mdx),
+[Environmental conditions](../laboratorio/condicoes-ambientais.mdx) and
+[Accredited scope](../laboratorio/escopo-acreditado.mdx).
+
+## Consolidated reports
+
+The **Reports** page compares the laboratory's units in one place. Only global administrators open
+it. See [Reports](./relatorios.mdx).

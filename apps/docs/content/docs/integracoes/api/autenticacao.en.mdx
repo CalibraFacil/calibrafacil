@@ -1,6 +1,162 @@
 ---
 title: "API authentication"
-description: "API keys: creating, approving, scopes and rotation."
+description: "How to create, use, rotate and revoke API keys, what each scope allows, and how a key approves calibrations."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, integracoes/api/autenticacao). */}
+The laboratory's public API uses **API keys**. Each key belongs to **one organization**, has
+**scopes** that say what it may do, and acts **on behalf of the person who created it**. This page
+is for administrators and owners, who create the keys, and for whoever integrates a system with
+them. The conventions of the routes are in [API concepts](./conceitos.mdx).
+
+## Creating a key
+
+Only **administrators** and **owners** create, rotate and revoke keys. Under
+**Settings → Authentication**, the **API keys** section lists the keys and creates new ones.
+
+<Steps>
+
+### Give it a name
+
+Under **Key name**, write an identifier (3 to 80 characters), such as "Main ERP". Use one key per
+integration: that way you replace or revoke one without touching the others.
+
+### Create it
+
+Select **Create API key**. A window shows the key's secret, which starts with `cf_live_`.
+
+### Store the secret
+
+The window is titled **Save this key now**: the secret is shown **only once**. The system keeps only
+a hash of it and cannot show it again. Copy it into the integration's secret manager and select
+**I saved it**. If you lose the secret, rotate the key or create another one.
+
+</Steps>
+
+Each key appears in the list with its name, its **Scopes**, its **Last use** (or "never used"), its
+validity and, if set, the addresses it accepts. A **Revoked** key stays listed.
+
+### What the screen creates
+
+The screen creates **read-only** keys, with the scopes below, valid for **365 days** and with no
+address restriction: `customers:read`, `assets:read`, `requests:read`, `jobs:read`,
+`services:read`, `units:read`, `reports:read` and `certificates:read`.
+
+For a key with **write scopes** (`customers:write`, `assets:write`, `requests:write`,
+`jobs:write`, `webhooks:manage`), a different validity, or an address restriction, the laboratory
+uses the same route the screen uses: `POST /api/api-keys`, called with the session of an
+administrator or owner. The body accepts:
+
+| Field | Value |
+| :--- | :--- |
+| `name` | The key's name, 3 to 80 characters. |
+| `scopes` | A list of 1 to 12 scopes from the table below. Without it, the read scopes above apply. |
+| `expiresInDays` | Validity in days, 1 to 730. Default 365. |
+| `allowedIps` | Up to 20 IP addresses or CIDR ranges the key is accepted from. Without the list, any address works. |
+
+The secret comes back in the response, once. This route is not part of the public API: it belongs
+to the application and uses the session cookie, not a key.
+
+## Scopes
+
+Each scope has the format `<resource>:<action>`. Grant only what the integration uses.
+
+| Scope | Allows |
+| :--- | :--- |
+| `customers:read` | List and read customers. |
+| `customers:write` | Create, update and delete customers. |
+| `assets:read` | List and read assets (instruments). |
+| `assets:write` | Create, update and delete assets. |
+| `requests:read` | List and read calibration requests. |
+| `requests:write` | Create, update and cancel requests. |
+| `jobs:read` | List and read calibrations. |
+| `jobs:write` | Create and update calibrations, record results, submit for review, **approve**, reject and cancel. |
+| `services:read` | List the service catalog. |
+| `units:read` | List the laboratory's units. |
+| `reports:read` | Read the consolidated reports. |
+| `certificates:read` | List issued certificates and download the PDF. |
+| `webhooks:manage` | Create, change, test and delete webhooks, and see deliveries. |
+
+## Using the key
+
+Send the key on **every request**, in one of two headers:
+
+```bash title="x-api-key header"
+curl "https://app.yourlab.com/api/public/v2/customers?limit=5" \
+  -H "x-api-key: cf_live_..."
+```
+
+```bash title="Authorization: Bearer"
+curl "https://app.yourlab.com/api/public/v2/customers?limit=5" \
+  -H "Authorization: Bearer cf_live_..."
+```
+
+The answer depends on the problem:
+
+| Status | Reason |
+| :--- | :--- |
+| `401` | Key missing, invalid, **revoked** or **expired**; or its creator left the laboratory or lost the administrator role. |
+| `403` | The key lacks the route's scope (`Escopo "jobs:write" não permitido para esta chave`, in Portuguese), the request comes from an address the key does not accept, or the organization is suspended or deleted. |
+| `429` | Request limit (see [API concepts](./conceitos.mdx)). |
+
+### The key acts as its creator
+
+A key can never do more than the person who created it can do **right now**. If that person leaves
+the laboratory or stops being an administrator or owner, the key **stops working** (`401`). Before
+removing an administrator, create replacement keys under someone else. When an organization is
+deleted, its keys are revoked (see
+[Organization and members](../../plataforma/organizacao-e-membros.mdx)).
+
+## Approving calibrations with a key
+
+`POST /jobs/{id}/approve` **releases a certificate**, an act regulated by ISO/IEC 17025. The key
+acts on behalf of the user who created it, who is the **responsible approver**. At the time of the
+call, that user must:
+
+- still be a member of the laboratory, with permission to approve calibrations;
+- be an authorized signatory, when the laboratory keeps a list of signatories (and in an
+  accredited laboratory the list is mandatory);
+- **not** be whoever ran, created or submitted the calibration for review.
+
+The calibration goes through the same checks of reference standards, accredited scope and
+environmental conditions as the screen, and two simultaneous approvals never approve it twice. The
+audit trail records the approver and the key used. See
+[Review and approval](../../calibracoes/revisao-e-aprovacao.mdx) and
+[Roles and permissions](../../plataforma/permissoes.mdx).
+
+The most common refusals: `403 approval_requires_signatory`, `403 self_approval_blocked`,
+`409 job_not_approvable` (the calibration is not in review), `409 approval_conflict`,
+`400 environmental_justification_required` and `422 scope_violation`, plus `422` with the standard's
+code (`standard_expired`, `standard_inactive`, `standard_deleted` or `standard_not_found`).
+
+## Rotating
+
+**Rotate**, on the key's row, generates a **new secret** for the same key, with the same scopes and
+restrictions, and the validity goes back to **365 days**. The old secret **stops working
+immediately**: the new one is shown once, and the system that used the key loses access until you
+update it.
+
+To switch **with no downtime**, use two keys:
+
+1. Create a new key with the same scopes.
+2. Update the integration to use it and confirm it works.
+3. Revoke the old key.
+
+Rotate at least once a year, or right after any suspected exposure.
+
+## Revoking
+
+**Revoke** ends the key **immediately and for good**: it cannot be reactivated, and systems that
+use it lose access. The key stays in the list, as **Revoked**, for audit. If you suspect a leak,
+revoke first and investigate afterward.
+
+Creating, rotating and revoking are recorded in the key's and the organization's audit trail, with
+who did it and from which address. These actions also need a session that is still valid: if the
+session was ended, the route answers `401` and you must sign in again.
+
+## For whoever hosts the instance
+
+- API keys are stored **only as a hash**: there is no master key for them.
+- **Webhook secrets** are encrypted with `PUBLIC_API_MASTER_KEY` (or, if it is missing,
+  `INTEGRATIONS_MASTER_KEY`). Without one of them, webhooks cannot be created. See the
+  [Configuration reference](../../auto-hospedagem/configuracao.mdx).
+- `API_RATE_LIMIT_PER_MINUTE` sets the per-key request limit.

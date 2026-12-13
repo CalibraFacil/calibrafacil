@@ -1,6 +1,194 @@
 ---
 title: "API concepts"
-description: "The public API: resources, pagination, idempotency, errors and limits."
+description: "What the laboratory's public API looks like: base address, resources, pagination, external identifiers, idempotency, errors and the request limit."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, integracoes/api/conceitos). */}
+Each laboratory has its own **public API**, served by its own instance. With it, an outside system
+(an ERP, a portal of your own, an automated spreadsheet) reads and writes customers, instruments,
+requests and calibrations, and receives event notices. This page gathers the conventions that
+apply everywhere. To sign in with a key, see [API authentication](./autenticacao.mdx); to receive
+events, see [Webhooks](./webhooks.mdx).
+
+## Base address
+
+The API lives at the same address as the laboratory's app, under `/api/public/v2`. In the standard
+Docker install, that is the app's address, for example:
+
+```text title="Base address"
+https://app.yourlab.com/api/public/v2
+```
+
+Every instance has its own address: use the one the laboratory (or whoever hosts the instance)
+gives you. There is no central server.
+
+**Version 2** is the current one. **Version 1** (`/api/public/v1`) stays up as read-only access
+for existing users and gets no new features: `GET /customers`, `GET /assets`, `GET /jobs`,
+`GET /jobs/{jobId}`, `GET /certificates` and `GET /certificates/{jobId}/download`. New
+integrations should use v2.
+
+## Interactive reference
+
+The instance publishes the OpenAPI 3.1 specification for v2 and a reference screen with each
+route's fields. They open at `/api/public/v2/openapi` and `/api/public/v2/reference`, but only for
+**someone signed in to the laboratory as an administrator or owner**: in
+**Settings → Authentication**, the **Open reference** button takes you there. The reference is the
+source for the fields of each body and response. This page explains what holds for every route.
+
+## Resources
+
+Each route requires a key **scope** (see [API authentication](./autenticacao.mdx)).
+
+| Resource | Routes | Scope |
+| :--- | :--- | :--- |
+| **Customers** | `GET /customers`, `GET /customers/{id}`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}` | `customers:read`, `customers:write` |
+| **Assets** (instruments) | `GET /assets`, `GET /assets/{id}`, `POST /assets`, `PUT /assets/{id}`, `DELETE /assets/{id}` | `assets:read`, `assets:write` |
+| **Requests** | `GET /requests`, `GET /requests/{id}`, `POST /requests`, `PATCH /requests/{id}`, `POST /requests/{id}/cancel` | `requests:read`, `requests:write` |
+| **Calibrations** (`jobs`) | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs`, `PATCH /jobs/{id}`, `DELETE /jobs/{id}` (cancels), `POST /jobs/{id}/results`, `POST /jobs/{id}/submit`, `POST /jobs/{id}/approve`, `POST /jobs/{id}/reject` | `jobs:read`, `jobs:write` |
+| **Services** | `GET /services`, `GET /services/{id}` | `services:read` |
+| **Units** | `GET /units`, `GET /units/{id}` | `units:read` |
+| **Certificates** | `GET /certificates`, `GET /certificates/{jobId}`, `GET /certificates/{jobId}/download` | `certificates:read` |
+| **Reports** | `GET /reports/consolidated/executive-overview`, `GET /reports/consolidated/comparison` | `reports:read` |
+| **Webhooks** | `GET /webhooks`, `POST /webhooks`, `PATCH /webhooks/{id}`, `DELETE /webhooks/{id}`, `POST /webhooks/{id}/test`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/deliveries/{deliveryId}/replay` | `webhooks:manage` |
+
+Some notes:
+
+- **`jobs` are calibrations** (the records on the app's **Calibrations** page), not service
+  orders. The OpenAPI specification still calls them "service orders" in some texts, in an older
+  sense. The app's service order has no route in the API.
+- `POST /jobs/{id}/approve` **releases the certificate** and follows the same rules as the
+  approval screen, on behalf of whoever created the key. See [API authentication](./autenticacao.mdx).
+- A calibration's `status` cannot be changed with `PATCH`. Each change has its own route
+  (`submit`, `reject`, `DELETE`).
+- In a laboratory with **more than one unit**, writes (assets, requests, calibrations) need the
+  `unitId`. In a single-unit laboratory it is optional. `GET /units` lists the units. See
+  [Units and governance](../../plataforma/unidades.mdx).
+- The report numbers can differ slightly from the **Reports** screen; see
+  [Reports](../../plataforma/relatorios.mdx).
+
+## Identifiers and `externalId`
+
+Resources have a numeric `id` in the laboratory. To keep the link to your own system, create the
+resource with an **`externalId`** (customers, assets, requests and calibrations accept it). Later
+you can use your identifier instead of the `id`:
+
+- in **paths**: `GET /customers/ERP-12345`. A numeric value is read as the `id`; anything else is
+  looked up among the `externalId` values;
+- in list **filters**: `customerExternalId`, `assetExternalId`;
+- when **creating** something that refers to another resource: `customerExternalId` on assets and
+  requests, `assetExternalId` on calibrations and `assetExternalIds` on requests.
+
+Every response carries the `externalId` (or `null`). An `externalId` is scoped to the laboratory
+and to the resource type.
+
+## Pagination and search
+
+Lists accept:
+
+| Parameter | Use |
+| :--- | :--- |
+| `page` | Page, starting at 1 (default 1). |
+| `limit` | Items per page, 1 to 100 (default 20). |
+| `query` | Text search (name, tax ID, email, tag, depending on the resource). |
+| resource filters | For example `status`, `unitId`, `customerId`, `customerExternalId`, `assetId`, `serviceId`, `isActive`. See each route's reference. |
+
+The response has `data` (the list) and `meta`:
+
+```json title="GET /customers?limit=2"
+{
+  "data": [
+    {
+      "id": 41,
+      "name": "Laticínios Coxilha Branca Ltda",
+      "taxId": "00.000.000/0001-00",
+      "email": "qualidade@coxilhabranca.example",
+      "phone": null,
+      "address": null,
+      "createdAt": "2026-01-12T14:03:11.000Z",
+      "updatedAt": "2026-01-12T14:03:11.000Z",
+      "externalId": "ERP-12345"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 2,
+    "total": 37,
+    "hasNextPage": true,
+    "filters": { "query": null }
+  }
+}
+```
+
+Details (`GET /customers/{id}`) answer `{ "data": { ... } }`.
+
+## Idempotency
+
+Routes that **create, delete or run a command** require the `Idempotency-Key` header:
+`POST /customers`, `POST /assets`, `POST /requests`, `POST /jobs`, `POST /webhooks`, the `DELETE`
+routes for customers, assets, calibrations and webhooks, `POST /requests/{id}/cancel`, and the
+commands `POST /jobs/{id}/results`, `/submit`, `/approve` and `/reject`. `PUT` and `PATCH` routes
+do not use the key. Without the header, the answer is `400` with the code
+`missing_idempotency_key`.
+
+```text title="Example"
+POST /api/public/v2/customers
+x-api-key: cf_live_...
+Idempotency-Key: 6f1b7e0e-2a52-4c8f-9d56-8f2f4d3a9b10
+```
+
+- Repeating the same key, on the same path and with the same body, returns the **original
+  response** (same status and body, refusals included) without running again. The record is kept
+  for 7 days.
+- The same key with a **different body** answers `409` `idempotency_conflict`.
+- Two simultaneous requests with the same key run **once**: the second answers `409`
+  `idempotency_in_progress`. Try again in a moment.
+- A `5xx` response is not recorded: the key is freed and the retry really runs.
+
+Use one UUID per logical operation and reuse the same key on every attempt of it.
+
+## Errors
+
+The v2 routes answer failures in this format:
+
+```json title="404"
+{
+  "error": {
+    "code": "customer_not_found",
+    "message": "Cliente não encontrado",
+    "details": null
+  }
+}
+```
+
+Other failures (missing or invalid key, scope, validation, request limit) answer
+`{ "error": "<message>", "code": "<code>" }`. A failed validation carries the `code`
+`invalid_request` and `details.issues`, with the `path` and the `message` of each field.
+
+| Status | When |
+| :--- | :--- |
+| `400` | Invalid body or parameter; missing `Idempotency-Key`. |
+| `401` | Key missing, invalid, revoked or expired. |
+| `403` | The key lacks the scope, comes from a blocked address, or the organization is suspended or deleted. |
+| `404` | The resource does not exist in that laboratory. |
+| `409` | A state or idempotency conflict (for example, approving a calibration that is not in review). |
+| `422` | A laboratory rule refused the operation (expired standard, technician without competence, accredited scope violation). |
+| `429` | Request limit. |
+
+The `code` is stable: handle it, not the text, which is **always in Portuguese** and may change.
+The full list of codes is in `packages/contracts/src/api-errors.ts` in the
+[repository](https://github.com/CalibraFacil/calibrafacil/blob/main/packages/contracts/src/api-errors.ts).
+
+## Request limit
+
+Each key has a limit per **fixed one-minute window**: 600 requests by default. Beyond that, the API
+answers `429` with `Retry-After` (in seconds) and `{ "error": "...", "code": "RATE_LIMITED" }`. Wait
+the time indicated and try again, backing off further if the error repeats.
+
+Whoever hosts the instance sets the limit in `API_RATE_LIMIT_PER_MINUTE` (0 turns it off). The
+counter lives in each API process, so with more than one replica the effective limit is their
+sum. See the [Configuration reference](../../auto-hospedagem/configuracao.mdx).
+
+## Compatibility
+
+New fields can appear in responses within the same version: do not assume the set of fields is
+closed. Changes in **behavior** that may make a previously accepted call get refused are dated in
+[API changelog](./mudancas.mdx).

@@ -1,6 +1,198 @@
 ---
 title: "The portal as customers see it"
-description: "What the lab's customers find in the portal: instruments, certificates, requests, service orders, calendar and alerts."
+description: "What a laboratory's customer sees and does in the portal: signing in, following instruments, requesting calibrations, approving quotes, downloading certificates and getting notices."
 ---
 
-{/* TODO(U7): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, portal-do-cliente/visao-geral). */}
+The **customer portal** is a separate app, served by the laboratory's own instance. In it, a
+company that sends instruments for calibration follows everything on its own: the status of each
+instrument, requests and service orders, quotes and certificates. This page describes the portal
+as the customer sees it, so the laboratory's team knows what to answer. To give a customer access
+and brand the portal, see [Setting up the portal and giving access](./configuracao.mdx).
+
+The portal is separate from the laboratory app: it has its own sign-in, and a customer never sees
+another company's data. It works online only. The screen names below are the portal's English
+ones; the portal also comes in Portuguese.
+
+## Signing in
+
+Customers do not create an account. The laboratory registers their email and invites them (see
+[Setting up the portal and giving access](./configuracao.mdx)). After that, sign-in has no
+password:
+
+1. On the **Customer portal** screen, the customer enters their email and selects **Get an access
+   link**.
+2. The portal emails a link. The link is valid for **10 minutes**.
+3. When they open the link, they confirm the sign-in on the **Welcome back** screen and land on
+   **Home**.
+
+If the link expires, the screen says so and they simply request another (**Send a new link**). Only
+emails the laboratory registered get in. The invitation email and the access-link email are in
+Portuguese, whatever language the portal is set to.
+
+The portal **language** (**Português (Brasil)** or **English**) is chosen on the sign-in screen
+itself and is remembered in the browser.
+
+A customer who receives a quote by email can also answer it **without signing in**, with the link
+or the code from the email (see *Approving quotes*, further down).
+
+## The menu
+
+The side menu has four entries: **Home**, **Instruments**, **Requests** and **Documents**.
+**Settings** and **Documentation** are at the bottom. At the top, the switcher changes company, for
+customers who belong to more than one. **Instruments** shows a counter of overdue instruments, and
+**Requests** shows how many quotes are waiting for an answer. Search (**Ctrl K**) finds
+instruments and certificates from any screen. The bell opens notifications.
+
+## Home
+
+**Home** says what needs the customer, what is with the laboratory and how the instruments are
+doing.
+
+- **Needs you** gathers what only the customer can settle: a quote to approve (**Review quote**),
+  overdue instruments (**Request all N**), a declined request (**See reason**), out-of-tolerance
+  notices to confirm, and instruments ready for pickup.
+- **With the laboratory** lists what is in progress: instruments already at the laboratory,
+  requests received, and service orders in evaluation or in service.
+- **Your instruments** counts **Up to date**, **Due in 30 days**, **Overdue** and **Out of
+  tolerance**. The numbers open the matching, already filtered, list of instruments.
+- **Upcoming due dates** shows the next ones due, with **Request** on each.
+
+## Instruments
+
+**Instruments** has three views: **List**, **Calendar** and **Reliability**.
+
+### List
+
+Shows the company's instruments with tag, serial number, type, status, next calibration and the
+last certificate. The filters are **All**, **Overdue**, **Due in 30 days**, **Up to date**, **At
+the laboratory** and **No date**. Status comes from the next calibration date: overdue means the
+date has passed; due in 30 days means it falls within the next month; **At the laboratory** is an
+instrument that already has a calibration or service order in progress.
+
+**Request calibration** opens a new request. A request also starts pre-filled from **Request** on
+an instrument, from the panel on **Home**, or from the calendar.
+
+### The instrument
+
+Each instrument's page has the tabs **Timeline** (certificates and events), **Interval** and
+**Drift**, and the properties (type, manufacturer, model, serial number, capacity, resolution, last
+and next calibration).
+
+On the **Interval** tab, the customer **sets the interval** for the instrument: the number of
+months and a justification, which is kept in the history. The laboratory does not impose an
+interval. There is also a suggestion calculated from the calibration history, which the customer
+can apply (**Apply suggestion**), and the **interval analysis report** (**Download report**; see
+[Reports](../plataforma/relatorios.mdx)). The instrument's record itself is kept by the
+laboratory.
+
+### Calendar
+
+A monthly grid of due dates. When the customer picks a day, the list shows the instruments due
+that day, and **Request calibration for these** opens a request with all of them selected. The
+**Filter by unit** filter appears when the company has more than one unit. On the calendar page,
+**Upcoming visits** shows the laboratory's visits to the customer: the customer can **Confirm
+attendance** or **Request reschedule**, with a reason and up to three preferred windows (a date and
+**Morning**, **Afternoon** or **Any time**). The visit stays booked until the laboratory accepts a
+new date. See [On-site visits](../operacao/visitas.mdx).
+
+### Reliability
+
+Shows how many instruments arrived **out of tolerance** in the "as received" condition, by period
+(**Last 24 months**, **By quarter**) and by instrument type, and which ones repeat. The verdicts
+are the ones the laboratory recorded on each certificate; the portal does not re-evaluate them.
+
+### Out of tolerance
+
+When an instrument arrives at the laboratory out of tolerance, the laboratory sends a notice. The
+**Out of tolerance** page lists the notices. The customer selects **Confirm receipt**, which only
+records that they received the notice, and assesses the impact on measurements made with the
+instrument on the instrument's page.
+
+## Requests
+
+**Requests** puts the customer's calibration **Requests** and the laboratory's **Service orders**
+in one list, with the stage and who has the ball (**You** or **Laboratory**).
+
+### New request
+
+**New request** has steps: choose the **Instruments** (the **Select the N overdue** button helps)
+and say **How will you send it?**:
+
+- **Bring to the laboratory**: hand delivery at the counter;
+- **Carrier**: shipped with an invoice. For repair, the portal asks for the invoice number, the
+  NF-e access key (44 digits), the carrier and the issue date;
+- **On site**: the technician comes to the customer, in a technical visit.
+
+The customer can give a desired due date and notes. On the other side, the laboratory's team gets
+the request in [Calibration requests](../operacao/solicitacoes.mdx).
+
+### Following up
+
+Each request has a page with the current stage and what comes next:
+
+- a **request** goes through **Received**, **In evaluation**, **In calibration** and **Certificate
+  issued**. If the laboratory declines it, the customer sees the reason and can **Submit a new
+  request**;
+- a **service order** goes through **Received**, **In evaluation**, **Quote**, **In service**,
+  **Ready** and **Delivered**, and shows the diagnosis, how the instrument arrived, the receipts
+  (such as the intake receipt) and the timeline.
+
+See [Service orders](../operacao/ordens-de-servico.mdx) for the other side of the process.
+
+### Approving quotes
+
+When the laboratory sends a quote, the order moves to **Waiting for your approval**. The **Quote**
+page shows the items, the total, the validity and the laboratory's message. To decide, the customer
+ticks that they read the items and authorize the amount, then selects **Approve quote**, or selects
+**Decline** and gives a reason (required). A decision only counts once the server confirms it, and
+the screen shows the saved result.
+
+The same quote can be answered **without an account**, through the link in the quote email, or on
+the **Access a quote with a code** screen by typing the **Approval code** from the email (8 letters
+and numbers; spaces and hyphens are ignored). Once the quote is approved or declined, the link and
+the code stop giving access to the details. After 10 wrong codes in 15 minutes, the portal blocks
+further attempts from that address for a while.
+
+## Documents
+
+**Documents** lists the certificates issued to the company, with instrument, issue date and
+status: **Current**, **Superseded** (there is an amendment) or **Withdrawn**. On each row, **PDF**
+downloads the certificate and **Copy link** copies the public verification link (see
+[Public verification](../certificados/verificacao-publica.mdx)).
+
+A certificate's page shows the result (including when the certificate states no conformity),
+authenticity (whether the PDF has a digital signature), traceability (the standards used and their
+certificates), the instrument and the calibration details, and offers **Schedule next calibration**.
+
+**Bulk download** opens the **audit package**: the customer picks a period and the contents, and
+gets a ZIP with the period's certificates, the fleet status report and the index of verification
+links. The package is prepared in the background, and the portal sends an email when it is ready.
+
+The customer only sees certificates the laboratory has **released**. When a certificate becomes
+visible depends on the laboratory's release rule; see
+[Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).
+
+## Notifications and settings
+
+The bell and the **Notifications** page keep the last 90 days of notices: certificate available,
+certificate amended, request declined, visits, out of tolerance, and more. **Mark all as read**
+clears the list.
+
+In **Settings** the customer has:
+
+- **Profile**: the sign-in details. The access email is set by the laboratory that manages the
+  invitation. **Sign out** ends the session in this browser;
+- **Appearance**: a **Light**, **Dark** or **System** theme, on this device;
+- **Notifications**: turns emails on or off and picks, for each type of notice, whether it arrives
+  **in the app**, **by email** or both. The **Due-date digest** is an email with the instruments
+  that are overdue or due in 30 days: **Disabled** (the default), **Daily** or **Weekly** (on
+  Mondays, in UTC). Nothing is sent when no instrument is overdue or due soon.
+
+The notice emails are in Portuguese, with the laboratory's branding.
+
+## What customers cannot do
+
+- Edit the instrument records (only the interval).
+- Open a service order: the customer sends a request, and the laboratory opens the order.
+- See another company's data. A customer who belongs to more than one company switches in the
+  switcher at the top.

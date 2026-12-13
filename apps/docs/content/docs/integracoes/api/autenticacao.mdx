@@ -1,85 +1,162 @@
 ---
 title: "Autenticação da API"
-description: Como criar, escopar, rotacionar e revogar chaves de API; modelo de escopos e práticas de segurança.
+description: "Como criar, usar, rotacionar e revogar chaves de API, o que cada escopo permite e como uma chave aprova calibrações."
 ---
 
-{/* TODO(U7): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, integracoes/api/autenticacao). */}
-A API pública do CalibraFácil usa autenticação por **chave de API**, com escopos granulares por recurso. Cada chave pertence a uma organização e é gerenciada em **Configurações → Autenticação** (`/dashboard/settings/authentication`).
+A API pública do laboratório usa **chaves de API**. Cada chave pertence a **uma organização**, tem
+**escopos** que dizem o que ela pode fazer e age **em nome de quem a criou**. Esta página é para
+administradores e proprietários, que criam as chaves, e para quem integra um sistema com elas.
+As convenções das rotas estão em [Conceitos da API](./conceitos.mdx).
 
-## Como autenticar
+## Criar uma chave
 
-Inclua a chave no header `Authorization` de cada requisição:
+Só **administrador** e **proprietário** criam, rotacionam e revogam chaves. Em
+**Configurações → Autenticação**, a seção **API keys** lista as chaves e cria novas.
 
-```
-Authorization: Bearer <api-key>
-```
+<Steps>
 
-Chaves inválidas, revogadas ou sem escopo retornam `401 Unauthorized`. Requisições autenticadas mas sem escopo suficiente para o recurso retornam `403 Forbidden`.
+### Dê um nome
 
-## Criação de chave
+Em **Nome da chave**, escreva uma identificação (de 3 a 80 caracteres), como "ERP principal".
+Use uma chave por integração: assim você troca ou revoga uma sem afetar as outras.
 
-Apenas usuários com papel `admin` ou `owner` podem criar chaves. Ao criar:
+### Crie
 
-1. Defina o **nome** da chave (identificação operacional, ex.: "ERP financeiro – produção").
-2. Selecione os **escopos** necessários.
-3. O sistema gera o segredo e o exibe **uma única vez**. Guarde-o no sistema cliente antes de fechar o diálogo.
-4. A chave fica imediatamente ativa.
+Selecione **Criar API key**. Uma janela mostra o segredo da chave, que começa com `cf_live_`.
 
-<Aside type="caution">
-  O segredo da chave é exibido apenas no momento da criação. Se não for capturado, a chave não pode ser recuperada — é preciso revogá-la e criar uma nova.
-</Aside>
+### Guarde o segredo
 
-## Escopos disponíveis
+O título da janela é **Guarde esta chave agora**: o segredo é exibido **uma única vez**. O sistema
+guarda só um hash dele e não consegue mostrá-lo de novo. Copie-o para o gerenciador de segredos da
+integração e selecione **Já guardei**. Se perder o segredo, rotacione a chave ou crie outra.
 
-Cada escopo segue o padrão `<recurso>:<ação>`. Conceda apenas o necessário:
+</Steps>
+
+Cada chave aparece na lista com o nome, os **Escopos**, o **Último uso** (ou "nunca utilizada"),
+a validade e, se houver, os endereços aceitos. Uma chave **Revogada** continua listada.
+
+### O que a tela cria
+
+A tela cria chaves **somente de leitura**, com os escopos abaixo, válidas por **365 dias** e sem
+restrição de endereço: `customers:read`, `assets:read`, `requests:read`, `jobs:read`,
+`services:read`, `units:read`, `reports:read` e `certificates:read`.
+
+Para uma chave com **escopos de gravação** (`customers:write`, `assets:write`, `requests:write`,
+`jobs:write`, `webhooks:manage`), com outra validade ou com restrição de endereços, o laboratório
+usa a mesma rota que a tela usa: `POST /api/api-keys`, chamada com a sessão de um administrador ou
+proprietário. O corpo aceita:
+
+| Campo | Valor |
+| :--- | :--- |
+| `name` | Nome da chave, de 3 a 80 caracteres. |
+| `scopes` | Lista de 1 a 12 escopos da tabela abaixo. Sem ela, valem os escopos de leitura acima. |
+| `expiresInDays` | Validade em dias, de 1 a 730. Padrão 365. |
+| `allowedIps` | Até 20 endereços IP ou faixas CIDR de onde a chave é aceita. Sem a lista, vale qualquer endereço. |
+
+O segredo vem na resposta, uma vez. Essa rota não faz parte da API pública: ela é da aplicação e
+usa o cookie de sessão, não uma chave.
+
+## Escopos
+
+Cada escopo segue o formato `<recurso>:<ação>`. Conceda só o que a integração usa.
 
 | Escopo | Permite |
 | :--- | :--- |
-| `customers:read` | Listar e consultar clientes |
-| `customers:write` | Criar, atualizar e remover clientes |
-| `assets:read` | Listar e consultar ativos |
-| `assets:write` | Criar, atualizar e remover ativos |
-| `requests:read` | Listar e consultar solicitações |
-| `requests:write` | Criar e cancelar solicitações |
-| `jobs:read` | Listar e consultar ordens de calibração |
-| `jobs:write` | Criar ordens, registrar execução, submeter, aprovar/rejeitar (a aprovação segue as regras abaixo) |
-| `services:read` | Listar o catálogo de serviços |
-| `units:read` | Listar unidades da organização |
-| `reports:read` | Acessar métricas consolidadas |
-| `certificates:read` | Baixar certificados emitidos |
-| `webhooks:manage` | Criar, atualizar e revogar webhooks |
+| `customers:read` | Listar e consultar clientes. |
+| `customers:write` | Criar, atualizar e excluir clientes. |
+| `assets:read` | Listar e consultar ativos (instrumentos). |
+| `assets:write` | Criar, atualizar e excluir ativos. |
+| `requests:read` | Listar e consultar solicitações de calibração. |
+| `requests:write` | Criar, atualizar e cancelar solicitações. |
+| `jobs:read` | Listar e consultar calibrações. |
+| `jobs:write` | Criar e atualizar calibrações, registrar resultados, enviar para revisão, **aprovar**, rejeitar e cancelar. |
+| `services:read` | Listar o catálogo de serviços. |
+| `units:read` | Listar as unidades do laboratório. |
+| `reports:read` | Ler os relatórios consolidados. |
+| `certificates:read` | Listar certificados emitidos e baixar o PDF. |
+| `webhooks:manage` | Criar, alterar, testar e excluir webhooks e ver as entregas. |
 
-## Aprovação de ordens por chave de API
+## Usar a chave
 
-`POST /jobs/{id}/approve` libera um certificado e é um ato regulado (ISO/IEC 17025). A chave age **em nome do usuário que a criou**, que é o aprovador responsável. No momento da chamada esse usuário precisa:
+Envie a chave em **cada requisição**, num de dois cabeçalhos:
 
-- ainda ser membro da organização e ter permissão de aprovar calibrações;
-- ser signatário autorizado, quando o laboratório mantém uma lista de signatários;
-- não ser quem executou ou criou a ordem (separação de responsabilidades).
+```bash title="Cabeçalho x-api-key"
+curl "https://app.seulaboratorio.com.br/api/public/v2/customers?limit=5" \
+  -H "x-api-key: cf_live_..."
+```
 
-A ordem também passa pelas mesmas verificações de escopo acreditado e de condições ambientais da aplicação, e dois pedidos simultâneos nunca aprovam a ordem duas vezes. A trilha de auditoria registra o criador como aprovador e a chave usada. Chaves revogadas são recusadas com 401. `PATCH /jobs/{id}` não altera o status da ordem: use os endpoints de ação.
+```bash title="Authorization: Bearer"
+curl "https://app.seulaboratorio.com.br/api/public/v2/customers?limit=5" \
+  -H "Authorization: Bearer cf_live_..."
+```
 
-Recusas: `403 approval_requires_signatory`, `403 self_approval_blocked`, `409 job_not_approvable`, `409 approval_conflict`, `400 environmental_justification_required`, `422 scope_violation`.
+A resposta depende do problema:
 
-## Boas práticas
+| Status | Motivo |
+| :--- | :--- |
+| `401` | Chave ausente, inválida, **revogada** ou **expirada**; ou quem a criou deixou o laboratório ou perdeu o papel de administrador. |
+| `403` | A chave não tem o escopo da rota (`Escopo "jobs:write" não permitido para esta chave`), a requisição vem de um endereço que a chave não aceita, ou a organização está suspensa ou excluída. |
+| `429` | Limite de requisições (veja [Conceitos da API](./conceitos.mdx)). |
 
-- **Uma chave por integração.** Facilita rotação e revogação sem afetar outras integrações.
-- **Escopos mínimos.** Conceda apenas o que a integração realmente usa.
-- **Rotação periódica.** Pelo menos uma vez por ano, ou após qualquer evento que possa ter exposto a chave.
-- **Sem chaves em código-fonte.** Guarde sempre em gerenciadores de segredo (Vault, AWS Secrets Manager, variáveis de ambiente cifradas).
-- **Revogação imediata em incidentes.** Suspeita de exposição → revogue antes de investigar.
+### A chave age como quem a criou
 
-## Rotação
+Uma chave nunca pode mais do que a pessoa que a criou pode **agora**. Se essa pessoa sai do
+laboratório ou deixa de ser administrador ou proprietário, a chave **para de funcionar** (`401`).
+Antes de desligar um administrador, crie as chaves substitutas em nome de outra pessoa. Quando uma
+organização é excluída, as chaves são revogadas (veja
+[Organização e membros](../../plataforma/organizacao-e-membros.mdx)).
 
-Rotação saudável é uma operação em duas chaves:
+## Aprovar calibrações por chave
 
-1. Crie a nova chave com os mesmos escopos.
-2. Atualize a integração para usar a nova chave.
-3. Verifique que a nova chave está funcionando em produção.
-4. Revogue a chave antiga.
+`POST /jobs/{id}/approve` **libera um certificado**, um ato regulado pela ISO/IEC 17025. A chave age
+em nome do usuário que a criou, que é o **aprovador responsável**. No momento da chamada, esse
+usuário precisa:
 
-A trilha de auditoria registra criação, rotação e revogação.
+- ser ainda membro do laboratório, com permissão de aprovar calibrações;
+- ser signatário autorizado, quando o laboratório mantém uma lista de signatários (e, num
+  laboratório acreditado, a lista é obrigatória);
+- **não** ser quem executou, criou ou enviou a calibração para revisão.
 
-## Revogação
+A calibração passa pelas mesmas verificações de padrões de referência, de escopo acreditado e de
+condições ambientais da tela, e duas aprovações simultâneas nunca a aprovam duas vezes. A trilha de
+auditoria registra o aprovador e a chave usada. Veja
+[Revisão e aprovação](../../calibracoes/revisao-e-aprovacao.mdx) e
+[Papéis e permissões](../../plataforma/permissoes.mdx).
 
-A revogação é imediata e irreversível. Requisições com a chave revogada começam a retornar `401` em segundos. O registro permanece para auditoria — chaves revogadas continuam aparecendo na listagem com o carimbo de tempo da revogação.
+As recusas mais comuns: `403 approval_requires_signatory`, `403 self_approval_blocked`,
+`409 job_not_approvable` (a calibração não está em revisão), `409 approval_conflict`,
+`400 environmental_justification_required` e `422 scope_violation`, além de `422` com o código do
+padrão (`standard_expired`, `standard_inactive`, `standard_deleted` ou `standard_not_found`).
+
+## Rotacionar
+
+**Rotacionar**, na linha da chave, gera um **novo segredo** para a mesma chave, com os mesmos
+escopos e restrições, e a validade volta a **365 dias**. O segredo antigo **deixa de funcionar na
+hora**: o novo é exibido uma única vez, e o sistema que usava a chave perde o acesso até você
+atualizá-lo.
+
+Para trocar **sem interrupção**, faça em duas chaves:
+
+1. Crie uma chave nova com os mesmos escopos.
+2. Atualize a integração para usá-la e confirme que funciona.
+3. Revogue a chave antiga.
+
+Rotacione ao menos uma vez por ano, ou logo após qualquer suspeita de exposição.
+
+## Revogar
+
+**Revogar** encerra a chave **na hora e sem volta**: ela não pode ser reativada, e os sistemas que
+a usam perdem o acesso. A chave continua na lista, como **Revogada**, para auditoria. Se houver
+suspeita de vazamento, revogue primeiro e investigue depois.
+
+Criar, rotacionar e revogar ficam registrados na trilha de auditoria da chave e da organização,
+com quem fez e de qual endereço. Essas ações também exigem uma sessão ainda válida: se a sessão
+foi encerrada, a rota responde `401` e é preciso entrar de novo.
+
+## Para quem hospeda a instância
+
+- As chaves de API são guardadas **só como hash**: não há uma chave-mestra delas.
+- Os **segredos dos webhooks** são cifrados com `PUBLIC_API_MASTER_KEY` (ou, na falta dela,
+  `INTEGRATIONS_MASTER_KEY`). Sem uma delas, não se criam webhooks. Veja a
+  [Referência de configuração](../../auto-hospedagem/configuracao.mdx).
+- `API_RATE_LIMIT_PER_MINUTE` ajusta o limite de requisições por chave.
