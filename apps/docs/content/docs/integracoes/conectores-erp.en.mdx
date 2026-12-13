@@ -1,6 +1,145 @@
 ---
 title: "Generic HTTP connector"
-description: "Sync customers, service orders and financial documents with another system through an HTTP connector with field mapping."
+description: "Send customers, service orders and financial documents to an ERP with its own HTTP API: connection, field mapping, runs and the rules for outbound calls."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, integracoes/conectores-erp). */}
+The **generic HTTP connector** sends the lab's data to an external system (an ERP, a billing
+system, a middleware) with no custom code. The external system has to expose an HTTP API that
+speaks JSON. You point CalibraFácil at its address, choose the fields to send, and CalibraFácil
+makes one call per record.
+
+It is meant for systems that have no native integration. For Conta Azul, use the
+[native integration](./conta-azul.mdx).
+
+Open it from **Settings → Integrations**, on the **Generic HTTP connector** card. The screen is
+restricted to admins and owners.
+
+## What is sent
+
+The connector has three targets, always from CalibraFácil to the external system:
+
+| Target                  | Source                | Depends on                                      |
+| :---------------------- | :-------------------- | :---------------------------------------------- |
+| **Customers**           | The customer records  | Nothing: it is the base that unlocks the others |
+| **Service orders**      | The service orders    | Customers already linked in the remote system   |
+| **Financial documents** | The billing documents | Customers and orders already resolved remotely  |
+
+Set them up in the order of their dependencies: customers, then service orders, then financial
+documents. The screen warns when there are local records without a remote counterpart that the
+next target requires. The connector does not bring data back: the payment of a document, for
+example, does not come back by itself, and the payment is recorded in
+[Receivables](../financeiro/cobrancas-e-recebiveis.mdx).
+
+## Creating the connector
+
+Under **New connector**, fill in:
+
+| Field                      | What it is                                                                                                 |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Connector name**         | How it shows in the list. Starts as "ERP Financeiro".                                                      |
+| **Base URL**               | The remote system's base address, with `https`.                                                            |
+| **Access token (Bearer)**  | Sent on every call, in the `Authorization: Bearer <token>` header. Stored encrypted and never shown again. |
+| **Verification path**      | The path CalibraFácil calls to find out whether the remote system answers. Starts as `/health`.            |
+| **Customers path**         | Starts as `/customers`.                                                                                    |
+| **Service orders path**    | Starts as `/service-orders`.                                                                               |
+| **Billing documents path** | Starts as `/billing-documents`.                                                                            |
+
+Click **Create connector**. Then use **Validate**: the system makes a `GET` on the verification
+path and accepts any success response (2xx). The **Ready**, **With dependencies** or **Not ready**
+badge sums up whether the connector is configured and validated and whether the targets have what
+they need. **Activate** and **Deactivate** turn sending on and off: a deactivated connector refuses
+every run. When access needs to be redone, the button becomes **Reconnect**. The **Validation**,
+**Last sync**, **Last success** and **Last error** indicators show the state.
+
+### Rules for outbound calls
+
+Because the address is typed by the lab, the server treats every call as untrusted. In production
+it only accepts `https`. It refuses destinations on private networks, loopback and reserved
+addresses unless the server operator allows them. It follows only a few redirects, gives up after
+10 seconds and reads a limited response. When a destination is refused, the message is generic
+("destino não permitido ou não encontrado", in Portuguese). An ERP on the lab's internal network is
+only reached if whoever runs the server lists it. See [Security model](../auto-hospedagem/seguranca.mdx).
+
+## How each record is sent
+
+For each record of the target, CalibraFácil builds the content with your mapping (below) and calls
+the remote system:
+
+- **`POST`** to `Base URL` + the target's path, when the record has no remote counterpart yet.
+- **`PUT`** to `Base URL` + path + `/` + the remote id, when it already has one.
+
+The body is JSON, with the mapped content. A success response should carry the id of the remote
+record, in `id` or `remoteId`: CalibraFácil keeps it for later updates. Any response outside 2xx
+makes the record fail, with the message "remote answered" and the HTTP code.
+
+## Field mapping
+
+Each target has a mapping, under **Field mapping**. Each row defines one field the remote system
+receives:
+
+- **Destination field**: the name of the field in the JSON that is sent.
+- **Value source**: **CalibraFácil field** (and then the **Source field**) or **Constant value**,
+  to inject a fixed value the remote system requires.
+- **Format**: **No formatting**, **Text**, **Number**, **Boolean**, **Uppercase**, **Lowercase**,
+  **Digits only**, **Date**, **ISO date and time** or **Currency in units** (cents to the main
+  currency unit).
+
+The source fields available are:
+
+| Target                  | CalibraFácil fields                                                                                                                                                                                                              |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Customers**           | `externalId`, `organizationId`, `name`, `taxId`, `email`, `phone`, `address`, `createdAt`, `updatedAt`                                                                                                                           |
+| **Service orders**      | `externalId`, `organizationId`, `unitId`, `unitName`, `jobId`, `status`, `customerExternalId`, `customerName`, `assetName`, `assetTag`, `serviceName`, `servicePriceCents`, `currency`, `performedAt`, `approvedAt`, `updatedAt` |
+| **Financial documents** | `externalId`, `documentNumber`, `organizationId`, `unitId`, `unitName`, `customerExternalId`, `customerName`, `totalCents`, `currency`, `issueDate`, `dueDate`, `status`, `items`                                                |
+
+Each target has **required** destination fields: the mapping needs an active row for each one, and
+the value cannot be empty.
+
+| Target                  | Required destination fields                      |
+| :---------------------- | :----------------------------------------------- |
+| **Customers**           | `externalId`, `name`                             |
+| **Service orders**      | `externalId`, `jobId`, `status`                  |
+| **Financial documents** | `externalId`, `totalCents`, `currency`, `status` |
+
+**Save mapping** stores the mapping. **Preview** shows, without sending anything, the candidate
+records already transformed by the mapping, and says whether the preview is **Ready** or
+**Blocked** (for example, by a required field with no value).
+
+## Scheduling and runs
+
+Under **Sync pipelines**, each target shows its **Remote coverage** (how many local records already
+have a remote counterpart), the last success and a button to sync right now. Each target's menu
+picks the **Scheduling**:
+
+| Scheduling | When it runs                                  |
+| :--------- | :-------------------------------------------- |
+| **Manual** | Only when someone clicks the target's button. |
+| **Daily**  | Once a day.                                   |
+| **Weekly** | Once a week.                                  |
+| **Off**    | Never.                                        |
+
+The connector does not send on every change: whatever changes between one run and the next goes in
+the next one. A specific financial document can also be sent on request with **Send to ERP**, on
+the document page or under **Finance → ERP**.
+
+Each run is listed under **Recent runs**, with the target, how it was triggered (**Manual**,
+**Scheduled** or **Reprocessed**), the status (**Pending**, **In progress**, **Completed**,
+**Partial** or **Failed**), how many items succeeded and the error summary. **Items** opens the
+result of each record and **Reprocess** repeats the run. **Recent events** lists warnings and
+errors (**Error**, **Warning**, **Info**), with the record involved and the remote id.
+
+## Limits
+
+- It only sends, from CalibraFácil to the remote system. Nothing is read back.
+- The formats cover the common cases. Bigger transformations are up to the remote system.
+- Order of arrival at the remote system is not guaranteed when there are failures and retries: use
+  `externalId` and the dates to reconcile on the other side.
+- CalibraFácil keeps the result of each send, but what the remote system does with the data is the
+  remote system's business.
+
+<Aside type="caution">
+  Start in a test environment of the remote system: validate the connection,
+  check the **Preview** of each target and run **Manual** before turning on a
+  schedule. Map `externalId` on every target: it is the key that avoids
+  duplicate records when a send is repeated.
+</Aside>

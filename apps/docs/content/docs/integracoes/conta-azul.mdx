@@ -1,53 +1,155 @@
 ---
 title: "Conta Azul"
-description: Integração nativa com o Conta Azul por OAuth, e como cadastrar o aplicativo do laboratório antes de conectar.
+description: "Conectar o laboratório ao Conta Azul por OAuth: cadastrar o aplicativo, o que sincroniza em cada sentido e com que frequência, a fila de envio e as divergências."
 ---
 
-{/* TODO(U2): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, integracoes/conta-azul). */}
-A integração nativa com o [Conta Azul](https://contaazul.com) sincroniza pessoas, catálogo, orçamentos e vendas, contas a receber e a pagar, notas fiscais e documentos, e reconcilia o que mudou dos dois lados. A conexão é feita por OAuth: alguém do laboratório entra na própria conta do Conta Azul e autoriza o acesso, sem senha guardada no CalibraFácil.
+A integração com o [Conta Azul](https://contaazul.com) leva ao ERP as pessoas, o catálogo, os
+orçamentos e vendas, os documentos de cobrança e as contas a pagar do laboratório, e traz de volta
+a situação dos pagamentos, as notas fiscais e os registros que mudaram do outro lado. A conexão é
+feita por OAuth: alguém do laboratório entra na própria conta do Conta Azul e autoriza o acesso, e
+nenhuma senha fica guardada no CalibraFácil.
 
-Acesse em **Configurações → Integrações** (`/dashboard/settings/integrations`). A tela é restrita a administradores do laboratório.
+Abra em **Configurações → Integrações**. A tela é restrita a administradores e proprietários. O
+Conta Azul é uma das duas integrações financeiras: a outra é o
+[conector HTTP genérico](./conectores-erp.mdx).
 
 ## Antes de conectar: o aplicativo do laboratório
 
-O Conta Azul só autoriza aplicativos registrados no Portal do Desenvolvedor dele. Como cada instalação do CalibraFácil roda no próprio servidor, cada laboratório registra o seu, uma única vez, em cerca de 10 minutos. O aplicativo fica pronto na hora: o Conta Azul não exige envio nem aprovação para produção.
+O Conta Azul só autoriza aplicativos registrados no Portal do Desenvolvedor dele. Cada laboratório
+registra o seu, uma única vez, em cerca de 10 minutos. O aplicativo fica pronto na hora: o Conta
+Azul não exige envio nem aprovação para produção.
 
-Enquanto não houver um aplicativo, a tela de integrações mostra o passo a passo no lugar do botão **Conectar Conta Azul**:
+Enquanto não houver um aplicativo, a tela de integrações mostra o passo a passo no lugar do botão
+**Conectar Conta Azul**:
 
 ![Passo a passo para cadastrar o aplicativo Conta Azul do laboratório](./conta-azul-cadastrar-aplicativo.webp)
 
-1. **Entre no [Portal do Desenvolvedor do Conta Azul](https://developers-portal.contaazul.com/)** e crie uma conta, se ainda não tiver.
-2. **Crie um aplicativo de Produção.** Dê um nome que identifique o laboratório, informe o CNPJ e, em **URL de redirecionamento**, cole o endereço mostrado na tela (botão **Copiar**). É o endereço da API do seu servidor seguido de `/api/integrations/conta-azul/oauth/callback`, e precisa ser idêntico, caractere por caractere.
-3. **Cole o Client ID e o Client Secret** que o portal mostra ao criar o aplicativo e clique em **Salvar e verificar**.
+1. **Entre no Portal do Desenvolvedor do Conta Azul** (o botão **Abrir o portal** leva até lá) e
+   crie uma conta, se ainda não tiver.
+2. **Crie um aplicativo de Produção.** Dê um nome que identifique o laboratório, informe o CNPJ e,
+   em **URL de redirecionamento**, cole o endereço mostrado na tela (botão **Copiar**). É o endereço
+   da API do servidor seguido de `/api/integrations/conta-azul/oauth/callback`, e precisa ser
+   idêntico, caractere por caractere.
+3. **Cole aqui o Client ID e o Client Secret**, os dois valores que o portal mostra ao criar o
+   aplicativo. Depois clique em **Salvar e verificar**.
 
-Ao salvar, o CalibraFácil confere o par com o Conta Azul antes de gravar: um Client ID ou Client Secret errado é recusado na hora, com a mensagem _O Conta Azul recusou este Client ID e Client Secret_. O Client Secret fica criptografado no banco e não volta a ser exibido; a tela mostra só os quatro últimos caracteres, para identificar qual está gravado.
+Ao salvar, o CalibraFácil confere o par com o Conta Azul antes de gravar: um Client ID ou Client
+Secret errado é recusado na hora, com a mensagem _O Conta Azul recusou este Client ID e Client
+Secret_. O Client Secret fica criptografado e não volta a ser exibido: a tela mostra só os quatro
+últimos caracteres, para identificar qual está gravado.
 
 ## Conectar a conta
 
-Com o aplicativo cadastrado, clique em **Conectar Conta Azul**. O Conta Azul abre a tela de login dele; depois de entrar e autorizar, você volta para as integrações com a conta conectada.
+Com o aplicativo cadastrado, clique em **Conectar Conta Azul**. O Conta Azul abre a tela de login
+dele; depois de entrar e autorizar, você volta para as integrações com a conta conectada.
 
 ![Aplicativo cadastrado e botão Conectar Conta Azul](./conta-azul-aplicativo-cadastrado.webp)
 
-Se a URL de redirecionamento cadastrada no aplicativo for diferente da mostrada pelo CalibraFácil, o próprio Conta Azul mostra um erro e não volta para o CalibraFácil. Confira cada caractere, inclusive `https` e as barras. Quando a conexão falha depois do login, a tela de integrações explica o motivo.
+Se a URL de redirecionamento cadastrada no aplicativo for diferente da mostrada pelo CalibraFácil,
+o próprio Conta Azul mostra um erro e não volta para o CalibraFácil. Confira cada caractere,
+inclusive `https` e as barras. Quando a conexão falha depois do login, a tela de integrações explica
+o motivo.
+
+## A integração conectada
+
+Conectada, a integração mostra o selo **Conectada** e quatro abas: **Visão geral**,
+**Sincronização**, **Padrões** e **Atividade**. O menu de ações do cartão tem **Validar conexão**,
+**Ativar** ou **Desativar**, **Renovar token**, **Recarregar catálogos** e **Aplicativo Conta
+Azul**. O token é renovado sozinho antes de expirar; **Renovar token** força a renovação.
+
+### O que sincroniza, e em que sentido
+
+| Assunto                                              | Do CalibraFácil para o Conta Azul                                                                 | Do Conta Azul para o CalibraFácil                                                  |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------- |
+| **Pessoas**: clientes, fornecedores, transportadoras | Cadastro de cada um, a partir dos clientes e das OS                                               | —                                                                                  |
+| **Catálogo**: serviços e produtos                    | Os [serviços](../cadastros/servicos.mdx) e os [materiais](../cadastros/materiais.mdx) do cadastro | O estoque dos materiais vinculados a um produto (o estoque de verdade fica no ERP) |
+| **Comercial**: contratos, orçamentos e vendas        | Contratos ativos; a OS como venda ou orçamento                                                    | Vínculo das vendas (modo de orçamento)                                             |
+| **Financeiro**: cobrança, recebíveis, contas a pagar | O documento de cobrança, como recebível, venda ou ambos; contas a pagar                           | A situação do pagamento das parcelas e das contas a pagar                          |
+| **Fiscal e documentos**                              | —                                                                                                 | NF-e e NFS-e (só consulta), PDFs e XML, protocolos                                 |
+| **Divergências**                                     | —                                                                                                 | Registros removidos ou inativados no Conta Azul                                    |
+
+Na aba **Sincronização**, **Pipelines de sincronização** lista cada assunto com a **Cobertura
+remota** (quanto do que existe aqui já tem par lá), o último sucesso e um botão para sincronizar na
+hora (**Sincronizar clientes**, **Sincronizar OS**, **Sincronizar faturamento**...). O menu de cada
+assunto escolhe o **Agendamento**: **Manual**, **Diário**, **Semanal** ou **Desligado**. A aba também
+traz **Domínios sincronizados**, com um interruptor para cada domínio (**Clientes**, **Fornecedores**,
+**Transportadoras**, **Serviços**, **Produtos**, **Orçamentos**, **Vendas**, **Contratos**,
+**Faturamento**, **Recebíveis**, **Contas a pagar**, **Notas fiscais**, **Drift remoto** e outros):
+ligue só o que o laboratório usa.
+
+### Consultas automáticas
+
+O Conta Azul não avisa o CalibraFácil de mudanças, então o sistema o consulta em segundo plano. A
+**Visão geral** mostra, em **Sincronização automática**, a última e a próxima execução de cada
+consulta. Os intervalos de partida são:
+
+| Consulta                                     | Intervalo  |
+| :------------------------------------------- | :--------- |
+| **Status do pagamento** e **Contas a pagar** | 30 minutos |
+| **Documentos fiscais**                       | 1 hora     |
+| **Protocolos fiscais**                       | 15 minutos |
+| **Verificação de divergências**              | 4 horas    |
+
+Cada linha mostra se está **OK**, **Aguardando**, **Atrasado**, **Falhou** ou **Desabilitado**. A
+**Visão geral** também traz o checklist **Prontidão** e, em **Reconciliação**, botões para consultar
+na hora: **Pagamentos**, **Contas a pagar**, **Fiscal**, **Protocolos** e **Verificar drift**.
+
+### Padrões de exportação
+
+A aba **Padrões** diz como o CalibraFácil exporta:
+
+- **Modo de exportação**: o que o documento de cobrança vira no Conta Azul (**Recebível**,
+  **Venda**, **Venda + recebível**, **Orçamento para venda** ou **Contrato recorrente**).
+- **Gatilho de venda**: quando a venda é gerada (**Manual**, **Orçamento aprovado**, **OS
+  aprovada**, **OS concluída**, **Certificado aprovado** ou **Documento emitido**).
+- **Modo de orçamento**, **Modo fiscal** (**Consulta** ou **Desativado**) e **Modo de protocolos**
+  (**Consulta validada** ou **Metadados**).
+- **Referências padrão** (conta financeira, categoria, categoria de despesa, centro de custo,
+  vendedor, método de pagamento e outras) e a **Taxonomia fiscal padrão** (NCM, CEST, origem e tipo
+  de produto fiscal), usadas quando um registro não traz a própria.
+
+### Enviar documentos de cobrança
+
+Os documentos emitidos seguem para o Conta Azul pela fila de envio, em **Financeiro → ERP**: **A
+enviar**, **Enviados** e **Com falha**, com **Enviar pendentes** e **Tentar de novo**. A fila considera
+os 50 documentos emitidos mais recentes. Veja
+[Cobranças e recebíveis](../financeiro/cobrancas-e-recebiveis.mdx).
+
+## Divergências
+
+O botão **Divergências**, na página de integrações, abre a fila **Divergências da integração
+financeira**: os registros locais cujo par no Conta Azul não existe mais (**Remoto ausente**), com o
+provedor, a última verificação e a última sincronização. Quando você tratou a divergência fora do
+sistema, use **Marcar resolvido** e informe o motivo (obrigatório). O registro local e o remoto não
+mudam: o motivo fica na auditoria e a divergência sai da fila.
 
 ## Trocar ou remover o aplicativo
 
-Em **Trocar** (antes de conectar) ou no menu de ações da integração, em **Aplicativo Conta Azul** (com a conta conectada), dá para:
+Em **Trocar** (antes de conectar) ou no menu de ações, em **Aplicativo Conta Azul** (com a conta
+conectada), dá para:
 
-- **Gravar um novo Client Secret do mesmo aplicativo**, por exemplo depois de gerar outro no portal. A conexão continua.
-- **Usar outro aplicativo** (outro Client ID). A conexão atual passa a pedir reconexão, porque os tokens pertencem ao aplicativo que os emitiu.
-- **Remover o aplicativo.** A conta conectada deixa de sincronizar até que um aplicativo seja cadastrado de novo e a conta, reconectada.
+- Gravar um novo Client Secret do mesmo aplicativo, por exemplo depois de gerar outro no portal.
+  A conexão continua.
+- Usar outro aplicativo (outro Client ID). A conexão atual passa a pedir reconexão, porque os
+  tokens pertencem ao aplicativo que os emitiu.
+- Remover o aplicativo (**Remover aplicativo**). A conta conectada deixa de sincronizar até que um aplicativo seja
+  cadastrado de novo e a conta, reconectada.
 
 Cada gravação e remoção fica na trilha de auditoria do laboratório, sem o Client Secret.
 
-## Servidores que fornecem o aplicativo
+## Quando o servidor fornece o aplicativo
 
-Quem opera um servidor com vários laboratórios pode registrar um único aplicativo e fornecê-lo a todos, definindo no ambiente da API:
+Quem opera o servidor pode registrar um único aplicativo e fornecê-lo a todos os laboratórios da
+instalação, definindo no ambiente da API:
 
-| Variável | Valor |
-| :--- | :--- |
-| `CONTA_AZUL_CLIENT_ID` | Client ID do aplicativo do servidor |
-| `CONTA_AZUL_CLIENT_SECRET` | Client Secret do aplicativo do servidor |
+| Variável                        | Valor                                                                                                                    |
+| :------------------------------ | :----------------------------------------------------------------------------------------------------------------------- |
+| `CONTA_AZUL_CLIENT_ID`          | Client ID do aplicativo do servidor                                                                                      |
+| `CONTA_AZUL_CLIENT_SECRET`      | Client Secret do aplicativo do servidor                                                                                  |
 | `CONTA_AZUL_OAUTH_REDIRECT_URI` | Opcional: substitui a URL de redirecionamento padrão, `API_URL` seguido de `/api/integrations/conta-azul/oauth/callback` |
 
-Nesse caso os laboratórios conectam direto, sem cadastrar nada. Um laboratório que cadastre o próprio aplicativo passa a usar o dele.
+Nesse caso a tela mostra **Aplicativo fornecido por este servidor**, e os laboratórios conectam
+direto, sem cadastrar nada. Um laboratório que use um aplicativo próprio (**Usar um aplicativo
+próprio**) passa a usar o dele. O segredo de cada laboratório é guardado criptografado com a chave
+`INTEGRATIONS_MASTER_KEY`. Veja a
+[referência de configuração](../auto-hospedagem/configuracao.mdx).

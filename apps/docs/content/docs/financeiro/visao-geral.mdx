@@ -1,6 +1,121 @@
 ---
 title: "Visão geral do financeiro"
-description: "O módulo Financeiro: quem o vê, o painel financeiro e as análises."
+description: "O módulo Financeiro: quem o vê, o painel financeiro, as análises e como o dinheiro segue a ordem de serviço."
 ---
 
-{/* TODO(U2): write this page (docs/docs-rewrite-plan.md, financeiro/visao-geral). */}
+O módulo **Financeiro** acompanha o dinheiro do laboratório, do trabalho concluído até o
+recebimento: o que está pronto para faturar, o que foi cobrado, o que já entrou e o que está
+parado. Ele não emite nota fiscal. Os documentos de cobrança são os do próprio sistema e podem
+seguir para o ERP do laboratório (veja [Conta Azul](../integracoes/conta-azul.mdx) e
+[Conector HTTP genérico](../integracoes/conectores-erp.mdx)).
+
+## Quem vê o módulo
+
+O Financeiro é para o proprietário e o administrador. Não há nada a ativar: o módulo aparece na
+barra lateral, em **Financeiro** (atalho **G** depois **F**), para quem tem esses papéis. Operador,
+técnico e membro não o veem; se abrirem o endereço, a página diz **Seu perfil não opera o
+financeiro**. Eles só recebem contexto financeiro nas telas operacionais, como a propriedade
+**Faturamento** na página da OS.
+
+O módulo usa a nuvem. No aplicativo desktop, ele só aparece enquanto há conexão. Os valores
+respeitam as unidades a que a sua sessão tem acesso.
+
+## O que há no módulo
+
+| Visão                   | Para quê                                                                                                   |
+| :---------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Painel financeiro**   | O que precisa de atenção hoje e a posição do dinheiro (esta página).                                       |
+| **Pronto para faturar** | As ordens de serviço e as calibrações avulsas à espera de cobrança. [Detalhes](./pronto-para-faturar.mdx). |
+| **Recebíveis**          | Os documentos de cobrança e as parcelas a receber. [Detalhes](./cobrancas-e-recebiveis.mdx).               |
+| **Contratos**           | Os preços negociados com cada cliente. [Detalhes](./contratos.mdx).                                        |
+| **Análises**            | Previsão de caixa, operação ao caixa, margens e alertas de receita.                                        |
+| **ERP**                 | Os documentos emitidos e o envio de cada um à integração financeira.                                       |
+
+## O painel financeiro
+
+O painel abre em **Financeiro → Painel financeiro**. No alto, o cabeçalho mostra quanto está **em
+aberto** e quanto está **vencido**, e o botão **Nova cobrança** leva ao formulário de cobrança
+(veja [Cobranças e recebíveis](./cobrancas-e-recebiveis.mdx#nova-cobrança)).
+
+**Precisa de atenção** reúne quatro números, e cada um leva à lista que o resolve:
+
+| Número                    | O que é                                                                                                      | Abre                                                |
+| :------------------------ | :----------------------------------------------------------------------------------------------------------- | :-------------------------------------------------- |
+| **Vencido**               | O valor das parcelas vencidas e ainda não recebidas.                                                         | Recebíveis, parcelas em atraso                      |
+| **Faturamento bloqueado** | A soma das ordens de serviço que deveriam ser faturadas, mas têm um bloqueio. Diz quantas aguardam correção. | Pronto para faturar, filtro **Bloqueado**           |
+| **Receita parada**        | A soma das ordens paradas numa etapa por mais tempo do que o esperado (veja os alertas, abaixo).             | Análises, **Alertas de receita**                    |
+| **Pronto para faturar**   | A soma das ordens prontas para cobrança. Diz quantas ordens há a faturar.                                    | Pronto para faturar, filtro **Pronto para faturar** |
+
+**Posição financeira** mostra o que já foi cobrado: **Emitido** (o total dos documentos emitidos, com
+o número de rascunhos), **Em aberto** (o que falta receber), **Recebido** (as baixas registradas) e
+**Envios ao ERP** (quantos documentos emitidos esperam envio à integração financeira).
+
+Depois vêm **Documentos recentes**, com número, cliente, status, vencimento e valor, e
+**Envelhecimento**, que divide o saldo vencido por faixa de atraso: **0–30 dias**, **31–60 dias**,
+**61–90 dias** e **Mais de 90 dias**. **Ver parcelas em atraso** abre a lista.
+
+Enquanto nenhum documento foi emitido, o painel mostra **Nenhuma cobrança ainda** e três passos:
+**Dê preço aos serviços** (uma calibração só é faturada quando o serviço tem preço ou um contrato o
+cobre), **Fature o que foi aprovado** e **Conecte o ERP (opcional)**.
+
+## Análises
+
+**Financeiro → Análises** reúne quatro análises, em abas. As antigas páginas de cada uma redirecionam
+para cá.
+
+### Previsão de caixa
+
+Mostra **Quanto deve entrar nos próximos 90 dias, por período de vencimento**: **Esta semana**,
+**Próxima semana**, **Em 30 dias**, **Em 60 dias** e **Em 90 dias**, além do **Vencido**. **Confirmado
+em 90 dias** soma as parcelas dos documentos de cobrança, pela data de vencimento. **Projetado**
+viria dos contratos recorrentes ativos, mas hoje o contrato não guarda um valor mensal, e esse
+número fica em zero.
+
+### Operação ao caixa
+
+Mostra onde cada ordem concluída está entre o faturamento e o recebimento, em cinco etapas:
+
+| Etapa                     | A ordem está...                                              |
+| :------------------------ | :----------------------------------------------------------- |
+| **Pronto para faturar**   | sem documento de cobrança.                                   |
+| **Enviado ao financeiro** | com um documento em rascunho, ou com o envio ao ERP falhado. |
+| **Faturado**              | com o documento emitido, sem nenhuma parcela paga.           |
+| **Recebimento parcial**   | com ao menos uma parcela paga e outras em aberto.            |
+| **Recebido**              | com todas as parcelas pagas.                                 |
+
+Duas marcas se somam à etapa: **Atrasada** (o documento ou uma parcela venceu) e **Bloqueada** (a
+ordem tem um bloqueio de faturamento). **Requer atenção** soma as ordens **Vencidas** e
+**Bloqueadas**.
+
+### Margens
+
+Compara receita e custos, agrupados por **Cliente** ou por **Serviço**: **Receita**, **Terceiros**,
+**Peças**, **Margem** e o percentual da margem, mais o número de OS. A receita de cada ordem é o
+valor aprovado do orçamento (ou o orçado, se não houve aprovação). Ela não inclui as calibrações da
+ordem, que são cobradas à parte. **Peças** é o custo das peças registradas na execução da OS.
+**Terceiros** é o custo de serviços de terceiros lançado nas OS, mas nenhuma tela do app lança esse
+custo, então a coluna fica em zero. A visão por **Serviço** não traz linhas: use a por **Cliente**.
+
+### Alertas de receita
+
+Lista as ordens paradas numa etapa por mais tempo do que o esperado, com há quanto tempo e o valor:
+
+| Alerta                                       | Quando                                                              |
+| :------------------------------------------- | :------------------------------------------------------------------ |
+| **Pronto para faturar há muito tempo**       | A ordem está pronta para cobrança há mais de 7 dias.                |
+| **Enviado ao financeiro sem fatura emitida** | O documento está em rascunho (ou o envio falhou) há mais de 3 dias. |
+| **Faturado sem recebimento**                 | O documento foi emitido há mais de 30 dias e nada foi recebido.     |
+| **Vencido há mais de 14 dias**               | Uma parcela está vencida há mais de 14 dias.                        |
+| **Bloqueado há mais de 7 dias**              | A ordem está bloqueada para faturamento há mais de 7 dias.          |
+
+Uma ordem pode ter mais de um alerta. Os dias são dias do laboratório (fuso de São Paulo).
+
+## Como o financeiro segue a OS
+
+O dinheiro segue a **ordem de serviço**. Uma OS é cobrada inteira, por um só documento, que reúne o
+que a própria OS cobra e as calibrações abertas a partir dela. Uma calibração que não é de nenhuma OS
+é cobrada à parte (**Calibrações avulsas**). Uma calibração nunca é cobrada duas vezes. As regras,
+os bloqueios e o que acontece depois estão em
+[Pronto para faturar](./pronto-para-faturar.mdx). O cliente só recebe o certificado quando a regra
+de liberação do laboratório permite, que pode depender de cobrança ou pagamento: veja
+[Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).

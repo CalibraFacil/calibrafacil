@@ -1,6 +1,81 @@
 ---
 title: "Contratos comerciais"
-description: "Contratos com clientes: condições de serviço, preços acordados e receita recorrente."
+description: "Preços negociados, vigência e prazo de pagamento por cliente: criar, ativar e cancelar um contrato, e como ele define o preço das calibrações cobradas."
 ---
 
-{/* TODO(U2): write this page (docs/docs-rewrite-plan.md, financeiro/contratos). */}
+Um **contrato comercial** registra o que o laboratório combinou com um cliente: o **preço negociado
+de cada serviço**, a **vigência** e o **prazo de pagamento**. Enquanto está ativo, ele define o
+preço das calibrações desse cliente na hora de cobrar, no lugar do preço do cadastro do serviço.
+
+Abra em **Financeiro → Contratos**. A página é do proprietário e do administrador.
+
+## A lista
+
+A lista mostra o **Contrato** (o código, ou **Contrato #** e o número), o **Cliente**, o **Status**,
+a **Vigência** e o **Prazo** de pagamento. O cabeçalho conta os contratos e quantos estão ativos. Dá
+para filtrar por status e buscar por cliente, título ou código. Cada linha traz a ação do momento:
+**Ativar**, para um contrato em rascunho, ou **Cancelar**, para os demais.
+
+| Status        | Significado                                                                     |
+| :------------ | :------------------------------------------------------------------------------ |
+| **Rascunho**  | O contrato existe, mas ainda não vale para nenhum preço.                        |
+| **Ativo**     | Vale dentro da vigência.                                                        |
+| **Expirado**  | Marcado como expirado. O sistema não muda um contrato para este status sozinho. |
+| **Cancelado** | Encerrado. Os preços deixam de valer.                                           |
+
+## Criar um contrato
+
+**Novo contrato** abre o formulário **Novo contrato comercial**:
+
+1. **Cliente e identificação**: o **Cliente**, o **Título** (por exemplo, "Contrato matriz 2026") e,
+   se quiser, o **Código do contrato**. O código aparece nas cobranças.
+2. **Vigência e pagamento**: o **Início**, o **Fim** (em branco, o contrato não tem término) e o
+   **Prazo de pagamento (dias)**, que começa em 28. É a janela em que os preços valem e o prazo
+   padrão das cobranças do cliente.
+3. **Preços por serviço**: use **Adicionar serviço** para cada serviço combinado, com o **Preço
+   negociado**. Cada serviço usa esse preço nas calibrações novas do cliente.
+4. **Observações internas**: descontos combinados, exceções e notas. O cliente não as vê.
+
+**Criar contrato** salva o contrato em **Rascunho** e abre a página dele. Os preços valem em todas as
+unidades do laboratório.
+
+## Ativar e cancelar
+
+A página do contrato mostra os **Preços por serviço** (com o **Prazo de entrega (dias)** e a unidade
+de cada um), as **Observações** e os **Detalhes**: cliente, código, moeda (**Real (BRL)**), início e
+fim da vigência e prazo de pagamento.
+
+- **Ativar contrato**: o contrato passa a valer a partir do início da vigência. As calibrações novas
+  do cliente passam a usar os preços negociados, e o cadastro de conformidade do cliente é
+  atualizado. Um contrato precisa de **pelo menos um preço por serviço** para ser ativado.
+- **Cancelar contrato**: o contrato passa a **Cancelado**, e as calibrações novas do cliente deixam
+  de usar os preços negociados. As cobranças já emitidas não mudam. O cancelamento vale a partir de
+  qualquer status.
+
+Um contrato ativo alimenta a seção **Conformidade do cliente**: a **Qualificação**, os **Requisitos
+reconhecidos**, o **Contrato assinado** e o **Nº sincronizado**, que aparecem na ficha do
+cliente. Veja [Clientes e grupos](../cadastros/clientes.mdx).
+
+O app não tem tela para editar os preços de um contrato já criado. Para mudá-los, cancele o
+contrato e crie outro.
+
+## Como o contrato define o preço
+
+Na hora de cobrar uma calibração, o sistema procura o preço do serviço assim:
+
+1. Entre os contratos **ativos** do cliente cuja vigência cobre a data de hoje, vale o de início
+   mais recente que tem um preço ativo para o serviço (e cuja unidade admite a da calibração).
+2. Se houver preço específico da unidade, ele vale antes do preço geral do contrato.
+3. Sem contrato aplicável, vale o preço do cadastro do [serviço](../cadastros/servicos.mdx).
+
+O preço encontrado fica gravado na calibração, junto com o prazo de pagamento do contrato, e não
+muda se o contrato mudar depois. Esse preço é o que a OS e a cobrança avulsa usam: veja
+[Pronto para faturar](./pronto-para-faturar.mdx). O orçamento da OS não se preenche com os preços do
+contrato: os itens do orçamento são digitados à mão. O contrato vale para as linhas das calibrações
+da OS, não para o orçamento.
+
+## Receita recorrente
+
+Os contratos ativos alimentam o número **Projetado** da **Previsão de caixa**, em
+[Análises](./visao-geral.mdx#previsão-de-caixa). Hoje o contrato não guarda um valor mensal
+recorrente, então essa projeção fica em zero.

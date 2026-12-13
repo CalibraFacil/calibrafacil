@@ -1,6 +1,83 @@
 ---
 title: "Commercial contracts"
-description: "Contracts with customers: service terms, agreed prices and recurring revenue."
+description: "Negotiated prices, validity and payment term per customer: creating, activating and canceling a contract, and how it sets the price of the calibrations that get billed."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, financeiro/contratos). */}
+A **commercial contract** records what the lab agreed with a customer: the **negotiated price of
+each service**, the **validity** and the **payment term**. While it is active, it sets the price of
+that customer's calibrations when they are billed, in place of the price on the service record.
+
+Open it from **Finance → Contracts**. The page is for owners and admins.
+
+## The list
+
+The list shows the **Contract** (its code, or **Contract #** and the number), the **Customer**, the
+**Status**, the **Validity** and the payment **Term**. The header counts the contracts and how many
+are active. You can filter by status and search by customer, title or code. Each row carries the
+action of the moment: **Activate**, for a draft contract, or **Cancel**, for the others.
+
+| Status       | Meaning                                                                          |
+| :----------- | :------------------------------------------------------------------------------- |
+| **Draft**    | The contract exists but does not apply to any price yet.                         |
+| **Active**   | Applies within its validity.                                                     |
+| **Expired**  | Marked as expired. The system does not move a contract to this status by itself. |
+| **Canceled** | Ended. The prices stop applying.                                                 |
+
+## Creating a contract
+
+**New contract** opens the **New commercial contract** form:
+
+1. **Customer and identification**: the **Customer**, the **Title** (for example, "Head office
+   contract 2026") and, if you want, the **Contract code**. The code shows on the charges.
+2. **Validity and payment**: the start, the **End** (blank means no end date) and the **Payment
+   term (days)**, which starts at 28. It is the window in which the prices apply and the default
+   payment term of the customer's charges.
+3. **Prices by service**: use **Add service** for each agreed service, with its **Negotiated
+   price**. Each service uses that price on the customer's new calibrations.
+4. **Internal notes**: agreed discounts, exceptions and notes. The customer does not see them.
+
+**Create contract** saves the contract as a **Draft** and opens its page. The prices apply at every
+unit of the lab.
+
+## Activating and canceling
+
+The contract page shows the **Prices by service** (with the **Delivery time (days)** and the unit
+of each), the **Notes** and the **Details**: customer, code, currency (**Real (BRL)**), start and
+end of validity and payment term.
+
+- **Activate contract**: the contract takes effect from the start of its validity. The customer's
+  new calibrations start using the negotiated prices, and the customer's compliance record is
+  updated. A contract needs **at least one service price** to be activated.
+- **Cancel contract**: the contract becomes **Canceled**, and the customer's new calibrations stop
+  using the negotiated prices. Charges already issued do not change. Canceling works from any
+  status.
+
+An active contract feeds the **Customer compliance** section: the **Qualification**,
+**Acknowledged requirements**, **Signed contract** and **Synced no.**, which show on the customer
+record. See [Customers and groups](../cadastros/clientes.mdx).
+
+The app has no screen to edit the prices of a contract that already exists. To change them, cancel
+the contract and create another.
+
+## How the contract sets the price
+
+When a calibration is billed, the system looks for the service's price like this:
+
+1. Among the customer's **active** contracts whose validity covers today, the one with the latest
+   start that has an active price for the service (and whose unit scope admits the calibration's
+   unit) applies.
+2. A price specific to the unit applies before the contract's general price.
+3. With no applicable contract, the price on the [service](../cadastros/servicos.mdx) record
+   applies.
+
+The price found is saved on the calibration, together with the contract's payment term, and does not
+change if the contract changes later. This is the price the SO and the standalone charge use: see
+[Ready to bill](./pronto-para-faturar.mdx). The SO quote is not filled in from contract prices:
+quote items are typed by hand. The contract applies to the lines for the SO's calibrations, not to
+the quote.
+
+## Recurring revenue
+
+Active contracts feed the **Projected** figure of the **Cash forecast**, in
+[Analytics](./visao-geral.mdx#cash-forecast). Today a contract does not hold a recurring monthly
+amount, so that projection stays at zero.

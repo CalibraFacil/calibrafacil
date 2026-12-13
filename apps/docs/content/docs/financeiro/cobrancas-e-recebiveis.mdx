@@ -1,6 +1,120 @@
 ---
 title: "Cobranças e recebíveis"
-description: "Documentos financeiros, parcelas, recebimentos e a linha do tempo de cada cobrança."
+description: "Criar uma cobrança, emitir e anular o documento, acompanhar as parcelas, registrar baixas e ligar a cobrança à liberação do certificado."
 ---
 
-{/* TODO(U2): write this page (docs/docs-rewrite-plan.md, financeiro/cobrancas-e-recebiveis). */}
+Uma **cobrança** é um **documento de cobrança**: ele reúne itens, tem um valor, um vencimento e
+uma parcela a receber. Os documentos nascem de duas formas:
+
+- do envio de uma OS em [Pronto para faturar](./pronto-para-faturar.mdx), que já emite o documento;
+- da cobrança de calibrações avulsas, que nasce em rascunho (**Nova cobrança**, ou **Faturar** na
+  aba **Calibrações avulsas**).
+
+**Financeiro → Recebíveis** é onde eles se acompanham. A página é do proprietário e do administrador.
+
+## Recebíveis
+
+A página tem duas abas, **Documentos** e **Parcelas**, e o botão **Nova cobrança**. O cabeçalho
+conta os documentos e as parcelas e soma o que está em atraso.
+
+**Documentos** lista cada documento com o número (ou **Rascunho #** e o código, enquanto não tem
+número), o cliente, o **Status**, o **Envio ao ERP**, o vencimento e o valor. Dá para filtrar por
+status e buscar por cliente ou número. Selecione linhas para agir em lote:
+
+- **Emitir (N)** emite os rascunhos selecionados. Depois de emitido, o vencimento, o desconto e os
+  itens não podem mais ser editados: só dá para anular.
+- **Enviar ao ERP (N)** envia à integração financeira os documentos emitidos que ainda não foram.
+  Um envio com falha continua na fila para nova tentativa.
+
+**Parcelas** lista as parcelas dos documentos emitidos, com o documento, o cliente, a **Situação**
+(**Em aberto**, **Paga**, **Em atraso** ou **Anulada**), o vencimento, o valor e a data do
+recebimento. Dá para filtrar por situação. **Registrar baixa** marca a parcela como recebida.
+
+## Nova cobrança
+
+**Nova cobrança** cria um documento em rascunho para calibrações avulsas: aquelas aprovadas (ou
+retificadas) que não são de nenhuma OS e ainda não têm documento ativo. As OS são cobradas pelo
+envio em [Pronto para faturar](./pronto-para-faturar.mdx).
+
+A tela tem três partes:
+
+1. **Tipo de cobrança**: **Por OS**, um documento por item, ou **Consolidada**, várias calibrações
+   do mesmo cliente, unidade e moeda num só documento. Trocar o modo limpa a seleção.
+2. **OS elegíveis**: a lista das calibrações que podem ser cobradas. Apesar do título, cada linha é
+   uma calibração, com o código, o cliente, o serviço, a unidade, a data de aprovação e o preço. Os
+   itens e os preços vêm do que foi gravado em cada uma. A busca é pelo número. A lista mostra as
+   primeiras 100.
+3. **Condições**: **Vencimento** (em branco, vale o prazo do contrato ou do serviço), **Desconto**
+   (abatido do total) e **Observações** internas.
+
+**Criar rascunho** cria o documento e abre a página dele.
+
+## O documento
+
+A página do documento mostra o **Total**, o **Recebido** e o que está **Em aberto**, os **Itens**
+(**Descrição**, **Qtd.**, **Unitário** e **Total**, com o código da calibração ou **Manual**), as
+**Parcelas**, os **Detalhes** (cliente, unidade, status, **Envio ao ERP**, emissão, vencimento,
+subtotal, desconto, total) e o **Histórico**.
+
+### Status do documento
+
+| Status       | Significado                                                                             |
+| :----------- | :-------------------------------------------------------------------------------------- |
+| **Rascunho** | Ainda editável: **Ajustes do rascunho** muda o vencimento, o desconto e as observações. |
+| **Emitido**  | Tem número e parcela a receber. Não é mais editável.                                    |
+| **Vencido**  | Emitido e vencido, quando a integração financeira informa o atraso.                     |
+| **Recebido** | O pagamento foi registrado (baixa).                                                     |
+| **Anulado**  | Anulado, com um motivo. Não volta atrás.                                                |
+
+O **Envio ao ERP** é outro estado, ao lado: **Não exportado**, **Exportado** ou **Falhou**.
+
+### Emitir, enviar e anular
+
+- **Emitir documento** (só rascunhos): o documento recebe número e a parcela é gerada. É o último
+  momento de editar vencimento, desconto e itens.
+- **Enviar ao ERP** (ou **Reenviar ao ERP**, se já constava como enviado): manda o documento à
+  integração financeira. Se falhar, o documento continua na fila para nova tentativa. A página do ERP
+  (**Financeiro → ERP**) lista os documentos emitidos e o envio de cada um.
+- **Anular documento** (no menu da página): pede o **Motivo da anulação**, de no mínimo 3
+  caracteres, que fica na auditoria. Todas as parcelas são anuladas, inclusive as já recebidas, e as
+  OS e as calibrações do documento ficam livres para uma nova cobrança. Um documento anulado não
+  pode ser reativado.
+
+Emitem e anulam documentos o administrador e o proprietário.
+
+### A linha do tempo
+
+O **Histórico** do documento registra cada passo, com quem fez e quando: **Documento criado**,
+**Parâmetros atualizados**, **Documento emitido**, **Exportado para o ERP**, **Baixa registrada** e
+**Documento anulado**.
+
+## Parcelas e baixas
+
+Todo documento emitido tem uma parcela com o total, vencendo pelo prazo de pagamento. Para registrar
+o pagamento, use **Registrar baixa**, na aba **Parcelas**. Informe:
+
+- a **Forma de pagamento**: **Transferência bancária**, **Pix**, **Boleto**, **Cartão de crédito**,
+  **Dinheiro** ou **Outro**;
+- a **Data do recebimento**;
+- a **Referência** (número da transferência, NSU...) e as **Observações**, opcionais.
+
+**Confirmar baixa** marca a parcela como **Paga** e atualiza o documento. A baixa é **integral**: o
+sistema não aceita um valor menor que o da parcela. Se a integração financeira informa o
+pagamento, o documento e a parcela são atualizados por ela.
+
+Parcelas e documentos vencidos aparecem como **Em atraso** e **Vencido**. O painel considera
+vencida a parcela em aberto cujo vencimento já passou. Veja a
+[visão geral](./visao-geral.mdx#o-painel-financeiro).
+
+## Cobrança e liberação do certificado
+
+A cobrança pode controlar quando o cliente recebe o certificado: o laboratório escolhe uma regra de
+liberação (por exemplo, liberar depois da emissão do documento, depois da primeira parcela paga ou
+só depois do pagamento total). O estado da cobrança e o pagamento são reavaliados a cada mudança. A
+regra e a liberação por exceção estão em
+[Liberação e envio ao cliente](../certificados/liberacao-e-envio.mdx).
+
+## Na ficha do cliente
+
+A ficha do cliente mostra uma **Linha do tempo financeira** com os documentos dele e o resumo do
+que está em aberto e vencido. Veja [Clientes e grupos](../cadastros/clientes.mdx).

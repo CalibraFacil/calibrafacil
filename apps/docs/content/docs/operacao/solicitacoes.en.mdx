@@ -1,6 +1,148 @@
 ---
 title: "Calibration requests"
-description: "Calibration requests from the portal or entered by the lab: triage, conversion into a service order and rejection."
+description: "Calibration requests sent by customers: how they arrive, how the lab triages and converts them into calibrations, and what the customer sees."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, operacao/solicitacoes). */}
+A **calibration request** is a request for calibration that a customer sends to the lab. Instead of
+emails and spreadsheets, the customer picks the instruments and says how they will be sent, and
+the request lands in a queue for triage. The lab decides, and each approved instrument becomes a
+calibration.
+
+See requests under **Operations → All requests**, or next to newly opened service orders on the
+[Intake](./entrada-e-triagem.mdx) page.
+
+## Where they come from
+
+- **Customer portal.** Under **Requests → New request**, the customer sends the request. This is
+  the usual path. See [The portal as customers see it](../portal-do-cliente/visao-geral.mdx).
+- Public API. A customer's system can create and change requests with an API key. See
+  [API concepts](../integracoes/api/conceitos.mdx).
+
+The lab does not create requests. When the work starts inside the lab, open a
+[service order](./ordens-de-servico.mdx) (**New service order**) or a standalone calibration
+(**New calibration**, on the requests list itself).
+
+## What the customer sends
+
+In the portal, a new request has three steps:
+
+1. **Instruments.** Mark the customer's instruments that are going in for calibration. You can
+   search by name, tag or serial number, and mark every overdue one at once.
+2. **How will you send it?** One of three ways:
+   - **Bring to the laboratory**: dropped off at the counter.
+   - **Carrier**: shipped with an invoice. The customer enters the **Invoice number**, the **Access
+     key** (44 digits), the **Carrier** (optional) and the **Issue date** of the shipment invoice
+     for repair.
+   - **On site**: the technician goes to the customer. The customer can give a **Preferred date**
+     (optional, the lab confirms) and a **Visit address** (left blank, the address on the customer
+     record is used).
+3. **Details.** **Desired due date** and **Notes**, both optional. The lab sets each calibration's
+   final due date when it converts the request.
+
+The customer does not choose the service. The lab does, when it converts.
+
+## Statuses
+
+```text title="Diagram: request lifecycle"
+          ┌──────────────────────┐
+          │                      ▼
+Pending ──┴──► Under review ──► Approved ──► Converted
+   │                │              │
+   └────────────────┴──────────────┴──► Declined
+```
+
+| Status           | Meaning                                                                                     |
+| :--------------- | :------------------------------------------------------------------------------------------ |
+| **Pending**      | The customer sent it; nobody at the lab has looked at it yet.                               |
+| **Under review** | The lab marked that it is looking at it.                                                    |
+| **Approved**     | The lab accepted the request; the instruments still have to be converted into calibrations. |
+| **Converted**    | Every instrument became a calibration. This does not go back.                               |
+| **Declined**     | The lab declined it, with a reason. Only possible before conversion. This does not go back. |
+
+The review step is optional: you can approve a **Pending** request directly, and you can decline an
+**Approved** one that has not been converted. Every step is recorded in the request's history.
+
+## The list
+
+The list shows the request number (#), the customer, the instruments, the **Requested due date**,
+the **Submitted on** date and the **Status**, most recently submitted first. The status filter has
+the views **All**, **Pending**, **Under review**, **Approved**, **Declined** and **Converted**, each
+with its count. Search looks at customer and notes. The header says how many are waiting for
+triage.
+
+## Triaging a request
+
+Open the request. Operators, technicians, admins and owners can triage; members can only view.
+
+In the **Triage request** card:
+
+1. Write **Internal notes** if you want. Only the lab team sees them.
+2. Use **Mark as under review** to show the request is being looked at, or go straight to
+   **Approve**.
+3. To **Decline** (the dialog button reads **Reject request**), enter the **Rejection reason** (at
+   least 3 characters). Declining is final, and the customer sees the reason, who declined and when.
+   To serve the customer later you need a new request or a calibration opened by hand.
+
+If the instruments the customer described are not in your records yet, add them before converting.
+See [Instruments](../cadastros/instrumentos.mdx).
+
+## Converting into calibrations
+
+Once the request is **Approved**, the **Instruments** section shows three fields for each
+instrument:
+
+- **Service**: one of the compatible services, meaning a published method and a match with the
+  instrument's type. If there is only one, it is already selected. If an instrument has no
+  compatible published service, conversion is blocked until you fix the
+  [services](../cadastros/servicos.mdx) records.
+- **Technician**: optional. The technician you pick is notified of the assignment.
+- **Due date**: already filled in with the requested due date or the visit date, when there is one.
+
+Click **Convert into calibrations**. The system creates one calibration per instrument, and the
+request becomes **Converted**. On the request, the **Generated calibrations** section lists their
+codes. With no technician chosen, the calibration starts with no technician assigned.
+
+Conversion creates calibrations, not a service order. The calibrations it creates are standalone:
+they are billed one by one, unless someone links them to a service order. See
+[Ready to bill](../financeiro/pronto-para-faturar.mdx) and
+[Calibrations and service orders](../conceitos/calibracao-vs-ordem-de-servico.mdx).
+
+Intake has a shortcut for the same path: **Approve and convert** does both at once, with the
+defaults above. See [Intake and triage](./entrada-e-triagem.mdx).
+
+### On-site requests
+
+When shipping is **At the customer's site**, the **On-site visit** section asks for the **Visit
+date** and the **Visit technician**. Conversion creates one [visit](./visitas.mdx) that groups all
+the generated calibrations, with the address the customer asked for as the calibration location.
+With both date and technician filled in, the visit starts **Confirmed**. With either missing, it
+starts **Proposed**, to be scheduled later on the visit itself.
+
+## What the customer sees in the portal
+
+Under **Requests**, the request shows with its steps:
+
+| Status at the lab | What the customer sees                                                                   |
+| :---------------- | :--------------------------------------------------------------------------------------- |
+| **Pending**       | **Received by the laboratory**: the lab still has to review the request.                 |
+| **Under review**  | **In evaluation**: the lab is checking the instruments and the requested service.        |
+| **Approved**      | **Approved**: the lab will open the calibrations for the instruments.                    |
+| **Converted**     | **Converted to calibration**: with the calibration code of each instrument.              |
+| **Declined**      | **Declined by the laboratory**, with the reason, and a suggestion to send a new request. |
+
+The request itself gives the customer no measurements or certificates. Those become visible once
+the calibration is finished and the certificate is released.
+
+## Who is notified
+
+| Event                               | Who receives it                                           |
+| :---------------------------------- | :-------------------------------------------------------- |
+| Calibration request submitted       | The lab's owners, admins and operators                    |
+| Request under review                | The customer who submitted it                             |
+| Request approved                    | The customer who submitted it                             |
+| Request declined                    | The customer who submitted it, with the reason            |
+| Request converted into calibrations | The customer who submitted it, with the calibration codes |
+
+Whoever performs the action does not get their own notice. Each person turns these on or off in
+[Notifications](../plataforma/notificacoes.mdx). Emails are sent in Brazilian Portuguese. Visits
+have their own notices, described in [On-site visits](./visitas.mdx#who-is-notified).

@@ -1,6 +1,113 @@
 ---
 title: "Entrada e triagem"
-description: "Receber instrumentos e pedidos e decidir o que fazer com cada um: a página Entrada e suas raias."
+description: "Receber instrumentos e pedidos e decidir o que fazer com cada um: a página Entrada e suas etapas."
 ---
 
-{/* TODO(U2): write this page (docs/docs-rewrite-plan.md, operacao/entrada-e-triagem). */}
+A página **Entrada** reúne, numa só fila, tudo o que chegou ao laboratório e ainda não foi para a
+bancada: as [solicitações de calibração](./solicitacoes.mdx) dos clientes e as
+[ordens de serviço](./ordens-de-servico.mdx) recém-abertas. Cada registro continua sendo o que é,
+com o seu próprio ciclo de vida. A Entrada só os mostra juntos, do mais antigo para o mais novo,
+para que quem faz a triagem veja primeiro o que espera há mais tempo.
+
+Abra em **Operação → Entrada · triagem**. O número ao lado da fila é a quantidade de itens na
+etapa **Triagem**. A fila aparece no painel para proprietário, administrador, operador e membro.
+
+## As etapas
+
+A Entrada tem quatro etapas, em forma de abas com a contagem de cada uma. O número da aba é
+exatamente o total de linhas que ela abre.
+
+| Etapa                     | O que espera aqui                                                                                            |
+| :------------------------ | :----------------------------------------------------------------------------------------------------------- |
+| **Triagem**               | Solicitações **Pendente** e **Em análise**; OS **Aberta**                                                    |
+| **Avaliação técnica**     | OS **Aguardando avaliação do técnico** e **Em avaliação técnica**                                            |
+| **Orçamento**             | OS **Aguardando aprovação do orçamento** e **Orçamento recusado**                                            |
+| **Pronto para a bancada** | Solicitações **Aprovada**, a converter em calibrações; OS **Orçamento aprovado** e **Aguardando calibração** |
+
+Uma OS aberta pelo balcão (**Nova OS**) nasce em **Aguardando avaliação do técnico**, então vai
+direto para a etapa **Avaliação técnica**. A OS com entrada do tipo **Retorno em garantia** nasce em
+**Retorno em garantia** e não aparece em nenhuma etapa da Entrada. Solicitações **Recusada** e
+**Convertida**, e OS que já passaram de **Aguardando calibração** (reparo, calibração, retirada,
+entrega), saem da Entrada.
+
+## A lista e o painel do registro
+
+A lista mostra, para cada linha, se é uma solicitação (**SOL**) ou uma OS, o número, há quanto
+tempo o registro está naquela etapa (por exemplo, "Enviada há 3 dias" ou "Aberta há 2 dias"), o
+cliente, os instrumentos e quem está com ele, quando a lista sabe (o técnico da OS). A situação
+só aparece quando a etapa não a diz sozinha, como **Em análise** dentro da Triagem. Uma
+solicitação com **Prazo pedido** já vencido mostra, em vermelho, "Prazo pedido vencido em" e a
+data. O dia do prazo não conta como vencido.
+
+Acima da lista você pode:
+
+- trocar de etapa pelas abas;
+- filtrar por tipo, com **Todos**, **Solicitações** ou **OS**;
+- buscar por cliente ou número.
+
+A etapa, o filtro, a busca e o registro selecionado ficam na URL, então o link de uma visão
+filtrada pode ser enviado a um colega. Para cada estado, a Entrada lê até 100 registros, dos mais
+recentes para os mais antigos. Quando um estado tem mais do que isso, a lista avisa **As mais
+antigas podem estar ocultas** e leva à lista completa em **Solicitações** ou **Ordens de serviço**.
+
+Ao lado da lista fica o painel do registro selecionado, com os dados, as etapas do registro e as
+ações que o estado dele e o seu papel permitem. Uma ação que o estado permite mas o seu papel
+não continua na tela, desabilitada, com o motivo. **Abrir solicitação** e **Abrir OS** levam à
+página completa. Se uma ação tira o registro da etapa aberta, o painel avisa **Agora em** e o
+nome da nova etapa, com um atalho para ela.
+
+### Solicitação
+
+No painel de uma solicitação, as ações seguem o ciclo de vida dela:
+
+| Ação                         | Quando                                     | O que faz                                                                              |
+| :--------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------- |
+| **Marcar em análise**        | Solicitação **Pendente**                   | Passa para **Em análise**.                                                             |
+| **Aprovar e converter**      | **Pendente**, **Em análise**               | Aprova e, em seguida, converte em calibrações. É a ação principal.                     |
+| **Aprovar**                  | **Pendente**, **Em análise**               | Só aprova. A solicitação vai para **Pronto para a bancada**.                           |
+| **Converter em calibrações** | **Aprovada**                               | Cria uma calibração por instrumento.                                                   |
+| **Recusar**                  | **Pendente**, **Em análise**, **Aprovada** | Pede o motivo (mínimo de 3 caracteres). A recusa é definitiva e o cliente vê o motivo. |
+
+Operador, técnico, administrador e proprietário triam solicitações; o membro só consulta. Para
+converter, o papel também precisa poder criar calibrações.
+
+A conversão feita na Entrada usa o que a página da solicitação já preencheria sozinha: o único
+serviço compatível publicado de cada instrumento, nenhum técnico atribuído e, como prazo, a data
+da visita ou o prazo pedido. Se algum instrumento não tem serviço compatível publicado, ou tem
+mais de um, a ação fica desabilitada e diz qual instrumento exige uma escolha. Nesse caso, abra a
+solicitação e escolha o serviço, o técnico e o prazo de cada calibração. Numa solicitação **No
+local do cliente**, a conversão também cria a visita. Veja [Solicitações](./solicitacoes.mdx) e
+[Visitas](./visitas.mdx).
+
+Se **Aprovar e converter** aprova mas a conversão falha, a solicitação continua **Aprovada**, em
+**Pronto para a bancada**, e o painel diz que nenhuma calibração foi criada e por quê. Dá para
+tentar converter de novo.
+
+### Ordem de serviço
+
+No painel de uma OS, o botão principal é o próximo comando que o seu papel pode executar:
+
+- **Registrar avaliação**, **Emitir orçamento** ou **Registrar entrega**: abrem a OS na etapa
+  certa, com o formulário dela. A Entrada não repete o formulário.
+- **Iniciar execução**: roda ali mesmo, sem abrir a OS.
+- **Abrir calibração**: abre a tela de nova calibração já preenchida com o cliente, o instrumento
+  e a OS.
+
+Quando a OS espera alguém (a decisão do cliente sobre o orçamento, por exemplo), não há botão, e
+o painel diz o que se espera. As etapas e os comandos de cada estado estão em
+[Ordens de serviço](./ordens-de-servico.mdx).
+
+## Receber um instrumento no balcão
+
+O botão **Nova OS**, no alto da Entrada, abre o formulário de entrada de uma OS. Ele aparece para
+quem pode criar OS: proprietário, administrador, operador e membro. Na mesma tela você pode
+cadastrar o cliente (**Novo cliente**) e o instrumento (**Novo instrumento**) sem perder o que já
+preencheu, e a OS gera o comprovante de recebimento e a etiqueta do instrumento. Os campos e os
+documentos estão em [Ordens de serviço](./ordens-de-servico.mdx#nova-os).
+
+## No aplicativo desktop
+
+A página Entrada precisa da nuvem: ela não está entre as telas que funcionam sem conexão no aplicativo
+desktop. O que funciona sem conexão é a entrada em si: abrir uma OS (**Nova OS**) e cadastrar um
+instrumento, que são sincronizados quando a conexão volta. As solicitações dos clientes ficam na
+nuvem. Veja [Aplicativo desktop e modo offline](../plataforma/aplicativo-desktop.mdx).

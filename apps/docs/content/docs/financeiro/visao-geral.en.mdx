@@ -1,6 +1,121 @@
 ---
 title: "Finance overview"
-description: "The Finance module: who sees it, the finance dashboard and the analytics."
+description: "The Finance module: who sees it, the finance dashboard, the analytics, and how money follows the service order."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, financeiro/visao-geral). */}
+The **Finance** module follows the lab's money from finished work to payment: what is ready to
+bill, what has been billed, what has come in and what is stuck. It does not issue tax invoices.
+The billing documents are the system's own, and they can go on to the lab's ERP (see
+[Conta Azul](../integracoes/conta-azul.mdx) and the
+[Generic HTTP connector](../integracoes/conectores-erp.mdx)).
+
+## Who sees the module
+
+Finance is for owners and admins. There is nothing to turn on: the module shows in the sidebar, as
+**Finance** (shortcut **G** then **F**), for those roles. Operators, technicians and members do not
+see it; if they open the address, the page says **Your role does not operate finance**. They only
+get financial context on operational screens, such as the **Billing** property on a service order
+page.
+
+The module uses the cloud. In the desktop app it only shows while there is a connection. Amounts
+respect the units your session has access to.
+
+## What is in the module
+
+| View                  | What it is for                                                                                         |
+| :-------------------- | :----------------------------------------------------------------------------------------------------- |
+| **Finance dashboard** | What needs attention today and where the money stands (this page).                                     |
+| **Ready to bill**     | Service orders and standalone calibrations waiting to be billed. [Details](./pronto-para-faturar.mdx). |
+| **Receivables**       | Billing documents and the installments to collect. [Details](./cobrancas-e-recebiveis.mdx).            |
+| **Contracts**         | The prices negotiated with each customer. [Details](./contratos.mdx).                                  |
+| **Analytics**         | Cash forecast, operations to cash, margins and revenue alerts.                                         |
+| **ERP**               | Issued documents and the export of each one to the financial integration.                              |
+
+## The finance dashboard
+
+The dashboard opens at **Finance → Finance dashboard**. At the top, the header shows how much is
+**open** and how much is **overdue**, and the **New charge** button goes to the charge form (see
+[Billing documents and receivables](./cobrancas-e-recebiveis.mdx#new-charge)).
+
+**What needs attention** gathers four numbers, and each one leads to the list that fixes it:
+
+| Number              | What it is                                                                                                  | Opens                                   |
+| :------------------ | :---------------------------------------------------------------------------------------------------------- | :-------------------------------------- |
+| **Overdue**         | The amount of installments past due and not yet received.                                                   | Receivables, overdue installments       |
+| **Billing blocked** | The sum of service orders that should be billed but have a blocker. It says how many are waiting for a fix. | Ready to bill, **Blocked** filter       |
+| **Stalled revenue** | The sum of orders stuck at a stage for longer than expected (see the alerts, below).                        | Analytics, **Revenue alerts**           |
+| **Ready to bill**   | The sum of orders ready to be billed. It says how many orders are waiting.                                  | Ready to bill, **Ready to bill** filter |
+
+**Financial position** shows what has already been billed: **Issued** (the total of issued
+documents, with the number of drafts), **Open** (what is still to be received), **Received** (the
+recorded receipts) and **ERP exports** (how many issued documents are waiting to go to the
+financial integration).
+
+Next come **Recent documents**, with number, customer, status, due date and amount, and **Aging**,
+which splits the overdue balance by days late: **0–30 days**, **31–60 days**, **61–90 days** and
+**More than 90 days**. **View overdue installments** opens the list.
+
+Until a document has been issued, the dashboard shows **No charges yet** and three steps: **Set
+prices for the services** (a calibration can only be billed when its service has a price or a
+contract covers it), **Bill what was approved** and **Connect the ERP (optional)**.
+
+## Analytics
+
+**Finance → Analytics** gathers four analyses, as tabs. The old page of each one redirects here.
+
+### Cash forecast
+
+It shows **How much should come in over the next 90 days, by due period**: **This week**, **Next
+week**, **In 30 days**, **In 60 days** and **In 90 days**, plus the **Overdue** amount. **Confirmed
+in 90 days** adds up the installments of billing documents, by due date. **Projected** would come
+from active recurring contracts, but today a contract does not hold a monthly amount, so that
+number stays at zero.
+
+### Operations to cash
+
+It shows where each completed order stands between billing and payment, in five stages:
+
+| Stage               | The order is...                                            |
+| :------------------ | :--------------------------------------------------------- |
+| **Ready to bill**   | without a billing document.                                |
+| **Sent to finance** | with a draft document, or with a failed export to the ERP. |
+| **Billed**          | with an issued document and no installment paid.           |
+| **Partial receipt** | with at least one installment paid and others open.        |
+| **Received**        | with every installment paid.                               |
+
+Two flags add to the stage: **Overdue** (the document or an installment is past due) and
+**Blocked** (the order has a billing blocker). **Needs attention** adds up the **Overdue** and
+**Blocked** orders.
+
+### Margins
+
+It compares revenue and costs, grouped by **Customer** or by **Service**: **Revenue**, **Third
+parties**, **Parts**, **Margin** and the margin percentage, plus the number of SOs. An order's
+revenue is the approved amount of its quote (or the quoted amount, if none was approved). It does
+not include the order's calibrations, which are billed separately. **Parts** is the cost of the
+parts recorded in the order's execution. **Third parties** is the cost of third-party services
+entered on orders, but no screen in the app enters that cost, so the column stays at zero. The
+**Service** grouping shows no rows: use **Customer**.
+
+### Revenue alerts
+
+It lists orders stuck at a stage for longer than expected, with how long and the amount:
+
+| Alert                                         | When                                                                       |
+| :-------------------------------------------- | :------------------------------------------------------------------------- |
+| **Ready to bill for a long time**             | The order has been ready to bill for more than 7 days.                     |
+| **Sent to finance without an issued invoice** | The document has been a draft (or the export failed) for more than 3 days. |
+| **Invoiced without payment**                  | The document was issued more than 30 days ago and nothing was received.    |
+| **Overdue for more than 14 days**             | An installment has been past due for more than 14 days.                    |
+| **Blocked for more than 7 days**              | The order has been blocked from billing for more than 7 days.              |
+
+An order can have more than one alert. Days are laboratory days (São Paulo time zone).
+
+## How finance follows the service order
+
+Money follows the **service order**. An SO is billed whole, in one document, which gathers what the
+order itself charges and the calibrations opened from it. A calibration that belongs to no SO is
+billed on its own (**Standalone calibrations**). A calibration is never billed twice. The rules,
+the blockers and what happens next are in [Ready to bill](./pronto-para-faturar.mdx). The customer
+only gets the certificate when the lab's release rule allows it, which may depend on billing or
+payment: see [Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).

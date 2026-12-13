@@ -1,96 +1,145 @@
 ---
 title: "Conector HTTP genérico"
-description: Conector HTTP genérico com mapeamento de campos para sincronizar clientes, ordens de serviço e documentos financeiros com sistemas externos.
+description: "Enviar clientes, ordens de serviço e documentos financeiros a um ERP com uma API HTTP própria: conexão, mapeamento de campos, execuções e as regras das chamadas de saída."
 ---
 
-{/* TODO(U2): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, integracoes/conectores-erp). */}
-Os conectores ERP permitem sincronizar dados operacionais com sistemas externos sem código personalizado — usando um conector HTTP genérico, com mapeamento de campos configurável pelo painel.
+O **conector HTTP genérico** envia dados do laboratório a um sistema externo (um ERP, um sistema de
+faturamento, um middleware) sem código sob medida. O sistema externo precisa expor uma API HTTP
+com JSON. Você aponta o endereço dele, escolhe os campos que quer enviar e o CalibraFácil faz uma
+chamada por registro.
 
-São voltados a cenários com rollout assistido: ERP financeiro, sistemas de faturamento, automações entre o LIMS e sistemas legados.
+Ele é voltado a sistemas que não têm integração nativa. Para o Conta Azul, use a
+[integração nativa](./conta-azul.mdx).
 
-Acesse em **Configurações → Integrações** (`/dashboard/settings/integrations`).
+Abra em **Configurações → Integrações**, no cartão **Conector HTTP genérico**. A tela é restrita a
+administradores e proprietários.
 
-## Alvos suportados
+## O que é enviado
 
-| Alvo | Direção | Dependências |
-| :--- | :--- | :--- |
-| **Clientes** | bidirecional | base mínima — libera todos os outros |
-| **Ordens de serviço** | saída | depende de clientes já reconciliados |
-| **Documentos financeiros** | saída | depende de clientes e ordens já reconciliados |
+O conector tem três alvos, sempre do CalibraFácil para o sistema externo:
 
-A ordem de configuração reflete as dependências: ative clientes primeiro, depois ordens de serviço, depois documentos financeiros.
+| Alvo                       | Origem                    | Depende de                                |
+| :------------------------- | :------------------------ | :---------------------------------------- |
+| **Clientes**               | O cadastro de clientes    | Nada: é a base para liberar os outros     |
+| **Ordens de serviço**      | As OS                     | Clientes já vinculados no sistema remoto  |
+| **Documentos financeiros** | Os documentos de cobrança | Clientes e ordens já resolvidos no remoto |
 
-## Configuração da conexão
+Configure na ordem das dependências: clientes, depois ordens de serviço, depois documentos
+financeiros. A tela avisa quando há registros locais sem par remoto que o alvo seguinte exige. O
+conector não traz dados de volta: o pagamento de um documento, por exemplo, não volta sozinho, e
+a baixa se registra em [Recebíveis](../financeiro/cobrancas-e-recebiveis.mdx).
 
-Cada conector é configurado em quatro passos:
+## Criar o conector
 
-1. **Endpoint HTTP** — URL base do sistema remoto.
-2. **Autenticação** — bearer token, header customizado ou autenticação básica.
-3. **Validação técnica** — o painel faz uma chamada de ping para confirmar conectividade.
-4. **Mapeamento de campos** — definição de quais campos do CalibraFácil correspondem a quais campos do sistema remoto.
+Em **Novo conector**, preencha:
+
+| Campo                                    | O que é                                                                                                             |
+| :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------ |
+| **Nome do conector**                     | Como ele aparece na lista. Começa como "ERP Financeiro".                                                            |
+| **URL base**                             | O endereço base do sistema remoto, com `https`.                                                                     |
+| **Token de acesso (Bearer)**             | Enviado em cada chamada, no cabeçalho `Authorization: Bearer <token>`. Fica criptografado e não é mostrado de novo. |
+| **Caminho de verificação**               | O caminho que o CalibraFácil consulta para saber se o remoto responde. Começa em `/health`.                         |
+| **Caminho de clientes**                  | Começa em `/customers`.                                                                                             |
+| **Caminho de ordens de serviço**         | Começa em `/service-orders`.                                                                                        |
+| **Caminho de documentos de faturamento** | Começa em `/billing-documents`.                                                                                     |
+
+Clique em **Criar conector**. Depois, use **Validar**: o sistema faz um `GET` no caminho de
+verificação e aceita qualquer resposta de sucesso (2xx). O selo **Pronta**, **Com dependências** ou
+**Não pronta** resume se o conector está configurado e validado e se os alvos têm o que precisam.
+**Ativar** e **Desativar** ligam e desligam o envio: um conector desativado recusa toda execução.
+Quando o acesso precisa ser refeito, o botão vira **Reconecte**. Os indicadores **Validação**,
+**Último sync**, **Último sucesso** e **Último erro** mostram o estado.
+
+### Regras das chamadas de saída
+
+Como o endereço é digitado pelo laboratório, o servidor trata cada chamada como não confiável.
+Em produção, só aceita `https`. Recusa destinos em redes privadas, loopback e endereços
+reservados, a menos que o operador do servidor os libere. Segue poucos redirecionamentos, desiste
+depois de 10 segundos e lê uma resposta limitada. Quando um destino é recusado, a mensagem é
+genérica ("destino não permitido ou não encontrado"). Um ERP na rede interna do laboratório só é
+alcançado se quem opera o servidor o listar. Veja
+[Modelo de segurança](../auto-hospedagem/seguranca.mdx).
+
+## Como cada registro é enviado
+
+Para cada registro do alvo, o CalibraFácil monta o conteúdo com o seu mapeamento (abaixo) e chama o
+sistema remoto:
+
+- **`POST`** em `URL base` + caminho do alvo, quando o registro ainda não tem par remoto.
+- **`PUT`** em `URL base` + caminho + `/` + o id remoto, quando já tem.
+
+O corpo é JSON, com o conteúdo mapeado. A resposta de sucesso deve trazer o id do registro remoto,
+em `id` ou `remoteId`: o CalibraFácil o guarda para as próximas atualizações. Qualquer resposta
+fora de 2xx faz o registro falhar, com a mensagem "remoto respondeu" e o código HTTP.
 
 ## Mapeamento de campos
 
-Cada alvo expõe um conjunto canônico de campos. Por exemplo, o alvo **Clientes**:
+Cada alvo tem um mapeamento, em **Mapeamento de campos**. Cada linha define um campo que o sistema
+remoto recebe:
 
-| Campo canônico | Tipo |
-| :--- | :--- |
-| `externalId` | string |
-| `name` | string |
-| `taxId` | string (CNPJ/CPF) |
-| `email` | string |
-| `phone` | string |
-| `address` | objeto |
-| `createdAt`, `updatedAt` | ISO 8601 |
+- **Campo de destino**: o nome do campo no JSON enviado.
+- **Origem do valor**: **Campo do CalibraFácil** (e então o **Campo fonte**) ou **Valor constante**,
+  para injetar um valor fixo que o remoto exige.
+- **Formato**: **Sem formatação**, **Texto**, **Número**, **Booleano**, **Maiúsculas**,
+  **Minúsculas**, **Somente dígitos**, **Data**, **Data e hora ISO** ou **Moeda em unidade**
+  (centavos para a moeda principal).
 
-O mapeamento permite:
+Os campos de origem disponíveis são:
 
-- vincular cada campo canônico a um campo do payload remoto;
-- aplicar **formatadores** durante a sincronização: `none`, `upper_case`, `lower_case`, `digits_only`, `date_only`, `iso_datetime`, `currency_major`;
-- injetar **valores constantes** em campos exigidos pelo sistema remoto que não têm equivalente direto;
-- marcar campos como **obrigatórios** no destino — a sincronização falha cedo se faltar dado.
+| Alvo                       | Campos do CalibraFácil                                                                                                                                                                                                           |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Clientes**               | `externalId`, `organizationId`, `name`, `taxId`, `email`, `phone`, `address`, `createdAt`, `updatedAt`                                                                                                                           |
+| **Ordens de serviço**      | `externalId`, `organizationId`, `unitId`, `unitName`, `jobId`, `status`, `customerExternalId`, `customerName`, `assetName`, `assetTag`, `serviceName`, `servicePriceCents`, `currency`, `performedAt`, `approvedAt`, `updatedAt` |
+| **Documentos financeiros** | `externalId`, `documentNumber`, `organizationId`, `unitId`, `unitName`, `customerExternalId`, `customerName`, `totalCents`, `currency`, `issueDate`, `dueDate`, `status`, `items`                                                |
 
-A interface oferece um **preview** do payload antes de qualquer execução real, evitando surpresas.
+Cada alvo tem campos de destino **obrigatórios**: o mapeamento precisa ter uma linha ativa para
+cada um, e o valor não pode ficar vazio.
 
-## Gatilhos
+| Alvo                       | Campos de destino obrigatórios                   |
+| :------------------------- | :----------------------------------------------- |
+| **Clientes**               | `externalId`, `name`                             |
+| **Ordens de serviço**      | `externalId`, `jobId`, `status`                  |
+| **Documentos financeiros** | `externalId`, `totalCents`, `currency`, `status` |
 
-Cada sincronização pode ser disparada por:
+**Salvar mapeamento** grava o mapeamento. **Prévia** mostra, sem enviar nada, os registros
+candidatos já transformados pelo mapeamento, e diz se a prévia está **Pronta** ou **Bloqueada** (por
+exemplo, por um campo obrigatório sem valor).
 
-| Gatilho | Quando usar |
-| :--- | :--- |
-| **Manual** | Botão na interface; útil para sync inicial ou retroativo. |
-| **Por evento** | Cada criação/atualização no CalibraFácil sincroniza imediatamente. |
-| **Agendado** | Sincronização periódica (diária, semanal). |
+## Agendamento e execuções
 
-Combine livremente — por exemplo, sincronização por evento para casos normais e agendada como rede de segurança.
+Em **Pipelines de sincronização**, cada alvo mostra a **Cobertura remota** (quantos registros
+locais já têm par no remoto), o último sucesso e um botão para sincronizar na hora. O menu de cada
+alvo escolhe o **Agendamento**:
 
-## Execução e retry
+| Agendamento   | Quando roda                              |
+| :------------ | :--------------------------------------- |
+| **Manual**    | Só quando alguém clica no botão do alvo. |
+| **Diário**    | Uma vez por dia.                         |
+| **Semanal**   | Uma vez por semana.                      |
+| **Desligado** | Nunca.                                   |
 
-Cada execução é registrada como um **run** com status:
+O conector não envia a cada alteração: o que muda entre uma execução e outra vai na próxima. O
+envio de um documento financeiro específico também pode ser pedido em **Enviar ao ERP**, na página
+do documento ou em **Financeiro → ERP**.
 
-| Status | Significado |
-| :--- | :--- |
-| `PENDING` | Enfileirado |
-| `RUNNING` | Em execução |
-| `COMPLETED` | Concluído com sucesso |
-| `FAILED` | Erro impede a conclusão |
-| `PARTIAL` | Alguns itens sincronizaram, outros falharam |
+Cada execução fica em **Execuções recentes**, com o alvo, como foi disparada (**Manual**,
+**Agendado** ou **Reprocessado**), o status (**Pendente**, **Em execução**, **Concluída**,
+**Parcial** ou **Falhou**), quantos itens deram certo e o resumo do erro. **Itens** abre o resultado
+de cada registro e **Reprocessar** repete a execução. **Eventos recentes** lista os avisos e erros
+(**Erro**, **Aviso**, **Info**), com o registro envolvido e o id remoto.
 
-Runs falhos podem ser retentados manualmente. A trilha de auditoria mantém histórico completo, incluindo o payload enviado e a resposta do sistema remoto.
+## Limites
 
-## Limitações
-
-- **Sem transformações complexas.** Os formatadores são suficientes para casos comuns; transformações maiores devem ser feitas pelo sistema remoto.
-- **Sem ETL bidirecional para todos os alvos.** Clientes podem ser puxados; ordens e documentos são saída a partir do CalibraFácil.
-- **Sem garantia de ordem global.** Eventos podem chegar fora de ordem ao sistema remoto sob falhas e retries — use `externalId` e timestamps para reconciliar.
+- Só há envio, do CalibraFácil para o remoto. Nada é lido de volta.
+- Os formatos cobrem o comum. Transformações maiores ficam por conta do sistema remoto.
+- A ordem de chegada ao remoto não é garantida quando há falhas e novas tentativas: use o
+  `externalId` e as datas para reconciliar do lado de lá.
+- O CalibraFácil guarda o resultado de cada envio, mas o que o remoto faz com os dados é problema
+  do remoto.
 
 <Aside type="caution">
-  Conectores ERP não são *plug and play*. Eles exigem validação de prontidão do lado remoto, dependências entre alvos, e — em muitos casos — coordenação de deploy entre API e workers. Planeje rollouts em etapas.
+  Comece num ambiente de testes do sistema remoto: valide a conexão, confira a
+  **Prévia** de cada alvo e rode **Manual** antes de ligar um agendamento.
+  Mapeie o `externalId` em todos os alvos: é a chave que evita duplicar
+  registros quando o envio se repete.
 </Aside>
-
-## Boas práticas
-
-- **Comece em ambiente de homologação.** O sistema remoto deve oferecer um endpoint isolado para validação antes do go-live.
-- **Mapeie `externalId` em todos os alvos.** É a chave de reconciliação confiável; sem ela, sync repetido pode gerar duplicação.
-- **Monitore runs.** Configure [notificações](/plataforma/notificacoes) para runs com status `FAILED` ou `PARTIAL` recorrentes.
-- **Documente o contrato com o sistema remoto.** O CalibraFácil registra o payload enviado, mas a interpretação no destino é responsabilidade do parceiro.

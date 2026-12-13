@@ -1,6 +1,157 @@
 ---
 title: "Ready to bill"
-description: "Billing by service order: what is ready to bill, what blocks it and how to create the charge."
+description: "What is waiting to be billed: service orders, with the calibrations opened on them, and standalone calibrations. Rules, blockers, and how sending leads to receivables and the ERP."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, financeiro/pronto-para-faturar). */}
+**Finance → Ready to bill** lists finished work that has not been billed yet, in two tabs:
+
+- **Service orders**: each SO is billed whole, in one document.
+- **Standalone calibrations**: the calibrations that belong to no SO.
+
+The page is for owners and admins. See the [finance overview](./visao-geral.mdx).
+
+## The rule: the SO bills its calibrations
+
+A calibration **belongs to an SO** when it was opened from it (**Open calibration**, on the
+[SO page](../operacao/ordens-de-servico.mdx)) or linked to it. An SO that has not been canceled
+bills what is its own and its calibrations, in a single billing document:
+
+- **The SO's own work**: the items of the approved quote (or the quote total, as one line) or,
+  with no approved quote, the SO's **Evaluation fee**, if it is marked as applied. A quote that was
+  only sent, with no answer, is not billed.
+- **One line per calibration of the SO**, at the price of the calibration's service, with its code.
+  Only calibrations whose certificate has been issued count. Canceled ones are left out.
+
+Each calibration's price comes from the customer's **contract** for that service, at that unit, when
+there is an active contract in force (see [Commercial contracts](./contratos.mdx)). With no
+contract, the price on the [service](../cadastros/servicos.mdx) record applies. The price is saved
+on the calibration when it is billed (or when the standalone list is opened) and does not change
+afterwards.
+
+A calibration is billed by **one SO**, or on its own, never by two paths:
+
+- A calibration of an SO does not show under **Standalone calibrations**, and you cannot create a
+  standalone charge for it.
+- A certificate **amendment** is never billed: the original calibration carries the charge, and the
+  amendment is in no SO and not in the standalone list.
+- You cannot link to an SO a calibration that another SO already bills, or one that has already
+  been billed.
+- A canceled SO bills nothing, and its calibrations are free. Reopening it (through the API) is
+  refused if one of them is now billed by another SO or has already been billed.
+
+### A calibration that arrives after billing
+
+Once the SO has a billing document, you cannot open or link a new calibration on it, because that
+calibration would never be billed. The system refuses and says what to do: **void the SO's
+document** to include it (the SO is billed again, with the calibration) or open a new SO for the
+calibration. For the same reason, you cannot unlink a calibration from an SO that has already been
+billed.
+
+## The Service orders tab
+
+### Which orders show up
+
+Orders **Ready for pickup**, **Delivered to the customer** and **Closed** show up, except orders
+closed with no revenue (quote declined and returned, condemned and returned, canceled before
+execution). The queue reads the 200 most recently updated orders. Each row shows the **Order**, the
+customer, the **Status**, when it was **Completed**, the calibrations and the **Amount**.
+
+An order's status is one of these:
+
+| Status              | Meaning                                                     |
+| :------------------ | :---------------------------------------------------------- |
+| **Ready to bill**   | No blockers and no document: it can be sent.                |
+| **Blocked**         | Something has to be fixed before billing (see below).       |
+| **Billed**          | It already has a billing document, not yet sent to the ERP. |
+| **Sent to finance** | The document was sent to the ERP.                           |
+
+The header adds up the amount of the ready orders, by currency. A status filter and a search by
+customer or SO help you find an order.
+
+### What blocks an order
+
+Each blocker says what is wrong, who fixes it (**Operations**, **Finance**, **Commercial** or
+**Administrator**) and how:
+
+| Blocker                                                             | What to do                                                                                                                                              |
+| :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The customer's tax ID, email or address (city and state) is missing | Complete the [customer](../cadastros/clientes.mdx) record.                                                                                              |
+| Calibrations of the SO not yet approved                             | Approve or cancel the calibrations before billing the SO.                                                                                               |
+| SO amount is zero                                                   | Set the approved amount of the quote or the service price.                                                                                              |
+| A calibration with no service price                                 | Set the service price for the calibration.                                                                                                              |
+| A calibration already billed separately or by another SO            | Void that document to bill the SO with it.                                                                                                              |
+| Prices in different currencies                                      | Keep the SO and its calibrations in the same currency. The SO's own amount is always in reais; adjust the service price or contract of the calibration. |
+| A quote part with no catalog material                               | Link the part to a material. Only applies when the Conta Azul integration exports sales.                                                                |
+
+### Seeing what will be billed
+
+Before sending, the row shows what the document will charge: first the SO's own lines, then one line
+per calibration, with the code, the quantity and the amount. A line marked **No price** cannot be
+sent. Sending issues the document right away, with no draft, so this list is the review.
+
+When a quote item seems to repeat a calibration of the SO (the description mentions calibration, or
+carries the service or instrument name), the row shows the **Review before sending** notice: the
+quote may already include the calibration, which the SO also charges. The notice does not block:
+if the double charge is intended, send anyway. It is a text comparison, for a person to check.
+
+### Sending to finance
+
+**Send** (or **Send to finance (N)**, with several rows selected) issues the billing document of
+each **Ready to bill** SO and sends it to the financial integration. It needs an active financial
+integration, [Conta Azul](../integracoes/conta-azul.mdx) or the
+[generic HTTP connector](../integracoes/conectores-erp.mdx): without one, the page warns **Sending
+to finance unavailable** and offers **Open integrations**.
+
+The confirmation dialog shows each SO's lines. On confirm, for each SO:
+
+1. If it already has a draft document, the draft is issued. Otherwise the document is created and
+   issued, with a number, a due date from the payment term (the larger of the default and the
+   contract's) and a single installment for the total.
+2. The document is sent to the financial integration. If the export fails, the document stays
+   issued, and the notice says to export it again from the ERP queue.
+
+Each SO is processed on its own. The result comes in one notice:
+
+| Result                               | What happens                                                                                      |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------ |
+| All sent                             | Success notice. The orders leave the ready queue.                                                 |
+| Sent, but the ERP refused the export | Warning: documents issued, export failed. Export again from the ERP queue.                        |
+| Some failed                          | Warning with the reason for the first. The failed ones stay in the queue, selected, to try again. |
+| None sent                            | Error notice with the reason. The dialog and the selection stay for another try.                  |
+
+A failure reason is, for example, a calibration not yet approved, with no price, or already billed
+in another document: the same rules as above, seen at send time. The API's refusal reasons show in
+Brazilian Portuguese.
+
+If the lab uses **Automatic sending**, the system also does this send by itself when a certificate
+is approved and the SO is ready, and leaves an SO that has a review notice or a blocker to a
+person. The rules are in [Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).
+
+## The Standalone calibrations tab
+
+It lists the **approved (or amended)** calibrations that belong to no SO and have no billing
+document yet, the 100 most recently approved. Each row shows the **Calibration**, the **Branch**,
+when it was **Approved**, the payment **Due date** and the **Amount**. This tab requires permission
+to create billing documents, which admins and owners have.
+
+- **Bill** creates the charge for one calibration.
+- To put several in one document, select the rows and use **Bill together (N)**. They must be of
+  **one customer, one unit and one currency**: the selection only accepts rows of the same group.
+
+Either way, the system creates a document **as a draft**. Issuing and sending are steps of the
+document itself: see [Billing documents and receivables](./cobrancas-e-recebiveis.mdx). The prices
+of these calibrations are saved at the moment the list is opened.
+
+## What is not in the charge
+
+- Canceled calibrations and amendments.
+- Third-party and parts costs: they only enter the [margin analysis](./visao-geral.mdx#margins).
+- A quote the customer did not approve (only an evaluation fee marked as applied).
+
+## After sending
+
+The document shows in **Receivables**, with its installment to collect. The SO then shows
+**Billed** or **Sent to finance** in the **Billing** property and, later, the **Open**, **Overdue**
+and **Received** amounts. When the document is **voided**, the SO and its calibrations are free
+again for a new charge. The document's lifecycle is in
+[Billing documents and receivables](./cobrancas-e-recebiveis.mdx).

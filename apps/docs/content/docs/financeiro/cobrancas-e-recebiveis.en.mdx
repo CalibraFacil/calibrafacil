@@ -1,6 +1,117 @@
 ---
 title: "Billing documents and receivables"
-description: "Financial documents, installments, receipts and the timeline of each charge."
+description: "Creating a charge, issuing and voiding the document, following installments, recording payments, and how billing ties to certificate release."
 ---
 
-{/* TODO(U2): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, financeiro/cobrancas-e-recebiveis). */}
+A **charge** is a **billing document**: it gathers items, has an amount, a due date and an
+installment to collect. Documents come from two places:
+
+- sending an SO in [Ready to bill](./pronto-para-faturar.mdx), which already issues the document;
+- billing standalone calibrations, which start as a draft (**New charge**, or **Bill** on the
+  **Standalone calibrations** tab).
+
+**Finance → Receivables** is where you follow them. The page is for owners and admins.
+
+## Receivables
+
+The page has two tabs, **Documents** and **Installments**, and the **New charge** button. The
+header counts the documents and installments and adds up what is overdue.
+
+**Documents** lists each document with its number (or **Draft #** and its id, while it has no
+number), the customer, the **Status**, the **ERP export**, the due date and the amount. You can
+filter by status and search by customer or number. Select rows to act in bulk:
+
+- **Issue (N)** issues the selected drafts. Once issued, the due date, discount and items can no
+  longer be edited; you can only void.
+- **Send to ERP (N)** sends the issued documents that have not gone yet to the financial
+  integration. A failed export stays in the queue to be tried again.
+
+**Installments** lists the installments of issued documents, with the document, the customer, the
+**Status** (**Open**, **Paid**, **Overdue** or **Void**), the due date, the amount and the receipt
+date. You can filter by status. **Record payment** marks the installment as received.
+
+## New charge
+
+**New charge** creates a draft document for standalone calibrations: those approved (or amended)
+that belong to no SO and have no active document yet. SOs are billed by sending them from
+[Ready to bill](./pronto-para-faturar.mdx).
+
+The screen has three parts:
+
+1. **Charge type**: **By SO**, one document per item, or **Consolidated**, several calibrations of
+   the same customer, unit and currency in one document. Switching the mode clears the selection.
+2. **Eligible SOs**: the list of calibrations that can be billed. Despite the heading, each row is
+   a calibration, with its code, customer, service, unit, approval date and price. The items and
+   prices come from what was saved on each one. Search is by number. The list shows the first 100.
+3. **Terms**: **Due date** (blank uses the contract's or the service's term), **Discount**
+   (deducted from the total) and internal **Notes**.
+
+**Create draft** creates the document and opens its page.
+
+## The document
+
+The document page shows the **Total**, the amount **Received** and what is **Open**, the **Items**
+(**Description**, **Qty.**, **Unit price** and **Total**, with the calibration code or **Manual**),
+the **Installments**, the **Details** (customer, unit, status, **ERP export**, issuance, due date,
+subtotal, discount, total) and the **History**.
+
+### Document status
+
+| Status       | Meaning                                                                         |
+| :----------- | :------------------------------------------------------------------------------ |
+| **Draft**    | Still editable: **Draft adjustments** changes the due date, discount and notes. |
+| **Issued**   | Has a number and an installment to collect. No longer editable.                 |
+| **Overdue**  | Issued and past due, when the financial integration reports the delay.          |
+| **Received** | The payment was recorded.                                                       |
+| **Void**     | Voided, with a reason. This does not go back.                                   |
+
+The **ERP export** is a separate state next to it: **Not exported**, **Exported** or **Failed**.
+
+### Issuing, sending and voiding
+
+- **Issue document** (drafts only): the document gets a number and the installment is generated.
+  This is the last chance to edit the due date, discount and items.
+- **Send to ERP** (or **Resend to ERP**, if it already shows as sent): sends the document to the
+  financial integration. If it fails, the document stays in the queue to be tried again. The ERP
+  page (**Finance → ERP**) lists the issued documents and the export of each one.
+- **Void document** (in the page menu): asks for a **Reason for voiding** of at least 3 characters,
+  which is kept in the audit trail. Every installment is voided, including those already received,
+  and the document's SOs and calibrations are free for a new charge. A voided document cannot be
+  reactivated.
+
+Admins and owners issue and void documents.
+
+### The timeline
+
+The document's **History** records each step, with who did it and when: **Document created**,
+**Parameters updated**, **Document issued**, **Exported to ERP**, **Payment recorded** and
+**Document voided**.
+
+## Installments and payments
+
+Every issued document has one installment for the total, due by the payment term. To record the
+payment, use **Record payment**, on the **Installments** tab. Enter:
+
+- the **Payment method**: **Bank transfer**, **Pix**, **Boleto**, **Credit card**, **Cash** or
+  **Other**;
+- the **Receipt date**;
+- the **Reference** (transfer number, NSU...) and the **Notes**, both optional.
+
+**Confirm payment** marks the installment **Paid** and updates the document. The payment is
+**in full**: the system does not accept an amount smaller than the installment. If the financial
+integration reports the payment, the document and the installment are updated by it.
+
+Past-due installments and documents show as **Overdue**. The dashboard treats an open installment
+whose due date has passed as overdue. See the [overview](./visao-geral.mdx#the-finance-dashboard).
+
+## Billing and certificate release
+
+Billing can control when the customer receives the certificate: the lab picks a release rule (for
+example, release after the document is issued, after the first installment is paid, or only after
+full payment). The billing state and the payment are re-evaluated on every change. The rule and the
+release by exception are in [Release and delivery to the customer](../certificados/liberacao-e-envio.mdx).
+
+## On the customer record
+
+The customer record shows a **Financial timeline** with the customer's documents and a summary of
+what is open and overdue. See [Customers and groups](../cadastros/clientes.mdx).
