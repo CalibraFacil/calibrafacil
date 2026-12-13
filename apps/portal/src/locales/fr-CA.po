@@ -3086,7 +3086,7 @@ msgstr "L’adresse a peut-être changé ou le contenu n’est plus disponible."
 
 #: apps/portal/src/components/route-boundaries.tsx
 msgid "O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
-msgstr "L’erreur a été consignée. Réessayez ; si le problème persiste, revenez à l’accueil."
+msgstr "L’erreur a été consignée. Réessayez; si le problème persiste, revenez à l’accueil."
 
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "O instrumento deu entrada e aguarda a avaliação técnica."
