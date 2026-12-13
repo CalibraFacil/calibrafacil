@@ -44,6 +44,37 @@ A numeração dos certificados fica em [Layout e numeração](../certificados/la
   seja o idioma da tela. Os dados desta tela entram neles do jeito que você digitou.
 </Aside>
 
+### Moeda
+
+Na mesma tela, a seção **Moeda** define a **Moeda do laboratório**: a moeda dos preços, orçamentos e
+cobranças que o laboratório cria. O padrão é **Real brasileiro (BRL)**. A lista oferece real, dólar
+americano, dólar canadense, euro, libra esterlina e os pesos mexicano, argentino, chileno e
+colombiano; pela API, qualquer outro código ISO 4217 é aceito.
+
+Escolha a moeda e selecione **Salvar moeda**. O sistema pede confirmação (**Mudar moeda**), porque a
+mudança vale só para o que for criado depois dela:
+
+- serviços, materiais, contratos comerciais e ordens de serviço novos ficam na nova moeda;
+- o que já existe continua na moeda em que foi criado. **Nenhum valor é convertido**;
+- uma OS e o documento de cobrança dela usam uma só moeda. Se uma calibração da OS tiver preço em
+  outra moeda, o faturamento da OS fica bloqueado até o preço ser ajustado (veja
+  [Pronto para faturar](../financeiro/pronto-para-faturar.mdx)).
+
+Cada valor aparece com o símbolo da própria moeda, no formato do idioma de quem lê: `R$ 1.234,56`,
+`US$ 1.234,56` e `CA$ 1.234,56` em português; `R$1,234.56`, `$1,234.56` e `CA$1,234.56` em inglês.
+O símbolo sempre distingue um dólar do outro. Os campos de valor mostram o símbolo da moeda do
+registro (a do laboratório, num registro novo).
+
+<Aside type="caution">
+  A Conta Azul recebe valores só em reais. Em outra moeda, os documentos não são enviados a ela: o
+  envio falha com o motivo, para você lançar o documento no seu sistema financeiro. O
+  [conector HTTP genérico](../integracoes/conectores-erp.mdx) envia outra moeda só quando o
+  mapeamento inclui o campo `currency` (o padrão inclui).
+</Aside>
+
+Os painéis do Financeiro somam os valores como foram gravados e mostram os totais na moeda atual do
+laboratório. Troque a moeda antes de começar a faturar nela, e não no meio de um período em aberto.
+
 ## Membros e convites
 
 **Configurações → Membros e convites** lista quem acessa o laboratório e com qual papel. Só

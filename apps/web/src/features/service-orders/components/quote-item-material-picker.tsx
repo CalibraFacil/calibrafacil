@@ -9,7 +9,8 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@calibra-facil/ui/combobox'
-import { formatCentsForMoneyInput, type MaterialOption } from '../detail-model'
+import { formatMoney } from '@calibra-facil/shared/format'
+import type { MaterialOption } from '../detail-model'
 import { useServiceOrderMaterialsData } from '../queries'
 
 /**
@@ -82,17 +83,16 @@ export function QuoteItemMaterialPicker({
               : t`Nenhum material encontrado`}
           </ComboboxEmpty>
           {materials.map((material) => {
-            const priceLabel = formatCentsForMoneyInput(material.unitPriceCents)
+            const priceLabel =
+              material.unitPriceCents === null
+                ? null
+                : formatMoney(material.unitPriceCents, material.currency)
             const stockQuantity = material.stockQuantity ?? ''
             const stockLabel =
               material.controlsStock && material.stockQuantity !== null
                 ? t`Estoque: ${stockQuantity}`
                 : null
-            const subtitle = [
-              material.sku,
-              priceLabel ? `R$ ${priceLabel}` : null,
-              stockLabel,
-            ]
+            const subtitle = [material.sku, priceLabel, stockLabel]
               .filter(Boolean)
               .join(' | ')
             return (

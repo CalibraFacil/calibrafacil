@@ -30,7 +30,7 @@ import {
 import { TableFrame } from "@calibra-facil/ui/table-frame";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import type { PortalServiceOrderDetail } from "@calibra-facil/contracts/portal-client";
-import { formatInstant, formatMoneyBRL } from "@calibra-facil/shared/format";
+import { formatInstant, formatMoney } from "@calibra-facil/shared/format";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { PortalPage } from "@/components/portal-page";
 import {
@@ -154,7 +154,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
   const sentAt = quoteSentAt(order.events);
   const decision = quoteDecisionEvent(order.events, quote.status);
   const midJob = isMidJobQuote(order.status);
-  const total = formatMoneyBRL(quote.totalCents);
+  const total = formatMoney(quote.totalCents, order.currency);
   const quoteNumber = quote.quoteNumber;
 
   return (
@@ -216,7 +216,7 @@ export function QuoteApprovalPage({ id }: { id: string }) {
               {i18n._(QUOTE_EXPIRED_NOTE)}
             </p>
           ) : null}
-          <QuoteItemsTable quote={quote} />
+          <QuoteItemsTable quote={quote} currency={order.currency} />
           {quote.clientMessage?.trim() ? (
             <div className="flex flex-col gap-1">
               <h3 className="text-xs font-medium text-muted-foreground">{t`Mensagem do laboratório`}</h3>
@@ -361,7 +361,14 @@ function QuoteStatusBadge({ status }: { status: string }) {
   return <StatusBadge tone={meta.tone}>{i18n._(meta.label)}</StatusBadge>;
 }
 
-function QuoteItemsTable({ quote }: { quote: Quote }) {
+function QuoteItemsTable({
+  quote,
+  currency,
+}: {
+  quote: Quote;
+  /** ISO 4217 code of the order's money; BRL when absent. */
+  currency: string | undefined;
+}) {
   const items = quote.items ?? [];
   return (
     <TableFrame label={t`Itens do orçamento`} density="rich">
@@ -399,10 +406,10 @@ function QuoteItemsTable({ quote }: { quote: Quote }) {
                 {item.quantity} {item.unit}
               </TableCell>
               <TableCell className="text-end whitespace-nowrap tabular-nums max-sm:hidden">
-                {formatMoneyBRL(item.unitPriceCents)}
+                {formatMoney(item.unitPriceCents, currency)}
               </TableCell>
               <TableCell className="text-end whitespace-nowrap tabular-nums">
-                {formatMoneyBRL(item.totalPriceCents)}
+                {formatMoney(item.totalPriceCents, currency)}
               </TableCell>
             </TableRow>
           ))
@@ -414,7 +421,7 @@ function QuoteItemsTable({ quote }: { quote: Quote }) {
           <TableCell className="max-sm:hidden" />
           <TableCell />
           <TableCell className="text-end text-base font-semibold whitespace-nowrap tabular-nums">
-            {formatMoneyBRL(quote.totalCents)}
+            {formatMoney(quote.totalCents, currency)}
           </TableCell>
         </TableRow>
       </TableFooter>

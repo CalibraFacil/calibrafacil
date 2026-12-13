@@ -19,6 +19,8 @@ import {
   REVENUE_LEAKAGE_CLASSES,
 } from "@calibra-facil/shared";
 
+import { CurrencyCodeSchema } from "@calibra-facil/schemas";
+
 import { nullableNumber, nullableString } from "../common";
 import { endpoint, routeId, type EndpointGroup } from "./define";
 
@@ -107,7 +109,8 @@ const AgreementServiceTermSchema = z.object({
   serviceId: z.number().int().positive(),
   unitId: z.number().int().positive().nullable().optional(),
   priceCents: z.number().int().nonnegative(),
-  currency: z.string().trim().min(3).max(8).default("BRL"),
+  /** Absent: the agreement's currency. */
+  currency: CurrencyCodeSchema.optional(),
   tatDays: z.number().int().nonnegative().nullable().optional(),
   isActive: z.boolean().default(true),
 });
@@ -117,7 +120,8 @@ export const CreateAgreementSchema = z.object({
   title: z.string().trim().min(3).max(120),
   agreementCode: z.string().trim().max(60).optional(),
   externalReference: z.string().trim().max(120).optional(),
-  currency: z.string().trim().min(3).max(8).default("BRL"),
+  /** Absent: the laboratory's currency (Settings). */
+  currency: CurrencyCodeSchema.optional(),
   effectiveFrom: z.string().datetime(),
   effectiveTo: z.string().datetime().optional(),
   defaultPaymentTermDays: z.number().int().min(1).max(180).default(28),
@@ -417,6 +421,8 @@ const receiptRowSchema = z.object({
   customerName: z.string(),
   dueDate: z.string(),
   amountCents: z.number(),
+  /** ISO 4217 code of the installment. */
+  currency: z.string().optional(),
   installmentStatus: installmentStatusSchema,
   paidAt: nullableString,
   paymentMethod: paymentMethodSchema.nullable(),
@@ -461,6 +467,8 @@ export const financeOverviewSchema = z.object({
       status: documentStatusSchema,
       exportStatus: exportStatusSchema,
       totalCents: z.number(),
+      /** ISO 4217 code of the document. */
+      currency: z.string().optional(),
       dueDate: z.string(),
       issueDate: nullableString,
       customerName: z.string(),
@@ -841,6 +849,22 @@ export const marginDashboardsSchema = z.object({
 });
 export type MarginEnvelope = z.infer<typeof marginDashboardsSchema>;
 
+/** PUT /api/finance/currency */
+export const UpdateLabCurrencySchema = z.object({
+  currency: CurrencyCodeSchema,
+});
+
+/**
+ * GET/PUT /api/finance/currency: the laboratory's currency (ISO 4217). New
+ * money records take it; existing ones keep theirs. `erpSupported` says
+ * whether the ERP connectors (BRL only) can book documents in it.
+ */
+export const labCurrencySchema = z.object({
+  currency: z.string(),
+  erpSupported: z.boolean(),
+});
+export type LabCurrency = z.infer<typeof labCurrencySchema>;
+
 const dataSchema = <TShape extends z.ZodType>(shape: TShape) =>
   z.object({ data: shape });
 const idResultSchema = dataSchema(z.object({ id: z.number() }));
@@ -852,6 +876,25 @@ const idResultSchema = dataSchema(z.object({ id: z.number() }));
 const DESKTOP_LABEL = "Financeiro";
 
 export const financeEndpoints = {
+  /** Any member of the laboratory reads it: the money forms default to it. */
+  getLabCurrency: endpoint({
+    method: "get",
+    path: "/api/finance/currency",
+    response: labCurrencySchema,
+    failure: uiText("Erro ao carregar a moeda do laboratório"),
+    policy: "cloud-only",
+    desktopLabel: "Moeda do laboratório",
+  }),
+  updateLabCurrency: endpoint({
+    method: "put",
+    path: "/api/finance/currency",
+    body: UpdateLabCurrencySchema,
+    response: labCurrencySchema,
+    failure: uiText("Falha ao salvar a moeda do laboratório"),
+    policy: "cloud-only",
+    desktopLabel: "Moeda do laboratório",
+    permission: { organization: ["update"] },
+  }),
   getOverview: endpoint({
     method: "get",
     path: "/api/finance/overview",

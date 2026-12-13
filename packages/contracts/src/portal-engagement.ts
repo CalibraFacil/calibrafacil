@@ -319,6 +319,8 @@ const portalOrderDocumentSchema = z.object({
 export const portalServiceOrderDetailSchema = z.object({
   id: z.number(),
   serviceOrderNumber: z.string(),
+  /** ISO 4217 code of the quotes' amounts (the order's). BRL when absent. */
+  currency: z.string().optional(),
   status: serviceOrderStatusValueSchema,
   openedAt: z.string(),
   evaluatedAt: nullableString.optional(),
@@ -446,6 +448,8 @@ export const portalFinancialSummarySchema = z.object({
   paidAt: nullableString,
   openAmountCents: z.number(),
   overdueAmountCents: z.number(),
+  /** ISO 4217 code of the amounts; absent on a hidden summary (BRL). */
+  currency: z.string().optional(),
   lastUpdatedAt: nullableString,
   freshness: z.enum(["fresh", "stale", "unknown"]),
   documents: z.array(

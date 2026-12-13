@@ -85,6 +85,7 @@ import {
 } from '@/shared/confirm-action-dialog'
 import { StackedRow } from '@/shared/stacked-rows'
 import { paymentMethodLabel } from '@/features/finance/payment-methods'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 // Display order of the picker; the vocabulary is FINANCIAL_PAYMENT_METHODS.
 const PAYMENT_METHODS: readonly FinancialPaymentMethod[] = [
@@ -394,6 +395,7 @@ export function FinanceReceivablesPage({
 }: {
   search: ReceivablesSearch
 }) {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const tab = search.tab ?? 'documentos'
 
@@ -510,7 +512,7 @@ export function FinanceReceivablesPage({
     .reduce((sum, row) => sum + row.amountCents, 0)
   const loaded =
     documentsQuery.data !== undefined && receiptsQuery.data !== undefined
-  const overdueAmount = formatFinanceMoney(overdueCents)
+  const overdueAmount = formatFinanceMoney(overdueCents, labCurrency)
   const documentCount = documents.length
   const installmentCount = installments.length
   const meta: PageMetaItem[] | undefined = loaded
@@ -758,7 +760,8 @@ export function FinanceReceivablesPage({
                     {row.customerName}
                   </span>
                   <span className="text-muted-foreground text-xs tabular-nums">
-                    {formatFinanceMoney(row.amountCents)} · {t`vence ${dueOn}`}
+                    {formatFinanceMoney(row.amountCents, row.currency)} ·{' '}
+                    {t`vence ${dueOn}`}
                   </span>
                   {row.installmentStatus === 'OPEN' ||
                   row.installmentStatus === 'OVERDUE' ? (

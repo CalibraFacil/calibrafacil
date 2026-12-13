@@ -6,11 +6,8 @@ import { plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { formatNumber } from '@calibra-facil/shared/format'
 
-import {
-  FINANCE_CURRENCY,
-  formatFinanceDate,
-  formatFinanceMoney,
-} from '@/lib/finance-formatters'
+import { formatFinanceDate, formatFinanceMoney } from '@/lib/finance-formatters'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
 import { Button } from '@calibra-facil/ui/button'
 import { Checkbox } from '@calibra-facil/ui/checkbox'
@@ -45,6 +42,7 @@ type EligibleJob = NonNullable<
 >['data'][number]
 
 export function NewFinanceDocumentPage() {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [mode, setMode] = useState<FinanceBillingMode>('single')
@@ -113,6 +111,9 @@ export function NewFinanceDocumentPage() {
     onError: (error) => toast.error(error.message),
   })
 
+  // One document, one currency: the selected calibrations' (the API refuses
+  // a consolidation across currencies), or the laboratory's before any is.
+  const documentCurrency = selectedJobs[0]?.currency ?? labCurrency
   const selectedTotal = selectedJobs.reduce(
     (sum, job) => sum + job.priceCents,
     0,
@@ -131,8 +132,8 @@ export function NewFinanceDocumentPage() {
 
   const count = selectedJobIds.length
   const countLabel = formatNumber(count)
-  const totalAmount = formatFinanceMoney(documentTotal, FINANCE_CURRENCY)
-  const discountAmount = formatFinanceMoney(discountCents, FINANCE_CURRENCY)
+  const totalAmount = formatFinanceMoney(documentTotal, documentCurrency)
+  const discountAmount = formatFinanceMoney(discountCents, documentCurrency)
   const eligibleLimit = ELIGIBLE_JOBS_LIMIT
   const selectedCountLabel = formatNumber(selectedJobIds.length)
   const summary =
@@ -359,7 +360,7 @@ export function NewFinanceDocumentPage() {
                 valueCents={discountCents}
                 onValueChange={setDiscountCents}
                 onValidityChange={setDiscountValid}
-                currency={FINANCE_CURRENCY}
+                currency={documentCurrency}
               />
             </Field>
           </FormRow>

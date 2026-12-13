@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { InfoIcon } from 'lucide-react'
 import { t } from '@lingui/core/macro'
-import { formatNumber } from '@calibra-facil/shared/format'
+import { currencySymbol, formatNumber } from '@calibra-facil/shared/format'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 import type { CreateServiceInput } from '@calibra-facil/schemas'
 
 import { calibraApi } from '@/utils/api'
@@ -57,6 +58,7 @@ const initialFormData: ServiceFormData = {
 }
 
 export function NewServicePage() {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -103,7 +105,7 @@ export function NewServicePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    const parsed = parseServiceForm(formData)
+    const parsed = parseServiceForm(formData, labCurrency)
     if (!parsed.success) {
       setErrors(
         Object.fromEntries(
@@ -166,6 +168,7 @@ export function NewServicePage() {
           methodsLoading={methodsLoading}
           assetTypesLoading={assetTypesLoading}
           isAssetTypeLocked={isAssetTypeLocked}
+          currency={labCurrency}
           selectedMethodName={selectedMethodName}
           selectedAssetTypeName={selectedAssetTypeName}
           updateField={updateField}
@@ -200,7 +203,10 @@ export function ServiceFormFields({
   selectedAssetTypeName,
   updateField,
   updateMethodId,
+  currency,
 }: {
+  /** ISO 4217 code of the price: the service's own, or the laboratory's for a new one. */
+  currency: string
   formData: ServiceFormData
   errors: Partial<Record<ServiceFormField, string>>
   disabled: boolean
@@ -364,7 +370,7 @@ export function ServiceFormFields({
             <FieldLabel htmlFor="price">{t`Preço`}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
-                <InputGroupText>R$</InputGroupText>
+                <InputGroupText>{currencySymbol(currency)}</InputGroupText>
               </InputGroupAddon>
               <InputGroupInput
                 id="price"

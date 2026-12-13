@@ -31,6 +31,7 @@ import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
 import { cn } from '@calibra-facil/ui/utils'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { financeKeys } from '@/features/finance/keys'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 type Stage = OperationsToCashStage
 type Item = OperationsToCashEnvelope['items'][number]
@@ -132,6 +133,7 @@ function operationsToCashQueryOptions() {
 }
 
 export function OperationsToCashContent() {
+  const labCurrency = useLabCurrency()
   const { data, isPending, error, refetch, isFetching } = useQuery(
     operationsToCashQueryOptions(),
   )
@@ -156,8 +158,8 @@ export function OperationsToCashContent() {
   const showAttention = attention.overdueCount > 0 || attention.blockedCount > 0
   const overdueCount = attention.overdueCount
   const blockedCount = attention.blockedCount
-  const overdueAmount = formatFinanceMoney(attention.overdueCents)
-  const blockedAmount = formatFinanceMoney(attention.blockedCents)
+  const overdueAmount = formatFinanceMoney(attention.overdueCents, labCurrency)
+  const blockedAmount = formatFinanceMoney(attention.blockedCents, labCurrency)
 
   return (
     <div className="flex flex-col gap-6">
@@ -173,7 +175,7 @@ export function OperationsToCashContent() {
               tone={bucket.count > 0 ? STAGE_TONE[entry] : 'neutral'}
               label={stageLabel(entry)}
               value={formatNumber(bucket.count)}
-              hint={formatFinanceMoney(bucket.totalCents)}
+              hint={formatFinanceMoney(bucket.totalCents, labCurrency)}
               aria-pressed={pressed}
               className={cn(pressed && 'bg-accent/60')}
               render={

@@ -32,6 +32,11 @@ const materialSchema = z.object({
   unit: z.string(),
   unitCostCents: nullableNumber,
   unitPriceCents: nullableNumber,
+  /**
+   * ISO 4217 code of the cost and price (the laboratory's when created).
+   * Every API answer carries it; BRL when absent.
+   */
+  currency: z.string().optional(),
   controlsStock: z.boolean(),
   /** Read-mostly mirror of the ERP on-hand balance. */
   stockQuantity: nullableNumber,

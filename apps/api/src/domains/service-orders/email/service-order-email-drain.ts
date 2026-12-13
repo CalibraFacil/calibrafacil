@@ -351,6 +351,7 @@ async function dispatchBcdEmailForRow(
           freightCents: p.freightCents,
           discountCents: p.discountCents,
           totalCents: p.totalCents,
+          currency: p.currency,
           publicAccessToken: p.publicAccessToken,
           approvalCode: p.approvalCode ?? null,
           portalAppUrl: p.portalAppUrl,
@@ -379,6 +380,7 @@ async function dispatchBcdEmailForRow(
           customerName: p.customerName,
           customerEmail: p.customerEmail ?? null,
           totalApprovedCents: p.totalApprovedCents,
+          currency: p.currency,
         }),
     });
     return outcome !== "failed";

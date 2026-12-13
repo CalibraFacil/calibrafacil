@@ -14,6 +14,7 @@ import {
 import { Panel } from '@calibra-facil/ui/instrument-panel'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { financeKeys } from '@/features/finance/keys'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 type Bucket =
   | 'THIS_WEEK'
@@ -54,6 +55,7 @@ function installments(count: number) {
 }
 
 export function CashForecastContent() {
+  const labCurrency = useLabCurrency()
   const { data, isPending, error, refetch, isFetching } = useQuery(
     cashForecastQueryOptions(),
   )
@@ -100,13 +102,13 @@ export function CashForecastContent() {
         <SignalTile
           label={t`Confirmado em 90 dias`}
           tone={confirmed90Cents > 0 ? 'info' : 'neutral'}
-          value={formatFinanceMoney(confirmed90Cents)}
+          value={formatFinanceMoney(confirmed90Cents, labCurrency)}
           data-testid="cash-forecast-confirmed"
           hint={t`parcelas em aberto a vencer`}
         />
         <SignalTile
           label={t`Projetado`}
-          value={formatFinanceMoney(projected90Cents)}
+          value={formatFinanceMoney(projected90Cents, labCurrency)}
           hint={t`contratos recorrentes ativos`}
         />
         {hasOverdue ? (
@@ -114,7 +116,7 @@ export function CashForecastContent() {
             data-testid="cash-forecast-overdue"
             label={t`Vencido`}
             tone="critical"
-            value={formatFinanceMoney(data.totals.overdueCents)}
+            value={formatFinanceMoney(data.totals.overdueCents, labCurrency)}
             hint={installments(data.buckets.OVERDUE.confirmedCount)}
             render={
               <Link
@@ -157,8 +159,14 @@ export function CashForecastContent() {
             const confirmedWidth = (summary.confirmedCents / scale) * 100
             const projectedWidth = (summary.projectedCents / scale) * 100
             const bucketLabel = i18n._(BUCKET_LABELS[bucket])
-            const confirmedAmount = formatFinanceMoney(summary.confirmedCents)
-            const projectedAmount = formatFinanceMoney(summary.projectedCents)
+            const confirmedAmount = formatFinanceMoney(
+              summary.confirmedCents,
+              labCurrency,
+            )
+            const projectedAmount = formatFinanceMoney(
+              summary.projectedCents,
+              labCurrency,
+            )
             return (
               <div
                 key={bucket}

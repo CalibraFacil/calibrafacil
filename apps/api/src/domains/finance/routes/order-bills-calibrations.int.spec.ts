@@ -75,6 +75,7 @@ import {
   commercialAgreementServiceTerm,
   financialAuditLog,
   jobCommercialSnapshot,
+  receivableInstallment,
   service,
   serviceOrder,
   serviceOrderCertificateLink,
@@ -1298,6 +1299,66 @@ describe("the order bills its calibrations (spec §3.6)", () => {
       .from(billingDocument)
       .where(eq(billingDocument.id, (await pointerOf(order)) ?? -1));
     expect(document?.currency).toBe("USD");
+  });
+
+  it("REQ-CUR-001 [HIGH RISK]: an order opened in the laboratory's CAD bills its own work and its CAD calibration in CAD, document and installment included", async () => {
+    const a = await lab();
+    const order = await seedBillableOrder(a, {
+      number: "OS-124",
+      status: "delivered",
+      totalApprovedCents: QUOTE_TOTAL_CENTS,
+    });
+    await db
+      .update(serviceOrder)
+      .set({ currency: "CAD" })
+      .where(eq(serviceOrder.id, order));
+    await seedApprovedQuote(a, order);
+    const job = await openCalibrationFromOrder(a, order);
+    await setSnapshot(job.id, { currency: "CAD" });
+
+    expect(await readinessRow(order)).toMatchObject({
+      readinessStatus: "READY",
+      currency: "CAD",
+      amountCents: QUOTE_TOTAL_CENTS + SERVICE_PRICE_CENTS,
+    });
+    const sent = await sendOrders([order]);
+    expect(sent.body.data[0]).toMatchObject({ ok: true });
+    const documentId = (await pointerOf(order)) ?? -1;
+    const [document] = await db
+      .select({ currency: billingDocument.currency })
+      .from(billingDocument)
+      .where(eq(billingDocument.id, documentId));
+    expect(document?.currency).toBe("CAD");
+    const installments = await db
+      .select({ currency: receivableInstallment.currency })
+      .from(receivableInstallment)
+      .where(eq(receivableInstallment.documentId, documentId));
+    expect(installments.map((row) => row.currency)).toEqual(["CAD"]);
+  });
+
+  it("REQ-CUR-002 [HIGH RISK]: an order opened in CAD whose calibration is priced in reais is BLOCKED (service_order_currency_mixed): reais are never summed with CAD", async () => {
+    const a = await lab();
+    const order = await seedBillableOrder(a, {
+      number: "OS-125",
+      status: "delivered",
+      totalApprovedCents: QUOTE_TOTAL_CENTS,
+    });
+    await db
+      .update(serviceOrder)
+      .set({ currency: "CAD" })
+      .where(eq(serviceOrder.id, order));
+    await seedApprovedQuote(a, order);
+    const job = await openCalibrationFromOrder(a, order);
+
+    const row = await readinessRow(order);
+    expect(row.readinessStatus).toBe("BLOCKED");
+    expect(row.blockers[0].label).toContain(
+      `${job.jobId} desta OS tem preço em BRL, e o valor da própria OS é em CAD`,
+    );
+    const closed = await closeThroughRoute(order);
+    expect(closed.status).toBe(400);
+    expect(closed.body.code).toBe("service_order_currency_mixed");
+    expect(await liveDocuments(a.orgId)).toHaveLength(0);
   });
 
   it("REQ-OBC-013: close with billing bills the order again after its own document was voided", async () => {

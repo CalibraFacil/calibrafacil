@@ -33,6 +33,8 @@ type Reader = Pick<OrgExecutor, "select">;
 export type ServiceOrderOwnSource = {
   serviceOrderNumber: string;
   totalApprovedCents: number;
+  /** ISO 4217 code of the order's own work; BRL when absent. */
+  currency?: string;
   evaluationFeeApplied: boolean;
   evaluationFeeCents: number;
 };
@@ -346,7 +348,7 @@ export async function loadServiceOrderBillingPreviews(
           quantity: line.quantity,
           unitPriceCents: line.unitPriceCents,
           totalCents: line.totalCents,
-          currency: SERVICE_ORDER_OWN_CURRENCY,
+          currency: order.currency ?? SERVICE_ORDER_OWN_CURRENCY,
         }),
       ),
       ...billed.map(

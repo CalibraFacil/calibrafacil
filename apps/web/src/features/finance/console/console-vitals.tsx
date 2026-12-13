@@ -10,6 +10,7 @@ import type {
   FinanceOverviewResponse,
   ReceivablesAttention,
 } from '@/features/finance/types'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 function StripSkeleton({ columns }: { columns: 3 | 4 }) {
   return (
@@ -36,6 +37,7 @@ export function ConsoleAttention({
   overview?: FinanceOverviewResponse
   attention: ReceivablesAttention
 }) {
+  const labCurrency = useLabCurrency()
   if (!overview) return <StripSkeleton columns={4} />
 
   const overdueCents = overview.totals.overdueCents
@@ -48,7 +50,7 @@ export function ConsoleAttention({
       <SignalTile
         label={t`Vencido`}
         tone={overdueCents > 0 ? 'critical' : 'neutral'}
-        value={formatFinanceMoney(overdueCents)}
+        value={formatFinanceMoney(overdueCents, labCurrency)}
         // One definition: the sum of the installments past their due date, and
         // the link opens exactly those installments.
         hint={overdueCents > 0 ? t`em parcelas vencidas` : t`nada em atraso`}
@@ -62,7 +64,9 @@ export function ConsoleAttention({
       <SignalTile
         label={t`Faturamento bloqueado`}
         tone={blocked !== null && blocked > 0 ? 'critical' : 'neutral'}
-        value={blocked === null ? '—' : formatFinanceMoney(blockedCents)}
+        value={
+          blocked === null ? '—' : formatFinanceMoney(blockedCents, labCurrency)
+        }
         hint={
           blocked === null
             ? t`indisponível agora`
@@ -84,7 +88,9 @@ export function ConsoleAttention({
       <SignalTile
         label={t`Receita parada`}
         tone={leakage !== null && leakage > 0 ? 'warning' : 'neutral'}
-        value={leakage === null ? '—' : formatFinanceMoney(leakageCents)}
+        value={
+          leakage === null ? '—' : formatFinanceMoney(leakageCents, labCurrency)
+        }
         hint={
           leakage === null
             ? t`indisponível agora`
@@ -106,7 +112,9 @@ export function ConsoleAttention({
       <SignalTile
         label={t`Pronto para faturar`}
         tone={ready !== null && ready > 0 ? 'info' : 'neutral'}
-        value={ready === null ? '—' : formatFinanceMoney(readyCents)}
+        value={
+          ready === null ? '—' : formatFinanceMoney(readyCents, labCurrency)
+        }
         hint={
           ready === null
             ? t`indisponível agora`
@@ -135,6 +143,7 @@ export function ConsolePosition({
 }: {
   overview?: FinanceOverviewResponse
 }) {
+  const labCurrency = useLabCurrency()
   if (!overview) return <StripSkeleton columns={4} />
   const { totals, counts, pendingExports } = overview
   // `issuedCents` sums issued, overdue and paid documents: the count and the
@@ -157,7 +166,7 @@ export function ConsolePosition({
     <StatStrip columns={4} aria-label={t`Posição financeira`}>
       <SignalTile
         label={t`Emitido`}
-        value={formatFinanceMoney(totals.issuedCents)}
+        value={formatFinanceMoney(totals.issuedCents, labCurrency)}
         hint={t`${emittedLabel} · ${draftLabel}`}
         render={
           <Link
@@ -168,7 +177,7 @@ export function ConsolePosition({
       />
       <SignalTile
         label={t`Em aberto`}
-        value={formatFinanceMoney(totals.openCents)}
+        value={formatFinanceMoney(totals.openCents, labCurrency)}
         hint={t`a receber`}
         render={
           <Link
@@ -180,7 +189,7 @@ export function ConsolePosition({
       <SignalTile
         label={t`Recebido`}
         tone={totals.receivedCents > 0 ? 'ok' : 'neutral'}
-        value={formatFinanceMoney(totals.receivedCents)}
+        value={formatFinanceMoney(totals.receivedCents, labCurrency)}
         // The value sums receipts per installment; a document count would miss a
         // partly paid bill, so the hint names what the value and link cover.
         hint={t`Recebimentos registrados`}

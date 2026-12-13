@@ -40,6 +40,7 @@ import { PageHeader } from '@calibra-facil/ui/page-header'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { SignalTile, StatStrip } from '@calibra-facil/ui/stat-strip'
 import { formatPrice } from '@calibra-facil/shared/format'
+import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 
 function getMethodRouteParam(service: ServiceDetail): string {
   if (service.methodId && service.methodName && service.methodVersion) {
@@ -228,7 +229,7 @@ export function ServiceDetailPage({ id }: { id: string }) {
                 {tatLabel(service.tat)}
               </DetailsItem>
               <DetailsItem label={t`Moeda`} mono>
-                {service.currency || 'BRL'}
+                {service.currency || DEFAULT_LAB_CURRENCY}
               </DetailsItem>
             </DetailsList>
           </DetailsSection>

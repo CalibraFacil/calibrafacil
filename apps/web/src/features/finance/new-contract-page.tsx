@@ -34,8 +34,10 @@ import {
   type ServiceTermDraft,
 } from '@/features/finance/service-terms-editor'
 import { financeKeys } from '@/features/finance/keys'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 export function NewFinanceContractPage() {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [customerId, setCustomerId] = useState('')
@@ -76,16 +78,19 @@ export function NewFinanceContractPage() {
   })
 
   function submit() {
-    const result = parseContractDraft({
-      customerId,
-      title,
-      agreementCode,
-      effectiveFrom,
-      effectiveTo,
-      defaultPaymentTermDays,
-      notes,
-      serviceTerms,
-    })
+    const result = parseContractDraft(
+      {
+        customerId,
+        title,
+        agreementCode,
+        effectiveFrom,
+        effectiveTo,
+        defaultPaymentTermDays,
+        notes,
+        serviceTerms,
+      },
+      labCurrency,
+    )
     if (!result.ok) {
       setErrors(result.errors)
       return
@@ -214,6 +219,7 @@ export function NewFinanceContractPage() {
             onChange={setServiceTerms}
             onValidityChange={setServiceTermsValid}
             services={servicesQuery.data?.data ?? []}
+            currency={labCurrency}
           />
           {errors.serviceTerms ? (
             <FieldError>{errors.serviceTerms}</FieldError>

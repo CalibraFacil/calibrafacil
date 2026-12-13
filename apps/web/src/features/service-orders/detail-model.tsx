@@ -16,9 +16,10 @@ import { ServiceOrderIntakeDocumentHtml } from '@calibra-facil/documents'
 import {
   formatCalendarDate,
   formatInstant,
-  formatMoneyBRL,
+  formatMoney,
   formatNumber,
 } from '@calibra-facil/shared/format'
+import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 import {
   formatNumberInput,
   parseNumberInput,
@@ -804,8 +805,9 @@ export function communicationEventLabel(eventKey: string): string {
   return eventKey
 }
 
-export function money(cents: number) {
-  return formatMoneyBRL(cents)
+/** Integer cents in `currency` (the order's or its document's); BRL when absent. */
+export function money(cents: number, currency?: string) {
+  return formatMoney(cents, currency)
 }
 
 type FinancialStatusBadgeVariant = 'default' | 'secondary' | 'error' | 'outline'
@@ -866,15 +868,18 @@ export function serviceOrderFinancialStatusSummary(
 
   return {
     badgeVariant: financialStatusBadgeVariant(status.status),
-    totalLabel: money(status.billingDocument?.totalCents ?? status.amountCents),
+    totalLabel: money(
+      status.billingDocument?.totalCents ?? status.amountCents,
+      status.currency,
+    ),
     dueDateLabel: status.billingDocument
       ? formatDate(status.billingDocument.dueDate)
       : t`Sem vencimento`,
     fiscalLabel: status.fiscalDocument.label,
-    openLabel: money(openCents),
+    openLabel: money(openCents, status.currency),
     overdueCents,
-    overdueLabel: money(overdueCents),
-    receivedLabel: money(receivedCents),
+    overdueLabel: money(overdueCents, status.currency),
+    receivedLabel: money(receivedCents, status.currency),
     lastUpdateLabel,
     evidenceLabel: evidenceReconnectPath ? t`Reconectar` : evidenceBaseLabel,
     evidenceReconnectPath,
@@ -910,12 +915,23 @@ export function formatCentsForMoneyInput(
 // keeps these editable.
 export function materialToQuoteItemPatch(
   material: MaterialOption,
+  /**
+   * The order's currency. A material priced in another one leaves the price
+   * blank for the person to type: an amount is never carried across
+   * currencies.
+   */
+  orderCurrency?: string,
 ): Pick<QuoteDraftItem, 'materialId' | 'description' | 'unit' | 'unitPrice'> {
+  const sameCurrency =
+    orderCurrency === undefined ||
+    (material.currency ?? DEFAULT_LAB_CURRENCY) === orderCurrency
   return {
     materialId: material.id,
     description: material.name,
     unit: material.unit,
-    unitPrice: formatCentsForMoneyInput(material.unitPriceCents),
+    unitPrice: sameCurrency
+      ? formatCentsForMoneyInput(material.unitPriceCents)
+      : '',
   }
 }
 

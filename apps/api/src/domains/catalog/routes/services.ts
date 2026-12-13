@@ -19,6 +19,7 @@ import { invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 import { requireLabService, requireServiceRouteId } from "../service-access";
+import { readLabCurrency } from "../../finance";
 
 const PREFIX = "/api/services";
 
@@ -271,7 +272,10 @@ mount(
             methodId: input.methodId || null,
             assetTypeId: finalAssetTypeId || null,
             price: input.price ?? null,
-            currency: input.currency || "BRL",
+            // Named on the request, or the laboratory's currency of today.
+            currency:
+              input.currency ||
+              (await readLabCurrency(ctx.o, member.organizationId)),
             tat: input.tat ?? null,
             isActive: input.isActive ?? true,
           })

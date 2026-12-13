@@ -2,17 +2,13 @@ import { ChangeEvent, ComponentProps, FocusEvent, useId, useState } from 'react'
 import { FieldError } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import { cn } from '@calibra-facil/ui/utils'
+import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
+import { currencySymbol } from '@calibra-facil/shared/format'
 import {
   formatCentsForEditing,
   moneyParseFailureMessage,
   parseMoneyToCents,
 } from '@calibra-facil/shared/money'
-
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  BRL: 'R$',
-  USD: '$',
-  EUR: '€',
-}
 
 type CurrencyInputProps = Omit<
   ComponentProps<typeof Input>,
@@ -33,6 +29,12 @@ type CurrencyInputProps = Omit<
    * an error.
    */
   onValidityChange?: (valid: boolean) => void
+  /**
+   * ISO 4217 code of the amount: the record's (an existing one), or the
+   * laboratory's (`useLabCurrency`) for a new one. Its symbol in the UI's
+   * language prefixes the field ("R$", "CA$", "US$" / "$"), and a typed
+   * symbol or code of it is read. BRL when absent.
+   */
   currency?: string
 }
 
@@ -50,7 +52,7 @@ export function CurrencyInput({
   valueCents,
   onValueChange,
   onValidityChange,
-  currency = 'BRL',
+  currency = DEFAULT_LAB_CURRENCY,
   className,
   onBlur,
   ...props
@@ -59,12 +61,12 @@ export function CurrencyInput({
   const [display, setDisplay] = useState(() =>
     formatCentsForEditing(valueCents),
   )
-  const parsed = parseMoneyToCents(display)
+  const parsed = parseMoneyToCents(display, { currency })
   const failure = parsed.ok || parsed.reason === 'empty' ? null : parsed.reason
 
   function updateValueFromInput(event: ChangeEvent<HTMLInputElement>) {
     const next = event.target.value
-    const result = parseMoneyToCents(next)
+    const result = parseMoneyToCents(next, { currency })
     setDisplay(next)
     if (result.ok) {
       onValueChange(result.cents)
@@ -88,7 +90,7 @@ export function CurrencyInput({
     onBlur?.(event)
   }
 
-  const symbol = CURRENCY_SYMBOLS[currency] ?? currency
+  const symbol = currencySymbol(currency)
   const describedBy = [props['aria-describedby'], failure ? errorId : undefined]
     .filter(Boolean)
     .join(' ')
@@ -108,7 +110,11 @@ export function CurrencyInput({
           onBlur={reformatOnBlur}
           aria-invalid={failure ? true : props['aria-invalid']}
           aria-describedby={describedBy || undefined}
-          className={cn('pl-10 text-right font-mono tabular-nums', className)}
+          className={cn(
+            symbol.length > 2 ? 'pl-12' : 'pl-10',
+            'text-right font-mono tabular-nums',
+            className,
+          )}
         />
       </div>
       {failure ? (

@@ -208,6 +208,9 @@ export const organization = pgTable(
     phone: text("phone"),
     email: text("email"),
     website: text("website"),
+    // The laboratory's currency (ISO 4217; Settings, owner/admin). New money
+    // records take it when created; existing ones keep theirs (migration 0148).
+    currency: text("currency").default("BRL").notNull(),
     technicalManagerName: text("technical_manager_name"),
     technicalManagerTitle: text("technical_manager_title"),
     // Records retention (docs/architecture/records-retention.md). A LAB organization is never hard-deleted while it

@@ -150,6 +150,9 @@ export const material = pgTable(
     // Default costs/prices in cents; line items still snapshot their own
     unitCostCents: integer("unit_cost_cents"),
     unitPriceCents: integer("unit_price_cents"),
+    // ISO 4217 code of the cost and price: the laboratory's currency when the
+    // material was created (migration 0148). Never converted.
+    currency: text("currency").default("BRL").notNull(),
     // Only stock-controlled materials participate in ERP stock movement
     controlsStock: boolean("controls_stock").default(false).notNull(),
     // Read-mostly snapshot of the ERP on-hand balance (stock truth lives in

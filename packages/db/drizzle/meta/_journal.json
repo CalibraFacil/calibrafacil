@@ -1030,6 +1030,13 @@
       "when": 1794900000000,
       "tag": "0147_accreditation_body_code",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1795000000000,
+      "tag": "0148_lab_currency",
+      "breakpoints": true
     }
   ]
 }

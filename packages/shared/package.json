@@ -33,6 +33,7 @@
     "./units": "./src/units/index.ts",
     "./format": "./src/format.ts",
     "./money": "./src/money.ts",
+    "./currency": "./src/currency.ts",
     "./graceful-shutdown": "./src/graceful-shutdown.ts",
     "./ip-range": "./src/net/ip-range.ts",
     "./outbound-policy": "./src/net/outbound-policy.ts",

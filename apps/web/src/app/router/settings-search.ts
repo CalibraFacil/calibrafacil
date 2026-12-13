@@ -265,6 +265,20 @@ export const SETTINGS_SETTINGS: ReadonlyArray<SettingsSetting> = [
     keywords: [msg`signatário`, 'crea', msg`registro`],
   },
   {
+    to: '/dashboard/settings/organization',
+    anchor: 'moeda',
+    label: msg`Moeda do laboratório`,
+    keywords: [
+      msg`moeda`,
+      msg`dinheiro`,
+      msg`preço`,
+      'brl',
+      'usd',
+      'cad',
+      'eur',
+    ],
+  },
+  {
     to: '/dashboard/settings/environment',
     anchor: 'limites-padrao',
     label: msg`Limites ambientais padrão`,

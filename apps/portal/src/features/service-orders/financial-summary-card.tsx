@@ -6,7 +6,7 @@ import { dateOnlyDaysBetween } from "@calibra-facil/shared/calendar-date";
 import {
   formatCalendarDate,
   formatInstant,
-  formatMoneyBRL,
+  formatMoney,
 } from "@calibra-facil/shared/format";
 import type { PortalFinancialSummary } from "@calibra-facil/contracts/portal-client";
 import { cn } from "@calibra-facil/ui/utils";
@@ -43,7 +43,7 @@ function financialSummaryDescription(summary: PortalFinancialSummary) {
     const days = summary.dueDate
       ? Math.max(0, -dateOnlyDaysBetween(new Date(), new Date(summary.dueDate)))
       : 0;
-    const amount = formatMoneyBRL(summary.openAmountCents);
+    const amount = formatMoney(summary.openAmountCents, summary.currency);
     return plural(days, {
       0: `Vencido há 0 dias · ${amount} em aberto`,
       one: `Vencido há # dia · ${amount} em aberto`,

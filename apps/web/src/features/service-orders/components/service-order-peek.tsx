@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ServiceOrderIcon } from '@calibra-facil/ui/metrology-icons'
 import type { Stage } from '@calibra-facil/ui/stage-tracker'
 import type { TimelineEvent } from '@calibra-facil/ui/record-timeline'
-import { formatInstant, formatMoneyBRL } from '@calibra-facil/shared/format'
+import { formatInstant, formatMoney } from '@calibra-facil/shared/format'
 import { SERVICE_ORDER_STATUS } from '@calibra-facil/shared'
 import {
   assetRouteId,
@@ -211,7 +211,7 @@ export function ServiceOrderPeek({
               {
                 id: 'value',
                 label: t`Valor`,
-                value: value > 0 ? formatMoneyBRL(value) : null,
+                value: value > 0 ? formatMoney(value, order.currency) : null,
                 short: true,
               },
             ]

@@ -48,6 +48,7 @@ import {
   StackedRows,
   StackedRowsSkeleton,
 } from '@/shared/stacked-rows'
+import { useLabCurrency } from '@/hooks/use-lab-currency'
 
 type RecentDocument = FinanceOverviewResponse['recentDocuments'][number]
 
@@ -171,6 +172,7 @@ function useReceivablesAttention(): ReceivablesAttention {
 }
 
 export function FinanceOperatorConsolePage() {
+  const labCurrency = useLabCurrency()
   const navigate = useNavigate()
   const overviewQuery = useFinanceOverviewData()
   const attention = useReceivablesAttention()
@@ -185,8 +187,14 @@ export function FinanceOperatorConsolePage() {
     recentDocuments.length === 0 &&
     AGING_BUCKETS.every((bucket) => (data.aging[bucket.key] ?? 0) === 0)
 
-  const openAmount = formatFinanceMoney(data?.totals.openCents ?? 0)
-  const overdueAmount = formatFinanceMoney(data?.totals.overdueCents ?? 0)
+  const openAmount = formatFinanceMoney(
+    data?.totals.openCents ?? 0,
+    labCurrency,
+  )
+  const overdueAmount = formatFinanceMoney(
+    data?.totals.overdueCents ?? 0,
+    labCurrency,
+  )
   const recentDocumentColumns = useMemo(() => makeRecentDocumentColumns(), [])
   const meta: PageMetaItem[] | undefined = data
     ? [
@@ -342,7 +350,7 @@ export function FinanceOperatorConsolePage() {
                             <BillingDocumentStatusBadge status={doc.status} />
                           }
                           facts={[
-                            formatFinanceMoney(doc.totalCents),
+                            formatFinanceMoney(doc.totalCents, doc.currency),
                             dueFact(doc.dueDate),
                           ]}
                         />

@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { CreateAgreementSchema } from '@calibra-facil/contracts'
-import { FINANCE_CURRENCY } from '@/lib/finance-formatters'
+import { DEFAULT_LAB_CURRENCY } from '@calibra-facil/shared/currency'
 
 /** What the "Novo contrato comercial" form holds while it is being filled. */
 export type ContractDraft = {
@@ -31,7 +31,11 @@ const DEFAULT_PAYMENT_TERM_DAYS = 28
  * contract schema is the last guard: whatever the field checks let through
  * still has to parse.
  */
-export function parseContractDraft(draft: ContractDraft) {
+export function parseContractDraft(
+  draft: ContractDraft,
+  /** The new agreement's currency: the laboratory's (`useLabCurrency`). */
+  currency: string = DEFAULT_LAB_CURRENCY,
+) {
   const errors: ContractFieldErrors = {}
 
   if (!draft.customerId) errors.customerId = t`Selecione o cliente do contrato.`
@@ -66,7 +70,7 @@ export function parseContractDraft(draft: ContractDraft) {
     customerId: Number(draft.customerId),
     title: draft.title.trim(),
     agreementCode: draft.agreementCode.trim() || undefined,
-    currency: FINANCE_CURRENCY,
+    currency,
     effectiveFrom: new Date(draft.effectiveFrom).toISOString(),
     effectiveTo: draft.effectiveTo
       ? new Date(draft.effectiveTo).toISOString()
@@ -77,7 +81,7 @@ export function parseContractDraft(draft: ContractDraft) {
     serviceTerms: terms.map((term) => ({
       serviceId: Number(term.serviceId),
       priceCents: term.priceCents,
-      currency: FINANCE_CURRENCY,
+      currency,
       isActive: true,
     })),
   })

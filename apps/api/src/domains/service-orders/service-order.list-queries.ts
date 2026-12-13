@@ -157,6 +157,7 @@ export async function listServiceOrdersForLab(
           openedAt: serviceOrder.openedAt,
           quotedAt: serviceOrder.quotedAt,
           approvedAt: serviceOrder.approvedAt,
+          currency: serviceOrder.currency,
           totalApprovedCents: serviceOrder.totalApprovedCents,
           totalQuotedCents: serviceOrder.totalQuotedCents,
           unitName: organizationUnit.name,

@@ -110,6 +110,7 @@ export async function loadPayablePayloads(
     .select({
       serviceOrderId: serviceOrder.id,
       serviceOrderNumber: serviceOrder.serviceOrderNumber,
+      currency: serviceOrder.currency,
       supplierDocument: serviceOrder.thirdPartyDocument,
       itemId: serviceOrderExecutionItem.id,
       description: serviceOrderExecutionItem.description,
@@ -157,7 +158,7 @@ export async function loadPayablePayloads(
         dueDate: payableDate.toISOString(),
         competenceDate: payableDate.toISOString(),
         amountCents,
-        currency: "BRL",
+        currency: row.currency,
         categoryId: null,
         costCenterId: null,
         notes: `Custo terceirizado da OS ${row.serviceOrderNumber}: ${row.description}`,
@@ -192,6 +193,7 @@ export async function loadCatalogItemPayloads(
       description: material.description,
       sku: material.sku,
       unitPriceCents: material.unitPriceCents,
+      currency: material.currency,
       isActive: material.isActive,
       updatedAt: material.updatedAt,
     })
@@ -230,7 +232,7 @@ export async function loadCatalogItemPayloads(
         name: row.name,
         description: row.description,
         priceCents: row.unitPriceCents,
-        currency: "BRL",
+        currency: row.currency,
         unitOfMeasureId: null,
         categoryId: null,
         fiscalMetadata: null,

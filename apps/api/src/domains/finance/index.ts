@@ -15,6 +15,7 @@ export {
   syncComplianceWithActiveAgreement,
 } from "./finance";
 export { buildServiceOrderFinancialStatus } from "./financial-timeline";
+export { readLabCurrency } from "./lab-currency";
 export {
   assertJobNotBilledAlone,
   assertJobNotClaimedByAnotherOrder,

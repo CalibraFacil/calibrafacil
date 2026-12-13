@@ -42,6 +42,7 @@ mount(
           customerName: customer.name,
           dueDate: receivableInstallment.dueDate,
           amountCents: receivableInstallment.amountCents,
+          currency: receivableInstallment.currency,
           installmentStatus: receivableInstallment.status,
           paidAt: receivableInstallment.paidAt,
           paymentMethod: receivableInstallment.paymentMethod,

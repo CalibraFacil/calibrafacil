@@ -27,6 +27,8 @@ export interface PortalServiceOrderFinancialSummary {
   paidAt: string | null;
   openAmountCents: number;
   overdueAmountCents: number;
+  /** ISO 4217 code of the amounts (the document's; the order's before one exists). */
+  currency?: string;
   lastUpdatedAt: string | null;
   freshness: Extract<
     FinancialFreshness["status"],
@@ -443,6 +445,7 @@ export function toPortalServiceOrderFinancialSummary(
     dueDate: portalState === "PAID" ? null : dueDate,
     paidAt: portalState === "PAID" ? paidAt : null,
     openAmountCents: getOpenAmountCents(financialStatus, portalState),
+    currency: financialStatus.currency,
     overdueAmountCents: portalState === "OVERDUE" ? overdueAmountCents : 0,
     lastUpdatedAt: mostRecentIso([
       financialStatus.freshness.lastSyncedAt,

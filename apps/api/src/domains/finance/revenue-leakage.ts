@@ -203,6 +203,7 @@ async function readRevenueLeakage(
       unitId: organizationUnit.id,
       unitName: organizationUnit.name,
       amountApprovedCents: serviceOrder.totalApprovedCents,
+      currency: serviceOrder.currency,
       evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
       evaluationFeeCents: serviceOrder.evaluationFeeCents,
       billingDocumentId: serviceOrder.billingDocumentId,

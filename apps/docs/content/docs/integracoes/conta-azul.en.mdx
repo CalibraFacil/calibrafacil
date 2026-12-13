@@ -114,6 +114,12 @@ Issued documents go to Conta Azul through the send queue, under **Finance → ER
 **Sent** and **Failed**, with **Send pending** and **Try again**. The queue considers the 50 most
 recently issued documents. See [Billing documents and receivables](../financeiro/cobrancas-e-recebiveis.mdx).
 
+<Aside type="caution">
+  Conta Azul only takes amounts in reais. A document, service, material, contract or payable in
+  another currency (see [Currency](../plataforma/organizacao-e-membros.mdx#currency)) is not sent:
+  the item fails with the reason, and no amount reaches it as if it were in reais.
+</Aside>
+
 ## Discrepancies
 
 The **Discrepancies** button on the integrations page opens the **Financial integration

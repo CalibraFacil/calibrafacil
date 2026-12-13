@@ -159,9 +159,9 @@ export function evaluateOrderBlockers(input: {
    */
   unmappedCatalogPartCount?: number;
   /**
-   * Why the order's prices cannot be billed in one currency (the order's own
-   * work is in reais; a calibration is priced in another currency, or two
-   * calibrations in different ones), or null.
+   * Why the order's prices cannot be billed in one currency (a calibration is
+   * priced in another currency than the order's own work, or two calibrations
+   * in different ones), or null.
    */
   currencyConflict?: string | null;
 }): BillingBlocker[] {
@@ -1221,6 +1221,8 @@ export type ServiceOrderBillingSource = {
   id: number;
   serviceOrderNumber: string;
   totalApprovedCents: number;
+  /** ISO 4217 code of the order's own work (its column); BRL when absent. */
+  currency?: string;
   evaluationFeeApplied: boolean;
   evaluationFeeCents: number;
 };
@@ -1452,13 +1454,14 @@ export async function planServiceOrderBilling(
       `${jobList(unpriced)} desta OS não ${unpriced.length > 1 ? "têm" : "tem"} preço de serviço. Defina o preço do serviço no catálogo antes de faturar a OS.`,
     );
   }
-  // One document, one currency: the order's own work is in reais, and a
-  // calibration priced in another currency is never summed with it.
+  // One document, one currency: the order's own work is in the order's
+  // currency, and a calibration priced in another is never summed with it.
   const currency = resolveServiceOrderCurrency({
     // As readiness reads it (`serviceOrderBillingFacts`): own lines that
-    // charge nothing (a quote whose items total zero) put no reais on the
-    // document.
+    // charge nothing (a quote whose items total zero) put no money of the
+    // order's own on the document.
     hasOwnAmount: ownCents > 0,
+    ownCurrency: order.currency,
     calibrations: pricedCurrencies,
   });
   if (!currency.ok) {
@@ -1518,6 +1521,7 @@ async function sendServiceOrderToFinance(params: {
             customerId: serviceOrder.customerId,
             unitId: serviceOrder.unitId,
             amountApprovedCents: serviceOrder.totalApprovedCents,
+            currency: serviceOrder.currency,
             evaluationFeeApplied: serviceOrder.evaluationFeeApplied,
             evaluationFeeCents: serviceOrder.evaluationFeeCents,
             billingDocumentId: serviceOrder.billingDocumentId,
@@ -1600,6 +1604,7 @@ async function sendServiceOrderToFinance(params: {
             id: order.id,
             serviceOrderNumber: order.number,
             totalApprovedCents: order.amountApprovedCents,
+            currency: order.currency,
             evaluationFeeApplied: order.evaluationFeeApplied,
             evaluationFeeCents: order.evaluationFeeCents,
           },

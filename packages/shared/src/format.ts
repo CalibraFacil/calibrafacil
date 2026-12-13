@@ -12,7 +12,8 @@
  *   UTC midnight, which read in Sao Paulo is the evening before; the day is
  *   chosen by `getDateOnlyDay` (calendar-date.ts): exact UTC midnight names its
  *   UTC day, any other instant names its Sao Paulo day.
- * - {@link formatMoneyBRL} / {@link formatMoney}: integer cents to currency.
+ * - {@link formatMoney}: integer cents in a record's currency (ISO 4217 code,
+ *   see currency.ts); {@link formatMoneyBRL} is the BRL shorthand.
  * - {@link formatNumber} / {@link formatPercent}: decimals, grouping, percent.
  *
  * This module (and its tests) is the only place that may construct
@@ -332,36 +333,116 @@ export function formatPercentPoints(
 
 const currencyFormats = new Map<string, Intl.NumberFormat>();
 
-function currencyFormat(currency: string): Intl.NumberFormat {
-  const key = `${activeLocale}|${currency}`;
+/**
+ * The currency formatter of the active locale. `currencyDisplay: "symbol"` is
+ * deliberate: it is the one display that tells the dollars apart ("US$" and
+ * "CA$" in pt-BR, "$" and "CA$" in en, "MX$", "CLP", "COP"), where
+ * "narrowSymbol" prints a bare "$" for all of them. The laboratory's own
+ * currency reads as the locale writes it: "R$ 1.234,56" in pt-BR, "R$1,234.56"
+ * in en.
+ *
+ * `fraction` "always" forces two decimals: a currency Intl prints with none
+ * (CLP, COP) still shows the cents an amount carries instead of rounding them
+ * away.
+ */
+function currencyFormat(
+  currency: string,
+  fraction: "default" | "always" = "default",
+  locale: string = activeLocale,
+): Intl.NumberFormat {
+  const key = `${locale}|${currency}|${fraction}`;
   const cached = currencyFormats.get(key);
   if (cached) return cached;
-  const created = new Intl.NumberFormat(activeLocale, {
+  const created = new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
+    currencyDisplay: "symbol",
+    ...(fraction === "always"
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : {}),
   });
   currencyFormats.set(key, created);
   return created;
 }
 
-/** Integer cents in `currency` as pt-BR currency text: "R$ 1.234,56". */
-export function formatMoney(cents: number, currency = "BRL"): string {
-  return currencyFormat(currency).format(cents / 100);
-}
+/** The currency the formatters assume when a caller names none. */
+const FALLBACK_CURRENCY = "BRL";
 
 /**
- * Integer cents as Brazilian reais: `formatMoneyBRL(123456)` is "R$ 1.234,56",
- * a negative amount is "-R$ 1,00", absent is "R$ 0,00" (override with
- * `options.empty`).
+ * Integer cents in `currency` (an ISO 4217 code: the RECORD's, never assumed)
+ * as currency text in the active locale: `formatMoney(123456, "CAD")` is
+ * "CA$ 1.234,56" in pt-BR and "CA$1,234.56" in en. A negative amount is
+ * "-R$ 1,00"; absent is zero unless `options.empty` names its text. An
+ * empty currency reads as BRL, the currency of every record written before
+ * the laboratory setting existed.
  */
-export function formatMoneyBRL(
+export function formatMoney(
   cents: number | null | undefined,
+  currency: string = FALLBACK_CURRENCY,
   options: FormatOptions = {},
 ): string {
   if (options.empty !== undefined && !isFiniteNumber(cents)) {
     return options.empty;
   }
-  return formatMoney(isFiniteNumber(cents) ? cents : 0, "BRL");
+  const amount = isFiniteNumber(cents) ? cents : 0;
+  const code = currency || FALLBACK_CURRENCY;
+  const standard = currencyFormat(code);
+  const digits = standard.resolvedOptions().maximumFractionDigits ?? 2;
+  // A whole-unit currency (CLP) whose amount carries cents shows them.
+  const formatter =
+    digits < 2 && Math.round(amount) % 100 !== 0
+      ? currencyFormat(code, "always")
+      : standard;
+  return formatter.format(amount / 100);
+}
+
+/**
+ * Integer cents as Brazilian reais: `formatMoneyBRL(123456)` is "R$ 1.234,56",
+ * a negative amount is "-R$ 1,00", absent is "R$ 0,00" (override with
+ * `options.empty`). For a record, prefer {@link formatMoney} with its currency.
+ */
+export function formatMoneyBRL(
+  cents: number | null | undefined,
+  options: FormatOptions = {},
+): string {
+  return formatMoney(cents, "BRL", options);
+}
+
+/**
+ * The symbol `currency` is written with in `locale` (the active one by
+ * default), for an input's addon: "R$" for BRL, "US$" (pt-BR) or "$" (en) for
+ * USD, "CA$" for CAD, "€".
+ */
+export function currencySymbol(
+  currency: string = FALLBACK_CURRENCY,
+  locale: string = activeLocale,
+): string {
+  const parts = currencyFormat(
+    currency || FALLBACK_CURRENCY,
+    "default",
+    locale,
+  ).formatToParts(0);
+  return parts.find((part) => part.type === "currency")?.value ?? currency;
+}
+
+const currencyNames = new Map<string, Intl.DisplayNames>();
+
+/**
+ * The name of `currency` in the active locale: "Real brasileiro" /
+ * "Brazilian Real", "Dólar canadense" / "Canadian Dollar". The code itself
+ * when the runtime has no name for it.
+ */
+export function currencyName(currency: string): string {
+  let names = currencyNames.get(activeLocale);
+  if (!names) {
+    names = new Intl.DisplayNames(activeLocale, { type: "currency" });
+    currencyNames.set(activeLocale, names);
+  }
+  try {
+    return names.of(currency) ?? currency;
+  } catch {
+    return currency;
+  }
 }
 
 /** "1 ativo" / "3 ativos". */
@@ -383,13 +464,14 @@ export function formatFileSize(bytes: number): string {
 }
 
 /**
- * A service's list price in integer cents: "R$ 1.234,56", or "Sob consulta"
- * when it has none. An empty currency reads as BRL.
+ * A service's list price in integer cents, in the service's currency:
+ * "R$ 1.234,56", or "Sob consulta" when it has none. An empty currency reads
+ * as BRL.
  */
 export function formatPrice(
   priceInCents: number | null,
   currency: string,
 ): string {
   if (priceInCents === null) return translateUiText(uiText("Sob consulta"));
-  return formatMoney(priceInCents, currency || "BRL");
+  return formatMoney(priceInCents, currency || FALLBACK_CURRENCY);
 }
