@@ -23,6 +23,7 @@ import {
   type FetchJobDataDeps,
 } from "./certificate/fetch-job-data.js";
 import { loadCertificateRenderSource } from "./certificate/frozen-input.js";
+import { DEFAULT_CERTIFICATE_LANGUAGE } from "@calibra-facil/shared/certificate-language";
 import {
   getYear,
   issuedCertificatePdfKey,
@@ -278,13 +279,19 @@ export async function processJob(
       source.status === "ok"
         ? source.input.verificationUrl
         : certificateVerificationUrl(job.verificationToken);
+    const language =
+      source.status === "ok"
+        ? (source.input.language ?? DEFAULT_CERTIFICATE_LANGUAGE)
+        : DEFAULT_CERTIFICATE_LANGUAGE;
+    const qrCodeDataUrl = await QRCode.toDataURL(verificationUrl, {
+      margin: 0,
+      width: 240,
+    });
     const layout = buildCertificateLayoutData(job, {
       contentRules,
       firstIssuance,
-      qrCodeDataUrl: await QRCode.toDataURL(verificationUrl, {
-        margin: 0,
-        width: 240,
-      }),
+      language,
+      qrCodeDataUrl,
       ...(source.status === "ok"
         ? {
             accredited: source.input.seal.accredited,
@@ -305,7 +312,7 @@ export async function processJob(
     );
     const rendered = await generatePdfFromHtml(env, html, {
       headerHtml: certificateHeaderHtmlFor(layout.data),
-      footerHtml: certificateFooterHtml(),
+      footerHtml: certificateFooterHtml(language),
     });
 
     const signed = await signPdfWithUnitCertificate(
@@ -356,6 +363,7 @@ export async function processJob(
           : { signed: false, signing: "unsigned" },
       certificateInput: {
         ...certificateInputSource,
+        language,
         layoutDataSha256: createHash("sha256")
           .update(canonicalJson(layout.data))
           .digest("hex"),

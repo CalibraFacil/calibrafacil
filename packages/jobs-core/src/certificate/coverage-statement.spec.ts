@@ -1,3 +1,5 @@
+import { certificateMessages } from "@calibra-facil/documents";
+import { withFormatLocale } from "@calibra-facil/shared/format";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -235,5 +237,61 @@ describe("REQ-C1-1: the probability is the frozen one, in pt-BR", () => {
         __compiledExecution: { measurementModelResults: [model(95)] },
       }),
     ).toEqual({ kind: "unrecorded" });
+  });
+});
+
+describe("the coverage sentence in the certificate's language", () => {
+  it("en: k = 2 is recognised as the table prints it there (2.00), not as pt-BR's 2,00", () => {
+    const sentence = withFormatLocale("en-CA", () =>
+      buildCoverageStatement({
+        rows: [{ coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" }],
+        probability: { kind: "recorded", value: 0.9545 },
+        messages: certificateMessages("en"),
+      }),
+    );
+    expect(sentence).toBe(
+      "The reported measurement uncertainty is the expanded uncertainty, " +
+        "obtained by multiplying the combined standard uncertainty by the " +
+        "coverage factor k = 2.00, which for a normal distribution corresponds " +
+        "to a coverage probability of approximately 95.45 %.",
+    );
+  });
+
+  it("fr-CA: k and ν(eff) stated (NIT-DICLA-021 A.6.2), decimal comma, non-breaking space before %", () => {
+    const sentence = withFormatLocale("fr-CA", () =>
+      buildCoverageStatement({
+        rows: [{ coverageFactor: "2,20", effectiveDegreesOfFreedom: "14" }],
+        probability: P95,
+        messages: certificateMessages("fr-CA"),
+      }),
+    );
+    expect(sentence).toBe(
+      "L'incertitude de mesure déclarée est l'incertitude élargie, obtenue en " +
+        "multipliant l'incertitude-type composée par le facteur " +
+        "d'élargissement k = 2,20, qui, pour une loi de Student à ν(eff) = 14 " +
+        "degrés de liberté effectifs, correspond à une probabilité de " +
+        "couverture d'environ 95\u00a0%.",
+    );
+  });
+
+  it("es: per-point values refer to the table", () => {
+    const sentence = withFormatLocale("es", () =>
+      buildCoverageStatement({
+        rows: [
+          { coverageFactor: "2,00", effectiveDegreesOfFreedom: "∞" },
+          { coverageFactor: "2,20", effectiveDegreesOfFreedom: "14" },
+        ],
+        probability: { kind: "conflict" },
+        messages: certificateMessages("es"),
+      }),
+    );
+    expect(sentence).toBe(
+      "La incertidumbre de medida declarada es la incertidumbre expandida, " +
+        "obtenida multiplicando la incertidumbre típica combinada por el " +
+        "factor de cobertura k, indicado para cada punto en la tabla de " +
+        "resultados, que para una distribución t con los grados de libertad " +
+        "efectivos ν(eff) indicados en la tabla de resultados corresponde a " +
+        "una probabilidad de cobertura registrada para cada punto en el cálculo.",
+    );
   });
 });

@@ -13,6 +13,10 @@ const RULE = "#111111";
 const HAIRLINE = "#b8b8b8";
 const HEADER_FILL = "#eeeeee";
 
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+
+import { certificateMessages, fillMessage } from "./messages/index.js";
+
 export const CERTIFICATE_PAGE_STYLES = `
   @page {
     size: A4;
@@ -286,11 +290,17 @@ export function certificateHeaderHtml(params: {
   certificateNumber: string;
   accreditationNumberText: string | null;
   accreditationBodyName?: string | null;
+  language?: CertificateLanguage | null;
 }): string {
+  const m = certificateMessages(params.language);
   const bodyName = params.accreditationBodyName;
   const accredited = params.accreditationNumberText
     ? bodyName === undefined
-      ? `Laboratório de Calibração acreditado pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025, sob o número ${escapeHtml(params.accreditationNumberText)}`
+      ? escapeHtml(
+          fillMessage(m.runningHeaderAccredited, {
+            number: params.accreditationNumberText,
+          }),
+        )
       : `Laboratório de Calibração acreditado de acordo com a ${ACCREDITATION_STANDARD}${bodyName ? ` pelo organismo de acreditação ${escapeHtml(bodyName)}` : ""}, sob o número ${escapeHtml(params.accreditationNumberText)}`
     : "";
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;display:flex;justify-content:space-between;gap:8mm;">
@@ -299,21 +309,29 @@ export function certificateHeaderHtml(params: {
 </div>`;
 }
 
-export function certificateFooterHtml(): string {
+export function certificateFooterHtml(
+  language?: CertificateLanguage | null,
+): string {
+  const pageOfPages = escapeHtml(
+    certificateMessages(language).runningFooterPage,
+  )
+    .replace("{page}", '<span class="pageNumber"></span>')
+    .replace("{pages}", '<span class="totalPages"></span>');
   return `<div style="width:100%;font-family:Arial,'Liberation Sans',sans-serif;font-size:6.5pt;color:#4a4a4a;padding:0 15mm;text-align:right;">
-  Página <span class="pageNumber"></span> de <span class="totalPages"></span>
+  ${pageOfPages}
 </div>`;
 }
 
 export function certificateHeaderHtmlFor(
   data: Pick<
     CalibrationCertificateData,
-    "certificateNumber" | "accredited" | "lab"
+    "certificateNumber" | "accredited" | "lab" | "language"
   >,
 ): string {
   const scheme = resolveAccreditationScheme(data.lab);
   return certificateHeaderHtml({
     certificateNumber: data.certificateNumber,
+    language: data.language ?? null,
     accreditationNumberText: data.accredited
       ? accreditationNumberText(data.lab)
       : null,

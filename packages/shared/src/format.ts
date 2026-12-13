@@ -13,6 +13,28 @@ export function formatLocale(): string {
   return activeLocale;
 }
 
+export function withFormatLocale<T>(
+  locale: string,
+  render: () => T extends PromiseLike<unknown> ? never : T,
+): T {
+  const previous = activeLocale;
+  activeLocale = locale;
+  try {
+    const result = render();
+    if (
+      typeof result === "object" &&
+      result !== null &&
+      "then" in result &&
+      typeof result.then === "function"
+    ) {
+      throw new Error("withFormatLocale takes a synchronous render");
+    }
+    return result;
+  } finally {
+    activeLocale = previous;
+  }
+}
+
 export function decimalSeparator(locale: string = activeLocale): string {
   return numberFormat("decimal", { decimals: 1, grouping: false }, locale)
     .format(1.5)
@@ -47,6 +69,7 @@ export type CalendarDateStyle =
   | "date-medium"
   | "date-medium-natural"
   | "date-long"
+  | "date-long-natural"
   | "day-month"
   | "weekday-day-month"
   | "month-year"
@@ -65,6 +88,7 @@ const STYLE_OPTIONS = {
   "date-medium": { day: "2-digit", month: "short", year: "numeric" },
   "date-medium-natural": { day: "numeric", month: "short", year: "numeric" },
   "date-long": { day: "2-digit", month: "long", year: "numeric" },
+  "date-long-natural": { day: "numeric", month: "long", year: "numeric" },
   "day-month": { day: "2-digit", month: "short" },
   "weekday-day-month": { weekday: "short", day: "2-digit", month: "short" },
   "month-year": { month: "long", year: "numeric" },
@@ -243,6 +267,17 @@ export function formatPercentPoints(
 ): string {
   if (!isFiniteNumber(points)) return options.empty ?? EMPTY;
   return `${numberFormat("decimal", options).format(points)}%`;
+}
+
+const listFormats = new Map<string, Intl.ListFormat>();
+
+export function formatList(items: readonly string[]): string {
+  const cached = listFormats.get(activeLocale);
+  const format =
+    cached ??
+    new Intl.ListFormat(activeLocale, { type: "conjunction", style: "long" });
+  if (!cached) listFormats.set(activeLocale, format);
+  return format.format(items);
 }
 
 const currencyFormats = new Map<string, Intl.NumberFormat>();

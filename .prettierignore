@@ -11,3 +11,5 @@ apps/docs/.source/
 CHANGELOG.md
 
 packages/email/.react-email/
+
+**/__golden__/

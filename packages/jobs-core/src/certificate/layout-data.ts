@@ -14,12 +14,22 @@ import {
   resolveLabTimeZone,
 } from "@calibra-facil/shared";
 import {
+  CERTIFICATE_FORMAT_LOCALES,
+  DEFAULT_CERTIFICATE_LANGUAGE,
+  type CertificateLanguage,
+} from "@calibra-facil/shared/certificate-language";
+import {
   formatCalendarDate,
   formatInstant,
+  formatList,
   formatNumber,
+  withFormatLocale,
 } from "@calibra-facil/shared/format";
 import {
+  certificateMessages,
+  fillMessage,
   type CalibrationCertificateData,
+  type CertificateMessages,
   type CertificateResultRow,
   type CertificateResultTable,
   type CertificateStandard,
@@ -43,12 +53,18 @@ export type LayoutDataResult =
 
 type Phase = "before" | "after";
 
-const PHASE_TITLES: Record<Phase, string> = {
-  before: "Resultados antes do ajuste",
-  after: "Resultados após o ajuste",
-};
+function resultsTableTitle(
+  phase: Phase | null,
+  m: CertificateMessages,
+): string {
+  if (phase === "before") return m.resultsTableBefore;
+  if (phase === "after") return m.resultsTableAfter;
+  return m.resultsTableSingle;
+}
 
-const SINGLE_PHASE_TITLE = "Resultados da calibração";
+function numbered(template: string, index: number): string {
+  return fillMessage(template, { n: index + 1 });
+}
 
 function toNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
@@ -202,6 +218,7 @@ function resolvePointLabels(
   tableKey: string,
   unit: string | null,
   rowCount: number,
+  m: CertificateMessages,
 ): string[] {
   const table = job.data?.[tableKey];
   const rows = Array.isArray(table) ? table : [];
@@ -220,7 +237,7 @@ function resolvePointLabels(
         return unit ? `${formatted} ${unit}` : formatted;
       }
     }
-    return `Ponto ${index + 1}`;
+    return numbered(m.pointFallback, index);
   });
 }
 
@@ -242,6 +259,7 @@ function buildResultTable(
   formulas: MethodFormula[],
   tableKey: string,
   phase: Phase | null,
+  m: CertificateMessages,
 ): { table: CertificateResultTable | null; ambiguous: string[] } {
   const columns = collectColumns(formulas, tableKey, phase);
   if (columns.ambiguous.length > 0) {
@@ -281,7 +299,7 @@ function buildResultTable(
   if (rowCount === 0) return { table: null, ambiguous: [] };
 
   const unit = anchor.unit ?? null;
-  const points = resolvePointLabels(job, tableKey, unit, rowCount);
+  const points = resolvePointLabels(job, tableKey, unit, rowCount, m);
 
   const rows: CertificateResultRow[] = [];
   for (let index = 0; index < rowCount; index += 1) {
@@ -293,7 +311,7 @@ function buildResultTable(
     );
 
     rows.push({
-      point: points[index] ?? `Ponto ${index + 1}`,
+      point: points[index] ?? numbered(m.pointFallback, index),
       referenceValue: formatOnReportGrid(
         toNumber(referenceValues[index]),
         grid,
@@ -308,7 +326,7 @@ function buildResultTable(
 
   return {
     table: {
-      title: phase ? PHASE_TITLES[phase] : SINGLE_PHASE_TITLE,
+      title: resultsTableTitle(phase, m),
       unit,
       rows,
     },
@@ -320,6 +338,7 @@ function buildResultTables(
   job: CertificateJobData,
   formulas: MethodFormula[],
   tableKey: string,
+  m: CertificateMessages,
 ): { tables: CertificateResultTable[]; ambiguous: string[] } {
   const declaredPhases = new Set(
     formulas
@@ -329,7 +348,7 @@ function buildResultTables(
   );
 
   if (declaredPhases.size === 0) {
-    const single = buildResultTable(job, formulas, tableKey, null);
+    const single = buildResultTable(job, formulas, tableKey, null, m);
     return {
       tables: single.table ? [single.table] : [],
       ambiguous: single.ambiguous,
@@ -340,7 +359,7 @@ function buildResultTables(
   const ambiguous: string[] = [];
   for (const phase of ["before", "after"] satisfies Phase[]) {
     if (!declaredPhases.has(phase)) continue;
-    const built = buildResultTable(job, formulas, tableKey, phase);
+    const built = buildResultTable(job, formulas, tableKey, phase, m);
     if (built.table) tables.push(built.table);
     ambiguous.push(...built.ambiguous);
   }
@@ -390,24 +409,21 @@ function buildTraceabilityStatement(job: CertificateJobData): string | null {
 
 function buildVerifiedTraceabilityStatement(
   job: CertificateJobData,
+  m: CertificateMessages,
 ): string | null {
   const traceability = job.traceability;
   if (!traceability?.verified || traceability.providers.length === 0) {
     return null;
   }
-  const entries = traceability.providers.map(
-    (provider) =>
-      `${provider.name} (acreditação ${provider.accreditationNumber})`,
+  const entries = traceability.providers.map((provider) =>
+    fillMessage(m.traceabilityProvider, {
+      name: provider.name,
+      number: provider.accreditationNumber,
+    }),
   );
-  const list =
-    entries.length === 1
-      ? entries[0]
-      : `${entries.slice(0, -1).join(", ")} e ${entries[entries.length - 1]}`;
-  return (
-    "As medições realizadas são metrologicamente rastreáveis ao Sistema " +
-    "Internacional de Unidades (SI) por meio dos padrões relacionados neste " +
-    `certificado, calibrados por laboratórios acreditados: ${list}.`
-  );
+  return fillMessage(m.traceabilityVerified, {
+    laboratories: formatList(entries),
+  });
 }
 
 function buildUncertaintyStatement(tables: CertificateResultTable[]): string {
@@ -470,6 +486,7 @@ export type BuildLayoutDataOptions = {
   accredited?: boolean;
   verificationUrl?: string;
   contentRules?: CertificateContentRules;
+  language?: CertificateLanguage;
   firstIssuance?: boolean;
 };
 
@@ -494,6 +511,18 @@ export function buildCertificateLayoutData(
   job: CertificateJobData,
   options: BuildLayoutDataOptions = {},
 ): LayoutDataResult {
+  const language = options.language ?? DEFAULT_CERTIFICATE_LANGUAGE;
+  return withFormatLocale(CERTIFICATE_FORMAT_LOCALES[language], () =>
+    buildLayoutDataIn(job, options, language),
+  );
+}
+
+function buildLayoutDataIn(
+  job: CertificateJobData,
+  options: BuildLayoutDataOptions,
+  language: CertificateLanguage,
+): LayoutDataResult {
+  const m = certificateMessages(language);
   const reasons: string[] = [];
   const formulas = job.methodSnapshot?.formulas ?? [];
 
@@ -507,7 +536,7 @@ export function buildCertificateLayoutData(
   }
 
   const built = tableKey
-    ? buildResultTables(job, formulas, tableKey)
+    ? buildResultTables(job, formulas, tableKey, m)
     : { tables: [], ambiguous: [] };
   const tables = built.tables;
   if (built.ambiguous.length > 0) {
@@ -560,15 +589,20 @@ export function buildCertificateLayoutData(
     });
 
   const current = options.contentRules === "current";
-  const verified = current || options.firstIssuance === true;
+  const verified =
+    current ||
+    options.firstIssuance === true ||
+    language !== DEFAULT_CERTIFICATE_LANGUAGE;
   const calibratingBody = current ? (job.calibratingBody ?? null) : null;
 
   const indicatorSvg = renderEccentricityIndicatorSvgMarkup(
     certificateImageContextFromJob(job),
     job.data ?? {},
+    { label: m.eccentricityDiagramLabel },
   );
 
   const data: CalibrationCertificateData = {
+    ...(language === DEFAULT_CERTIFICATE_LANGUAGE ? {} : { language }),
     certificateNumber: job.jobId,
     qrCodeDataUrl: options.qrCodeDataUrl ?? null,
     verificationUrl:
@@ -647,7 +681,7 @@ export function buildCertificateLayoutData(
       ? {
           temperatureText: formatEnvironment(
             job.environmentalSnapshot.temperature,
-            "ºC",
+            celsiusSymbol(language),
           ),
           humidityText: formatEnvironment(
             job.environmentalSnapshot.humidity,
@@ -669,20 +703,25 @@ export function buildCertificateLayoutData(
       ? buildCoverageStatement({
           rows: tables.flatMap((table) => table.rows),
           probability: frozenCoverageProbability(job.results),
+          messages: m,
         })
       : buildUncertaintyStatement(tables),
 
     standards: buildStandards(job),
     traceabilityStatementText: verified
-      ? buildVerifiedTraceabilityStatement(job)
+      ? buildVerifiedTraceabilityStatement(job, m)
       : buildTraceabilityStatement(job),
 
     methodDeviations: job.methodDeviations?.trim() || null,
     conformity: null,
 
     supersedesText: job.originalJobId
-      ? `Este certificado substitui o certificado ${job.originalJobId}` +
-        (job.amendmentReason ? ` (${job.amendmentReason}).` : ".")
+      ? job.amendmentReason
+        ? fillMessage(m.supersedesWithReason, {
+            original: job.originalJobId,
+            reason: job.amendmentReason,
+          })
+        : fillMessage(m.supersedes, { original: job.originalJobId })
       : null,
 
     signatory: {
@@ -690,19 +729,23 @@ export function buildCertificateLayoutData(
       role: verified
         ? (job.signatory?.title ?? null)
         : job.lab.technicalManagerTitle,
-      placeAndDateText: buildPlaceAndDate(job),
+      placeAndDateText: buildPlaceAndDate(job, m, language),
       signatureImageDataUrl: job.approverSignatureUrl ?? null,
     },
 
     provenance: buildProvenance(job),
   };
 
-  const eccentricity = buildEccentricity(job, formulas, indicatorSvg);
+  const eccentricity = buildEccentricity(job, formulas, indicatorSvg, m);
   if (eccentricity) data.eccentricity = eccentricity;
-  const repeatability = buildRepeatability(job, formulas);
+  const repeatability = buildRepeatability(job, formulas, m);
   if (repeatability) data.repeatability = repeatability;
 
   return { ok: true, data };
+}
+
+function celsiusSymbol(language: CertificateLanguage): string {
+  return language === DEFAULT_CERTIFICATE_LANGUAGE ? "ºC" : "°C";
 }
 
 function asTrimmedString(value: unknown): string | null {
@@ -715,20 +758,28 @@ function formatEnvironment(value: unknown, unit: string): string | null {
   return `${formatNumber(parsed, { maxDecimals: 1 })} ${unit}`;
 }
 
-function buildPlaceAndDate(job: CertificateJobData): string | null {
-  const date = formatInstant(job.approvedAt, "date-long", {
-    empty: "",
-    timeZone: certificateTimeZone(job),
-  });
+function buildPlaceAndDate(
+  job: CertificateJobData,
+  m: CertificateMessages,
+  language: CertificateLanguage,
+): string | null {
+  const date = formatInstant(
+    job.approvedAt,
+    language === DEFAULT_CERTIFICATE_LANGUAGE
+      ? "date-long"
+      : "date-long-natural",
+    { empty: "", timeZone: certificateTimeZone(job) },
+  );
   if (!date) return null;
   const place = [job.lab.city, job.lab.state].filter(Boolean).join("/");
-  return place ? `${place}, ${date}` : date;
+  return place ? fillMessage(m.placeAndDate, { place, date }) : date;
 }
 
 function buildEccentricity(
   job: CertificateJobData,
   formulas: MethodFormula[],
   indicatorSvg: string | null,
+  m: CertificateMessages,
 ): CalibrationCertificateData["eccentricity"] {
   const tableKey = resolveBlockTableKey(job, formulas, "posicao");
   if (!tableKey) return null;
@@ -741,7 +792,8 @@ function buildEccentricity(
   const rows = inputRows.map((row, index) => {
     const record = row && typeof row === "object" ? row : {};
     return {
-      position: readString(record, "posicao") ?? `Posição ${index + 1}`,
+      position:
+        readString(record, "posicao") ?? numbered(m.positionFallback, index),
       before: formatBlockValue(readAny(record, "antes")),
       after: formatBlockValue(readAny(record, "apos")),
     };
@@ -753,6 +805,7 @@ function buildEccentricity(
 function buildRepeatability(
   job: CertificateJobData,
   formulas: MethodFormula[],
+  m: CertificateMessages,
 ): CalibrationCertificateData["repeatability"] {
   const tableKey = resolveBlockTableKey(job, formulas, "condicao");
   if (!tableKey) return null;
@@ -781,7 +834,8 @@ function buildRepeatability(
       readings.push(formatBlockValue(value) ?? "");
     }
     return {
-      phase: readString(record, "condicao") ?? `Condição ${index + 1}`,
+      phase:
+        readString(record, "condicao") ?? numbered(m.conditionFallback, index),
       readings,
       value: formatBlockValue(dispersionValues[index]),
     };

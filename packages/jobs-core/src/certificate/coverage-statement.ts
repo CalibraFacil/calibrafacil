@@ -1,4 +1,10 @@
+import {
+  certificateMessages,
+  fillMessage,
+  type CertificateMessages,
+} from "@calibra-facil/documents";
 import { formatNumber } from "@calibra-facil/shared/format";
+import { formatCoverageFactorValue } from "@calibra-facil/shared/measurement-report";
 import { isRecord } from "@calibra-facil/shared/record";
 
 const DEFAULT_COVERAGE_PROBABILITY = 0.95;
@@ -7,10 +13,6 @@ export type CoverageRowFacts = {
   coverageFactor?: string | null;
   effectiveDegreesOfFreedom?: string | null;
 };
-
-const BASE =
-  "A incerteza de medição relatada é a incerteza expandida, obtida " +
-  "multiplicando-se a incerteza padrão combinada pelo fator de abrangência k";
 
 function uniqueNonNull(
   values: ReadonlyArray<string | null | undefined>,
@@ -70,16 +72,23 @@ export function frozenCoverageProbability(
 export function buildCoverageStatement(params: {
   rows: readonly CoverageRowFacts[];
   probability: FrozenCoverageProbability;
+  messages?: CertificateMessages;
 }): string {
+  const m = params.messages ?? certificateMessages(null);
   const probability =
     params.probability.kind === "conflict"
-      ? "registrada para cada ponto no cálculo"
-      : `de aproximadamente ${formatCoveragePercent(
-          params.probability.kind === "recorded"
-            ? params.probability.value
-            : DEFAULT_COVERAGE_PROBABILITY,
-        )} %`;
-  const ending = `uma probabilidade de abrangência ${probability}.`;
+      ? m.coverageProbabilityPerPoint
+      : fillMessage(m.coverageProbabilityApproximate, {
+          percent: formatCoveragePercent(
+            params.probability.kind === "recorded"
+              ? params.probability.value
+              : DEFAULT_COVERAGE_PROBABILITY,
+          ),
+        });
+  const sentence = (
+    template: string,
+    values: Record<string, string> = {},
+  ): string => fillMessage(template, { ...values, probability });
   const factors = uniqueNonNull(params.rows.map((row) => row.coverageFactor));
   const dofs = uniqueNonNull(
     params.rows.map((row) => row.effectiveDegreesOfFreedom),
@@ -95,43 +104,30 @@ export function buildCoverageStatement(params: {
   );
 
   if (factors.length === 0) {
-    return `${BASE}, indicado para cada ponto na tabela de resultados, correspondendo a ${ending}`;
+    return sentence(m.coverageNoFactor);
   }
 
   if (factors.length > 1 || someMissingFactor) {
     const finiteDof = dofs.some((dof) => dof !== "∞");
     return finiteDof
-      ? `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
-          "para uma distribuição t com os graus de liberdade efetivos ν(eff) " +
-          `indicados na tabela de resultados corresponde a ${ending}`
-      : `${BASE}, indicado para cada ponto na tabela de resultados, o qual ` +
-          `corresponde a ${ending}`;
+      ? sentence(m.coveragePerPointStudent)
+      : sentence(m.coveragePerPointNormal);
   }
 
-  const [k] = factors;
-  if (k === "2,00") {
-    return `${BASE} = ${k}, o qual para uma distribuição normal corresponde a ${ending}`;
+  const [k = ""] = factors;
+  if (k === formatCoverageFactorValue(2)) {
+    return sentence(m.coverageNormal, { k });
   }
 
   if (dofs.length === 0) {
-    return `${BASE} = ${k}, o qual para uma distribuição t corresponde a ${ending}`;
+    return sentence(m.coverageStudent, { k });
   }
-  const [dof] = dofs;
+  const [dof = ""] = dofs;
   if (dofs.length === 1 && !someMissingDof && dof === "∞") {
-    return (
-      `${BASE} = ${k}, com ν(eff) = ∞ graus de liberdade efetivos, o qual ` +
-      `para uma distribuição normal corresponde a ${ending}`
-    );
+    return sentence(m.coverageInfiniteDof, { k });
   }
   if (dofs.length === 1 && !someMissingDof) {
-    return (
-      `${BASE} = ${k}, o qual para uma distribuição t com ν(eff) = ${dof} ` +
-      `graus de liberdade efetivos corresponde a ${ending}`
-    );
+    return sentence(m.coverageStudentDof, { k, dof });
   }
-  return (
-    `${BASE} = ${k}, o qual para uma distribuição t com os graus de ` +
-    "liberdade efetivos ν(eff) indicados para cada ponto na tabela de " +
-    `resultados corresponde a ${ending}`
-  );
+  return sentence(m.coverageStudentPerPointDof, { k });
 }

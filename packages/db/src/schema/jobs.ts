@@ -4,6 +4,7 @@ import type {
 } from "@calibra-facil/shared/calibration-record";
 import { sql } from "drizzle-orm";
 import type { MethodMeasurementModel } from "@calibra-facil/schemas";
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import {
   pgTable,
   text,
@@ -210,6 +211,10 @@ export const certificateInput = pgTable(
     layoutKey: text("layout_key").notNull(),
     layoutVersion: text("layout_version").notNull(),
     engineVersion: text("engine_version"),
+    language: text("language")
+      .$type<CertificateLanguage>()
+      .default("pt-BR")
+      .notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -418,6 +423,9 @@ export const calibrationJob = pgTable(
     supersededById: integer("superseded_by_id"),
     amendmentNumber: integer("amendment_number"),
     amendmentReason: text("amendment_reason"),
+    certificateLanguage: text(
+      "certificate_language",
+    ).$type<CertificateLanguage>(),
     supersededAt: timestamp("superseded_at"),
     signatureMetadata: jsonb("signature_metadata").$type<{
       signedAt: string;

@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
 import type { ScopeEnforcementMode } from "@calibra-facil/shared";
+import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -160,6 +161,10 @@ export const organization = pgTable(
       .notNull(),
     accreditationValidFrom: calendarDate("accreditation_valid_from"),
     accreditationValidUntil: calendarDate("accreditation_valid_until"),
+    certificateLanguage: text("certificate_language")
+      .$type<CertificateLanguage>()
+      .default("pt-BR")
+      .notNull(),
     scopeEnforcementMode: text(
       "scope_enforcement_mode",
     ).$type<ScopeEnforcementMode>(),

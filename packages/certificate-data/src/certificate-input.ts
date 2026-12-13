@@ -3,6 +3,10 @@ import {
   decideAccreditationSeal,
   type AccreditationSealWithheldReason,
 } from "@calibra-facil/shared";
+import {
+  isCertificateLanguage,
+  type CertificateLanguage,
+} from "@calibra-facil/shared/certificate-language";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
 import {
   evaluateTraceability,
@@ -48,6 +52,7 @@ export type CertificateInput = {
   layout: { key: string; version: string };
   engineVersion: string | null;
   verificationUrl: string;
+  language?: CertificateLanguage;
   seal: {
     accredited: boolean;
     evaluatedAt: string;
@@ -234,6 +239,9 @@ function toInstant(value: Date | string | null | undefined): Date | null {
 export function buildCertificateInput(
   job: CertificateJobData,
   scopeEvaluation: FrozenScopeEvaluation | null,
+  options: {
+    language?: CertificateLanguage;
+  } = {},
 ): CertificateInput {
   const approvedAt = toInstant(job.approvedAt);
   if (!approvedAt) {
@@ -266,6 +274,7 @@ export function buildCertificateInput(
     },
     engineVersion: job.methodSnapshot?.engineVersion ?? null,
     verificationUrl: certificateVerificationUrl(job.verificationToken),
+    ...(options.language ? { language: options.language } : {}),
     seal: {
       accredited: seal.accredited,
       evaluatedAt: approvedAt.toISOString(),
@@ -287,6 +296,7 @@ export function isCertificateInput(value: unknown): value is CertificateInput {
   if (value.schemaVersion !== CERTIFICATE_INPUT_SCHEMA_VERSION) return false;
   const { layout, seal, job } = value;
   return (
+    (value.language === undefined || isCertificateLanguage(value.language)) &&
     isRecord(layout) &&
     typeof layout.key === "string" &&
     typeof layout.version === "string" &&

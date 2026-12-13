@@ -29,6 +29,11 @@ export {
   certificateHeaderHtml,
   certificateHeaderHtmlFor,
 } from "./certificate/certificate-styles.js";
+export {
+  certificateMessages,
+  fillMessage,
+  type CertificateMessages,
+} from "./certificate/messages/index.js";
 export type {
   CalibrationCertificateData,
   CertificateResultRow,
