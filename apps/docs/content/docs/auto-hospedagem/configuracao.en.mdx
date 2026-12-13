@@ -1,6 +1,336 @@
 ---
 title: "Configuration reference"
-description: "Every environment variable, per process, with its default and whether production requires it."
+description: "Every environment variable of the API, the worker, the local server and the frontends, with its type, default and whether production requires it."
 ---
 
-{/* TODO(D1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, auto-hospedagem/configuracao). */}
+Every variable the API, the worker, the desktop's local server and the frontends read is declared
+once, with its type, default, whether production requires it and a description, in
+[`packages/config`](https://github.com/CalibraFacil/calibrafacil/tree/main/packages/config/src).
+That schema is the source of truth; the tables below come from it.
+
+With Docker Compose you only edit `deploy/.env`: `compose.yaml` builds the API's and the worker's
+variables from it (the `x-app-env` block). The compose file's own variables are in
+[`deploy/.env` variables](#deployenv-variables).
+
+## Validation at start-up
+
+Each process validates its configuration when it starts: the API (`apps/api/src/bun.ts`), the
+worker and the local server. An invalid configuration stops the process right there, with one
+message that lists every problem by variable name and reason, never with a value:
+
+```text
+Invalid api configuration (2 problems):
+  - DATABASE_URL: is required in production (PostgreSQL connection string)
+  - BETTER_AUTH_SECRET: must be at least 32 characters in production
+```
+
+- With `NODE_ENV=production`, the variables marked required become mandatory, secrets have a
+  minimum length (`BETTER_AUTH_SECRET`, 32 characters) and the master keys must be 32 bytes in
+  base64 (`openssl rand -base64 32`).
+- In every environment, a variable that is set must have the right type: a number must be a whole
+  number, an address must be an `http://` or `https://` URL, and a choice must be one of its listed
+  values. An empty value (`NAME=`) counts as unset.
+- A few safety switches document a safe fallback: for them an unusable value means the default
+  instead of an error (`SHUTDOWN_GRACE_MS`, `TRUSTED_PROXY_HOPS`, the API limits,
+  `DATABASE_POOL_MAX`, the database timeouts, `STUCK_RENDER_AFTER_MS`, `QUEUE_STALE_AFTER_MS`,
+  `QUEUE_RECEIPTS_MODE`, `CRON_SCHEDULER`, `SYNC_CHANGE_LOG_RETENTION_DAYS`,
+  `PORTAL_INVITATION_EXPIRES_IN`, `RECORDS_PURGE_ENABLED` and `RECORDS_PURGE_MODE`).
+- Rules across variables: in production the API needs `R2_ACCOUNT_ID` or `R2_ENDPOINT`, and
+  `SMTP_HOST` or `RESEND_API_KEY` (sign-in goes by email). The worker always needs its storage,
+  outside production too. `SIGNING_MASTER_KEY_ID`, `SIGNING_MASTER_KEY_PREVIOUS` and
+  `SYNC_MIN_DESKTOP_VERSION` are checked for shape.
+- After the configuration, the API and the worker check the database: the connection's role,
+  row-level security and the session time zone (UTC). See
+  [Database and roles](./banco-de-dados.mdx#what-start-up-refuses).
+
+### Check before you deploy
+
+Validate an environment file without starting anything, from a checkout of the release you are
+about to deploy (at the repository root, with the pinned pnpm: `corepack enable` and
+`pnpm install`):
+
+```bash
+pnpm config:check --runtime api --env-file /path/to/production.env
+pnpm config:check --runtime worker --env-file /path/to/production.env
+```
+
+The file is read instead of your shell's environment and must hold `NAME=value` lines including
+`NODE_ENV=production`; otherwise add `--production`. `--runtime` takes `api`, `worker` and
+`local-server`. The report lists names and reasons, never values. Exit codes: 0 valid, 1 invalid,
+2 usage error.
+
+With Docker Compose the API's environment is assembled by `compose.yaml`, so check it inside the
+image, the way the containers will see it:
+
+```bash
+docker compose run --rm --no-deps api bun ../../packages/config/scripts/check-config.ts --runtime api
+docker compose run --rm --no-deps worker bun ../../packages/config/scripts/check-config.ts --runtime worker
+```
+
+### The `.env.example` files
+
+`apps/api/.env.example` and `deploy/.env.example` are generated from the schema
+(`pnpm config:env-example`), and a test fails when they drift from it. Use them as templates.
+Outside production the API and the worker also load the `.env` and `.env.local` of their own
+folder (`apps/api/`, `apps/worker/`); in production, only the process environment.
+
+<Aside type="caution" title="Master keys">
+`SIGNING_MASTER_KEY`, `INTEGRATIONS_MASTER_KEY`, `PUBLIC_API_MASTER_KEY` and
+`EMAIL_DOMAIN_MASTER_KEY` encrypt data stored in the database. Generate each with
+`openssl rand -base64 32`, never use one key for two purposes, and never replace one once data is
+encrypted with it. Only `SIGNING_MASTER_KEY` can be rotated, by the procedure in
+[Security model](./seguranca.mdx#rotating-signing_master_key).
+</Aside>
+
+## API and worker
+
+**Processes** says which process reads the variable; **Production** says which one refuses to
+start without it under `NODE_ENV=production`. "worker (always)" means the worker requires it
+outside production too.
+
+### Process
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `NODE_ENV` | string | `development` | API, worker | no | `production` makes the variables marked required in production mandatory. |
+| `PORT` | integer | `3000` | API, worker | no | HTTP port of the API. |
+| `SHUTDOWN_GRACE_MS` | integer | `25000` | API, worker | no | How long to wait for running work on SIGTERM/SIGINT before exiting. Keep the container's `stop_grace_period` above it. |
+| `HOST` | string | `0.0.0.0` | API, worker | no | Address the API binds to. |
+| `TRUSTED_PROXY_HOPS` | integer | `0` | API, worker | no | Trusted reverse proxies that append the client address to `X-Forwarded-For` (0 to 5). With 0 the connection's own address is used. |
+| `API_MAX_BODY_BYTES` | integer | `26214400` | API, worker | no | Largest request body accepted, in bytes (413 above it). Default 25 MiB. |
+| `API_RATE_LIMIT_PER_MINUTE` | integer | `600` | API, worker | no | Requests per minute per signed-in user, API key or address (429 above it). 0 turns it off. |
+| `API_PUBLIC_RATE_LIMIT_PER_MINUTE` | integer | `60` | API, worker | no | Requests per minute per address on the unauthenticated endpoints. 0 turns it off. |
+
+### Database
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `DATABASE_URL` | string | — | API, worker | API and worker (always) | Connection string of the application role, `calibra_app` (row-level security binds it). |
+| `DATABASE_POOL_MAX` | integer | `5` | API, worker | no | Connections per process. |
+| `DATABASE_STATEMENT_TIMEOUT_MS` | integer | `60000` | API, worker | no | `statement_timeout` of the application connections, in ms. 0 turns it off. |
+| `DATABASE_IDLE_IN_TRANSACTION_TIMEOUT_MS` | integer | `60000` | API, worker | no | `idle_in_transaction_session_timeout` of the application connections, in ms. 0 turns it off. |
+| `DATABASE_OWNER_URL` | string | — | API, worker | with `enforced` | Connection string of the table owner: the system path and the migrations. Required with `DATABASE_RLS_MODE=enforced`. |
+| `DATABASE_RLS_MODE` | `shadow` or `enforced` | `enforced` | API, worker | no | `enforced`: the app connects as `calibra_app`. `shadow`: diagnosis only, the app connects as the owner. |
+
+### Addresses and origins
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `API_URL` | URL | — | API, worker | API | Public address of the API. |
+| `APP_URL` | URL | — | API, worker | API | Public address of the lab app. |
+| `PORTAL_APP_URL` | URL | from APP_URL | API, worker | no | Public address of the customer portal. |
+| `SITE_URL` | URL | — | API, worker | no | Public project site; its origin is trusted by auth and CORS. |
+| `VERIFY_URL` | URL | PORTAL_APP_URL | API, worker | no | Address of the public certificate verification page. |
+| `CORS_ALLOWED_ORIGINS` | list | — | API, worker | no | Extra CORS origins, comma-separated. The APP_URL, PORTAL_APP_URL, SITE_URL, API_URL and VERIFY_URL origins are always included. |
+| `AUTH_TRUSTED_ORIGINS` | list | — | API, worker | no | Extra origins trusted by authentication, comma-separated. |
+| `AUTH_COOKIE_DOMAIN` | string | — | API, worker | no | Shares the session cookie across subdomains (e.g. `.example.com`) when the API has a host of its own. |
+
+### Authentication
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `BETTER_AUTH_SECRET` | string | — | API | API | Session signing secret, at least 32 characters. |
+| `AUTH_DEV_ALLOWED_HOSTS` | list | — | API | no | Development only: extra hostnames (tunnels, LAN) accepted by auth. |
+| `PASSKEY_RP_ID` | string | — | API | no | Passkeys: relying-party id (derived from APP_URL when unset). |
+| `PASSKEY_EXTRA_ORIGINS` | list | — | API | no | Passkeys: extra origins, comma-separated. |
+| `PORTAL_SERVICE_USER_ID` | string | — | API | API | Service account that owns the customer-portal organizations (`init` creates it). |
+| `PORTAL_INVITATION_EXPIRES_IN` | integer | `604800` (7 d) | API | no | Seconds a customer-portal invitation stays valid. |
+| `QUOTE_APPROVAL_CODE_PEPPER` | string | — | API | API | Pepper for the quote approval codes. Changing it voids the outstanding codes. |
+
+### Email
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `EMAIL_TRANSPORT` | `smtp` or `resend` | — | API, worker | no | Picks the transport when both SMTP_HOST and RESEND_API_KEY are set (otherwise SMTP wins). |
+| `SMTP_HOST` | string | — | API, worker | API: one of the two | SMTP server host. Leave empty to use Resend. |
+| `SMTP_PORT` | integer | `587` (`465` with SMTP_SECURE) | API, worker | no | SMTP port. |
+| `SMTP_SECURE` | boolean | `false` | API, worker | no | Implicit TLS (port 465); otherwise STARTTLS when the server offers it. |
+| `SMTP_USER` | string | — | API, worker | no | SMTP user name. |
+| `SMTP_PASSWORD` | string | — | API, worker | no | SMTP password. |
+| `RESEND_API_KEY` | string | — | API, worker | API: one of the two | Resend API key: the platform sender when SMTP_HOST is empty, and the fallback for labs' own sender domains. |
+| `EMAIL_FROM` | string | — | API, worker | no | Sender of the email, e.g. `"Lab <calibra@example.com>"`. |
+| `EMAIL_LOGO_URL` | string | — | API, worker | no | Logo in the email header (default: the app's own). |
+| `RESEND_WEBHOOK_SECRET` | string | — | API, worker | no | Signing secret of the Resend delivery webhook (bounces and complaints). |
+| `EMAIL_DOMAIN_MASTER_KEY` | string | — | API, worker | no | Key (32 bytes, base64) that encrypts labs' own Resend keys. Without it every send uses the platform sender. |
+
+### Object storage (S3-compatible)
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `R2_ACCOUNT_ID` | string | — | API, worker | one of the two | Cloudflare R2 account; the endpoint is derived from it unless R2_ENDPOINT is set. |
+| `R2_ENDPOINT` | URL | — | API, worker | one of the two | Endpoint of any S3-compatible store. Takes precedence over R2_ACCOUNT_ID. |
+| `R2_PUBLIC_ENDPOINT` | URL | — | API, worker | no | The store's public address when R2_ENDPOINT is internal: links are signed for it. |
+| `R2_REGION` | string | `us-east-1` (`auto` on R2) | API, worker | no | S3 region. |
+| `R2_ACCESS_KEY_ID` | string | — | API, worker | API and worker (always) | Object-storage access key id. |
+| `R2_SECRET_ACCESS_KEY` | string | — | API, worker | API and worker (always) | Object-storage secret key. |
+| `R2_BUCKET_NAME` | string | — | API, worker | API and worker (always) | Documents bucket: regulated records (certificates, service-order documents, standards). |
+| `R2_MEDIA_BUCKET_NAME` | string | — | API, worker | API and worker | Media bucket: logos, signatures, avatars. |
+
+### PDF rendering (Gotenberg)
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `GOTENBERG_URL` | URL | — | API, worker | no | Gotenberg service that renders the PDFs. |
+| `GOTENBERG_TOKEN` | string | — | API, worker | no | `X-Gotenberg-Token` header, only if your Gotenberg sits behind a gate that requires it. |
+
+### Background jobs
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `BACKGROUND_JOBS_MODE` | `local` or `queue` | `local` | API, worker | no | Where background jobs run: `local` (in the API process) or `queue` (the worker). |
+| `STUCK_RENDER_AFTER_MS` | integer | `3600000` | API, worker | no | A certificate generating for longer than this, with no live queue row, becomes Issuance failed. |
+| `QUEUE_STALE_AFTER_MS` | integer | `600000` | API, worker | no | A claimed job idle for longer than this is released to another worker. |
+| `QUEUE_RECEIPTS_MODE` | `off` or `shadow` or `enforce` | `enforce` | API, worker | no | Queue idempotency receipts: `enforce` skips completed duplicates, `shadow` only logs them, `off` disables them. |
+| `CRON_SCHEDULER` | `internal` or `external` | `external` | API, worker | no | `internal` runs the scheduled jobs inside the API; any other value leaves them to an external scheduler. |
+| `CRON_SECRET` | string | — | API, worker | API | Secret of the `/api/cron/*` endpoints (`Authorization: Bearer`). Without it they answer 503. |
+
+### Desktop sync
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `SYNC_MIN_DESKTOP_VERSION` | string | — | API | no | Oldest desktop version allowed to sync (MAJOR.MINOR.PATCH), above the built-in floor 0.3.0. |
+| `SYNC_CHANGE_LOG_RETENTION_DAYS` | integer | `90` | API | no | Days the desktop change log is kept (at least 7). |
+
+### Integrations and public API
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `INTEGRATIONS_MASTER_KEY` | string | — | API, worker | API and worker (always) | Key (32 bytes, base64) that encrypts integration tokens. |
+| `PUBLIC_API_MASTER_KEY` | string | — | API, worker | API | Key (32 bytes, base64) that encrypts public-API webhook secrets. |
+| `CONTA_AZUL_CLIENT_ID` | string | — | API, worker | no | Conta Azul app supplied to every lab: client id. |
+| `CONTA_AZUL_CLIENT_SECRET` | string | — | API, worker | no | Conta Azul app supplied to every lab: client secret. |
+| `CONTA_AZUL_OAUTH_REDIRECT_URI` | URL | — | API, worker | no | Overrides the Conta Azul OAuth redirect URL. |
+
+### Outbound requests to customer-configured URLs
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `OUTBOUND_ALLOW_PRIVATE_HOSTS` | list | — | API, worker | no | Private-network hosts, `*.suffix` wildcards, IPs or CIDR ranges that webhooks and the ERP connector may call. |
+| `OUTBOUND_ALLOW_INSECURE_HTTP` | boolean | `false` | API, worker | no | `true` allows `http://` in lab-configured URLs in production. |
+
+### Certificate signing (ICP-Brasil)
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `SIGNING_MASTER_KEY` | string | — | API, worker | API and worker (always) | Current key encryption key (KEK), 32 bytes in base64, protecting the signing certificates. |
+| `SIGNING_MASTER_KEY_ID` | string | `k1` | API, worker | no | Id of the current KEK (1 to 64 letters, digits, `_`, `.` or `-`). |
+| `SIGNING_MASTER_KEY_PREVIOUS` | string | — | API, worker | no | Previous KEKs, comma-separated `id:key`, while any credential is still sealed under them. |
+| `SIGNING_TRUST_STORE_FILE` | string | — | API, worker | no | PEM bundle that replaces the bundled ICP-Brasil roots for upload validation. |
+| `SIGNING_TSA_URL` | URL | — | API, worker | no | RFC 3161 time-stamp authority. When set, every certificate is time-stamped. |
+| `SIGNING_TSA_AUTH` | string | — | API, worker | no | Full `Authorization` header value for a contracted authority. |
+| `SIGNING_TSA_ICP_CONFORMANT` | boolean | `false` | API, worker | no | `true` only for an authority accredited under ICP-Brasil. |
+| `SIGNING_TSA_TIMEOUT_MS` | integer | `30000` | API, worker | no | Timeout of each time-stamp request, 1000 to 60000 ms. |
+
+### Records retention
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `RECORDS_PURGE_ENABLED` | boolean | `false` | API | no | Turns on the `records-purge` job. Only `true` turns it on. |
+| `RECORDS_PURGE_MODE` | `dry-run` or `execute` | `dry-run` | API | no | `execute` deletes; any other value only logs what would be purged. |
+
+### Logs and errors
+
+| Variable | Type | Default | Processes | Production | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `METRICS_TOKEN` | string | — | API, worker | no | Bearer token of `GET /api/metrics`. Unset: the endpoint answers 404. |
+
+### Older names and internal tuning
+
+They are not in the `.env.example` files, but they are read:
+
+| Variable                                     | What it is                                                                       |
+| :------------------------------------------- | :------------------------------------------------------------------------------- |
+| `WEB_URL`, `PORTAL_URL`                      | Older names of `APP_URL` and `PORTAL_APP_URL`, used only when the new ones are unset |
+| `RESEND_FROM_EMAIL`                          | Sender; takes precedence over `EMAIL_FROM`                                       |
+| `APP_ENV`                                    | Older alias of `NODE_ENV` read by the auth layer                                 |
+| `API_PORT`                                   | Port of the API when `PORT` is unset                                             |
+| `APP_RELEASE`                                | Release label on the error log lines (the commit or the image tag)               |
+| `WORKER_ID`                                  | Identifies a worker in the queue (default `<host>-<pid>-<random>`); unique per replica |
+| `QUEUE_BATCH_SIZE`, `QUEUE_POLL_INTERVAL_MS` | Jobs claimed per poll (default 10) and the pause between polls (default 2000 ms) |
+| `QUEUE_RECEIPT_LEASE_MS`                     | How long a queue receipt lease is held (default 600000)                          |
+
+## `deploy/.env` variables
+
+These exist only in the Docker Compose setup. `compose.yaml` turns them into the variables above
+(for example `PORTAL_URL` becomes `PORTAL_APP_URL` and `FILES_URL` becomes `R2_PUBLIC_ENDPOINT`) or
+uses them in its own services. The email, time-stamping, key-rotation, outbound-request,
+`METRICS_TOKEN` and `TRUSTED_PROXY_HOPS` variables and the secrets in `.env` follow the tables
+above.
+
+| Variable                                | Default          | Description                                                                     |
+| :-------------------------------------- | :--------------- | :------------------------------------------------------------------------------ |
+| `CALIBRA_VERSION`                       | `latest`         | Image tag on `ghcr.io/calibrafacil`. `.env.example` carries the current release |
+| `APP_URL`                               | required         | Address of the lab app (and of the API, under `/api`); becomes `API_URL` and `APP_URL` |
+| `PORTAL_URL`                            | required         | Address of the customer portal                                                  |
+| `FILES_URL`                             | required         | Address files are downloaded from (the object store)                            |
+| `POSTGRES_PASSWORD`                     | generated        | Password of the bundled PostgreSQL's owner, `calibra`                           |
+| `CALIBRA_APP_PASSWORD`                  | generated        | Password of `calibra_app`; `init` applies it on every start                     |
+| `S3_SECRET_KEY`                         | generated        | Secret key of the bundled object store                                          |
+| `HTTP_BIND`, `HTTPS_BIND`               | `80`, `443`      | Where Caddy publishes its ports, e.g. `127.0.0.1:8080`                          |
+| `MAILPIT_BIND`                          | `127.0.0.1:8025` | Where the test inbox is published                                               |
+| `COMPOSE_PROFILES`                      | empty            | Optional profiles: `backup`, `mailpit` (comma-separated)                        |
+| `DB_APP_STATEMENT_TIMEOUT_MS`           | `120000`         | `statement_timeout` of `calibra_app`, set on the role and on each connection    |
+| `DB_APP_IDLE_IN_TRANSACTION_TIMEOUT_MS` | `60000`          | `idle_in_transaction_session_timeout` of `calibra_app`                          |
+| `LOG_MAX_SIZE`, `LOG_MAX_FILE`          | `10m`, `5`       | Container log rotation                                                          |
+| `MEM_LIMIT_*`                           | per service      | Memory limit of each service (see [Security model](./seguranca.mdx#the-hardened-compose-file)) |
+| `BACKUP_*`                              | see Backups      | Scheduled backups: [Backups and restore](./backups.mdx#settings)                |
+
+## Local server (desktop)
+
+The desktop app starts the local server and hands it its configuration, normally through the
+`CALIBRA_LOCAL_SERVER_BOOTSTRAP` envelope. You only set these variables to run the local server by
+hand, in development.
+
+| Variable | Type | Default | Description |
+| :-- | :-- | :-- | :-- |
+| `CALIBRA_LOCAL_SERVER_BOOTSTRAP` | string | — | Bootstrap envelope (base64url JSON) from the desktop app; takes precedence over the rest. |
+| `CALIBRA_LOCAL_SERVER_BOOTSTRAP_STDIN` | string | — | `1` reads the envelope from standard input. |
+| `CALIBRA_LOCAL_DB_PATH` | string | — | SQLite file (default `.calibra-local/calibra.sqlite` in the repository). |
+| `CALIBRA_LOCAL_DATA_ROOT` | string | — | Root of the per-account database partitions. |
+| `CALIBRA_LOCAL_REQUIRE_PARTITION` | boolean | `false` | Refuse to start without an account and organization (packaged builds). |
+| `CALIBRA_LOCAL_HOST` | string | `127.0.0.1` | Address the local server binds to. |
+| `CALIBRA_LOCAL_PORT` | integer | `4317` | Port of the local server. |
+| `CALIBRA_APP_VERSION` | string | `0.0.0-dev` | Version of the desktop app. |
+| `CALIBRA_LOCAL_SERVER_VERSION` | string | `0.0.0-dev` | Version of the local server. |
+| `CALIBRA_LOCAL_STORAGE_DIR` | string | — | Folder of locally stored files (default: next to the database). |
+| `CALIBRA_DEVICE_ID` | string | `local-dev-device` | Identifies the device in sync. |
+| `CALIBRA_TENANT_ID` | string | — | Tenant of the signed-in account. |
+| `CALIBRA_ORGANIZATION_ID` | string | — | Organization of the signed-in account. |
+| `CALIBRA_UNIT_ID` | integer | — | Unit of the signed-in account. |
+| `CALIBRA_USER_ID` | string | — | Signed-in user. |
+| `CALIBRA_SYNC_ENABLED` | boolean | `true` | Sync with the cloud (`false` for standalone development). |
+| `CALIBRA_LOCAL_AUTO_START_SYNC` | boolean | `true` | Start syncing as soon as the server starts. |
+| `CALIBRA_LOCAL_BOOTSTRAP_TOKEN` | string | — | Token the desktop app uses to talk to the local server. |
+| `CALIBRA_CLOUD_API_URL` | URL | — | Cloud API the local server syncs with. |
+| `CALIBRA_CLOUD_AUTH_TOKEN` | string | — | Cloud session token. |
+| `CALIBRA_CLOUD_PROXY_TOKEN` | string | — | Token for the cloud proxy. |
+| `CALIBRA_DESKTOP_RUN_ID` | string | `desktop-dev-run` | Identifies this desktop run in the logs. |
+| `CALIBRA_LOCAL_SERVER_RUN_ID` | string | `local-server-dev-run` | Identifies this local-server run in the logs. |
+
+## Frontends
+
+Vite bakes the `VITE_*` variables in at build time. The Docker images also read them when the
+container starts (the static server answers `/runtime-env.js` with the container's `VITE_*`
+variables), so one image serves any domain. The exception is `VITE_API_URL`, which stays a build
+argument: leave it empty when a proxy serves the API under `/api` on the same origin.
+
+### Lab app (`apps/web`)
+
+| Variable | Type | Default | Description |
+| :-- | :-- | :-- | :-- |
+| `VITE_API_URL` | URL | — | Address of the API when it is not under `/api` on the same origin. A build argument for the Docker images. |
+| `VITE_PORTAL_APP_URL` | URL | — | Address of the portal, for links shown in the app. |
+| `VITE_LOCAL_API_URL` | URL | — | Desktop only: address of the local server. |
+| `VITE_DESKTOP_AUTH_API_URL` | URL | — | Desktop only: cloud API the sign-in flow talks to. |
+| `VITE_DESKTOP_AUTH_ORIGIN` | URL | — | Desktop only: origin of the cloud sign-in pages. |
+| `VITE_RESPONSE_VALIDATION` | string | — | `warn` logs API responses that do not match their contract to the console. |
+
+### Customer portal (`apps/portal`)
+
+| Variable | Type | Default | Description |
+| :-- | :-- | :-- | :-- |
+| `VITE_API_URL` | URL | — | Address of the API when it is not under `/api` on the same origin. A build argument for the Docker images. |
+| `VITE_WEB_URL` | URL | — | Address of the lab app, for links shown in the portal. |
+
+The desktop app's build takes `VITE_DESKTOP_AUTH_API_URL` and `VITE_DESKTOP_AUTH_ORIGIN` as well;
+see [Deploying without Docker Compose](./implantacao.mdx#the-desktop-app).

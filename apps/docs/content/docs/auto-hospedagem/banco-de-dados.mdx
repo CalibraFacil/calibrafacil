@@ -1,6 +1,163 @@
 ---
 title: "Banco de dados e papéis"
-description: "Postgres para o CalibraFácil: extensões, o papel da aplicação e o dono, segurança por linha e o primeiro laboratório."
+description: "PostgreSQL para o CalibraFácil: versão e extensões, o papel da aplicação e o dono, a segurança por linha, a preparação do banco e o primeiro laboratório."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/banco-de-dados). */}
+Todos os laboratórios de uma instância ficam no mesmo banco PostgreSQL. O isolamento entre eles é
+feito duas vezes: pela aplicação, que filtra cada consulta pelo laboratório, e pelo próprio
+Postgres, com segurança por linha (RLS). Esta página diz o que o banco precisa e como prepará-lo.
+Com o Docker Compose, o serviço `init` faz tudo sozinho; o resto da página interessa a quem usa o
+próprio Postgres ou um Postgres gerenciado.
+
+## Requisitos
+
+- **PostgreSQL 15 ou mais novo.** O compose usa o 17.
+- **Extensões `pg_trgm` e `unaccent` disponíveis** (a busca sem acento usa as duas). A preparação
+  as cria com `CREATE EXTENSION IF NOT EXISTS`; num provedor que restringe isso, crie-as antes,
+  como administrador.
+- **Sessões em UTC.** A API e o worker abrem toda conexão em UTC e recusam subir quando o banco ou
+  o papel define outro `TimeZone` (`ALTER DATABASE/ROLE ... SET TimeZone`). Remova essa
+  configuração ou defina-a como `UTC`.
+
+## Os dois papéis
+
+A API, o worker e a linha de comando usam dois logins:
+
+| Variável             | Papel                                                                                     |
+| :------------------- | :---------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | `calibra_app`, a aplicação. As políticas de segurança por linha o restringem.            |
+| `DATABASE_OWNER_URL` | O dono das tabelas: o caminho de sistema e as migrações. Não é restringido pela RLS.      |
+
+- **`calibra_app`** é criado pela migração 0123 (sem login), com `CONNECT` no banco, `USAGE` no
+  esquema `public`, `SELECT/INSERT/UPDATE/DELETE` nas tabelas e `USAGE` nas sequências. Toda
+  tabela de laboratório tem RLS ligada e a política `tenant_isolation` para esse papel: cada
+  transação da aplicação declara o laboratório (`set_config('calibra.organization_id', ..., true)`),
+  e uma sessão de `calibra_app` só vê e grava as linhas desse laboratório. Uma consulta que não
+  declara nenhum não vê nada.
+- **O dono** roda o que, por desenho, não cabe num só laboratório: a identidade (Better Auth, o
+  acesso, os convites), as consultas que descobrem a que laboratório uma requisição pertence (o
+  host do portal, um token público de certificado), as varreduras entre laboratórios, a fila de
+  tarefas, as migrações e a linha de comando (`apps/api/src/cli`).
+- Desde a migração 0130, `calibra_app` não pode alterar nem apagar os logs de auditoria e de
+  eventos, os snapshots de certificados emitidos e `certificate_input`. A correção de um desses
+  registros só existe pelo dono, com um procedimento auditado
+  ([`evidence-immutability.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md)).
+
+As tabelas não usam `FORCE ROW LEVEL SECURITY` de propósito: o dono precisa rodar sem a
+restrição. A proteção contra uma aplicação conectada como dono é a verificação na subida, abaixo.
+
+### `DATABASE_RLS_MODE`
+
+| Valor                | Efeito                                                                                     |
+| :------------------- | :----------------------------------------------------------------------------------------- |
+| `enforced` (padrão)  | A aplicação precisa conectar com um papel que a RLS restringe, e `DATABASE_OWNER_URL` é obrigatória. |
+| `shadow`             | Só para diagnóstico: a aplicação conecta como dono, sem a segunda barreira. Em produção, um aviso em destaque vai para o log a cada subida. |
+
+### O que a subida recusa
+
+Antes de atender, a API e o worker conferem a conexão e param com uma mensagem que nomeia a
+variável quando:
+
+- `enforced` e `DATABASE_OWNER_URL` não está definida;
+- `enforced` e `DATABASE_URL` é o dono das tabelas, um superusuário, um papel com `BYPASSRLS`,
+  dono de qualquer tabela de laboratório, ou membro de um desses (poderia fazer `SET ROLE`);
+- `enforced` e `DATABASE_OWNER_URL` é um papel que a RLS restringe (o caminho de sistema não
+  acharia nenhuma linha);
+- `shadow` e `DATABASE_URL` é um papel que a RLS restringe;
+- a sessão não está em UTC.
+
+## Preparar o banco
+
+O comando é sempre o mesmo, e é idempotente: rode-o antes de cada implantação.
+
+- **Banco vazio:** o esquema é criado a partir de `packages/db/src/schema.ts`, depois
+  `packages/db/sql/schema-extras.sql` acrescenta o que o esquema não expressa (as extensões,
+  funções, índices parciais, restrições `CHECK`, as políticas de RLS) e todas as migrações
+  existentes são registradas como aplicadas.
+- **Banco existente:** as migrações pendentes são aplicadas.
+- **Nos dois casos**, se `DATABASE_URL` nomeia `calibra_app`, o papel recebe `LOGIN` com a senha
+  dessa URL e os tempos limite de sessão (`statement_timeout` de 2 minutos e
+  `idle_in_transaction_session_timeout` de 1 minuto, mudados por `DB_APP_STATEMENT_TIMEOUT_MS` e
+  `DB_APP_IDLE_IN_TRANSACTION_TIMEOUT_MS`; 0 desliga). Trocar a senha é editar a URL e rodar de
+  novo.
+
+Ele roda como dono: `DATABASE_OWNER_URL` quando definida, senão `DATABASE_URL`.
+
+**Com o Docker Compose**, o `init` faz isso a cada `docker compose up`, com a senha
+`CALIBRA_APP_PASSWORD` do `deploy/.env`.
+
+**Com o seu Postgres**, a partir de um checkout da versão (`pnpm install --frozen-lockfile`), com as
+duas URLs definidas no ambiente ou em `apps/api/.env`:
+
+```bash
+DATABASE_URL=postgres://calibra_app:<senha>@host:5432/calibra
+DATABASE_OWNER_URL=postgres://<dono>:<senha>@host:5432/calibra
+
+pnpm --dir apps/api init
+```
+
+`init` prepara o banco, carrega os catálogos de referência (tipos de instrumento e regulamentos de
+metrologia legal), cria os dois buckets quando faltam e a conta de serviço do portal. Para só o
+banco, use `pnpm --dir packages/db db:bootstrap`. A imagem da API roda o mesmo `init` com
+`bun src/cli/init.ts`.
+
+Para conferir, conectado como `calibra_app`: `select count(*) from calibration_job;` devolve `0`.
+Dentro de
+`begin; select set_config('calibra.organization_id', '<id>', true); select count(*) from calibration_job; commit;`
+devolve só as calibrações daquele laboratório.
+
+### Hosts sem `CREATEROLE`
+
+`CREATE ROLE` exige o atributo `CREATEROLE`, que o dono tem num Postgres próprio e em Neon, RDS e
+Supabase. Onde falta, a migração para com
+`the role calibra_app does not exist and <papel> may not create it`. Um administrador roda, uma vez:
+
+```sql
+CREATE ROLE calibra_app NOLOGIN;
+```
+
+e a preparação é rodada de novo (ela pula a criação quando o papel existe). Os padrões de
+`CREATE ROLE` são os certos: sem superusuário, sem `BYPASSRLS`. Também funciona um login separado
+que seja membro do papel: `CREATE ROLE calibra_api LOGIN PASSWORD '...' IN ROLE calibra_app;`
+(mantenha `INHERIT`, o padrão).
+
+## Postgres gerenciado
+
+- **Pooler:** o modo de transação (PgBouncer `pool_mode = transaction`, endpoints com pool) e o de
+  sessão funcionam. O laboratório é declarado por transação e não passa para o próximo cliente.
+  Nunca defina `calibra.organization_id` com `SET` simples nem como padrão de papel ou conexão.
+- **Tempos limite:** quando o `init` não roda contra o banco, defina-os uma vez como administrador:
+
+  ```sql
+  ALTER ROLE calibra_app SET statement_timeout = '120s';
+  ALTER ROLE calibra_app SET idle_in_transaction_session_timeout = '60s';
+  ```
+
+  A API e o worker também os aplicam em cada conexão (`DATABASE_STATEMENT_TIMEOUT_MS` e
+  `DATABASE_IDLE_IN_TRANSACTION_TIMEOUT_MS`, 60000 por padrão).
+- **Migrações e bloqueios:** algumas migrações começam com `lock_timeout` de 5 segundos. Se uma
+  consulta longa segura uma tabela, a migração falha rápido (`canceling statement due to lock
+  timeout`) e nada muda: rode de novo num momento calmo.
+- **Backups:** o `pg_dump` precisa do dono (a RLS esconde linhas de `calibra_app`) e da mesma
+  versão maior do servidor ou mais nova. Veja [Backups e restauração](./backups.mdx).
+
+## O primeiro laboratório
+
+```bash
+pnpm --dir apps/api create-lab --name "Laboratório Exemplo" --email voce@laboratorio.com.br
+```
+
+(Com o Docker: `docker compose exec api bun src/cli/create-lab.ts ...`.) Ele lê o mesmo ambiente da
+API, precisa de `APP_URL`, cria o laboratório e o proprietário e imprime o link de acesso; detalhes
+em [Início rápido com Docker](./inicio-rapido.mdx#instalar). Não há cadastro público de
+laboratórios.
+
+## Voltar atrás
+
+Se precisar desligar a segunda barreira: `DATABASE_RLS_MODE=shadow` e `DATABASE_URL` apontando para
+o dono, e reinicie. As políticas continuam no banco e o dono passa por elas. Volte para `enforced`
+assim que possível.
+
+Para quem mexe no código: [Isolamento por laboratório (RLS)](../desenvolvimento/isolamento-por-laboratorio.mdx).
+O runbook completo está em
+[`docs/operations/row-level-security.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/row-level-security.md).

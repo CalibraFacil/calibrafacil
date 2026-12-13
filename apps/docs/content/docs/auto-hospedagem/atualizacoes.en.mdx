@@ -1,6 +1,164 @@
 ---
 title: "Upgrades and migrations"
-description: "Upgrading to a new release: images, database migrations and per-release notes."
+description: "Upgrading to a new release: the procedure with and without Docker, how migrations run, the per-release notes and how to roll back."
 ---
 
-{/* TODO(D1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, auto-hospedagem/atualizacoes). */}
+Releases follow the [changelog](https://github.com/CalibraFacil/calibrafacil/blob/main/CHANGELOG.md),
+written from the commits at each release. Each release produces the `vX.Y.Z` tag, the Docker
+images and the Windows desktop installer. Only the latest code on the `main` branch receives
+security fixes: there are no long-term support releases.
+
+## Before you upgrade
+
+1. Read the changelog of every release between yours and the new one, and the
+   [per-release notes](#per-release-notes) below.
+2. Take a backup now ([Backups and restore](./backups.mdx)). With Docker Compose:
+   `docker compose --profile backup run --rm backup once`.
+3. Check your configuration against the new release (`pnpm config:check`, see
+   [Configuration reference](./configuracao.mdx#check-before-you-deploy)). A release may start
+   requiring a variable or refusing a value; the API and the worker do not start with an invalid
+   configuration.
+
+## With Docker Compose
+
+```bash
+cd deploy
+# in .env: CALIBRA_VERSION=<new version>
+docker compose pull
+docker compose up -d
+```
+
+`init` applies the new migrations before the new API and worker start; if it fails, they do not
+start. Follow along with `docker compose logs -f init api worker` and check with
+`docker compose ps`.
+
+If you changed files in `deploy/` (the `Caddyfile`, say), bring the new release's changes into your
+checkout (`git pull` or `git checkout vX.Y.Z`) before `up`.
+
+The API and the worker shut down gracefully on the `SIGTERM` that `docker compose` sends: the API
+stops taking requests, the worker stops claiming jobs, and both wait up to `SHUTDOWN_GRACE_MS`
+(25 seconds) for the work under way, such as a certificate render. The compose file's
+`stop_grace_period` (40 seconds) is above that; raise both if your renders take longer. A job still
+running at the deadline is not lost: its lease expires and a worker picks it up again.
+
+## Without Docker Compose
+
+1. Move the checkout to the new release and run `pnpm install --frozen-lockfile`.
+2. Run `pnpm --dir apps/api init` **before** you deploy the new code: the code reads new columns as
+   soon as it ships.
+3. Deploy the API, the worker and the frontends together.
+4. Ship the new desktop app when the release calls for it.
+
+## How migrations run
+
+Migrations live in `packages/db/drizzle/` (`NNNN_name.sql`), in order. `init` (or
+`pnpm --dir packages/db db:bootstrap`) connects as the table owner and:
+
+- on an empty database, creates the current schema directly and records every migration as
+  applied;
+- on an existing database, applies the pending ones (`drizzle-kit migrate`), each recorded in
+  `drizzle.__drizzle_migrations`.
+
+Running it again with nothing pending changes nothing. In CI, a test prepares a database with the
+previous release, applies the new release's migrations and compares the result, object by object,
+with a database created from scratch: the upgrade path is tested, not only a fresh install.
+
+Some migrations start with a 5-second `lock_timeout`. If a long query holds a table, the migration
+fails fast (`canceling statement due to lock timeout`), nothing changes, and you run it again at a
+quiet moment.
+
+## Rolling back
+
+There are no down migrations: `init` only moves the database forward. Older code on a migrated
+database may not work. To go back to the previous release:
+
+1. stop the API and the worker;
+2. restore the backup taken before the upgrade (`./restore.sh --force`, see
+   [Restore](./backups.mdx#restore));
+3. set `CALIBRA_VERSION` back to the previous release and start.
+
+Anything recorded between the backup and the rollback is lost, so decide early.
+
+## Per-release notes
+
+Notes that need operator action live in
+[`DEPLOYMENT.md`, "Upgrading to this release"](https://github.com/CalibraFacil/calibrafacil/blob/main/DEPLOYMENT.md#upgrading-to-this-release),
+one section per version jump; everything else is in the changelog. `DEPLOYMENT.md` has no notes for
+releases 0.4.1 to 0.5.1.
+
+### From 0.3.x to 0.4.0
+
+`init` applies migrations 0125 to 0139 by itself. They are short, except 0138, which converts the
+`reference_standard` value columns from `real` to `double precision` (a brief lock on a small
+table). Before you deploy, check:
+
+- **Session time zone.** Every connection runs in UTC, and the API and the worker refuse to start
+  when the database or the role sets another `TimeZone`. Remove that setting or set it to `UTC`.
+- **Lab-configured URLs** (webhooks, the generic HTTP ERP connector) must be `https://` in production
+  and must not resolve to private addresses. `OUTBOUND_ALLOW_INSECURE_HTTP` and
+  `OUTBOUND_ALLOW_PRIVATE_HOSTS` make exceptions ([Security model](./seguranca.mdx#requests-to-lab-configured-urls)).
+  Webhooks are now delivered by the worker, with retries.
+- **Append-only evidence (migration 0130).** `calibra_app` can no longer update or delete the audit
+  and event logs, the issued certificate snapshots or `certificate_input`. A script of yours that
+  edits them as the application role now fails.
+- **Database timeouts.** The application connections get `statement_timeout` and
+  `idle_in_transaction_session_timeout` (`DB_APP_*` in compose; `DATABASE_*_TIMEOUT_MS` elsewhere).
+- **Signing credentials** are now envelopes under a key id. The old ones keep working;
+  `reencrypt-signing-credentials` migrates them (optional).
+- **Metrics.** `/api/metrics` answers only with `METRICS_TOKEN`; `/api/health` now reports stale
+  scheduled jobs and dead-lettered queue jobs.
+- **API keys** act with their creator's current role: a key created by someone who left the lab or
+  lost the role stops authenticating (401). Create a replacement first.
+- **Failed certificate renders** now land in the new `RENDER_FAILED` status (Issuance failed).
+  Integrations that read calibration statuses must accept it.
+- **Magic links** sent before the upgrade stop working.
+- **API edges:** a custom portal domain must serve the API under `/api`; cookie requests from
+  another origin get 403 `CROSS_SITE_REQUEST_BLOCKED`; `TRUSTED_PROXY_HOPS`, the rate limits and
+  `API_MAX_BODY_BYTES` take effect.
+- **Hardened compose file:** the app containers run as `bun` (uid 1000), every service gets log
+  rotation, a memory limit and a healthcheck, Caddy sends a CSP and blocks `/api/cron/*`, and
+  scheduled backups become available (opt-in).
+- **Desktop:** update the desktop app.
+
+The full list, including what labs will notice, is in `DEPLOYMENT.md`.
+
+### From before 0.3.0
+
+- **Configuration is validated at start-up.** The API, the worker and the local server refuse to
+  start when a required variable is missing or has the wrong shape. Newly required in production:
+  `CRON_SECRET`, `QUOTE_APPROVAL_CODE_PEPPER`, `API_URL`, `APP_URL` and `R2_MEDIA_BUCKET_NAME` (on
+  the worker). The master keys must be 32 bytes in base64 and `BETTER_AUTH_SECRET` at least 32
+  characters.
+- **Row-level security is enforced.** With Docker Compose, add `CALIBRA_APP_PASSWORD` to
+  `deploy/.env` (any random URL-safe string) before `docker compose up -d`:
+
+  ```bash
+  echo "CALIBRA_APP_PASSWORD=$(openssl rand -base64 24 | tr '+/' '-_' | tr -d '=')" >> .env
+  ```
+
+  Elsewhere, with the old application still running, run `init` as the owner with
+  `DATABASE_OWNER_URL=<today's DATABASE_URL>` and `DATABASE_URL=postgres://calibra_app:<new password>@host/db`;
+  then point the API and the worker at those two URLs and restart.
+- **Vercel is no longer a deployment target.** The API runs on Bun and jobs wait in the database
+  queue. `BACKGROUND_JOBS_MODE=vercel` and `inline` are refused (use `queue` with the worker, or
+  `local` in development), as is any `DOCUMENT_WORKER_*` variable. `VERCEL` no longer implies
+  production: set `NODE_ENV=production`.
+- **Time-stamping.** The `SIGNING_TSA_*` variables now reach the worker. With `SIGNING_TSA_URL` set,
+  certificates issued after the upgrade are time-stamped, and a certificate is not issued while the
+  authority is unreachable. Check the authority, or unset the variable, before you deploy.
+
+### Where future notes go
+
+When a release needs operator action, the note goes into `DEPLOYMENT.md`, section "Upgrading to
+this release", under a "From X to Y" heading. This page summarizes those notes.
+
+## One-off migration runbooks
+
+A few older migrations had their own procedure. A fresh install does not need them; an install that
+skipped releases does:
+
+- [Migration 0118: organization on every lab table](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/migration-0118-organization.md)
+  (deploy it together with the app, off-peak; pre-build the indexes on large tables).
+- [Migration 0119: calibration status guard and audited repair](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/migration-0119-job-status-guard.md).
+- [Migration 0123: row-level security and the role split](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/row-level-security.md).
+- [Migration 0130: evidence immutability](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md).

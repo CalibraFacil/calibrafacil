@@ -3,4 +3,244 @@ title: "Deploying without Docker Compose"
 description: "The pieces and what each needs: API and worker (Bun), static apps, Postgres, S3 storage, email, Gotenberg, scheduled jobs and the desktop app."
 ---
 
-{/* TODO(D1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, auto-hospedagem/implantacao). */}
+The [quick start](./inicio-rapido.mdx) runs everything on one machine. This page is for operators
+who host the pieces separately: on a server with Bun, in individual containers, with a managed
+database and object store. The variables mentioned are in the
+[Configuration reference](./configuracao.mdx).
+
+## The pieces
+
+| Component      | Requirement                                                                           |
+| :------------- | :------------------------------------------------------------------------------------ |
+| API and worker | [Bun](https://bun.sh) 1.x (the repository pins the version in `.bun-version`)         |
+| Web apps       | Static hosting for `apps/web` and `apps/portal`, with SPA fallback to `index.html`    |
+| Database       | PostgreSQL 15 or newer, with `pg_trgm` and `unaccent` ([Database and roles](./banco-de-dados.mdx)) |
+| Object storage | Any S3-compatible store (Cloudflare R2, AWS S3, MinIO...), two buckets                |
+| PDF rendering  | [Gotenberg](https://gotenberg.dev) reachable from the API and the worker              |
+| Email          | An SMTP server or a [Resend](https://resend.com) account                              |
+
+## Addresses
+
+The simplest layout serves the API under `/api` on the app's and the portal's own hosts, as the
+Docker Compose setup's Caddy does. `API_URL` then equals `APP_URL`, the frontends call their own
+origin, and there is no CORS.
+
+The API can also have a host of its own:
+
+| Host                 | Serves                                                                        |
+| :------------------- | :---------------------------------------------------------------------------- |
+| `app.example.com`    | The lab app (`apps/web`)                                                      |
+| `portal.example.com` | The customer portal (`apps/portal`), including the `/v/:token` verification page |
+| `api.example.com`    | The API (`apps/api`), when it is not under `/api`                             |
+
+In that case set `AUTH_COOKIE_DOMAIN` (e.g. `.example.com`) so the session cookie works across the
+subdomains, and build the frontends with `VITE_API_URL=https://api.example.com`.
+
+A custom portal domain gets no credentialed CORS: serve the portal on its own domain with the API
+under that domain's `/api` (a block that proxies `/api/*` to the API and everything else to the
+portal, as in `deploy/Caddyfile`).
+
+A state-changing request that carries the session cookie must come from the API's own origin or a
+configured app or portal origin (`APP_URL`, `PORTAL_APP_URL`, `CORS_ALLOWED_ORIGINS`,
+`AUTH_TRUSTED_ORIGINS`); otherwise the API answers 403 `CROSS_SITE_REQUEST_BLOCKED`. Integrations
+using an API key are not affected.
+
+Behind proxies, `TRUSTED_PROXY_HOPS` says how many of them append the client address to
+`X-Forwarded-For` (default 0: the connection's own address is used). The address goes into the
+audit trail and the rate limits.
+
+## API and worker
+
+```bash
+pnpm install --frozen-lockfile
+NODE_ENV=production bun apps/api/src/bun.ts      # API on $PORT (default 3000)
+NODE_ENV=production bun apps/worker/src/bun.ts   # worker, with BACKGROUND_JOBS_MODE=queue
+```
+
+Before every deploy, prepare the database with `pnpm --dir apps/api init`
+([Database and roles](./banco-de-dados.mdx#preparing-the-database)). Pass the environment through
+your process manager: with `NODE_ENV=production` the API and the worker do not load `apps/api/.env`
+or `apps/worker/.env`.
+
+- **`BACKGROUND_JOBS_MODE=local`** (the default) runs background jobs, PDFs included, inside the API
+  process, once and without retries. It is meant for development.
+- **`BACKGROUND_JOBS_MODE=queue`** writes the jobs to the database queue (`app_queue_job`) and the
+  worker drains it: it polls every 2 seconds, retries with a growing delay, and marks a job that
+  runs out of attempts as failed for good. Use this mode in production. Webhooks are delivered by
+  the worker too, with up to five attempts.
+
+The worker needs the same database, storage, Gotenberg, email and keys as the API. In particular
+`SIGNING_MASTER_KEY` (and `SIGNING_MASTER_KEY_ID`, `SIGNING_MASTER_KEY_PREVIOUS`),
+`PUBLIC_API_MASTER_KEY`, `INTEGRATIONS_MASTER_KEY`, the `OUTBOUND_*` variables and the
+`SIGNING_TSA_*` time-stamping variables must match on both. `apps/worker/.env.example` lists what
+it reads.
+
+Several workers can run side by side: each claims jobs under a lease (`QUEUE_STALE_AFTER_MS`,
+10 minutes by default), and a worker that lost its lease cannot overwrite another's work. Several
+API replicas are fine too: a lease keeps two of them from running the same scheduled job at once.
+
+On `SIGTERM` or `SIGINT` the API stops taking requests and the worker stops claiming jobs; both wait
+up to `SHUTDOWN_GRACE_MS` (25 seconds by default) for the work under way and close their
+connections. Give your process manager a longer timeout than that before it kills the process. An
+interrupted job is not lost: its lease expires and another worker picks it up.
+
+## Frontends
+
+```bash
+VITE_API_URL=https://api.example.com pnpm turbo build \
+  --filter=@calibra-facil/web --filter=@calibra-facil/portal
+```
+
+Serve `apps/web/dist` and `apps/portal/dist` as static SPAs (every unknown route returns
+`index.html`) on any static host. Leave `VITE_API_URL` out when the API is under `/api` on the same
+origin. `VITE_PORTAL_APP_URL` (app) and `VITE_WEB_URL` (portal) are the addresses of the links
+between the two.
+
+Send the security headers from `apps/web/public/_headers` (the Cloudflare/Netlify form of the
+policy). The policy lists Cloudflare R2's S3 endpoint (`https://*.r2.cloudflarestorage.com`) in
+`connect-src` and `frame-src`, because the certificate preview fetches the signed PDF from storage.
+With another store, or with `R2_PUBLIC_ENDPOINT`, add its origin to both directives. The bucket
+needs a CORS rule that allows `GET` from the app's origin (and from `app://calibra-facil`, for the
+desktop app); without it the preview falls back to the browser's PDF viewer.
+
+## Object storage
+
+Two buckets:
+
+- **`R2_BUCKET_NAME`**, the documents: regulated records such as issued certificate PDFs,
+  service-order documents and standards' documents;
+- **`R2_MEDIA_BUCKET_NAME`**, the media: logos, signatures, avatars.
+
+For Cloudflare R2 set `R2_ACCOUNT_ID`; for anything else, `R2_ENDPOINT` (and `R2_REGION` if it is not
+`us-east-1`). When the endpoint is internal and browsers download through another address, set
+`R2_PUBLIC_ENDPOINT`: links are signed for it. `init` creates missing buckets; keys that may neither
+create nor inspect buckets only produce a warning, and the buckets are then up to you.
+
+After changing the storage settings, prove them end to end (health, a write, read and delete in
+both buckets, and the `certificate-drift` job). The command needs the API's environment and the API
+running on the same machine:
+
+```bash
+bun apps/api/src/cli/check-storage.ts                       # from a checkout
+docker compose exec -T api bun src/cli/check-storage.ts     # with Docker Compose
+```
+
+Protect the documents bucket with object versioning or a lock: see
+[Backups and restore](./backups.mdx#protect-the-issued-pdfs).
+
+## Email
+
+Sign-in is passwordless (a code or a link by email, or a passkey), so the API does not start in
+production without a transport:
+
+- **SMTP:** `SMTP_HOST`, `SMTP_PORT` (587, or 465 with `SMTP_SECURE=true`), `SMTP_USER`,
+  `SMTP_PASSWORD`.
+- **Resend:** `RESEND_API_KEY`, with `SMTP_HOST` empty.
+
+With both set, SMTP wins; `EMAIL_TRANSPORT` picks one explicitly. `EMAIL_FROM` is the sender. A
+lab's own sending domain is a Resend feature: those messages always go through the Resend API, with
+the lab's key encrypted under `EMAIL_DOMAIN_MASTER_KEY`.
+
+## Gotenberg
+
+The API and the worker send HTML to Gotenberg (`GOTENBERG_URL`) to render the PDFs. The compose file
+runs `gotenberg/gotenberg:9.12.0`. `GOTENBERG_TOKEN` is only needed if your Gotenberg sits behind a
+gate that requires the `X-Gotenberg-Token` header; the stock image does not.
+
+## Scheduled jobs
+
+The API serves its scheduled jobs at `/api/cron/<job>`, protected by
+`Authorization: Bearer $CRON_SECRET` (without `CRON_SECRET` they answer 503). Two ways to trigger
+them:
+
+- **`CRON_SCHEDULER=internal`** on the API: it runs the schedule below in-process, without going
+  over the network. The Docker Compose setup uses this.
+- **An external scheduler** (the default, `external`): call each endpoint on time.
+
+```text
+*/30 * * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://api.example.com/api/cron/queue-backstop
+```
+
+| Job                          | Schedule (UTC) | What it does                                                         |
+| :--------------------------- | :------------- | :------------------------------------------------------------------- |
+| `integrations`               | `*/30 * * * *` | Scheduled integration syncs                                          |
+| `service-order-emails`       | `*/30 * * * *` | Pending service-order emails                                         |
+| `oot-emails`                 | `*/30 * * * *` | Out-of-tolerance notices                                             |
+| `queue-backstop`             | `*/30 * * * *` | Recovers abandoned queue jobs and certificates stuck in generation   |
+| `automatic-send`             | `*/5 * * * *`  | Automatic send after a certificate is approved                       |
+| `spc-recompute`              | `0 3 * * *`    | Recomputes the control charts                                        |
+| `email-domain-health`        | `30 3 * * *`   | Checks the labs' sending domains                                     |
+| `approval-effects-reconcile` | `45 3 * * *`   | Completes missing effects of approvals from the last 30 days         |
+| `sync-change-log-purge`      | `15 4 * * *`   | Trims the desktop change log                                         |
+| `audit-chain-verify`         | `45 4 * * *`   | Verifies the audit trails' hash chains                               |
+| `auth-maintenance`           | `30 4 * * 1`   | Authentication housekeeping                                          |
+| `records-purge`              | `0 5 * * 0`    | Purges deleted labs (off by default)                                 |
+| `certificate-drift`          | `0 6 * * *`    | Flags PDFs whose bytes differ from what was issued                   |
+| `notifications`              | `0 8 * * *`    | Daily notifications                                                  |
+| `portal-digest`              | `0 9 * * *`    | Daily portal digest                                                  |
+
+`records-purge` only deletes with `RECORDS_PURGE_ENABLED=true` and `RECORDS_PURGE_MODE=execute`;
+read the
+[retention runbook](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md)
+first.
+
+## Individual Docker images
+
+The repository root has one Dockerfile per process (the same ones `deploy/compose.build.yaml`
+uses). Build from the root and pass the environment with `--env-file`:
+
+```bash
+docker build -f Dockerfile.api -t calibrafacil-api .
+docker build -f Dockerfile.worker -t calibrafacil-worker .
+docker build -f Dockerfile.static --build-arg APP_NAME=web -t calibrafacil-web .
+docker build -f Dockerfile.static --build-arg APP_NAME=portal -t calibrafacil-portal .
+```
+
+- `Dockerfile.api`: the API, on port 3000. `bun src/cli/init.ts` and `bun src/cli/create-lab.ts`
+  run from the same image.
+- `Dockerfile.worker`: the worker, for `BACKGROUND_JOBS_MODE=queue`.
+- `Dockerfile.static`: the lab app (`APP_NAME=web`) or the portal (`APP_NAME=portal`), on port
+  8080. `--build-arg VITE_API_URL=...` bakes in the API's address; leave it out when a proxy serves
+  the API under `/api`. The server sets cache headers only: security headers come from your proxy.
+
+The published images (`ghcr.io/calibrafacil/calibrafacil-*`) are these same images, prebuilt; see
+[Images](./inicio-rapido.mdx#images). They run as the unprivileged user `bun` (uid 1000): a volume
+you mount into one must be writable by that uid.
+
+## The desktop app
+
+The desktop app (`apps/desktop`, Electron) signs in and syncs through your instance's cloud, so a
+build has to know its address, baked in at build time:
+
+| Variable                    | Meaning                                       | Default                 |
+| :-------------------------- | :-------------------------------------------- | :---------------------- |
+| `VITE_DESKTOP_AUTH_API_URL` | Cloud API the desktop app authenticates with  | `http://localhost:3000` |
+| `VITE_DESKTOP_AUTH_ORIGIN`  | Web origin presented to that API's auth layer | `http://localhost:5173` |
+
+`CALIBRA_DESKTOP_AUTH_API_URL` and `CALIBRA_DESKTOP_AUTH_ORIGIN` override them at run time, to test a
+build against another environment.
+
+- **Builds.** Every project release attaches the Windows installer to its GitHub release (the
+  **Desktop Windows Release** workflow). It reads the repository variables `DESKTOP_AUTH_API_URL`
+  and `DESKTOP_AUTH_ORIGIN`; the main repository leaves them unset, so its installers point at
+  `localhost`. To ship the app to your team, use a fork that sets those variables, or build locally
+  with them in the environment: `pnpm dist:desktop:win` (on Windows), `pnpm dist:desktop:mac` (on
+  macOS) or `pnpm dist:desktop:linux` (AppImage and deb).
+- **Code signing.** The installers are not signed; SmartScreen (Windows) and Gatekeeper (macOS) warn
+  on install.
+- **Updates.** The auto-updater exists in the code, but nothing calls it yet: an installed app does
+  not look for updates on its own. Install the newer installer from the release.
+- **Minimum version.** The cloud refuses to sync with a desktop below 0.3.0, or below
+  `SYNC_MIN_DESKTOP_VERSION` when it is set. The desktop keeps its pending changes, shows an update
+  notice, and sends them once the person updates. To raise the minimum: ship the new build, wait
+  until the labs have updated and drained their queues, and only then set the variable to that
+  build's version.
+
+What the desktop app does offline: [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).
+Its security: [Security model](./seguranca.mdx#the-desktop-app).
+
+## Updating
+
+Prepare the database (`pnpm --dir apps/api init`) **before** you deploy the new code, which reads
+new columns as soon as it ships, and deploy the API, the worker and the frontends together. See
+[Upgrades and migrations](./atualizacoes.mdx).

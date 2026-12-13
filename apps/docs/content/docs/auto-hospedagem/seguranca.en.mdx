@@ -1,6 +1,235 @@
 ---
 title: "Security model"
-description: "How the system protects data: per-lab isolation, master keys, signing-certificate custody and outbound requests."
+description: "How the system protects data: trust boundaries, per-lab isolation, authentication, master keys, signing-certificate custody, outbound requests, the hardened compose file and the desktop app."
 ---
 
-{/* TODO(D1): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, auto-hospedagem/seguranca). */}
+This page is for operators and for anyone reviewing an instance. Whoever operates the instance is
+responsible for its security: infrastructure, secrets, backups and upgrades.
+
+## Trust boundaries
+
+```text title="Diagram: who talks to whom"
+browser (lab app, portal, verification page)
+   │  HTTPS, session cookie
+   ▼
+proxy (Caddy) ──► API ──► PostgreSQL (calibra_app under RLS; owner on the system path)
+                   │  └──► S3 object store (signed links for the browser)
+                   │  └──► SMTP or Resend
+                   ▼
+              database queue ──► worker ──► Gotenberg (HTML → PDF)
+                                    └──► lab-configured URLs (webhooks, ERP)
+desktop app ──► local server (127.0.0.1) ──► API (sync)
+```
+
+- **Unauthenticated:** public certificate verification, public quote approval, the sign-in link
+  and code requests, and invitations. Verification, public quotes, sign-in requests and approval
+  codes have a lower per-address limit (`API_PUBLIC_RATE_LIMIT_PER_MINUTE`, 60 per minute).
+- **With a session:** the lab app and the customer portal, each with its own cookie.
+- **With an API key:** the public API, acting with the key creator's current role.
+- **Nothing leaves the server** for error tracking or telemetry: errors go to the log
+  ([Logs, health and metrics](./monitoramento.mdx)).
+
+## Per-lab isolation
+
+Several labs can share an instance. The application filters every query by lab and, underneath,
+PostgreSQL enforces row-level security: the application connects as `calibra_app`, which only sees
+the rows of the lab named in the transaction, and a query that names none sees nothing. The API and
+the worker refuse to start connected as a role RLS does not bind. Details in
+[Database and roles](./banco-de-dados.mdx).
+
+Inside a lab, access goes by role and unit: [Roles and permissions](../plataforma/permissoes.mdx).
+
+## Authentication
+
+Authentication runs on [Better Auth](https://www.better-auth.com).
+
+- **Lab app:** a 6-digit code or a link by email (valid for 10 minutes), or a passkey. There is no
+  sign-up: people join by invitation, and a lab is only created with `create-lab`. Tokens are
+  stored hashed, and code and link requests are limited to 5 per minute.
+- **Customer portal:** a link by email, valid for 10 minutes.
+- **Sessions** last 7 days and are extended once a day while in use. The app and the portal have
+  separate cookies (prefixes `lab` and `portal`), `Secure` in production, `SameSite=Lax`; with
+  `AUTH_COOKIE_DOMAIN` the cookie works across subdomains and becomes `SameSite=None`.
+- **Sensitive actions** (approving a calibration, managing signing certificates and API keys)
+  re-validate the session against the database, bypassing the cookie's 5-minute cache: a session
+  ended or a user blocked a moment ago no longer passes.
+- **Origin check:** a state-changing request that carries the session cookie must come from the
+  API's origin or a configured app or portal origin; otherwise 403 `CROSS_SITE_REQUEST_BLOCKED`.
+- **Limits:** `API_RATE_LIMIT_PER_MINUTE` (600 per user, key or address) and `API_MAX_BODY_BYTES`
+  (25 MiB). The client address comes from the connection; `X-Forwarded-For` is believed only as far
+  as `TRUSTED_PROXY_HOPS` proxies.
+
+## Secrets and master keys
+
+| Variable                     | Protects                                                     | Changing it                                 |
+| :--------------------------- | :----------------------------------------------------------- | :------------------------------------------ |
+| `SIGNING_MASTER_KEY`         | The A1 signing certificates (the P12 file and its password)  | Only by the rotation below                  |
+| `INTEGRATIONS_MASTER_KEY`    | Integration tokens (ERP)                                     | Never, once data is encrypted               |
+| `PUBLIC_API_MASTER_KEY`      | Public-API webhook secrets (falls back to `INTEGRATIONS_MASTER_KEY`) | Never, once data is encrypted       |
+| `EMAIL_DOMAIN_MASTER_KEY`    | The Resend keys of labs' own sending domains                 | Never, once data is encrypted               |
+| `BETTER_AUTH_SECRET`         | Session signing                                              | —                                           |
+| `QUOTE_APPROVAL_CODE_PEPPER` | Quote approval codes                                         | Voids the outstanding codes                 |
+| `CRON_SECRET`                | The `/api/cron/*` endpoints                                  | Any time                                    |
+| `METRICS_TOKEN`              | `/api/metrics`                                               | Any time                                    |
+
+The four master keys are 32 random bytes in base64 (`openssl rand -base64 32`); `setup.sh`
+generates them. Never use one key for two purposes. The API and the worker must receive the same
+ones. They are not in the backups: keep `.env` separately ([Backups and restore](./backups.mdx)).
+
+## Signing-certificate custody
+
+Each lab's A1 certificate (the P12 and its password) is stored as an **envelope**: each field is
+encrypted with its own random AES-256-GCM data key, and that key is wrapped by the key encryption
+key (KEK), which is `SIGNING_MASTER_KEY`. The authenticated data of both layers binds the lab, the
+unit, the certificate serial and the field: a value copied to another row does not open. Each record
+stores the KEK id and a format version (1, the legacy format encrypted straight under the master
+key; 2, the envelope). Format 1 records keep opening.
+
+On upload, a P12 is refused (HTTP 422, with the reason in Portuguese) when it is expired, not valid
+yet, allows neither digital signature nor non-repudiation, or its chain does not reach the bundled
+ICP-Brasil roots (or the `SIGNING_TRUST_STORE_FILE` bundle). Nothing is stored in that case.
+
+Creating, replacing or deleting a credential, the signing policies and the accreditation profile are
+written to `organization_compliance_audit_log`, which the application cannot alter, with the actor
+and the before and after values (never a secret).
+
+### Rotating `SIGNING_MASTER_KEY`
+
+<Steps>
+
+1. Generate a new key (`openssl rand -base64 32`). Set `SIGNING_MASTER_KEY` to it and
+   `SIGNING_MASTER_KEY_ID` to a new id (e.g. `k2`). Move the old key to
+   `SIGNING_MASTER_KEY_PREVIOUS=k1:<old key>` (if you never set an id, the old one is `k1`).
+   Restart the API and the worker. Nothing breaks: every credential still opens.
+
+2. See what would change, writing nothing:
+
+   ```bash
+   docker compose exec api bun src/cli/reencrypt-signing-credentials.ts --dry-run
+   ```
+
+3. Run it without `--dry-run` (outside Docker: `pnpm --dir apps/api reencrypt-signing-credentials`).
+   It moves every credential, legacy ones included, to the envelope under the current KEK, with a
+   fresh data key and one audit row per credential. Running it again changes nothing. It exits
+   non-zero if any credential cannot be opened (that one is left untouched).
+
+4. Once it reports `failed 0`, remove `SIGNING_MASTER_KEY_PREVIOUS` and restart. Not before: a
+   credential sealed under a key that is not configured stops certificate issuance for that unit.
+
+</Steps>
+
+### Time-stamping
+
+With `SIGNING_TSA_URL` set, every signed certificate gets an RFC 3161 time-stamp. Set
+`SIGNING_TSA_ICP_CONFORMANT=true` **only** for an authority accredited under ICP-Brasil; otherwise
+the signature records that it is not conformant. Each delivery tries the authority up to four times
+(waiting 1, 2 and 4 seconds, each request capped by `SIGNING_TSA_TIMEOUT_MS`, at most 60 seconds).
+Without a stamp the certificate is not issued: no PDF is stored and no email goes out. The queue
+retries the job, and on the last attempt the calibration moves to **Issuance failed**. See
+[Digital signature](../certificados/assinatura-digital.mdx).
+
+## Requests to lab-configured URLs
+
+Public-API webhooks and the generic HTTP ERP connector call URLs a lab types in. The server treats
+them as untrusted:
+
+- in production, `https:` only (`OUTBOUND_ALLOW_INSECURE_HTTP=true` reopens `http:`);
+- the host is resolved once, and the call is refused if **any** address is private, loopback,
+  link-local (the cloud metadata address included), carrier-grade NAT, unique-local, multicast,
+  unspecified or reserved, including IPv6 forms wrapping one of those; the connection goes to the
+  address that was checked, so a DNS answer that changes in between cannot redirect it;
+- webhooks do not follow redirects (a 3xx counts as a failure); the ERP connector follows up to
+  three, checking each hop;
+- it gives up after 10 seconds and reads at most 64 KiB of a webhook response (a few MiB for the
+  ERP).
+
+To reach an ERP on your own network, list it in `OUTBOUND_ALLOW_PRIVATE_HOSTS` (comma-separated,
+empty by default): a host name (`erp.lan`), a wildcard (`*.corp.example`), an IP address or a CIDR
+range (`10.20.0.0/24`).
+
+<Aside type="danger" title="An allow-listed name permits any address">
+A host name on the list permits **any** address it resolves to, including `127.0.0.1`, the
+database, the object store and the cloud metadata address: whoever controls that name's DNS controls
+where the call goes. List a name only if you control its DNS; prefer an IP address or a CIDR range.
+Every lab on the instance can then point a webhook or the ERP connector at what you listed.
+</Aside>
+
+Refusals are deliberately vague to the caller ("destino não permitido ou não encontrado", the same
+text as an unknown host, always in Portuguese), so a lab cannot use a webhook to probe your network;
+the reason goes to the server log (`[outbound] refused ...`).
+
+## The hardened compose file
+
+`deploy/compose.yaml` and `deploy/Caddyfile` ship like this:
+
+- **Unprivileged containers.** The app images (API, worker, lab app, portal) run as `bun`
+  (uid 1000) with read-only code; compose drops every Linux capability and sets `no-new-privileges`
+  on `init`, `api`, `worker`, `web` and `portal`. Only Caddy publishes ports.
+- **Limits.** Every service has a memory limit (`MEM_LIMIT_*`; the defaults suit a 4 GB server), a
+  restart policy and log rotation. A service restarting with exit code 137 was killed for memory:
+  raise its limit.
+- **Database.** `calibra_app` has a 2-minute `statement_timeout` and a 1-minute
+  `idle_in_transaction_session_timeout` (`DB_APP_*`); the owner is not affected.
+- **Headers.** On all three addresses: `Strict-Transport-Security` (`max-age=31536000`, without
+  `includeSubDomains` or `preload`, so the rest of your domain is not bound),
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy` and a `Permissions-Policy` that turns off
+  camera, microphone, geolocation, payment and USB. On the app and the portal, `X-Frame-Options: DENY`
+  and a Content-Security-Policy: same-origin scripts only, no plugins, no framing, plus the file
+  address (`FILES_URL`). If a page of yours calls another external service, add its origin to
+  `deploy/Caddyfile`.
+- **`/api/cron/*` blocked at the proxy** (404). The scheduled jobs run inside the API and stay
+  behind `CRON_SECRET` as well.
+
+Check:
+
+```bash
+curl -sI https://calibra.example.com/ | grep -iE 'content-security|strict-transport|x-content|referrer|permissions|x-frame'
+curl -s -o /dev/null -w '%{http_code}\n' https://calibra.example.com/api/cron/queue-backstop   # 404
+```
+
+Details in the runbook
+[`compose-hardening.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/compose-hardening.md).
+The published images are signed and can be verified with cosign ([Images](./inicio-rapido.mdx#images)).
+
+## Immutable records
+
+Since migration 0130 the application role cannot alter or delete the audit and event trails, the
+issued certificate snapshots or their input data. The audit trails are hash-chained, and the daily
+`audit-chain-verify` job checks each lab's chain. Correcting such a record is only possible as the
+database owner, through an audited procedure
+([`evidence-immutability.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/evidence-immutability.md)).
+See also [Snapshots and immutability](../conceitos/snapshots-e-imutabilidade.mdx).
+
+## The desktop app
+
+The desktop app's window has a privileged bridge (cloud calls with the stored session, the local
+API token, opening links). What protects it:
+
+- **Sender check.** Each bridge method checks the calling frame's origin (exact scheme and host),
+  the argument schema and the response schema.
+- **Navigation.** A main-window navigation away from the trusted origins is cancelled; an
+  `http(s)` link opens in the system browser. New windows and `webview` are denied.
+- **Content-Security-Policy** on every `app://` page, like the web app's, plus the local server and
+  the configured API.
+- **Permissions.** Only clipboard write is granted; camera, microphone, geolocation, notifications,
+  USB and the rest are denied.
+- **Local secrets.** On Linux only the `gnome_libsecret` and `kwallet` keyrings count as encrypted
+  storage; the page cannot write secrets.
+- **Electron fuses** on the packaged binary: encrypted cookies, no `NODE_OPTIONS`, no `--inspect`,
+  asar integrity (macOS and Windows), load the app from the asar only. `RunAsNode` stays on, because
+  the local server runs that way: a local process that can launch the binary with
+  `ELECTRON_RUN_AS_NODE` gets a Node runtime signed as CalibraFácil.
+
+The installers are not code-signed. See
+[`docs/desktop-security.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/desktop-security.md)
+and [Desktop app and offline mode](../plataforma/aplicativo-desktop.mdx).
+
+## Reporting a vulnerability
+
+Do not open a public issue. Report it privately on GitHub:
+**Security → Advisories →
+[Report a vulnerability](https://github.com/CalibraFacil/calibrafacil/security/advisories/new)**,
+with what you found, how to reproduce it and the impact you expect. This is a volunteer project:
+there is no guaranteed response time and no bug bounty. Only the latest code on the `main` branch
+receives fixes. The policy is in
+[`SECURITY.md`](https://github.com/CalibraFacil/calibrafacil/blob/main/SECURITY.md).

@@ -1,6 +1,176 @@
 ---
 title: "Logs, saúde e métricas"
-description: "Acompanhar uma instalação: logs estruturados, verificação de saúde, alertas e métricas."
+description: "Acompanhar uma instalação: a linha de erro em JSON, o log de acesso, as verificações de saúde, alertas, métricas Prometheus, a fila e os certificados presos em geração."
 ---
 
-{/* TODO(D1): write this page (docs/docs-rewrite-plan.md, auto-hospedagem/monitoramento). */}
+Não há serviço de rastreamento de erros para configurar, nem DSN: nada sai do seu servidor. A API e
+o worker escrevem em stdout e stderr; os apps no navegador só escrevem no console do próprio
+navegador.
+
+## Logs
+
+### A linha de erro
+
+Todo erro não tratado (uma requisição que falhou, uma tarefa, uma execução agendada ou da fila) vira
+uma linha JSON em stderr:
+
+```json
+{
+  "level": "error",
+  "message": "relation \"x\" does not exist",
+  "name": "Error",
+  "stack": "...",
+  "tags": { "surface": "api" },
+  "service": "api",
+  "environment": "production",
+  "release": "abc123",
+  "timestamp": "2026-01-01T12:00:00.000Z"
+}
+```
+
+A mensagem e o stack são limpos de credenciais, tokens e senhas de conexão; corpo, cabeçalhos e
+cookies da requisição e valores do ambiente nunca entram. `service` é `api` ou `worker`,
+`environment` vem de `NODE_ENV` e `release` de `APP_RELEASE` (o commit ou a tag da imagem), quando
+definida.
+
+### O log de acesso
+
+Toda resposta da API leva `X-Request-Id`: o do chamador, quando é um token simples, senão um novo.
+A API escreve uma linha por requisição em stdout, com o caminho sem a query string:
+
+```json
+{"level":"info","event":"http_request","requestId":"...","method":"GET","path":"/api/customers","status":200,"durationMs":12}
+```
+
+Outras linhas úteis: `[cron] /api/cron/<tarefa>: 200 in ... ms` (uma por execução agendada) e
+`cron_task_failed`; `[outbound] refused ...` (uma chamada a uma URL configurada por um laboratório
+foi recusada); `[Queue] fenced out ...` e `[QueueReceipt] duplicate delivery` (veja
+[A fila](#a-fila)).
+
+### Ler e guardar
+
+Com o Docker Compose:
+
+```bash
+docker compose logs -f api worker                                          # acompanhar
+docker compose logs --no-log-prefix api worker | grep '"level":"error"'    # só erros
+```
+
+O compose rotaciona os logs (`json-file`, `LOG_MAX_SIZE` de `10m` vezes `LOG_MAX_FILE` de 5 por
+contêiner), então eles não enchem o disco, mas também não ficam muito tempo. Para guardar ou
+alertar, aponte o driver de log do Docker para o seu coletor (journald, Loki, Fluent Bit,
+CloudWatch...) ou envie a saída de `docker compose logs` para ele, filtrando por
+`"level":"error"`. Fora do Docker, defina rotação no que coleta stdout e stderr.
+
+## Saúde
+
+| Endpoint                 | Responde                                                                                         |
+| :----------------------- | :----------------------------------------------------------------------------------------------- |
+| `GET /api`               | Sempre `{"name":"CalibraFácil API","status":"ok"}`: o processo está vivo                         |
+| `GET /api/health`        | Prontidão: confere banco, armazenamento e fila. 503 quando um deles não responde                 |
+| `GET /api/health/alerts` | 503 enquanto houver um alerta aberto. Aponte um monitor de disponibilidade para ele              |
+
+`/api/health` não exige autenticação; cada verificação tem um tempo limite curto e um erro aparece
+só pelo nome, nunca pela mensagem. Quando tudo responde mas algo pede atenção, `status` é
+`degraded` e `alerts` lista o problema:
+
+```json
+{
+  "status": "ok",
+  "checks": {
+    "database": { "ok": true, "latencyMs": 30 },
+    "storage": { "ok": true, "latencyMs": 54 },
+    "queue": { "ok": true, "latencyMs": 37, "depth": { "pending": 0, "processing": 0, "failed": 0 } }
+  },
+  "alerts": { "ok": true, "staleCrons": [], "failingCrons": [], "deadLetters": 0 }
+}
+```
+
+- **`staleCrons`**: uma tarefa agendada cujo último sucesso é mais velho que o dobro do intervalo
+  dela mais dez minutos.
+- **`failingCrons`**: uma tarefa que falhou três vezes seguidas.
+- **`deadLetters`**: tarefas da fila que esgotaram as tentativas.
+
+A profundidade da fila é informativa: uma fila longa não tira a API do ar.
+
+No Docker Compose, cada serviço tem a própria verificação de saúde e `docker compose ps` mostra o
+estado. O worker não tem porta: ele atualiza um arquivo de batimento (`/tmp/calibra-worker-heartbeat`)
+a cada leitura da fila, e fica `unhealthy` quando o arquivo passa de cinco minutos (uma geração de
+PDF com mais de cinco minutos também aparece assim). O Docker não reinicia um contêiner só por
+estar `unhealthy`: o estado é para você. Acompanhe com
+`docker events --filter event=health_status`.
+
+## Métricas
+
+`GET /api/metrics` serve texto Prometheus a quem manda `Authorization: Bearer $METRICS_TOKEN`. Sem
+`METRICS_TOKEN`, responde 404.
+
+```bash
+curl -s -H "Authorization: Bearer $METRICS_TOKEN" https://calibra.example.com/api/metrics
+```
+
+| Métrica                                  | Tipo      | O que mede                                                  |
+| :--------------------------------------- | :-------- | :---------------------------------------------------------- |
+| `calibra_http_requests_total`            | counter   | Requisições por método e classe de status                   |
+| `calibra_http_request_duration_seconds`  | histogram | Duração das requisições                                     |
+| `calibra_queue_jobs`                     | gauge     | Tarefas na fila por status (`pending`, `processing`, `failed`) |
+| `calibra_cron_last_success_age_seconds`  | gauge     | Segundos desde o último sucesso de cada tarefa agendada     |
+
+Os contadores de requisições são de cada processo da API: com várias réplicas, colete de cada uma.
+
+## A fila
+
+Com `BACKGROUND_JOBS_MODE=queue`, as tarefas em segundo plano (gerar e assinar certificados,
+documentos, e-mails, webhooks, sincronizações) esperam na tabela `app_queue_job` e o worker as
+executa. A entrega é "pelo menos uma vez":
+
+- **Concessão.** Uma tarefa reservada e parada por mais de `QUEUE_STALE_AFTER_MS` (10 minutos) é
+  devolvida para outro worker. Um worker que perdeu a concessão não consegue mais concluir nem
+  falhar a tarefa: a tentativa dele é ignorada e registrada como `[Queue] fenced out ...`.
+- **Recibos de idempotência** (`QUEUE_RECEIPTS_MODE`). `enforce`, o padrão: uma duplicata de uma
+  unidade já concluída é pulada, e uma unidade com concessão de outro worker é tentada depois.
+  `shadow`: as duplicatas só são registradas (`[QueueReceipt] duplicate delivery`) e rodam. `off`:
+  sem recibos. Se a tabela de recibos não responde, a tarefa roda mesmo assim.
+- **Tarefas mortas.** Uma tarefa que esgota as tentativas fica `failed`: aparece em `deadLetters`
+  na saúde e em `calibra_queue_jobs{status="failed"}`.
+
+## Certificados presos em geração
+
+Depois da aprovação, a calibração fica em **Gerando PDF** até o worker emitir o certificado. Quando
+a geração falha de vez, o próprio worker a passa para **Falha na emissão** (`RENDER_FAILED`): a
+aprovação continua valendo, e um aprovador emite de novo ou devolve ao técnico.
+
+Se o worker morre no meio (falta de memória, uma queda) ou a linha da fila some, a tarefa
+`queue-backstop` (a cada 30 minutos) faz o mesmo:
+
+- uma linha da fila com a concessão vencida na última tentativa vira tarefa morta, e o certificado
+  que ela gerava passa a **Falha na emissão**;
+- um certificado em **Gerando PDF** há mais de `STUCK_RENDER_AFTER_MS` (60 minutos, contados da
+  última atualização) e sem linha viva na fila também.
+
+Só um certificado ainda em geração é tocado; um certificado emitido, o snapshot dele e o número
+nunca. Cada passagem automática fica na trilha de auditoria da calibração com
+`changes.source = "queue-backstop"` e `changes.reason` igual a `dead-lettered` ou `stuck-render`.
+A recuperação não é imediata: a concessão vencida (10 minutos) mais até 30 minutos até a próxima
+execução.
+
+Com `SIGNING_TSA_URL` definida, a emissão depende da autoridade de carimbo do tempo: se ela não
+responde, o certificado não é emitido. Monitore a autoridade também.
+
+A tarefa diária `certificate-drift` (06:00 UTC) aponta PDFs cujo conteúdo no armazenamento difere
+do que foi emitido, e `audit-chain-verify` (04:45 UTC) verifica as cadeias de hash das trilhas de
+auditoria: uma quebra faz a execução falhar, com uma linha de erro no log, e conta para
+`failingCrons`.
+
+## Runbooks
+
+Os procedimentos operacionais ficam em `docs/operations/` no repositório:
+
+- [Fila: idempotência e concessões](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/queue-idempotency.md)
+- [Certificados presos em geração](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/certificates-stuck-in-generation.md)
+- [Retenção de registros (expurgo de laboratórios excluídos)](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/records-purge.md)
+- [Versão mínima do desktop](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/minimum-desktop-version.md)
+- [Log de mudanças do desktop](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/desktop-change-log.md)
+- [Permissões de envio do desktop e anexos offline](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/desktop-push-permissions.md)
+- [Compose endurecido](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/compose-hardening.md)
+- [Backups e restauração](https://github.com/CalibraFacil/calibrafacil/blob/main/docs/operations/backup-restore.md)
