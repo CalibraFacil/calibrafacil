@@ -16,14 +16,17 @@
   // Binaries that come from the environment, not from a package.json dependency:
   // Postgres client and drizzle-kit (run by the integration test setup against a
   // disposable database, resolved from packages/db), the CI runner, the Linux loader cache, Playwright's CLI
-  // (installed by the workflow itself) and `package` (a workflow step name).
+  // (installed by the workflow itself), `package` (a workflow step name) and
+  // poppler's pdftoppm (apps/docs/scripts/capture-accreditation.mjs rasterizes a
+  // certificate with it).
   "ignoreBinaries": [
     "psql",
     "pg_dump",
     "drizzle-kit",
     "ldconfig",
     "playwright",
-    "package"
+    "package",
+    "pdftoppm"
   ],
   // Dynamic specifiers a static analysis cannot follow.
   "ignoreUnresolved": ["src/cli/seed-demo.ts"],
@@ -33,8 +36,8 @@
     // fresh CI checkout reports it as an unlisted dependency.
     "apps/docs": {
       // scripts/capture-*.mjs are run by hand to retake the guides'
-      // screenshots (Omie, SSO); they load Playwright from apps/web and tsx
-      // from the root.
+      // screenshots (Omie, SSO, the accrediting body); they load Playwright
+      // from apps/web and tsx from the root.
       "entry": ["scripts/capture-*.mjs"],
       "ignoreDependencies": ["collections", "@playwright/test"]
     },
