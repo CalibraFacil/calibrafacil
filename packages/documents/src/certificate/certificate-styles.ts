@@ -13,9 +13,16 @@ const RULE = "#111111";
 const HAIRLINE = "#b8b8b8";
 const HEADER_FILL = "#eeeeee";
 
-import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
+import {
+  DEFAULT_CERTIFICATE_LANGUAGE,
+  type CertificateLanguage,
+} from "@calibra-facil/shared/certificate-language";
 
-import { certificateMessages, fillMessage } from "./messages/index.js";
+import {
+  certificateMessages,
+  fillMessage,
+  type CertificateMessages,
+} from "./messages/index.js";
 
 export const CERTIFICATE_PAGE_STYLES = `
   @page {
@@ -277,6 +284,17 @@ export const CERTIFICATE_PAGE_STYLES = `
   .page-break { break-before: page; }
 `;
 
+export const CERTIFICATE_LANGUAGE_STYLES = `
+  /* A sentence Cgcre prescribes in Portuguese is printed as written, then
+     its translation: smaller, italic, under it, marked as a translation. */
+  .prescribed-translation {
+    display: block;
+    text-indent: 0;
+    font-style: italic;
+    font-size: 0.94em;
+  }
+`;
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -286,19 +304,31 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function prescribedSentenceHtml(
+  language: CertificateLanguage | null | undefined,
+  sentence: (messages: CertificateMessages) => string,
+): string {
+  const original = escapeHtml(sentence(certificateMessages(null)));
+  if (!language || language === DEFAULT_CERTIFICATE_LANGUAGE) return original;
+  const m = certificateMessages(language);
+  const translation = escapeHtml(
+    fillMessage(m.prescribedTranslation, { text: sentence(m) }),
+  );
+  return `<span lang="pt-BR">${original}</span><span lang="${escapeHtml(language)}" style="display:block;font-style:italic;">${translation}</span>`;
+}
+
 export function certificateHeaderHtml(params: {
   certificateNumber: string;
   accreditationNumberText: string | null;
   accreditationBodyName?: string | null;
   language?: CertificateLanguage | null;
 }): string {
-  const m = certificateMessages(params.language);
   const bodyName = params.accreditationBodyName;
   const accredited = params.accreditationNumberText
     ? bodyName === undefined
-      ? escapeHtml(
-          fillMessage(m.runningHeaderAccredited, {
-            number: params.accreditationNumberText,
+      ? prescribedSentenceHtml(params.language, (messages) =>
+          fillMessage(messages.runningHeaderAccredited, {
+            number: params.accreditationNumberText ?? "",
           }),
         )
       : `Laboratório de Calibração acreditado de acordo com a ${ACCREDITATION_STANDARD}${bodyName ? ` pelo organismo de acreditação ${escapeHtml(bodyName)}` : ""}, sob o número ${escapeHtml(params.accreditationNumberText)}`

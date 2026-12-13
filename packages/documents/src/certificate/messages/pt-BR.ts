@@ -120,6 +120,7 @@ export const ptBR = {
     "Este certificado só pode ser reproduzido integralmente. Reproduções parciais dependem de autorização por escrito do laboratório.",
   declarationLegalMetrology:
     "Este certificado não tem valor para fins de metrologia legal e não autoriza o uso do instrumento em relações de consumo.",
+  prescribedTranslation: "Tradução: {text}",
   declarationCgcreIlacMra:
     "A Cgcre é signatária do Acordo de Reconhecimento Mútuo da ILAC.",
   declarationNotAccredited:
