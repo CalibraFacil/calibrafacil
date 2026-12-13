@@ -1,195 +1,155 @@
 ---
 title: "Fórmulas"
-description: Guia para criação de fórmulas no Construtor de Métodos — sintaxe, funções disponíveis, operações com tabelas e exemplos práticos.
+description: "A linguagem de expressões dos métodos como o compilador a aceita: operadores, funções, variáveis, tabelas, aritmética exata e as mensagens do compilador."
 ---
 
-{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, metodos/formulas). */}
-As **fórmulas** calculam resultados a partir dos dados coletados nos campos de entrada. Cada fórmula possui uma **expressão** (o cálculo), uma **chave de saída** (variável que armazena o resultado) e opcionalmente um **rótulo** e **unidade**.
+As **fórmulas** calculam o resultado a partir dos campos de entrada: o erro de indicação, a
+média, as componentes do orçamento de incerteza, $k$ e $U$. Elas ficam na seção **Fórmulas**
+do editor (**Adicionar fórmula**) e são compiladas e calculadas pelo motor matemático
+`@calibra-facil/math-engine`, versão <EngineVersion /> (veja
+[Cálculos de incerteza](../incerteza/motor-matematico.mdx)).
 
-## Configuração de uma Fórmula
+## Propriedades de uma fórmula
 
-| Propriedade | Obrigatório | Descrição |
-| :--- | :--- | :--- |
-| Rótulo | Não | Nome descritivo exibido no resultado (ex: "Erro de Medição") |
-| Chave de saída | Sim | Variável que armazena o resultado (ex: `erro`) |
-| Expressão | Sim | Cálculo matemático (ex: `leitura - padrao`) |
-| Unidade | Não | Unidade exibida junto ao resultado (ex: mm) |
+| Propriedade              | O que é                                                                                                    |
+| :----------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Saída**                | A chave do resultado, usada por outras fórmulas e pelos critérios. Mesmas regras de uma chave de campo     |
+| **Rótulo**               | O nome do resultado na especificação e no registro                                                         |
+| **Unidade**              | A unidade do resultado, conferida pela verificação dimensional                                             |
+| **Escopo**               | `scalar` (um valor para a calibração) ou `table_row` (um valor por ponto da **Tabela** escolhida)          |
+| **Expressão**            | O cálculo                                                                                                  |
+| **Incluir no certificado** | Se o resultado aparece no certificado; com ela, **Grupo no certificado**, **Papel** e **Fase no certificado** |
 
-A chave de saída segue as mesmas [regras de nomenclatura](/metodos/campos-de-entrada#regras-para-chaves-de-campo) dos campos de entrada.
+O **Grupo no certificado** é `calibration_result`, `uncertainty_budget` ou `raw_calculation`.
+O **Papel** diz o que o número é: `primary_result` (o resultado principal, por exemplo o erro),
+`expanded_uncertainty`, `coverage_factor`, `conformity_margin`, `conformity_verdict`,
+`uncertainty_component` ou `auxiliary`. A **Fase no certificado** é **Antes do ajuste**,
+**Após o ajuste** ou **Sem fase (tabela única)**. O papel é o que permite ao certificado e ao
+registro escrever cada número pela regra certa (veja
+[Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados)).
 
-## Sintaxe de Expressões
+## A linguagem
 
-### Operadores Aritméticos
+A gramática é pequena e fechada. Uma expressão pode ter:
 
-| Operador | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| `+` | Adição | `a + b` |
-| `-` | Subtração | `a - b` |
-| `*` | Multiplicação | `a * b` |
-| `/` | Divisão | `a / b` |
-| `^` | Potenciação | `a ^ 2` |
-| `%` | Módulo | `a % 2` |
+- **números** com ponto decimal (`0.0455`, `20`, `1e-6`);
+- **variáveis**: letras ASCII, algarismos e `_`, começando por letra ou `_`;
+- **parênteses**, os sinais unários `+` e `-` e os operadores `+`, `-`, `*`, `/` e `^`;
+- **funções** da lista abaixo.
 
-### Funções Disponíveis
+Não há operador de resto (`%`), comparações, atribuição, constantes com nome (`pi`, `e`:
+escreva o número), datas, texto nem funções definidas pelo autor. A potência segue a notação
+matemática: `-2^2` vale `-4`, `(-2)^2` vale `4` e `2^-2` vale `0.25`.
 
-**Gerais:**
+### Funções
 
-| Função | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| `abs(x)` | Valor absoluto | `abs(erro)` |
-| `sqrt(x)` | Raiz quadrada | `sqrt(variancia)` |
-| `pow(x, n)` | Potenciação | `pow(desvio, 2)` |
-| `round(x)` | Arredondamento | `round(resultado)` |
-| `ceil(x)` | Arredonda para cima | `ceil(valor)` |
-| `floor(x)` | Arredonda para baixo | `floor(valor)` |
-| `sign(x)` | Sinal (-1, 0 ou 1) | `sign(erro)` |
+| Função                          | O que faz                                                                                              |
+| :------------------------------ | :----------------------------------------------------------------------------------------------------- |
+| `sqrt(x)`                       | Raiz quadrada                                                                                          |
+| `abs(x)`                        | Valor absoluto                                                                                         |
+| `exp(x)`, `log(x)`, `log10(x)`  | Exponencial, logaritmo natural, logaritmo na base 10                                                   |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonométricas, sempre em radianos                                                        |
+| `min(a, b, ...)`, `max(a, b, ...)` | Menor e maior de um ou mais valores                                                                 |
+| `floor(x)`, `ceil(x)`           | Arredonda para baixo e para cima                                                                       |
+| `round(x)`                      | Arredonda para o inteiro mais próximo; meio arredonda para cima (`round(2.5)` = 3, `round(-2.5)` = -2) |
+| `if_zero(t, a, b)`              | `a` quando `t` é exatamente zero, senão `b`. Só o ramo escolhido é calculado                           |
+| `student_t_inverse_2t(alpha, nu)` | Quantil bicaudal da distribuição t de Student: o $t$ com $P(\lvert T \rvert > t) = \alpha$. A parte fracionária de `nu` é descartada antes do cálculo, como faz a função `TINV` das planilhas |
 
-**Exponenciais e Logarítmicas:**
+`student_t_inverse_2t(0.0455, veff)` dá o fator de abrangência para 95,45 % com $\nu$ graus de
+liberdade, e `if_zero` evita a divisão por zero quando não há componente Tipo A. É assim que os
+modelos de massa e de força calculam $k$:
 
-| Função | Descrição |
-| :--- | :--- |
-| `exp(x)` | $e^x$ |
-| `log(x)` | Logaritmo natural ($\ln$) |
-| `log10(x)` | Logaritmo base 10 |
-| `log2(x)` | Logaritmo base 2 |
-
-**Trigonométricas:**
-
-| Função | Descrição |
-| :--- | :--- |
-| `sin(x)`, `cos(x)`, `tan(x)` | Seno, cosseno, tangente |
-| `asin(x)`, `acos(x)`, `atan(x)` | Inversas |
-| `atan2(y, x)` | Arco tangente de y/x |
-| `sinh(x)`, `cosh(x)`, `tanh(x)` | Hiperbólicas |
-
-**Estatísticas (para colunas de tabela):**
-
-| Função | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| `mean(v)` | Média aritmética | `mean(leituras_valor)` |
-| `std(v)` | Desvio padrão | `std(leituras_valor)` |
-| `variance(v)` | Variância | `variance(leituras_valor)` |
-| `sum(v)` | Soma | `sum(leituras_valor)` |
-| `min(v)` | Menor valor | `min(leituras_valor)` |
-| `max(v)` | Maior valor | `max(leituras_valor)` |
-| `median(v)` | Mediana | `median(leituras_valor)` |
-
-**Constantes:**
-
-| Constante | Valor |
-| :--- | :--- |
-| `pi` | $\pi \approx 3{,}14159$ |
-| `e` | $e \approx 2{,}71828$ |
-
-### Variáveis Ambientais
-
-Quando o técnico registra as condições ambientais durante a execução, três variáveis são injetadas automaticamente no contexto de cálculo:
-
-| Variável | Descrição | Unidade |
-| :--- | :--- | :--- |
-| `env_temperature` | Temperatura ambiente registrada | °C |
-| `env_humidity` | Umidade relativa registrada | %RH |
-| `env_pressure` | Pressão atmosférica registrada | hPa |
-
-Essas variáveis podem ser usadas em qualquer expressão de fórmula para incorporar as condições ambientais nos cálculos de incerteza ou correção. Se o técnico não preencher um campo ambiental, a variável correspondente não estará disponível.
-
-Para mais detalhes sobre configuração de limites, consulte [Monitoramento Ambiental](/laboratorio/condicoes-ambientais).
-
-### Referenciando Variáveis
-
-Nas expressões, use diretamente a **chave** definida nos campos ou em fórmulas anteriores:
-
-```
-// Campos de entrada
-temp_instrumento - temp_padrao
-
-// Variáveis ambientais
-env_temperature - 20
-
-// Coluna de tabela (formato: nomeTabela_nomeColuna)
-mean(leituras_valor)
-
-// Resultado de fórmula anterior
-abs(erro) / tolerancia
-
-// Acesso indexado a tabela
-leituras_valor_0 - leituras_valor_1
+```text title="Fator de abrangência num método por fórmulas"
+veff     = if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))
+fator_k  = if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))
+U        = fator_k * u_combinada
 ```
 
-## Encadeamento de Fórmulas
+### Agregações
 
-As fórmulas são executadas **na ordem em que foram adicionadas**. Cada fórmula pode referenciar:
+Além das funções do motor, o compilador do método aceita quatro agregações sobre uma lista de
+valores: `mean(x)` (média), `std(x)` (desvio padrão experimental, com $n - 1$), `min(x)` e
+`max(x)`. O argumento é uma coluna de tabela, a saída de uma fórmula com escopo de linha ou uma
+lista escrita entre colchetes (`mean([l1, l2, l3])`). `std(x, 0)` usa $n$ no denominador. O
+método calcula as agregações em ponto flutuante de dupla precisão e entrega o número ao motor.
 
-1. Variáveis dos campos de entrada
-2. Resultados de fórmulas **anteriores** (pela chave de saída)
+## Variáveis disponíveis
 
-<Aside type="caution">
-  A ordem importa. Uma fórmula **não pode** referenciar o resultado de uma fórmula que aparece depois dela na lista. Reordene as fórmulas se necessário.
-</Aside>
+Uma fórmula pode usar:
 
-**Exemplo de encadeamento:**
+| Variável                                   | De onde vem                                                                                   |
+| :----------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| a chave de um campo numérico               | o valor informado ou lido do instrumento                                                      |
+| `tabela_coluna`                            | todos os valores de uma coluna numérica, para usar dentro de uma agregação                    |
+| `tabela_coluna_mean`, `_sample_stddev`, `_count`, `_min`, `_max` | a estatística da coluna, pronta                                         |
+| a chave de uma coluna (no escopo de linha) | o valor da coluna no ponto                                                                    |
+| `env_temperature`, `env_humidity`, `env_pressure` | as condições ambientais registradas na calibração (veja [Condições ambientais](../laboratorio/condicoes-ambientais.mdx)) |
+| a saída de outra fórmula                   | o resultado dela                                                                              |
 
-| Ordem | Rótulo | Chave | Expressão |
-| :--- | :--- | :--- | :--- |
-| 1 | Média das Leituras | `media` | `mean(leituras_valor)` |
-| 2 | Erro | `erro` | `media - padrao` |
-| 3 | Erro Relativo | `erro_relativo` | `abs(erro) / padrao * 100` |
+`tabela_coluna` é a chave da tabela e a da coluna unidas por `_`, por exemplo
+`pontos_pesagem_indicacao_mean`. A seção **Variáveis** do editor cria outros nomes com
+**Adicionar variável**, escolhendo a
+**Origem**: `data_field` (um campo), `table_column` (uma coluna), `table_statistic` (uma
+estatística de coluna), `environment` (uma condição ambiental), `standard` e
+`standard_channel` (um valor de um padrão de referência cadastrado). Sem variáveis, as
+fórmulas usam os campos diretamente.
 
-A fórmula 2 usa `media` (resultado da fórmula 1). A fórmula 3 usa `erro` (resultado da fórmula 2) e `padrao` (campo de entrada).
+As fórmulas não precisam estar em ordem: o compilador as calcula na ordem das dependências e
+recusa um ciclo (`FORMULA_CYCLE`).
 
-## Operações com Tabelas
+## Tabelas e pontos
 
-Quando um campo do tipo **tabela** possui uma coluna numérica, funções estatísticas ficam disponíveis automaticamente.
+Uma fórmula com escopo `table_row` é calculada uma vez por ponto da tabela escolhida. Nela, a
+chave de uma coluna é o valor daquele ponto, e a fórmula pode usar também campos escalares,
+fórmulas escalares e outras fórmulas de linha da mesma tabela:
 
-Para uma tabela com chave `medicoes` e coluna `valor`:
+```text title="Erro de indicação por ponto (escopo table_row da tabela pontos_pesagem)"
+erro = indicacao - m_ref
+```
 
-| Variável | Tipo | Descrição |
-| :--- | :--- | :--- |
-| `medicoes_valor` | Vetor | Todos os valores da coluna (para funções estatísticas) |
-| `medicoes_valor_0` | Número | Primeiro valor (índice 0) |
-| `medicoes_valor_1` | Número | Segundo valor |
-| `medicoes_valor_count` | Número | Quantidade de linhas |
+Fora do escopo de linha, uma coluna ou uma fórmula de linha só entra dentro de uma agregação
+(`mean(erro)`, `max(erro)`). O compilador recusa o uso direto
+(`TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`, `ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE`), a mistura
+de tabelas diferentes numa fórmula de linha (`ROW_FORMULA_CROSS_TABLE_BINDING`,
+`ROW_FORMULA_CROSS_TABLE_DEPENDENCY`) e uma chave que é ao mesmo tempo coluna e saída de
+fórmula (`ROW_FORMULA_VARIABLE_COLLISION`).
 
-<Aside type="note">
-  Variáveis vetoriais (como `medicoes_valor`) só podem ser usadas dentro de funções estatísticas (`mean`, `std`, `sum`, etc.). Para operações com valores individuais, use o acesso indexado (`medicoes_valor_0`).
-</Aside>
+## Como o cálculo é feito
 
-## Exemplo Completo: Micrômetro
+O motor trabalha em modo decimal: números com ponto decimal e as operações `+`, `-`, `*`, `/`
+e potências inteiras são exatas (`0.1 + 0.2` dá exatamente `0.3`). Raiz quadrada, funções
+transcendentais e o quantil t usam ponto flutuante de dupla precisão (IEEE-754), e o resultado
+dessas operações segue nessa precisão. Nada é arredondado durante o cálculo: o arredondamento
+para exibir acontece no registro e no certificado.
 
-Cenário: calibração de micrômetro com 5 leituras repetidas em um bloco padrão.
+Limites de cada expressão: 2000 caracteres, 512 nós e 256 níveis de aninhamento. Um número
+informado pode ter até 24 algarismos significativos, e a notação com expoente vai até
+$10^{\pm 12}$ (`1e-13` é recusado; `0.0000000000001` não).
 
-### Campos de Entrada
+## Mensagens do compilador
 
-| Rótulo | Chave | Tipo |
-| :--- | :--- | :--- |
-| Valor Nominal do Padrão | `padrao` | Número (mm) |
-| Tolerância | `tolerancia` | Número (mm) |
-| Leituras | `leituras` | Tabela |
+**Compilar** lista os diagnósticos com a gravidade **Erro**, **Aviso** ou **Informação**. Um
+erro impede o envio para revisão.
 
-A tabela `leituras` possui uma coluna:
+- As mensagens do compilador de fórmulas estão em inglês, nas duas línguas da interface (por
+  exemplo `Formula erro references unknown variable indicacao_media`). Quando o rascunho está fora do
+  formato, a interface mostra um resumo na sua língua ("O rascunho tem 2 campos inválidos ou
+  ausentes. Onde: ...") e guarda o texto original em **Detalhe técnico**.
+- As mensagens da verificação dimensional estão em português, por exemplo "Soma/subtração
+  combina grandezas de dimensões incompatíveis (...)".
+- As mensagens de recusa do servidor também estão em português, por exemplo "Ja existe um
+  método com este nome".
 
-| Rótulo | Chave | Tipo | Unidade |
-| :--- | :--- | :--- | :--- |
-| Valor Medido | `valor` | Número | mm |
+Os códigos mais comuns:
 
-### Fórmulas (em ordem)
-
-| # | Rótulo | Chave | Expressão |
-| :--- | :--- | :--- | :--- |
-| 1 | Média | `media` | `mean(leituras_valor)` |
-| 2 | Desvio Padrão | `desvio` | `std(leituras_valor)` |
-| 3 | Incerteza Tipo A | `u_a` | `desvio / sqrt(leituras_valor_count)` |
-| 4 | Erro | `erro` | `media - padrao` |
-
-### Fluxo de Cálculo
-
-Com dados de exemplo (padrão = 10,000 mm, leituras = [10,002, 10,001, 10,003, 10,001, 10,002]):
-
-1. `media` = `mean([10.002, 10.001, 10.003, 10.001, 10.002])` = **10,0018**
-2. `desvio` = `std([10.002, 10.001, 10.003, 10.001, 10.002])` = **0,000837**
-3. `u_a` = `0.000837 / sqrt(5)` = **0,000374**
-4. `erro` = `10.0018 - 10.000` = **0,0018 mm**
-
-<Aside type="tip">
-  Resultados intermediários preservam toda a precisão. O arredondamento para exibição é aplicado apenas no final, conforme as casas decimais configuradas na fórmula ou no certificado.
-</Aside>
+| Código                                     | Causa                                                                         |
+| :----------------------------------------- | :---------------------------------------------------------------------------- |
+| `UNKNOWN_FORMULA_VARIABLE`                 | A fórmula usa um nome que não é campo, coluna, variável nem saída de fórmula  |
+| `FORMULA_COMPILE_FAILED`                   | Sintaxe inválida, função fora da lista ou número de argumentos errado          |
+| `NON_NUMERIC_FORMULA_VARIABLE`             | A fórmula usa um campo de texto ou de seleção                                 |
+| `DUPLICATE_METHOD_KEY`                     | A mesma chave é usada por dois campos ou por um campo e uma fórmula           |
+| `FORMULA_CYCLE`                            | Fórmulas que dependem umas das outras em círculo                              |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`  | Coluna usada fora do escopo de linha sem agregação                            |
+| `MEASUREMENT_MODEL_COMPILE_FAILED`         | O modelo GUM não compila (veja [Critérios de aceitação e incerteza](./criterios-de-aceitacao.mdx)) |
+| `ACCEPTANCE_CRITERION_COMPILE_FAILED`      | Um critério de aceitação não compila                                          |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`       | Há componentes Tipo B no formato antigo e nenhum modelo GUM                   |

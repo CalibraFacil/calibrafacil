@@ -1,6 +1,135 @@
 ---
 title: "Metrological traceability"
-description: "How the system records the traceability chain: standards, their certificates and the inherited uncertainty."
+description: "The chain from the instrument to the standards and their certificates: what a calibration freezes, composition profiles, validity and out-of-tolerance standards."
 ---
 
-{/* TODO(U5): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, conceitos/rastreabilidade). */}
+**Metrological traceability** is the property of a measurement result whereby it can be related
+to a reference through a documented, unbroken chain of calibrations, each contributing to the
+measurement uncertainty (VIM, JCGM 200:2012). In CalibraFácil, each calibration's chain is
+recorded at the moment the calibration is done and does not change afterwards.
+
+## A calibration's chain
+
+```text title="Diagram: the chain recorded on each calibration"
+Customer's instrument
+   │  calibrated by the calibration (method, revision, engine, readings, environmental conditions)
+   ▼
+Reference standards used
+   │  each with its certificate: number, who calibrated it, validity, U, k
+   ▼
+Laboratory that calibrated each standard
+   │  accredited by a signatory of the ILAC MRA (in Brazil, Cgcre/RBC)
+   ▼
+International System of Units (SI)
+```
+
+- The **instrument** and its data are frozen on the calibration.
+- The **method** is the published revision the service uses, frozen with its fingerprint and the
+  engine version (see [Method lifecycle](../metodos/ciclo-de-vida.mdx)).
+- The **reference standards** are the ones the technician records during execution (see
+  [Reference standards](../laboratorio/padroes.mdx)). Their uncertainty enters the budget
+  through the method: a column filled from the standard, the weight composition or a variable
+  binding (see [Input fields](../metodos/campos-de-entrada.mdx)).
+- Each **standard's certificate** and who issued it close the chain to the SI.
+
+## When a standard can be used
+
+The same rule applies in the cloud, through the public API and in the desktop app, so no path
+accepts what another would refuse. A standard is refused when:
+
+- it does not exist, or belongs to another lab or branch;
+- it was removed (**Remove standard**);
+- it is not **Active** (for example **Inactive**, **In calibration** or **Out of tolerance**);
+- its certificate had expired on the day of the calibration.
+
+A certificate is valid **through its next-calibration day, inclusive**, on the Brasília
+calendar. The day that counts is the day the calibration was performed, not today, and the
+system keeps each standard's certificate history: a calibration is judged by the certificate
+that was in force that day, even if the standard was renewed later. If the standard was valid on
+the day of the work but has expired by today, submitting requires a written reason.
+
+When a draft is saved, a standard already on the calibration that expired, went inactive or was
+removed mid-job is accepted with a warning ("Standard ... is no longer valid (expired
+certificate); submission will be blocked until it is replaced."), so the readings are not lost.
+A standard added now is judged without that allowance. Submission and approval judge every
+standard again.
+
+## What a calibration freezes of each standard
+
+When it is saved, the calibration keeps a copy of each standard used:
+
+- name, type and quantity;
+- certificate number, **Calibrated by**, the provider's accreditation number and whether the
+  provider is recognized under the ILAC MRA;
+- calibration date and validity;
+- expanded uncertainty $U$, its unit, the coverage factor $k$, the distribution and the drift;
+- the **Certified values** and the **Metrological channels**;
+- the current certificate document (the PDF attached to the standard).
+
+Editing, renewing or removing the standard later does not change that copy. Each calibration's
+list of standards is also mirrored for reverse lookup: from a standard, the system finds every
+calibration that used it (this is what feeds the recall, below). See
+[Snapshots and immutability](./snapshots-e-imutabilidade.mdx).
+
+## On the certificate
+
+The certificate lists the standards used, with name, certificate number, issuer and validity.
+The SI traceability sentence is only printed when, at approval, the system confirmed that every
+standard has a certificate number, a named provider recorded as accredited by an ILAC MRA
+signatory, with an accreditation number, and a certificate valid on the day of the calibration
+(ILAC P10; ISO/IEC 17025 §6.5.1). The decision is frozen at approval. When the check does not
+pass, the sentence is left out rather than asserting what was not verified. Like the rest of the
+certificate, the sentence is in Portuguese:
+
+> As medições realizadas são metrologicamente rastreáveis ao Sistema Internacional de Unidades
+> (SI) por meio dos padrões relacionados neste certificado, calibrados por laboratórios
+> acreditados: ...
+
+(The measurements are metrologically traceable to the SI through the standards listed on this
+certificate, calibrated by accredited laboratories.) So keep each standard's calibration
+provider, accreditation number and ILAC MRA recognition up to date. The document is covered in
+[Layout and numbering](../certificados/layout-e-numeracao.mdx).
+
+## Composition profiles
+
+In mass calibration, a point's reference mass is often the sum of several standard weights.
+Under **Laboratory → Composition profiles**, the lab records its standard weights by class (M1,
+F1, M2...): **Profile** (the identifier, such as `20kg-M1`), the nominal, the value, **Uncertainty
+U**, **Maximum error**, **Drift**, **Buoyancy**, **Coverage factor (k)** and the quantity
+available, in grams. Each profile is unique per class and nominal. Administrators and owners
+create and edit profiles.
+
+During execution, a mass-composition column (see
+[Input fields](../metodos/campos-de-entrada.mdx)) uses the profiles or the certified values of
+the active standards: the technician picks the point's weights in **Compose weights**, or asks to
+**Suggest composition** for a target. The method sets how the weights' uncertainties combine
+(root sum of squares or arithmetic sum of the expanded uncertainties).
+
+<Aside type="note">
+  The profiles screen does not link a profile to a standard's certificate. The certificate's
+  traceability sentence comes only from the standards recorded on the calibration.
+</Aside>
+
+## Out-of-tolerance standard
+
+When a standard is found out of tolerance, use **Mark as out of tolerance** on the standard's
+page. It becomes **Out of tolerance**, can no longer be picked and only returns to **Active** when
+its certificate is renewed. Approving calibrations that use it is refused while it is in that
+state.
+
+The standard page's **Recall and impact** panel lists the certificates issued with it over a
+period and the calibrations in progress with it. The lab picks the affected certificates and
+approves sending the notices to customers; whoever approves is recorded on the nonconformity
+(ISO/IEC 17025 §7.10). The details are in [Reference standards](../laboratorio/padroes.mdx) and
+[Nonconformities](../qualidade/nao-conformidades.mdx).
+
+## What an auditor can reconstruct
+
+For any issued certificate, the frozen records answer:
+
+- which method revision was applied, with its fingerprint and the math engine version;
+- which standards were used, with their certificates as they stood on the day;
+- what the recorded environmental conditions were;
+- who performed, reviewed and approved the work, and when;
+- how to redo the calculation and tie it to the engine's dossier (see
+  [Validation and references](../incerteza/validacao.mdx)).

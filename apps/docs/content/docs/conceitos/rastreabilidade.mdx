@@ -1,60 +1,133 @@
 ---
 title: "Rastreabilidade metrológica"
-description: O que é registrado, quem registrou, quando e por quê — a trilha de auditoria que sustenta a ISO/IEC 17025 e a defesa de auditorias.
+description: "A cadeia do instrumento aos padrões e aos certificados deles: o que a calibração congela, perfis de composição, validade e padrões fora de tolerância."
 ---
 
-{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, conceitos/rastreabilidade). */}
-A rastreabilidade no CalibraFácil é o conjunto de registros que permite responder, para qualquer ação realizada na plataforma: **o quê, quem, quando, e (quando aplicável) por quê**. Esses registros são imutáveis e cobrem todas as áreas reguladas pela **ISO/IEC 17025:2017, cláusula 8.4**.
+**Rastreabilidade metrológica** é a propriedade de um resultado de medição poder ser
+relacionado a uma referência por uma cadeia documentada e ininterrupta de calibrações, cada uma
+contribuindo para a incerteza (VIM, JCGM 200:2012). No CalibraFácil, a cadeia de cada
+calibração é registrada no momento em que ela é feita e não muda depois.
 
-## O que é registrado
+## A cadeia de uma calibração
 
-Cada entidade regulada tem uma trilha de auditoria dedicada:
+```text title="Diagrama: a cadeia registrada em cada calibração"
+Instrumento do cliente
+   │  calibrado pela calibração (método, revisão, motor, leituras, condições ambientais)
+   ▼
+Padrões de referência usados
+   │  cada um com o seu certificado: número, quem calibrou, validade, U, k
+   ▼
+Laboratório que calibrou cada padrão
+   │  acreditado por um signatário do acordo ILAC MRA (no Brasil, Cgcre/RBC)
+   ▼
+Sistema Internacional de Unidades (SI)
+```
 
-| Entidade | Ações típicas registradas |
-| :--- | :--- |
-| Ordem de calibração | criação, execução, submissão, aprovação, rejeição, substituição |
-| Método de calibração | rascunho, submissão, revisão técnica, aprovação, publicação, arquivamento |
-| Não conformidade | criação, disposição, aprovação de disposição, resolução, escalonamento para CAPA |
-| CAPA | abertura, análise de causa raiz, implementação, verificação, fechamento |
-| Padrão de referência | criação, atualização, renovação, mudança de status, exclusão |
-| Competência | solicitação, atribuição de treinamento, avaliação, ativação, suspensão, expiração |
-| Cliente | criação, atualização, alteração de compliance, convite ao portal, remoção |
+- O **instrumento** e os dados dele ficam congelados na calibração.
+- O **método** é a revisão publicada que o serviço usa, congelada com o fingerprint e a versão
+  do motor (veja [Ciclo de vida dos métodos](../metodos/ciclo-de-vida.mdx)).
+- Os **padrões de referência** são os que o técnico registra na execução (veja
+  [Padrões de referência](../laboratorio/padroes.mdx)). A incerteza deles entra no orçamento
+  pelo método: por uma coluna preenchida a partir do padrão, pela composição de pesos ou por um
+  vínculo de variável (veja [Campos de entrada](../metodos/campos-de-entrada.mdx)).
+- O **certificado de cada padrão** e quem o emitiu fecham a cadeia até o SI.
 
-## O que cada registro contém
+## Quando um padrão pode ser usado
 
-Cada entrada da trilha registra:
+A mesma regra vale na nuvem, na API pública e no aplicativo desktop, então nenhum caminho aceita
+o que outro recusaria. Um padrão é recusado quando:
 
-- **Ação** — por exemplo: criação, atualização, aprovação, rejeição, definição de disposição, escalonamento para CAPA.
-- **Responsável** — usuário que executou a ação.
-- **Carimbo de tempo** — UTC, imutável.
-- **Alterações** — antes/depois quando aplicável.
-- **Motivo** — texto livre obrigatório em ações sensíveis (alterações de compliance, disposições críticas de NC, retificações).
+- não existe ou é de outro laboratório ou unidade;
+- foi removido (**Remover padrão**);
+- não está **Ativo** (por exemplo **Inativo**, **Em calibração** ou **Fora de tolerância**);
+- o certificado estava vencido no dia da calibração.
 
-## Onde a trilha aparece
+O certificado vale **até o dia da próxima calibração, inclusive**, no calendário de Brasília.
+O dia que conta é a data em que a calibração foi executada, não a data de hoje, e o sistema
+guarda o histórico de certificados de cada padrão: uma calibração é julgada pelo certificado
+vigente naquele dia, mesmo que o padrão tenha sido renovado depois. Se o padrão valia no dia da
+execução mas já venceu hoje, a submissão exige uma justificativa escrita.
 
-- **Na interface da entidade** — cada cadastro mostra a aba "Histórico" ou "Auditoria" com a lista de eventos.
-- **Em relatórios** — exportações por período e por tipo de evento.
-- **Via API** — os endpoints públicos retornam metadados de criação/atualização; trilhas detalhadas exigem autenticação administrativa.
+Ao salvar um rascunho, um padrão que já estava na calibração e venceu, ficou inativo ou foi
+removido no meio do trabalho é aceito com um aviso ("Padrão ... não está mais válido
+(certificado vencido); a submissão será bloqueada até substituí-lo."), para não perder as
+leituras. Um padrão acrescentado agora é julgado sem essa tolerância. A submissão e a aprovação
+julgam todos os padrões de novo.
 
-## Imutabilidade dos registros aprovados
+## O que a calibração congela de cada padrão
 
-A rastreabilidade da trilha é complementada pela **imutabilidade dos registros aprovados**:
+Ao gravar, a calibração guarda uma cópia de cada padrão usado:
 
-- Uma ordem de calibração aprovada não pode ser excluída nem editada.
-- Um certificado emitido permanece referenciado, mesmo após [retificação](/certificados/retificacao) — a nova versão liga-se à anterior pela cadeia de substituição.
-- Padrões de referência são apagados de forma lógica (soft delete) — o histórico continua acessível.
+- nome, tipo e grandeza;
+- número do certificado, **Calibrado por**, o número de acreditação do provedor e se ele é
+  reconhecido pelo acordo ILAC MRA;
+- data de calibração e validade;
+- incerteza expandida $U$, a unidade, o fator de abrangência $k$, a distribuição e a deriva;
+- os **Valores certificados** e os **Canais metrológicos**;
+- o documento do certificado vigente (o PDF anexado ao padrão).
 
-## O que isso significa para auditorias
+Editar, renovar ou remover o padrão depois não muda essa cópia. A lista de padrões de cada
+calibração também é espelhada para a busca inversa: de um padrão, o sistema chega a todas as
+calibrações que o usaram (é o que alimenta o recall, abaixo). Veja
+[Snapshots e imutabilidade](./snapshots-e-imutabilidade.mdx).
 
-Um auditor com acesso ao laboratório pode reconstruir, para qualquer calibração emitida:
+## No certificado
 
-- quem realizou cada etapa;
-- quando cada etapa aconteceu;
-- qual versão do método foi aplicada (via [snapshot](/conceitos/snapshots-e-imutabilidade));
-- quais padrões foram utilizados, com seus certificados associados;
-- quais condições ambientais estavam vigentes;
-- se a separação de responsabilidades foi respeitada.
+O certificado lista os padrões usados, com nome, número do certificado, emissor e validade. A
+frase de rastreabilidade ao SI só é impressa quando, na aprovação, o sistema confirmou que todos
+os padrões têm número de certificado, um provedor identificado e registrado como acreditado por
+signatário do ILAC MRA, com número de acreditação, e certificado válido no dia da calibração
+(ILAC P10; ISO/IEC 17025 §6.5.1). A decisão é congelada na aprovação. Quando a conferência não
+passa, a frase é omitida, em vez de afirmar o que não foi verificado. A frase impressa é:
 
-<Aside type="tip">
-  A trilha de auditoria é a evidência primária em auditorias ISO/IEC 17025 e RBC. Mantenha o campo "motivo" preenchido com informação operacional útil — relatos vagos perdem força em uma inspeção.
+> As medições realizadas são metrologicamente rastreáveis ao Sistema Internacional de Unidades
+> (SI) por meio dos padrões relacionados neste certificado, calibrados por laboratórios
+> acreditados: ...
+
+Por isso, mantenha nos padrões o provedor da calibração, o número de acreditação e o
+reconhecimento ILAC MRA. O documento está em
+[Layout e numeração](../certificados/layout-e-numeracao.mdx).
+
+## Perfis de composição
+
+Na calibração de massa, a massa de referência de um ponto costuma ser a soma de vários pesos
+padrão. Em **Laboratório → Perfis de composição**, o laboratório cadastra os pesos padrão por
+classe (M1, F1, M2...): **Perfil** (o identificador, como `20kg-M1`), o nominal, **Valor**,
+**Incerteza U**, **Erro máximo**, **Deriva**, **Empuxo**, **Fator de abrangência (k)** e a
+quantidade disponível, em gramas. Cada perfil é único por classe e nominal. Cadastrar e editar
+perfis é do Administrador e do Proprietário.
+
+Na execução, uma coluna de composição de massa (veja
+[Campos de entrada](../metodos/campos-de-entrada.mdx)) usa os perfis ou os valores certificados
+dos padrões ativos: o técnico escolhe os pesos do ponto em **Compor pesos**, ou pede
+**Sugerir composição** para um alvo. O método define como as incertezas dos pesos se combinam
+(soma quadrática ou aritmética das incertezas expandidas).
+
+<Aside type="note">
+  A tela de perfis não liga um perfil ao certificado de um padrão. A frase de rastreabilidade do
+  certificado vem só dos padrões registrados na calibração.
 </Aside>
+
+## Padrão fora de tolerância
+
+Quando um padrão é encontrado fora de tolerância, use **Marcar fora de tolerância** na página
+do padrão. Ele passa a **Fora de tolerância**, deixa de poder ser escolhido e só volta a
+**Ativo** com a renovação do certificado. A aprovação de calibrações que o usam é recusada
+enquanto ele estiver nesse estado.
+
+O painel **Recall e impacto** da página do padrão lista os certificados emitidos com ele num
+período e as calibrações em andamento com ele. O laboratório escolhe os certificados afetados e
+aprova o envio dos avisos aos clientes; quem aprova fica registrado na não conformidade (ISO/IEC
+17025 §7.10). Os detalhes estão em [Padrões de referência](../laboratorio/padroes.mdx) e em
+[Não conformidades](../qualidade/nao-conformidades.mdx).
+
+## O que um auditor reconstrói
+
+Para qualquer certificado emitido, os registros congelados permitem responder:
+
+- qual revisão do método foi aplicada, com o fingerprint e a versão do motor matemático;
+- quais padrões foram usados, com os certificados deles como estavam no dia;
+- quais eram as condições ambientais registradas;
+- quem executou, quem revisou e quem aprovou, e quando;
+- como refazer o cálculo e ligá-lo ao dossiê do motor (veja
+  [Validação e referências](../incerteza/validacao.mdx)).

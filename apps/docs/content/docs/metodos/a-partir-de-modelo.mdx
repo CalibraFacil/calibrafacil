@@ -1,62 +1,125 @@
 ---
 title: "Criar a partir de modelo"
-description: Como adotar um modelo curado de método de calibração como rascunho, revisar seu contexto metrológico e levá-lo à publicação.
+description: "O catálogo de modelos de método: procedência, itens a verificar, exemplo verificado, como criar o rascunho e o que revisar antes de aprovar."
 ---
 
-{/* TODO(U5): rewrite against today's app; this is the old text (docs/docs-rewrite-plan.md, metodos/a-partir-de-modelo). */}
-Além de criar um método em branco, você pode partir de um **modelo curado** — um método de referência, fundamentado em guias publicados (EURAMET, EA-4/02, ISO, WMO), pronto para o seu laboratório revisar e adaptar. A adoção **nunca publica** nada: ela cria um **rascunho** que segue o fluxo normal de revisão e aprovação.
+Além do método em branco, você pode partir de um **modelo**: um método de referência escrito a
+partir de guias publicados (EURAMET, EA-4/02, ISO, WMO, UKAS), com campos, fórmulas, orçamento
+de incerteza e textos de certificado. O modelo é um ponto de partida transparente, não um
+método pronto. A adoção cria um **Rascunho** no seu laboratório e nunca publica nada.
 
-## O catálogo de modelos
+Criar um método a partir de modelo é do **Administrador** e do **Proprietário**.
 
-Em **Painel → Métodos**, o botão **Novo Método** oferece duas opções:
+## O catálogo
 
-- **A partir de modelo** — abre o catálogo de modelos curados.
-- **Método em branco** — o construtor vazio (veja a [Visão geral](/metodos/visao-geral)).
+Em **Laboratório → Métodos**, clique em **Novo a partir de modelo**. A página **Novo método a
+partir de modelo** tem três etapas: **Modelo**, **Contexto** e **Confirmação**.
 
-Cada cartão do catálogo mostra, **antes de você abrir**, o essencial para escolher: a grandeza, as **fontes citadas** (guia + edição), o **modelo de medição** e a contagem de **itens [VERIFICAR]** e **componentes omitidos**. Não há ação de "adotar" no cartão — a única ação é **Revisar contexto**, que abre a tela de contexto metrológico. Você não adota um modelo sem antes vê-lo por inteiro.
+Só entram no catálogo os modelos com o contexto metrológico completo. Hoje são seis:
+
+| Modelo                                                                         | Grandeza             | Como calcula                    | Fontes citadas                                          | Exemplo                                    |
+| :----------------------------------------------------------------------------- | :------------------- | :------------------------------ | :------------------------------------------------------ | :----------------------------------------- |
+| Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação | **Massa**            | Fórmulas explícitas             | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14         | Reproduz o guia (cg-18, Apêndice H1, 100 g) |
+| Calibração de Força por Erro de Indicação                                      | **Força**            | Fórmulas explícitas             | EURAMET cg-04 v3.0, EA-4/02 M:2022                      | Verificação interna do motor               |
+| Calibração de Multímetro (Tensão DC) por Erro de Indicação                     | **Tensão (DC)**      | Fórmulas explícitas             | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Suplemento 2, S9)   | Verificação interna do motor               |
+| Calibração de Tacômetro por Erro de Indicação                                  | **Frequência / RPM** | Fórmulas explícitas             | EA-4/02 M:2022 (não há guia EURAMET da disciplina)      | Verificação interna do motor               |
+| Calibração Gravimétrica de Volume (vidraria)                                   | **Volume**           | Modelo GUM (motor)              | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022       | Verificação interna do motor               |
+| Calibração de Termohigrômetro (UR) por Erro de Indicação                       | **Umidade**          | Modelo GUM (motor)              | WMO No. 8 (Anexo 4.B), Alduchov e Eskridge (1996), EA-4/02 M:2022 | Verificação interna do motor     |
+
+O fator de abrangência também vem do guia de cada modelo. Nos modelos de massa, força e
+tacômetro, $k$ sai dos graus de liberdade efetivos (Welch-Satterthwaite) e da distribuição t
+de Student a 95,45 %, porque a repetibilidade usa poucas leituras (EA-4/02 §5.3 e Apêndice E).
+O de multímetro usa $k = 2$, como recomenda a EURAMET cg-15 §5.1.5.4 para orçamentos dominados
+pela resolução. O de umidade usa $k = 2$ porque todas as entradas são do Tipo B
+($\nu_{\text{eff}} = \infty$). O de volume propaga pelo modelo GUM a 95 %.
+
+Cada cartão do catálogo mostra o nome, a grandeza, o modelo de medição (por exemplo
+`E = indicação − m_ref`), as **Fontes**, quantos itens há **a verificar** e quantos
+componentes são **situacionais**. A única ação do cartão é **Revisar contexto**: não há como
+adotar um modelo sem abri-lo.
+
+<Aside type="note">
+  Os nomes, as descrições e os textos de contexto dos modelos estão em português, nas duas
+  línguas da interface: são conteúdo do catálogo, não rótulos da tela.
+</Aside>
 
 ## Passo a passo
 
 <Steps>
 
-1. **Abrir o catálogo**
+### Revisar o contexto
 
-   Em **Painel → Métodos**, clique em **Novo Método → A partir de modelo**.
+Em **Revisar contexto**, a etapa **Contexto** mostra o modelo por inteiro:
 
-2. **Revisar o contexto metrológico (obrigatório)**
+- os totais **A verificar**, **Situacionais**, **Fontes** e **Exemplo** (**Guia** quando o
+  exemplo reproduz um valor publicado, **Motor** quando é uma verificação interna);
+- se o resultado vem de **Fórmulas explícitas** ou de um **Modelo GUM (motor)**;
+- **A verificar antes do uso**: os itens [VERIFICAR], marcados **Verificar antes do uso**
+  (o laboratório precisa agir, por exemplo ler o $k$ real do certificado do padrão) ou
+  **Informativo**;
+- **Componentes situacionais**: contribuições de incerteza que o modelo não inclui, cada uma
+  com a condição em que se aplica. O orçamento do modelo não é declarado completo;
+- **Fontes**: cada guia com título, edição, seção e link para o PDF;
+- **Notas de conformidade**: a que cláusulas dos guias cada decisão do modelo se prende;
+- **Exemplo verificado**, com a proveniência: **Reproduz o guia** só quando o resultado
+  reproduz um valor publicado no próprio guia; **Verificação interna do motor** quando o valor
+  foi recalculado pelo motor, e aí ele confere o cálculo, não o processo de medição do seu
+  laboratório;
+- a especificação do método: campos, fórmulas, orçamento de incerteza e conteúdo do
+  certificado.
 
-   Clique em **Revisar contexto** no modelo desejado. A tela mostra:
-   - as **fontes** (guia, edição, seção e link), lidas na íntegra;
-   - o **modelo de medição** (o mensurando e como a incerteza é combinada);
-   - os **itens [VERIFICAR]** — decisões que o seu laboratório precisa verificar antes do uso;
-   - os **componentes omitidos** — contribuições de incerteza que o modelo não inclui (o orçamento **não é declarado completo**);
-   - um **exemplo verificado**, com sua proveniência.
+Clique em **Confirmar adoção** para seguir.
 
-   Esta etapa não pode ser pulada — a adoção só é possível a partir dela.
+### Confirmar
 
-3. **Confirmar e reconhecer**
+Na etapa **Confirmação**:
 
-   Informe o **tipo de ativo** e o **nome** do método e marque os três **reconhecimentos** obrigatórios:
-   - li os itens [VERIFICAR] e os componentes omitidos deste modelo;
-   - assumo o dever do meu laboratório de **verificar** e **validar** o método antes do uso — e entendo que marcar estas caixas **não constitui** essa verificação;
-   - entendo que isto cria um **rascunho**, que não calibra até ser publicado.
+- **Nome do método**: vem preenchido com o nome do modelo. O nome precisa ser único no
+  laboratório.
+- **Tipo de instrumento**: vem com o tipo padrão do modelo, quando ele existe no laboratório;
+  troque se o método se aplica a outro tipo.
+- **Reconhecimentos (registrados na trilha de auditoria)**: marque os três. Você declara que
+  leu os itens [VERIFICAR] e os componentes situacionais, que o laboratório assume o dever de
+  verificar e validar o método antes de usá-lo (marcar as caixas não é essa verificação) e
+  que entende que isto cria um rascunho, que não calibra até ser publicado.
 
-   O botão **Criar rascunho** só habilita depois que os três são marcados.
+**Criar rascunho** só fica disponível com os três reconhecimentos marcados.
 
-4. **Criar o rascunho**
+### Abrir o rascunho
 
-   A adoção cria um método em **Rascunho**, no seu laboratório, com os reconhecimentos e as fontes registrados na trilha de auditoria. Você é levado ao método.
-
-5. **Solicitar aprovação**
-
-   A partir do rascunho, clique em **Solicitar aprovação**. O método segue o fluxo normal — **revisão técnica** e **aprovação da qualidade** — antes de ser publicado.
+O sistema cria o método em **Rascunho** e abre a página dele. Edite o que for preciso
+(**Editar rascunho**) e envie para revisão quando terminar (veja
+[Ciclo de vida dos métodos](./ciclo-de-vida.mdx)).
 
 </Steps>
 
-<Aside type="caution">
-  Adotar um modelo cria um **rascunho**. O método **não calibra** até ser **Publicado**, o que exige revisão técnica e aprovação da qualidade (veja o [Ciclo de Vida](/metodos/ciclo-de-vida)). Nenhum modelo é acreditado por padrão.
-</Aside>
+## O que fica registrado na adoção
 
-## O que o modelo garante — e o que não garante
+A atividade do método guarda, no evento de criação, a chave e a versão do modelo, os
+reconhecimentos com data e hora, os itens [VERIFICAR] de ação aceitos e uma cópia das fontes
+(com edição), dos itens [VERIFICAR] e dos componentes situacionais como estavam no momento.
+Se o modelo mudar depois, o registro do que sustentou aquela adoção continua o mesmo. O
+servidor recusa a adoção se algum item [VERIFICAR] de ação não tiver sido reconhecido.
 
-Um modelo dá um ponto de partida fundamentado e transparente, **não** um método pronto para uso. O que ele contém, de onde vem, o que falta verificar e por que a adoção continua sendo responsabilidade do laboratório está detalhado em [Modelos de método: procedência, conformidade e validação](/metodos/a-partir-de-modelo).
+## O que revisar antes de aprovar
+
+O modelo não substitui a verificação do método antes do uso nem a validação que a ISO/IEC
+17025 pede para métodos modificados ou desenvolvidos pelo laboratório (§7.2.1.5 e §7.2.2).
+Antes de enviar o rascunho para revisão, confira pelo menos:
+
+1. **Os valores marcados [VERIFICAR].** Alguns modelos trazem valores representativos que
+   precisam ser trocados pelos do laboratório: as incertezas de entrada do modelo de volume vêm
+   do exemplo da cg-19, e o código de procedimento do modelo de pesagem é `[VERIFICAR]`.
+2. **Os componentes situacionais.** Some ao orçamento os que se aplicam ao seu processo.
+3. **A regra de decisão.** Nenhum modelo declara uma. Sem ela, a conformidade como encontrada
+   é julgada por aceitação simples (veja
+   [Regra de decisão](./criterios-de-aceitacao.mdx#regra-de-decisão)).
+4. **O escopo acreditado.** Todo modelo entra como **Rascunho · Não acreditado** e não implica
+   nenhuma capacidade de medição e calibração (CMC). Ligar **Escopo acreditado (RBC)** é uma
+   decisão do laboratório (veja [Escopo acreditado](../laboratorio/escopo-acreditado.mdx)).
+5. **O conteúdo do certificado**: procedimento, normas citadas e os textos fixos.
+
+A revisão técnica e a aprovação da qualidade são feitas por pessoas diferentes, e cada
+assinatura fica registrada (veja [Ciclo de vida dos métodos](./ciclo-de-vida.mdx)). Os
+resultados de um método dependem também do motor matemático, cuja verificação está em
+[Validação e referências](../incerteza/validacao.mdx).

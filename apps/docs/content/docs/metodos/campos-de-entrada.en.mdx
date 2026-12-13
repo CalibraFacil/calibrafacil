@@ -1,6 +1,121 @@
 ---
 title: "Input fields"
-description: "The fields the technician fills in during execution: types, units, repetitions and validation."
+description: "The fields the technician fills in or the system reads from the instrument: types, point tables, units, validation and how each one appears during execution."
 ---
 
-{/* TODO(U5): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, metodos/campos-de-entrada). */}
+**Input fields** define what a calibration takes in: the readings and values the technician
+enters and the data the system reads from the instrument's specification. They live in the
+method editor's **Fields** section (the **Inputs** block, with **Add input**).
+
+## Field properties
+
+| Property     | What it is                                                                                                              |
+| :----------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Key**      | The field's name in formulas. Letters, digits and `_`, starting with a letter or `_` (see [Formulas](./formulas.mdx))   |
+| **Label**    | The text the technician sees during execution                                                                           |
+| **Type**     | `number`, `text`, `select` or `table` (the editor shows the values as written)                                          |
+| **Unit**     | The quantity's unit, as text (for example `g`, `°C`, `N·m`, `mV/V`)                                                      |
+| **Required** | Whether the field needs a value                                                                                         |
+| **Source**   | `manual` (the technician enters it) or `asset_spec` (read from the instrument's specification)                         |
+
+Keys are unique within a method: two inputs, or an input and a formula, with the same key are
+refused at compile time (`DUPLICATE_METHOD_KEY`).
+
+<Aside type="note">
+  In the English interface the unit field is labelled **Branch**, a translation mix-up with the
+  lab's branches. It is the measurement unit.
+</Aside>
+
+## Field types
+
+### Number (`number`)
+
+A numeric value with a unit. Apart from the numeric columns of a table, it is the only type
+that can be used in formulas: the field's key is the variable. A manual numeric field also has
+a **Quantity role** (see [Units](#units)).
+
+### Text (`text`)
+
+Free text, for notes or identifiers. It cannot be used in formulas: compilation refuses a
+formula that reads a text field (`NON_NUMERIC_FORMULA_VARIABLE`).
+
+### Select (`select`)
+
+A list of choices, written in **Options**, one per line. The technician picks one; the value is
+text and, as with a text field, cannot be used in formulas.
+
+### Table (`table`)
+
+A grid where each row is a calibration point and each column a quantity of that point: the
+nominal value, the reading, the standard's uncertainty, the resolution. Under **Columns**, each
+column has:
+
+- a **Key**, a **Label**, a type (`number` or `text`) and a unit;
+- an optional role (**no role** by default):
+  - `standard_value`: the column takes the certified value of a reference standard, matched
+    by the point's nominal value, and fills other columns of the row (expanded uncertainty,
+    $k$, drift). The columns stay editable;
+  - `mass_standard_composition`: the column builds the point's reference mass from the
+    standard weights, by their certified values or by
+    [composition profiles](../conceitos/rastreabilidade.mdx#composition-profiles);
+- **Include on the certificate (untick internal calculation columns)**;
+- the **Quantity role**, on numeric columns.
+
+A table can also turn on **Resolve ranges from the specification**, which reads the weighing
+ranges from the instrument's specification and fills in each point's resolution, and the
+**Eccentricity indicator**, which draws the load positions of the eccentricity test (circular
+platform or road scale).
+
+In formulas, a numeric column is used in one of two ways: inside a formula scoped to the
+table's rows, by the column key (one value per point); anywhere else, only inside an
+aggregate such as `mean(...)` (see [Formulas](./formulas.mdx#tables-and-points)).
+
+## Fields read from the instrument
+
+With **Source** set to `asset_spec`, the field is not typed in: its value comes from the
+instrument's specification, under the key given in **Specification** (for example, the capacity
+or resolution recorded on the [instrument](../cadastros/instrumentos.mdx)). During execution the
+technician sees that value but cannot edit it. If the field is required and the instrument has
+no such specification, the calibration is not created (the server's message is in Portuguese:
+"Ativo nao possui especificacao obrigatoria para este metodo"). Tables are always `manual`.
+
+## Units
+
+The unit is text and travels with the field to execution and the certificate. The math engine
+does not use units in its calculations, but the server checks the formulas for dimensional
+consistency every time the draft is saved, when it is sent for review and at quality approval:
+a sum of quantities of different dimensions, an exponent with a dimension, a dimensioned
+argument to `exp()` or `log()`, or a result whose dimension does not match the formula's
+declared unit is refused. Units are read as expressions (`hPa`, `N·m`, `m/s²`, `µm/(m·K)`);
+numbers and units the system does not recognize are not checked, so empirical formulas with
+dimensioned constants still pass.
+
+The **Quantity role** says what the number stands for: **Indication**, **Reference**,
+**Environment**, **Correction**, **Tolerance**, **Uncertainty**, **Resolution** or **Other**;
+with no role, **Not set (absolute value)**. It matters when values are converted between the
+instrument's unit and the storage unit: the difference roles (correction, tolerance,
+uncertainty, resolution) convert without the scale offset between °C, °F and K. A field is
+only converted when its unit is of the same quantity as the instrument's base unit.
+
+## Validation
+
+- **At compile and preview time**, the compiler checks the draft's shape (fields with no key or
+  in the wrong format show up in a summary, with the technical detail kept apart), repeated
+  keys, repeated columns in a table, formulas that read non-numeric fields and, in the
+  preview's **Sample data**, values that are missing, not numeric, not among a select's options,
+  or table rows in the wrong format.
+- **During execution**, the method's acceptance criteria check the result (see
+  [Acceptance criteria and uncertainty](./criterios-de-aceitacao.mdx)).
+
+## How fields appear during execution
+
+| Field                              | On the execution page                                                                                  |
+| :--------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| Number, text, select               | A form field with the label and the unit                                                               |
+| Read from the instrument           | The value from the instrument's specification, read-only                                               |
+| Table                              | The point grid, with **Add point**, pasting from a spreadsheet (Ctrl+V) and the **Grid** and **Cards** views |
+| `standard_value` column            | **Fill from the standard** on the point, with the certified value of the chosen standard               |
+| `mass_standard_composition` column | **Compose weights**: the technician picks the point's weights or asks to **Suggest composition** for a target |
+
+Columns the system fills in do not accept pasting. Execution itself is covered in
+[Running a calibration](../calibracoes/execucao.mdx).

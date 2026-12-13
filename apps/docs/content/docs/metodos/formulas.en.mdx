@@ -1,6 +1,154 @@
 ---
 title: "Formulas"
-description: "The method formula language: operators, functions, units and common errors."
+description: "The method expression language as the compiler accepts it: operators, functions, variables, tables, exact arithmetic and the compiler's messages."
 ---
 
-{/* TODO(U5): write this page in English, natively, not word by word from the pt-BR one (docs/docs-rewrite-plan.md, metodos/formulas). */}
+**Formulas** calculate the result from the input fields: the error of indication, the mean,
+the components of the uncertainty budget, $k$ and $U$. They live in the editor's **Formulas**
+section (**Add formula**) and are compiled and evaluated by the math engine,
+`@calibra-facil/math-engine` version <EngineVersion /> (see
+[Uncertainty calculations](../incerteza/motor-matematico.mdx)).
+
+## Formula properties
+
+| Property                       | What it is                                                                                               |
+| :----------------------------- | :------------------------------------------------------------------------------------------------------- |
+| **Output**                     | The result's key, used by other formulas and by the criteria. Same rules as a field key                 |
+| **Label**                      | The result's name in the specification and on the record                                                 |
+| Unit                           | The result's unit, checked by the dimensional check (labelled **Branch** in the English interface)      |
+| **Scope**                      | `scalar` (one value for the calibration) or `table_row` (one value per point of the chosen **Table**)   |
+| **Expression**                 | The calculation                                                                                          |
+| **Include on the certificate** | Whether the result appears on the certificate; with it come **Group on the certificate**, **Role** and **Phase on the certificate** |
+
+The **Group on the certificate** is `calibration_result`, `uncertainty_budget` or
+`raw_calculation`. The **Role** says what the number is: `primary_result` (the main result, for
+example the error), `expanded_uncertainty`, `coverage_factor`, `conformity_margin`,
+`conformity_verdict`, `uncertainty_component` or `auxiliary`. The **Phase on the certificate**
+is **Before adjustment**, **After adjustment** or **No phase (single table)**. The role is what
+lets the certificate and the record write each number by the right rule (see
+[Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)).
+
+## The language
+
+The grammar is small and closed. An expression can contain:
+
+- **numbers** with a decimal point (`0.0455`, `20`, `1e-6`);
+- **variables**: ASCII letters, digits and `_`, starting with a letter or `_`;
+- **parentheses**, the unary signs `+` and `-` and the operators `+`, `-`, `*`, `/` and `^`;
+- **functions** from the list below.
+
+There is no remainder operator (`%`), no comparison, no assignment, no named constants (`pi`,
+`e`: write the number), no dates, no text and no user-defined functions. Powers follow
+mathematical notation: `-2^2` is `-4`, `(-2)^2` is `4` and `2^-2` is `0.25`.
+
+### Functions
+
+| Function                                    | What it does                                                                                      |
+| :------------------------------------------ | :------------------------------------------------------------------------------------------------ |
+| `sqrt(x)`                                   | Square root                                                                                       |
+| `abs(x)`                                    | Absolute value                                                                                    |
+| `exp(x)`, `log(x)`, `log10(x)`              | Exponential, natural logarithm, base-10 logarithm                                                 |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` | Trigonometric functions, always in radians                                                        |
+| `min(a, b, ...)`, `max(a, b, ...)`          | Smallest and largest of one or more values                                                        |
+| `floor(x)`, `ceil(x)`                       | Round down and round up                                                                           |
+| `round(x)`                                  | Round to the nearest integer; halves round up (`round(2.5)` = 3, `round(-2.5)` = -2)              |
+| `if_zero(t, a, b)`                          | `a` when `t` is exactly zero, otherwise `b`. Only the branch taken is evaluated                    |
+| `student_t_inverse_2t(alpha, nu)`           | Two-tailed Student's t quantile: the $t$ with $P(\lvert T \rvert > t) = \alpha$. The fractional part of `nu` is dropped first, as the spreadsheet function `TINV` does |
+
+`student_t_inverse_2t(0.0455, veff)` gives the coverage factor for 95.45 % with $\nu$ degrees
+of freedom, and `if_zero` avoids a division by zero when there is no Type A component. This is
+how the mass and force templates calculate $k$:
+
+```text title="Coverage factor in a formula-based method"
+veff     = if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 4))
+fator_k  = if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))
+U        = fator_k * u_combinada
+```
+
+### Aggregates
+
+Besides the engine's functions, the method compiler accepts four aggregates over a list of
+values: `mean(x)`, `std(x)` (the experimental standard deviation, with $n - 1$), `min(x)` and
+`max(x)`. The argument is a table column, the output of a row-scoped formula or a list in
+brackets (`mean([l1, l2, l3])`). `std(x, 0)` divides by $n$. The method computes aggregates in
+double-precision floating point and hands the number to the engine.
+
+## Variables you can use
+
+A formula can read:
+
+| Variable                                    | Where it comes from                                                                       |
+| :------------------------------------------ | :---------------------------------------------------------------------------------------- |
+| a numeric field's key                       | the value entered or read from the instrument                                             |
+| `table_column`                              | every value of a numeric column, for use inside an aggregate                              |
+| `table_column_mean`, `_sample_stddev`, `_count`, `_min`, `_max` | the column statistic, ready to use                                    |
+| a column key (in row scope)                 | the column's value at the point                                                           |
+| `env_temperature`, `env_humidity`, `env_pressure` | the environmental conditions recorded on the calibration (see [Environmental conditions](../laboratorio/condicoes-ambientais.mdx)) |
+| another formula's output                    | its result                                                                                |
+
+`table_column` stands for the table's key and the column's key joined by `_`, for example
+`pontos_pesagem_indicacao_mean`. The editor's **Variables** section adds other names with **Add
+variable**, picking a **Source**: `data_field` (a field), `table_column` (a column),
+`table_statistic` (a column statistic), `environment` (an environmental condition), `standard`
+and `standard_channel` (a value of a recorded reference standard). Without variables, formulas
+use the fields directly.
+
+Formulas do not have to be in order: the compiler evaluates them in dependency order and
+refuses a cycle (`FORMULA_CYCLE`).
+
+## Tables and points
+
+A formula with `table_row` scope is evaluated once per point of the chosen table. In it, a
+column key is that point's value, and the formula can also read scalar fields, scalar formulas
+and other row formulas of the same table:
+
+```text title="Error of indication per point (table_row scope of the pontos_pesagem table)"
+erro = indicacao - m_ref
+```
+
+Outside row scope, a column or a row formula can only appear inside an aggregate (`mean(erro)`,
+`max(erro)`). The compiler refuses direct use (`TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE`,
+`ROW_FORMULA_OUTPUT_REQUIRES_AGGREGATE`), mixing tables in one row formula
+(`ROW_FORMULA_CROSS_TABLE_BINDING`, `ROW_FORMULA_CROSS_TABLE_DEPENDENCY`) and a key that is both
+a column and a formula output (`ROW_FORMULA_VARIABLE_COLLISION`).
+
+## How evaluation works
+
+The engine works in decimal mode: numbers with a decimal point and the operations `+`, `-`,
+`*`, `/` and integer powers are exact (`0.1 + 0.2` is exactly `0.3`). Square roots,
+transcendental functions and the t quantile use double-precision floating point (IEEE-754), and
+anything computed from them stays at that precision. Nothing is rounded during the
+calculation: rounding for display happens on the record and the certificate.
+
+Limits per expression: 2000 characters, 512 nodes and 256 levels of nesting. An input number
+can have up to 24 significant digits, and exponent notation goes up to $10^{\pm 12}$ (`1e-13` is
+refused; `0.0000000000001` is not).
+
+## Compiler messages
+
+**Compile** lists the diagnostics with the severity **Error**, **Warning** or **Information**.
+An error blocks sending for review.
+
+- The formula compiler's messages are in English in both interface languages (for example
+  `Formula erro references unknown variable indicacao_media`). When the draft is in the wrong
+  shape, the interface shows a summary in your language ("The draft has 2 invalid or missing
+  fields. Where: ...") and keeps the original text under **Technical detail**.
+- The dimensional check's messages are in Portuguese, for example "Soma/subtração combina
+  grandezas de dimensões incompatíveis (...)" (a sum or difference of quantities with
+  incompatible dimensions).
+- The server's refusals are in Portuguese too, for example "Ja existe um método com este nome"
+  (a method with this name already exists).
+
+The most common codes:
+
+| Code                                      | Cause                                                                          |
+| :---------------------------------------- | :----------------------------------------------------------------------------- |
+| `UNKNOWN_FORMULA_VARIABLE`                | The formula uses a name that is not a field, column, variable or formula output |
+| `FORMULA_COMPILE_FAILED`                  | Invalid syntax, a function not on the list or the wrong number of arguments    |
+| `NON_NUMERIC_FORMULA_VARIABLE`            | The formula reads a text or select field                                       |
+| `DUPLICATE_METHOD_KEY`                    | The same key is used by two fields, or by a field and a formula                |
+| `FORMULA_CYCLE`                           | Formulas that depend on each other in a circle                                 |
+| `TABLE_COLUMN_BINDING_REQUIRES_AGGREGATE` | A column used outside row scope without an aggregate                           |
+| `MEASUREMENT_MODEL_COMPILE_FAILED`        | The GUM model does not compile (see [Acceptance criteria and uncertainty](./criterios-de-aceitacao.mdx)) |
+| `ACCEPTANCE_CRITERION_COMPILE_FAILED`     | An acceptance criterion does not compile                                       |
+| `UNCERTAINTY_PARAMS_NOT_GUM_MODELED`      | There are old-format Type B components and no GUM model                        |
