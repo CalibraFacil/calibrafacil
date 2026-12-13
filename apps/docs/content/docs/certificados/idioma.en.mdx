@@ -12,11 +12,16 @@ certificate it always did.
 A certificate's language comes from the first of these that has a value:
 
 1. **The calibration itself.** Today only an amendment chooses one (see below).
-2. **The customer.** On the customer record, the **Certificate language** field. Leave it on
-   **Laboratory default** to follow the default.
+2. **The customer.** On the customer record, the **Certificate language** field, in the **Contact**
+   section. Leave it on **Laboratory default** to follow the default.
+
+   ![The Contact section of the customer record, with the Certificate language field set to Français (Canada) and the note that a certificate already issued does not change language](./certificate-language-customer.en.webp)
+
 3. **The laboratory.** In **Settings → Language** (**Certificate language**), the default language. Only
    the administrator and the owner change it; other roles can see it. The page shows how a number, the
    coverage factor and a date print in the chosen language.
+
+   ![The Certificate language page with Français (Canada) chosen and the preview of how it prints on the certificate: the number 1 013,3 hPa, k = 2,00 and the date 2026-06-26](./certificate-language-settings.en.webp)
 
 In the decision queue, before approving, the calibration says which language the certificate will be
 issued in and why, for example **Certificate language: English (customer preference)**.
@@ -29,12 +34,18 @@ default or the customer's language later applies to the next approvals: a certif
 language on the **Language** line; so do the customer portal and the
 [public verification](./verificacao-publica.mdx) page.
 
+![The properties of a certificate record, with the Language line: English, set at approval](./certificate-language-record.en.webp)
+
+![The public verification page of a certificate, with the Certificate language line: English under Identification](./certificate-language-verification.en.webp)
+
 ### Amendments
 
 An [amendment](./retificacao.mdx) keeps the language the original certificate was **issued** in, even
 if the customer or the laboratory changed their preference since. To issue the amendment in another
 language, choose it in the **Language of the amendment** field of the **Amend certificate** dialog. The
 change is recorded in the calibration's history.
+
+![The Amend certificate dialog with the reason filled in and the Language of the amendment field on English, the language the original was issued in](./certificate-language-amendment.en.webp)
 
 ## What changes with the language
 
@@ -52,6 +63,20 @@ change is recorded in the calibration's history.
 English and Canadian French print the date in ISO format (year-month-day), which nobody reads with the
 month swapped. Spanish uses the decimal comma, as the Spanish VIM and the metrology institutes of Spain
 and most of South America do.
+
+### The same certificate in the four languages
+
+The top of page 1 of one (fictitious) calibration, from the masthead to the results table. The numbers
+are the same; the text, the decimal separator and the dates change. The customer, item and method names
+are what the laboratory typed.
+
+![Page 1 of the certificate in Portuguese: Certificado de Calibração, dates 25/06/2026, results with a decimal comma (200,0120) and k = 2,00](./certificate-pt-BR.webp)
+
+![Page 1 of the certificate in English: Calibration Certificate, dates 2026-06-25, results with a decimal point (200.0120) and k = 2.00](./certificate-en.webp)
+
+![Page 1 of the certificate in Canadian French: Certificat d'étalonnage, dates 2026-06-25, results with a decimal comma (200,0120) and k = 2,00](./certificate-fr-CA.webp)
+
+![Page 1 of the certificate in Spanish: Certificado de Calibración, dates 25/06/2026, results with a decimal comma (200,0120) and k = 2,00](./certificate-es.webp)
 
 ## What stays the same
 

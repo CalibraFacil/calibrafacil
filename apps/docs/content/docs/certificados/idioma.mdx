@@ -12,11 +12,16 @@ emite exatamente o certificado de sempre.
 O idioma de um certificado vem do primeiro destes que tiver um valor:
 
 1. **A própria calibração.** Hoje, só uma retificação escolhe o idioma (veja abaixo).
-2. **O cliente.** No cadastro do cliente, o campo **Idioma dos certificados**. Deixe em **Padrão do
-   laboratório** para seguir o padrão.
+2. **O cliente.** No cadastro do cliente, o campo **Idioma dos certificados**, na seção **Contato**.
+   Deixe em **Padrão do laboratório** para seguir o padrão.
+
+   ![Seção Contato do cadastro do cliente, com o campo Idioma dos certificados em Français (Canada) e a explicação de que um certificado já emitido não muda de idioma](./certificate-language-customer.webp)
+
 3. **O laboratório.** Em **Configurações → Idioma** (**Idioma dos certificados**), o idioma padrão. Só o
    administrador e o proprietário alteram; os demais papéis consultam. A página mostra como um número, o
    fator de abrangência e uma data saem no idioma escolhido.
+
+   ![Página Idioma dos certificados com Français (Canada) escolhido e a prévia de como sai no certificado: número 1 013,3 hPa, k = 2,00 e a data 2026-06-26](./certificate-language-settings.webp)
 
 Na fila de decisões, antes de aprovar, a calibração diz em que idioma o certificado vai sair e por quê,
 por exemplo **Idioma do certificado: English (preferência do cliente)**.
@@ -28,12 +33,18 @@ ou o idioma do cliente depois vale para as próximas aprovações: um certificad
 de idioma**, nem quando o PDF é gerado de novo. O registro do certificado mostra o idioma na linha
 **Idioma**; o portal do cliente e a [verificação pública](./verificacao-publica.mdx) também.
 
+![Propriedades do registro de um certificado, com a linha Idioma: English, definido na aprovação](./certificate-language-record.webp)
+
+![Página de verificação pública de um certificado, com a linha Idioma do certificado: English na identificação](./certificate-language-verification.webp)
+
 ### Retificação
 
 A [retificação](./retificacao.mdx) mantém o idioma em que o certificado original foi **emitido**, mesmo
 que o cliente ou o laboratório tenham mudado de preferência depois. Para emitir a retificação em outro
 idioma, escolha-o no campo **Idioma da retificação** da janela **Retificar certificado**. A troca fica no
 histórico da calibração.
+
+![Janela Retificar certificado com o motivo preenchido e o campo Idioma da retificação em English, o idioma em que o original foi emitido](./certificate-language-amendment.webp)
 
 ## O que muda com o idioma
 
@@ -51,6 +62,20 @@ histórico da calibração.
 Em inglês e em francês canadense a data sai no formato ISO (ano-mês-dia), que ninguém lê com o mês
 trocado. O espanhol usa a vírgula decimal, como o VIM em espanhol e os institutos de metrologia da
 Espanha e da maior parte da América do Sul.
+
+### O mesmo certificado nos quatro idiomas
+
+O início da primeira página de uma mesma calibração (fictícia), do cabeçalho à tabela de resultados.
+Os números são os mesmos; mudam os textos, o separador decimal e as datas. O nome do cliente, do item e
+do método são os que o laboratório digitou.
+
+![Primeira página do certificado em português: Certificado de Calibração, datas 25/06/2026, resultados com vírgula decimal (200,0120) e k = 2,00](./certificate-pt-BR.webp)
+
+![Primeira página do certificado em inglês: Calibration Certificate, datas 2026-06-25, resultados com ponto decimal (200.0120) e k = 2.00](./certificate-en.webp)
+
+![Primeira página do certificado em francês canadense: Certificat d'étalonnage, datas 2026-06-25, resultados com vírgula decimal (200,0120) e k = 2,00](./certificate-fr-CA.webp)
+
+![Primeira página do certificado em espanhol: Certificado de Calibración, datas 25/06/2026, resultados com vírgula decimal (200,0120) e k = 2,00](./certificate-es.webp)
 
 ## O que não muda
 
