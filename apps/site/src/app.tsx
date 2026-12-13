@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Trans } from "@lingui/react/macro";
 
 import { CertificateSection } from "@/components/landing/certificate-section";
 import { FieldSection } from "@/components/landing/field-section";
@@ -18,7 +19,7 @@ function Layout({ children }: { children: ReactNode }) {
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-tx focus:px-4 focus:py-3 focus:text-sm focus:text-bg"
       >
-        Ir para o conteúdo
+        <Trans>Ir para o conteúdo</Trans>
       </a>
       <div className="flex min-h-screen flex-col overflow-x-clip bg-bg text-tx">
         <LandingNav />

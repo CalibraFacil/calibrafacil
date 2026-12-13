@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "@lingui/core/macro";
 
 import { cn } from "@calibra-facil/ui/utils";
 
@@ -16,6 +17,15 @@ import { cn } from "@calibra-facil/ui/utils";
  * tables. The mono face is kept for commands.
  */
 export const NUMERIC = "font-sans tabular-nums";
+
+/**
+ * A number already written in the page's format, as a percentage: "17,0 %"
+ * in pt-BR (a space before the sign, as the ABNT writes it), "17.0%" in
+ * English.
+ */
+export function percent(value: string): string {
+  return t`${value} %`;
+}
 
 export function Drawing({
   label,

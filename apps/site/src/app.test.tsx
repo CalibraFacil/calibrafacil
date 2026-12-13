@@ -30,14 +30,24 @@ import {
   REPEATABILITY_DOF,
   fixed,
 } from "./components/landing/calibration-example";
-import { QUICK_START, REQUIREMENTS } from "./components/landing/run-section";
-import { CERTIFICATE_RESULTS } from "./components/landing/shots";
+import {
+  QUICK_START,
+  requirements as installRequirements,
+} from "./components/landing/run-section";
+import { certificateResults } from "./components/landing/shots";
 import {
   FAMILIES,
   GUM_TABLE_G2,
 } from "./components/landing/uncertainty-section";
 import { render } from "./entry-server";
 import { CODESPACES_URL, DEPLOYMENT_URL, LICENSE_URL } from "./lib/site";
+
+// The pt-BR pages, rendered as scripts/prerender.mjs renders them. The
+// English page has its own suite (app-en.test.tsx), so this file's
+// formatters stay in pt-BR.
+const HOME = await render("home", "pt-BR");
+const NOT_FOUND = await render("not-found", "pt-BR");
+const CERTIFICATE_RESULTS = certificateResults();
 
 function ids(html: string): Set<string> {
   return new Set(
@@ -175,7 +185,7 @@ function quickStartCommands(): string[] {
 }
 
 describe("home page", () => {
-  const html = render("home");
+  const html = HOME;
 
   it("links every in-page anchor to a section that exists", () => {
     const sections = ids(html);
@@ -193,6 +203,8 @@ describe("home page", () => {
         href.startsWith("/") &&
         !href.startsWith("/#") &&
         href !== "/" &&
+        // The same page in English (language-link.tsx).
+        href !== "/en/" &&
         // apps/docs, published at /docs by scripts/build-docs.mjs.
         href !== "/docs/",
     );
@@ -481,7 +493,7 @@ describe("methods section", () => {
         "draft_pending_revalidation",
       );
     }
-    const html = render("home");
+    const html = HOME;
     const start = html.indexOf('id="metodos"');
     const methods = html.slice(start, html.indexOf("</section>", start));
     expect(text(methods)).toContain("Todos são rascunhos");
@@ -530,7 +542,7 @@ describe("the engine against GUM Table G.2", () => {
   });
 
   it("shows the table on the page, row by row", () => {
-    const budget = section(render("home"), "incerteza");
+    const budget = section(HOME, "incerteza");
     const tables = [...budget.matchAll(/<table[\s\S]*?<\/table>/g)];
     expect(bodyRows(tables[1]?.[0] ?? "")).toEqual(
       GUM_TABLE_G2.map((row) => [
@@ -738,9 +750,7 @@ describe("install instructions", () => {
   it("sends self-hosting to the guide the README points to", () => {
     expect(readme).toContain("\n## Self-hosting\n");
     expect(readme).toContain("DEPLOYMENT.md");
-    expect(section(render("home"), "rodar")).toContain(
-      `href="${DEPLOYMENT_URL}"`,
-    );
+    expect(section(HOME, "rodar")).toContain(`href="${DEPLOYMENT_URL}"`);
   });
 
   it("asks for the Node.js and pnpm the repository pins", () => {
@@ -759,14 +769,14 @@ describe("install instructions", () => {
     expect(requirements).toContain(`**pnpm ${pnpm}**`);
     expect(requirements).toContain("**Bun 1.x**");
 
-    expect(REQUIREMENTS).toContain(
+    expect(installRequirements()).toContain(
       `Node.js ${node}, pnpm ${pnpm}, Bun 1.x e Docker`,
     );
   });
 
   it("offers the README's Codespaces route", () => {
     expect(readme).toContain(CODESPACES_URL);
-    expect(render("home")).toContain(`href="${CODESPACES_URL}"`);
+    expect(HOME).toContain(`href="${CODESPACES_URL}"`);
   });
 });
 
@@ -808,7 +818,7 @@ describe("published images", () => {
 });
 
 describe("not-found page", () => {
-  const html = render("not-found");
+  const html = NOT_FOUND;
 
   it("renders a way back home", () => {
     expect(html).toContain("Página não encontrada");

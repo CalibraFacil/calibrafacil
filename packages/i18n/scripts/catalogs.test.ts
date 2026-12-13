@@ -15,6 +15,7 @@ const CATALOGS = [
   "packages/ui/src/locales",
   "apps/web/src/locales",
   "apps/portal/src/locales",
+  "apps/site/src/locales",
 ];
 const TRANSLATED_LOCALES = ["en"];
 

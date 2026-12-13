@@ -1,13 +1,14 @@
+import { Trans } from "@lingui/react/macro";
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 
-import { RUN_LOCALLY_LABEL, RUN_LOCALLY_URL } from "@/lib/site";
+import { runLocallyLabel, runLocallyUrl } from "@/lib/site";
 
 import { Nowrap } from "./citation";
 import { Container } from "./section";
 import { Frame, Shot } from "./shot";
-import { RECORD_SHOT } from "./shots";
+import { recordShot } from "./shots";
 
 /*
  * The claim, one sentence of what gets better, the next step, then the
@@ -24,29 +25,33 @@ export function Hero() {
           className="text-[clamp(2.125rem,1.3rem+3.6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.034em] text-tx"
         >
           {/* Two lines on a phone, never a lone last word. */}
-          Do pedido ao{" "}
-          <span className="min-[370px]:whitespace-nowrap">
-            certificado verificável
-          </span>
+          <Trans>
+            Do pedido ao{" "}
+            <span className="min-[370px]:whitespace-nowrap">
+              certificado verificável
+            </span>
+          </Trans>
         </h1>
         <p className="mt-4 max-w-[38rem] text-base leading-[1.55] text-tx-2 sm:mt-5 sm:text-lg">
-          Para laboratórios sob a <Nowrap>ISO/IEC 17025</Nowrap>: a incerteza
-          sai calculada, e cada número pode ser refeito numa auditoria.
+          <Trans>
+            Para laboratórios sob a <Nowrap>ISO/IEC 17025</Nowrap>: a incerteza
+            sai calculada, e cada número pode ser refeito numa auditoria.
+          </Trans>
         </p>
         <div className="mt-7 flex flex-col items-start gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-6">
           <Button
             size="xl"
             className="group rounded-full px-5 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] max-sm:w-full"
-            render={<a href={RUN_LOCALLY_URL} />}
+            render={<a href={runLocallyUrl()} />}
           >
-            {RUN_LOCALLY_LABEL}
+            {runLocallyLabel()}
             <ArrowRightIcon className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
           </Button>
           <a
             href="#incerteza"
             className="group inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium text-tx transition-colors duration-150 ease-out hover:text-tx-2"
           >
-            Ver como funciona
+            <Trans>Ver como funciona</Trans>
             <ArrowDownIcon
               aria-hidden
               className="size-4 text-tx-2 transition-transform duration-150 ease-out group-hover:translate-y-0.5"
@@ -56,7 +61,7 @@ export function Hero() {
 
         <figure className="c-enter m-0 mt-12 sm:mt-16">
           <Frame>
-            <Shot spec={RECORD_SHOT} />
+            <Shot spec={recordShot()} />
           </Frame>
         </figure>
       </Container>

@@ -1,4 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
+import { t } from "@lingui/core/macro";
 import { CheckIcon, CopyIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
@@ -13,20 +14,25 @@ const FEEDBACK_MS = 1800;
  * does not mount:
  *
  * - The accessible name stays "Copiar {subject}"; a polite live region says
- *   "Copiado" and the icon turns into a check for a moment.
+ *   "Copiado" and the icon turns into a check for a moment. The caller
+ *   passes both sentences whole, already translated, since the words around
+ *   the subject change with the language.
  * - A blocked or missing clipboard selects the command instead, and the live
  *   region says to copy with Ctrl+C.
  * - The feedback timer is cleared when the button unmounts.
  */
 export function CopyButton({
   value,
-  subject,
+  label,
+  copiedMessage,
   selectOnFailure,
   className,
 }: {
   value: string;
-  /** What is copied, in the middle of a sentence: "o comando de clonar". */
-  subject: string;
+  /** The button's accessible name: "Copiar os comandos de instalação". */
+  label: string;
+  /** What the live region says once copied: "Copiado: os comandos…". */
+  copiedMessage: string;
   selectOnFailure: RefObject<HTMLElement | null>;
   className?: string;
 }) {
@@ -70,7 +76,7 @@ export function CopyButton({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`Copiar ${subject}`}
+        aria-label={label}
         className={cn(
           "pointer-coarse:min-h-11 pointer-coarse:min-w-11",
           className,
@@ -85,9 +91,9 @@ export function CopyButton({
       </Button>
       <span role="status" aria-live="polite" className="sr-only">
         {state === "copied"
-          ? `Copiado: ${subject}`
+          ? copiedMessage
           : state === "selected"
-            ? "Texto selecionado. Copie com Ctrl+C."
+            ? t`Texto selecionado. Copie com Ctrl+C.`
             : ""}
       </span>
     </>
