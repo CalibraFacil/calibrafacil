@@ -32,7 +32,13 @@ function inLanguage<T>(
 
 describe("certificate languages", () => {
   it("knows exactly pt-BR, en, fr-CA and es, pt-BR first", () => {
-    expect(CERTIFICATE_LANGUAGES).toEqual(["pt-BR", "en", "fr-CA", "es"]);
+    expect(CERTIFICATE_LANGUAGES).toEqual([
+      "pt-BR",
+      "en",
+      "fr-CA",
+      "es",
+      "es-MX",
+    ]);
     expect(isCertificateLanguage("en")).toBe(true);
     expect(isCertificateLanguage("fr")).toBe(false);
     expect(certificateLanguageOrDefault(undefined)).toBe("pt-BR");
@@ -85,6 +91,7 @@ describe("certificate languages", () => {
     expect(row("en")).toEqual(["1001.623", "0.042", "2.18", "1,013.3"]);
     expect(row("fr-CA")).toEqual(["1001,623", "0,042", "2,18", "1\u00a0013,3"]);
     expect(row("es")).toEqual(["1001,623", "0,042", "2,18", "1.013,3"]);
+    expect(row("es-MX")).toEqual(["1001.623", "0.042", "2.18", "1,013.3"]);
   });
 
   it("dates: pt-BR and es day first, en and fr-CA in ISO 8601", () => {
@@ -94,6 +101,7 @@ describe("certificate languages", () => {
     expect(date("en")).toBe("2026-06-26");
     expect(date("fr-CA")).toBe("2026-06-26");
     expect(date("es")).toBe("26/06/2026");
+    expect(date("es-MX")).toBe("26/06/2026");
     expect(
       inLanguage("en", () => formatCalendarDate(DAY, "date-long-natural")),
     ).toBe("June 26, 2026");

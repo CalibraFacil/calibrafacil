@@ -1,4 +1,10 @@
-export const CERTIFICATE_LANGUAGES = ["pt-BR", "en", "fr-CA", "es"] as const;
+export const CERTIFICATE_LANGUAGES = [
+  "pt-BR",
+  "en",
+  "fr-CA",
+  "es",
+  "es-MX",
+] as const;
 
 export type CertificateLanguage = (typeof CERTIFICATE_LANGUAGES)[number];
 
@@ -21,6 +27,7 @@ export const CERTIFICATE_LANGUAGE_NAMES: Record<CertificateLanguage, string> = {
   en: "English",
   "fr-CA": "Français (Canada)",
   es: "Español",
+  "es-MX": "Español (México)",
 };
 
 export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
@@ -28,6 +35,7 @@ export const CERTIFICATE_FORMAT_LOCALES: Record<CertificateLanguage, string> = {
   en: "en-CA",
   "fr-CA": "fr-CA",
   es: "es",
+  "es-MX": "es-MX",
 };
 
 export type CertificateLanguageSource = "job" | "customer" | "laboratory";

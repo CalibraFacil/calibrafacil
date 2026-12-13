@@ -498,7 +498,7 @@ describe("golden pt-BR certificates under layout 1.2.0 (the degree sign)", () =>
   }
 });
 
-describe.each(["en", "fr-CA", "es"] satisfies CertificateLanguage[])(
+describe.each(["en", "fr-CA", "es", "es-MX"] satisfies CertificateLanguage[])(
   "golden %s certificates",
   (language) => {
     for (const scenario of SCENARIOS) {
@@ -511,3 +511,25 @@ describe.each(["en", "fr-CA", "es"] satisfies CertificateLanguage[])(
     }
   },
 );
+
+describe("es-MX is es with Mexico's numbers", () => {
+  for (const scenario of SCENARIOS) {
+    if (scenario.contentRules === "legacy") continue;
+    it(`${scenario.name}: the same text, only the number separators differ`, () => {
+      const words = (html: string) =>
+        html
+          .replace(/<html lang="[^"]+"/, "<html")
+          .replace(/-?\d[\d., ]*\d|\d/g, "#");
+      const es = renderGolden(scenario, "es");
+      const mx = renderGolden(scenario, "es-MX");
+      expect(mx).not.toBe(es);
+      expect(words(mx)).toBe(words(es));
+      expect(mx).toContain("2.00");
+      expect(es).toContain("2,00");
+      if (scenario.job.environmentalSnapshot) {
+        expect(mx).toContain("1,013.3 hPa");
+        expect(es).toContain("1.013,3 hPa");
+      }
+    });
+  }
+});

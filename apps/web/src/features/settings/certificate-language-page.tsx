@@ -138,7 +138,7 @@ function CertificateLanguageForm({ saved }: { saved: CertificateLanguage }) {
         >
           <Field
             label={t`Idioma`}
-            description={t`Português (Brasil), inglês, francês canadense ou espanhol. Unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos.`}
+            description={t`Cada idioma escreve os números e as datas do seu jeito; unidades e símbolos (U, k, ν(eff), SI) são os mesmos em todos.`}
           >
             <CertificateLanguageSelect
               value={language}
