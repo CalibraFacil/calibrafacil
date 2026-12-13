@@ -238,6 +238,10 @@ export function createDesktopApiClient(
       async getProviders() {
         return desktopSsoSettings();
       },
+      // The desktop signs in through its own flow: no one-button SSO.
+      async instanceProvider() {
+        return { provider: null };
+      },
     },
     apiKeys: {
       ...stubs.apiKeys,

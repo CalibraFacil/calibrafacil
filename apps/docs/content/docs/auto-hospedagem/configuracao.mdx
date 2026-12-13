@@ -131,9 +131,17 @@ também fora de produção.
 | `AUTH_DEV_ALLOWED_HOSTS` | lista | — | API | não | Só em desenvolvimento: hosts extras (túneis, rede local) aceitos pela autenticação. |
 | `PASSKEY_RP_ID` | texto | — | API | não | Passkeys: id da parte confiável (derivado de APP_URL quando vazio). |
 | `PASSKEY_EXTRA_ORIGINS` | lista | — | API | não | Passkeys: origens extras, separadas por vírgula. |
+| `SSO_DEFAULT_ORGANIZATION` | texto | — | API | não | Slug do único laboratório que a instalação atende: o provedor SSO dele (com domínio verificado) vira um botão na tela de entrada, **Entrar com** e o nome do provedor, sem slug nem e-mail. Deixe vazio numa instalação com vários laboratórios. |
 | `PORTAL_SERVICE_USER_ID` | texto | — | API | API | Conta de serviço dona das organizações do portal (o `init` cria). |
 | `PORTAL_INVITATION_EXPIRES_IN` | inteiro | `604800` (7 dias) | API | não | Segundos de validade de um convite do portal. |
 | `QUOTE_APPROVAL_CODE_PEPPER` | texto | — | API | API | Pepper dos códigos de aprovação de orçamento. Trocar invalida os códigos em aberto. |
+
+Com `SSO_DEFAULT_ORGANIZATION`, a tela de entrada pergunta à API qual provedor oferecer, antes de
+alguém entrar. A resposta traz só o nome do provedor (`Microsoft`, `Google`, `Okta`... ou o host do
+issuer), e só quando a variável está definida e o laboratório tem um provedor com o domínio
+verificado; nunca o slug nem outra organização. O botão é escolha de quem administra o servidor,
+não detectado: numa instalação com vários laboratórios, o primeiro a configurar SSO apareceria
+para as pessoas de todos os outros.
 
 ### E-mail
 
@@ -252,7 +260,8 @@ Não aparecem nos `.env.example`, mas são lidas:
 Estas existem só no Docker Compose. O `compose.yaml` as converte nas variáveis acima (por exemplo,
 `PORTAL_URL` vira `PORTAL_APP_URL`, `FILES_URL` vira `R2_PUBLIC_ENDPOINT`) ou as usa nos próprios
 serviços. As variáveis de e-mail, carimbo do tempo, rotação de chave, requisições de saída,
-`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS` e os segredos do `.env` seguem as tabelas acima.
+`METRICS_TOKEN`, `TRUSTED_PROXY_HOPS`, `SSO_DEFAULT_ORGANIZATION` e os segredos do `.env` seguem as
+tabelas acima.
 
 | Variável                                | Padrão          | Descrição                                                                          |
 | :-------------------------------------- | :-------------- | :--------------------------------------------------------------------------------- |

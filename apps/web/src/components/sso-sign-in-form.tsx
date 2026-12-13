@@ -2,10 +2,8 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { useState } from 'react'
 import { ChevronLeftIcon } from 'lucide-react'
-import { calibraApi } from '@/utils/api'
-import { clearDesktopSignedOut } from '@/runtime/desktop-auth'
 import { cn } from '@calibra-facil/ui/utils'
-import { sanitizeLabRedirect } from '@/lib/auth-redirect'
+import { startSsoSignIn } from '@/lib/sso-sign-in'
 import {
   AuthStatusMessage,
   type AuthStatus,
@@ -37,32 +35,18 @@ export function SsoSignInForm({
     setAuthStatus(null)
     setIsSsoLoading(true)
 
-    try {
-      const data = await calibraApi.sso.start({
-        body: {
-          organizationSlug,
-          ...(ssoEmail ? { email: ssoEmail } : {}),
-          redirectPath: sanitizeLabRedirect(redirect),
-        },
-      })
-      if (!data.url) {
-        setAuthStatus({
-          tone: 'error',
-          title: t`Falha ao iniciar login via SSO`,
-        })
-        return
-      }
-
-      clearDesktopSignedOut()
-      window.location.assign(data.url)
-    } catch {
+    const started = await startSsoSignIn({
+      organizationSlug,
+      email: ssoEmail,
+      redirect,
+    })
+    if (!started) {
       setAuthStatus({
         tone: 'error',
         title: t`Falha ao iniciar login via SSO`,
       })
-    } finally {
-      setIsSsoLoading(false)
     }
+    setIsSsoLoading(false)
   }
 
   return (

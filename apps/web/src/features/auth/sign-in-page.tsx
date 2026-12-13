@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { cn } from '@calibra-facil/ui/utils'
@@ -8,6 +9,8 @@ import { SignInForm } from '@/components/sign-in-form'
 import { SsoSignInForm } from '@/components/sso-sign-in-form'
 import { AuthShaderPanel } from '@/features/auth/components/auth-shader-panel'
 import { SignInLanguageSwitch } from '@/features/auth/components/sign-in-language-switch'
+import { authKeys } from '@/features/auth/keys'
+import { calibraApi } from '@/utils/api'
 
 type SignInScene = 'credentials' | 'sso'
 
@@ -23,6 +26,18 @@ interface SignInPageProps {
 export function SignInPage({ redirect }: SignInPageProps) {
   const [scene, setScene] = useState<SignInScene>('credentials')
   const isSso = scene === 'sso'
+  // An instance that serves one laboratory offers its identity provider as one
+  // button; elsewhere the SSO form asks for the laboratory. Neither shows until
+  // the answer is in, so the wrong one never flashes; a failed request falls
+  // back to the form.
+  const instanceSsoQuery = useQuery({
+    queryKey: authKeys.instanceSsoProvider(),
+    queryFn: () => calibraApi.sso.instanceProvider(),
+    retry: false,
+    staleTime: Infinity,
+  })
+  const instanceSsoProviderName = instanceSsoQuery.data?.provider?.name
+  const offersSsoForm = !instanceSsoQuery.isPending && !instanceSsoProviderName
 
   return (
     <div className="relative grid min-h-svh overflow-hidden lg:grid-cols-2">
@@ -43,7 +58,8 @@ export function SignInPage({ redirect }: SignInPageProps) {
           <div className="w-full max-w-sm">
             <SignInForm
               redirect={redirect}
-              onSwitchToSso={() => setScene('sso')}
+              instanceSsoProviderName={instanceSsoProviderName}
+              onSwitchToSso={offersSsoForm ? () => setScene('sso') : undefined}
             />
           </div>
         </div>

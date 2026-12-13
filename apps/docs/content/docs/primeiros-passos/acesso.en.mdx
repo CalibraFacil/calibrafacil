@@ -94,6 +94,13 @@ slug** (the identifier shown in **Settings → Organization**) and, optionally, 
 email, then use **Sign in with SSO**. You are taken to the laboratory's identity provider and
 come back signed in. **Back to passkey or email** returns to the previous screen.
 
+On an installation that serves a single laboratory, whoever runs the server can make SSO one
+button: the sign-in screen shows **Sign in with** and the provider's name (for example,
+**Sign in with Microsoft**), which goes straight to the identity provider, with no slug or
+email. The **Corporate SSO** screen is no longer offered. The person who installs the system
+sets it up in [Configuration](../auto-hospedagem/configuracao.mdx#authentication)
+(`SSO_DEFAULT_ORGANIZATION`).
+
 SSO exists only for organizations of the laboratory type, and only people who already have an
 account in the laboratory can use it: it does not create users.
 

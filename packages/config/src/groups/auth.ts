@@ -34,6 +34,12 @@ export const authGroup = defineGroup({
       description: "Passkeys: extra origins (comma-separated).",
       example: example.commented(""),
     }),
+    ssoDefaultOrganization: text({
+      env: "SSO_DEFAULT_ORGANIZATION",
+      description:
+        "Slug of the one laboratory this instance serves: its verified SSO provider becomes a one-button sign-in (no slug or e-mail). Leave unset on an instance with several laboratories.",
+      example: example.commented(""),
+    }),
     portalServiceUserId: text({
       env: "PORTAL_SERVICE_USER_ID",
       description:

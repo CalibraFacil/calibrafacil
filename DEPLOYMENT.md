@@ -509,6 +509,13 @@ below are a summary.
 | `SYNC_MIN_DESKTOP_VERSION`                                                                          | Optional, raises the built-in floor `0.3.0`: see _Minimum desktop version_                                     |
 | `SYNC_CHANGE_LOG_RETENTION_DAYS`                                                                    | Optional, default `90` (at least `7`): see _Desktop change log (sync protocol 3)_                              |
 
+An installation that serves one laboratory can make that laboratory's SSO provider one button on
+the sign-in page ("Entrar com Microsoft", with no organization slug or e-mail): set
+`SSO_DEFAULT_ORGANIZATION` to the laboratory's slug (in `deploy/.env` for the Docker setup). The
+provider must have its domain verified. Leave it unset when the installation serves several
+laboratories: the sign-in page then asks for the slug, and no anonymous request learns which
+laboratories or providers exist.
+
 Extra origins for CORS and auth can be listed in `CORS_ALLOWED_ORIGINS` and
 `AUTH_TRUSTED_ORIGINS`. The Conta Azul ERP integration needs no server setup: each laboratory
 registers its own application on Conta Azul's developer portal and pastes the Client ID and

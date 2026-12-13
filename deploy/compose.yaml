@@ -79,6 +79,9 @@ x-app-env: &app-env
   TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
   # Bearer token of GET /api/metrics (Prometheus); unset: the endpoint answers 404.
   METRICS_TOKEN: ${METRICS_TOKEN:-}
+  # A one-laboratory instance: that laboratory's SSO provider is one button on
+  # the sign-in page. Unset: the page asks for the laboratory's slug.
+  SSO_DEFAULT_ORGANIZATION: ${SSO_DEFAULT_ORGANIZATION:-}
   CRON_SECRET: ${CRON_SECRET:?run ./setup.sh first}
   SIGNING_MASTER_KEY: ${SIGNING_MASTER_KEY:?run ./setup.sh first}
   SIGNING_MASTER_KEY_ID: ${SIGNING_MASTER_KEY_ID:-}

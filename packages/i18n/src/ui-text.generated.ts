@@ -446,6 +446,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Falha ao carregar o convite`,
   msg`Falha ao carregar o escopo acreditado`,
   msg`Falha ao carregar o painel`,
+  msg`Falha ao carregar o provedor de identidade`,
   msg`Falha ao carregar o relatório`,
   msg`Falha ao carregar o resumo por unidade`,
   msg`Falha ao carregar o rótulo da ação corretiva`,
