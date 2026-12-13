@@ -248,6 +248,10 @@ export const API_ERROR_CODES = [
   "conta_azul_app_missing",
   "conta_azul_app_rejected",
   "conta_azul_oauth_unavailable",
+  // One financial ERP is active per laboratory at a time.
+  "integration_erp_already_active",
+  "omie_credentials_rejected",
+  "omie_unavailable",
 
   // Webhooks.
   "webhook_not_found",

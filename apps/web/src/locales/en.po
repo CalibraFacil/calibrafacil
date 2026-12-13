@@ -2097,6 +2097,14 @@ msgstr "1. Why? ...\n"
 "4. Why? ...\n"
 "5. Why? (root cause) ..."
 
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "10 · Primeira etapa"
+msgstr "10 · First stage"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "20 · Segunda etapa"
+msgstr "20 · Second stage"
+
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "20 kg"
 msgstr "20 kg"
@@ -2108,6 +2116,10 @@ msgstr "203 dpi"
 #: apps/web/src/features/standards/composition-profiles-page.tsx
 msgid "20kg-M1"
 msgstr "20kg-M1"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "30 · Terceira etapa"
+msgstr "30 · Third stage"
 
 #: apps/web/src/features/dashboard/components/home-management.tsx
 #: apps/web/src/features/reports/model.ts
@@ -2122,9 +2134,17 @@ msgstr "300 dpi"
 msgid "31–60 dias"
 msgstr "31–60 days"
 
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "40 · Quarta etapa"
+msgstr "40 · Fourth stage"
+
 #: apps/web/src/features/quality/labels.ts
 msgid "5 porquês"
 msgstr "5 whys"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "50 · Faturar (o Omie fatura a OS)"
+msgstr "50 · Bill (Omie bills the SO)"
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "61–90 dias"
@@ -2150,6 +2170,10 @@ msgstr "The laboratory's accreditation is not active in the settings."
 #: apps/web/src/features/quality/capa-record-model.ts
 msgid "A análise está preenchida, mas ainda não registrada. Revise e registre a investigação; ela entra no registro com autor e data."
 msgstr "The analysis is filled in but not recorded yet. Review and record the investigation; it enters the record with author and date."
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "A app key e o app secret não têm espaços. Copie os dois de novo do Omie."
+msgstr "The app key and app secret have no spaces. Copy both again from Omie."
 
 #: apps/web/src/features/methods/record-model.ts
 msgid "A aprovação da qualidade é feita pelo proprietário da conta, em usuário diferente de quem registrou a revisão técnica."
@@ -2331,6 +2355,10 @@ msgstr "The organization's OIDC configuration is removed and new SSO sign-ins ar
 #: apps/web/src/features/visits/forms.ts
 msgid "A confirmar"
 msgstr "To be confirmed"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "A consulta automática está desligada."
+msgstr "Automatic checking is off."
 
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "A conta conectada deixa de sincronizar até o laboratório cadastrar um aplicativo e conectar de novo."
@@ -3237,6 +3265,10 @@ msgstr "Instrument actions"
 #: apps/web/src/features/methods/components/method-record-header.tsx
 msgid "Ações do método"
 msgstr "Method actions"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Ações do Omie"
+msgstr "Omie actions"
 
 #: apps/web/src/features/standards/components/standard-record-header.tsx
 msgid "Ações do padrão"
@@ -4209,6 +4241,23 @@ msgstr "After first installment paid"
 msgid "Aposta"
 msgstr "Affixed"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "App key"
+msgstr "App key"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "App key ou app secret curtos demais. Confira se copiou o valor inteiro."
+msgstr "App key or app secret too short. Check that you copied the whole value."
+
+#. placeholder {0}: config.appKeyLast4
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "App key terminada em <0>{0}</0>"
+msgstr "App key ending in <0>{0}</0>"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "App secret"
+msgstr "App secret"
+
 #: apps/web/src/app/router/settings-search.ts
 msgid "aprovação"
 msgstr "approval"
@@ -4786,6 +4835,7 @@ msgstr "Activated on"
 #: apps/web/src/features/finance/contracts-list-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Ativar"
 msgstr "Activate"
 
@@ -4844,6 +4894,7 @@ msgstr "First activate a commercial contract in Finance to be able to record the
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 #: apps/web/src/features/proficiency-tests/new-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Atividade"
 msgstr "Activity"
 
@@ -5315,6 +5366,10 @@ msgstr "Download PDF with QR"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Baixas"
 msgstr "Settlements"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Baixas e atrasos do Omie atualizam as parcelas daqui."
+msgstr "Payments and overdue items in Omie update the installments here."
 
 #: apps/web/src/features/finance/document-detail-page.tsx
 msgid "baixas registradas"
@@ -5806,6 +5861,10 @@ msgstr "Register an instrument type to create an exception."
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Cadastre uma peça ou material do catálogo para uso em ordens de serviço."
 msgstr "Register a part or material from the catalog for use in service orders."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Cadastro de clientes (por CNPJ/CPF e código de integração)."
+msgstr "Customer records (by CNPJ/CPF and integration code)."
 
 #: apps/web/src/features/requests/detail-page.tsx
 msgid "Cadastro do cliente"
@@ -6715,6 +6774,14 @@ msgstr "Expense category"
 msgid "Categoria de produto"
 msgstr "Product category"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Categoria de receita"
+msgstr "Revenue category"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Categoria de receita padrão escolhida"
+msgstr "Default revenue category chosen"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Categoria de serviço"
 msgstr "Service category"
@@ -7378,6 +7445,7 @@ msgstr "customers"
 #: apps/web/src/features/search/types.ts
 #: apps/web/src/features/settings/integrations-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 #: apps/web/src/runtime/sync-status.tsx
 msgid "Clientes"
 msgstr "Customers"
@@ -7393,6 +7461,14 @@ msgstr "Customers of this laboratory that make up the network. The group manager
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Clientes e terceiros"
 msgstr "Customers and third parties"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Clientes sincronizados"
+msgstr "Customers synced"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Clientes, serviços e faturamento vão para o Omie (contas a receber ou ordem de serviço); a baixa dos recebimentos volta sozinha."
+msgstr "Customers, services and billing go to Omie (receivables or a service order); payments come back on their own."
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Clique nos pesos para compor este ponto. Use a busca para filtrar; digite, por exemplo, “3x 10 kg” para adicionar vários de uma vez."
@@ -7444,6 +7520,10 @@ msgstr "Remote coverage"
 msgid "Cobertura remota, agendamento e disparo manual por alvo."
 msgstr "Remote coverage, scheduling and manual trigger per target."
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Cobertura, agendamento e disparo manual por alvo. Só serviços do catálogo vão ao Omie."
+msgstr "Coverage, schedule and manual run per target. Only catalog services go to Omie."
+
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
 msgid "Cobertura, agendamento, mapeamento de campos e disparo manual."
 msgstr "Coverage, scheduling, field mapping and manual trigger."
@@ -7480,6 +7560,10 @@ msgstr "Code / tag *"
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Código de acesso validado"
 msgstr "Access code validated"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Código de serviço municipal padrão"
+msgstr "Default municipal service code"
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Código do contrato"
@@ -7539,6 +7623,10 @@ msgstr "Pasted with one point per spreadsheet column, as in the grid: {range} ·
 msgid "Colado com um ponto por linha da planilha: {range} · {columnsText}."
 msgstr "Pasted with one point per spreadsheet row: {range} · {columnsText}."
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Cole a app key e o app secret atuais do aplicativo no Omie. Credenciais de outra empresa apagam os vínculos antigos."
+msgstr "Paste the current app key and app secret of the Omie app. Credentials of another company erase the old links."
+
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Cole a seleção da planilha do certificado direto na tabela. As linhas necessárias são criadas automaticamente."
 msgstr "Paste the selection from the certificate's spreadsheet straight into the table. The rows needed are created automatically."
@@ -7591,6 +7679,7 @@ msgstr "with warnings"
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Com dependências"
 msgstr "With dependencies"
 
@@ -7653,6 +7742,10 @@ msgstr "How the customer talks to the laboratory."
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Como o cliente vê"
 msgstr "How the customer sees it"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Como o faturamento vai ao Omie"
+msgstr "How billing goes to Omie"
 
 #: apps/web/src/features/assets/components/asset-create-form.tsx
 #: apps/web/src/features/assets/components/asset-edit-form.tsx
@@ -8036,6 +8129,10 @@ msgstr "Service terms"
 msgid "Conectada"
 msgstr "Connected"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Conectado"
+msgstr "Connected"
+
 #: apps/web/src/features/settings/security-page.tsx
 msgid "Conectado em {connectedAt}"
 msgstr "Connected on {connectedAt}"
@@ -8048,13 +8145,17 @@ msgstr "Connect"
 msgid "Conectar Conta Azul"
 msgstr "Connect Conta Azul"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Conectar Omie"
+msgstr "Connect Omie"
+
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Conecte à internet e sincronize antes de depender do modo offline."
 msgstr "Connect to the internet and sync before relying on offline mode."
 
 #: apps/web/src/features/settings/integrations-page.tsx
-msgid "Conecte o CalibraFácil ao ERP financeiro para sincronizar pessoas, catálogo, faturamento e fiscal."
-msgstr "Connect CalibraFácil to the financial ERP to sync people, catalog, billing and tax."
+msgid "Conecte o CalibraFácil ao ERP financeiro (Conta Azul, Omie ou um conector HTTP) para sincronizar pessoas, catálogo, faturamento e fiscal."
+msgstr "Connect Calibra Fácil to your financial ERP (Conta Azul, Omie or an HTTP connector) to sync people, catalog, billing and tax documents."
 
 #: apps/web/src/features/finance/console/operator-console-page.tsx
 msgid "Conecte o ERP (opcional)"
@@ -8124,6 +8225,10 @@ msgstr "Conta Azul configuration saved"
 #: apps/web/src/features/dashboard/components/home-setup.tsx
 msgid "Configuração do laboratório"
 msgstr "Laboratory setup"
+
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Configuração do Omie salva"
+msgstr "Omie settings saved"
 
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Configuração removida. Os e-mails voltam ao remetente padrão."
@@ -8367,6 +8472,10 @@ msgstr "Payments lookup completed"
 msgid "Consulta de protocolos concluída"
 msgstr "Protocols lookup completed"
 
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Consulta de recebimentos ligada"
+msgstr "Payment checking on"
+
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Consulta fiscal concluída"
 msgstr "Tax lookup completed"
@@ -8374,6 +8483,10 @@ msgstr "Tax lookup completed"
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Consulta validada"
 msgstr "Verified lookup"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Consultados a cada 30 minutos. Última consulta completa: {lastPolled}."
+msgstr "Checked every 30 minutes. Last complete check: {lastPolled}."
 
 #: apps/web/src/lib/viacep.ts
 msgid "Consultando CEP..."
@@ -8390,6 +8503,10 @@ msgstr "Looking up…"
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Consultar a liberação"
 msgstr "Check release"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Consultar agora"
+msgstr "Check now"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Consultas sob demanda quando não há webhooks ativos."
@@ -8425,6 +8542,10 @@ msgstr "Conta Azul disconnected"
 msgid "Conta Azul não conectada"
 msgstr "Conta Azul not connected"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Conta corrente"
+msgstr "Bank account"
+
 #. placeholder {0}: user.name
 #: apps/web/src/app/shell/account-menu.tsx
 msgid "Conta de {0}"
@@ -8447,6 +8568,10 @@ msgstr "Partial count: {shown} approved in 7 days among the {BOARD_APPROVED_LIMI
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Contas a pagar"
 msgstr "Accounts payable"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Contas a receber (uma por parcela)"
+msgstr "Receivables (one per installment)"
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Contas a receber e parcelas."
@@ -8919,6 +9044,10 @@ msgstr "Covariances"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "CPF, RG ou documento interno"
 msgstr "CPF, RG or internal document"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Credenciais aceitas pelo Omie"
+msgstr "Credentials accepted by Omie"
 
 #: apps/web/src/features/customers/compliance-page.tsx
 msgid "Criação"
@@ -9829,6 +9958,7 @@ msgstr "Disabled"
 #: apps/web/src/features/services/components/columns.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Desativar"
 msgstr "Deactivate"
 
@@ -9892,7 +10022,12 @@ msgstr "Discard my change"
 msgid "Descartar sua alteração local?"
 msgstr "Discard your local change?"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Desconectado"
+msgstr "Disconnected"
+
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Desconectar"
 msgstr "Disconnect"
 
@@ -10043,6 +10178,10 @@ msgstr "Off"
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "Desligado, nenhum email de notificação é enviado, nem os que você ativou por evento."
 msgstr "When off, no notification email is sent, not even the ones you turned on per event."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Desligue o que o seu fluxo não usa."
+msgstr "Turn off what your workflow does not use."
 
 #: apps/web/src/app/shell/shortcuts-sheet.tsx
 msgid "Desligue se usa entrada por voz ou digita sem querer. A busca (Ctrl K ou ⌘K) e os atalhos com modificador continuam ativos."
@@ -10712,6 +10851,10 @@ msgstr "Open documents"
 msgid "Documentos emitidos e o envio de cada um à integração financeira."
 msgstr "Issued documents and the sending of each one to the financial integration."
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Documentos emitidos vão ao Omie no envio ao financeiro."
+msgstr "Issued documents go to Omie when sent to finance."
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Documentos financeiros"
@@ -10797,6 +10940,7 @@ msgid "Domínio verificado com sucesso"
 msgstr "Domain verified"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Domínios sincronizados"
 msgstr "Synced domains"
 
@@ -12822,6 +12966,10 @@ msgstr "Step {step}:"
 msgid "Etapa com mais calibrações agora: <0>{busiestLabel}</0> ({busiestCount})"
 msgstr "Stage with the most calibrations now: <0>{busiestLabel}</0> ({busiestCount})"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Etapa da ordem de serviço"
+msgstr "Service order stage"
+
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Etapa não aplicável para esta calibração"
 msgstr "Step not applicable to this calibration"
@@ -13023,6 +13171,10 @@ msgstr "E.g. 1060"
 #: apps/web/src/features/customers/components/customer-edit-form.tsx
 msgid "Ex.: 123…"
 msgstr "e.g. 123…"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Ex.: 14.01. Para linhas cujo serviço não foi sincronizado."
+msgstr "E.g. 14.01. For lines whose service was not synced."
 
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "Ex.: 18"
@@ -13763,6 +13915,10 @@ msgstr "Could not complete onboarding"
 msgid "Falha ao conectar"
 msgstr "Could not connect"
 
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Falha ao conectar o Omie"
+msgstr "Could not connect Omie"
+
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Falha ao configurar acesso."
 msgstr "Could not set up access."
@@ -13782,6 +13938,10 @@ msgstr "Could not look up Conta Azul payments"
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Falha ao consultar protocolos da Conta Azul"
 msgstr "Could not look up Conta Azul protocols"
+
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Falha ao consultar recebimentos do Omie"
+msgstr "Could not check payments in Omie"
 
 #: apps/web/src/features/settings/authentication-page.tsx
 msgid "Falha ao criar API key"
@@ -13806,6 +13966,10 @@ msgstr "Could not discard the change."
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Falha ao desconectar Conta Azul"
 msgstr "Could not disconnect Conta Azul"
+
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Falha ao desconectar o Omie"
+msgstr "Could not disconnect Omie"
 
 #: apps/web/src/features/printing/local-printer-client.ts
 msgid "Falha ao detectar impressoras USB/serial"
@@ -13973,6 +14137,10 @@ msgstr "Could not save"
 #: apps/web/src/features/settings/integrations/conta-azul-mutations.ts
 msgid "Falha ao salvar configuração da Conta Azul"
 msgstr "Could not save Conta Azul configuration"
+
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Falha ao salvar configuração do Omie"
+msgstr "Could not save the Omie settings"
 
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Falha ao salvar domínio"
@@ -14150,6 +14318,7 @@ msgstr "Invoiced without payment"
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 #: apps/web/src/features/service-orders/detail-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Faturamento"
 msgstr "Billing"
 
@@ -15278,6 +15447,7 @@ msgstr "inactive"
 #: apps/web/src/features/finance/contract-detail-page.tsx
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/services/components/columns.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Inativo"
 msgstr "Inactive"
 
@@ -15485,6 +15655,10 @@ msgstr "Customer information"
 #: apps/web/src/features/methods/components/template-governance-panel.tsx
 msgid "Informativo"
 msgstr "Informational"
+
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Informe a app key e o app secret do Omie."
+msgstr "Enter the Omie app key and app secret."
 
 #: apps/web/src/features/settings/integrations-model.ts
 msgid "Informe a Base URL do conector."
@@ -16034,6 +16208,10 @@ msgstr "Item {position}"
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Item adicionado ao plano de participação"
 msgstr "Item added to the participation plan"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Item da LC 116 padrão"
+msgstr "Default LC 116 item"
 
 #: apps/web/src/runtime/sync-conflict-actions.ts
 msgid "Item vinculado"
@@ -17426,6 +17604,10 @@ msgstr "Show shortcuts"
 msgid "Mostrar ou ocultar detalhes da Conta Azul"
 msgstr "Show or hide Conta Azul details"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Mostrar ou ocultar detalhes do Omie"
+msgstr "Show or hide Omie details"
+
 #: apps/web/src/features/spc/chart-page.tsx
 msgid "Mostrar só as mais recentes"
 msgstr "Show only the most recent"
@@ -17626,6 +17808,10 @@ msgstr "municipal"
 msgid "Na entrada"
 msgstr "At intake"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Na etapa 50 o Omie fatura a OS assim que ela chega."
+msgstr "At stage 50 Omie bills the SO as soon as it arrives."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "Na fila de envio"
 msgstr "Queued for sending"
@@ -17745,6 +17931,10 @@ msgstr "Not compiled"
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
 msgid "Não conectada"
+msgstr "Not connected"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Não conectado"
 msgstr "Not connected"
 
 #: apps/web/src/features/settings/signature-page.tsx
@@ -18386,6 +18576,7 @@ msgstr "Cannot be changed after registration."
 msgid "Não pronta"
 msgstr "Not ready"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Não pronto"
 msgstr "Not ready"
@@ -19516,6 +19707,10 @@ msgstr "At the laboratory"
 msgid "No local do cliente"
 msgstr "At the customer's site"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "No Omie: developer.omie.com.br → Meus aplicativos → o aplicativo da sua empresa. O CalibraFácil testa as credenciais antes de salvar."
+msgstr "In Omie: developer.omie.com.br → My apps → your company's app. Calibra Fácil tests the credentials before saving."
+
 #: apps/web/src/features/jobs/list-page.tsx
 msgid "Nº ou certificado…"
 msgstr "No. or certificate…"
@@ -19891,6 +20086,10 @@ msgstr "New version created"
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Nova versão do orçamento"
 msgstr "New quote version"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Novas credenciais"
+msgstr "New credentials"
 
 #: apps/web/src/app/shell/create-menu.tsx
 msgid "Novo"
@@ -20540,6 +20739,10 @@ msgstr "The name and slug were saved, but the laboratory data was not: {message}
 msgid "O nome muda em todo o sistema. O identificador (slug) continua o mesmo."
 msgstr "The name changes across the whole system. The identifier (slug) stays the same."
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "O Omie não fica ativo junto com outro ERP financeiro. Desative {otherActiveErpName} antes de conectar o Omie."
+msgstr "Omie is never active next to another financial ERP. Disable {otherActiveErpName} before connecting Omie."
+
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "O orçamento desta OS já foi decidido pelo cliente."
 msgstr "The quote on this SO has already been decided by the customer."
@@ -20669,6 +20872,10 @@ msgstr "What is awaiting a quality decision and the open chains, from the source
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "O que está configurado e quando foi verificado."
 msgstr "What is configured and when it was verified."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "O que falta antes de os documentos irem ao Omie."
+msgstr "What is missing before documents go to Omie."
 
 #: apps/web/src/features/onboarding/activation-checklist.tsx
 msgid "O que falta para emitir a primeira calibração"
@@ -20879,6 +21086,10 @@ msgstr "Supplier obligations and installments."
 msgid "Obrigatória"
 msgstr "Required"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Obrigatória: a categoria das contas a receber e das ordens de serviço."
+msgstr "Required: the category of receivables and service orders."
+
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Obrigatória."
 msgstr "Required."
@@ -21039,6 +21250,28 @@ msgstr "ok"
 msgid "OK"
 msgstr "OK"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Omie"
+msgstr "Omie"
+
+#: apps/web/src/features/settings/integrations-page.tsx
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Omie conectado"
+msgstr "Omie connected"
+
+#. placeholder {0}: data.companyName
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Omie conectado: {0}"
+msgstr "Omie connected: {0}"
+
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Omie desconectado"
+msgstr "Omie disconnected"
+
+#: apps/web/src/features/settings/integrations-page.tsx
+msgid "Omie não conectado"
+msgstr "Omie not connected"
+
 #: apps/web/src/features/finance/analytics-hub-page.tsx
 msgid "Onde cada ordem concluída está entre o faturamento e o recebimento."
 msgstr "Where each completed order stands between billing and payment."
@@ -21088,6 +21321,10 @@ msgstr "Optional, applied if the quote is rejected."
 #: apps/web/src/features/customers/components/customer-create-form.tsx
 msgid "Opcional, mas útil para documentos comerciais e entregas."
 msgstr "Optional, but useful for commercial documents and deliveries."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Opcional: a conta em que os recebimentos caem."
+msgstr "Optional: the account payments land in."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 #: apps/web/src/features/visits/detail-page.tsx
@@ -21253,9 +21490,17 @@ msgstr "Order {code} created successfully!"
 msgid "Ordem de serviço"
 msgstr "Service order"
 
+#: apps/web/src/features/settings/integrations/omie-model.ts
+msgid "Ordem de serviço (o Omie fatura e emite a NFS-e)"
+msgstr "Service order (Omie bills it and issues the NFS-e)"
+
 #: apps/web/src/features/quality/nc-new-search.ts
 msgid "Ordem de serviço {code}: "
 msgstr "Service order {code}: "
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Ordem de serviço: o Omie gera a NFS-e e as contas a receber quando a OS é faturada."
+msgstr "Service order: Omie issues the NFS-e and the receivables when the SO is billed."
 
 #: apps/web/src/features/customers/list-page.tsx
 msgid "ordenados por nome"
@@ -21868,6 +22113,11 @@ msgstr "standards"
 msgid "Padrões"
 msgstr "Standards"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgctxt "default item"
+msgid "Padrões"
+msgstr "Defaults"
+
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/dashboard/home-model.ts
 msgid "Padrões a vencer"
@@ -22056,6 +22306,14 @@ msgstr "To connect later, you will need to register an application again."
 #: apps/web/src/features/settings/integrations-page.tsx
 msgid "Para ERPs com middleware HTTP próprio."
 msgstr "For ERPs with their own HTTP middleware."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Para linhas cujo serviço não foi sincronizado."
+msgstr "For lines whose service was not synced."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Para o faturamento fluir"
+msgstr "For billing to flow"
 
 #: apps/web/src/features/jobs/board/jobs-board-page.tsx
 msgid "Para trocar o técnico, use Atribuir na página da calibração."
@@ -22488,6 +22746,7 @@ msgstr "Calibration pipeline"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 #: apps/web/src/features/settings/integrations/generic-connector.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Pipelines de sincronização"
 msgstr "Sync pipelines"
 
@@ -23212,6 +23471,7 @@ msgstr "Ready for pickup"
 msgid "Prontidão"
 msgstr "Readiness"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 #: apps/web/src/features/settings/portal-domain-page.tsx
 msgid "Pronto"
 msgstr "Ready"
@@ -24065,6 +24325,16 @@ msgstr "Partial receipt"
 #: apps/web/src/features/service-orders/list-page.tsx
 msgid "Recebimento, avaliação, orçamento, execução e entrega de instrumentos."
 msgstr "Intake, evaluation, quote, execution and delivery of instruments."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Recebimentos"
+msgstr "Payments received"
+
+#. placeholder {0}: data.updatedCount
+#. placeholder {1}: data.processedCount
+#: apps/web/src/features/settings/integrations/omie-mutations.ts
+msgid "Recebimentos consultados: {0} de {1} atualizados"
+msgstr "Payments checked: {0} of {1} updated"
 
 #: apps/web/src/features/finance/console/console-vitals.tsx
 msgid "Recebimentos registrados"
@@ -25940,6 +26210,10 @@ msgstr "Save and open another"
 msgid "Salvar e abrir outra ({modKey}+Shift+Enter)"
 msgstr "Save and open another ({modKey}+Shift+Enter)"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Salvar e testar"
+msgstr "Save and test"
+
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Salvar e verificar"
 msgstr "Save and verify"
@@ -26980,6 +27254,7 @@ msgstr "services"
 #: apps/web/src/app/router/route-registry.ts
 #: apps/web/src/features/services/list-page.tsx
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Serviços"
 msgstr "Services"
 
@@ -26990,6 +27265,10 @@ msgstr "Active services are available for quotes and orders."
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Serviços comerciais e calibrações vendidas."
 msgstr "Commercial services and calibrations sold."
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Serviços do catálogo, com preço e códigos fiscais."
+msgstr "Catalog services, with price and tax codes."
 
 #: apps/web/src/features/services/new-page.tsx
 msgid "Serviços inativos ficam fora do catálogo para novos itens."
@@ -27238,6 +27517,7 @@ msgid "sincronização"
 msgstr "sync"
 
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Sincronização"
 msgstr "Sync"
 
@@ -28257,6 +28537,10 @@ msgstr "Thermohygrometer"
 msgid "Termômetro"
 msgstr "Thermometer"
 
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Testar conexão"
+msgstr "Test connection"
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "Teste"
 msgstr "Test"
@@ -28720,6 +29004,10 @@ msgstr "Switching organization..."
 #: apps/web/src/features/settings/integrations/conta-azul-app-setup.tsx
 msgid "Trocar"
 msgstr "Change"
+
+#: apps/web/src/features/settings/integrations/omie-card.tsx
+msgid "Trocar app key e secret"
+msgstr "Change app key and secret"
 
 #: apps/web/src/features/command-palette/use-palette-commands.tsx
 msgid "Trocar de laboratório"
@@ -30380,6 +30668,7 @@ msgstr "Multi-unit executive overview."
 #: apps/web/src/features/customer-groups/detail-layout.tsx
 #: apps/web/src/features/customers/record-model.ts
 #: apps/web/src/features/settings/integrations/conta-azul-card.tsx
+#: apps/web/src/features/settings/integrations/omie-card.tsx
 msgid "Visão geral"
 msgstr "Overview"
 

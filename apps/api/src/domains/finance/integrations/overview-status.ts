@@ -5,6 +5,7 @@ import {
 } from "@calibra-facil/db/schema";
 import {
   INTEGRATION_SYNC_TARGETS,
+  OMIE_SYNC_TARGETS,
   type IntegrationDependencyWarning,
   type IntegrationReadinessStatus,
   type IntegrationRunMode,
@@ -24,6 +25,7 @@ import { parseDate, toIsoDate } from "./schedule-config";
 export function getIntegrationOverviewTargets(
   provider: (typeof organizationIntegration.$inferSelect)["provider"],
 ): readonly IntegrationSyncTarget[] {
+  if (provider === "omie") return OMIE_SYNC_TARGETS;
   return provider === "conta_azul"
     ? INTEGRATION_SYNC_TARGETS
     : INTEGRATION_TARGETS;

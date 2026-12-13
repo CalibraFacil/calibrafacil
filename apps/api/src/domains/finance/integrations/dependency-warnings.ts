@@ -1,6 +1,7 @@
 import { organizationIntegration } from "@calibra-facil/db/schema";
 import {
   normalizeContaAzulConnectionConfig,
+  normalizeOmieConnectionConfig,
   type FinancialErpConnectionConfig,
   type IntegrationDependencyWarning,
   type IntegrationSyncTarget,
@@ -231,6 +232,10 @@ export function buildDependencyWarnings(params: {
     }
   }
 
+  if (params.provider === "omie") {
+    warnings.push(...buildOmieDependencyWarnings(params));
+  }
+
   if (params.target === "payable" && params.provider === "conta_azul") {
     const config = normalizeContaAzulConnectionConfig(params.config);
     const supplierCoverage = params.coverageByTarget.supplier;
@@ -292,4 +297,67 @@ export function dedupeDependencyWarnings(
   }
 
   return Array.from(map.values());
+}
+
+/** What an Omie connection needs before a target can sync. */
+function buildOmieDependencyWarnings(params: {
+  target: IntegrationSyncTarget;
+  config: FinancialErpConnectionConfig;
+  coverageByTarget: Record<
+    IntegrationSyncTarget,
+    IntegrationTargetCoverageSummary
+  >;
+}): IntegrationDependencyWarning[] {
+  const config = normalizeOmieConnectionConfig(params.config);
+  const warnings: IntegrationDependencyWarning[] = [];
+  const disabled = (message: string) =>
+    warnings.push({
+      code: "REMOTE_CONFIG_MISSING",
+      target: params.target,
+      severity: "error",
+      message,
+    });
+
+  if (params.target === "customer" && !config.enabledTargets.customers) {
+    disabled("Habilite clientes do Omie antes de sincronizar clientes.");
+  }
+  if (params.target === "catalog_item" && !config.enabledTargets.services) {
+    disabled("Habilite serviços do Omie antes de sincronizar o catálogo.");
+  }
+  if (params.target === "billing_document") {
+    if (!config.enabledTargets.billingDocuments) {
+      disabled("Habilite o faturamento do Omie antes de enviar documentos.");
+    }
+    if (!config.defaultCategoryCode) {
+      disabled(
+        "Escolha a categoria de receita padrão do Omie antes de enviar o faturamento.",
+      );
+    }
+    const customers = params.coverageByTarget.customer;
+    if (customers.localCount > customers.linkedCount) {
+      warnings.push({
+        code: "CUSTOMERS_NOT_SYNCED",
+        target: params.target,
+        severity: "warning",
+        message:
+          "Há clientes sem vínculo com o Omie; eles serão enviados antes do faturamento de cada um.",
+      });
+    }
+    if (
+      config.billingMode === "service_order" &&
+      (!config.defaultMunicipalServiceCode || !config.defaultLc116Code)
+    ) {
+      const catalog = params.coverageByTarget.catalog_item;
+      if (catalog.localCount > catalog.linkedCount) {
+        warnings.push({
+          code: "CATALOG_NOT_ENABLED",
+          target: params.target,
+          severity: "warning",
+          message:
+            "Linhas cujo serviço não está no Omie precisam do código de serviço municipal e do item da LC 116 padrão. Sincronize os serviços ou configure esses códigos.",
+        });
+      }
+    }
+  }
+  return warnings;
 }

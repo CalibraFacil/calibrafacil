@@ -33,3 +33,29 @@ export async function listActiveContaAzulConnections() {
       ),
     );
 }
+
+/**
+ * The laboratories with an active Omie connection, for the Omie cron sweep
+ * (scheduled syncs and the receivables poll): the same system-path statement
+ * as `listActiveContaAzulConnections`, and the same rule after it (every other
+ * statement runs in `orgDb(row.organizationId).transaction`).
+ */
+export async function listActiveOmieConnections() {
+  return systemDb
+    .select({
+      integrationId: organizationIntegration.id,
+      organizationId: organizationIntegration.organizationId,
+      config: integrationConnection.config,
+    })
+    .from(organizationIntegration)
+    .innerJoin(
+      integrationConnection,
+      eq(integrationConnection.integrationId, organizationIntegration.id),
+    )
+    .where(
+      and(
+        eq(organizationIntegration.status, "ACTIVE"),
+        eq(organizationIntegration.provider, "omie"),
+      ),
+    );
+}

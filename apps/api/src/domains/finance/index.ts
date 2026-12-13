@@ -28,4 +28,5 @@ export {
   type IntegrationsEnv,
   processScheduledContaAzulIntegrationSyncs,
   processScheduledContaAzulPolls,
+  processScheduledOmieWork,
 } from "./integrations";

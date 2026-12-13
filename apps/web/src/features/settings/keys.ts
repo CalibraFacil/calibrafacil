@@ -68,9 +68,12 @@ export const integrationKeys = {
     ['integrations', integrationId, 'conta-azul', 'catalog'] as const,
   catalog: (integrationId: string | number, catalog: string) =>
     ['integrations', integrationId, 'conta-azul', 'catalog', catalog] as const,
-  /** True for a key built by `catalog` / `catalogsOf`. */
+  /** One Omie reference list (revenue categories, bank accounts). */
+  omieCatalog: (integrationId: string | number, catalog: string) =>
+    ['integrations', integrationId, 'omie', 'catalog', catalog] as const,
+  /** True for a key built by `catalog` / `catalogsOf` / `omieCatalog`. */
   isCatalog: (queryKey: ReadonlyArray<unknown>) =>
     queryKey[0] === 'integrations' &&
-    queryKey[2] === 'conta-azul' &&
+    (queryKey[2] === 'conta-azul' || queryKey[2] === 'omie') &&
     queryKey[3] === 'catalog',
 }

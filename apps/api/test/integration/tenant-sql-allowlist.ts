@@ -243,7 +243,7 @@ export const TENANT_SQL_ALLOWLIST: readonly AllowEntry[] = [
     tables: ["organization_integration", "integration_connection"],
     kinds: ["select"],
     reason:
-      "System path (P2-18h): the Conta Azul cron sweeps (scheduled sync, payment / payable / fiscal / protocol / drift / stock polling) have no request, so one statement lists which laboratories hold an active Conta Azul connection (ids and the non-secret config). Every run, event, link and cursor after it is written in orgDb(row.organizationId).transaction.",
+      "System path (P2-18h): the Conta Azul cron sweeps (scheduled sync, payment / payable / fiscal / protocol / drift / stock polling) have no request, so one statement lists which laboratories hold an active Conta Azul connection (ids and the non-secret config); the Omie sweep (scheduled syncs, receivables poll) does the same for Omie. Every run, event, link and cursor after it is written in orgDb(row.organizationId).transaction.",
   },
   {
     category: "cron-queue",

@@ -1,7 +1,10 @@
 import { DEFAULT_APP_URL } from "@calibra-facil/config/origin-defaults";
 import { conflict } from "../../../lib/domain-errors";
 import { HTTPException } from "hono/http-exception";
-import { type IntegrationSyncTarget } from "@calibra-facil/shared";
+import {
+  OMIE_SYNC_TARGETS,
+  type IntegrationSyncTarget,
+} from "@calibra-facil/shared";
 import { requireLabContaAzulIntegration } from "./integration-access";
 import type { IntegrationsEnv } from "./integrations-env";
 import { type ContaAzulOAuthEnv } from "./conta-azul-oauth";
@@ -16,6 +19,12 @@ export function assertProviderSupportsSyncTarget(
   provider: string,
   target: IntegrationSyncTarget,
 ) {
+  if (provider === "omie") {
+    if (OMIE_SYNC_TARGETS.some((supported) => supported === target)) return;
+    throw new HTTPException(400, {
+      message: `Alvo ${target} não é sincronizado com o Omie`,
+    });
+  }
   if (provider === "conta_azul" || GENERIC_HTTP_SYNC_TARGETS.has(target)) {
     return;
   }

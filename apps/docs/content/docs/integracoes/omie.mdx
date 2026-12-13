@@ -1,0 +1,135 @@
+---
+title: "Omie"
+description: "Conectar o laboratório ao Omie com a app key e o app secret: o que sincroniza em cada sentido, as duas formas de enviar o faturamento, a consulta dos recebimentos e o que conferir."
+---
+
+A integração com o [Omie](https://www.omie.com.br) leva ao ERP os clientes, os serviços do catálogo
+e o faturamento do laboratório, e traz de volta a situação dos recebimentos: quando o Omie registra
+a baixa de uma conta a receber, a parcela correspondente fica paga aqui, com o recibo.
+
+Abra em **Configurações → Integrações**, no cartão **Omie**. A tela é restrita a administradores e
+proprietários. O Omie é uma das integrações financeiras, ao lado do [Conta Azul](./conta-azul.mdx)
+e do [conector HTTP genérico](./conectores-erp.mdx). **O Omie não fica ativo junto com outro ERP
+financeiro**: para conectar o Omie, desative antes a outra integração financeira; com o Omie ativo,
+nenhuma outra é conectada ou ativada.
+
+## Antes de conectar: a app key e o app secret
+
+O Omie identifica quem chama a API dele por um par de chaves do **aplicativo** da empresa, não por
+login. Cada empresa do Omie tem o seu.
+
+1. Entre no Omie com um usuário administrador da empresa.
+2. Abra o **Portal do Desenvolvedor** ([developer.omie.com.br](https://developer.omie.com.br)) e vá
+   em **Meus aplicativos**. O aplicativo da empresa já aparece lá.
+3. Copie a **App Key** e o **App Secret** desse aplicativo.
+
+A empresa precisa ter o acesso à API do Omie ativo. Se não tiver, a conexão é recusada com a
+mensagem _A API do Omie não está contratada ou ativa para este aplicativo_.
+
+## Conectar
+
+No cartão **Omie**, cole a **App key** e o **App secret** e clique em **Conectar Omie**. Antes de
+gravar, o CalibraFácil chama o Omie com o par (a lista de empresas, só leitura): um par errado é
+recusado na hora, e nada fica gravado. Aceito, o cartão mostra o nome da empresa conectada.
+
+As duas chaves ficam criptografadas no servidor e não voltam a ser exibidas: a tela mostra só os
+quatro últimos caracteres da app key, para identificar qual está gravada. Para trocar o par, use
+**Trocar app key e secret** no menu do cartão. Um par de outra empresa apaga os vínculos com a
+empresa anterior, e os registros precisam ser sincronizados de novo.
+
+## Configurar os padrões
+
+Na aba **Padrões**:
+
+| Campo                                  | Para que serve                                                                                                       |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| **Categoria de receita**               | **Obrigatória.** A categoria das contas a receber e das ordens de serviço criadas no Omie.                           |
+| **Conta corrente**                     | Opcional. A conta em que os recebimentos caem.                                                                       |
+| **Como o faturamento vai ao Omie**     | **Contas a receber** (padrão) ou **Ordem de serviço** (veja abaixo).                                                 |
+| **Etapa da ordem de serviço**          | Só no modo ordem de serviço. Na etapa **50 · Faturar**, o Omie fatura a OS assim que ela chega.                      |
+| **Código de serviço municipal padrão** | Só no modo ordem de serviço, para as linhas cujo serviço não foi sincronizado.                                       |
+| **Item da LC 116 padrão**              | Só no modo ordem de serviço, para as linhas cujo serviço não foi sincronizado (por exemplo, `14.01`).                |
+
+### Contas a receber ou ordem de serviço
+
+- **Contas a receber**: cada documento de cobrança vira uma conta a receber no Omie **por parcela**,
+  com o vencimento, o valor e o número do documento. É o modo mais simples, só financeiro: a nota
+  fiscal, se houver, é emitida por outro caminho.
+- **Ordem de serviço**: cada documento de cobrança vira uma **ordem de serviço** no Omie, com uma
+  linha por item e as parcelas. Quando a OS é faturada no Omie (ou chega já na etapa 50), o próprio
+  Omie emite a **NFS-e** e cria as contas a receber. Os serviços sincronizados entram pelo cadastro
+  do Omie; os demais usam o código de serviço municipal e o item da LC 116 padrões.
+
+Uma ordem de serviço é criada uma vez: depois de enviada, ela não é reenviada (pode já ter sido
+faturada). Ajustes nela se fazem no Omie.
+
+## O que sincroniza, e em que sentido
+
+| Assunto            | Do CalibraFácil para o Omie                                                       | Do Omie para o CalibraFácil                                         |
+| :----------------- | :-------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
+| **Clientes**       | O cadastro (razão social, CNPJ/CPF, e-mail, telefone, endereço)                    | —                                                                   |
+| **Serviços**       | Os [serviços](../cadastros/servicos.mdx) do catálogo, com o preço                  | —                                                                   |
+| **Faturamento**    | O documento de cobrança, como contas a receber ou como ordem de serviço             | —                                                                   |
+| **Recebimentos**   | —                                                                                  | Recebido, atrasado ou cancelado de cada parcela; o recibo da baixa  |
+| **Divergências**   | —                                                                                  | Contas a receber removidas no Omie                                  |
+
+Os materiais do catálogo não vão ao Omie: só os serviços.
+
+Cada registro leva ao Omie um **código de integração** do CalibraFácil (por exemplo,
+`cf-customer-12` para um cliente, `cf-bd-57-1` para a parcela 1 do documento 57). Por isso um envio
+repetido atualiza o mesmo registro no Omie em vez de duplicá-lo.
+
+Na aba **Sincronização**, **Pipelines de sincronização** lista **Clientes**, **Catálogo** e
+**Faturamento** com a cobertura (quanto do que existe aqui já tem par no Omie), o último sucesso,
+o botão para sincronizar na hora e o **Agendamento** (**Manual**, **Diário**, **Semanal** ou
+**Desligado**). Os interruptores de **Domínios sincronizados** desligam o que o laboratório não usa.
+
+### Quando o faturamento vai ao Omie
+
+- Ao **enviar ao financeiro** um documento (botão **Enviar ao ERP** em
+  [Cobranças e recebíveis](../financeiro/cobrancas-e-recebiveis.mdx), ou o envio de
+  [Pronto para faturar](../financeiro/pronto-para-faturar.mdx));
+- no **envio automático** depois da aprovação, quando ele está ligado;
+- pelo botão **Sincronizar** do faturamento, ou pelo agendamento.
+
+Se o cliente do documento ainda não existe no Omie, ele é enviado antes, automaticamente.
+
+### A volta dos recebimentos
+
+A cada **30 minutos**, o CalibraFácil consulta no Omie as contas a receber que mudaram desde a
+última consulta e aplica a situação de cada uma às parcelas daqui:
+
+| No Omie                              | Aqui                                                   |
+| :----------------------------------- | :----------------------------------------------------- |
+| Recebido                             | Parcela paga, com o recibo da baixa                    |
+| Atrasado                             | Parcela vencida                                        |
+| A vencer, vence hoje, em aberto      | Parcela em aberto                                      |
+| Cancelado                            | Parcela cancelada                                      |
+| Pagamento parcial                    | Parcela em aberto, com um aviso para revisão manual    |
+
+O documento segue as parcelas (pago quando todas estão pagas). Um documento cancelado aqui não é
+reaberto. A liberação de certificados condicionada ao pagamento é recalculada em seguida. O botão
+**Consultar agora**, na **Visão geral**, faz a consulta na hora.
+
+## O que conferir
+
+- **Visão geral → Para o faturamento fluir**: credenciais aceitas, categoria de receita escolhida,
+  clientes sincronizados, consulta de recebimentos ligada.
+- **Atividade**: cada execução, com os registros que falharam e o motivo dado pelo Omie. Uma
+  execução que falhou pode ser reprocessada.
+- **Divergências** (botão no alto da página de integrações): contas a receber que não existem
+  mais no Omie.
+
+## Quando algo dá errado
+
+| Situação                                                         | O que acontece                                                                                                                                         |
+| :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O Omie recusa a app key ou o app secret                          | A integração passa para **Reconexão necessária** e as execuções param. Cole o par atual em **Trocar app key e secret**.                                |
+| Limite de chamadas do Omie                                       | O CalibraFácil espera e tenta de novo, duas vezes. Persistindo, o registro falha e entra na próxima execução.                                           |
+| Chamada repetida em menos de 60 s ("consumo redundante")         | O registro falha nesta execução e passa na próxima.                                                                                                    |
+| O Omie bloqueia o aplicativo por excesso de erros (até 30 min)   | A execução para inteira, para não estender o bloqueio. Corrija o motivo dos erros e sincronize de novo depois.                                         |
+| Categoria de receita não escolhida                               | O faturamento fica bloqueado com o aviso _Escolha a categoria de receita padrão do Omie_.                                                              |
+| Outro ERP financeiro ativo                                       | A conexão é recusada. Desative a outra integração antes.                                                                                               |
+
+O CalibraFácil espaça as chamadas ao Omie (uma por vez, por aplicativo), dentro dos limites que o
+Omie publica.

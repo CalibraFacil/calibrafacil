@@ -27,10 +27,14 @@ function applyOptimisticContaAzulConfig(
     data: cache.data.map((integration) => {
       if (integration.id !== integrationId) return integration
       const currentConfig = integration.connection.config
-      // ContaAzulConnectionConfig is the only branch with a `provider`
-      // discriminator. Skip optimistic merge if config is missing or the
-      // generic-HTTP variant — those don't have enabledTargets.
-      if (!currentConfig || !('provider' in currentConfig)) {
+      // Only the Conta Azul branch takes these enabledTargets. Skip the
+      // optimistic merge for a missing config, the generic-HTTP variant (no
+      // `provider`) and Omie's.
+      if (
+        !currentConfig ||
+        !('provider' in currentConfig) ||
+        currentConfig.provider !== 'conta_azul'
+      ) {
         return integration
       }
       const mergedConfig: ContaAzulConnectionConfig = {

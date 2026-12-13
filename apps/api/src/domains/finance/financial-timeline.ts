@@ -70,6 +70,7 @@ function toIso(value: Date | null | undefined) {
 }
 
 function getProviderLabel(provider: string) {
+  if (provider === "omie") return "Omie";
   return provider === "conta_azul" ? "Conta Azul" : "integração financeira";
 }
 

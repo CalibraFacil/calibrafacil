@@ -2,10 +2,11 @@ import { uiText } from "./ui-text.js";
 import { classifyParsedIp, parseIp } from "./net/ip-range";
 import { trimTrailingSlashes } from "./public-urls";
 import { defineStatusVocabulary } from "./status-vocabulary";
+import { isRecord, toRecord } from "./record";
 
 export type IntegrationType = "financial_erp";
 
-export type IntegrationProvider = "generic_http" | "conta_azul";
+export type IntegrationProvider = "generic_http" | "conta_azul" | "omie";
 
 export const INTEGRATION_PROVIDER_CAPABILITY_FLAGS = [
   "canCreateCustomers",
@@ -94,6 +95,18 @@ export const INTEGRATION_PROVIDER_CAPABILITIES = {
     supportsCostCenters: true,
     supportsCategories: true,
     supportsSellers: true,
+  },
+  // Omie: customers, services and billing (receivables or a service order
+  // Omie invoices) go out; receivable status comes back by polling.
+  omie: {
+    ...noProviderCapabilities,
+    canCreateCustomers: true,
+    canCreateCatalogItems: true,
+    canCreateReceivables: true,
+    canReadReceivableStatus: true,
+    canReadInstallments: true,
+    requiresPolling: true,
+    supportsCategories: true,
   },
 } as const satisfies Record<
   IntegrationProvider,
@@ -477,13 +490,72 @@ export interface ContaAzulConnectionConfig {
   mappings: IntegrationMappingsConfig;
 }
 
+export const OMIE_API_BASE_URL = "https://app.omie.com.br/api/v1" as const;
+
+/** How a billing document reaches Omie. */
+export const OMIE_BILLING_MODES = ["receivable", "service_order"] as const;
+export type OmieBillingMode = (typeof OMIE_BILLING_MODES)[number];
+
+/** The stages (`cEtapa`) an Omie service order is created in; 50 = "Faturar". */
+export const OMIE_SERVICE_ORDER_STAGES = [
+  "10",
+  "20",
+  "30",
+  "40",
+  "50",
+] as const;
+export type OmieServiceOrderStage = (typeof OMIE_SERVICE_ORDER_STAGES)[number];
+
+export const OMIE_SYNC_DOMAINS = [
+  "customers",
+  "services",
+  "billingDocuments",
+  "paymentStatusPolling",
+] as const;
+export type OmieSyncDomain = (typeof OMIE_SYNC_DOMAINS)[number];
+
+/** The targets an Omie connection syncs (the rest are Conta Azul's). */
+export const OMIE_SYNC_TARGETS = [
+  "customer",
+  "catalog_item",
+  "billing_document",
+] as const satisfies readonly IntegrationSyncTarget[];
+
+export interface OmieConnectionConfig {
+  provider: "omie";
+  baseUrl: typeof OMIE_API_BASE_URL;
+  /** The last four characters of the app key, to tell which one is stored. */
+  appKeyLast4: string | null;
+  connectedCompanyName: string | null;
+  connectedCompanyCnpj: string | null;
+  /** Revenue category (`codigo_categoria`, e.g. "1.01.02"), required by receivables. */
+  defaultCategoryCode: string | null;
+  /** Bank account (`nCodCC`) receivables and service orders land in. */
+  defaultAccountId: string | null;
+  billingMode: OmieBillingMode;
+  serviceOrderStage: OmieServiceOrderStage;
+  /** Municipal service code for OS lines whose service is not synced. */
+  defaultMunicipalServiceCode: string | null;
+  /** LC 116 item (e.g. "14.01") for OS lines whose service is not synced. */
+  defaultLc116Code: string | null;
+  enabledTargets: Record<OmieSyncDomain, boolean>;
+  polling: {
+    /** The day (ISO date) the last complete receivables poll started. */
+    receivablesLastPolledOn: string | null;
+  };
+  schedules: Record<IntegrationSyncTarget, IntegrationTargetScheduleConfig>;
+  mappings: IntegrationMappingsConfig;
+}
+
 export type FinancialErpConnectionConfig =
   | GenericFinancialErpConnectionConfig
-  | ContaAzulConnectionConfig;
+  | ContaAzulConnectionConfig
+  | OmieConnectionConfig;
 
 export type ContaAzulConnectionConfigInput = Partial<
   Omit<
     ContaAzulConnectionConfig,
+    | "provider"
     | "baseUrl"
     | "budgetMode"
     | "defaultFiscalTaxonomy"
@@ -497,13 +569,19 @@ export type ContaAzulConnectionConfigInput = Partial<
     | "schedules"
   >
 > & {
+  // Any stored config may be normalized (the union of providers), so the
+  // discriminator and the polling bag are read loosely.
+  provider?: unknown;
   baseUrl?: string | null;
   budgetMode?: unknown;
   defaultFiscalTaxonomy?: unknown;
   enabledTargets?: Partial<ContaAzulEnabledTargetsConfig> | null;
   exportMode?: unknown;
   fiscalMode?: unknown;
-  polling?: Partial<ContaAzulConnectionConfig["polling"]> | null;
+  polling?:
+    | Partial<ContaAzulConnectionConfig["polling"]>
+    | Record<string, unknown>
+    | null;
   protocolMode?: unknown;
   saleTrigger?: unknown;
   schedules?: Partial<
@@ -1521,6 +1599,9 @@ export function normalizeFinancialErpConnectionConfig(
   if (provider === "conta_azul") {
     return normalizeContaAzulConnectionConfig(input);
   }
+  if (provider === "omie") {
+    return normalizeOmieConnectionConfig(input);
+  }
 
   return normalizeGenericFinancialErpConfig({
     ...input,
@@ -1710,4 +1791,100 @@ export function applyIntegrationMappings(
   }
 
   return { mappedPayload, issues };
+}
+
+// ---------------------------------------------------------------------------
+// Omie
+// ---------------------------------------------------------------------------
+
+function isOmieBillingMode(value: unknown): value is OmieBillingMode {
+  return OMIE_BILLING_MODES.some((mode) => mode === value);
+}
+
+function isOmieServiceOrderStage(
+  value: unknown,
+): value is OmieServiceOrderStage {
+  return OMIE_SERVICE_ORDER_STAGES.some((stage) => stage === value);
+}
+
+function readScheduleInput(
+  value: unknown,
+): Partial<IntegrationTargetScheduleConfig> {
+  const record = toRecord(value);
+  const mode = INTEGRATION_RUN_MODES.find((item) => item === record.mode);
+  const frequency = INTEGRATION_SCHEDULE_FREQUENCIES.find(
+    (item) => item === record.frequency,
+  );
+  return {
+    ...(mode ? { mode } : {}),
+    ...(frequency ? { frequency } : {}),
+    nextScheduledRunAt: normalizeNullableText(record.nextScheduledRunAt),
+    lastScheduledRunAt: normalizeNullableText(record.lastScheduledRunAt),
+  };
+}
+
+function normalizeOmieIdText(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(Math.trunc(value));
+  }
+  return normalizeNullableText(value);
+}
+
+/**
+ * The Omie connection settings from whatever is stored (jsonb) or sent: every
+ * field is read defensively, unknown values fall back to the defaults.
+ */
+export function normalizeOmieConnectionConfig(
+  input: unknown = {},
+): OmieConnectionConfig {
+  const record = toRecord(input);
+  const enabled = toRecord(record.enabledTargets);
+  const polling = toRecord(record.polling);
+  const schedules = isRecord(record.schedules) ? record.schedules : {};
+  const readEnabled = (domain: OmieSyncDomain, fallback: boolean) => {
+    const value = enabled[domain];
+    return typeof value === "boolean" ? value : fallback;
+  };
+
+  return {
+    provider: "omie",
+    baseUrl: OMIE_API_BASE_URL,
+    appKeyLast4: normalizeNullableText(record.appKeyLast4),
+    connectedCompanyName: normalizeNullableText(record.connectedCompanyName),
+    connectedCompanyCnpj: normalizeNullableText(record.connectedCompanyCnpj),
+    defaultCategoryCode: normalizeNullableText(record.defaultCategoryCode),
+    defaultAccountId: normalizeOmieIdText(record.defaultAccountId),
+    billingMode: isOmieBillingMode(record.billingMode)
+      ? record.billingMode
+      : "receivable",
+    serviceOrderStage: isOmieServiceOrderStage(record.serviceOrderStage)
+      ? record.serviceOrderStage
+      : "10",
+    defaultMunicipalServiceCode: normalizeNullableText(
+      record.defaultMunicipalServiceCode,
+    ),
+    defaultLc116Code: normalizeNullableText(record.defaultLc116Code),
+    enabledTargets: {
+      customers: readEnabled("customers", true),
+      services: readEnabled("services", true),
+      billingDocuments: readEnabled("billingDocuments", true),
+      paymentStatusPolling: readEnabled("paymentStatusPolling", true),
+    },
+    polling: {
+      receivablesLastPolledOn: normalizeNullableText(
+        polling.receivablesLastPolledOn,
+      ),
+    },
+    schedules: normalizeSchedulesConfig({
+      catalog_item: readScheduleInput(schedules.catalog_item),
+      contract: readScheduleInput(schedules.contract),
+      customer: readScheduleInput(schedules.customer),
+      supplier: readScheduleInput(schedules.supplier),
+      transporter: readScheduleInput(schedules.transporter),
+      service_order: readScheduleInput(schedules.service_order),
+      billing_document: readScheduleInput(schedules.billing_document),
+      payable: readScheduleInput(schedules.payable),
+    }),
+    mappings: getDefaultIntegrationMappings(),
+  };
 }

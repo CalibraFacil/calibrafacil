@@ -1576,6 +1576,10 @@ msgid "Falha ao carregar catálogo da Conta Azul"
 msgstr "Could not load the Conta Azul catalog"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao carregar catálogo do Omie"
+msgstr "Could not load the Omie catalog"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao carregar certificado"
 msgstr "Could not load the certificate"
 
@@ -1904,6 +1908,10 @@ msgid "Falha ao concluir acesso"
 msgstr "Could not complete sign-in"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao conectar o Omie"
+msgstr "Could not connect Omie"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao consultar contas a pagar da Conta Azul"
 msgstr "Could not look up Conta Azul accounts payable"
 
@@ -1922,6 +1930,10 @@ msgstr "Could not look up Conta Azul payments"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao consultar protocolos da Conta Azul"
 msgstr "Could not look up Conta Azul protocols"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao consultar recebimentos do Omie"
+msgstr "Could not check payments in Omie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao criar API key"
@@ -1946,6 +1958,10 @@ msgstr "Could not discard the refused event"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao desconectar Conta Azul"
 msgstr "Could not disconnect Conta Azul"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao desconectar o Omie"
+msgstr "Could not disconnect Omie"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao encerrar sessao"
@@ -2134,6 +2150,10 @@ msgstr "Could not save the notification preferences"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar configuração da Conta Azul"
 msgstr "Could not save Conta Azul configuration"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao salvar configuração do Omie"
+msgstr "Could not save the Omie settings"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao salvar domínio"

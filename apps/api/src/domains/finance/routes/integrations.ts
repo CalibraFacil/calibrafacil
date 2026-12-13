@@ -21,9 +21,12 @@ import {
   unprocessable,
 } from "../../../lib/domain-errors";
 import {
+  findOtherActiveFinancialErp,
   requireLabContaAzulIntegration,
   requireLabIntegration,
 } from "../integrations/integration-access";
+import { dispatchOmieSync } from "../integrations/omie-scheduled";
+import { createOmieAdapterForRecord } from "../integrations/omie-push";
 import { withOrg } from "../../../lib/org-context";
 import { orgDb } from "../../../lib/org-db";
 import {
@@ -366,6 +369,31 @@ export async function dispatchSyncRun(params: {
     );
   }
 
+  if (record?.integration.provider === "omie") {
+    try {
+      dispatchOmieSync({
+        integrationId: params.integrationId,
+        organizationId: params.organizationId,
+        runId: params.runId,
+        target: params.target,
+        limit: params.limit,
+        trigger: params.trigger,
+      });
+    } catch (error) {
+      const message = errorMessage(error);
+      await failIntegrationSyncRun({
+        integrationId: params.integrationId,
+        organizationId: params.organizationId,
+        runId: params.runId,
+        target: params.target,
+        message,
+        details: { phase: "queue_send", trigger: params.trigger },
+      });
+      throw new Error(message, { cause: error });
+    }
+    return { queued: true as const, status: "PENDING" as const };
+  }
+
   if (record?.integration.provider === "conta_azul") {
     try {
       await dispatchContaAzulSync({
@@ -571,6 +599,22 @@ function decryptContaAzulTokenBundle(params: {
   );
 }
 
+/** Omie is never active next to another financial ERP: connect it off first. */
+async function refuseWhileOmieActive(organizationId: string) {
+  const omie = await orgDb(organizationId).transaction((o) =>
+    findOtherActiveFinancialErp(
+      { organizationId, exceptIntegrationId: null, provider: "omie" },
+      o,
+    ),
+  );
+  if (omie) {
+    throw conflict(
+      "integration_erp_already_active",
+      "Desative o Omie antes de conectar outro ERP financeiro: o Omie não fica ativo junto com outro.",
+    );
+  }
+}
+
 const adminOnly = [
   ...requireLabProtected,
   requireOrgType("LAB"),
@@ -774,6 +818,7 @@ mount(
     const member = c.get("member");
     const session = c.get("session");
     const input = body;
+    await refuseWhileOmieActive(member.organizationId);
     let config: Awaited<ReturnType<typeof requireContaAzulOAuthConfig>>;
     let authorization: Awaited<
       ReturnType<typeof buildContaAzulAuthorizationUrl>
@@ -837,6 +882,7 @@ mount(
     const member = c.get("member");
     const session = c.get("session");
     const input = body;
+    await refuseWhileOmieActive(member.organizationId);
     const config = buildGenericConnectionConfig(input);
     const mappingIssues = validateIntegrationMappings(config.mappings);
 
@@ -1670,6 +1716,11 @@ mount(
           buildGenericConnectionConfig(record.connection.config),
           secret,
         );
+      } else if (record.integration.provider === "omie") {
+        await createOmieAdapterForRecord({
+          record,
+          env: c.env,
+        }).validateConnection();
       } else {
         await validateContaAzulConnection({
           record,
@@ -2019,6 +2070,29 @@ mount(
         "integration_action_required",
         "Reconecte a integração antes de ativá-la",
       );
+    }
+
+    // Omie is never active next to another financial ERP (the billing
+    // export sends to "the" active one): enabling Omie needs every other one
+    // off, enabling another needs Omie off.
+    if (input.enabled && record.integration.status !== "ACTIVE") {
+      const other = await orgDb(member.organizationId).transaction((o) =>
+        findOtherActiveFinancialErp(
+          {
+            organizationId: member.organizationId,
+            exceptIntegrationId: id,
+            provider:
+              record.integration.provider === "omie" ? undefined : "omie",
+          },
+          o,
+        ),
+      );
+      if (other) {
+        throw conflict(
+          "integration_erp_already_active",
+          `Desative a integração ${other.name} antes de ativar esta: o Omie não fica ativo junto com outro ERP financeiro.`,
+        );
+      }
     }
 
     await withOrg(member.organizationId, requestActor(c), async ({ o }) => {

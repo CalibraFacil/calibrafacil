@@ -49,7 +49,11 @@ import {
   customersRouter,
 } from "../domains/customers/routes";
 import { dashboardRouter, reportsRouter } from "../domains/reports/routes";
-import { financeRouter, integrationsRouter } from "../domains/finance/routes";
+import {
+  financeRouter,
+  integrationsRouter,
+  omieIntegrationsRouter,
+} from "../domains/finance/routes";
 import { runApiHealthCheck } from "./health";
 import { methodsRouter } from "../domains/methods/routes";
 import {
@@ -183,6 +187,7 @@ export function mountApiRoutes(
       .route("/api/certificate-numbering", certificateNumberingRouter)
       .route("/api/units", unitsRouter)
       .route("/api/integrations", integrationsRouter)
+      .route("/api/integrations", omieIntegrationsRouter)
       .route("/api/sync", syncRouter)
       .route("/api/organization", organizationLifecycleRouter)
       .route("/api/organization", organizationProfileRouter)
