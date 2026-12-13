@@ -90,6 +90,7 @@ import type {
   MethodPreviewResult,
 } from './types'
 import { VariableEditor } from './variable-editor'
+import { useLabAccreditationUsesSeal } from '@/features/settings/lab-accreditation'
 
 interface MethodBuilderProps {
   initialDraft: MethodDraft
@@ -168,6 +169,8 @@ export function MethodBuilder({
   isSaving = false,
   isNew = false,
 }: MethodBuilderProps) {
+  // Cgcre prints the seal; another accrediting body, the accreditation as text.
+  const usesSeal = useLabAccreditationUsesSeal()
   const [draft, setDraft] = useState(() => cloneMethodDraft(initialDraft))
   const [sampleDataText, setSampleDataText] = useState(() =>
     JSON.stringify(buildInitialSampleData(initialDraft), null, 2),
@@ -558,10 +561,14 @@ export function MethodBuilder({
                       htmlFor="mb-accredited-scope"
                       className="text-sm font-medium leading-none"
                     >
-                      {t`Escopo acreditado (RBC)`}
+                      {usesSeal
+                        ? t`Escopo acreditado (RBC)`
+                        : t`Escopo acreditado`}
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      {t`Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada.`}
+                      {usesSeal
+                        ? t`Certificados emitidos por este método recebem o selo de acreditação NBR ISO/IEC 17025 quando a acreditação do laboratório está ativa. Métodos apenas rastreáveis devem manter esta opção desligada.`
+                        : t`Certificados emitidos por este método trazem a acreditação ISO/IEC 17025 do laboratório (o organismo e o número) quando ela está ativa. Métodos apenas rastreáveis devem manter esta opção desligada.`}
                     </p>
                   </div>
                 </div>

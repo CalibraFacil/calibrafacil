@@ -56,6 +56,7 @@ import { numberExamplePlaceholder } from '@/lib/number-input'
 
 import { settingsFocusTarget } from './focus'
 import { StagedChoice } from './staged-choice'
+import { useLabAccreditationUsesSeal } from './lab-accreditation'
 import {
   RowList,
   SettingsEmpty,
@@ -67,10 +68,15 @@ import {
 
 const PAGE_TITLE = msg`Escopo acreditado (CMC)`
 const PAGE_DESCRIPTION = msg`As linhas do escopo publicado pela Cgcre: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
+// A laboratory accredited by another body (#416).
+const PAGE_DESCRIPTION_OTHER_BODY = msg`As linhas do escopo publicado pelo organismo de acreditação: grandeza, faixa e a menor incerteza que o laboratório pode declarar. Certificados acreditados são conferidos contra elas na submissão e na assinatura.`
 
 type EnforcementMode = 'warn' | 'enforce'
 
-const ENFORCEMENT_OPTIONS = (): ReadonlyArray<{
+/** With Cgcre the certificate carries the seal; any other body, the accreditation as text. */
+const ENFORCEMENT_OPTIONS = (
+  usesSeal: boolean,
+): ReadonlyArray<{
   value: EnforcementMode
   label: string
   hint: string
@@ -78,16 +84,24 @@ const ENFORCEMENT_OPTIONS = (): ReadonlyArray<{
   {
     value: 'enforce',
     label: t`Bloquear emissão acreditada`,
-    hint: t`A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação.`,
+    hint: usesSeal
+      ? t`A aprovação só passa com justificativa documentada e o certificado sai sem o selo de acreditação.`
+      : t`A aprovação só passa com justificativa documentada e o certificado sai sem a acreditação.`,
   },
   {
     value: 'warn',
     label: t`Apenas avisar`,
-    hint: t`O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição.`,
+    hint: usesSeal
+      ? t`O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem o selo. Use só durante uma transição.`
+      : t`O sistema mostra o aviso e não impede a aprovação, mas o certificado que viola o escopo sai sem a acreditação. Use só durante uma transição.`,
   },
 ]
 
 export function AccreditedScopeSettingsPage() {
+  const usesSeal = useLabAccreditationUsesSeal()
+  const pageDescription = usesSeal
+    ? PAGE_DESCRIPTION
+    : PAGE_DESCRIPTION_OTHER_BODY
   const queryClient = useQueryClient()
   // The issuance guard is organization-wide: unit admins edit scope lines only.
   const canSetEnforcement = useHasPermission({ settings: ['update'] })
@@ -201,7 +215,7 @@ export function AccreditedScopeSettingsPage() {
     return (
       <SettingsPage
         title={i18n._(PAGE_TITLE)}
-        description={i18n._(PAGE_DESCRIPTION)}
+        description={i18n._(pageDescription)}
       >
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-24 w-full rounded-xl" />
@@ -215,7 +229,7 @@ export function AccreditedScopeSettingsPage() {
     return (
       <SettingsPage
         title={i18n._(PAGE_TITLE)}
-        description={i18n._(PAGE_DESCRIPTION)}
+        description={i18n._(pageDescription)}
       >
         <SettingsEmpty
           icon={AccreditedScopeIcon}
@@ -240,7 +254,7 @@ export function AccreditedScopeSettingsPage() {
       <SettingsPage
         title={i18n._(PAGE_TITLE)}
         titleAdornment={unitBadge}
-        description={i18n._(PAGE_DESCRIPTION)}
+        description={i18n._(pageDescription)}
       >
         <SettingsLoadError
           error={scopeError}
@@ -274,7 +288,7 @@ export function AccreditedScopeSettingsPage() {
     <SettingsPage
       title={i18n._(PAGE_TITLE)}
       titleAdornment={unitBadge}
-      description={i18n._(PAGE_DESCRIPTION)}
+      description={i18n._(pageDescription)}
       meta={
         isLoading
           ? undefined
@@ -318,7 +332,7 @@ export function AccreditedScopeSettingsPage() {
               value={enforcementMode}
               disabled={!canSetEnforcement}
               pending={enforcementMutation.isPending}
-              options={ENFORCEMENT_OPTIONS()}
+              options={ENFORCEMENT_OPTIONS(usesSeal)}
               onApply={(mode) => {
                 // Tightening the guard needs no second look; loosening it does.
                 if (mode === 'enforce') {
@@ -333,9 +347,13 @@ export function AccreditedScopeSettingsPage() {
             <Skeleton className="h-28 w-full rounded-xl" />
           )}
           <p className="text-muted-foreground text-sm">
-            {scopeData?.enforcementModeIsDefault
-              ? t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.`
-              : t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso.`}
+            {usesSeal
+              ? scopeData?.enforcementModeIsDefault
+                ? t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.`
+                : t`Em qualquer modo, o selo só é aplicado quando todos os pontos foram comparados ao escopo e nenhum é adverso.`
+              : scopeData?.enforcementModeIsDefault
+                ? t`Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso. Esta é a configuração padrão: laboratórios com acreditação ativa bloqueiam.`
+                : t`Em qualquer modo, a acreditação só é impressa quando todos os pontos foram comparados ao escopo e nenhum é adverso.`}
           </p>
           {canSetEnforcement ? null : (
             <p className="text-muted-foreground text-sm">
@@ -447,7 +465,9 @@ export function AccreditedScopeSettingsPage() {
                   : t`Nova linha de escopo`}
               </DialogTitle>
               <DialogDescription>
-                {t`Copie os valores da linha correspondente do escopo publicado pela Cgcre. A CMC vale para k=2.`}
+                {usesSeal
+                  ? t`Copie os valores da linha correspondente do escopo publicado pela Cgcre. A CMC vale para k=2.`
+                  : t`Copie os valores da linha correspondente do escopo publicado pelo organismo de acreditação. A CMC vale para k=2.`}
               </DialogDescription>
             </DialogHeader>
 
@@ -666,7 +686,11 @@ export function AccreditedScopeSettingsPage() {
         destructive
         pending={enforcementMutation.isPending}
         title={t`Deixar a guarda só avisar?`}
-        description={t`Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização.`}
+        description={
+          usesSeal
+            ? t`Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem o selo de acreditação. A mudança vale para toda a organização.`
+            : t`Certificados acreditados que violem o escopo (ponto fora da faixa ou incerteza abaixo da CMC) deixam de ser bloqueados na aprovação: o sistema só mostra o aviso. Em qualquer modo, um certificado com ponto adverso sai sem a acreditação. A mudança vale para toda a organização.`
+        }
         confirmLabel={t`Só avisar`}
         onConfirm={() => {
           if (pendingMode) enforcementMutation.mutate(pendingMode)

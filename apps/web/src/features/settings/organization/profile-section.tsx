@@ -12,6 +12,7 @@ import {
   ACCREDITATION_BODY_NAME_MAX_LENGTH,
   ACCREDITATION_NUMBER_MAX_LENGTH,
   ACCREDITATION_NUMBER_PREFIX,
+  accreditationUsesSeal,
   normalizeAccreditationNumber,
 } from '@calibra-facil/shared'
 import { isValidCnpj, normalizeCnpj } from '@calibra-facil/shared/cnpj'
@@ -28,6 +29,7 @@ import {
   accreditationNumberError,
   createOrganizationIdentityDraft,
   createOrganizationIsoDraft,
+  accreditationStatusBadge,
   getAccreditationPreviewStatus,
   withAccreditationBody,
   type OrganizationIsoDraft,
@@ -89,16 +91,6 @@ function draftToDate(value: string): Date | undefined {
 function dateToDraft(date: Date | undefined): string {
   return date && isValid(date) ? format(date, 'yyyy-MM-dd') : ''
 }
-
-const ACCREDITATION_STATUS = (): Record<
-  ReturnType<typeof getAccreditationPreviewStatus>,
-  { label: string; tone: SignalTone }
-> => ({
-  active: { label: t`Selo ativo`, tone: 'ok' },
-  inactive: { label: t`Selo desativado`, tone: 'neutral' },
-  incomplete: { label: t`Falta o número`, tone: 'warning' },
-  expired: { label: t`Vigência expirada`, tone: 'critical' },
-})
 
 function incompleteBadge(missing: ReturnType<typeof accreditationMissing>): {
   label: string
@@ -409,7 +401,9 @@ function OrganizationForms({
   const sealBadge =
     sealStatus === 'incomplete'
       ? incompleteBadge(accreditationMissing(iso))
-      : ACCREDITATION_STATUS()[sealStatus]
+      : accreditationStatusBadge(
+          accreditationUsesSeal(iso.accreditationBodyCode || null),
+        )[sealStatus]
   const cnpjInvalid =
     normalizeCnpj(iso.cnpj).length === 14 && !isValidCnpj(iso.cnpj)
 

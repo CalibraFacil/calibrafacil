@@ -215,6 +215,23 @@ export function resolveAccreditationScheme(
 }
 
 /**
+ * Whether an accreditation by `bodyCode` prints the seal artwork, so the
+ * screens may speak of "the seal" ("selo"): Cgcre, a laboratory that has not
+ * chosen a body (it predates the choice; it cannot be sealed anyway) and a
+ * record read before the body existed (`undefined`). Any other body prints the
+ * accreditation as text: the screens say "the accreditation" instead.
+ */
+export function accreditationUsesSeal(
+  bodyCode: string | null | undefined,
+): boolean {
+  return (
+    resolveAccreditationScheme(
+      bodyCode === undefined ? {} : { accreditationBodyCode: bodyCode },
+    ).kind === "cgcre"
+  );
+}
+
+/**
  * The accreditation number as the certificate, the seal and the public pages
  * print it: "CAL 0123" for Cgcre ({@link formatAccreditationNumber}), the
  * stored text for any other body (trimmed, nothing else touched). Null when

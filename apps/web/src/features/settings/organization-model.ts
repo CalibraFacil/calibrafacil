@@ -20,6 +20,7 @@ import type {
   UnitAssignmentRole,
 } from '@/features/settings/types'
 import { formatInstant } from '@calibra-facil/shared/format'
+import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { sessionKeys } from '@/lib/query-keys'
 import { organizationKeys } from './keys'
 
@@ -690,3 +691,27 @@ export function getInviterName(
   const member = members.find((candidate) => candidate.userId === inviterId)
   return member?.user.name
 }
+
+/**
+ * The status badge. With Cgcre it speaks of the seal; any other body prints
+ * no seal (the accreditation as text), so its badge speaks of the
+ * accreditation. "Em vigor", not "ativa": the switch beside it already reads
+ * "Acreditação ativa".
+ */
+export const accreditationStatusBadge = (
+  usesSeal: boolean,
+): Record<
+  ReturnType<typeof getAccreditationPreviewStatus>,
+  { label: string; tone: SignalTone }
+> => ({
+  active: {
+    label: usesSeal ? t`Selo ativo` : t`Acreditação em vigor`,
+    tone: 'ok',
+  },
+  inactive: {
+    label: usesSeal ? t`Selo desativado` : t`Acreditação desativada`,
+    tone: 'neutral',
+  },
+  incomplete: { label: t`Falta o número`, tone: 'warning' },
+  expired: { label: t`Vigência expirada`, tone: 'critical' },
+})

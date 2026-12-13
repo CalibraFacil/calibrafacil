@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  accreditationUsesSeal,
   ACCREDITATION_BODY_CODES,
   accreditationBodyName,
   accreditationNumberProblem,
@@ -926,5 +927,16 @@ describe("getAccreditationStatus with a body", () => {
       accredited: false,
       withheldReason: "lab_accreditation_incomplete",
     });
+  });
+});
+
+describe("accreditationUsesSeal", () => {
+  it("only Cgcre, a lab without a body and a record read before the body existed speak of the seal", () => {
+    expect(accreditationUsesSeal("cgcre")).toBe(true);
+    expect(accreditationUsesSeal(null)).toBe(true);
+    expect(accreditationUsesSeal(undefined)).toBe(true);
+    for (const code of ACCREDITATION_BODY_CODES.filter((c) => c !== "cgcre")) {
+      expect(accreditationUsesSeal(code), code).toBe(false);
+    }
   });
 });

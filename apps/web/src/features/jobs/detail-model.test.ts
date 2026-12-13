@@ -548,6 +548,25 @@ describe('buildScopeComplianceWarnings', () => {
   })
 })
 
+describe('buildScopeComplianceWarnings per accrediting body (#416)', () => {
+  it('speaks of the seal for Cgcre and of the accreditation for any other body', () => {
+    for (const scopeComplianceStatus of [
+      'NOT_EVALUATED',
+      'NO_SCOPE_LINES',
+      'PARTIALLY_EVALUATED',
+    ] as const) {
+      const [cgcre] = buildScopeComplianceWarnings({ scopeComplianceStatus })
+      expect(cgcre?.message).toContain('sem o símbolo de acreditação')
+      const [other] = buildScopeComplianceWarnings(
+        { scopeComplianceStatus },
+        false,
+      )
+      expect(other?.message).toContain('sem a acreditação')
+      expect(other?.message).not.toMatch(/símbolo|selo/)
+    }
+  })
+})
+
 describe('buildScopeComplianceWarnings — NOT_EVALUATED visibility', () => {
   it('warns the signer when the guard could not check anything', () => {
     const items = buildScopeComplianceWarnings({

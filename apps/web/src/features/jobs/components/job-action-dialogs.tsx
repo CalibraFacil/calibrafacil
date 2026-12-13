@@ -26,6 +26,7 @@ import { OperationUnavailableNotice } from '@/components/availability/action-ava
 import { isJobApprovalBlockedByEnvironment } from '@/features/jobs/approval-model'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { useJobTechniciansData } from '@/features/jobs/queries'
+import { useLabAccreditationUsesSeal } from '@/features/settings/lab-accreditation'
 import { approveCommandLabel } from '../approve-command'
 import type { JobDetailData } from '../job-detail-types'
 
@@ -152,6 +153,8 @@ export function ApproveJobDialog({
   approveMutation: MutationHandle
   finalFocus: FinalFocus
 }) {
+  // The certificate is about to be issued under the lab's current body.
+  const usesSeal = useLabAccreditationUsesSeal()
   const environmentOut =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
   const command = approveCommandLabel()
@@ -177,7 +180,11 @@ export function ApproveJobDialog({
               scopeOverrideJustification.trim().length === 0)
           }
         >
-          {scopeViolationBlocked ? t`Aprovar sem selo` : command}
+          {scopeViolationBlocked
+            ? usesSeal
+              ? t`Aprovar sem selo`
+              : t`Aprovar sem acreditação`
+            : command}
         </Button>
       }
     >
@@ -247,11 +254,19 @@ export function ApproveJobDialog({
                   <Trans>Fora do escopo acreditado (CMC)</Trans>
                 </AlertTitle>
                 <AlertDescription>
-                  <Trans>
-                    O resultado viola o escopo acreditado do laboratório. Para
-                    aprovar mesmo assim, justifique: o certificado será emitido
-                    sem o selo de acreditação.
-                  </Trans>
+                  {usesSeal ? (
+                    <Trans>
+                      O resultado viola o escopo acreditado do laboratório. Para
+                      aprovar mesmo assim, justifique: o certificado será
+                      emitido sem o selo de acreditação.
+                    </Trans>
+                  ) : (
+                    <Trans>
+                      O resultado viola o escopo acreditado do laboratório. Para
+                      aprovar mesmo assim, justifique: o certificado será
+                      emitido sem a acreditação.
+                    </Trans>
+                  )}
                 </AlertDescription>
               </Alert>
               <Field>
@@ -259,7 +274,11 @@ export function ApproveJobDialog({
                   <Trans>Justificativa (obrigatória)</Trans>
                 </FieldLabel>
                 <Textarea
-                  placeholder={t`Justifique a emissão sem o selo de acreditação…`}
+                  placeholder={
+                    usesSeal
+                      ? t`Justifique a emissão sem o selo de acreditação…`
+                      : t`Justifique a emissão sem a acreditação…`
+                  }
                   value={scopeOverrideJustification}
                   onChange={(e) =>
                     setScopeOverrideJustification(e.target.value)

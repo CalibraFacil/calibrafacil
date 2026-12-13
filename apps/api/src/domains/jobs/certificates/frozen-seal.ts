@@ -34,7 +34,7 @@ export const frozenAccreditationNumberColumn = sql<
 
 // The accrediting body the certificate was frozen with: absent on an input
 // frozen before the body was modelled (a Cgcre certificate).
-const frozenAccreditationBodyCodeColumn = sql<
+export const frozenAccreditationBodyCodeColumn = sql<
   string | null
 >`${certificateInput.input} #>> '{job,lab,accreditationBodyCode}'`;
 
@@ -140,10 +140,16 @@ export function publicAccreditationOf(seal: IssuedSeal): {
  * or null when there is none (the job is not approved yet, or was approved
  * before the decision was frozen).
  */
-export function frozenSealOf(frozenSeal: unknown): {
+export function frozenSealOf(
+  frozenSeal: unknown,
+  /** `certificate_input.input.job.lab.accreditationBodyCode`; absent before 0147. */
+  frozenBodyCode?: string | null,
+): {
   accredited: boolean;
   withheldReason: string | null;
   evaluatedAt: string;
+  /** The body the certificate was frozen with; "cgcre" for one frozen before the body existed. */
+  bodyCode: string;
 } | null {
   if (!isRecord(frozenSeal) || typeof frozenSeal.accredited !== "boolean") {
     return null;
@@ -156,6 +162,7 @@ export function frozenSealOf(frozenSeal: unknown): {
         : null,
     evaluatedAt:
       typeof frozenSeal.evaluatedAt === "string" ? frozenSeal.evaluatedAt : "",
+    bodyCode: frozenBodyCode ?? "cgcre",
   };
 }
 

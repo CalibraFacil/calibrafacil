@@ -527,6 +527,9 @@ const jobAccreditationSealSchema = z.object({
   accredited: z.boolean(),
   withheldReason: nullableString,
   evaluatedAt: z.string(),
+  // The accrediting body the certificate was frozen with ("cgcre" before the
+  // body existed): "cgcre" prints the seal, any other body prints text.
+  bodyCode: z.string().optional(),
 });
 
 const scopeComplianceFindingSchema = z.object({
