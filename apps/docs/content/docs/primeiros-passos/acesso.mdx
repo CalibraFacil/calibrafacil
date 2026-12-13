@@ -95,16 +95,27 @@ opcionalmente, o e-mail corporativo, e use **Entrar com SSO**. Você é levado a
 identidade do laboratório e volta já com a sessão aberta. **Voltar para passkey ou email**
 retorna à tela anterior.
 
+![Tela SSO corporativo: o Slug da organização preenchido com laboratorio-exemplo, o Email corporativo (opcional) preenchido e o botão Entrar com SSO](./acesso-sso-form.webp)
+
 Numa instalação que atende um laboratório só, quem administra o servidor pode deixar o SSO
 num botão: a tela de entrada mostra **Entrar com** e o nome do provedor (por exemplo,
 **Entrar com Microsoft**), que leva direto ao provedor de identidade, sem slug nem e-mail. A
 tela **SSO corporativo** deixa de aparecer. Quem instala o sistema faz isso em
 [Configuração](../auto-hospedagem/configuracao.mdx#autenticação) (`SSO_DEFAULT_ORGANIZATION`).
 
+![Tela de entrada de uma instalação de um laboratório só: abaixo do e-mail e do código, o botão Entrar com Microsoft e o botão Entrar com passkey](./acesso-sso-one-button.webp)
+
 Se o login por SSO não der certo (o provedor recusou o acesso, o login expirou, não há conta
 no laboratório para o e-mail), você volta à tela de entrada, que diz o motivo. Um slug que não
 existe e um laboratório sem SSO recebem a mesma resposta, para que ninguém descubra por ela
 quais laboratórios usam o sistema.
+
+![Tela de entrada depois de um login recusado: o aviso O provedor de identidade recusou o acesso, com a orientação de tentar de novo ou falar com quem administra o provedor](./acesso-sso-refused.webp)
+
+Quando o login demora demais no provedor ou é aberto em outra aba, o aviso é outro, e pede para
+começar de novo:
+
+![Tela de entrada com o aviso O login por SSO expirou, que pede para começar de novo nesta aba e conferir se o navegador aceita cookies](./acesso-sso-expired.webp)
 
 O SSO só existe para organizações do tipo laboratório e só entra quem já tem conta no
 laboratório: ele não cria usuários.

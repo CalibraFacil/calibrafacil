@@ -90,9 +90,11 @@ you have saved.
 ### Corporate SSO
 
 **Sign in with corporate SSO** opens the **Corporate SSO** screen: enter the **Organization
-slug** (the identifier shown in **Settings → Organization**) and, optionally, your corporate
-email, then use **Sign in with SSO**. You are taken to the laboratory's identity provider and
+slug** (the identifier shown in **Settings → Organization**) and, optionally, your **Work
+email**, then use **Sign in with SSO**. You are taken to the laboratory's identity provider and
 come back signed in. **Back to passkey or email** returns to the previous screen.
+
+![The Corporate SSO screen: Organization slug filled in with example-laboratory, the optional Work email filled in, and the Sign in with SSO button](./acesso-sso-form.en.webp)
 
 On an installation that serves a single laboratory, whoever runs the server can make SSO one
 button: the sign-in screen shows **Sign in with** and the provider's name (for example,
@@ -101,10 +103,19 @@ email. The **Corporate SSO** screen is no longer offered. The person who install
 sets it up in [Configuration](../auto-hospedagem/configuracao.mdx#authentication)
 (`SSO_DEFAULT_ORGANIZATION`).
 
+![The sign-in screen of a single-laboratory installation: below the email and the code, the Sign in with Microsoft button and the Sign in with passkey button](./acesso-sso-one-button.en.webp)
+
 If the SSO sign-in does not go through (the provider refused access, the sign-in expired, the
 laboratory has no account for the email), you come back to the sign-in screen, which says why. A
 slug that does not exist and a laboratory without SSO get the same answer, so no one can use it
 to find out which laboratories use the system.
+
+![The sign-in screen after a refused sign-in: the notice The identity provider refused access, advising to try again or talk to whoever manages the provider](./acesso-sso-refused.en.webp)
+
+When the sign-in takes too long at the provider or is opened in another tab, the notice is a
+different one, and asks you to start again:
+
+![The sign-in screen with the notice The SSO sign-in expired, asking to start again in this tab and to check that the browser accepts cookies](./acesso-sso-expired.en.webp)
 
 SSO exists only for organizations of the laboratory type, and only people who already have an
 account in the laboratory can use it: it does not create users.
