@@ -539,6 +539,10 @@ msgstr "Les {count} certificats les plus récents apparaissent ici; les {hiddenC
 msgid "Arquivo sem a assinatura registrada"
 msgstr "Fichier sans la signature enregistrée"
 
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Arquivos disponíveis no laboratório"
+msgstr "Fichiers disponibles au laboratoire"
+
 #: apps/portal/src/features/requests/order-stages.ts
 msgid "As {total} calibrações terminaram e os certificados estão disponíveis."
 msgstr "Les {total} étalonnages sont terminés et les certificats sont disponibles."
@@ -698,6 +702,7 @@ msgstr "Télécharger le PDF du certificat {jobId}"
 #: apps/portal/src/features/assets/instrument-timeline-section.tsx
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 #: apps/portal/src/features/certificates/certificate-pdf-preview.tsx
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
 msgid "Baixar PDF"
 msgstr "Télécharger le PDF"
 
@@ -708,6 +713,10 @@ msgstr "Télécharger le PDF (retiré)"
 #: apps/portal/src/features/certificates/certificate-detail-view.tsx
 msgid "Baixar PDF (substituído)"
 msgstr "Télécharger le PDF (remplacé)"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Baixar PDF da {title}"
+msgstr "Télécharger le PDF de {title}"
 
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Baixar PDF original"
@@ -724,6 +733,14 @@ msgstr "Télécharger le PDF original (remplacé)"
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 msgid "Baixar relatório"
 msgstr "Télécharger le rapport"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Baixar XML"
+msgstr "Télécharger le XML"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Baixar XML da {title}"
+msgstr "Télécharger le XML de {title}"
 
 #: apps/portal/src/features/certificates/audit-packs.tsx
 msgid "Baixar ZIP"
@@ -1187,6 +1204,14 @@ msgstr "État apparent"
 #: apps/portal/src/features/verification/verification-page.tsx
 msgid "Confere"
 msgstr "Concorde"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Conferir a autenticidade da {title}"
+msgstr "Vérifier l’authenticité de {title}"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Conferir autenticidade"
+msgstr "Vérifier l’authenticité"
 
 #: apps/portal/src/features/assets/interval-insight-panel.tsx
 #: apps/portal/src/features/fleet/fleet-page.tsx
@@ -2999,6 +3024,10 @@ msgstr "Nom"
 msgid "Nome completo"
 msgstr "Nom complet"
 
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Nota fiscal"
+msgstr "Facture"
+
 #: apps/portal/src/features/requests/request-detail-page.tsx
 msgid "Nota fiscal de remessa"
 msgstr "Facture d’envoi"
@@ -3006,6 +3035,14 @@ msgstr "Facture d’envoi"
 #: apps/portal/src/features/requests/new-request-page.tsx
 msgid "Nota fiscal de remessa para conserto"
 msgstr "Facture d’envoi pour réparation"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Nota fiscal de serviço"
+msgstr "Facture de services"
+
+#: apps/portal/src/features/service-orders/nfse-documents-card.tsx
+msgid "Nota nº {number}"
+msgstr "Note nº {number}"
 
 #: apps/portal/src/features/service-orders/service-order-detail-page.tsx
 msgid "Notas técnicas"
