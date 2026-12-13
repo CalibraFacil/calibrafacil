@@ -1,0 +1,455 @@
+import type {
+  CertificateContentRules,
+  CertificateJobData,
+} from "@calibra-facil/certificate-data";
+import {
+  CalibrationCertificateHtml,
+  certificateFooterHtml,
+  certificateHeaderHtml,
+} from "@calibra-facil/documents";
+import { formatAccreditationNumber } from "@calibra-facil/shared";
+import React from "react";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { buildCertificateLayoutData } from "./layout-data";
+
+const QR = "data:image/png;base64,R09MREVO";
+
+function goldenJob(
+  overrides: Partial<CertificateJobData> = {},
+): CertificateJobData {
+  return {
+    jobId: "CAL-2026-9001",
+    verificationToken: "tok-golden",
+    organizationId: "org-1",
+    unitId: 1,
+    performedAt: new Date("2026-06-25T12:00:00Z"),
+    approvedAt: new Date("2026-06-26T12:00:00Z"),
+    approverName: "Ana Aprovadora",
+    signatory: {
+      recordId: 7,
+      name: "Ana Aprovadora",
+      title: "Signatária Autorizada",
+      assetTypeId: null,
+      scopeDescription: null,
+      authorizedAt: "2026-01-01T00:00:00.000Z",
+    },
+    calibratingBody: {
+      source: "unit",
+      unitId: 1,
+      unitName: "Unidade Canoas",
+      legalName: "Laboratório Teste Ltda.",
+      cnpj: "11111111000111",
+      street: "Rua da Matriz",
+      number: "1",
+      complement: "Sala 2",
+      neighbourhood: "Centro",
+      city: "Canoas",
+      state: "RS",
+      cep: "92000-000",
+    },
+    traceability: {
+      verified: true,
+      providers: [
+        { name: "Laboratório RBC Massa", accreditationNumber: "CAL 0123" },
+        { name: "Instituto de Pesos", accreditationNumber: "CAL 0456" },
+      ],
+      evaluatedAt: "2026-06-26T12:00:00.000Z",
+      failures: [],
+    },
+    lab: {
+      name: "Laboratório Teste",
+      cnpj: "11.111.111/0001-11",
+      street: "Rua da Matriz",
+      number: "1",
+      city: "Canoas",
+      state: "RS",
+      phone: "(51) 3333-0000",
+      email: "lab@example.com",
+      website: "lab.example.com",
+      accreditationNumber: "9999",
+      accreditationBody: "Cgcre",
+      accreditationActive: true,
+      technicalManagerTitle: "Gerente Técnico",
+    },
+    customer: {
+      name: "Cliente Teste S.A.",
+      taxId: "22.222.222/0001-22",
+      address: {
+        street: "Av. Brasil",
+        number: "100",
+        neighbourhood: "Industrial",
+        city: "Porto Alegre",
+        state: "RS",
+        cep: "90000-000",
+      },
+    },
+    asset: {
+      name: "Balança",
+      serialNumber: "SN-1",
+      tag: "TAG-1",
+      model: "B-3000",
+      manufacturer: "Pesadora",
+    },
+    assetSnapshot: {
+      assetId: 1,
+      assetTypeId: 1,
+      assetTypeName: "Balança",
+      assetTypeSlug: "balanca",
+      name: "Balança",
+      tag: "TAG-1",
+      serialNumber: "SN-1",
+      manufacturer: "Pesadora",
+      model: "B-3000",
+      specifications: { inmetroRegistration: "12345/2020" },
+      capturedAt: "2026-06-25T12:00:00.000Z",
+    },
+    environmentalSnapshot: {
+      temperature: 21.4,
+      humidity: 55,
+      pressure: 1013.25,
+      recordedAt: "2026-06-25T12:00:00.000Z",
+      recordedBy: "user-1",
+      limits: null,
+      withinLimits: false,
+      outOfLimitsJustification: "Umidade acima do limite por 10 min.",
+    },
+    calibrationLocationSnapshot: {
+      type: "customer_site",
+      addressText: "Av. Brasil, 100 — Porto Alegre/RS",
+    },
+    serviceOrder: {
+      inmetroRepairMarkNumber: null,
+      receivedAt: new Date("2026-06-20T15:00:00Z"),
+      intakeCondition: "Sem avarias aparentes.",
+      accessories: "Cabo de força",
+    },
+    methodDeviations: "Ponto de 1000 g repetido duas vezes.",
+    originalJobId: "CAL-2026-9000",
+    amendmentReason: "Correção do número de série",
+    methodSnapshot: {
+      methodId: 6,
+      methodName: "Massa — balança",
+      methodVersion: 3,
+      accreditedScope: true,
+      engineVersion: "2.4.0",
+      methodFingerprint: "mfp-1234",
+      certificateContent: {
+        procedureCode: "PC-012",
+        referenceStandards: ["OIML R 76-1", "NIT-DICLA-021"],
+      },
+      dataFields: [
+        {
+          key: "pontos",
+          label: "Pontos",
+          type: "table",
+          columns: [
+            {
+              key: "carga_nominal",
+              label: "Carga nominal",
+              type: "number",
+              unit: "g",
+              quantityKind: "reference",
+            },
+          ],
+        },
+      ],
+      formulas: [
+        {
+          outputKey: "media_antes",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "mean_indication",
+            group: "calibration_result",
+            phase: "before",
+          },
+        },
+        {
+          outputKey: "vvc_antes",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "reference_value",
+            group: "calibration_result",
+            phase: "before",
+          },
+        },
+        {
+          outputKey: "erro_antes",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "primary_result",
+            group: "calibration_result",
+            phase: "before",
+          },
+        },
+        {
+          outputKey: "u_antes",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "expanded_uncertainty",
+            group: "calibration_result",
+            phase: "before",
+          },
+        },
+        {
+          outputKey: "veff_antes",
+          expression: "x",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "auxiliary",
+            group: "uncertainty_budget",
+            phase: "before",
+          },
+        },
+        {
+          outputKey: "k_antes",
+          expression: "student_t(veff_antes)",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "coverage_factor",
+            group: "uncertainty_budget",
+            phase: "before",
+          },
+        },
+        {
+          outputKey: "erro_apos",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "primary_result",
+            group: "calibration_result",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "u_apos",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "pontos" },
+          reporting: {
+            role: "expanded_uncertainty",
+            group: "calibration_result",
+            phase: "after",
+          },
+        },
+        {
+          outputKey: "dispersao",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "repeticoes" },
+          reporting: { role: "primary_result", group: "calibration_result" },
+        },
+        {
+          outputKey: "desvio_exc",
+          expression: "x",
+          unit: "g",
+          scope: { kind: "table_row", tableKey: "excentric" },
+          reporting: { role: "primary_result", group: "calibration_result" },
+        },
+      ],
+    },
+    standardsSnapshot: [
+      {
+        id: 1,
+        name: "Massa padrão 1 kg",
+        certificateNumber: "RBC-0123-2026",
+        calibratedBy: "Laboratório RBC Massa",
+        calibrationDate: "2026-01-01T00:00:00.000Z",
+        nextCalibrationDate: "2027-01-01T00:00:00.000Z",
+        uncertainty: 0.001,
+        uncertaintyUnit: "g",
+        coverageFactor: 2,
+      },
+      {
+        id: 2,
+        name: "Massa padrão 500 g",
+        certificateNumber: "RBC-0456-2026",
+        calibratedBy: "Instituto de Pesos",
+        calibrationDate: "2026-02-01T00:00:00.000Z",
+        nextCalibrationDate: "2027-02-01T00:00:00.000Z",
+        uncertainty: 0.0005,
+        uncertaintyUnit: "g",
+        coverageFactor: 2,
+      },
+    ],
+    data: {
+      pontos: [{ carga_nominal: "500" }, { carga_nominal: "1000.5" }],
+      repeticoes: [
+        {
+          condicao: "1000 g",
+          leitura_1: "1000.1",
+          leitura_2: "1000.2",
+          leitura_3: "999.95",
+        },
+      ],
+      excentric: [
+        { posicao: "A", antes: "499.5", apos: "500" },
+        { posicao: "B", antes: "500.25", apos: "500.05" },
+      ],
+    },
+    results: {
+      media_antes: ["500.41", "1001.62"],
+      vvc_antes: ["500.0002", "1000.4998"],
+      erro_antes: ["0.4098", "1.1202"],
+      u_antes: ["0.0313", "0.04213"],
+      veff_antes: ["14.7", "1000000000"],
+      k_antes: ["2.2", "2"],
+      erro_apos: ["-0.012", "0.021"],
+      u_apos: ["0.0105", "0.0121"],
+      dispersao: ["0.125"],
+      desvio_exc: ["0.75"],
+      __compiledExecution: { resultFingerprint: "rfp-5678" },
+    },
+    ...overrides,
+  };
+}
+
+function normalJob(): CertificateJobData {
+  const base = goldenJob();
+  return {
+    ...base,
+    originalJobId: null,
+    amendmentReason: null,
+    methodDeviations: null,
+    environmentalSnapshot: null,
+    traceability: {
+      verified: false,
+      providers: [],
+      evaluatedAt: "2026-06-26T12:00:00.000Z",
+      failures: [{ standardId: null, reason: "no_standards" }],
+    },
+    methodSnapshot: {
+      ...base.methodSnapshot,
+      formulas: (base.methodSnapshot.formulas ?? [])
+        .filter((formula) => formula.reporting?.phase === "before")
+        .map((formula) => ({
+          ...formula,
+          reporting: { ...formula.reporting, phase: undefined },
+        })),
+    },
+    data: { pontos: [{ carga_nominal: "500" }] },
+    results: {
+      media_antes: ["500.41"],
+      vvc_antes: ["500.0002"],
+      erro_antes: ["0.4098"],
+      u_antes: ["0.0313"],
+      veff_antes: ["1000000000"],
+      k_antes: ["2"],
+    },
+  };
+}
+
+function diagramJob(): CertificateJobData {
+  const base = goldenJob();
+  return {
+    ...base,
+    methodSnapshot: {
+      ...base.methodSnapshot,
+      dataFields: [
+        ...(base.methodSnapshot.dataFields ?? []),
+        {
+          key: "excentric",
+          label: "Excentricidade",
+          type: "table",
+          eccentricityIndicator: {
+            enabled: true,
+            variant: "circular_platform",
+          },
+          columns: [
+            { key: "posicao", label: "Posição", type: "text" },
+            { key: "antes", label: "Antes", type: "number", unit: "g" },
+            { key: "apos", label: "Após", type: "number", unit: "g" },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+type Scenario = {
+  name: string;
+  job: CertificateJobData;
+  contentRules: CertificateContentRules;
+  firstIssuance: boolean;
+  accredited: boolean;
+};
+
+const SCENARIOS: Scenario[] = [
+  {
+    name: "amendment-current",
+    job: goldenJob(),
+    contentRules: "current",
+    firstIssuance: true,
+    accredited: true,
+  },
+  {
+    name: "normal-current-unaccredited",
+    job: normalJob(),
+    contentRules: "current",
+    firstIssuance: true,
+    accredited: false,
+  },
+  {
+    name: "eccentricity-diagram",
+    job: diagramJob(),
+    contentRules: "current",
+    firstIssuance: true,
+    accredited: true,
+  },
+  {
+    name: "amendment-legacy-rerender",
+    job: goldenJob(),
+    contentRules: "legacy",
+    firstIssuance: false,
+    accredited: true,
+  },
+];
+
+function renderGolden(scenario: Scenario): string {
+  const layout = buildCertificateLayoutData(scenario.job, {
+    contentRules: scenario.contentRules,
+    firstIssuance: scenario.firstIssuance,
+    accredited: scenario.accredited,
+    qrCodeDataUrl: QR,
+    verificationUrl: "https://verify.example.com/v/tok-golden",
+  });
+  if (!layout.ok) throw new Error(layout.reasons.join("; "));
+  const html = renderToString(
+    React.createElement(CalibrationCertificateHtml, { data: layout.data }),
+  );
+  const header = certificateHeaderHtml({
+    certificateNumber: layout.data.certificateNumber,
+    accreditationNumberText: layout.data.accredited
+      ? formatAccreditationNumber(layout.data.lab.accreditationNumber)
+      : null,
+  });
+  return [
+    "<!-- header -->",
+    header,
+    "<!-- footer -->",
+    certificateFooterHtml(),
+    "<!-- page -->",
+    html,
+    "",
+  ].join("\n");
+}
+
+describe("golden pt-BR certificates (unchanged by the certificate languages)", () => {
+  for (const scenario of SCENARIOS) {
+    it(`${scenario.name} prints the same bytes as before`, async () => {
+      await expect(renderGolden(scenario)).toMatchFileSnapshot(
+        `./__golden__/pt-BR/${scenario.name}.html`,
+      );
+    });
+  }
+});
