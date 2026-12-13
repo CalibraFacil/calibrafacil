@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
@@ -28,13 +31,13 @@ import { Timeline, type TimelineItem } from "@/components/timeline";
 import { isPortalNotFound } from "@/lib/api-fetch";
 import { isMidJobQuote } from "@/lib/status-labels";
 import {
-  MID_JOB_QUOTE_SUMMARY,
+  midJobQuoteSummary,
   serviceOrderStages,
   serviceOrderSummary,
 } from "@/features/requests/order-stages";
 import { OrderStatusCard } from "@/features/requests/order-status-card";
 import { FinancialSummaryCard } from "./financial-summary-card";
-import { ITEM_TYPE_LABEL } from "./quote-lib";
+import { itemTypeLabel } from "./quote-lib";
 import {
   useServiceOrderDetail,
   useServiceOrderFinancialSummary,
@@ -44,44 +47,53 @@ type ExecutionItem = NonNullable<
   NonNullable<PortalServiceOrderDetail["execution"]>["items"]
 >[number];
 
-const RESULT_META: Record<string, { label: string; tone: SignalTone }> = {
-  repaired: { label: "Reparado", tone: "ok" },
-  not_repaired: { label: "Não reparado", tone: "critical" },
-  condemned: { label: "Condenado", tone: "critical" },
-  returned_without_service: { label: "Devolvido sem serviço", tone: "neutral" },
-  sent_to_third_party: { label: "Enviado a terceiros", tone: "warning" },
+const RESULT_META: Record<
+  string,
+  { label: MessageDescriptor; tone: SignalTone }
+> = {
+  repaired: { label: msg`Reparado`, tone: "ok" },
+  not_repaired: { label: msg`Não reparado`, tone: "critical" },
+  condemned: { label: msg`Condenado`, tone: "critical" },
+  returned_without_service: {
+    label: msg`Devolvido sem serviço`,
+    tone: "neutral",
+  },
+  sent_to_third_party: { label: msg`Enviado a terceiros`, tone: "warning" },
 };
 
 /** The order's events the customer sees, in their words; anything else is left out. */
-const EVENT_LABEL: Record<string, string> = {
-  "service_order.created": "Ordem de serviço aberta",
-  "service_order.technician_assigned": "Técnico designado",
-  "service_order.intake_document_issued": "Comprovante de entrada emitido",
-  "service_order.evaluation_started": "Avaliação iniciada",
-  "service_order.evaluation_completed": "Avaliação concluída",
+const EVENT_LABEL: Record<string, MessageDescriptor> = {
+  "service_order.created": msg`Ordem de serviço aberta`,
+  "service_order.technician_assigned": msg`Técnico designado`,
+  "service_order.intake_document_issued": msg`Comprovante de entrada emitido`,
+  "service_order.evaluation_started": msg`Avaliação iniciada`,
+  "service_order.evaluation_completed": msg`Avaliação concluída`,
   // No "service_order.quote_created": a quote drafted at the lab is internal
   // until it is sent.
-  "service_order.quote_sent": "Orçamento enviado para aprovação",
-  "service_order.quote_approved_by_client": "Orçamento aprovado por você",
-  "service_order.quote_approved_manually": "Orçamento aprovado",
-  "service_order.quote_rejected_by_client": "Orçamento recusado por você",
-  "service_order.quote_rejected_manually": "Orçamento recusado",
-  "service_order.repair_started": "Reparo iniciado",
-  "service_order.repair_finished": "Reparo concluído",
-  "service_order.repair_mark_updated": "Marca de Reparo atualizada",
-  "service_order.ready_for_pickup": "Pronta para retirada",
-  "service_order.delivered": "Entregue",
-  "service_order.closed": "Encerrada",
-  "service_order.reopened": "Reaberta",
-  "service_order.canceled": "Cancelada",
-  "service_order.certificate_linked": "Certificado vinculado",
-  "service_order.delivery_document_issued": "Comprovante de entrega emitido",
+  "service_order.quote_sent": msg`Orçamento enviado para aprovação`,
+  "service_order.quote_approved_by_client": msg`Orçamento aprovado por você`,
+  "service_order.quote_approved_manually": msg`Orçamento aprovado`,
+  "service_order.quote_rejected_by_client": msg`Orçamento recusado por você`,
+  "service_order.quote_rejected_manually": msg`Orçamento recusado`,
+  "service_order.repair_started": msg`Reparo iniciado`,
+  "service_order.repair_finished": msg`Reparo concluído`,
+  "service_order.repair_mark_updated": msg`Marca de Reparo atualizada`,
+  "service_order.ready_for_pickup": msg`Pronta para retirada`,
+  "service_order.delivered": msg`Entregue`,
+  "service_order.closed": msg`Encerrada`,
+  "service_order.reopened": msg`Reaberta`,
+  "service_order.canceled": msg`Cancelada`,
+  "service_order.certificate_linked": msg`Certificado vinculado`,
+  "service_order.delivery_document_issued": msg`Comprovante de entrega emitido`,
 };
 
-const QUOTE_STATE_LABEL: Record<string, { label: string; tone: SignalTone }> = {
-  sent: { label: "Aguardando sua aprovação", tone: "warning" },
-  approved: { label: "Aprovado", tone: "ok" },
-  rejected: { label: "Recusado", tone: "critical" },
+const QUOTE_STATE_LABEL: Record<
+  string,
+  { label: MessageDescriptor; tone: SignalTone }
+> = {
+  sent: { label: msg`Aguardando sua aprovação`, tone: "warning" },
+  approved: { label: msg`Aprovado`, tone: "ok" },
+  rejected: { label: msg`Recusado`, tone: "critical" },
 };
 
 /**
@@ -145,10 +157,10 @@ function LineItem({ item }: { item: ExecutionItem }) {
       <div className="min-w-0">
         <p className="text-sm text-pretty">{item.description}</p>
         <p className="text-xs text-muted-foreground">
-          {ITEM_TYPE_LABEL[item.type] ?? item.type}
+          {itemTypeLabel(item.type)}
           {" · "}
           <span className="tabular-nums">
-            {item.quantity} {item.unit} × {formatMoneyBRL(item.unitPriceCents)}
+            {t`${{ quantity: item.quantity }} ${{ unit: item.unit }} × ${{ amount: formatMoneyBRL(item.unitPriceCents) }}`}
           </span>
         </p>
       </div>
@@ -164,7 +176,7 @@ function DocRow({ label, ready }: { label: string; ready: boolean }) {
     <li className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm">
       <span className="truncate">{label}</span>
       <StatusPill tone={ready ? "ok" : "neutral"}>
-        {ready ? "Disponível" : "Processando"}
+        {ready ? t`Disponível` : t`Processando`}
       </StatusPill>
     </li>
   );
@@ -211,7 +223,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
     return (
       <PortalPage>
         <QueryErrorAlert
-          title="Não foi possível carregar a ordem de serviço"
+          title={t`Não foi possível carregar a ordem de serviço`}
           onRetry={() => void orderQuery.refetch()}
           retrying={orderQuery.isFetching}
         />
@@ -225,15 +237,13 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
         <EmptyState
           icon={ServiceOrderIcon}
           titleAs="h2"
-          title="Ordem de serviço não encontrada"
-          description="Esta ordem de serviço não existe ou não está disponível para o seu acesso."
+          title={t`Ordem de serviço não encontrada`}
+          description={t`Esta ordem de serviço não existe ou não está disponível para o seu acesso.`}
           actions={
             <Button
               variant="outline"
               render={<Link to="/requests" search={{ tipo: "os" }} />}
-            >
-              Ver pedidos
-            </Button>
+            >{t`Ver pedidos`}</Button>
           }
         />
       </PortalPage>
@@ -250,7 +260,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
   const summary = !quoteWaiting
     ? serviceOrderSummary(order.status)
     : isMidJobQuote(order.status)
-      ? MID_JOB_QUOTE_SUMMARY
+      ? midJobQuoteSummary()
       : serviceOrderSummary("awaiting_quote_approval");
   const stages = serviceOrderStages(order.status, {
     withQuote: (order.quotes?.length ?? 0) > 0,
@@ -258,11 +268,14 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
 
   const seals = [
     {
-      label: "Marca de selagem retirada",
+      label: t`Marca de selagem retirada`,
       value: order.removedSealingMarkNumber,
     },
-    { label: "Marca de selagem aposta", value: order.affixedSealingMarkNumber },
-    { label: "Marca de Reparo", value: order.inmetroRepairMarkNumber },
+    {
+      label: t`Marca de selagem aposta`,
+      value: order.affixedSealingMarkNumber,
+    },
+    { label: t`Marca de Reparo`, value: order.inmetroRepairMarkNumber },
   ].filter((seal) => seal.value?.trim());
 
   const activity: Array<TimelineItem> = [...(order.events ?? [])]
@@ -272,7 +285,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
         Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id,
     )
     .map((event) => ({
-      title: EVENT_LABEL[event.eventType],
+      title: i18n._(EVENT_LABEL[event.eventType]),
       meta: formatInstant(event.createdAt, "date-time-medium"),
       tone: "neutral",
       state: "done",
@@ -294,7 +307,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
   const delivered = order.status === "delivered" || order.status === "closed";
   const action: ReactNode = quoteWaiting ? (
     <Button render={<Link to="/service-orders/$id/quote" params={{ id }} />}>
-      Revisar orçamento
+      {t`Revisar orçamento`}
       <ChevronRightIcon />
     </Button>
   ) : ready || delivered ? (
@@ -309,22 +322,21 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
         >
           <CalibrationCertificateIcon />
           {certificates.length === 1
-            ? "Ver certificado"
-            : `Certificado ${link.jobId ?? link.certificateJobId}`}
+            ? t`Ver certificado`
+            : t`Certificado ${{ jobId: link.jobId ?? link.certificateJobId }}`}
         </Button>
       ))}
       {ready ? (
         <p className="text-sm text-muted-foreground">
-          Retire o instrumento no laboratório
           {order.readyAt
-            ? `; está pronto desde ${formatInstant(order.readyAt, "date")}`
-            : ""}
-          .
+            ? t`Retire o instrumento no laboratório; está pronto desde ${{ date: formatInstant(order.readyAt, "date") }}.`
+            : t`Retire o instrumento no laboratório.`}
         </p>
       ) : order.deliveredAt ? (
         <p className="text-sm text-muted-foreground">
-          Entregue em {formatInstant(order.deliveredAt, "date")}
-          {order.deliveredToName ? ` a ${order.deliveredToName}` : ""}.
+          {order.deliveredToName
+            ? t`Entregue em ${{ date: formatInstant(order.deliveredAt, "date") }} a ${{ name: order.deliveredToName }}.`
+            : t`Entregue em ${{ date: formatInstant(order.deliveredAt, "date") }}.`}
         </p>
       ) : null}
     </>
@@ -334,7 +346,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
     <PortalPage>
       <PageHeader
         back={{
-          label: "Pedidos",
+          label: t`Pedidos`,
           render: <Link to="/requests" search={{ tipo: "os" }} />,
         }}
         title={<span className="font-mono">{order.serviceOrderNumber}</span>}
@@ -344,13 +356,13 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
             : []),
           {
             id: "opened",
-            label: `Entrada em ${formatInstant(order.openedAt, "date")}`,
+            label: t`Entrada em ${{ date: formatInstant(order.openedAt, "date") }}`,
           },
           ...(order.warrantyUntil
             ? [
                 {
                   id: "warranty",
-                  label: `Garantia até ${formatInstant(order.warrantyUntil, "date")}`,
+                  label: t`Garantia até ${{ date: formatInstant(order.warrantyUntil, "date") }}`,
                 },
               ]
             : []),
@@ -366,7 +378,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
       <OrderStatusCard
         summary={summary}
         stages={stages}
-        trackLabel="Etapas da ordem de serviço"
+        trackLabel={t`Etapas da ordem de serviço`}
         action={action}
       />
 
@@ -374,7 +386,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
         <div className="flex min-w-0 flex-col gap-8">
           {latestQuote && !quoteWaiting ? (
             <Section
-              title="Orçamento"
+              title={t`Orçamento`}
               meta={
                 <span className="font-mono">{latestQuote.quoteNumber}</span>
               }
@@ -386,7 +398,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
                     <Link to="/service-orders/$id/quote" params={{ id }} />
                   }
                 >
-                  Ver orçamento
+                  {t`Ver orçamento`}
                   <ChevronRightIcon />
                 </Button>
               }
@@ -397,7 +409,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
                 </span>
                 {QUOTE_STATE_LABEL[latestQuote.status] ? (
                   <StatusPill tone={QUOTE_STATE_LABEL[latestQuote.status].tone}>
-                    {QUOTE_STATE_LABEL[latestQuote.status].label}
+                    {i18n._(QUOTE_STATE_LABEL[latestQuote.status].label)}
                   </StatusPill>
                 ) : null}
               </p>
@@ -406,20 +418,20 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
 
           {latestEvaluation ? (
             <Section
-              title="Diagnóstico"
+              title={t`Diagnóstico`}
               meta={
                 latestEvaluation.evaluatedAt
-                  ? `Avaliado em ${formatInstant(latestEvaluation.evaluatedAt, "date-medium")}`
+                  ? t`Avaliado em ${{ date: formatInstant(latestEvaluation.evaluatedAt, "date-medium") }}`
                   : undefined
               }
             >
               <TextBlock value={latestEvaluation.diagnosis} />
               <TextBlock
-                label="Problemas detectados"
+                label={t`Problemas detectados`}
                 value={latestEvaluation.detectedIssues}
               />
               <TextBlock
-                label="Observações"
+                label={t`Observações`}
                 value={latestEvaluation.clientVisibleNotes}
               />
             </Section>
@@ -427,29 +439,29 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
 
           {execution ? (
             <Section
-              title="Serviço realizado"
+              title={t`Serviço realizado`}
               meta={
                 execution.finishedAt
-                  ? `Concluído em ${formatInstant(execution.finishedAt, "date-medium")}`
+                  ? t`Concluído em ${{ date: formatInstant(execution.finishedAt, "date-medium") }}`
                   : execution.startedAt
-                    ? `Iniciado em ${formatInstant(execution.startedAt, "date-medium")}`
+                    ? t`Iniciado em ${{ date: formatInstant(execution.startedAt, "date-medium") }}`
                     : undefined
               }
               action={
                 execution.result && RESULT_META[execution.result] ? (
                   <StatusPill tone={RESULT_META[execution.result].tone}>
-                    {RESULT_META[execution.result].label}
+                    {i18n._(RESULT_META[execution.result].label)}
                   </StatusPill>
                 ) : null
               }
             >
               <TextBlock value={execution.servicePerformed} />
               <TextBlock
-                label="Peças utilizadas"
+                label={t`Peças utilizadas`}
                 value={execution.partsUsedSummary}
               />
               <TextBlock
-                label="Notas técnicas"
+                label={t`Notas técnicas`}
                 value={execution.technicalNotes}
               />
               {execution.items && execution.items.length > 0 ? (
@@ -461,31 +473,32 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
               ) : null}
               {execution.calibrationRequiredAfterRepair ? (
                 <Alert variant="info">
-                  <AlertDescription>
-                    Recalibração recomendada após o reparo.
-                  </AlertDescription>
+                  <AlertDescription>{t`Recalibração recomendada após o reparo.`}</AlertDescription>
                 </Alert>
               ) : null}
             </Section>
           ) : null}
 
           {hasIntakeNotes ? (
-            <Section title="Como o instrumento chegou">
+            <Section title={t`Como o instrumento chegou`}>
               <TextBlock
-                label="Defeito informado"
+                label={t`Defeito informado`}
                 value={order.claimedDefect}
               />
               <TextBlock
-                label="Condição aparente"
+                label={t`Condição aparente`}
                 value={order.intakeCondition}
               />
-              <TextBlock label="Acessórios" value={order.accessories} />
-              <TextBlock label="Observações" value={order.clientVisibleNotes} />
+              <TextBlock label={t`Acessórios`} value={order.accessories} />
+              <TextBlock
+                label={t`Observações`}
+                value={order.clientVisibleNotes}
+              />
             </Section>
           ) : null}
 
           {seals.length > 0 ? (
-            <Section title="Marcas de Reparo e de Selagem">
+            <Section title={t`Marcas de Reparo e de Selagem`}>
               <DetailsList>
                 {seals.map((seal) => (
                   <DetailsItem key={seal.label} label={seal.label} mono>
@@ -502,7 +515,7 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
           ) : null}
 
           {order.warrantyTerms?.trim() ? (
-            <Section title="Garantia do serviço">
+            <Section title={t`Garantia do serviço`}>
               <p className="text-sm whitespace-pre-wrap text-pretty">
                 {order.warrantyTerms}
               </p>
@@ -510,28 +523,28 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
           ) : null}
 
           {activity.length > 0 ? (
-            <Section title="Atividade">
+            <Section title={t`Atividade`}>
               <Timeline items={activity} />
             </Section>
           ) : null}
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <DetailsSection title="Instrumento recebido">
+          <DetailsSection title={t`Instrumento recebido`}>
             <DetailsList>
-              <DetailsItem label="Tipo">
+              <DetailsItem label={t`Tipo`}>
                 {order.assetSnapshot?.assetType || null}
               </DetailsItem>
-              <DetailsItem label="Fabricante">
+              <DetailsItem label={t`Fabricante`}>
                 {order.assetSnapshot?.manufacturer || null}
               </DetailsItem>
-              <DetailsItem label="Modelo">
+              <DetailsItem label={t`Modelo`}>
                 {order.assetSnapshot?.model || null}
               </DetailsItem>
-              <DetailsItem label="Nº de série" mono>
+              <DetailsItem label={t`Nº de série`} mono>
                 {order.assetSnapshot?.serialNumber || null}
               </DetailsItem>
-              <DetailsItem label="Patrimônio" mono>
+              <DetailsItem label={t`Patrimônio`} mono>
                 {order.assetSnapshot?.patrimonyNumber || null}
               </DetailsItem>
             </DetailsList>
@@ -544,33 +557,31 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
             retrying={financialSummaryQuery.isFetching}
           />
 
-          <DetailsSection title="Comprovantes">
+          <DetailsSection title={t`Comprovantes`}>
             {hasDocuments ? (
               <ul className="divide-y rounded-xl border bg-card shadow-xs/5">
                 {order.intakeDocuments?.map((doc) => (
                   <DocRow
                     key={`intake-${doc.id}`}
-                    label={`Entrada ${doc.documentNumber}`}
+                    label={t`Entrada ${{ documentNumber: doc.documentNumber }}`}
                     ready={Boolean(doc.pdfR2Key)}
                   />
                 ))}
                 {order.deliveryDocuments?.map((doc) => (
                   <DocRow
                     key={`delivery-${doc.id}`}
-                    label={`Entrega ${doc.documentNumber}`}
+                    label={t`Entrega ${{ documentNumber: doc.documentNumber }}`}
                     ready={Boolean(doc.pdfR2Key)}
                   />
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Nenhum comprovante emitido ainda.
-              </p>
+              <p className="text-sm text-muted-foreground">{t`Nenhum comprovante emitido ainda.`}</p>
             )}
           </DetailsSection>
 
           {certificates.length > 0 && !(ready || delivered) ? (
-            <DetailsSection title="Certificados">
+            <DetailsSection title={t`Certificados`}>
               <ul className="divide-y rounded-xl border bg-card shadow-xs/5">
                 {certificates.map((link) => (
                   <li key={link.id}>
@@ -584,7 +595,8 @@ export function ServiceOrderDetailPage({ id }: { id: string }) {
                         className="size-4 shrink-0 text-muted-foreground"
                       />
                       <span className="min-w-0 flex-1 truncate font-mono text-sm">
-                        {link.jobId || `Certificado ${link.certificateJobId}`}
+                        {link.jobId ||
+                          t`Certificado ${{ certificateJobId: link.certificateJobId }}`}
                       </span>
                       <ChevronRightIcon
                         aria-hidden

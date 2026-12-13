@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link, useRouter } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 
@@ -121,8 +122,8 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
         role="alert"
         tone="critical"
         icon={<AlertGlyph />}
-        title="Algo deu errado ao carregar esta página"
-        description="O erro foi registrado. Tente novamente; se o problema continuar, volte ao início."
+        title={t`Algo deu errado ao carregar esta página`}
+        description={t`O erro foi registrado. Tente novamente; se o problema continuar, volte ao início.`}
       >
         <button
           type="button"
@@ -132,7 +133,7 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
             void router.invalidate();
           }}
         >
-          Tentar novamente
+          {t`Tentar novamente`}
         </button>
         <Link
           to="/"
@@ -141,7 +142,7 @@ function RouteErrorFallback({ reset }: ErrorComponentProps) {
             ACTION_BUTTON_CLASS,
           )}
         >
-          Ir para o início
+          {t`Ir para o início`}
         </Link>
       </BoundaryPanel>
     </BoundaryShell>
@@ -160,7 +161,7 @@ export function RoutePendingFallback() {
           aria-hidden="true"
           className="size-5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground"
         />
-        <span>Carregando…</span>
+        <span>{t`Carregando…`}</span>
       </div>
     </BoundaryShell>
   );
@@ -172,11 +173,11 @@ function RouteNotFoundFallback() {
       <BoundaryPanel
         tone="neutral"
         icon={<CompassGlyph />}
-        title="Página não encontrada"
-        description="O endereço pode ter mudado ou o conteúdo não está mais disponível."
+        title={t`Página não encontrada`}
+        description={t`O endereço pode ter mudado ou o conteúdo não está mais disponível.`}
       >
         <Link to="/" className={cn(buttonVariants(), ACTION_BUTTON_CLASS)}>
-          Ir para o início
+          {t`Ir para o início`}
         </Link>
       </BoundaryPanel>
     </BoundaryShell>

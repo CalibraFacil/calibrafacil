@@ -1,5 +1,8 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import { formatFileSize, pluralize } from "@calibra-facil/shared/format";
+import { formatFileSize } from "@calibra-facil/shared/format";
 import { useState } from "react";
 import { DownloadIcon, FolderArchiveIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
@@ -56,12 +59,12 @@ function defaultDateRange(): DateRange {
 
 const STATUS_PILL: Record<
   AuditPackStatus,
-  { label: string; tone: SignalTone }
+  { label: MessageDescriptor; tone: SignalTone }
 > = {
-  PENDING: { label: "Preparando", tone: "info" },
-  PROCESSING: { label: "Preparando", tone: "info" },
-  COMPLETED: { label: "Pronto", tone: "ok" },
-  FAILED: { label: "Falhou", tone: "critical" },
+  PENDING: { label: msg`Preparando`, tone: "info" },
+  PROCESSING: { label: msg`Preparando`, tone: "info" },
+  COMPLETED: { label: msg`Pronto`, tone: "ok" },
+  FAILED: { label: msg`Falhou`, tone: "critical" },
 };
 
 function AuditPackDownloadButton({ pack }: { pack: AuditPack }) {
@@ -85,7 +88,7 @@ function AuditPackDownloadButton({ pack }: { pack: AuditPack }) {
       document.body.removeChild(link);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Falha ao baixar o pacote.",
+        error instanceof Error ? error.message : t`Falha ao baixar o pacote.`,
       );
     } finally {
       setIsDownloading(false);
@@ -100,7 +103,7 @@ function AuditPackDownloadButton({ pack }: { pack: AuditPack }) {
       loading={isDownloading}
     >
       <DownloadIcon />
-      Baixar ZIP
+      {t`Baixar ZIP`}
     </Button>
   );
 }
@@ -124,11 +127,11 @@ function AuditPackDialog() {
     onSuccess: () => {
       setOpen(false);
       toast.success(
-        "Pacote em preparação. Você receberá um e-mail quando estiver pronto.",
+        t`Pacote em preparação. Você receberá um e-mail quando estiver pronto.`,
       );
     },
     onError: (error) => {
-      toast.error(error.message || "Falha ao solicitar o pacote.");
+      toast.error(error.message || t`Falha ao solicitar o pacote.`);
     },
   });
 
@@ -159,33 +162,29 @@ function AuditPackDialog() {
         render={
           <Button variant="outline" size="sm">
             <FolderArchiveIcon />
-            Gerar pacote
+            {t`Gerar pacote`}
           </Button>
         }
       />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Pacote de auditoria</DialogTitle>
-          <DialogDescription>
-            Um único ZIP com os certificados do período, o relatório de situação
-            dos instrumentos e o índice com os links de verificação, pronto para
-            apresentar em auditorias.
-          </DialogDescription>
+          <DialogTitle>{t`Pacote de auditoria`}</DialogTitle>
+          <DialogDescription>{t`Um único ZIP com os certificados do período, o relatório de situação dos instrumentos e o índice com os links de verificação, pronto para apresentar em auditorias.`}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Período (data de aprovação)</Label>
+            <Label>{t`Período (data de aprovação)`}</Label>
             <DateRangePicker
               value={dateRange}
               onChange={setDateRange}
-              placeholder="Selecione o período"
+              placeholder={t`Selecione o período`}
             />
           </div>
 
           {showUnitFilter && (
             <div className="space-y-2">
-              <Label htmlFor="audit-pack-unit">Unidade</Label>
+              <Label htmlFor="audit-pack-unit">{t`Unidade`}</Label>
               <NativeSelect
                 id="audit-pack-unit"
                 value={unitId === null ? "" : String(unitId)}
@@ -195,9 +194,7 @@ function AuditPackDialog() {
                 }}
                 className="w-full"
               >
-                <NativeSelectOption value="">
-                  Todas as unidades
-                </NativeSelectOption>
+                <NativeSelectOption value="">{t`Todas as unidades`}</NativeSelectOption>
                 {units.map((unit) => (
                   <NativeSelectOption key={unit.id} value={String(unit.id)}>
                     {unit.name}
@@ -208,7 +205,7 @@ function AuditPackDialog() {
           )}
 
           <div className="space-y-2">
-            <Label>Conteúdo</Label>
+            <Label>{t`Conteúdo`}</Label>
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
@@ -217,7 +214,7 @@ function AuditPackDialog() {
                     setIncludeCertificates(checked === true)
                   }
                 />
-                Certificados (PDF)
+                {t`Certificados (PDF)`}
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
@@ -226,7 +223,7 @@ function AuditPackDialog() {
                     setIncludeFleetReport(checked === true)
                   }
                 />
-                Relatório de situação da frota (PDF + XLSX)
+                {t`Relatório de situação da frota (PDF + XLSX)`}
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
@@ -235,13 +232,11 @@ function AuditPackDialog() {
                     setIncludeVerificationIndex(checked === true)
                   }
                 />
-                Índice com links de verificação
+                {t`Índice com links de verificação`}
               </label>
             </div>
             {!hasContent && (
-              <p className="text-destructive-foreground text-xs">
-                Selecione ao menos um conteúdo para o pacote.
-              </p>
+              <p className="text-destructive-foreground text-xs">{t`Selecione ao menos um conteúdo para o pacote.`}</p>
             )}
           </div>
         </div>
@@ -251,16 +246,12 @@ function AuditPackDialog() {
             variant="ghost"
             onClick={() => setOpen(false)}
             disabled={requestMutation.isPending}
-          >
-            Cancelar
-          </Button>
+          >{t`Cancelar`}</Button>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit && !requestMutation.isPending}
             loading={requestMutation.isPending}
-          >
-            Gerar pacote
-          </Button>
+          >{t`Gerar pacote`}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -268,8 +259,8 @@ function AuditPackDialog() {
 }
 
 function AuditPackRow({ pack }: { pack: AuditPack }) {
-  const pill: { label: string; tone: SignalTone } = pack.expired
-    ? { label: "Expirado", tone: "neutral" }
+  const pill: { label: MessageDescriptor; tone: SignalTone } = pack.expired
+    ? { label: msg`Expirado`, tone: "neutral" }
     : STATUS_PILL[pack.status];
 
   return (
@@ -279,24 +270,30 @@ function AuditPackRow({ pack }: { pack: AuditPack }) {
           <span className="text-sm font-medium tabular-nums">
             {formatPeriod(pack.dateFrom, pack.dateTo)}
           </span>
-          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+          <StatusPill tone={pill.tone}>{i18n._(pill.label)}</StatusPill>
         </div>
         <p className="text-muted-foreground text-xs">
           {pack.unitName ? `${pack.unitName} · ` : ""}
           {pack.status === "COMPLETED" && pack.certificateCount !== null
-            ? pluralize(pack.certificateCount, "certificado", "certificados")
+            ? plural(
+                { certificateCount: pack.certificateCount },
+                {
+                  one: "# certificado",
+                  other: "# certificados",
+                },
+              )
             : null}
           {pack.status === "COMPLETED" && pack.fileSizeBytes
             ? ` · ${formatFileSize(pack.fileSizeBytes)}`
             : null}
           {pack.status === "FAILED"
-            ? "Não foi possível gerar o pacote. Tente novamente."
+            ? t`Não foi possível gerar o pacote. Tente novamente.`
             : null}
           {pack.status === "PENDING" || pack.status === "PROCESSING"
-            ? "Preparando pacote… Você receberá um e-mail quando estiver pronto."
+            ? t`Preparando pacote… Você receberá um e-mail quando estiver pronto.`
             : null}
           {pack.expired
-            ? "Download expirado. Gere um novo pacote se necessário."
+            ? t`Download expirado. Gere um novo pacote se necessário.`
             : null}
         </p>
       </div>
@@ -323,13 +320,11 @@ export function AuditPacksPanel() {
             <FolderArchiveIcon aria-hidden className="size-[18px]" />
           </span>
           <div className="min-w-0">
-            <h2 id="audit-packs-title" className="text-sm font-semibold">
-              Pacote de auditoria
-            </h2>
-            <p className="text-sm text-muted-foreground text-pretty">
-              Todos os certificados de um período em um único ZIP, com os links
-              públicos de verificação.
-            </p>
+            <h2
+              id="audit-packs-title"
+              className="text-sm font-semibold"
+            >{t`Pacote de auditoria`}</h2>
+            <p className="text-sm text-muted-foreground text-pretty">{t`Todos os certificados de um período em um único ZIP, com os links públicos de verificação.`}</p>
           </div>
         </div>
         <AuditPackDialog />

@@ -1,3 +1,7 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { formatLocale } from "@calibra-facil/shared/format";
 import type {
   PortalAssetDetail,
   PortalOotEvent,
@@ -72,7 +76,7 @@ export type InstrumentEvent = {
 };
 
 function normalize(value: string | null | undefined): string {
-  return (value ?? "").trim().toLocaleLowerCase("pt-BR");
+  return (value ?? "").trim().toLocaleLowerCase(formatLocale());
 }
 
 /**
@@ -120,60 +124,60 @@ function requestsForAsset(
  */
 const SERVICE_ORDER_EVENTS: Record<
   string,
-  { title: string; owner: EventOwner; tone: SignalTone }
+  { title: MessageDescriptor; owner: EventOwner; tone: SignalTone }
 > = {
   "service_order.created": {
-    title: "Instrumento recebido",
+    title: msg`Instrumento recebido`,
     owner: "lab",
     tone: "info",
   },
   "service_order.evaluation_completed": {
-    title: "Avaliação concluída",
+    title: msg`Avaliação concluída`,
     owner: "lab",
     tone: "info",
   },
   "service_order.quote_sent": {
-    title: "Orçamento enviado para sua aprovação",
+    title: msg`Orçamento enviado para sua aprovação`,
     owner: "lab",
     tone: "warning",
   },
   "service_order.quote_approved_by_client": {
-    title: "Orçamento aprovado",
+    title: msg`Orçamento aprovado`,
     owner: "you",
     tone: "ok",
   },
   "service_order.quote_rejected_by_client": {
-    title: "Orçamento recusado",
+    title: msg`Orçamento recusado`,
     owner: "you",
     tone: "critical",
   },
   "service_order.quote_approved_manually": {
-    title: "Orçamento aprovado (registrado pelo laboratório)",
+    title: msg`Orçamento aprovado (registrado pelo laboratório)`,
     owner: "lab",
     tone: "ok",
   },
   "service_order.quote_rejected_manually": {
-    title: "Orçamento recusado (registrado pelo laboratório)",
+    title: msg`Orçamento recusado (registrado pelo laboratório)`,
     owner: "lab",
     tone: "critical",
   },
   "service_order.repair_finished": {
-    title: "Reparo concluído",
+    title: msg`Reparo concluído`,
     owner: "lab",
     tone: "info",
   },
   "service_order.ready_for_pickup": {
-    title: "Pronto para retirada",
+    title: msg`Pronto para retirada`,
     owner: "lab",
     tone: "ok",
   },
   "service_order.delivered": {
-    title: "Instrumento entregue",
+    title: msg`Instrumento entregue`,
     owner: "lab",
     tone: "ok",
   },
   "service_order.canceled": {
-    title: "Ordem de serviço cancelada",
+    title: msg`Ordem de serviço cancelada`,
     owner: "lab",
     tone: "critical",
   },
@@ -203,13 +207,13 @@ function requestEvents(request: PortalRequestDetail): Array<InstrumentEvent> {
       kind: "request",
       at: request.submittedAt,
       owner: "you",
-      title: "Solicitação de calibração enviada",
+      title: t`Solicitação de calibração enviada`,
       code,
       tone: "info",
       link,
       meta:
         request.items.length > 1
-          ? `${request.items.length} instrumentos na solicitação`
+          ? t`${{ count: request.items.length }} instrumentos na solicitação`
           : undefined,
     },
   ];
@@ -219,12 +223,12 @@ function requestEvents(request: PortalRequestDetail): Array<InstrumentEvent> {
       kind: "request",
       at: request.rejectedAt,
       owner: "lab",
-      title: "Solicitação recusada",
+      title: t`Solicitação recusada`,
       code,
       tone: "critical",
       link,
       meta: request.rejectionReason
-        ? `Motivo: ${request.rejectionReason}`
+        ? t`Motivo: ${{ rejectionReason: request.rejectionReason }}`
         : undefined,
     });
   }
@@ -234,7 +238,7 @@ function requestEvents(request: PortalRequestDetail): Array<InstrumentEvent> {
       kind: "request",
       at: request.approvedAt,
       owner: "lab",
-      title: "Solicitação aceita",
+      title: t`Solicitação aceita`,
       code,
       tone: "ok",
       link,
@@ -246,7 +250,7 @@ function requestEvents(request: PortalRequestDetail): Array<InstrumentEvent> {
       kind: "request",
       at: request.convertedAt,
       owner: "lab",
-      title: "Calibração programada",
+      title: t`Calibração programada`,
       code,
       tone: "info",
       link,
@@ -264,7 +268,7 @@ function serviceOrderEvents(
     id: order.publicId,
   };
   const code = order.serviceOrderNumber;
-  const currentStatus = `Situação atual: ${order.statusLabel}`;
+  const currentStatus = t`Situação atual: ${{ statusLabel: order.statusLabel }}`;
 
   const detailEvents = (detail?.events ?? []).flatMap(
     (event): Array<InstrumentEvent> => {
@@ -276,7 +280,7 @@ function serviceOrderEvents(
           kind: "service-order",
           at: event.createdAt,
           owner: meta.owner,
-          title: meta.title,
+          title: i18n._(meta.title),
           code,
           tone: meta.tone,
           link,
@@ -295,7 +299,7 @@ function serviceOrderEvents(
             kind: "service-order",
             at: order.openedAt,
             owner: "lab",
-            title: "Instrumento recebido",
+            title: t`Instrumento recebido`,
             code,
             tone: "info",
             link,
@@ -307,7 +311,7 @@ function serviceOrderEvents(
                   kind: "service-order" as const,
                   at: order.readyAt,
                   owner: "lab" as const,
-                  title: "Pronto para retirada",
+                  title: t`Pronto para retirada`,
                   code,
                   tone: "ok" as const,
                   link,
@@ -332,7 +336,7 @@ function certificateEvents(asset: Asset): Array<InstrumentEvent> {
         kind: "certificate",
         at: certificate.approvedAt,
         owner: "lab",
-        title: "Certificado emitido",
+        title: t`Certificado emitido`,
         code: certificate.jobId,
         meta: certificate.serviceName,
         tone: "ok",
@@ -364,9 +368,9 @@ function ootEventEvents(event: PortalOotEvent): Array<InstrumentEvent> {
       kind: "oot",
       at: event.detectedAt,
       owner: "lab",
-      title: "Chegou fora de tolerância",
+      title: t`Chegou fora de tolerância`,
       // The job code is the certificate's number in the portal.
-      meta: `Na calibração do certificado ${event.jobIdentifier}`,
+      meta: t`Na calibração do certificado ${{ jobIdentifier: event.jobIdentifier }}`,
       tone: "critical",
     },
   ];
@@ -376,8 +380,10 @@ function ootEventEvents(event: PortalOotEvent): Array<InstrumentEvent> {
       kind: "oot",
       at: event.assessmentCreatedAt,
       owner: "you",
-      title: "Avaliação de impacto registrada",
-      meta: event.assessmentBy ? `Por ${event.assessmentBy}` : undefined,
+      title: t`Avaliação de impacto registrada`,
+      meta: event.assessmentBy
+        ? t`Por ${{ assessmentBy: event.assessmentBy }}`
+        : undefined,
       tone: OOT_DECISION_TONE[event.assessmentDecision],
     });
   }
@@ -394,7 +400,7 @@ function ootNoticeEvents(notice: OotNotification): Array<InstrumentEvent> {
       kind: "oot-notice",
       at: notice.sentAt,
       owner: "lab",
-      title: "Aviso de fora de tolerância enviado",
+      title: t`Aviso de fora de tolerância enviado`,
       code: notice.ncNumber,
       meta: notice.affectedScope ?? undefined,
       tone: notice.status === "ACKNOWLEDGED" ? "neutral" : "warning",
@@ -406,7 +412,7 @@ function ootNoticeEvents(notice: OotNotification): Array<InstrumentEvent> {
       kind: "oot-notice",
       at: notice.acknowledgedAt,
       owner: "you",
-      title: "Ciência do aviso confirmada",
+      title: t`Ciência do aviso confirmada`,
       code: notice.ncNumber,
       tone: "ok",
     });

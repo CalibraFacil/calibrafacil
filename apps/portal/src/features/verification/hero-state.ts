@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   CERTIFICATE_LIFECYCLE_STATUS,
   type CertificateLifecycleStatus,
@@ -36,16 +37,16 @@ export function describeHero(
     if (signature.overall === "ALTERED") {
       return {
         tone: "critical",
-        title: "Documento alterado",
-        note: "O conteúdo deste arquivo não corresponde ao que o laboratório assinou. Não o utilize.",
+        title: t`Documento alterado`,
+        note: t`O conteúdo deste arquivo não corresponde ao que o laboratório assinou. Não o utilize.`,
         icon: "warning",
       };
     }
     if (signature.overall === "REVOKED") {
       return {
         tone: "critical",
-        title: "Certificado do assinante revogado",
-        note: "A assinatura não é mais confiável. Fale com o laboratório emissor.",
+        title: t`Certificado do assinante revogado`,
+        note: t`A assinatura não é mais confiável. Fale com o laboratório emissor.`,
         icon: "warning",
       };
     }
@@ -54,7 +55,10 @@ export function describeHero(
   if (lifecycle !== "ISSUED") {
     return {
       tone: CERTIFICATE_LIFECYCLE_STATUS.tone(lifecycle),
-      title: `Certificado ${CERTIFICATE_LIFECYCLE_STATUS.label(lifecycle).toLowerCase()}`,
+      title:
+        lifecycle === "WITHDRAWN"
+          ? t`Certificado retirado`
+          : t`Certificado substituído`,
       note: null,
       icon: "warning",
     };
@@ -64,16 +68,16 @@ export function describeHero(
     if (signature.overall === "VALID") {
       return {
         tone: "ok",
-        title: "Certificado autêntico",
-        note: "Assinatura digital íntegra e confiável.",
+        title: t`Certificado autêntico`,
+        note: t`Assinatura digital íntegra e confiável.`,
         icon: "authentic",
       };
     }
     if (signature.overall === "UNVERIFIABLE") {
       return {
         tone: "warning",
-        title: "Autenticidade não confirmada",
-        note: "Não foi possível confirmar a assinatura agora. O registro do laboratório existe.",
+        title: t`Autenticidade não confirmada`,
+        note: t`Não foi possível confirmar a assinatura agora. O registro do laboratório existe.`,
         icon: "warning",
       };
     }
@@ -81,25 +85,30 @@ export function describeHero(
     // here means the file does not carry the signature the record names.
     return {
       tone: "warning",
-      title: "Autenticidade não confirmada",
-      note: "O arquivo não traz a assinatura registrada. O registro do laboratório existe.",
+      title: t`Autenticidade não confirmada`,
+      note: t`O arquivo não traz a assinatura registrada. O registro do laboratório existe.`,
       icon: "warning",
     };
   }
   if (signature.state === "failed") {
     return {
       tone: "warning",
-      title: "Autenticidade não confirmada",
-      note: "A verificação da assinatura não respondeu. O registro do laboratório existe.",
+      title: t`Autenticidade não confirmada`,
+      note: t`A verificação da assinatura não respondeu. O registro do laboratório existe.`,
       icon: "warning",
     };
   }
   if (signature.state === "pending") {
-    return found("Verificando a assinatura digital…");
+    return found(t`Verificando a assinatura digital…`);
   }
-  return found("Este certificado não tem assinatura digital.");
+  return found(t`Este certificado não tem assinatura digital.`);
 }
 
 function found(note: string): HeroState {
-  return { tone: "neutral", title: "Registro encontrado", note, icon: "found" };
+  return {
+    tone: "neutral",
+    title: t`Registro encontrado`,
+    note,
+    icon: "found",
+  };
 }

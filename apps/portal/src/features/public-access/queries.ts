@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { t } from "@lingui/core/macro";
 import { useQuery } from "@tanstack/react-query";
 import {
   publicServiceOrderAccessResponseSchema,
@@ -114,7 +116,7 @@ export type QuoteDecision = "approved" | "rejected";
 /** 410 on approve/reject: the quote was already answered (here or by the lab). */
 export class QuoteAlreadyRespondedError extends Error {
   constructor() {
-    super("Este orçamento já foi respondido.");
+    super(t`Este orçamento já foi respondido.`);
     this.name = "QuoteAlreadyRespondedError";
   }
 }
@@ -146,7 +148,7 @@ export async function submitQuoteDecision(params: {
     // 410: the quote was already answered (here or by the lab); the page
     // switches to its "já respondido" state, not a failure to retry.
     if (response.status === 410) throw new QuoteAlreadyRespondedError();
-    throw new Error(QUOTE_DECISION_ERROR[params.decision]);
+    throw new Error(i18n._(QUOTE_DECISION_ERROR[params.decision]));
   }
   return params.decision;
 }

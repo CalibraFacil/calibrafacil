@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
@@ -84,11 +86,11 @@ export function useRequestVisitReschedule() {
 
 export const PREFERRED_PERIOD_LABELS: Record<
   PortalVisitReschedulePeriod,
-  string
+  MessageDescriptor
 > = {
-  MORNING: "Manhã",
-  AFTERNOON: "Tarde",
-  ANY: "Qualquer horário",
+  MORNING: msg`Manhã`,
+  AFTERNOON: msg`Tarde`,
+  ANY: msg`Qualquer horário`,
 };
 
 /** A visit the customer can still act on (confirm / ask to reschedule). */

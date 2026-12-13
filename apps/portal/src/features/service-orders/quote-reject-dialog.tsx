@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 
 import { Button } from "@calibra-facil/ui/button";
@@ -32,7 +35,7 @@ import { Textarea } from "@calibra-facil/ui/textarea";
  * The text latches the quote number it opened with, so it does not flicker
  * to a generic noun while the dialog animates out.
  */
-const REASON_REQUIRED = "Informe o motivo da recusa para o laboratório.";
+const REASON_REQUIRED = msg`Informe o motivo da recusa para o laboratório.`;
 
 export function QuoteRejectDialog({
   open,
@@ -71,7 +74,8 @@ export function QuoteRejectDialog({
   // as soon as something is typed.
   const [missingReason, setMissingReason] = useState(false);
   const reasonMissing = reasonRequired && reason.trim() === "";
-  const shownError = missingReason && reasonMissing ? REASON_REQUIRED : error;
+  const shownError =
+    missingReason && reasonMissing ? i18n._(REASON_REQUIRED) : error;
   if (open && quoteNumber && quoteNumber !== shownNumber) {
     setShownNumber(quoteNumber);
   }
@@ -90,32 +94,38 @@ export function QuoteRejectDialog({
           <DialogTitle>
             {shownNumber ? (
               <>
-                Recusar o orçamento{" "}
-                <span className="font-mono">{shownNumber}</span>?
+                <Trans>
+                  Recusar o orçamento{" "}
+                  <span className="font-mono">{shownNumber}</span>?
+                </Trans>
               </>
             ) : (
-              "Recusar este orçamento?"
+              t`Recusar este orçamento?`
             )}
           </DialogTitle>
           <DialogDescription>
-            {midJob
-              ? "O laboratório é avisado e não executa o que este orçamento acrescenta; o serviço em andamento continua."
-              : "O laboratório é avisado e não executa o serviço orçado."}
-            {closesLink ? " Este link deixa de funcionar." : ""}
+            {[
+              midJob
+                ? t`O laboratório é avisado e não executa o que este orçamento acrescenta; o serviço em andamento continua.`
+                : t`O laboratório é avisado e não executa o serviço orçado.`,
+              closesLink ? t`Este link deixa de funcionar.` : null,
+            ]
+              .filter(Boolean)
+              .join(" ")}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
-            <Label htmlFor="quote-reject-reason">Motivo da recusa</Label>
+            <Label htmlFor="quote-reject-reason">{t`Motivo da recusa`}</Label>
             <span className="text-xs text-muted-foreground">
-              {reasonRequired ? "obrigatório" : "opcional"}
+              {reasonRequired ? t`obrigatório` : t`opcional`}
             </span>
           </div>
           <Textarea
             id="quote-reject-reason"
             value={reason}
             onChange={(event) => onReasonChange(event.target.value)}
-            placeholder="Ex.: valor acima do esperado, prazo, vamos substituir o instrumento…"
+            placeholder={t`Ex.: valor acima do esperado, prazo, vamos substituir o instrumento…`}
             readOnly={pending}
             required={reasonRequired}
             aria-invalid={missingReason && reasonMissing ? true : undefined}
@@ -137,9 +147,7 @@ export function QuoteRejectDialog({
             onClick={() => onOpenChange(false)}
             disabled={pending}
             focusableWhenDisabled
-          >
-            Voltar
-          </Button>
+          >{t`Voltar`}</Button>
           <Button
             variant="destructive"
             onClick={() => {
@@ -153,9 +161,7 @@ export function QuoteRejectDialog({
             }}
             loading={pending}
             focusableWhenDisabled
-          >
-            Confirmar recusa
-          </Button>
+          >{t`Confirmar recusa`}</Button>
         </DialogFooter>
       </DialogPopup>
     </Dialog>

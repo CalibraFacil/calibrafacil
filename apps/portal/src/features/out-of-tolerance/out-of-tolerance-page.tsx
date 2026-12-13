@@ -1,3 +1,7 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { CircleCheckIcon } from "lucide-react";
 import {
   InToleranceIcon,
@@ -20,18 +24,22 @@ import {
 } from "@/components/query-error-alert";
 import { RecordIconTile } from "@/components/record-icon-tile";
 import { StatusPill } from "@/components/status-pill";
-import { OOT_NOTIFICATION_CUSTOMER_STATUS, ootNoticeAnchor } from "./status";
+import {
+  OOT_NOTIFICATION_CUSTOMER_STATUS,
+  ootCustomerStatusLabel,
+  ootNoticeAnchor,
+} from "./status";
 import {
   useAcknowledgeOotNotification,
   useOotNotifications,
   type OotNotification,
 } from "./queries";
-import { formatInstant, pluralize } from "@calibra-facil/shared/format";
+import { formatInstant } from "@calibra-facil/shared/format";
 
-const ACK_VIA_LABEL: Record<string, string> = {
-  email_link: "link do e-mail",
-  portal_link: "portal",
-  manual: "registro manual",
+const ACK_VIA_LABEL: Record<string, MessageDescriptor> = {
+  email_link: msg`link do e-mail`,
+  portal_link: msg`portal`,
+  manual: msg`registro manual`,
 };
 
 export function OutOfTolerancePage() {
@@ -44,26 +52,26 @@ export function OutOfTolerancePage() {
   return (
     <PortalPage>
       <PageHeader
-        title="Fora de tolerância"
+        title={t`Fora de tolerância`}
         media={<RecordIconTile icon={OutOfToleranceIcon} />}
-        description="Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele."
+        description={t`Avisos do laboratório quando um instrumento seu chegou fora de tolerância. Confirme o recebimento e avalie o impacto nas medições feitas com ele.`}
         meta={
           data && total > 0
             ? [
                 {
                   id: "total",
-                  label: pluralize(total, "aviso", "avisos"),
+                  label: plural(total, { one: "# aviso", other: "# avisos" }),
                 },
                 pending > 0
                   ? {
                       id: "pending",
                       tone: "warning",
-                      label:
-                        pending === 1
-                          ? "1 aguarda sua confirmação"
-                          : `${pending} aguardam sua confirmação`,
+                      label: plural(pending, {
+                        one: "# aguarda sua confirmação",
+                        other: "# aguardam sua confirmação",
+                      }),
                     }
-                  : { id: "pending", tone: "ok", label: "todos confirmados" },
+                  : { id: "pending", tone: "ok", label: t`todos confirmados` },
               ]
             : undefined
         }
@@ -78,14 +86,14 @@ export function OutOfTolerancePage() {
 
       {error && !data ? (
         <QueryErrorAlert
-          title="Não foi possível carregar os avisos"
+          title={t`Não foi possível carregar os avisos`}
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
       ) : isLoading ? (
         <div
           role="status"
-          aria-label="Carregando avisos"
+          aria-label={t`Carregando avisos`}
           className="flex flex-col gap-3"
         >
           {[0, 1, 2].map((key) => (
@@ -97,8 +105,8 @@ export function OutOfTolerancePage() {
           <EmptyState
             icon={InToleranceIcon}
             titleAs="h2"
-            title="Nenhum aviso de fora de tolerância"
-            description="Quando um instrumento seu chegar ao laboratório fora de tolerância, o aviso aparece aqui para você confirmar e avaliar o impacto."
+            title={t`Nenhum aviso de fora de tolerância`}
+            description={t`Quando um instrumento seu chegar ao laboratório fora de tolerância, o aviso aparece aqui para você confirmar e avaliar o impacto.`}
           />
         </div>
       ) : (
@@ -109,10 +117,7 @@ export function OutOfTolerancePage() {
               notification={notification}
             />
           ))}
-          <p className="px-1 text-xs text-muted-foreground text-pretty">
-            Confirmar registra apenas que você recebeu o aviso. A avaliação de
-            impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento.
-          </p>
+          <p className="px-1 text-xs text-muted-foreground text-pretty">{t`Confirmar registra apenas que você recebeu o aviso. A avaliação de impacto (ISO 9001 §7.1.5.2) é feita na página do instrumento.`}</p>
         </div>
       )}
     </PortalPage>
@@ -122,9 +127,11 @@ export function OutOfTolerancePage() {
 function NotificationCard({ notification }: { notification: OotNotification }) {
   const acknowledge = useAcknowledgeOotNotification();
   const isAcknowledged = notification.status === "ACKNOWLEDGED";
-  const viaLabel = notification.acknowledgedVia
+  const viaDescriptor = notification.acknowledgedVia
     ? ACK_VIA_LABEL[notification.acknowledgedVia]
-    : null;
+    : undefined;
+  const viaLabel = viaDescriptor ? i18n._(viaDescriptor) : null;
+  const ncNumber = notification.ncNumber;
 
   return (
     <Panel
@@ -145,7 +152,7 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
           </span>
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold">
-              {notification.assetName ?? "Instrumento"}
+              {notification.assetName ?? t`Instrumento`}
               {notification.assetTag ? (
                 <span className="font-mono font-normal text-muted-foreground">
                   {" "}
@@ -154,30 +161,32 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
               ) : null}
             </h2>
             <p className="text-xs text-muted-foreground">
-              Aviso <span className="font-mono">{notification.ncNumber}</span>
+              <Trans>
+                Aviso <span className="font-mono">{ncNumber}</span>
+              </Trans>
               {" · "}
               {notification.sentAt
-                ? `enviado em ${formatInstant(notification.sentAt, "date-time-medium")}`
-                : `registrado em ${formatInstant(notification.createdAt, "date-time-medium")}`}
+                ? t`enviado em ${{ date: formatInstant(notification.sentAt, "date-time-medium") }}`
+                : t`registrado em ${{ date: formatInstant(notification.createdAt, "date-time-medium") }}`}
             </p>
           </div>
         </div>
         <StatusPill
           tone={OOT_NOTIFICATION_CUSTOMER_STATUS.tone(notification.status)}
         >
-          {OOT_NOTIFICATION_CUSTOMER_STATUS.label(notification.status)}
+          {ootCustomerStatusLabel(notification.status)}
         </StatusPill>
       </div>
 
       <DetailsList className="mx-5 mb-4">
-        <DetailsItem label="Certificado" mono>
+        <DetailsItem label={t`Certificado`} mono>
           {notification.certificateNumber ?? null}
         </DetailsItem>
         {notification.unitName ? (
-          <DetailsItem label="Unidade">{notification.unitName}</DetailsItem>
+          <DetailsItem label={t`Unidade`}>{notification.unitName}</DetailsItem>
         ) : null}
         {notification.affectedScope ? (
-          <DetailsItem label="Escopo afetado">
+          <DetailsItem label={t`Escopo afetado`}>
             {notification.affectedScope}
           </DetailsItem>
         ) : null}
@@ -186,8 +195,10 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-3">
         <p className="text-xs text-muted-foreground">
           {isAcknowledged
-            ? `Recebimento confirmado em ${formatInstant(notification.acknowledgedAt, "date-time-medium")}${viaLabel ? ` (via ${viaLabel})` : ""}.`
-            : "Confirme que você recebeu este aviso."}
+            ? viaLabel
+              ? t`Recebimento confirmado em ${{ date: formatInstant(notification.acknowledgedAt, "date-time-medium") }} (via ${viaLabel}).`
+              : t`Recebimento confirmado em ${{ date: formatInstant(notification.acknowledgedAt, "date-time-medium") }}.`
+            : t`Confirme que você recebeu este aviso.`}
         </p>
         {!isAcknowledged ? (
           <Button
@@ -196,22 +207,21 @@ function NotificationCard({ notification }: { notification: OotNotification }) {
             onClick={() => {
               acknowledge.mutate(notification.id, {
                 onSuccess: () => {
-                  toast.success("Recebimento confirmado", {
-                    description:
-                      "Recomendamos avaliar o impacto nas medições feitas com o instrumento.",
+                  toast.success(t`Recebimento confirmado`, {
+                    description: t`Recomendamos avaliar o impacto nas medições feitas com o instrumento.`,
                   });
                 },
                 // Fixed copy: the API's own message is not for the customer.
                 onError: () => {
-                  toast.error("Não foi possível confirmar o recebimento", {
-                    description: "Tente novamente em instantes.",
+                  toast.error(t`Não foi possível confirmar o recebimento`, {
+                    description: t`Tente novamente em instantes.`,
                   });
                 },
               });
             }}
           >
             <CircleCheckIcon />
-            Confirmar recebimento
+            {t`Confirmar recebimento`}
           </Button>
         ) : null}
       </div>

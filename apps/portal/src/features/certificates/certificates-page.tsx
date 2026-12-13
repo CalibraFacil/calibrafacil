@@ -1,3 +1,5 @@
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
@@ -42,7 +44,7 @@ import {
   DownloadCertificateButton,
 } from "./certificate-actions";
 import { useCertificates } from "./queries";
-import { formatInstant, pluralize } from "@calibra-facil/shared/format";
+import { formatInstant } from "@calibra-facil/shared/format";
 
 type Certificate = PortalCertificateListItem;
 
@@ -77,9 +79,10 @@ function CertificateStatus({ certificate }: { certificate: Certificate }) {
     return <CertificateLifecyclePill status="SUPERSEDED" />;
   }
   if (certificate.isAmendment) {
+    const amendmentNumber = certificate.amendmentNumber ?? 1;
     return (
       <StatusPill tone="info">
-        Retificação nº {certificate.amendmentNumber ?? 1}
+        {t`Retificação nº ${amendmentNumber}`}
       </StatusPill>
     );
   }
@@ -104,9 +107,9 @@ function CertificateRowActions({ certificate }: { certificate: Certificate }) {
           jobId={certificate.jobId}
         />
       ) : certificate.releaseStatus === "PAYMENT_PENDING" ? (
-        <StatusPill tone="warning">Liberação pendente</StatusPill>
+        <StatusPill tone="warning">{t`Liberação pendente`}</StatusPill>
       ) : (
-        <StatusPill tone="neutral">Gerando PDF</StatusPill>
+        <StatusPill tone="neutral">{t`Gerando PDF`}</StatusPill>
       )}
     </div>
   );
@@ -119,7 +122,7 @@ function CertificateRowActions({ certificate }: { certificate: Certificate }) {
 const columns: ColumnDef<Certificate>[] = [
   {
     accessorKey: "jobId",
-    header: "Certificado",
+    header: () => t`Certificado`,
     // The identity cell holds the row's real link (open in a new tab, copy
     // address); the row click is a convenience for the mouse. The service
     // rides here: a separate column pushed Situação and the PDF off the edge
@@ -151,7 +154,7 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     accessorKey: "assetName",
-    header: "Instrumento",
+    header: () => t`Instrumento`,
     // The elastic column: it takes the width the others leave and truncates.
     meta: { cellClassName: "w-full min-w-40 max-w-0" },
     cell: ({ row }) => {
@@ -178,7 +181,7 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     accessorKey: "approvedAt",
-    header: "Emitido em",
+    header: () => t`Emitido em`,
     meta: { cellClassName: "text-muted-foreground" },
     cell: ({ row }) =>
       row.original.approvedAt ? (
@@ -189,7 +192,7 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     accessorKey: "status",
-    header: "Situação",
+    header: () => t`Situação`,
     cell: ({ row }) => <CertificateStatus certificate={row.original} />,
   },
   {
@@ -246,7 +249,7 @@ export function CertificatesPage({
   // When scoped to one instrument every row shares the asset, so the first
   // page row labels the chip; fall back to a generic label on an empty page.
   const assetFilterLabel = assetId
-    ? (rows[0]?.assetTag ?? "selecionado")
+    ? (rows[0]?.assetTag ?? t`selecionado`)
     : null;
 
   const clearAllFilters = () => {
@@ -257,13 +260,13 @@ export function CertificatesPage({
 
   const header = (
     <PageHeader
-      title="Documentos"
+      title={t`Documentos`}
       actions={
         tab === "packs"
           ? undefined
           : [
               {
-                label: "Baixar em lote",
+                label: t`Baixar em lote`,
                 icon: FolderArchiveIcon,
                 render: <Link to="/certificates" search={{ tab: "packs" }} />,
               },
@@ -272,16 +275,16 @@ export function CertificatesPage({
       tabs={
         <PageTabs
           value={tab ?? "certificates"}
-          aria-label="Tipos de documento"
+          aria-label={t`Tipos de documento`}
           items={[
             {
               value: "certificates",
-              label: "Certificados",
+              label: t`Certificados`,
               render: <Link to="/certificates" search={{}} />,
             },
             {
               value: "packs",
-              label: "Pacotes por período",
+              label: t`Pacotes por período`,
               render: <Link to="/certificates" search={{ tab: "packs" }} />,
             },
           ]}
@@ -292,18 +295,17 @@ export function CertificatesPage({
           ? [
               {
                 id: "available",
-                label: pluralize(
-                  available,
-                  "certificado disponível",
-                  "certificados disponíveis",
-                ),
+                label: plural(available, {
+                  one: "# certificado disponível",
+                  other: "# certificados disponíveis",
+                }),
               },
             ]
           : undefined
       }
       description={
         available === undefined
-          ? "Seus certificados de calibração e pacotes por período, para baixar e verificar."
+          ? t`Seus certificados de calibração e pacotes por período, para baixar e verificar.`
           : undefined
       }
     />
@@ -315,7 +317,7 @@ export function CertificatesPage({
   const failed = Boolean(error) && !data;
   const errorState = failed ? (
     <ListLoadError
-      title="Não foi possível carregar os certificados"
+      title={t`Não foi possível carregar os certificados`}
       onRetry={() => void refetch()}
       retrying={isFetching}
     />
@@ -324,20 +326,21 @@ export function CertificatesPage({
     <EmptyState
       size="sm"
       icon={CalibrationCertificateIcon}
-      title="Nenhum resultado"
-      description="Nenhum certificado combina com a busca e os filtros aplicados."
+      title={t`Nenhum resultado`}
+      description={t`Nenhum certificado combina com a busca e os filtros aplicados.`}
       actions={
-        <Button variant="outline" onClick={clearAllFilters}>
-          Limpar filtros
-        </Button>
+        <Button
+          variant="outline"
+          onClick={clearAllFilters}
+        >{t`Limpar filtros`}</Button>
       }
     />
   ) : (
     <EmptyState
       size="sm"
       icon={CalibrationCertificateIcon}
-      title="Nenhum certificado ainda"
-      description="Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar."
+      title={t`Nenhum certificado ainda`}
+      description={t`Quando o laboratório aprovar uma calibração, o certificado aparece aqui para baixar e verificar.`}
     />
   );
   // The pager shows with a list that answered, on one page too (the summary).
@@ -370,7 +373,7 @@ export function CertificatesPage({
             onCommit={(value) =>
               onSearchChange({ q: value || undefined, page: undefined })
             }
-            placeholder="Buscar por certificado, instrumento ou serviço…"
+            placeholder={t`Buscar por certificado, instrumento ou serviço…`}
           />
           <DateRangePicker
             value={dateRange}
@@ -378,7 +381,7 @@ export function CertificatesPage({
               setDateRange(range);
               onSearchChange({ page: undefined });
             }}
-            placeholder="Período de emissão"
+            placeholder={t`Período de emissão`}
             className="w-full sm:w-60"
           />
           {assetFilterLabel ? (
@@ -388,9 +391,12 @@ export function CertificatesPage({
               onClick={() =>
                 onSearchChange({ assetId: undefined, page: undefined })
               }
-              aria-label={`Remover o filtro do instrumento ${assetFilterLabel}`}
+              aria-label={t`Remover o filtro do instrumento ${assetFilterLabel}`}
             >
-              Instrumento <span className="font-mono">{assetFilterLabel}</span>
+              <Trans>
+                Instrumento{" "}
+                <span className="font-mono">{assetFilterLabel}</span>
+              </Trans>
               <XIcon />
             </Button>
           ) : null}
@@ -410,7 +416,7 @@ export function CertificatesPage({
             // One tab stop per row: the certificate's link (Enter opens it);
             // the row click is for the mouse.
             getRowProps={() => ({ tabIndex: -1 })}
-            itemName="certificados"
+            itemName={t`certificados`}
             empty={emptyState}
             error={errorState}
           />
@@ -419,9 +425,9 @@ export function CertificatesPage({
         ) : isEmpty ? (
           <TableState>{emptyState}</TableState>
         ) : isLoading ? (
-          <StackedRowsSkeleton label="Carregando certificados" />
+          <StackedRowsSkeleton label={t`Carregando certificados`} />
         ) : (
-          <StackedRows label="Certificados">
+          <StackedRows label={t`Certificados`}>
             {rows.map((certificate) => (
               <StackedRow
                 key={certificate.id}
@@ -444,7 +450,7 @@ export function CertificatesPage({
                   <span key="tag" className="font-mono">
                     {certificate.assetTag}
                   </span>,
-                  `Emitido em ${formatInstant(certificate.approvedAt, "date")}`,
+                  t`Emitido em ${{ date: formatInstant(certificate.approvedAt, "date") }}`,
                 ]}
               />
             ))}
@@ -459,8 +465,8 @@ export function CertificatesPage({
               onPageChange={(next) =>
                 onSearchChange({ page: next > 1 ? next : undefined })
               }
-              itemLabel="certificados"
-              label="Paginação de certificados"
+              itemLabel={t`certificados`}
+              label={t`Paginação de certificados`}
             />
           </ListFooter>
         ) : null}

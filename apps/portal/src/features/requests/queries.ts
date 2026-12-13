@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
@@ -206,7 +207,7 @@ type CreateRequestBody = Parameters<
 // per unit and returns `{ created: [{ id, ... }] }`.
 function createdRequestIds(result: PortalRequestBatchResponse): Array<number> {
   if (result.created.length === 0) {
-    throw new Error("Resposta inválida ao criar solicitação");
+    throw new Error(t`Resposta inválida ao criar solicitação`);
   }
   return result.created.map((item) => item.id);
 }

@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
 import { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 import { dateOnlyDaysBetween } from "@calibra-facil/shared/calendar-date";
 import { FLEET_DUE_SOON_DAYS } from "@calibra-facil/shared/fleet-due";
@@ -39,12 +42,12 @@ const TONE_BY_STATUS: Record<CalibrationStatus, SignalTone> = {
   IN_LAB: "info",
 };
 
-const LABEL_BY_STATUS: Record<CalibrationStatus, string> = {
-  OVERDUE: "Vencida",
-  DUE_SOON: "Vence em breve",
-  SCHEDULED: "Em dia",
-  UNSCHEDULED: "Sem agenda",
-  IN_LAB: "No laboratório",
+const LABEL_BY_STATUS: Record<CalibrationStatus, MessageDescriptor> = {
+  OVERDUE: msg`Vencida`,
+  DUE_SOON: msg`Vence em breve`,
+  SCHEDULED: msg`Em dia`,
+  UNSCHEDULED: msg`Sem agenda`,
+  IN_LAB: msg`No laboratório`,
 };
 
 function toDate(value: string | Date | null | undefined): Date | null {
@@ -53,24 +56,26 @@ function toDate(value: string | Date | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function pluralizeDays(count: number): string {
-  return count === 1 ? "1 dia" : `${count} dias`;
-}
-
 function describe(status: CalibrationStatus, daysDelta: number | null): string {
   switch (status) {
     case "IN_LAB":
-      return "Em atendimento no laboratório";
+      return t`Em atendimento no laboratório`;
     case "UNSCHEDULED":
-      return "Sem data de calibração";
-    case "OVERDUE":
-      return `Vencida há ${pluralizeDays(Math.abs(daysDelta ?? 0))}`;
+      return t`Sem data de calibração`;
+    case "OVERDUE": {
+      const days = Math.abs(daysDelta ?? 0);
+      return plural(days, {
+        one: "Vencida há # dia",
+        other: "Vencida há # dias",
+      });
+    }
     case "DUE_SOON":
-      return daysDelta === 0
-        ? "Vence hoje"
-        : `Vence em ${pluralizeDays(daysDelta ?? 0)}`;
-    case "SCHEDULED":
-      return `Vence em ${pluralizeDays(daysDelta ?? 0)}`;
+    case "SCHEDULED": {
+      const days = daysDelta ?? 0;
+      return days === 0 && status === "DUE_SOON"
+        ? t`Vence hoje`
+        : plural(days, { one: "Vence em # dia", other: "Vence em # dias" });
+    }
   }
 }
 
@@ -84,7 +89,7 @@ export function getCalibrationStatus(
     return {
       status: "UNSCHEDULED",
       tone: TONE_BY_STATUS.UNSCHEDULED,
-      label: LABEL_BY_STATUS.UNSCHEDULED,
+      label: i18n._(LABEL_BY_STATUS.UNSCHEDULED),
       daysDelta: null,
       description: describe("UNSCHEDULED", null),
     };
@@ -104,7 +109,7 @@ export function getCalibrationStatus(
   return {
     status,
     tone: TONE_BY_STATUS[status],
-    label: LABEL_BY_STATUS[status],
+    label: i18n._(LABEL_BY_STATUS[status]),
     daysDelta,
     description: describe(status, daysDelta),
   };
@@ -127,7 +132,7 @@ export function getInstrumentStatus(
     return {
       status: "IN_LAB",
       tone: TONE_BY_STATUS.IN_LAB,
-      label: LABEL_BY_STATUS.IN_LAB,
+      label: i18n._(LABEL_BY_STATUS.IN_LAB),
       daysDelta: null,
       description: describe("IN_LAB", null),
     };

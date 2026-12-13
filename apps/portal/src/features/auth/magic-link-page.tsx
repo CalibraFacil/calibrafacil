@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
@@ -83,10 +84,10 @@ export function MagicLinkPage({
       <PublicShell>
         <PublicStatusCard
           icon={ExternalLinkIcon}
-          title="Link inválido"
-          description="Este link de acesso está incompleto. Peça um novo link na tela de entrada."
+          title={t`Link inválido`}
+          description={t`Este link de acesso está incompleto. Peça um novo link na tela de entrada.`}
         >
-          <Button render={<a href="/sign-in" />}>Ir para a entrada</Button>
+          <Button render={<a href="/sign-in" />}>{t`Ir para a entrada`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -96,7 +97,9 @@ export function MagicLinkPage({
   const loading = previewQuery.isLoading;
 
   return (
-    <PublicShell footer="Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos.">
+    <PublicShell
+      footer={t`Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos.`}
+    >
       <section className="flex w-full flex-col items-center gap-5 rounded-2xl border bg-card p-6 text-center shadow-xs/5 sm:p-8">
         <Avatar className="size-16 rounded-2xl">
           {preview?.image ? (
@@ -112,12 +115,12 @@ export function MagicLinkPage({
         </Avatar>
         <div className="flex flex-col gap-1">
           <p className="text-xs font-medium text-muted-foreground">
-            Bem-vindo de volta
+            {t`Bem-vindo de volta`}
           </p>
           <h1 className="text-lg font-semibold tracking-tight text-balance">
             {loading
-              ? "Preparando seu acesso…"
-              : (preview?.name ?? "Entrar no portal")}
+              ? t`Preparando seu acesso…`
+              : (preview?.name ?? t`Entrar no portal`)}
           </h1>
           {preview ? (
             <p className="text-sm text-muted-foreground">{preview.email}</p>
@@ -138,7 +141,7 @@ export function MagicLinkPage({
               </div>
             )}
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Empresa</p>
+              <p className="text-xs text-muted-foreground">{t`Empresa`}</p>
               <p className="truncate text-sm font-medium">
                 {preview.organizationName}
               </p>
@@ -152,7 +155,7 @@ export function MagicLinkPage({
           onClick={handleEnter}
           loading={entering}
         >
-          Entrar no portal
+          {t`Entrar no portal`}
         </Button>
       </section>
     </PublicShell>

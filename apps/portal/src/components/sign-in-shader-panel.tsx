@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { MeshGradient } from "@paper-design/shaders-react";
 import { useReducedMotion } from "motion/react";
 
@@ -31,11 +32,10 @@ export function SignInShaderPanel() {
 
       <div className="relative z-10 flex flex-col gap-4 p-10 text-white">
         <h2 className="max-w-md text-3xl font-semibold leading-tight text-balance">
-          Tudo da sua calibração em um só lugar.
+          {t`Tudo da sua calibração em um só lugar.`}
         </h2>
         <p className="max-w-md text-sm text-white/80 text-pretty">
-          Consulte certificados, acompanhe o status dos seus instrumentos e
-          baixe documentos a qualquer momento.
+          {t`Consulte certificados, acompanhe o status dos seus instrumentos e baixe documentos a qualquer momento.`}
         </p>
       </div>
     </div>

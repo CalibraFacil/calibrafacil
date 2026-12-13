@@ -1,3 +1,4 @@
+import { plural, t } from "@lingui/core/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -39,7 +40,6 @@ import {
   EMPTY_ADDRESS_FORM,
   type AddressForm,
 } from "@calibra-facil/shared/address";
-import { pluralize } from "@calibra-facil/shared/format";
 import {
   getCepDigits,
   mapViaCepResponse,
@@ -138,7 +138,7 @@ function StepTitle({
         </span>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">
-            <span className="sr-only">Etapa {step}: </span>
+            <span className="sr-only">{t`Etapa ${step}:`} </span>
             {title}
           </h2>
           {description ? (
@@ -256,13 +256,13 @@ export function NewRequestPage({
       // A cross-unit selection becomes one request per unit. Land on the detail
       // page for a single request; otherwise go to the list.
       if (ids.length === 1) {
-        toast.success("Solicitação enviada com sucesso");
+        toast.success(t`Solicitação enviada com sucesso`);
         navigate({
           to: "/requests/$id",
           params: { id: String(ids[0]) },
         });
       } else {
-        toast.success(`${ids.length} solicitações enviadas`);
+        toast.success(t`${{ count: ids.length }} solicitações enviadas`);
         navigate({ to: "/requests" });
       }
     },
@@ -323,7 +323,7 @@ export function NewRequestPage({
     });
     if (overdue.pagination.total > overdue.data.length) {
       toast.info(
-        `Marcados os vencidos entre os ${overdue.data.length} mais antigos de ${overdue.pagination.total}.`,
+        t`Marcados os vencidos entre os ${{ count: overdue.data.length }} mais antigos de ${{ total: overdue.pagination.total }}.`,
       );
     }
   }
@@ -334,9 +334,9 @@ export function NewRequestPage({
   return (
     <PortalPage>
       <PageHeader
-        back={{ label: "Solicitações", render: <Link to="/requests" /> }}
-        title="Nova solicitação"
-        description="Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido."
+        back={{ label: t`Solicitações`, render: <Link to="/requests" /> }}
+        title={t`Nova solicitação`}
+        description={t`Escolha os instrumentos, diga como vai enviá-los e o laboratório recebe o pedido.`}
       />
 
       <form
@@ -351,8 +351,8 @@ export function NewRequestPage({
           <Panel className="flex flex-col gap-4 p-5">
             <StepTitle
               step={1}
-              title="Instrumentos"
-              description="Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página."
+              title={t`Instrumentos`}
+              description={t`Marque os que vão para calibração. A seleção continua ao buscar ou trocar de página.`}
               action={
                 overdueLeft > 0 ? (
                   <Button
@@ -362,8 +362,8 @@ export function NewRequestPage({
                     onClick={selectAllOverdue}
                   >
                     {overdueTotal === 1
-                      ? "Marcar o vencido"
-                      : `Marcar os ${overdueTotal} vencidos`}
+                      ? t`Marcar o vencido`
+                      : t`Marcar os ${overdueTotal} vencidos`}
                   </Button>
                 ) : null
               }
@@ -377,7 +377,7 @@ export function NewRequestPage({
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Buscar por nome, tag ou nº de série…"
+              placeholder={t`Buscar por nome, tag ou nº de série…`}
               className="sm:w-full"
             />
 
@@ -391,7 +391,7 @@ export function NewRequestPage({
             {isLoading ? (
               <div
                 role="status"
-                aria-label="Carregando instrumentos"
+                aria-label={t`Carregando instrumentos`}
                 className="flex flex-col gap-2"
               >
                 {[0, 1, 2, 3].map((key) => (
@@ -400,7 +400,7 @@ export function NewRequestPage({
               </div>
             ) : error && !data ? (
               <QueryErrorAlert
-                title="Não foi possível carregar os instrumentos"
+                title={t`Não foi possível carregar os instrumentos`}
                 onRetry={() => void refetch()}
                 retrying={isFetching}
               />
@@ -409,18 +409,18 @@ export function NewRequestPage({
                 <EmptyState
                   size="sm"
                   icon={MeasuringInstrumentIcon}
-                  title={search ? "Nenhum resultado" : "Nenhum instrumento"}
+                  title={search ? t`Nenhum resultado` : t`Nenhum instrumento`}
                   description={
                     search
-                      ? "Nenhum instrumento combina com a busca."
-                      : "O laboratório ainda não cadastrou instrumentos para a sua empresa."
+                      ? t`Nenhum instrumento combina com a busca.`
+                      : t`O laboratório ainda não cadastrou instrumentos para a sua empresa.`
                   }
                 />
               </div>
             ) : (
               <div className="flex flex-col gap-2">
                 <ul
-                  aria-label="Instrumentos"
+                  aria-label={t`Instrumentos`}
                   aria-busy={isPlaceholderData || undefined}
                   className={cn(
                     "flex flex-col gap-2 transition-opacity",
@@ -466,9 +466,7 @@ export function NewRequestPage({
                             {asset.inLab ? (
                               // An open calibration or order: asking again
                               // would duplicate it ("Marcar vencidos" skips it).
-                              <p className="text-xs text-muted-foreground">
-                                Já está no laboratório
-                              </p>
+                              <p className="text-xs text-muted-foreground">{t`Já está no laboratório`}</p>
                             ) : null}
                           </div>
                           <StatusPill tone={status.tone} className="mt-0.5">
@@ -487,8 +485,8 @@ export function NewRequestPage({
                       pageSize={limit}
                       total={data.pagination.total}
                       onPageChange={setPage}
-                      itemLabel="instrumentos"
-                      label="Paginação de instrumentos"
+                      itemLabel={t`instrumentos`}
+                      label={t`Paginação de instrumentos`}
                     />
                   </ListFooter>
                 ) : null}
@@ -500,9 +498,10 @@ export function NewRequestPage({
           <div className="flex flex-col gap-6 lg:sticky lg:top-20">
             <Panel aria-labelledby="selected-title" className="overflow-hidden">
               <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3">
-                <h2 id="selected-title" className="text-sm font-semibold">
-                  Selecionados
-                </h2>
+                <h2
+                  id="selected-title"
+                  className="text-sm font-semibold"
+                >{t`Selecionados`}</h2>
                 <span
                   className={cn(
                     "rounded-md px-1.5 text-xs leading-5 font-medium tabular-nums",
@@ -532,7 +531,7 @@ export function NewRequestPage({
                         type="button"
                         variant="ghost"
                         size="icon-xs"
-                        aria-label={`Remover ${asset.name}`}
+                        aria-label={t`Remover ${{ name: asset.name }}`}
                         onClick={() => removeAsset(asset.id)}
                       >
                         <XIcon />
@@ -541,57 +540,51 @@ export function NewRequestPage({
                   ))}
                 </ul>
               ) : (
-                <p className="border-t px-5 py-3 text-sm text-muted-foreground text-pretty">
-                  Nenhum instrumento marcado ainda.
-                </p>
+                <p className="border-t px-5 py-3 text-sm text-muted-foreground text-pretty">{t`Nenhum instrumento marcado ainda.`}</p>
               )}
             </Panel>
 
             <Panel className="flex flex-col gap-4 p-5">
-              <StepTitle step={2} title="Como vai enviar?" />
+              <StepTitle step={2} title={t`Como vai enviar?`} />
 
               <div
                 role="group"
-                aria-label="Forma de envio"
+                aria-label={t`Forma de envio`}
                 className="grid grid-cols-1 gap-2 sm:grid-cols-3"
               >
                 <DeliveryOption
                   active={deliveryMethod === "dropoff"}
                   icon={Building2Icon}
-                  title="Levar ao laboratório"
-                  description="Entrega no balcão"
+                  title={t`Levar ao laboratório`}
+                  description={t`Entrega no balcão`}
                   onClick={() => setDeliveryMethod("dropoff")}
                 />
                 <DeliveryOption
                   active={isCarrier}
                   icon={TruckIcon}
-                  title="Transportadora"
-                  description="Envio com nota fiscal"
+                  title={t`Transportadora`}
+                  description={t`Envio com nota fiscal`}
                   onClick={() => setDeliveryMethod("carrier")}
                 />
                 <DeliveryOption
                   active={isOnsite}
                   icon={OnSiteVisitIcon}
-                  title="No local"
-                  description="O técnico vai até você"
+                  title={t`No local`}
+                  description={t`O técnico vai até você`}
                   onClick={() => setDeliveryMethod("onsite")}
                 />
               </div>
 
               {isCarrier ? (
                 <fieldset className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3">
-                  <legend className="sr-only">
-                    Nota fiscal de remessa para conserto
-                  </legend>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Nota fiscal de remessa para conserto
-                  </p>
+                  <legend className="sr-only">{t`Nota fiscal de remessa para conserto`}</legend>
+                  <p className="text-xs font-medium text-muted-foreground">{t`Nota fiscal de remessa para conserto`}</p>
 
-                  <Field label="Número da nota" htmlFor="nf-number">
+                  <Field label={t`Número da nota`} htmlFor="nf-number">
                     <Input
                       id="nf-number"
                       inputMode="numeric"
-                      placeholder="Ex.: 12345"
+                      placeholder={t`Ex.: 12345`}
                       value={nfNumber}
                       onChange={(event) => setNfNumber(event.target.value)}
                       className="font-mono"
@@ -599,7 +592,7 @@ export function NewRequestPage({
                   </Field>
 
                   <Field
-                    label="Chave de acesso"
+                    label={t`Chave de acesso`}
                     htmlFor="nf-key"
                     hint={
                       nfKeyDigits.length > 0 ? (
@@ -612,14 +605,14 @@ export function NewRequestPage({
                           {nfKeyDigits.length}/44
                         </span>
                       ) : (
-                        "44 dígitos"
+                        t`44 dígitos`
                       )
                     }
                   >
                     <Input
                       id="nf-key"
                       inputMode="numeric"
-                      placeholder="Chave de acesso da NF-e"
+                      placeholder={t`Chave de acesso da NF-e`}
                       value={nfKey}
                       onChange={(event) => setNfKey(event.target.value)}
                       aria-invalid={nfKeyInvalid}
@@ -632,17 +625,15 @@ export function NewRequestPage({
                       <p
                         id="nf-key-error"
                         className="text-xs text-destructive-foreground"
-                      >
-                        A chave de acesso deve ter 44 dígitos.
-                      </p>
+                      >{t`A chave de acesso deve ter 44 dígitos.`}</p>
                     ) : null}
                   </Field>
 
                   <div className="grid grid-cols-2 gap-3">
                     <Field
-                      label="Transportadora"
+                      label={t`Transportadora`}
                       htmlFor="nf-carrier"
-                      hint="opcional"
+                      hint={t`opcional`}
                     >
                       <Input
                         id="nf-carrier"
@@ -650,7 +641,7 @@ export function NewRequestPage({
                         onChange={(event) => setCarrier(event.target.value)}
                       />
                     </Field>
-                    <Field label="Data de emissão" htmlFor="nf-issued">
+                    <Field label={t`Data de emissão`} htmlFor="nf-issued">
                       <Input
                         id="nf-issued"
                         type="date"
@@ -664,15 +655,13 @@ export function NewRequestPage({
 
               {isOnsite ? (
                 <fieldset className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3">
-                  <legend className="sr-only">Visita técnica no local</legend>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Visita técnica no local
-                  </p>
+                  <legend className="sr-only">{t`Visita técnica no local`}</legend>
+                  <p className="text-xs font-medium text-muted-foreground">{t`Visita técnica no local`}</p>
 
                   <Field
-                    label="Data preferida"
+                    label={t`Data preferida`}
                     htmlFor="visit-date"
-                    hint="opcional: o laboratório confirma"
+                    hint={t`opcional: o laboratório confirma`}
                   >
                     <Input
                       id="visit-date"
@@ -685,8 +674,8 @@ export function NewRequestPage({
                   </Field>
 
                   <Field
-                    label="Endereço da visita"
-                    hint="em branco: o endereço cadastrado"
+                    label={t`Endereço da visita`}
+                    hint={t`em branco: o endereço cadastrado`}
                   >
                     <div className="flex flex-col gap-3">
                       <div className="grid grid-cols-2 gap-3">
@@ -702,8 +691,8 @@ export function NewRequestPage({
                           className="font-mono"
                         />
                         <Input
-                          aria-label="Número"
-                          placeholder="Número"
+                          aria-label={t`Número`}
+                          placeholder={t`Número`}
                           value={onsiteAddress.number}
                           onChange={(event) =>
                             setAddressField("number", event.target.value)
@@ -711,16 +700,16 @@ export function NewRequestPage({
                         />
                       </div>
                       <Input
-                        aria-label="Logradouro"
-                        placeholder="Logradouro (rua, avenida…)"
+                        aria-label={t`Logradouro`}
+                        placeholder={t`Logradouro (rua, avenida…)`}
                         value={onsiteAddress.street}
                         onChange={(event) =>
                           setAddressField("street", event.target.value)
                         }
                       />
                       <Input
-                        aria-label="Complemento"
-                        placeholder="Complemento (opcional)"
+                        aria-label={t`Complemento`}
+                        placeholder={t`Complemento (opcional)`}
                         value={onsiteAddress.complement}
                         onChange={(event) =>
                           setAddressField("complement", event.target.value)
@@ -728,16 +717,16 @@ export function NewRequestPage({
                       />
                       <div className="grid grid-cols-[1fr_1fr_auto] gap-3">
                         <Input
-                          aria-label="Bairro"
-                          placeholder="Bairro"
+                          aria-label={t`Bairro`}
+                          placeholder={t`Bairro`}
                           value={onsiteAddress.neighbourhood}
                           onChange={(event) =>
                             setAddressField("neighbourhood", event.target.value)
                           }
                         />
                         <Input
-                          aria-label="Cidade"
-                          placeholder="Cidade"
+                          aria-label={t`Cidade`}
+                          placeholder={t`Cidade`}
                           value={onsiteAddress.city}
                           onChange={(event) =>
                             setAddressField("city", event.target.value)
@@ -764,8 +753,12 @@ export function NewRequestPage({
             </Panel>
 
             <Panel className="flex flex-col gap-4 p-5">
-              <StepTitle step={3} title="Detalhes" />
-              <Field label="Prazo desejado" htmlFor="due-date" hint="opcional">
+              <StepTitle step={3} title={t`Detalhes`} />
+              <Field
+                label={t`Prazo desejado`}
+                htmlFor="due-date"
+                hint={t`opcional`}
+              >
                 <Input
                   id="due-date"
                   type="date"
@@ -773,12 +766,16 @@ export function NewRequestPage({
                   onChange={(event) => setRequestedDueDate(event.target.value)}
                 />
               </Field>
-              <Field label="Observações" htmlFor="observations" hint="opcional">
+              <Field
+                label={t`Observações`}
+                htmlFor="observations"
+                hint={t`opcional`}
+              >
                 <Textarea
                   id="observations"
                   value={observations}
                   onChange={(event) => setObservations(event.target.value)}
-                  placeholder="Requisitos, condições do instrumento ou o que o laboratório precisa saber."
+                  placeholder={t`Requisitos, condições do instrumento ou o que o laboratório precisa saber.`}
                 />
               </Field>
             </Panel>
@@ -789,15 +786,21 @@ export function NewRequestPage({
           onCancel={() => void navigate({ to: "/requests" })}
           submitLabel={
             selectedAssets.length > 0
-              ? `Enviar solicitação (${selectedAssets.length})`
-              : "Enviar solicitação"
+              ? t`Enviar solicitação (${{ count: selectedAssets.length }})`
+              : t`Enviar solicitação`
           }
           pending={createMutation.isPending}
           submitDisabled={!canSubmit && !createMutation.isPending}
           status={
             selectedAssets.length > 0
-              ? `${pluralize(selectedAssets.length, "instrumento selecionado", "instrumentos selecionados")}`
-              : "Marque ao menos um instrumento"
+              ? plural(
+                  { count: selectedAssets.length },
+                  {
+                    one: "# instrumento selecionado",
+                    other: "# instrumentos selecionados",
+                  },
+                )
+              : t`Marque ao menos um instrumento`
           }
           className="mt-6"
         />

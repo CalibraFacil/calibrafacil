@@ -1,3 +1,4 @@
+import { plural, t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
@@ -16,11 +17,7 @@ import { StatusBadge } from "@calibra-facil/ui/status-badge";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { cn } from "@calibra-facil/ui/utils";
 import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
-import {
-  formatCalendarDate,
-  formatNumber,
-  pluralize,
-} from "@calibra-facil/shared/format";
+import { formatCalendarDate, formatNumber } from "@calibra-facil/shared/format";
 import { PortalPage } from "@/components/portal-page";
 import {
   QueryErrorAlert,
@@ -76,11 +73,11 @@ export function DashboardPage() {
   return (
     <PortalPage>
       <PageHeader
-        title="Início"
-        description="O que precisa de você, o que está com o laboratório e como estão seus instrumentos."
+        title={t`Início`}
+        description={t`O que precisa de você, o que está com o laboratório e como estão seus instrumentos.`}
         actions={[
           {
-            label: isFetching ? "Atualizando…" : "Atualizar",
+            label: isFetching ? t`Atualizando…` : t`Atualizar`,
             icon: RefreshCwIcon,
             onClick: () => void refetch(),
             disabled: isFetching,
@@ -89,7 +86,7 @@ export function DashboardPage() {
         primaryAction={
           <Button render={<Link to="/requests/new" />}>
             <PlusIcon />
-            Solicitar calibração
+            {t`Solicitar calibração`}
           </Button>
         }
       />
@@ -98,7 +95,7 @@ export function DashboardPage() {
         <DashboardSkeleton />
       ) : !data ? (
         <QueryErrorAlert
-          title="Não foi possível carregar o início"
+          title={t`Não foi possível carregar o início`}
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
@@ -120,10 +117,8 @@ export function DashboardPage() {
                 })}
                 loading={sideFeedsLoading}
                 failedFeeds={[
-                  ...(ootFailed
-                    ? ["os avisos e as avaliações de fora de tolerância"]
-                    : []),
-                  ...(overdueFailed ? ["os instrumentos vencidos"] : []),
+                  ...(ootFailed ? ["oot" as const] : []),
+                  ...(overdueFailed ? ["overdue" as const] : []),
                 ]}
                 retrying={
                   ootEvents.isFetching ||
@@ -194,11 +189,12 @@ const ROW_CLASS =
 
 function OwnerTag({ item }: { item: ChecklistItem }) {
   return item.owner === "you" ? (
-    <StatusBadge tone={item.tone}>Você</StatusBadge>
+    <StatusBadge tone={item.tone}>{t`Você`}</StatusBadge>
   ) : (
-    <Badge variant="outline" className="font-normal text-muted-foreground">
-      Laboratório
-    </Badge>
+    <Badge
+      variant="outline"
+      className="font-normal text-muted-foreground"
+    >{t`Laboratório`}</Badge>
   );
 }
 
@@ -252,7 +248,7 @@ function YourChecklist({
   items: Array<ChecklistItem>;
   loading: boolean;
   /** What could not be checked, in words ("os instrumentos vencidos"). */
-  failedFeeds: Array<string>;
+  failedFeeds: Array<"oot" | "overdue">;
   retrying: boolean;
   onRetry: () => void;
 }) {
@@ -260,11 +256,14 @@ function YourChecklist({
     <section aria-labelledby="needs-you-title" className="flex flex-col gap-3">
       <SectionTitle
         id="needs-you-title"
-        title="Precisa de você"
+        title={t`Precisa de você`}
         meta={loading ? undefined : formatNumber(items.length)}
       />
       {items.length === 0 && loading ? (
-        <Card aria-busy="true" aria-label="Verificando o que precisa de você">
+        <Card
+          aria-busy="true"
+          aria-label={t`Verificando o que precisa de você`}
+        >
           <CardPanel className="flex items-center gap-3">
             <Skeleton className="size-9 rounded-lg" />
             <div className="flex flex-1 flex-col gap-2">
@@ -280,11 +279,8 @@ function YourChecklist({
               <CircleCheckIcon aria-hidden className="size-4.5" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium">Nada pendente com você</p>
-              <p className="text-sm text-muted-foreground text-pretty">
-                Nenhum orçamento para aprovar, aviso para confirmar ou
-                instrumento vencido.
-              </p>
+              <p className="text-sm font-medium">{t`Nada pendente com você`}</p>
+              <p className="text-sm text-muted-foreground text-pretty">{t`Nenhum orçamento para aprovar, aviso para confirmar ou instrumento vencido.`}</p>
             </div>
           </CardPanel>
         </Card>
@@ -302,16 +298,14 @@ function YourChecklist({
         // pending" would be a claim nobody checked.
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
           <p className={cn("text-sm text-pretty", STATUS_TONE.warning.text)}>
-            Não foi possível carregar {failedFeeds.join(" nem ")}.
+            {failedFeedsMessage(failedFeeds)}
           </p>
           <Button
             variant="outline"
             size="sm"
             loading={retrying}
             onClick={onRetry}
-          >
-            Tentar novamente
-          </Button>
+          >{t`Tentar novamente`}</Button>
         </div>
       ) : null}
     </section>
@@ -324,7 +318,7 @@ function LabChecklist({ items }: { items: Array<ChecklistItem> }) {
     <section aria-labelledby="with-lab-title" className="flex flex-col gap-3">
       <SectionTitle
         id="with-lab-title"
-        title="Com o laboratório"
+        title={t`Com o laboratório`}
         action={
           <Button
             variant="ghost"
@@ -332,7 +326,7 @@ function LabChecklist({ items }: { items: Array<ChecklistItem> }) {
             className="-me-2 text-muted-foreground hover:text-foreground"
             render={<Link to="/requests" />}
           >
-            Ver pedidos
+            {t`Ver pedidos`}
             <ChevronRightIcon />
           </Button>
         }
@@ -406,6 +400,18 @@ function FleetCount({
  * fourth bucket); no list filters by it, so it is not a link, and the
  * instruments are the "Avaliar o impacto" steps of the checklist.
  */
+/** What the checklist could not load, as one sentence. */
+function failedFeedsMessage(feeds: ReadonlyArray<"oot" | "overdue">): string {
+  const oot = feeds.includes("oot");
+  const overdue = feeds.includes("overdue");
+  if (oot && overdue) {
+    return t`Não foi possível carregar os avisos e as avaliações de fora de tolerância nem os instrumentos vencidos.`;
+  }
+  return oot
+    ? t`Não foi possível carregar os avisos e as avaliações de fora de tolerância.`
+    : t`Não foi possível carregar os instrumentos vencidos.`;
+}
+
 function FleetStrip({
   equipment,
   outOfTolerance,
@@ -414,12 +420,18 @@ function FleetStrip({
   outOfTolerance: number | null;
 }) {
   const notes = [
-    pluralize(equipment.total, "instrumento ativo", "instrumentos ativos"),
+    plural(
+      { total: equipment.total },
+      {
+        one: "# instrumento ativo",
+        other: "# instrumentos ativos",
+      },
+    ),
     equipment.unscheduled > 0
-      ? `${formatNumber(equipment.unscheduled)} sem data de calibração`
+      ? t`${{ count: formatNumber(equipment.unscheduled) }} sem data de calibração`
       : null,
     equipment.inLab > 0
-      ? `${formatNumber(equipment.inLab)} no laboratório agora`
+      ? t`${{ count: formatNumber(equipment.inLab) }} no laboratório agora`
       : null,
   ].filter((note) => note !== null);
 
@@ -427,7 +439,7 @@ function FleetStrip({
     <section aria-labelledby="fleet-title" className="flex flex-col gap-3">
       <SectionTitle
         id="fleet-title"
-        title="Seus instrumentos"
+        title={t`Seus instrumentos`}
         action={
           <Button
             variant="ghost"
@@ -435,7 +447,7 @@ function FleetStrip({
             className="-me-2 text-muted-foreground hover:text-foreground"
             render={<Link to="/assets" />}
           >
-            Ver instrumentos
+            {t`Ver instrumentos`}
             <ChevronRightIcon />
           </Button>
         }
@@ -444,25 +456,25 @@ function FleetStrip({
         <CardPanel className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-x-6 gap-y-5">
             <FleetCount
-              label="Em dia"
+              label={t`Em dia`}
               value={equipment.scheduled}
               tone="ok"
               dueStatus="scheduled"
             />
             <FleetCount
-              label="Vencem em 30 dias"
+              label={t`Vencem em 30 dias`}
               value={equipment.dueSoon}
               tone="warning"
               dueStatus="due_soon"
             />
             <FleetCount
-              label="Vencidos"
+              label={t`Vencidos`}
               value={equipment.overdue}
               tone="critical"
               dueStatus="overdue"
             />
             <FleetCount
-              label="Fora de tolerância"
+              label={t`Fora de tolerância`}
               value={outOfTolerance}
               tone="critical"
             />
@@ -488,7 +500,7 @@ function UpcomingDue({ total }: { total: number }) {
     <section aria-labelledby="upcoming-title" className="flex flex-col gap-3">
       <SectionTitle
         id="upcoming-title"
-        title="Próximos vencimentos"
+        title={t`Próximos vencimentos`}
         action={
           total > UPCOMING_LIMIT ? (
             <Button
@@ -497,7 +509,7 @@ function UpcomingDue({ total }: { total: number }) {
               className="-me-2 text-muted-foreground hover:text-foreground"
               render={<Link to="/assets" search={{ dueStatus: "due_soon" }} />}
             >
-              Ver os {formatNumber(total)}
+              {t`Ver os ${{ count: formatNumber(total) }}`}
               <ChevronRightIcon />
             </Button>
           ) : undefined
@@ -512,23 +524,17 @@ function UpcomingDue({ total }: { total: number }) {
           </CardPanel>
         ) : isError && !data ? (
           <CardPanel className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              Não foi possível carregar os vencimentos.
-            </p>
+            <p className="text-sm text-muted-foreground">{t`Não foi possível carregar os vencimentos.`}</p>
             <Button
               variant="outline"
               size="sm"
               loading={isFetching}
               onClick={() => void refetch()}
-            >
-              Tentar novamente
-            </Button>
+            >{t`Tentar novamente`}</Button>
           </CardPanel>
         ) : rows.length === 0 ? (
           <CardPanel>
-            <p className="text-sm text-muted-foreground">
-              Nenhum instrumento vence nos próximos 30 dias.
-            </p>
+            <p className="text-sm text-muted-foreground">{t`Nenhum instrumento vence nos próximos 30 dias.`}</p>
           </CardPanel>
         ) : (
           <ul className="divide-y">
@@ -562,9 +568,7 @@ function UpcomingDue({ total }: { total: number }) {
                     </span>
                   </div>
                   {asset.inLab ? (
-                    <span className="w-20 shrink-0 text-end text-xs text-muted-foreground">
-                      No laboratório
-                    </span>
+                    <span className="w-20 shrink-0 text-end text-xs text-muted-foreground">{t`No laboratório`}</span>
                   ) : (
                     <Button
                       variant="outline"
@@ -574,12 +578,10 @@ function UpcomingDue({ total }: { total: number }) {
                         <Link
                           to="/requests/new"
                           search={{ assetIds: [asset.id] }}
-                          aria-label={`Solicitar calibração de ${asset.name}`}
+                          aria-label={t`Solicitar calibração de ${{ name: asset.name }}`}
                         />
                       }
-                    >
-                      Solicitar
-                    </Button>
+                    >{t`Solicitar`}</Button>
                   )}
                 </li>
               );
@@ -604,9 +606,7 @@ function UnitBreakdown() {
   return (
     <Card render={<section aria-labelledby="units-title" />}>
       <CardHeader>
-        <CardTitle id="units-title" render={<h2 />}>
-          Por unidade
-        </CardTitle>
+        <CardTitle id="units-title" render={<h2 />}>{t`Por unidade`}</CardTitle>
       </CardHeader>
       <CardPanel>
         <ul className="flex flex-col gap-3">
@@ -618,19 +618,31 @@ function UnitBreakdown() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{unit.name}</p>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  {pluralize(unit.total, "instrumento", "instrumentos")}
+                  {plural(
+                    { total: unit.total },
+                    {
+                      one: "# instrumento",
+                      other: "# instrumentos",
+                    },
+                  )}
                 </p>
               </div>
               {unit.overdue > 0 ? (
                 <StatusBadge tone="critical">
-                  {pluralize(unit.overdue, "vencido", "vencidos")}
+                  {plural(
+                    { overdue: unit.overdue },
+                    {
+                      one: "# vencido",
+                      other: "# vencidos",
+                    },
+                  )}
                 </StatusBadge>
               ) : unit.dueSoon > 0 ? (
                 <StatusBadge tone="warning">
-                  {formatNumber(unit.dueSoon)} a vencer
+                  {t`${{ count: formatNumber(unit.dueSoon) }} a vencer`}
                 </StatusBadge>
               ) : (
-                <StatusBadge tone="ok">Em dia</StatusBadge>
+                <StatusBadge tone="ok">{t`Em dia`}</StatusBadge>
               )}
             </li>
           ))}

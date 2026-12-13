@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import type { FileRouteTypes } from "@/routeTree.gen";
 
 /**
@@ -55,7 +58,7 @@ export type PortalNavBadge = "overdue" | "awaitingQuote";
 
 type RouteDef = {
   /** Breadcrumb crumb, sidebar text and tab title ("Instrumentos"). */
-  title: string;
+  title: MessageDescriptor;
   /** Sidebar placement. */
   nav?: {
     section: PortalNavSectionId;
@@ -70,7 +73,7 @@ type RouteDef = {
    * Command palette entry. A page ("Ir para") is called by its `title`; an
    * action has its own label.
    */
-  command?: { icon: PortalIconId; action?: string };
+  command?: { icon: PortalIconId; action?: MessageDescriptor };
   /** Settings sidebar placement, in the order of the entries below. */
   settingsNav?: { icon: PortalIconId };
   /**
@@ -82,13 +85,13 @@ type RouteDef = {
 
 const portalRoutes = {
   "/": {
-    title: "Início",
+    title: msg`Início`,
     nav: { section: "home", order: 1, icon: "home" },
     command: { icon: "home" },
     afterSignIn: true,
   },
   "/assets": {
-    title: "Instrumentos",
+    title: msg`Instrumentos`,
     nav: {
       section: "home",
       order: 2,
@@ -99,18 +102,18 @@ const portalRoutes = {
     command: { icon: "assets" },
     afterSignIn: true,
   },
-  "/assets/$id": { title: "Instrumento", afterSignIn: true },
+  "/assets/$id": { title: msg`Instrumento`, afterSignIn: true },
   // Redirects to /assets?view=calendar (a view of Instrumentos).
-  "/calendar": { title: "Calendário", afterSignIn: true },
+  "/calendar": { title: msg`Calendário`, afterSignIn: true },
   "/certificates": {
-    title: "Documentos",
+    title: msg`Documentos`,
     nav: { section: "home", order: 4, icon: "certificates" },
     command: { icon: "certificates" },
     afterSignIn: true,
   },
-  "/certificates/$id": { title: "Certificado", afterSignIn: true },
+  "/certificates/$id": { title: msg`Certificado`, afterSignIn: true },
   "/requests": {
-    title: "Pedidos",
+    title: msg`Pedidos`,
     nav: {
       section: "home",
       order: 3,
@@ -122,50 +125,50 @@ const portalRoutes = {
     afterSignIn: true,
   },
   "/requests/new": {
-    title: "Nova solicitação",
-    command: { icon: "add", action: "Nova solicitação de calibração" },
+    title: msg`Nova solicitação`,
+    command: { icon: "add", action: msg`Nova solicitação de calibração` },
     afterSignIn: true,
   },
-  "/requests/$id": { title: "Solicitação", afterSignIn: true },
+  "/requests/$id": { title: msg`Solicitação`, afterSignIn: true },
   // Redirects to /assets?view=reliability (a view of Instrumentos).
-  "/reliability": { title: "Confiabilidade", afterSignIn: true },
+  "/reliability": { title: msg`Confiabilidade`, afterSignIn: true },
   // Redirects to Pedidos filtered to orders (/requests?tipo=os), so its
   // breadcrumb crumb is "Pedidos".
-  "/service-orders": { title: "Pedidos", afterSignIn: true },
-  "/service-orders/$id": { title: "Ordem de serviço", afterSignIn: true },
-  "/service-orders/$id/quote": { title: "Orçamento", afterSignIn: true },
+  "/service-orders": { title: msg`Pedidos`, afterSignIn: true },
+  "/service-orders/$id": { title: msg`Ordem de serviço`, afterSignIn: true },
+  "/service-orders/$id/quote": { title: msg`Orçamento`, afterSignIn: true },
   // No nav badge: the sidebar's badges are the counts of `useOverview()`, and
   // the overview has no §7.10 notices count yet (adding one is an API change).
   "/out-of-tolerance": {
-    title: "Fora de tolerância",
+    title: msg`Fora de tolerância`,
     command: { icon: "outOfTolerance" },
     afterSignIn: true,
   },
   // Reached from the bell in the header, not from the sidebar.
-  "/notifications": { title: "Notificações", afterSignIn: true },
+  "/notifications": { title: msg`Notificações`, afterSignIn: true },
   // Redirects to /settings/profile.
-  "/settings": { title: "Configurações", afterSignIn: true },
+  "/settings": { title: msg`Configurações`, afterSignIn: true },
   "/settings/profile": {
-    title: "Perfil",
+    title: msg`Perfil`,
     settingsNav: { icon: "profile" },
     afterSignIn: true,
   },
   "/settings/appearance": {
-    title: "Aparência",
+    title: msg`Aparência`,
     settingsNav: { icon: "appearance" },
     afterSignIn: true,
   },
   "/settings/notifications": {
-    title: "Notificações",
+    title: msg`Notificações`,
     settingsNav: { icon: "notifications" },
     afterSignIn: true,
   },
-  "/sign-in": { title: "Entrar", afterSignIn: false },
-  "/magic-link": { title: "Link de acesso", afterSignIn: false },
-  "/accept-invite": { title: "Convite", afterSignIn: false },
-  "/access-code": { title: "Acesso ao orçamento", afterSignIn: false },
-  "/service-order-access/$token": { title: "Orçamento", afterSignIn: false },
-  "/v/$token": { title: "Verificação de certificado", afterSignIn: false },
+  "/sign-in": { title: msg`Entrar`, afterSignIn: false },
+  "/magic-link": { title: msg`Link de acesso`, afterSignIn: false },
+  "/accept-invite": { title: msg`Convite`, afterSignIn: false },
+  "/access-code": { title: msg`Acesso ao orçamento`, afterSignIn: false },
+  "/service-order-access/$token": { title: msg`Orçamento`, afterSignIn: false },
+  "/v/$token": { title: msg`Verificação de certificado`, afterSignIn: false },
 } as const satisfies Record<PortalRouteId, RouteDef>;
 
 const routeEntries = Object.entries<RouteDef>(portalRoutes);
@@ -208,7 +211,7 @@ function isPortalRouteId(id: string): id is PortalRouteId {
 /** The title of a URL path ("Instrumento" for `/assets/abc`), if a route serves it. */
 export function routeTitle(pathname: string): string | undefined {
   const id = matchPortalRoute(pathname);
-  return id === undefined ? undefined : portalRoutes[id].title;
+  return id === undefined ? undefined : i18n._(portalRoutes[id].title);
 }
 
 /**
@@ -220,7 +223,7 @@ export function routeCrumbs(
   pathname: string,
 ): Array<{ title: string; path: string }> {
   const crumbs: Array<{ title: string; path: string }> = [
-    { title: portalRoutes["/"].title, path: "/" },
+    { title: i18n._(portalRoutes["/"].title), path: "/" },
   ];
   let path = "";
   for (const segment of splitPath(pathname)) {
@@ -273,7 +276,7 @@ export function portalNavSections(): Array<{
                 order: def.nav.order,
                 item: {
                   to,
-                  title: def.title,
+                  title: i18n._(def.title),
                   icon: def.nav.icon,
                   badge: def.nav.badge,
                   activeOn: [to, ...(def.nav.activeOn ?? [])],
@@ -301,7 +304,7 @@ export function portalCommandRoutes(): Array<PortalCommandRoute> {
       ? [
           {
             to,
-            label: def.command.action ?? def.title,
+            label: i18n._(def.command.action ?? def.title),
             icon: def.command.icon,
             kind: def.command.action ? ("action" as const) : ("page" as const),
           },
@@ -317,7 +320,7 @@ export function settingsNavRoutes(): Array<{
 }> {
   return routeEntries.flatMap(([to, def]) =>
     def.settingsNav && isPortalRouteId(to)
-      ? [{ to, title: def.title, icon: def.settingsNav.icon }]
+      ? [{ to, title: i18n._(def.title), icon: def.settingsNav.icon }]
       : [],
   );
 }

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { CircleCheckIcon, DownloadIcon, LinkIcon } from "lucide-react";
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -41,8 +42,8 @@ export function useCertificateDownload(id: number | string) {
       });
       openDownload(url, filename);
     } catch {
-      toast.error("Não foi possível baixar o certificado.", {
-        description: "Tente novamente em instantes.",
+      toast.error(t`Não foi possível baixar o certificado.`, {
+        description: t`Tente novamente em instantes.`,
       });
     } finally {
       setIsDownloading(false);
@@ -58,10 +59,10 @@ function useCopyVerificationLink(token: string) {
     try {
       await navigator.clipboard.writeText(certificateVerificationUrl(token));
       setCopied(true);
-      toast.success("Link de verificação copiado");
+      toast.success(t`Link de verificação copiado`);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Não foi possível copiar o link");
+      toast.error(t`Não foi possível copiar o link`);
     }
   };
   return { copy, copied };
@@ -86,14 +87,18 @@ export function CopyVerificationLinkButton({
   short?: boolean;
 }) {
   const { copy, copied } = useCopyVerificationLink(token);
-  const fullLabel = copied ? "Link copiado" : "Copiar link de verificação";
-  const label = short ? (copied ? "Copiado" : "Copiar link") : fullLabel;
+  const fullLabel = copied ? t`Link copiado` : t`Copiar link de verificação`;
+  const label = short ? (copied ? t`Copiado` : t`Copiar link`) : fullLabel;
   return (
     <Button
       variant={variant}
       size={iconOnly ? "icon-sm" : size}
       onClick={() => void copy()}
-      aria-label={`${fullLabel} do certificado ${jobId}`}
+      aria-label={
+        copied
+          ? t`Link copiado do certificado ${jobId}`
+          : t`Copiar link de verificação do certificado ${jobId}`
+      }
       title={iconOnly || short ? fullLabel : undefined}
     >
       {copied ? <CircleCheckIcon /> : <LinkIcon />}
@@ -122,7 +127,7 @@ export function DownloadCertificateButton({
       size={size}
       onClick={() => void download()}
       loading={isDownloading}
-      aria-label={`Baixar o PDF do certificado ${jobId}`}
+      aria-label={t`Baixar o PDF do certificado ${jobId}`}
     >
       <DownloadIcon />
       {label}

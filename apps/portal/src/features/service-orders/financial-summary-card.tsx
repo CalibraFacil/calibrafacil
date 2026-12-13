@@ -1,3 +1,4 @@
+import { plural, t } from "@lingui/core/macro";
 import { Button } from "@calibra-facil/ui/button";
 import { DetailsSection } from "@calibra-facil/ui/details-list";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
@@ -14,13 +15,13 @@ import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
 function financialSummaryLabel(state: PortalFinancialSummary["state"]) {
   switch (state) {
     case "INVOICE_AVAILABLE":
-      return "Fatura disponível";
+      return t`Fatura disponível`;
     case "PAYMENT_PENDING":
-      return "Pagamento pendente";
+      return t`Pagamento pendente`;
     case "PAID":
-      return "Pago";
+      return t`Pago`;
     case "OVERDUE":
-      return "Vencido";
+      return t`Vencido`;
     case null:
       return null;
   }
@@ -35,22 +36,24 @@ function financialSummaryDescription(summary: PortalFinancialSummary) {
   if (summary.state === "PAID") {
     const paidAt = formatInstant(summary.paidAt, "date-long", { empty: "" });
     return paidAt
-      ? `Pagamento confirmado em ${paidAt}`
-      : "Pagamento confirmado";
+      ? t`Pagamento confirmado em ${paidAt}`
+      : t`Pagamento confirmado`;
   }
   if (summary.state === "OVERDUE") {
     const days = summary.dueDate
       ? Math.max(0, -dateOnlyDaysBetween(new Date(), new Date(summary.dueDate)))
       : 0;
-    return `Vencido há ${days} ${days === 1 ? "dia" : "dias"} · ${formatMoneyBRL(
-      summary.openAmountCents,
-    )} em aberto`;
+    const amount = formatMoneyBRL(summary.openAmountCents);
+    return plural(days, {
+      one: `Vencido há # dia · ${amount} em aberto`,
+      other: `Vencido há # dias · ${amount} em aberto`,
+    });
   }
   if (
     summary.state === "INVOICE_AVAILABLE" ||
     summary.state === "PAYMENT_PENDING"
   ) {
-    return dueDate ? `Vence em ${dueDate}` : "Aguardando confirmação";
+    return dueDate ? t`Vence em ${dueDate}` : t`Aguardando confirmação`;
   }
   return null;
 }
@@ -93,23 +96,19 @@ export function FinancialSummaryCard({
   if (!summary) {
     if (!isError) return null;
     return (
-      <DetailsSection title="Financeiro">
+      <DetailsSection title={t`Financeiro`}>
         <div
           role="alert"
           className={cn(CARD_CLASS, "flex flex-col items-start gap-2 p-3.5")}
         >
-          <p className="text-sm text-muted-foreground">
-            Informações indisponíveis.
-          </p>
+          <p className="text-sm text-muted-foreground">{t`Informações indisponíveis.`}</p>
           {onRetry ? (
             <Button
               variant="outline"
               size="sm"
               loading={retrying}
               onClick={onRetry}
-            >
-              Tentar novamente
-            </Button>
+            >{t`Tentar novamente`}</Button>
           ) : null}
         </div>
       </DetailsSection>
@@ -120,7 +119,7 @@ export function FinancialSummaryCard({
   const label = financialSummaryLabel(summary.state);
 
   return (
-    <DetailsSection title="Financeiro">
+    <DetailsSection title={t`Financeiro`}>
       <div className={cn(CARD_CLASS, "flex flex-col divide-y")}>
         <div className="flex flex-col gap-1 px-3.5 py-3">
           <h3
@@ -140,7 +139,7 @@ export function FinancialSummaryCard({
 
         {summary.documents.length > 0 ? (
           <div className="flex flex-col gap-2 px-3.5 py-3">
-            <h3 className="text-sm font-semibold">Documentos disponíveis</h3>
+            <h3 className="text-sm font-semibold">{t`Documentos disponíveis`}</h3>
             <ul className="flex flex-col gap-1">
               {summary.documents.map((document) => {
                 const availableAt = formatInstant(
@@ -188,8 +187,9 @@ export function FinancialSummaryCard({
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-sm">
                         <span>{document.label}</span>
                         <span className="text-muted-foreground">
-                          disponível no laboratório
-                          {availableAt ? ` · ${availableAt}` : ""}
+                          {[t`disponível no laboratório`, availableAt]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                       </div>
                     )}
@@ -201,9 +201,7 @@ export function FinancialSummaryCard({
         ) : null}
 
         {summary.freshness === "stale" || summary.freshness === "unknown" ? (
-          <p className="px-3.5 py-2.5 text-xs text-muted-foreground">
-            Atualização pendente
-          </p>
+          <p className="px-3.5 py-2.5 text-xs text-muted-foreground">{t`Atualização pendente`}</p>
         ) : null}
       </div>
     </DetailsSection>

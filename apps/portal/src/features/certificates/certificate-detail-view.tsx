@@ -1,3 +1,7 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { Suspense, lazy, useState, type ReactNode } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -103,13 +107,14 @@ const OVERALL_TONE: Record<SignatureVerdictOverall, SignalTone> = {
   UNVERIFIABLE: "warning",
 };
 
-const OVERALL_STRIP_LABEL: Record<SignatureVerdictOverall, string> = {
-  VALID: "Assinatura íntegra",
-  ALTERED: "Documento alterado",
-  UNSIGNED: "Sem assinatura",
-  REVOKED: "Certificado revogado",
-  UNVERIFIABLE: "Não confirmada",
-};
+const OVERALL_STRIP_LABEL: Record<SignatureVerdictOverall, MessageDescriptor> =
+  {
+    VALID: msg`Assinatura íntegra`,
+    ALTERED: msg`Documento alterado`,
+    UNSIGNED: msg`Sem assinatura`,
+    REVOKED: msg`Certificado revogado`,
+    UNVERIFIABLE: msg`Não confirmada`,
+  };
 
 /** A subtle vertical divider between inline strip items. */
 function StripSep() {
@@ -180,22 +185,16 @@ function SignatureStrip({ token }: { token: string }) {
     body = (
       <span className="text-muted-foreground flex items-center gap-2 text-sm">
         <Spinner className="size-3.5" />
-        Verificando assinatura…
+        {t`Verificando assinatura…`}
       </span>
     );
   } else if (query.isError) {
     body = (
-      <span className="text-muted-foreground text-sm">
-        Não foi possível conferir a assinatura agora. O link de verificação
-        continua valendo.
-      </span>
+      <span className="text-muted-foreground text-sm">{t`Não foi possível conferir a assinatura agora. O link de verificação continua valendo.`}</span>
     );
   } else if (!data || !data.signed || !data.verdict) {
     body = (
-      <span className="text-muted-foreground text-sm">
-        Este PDF não tem assinatura digital. Para conferir que é autêntico, use
-        o link de verificação.
-      </span>
+      <span className="text-muted-foreground text-sm">{t`Este PDF não tem assinatura digital. Para conferir que é autêntico, use o link de verificação.`}</span>
     );
   } else {
     const verdict = data.verdict;
@@ -214,36 +213,36 @@ function SignatureStrip({ token }: { token: string }) {
               STATUS_TONE[tone].dot,
             )}
           />
-          {OVERALL_STRIP_LABEL[verdict.overall]}
+          {i18n._(OVERALL_STRIP_LABEL[verdict.overall])}
         </span>
         {verdict.signer.commonName ? (
           <span className="text-muted-foreground max-w-[16rem] truncate text-xs">
-            por {verdict.signer.commonName}
+            {t`por ${{ signer: verdict.signer.commonName }}`}
           </span>
         ) : null}
         <StripSep />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <CheckItem
-            label="Conteúdo"
+            label={t`Conteúdo`}
             state={verdict.hashMatch}
-            hint="O conteúdo do certificado não foi alterado depois de assinado."
+            hint={t`O conteúdo do certificado não foi alterado depois de assinado.`}
           />
           <CheckItem
-            label="Assinatura"
+            label={t`Assinatura`}
             state={verdict.signatureCryptographicallyValid}
-            hint="A assinatura digital é válida e foi conferida criptograficamente."
+            hint={t`A assinatura digital é válida e foi conferida criptograficamente.`}
           />
           <CheckItem
-            label="ICP-Brasil"
+            label={t`ICP-Brasil`}
             state={verdict.signerChainsToIcpRoot}
             falseTone="warning"
-            hint="Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil."
+            hint={t`Assinado com certificado ICP-Brasil — a infraestrutura oficial de chaves públicas do Brasil.`}
           />
           <CheckItem
-            label="Validade"
+            label={t`Validade`}
             state={verdict.certNotExpiredAtCheckDate}
             falseTone="warning"
-            hint="O certificado de assinatura estava válido na data em que o documento foi assinado."
+            hint={t`O certificado de assinatura estava válido na data em que o documento foi assinado.`}
           />
         </div>
         <Button
@@ -252,7 +251,7 @@ function SignatureStrip({ token }: { token: string }) {
           className="ml-auto h-7 shrink-0 px-2 text-xs"
           render={<Link to="/v/$token" params={{ token }} />}
         >
-          Abrir verificação
+          {t`Abrir verificação`}
           <ChevronRightIcon className="size-3.5" />
         </Button>
       </>
@@ -264,7 +263,7 @@ function SignatureStrip({ token }: { token: string }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm">
           <ShieldCheckIcon className="size-4" />
-          Autenticidade
+          {t`Autenticidade`}
         </span>
         {body}
       </div>
@@ -280,37 +279,40 @@ function SignatureStrip({ token }: { token: string }) {
 function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
   if (amendment.isSuperseded) {
     const replacement = amendment.supersededBy;
+    const replacementJobId = replacement?.jobId;
+    const numberSuffix = replacement?.amendmentNumber
+      ? t` nº ${{ number: replacement.amendmentNumber }}`
+      : "";
+    const dateSuffix = amendment.supersededAt
+      ? t` em ${{ date: formatInstant(amendment.supersededAt, "date-medium") }}`
+      : "";
     return (
       <Alert variant="warning">
         <TriangleAlertIcon />
-        <AlertTitle>Certificado substituído</AlertTitle>
+        <AlertTitle>{t`Certificado substituído`}</AlertTitle>
         <AlertDescription>
           <p>
             {replacement ? (
-              <>
-                Este certificado foi substituído pela retificação
-                {replacement.amendmentNumber
-                  ? ` nº ${replacement.amendmentNumber}`
-                  : ""}{" "}
+              <Trans>
+                Este certificado foi substituído pela retificação{numberSuffix}{" "}
                 (
                 <span className="font-mono tabular-nums">
-                  {replacement.jobId}
+                  {replacementJobId}
                 </span>
-                )
-              </>
+                ){dateSuffix}. Não o utilize como referência.
+              </Trans>
             ) : (
-              <>
+              <Trans>
                 Este certificado foi substituído por uma nova emissão, que será
-                disponibilizada no portal assim que concluída
-              </>
+                disponibilizada no portal assim que concluída{dateSuffix}. Não o
+                utilize como referência.
+              </Trans>
             )}
-            {amendment.supersededAt
-              ? ` em ${formatInstant(amendment.supersededAt, "date-medium")}`
-              : ""}
-            . Não o utilize como referência.
           </p>
           {amendment.amendmentReason ? (
-            <p className="mt-1">Motivo: {amendment.amendmentReason}</p>
+            <p className="mt-1">
+              {t`Motivo:`} {amendment.amendmentReason}
+            </p>
           ) : null}
         </AlertDescription>
       </Alert>
@@ -319,27 +321,30 @@ function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
 
   if (amendment.isAmendment) {
     const original = amendment.supersedes;
+    const originalJobId = original?.jobId;
     return (
       <Alert variant="info">
         <ShieldCheckIcon />
         <AlertTitle>
-          Retificação
-          {amendment.amendmentNumber ? ` nº ${amendment.amendmentNumber}` : ""}
+          {amendment.amendmentNumber
+            ? t`Retificação nº ${{ number: amendment.amendmentNumber }}`
+            : t`Retificação`}
         </AlertTitle>
         <AlertDescription>
           <p>
             {original ? (
-              <>
+              <Trans>
                 Substitui o certificado{" "}
-                <span className="font-mono tabular-nums">{original.jobId}</span>
-                .
-              </>
+                <span className="font-mono tabular-nums">{originalJobId}</span>.
+              </Trans>
             ) : (
-              <>Substitui uma emissão anterior deste certificado.</>
+              <>{t`Substitui uma emissão anterior deste certificado.`}</>
             )}
           </p>
           {amendment.amendmentReason ? (
-            <p className="mt-1">Motivo: {amendment.amendmentReason}</p>
+            <p className="mt-1">
+              {t`Motivo:`} {amendment.amendmentReason}
+            </p>
           ) : null}
           {original ? (
             <Link
@@ -347,7 +352,7 @@ function AmendmentNotice({ amendment }: { amendment: CertificateAmendment }) {
               params={{ id: original.jobId }}
               className="mt-2 inline-flex items-center gap-1 font-medium underline underline-offset-2"
             >
-              Ver certificado substituído
+              {t`Ver certificado substituído`}
               <ChevronRightIcon className="size-3.5" />
             </Link>
           ) : null}
@@ -373,8 +378,8 @@ function AmendmentChainTimeline({
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Histórico de emissões"
-        description="Cadeia de retificações deste certificado, da emissão original à versão vigente."
+        title={t`Histórico de emissões`}
+        description={t`Cadeia de retificações deste certificado, da emissão original à versão vigente.`}
       />
       <ol className="mt-4">
         {chain.map((member, index) => {
@@ -417,13 +422,17 @@ function AmendmentChainTimeline({
                   />
                 </p>
                 <p className="text-muted-foreground mt-0.5 text-xs">
-                  {member.amendmentNumber
-                    ? `Retificação nº ${member.amendmentNumber}`
-                    : "Emissão original"}
-                  {member.approvedAt
-                    ? ` · aprovado em ${formatInstant(member.approvedAt, "date-medium")}`
-                    : ""}
-                  {isViewed ? " · este certificado" : ""}
+                  {[
+                    member.amendmentNumber
+                      ? t`Retificação nº ${{ amendmentNumber: member.amendmentNumber }}`
+                      : t`Emissão original`,
+                    member.approvedAt
+                      ? t`aprovado em ${{ date: formatInstant(member.approvedAt, "date-medium") }}`
+                      : null,
+                    isViewed ? t`este certificado` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
             </li>
@@ -487,7 +496,7 @@ export function CertificateDetailView({
         });
       await downloadFromUrl(url, filename);
     } catch {
-      toast.error("Não foi possível baixar o certificado do padrão");
+      toast.error(t`Não foi possível baixar o certificado do padrão`);
     } finally {
       setDownloadingStandardId(null);
     }
@@ -519,23 +528,26 @@ export function CertificateDetailView({
   const isSuperseded = !isWithdrawn && Boolean(amendment?.isSuperseded);
   const replacement = isSuperseded ? (amendment?.supersededBy ?? null) : null;
   const isInForce = !isWithdrawn && !isSuperseded;
+  const withdrawnSuffix = certificate.withdrawnAt
+    ? t` em ${{ date: formatInstant(certificate.withdrawnAt, "date-medium") }}`
+    : "";
   const downloadLabel = isWithdrawn
-    ? "Baixar PDF (retirado)"
+    ? t`Baixar PDF (retirado)`
     : isSuperseded
-      ? "Baixar PDF (substituído)"
-      : "Baixar PDF";
+      ? t`Baixar PDF (substituído)`
+      : t`Baixar PDF`;
   const dueState =
     isInForce && nextCalibration?.state === "ready"
       ? describeDueDate(nextCalibration.date)
       : null;
 
   const resultSentence = !conformity.declared
-    ? "O certificado registra os valores medidos e a incerteza, sem declarar se o instrumento atende a uma tolerância."
+    ? t`O certificado registra os valores medidos e a incerteza, sem declarar se o instrumento atende a uma tolerância.`
     : verdict && verdict.pointsTotal > 0
       ? verdict.conformity === "CONFORMING"
-        ? `Todos os ${verdict.pointsTotal} pontos avaliados estão dentro da tolerância.`
-        : `${verdict.pointsWithin} de ${verdict.pointsTotal} pontos dentro da tolerância.`
-      : "Calibração aprovada e registrada como documento de qualidade.";
+        ? t`Todos os ${{ pointsTotal: verdict.pointsTotal }} pontos avaliados estão dentro da tolerância.`
+        : t`${{ pointsWithin: verdict.pointsWithin }} de ${{ pointsTotal: verdict.pointsTotal }} pontos dentro da tolerância.`
+      : t`Calibração aprovada e registrada como documento de qualidade.`;
 
   return (
     <PortalPage>
@@ -543,15 +555,10 @@ export function CertificateDetailView({
       {isWithdrawn ? (
         <Alert variant="error">
           <TriangleAlertIcon />
-          <AlertTitle>Certificado retirado</AlertTitle>
+          <AlertTitle>{t`Certificado retirado`}</AlertTitle>
           <AlertDescription>
             <p>
-              Este certificado foi retirado pelo laboratório emissor
-              {certificate.withdrawnAt
-                ? ` em ${formatInstant(certificate.withdrawnAt, "date-medium")}`
-                : ""}
-              . Não o utilize como referência; em caso de dúvida, contate o
-              laboratório.
+              {t`Este certificado foi retirado pelo laboratório emissor${withdrawnSuffix}. Não o utilize como referência; em caso de dúvida, contate o laboratório.`}
             </p>
           </AlertDescription>
         </Alert>
@@ -563,10 +570,10 @@ export function CertificateDetailView({
       ) : null}
 
       <PageHeader
-        back={{ label: "Documentos", render: <Link to="/certificates" /> }}
+        back={{ label: t`Documentos`, render: <Link to="/certificates" /> }}
         media={
           accredited ? (
-            <span title="Calibração acreditada ABNT NBR ISO/IEC 17025">
+            <span title={t`Calibração acreditada ABNT NBR ISO/IEC 17025`}>
               <AccreditationSeal
                 accreditationNumber={certificate.accreditation?.number ?? null}
                 width={40}
@@ -582,7 +589,7 @@ export function CertificateDetailView({
             <CertificateLifecyclePill status="SUPERSEDED" />
           ) : amendment?.isAmendment ? (
             <StatusPill tone="info">
-              Retificação nº {amendment.amendmentNumber ?? 1}
+              {t`Retificação nº ${{ number: amendment.amendmentNumber ?? 1 }}`}
             </StatusPill>
           ) : null
         }
@@ -590,9 +597,9 @@ export function CertificateDetailView({
           { id: "asset", label: certificate.assetName },
           {
             id: "approved",
-            label: `Emitido em ${formatInstant(certificate.approvedAt, "date")}`,
+            label: t`Emitido em ${{ date: formatInstant(certificate.approvedAt, "date") }}`,
           },
-          { id: "lab", label: `por ${certificate.labName}` },
+          { id: "lab", label: t`por ${{ labName: certificate.labName }}` },
         ]}
       />
 
@@ -618,8 +625,8 @@ export function CertificateDetailView({
               ) : (
                 <p className="text-sm text-muted-foreground text-pretty">
                   {isPaymentPending
-                    ? "O PDF é liberado depois da confirmação do pagamento junto ao laboratório. O certificado já está aprovado e válido."
-                    : "O PDF está sendo gerado e aparece aqui em instantes."}
+                    ? t`O PDF é liberado depois da confirmação do pagamento junto ao laboratório. O certificado já está aprovado e válido.`
+                    : t`O PDF está sendo gerado e aparece aqui em instantes.`}
                 </p>
               )}
               <Button
@@ -642,7 +649,7 @@ export function CertificateDetailView({
                     />
                   }
                 >
-                  Ver versão vigente
+                  {t`Ver versão vigente`}
                   <ChevronRightIcon />
                 </Button>
               ) : null}
@@ -662,7 +669,7 @@ export function CertificateDetailView({
                   }
                 >
                   <CalendarDaysIcon />
-                  Agendar próxima calibração
+                  {t`Agendar próxima calibração`}
                 </Button>
               ) : null}
             </CardPanel>
@@ -675,9 +682,10 @@ export function CertificateDetailView({
             aria-labelledby="result-title"
             className="flex flex-col gap-3"
           >
-            <h2 id="result-title" className="font-semibold text-base">
-              Resultado
-            </h2>
+            <h2
+              id="result-title"
+              className="font-semibold text-base"
+            >{t`Resultado`}</h2>
             <div className="flex items-start gap-3">
               <ConformityIcon
                 aria-hidden
@@ -690,13 +698,17 @@ export function CertificateDetailView({
                 <p className="font-medium">
                   {conformity.declared
                     ? conformity.label
-                    : "Sem declaração de conformidade"}
+                    : t`Sem declaração de conformidade`}
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground text-pretty">
-                  {resultSentence}
-                  {verdict?.expandedUncertainty
-                    ? ` Incerteza expandida máxima ${verdict.expandedUncertainty}.`
-                    : ""}
+                  {[
+                    resultSentence,
+                    verdict?.expandedUncertainty
+                      ? t`Incerteza expandida máxima ${{ expandedUncertainty: verdict.expandedUncertainty }}.`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                 </p>
               </div>
             </div>
@@ -717,7 +729,7 @@ export function CertificateDetailView({
                       techOpen && "rotate-180",
                     )}
                   />
-                  Detalhes técnicos
+                  {t`Detalhes técnicos`}
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <DetailsList className="mt-2">
@@ -749,15 +761,21 @@ export function CertificateDetailView({
               <PanelHeader
                 title={
                   <span id="standards-title">
-                    Rastreabilidade
+                    {t`Rastreabilidade`}
                     <span className="font-normal text-muted-foreground tabular-nums">
                       {" "}
-                      · {referenceStandards.length}{" "}
-                      {referenceStandards.length === 1 ? "padrão" : "padrões"}
+                      ·{" "}
+                      {plural(
+                        { count: referenceStandards.length },
+                        {
+                          one: "# padrão",
+                          other: "# padrões",
+                        },
+                      )}
                     </span>
                   </span>
                 }
-                description="Os padrões usados nesta calibração e seus certificados."
+                description={t`Os padrões usados nesta calibração e seus certificados.`}
               />
             </div>
             {referenceStandards.length > 0 ? (
@@ -779,7 +797,7 @@ export function CertificateDetailView({
                           {standard.name}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Certificado
+                          {t`Certificado`}
                           {/* Its own line: it stays whole while it fits and
                               breaks only when nothing else would show it. */}
                           <span className="block font-mono break-all">
@@ -804,27 +822,23 @@ export function CertificateDetailView({
                         loading={downloadingStandardId === standard.id}
                       >
                         <DownloadIcon />
-                        Certificado do padrão
+                        {t`Certificado do padrão`}
                       </Button>
                     ) : (
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        PDF indisponível
-                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{t`PDF indisponível`}</span>
                     )}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="border-t px-5 py-4 text-sm text-muted-foreground">
-                Nenhum padrão de referência registrado neste certificado.
-              </p>
+              <p className="border-t px-5 py-4 text-sm text-muted-foreground">{t`Nenhum padrão de referência registrado neste certificado.`}</p>
             )}
           </Panel>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-2">
           <DetailsSection
-            title="Instrumento"
+            title={t`Instrumento`}
             action={
               <Button
                 variant="ghost"
@@ -835,33 +849,31 @@ export function CertificateDetailView({
                     params={{ id: certificate.assetPublicId }}
                   />
                 }
-                aria-label={`Abrir o instrumento ${certificate.assetName}`}
-              >
-                Abrir
-              </Button>
+                aria-label={t`Abrir o instrumento ${{ assetName: certificate.assetName }}`}
+              >{t`Abrir`}</Button>
             }
           >
             <DetailsList>
-              <DetailsItem label="Nome">{certificate.assetName}</DetailsItem>
-              <DetailsItem label="Tag" mono>
+              <DetailsItem label={t`Nome`}>{certificate.assetName}</DetailsItem>
+              <DetailsItem label={t`Tag`} mono>
                 {certificate.assetTag}
               </DetailsItem>
-              <DetailsItem label="Fabricante">
+              <DetailsItem label={t`Fabricante`}>
                 {certificate.assetManufacturer || null}
               </DetailsItem>
-              <DetailsItem label="Modelo">
+              <DetailsItem label={t`Modelo`}>
                 {certificate.assetModel || null}
               </DetailsItem>
-              <DetailsItem label="Nº de série" mono>
+              <DetailsItem label={t`Nº de série`} mono>
                 {certificate.assetSerialNumber}
               </DetailsItem>
               {isInForce && nextCalibration?.state === "loading" ? (
-                <DetailsItem label="Próxima calibração">
+                <DetailsItem label={t`Próxima calibração`}>
                   <Skeleton className="h-4 w-20" />
                 </DetailsItem>
               ) : null}
               {dueState && nextCalibration?.state === "ready" ? (
-                <DetailsItem label="Próxima calibração">
+                <DetailsItem label={t`Próxima calibração`}>
                   <span
                     className={cn(
                       "tabular-nums",
@@ -877,34 +889,34 @@ export function CertificateDetailView({
             </DetailsList>
           </DetailsSection>
 
-          <DetailsSection title="Calibração">
+          <DetailsSection title={t`Calibração`}>
             <DetailsList>
-              <DetailsItem label="Serviço">
+              <DetailsItem label={t`Serviço`}>
                 {certificate.serviceName}
               </DetailsItem>
-              <DetailsItem label="Método">{method}</DetailsItem>
-              <DetailsItem label="Executada em">
+              <DetailsItem label={t`Método`}>{method}</DetailsItem>
+              <DetailsItem label={t`Executada em`}>
                 <span className="tabular-nums">
                   {formatInstant(certificate.performedAt, "date")}
                 </span>
               </DetailsItem>
-              <DetailsItem label="Aprovada em">
+              <DetailsItem label={t`Aprovada em`}>
                 <span className="tabular-nums">
                   {formatInstant(certificate.approvedAt, "date")}
                 </span>
               </DetailsItem>
               {certificate.onSite?.executedOnSite ? (
-                <DetailsItem label="Local">
+                <DetailsItem label={t`Local`}>
                   {certificate.onSite.addressText ??
-                    "Nas instalações do cliente"}
+                    t`Nas instalações do cliente`}
                 </DetailsItem>
               ) : null}
-              <DetailsItem label="Acreditação">
+              <DetailsItem label={t`Acreditação`}>
                 {accredited
                   ? `RBC${certificate.accreditation?.number ? ` · ${certificate.accreditation.number}` : ""}`
-                  : "Não acreditada"}
+                  : t`Não acreditada`}
               </DetailsItem>
-              <DetailsItem label="Laboratório">
+              <DetailsItem label={t`Laboratório`}>
                 {certificate.labName}
               </DetailsItem>
             </DetailsList>
@@ -912,7 +924,7 @@ export function CertificateDetailView({
 
           {/* Lab contact — a quiet path back to the issuing laboratory */}
           {certificate.labEmail || certificate.labPhone ? (
-            <DetailsSection title="Dúvidas sobre este certificado?">
+            <DetailsSection title={t`Dúvidas sobre este certificado?`}>
               <div className="flex flex-col gap-1 rounded-xl border bg-card p-1.5 text-sm shadow-xs/5">
                 {certificate.labEmail ? (
                   <Button

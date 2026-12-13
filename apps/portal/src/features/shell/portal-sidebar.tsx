@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookOpenIcon, SettingsIcon } from "lucide-react";
 
@@ -20,12 +22,12 @@ import {
 
 const navSecondary = [
   {
-    title: "Configurações",
+    title: msg`Configurações`,
     url: "/settings",
     icon: SettingsIcon,
   },
   {
-    title: "Documentação",
+    title: msg`Documentação`,
     url: "https://calibrafacil.com/docs",
     icon: BookOpenIcon,
   },
@@ -44,7 +46,7 @@ export function PortalSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {navSecondary.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     render={
                       item.url.startsWith("http") ? (
@@ -61,11 +63,11 @@ export function PortalSidebar() {
                       !item.url.startsWith("http") &&
                       pathname.startsWith(item.url)
                     }
-                    tooltip={item.title}
+                    tooltip={i18n._(item.title)}
                     className="[&>svg]:text-sidebar-foreground/80 data-[active=true]:[&>svg]:text-primary"
                   >
                     <item.icon />
-                    <span>{item.title}</span>
+                    <span>{i18n._(item.title)}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

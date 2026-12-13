@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { Suspense, lazy, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
@@ -58,15 +61,18 @@ function coverageTone(pct: number | null): SignalTone {
 }
 
 const PERIOD_OPTIONS = [
-  { value: "12", label: "Últimos 12 meses" },
-  { value: "24", label: "Últimos 24 meses" },
-  { value: "36", label: "Últimos 36 meses" },
-  { value: "60", label: "Últimos 60 meses" },
+  { value: "12", label: msg`Últimos 12 meses` },
+  { value: "24", label: msg`Últimos 24 meses` },
+  { value: "36", label: msg`Últimos 36 meses` },
+  { value: "60", label: msg`Últimos 60 meses` },
 ];
 
-const BUCKET_OPTIONS: Array<{ value: FleetAnalyticsBucket; label: string }> = [
-  { value: "quarter", label: "Por trimestre" },
-  { value: "year", label: "Por ano" },
+const BUCKET_OPTIONS: Array<{
+  value: FleetAnalyticsBucket;
+  label: MessageDescriptor;
+}> = [
+  { value: "quarter", label: msg`Por trimestre` },
+  { value: "year", label: msg`Por ano` },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -94,39 +100,38 @@ export function ReliabilityView() {
   });
   const data = analytics.data;
 
-  const periodLabel =
-    PERIOD_OPTIONS.find((option) => option.value === periodMonths)?.label ??
-    "Período";
-  const bucketLabel =
-    BUCKET_OPTIONS.find((option) => option.value === bucket)?.label ??
-    "Agrupamento";
+  const periodOption = PERIOD_OPTIONS.find(
+    (option) => option.value === periodMonths,
+  );
+  const periodLabel = periodOption ? i18n._(periodOption.label) : t`Período`;
+  const bucketOption = BUCKET_OPTIONS.find((option) => option.value === bucket);
+  const bucketLabel = bucketOption
+    ? i18n._(bucketOption.label)
+    : t`Agrupamento`;
   const unitLabel =
     unitId === "all"
-      ? "Todas as unidades"
-      : (units.find((unit) => String(unit.id) === unitId)?.name ?? "Unidade");
+      ? t`Todas as unidades`
+      : (units.find((unit) => String(unit.id) === unitId)?.name ?? t`Unidade`);
 
   return (
     <>
       <div
         role="group"
-        aria-label="Filtros dos indicadores"
+        aria-label={t`Filtros dos indicadores`}
         className="flex flex-wrap items-center gap-2"
       >
-        <p className="me-auto basis-full text-sm text-muted-foreground text-pretty lg:basis-auto">
-          Quantos instrumentos chegaram ao laboratório fora de tolerância, na
-          condição “como recebido”, e quais reincidem.
-        </p>
+        <p className="me-auto basis-full text-sm text-muted-foreground text-pretty lg:basis-auto">{t`Quantos instrumentos chegaram ao laboratório fora de tolerância, na condição “como recebido”, e quais reincidem.`}</p>
         <Select
           value={periodMonths}
           onValueChange={(value) => setPeriodMonths(String(value))}
         >
-          <SelectTrigger aria-label="Período" className="w-full sm:w-48">
+          <SelectTrigger aria-label={t`Período`} className="w-full sm:w-48">
             <span>{periodLabel}</span>
           </SelectTrigger>
           <SelectContent>
             {PERIOD_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {i18n._(option.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -137,13 +142,13 @@ export function ReliabilityView() {
             setBucket(value === "year" ? "year" : "quarter")
           }
         >
-          <SelectTrigger aria-label="Agrupamento" className="w-full sm:w-40">
+          <SelectTrigger aria-label={t`Agrupamento`} className="w-full sm:w-40">
             <span>{bucketLabel}</span>
           </SelectTrigger>
           <SelectContent>
             {BUCKET_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {i18n._(option.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -153,11 +158,11 @@ export function ReliabilityView() {
             value={unitId}
             onValueChange={(value) => setUnitId(String(value))}
           >
-            <SelectTrigger aria-label="Unidade" className="w-full sm:w-52">
+            <SelectTrigger aria-label={t`Unidade`} className="w-full sm:w-52">
               <span className="truncate">{unitLabel}</span>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todas as unidades</SelectItem>
+              <SelectItem value="all">{t`Todas as unidades`}</SelectItem>
               {units.map((unit) => (
                 <SelectItem key={unit.id} value={String(unit.id)}>
                   {unit.name}
@@ -172,7 +177,7 @@ export function ReliabilityView() {
         <ReliabilitySkeleton />
       ) : !data ? (
         <QueryErrorAlert
-          title="Não foi possível carregar os indicadores"
+          title={t`Não foi possível carregar os indicadores`}
           onRetry={() => void analytics.refetch()}
           retrying={analytics.isFetching}
         />
@@ -191,7 +196,7 @@ export function ReliabilityView() {
   );
 }
 
-const NO_VERDICT_HINT = "sem dados com parecer “como recebido”";
+const NO_VERDICT_HINT = msg`sem dados com parecer “como recebido”`;
 
 /**
  * One figure of the period, as plain text (the portal's "counts, no tiles"
@@ -245,58 +250,63 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
       <div className="flex flex-col gap-2">
         <Card>
           <CardPanel
-            render={<dl aria-label="Indicadores do período" />}
+            render={<dl aria-label={t`Indicadores do período`} />}
             className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4"
           >
             <PeriodFigure
-              label="Fora de tolerância"
+              label={t`Fora de tolerância`}
               value={
                 noVerdicts
                   ? "—"
                   : formatPercentPoints(totals.ootRatePct, { maxDecimals: 1 })
               }
               hint={
-                noVerdicts ? NO_VERDICT_HINT : "na condição “como recebido”"
+                noVerdicts
+                  ? i18n._(NO_VERDICT_HINT)
+                  : t`na condição “como recebido”`
               }
               tone={noVerdicts ? "neutral" : ootRateTone(totals.ootRatePct)}
             />
             <PeriodFigure
-              label="Calibrações no período"
+              label={t`Calibrações no período`}
               value={totals.jobs}
-              hint="aprovadas pelo laboratório"
+              hint={t`aprovadas pelo laboratório`}
               tone="neutral"
             />
             <PeriodFigure
-              label="Com parecer"
+              label={t`Com parecer`}
               value={formatPercentPoints(totals.coveragePct, {
                 maxDecimals: 1,
               })}
-              hint="dos ciclos têm parecer “como recebido”"
+              hint={t`dos ciclos têm parecer “como recebido”`}
               tone={coverageTone(totals.coveragePct)}
             />
             <PeriodFigure
-              label="Sem parecer"
+              label={t`Sem parecer`}
               value={totals.unknown}
-              hint="ciclos sem parecer “como recebido”"
+              hint={t`ciclos sem parecer “como recebido”`}
               tone="neutral"
             />
           </CardPanel>
         </Card>
         {/* Coverage honesty line — always visible so nothing is overstated */}
         <p className="px-1 text-xs text-muted-foreground text-pretty">
-          {totals.unknown} de {totals.jobs} calibrações sem parecer “como
-          recebido” no período.
-          {data.legalExcluded > 0
-            ? ` ${data.legalExcluded} calibrações de instrumentos em regime legal (Inmetro) não entram nos indicadores.`
-            : ""}
+          {[
+            t`${{ unknown: totals.unknown }} de ${{ jobs: totals.jobs }} calibrações sem parecer “como recebido” no período.`,
+            data.legalExcluded > 0
+              ? t`${{ legalExcluded: data.legalExcluded }} calibrações de instrumentos em regime legal (Inmetro) não entram nos indicadores.`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
       </div>
 
       {/* Trend */}
       <Panel className="p-5">
         <PanelHeader
-          title="Fora de tolerância por período"
-          description="Percentual de calibrações fora de tolerância na condição “como recebido”, sobre os ciclos com parecer."
+          title={t`Fora de tolerância por período`}
+          description={t`Percentual de calibrações fora de tolerância na condição “como recebido”, sobre os ciclos com parecer.`}
         />
         <div className="mt-4">
           <TrendBarChart trend={data.trend} />
@@ -306,18 +316,18 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
       {/* By asset type */}
       <Panel className="p-5">
         <PanelHeader
-          title="Por tipo de instrumento"
-          description="Fora de tolerância na condição “como recebido”, por família de instrumento."
+          title={t`Por tipo de instrumento`}
+          description={t`Fora de tolerância na condição “como recebido”, por família de instrumento.`}
         />
         <div className="mt-4">
           {data.byAssetType.length > 0 ? (
-            <TableFrame label="Fora de tolerância por tipo de instrumento">
+            <TableFrame label={t`Fora de tolerância por tipo de instrumento`}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead numeric>Calibrações</TableHead>
-                  <TableHead numeric>Fora de tolerância</TableHead>
-                  <TableHead numeric>Taxa</TableHead>
+                  <TableHead>{t`Tipo`}</TableHead>
+                  <TableHead numeric>{t`Calibrações`}</TableHead>
+                  <TableHead numeric>{t`Fora de tolerância`}</TableHead>
+                  <TableHead numeric>{t`Taxa`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -354,9 +364,7 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
               </TableBody>
             </TableFrame>
           ) : (
-            <p className="text-muted-foreground text-sm">
-              Nenhuma calibração no período.
-            </p>
+            <p className="text-muted-foreground text-sm">{t`Nenhuma calibração no período.`}</p>
           )}
         </div>
       </Panel>
@@ -364,20 +372,20 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
       {/* Worst offenders */}
       <Panel className="p-5">
         <PanelHeader
-          title="Instrumentos que mais reincidem"
-          description="Os que mais chegaram fora de tolerância. Investigue primeiro estes: encurtar a periodicidade ou substituir pode ser necessário."
+          title={t`Instrumentos que mais reincidem`}
+          description={t`Os que mais chegaram fora de tolerância. Investigue primeiro estes: encurtar a periodicidade ou substituir pode ser necessário.`}
         />
         <div className="mt-4">
           {data.worstOffenders.length > 0 ? (
-            <TableFrame label="Instrumentos que mais reincidem">
+            <TableFrame label={t`Instrumentos que mais reincidem`}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tag</TableHead>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead numeric>Fora / com parecer</TableHead>
-                  <TableHead numeric>Taxa</TableHead>
-                  <TableHead numeric>Última reprovação</TableHead>
+                  <TableHead>{t`Tag`}</TableHead>
+                  <TableHead>{t`Nome`}</TableHead>
+                  <TableHead>{t`Tipo`}</TableHead>
+                  <TableHead numeric>{t`Fora / com parecer`}</TableHead>
+                  <TableHead numeric>{t`Taxa`}</TableHead>
+                  <TableHead numeric>{t`Última reprovação`}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -428,8 +436,8 @@ function ReliabilityContent({ data }: { data: FleetAnalytics }) {
           ) : (
             <p className="text-muted-foreground text-sm">
               {noVerdicts
-                ? "Sem dados com parecer “como recebido” no período: não há como dizer se algum instrumento reincide."
-                : "Nenhuma reprovação “como recebido” no período."}
+                ? t`Sem dados com parecer “como recebido” no período: não há como dizer se algum instrumento reincide.`
+                : t`Nenhuma reprovação “como recebido” no período.`}
             </p>
           )}
         </div>
@@ -458,10 +466,7 @@ function TrendBarChart({ trend }: { trend: Array<FleetTrendBucket> }) {
   if (trend.length === 0 || !hasKnown) {
     return (
       <div className="bg-muted/30 flex min-h-32 items-center justify-center rounded-xl p-6 text-center">
-        <p className="text-muted-foreground max-w-sm text-pretty text-sm">
-          Nenhuma calibração com parecer “como recebido” no período — sem dados
-          para a tendência.
-        </p>
+        <p className="text-muted-foreground max-w-sm text-pretty text-sm">{t`Nenhuma calibração com parecer “como recebido” no período — sem dados para a tendência.`}</p>
       </div>
     );
   }

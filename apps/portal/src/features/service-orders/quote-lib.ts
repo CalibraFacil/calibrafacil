@@ -1,17 +1,26 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import type { PortalServiceOrderDetail } from "@calibra-facil/contracts/portal-client";
 
 type OrderEvents = PortalServiceOrderDetail["events"];
 
 /** The customer's names for a quote or repair line's type. */
-export const ITEM_TYPE_LABEL: Record<string, string> = {
-  service: "Serviço",
-  part: "Peça",
-  external_service: "Serviço externo",
-  freight: "Frete",
-  discount: "Desconto",
-  evaluation_fee: "Taxa de avaliação",
-  other: "Outro",
+const ITEM_TYPE_LABEL: Record<string, MessageDescriptor> = {
+  service: msg`Serviço`,
+  part: msg`Peça`,
+  external_service: msg`Serviço externo`,
+  freight: msg`Frete`,
+  discount: msg`Desconto`,
+  evaluation_fee: msg`Taxa de avaliação`,
+  other: msg`Outro`,
 };
+
+/** The line's type as the customer reads it; an unknown type shows as sent. */
+export function itemTypeLabel(type: string): string {
+  const label = ITEM_TYPE_LABEL[type];
+  return label ? i18n._(label) : type;
+}
 
 /** The latest event of one of `types`, by its time. */
 function latest(

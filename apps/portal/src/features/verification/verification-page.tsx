@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
@@ -139,11 +142,9 @@ function StatusHero({
             {data.jobId}
           </p>
           <p className="mt-1 text-sm text-muted-foreground text-pretty">
-            Emitido por {data.lab}
             {data.performedAt
-              ? `, calibração de ${formatInstant(data.performedAt, "date")}`
-              : ""}
-            .
+              ? t`Emitido por ${{ lab: data.lab }}, calibração de ${{ date: formatInstant(data.performedAt, "date") }}.`
+              : t`Emitido por ${{ lab: data.lab }}.`}
           </p>
           {note ? (
             <p className="mt-0.5 text-sm text-muted-foreground text-pretty">
@@ -174,10 +175,10 @@ function DownloadButton({
   const inForce = lifecycle === "ISSUED";
   const label =
     lifecycle === "WITHDRAWN"
-      ? "Baixar PDF original (retirado)"
+      ? t`Baixar PDF original (retirado)`
       : lifecycle === "SUPERSEDED"
-        ? "Baixar PDF original (substituído)"
-        : "Baixar PDF original";
+        ? t`Baixar PDF original (substituído)`
+        : t`Baixar PDF original`;
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -185,7 +186,7 @@ function DownloadButton({
       const url = await fetchCertificateDownloadUrl(token);
       window.location.href = url;
     } catch {
-      toast.error("Erro ao baixar certificado");
+      toast.error(t`Erro ao baixar certificado`);
     } finally {
       setDownloading(false);
     }
@@ -214,12 +215,12 @@ const OVERALL_TONE: Record<SignatureVerdictOverall, SignalTone> = {
   UNVERIFIABLE: "warning",
 };
 
-const OVERALL_LABEL: Record<SignatureVerdictOverall, string> = {
-  VALID: "Assinatura íntegra e confiável",
-  ALTERED: "Documento alterado",
-  UNSIGNED: "Arquivo sem a assinatura registrada",
-  REVOKED: "Certificado do assinante revogado",
-  UNVERIFIABLE: "Não foi possível confirmar",
+const OVERALL_LABEL: Record<SignatureVerdictOverall, MessageDescriptor> = {
+  VALID: msg`Assinatura íntegra e confiável`,
+  ALTERED: msg`Documento alterado`,
+  UNSIGNED: msg`Arquivo sem a assinatura registrada`,
+  REVOKED: msg`Certificado do assinante revogado`,
+  UNVERIFIABLE: msg`Não foi possível confirmar`,
 };
 
 /** A single boolean integrity check, one row of the verdict list. */
@@ -236,7 +237,7 @@ function VerdictCheck({
 }) {
   const tone: SignalTone =
     state === null ? "neutral" : state ? "ok" : falseTone;
-  const value = state === null ? "—" : state ? "OK" : "Falha";
+  const value = state === null ? "—" : state ? "OK" : t`Falha`;
   return (
     <DetailsItem label={label}>
       <span className="flex flex-col">
@@ -273,7 +274,7 @@ function SignatureIntegrity({ token }: { token: string }) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner className="size-4" />
-        Verificando a integridade da assinatura…
+        {t`Verificando a integridade da assinatura…`}
       </div>
     );
   }
@@ -281,9 +282,7 @@ function SignatureIntegrity({ token }: { token: string }) {
   const verdict = query.data?.verdict;
   if (query.isError || !verdict) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Não foi possível verificar a integridade da assinatura no momento.
-      </p>
+      <p className="text-sm text-muted-foreground">{t`Não foi possível verificar a integridade da assinatura no momento.`}</p>
     );
   }
 
@@ -302,21 +301,21 @@ function SignatureIntegrity({ token }: { token: string }) {
         ) : (
           <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
         )}
-        {OVERALL_LABEL[verdict.overall]}
+        {i18n._(OVERALL_LABEL[verdict.overall])}
       </p>
       <DetailsList>
-        <VerdictCheck label="Conteúdo" state={verdict.hashMatch} />
+        <VerdictCheck label={t`Conteúdo`} state={verdict.hashMatch} />
         <VerdictCheck
-          label="Assinatura"
+          label={t`Assinatura`}
           state={verdict.signatureCryptographicallyValid}
         />
         <VerdictCheck
-          label="Cadeia ICP-Brasil"
+          label={t`Cadeia ICP-Brasil`}
           state={verdict.signerChainsToIcpRoot}
           falseTone="warning"
         />
         <VerdictCheck
-          label="Validade"
+          label={t`Validade`}
           state={verdict.certNotExpiredAtCheckDate}
           falseTone="warning"
         />
@@ -324,7 +323,7 @@ function SignatureIntegrity({ token }: { token: string }) {
             the carimbo do tempo feature must not render a failing row. */}
         {verdict.timestampPresent ? (
           <VerdictCheck
-            label="Carimbo do tempo"
+            label={t`Carimbo do tempo`}
             state={true}
             // The signer sends an ISO instant (genTime.toISOString()); show it
             // the way every other date on the page reads.
@@ -338,7 +337,7 @@ function SignatureIntegrity({ token }: { token: string }) {
         {/* #646 fase b: revocation row only when a verified LCR was consulted. */}
         {verdict.revocationChecked ? (
           <VerdictCheck
-            label="Revogação (LCR)"
+            label={t`Revogação (LCR)`}
             state={verdict.certificateRevoked === false}
             hint={
               verdict.revocationTime
@@ -370,8 +369,8 @@ function UploadMatch({ token }: { token: string }) {
   return (
     <Panel className="w-full p-5">
       <PanelHeader
-        title="Confira o seu arquivo"
-        description="Envie o PDF que você recebeu para conferir se é idêntico ao documento emitido. O arquivo não é guardado."
+        title={t`Confira o seu arquivo`}
+        description={t`Envie o PDF que você recebeu para conferir se é idêntico ao documento emitido. O arquivo não é guardado.`}
         action={
           <Button
             onClick={() => inputRef.current?.click()}
@@ -379,7 +378,7 @@ function UploadMatch({ token }: { token: string }) {
             variant="outline"
           >
             <FileIcon />
-            Enviar PDF
+            {t`Enviar PDF`}
           </Button>
         }
       />
@@ -393,9 +392,10 @@ function UploadMatch({ token }: { token: string }) {
         />
       </div>
       {mutation.isError ? (
-        <p role="alert" className="mt-3 text-sm text-destructive-foreground">
-          Não foi possível conferir o arquivo. Tente novamente.
-        </p>
+        <p
+          role="alert"
+          className="mt-3 text-sm text-destructive-foreground"
+        >{t`Não foi possível conferir o arquivo. Tente novamente.`}</p>
       ) : null}
       {result ? (
         <div
@@ -411,11 +411,13 @@ function UploadMatch({ token }: { token: string }) {
             <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
           )}
           <div className="min-w-0 text-sm">
-            <p className="font-medium">{result.match ? "Confere" : "Difere"}</p>
+            <p className="font-medium">
+              {result.match ? t`Confere` : t`Difere`}
+            </p>
             <p className="text-muted-foreground">
               {result.match
-                ? "O arquivo é idêntico ao documento emitido."
-                : "Este arquivo não corresponde ao registro do laboratório."}
+                ? t`O arquivo é idêntico ao documento emitido.`
+                : t`Este arquivo não corresponde ao registro do laboratório.`}
             </p>
           </div>
         </div>
@@ -430,7 +432,7 @@ export function VerificationPage({ token }: { token: string }) {
   if (query.isPending) {
     return (
       <PublicShell>
-        <Spinner className="size-6" aria-label="Verificando o certificado" />
+        <Spinner className="size-6" aria-label={t`Verificando o certificado`} />
       </PublicShell>
     );
   }
@@ -441,16 +443,14 @@ export function VerificationPage({ token }: { token: string }) {
         <PublicStatusCard
           icon={TriangleAlertIcon}
           tone="warning"
-          title="Não foi possível verificar agora"
-          description="O serviço de verificação não respondeu. Isso não diz nada sobre o certificado: tente de novo em instantes."
+          title={t`Não foi possível verificar agora`}
+          description={t`O serviço de verificação não respondeu. Isso não diz nada sobre o certificado: tente de novo em instantes.`}
         >
           <Button
             variant="outline"
             loading={query.isFetching}
             onClick={() => void query.refetch()}
-          >
-            Tentar novamente
-          </Button>
+          >{t`Tentar novamente`}</Button>
         </PublicStatusCard>
       </PublicShell>
     );
@@ -462,8 +462,8 @@ export function VerificationPage({ token }: { token: string }) {
         <PublicStatusCard
           icon={TriangleAlertIcon}
           tone="critical"
-          title="Certificado inválido"
-          description="Não há certificado verificável neste link. Confira se o link ou o QR Code foi copiado inteiro; em caso de dúvida, fale com o laboratório que emitiu o certificado."
+          title={t`Certificado inválido`}
+          description={t`Não há certificado verificável neste link. Confira se o link ou o QR Code foi copiado inteiro; em caso de dúvida, fale com o laboratório que emitiu o certificado.`}
         />
       </PublicShell>
     );
@@ -476,7 +476,7 @@ export function VerificationPage({ token }: { token: string }) {
     <PublicShell
       align="top"
       width="lg"
-      footer="Verificação pública de certificado de calibração. Qualquer pessoa com este link pode conferir a autenticidade do documento."
+      footer={t`Verificação pública de certificado de calibração. Qualquer pessoa com este link pode conferir a autenticidade do documento.`}
     >
       <StatusHero
         data={data}
@@ -485,9 +485,7 @@ export function VerificationPage({ token }: { token: string }) {
           data.hasDocument ? (
             <DownloadButton token={token} lifecycle={lifecycleOf(data)} />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              Documento ainda não disponível para download.
-            </p>
+            <p className="text-sm text-muted-foreground">{t`Documento ainda não disponível para download.`}</p>
           )
         }
       />
@@ -496,16 +494,12 @@ export function VerificationPage({ token }: { token: string }) {
         <Notice
           tone="critical"
           icon={TriangleAlertIcon}
-          title="Certificado retirado"
+          title={t`Certificado retirado`}
         >
           <p>
-            Este certificado consta no registro, mas foi retirado pelo
-            laboratório emissor
             {data.withdrawnAt
-              ? ` em ${formatInstant(data.withdrawnAt, "date")}`
-              : ""}
-            . Não o utilize como referência; em caso de dúvida, contate o
-            laboratório.
+              ? t`Este certificado consta no registro, mas foi retirado pelo laboratório emissor em ${{ date: formatInstant(data.withdrawnAt, "date") }}. Não o utilize como referência; em caso de dúvida, contate o laboratório.`
+              : t`Este certificado consta no registro, mas foi retirado pelo laboratório emissor. Não o utilize como referência; em caso de dúvida, contate o laboratório.`}
           </p>
         </Notice>
       ) : null}
@@ -514,14 +508,12 @@ export function VerificationPage({ token }: { token: string }) {
         <Notice
           tone="warning"
           icon={TriangleAlertIcon}
-          title="Certificado substituído"
+          title={t`Certificado substituído`}
         >
           <p>
-            Este certificado foi substituído por uma versão mais recente
             {data.supersededAt
-              ? ` em ${formatInstant(data.supersededAt, "date")}`
-              : ""}
-            .
+              ? t`Este certificado foi substituído por uma versão mais recente em ${{ date: formatInstant(data.supersededAt, "date") }}.`
+              : t`Este certificado foi substituído por uma versão mais recente.`}
           </p>
           {data.supersededBy ? (
             <Link
@@ -529,7 +521,7 @@ export function VerificationPage({ token }: { token: string }) {
               params={{ token: data.supersededBy.verificationToken }}
               className="font-medium text-foreground underline underline-offset-2"
             >
-              Ver versão vigente: {data.supersededBy.jobId}
+              {t`Ver versão vigente: ${{ jobId: data.supersededBy.jobId }}`}
             </Link>
           ) : null}
         </Notice>
@@ -539,9 +531,11 @@ export function VerificationPage({ token }: { token: string }) {
         <Notice
           tone="info"
           icon={ShieldCheckIcon}
-          title={`Retificação${
-            data.amendmentNumber ? ` nº ${data.amendmentNumber}` : ""
-          }`}
+          title={
+            data.amendmentNumber
+              ? t`Retificação nº ${{ number: data.amendmentNumber }}`
+              : t`Retificação`
+          }
         >
           {data.amendmentReason ? <p>{data.amendmentReason}</p> : null}
         </Notice>
@@ -555,11 +549,9 @@ export function VerificationPage({ token }: { token: string }) {
           <h2
             id="identification-title"
             className="px-0.5 text-sm font-medium text-muted-foreground"
-          >
-            Identificação
-          </h2>
+          >{t`Identificação`}</h2>
           <DetailsList>
-            <DetailsItem label="Instrumento">
+            <DetailsItem label={t`Instrumento`}>
               <span className="flex flex-col">
                 <span>{data.asset.name}</span>
                 {data.asset.tag ? (
@@ -569,14 +561,14 @@ export function VerificationPage({ token }: { token: string }) {
                 ) : null}
               </span>
             </DetailsItem>
-            <DetailsItem label="Cliente">{data.customer}</DetailsItem>
-            <DetailsItem label="Serviço">{data.service}</DetailsItem>
-            <DetailsItem label="Data">
+            <DetailsItem label={t`Cliente`}>{data.customer}</DetailsItem>
+            <DetailsItem label={t`Serviço`}>{data.service}</DetailsItem>
+            <DetailsItem label={t`Data`}>
               <span className="tabular-nums">
                 {formatInstant(data.performedAt, "date")}
               </span>
             </DetailsItem>
-            <DetailsItem label="Laboratório">{data.lab}</DetailsItem>
+            <DetailsItem label={t`Laboratório`}>{data.lab}</DetailsItem>
           </DetailsList>
           {data.accreditation?.accredited ? (
             <div className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-xs/5">
@@ -585,15 +577,11 @@ export function VerificationPage({ token }: { token: string }) {
                 width={56}
               />
               <div className="min-w-0 text-sm">
-                <p className="font-medium">
-                  Calibração acreditada NBR ISO/IEC 17025
-                </p>
+                <p className="font-medium">{t`Calibração acreditada NBR ISO/IEC 17025`}</p>
                 <p className="text-muted-foreground">
-                  Emitido sob o escopo acreditado do laboratório
                   {data.accreditation.number
-                    ? ` (CAL ${data.accreditation.number})`
-                    : ""}
-                  .
+                    ? t`Emitido sob o escopo acreditado do laboratório (CAL ${{ number: data.accreditation.number }}).`
+                    : t`Emitido sob o escopo acreditado do laboratório.`}
                 </p>
               </div>
             </div>
@@ -607,24 +595,22 @@ export function VerificationPage({ token }: { token: string }) {
           <h2
             id="signature-title"
             className="px-0.5 text-sm font-medium text-muted-foreground"
-          >
-            Assinatura digital
-          </h2>
+          >{t`Assinatura digital`}</h2>
           {signature.signed ? (
             <div className="flex flex-col gap-3">
               <DetailsList>
-                <DetailsItem label="Signatário">
+                <DetailsItem label={t`Signatário`}>
                   {signature.signerName ?? null}
                 </DetailsItem>
                 <DetailsItem label="CPF/CNPJ" mono>
                   {signature.signerCpfCnpj ?? null}
                 </DetailsItem>
-                <DetailsItem label="Assinado em">
+                <DetailsItem label={t`Assinado em`}>
                   <span className="tabular-nums">
                     {formatInstant(signature.signedAt, "date")}
                   </span>
                 </DetailsItem>
-                <DetailsItem label="Série do certificado" mono>
+                <DetailsItem label={t`Série do certificado`} mono>
                   {signature.certificateSerial ? (
                     <span className="break-all text-xs">
                       {signature.certificateSerial}
@@ -632,17 +618,11 @@ export function VerificationPage({ token }: { token: string }) {
                   ) : null}
                 </DetailsItem>
               </DetailsList>
-              <p className="px-0.5 text-xs text-muted-foreground">
-                Assinatura digital com certificado A1 (PAdES/PKCS#7).
-              </p>
+              <p className="px-0.5 text-xs text-muted-foreground">{t`Assinatura digital com certificado A1 (PAdES/PKCS#7).`}</p>
               <SignatureIntegrity token={token} />
             </div>
           ) : (
-            <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground shadow-xs/5">
-              Este certificado não possui assinatura digital. A verificação
-              criptográfica está disponível para certificados emitidos pela
-              nuvem.
-            </p>
+            <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground shadow-xs/5">{t`Este certificado não possui assinatura digital. A verificação criptográfica está disponível para certificados emitidos pela nuvem.`}</p>
           )}
         </section>
       </div>

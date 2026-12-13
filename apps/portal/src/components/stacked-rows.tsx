@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 
@@ -106,7 +107,7 @@ export function StackedRow({
 /** Placeholder rows while a phone list loads. */
 export function StackedRowsSkeleton({
   rows = 4,
-  label = "Carregando",
+  label = t`Carregando`,
 }: {
   rows?: number;
   /** Accessible name of the loading list ("Carregando instrumentos"). */

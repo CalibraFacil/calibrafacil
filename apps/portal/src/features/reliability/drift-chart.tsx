@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { Key } from "react";
 import {
   Area,
@@ -94,10 +95,7 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
 
   if (plotted.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm text-pretty">
-        Pontos medidos sem repetição suficiente entre ciclos para traçar a
-        deriva.
-      </p>
+      <p className="text-muted-foreground text-sm text-pretty">{t`Pontos medidos sem repetição suficiente entre ciclos para traçar a deriva.`}</p>
     );
   }
 
@@ -141,7 +139,7 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
     plotted.map((series) => [
       series.dataKey,
       {
-        label: `Ponto ${series.entry.pointIndex + 1}`,
+        label: t`Ponto ${{ point: series.entry.pointIndex + 1 }}`,
         color: series.color,
       },
     ]),
@@ -231,9 +229,7 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
                       {numeric < 0 ? (
                         // The text token, not the chart stroke: it keeps
                         // 4.5:1 on the tooltip in both themes.
-                        <span className="font-medium text-destructive-foreground">
-                          fora de tolerância
-                        </span>
+                        <span className="font-medium text-destructive-foreground">{t`fora de tolerância`}</span>
                       ) : null}
                     </span>
                   );
@@ -249,7 +245,7 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
               fill="var(--chart-critical)"
               fillOpacity={0.06}
               label={{
-                value: "Fora de tolerância",
+                value: t`Fora de tolerância`,
                 position: "insideBottomRight",
                 fill: "var(--chart-critical)",
                 fontSize: 10,
@@ -265,7 +261,7 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
             strokeOpacity={0.55}
             strokeDasharray="5 4"
             label={{
-              value: "Limite de tolerância",
+              value: t`Limite de tolerância`,
               position: "insideTopLeft",
               className: "fill-muted-foreground",
               fontSize: 10,
@@ -350,28 +346,29 @@ export function DriftChart({ data }: { data: AssetDriftSeries }) {
                 style={{ backgroundColor: series.color }}
                 aria-hidden
               />
-              Ponto {series.entry.pointIndex + 1}
+              {t`Ponto ${{ point: series.entry.pointIndex + 1 }}`}
               {series.entry.drifting ? (
-                <StatusPill tone="warning" size="sm" dot={false}>
-                  deriva
-                </StatusPill>
+                <StatusPill
+                  tone="warning"
+                  size="sm"
+                  dot={false}
+                >{t`deriva`}</StatusPill>
               ) : null}
             </span>
           ))}
         </div>
       ) : driftingSeries.length > 0 ? (
         <div>
-          <StatusPill tone="warning" size="sm" dot={false}>
-            deriva
-          </StatusPill>
+          <StatusPill
+            tone="warning"
+            size="sm"
+            dot={false}
+          >{t`deriva`}</StatusPill>
         </div>
       ) : null}
 
       {driftingSeries.length > 0 ? (
-        <p className="text-pretty text-xs text-warning-foreground">
-          Tendência estatisticamente significativa em direção ao limite de
-          tolerância — considere encurtar a periodicidade.
-        </p>
+        <p className="text-pretty text-xs text-warning-foreground">{t`Tendência estatisticamente significativa em direção ao limite de tolerância — considere encurtar a periodicidade.`}</p>
       ) : null}
     </div>
   );

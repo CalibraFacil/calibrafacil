@@ -1,3 +1,5 @@
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
 import { CalendarDaysIcon, CircleCheckIcon } from "lucide-react";
@@ -32,7 +34,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
 
   const mutation = useSetAssetInterval(asset.id, {
     onSuccess: () => {
-      toast.success("Periodicidade atualizada.");
+      toast.success(t`Periodicidade atualizada.`);
       setRationale("");
     },
     onError: (error) => toast.error(error.message),
@@ -47,23 +49,29 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
   const canSubmit =
     monthsValid && rationale.trim().length > 0 && !mutation.isPending;
 
+  const currentMonths = asset.calibrationIntervalMonths;
   const currentLabel =
-    asset.calibrationIntervalMonths != null
-      ? `${asset.calibrationIntervalMonths} ${asset.calibrationIntervalMonths === 1 ? "mês" : "meses"} · definida por você`
-      : "aguardando definição do cliente";
+    currentMonths != null
+      ? plural(currentMonths, {
+          one: "# mês · definida por você",
+          other: "# meses · definida por você",
+        })
+      : t`aguardando definição do cliente`;
 
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Periodicidade de calibração"
-        description="Você define com que frequência este instrumento deve ser recalibrado — o laboratório não atribui periodicidade."
+        title={t`Periodicidade de calibração`}
+        description={t`Você define com que frequência este instrumento deve ser recalibrado — o laboratório não atribui periodicidade.`}
       />
       <div className="mt-4 space-y-4">
         <div className="flex items-center gap-2">
           <CalendarDaysIcon className="text-muted-foreground size-4 shrink-0" />
           <span className="text-sm">
-            Atual:{" "}
-            <span className="font-mono tabular-nums">{currentLabel}</span>
+            <Trans>
+              Atual:{" "}
+              <span className="font-mono tabular-nums">{currentLabel}</span>
+            </Trans>
           </span>
         </div>
 
@@ -79,7 +87,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="interval-months">Intervalo (meses)</Label>
+            <Label htmlFor="interval-months">{t`Intervalo (meses)`}</Label>
             <Input
               id="interval-months"
               type="number"
@@ -88,21 +96,19 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
               max={120}
               value={months}
               onChange={(event) => setMonths(event.target.value)}
-              placeholder="Ex.: 12"
+              placeholder={t`Ex.: 12`}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="interval-rationale">Justificativa</Label>
+            <Label htmlFor="interval-rationale">{t`Justificativa`}</Label>
             <Textarea
               id="interval-rationale"
               value={rationale}
               onChange={(event) => setRationale(event.target.value)}
-              placeholder="Motivo (histórico de estabilidade, recomendação do fabricante, intensidade de uso…)."
+              placeholder={t`Motivo (histórico de estabilidade, recomendação do fabricante, intensidade de uso…).`}
               rows={3}
             />
-            <p className="text-muted-foreground text-xs text-pretty">
-              A justificativa fica registrada no histórico do instrumento.
-            </p>
+            <p className="text-muted-foreground text-xs text-pretty">{t`A justificativa fica registrada no histórico do instrumento.`}</p>
           </div>
           <Button
             type="submit"
@@ -110,7 +116,7 @@ export function IntervalEditorPanel({ asset }: { asset: AssetDetail }) {
             className={ACTION_BUTTON_CLASS}
           >
             <CircleCheckIcon />
-            {mutation.isPending ? "Salvando…" : "Salvar periodicidade"}
+            {mutation.isPending ? t`Salvando…` : t`Salvar periodicidade`}
           </Button>
         </form>
       </div>

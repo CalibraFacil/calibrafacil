@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -9,12 +12,10 @@ import { redeemAccessCode } from "./queries";
 
 type EntryError = "invalid" | "throttled" | "unavailable" | null;
 
-const ERROR_COPY: Record<Exclude<EntryError, null>, string> = {
-  invalid:
-    "Código inválido ou expirado. Verifique o código no e-mail recebido.",
-  throttled: "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
-  unavailable:
-    "Não foi possível verificar o código agora. Tente novamente em instantes.",
+const ERROR_COPY: Record<Exclude<EntryError, null>, MessageDescriptor> = {
+  invalid: msg`Código inválido ou expirado. Verifique o código no e-mail recebido.`,
+  throttled: msg`Muitas tentativas. Aguarde alguns minutos e tente novamente.`,
+  unavailable: msg`Não foi possível verificar o código agora. Tente novamente em instantes.`,
 };
 
 /**
@@ -57,15 +58,13 @@ export function CodeEntryPage() {
   }
 
   return (
-    <PublicShell footer="O código tem 8 letras e números; espaços e hífens são ignorados. Ele deixa de funcionar quando o orçamento é respondido ou expira.">
+    <PublicShell
+      footer={t`O código tem 8 letras e números; espaços e hífens são ignorados. Ele deixa de funcionar quando o orçamento é respondido ou expira.`}
+    >
       <section className="flex w-full flex-col gap-5 rounded-2xl border bg-card p-6 shadow-xs/5 sm:p-8">
         <div className="flex flex-col gap-1.5 text-center">
-          <h1 className="text-lg font-semibold tracking-tight">
-            Acessar orçamento com código
-          </h1>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Digite o código de aprovação enviado com o orçamento por e-mail.
-          </p>
+          <h1 className="text-lg font-semibold tracking-tight">{t`Acessar orçamento com código`}</h1>
+          <p className="text-sm text-muted-foreground text-pretty">{t`Digite o código de aprovação enviado com o orçamento por e-mail.`}</p>
         </div>
 
         <form
@@ -82,7 +81,7 @@ export function CodeEntryPage() {
               setError(null);
             }}
             placeholder="K7WM3P9A"
-            aria-label="Código de aprovação"
+            aria-label={t`Código de aprovação`}
             aria-invalid={error === "invalid" || undefined}
             aria-describedby={error ? "access-code-error" : undefined}
             autoComplete="one-time-code"
@@ -98,7 +97,7 @@ export function CodeEntryPage() {
               role="alert"
               className="text-sm text-destructive-foreground"
             >
-              {ERROR_COPY[error]}
+              {i18n._(ERROR_COPY[error])}
             </p>
           ) : null}
 
@@ -107,9 +106,7 @@ export function CodeEntryPage() {
             disabled={!canSubmit && !redeemMutation.isPending}
             loading={redeemMutation.isPending}
             className="w-full"
-          >
-            Acessar orçamento
-          </Button>
+          >{t`Acessar orçamento`}</Button>
         </form>
       </section>
     </PublicShell>

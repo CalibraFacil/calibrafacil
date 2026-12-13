@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import {
   getPortalSession,
@@ -21,7 +22,7 @@ async function activatePortalOrganization(organizationId: string) {
   // Plain copy on purpose: this runs in the route's beforeLoad, which is part
   // of the initial bundle graph, and the auth message catalog is not.
   if (result.error) {
-    throw new Error("Falha ao ativar a organização");
+    throw new Error(t`Falha ao ativar a organização`);
   }
 }
 

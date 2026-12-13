@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useIsMobile } from "@calibra-facil/ui/use-mobile";
@@ -16,9 +17,9 @@ import { settingsNavRoutes } from "@/lib/route-registry";
  * (`settingsNav`). Mobile collapses to a native select.
  */
 
-const NAV_ITEMS = settingsNavRoutes();
-
 export function SettingsNav() {
+  // Titles resolve in the active language, so the list is read at render.
+  const NAV_ITEMS = settingsNavRoutes();
   const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ export function SettingsNav() {
   return (
     <nav
       className="w-52 shrink-0 md:sticky md:top-20 md:self-start"
-      aria-label="Configurações"
+      aria-label={t`Configurações`}
     >
       <ul className="flex flex-col gap-0.5">
         {NAV_ITEMS.map((item) => {

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { LogOutIcon } from "lucide-react";
 
 import {
@@ -59,8 +60,8 @@ export function ProfileSettingsPage() {
     <div className="flex flex-col gap-6">
       <Panel className="p-5">
         <PanelHeader
-          title="Perfil"
-          description="Seus dados de acesso ao portal do cliente."
+          title={t`Perfil`}
+          description={t`Seus dados de acesso ao portal do cliente.`}
         />
         <div className="mt-5 flex items-center gap-4">
           <Avatar className="size-14 rounded-xl">
@@ -77,28 +78,25 @@ export function ProfileSettingsPage() {
           </div>
         </div>
         <DetailsList className="mt-5">
-          <DetailsItem label="Empresa">
-            {activeOrg?.name ?? "Nenhuma selecionada"}
+          <DetailsItem label={t`Empresa`}>
+            {activeOrg?.name ?? t`Nenhuma selecionada`}
           </DetailsItem>
-          <DetailsItem label="Acesso">Portal do cliente</DetailsItem>
-          <DetailsItem label="Entrada">Link por e-mail, sem senha</DetailsItem>
+          <DetailsItem label={t`Acesso`}>{t`Portal do cliente`}</DetailsItem>
+          <DetailsItem
+            label={t`Entrada`}
+          >{t`Link por e-mail, sem senha`}</DetailsItem>
         </DetailsList>
-        <p className="mt-3 text-xs text-muted-foreground text-pretty">
-          O e-mail de acesso é definido pelo laboratório que gerencia o seu
-          convite.
-        </p>
+        <p className="mt-3 text-xs text-muted-foreground text-pretty">{t`O e-mail de acesso é definido pelo laboratório que gerencia o seu convite.`}</p>
       </Panel>
 
       <Panel className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold">Sair do portal</h2>
-          <p className="text-sm text-muted-foreground">
-            Encerra a sessão neste navegador.
-          </p>
+          <h2 className="text-sm font-semibold">{t`Sair do portal`}</h2>
+          <p className="text-sm text-muted-foreground">{t`Encerra a sessão neste navegador.`}</p>
         </div>
         <Button variant="outline" onClick={() => void handleSignOut()}>
           <LogOutIcon />
-          Sair
+          {t`Sair`}
         </Button>
       </Panel>
     </div>

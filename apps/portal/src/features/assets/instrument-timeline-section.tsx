@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -25,7 +27,7 @@ import {
   type useInstrumentTimelineSources,
 } from "./timeline-queries";
 
-const OWNER_LABEL = { you: "Você", lab: "Laboratório" } as const;
+const OWNER_LABEL = { you: msg`Você`, lab: msg`Laboratório` } as const;
 
 const KIND_ICON = {
   request: ClipboardListIcon,
@@ -91,7 +93,9 @@ function toTimelineItem(event: InstrumentEvent): TimelineItem {
     description: (
       <span className="flex flex-col gap-1.5">
         <span>
-          <span className="text-foreground">{OWNER_LABEL[event.owner]}</span>
+          <span className="text-foreground">
+            {i18n._(OWNER_LABEL[event.owner])}
+          </span>
           {event.meta ? <> · {event.meta}</> : null}
         </span>
         {certificate ? (
@@ -102,7 +106,7 @@ function toTimelineItem(event: InstrumentEvent): TimelineItem {
                 jobId={certificate.jobId}
                 size="xs"
                 variant="ghost"
-                label="Baixar PDF"
+                label={t`Baixar PDF`}
               />
             ) : null}
             <CopyVerificationLinkButton
@@ -137,9 +141,7 @@ export function InstrumentTimelineSection({
     <section aria-labelledby="instrument-timeline" className="flex flex-col">
       {/* The tab above already says "Linha do tempo": the heading is for
           assistive tech only, and the row keeps just its action. */}
-      <h2 id="instrument-timeline" className="sr-only">
-        Linha do tempo
-      </h2>
+      <h2 id="instrument-timeline" className="sr-only">{t`Linha do tempo`}</h2>
       {asset.certificateCount > 0 ? (
         <div className="-mt-2 flex justify-end pb-2">
           <Button
@@ -148,38 +150,36 @@ export function InstrumentTimelineSection({
             render={<Link to="/certificates" search={{ assetId: asset.id }} />}
           >
             {asset.certificateCount === 1
-              ? "Ver o certificado em Documentos"
-              : `Ver os ${asset.certificateCount} certificados em Documentos`}
+              ? t`Ver o certificado em Documentos`
+              : t`Ver os ${{ certificateCount: asset.certificateCount }} certificados em Documentos`}
           </Button>
         </div>
       ) : null}
 
       {timeline.isError ? (
         <p className="mb-4 text-sm text-muted-foreground">
-          Parte do histórico não carregou; a lista pode estar incompleta.{" "}
+          {t`Parte do histórico não carregou; a lista pode estar incompleta.`}{" "}
           <button
             type="button"
             onClick={timeline.retry}
             className="font-medium text-link underline-offset-2 hover:underline"
-          >
-            Tentar de novo
-          </button>
+          >{t`Tentar de novo`}</button>
         </p>
       ) : null}
 
       {events.length > 0 ? (
-        <Timeline label="Linha do tempo do instrumento" items={events} />
+        <Timeline label={t`Linha do tempo do instrumento`} items={events} />
       ) : timeline.isLoading ? null : (
         <p className="py-3 text-muted-foreground text-sm">
           {asset.inLab
-            ? "Nada registrado ainda. O certificado aparece aqui quando a calibração for aprovada."
-            : "Nada registrado ainda. Solicite uma calibração para enviar este instrumento ao laboratório."}
+            ? t`Nada registrado ainda. O certificado aparece aqui quando a calibração for aprovada.`
+            : t`Nada registrado ainda. Solicite uma calibração para enviar este instrumento ao laboratório.`}
         </p>
       )}
       {timeline.isLoading ? (
         <div
           role="status"
-          aria-label="Carregando o histórico"
+          aria-label={t`Carregando o histórico`}
           className="mt-4 flex items-start gap-3"
         >
           <Skeleton className="size-7 rounded-full" />
@@ -192,12 +192,16 @@ export function InstrumentTimelineSection({
 
       {hiddenCertificates > 0 || timeline.requestsTruncated ? (
         <p className="mt-5 text-xs text-muted-foreground text-pretty">
-          {hiddenCertificates > 0
-            ? `Aqui aparecem os ${asset.certificates.length} certificados mais recentes; os outros ${hiddenCertificates} estão em Documentos. `
-            : null}
-          {timeline.requestsTruncated
-            ? `Solicitações: só as suas ${TIMELINE_REQUEST_LIMIT} mais recentes entram nesta lista.`
-            : null}
+          {[
+            hiddenCertificates > 0
+              ? t`Aqui aparecem os ${{ count: asset.certificates.length }} certificados mais recentes; os outros ${hiddenCertificates} estão em Documentos.`
+              : null,
+            timeline.requestsTruncated
+              ? t`Solicitações: só as suas ${TIMELINE_REQUEST_LIMIT} mais recentes entram nesta lista.`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
       ) : null}
     </section>

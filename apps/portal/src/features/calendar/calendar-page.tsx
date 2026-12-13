@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg, plural, t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
 import { useState } from "react";
@@ -32,14 +34,22 @@ import {
 import { StatusPill } from "@/components/status-pill";
 import { STATUS_TONE } from "@calibra-facil/ui/status-tone";
 import { getInstrumentStatus } from "@/lib/calibration-status";
-import { formatLocalDay, pluralize } from "@calibra-facil/shared/format";
+import { formatLocalDay } from "@calibra-facil/shared/format";
 import { cn } from "@calibra-facil/ui/utils";
 import { useCalendarDues, type CalendarDueAsset } from "./queries";
 import { usePortalUnits } from "@/features/fleet/queries";
 import { PortalVisitsPanel } from "@/features/visits/visits-panel";
 import { dayKey, groupDuesByDay, parseMonthParam, toMonthParam } from "./lib";
 
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const WEEKDAYS = [
+  msg({ message: "Dom", context: "weekday abbreviation" }),
+  msg({ message: "Seg", context: "weekday abbreviation" }),
+  msg({ message: "Ter", context: "weekday abbreviation" }),
+  msg({ message: "Qua", context: "weekday abbreviation" }),
+  msg({ message: "Qui", context: "weekday abbreviation" }),
+  msg({ message: "Sex", context: "weekday abbreviation" }),
+  msg({ message: "Sáb", context: "weekday abbreviation" }),
+];
 
 const TONE_RANK: Record<SignalTone, number> = {
   critical: 4,
@@ -116,6 +126,7 @@ export function CalendarView({
   const selectedDues = effectiveSelected
     ? (duesByDay.get(effectiveSelected) ?? [])
     : [];
+  const selectedCount = selectedDues.length;
   const selectedDate = effectiveSelected
     ? new Date(`${effectiveSelected}T12:00:00`)
     : null;
@@ -135,12 +146,18 @@ export function CalendarView({
     ? null
     : [
         monthDues.length === 0
-          ? "Nenhum vencimento no mês"
-          : pluralize(monthDues.length, "vencimento", "vencimentos"),
+          ? t`Nenhum vencimento no mês`
+          : plural(
+              { count: monthDues.length },
+              {
+                one: "# vencimento",
+                other: "# vencimentos",
+              },
+            ),
         monthOverdue > 0
-          ? pluralize(monthOverdue, "vencido", "vencidos")
+          ? plural(monthOverdue, { one: "# vencido", other: "# vencidos" })
           : null,
-        monthInLab > 0 ? `${monthInLab} no laboratório` : null,
+        monthInLab > 0 ? t`${monthInLab} no laboratório` : null,
       ]
         .filter(Boolean)
         .join(" · ");
@@ -150,14 +167,14 @@ export function CalendarView({
       {showUnitFilter ? (
         <div className="flex items-center gap-2">
           <NativeSelect
-            aria-label="Filtrar por unidade"
+            aria-label={t`Filtrar por unidade`}
             value={unitId === null ? "" : String(unitId)}
             onChange={(event) =>
               setUnitId(event.target.value ? Number(event.target.value) : null)
             }
             className="w-56"
           >
-            <NativeSelectOption value="">Todas as unidades</NativeSelectOption>
+            <NativeSelectOption value="">{t`Todas as unidades`}</NativeSelectOption>
             {units.map((unit) => (
               <NativeSelectOption key={unit.id} value={String(unit.id)}>
                 {unit.name}
@@ -185,14 +202,12 @@ export function CalendarView({
                 variant="outline"
                 size="sm"
                 onClick={() => goToMonth(new Date())}
-              >
-                Hoje
-              </Button>
+              >{t`Hoje`}</Button>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => goToMonth(addMonths(monthStart, -1))}
-                aria-label="Mês anterior"
+                aria-label={t`Mês anterior`}
               >
                 <ChevronLeftIcon />
               </Button>
@@ -200,7 +215,7 @@ export function CalendarView({
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => goToMonth(addMonths(monthStart, 1))}
-                aria-label="Próximo mês"
+                aria-label={t`Próximo mês`}
               >
                 <ChevronRightIcon />
               </Button>
@@ -219,7 +234,7 @@ export function CalendarView({
           {error && !data ? (
             <div className="mt-4">
               <QueryErrorAlert
-                title="Não foi possível carregar o calendário"
+                title={t`Não foi possível carregar o calendário`}
                 onRetry={() => void refetch()}
                 retrying={isFetching}
               />
@@ -228,7 +243,7 @@ export function CalendarView({
             <>
               <div className="mt-4 grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted-foreground">
                 {WEEKDAYS.map((weekday) => (
-                  <div key={weekday}>{weekday}</div>
+                  <div key={weekday.id}>{i18n._(weekday)}</div>
                 ))}
               </div>
               <div className="mt-1 grid grid-cols-7 gap-1">
@@ -239,17 +254,23 @@ export function CalendarView({
                   const selected = effectiveSelected === key;
                   const tone = dues.length > 0 ? worstTone(dues) : null;
 
+                  const dayLabel = formatLocalDay(day, "date-long");
+                  const dueCount = plural(
+                    { count: dues.length },
+                    {
+                      one: "# vencimento",
+                      other: "# vencimentos",
+                    },
+                  );
                   return (
                     <button
                       key={key}
                       type="button"
                       onClick={() => setSelectedDay(key)}
                       aria-pressed={selected}
-                      aria-label={`${formatLocalDay(day, "date-long")}${
-                        dues.length > 0
-                          ? `, ${dues.length} vencimento${dues.length === 1 ? "" : "s"}`
-                          : ""
-                      }`}
+                      aria-label={
+                        dues.length > 0 ? t`${dayLabel}, ${dueCount}` : dayLabel
+                      }
                       className={cn(
                         "flex min-h-14 flex-col items-start gap-1 rounded-lg border border-transparent p-1.5 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring sm:min-h-18",
                         // Out-of-month days read quieter by their number,
@@ -301,22 +322,24 @@ export function CalendarView({
               title={
                 selectedDate
                   ? formatLocalDay(selectedDate, "date-long")
-                  : "Escolha um dia"
+                  : t`Escolha um dia`
               }
               description={
                 selectedDate
                   ? !data
                     ? error
-                      ? "Não foi possível carregar os vencimentos."
-                      : "Carregando vencimentos…"
+                      ? t`Não foi possível carregar os vencimentos.`
+                      : t`Carregando vencimentos…`
                     : selectedDues.length === 0
-                      ? "Nenhum vencimento neste dia."
-                      : pluralize(
-                          selectedDues.length,
-                          "vencimento neste dia",
-                          "vencimentos neste dia",
+                      ? t`Nenhum vencimento neste dia.`
+                      : plural(
+                          { count: selectedDues.length },
+                          {
+                            one: "# vencimento neste dia",
+                            other: "# vencimentos neste dia",
+                          },
                         )
-                  : "Toque em um dia do calendário para ver os instrumentos."
+                  : t`Toque em um dia do calendário para ver os instrumentos.`
               }
             />
           </div>
@@ -356,7 +379,7 @@ export function CalendarView({
                 }
               >
                 <PlusIcon />
-                Solicitar calibração destes ({selectedDues.length})
+                {t`Solicitar calibração destes (${selectedCount})`}
               </Button>
             </div>
           ) : null}

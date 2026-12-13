@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { isServiceOrderDecidingQuoteStatus } from "@calibra-facil/schemas/machines";
 import {
   SERVICE_ORDER_STATUS,
@@ -10,10 +13,10 @@ import type { SignalTone } from "@calibra-facil/shared/status-vocabulary";
  * the lab's side ("Aguardando aprovação do orçamento" → it is the customer who
  * approves). The tone always stays the shared vocabulary's.
  */
-const CUSTOMER_LABEL: Partial<Record<ServiceOrderStatus, string>> = {
-  awaiting_quote_approval: "Aguardando sua aprovação",
-  awaiting_tech_evaluation: "Aguardando avaliação",
-  quote_rejected: "Orçamento recusado",
+const CUSTOMER_LABEL: Partial<Record<ServiceOrderStatus, MessageDescriptor>> = {
+  awaiting_quote_approval: msg`Aguardando sua aprovação`,
+  awaiting_tech_evaluation: msg`Aguardando avaliação`,
+  quote_rejected: msg`Orçamento recusado`,
 };
 
 /**
@@ -26,12 +29,16 @@ export function getServiceOrderStatus(status: string): {
   tone: SignalTone;
 } {
   const known = SERVICE_ORDER_STATUS.parse(status);
-  return known
-    ? {
-        label: CUSTOMER_LABEL[known] ?? SERVICE_ORDER_STATUS.label(known),
-        tone: SERVICE_ORDER_STATUS.tone(known),
-      }
-    : { label: `Status desconhecido (${status})`, tone: "warning" };
+  if (!known) {
+    return { label: t`Status desconhecido (${status})`, tone: "warning" };
+  }
+  const customerLabel = CUSTOMER_LABEL[known];
+  return {
+    label: customerLabel
+      ? i18n._(customerLabel)
+      : SERVICE_ORDER_STATUS.label(known),
+    tone: SERVICE_ORDER_STATUS.tone(known),
+  };
 }
 
 /**

@@ -1,3 +1,6 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 import { Card, CardPanel } from "@calibra-facil/ui/card";
 import { StageTracker, type Stage } from "@calibra-facil/ui/stage-tracker";
@@ -6,9 +9,12 @@ import { useIsMobile } from "@calibra-facil/ui/use-mobile";
 
 import type { OrderStatusSummary } from "./order-stages";
 
-const OWNER_LABEL: Record<OrderStatusSummary["owner"], string | null> = {
-  you: "Com você",
-  lab: "Com o laboratório",
+const OWNER_LABEL: Record<
+  OrderStatusSummary["owner"],
+  MessageDescriptor | null
+> = {
+  you: msg`Com você`,
+  lab: msg`Com o laboratório`,
   none: null,
 };
 
@@ -40,7 +46,8 @@ export function OrderStatusCard({
   children?: ReactNode;
 }) {
   const isMobile = useIsMobile();
-  const owner = OWNER_LABEL[summary.owner];
+  const ownerLabel = OWNER_LABEL[summary.owner];
+  const owner = ownerLabel ? i18n._(ownerLabel) : null;
   // The title already says the current sub-state: its caption under the
   // track would repeat it.
   const track = stages.map((stage) =>

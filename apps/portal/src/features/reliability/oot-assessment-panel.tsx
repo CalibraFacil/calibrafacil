@@ -1,3 +1,7 @@
+import { i18n } from "@lingui/core";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { DetailsItem, DetailsList } from "@calibra-facil/ui/details-list";
 import { useState } from "react";
 import { toast } from "@calibra-facil/ui/toast-facade";
@@ -31,21 +35,23 @@ import { useAssessOotEvent, useOotEvents } from "./queries";
 import { isOotDecision, type OotDecision, type OotEvent } from "./types";
 import { formatInstant } from "@calibra-facil/shared/format";
 
-const DECISION_META: Record<OotDecision, { label: string; tone: SignalTone }> =
-  {
-    NO_IMPACT: { label: "Sem impacto em resultados anteriores", tone: "ok" },
-    IMPACT_CONTAINED: {
-      label: "Impacto identificado e contido",
-      tone: "warning",
-    },
-    IMPACT_ESCALATED: {
-      label: "Impacto identificado — ação escalada",
-      tone: "critical",
-    },
-  };
+const DECISION_META: Record<
+  OotDecision,
+  { label: MessageDescriptor; tone: SignalTone }
+> = {
+  NO_IMPACT: { label: msg`Sem impacto em resultados anteriores`, tone: "ok" },
+  IMPACT_CONTAINED: {
+    label: msg`Impacto identificado e contido`,
+    tone: "warning",
+  },
+  IMPACT_ESCALATED: {
+    label: msg`Impacto identificado — ação escalada`,
+    tone: "critical",
+  },
+};
 
 function yesNo(value: boolean | null): string {
-  return value === null ? "—" : value ? "Sim" : "Não";
+  return value === null ? "—" : value ? t`Sim` : t`Não`;
 }
 
 /** "2026-05-03T…" → the user's day, "2026-05-03", for a date input default. */
@@ -95,6 +101,8 @@ export function OotAssessmentPanel({
 }
 
 function OotAssessmentForm({ event }: { event: OotEvent }) {
+  const jobIdentifier = event.jobIdentifier;
+  const detectedDate = formatInstant(event.detectedAt, "date-medium");
   const [decision, setDecision] = useState<OotDecision | "">("");
   const [rationale, setRationale] = useState("");
   const [periodStart, setPeriodStart] = useState(
@@ -107,7 +115,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
   const [customerNotified, setCustomerNotified] = useState(false);
 
   const mutation = useAssessOotEvent(event.id, {
-    onSuccess: () => toast.success("Avaliação registrada"),
+    onSuccess: () => toast.success(t`Avaliação registrada`),
     onError: (error) => toast.error(error.message),
   });
 
@@ -139,22 +147,19 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
             )}
           >
             <OctagonAlertIcon className="size-3.5" />
-            Ação requerida
+            {t`Ação requerida`}
           </span>
         }
-        title="Avaliação de impacto"
+        title={t`Avaliação de impacto`}
         description={
-          <>
-            Este instrumento foi reprovado na condição &ldquo;como
-            recebido&rdquo; na calibração{" "}
-            <span className="font-mono tabular-nums">
-              {event.jobIdentifier}
-            </span>{" "}
-            ({formatInstant(event.detectedAt, "date-medium")}). Cabe a você,
-            como responsável pelo processo, determinar se resultados de medição
-            anteriores foram afetados e registrar a decisão — este registro é a
-            sua evidência de auditoria.
-          </>
+          <Trans>
+            Este instrumento foi reprovado na condição “como recebido” na
+            calibração{" "}
+            <span className="font-mono tabular-nums">{jobIdentifier}</span> (
+            {detectedDate}). Cabe a você, como responsável pelo processo,
+            determinar se resultados de medição anteriores foram afetados e
+            registrar a decisão — este registro é a sua evidência de auditoria.
+          </Trans>
         }
       />
 
@@ -167,7 +172,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
         }}
       >
         <div className="space-y-1.5">
-          <Label htmlFor={`oot-decision-${event.id}`}>Decisão</Label>
+          <Label htmlFor={`oot-decision-${event.id}`}>{t`Decisão`}</Label>
           <Select
             value={decision || null}
             onValueChange={(value) => {
@@ -179,41 +184,41 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
             <SelectTrigger
               id={`oot-decision-${event.id}`}
               className="w-full"
-              aria-label="Decisão da avaliação de impacto"
+              aria-label={t`Decisão da avaliação de impacto`}
             >
               <span className={decision === "" ? "text-muted-foreground" : ""}>
                 {decision === ""
-                  ? "Selecione a decisão"
-                  : DECISION_META[decision].label}
+                  ? t`Selecione a decisão`
+                  : i18n._(DECISION_META[decision].label)}
               </span>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="NO_IMPACT">Sem impacto</SelectItem>
-              <SelectItem value="IMPACT_CONTAINED">Impacto contido</SelectItem>
-              <SelectItem value="IMPACT_ESCALATED">Impacto escalado</SelectItem>
+              <SelectItem value="NO_IMPACT">{t`Sem impacto`}</SelectItem>
+              <SelectItem value="IMPACT_CONTAINED">{t`Impacto contido`}</SelectItem>
+              <SelectItem value="IMPACT_ESCALATED">{t`Impacto escalado`}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor={`oot-rationale-${event.id}`}>Justificativa</Label>
+          <Label
+            htmlFor={`oot-rationale-${event.id}`}
+          >{t`Justificativa`}</Label>
           <Textarea
             id={`oot-rationale-${event.id}`}
             value={rationale}
             onChange={(changeEvent) => setRationale(changeEvent.target.value)}
-            placeholder="Como o impacto foi avaliado: produtos verificados, medições repetidas, tolerâncias de processo…"
+            placeholder={t`Como o impacto foi avaliado: produtos verificados, medições repetidas, tolerâncias de processo…`}
             rows={3}
           />
-          <p className="text-muted-foreground text-xs text-pretty">
-            Mínimo de 10 caracteres — descreva a avaliação realizada.
-          </p>
+          <p className="text-muted-foreground text-xs text-pretty">{t`Mínimo de 10 caracteres — descreva a avaliação realizada.`}</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor={`oot-period-start-${event.id}`}>
-              Início do período afetado
-            </Label>
+            <Label
+              htmlFor={`oot-period-start-${event.id}`}
+            >{t`Início do período afetado`}</Label>
             <Input
               id={`oot-period-start-${event.id}`}
               type="date"
@@ -224,9 +229,9 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor={`oot-period-end-${event.id}`}>
-              Fim do período afetado
-            </Label>
+            <Label
+              htmlFor={`oot-period-end-${event.id}`}
+            >{t`Fim do período afetado`}</Label>
             <Input
               id={`oot-period-end-${event.id}`}
               type="date"
@@ -235,9 +240,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
             />
           </div>
         </div>
-        <p className="text-muted-foreground text-xs text-pretty">
-          Janela suspeita: da última calibração aprovada até a reprovação.
-        </p>
+        <p className="text-muted-foreground text-xs text-pretty">{t`Janela suspeita: da última calibração aprovada até a reprovação.`}</p>
 
         <div className="space-y-3">
           <div className="flex items-center gap-2">
@@ -249,9 +252,9 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
                 if (checked !== true) setCustomerNotified(false);
               }}
             />
-            <Label htmlFor={`oot-shipped-${event.id}`}>
-              Produto suspeito foi expedido?
-            </Label>
+            <Label
+              htmlFor={`oot-shipped-${event.id}`}
+            >{t`Produto suspeito foi expedido?`}</Label>
           </div>
           {suspectShipped ? (
             <div className="flex items-center gap-2 pl-6">
@@ -262,9 +265,9 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
                   setCustomerNotified(checked === true)
                 }
               />
-              <Label htmlFor={`oot-notified-${event.id}`}>
-                Clientes afetados foram notificados?
-              </Label>
+              <Label
+                htmlFor={`oot-notified-${event.id}`}
+              >{t`Clientes afetados foram notificados?`}</Label>
             </div>
           ) : null}
         </div>
@@ -275,7 +278,7 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
           className={ACTION_BUTTON_CLASS}
         >
           <CircleCheckIcon />
-          {mutation.isPending ? "Registrando…" : "Registrar avaliação"}
+          {mutation.isPending ? t`Registrando…` : t`Registrar avaliação`}
         </Button>
       </form>
     </Panel>
@@ -283,6 +286,8 @@ function OotAssessmentForm({ event }: { event: OotEvent }) {
 }
 
 function OotAssessmentRecord({ event }: { event: OotEvent }) {
+  const jobIdentifier = event.jobIdentifier;
+  const detectedDate = formatInstant(event.detectedAt, "date-medium");
   const meta = event.assessmentDecision
     ? DECISION_META[event.assessmentDecision]
     : null;
@@ -295,19 +300,19 @@ function OotAssessmentRecord({ event }: { event: OotEvent }) {
   return (
     <Panel className="p-5">
       <PanelHeader
-        title="Avaliação de impacto registrada"
+        title={t`Avaliação de impacto registrada`}
         description={
-          <>
+          <Trans>
             Chegou fora de tolerância na calibração{" "}
-            <span className="font-mono tabular-nums">
-              {event.jobIdentifier}
-            </span>{" "}
-            ({formatInstant(event.detectedAt, "date-medium")}).
-          </>
+            <span className="font-mono tabular-nums">{jobIdentifier}</span> (
+            {detectedDate}).
+          </Trans>
         }
       />
       <div className="mt-4 space-y-4">
-        {meta ? <StatusPill tone={meta.tone}>{meta.label}</StatusPill> : null}
+        {meta ? (
+          <StatusPill tone={meta.tone}>{i18n._(meta.label)}</StatusPill>
+        ) : null}
 
         {event.assessmentRationale ? (
           <p className="text-muted-foreground text-sm leading-6 text-pretty">
@@ -316,23 +321,22 @@ function OotAssessmentRecord({ event }: { event: OotEvent }) {
         ) : null}
 
         <DetailsList>
-          <DetailsItem label="Período afetado" mono>
+          <DetailsItem label={t`Período afetado`} mono>
             {period}
           </DetailsItem>
-          <DetailsItem label="Produto suspeito expedido">
+          <DetailsItem label={t`Produto suspeito expedido`}>
             {yesNo(event.assessmentSuspectShipped)}
           </DetailsItem>
-          <DetailsItem label="Clientes notificados">
+          <DetailsItem label={t`Clientes notificados`}>
             {yesNo(event.assessmentCustomerNotified)}
           </DetailsItem>
-          <DetailsItem label="Registro" mono>
+          <DetailsItem label={t`Registro`} mono>
             {formatInstant(event.assessmentCreatedAt, "date-medium")}
           </DetailsItem>
         </DetailsList>
 
         <p className="text-muted-foreground text-xs">
-          Registrado por {event.assessmentBy ?? "—"} em{" "}
-          {formatInstant(event.assessmentCreatedAt, "date-medium")}.
+          {t`Registrado por ${{ author: event.assessmentBy ?? "—" }} em ${{ date: formatInstant(event.assessmentCreatedAt, "date-medium") }}.`}
         </p>
       </div>
     </Panel>
