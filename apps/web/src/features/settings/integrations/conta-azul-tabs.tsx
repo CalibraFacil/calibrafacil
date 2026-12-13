@@ -5,6 +5,7 @@ import {
   TriangleAlertIcon,
   type LucideIcon,
 } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import type { ContaAzulConfigInput } from '@calibra-facil/contracts'
 import type { ContaAzulConnectionConfig } from '@calibra-facil/shared'
@@ -32,13 +33,13 @@ import {
   updateFiscalTaxonomyValue,
 } from './conta-azul-catalogs'
 import {
-  contaAzulDomainGroups,
-  contaAzulExportModeOptions,
-  contaAzulBudgetModeOptions,
-  contaAzulFiscalModeOptions,
-  contaAzulProtocolModeOptions,
-  contaAzulScheduleRows,
-  contaAzulSaleTriggerOptions,
+  getContaAzulDomainGroups,
+  getContaAzulExportModeOptions,
+  getContaAzulBudgetModeOptions,
+  getContaAzulFiscalModeOptions,
+  getContaAzulProtocolModeOptions,
+  getContaAzulScheduleRows,
+  getContaAzulSaleTriggerOptions,
 } from './conta-azul-constants'
 import { Badge } from '@calibra-facil/ui/badge'
 import { cn } from '@calibra-facil/ui/utils'
@@ -79,11 +80,11 @@ export function ContaAzulOverviewTab({
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 @lg:grid-cols-3">
         <MetricTile
-          label="Token expira"
+          label={t`Token expira`}
           value={formatIntegrationDateTime(config.accessTokenExpiresAt)}
         />
         <MetricTile
-          label="Docs remotos"
+          label={t`Docs remotos`}
           value={`${remoteDocuments.availableCount}/${remoteDocuments.totalCount}`}
         />
         <MetricTile
@@ -91,19 +92,19 @@ export function ContaAzulOverviewTab({
           value={`${remoteDocuments.salePdfCount}/${remoteDocuments.fiscalXmlCount}`}
         />
         <MetricTile
-          label="Conciliação"
+          label={t`Conciliação`}
           value={formatIntegrationDateTime(
             config.polling.receivablesLastRemoteUpdatedAt,
           )}
         />
         <MetricTile
-          label="Último fiscal"
+          label={t`Último fiscal`}
           value={formatIntegrationDateTime(
             config.polling.invoicesLastRemoteUpdatedAt,
           )}
         />
         <MetricTile
-          label="Último drift"
+          label={t`Último drift`}
           value={formatIntegrationDateTime(config.polling.driftLastCheckedAt)}
         />
       </div>
@@ -111,8 +112,8 @@ export function ContaAzulOverviewTab({
       <div className="grid gap-6 @3xl:grid-cols-2">
         <section className="space-y-1">
           <SectionTitle
-            title="Prontidão"
-            description="Checklist de rollout antes de operar em produção."
+            title={t`Prontidão`}
+            description={t`Checklist de rollout antes de operar em produção.`}
           />
           <div className="mt-2 divide-y divide-border/60">
             {checklist.map((item) => (
@@ -131,32 +132,32 @@ export function ContaAzulOverviewTab({
 
           <SectionTitle
             icon={CloudSyncIcon}
-            title="Reconciliação"
-            description="Consultas sob demanda quando não há webhooks ativos."
+            title={t`Reconciliação`}
+            description={t`Consultas sob demanda quando não há webhooks ativos.`}
           />
           <div className="flex flex-wrap gap-2">
             <PollButton
               mutation={mutations.pollReceivables}
-              label="Pagamentos"
-              busyLabel="Consultando…"
+              label={t`Pagamentos`}
+              busyLabel={t`Consultando…`}
               disabled={disabled || !config.enabledTargets.paymentStatusPolling}
             />
             <PollButton
               mutation={mutations.pollPayables}
-              label="Contas a pagar"
-              busyLabel="Consultando…"
+              label={t`Contas a pagar`}
+              busyLabel={t`Consultando…`}
               disabled={disabled || !config.enabledTargets.payables}
             />
             <PollButton
               mutation={mutations.pollFiscal}
-              label="Fiscal"
-              busyLabel="Consultando…"
+              label={t`Fiscal`}
+              busyLabel={t`Consultando…`}
               disabled={disabled || !config.enabledTargets.fiscalDocuments}
             />
             <PollButton
               mutation={mutations.pollProtocols}
-              label="Protocolos"
-              busyLabel="Consultando…"
+              label={t`Protocolos`}
+              busyLabel={t`Consultando…`}
               disabled={
                 disabled ||
                 !config.enabledTargets.protocols ||
@@ -165,8 +166,8 @@ export function ContaAzulOverviewTab({
             />
             <PollButton
               mutation={mutations.pollDrift}
-              label="Verificar drift"
-              busyLabel="Verificando…"
+              label={t`Verificar drift`}
+              busyLabel={t`Verificando…`}
               disabled={disabled || !config.enabledTargets.driftChecks}
             />
           </div>
@@ -219,16 +220,16 @@ export function AutomaticSyncPanel({
     <div className="space-y-3 rounded-xl bg-card p-4 ring-1 ring-inset ring-border/70">
       <SectionTitle
         icon={CloudSyncIcon}
-        title="Sincronização automática"
-        description="A integração é consultada em segundo plano porque não há webhooks ativos."
+        title={t`Sincronização automática`}
+        description={t`A integração é consultada em segundo plano porque não há webhooks ativos.`}
       />
 
       {scheduleState.isLoading ? (
         <ul
-          aria-label="Sincronização automática"
+          aria-label={t`Sincronização automática`}
           className="grid gap-2 @2xl:grid-cols-2"
         >
-          {contaAzulScheduleRows.map((row) => (
+          {getContaAzulScheduleRows().map((row) => (
             <li
               key={row.key}
               className="h-28 animate-pulse rounded-lg bg-muted/50"
@@ -237,14 +238,14 @@ export function AutomaticSyncPanel({
         </ul>
       ) : scheduleState.isError ? (
         <p className="text-sm text-muted-foreground">
-          Não foi possível carregar a agenda automática.
+          {t`Não foi possível carregar a agenda automática.`}
         </p>
       ) : scheduleData ? (
         <ul
-          aria-label="Sincronização automática"
+          aria-label={t`Sincronização automática`}
           className="grid gap-2 @2xl:grid-cols-2"
         >
-          {contaAzulScheduleRows.map((row) => (
+          {getContaAzulScheduleRows().map((row) => (
             <AutomaticSyncRow
               key={row.key}
               label={row.label}
@@ -258,7 +259,9 @@ export function AutomaticSyncPanel({
   )
 }
 
-type AutomaticSyncScheduleKey = (typeof contaAzulScheduleRows)[number]['key']
+type AutomaticSyncScheduleKey = ReturnType<
+  typeof getContaAzulScheduleRows
+>[number]['key']
 type AutomaticSyncScheduleRow =
   ContaAzulScheduleResponse[AutomaticSyncScheduleKey]
 
@@ -288,7 +291,9 @@ function AutomaticSyncRow({
   schedule: AutomaticSyncScheduleRow
 }) {
   const state = getAutomaticSyncState(schedule)
-  const meta = automaticSyncStateMeta[state]
+  const meta = automaticSyncStateMeta()[state]
+  const lastRun = formatScheduleTimestamp(schedule.lastSuccessAt)
+  const nextRun = formatScheduleTimestamp(schedule.nextDueAt, true)
 
   return (
     <li
@@ -316,10 +321,10 @@ function AutomaticSyncRow({
 
       <div className="mt-3 space-y-1 text-xs tabular-nums text-muted-foreground">
         <p title={schedule.lastSuccessAt ?? undefined}>
-          Última execução: {formatScheduleTimestamp(schedule.lastSuccessAt)}
+          {t`Última execução: ${lastRun}`}
         </p>
         <p title={schedule.nextDueAt ?? undefined}>
-          Próxima execução: {formatScheduleTimestamp(schedule.nextDueAt, true)}
+          {t`Próxima execução: ${nextRun}`}
         </p>
         {schedule.lastErrorMessage ? (
           <p
@@ -341,46 +346,47 @@ type AutomaticSyncState =
   | 'failed'
   | 'stuck'
 
-const automaticSyncStateMeta = {
-  disabled: {
-    ariaLabel: 'desabilitada',
-    icon: ClockIcon,
-    label: 'Desabilitado',
-    variant: 'secondary',
-  },
-  awaiting_first_run: {
-    ariaLabel: 'aguardando primeira execução',
-    icon: ClockIcon,
-    label: 'Aguardando',
-    variant: 'outline',
-  },
-  healthy: {
-    ariaLabel: 'execução automática saudável',
-    icon: CircleCheckIcon,
-    label: 'OK',
-    variant: 'secondary',
-  },
-  failed: {
-    ariaLabel: 'última execução falhou',
-    icon: TriangleAlertIcon,
-    label: 'Falhou',
-    variant: 'error',
-  },
-  stuck: {
-    ariaLabel: 'execução automática atrasada',
-    icon: TriangleAlertIcon,
-    label: 'Atrasado',
-    variant: 'outline',
-  },
-} as const satisfies Record<
-  AutomaticSyncState,
-  {
-    ariaLabel: string
-    icon: LucideIcon
-    label: string
-    variant: 'secondary' | 'outline' | 'error'
-  }
->
+const automaticSyncStateMeta = () =>
+  ({
+    disabled: {
+      ariaLabel: t`desabilitada`,
+      icon: ClockIcon,
+      label: t`Desabilitado`,
+      variant: 'secondary',
+    },
+    awaiting_first_run: {
+      ariaLabel: t`aguardando primeira execução`,
+      icon: ClockIcon,
+      label: t`Aguardando`,
+      variant: 'outline',
+    },
+    healthy: {
+      ariaLabel: t`execução automática saudável`,
+      icon: CircleCheckIcon,
+      label: t`OK`,
+      variant: 'secondary',
+    },
+    failed: {
+      ariaLabel: t`última execução falhou`,
+      icon: TriangleAlertIcon,
+      label: t`Falhou`,
+      variant: 'error',
+    },
+    stuck: {
+      ariaLabel: t`execução automática atrasada`,
+      icon: TriangleAlertIcon,
+      label: t`Atrasado`,
+      variant: 'outline',
+    },
+  }) as const satisfies Record<
+    AutomaticSyncState,
+    {
+      ariaLabel: string
+      icon: LucideIcon
+      label: string
+      variant: 'secondary' | 'outline' | 'error'
+    }
+  >
 
 function getAutomaticSyncState(
   schedule: AutomaticSyncScheduleRow,
@@ -411,10 +417,10 @@ function formatScheduleTimestamp(value: string | null, future = false) {
     absMinutes >= 60 ? `${Math.round(absMinutes / 60)} h` : `${absMinutes} min`
 
   if (future || diffMs > 0) {
-    return `em ~${unit}`
+    return t`em ~${unit}`
   }
 
-  return `há ${unit}`
+  return t`há ${unit}`
 }
 
 // ── Sync ──────────────────────────────────────────────────────────────────
@@ -441,8 +447,8 @@ export function ContaAzulSyncTab({
     <div className="space-y-6">
       <section className="space-y-3">
         <SectionTitle
-          title="Pipelines de sincronização"
-          description="Cobertura remota, agendamento e disparo manual por alvo."
+          title={t`Pipelines de sincronização`}
+          description={t`Cobertura remota, agendamento e disparo manual por alvo.`}
         />
         <IntegrationTargetList
           integration={integration}
@@ -454,15 +460,15 @@ export function ContaAzulSyncTab({
 
       <section className="space-y-3">
         <SectionTitle
-          title="Domínios sincronizados"
-          description="Ative apenas os domínios necessários para o seu fluxo."
+          title={t`Domínios sincronizados`}
+          description={t`Ative apenas os domínios necessários para o seu fluxo.`}
         />
         <Accordion
           multiple
-          defaultValue={[contaAzulDomainGroups[0].title]}
+          defaultValue={[getContaAzulDomainGroups()[0].title]}
           className="rounded-xl bg-card px-4 ring-1 ring-inset ring-border/70"
         >
-          {contaAzulDomainGroups.map((group) => {
+          {getContaAzulDomainGroups().map((group) => {
             const enabledCount = group.domains.filter(
               (domain) => config.enabledTargets[domain.key],
             ).length
@@ -522,42 +528,42 @@ export function ContaAzulDefaultsTab({
     <div className="space-y-6">
       <section className="space-y-3">
         <SectionTitle
-          title="Comportamento de exportação"
-          description="Como vendas, orçamentos, fiscal e protocolos são tratados."
+          title={t`Comportamento de exportação`}
+          description={t`Como vendas, orçamentos, fiscal e protocolos são tratados.`}
         />
         <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <ContaAzulOptionSelect
-            label="Modo de exportação"
+            label={t`Modo de exportação`}
             value={config.exportMode}
-            options={contaAzulExportModeOptions}
+            options={getContaAzulExportModeOptions()}
             disabled={disabled}
             onChange={(value) => onConfigChange({ exportMode: value })}
           />
           <ContaAzulOptionSelect
-            label="Modo de orçamento"
+            label={t`Modo de orçamento`}
             value={config.budgetMode}
-            options={contaAzulBudgetModeOptions}
+            options={getContaAzulBudgetModeOptions()}
             disabled={disabled}
             onChange={(value) => onConfigChange({ budgetMode: value })}
           />
           <ContaAzulOptionSelect
-            label="Gatilho de venda"
+            label={t`Gatilho de venda`}
             value={config.saleTrigger}
-            options={contaAzulSaleTriggerOptions}
+            options={getContaAzulSaleTriggerOptions()}
             disabled={disabled}
             onChange={(value) => onConfigChange({ saleTrigger: value })}
           />
           <ContaAzulOptionSelect
-            label="Modo fiscal"
+            label={t`Modo fiscal`}
             value={config.fiscalMode}
-            options={contaAzulFiscalModeOptions}
+            options={getContaAzulFiscalModeOptions()}
             disabled={disabled}
             onChange={(value) => onConfigChange({ fiscalMode: value })}
           />
           <ContaAzulOptionSelect
-            label="Modo de protocolos"
+            label={t`Modo de protocolos`}
             value={config.protocolMode}
-            options={contaAzulProtocolModeOptions}
+            options={getContaAzulProtocolModeOptions()}
             disabled={disabled}
             onChange={(value) => onConfigChange({ protocolMode: value })}
           />
@@ -566,108 +572,108 @@ export function ContaAzulDefaultsTab({
 
       <section className="space-y-3">
         <SectionTitle
-          title="Referências padrão"
-          description="Valores aplicados quando um registro não traz a referência própria."
+          title={t`Referências padrão`}
+          description={t`Valores aplicados quando um registro não traz a referência própria.`}
         />
         <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <CatalogField
-            label="Conta financeira"
+            label={t`Conta financeira`}
             query={catalogs.accounts}
             value={config.defaultFinancialAccountId}
             disabled={disabled}
-            errorLabel="Falha ao carregar contas"
-            placeholder="Conta usada para baixas e recebíveis."
+            errorLabel={t`Falha ao carregar contas`}
+            placeholder={t`Conta usada para baixas e recebíveis.`}
             onChange={(value) =>
               onConfigChange({ defaultFinancialAccountId: value })
             }
           />
           <CatalogField
-            label="Categoria"
+            label={t`Categoria`}
             query={catalogs.categories}
             value={config.defaultCategoryId}
             disabled={disabled}
-            errorLabel="Falha ao carregar categorias"
-            placeholder="Categoria financeira padrão de receita."
+            errorLabel={t`Falha ao carregar categorias`}
+            placeholder={t`Categoria financeira padrão de receita.`}
             onChange={(value) => onConfigChange({ defaultCategoryId: value })}
           />
           <CatalogField
-            label="Categoria de despesa"
+            label={t`Categoria de despesa`}
             query={catalogs.categories}
             value={config.defaultExpenseCategoryId}
             disabled={disabled}
-            errorLabel="Falha ao carregar categorias"
-            placeholder="Categoria padrão para contas a pagar."
+            errorLabel={t`Falha ao carregar categorias`}
+            placeholder={t`Categoria padrão para contas a pagar.`}
             onChange={(value) =>
               onConfigChange({ defaultExpenseCategoryId: value })
             }
           />
           <CatalogField
-            label="Centro de custo"
+            label={t`Centro de custo`}
             query={catalogs.costCenters}
             value={config.defaultCostCenterId}
             disabled={disabled}
-            errorLabel="Falha ao carregar centros"
-            placeholder="Centro de custo aplicado por padrão."
+            errorLabel={t`Falha ao carregar centros`}
+            placeholder={t`Centro de custo aplicado por padrão.`}
             onChange={(value) => onConfigChange({ defaultCostCenterId: value })}
           />
           <CatalogField
-            label="Categoria DRE"
+            label={t`Categoria DRE`}
             query={catalogs.dreCategories}
             value={config.defaultDreCategoryId}
             disabled={disabled}
-            errorLabel="Falha ao carregar categorias DRE"
-            placeholder="Classificação gerencial padrão."
+            errorLabel={t`Falha ao carregar categorias DRE`}
+            placeholder={t`Classificação gerencial padrão.`}
             onChange={(value) =>
               onConfigChange({ defaultDreCategoryId: value })
             }
           />
           <CatalogField
-            label="Vendedor"
+            label={t`Vendedor`}
             query={catalogs.sellers}
             value={config.defaultSellerId}
             disabled={disabled}
-            errorLabel="Falha ao carregar vendedores"
-            placeholder="Responsável comercial padrão."
+            errorLabel={t`Falha ao carregar vendedores`}
+            placeholder={t`Responsável comercial padrão.`}
             onChange={(value) => onConfigChange({ defaultSellerId: value })}
           />
           <CatalogField
-            label="Categoria de produto"
+            label={t`Categoria de produto`}
             query={catalogs.productCategories}
             value={config.defaultProductCategoryId}
             disabled={disabled}
-            errorLabel="Falha ao carregar categorias de produto"
-            placeholder="Categoria padrão de produtos."
+            errorLabel={t`Falha ao carregar categorias de produto`}
+            placeholder={t`Categoria padrão de produtos.`}
             onChange={(value) =>
               onConfigChange({ defaultProductCategoryId: value })
             }
           />
           <CatalogField
-            label="Categoria de serviço"
+            label={t`Categoria de serviço`}
             query={catalogs.services}
             value={config.defaultServiceCategoryId}
             disabled={disabled}
-            errorLabel="Falha ao carregar serviços"
-            placeholder="Referência de serviço padrão."
+            errorLabel={t`Falha ao carregar serviços`}
+            placeholder={t`Referência de serviço padrão.`}
             onChange={(value) =>
               onConfigChange({ defaultServiceCategoryId: value })
             }
           />
           <CatalogField
-            label="Unidade de medida"
+            label={t`Unidade de medida`}
             query={catalogs.productUnits}
             value={config.defaultUnitOfMeasureId}
             disabled={disabled}
-            errorLabel="Falha ao carregar unidades"
-            placeholder="Unidade padrão de produtos."
+            errorLabel={t`Falha ao carregar unidades`}
+            placeholder={t`Unidade padrão de produtos.`}
             onChange={(value) =>
               onConfigChange({ defaultUnitOfMeasureId: value })
             }
           />
           <ContaAzulTextSetting
-            label="Método de pagamento"
+            label={t`Método de pagamento`}
             value={config.defaultPaymentMethodId}
             disabled={disabled}
-            placeholder="Valor oficial da Conta Azul, ex.: PIX."
+            placeholder={t`Valor oficial da Conta Azul, ex.: PIX.`}
             onChange={(value) =>
               onConfigChange({ defaultPaymentMethodId: value })
             }
@@ -677,8 +683,8 @@ export function ContaAzulDefaultsTab({
 
       <section className="space-y-3">
         <SectionTitle
-          title="Taxonomia fiscal padrão"
-          description="Aplicada a produtos sem classificação fiscal própria."
+          title={t`Taxonomia fiscal padrão`}
+          description={t`Aplicada a produtos sem classificação fiscal própria.`}
         />
         <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           <CatalogField
@@ -686,8 +692,8 @@ export function ContaAzulDefaultsTab({
             query={catalogs.productNcm}
             value={getFiscalTaxonomyValue(taxonomy, 'ncmId')}
             disabled={disabled}
-            errorLabel="Falha ao carregar NCM"
-            placeholder="Classificação NCM padrão."
+            errorLabel={t`Falha ao carregar NCM`}
+            placeholder={t`Classificação NCM padrão.`}
             onChange={(value) =>
               onConfigChange({
                 defaultFiscalTaxonomy: updateFiscalTaxonomyValue(
@@ -703,8 +709,8 @@ export function ContaAzulDefaultsTab({
             query={catalogs.productCest}
             value={getFiscalTaxonomyValue(taxonomy, 'cestId')}
             disabled={disabled}
-            errorLabel="Falha ao carregar CEST"
-            placeholder="Classificação CEST padrão."
+            errorLabel={t`Falha ao carregar CEST`}
+            placeholder={t`Classificação CEST padrão.`}
             onChange={(value) =>
               onConfigChange({
                 defaultFiscalTaxonomy: updateFiscalTaxonomyValue(
@@ -716,10 +722,10 @@ export function ContaAzulDefaultsTab({
             }
           />
           <ContaAzulTextSetting
-            label="Origem fiscal"
+            label={t`Origem fiscal`}
             value={getFiscalTaxonomyValue(taxonomy, 'origem')}
             disabled={disabled}
-            placeholder="Valor oficial aceito no cadastro fiscal."
+            placeholder={t`Valor oficial aceito no cadastro fiscal.`}
             onChange={(value) =>
               onConfigChange({
                 defaultFiscalTaxonomy: updateFiscalTaxonomyValue(
@@ -731,10 +737,10 @@ export function ContaAzulDefaultsTab({
             }
           />
           <ContaAzulTextSetting
-            label="Tipo de produto fiscal"
+            label={t`Tipo de produto fiscal`}
             value={getFiscalTaxonomyValue(taxonomy, 'tipoProduto')}
             disabled={disabled}
-            placeholder="Valor oficial aceito no cadastro fiscal."
+            placeholder={t`Valor oficial aceito no cadastro fiscal.`}
             onChange={(value) =>
               onConfigChange({
                 defaultFiscalTaxonomy: updateFiscalTaxonomyValue(

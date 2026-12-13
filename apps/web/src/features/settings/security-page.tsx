@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LogOutIcon, MonitorIcon, SmartphoneIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { Button } from '@calibra-facil/ui/button'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
@@ -23,12 +24,12 @@ type SessionRow = ReturnType<typeof useSettings>['sessions'][number]
 type Pending = { kind: 'one'; session: SessionRow } | { kind: 'others' } | null
 
 function parseBrowser(userAgent: string | null | undefined) {
-  if (!userAgent) return 'Dispositivo desconhecido'
+  if (!userAgent) return t`Dispositivo desconhecido`
   if (userAgent.includes('Edg')) return 'Edge'
   if (userAgent.includes('Firefox')) return 'Firefox'
   if (userAgent.includes('Chrome')) return 'Chrome'
   if (userAgent.includes('Safari')) return 'Safari'
-  return 'Navegador desconhecido'
+  return t`Navegador desconhecido`
 }
 
 function parsePlatform(userAgent: string | null | undefined) {
@@ -52,13 +53,14 @@ function isMobileAgent(userAgent: string | null | undefined) {
  */
 function sessionWhen(session: SessionRow) {
   const when = formatInstant(session.createdAt, 'date-time-medium')
-  return session.ipAddress ? `${when}, IP ${session.ipAddress}` : when
+  const ipAddress = session.ipAddress
+  return ipAddress ? t`${when}, IP ${ipAddress}` : when
 }
 
 function sessionLabel(session: SessionRow) {
   const platform = parsePlatform(session.userAgent)
   const browser = parseBrowser(session.userAgent)
-  return platform ? `${browser} em ${platform}` : browser
+  return platform ? t`${browser} em ${platform}` : browser
 }
 
 export function SecuritySettingsPage() {
@@ -79,6 +81,12 @@ export function SecuritySettingsPage() {
 
   const otherCount = sessions.filter((s) => s.id !== session?.id).length
 
+  const pendingDevice =
+    pending?.kind === 'one' ? sessionLabel(pending.session) : ''
+
+  const pendingWhen =
+    pending?.kind === 'one' ? sessionWhen(pending.session) : ''
+
   const open = (next: Exclude<Pending, null>) => {
     setPending(next)
     setDialogOpen(true)
@@ -90,15 +98,15 @@ export function SecuritySettingsPage() {
     try {
       if (pending.kind === 'one') {
         await revokeSession(pending.session.id)
-        toast.success('Sessão encerrada')
+        toast.success(t`Sessão encerrada`)
       } else {
         await revokeOtherSessions()
-        toast.success('Outras sessões encerradas')
+        toast.success(t`Outras sessões encerradas`)
       }
       setDialogOpen(false)
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao encerrar a sessão',
+        error instanceof Error ? error.message : t`Falha ao encerrar a sessão`,
       )
     } finally {
       setSubmitting(false)
@@ -107,14 +115,21 @@ export function SecuritySettingsPage() {
 
   return (
     <SettingsPage
-      title="Segurança"
-      description="Os dispositivos conectados à sua conta. Encerre os que você não reconhece."
+      title={t`Segurança`}
+      description={t`Os dispositivos conectados à sua conta. Encerre os que você não reconhece.`}
       meta={
         sessionsLoading || sessionsError
           ? undefined
           : [
               {
-                label: `${sessions.length} ${sessions.length === 1 ? 'sessão ativa' : 'sessões ativas'}`,
+                label: plural(
+                  { sessionCount: sessions.length },
+                  {
+                    0: '# sessões ativas',
+                    one: '# sessão ativa',
+                    other: '# sessões ativas',
+                  },
+                ),
               },
             ]
       }
@@ -122,7 +137,7 @@ export function SecuritySettingsPage() {
         otherCount > 0
           ? [
               {
-                label: 'Encerrar outras sessões',
+                label: t`Encerrar outras sessões`,
                 icon: LogOutIcon,
                 onClick: () => open({ kind: 'others' }),
                 disabled: isUpdating,
@@ -136,18 +151,18 @@ export function SecuritySettingsPage() {
       ) : sessionsError ? (
         <SettingsLoadError
           error={sessionsError}
-          what="as sessões desta conta"
+          what={t`as sessões desta conta`}
           onRetry={retrySessions}
           retrying={sessionsRetrying}
         />
       ) : sessions.length === 0 ? (
         <SettingsEmpty
           icon={MonitorIcon}
-          title="Nenhuma sessão ativa"
-          description="Não encontramos sessões abertas para esta conta."
+          title={t`Nenhuma sessão ativa`}
+          description={t`Não encontramos sessões abertas para esta conta.`}
         />
       ) : (
-        <RowList aria-label="Sessões ativas">
+        <RowList aria-label={t`Sessões ativas`}>
           {/* This device first: with several identical "Chrome em Linux" rows
               it is the one people look for. */}
           {[...sessions]
@@ -157,6 +172,9 @@ export function SecuritySettingsPage() {
             )
             .map((s) => {
               const current = s.id === session?.id
+              const connectedAt = formatInstant(s.createdAt, 'date-time-medium')
+              const deviceLabel = sessionLabel(s)
+              const when = sessionWhen(s)
               return (
                 <SettingsRow
                   key={s.id}
@@ -172,17 +190,16 @@ export function SecuritySettingsPage() {
                   title={sessionLabel(s)}
                   badges={
                     current ? (
-                      <StatusBadge tone="ok">Este dispositivo</StatusBadge>
+                      <StatusBadge tone="ok">{t`Este dispositivo`}</StatusBadge>
                     ) : null
                   }
                   subtitle={
                     <>
-                      Conectado em{' '}
-                      {formatInstant(s.createdAt, 'date-time-medium')}
+                      {t`Conectado em ${connectedAt}`}
                       {s.ipAddress ? (
                         <>
-                          {' · IP '}
-                          <span className="font-mono">{s.ipAddress}</span>
+                          {' · '}
+                          IP <span className="font-mono">{s.ipAddress}</span>
                         </>
                       ) : null}
                     </>
@@ -196,9 +213,9 @@ export function SecuritySettingsPage() {
                         disabled={isUpdating}
                         // Several rows read "Encerrar": the device and the time
                         // tell them apart.
-                        aria-label={`Encerrar a sessão em ${sessionLabel(s)}, conectada em ${sessionWhen(s)}`}
+                        aria-label={t`Encerrar a sessão em ${deviceLabel}, conectada em ${when}`}
                       >
-                        Encerrar
+                        {t`Encerrar`}
                       </Button>
                     )
                   }
@@ -216,16 +233,19 @@ export function SecuritySettingsPage() {
         onConfirm={() => void confirm()}
         title={
           pending?.kind === 'one'
-            ? `Encerrar a sessão em ${sessionLabel(pending.session)}?`
-            : `Encerrar ${otherCount} ${otherCount === 1 ? 'outra sessão' : 'outras sessões'}?`
+            ? t`Encerrar a sessão em ${pendingDevice}?`
+            : plural(otherCount, {
+                one: 'Encerrar # outra sessão?',
+                other: 'Encerrar # outras sessões?',
+              })
         }
         description={
           pending?.kind === 'one'
-            ? `A sessão conectada em ${sessionWhen(pending.session)} sai da sua conta agora e precisará entrar de novo. As demais sessões continuam abertas.`
-            : 'Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta.'
+            ? t`A sessão conectada em ${pendingWhen} sai da sua conta agora e precisará entrar de novo. As demais sessões continuam abertas.`
+            : t`Todos os outros dispositivos saem da sua conta agora e precisarão entrar de novo. Esta sessão continua aberta.`
         }
         confirmLabel={
-          pending?.kind === 'one' ? 'Encerrar sessão' : 'Encerrar sessões'
+          pending?.kind === 'one' ? t`Encerrar sessão` : t`Encerrar sessões`
         }
         finalFocus={settingsFocusTarget}
       />

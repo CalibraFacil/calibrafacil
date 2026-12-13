@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
@@ -197,7 +198,7 @@ export function dashboardUnitsQueryOptions(organizationId: string) {
     queryFn: async () => {
       const response = await calibraApi.units.getDashboardUnits()
       if (!response) {
-        throw new Error('Falha ao carregar contexto da unidade')
+        throw new Error(t`Falha ao carregar contexto da unidade`)
       }
       return response
     },

@@ -1,5 +1,6 @@
 import { useIsLabManager } from '@/hooks/use-current-role'
 import { Building2Icon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import {
@@ -20,25 +21,23 @@ import { SettingsPage, SettingsEmpty } from './settings-page'
 
 export type OrganizationSection = 'profile' | 'units' | 'members'
 
-const SECTION_HEADER: Record<
+const SECTION_HEADER = (): Record<
   OrganizationSection,
   { title: string; description: string }
-> = {
+> => ({
   profile: {
-    title: 'Organização',
-    description:
-      'A identidade do laboratório nos certificados: nome, logotipo, acreditação e contato.',
+    title: t`Organização`,
+    description: t`A identidade do laboratório nos certificados: nome, logotipo, acreditação e contato.`,
   },
   units: {
-    title: 'Unidades e governança',
-    description: 'Unidades operacionais e quem governa cada uma.',
+    title: t`Unidades e governança`,
+    description: t`Unidades operacionais e quem governa cada uma.`,
   },
   members: {
-    title: 'Membros e convites',
-    description:
-      'Quem acessa o laboratório, com qual papel, e convites pendentes.',
+    title: t`Membros e convites`,
+    description: t`Quem acessa o laboratório, com qual papel, e convites pendentes.`,
   },
-}
+})
 
 export function OrganizationSettingsRoute({
   section = 'profile',
@@ -56,11 +55,11 @@ export function OrganizationSettingsRoute({
 
   if (!activeOrg) {
     return (
-      <SettingsPage {...SECTION_HEADER[section]}>
+      <SettingsPage {...SECTION_HEADER()[section]}>
         <SettingsEmpty
           icon={Building2Icon}
-          title="Nenhuma organização selecionada"
-          description="Selecione ou crie uma organização para gerenciar suas configurações."
+          title={t`Nenhuma organização selecionada`}
+          description={t`Selecione ou crie uma organização para gerenciar suas configurações.`}
         />
       </SettingsPage>
     )
@@ -112,7 +111,7 @@ function OrganizationSettingsPage({
   const canViewGovernance = governanceViewer?.canViewGovernance ?? false
 
   return (
-    <SettingsPage {...SECTION_HEADER[section]}>
+    <SettingsPage {...SECTION_HEADER()[section]}>
       {section === 'profile' && (
         <OrganizationProfileSection
           activeOrg={activeOrg}
@@ -150,7 +149,7 @@ function OrganizationSettingsPage({
 
 function OrganizationSkeleton({ section }: { section: OrganizationSection }) {
   return (
-    <SettingsPage {...SECTION_HEADER[section]}>
+    <SettingsPage {...SECTION_HEADER()[section]}>
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-9 w-full max-w-2xl" />
         <Skeleton className="h-9 w-full max-w-2xl" />

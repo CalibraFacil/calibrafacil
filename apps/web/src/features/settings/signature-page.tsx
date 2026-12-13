@@ -1,7 +1,9 @@
+import { i18n } from '@lingui/core'
 import { useCallback, useRef, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CloudUploadIcon, ImageIcon, Trash2Icon } from 'lucide-react'
+import { msg, t } from '@lingui/core/macro'
 import { DigitalSignatureIcon } from '@calibra-facil/ui/metrology-icons'
 
 import { calibraApi } from '@/utils/api'
@@ -20,15 +22,14 @@ import {
   SettingsSection,
 } from './settings-page'
 
-const PAGE_TITLE = 'Assinatura digital'
-const PAGE_DESCRIPTION =
-  'A imagem da sua assinatura manuscrita, impressa nos certificados de calibração que você aprova.'
+const PAGE_TITLE = msg`Assinatura digital`
+const PAGE_DESCRIPTION = msg`A imagem da sua assinatura manuscrita, impressa nos certificados de calibração que você aprova.`
 
 const TIPS = [
-  'Assine em papel branco com caneta preta ou azul escura.',
-  'Digitalize ou fotografe com boa iluminação.',
-  'Remova o fundo em um editor de imagens.',
-  'Salve como PNG para preservar a transparência.',
+  msg`Assine em papel branco com caneta preta ou azul escura.`,
+  msg`Digitalize ou fotografe com boa iluminação.`,
+  msg`Remova o fundo em um editor de imagens.`,
+  msg`Salve como PNG para preservar a transparência.`,
 ]
 
 export function SignatureSettingsPage() {
@@ -52,7 +53,7 @@ export function SignatureSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingsKeys.mySignature })
       setPreviewUrl(null)
-      toast.success('Assinatura salva com sucesso!')
+      toast.success(t`Assinatura salva com sucesso!`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -64,7 +65,7 @@ export function SignatureSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingsKeys.mySignature })
       setConfirmRemove(false)
-      toast.success('Assinatura removida')
+      toast.success(t`Assinatura removida`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -74,12 +75,12 @@ export function SignatureSettingsPage() {
   const handleFileSelect = useCallback(
     (file: File) => {
       if (file.type !== 'image/png') {
-        toast.error('Apenas arquivos PNG são permitidos')
+        toast.error(t`Apenas arquivos PNG são permitidos`)
         return
       }
 
       if (file.size > 500 * 1024) {
-        toast.error('Arquivo muito grande. Máximo 500KB.')
+        toast.error(t`Arquivo muito grande. Máximo 500KB.`)
         return
       }
 
@@ -138,10 +139,13 @@ export function SignatureSettingsPage() {
   // invite replacing one the page could not see.
   if (!signatureData) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsLoadError
           error={signatureError}
-          what="a sua assinatura"
+          what={t`a sua assinatura`}
           onRetry={() => void refetchSignature()}
           retrying={isRefetchingSignature}
         />
@@ -157,11 +161,11 @@ export function SignatureSettingsPage() {
 
   return (
     <SettingsPage
-      title={PAGE_TITLE}
-      description={PAGE_DESCRIPTION}
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
       titleAdornment={
         <StatusBadge tone={hasSignature ? 'ok' : 'neutral'}>
-          {hasSignature ? 'Configurada' : 'Não configurada'}
+          {hasSignature ? t`Configurada` : t`Não configurada`}
         </StatusBadge>
       }
       primaryAction={
@@ -171,14 +175,14 @@ export function SignatureSettingsPage() {
           disabled={isDeleting}
         >
           <CloudUploadIcon />
-          {hasSignature ? 'Trocar imagem' : 'Enviar assinatura'}
+          {hasSignature ? t`Trocar imagem` : t`Enviar assinatura`}
         </Button>
       }
       menuActions={
         hasSignature
           ? [
               {
-                label: 'Remover assinatura',
+                label: t`Remover assinatura`,
                 icon: Trash2Icon,
                 destructive: true,
                 onClick: () => setConfirmRemove(true),
@@ -190,8 +194,8 @@ export function SignatureSettingsPage() {
     >
       <div className="flex flex-col">
         <SettingsSection
-          title="Imagem"
-          description="PNG com fundo transparente, até 500 KB. Recomendado: 400 × 150 pixels."
+          title={t`Imagem`}
+          description={t`PNG com fundo transparente, até 500 KB. Recomendado: 400 × 150 pixels.`}
         >
           <div
             className={cn(
@@ -210,14 +214,14 @@ export function SignatureSettingsPage() {
                 <div className="rounded-lg bg-white p-4 shadow-xs ring-1 ring-black/8">
                   <img
                     src={signatureUrl}
-                    alt="Sua assinatura"
+                    alt={t`Sua assinatura`}
                     className="max-h-32 max-w-[280px] object-contain"
                   />
                 </div>
                 <p className="text-muted-foreground text-xs">
                   {isUploading
-                    ? 'Salvando…'
-                    : 'Como aparece no certificado, sobre o papel branco'}
+                    ? t`Salvando…`
+                    : t`Como aparece no certificado, sobre o papel branco`}
                 </p>
               </div>
             ) : (
@@ -241,11 +245,11 @@ export function SignatureSettingsPage() {
                 </span>
                 <span className="font-medium text-sm">
                   {isDragOver
-                    ? 'Solte o arquivo aqui'
-                    : 'Arraste sua assinatura ou clique para selecionar'}
+                    ? t`Solte o arquivo aqui`
+                    : t`Arraste sua assinatura ou clique para selecionar`}
                 </span>
                 <span className="text-muted-foreground text-sm">
-                  PNG transparente, máximo 500 KB
+                  {t`PNG transparente, máximo 500 KB`}
                 </span>
               </button>
             )}
@@ -253,7 +257,7 @@ export function SignatureSettingsPage() {
               ref={fileInputRef}
               type="file"
               accept="image/png"
-              aria-label="Arquivo da assinatura"
+              aria-label={t`Arquivo da assinatura`}
               onChange={(event) => {
                 handleInputChange(event)
                 event.target.value = ''
@@ -265,16 +269,16 @@ export function SignatureSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
-          title="Como preparar"
-          description="Uma imagem limpa fica nítida no PDF do certificado."
+          title={t`Como preparar`}
+          description={t`Uma imagem limpa fica nítida no PDF do certificado.`}
         >
           <ol className="flex flex-col gap-3">
             {TIPS.map((tip, index) => (
-              <li key={tip} className="flex items-start gap-3 text-sm">
+              <li key={tip.id} className="flex items-start gap-3 text-sm">
                 <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-muted font-medium text-muted-foreground text-xs tabular-nums">
                   {index + 1}
                 </span>
-                <span className="text-muted-foreground">{tip}</span>
+                <span className="text-muted-foreground">{i18n._(tip)}</span>
               </li>
             ))}
           </ol>
@@ -286,9 +290,9 @@ export function SignatureSettingsPage() {
         onOpenChange={setConfirmRemove}
         destructive
         pending={isDeleting}
-        title="Remover a imagem da sua assinatura?"
-        description="Os certificados que você aprovar a partir de agora saem sem a imagem da assinatura. Certificados já emitidos não mudam. Você pode enviar outra imagem depois."
-        confirmLabel="Remover assinatura"
+        title={t`Remover a imagem da sua assinatura?`}
+        description={t`Os certificados que você aprovar a partir de agora saem sem a imagem da assinatura. Certificados já emitidos não mudam. Você pode enviar outra imagem depois.`}
+        confirmLabel={t`Remover assinatura`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => deleteMutation.mutate()}
       />
@@ -298,7 +302,10 @@ export function SignatureSettingsPage() {
 
 function SignatureSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-56 w-full max-w-2xl rounded-xl" />
         <Skeleton className="h-24 w-full max-w-2xl" />

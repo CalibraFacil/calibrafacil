@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { plural, t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 
 import {
@@ -38,7 +39,7 @@ import {
 import {
   appendIntegrationMappingRule,
   cloneIntegrationMappings,
-  defaultIntegrationDraft,
+  getDefaultIntegrationDraft,
   formatIntegrationDateTime,
   formatIntegrationPreviewPayload,
   getIntegrationVisibleTargets,
@@ -66,19 +67,19 @@ export function NewGenericConnectorForm({
 }: {
   onRefresh: () => Promise<void>
 }) {
-  const [draft, setDraft] = useState(defaultIntegrationDraft)
+  const [draft, setDraft] = useState(getDefaultIntegrationDraft)
   const [baseUrlError, setBaseUrlError] = useState<string | null>(null)
 
   const createMutation = useMutation({
     mutationFn: async () => calibraApi.integrations.create({ body: draft }),
     onSuccess: async () => {
-      toast.success('Conector criado')
-      setDraft(defaultIntegrationDraft)
+      toast.success(t`Conector criado`)
+      setDraft(getDefaultIntegrationDraft())
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao criar conector',
+        error instanceof Error ? error.message : t`Falha ao criar conector`,
       )
     },
   })
@@ -89,16 +90,16 @@ export function NewGenericConnectorForm({
   return (
     <FieldGroup className="grid gap-4 @2xl:grid-cols-2">
       <Field>
-        <FieldLabel>Nome do conector</FieldLabel>
+        <FieldLabel>{t`Nome do conector`}</FieldLabel>
         <Input
           value={draft.name}
           onChange={(e) => setField('name', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>URL base</FieldLabel>
+        <FieldLabel>{t`URL base`}</FieldLabel>
         <Input
-          placeholder="https://erp.exemplo.com/api/calibrafacil"
+          placeholder={t`https://erp.exemplo.com/api/calibrafacil`}
           value={draft.baseUrl}
           onBlur={() =>
             setBaseUrlError(validateIntegrationBaseUrl(draft.baseUrl))
@@ -109,12 +110,12 @@ export function NewGenericConnectorForm({
           }}
         />
         <FieldDescription>
-          Endereço base do middleware HTTP, com https.
+          {t`Endereço base do middleware HTTP, com https.`}
         </FieldDescription>
         <FieldError>{baseUrlError}</FieldError>
       </Field>
       <Field>
-        <FieldLabel>Token de acesso (Bearer)</FieldLabel>
+        <FieldLabel>{t`Token de acesso (Bearer)`}</FieldLabel>
         <Input
           type="password"
           autoComplete="off"
@@ -123,28 +124,28 @@ export function NewGenericConnectorForm({
         />
       </Field>
       <Field>
-        <FieldLabel>Caminho de verificação</FieldLabel>
+        <FieldLabel>{t`Caminho de verificação`}</FieldLabel>
         <Input
           value={draft.healthPath}
           onChange={(e) => setField('healthPath', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>Caminho de clientes</FieldLabel>
+        <FieldLabel>{t`Caminho de clientes`}</FieldLabel>
         <Input
           value={draft.customerPath}
           onChange={(e) => setField('customerPath', e.target.value)}
         />
       </Field>
       <Field>
-        <FieldLabel>Caminho de ordens de serviço</FieldLabel>
+        <FieldLabel>{t`Caminho de ordens de serviço`}</FieldLabel>
         <Input
           value={draft.serviceOrderPath}
           onChange={(e) => setField('serviceOrderPath', e.target.value)}
         />
       </Field>
       <Field className="md:col-span-2">
-        <FieldLabel>Caminho de documentos de faturamento</FieldLabel>
+        <FieldLabel>{t`Caminho de documentos de faturamento`}</FieldLabel>
         <Input
           value={draft.billingDocumentPath}
           onChange={(e) => setField('billingDocumentPath', e.target.value)}
@@ -156,7 +157,7 @@ export function NewGenericConnectorForm({
           loading={createMutation.isPending}
           disabled={!draft.baseUrl || !draft.authToken || !!baseUrlError}
         >
-          Criar conector
+          {t`Criar conector`}
         </Button>
       </div>
     </FieldGroup>
@@ -196,14 +197,14 @@ export function GenericConnectorCard({
         body: { mappings },
       }),
     onSuccess: async () => {
-      toast.success('Mapeamento salvo')
+      toast.success(t`Mapeamento salvo`)
       setDraftMappings(null)
       setPreviewByTarget({})
       await onRefresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao salvar mapeamento',
+        error instanceof Error ? error.message : t`Falha ao salvar mapeamento`,
       )
     },
   })
@@ -213,11 +214,11 @@ export function GenericConnectorCard({
       previewIntegrationSync({ id: integration.id, target, mappings }),
     onSuccess: (data, target) => {
       setPreviewByTarget((current) => ({ ...current, [target]: data }))
-      toast.success('Prévia pronta')
+      toast.success(t`Prévia pronta`)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao montar prévia',
+        error instanceof Error ? error.message : t`Falha ao montar prévia`,
       )
     },
   })
@@ -231,7 +232,7 @@ export function GenericConnectorCard({
         <div className="min-w-0">
           <p className="text-sm font-semibold">{integration.name}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {integration.connection.config?.baseUrl ?? 'Sem conexão'}
+            {integration.connection.config?.baseUrl ?? t`Sem conexão`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -240,10 +241,10 @@ export function GenericConnectorCard({
           </StatusBadge>
           <Badge variant={integrationReadinessBadgeVariant(readiness)}>
             {readiness === 'READY'
-              ? 'Pronta'
+              ? t`Pronta`
               : readiness === 'DEGRADED'
-                ? 'Com dependências'
-                : 'Não pronta'}
+                ? t`Com dependências`
+                : t`Não pronta`}
           </Badge>
           <Button
             variant="outline"
@@ -252,7 +253,7 @@ export function GenericConnectorCard({
             onClick={() => connector.validate.mutate()}
             disabled={connector.validate.isPending}
           >
-            {connector.validate.isPending ? 'Validando…' : 'Validar'}
+            {connector.validate.isPending ? t`Validando…` : t`Validar`}
           </Button>
           <Button
             variant="outline"
@@ -269,35 +270,35 @@ export function GenericConnectorCard({
             }
           >
             {integration.status === 'ACTION_REQUIRED'
-              ? 'Reconecte'
+              ? t`Reconecte`
               : integration.status === 'ACTIVE'
-                ? 'Desativar'
-                : 'Ativar'}
+                ? t`Desativar`
+                : t`Ativar`}
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 @lg:grid-cols-4">
         <MetricTile
-          label="Validação"
+          label={t`Validação`}
           value={formatIntegrationDateTime(
             integration.overview.readiness.lastValidatedAt,
           )}
         />
         <MetricTile
-          label="Último sync"
+          label={t`Último sync`}
           value={formatIntegrationDateTime(
             integration.overview.syncSummary.lastRunAt,
           )}
         />
         <MetricTile
-          label="Último sucesso"
+          label={t`Último sucesso`}
           value={formatIntegrationDateTime(
             integration.overview.syncSummary.lastSuccessfulRunAt,
           )}
         />
         <MetricTile
-          label="Último erro"
+          label={t`Último erro`}
           value={formatIntegrationDateTime(
             integration.overview.syncSummary.lastErrorAt,
           )}
@@ -326,8 +327,8 @@ export function GenericConnectorCard({
 
       <section className="space-y-3">
         <SectionTitle
-          title="Pipelines de sincronização"
-          description="Cobertura, agendamento, mapeamento de campos e disparo manual."
+          title={t`Pipelines de sincronização`}
+          description={t`Cobertura, agendamento, mapeamento de campos e disparo manual.`}
         />
         <IntegrationTargetList
           integration={integration}
@@ -391,7 +392,7 @@ function MappingEditor({
           />
         }
       >
-        <span>Mapeamento de campos</span>
+        <span>{t`Mapeamento de campos`}</span>
         <span className="tabular-nums text-muted-foreground">
           {fields.length}
         </span>
@@ -408,7 +409,7 @@ function MappingEditor({
               )
             }
           >
-            Adicionar campo
+            {t`Adicionar campo`}
           </Button>
         </div>
 
@@ -430,7 +431,7 @@ function MappingEditor({
                   }
                 />
                 <span className="text-sm font-medium">
-                  {field.destinationField || 'Novo campo'}
+                  {field.destinationField || t`Novo campo`}
                 </span>
               </div>
               <Button
@@ -443,15 +444,15 @@ function MappingEditor({
                   )
                 }
               >
-                Remover
+                {t`Remover`}
               </Button>
             </div>
 
             <Field>
-              <FieldLabel>Campo de destino</FieldLabel>
+              <FieldLabel>{t`Campo de destino`}</FieldLabel>
               <Input
                 value={field.destinationField}
-                placeholder="Ex.: externalCode"
+                placeholder={t`Ex.: externalCode`}
                 onChange={(e) =>
                   onChange((current) =>
                     updateIntegrationMappingRule(current, target, field.id, {
@@ -464,7 +465,7 @@ function MappingEditor({
 
             <div className="grid gap-3 @2xl:grid-cols-3">
               <Field>
-                <FieldLabel>Origem do valor</FieldLabel>
+                <FieldLabel>{t`Origem do valor`}</FieldLabel>
                 <Select
                   value={field.valueMode}
                   onValueChange={(value) =>
@@ -478,22 +479,22 @@ function MappingEditor({
                   <SelectTrigger>
                     <SelectValue>
                       {field.valueMode === 'constant'
-                        ? 'Valor constante'
-                        : 'Campo do CalibraFácil'}
+                        ? t`Valor constante`
+                        : t`Campo do CalibraFácil`}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="source">
-                      Campo do CalibraFácil
+                      {t`Campo do CalibraFácil`}
                     </SelectItem>
-                    <SelectItem value="constant">Valor constante</SelectItem>
+                    <SelectItem value="constant">{t`Valor constante`}</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
 
               {field.valueMode === 'source' ? (
                 <Field>
-                  <FieldLabel>Campo fonte</FieldLabel>
+                  <FieldLabel>{t`Campo fonte`}</FieldLabel>
                   <Select
                     value={field.sourceField ?? ''}
                     onValueChange={(value) =>
@@ -509,7 +510,7 @@ function MappingEditor({
                       )
                     }
                   >
-                    <SelectTrigger aria-label="Campo de origem">
+                    <SelectTrigger aria-label={t`Campo de origem`}>
                       <SelectValue>{field.sourceField ?? ''}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -525,10 +526,10 @@ function MappingEditor({
                 </Field>
               ) : (
                 <Field>
-                  <FieldLabel>Valor constante</FieldLabel>
+                  <FieldLabel>{t`Valor constante`}</FieldLabel>
                   <Input
                     value={field.constantValue ?? ''}
-                    placeholder="Ex.: BRL"
+                    placeholder={t`Ex.: BRL`}
                     onChange={(e) =>
                       onChange((current) =>
                         updateIntegrationMappingRule(
@@ -546,7 +547,7 @@ function MappingEditor({
               )}
 
               <Field>
-                <FieldLabel>Formato</FieldLabel>
+                <FieldLabel>{t`Formato`}</FieldLabel>
                 <Select
                   value={field.formatter}
                   onValueChange={(value) =>
@@ -559,13 +560,13 @@ function MappingEditor({
                 >
                   <SelectTrigger>
                     <SelectValue>
-                      {integrationFormatterOptions.find(
+                      {integrationFormatterOptions().find(
                         (option) => option.value === field.formatter,
                       )?.label ?? field.formatter}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {integrationFormatterOptions.map((option) => (
+                    {integrationFormatterOptions().map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
                       </SelectItem>
@@ -585,7 +586,7 @@ function MappingEditor({
             onClick={onPreview}
             disabled={isPreviewing}
           >
-            {isPreviewing ? 'Validando…' : 'Prévia'}
+            {isPreviewing ? t`Validando…` : t`Prévia`}
           </Button>
           <Button
             size="sm"
@@ -594,7 +595,7 @@ function MappingEditor({
             onClick={onSave}
             disabled={isSaving}
           >
-            {isSaving ? 'Salvando…' : 'Salvar mapeamento'}
+            {isSaving ? t`Salvando…` : t`Salvar mapeamento`}
           </Button>
         </div>
 
@@ -602,10 +603,17 @@ function MappingEditor({
           <div className="space-y-2 border-t border-border/60 pt-3 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-medium">
-                Prévia · {preview.previewCount} registros
+                {plural(
+                  { recordCount: preview.previewCount },
+                  {
+                    0: 'Prévia · # registros',
+                    one: 'Prévia · # registro',
+                    other: 'Prévia · # registros',
+                  },
+                )}
               </span>
               <StatusBadge tone={preview.blocked ? 'critical' : 'ok'}>
-                {preview.blocked ? 'Bloqueada' : 'Pronta'}
+                {preview.blocked ? t`Bloqueada` : t`Pronta`}
               </StatusBadge>
             </div>
             {preview.sampleRecords.length > 0 ? (
@@ -633,7 +641,7 @@ function MappingEditor({
               ))
             ) : (
               <p className="text-muted-foreground">
-                Nenhum registro candidato neste momento.
+                {t`Nenhum registro candidato neste momento.`}
               </p>
             )}
           </div>
@@ -644,7 +652,7 @@ function MappingEditor({
 }
 
 function normalizeFormatter(value: string | null): IntegrationMappingFormatter {
-  for (const option of integrationFormatterOptions) {
+  for (const option of integrationFormatterOptions()) {
     if (option.value === value) return option.value
   }
   return 'none'

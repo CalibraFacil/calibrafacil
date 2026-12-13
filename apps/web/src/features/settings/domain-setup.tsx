@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { CircleCheckIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { cn } from '@calibra-facil/ui/utils'
@@ -15,17 +16,20 @@ export type DnsRecordView = {
   status?: string
 }
 
-const RECORD_STATUS: Record<string, { label: string; tone: SignalTone }> = {
-  verified: { label: 'Verificado', tone: 'ok' },
-  pending: { label: 'Pendente', tone: 'warning' },
-  not_started: { label: 'Não verificado', tone: 'neutral' },
-  failed: { label: 'Falhou', tone: 'critical' },
-  temporary_failure: { label: 'Falha temporária', tone: 'warning' },
-}
+const RECORD_STATUS = (): Record<
+  string,
+  { label: string; tone: SignalTone }
+> => ({
+  verified: { label: t`Verificado`, tone: 'ok' },
+  pending: { label: t`Pendente`, tone: 'warning' },
+  not_started: { label: t`Não verificado`, tone: 'neutral' },
+  failed: { label: t`Falhou`, tone: 'critical' },
+  temporary_failure: { label: t`Falha temporária`, tone: 'warning' },
+})
 
 function recordStatus(status: string | undefined) {
   if (!status) return null
-  return RECORD_STATUS[status] ?? { label: status, tone: 'neutral' as const }
+  return RECORD_STATUS()[status] ?? { label: status, tone: 'neutral' as const }
 }
 
 function RecordField({
@@ -60,7 +64,7 @@ function RecordField({
  */
 export function DnsRecordList({
   records,
-  'aria-label': ariaLabel = 'Registros DNS',
+  'aria-label': ariaLabel = t`Registros DNS`,
 }: {
   records: ReadonlyArray<DnsRecordView>
   'aria-label'?: string
@@ -72,6 +76,9 @@ export function DnsRecordList({
     >
       {records.map((record) => {
         const status = recordStatus(record.status)
+        const recordType = record.type
+        const recordName = record.name
+        const recordPriority = record.priority ?? ''
         return (
           <li
             key={`${record.type}-${record.name}-${record.value}`}
@@ -86,18 +93,18 @@ export function DnsRecordList({
               ) : null}
             </div>
             <RecordField
-              label="Nome (host)"
+              label={t`Nome (host)`}
               value={record.name}
-              copySubject={`o nome do registro ${record.type} (${record.name})`}
+              copySubject={t`o nome do registro ${recordType} (${recordName})`}
             />
             <RecordField
               label={
                 record.priority
-                  ? `Valor · prioridade ${record.priority}`
-                  : 'Valor'
+                  ? t`Valor · prioridade ${recordPriority}`
+                  : t`Valor`
               }
               value={record.value}
-              copySubject={`o valor do registro ${record.type} (${record.name})`}
+              copySubject={t`o valor do registro ${recordType} (${recordName})`}
             />
           </li>
         )
@@ -119,7 +126,7 @@ export type SetupStep = {
  */
 export function SetupSteps({
   steps,
-  'aria-label': ariaLabel = 'Etapas da configuração',
+  'aria-label': ariaLabel = t`Etapas da configuração`,
 }: {
   steps: ReadonlyArray<SetupStep>
   'aria-label'?: string
@@ -164,7 +171,7 @@ export function SetupSteps({
             >
               {step.title}
               {step.state === 'done' ? (
-                <span className="sr-only"> (concluída)</span>
+                <span className="sr-only"> {t`(concluída)`}</span>
               ) : null}
             </p>
             {step.description ? (

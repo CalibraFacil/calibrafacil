@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   ArrowRightLeftIcon,
   ClockIcon,
@@ -22,51 +23,56 @@ import type {
 /** Conta Azul brand blue — used sparingly for the native-integration accent. */
 export const CONTA_AZUL_BRAND = '#2687e9'
 
-export const contaAzulExportModeOptions = [
-  { value: 'receivable_event', label: 'Recebível' },
-  { value: 'sale', label: 'Venda' },
-  { value: 'sale_and_receivable', label: 'Venda + recebível' },
-  { value: 'budget_to_sale', label: 'Orçamento para venda' },
-  { value: 'contract_generated', label: 'Contrato recorrente' },
-] as const satisfies ReadonlyArray<{
-  value: ContaAzulExportMode
-  label: string
-}>
+export const getContaAzulExportModeOptions = () =>
+  [
+    { value: 'receivable_event', label: t`Recebível` },
+    { value: 'sale', label: t`Venda` },
+    { value: 'sale_and_receivable', label: t`Venda + recebível` },
+    { value: 'budget_to_sale', label: t`Orçamento para venda` },
+    { value: 'contract_generated', label: t`Contrato recorrente` },
+  ] as const satisfies ReadonlyArray<{
+    value: ContaAzulExportMode
+    label: string
+  }>
 
-export const contaAzulBudgetModeOptions = [
-  { value: 'sales_search_link', label: 'Vínculo por vendas' },
-] as const satisfies ReadonlyArray<{
-  value: ContaAzulBudgetMode
-  label: string
-}>
+export const getContaAzulBudgetModeOptions = () =>
+  [
+    { value: 'sales_search_link', label: t`Vínculo por vendas` },
+  ] as const satisfies ReadonlyArray<{
+    value: ContaAzulBudgetMode
+    label: string
+  }>
 
-export const contaAzulFiscalModeOptions = [
-  { value: 'consultation_only', label: 'Consulta' },
-  { value: 'disabled', label: 'Desativado' },
-] as const satisfies ReadonlyArray<{
-  value: ContaAzulFiscalMode
-  label: string
-}>
+export const getContaAzulFiscalModeOptions = () =>
+  [
+    { value: 'consultation_only', label: t`Consulta` },
+    { value: 'disabled', label: t`Desativado` },
+  ] as const satisfies ReadonlyArray<{
+    value: ContaAzulFiscalMode
+    label: string
+  }>
 
-export const contaAzulProtocolModeOptions = [
-  { value: 'api_lookup_verified', label: 'Consulta validada' },
-  { value: 'metadata_only', label: 'Metadados' },
-] as const satisfies ReadonlyArray<{
-  value: ContaAzulProtocolMode
-  label: string
-}>
+export const getContaAzulProtocolModeOptions = () =>
+  [
+    { value: 'api_lookup_verified', label: t`Consulta validada` },
+    { value: 'metadata_only', label: t`Metadados` },
+  ] as const satisfies ReadonlyArray<{
+    value: ContaAzulProtocolMode
+    label: string
+  }>
 
-export const contaAzulSaleTriggerOptions = [
-  { value: 'manual', label: 'Manual' },
-  { value: 'quote_approved', label: 'Orçamento aprovado' },
-  { value: 'service_order_approved', label: 'OS aprovada' },
-  { value: 'service_order_completed', label: 'OS concluída' },
-  { value: 'certificate_approved', label: 'Certificado aprovado' },
-  { value: 'billing_document_issued', label: 'Documento emitido' },
-] as const satisfies ReadonlyArray<{
-  value: ContaAzulSaleTrigger
-  label: string
-}>
+export const getContaAzulSaleTriggerOptions = () =>
+  [
+    { value: 'manual', label: t`Manual` },
+    { value: 'quote_approved', label: t`Orçamento aprovado` },
+    { value: 'service_order_approved', label: t`OS aprovada` },
+    { value: 'service_order_completed', label: t`OS concluída` },
+    { value: 'certificate_approved', label: t`Certificado aprovado` },
+    { value: 'billing_document_issued', label: t`Documento emitido` },
+  ] as const satisfies ReadonlyArray<{
+    value: ContaAzulSaleTrigger
+    label: string
+  }>
 
 export type ContaAzulDomainGroup = {
   title: string
@@ -78,174 +84,175 @@ export type ContaAzulDomainGroup = {
   }>
 }
 
-export const contaAzulDomainGroups = [
-  {
-    title: 'Pessoas',
-    icon: UsersIcon,
-    domains: [
-      {
-        key: 'customers',
-        label: 'Clientes',
-        description: 'Pessoas usadas pelos fluxos do laboratório.',
-      },
-      {
-        key: 'suppliers',
-        label: 'Fornecedores',
-        description: 'Terceiros, insumos, manutenção e subcontratação.',
-      },
-      {
-        key: 'transporters',
-        label: 'Transportadoras',
-        description: 'Referências de logística e coleta/entrega.',
-      },
-    ],
-  },
-  {
-    title: 'Catálogo',
-    icon: PackageIcon,
-    domains: [
-      {
-        key: 'services',
-        label: 'Serviços',
-        description: 'Serviços comerciais e calibrações vendidas.',
-      },
-      {
-        key: 'products',
-        label: 'Produtos',
-        description: 'Peças, acessórios, padrões e itens físicos.',
-      },
-      {
-        key: 'inventoryTaxonomy',
-        label: 'Fiscal/estoque',
-        description: 'NCM, CEST, unidades, categorias e estoque.',
-      },
-    ],
-  },
-  {
-    title: 'Comercial',
-    icon: ShoppingCartIcon,
-    domains: [
-      {
-        key: 'budgets',
-        label: 'Orçamentos',
-        description: 'Propostas antes da conversão em venda.',
-      },
-      {
-        key: 'sales',
-        label: 'Vendas',
-        description: 'Exportação de vendas e itens comerciais.',
-      },
-      {
-        key: 'sellers',
-        label: 'Vendedores',
-        description: 'Responsáveis comerciais e donos da conta.',
-      },
-      {
-        key: 'contracts',
-        label: 'Contratos',
-        description: 'Recorrência para receita e vendas geradas.',
-      },
-    ],
-  },
-  {
-    title: 'Financeiro',
-    icon: ArrowRightLeftIcon,
-    domains: [
-      {
-        key: 'billingDocuments',
-        label: 'Faturamento',
-        description: 'Documentos financeiros do CalibraFácil.',
-      },
-      {
-        key: 'receivables',
-        label: 'Recebíveis',
-        description: 'Contas a receber e parcelas.',
-      },
-      {
-        key: 'payables',
-        label: 'Contas a pagar',
-        description: 'Despesas, obrigações e parcelas de fornecedores.',
-      },
-      {
-        key: 'expenses',
-        label: 'Despesas',
-        description: 'Custos de OS, frete, manutenção e insumos.',
-      },
-      {
-        key: 'financialAccounts',
-        label: 'Contas financeiras',
-        description: 'Contas, referência bancária e caixa.',
-      },
-      {
-        key: 'balances',
-        label: 'Saldos',
-        description: 'Saldo atual por conta financeira.',
-      },
-      {
-        key: 'transfers',
-        label: 'Transferências',
-        description: 'Movimentos entre contas financeiras.',
-      },
-      {
-        key: 'baixas',
-        label: 'Baixas',
-        description: 'Liquidação, juros, desconto e valor pago.',
-      },
-      {
-        key: 'paymentStatusPolling',
-        label: 'Polling financeiro',
-        description: 'Reconciliação agendada sem webhooks.',
-      },
-    ],
-  },
-  {
-    title: 'Classificação',
-    icon: TagIcon,
-    domains: [
-      {
-        key: 'categories',
-        label: 'Categorias',
-        description: 'Categoria financeira padrão e por fluxo.',
-      },
-      {
-        key: 'dreCategories',
-        label: 'Categorias DRE',
-        description: 'Classificação gerencial e rateio.',
-      },
-      {
-        key: 'costCenters',
-        label: 'Centros de custo',
-        description: 'Unidade, laboratório, grandeza e rateio.',
-      },
-    ],
-  },
-  {
-    title: 'Fiscal e documentos',
-    icon: ReceiptTextIcon,
-    domains: [
-      {
-        key: 'fiscalDocuments',
-        label: 'Notas fiscais',
-        description: 'NF-e, NFS-e, status, chave e vínculos.',
-      },
-      {
-        key: 'remoteDocuments',
-        label: 'PDFs/XML',
-        description: 'PDF de venda e documentos remotos disponíveis.',
-      },
-      {
-        key: 'protocols',
-        label: 'Protocolos',
-        description: 'Área própria da API a mapear por OpenAPI.',
-      },
-      {
-        key: 'driftChecks',
-        label: 'Drift remoto',
-        description: 'Cancelamento, exclusão e inativação remotos.',
-      },
-    ],
-  },
-] as const satisfies ReadonlyArray<ContaAzulDomainGroup>
+export const getContaAzulDomainGroups = () =>
+  [
+    {
+      title: t`Pessoas`,
+      icon: UsersIcon,
+      domains: [
+        {
+          key: 'customers',
+          label: t`Clientes`,
+          description: t`Pessoas usadas pelos fluxos do laboratório.`,
+        },
+        {
+          key: 'suppliers',
+          label: t`Fornecedores`,
+          description: t`Terceiros, insumos, manutenção e subcontratação.`,
+        },
+        {
+          key: 'transporters',
+          label: t`Transportadoras`,
+          description: t`Referências de logística e coleta/entrega.`,
+        },
+      ],
+    },
+    {
+      title: t`Catálogo`,
+      icon: PackageIcon,
+      domains: [
+        {
+          key: 'services',
+          label: t`Serviços`,
+          description: t`Serviços comerciais e calibrações vendidas.`,
+        },
+        {
+          key: 'products',
+          label: t`Produtos`,
+          description: t`Peças, acessórios, padrões e itens físicos.`,
+        },
+        {
+          key: 'inventoryTaxonomy',
+          label: t`Fiscal/estoque`,
+          description: t`NCM, CEST, unidades, categorias e estoque.`,
+        },
+      ],
+    },
+    {
+      title: t`Comercial`,
+      icon: ShoppingCartIcon,
+      domains: [
+        {
+          key: 'budgets',
+          label: t`Orçamentos`,
+          description: t`Propostas antes da conversão em venda.`,
+        },
+        {
+          key: 'sales',
+          label: t`Vendas`,
+          description: t`Exportação de vendas e itens comerciais.`,
+        },
+        {
+          key: 'sellers',
+          label: t`Vendedores`,
+          description: t`Responsáveis comerciais e donos da conta.`,
+        },
+        {
+          key: 'contracts',
+          label: t`Contratos`,
+          description: t`Recorrência para receita e vendas geradas.`,
+        },
+      ],
+    },
+    {
+      title: t`Financeiro`,
+      icon: ArrowRightLeftIcon,
+      domains: [
+        {
+          key: 'billingDocuments',
+          label: t`Faturamento`,
+          description: t`Documentos financeiros do CalibraFácil.`,
+        },
+        {
+          key: 'receivables',
+          label: t`Recebíveis`,
+          description: t`Contas a receber e parcelas.`,
+        },
+        {
+          key: 'payables',
+          label: t`Contas a pagar`,
+          description: t`Despesas, obrigações e parcelas de fornecedores.`,
+        },
+        {
+          key: 'expenses',
+          label: t`Despesas`,
+          description: t`Custos de OS, frete, manutenção e insumos.`,
+        },
+        {
+          key: 'financialAccounts',
+          label: t`Contas financeiras`,
+          description: t`Contas, referência bancária e caixa.`,
+        },
+        {
+          key: 'balances',
+          label: t`Saldos`,
+          description: t`Saldo atual por conta financeira.`,
+        },
+        {
+          key: 'transfers',
+          label: t`Transferências`,
+          description: t`Movimentos entre contas financeiras.`,
+        },
+        {
+          key: 'baixas',
+          label: t`Baixas`,
+          description: t`Liquidação, juros, desconto e valor pago.`,
+        },
+        {
+          key: 'paymentStatusPolling',
+          label: t`Polling financeiro`,
+          description: t`Reconciliação agendada sem webhooks.`,
+        },
+      ],
+    },
+    {
+      title: t`Classificação`,
+      icon: TagIcon,
+      domains: [
+        {
+          key: 'categories',
+          label: t`Categorias`,
+          description: t`Categoria financeira padrão e por fluxo.`,
+        },
+        {
+          key: 'dreCategories',
+          label: t`Categorias DRE`,
+          description: t`Classificação gerencial e rateio.`,
+        },
+        {
+          key: 'costCenters',
+          label: t`Centros de custo`,
+          description: t`Unidade, laboratório, grandeza e rateio.`,
+        },
+      ],
+    },
+    {
+      title: t`Fiscal e documentos`,
+      icon: ReceiptTextIcon,
+      domains: [
+        {
+          key: 'fiscalDocuments',
+          label: t`Notas fiscais`,
+          description: t`NF-e, NFS-e, status, chave e vínculos.`,
+        },
+        {
+          key: 'remoteDocuments',
+          label: t`PDFs/XML`,
+          description: t`PDF de venda e documentos remotos disponíveis.`,
+        },
+        {
+          key: 'protocols',
+          label: t`Protocolos`,
+          description: t`Área própria da API a mapear por OpenAPI.`,
+        },
+        {
+          key: 'driftChecks',
+          label: t`Drift remoto`,
+          description: t`Cancelamento, exclusão e inativação remotos.`,
+        },
+      ],
+    },
+  ] as const satisfies ReadonlyArray<ContaAzulDomainGroup>
 
 type ContaAzulCapabilityChip = {
   icon: LucideIcon
@@ -259,84 +266,90 @@ export function getContaAzulCapabilityChips(
   return [
     {
       icon: ArrowRightLeftIcon,
-      label: 'Recebíveis',
+      label: t`Recebíveis`,
       value:
         capabilities.canCreateReceivables &&
         capabilities.canReadReceivableStatus
-          ? 'Enviar e acompanhar'
-          : 'Indisponível',
+          ? t`Enviar e acompanhar`
+          : t`Indisponível`,
     },
     {
       icon: ReceiptTextIcon,
-      label: 'Documentos fiscais',
+      label: t`Documentos fiscais`,
       value: capabilities.canIssueFiscalDocuments
-        ? 'Emissão e consulta'
+        ? t`Emissão e consulta`
         : capabilities.canReadFiscalDocuments
-          ? 'Consulta'
-          : 'Indisponível',
+          ? t`Consulta`
+          : t`Indisponível`,
     },
     {
       icon: ClockIcon,
-      label: 'Atualização',
+      label: t`Atualização`,
       value:
         capabilities.requiresPolling && !capabilities.canUseWebhooks
-          ? 'Polling, sem webhooks'
-          : 'Tempo real',
+          ? t`Polling, sem webhooks`
+          : t`Tempo real`,
     },
     {
       icon: TagIcon,
-      label: 'Categorias',
-      value: capabilities.supportsCategories ? 'Suportado' : 'Indisponível',
+      label: t`Categorias`,
+      value: capabilities.supportsCategories ? t`Suportado` : t`Indisponível`,
     },
     {
       icon: ArrowRightLeftIcon,
-      label: 'Centros de custo',
-      value: capabilities.supportsCostCenters ? 'Suportado' : 'Indisponível',
+      label: t`Centros de custo`,
+      value: capabilities.supportsCostCenters ? t`Suportado` : t`Indisponível`,
     },
   ] as const
 }
 
-export const contaAzulCapabilities = [
-  { icon: UsersIcon, label: 'Pessoas', value: 'Clientes e terceiros' },
-  {
-    icon: ShoppingCartIcon,
-    label: 'Comercial',
-    value: 'Orçamentos e vendas',
-  },
-  { icon: ArrowRightLeftIcon, label: 'Financeiro', value: 'Receber e pagar' },
-  { icon: ReceiptTextIcon, label: 'Fiscal', value: 'NF-e e NFS-e' },
-  { icon: PackageIcon, label: 'Catálogo', value: 'Produtos e serviços' },
-  { icon: FileCheckIcon, label: 'Documentos', value: 'PDFs e XML' },
-] as const satisfies ReadonlyArray<{
-  icon: LucideIcon
-  label: string
-  value: string
-}>
+export const getContaAzulCapabilities = () =>
+  [
+    { icon: UsersIcon, label: t`Pessoas`, value: t`Clientes e terceiros` },
+    {
+      icon: ShoppingCartIcon,
+      label: t`Comercial`,
+      value: t`Orçamentos e vendas`,
+    },
+    {
+      icon: ArrowRightLeftIcon,
+      label: t`Financeiro`,
+      value: t`Receber e pagar`,
+    },
+    { icon: ReceiptTextIcon, label: t`Fiscal`, value: t`NF-e e NFS-e` },
+    { icon: PackageIcon, label: t`Catálogo`, value: t`Produtos e serviços` },
+    { icon: FileCheckIcon, label: t`Documentos`, value: t`PDFs e XML` },
+  ] as const satisfies ReadonlyArray<{
+    icon: LucideIcon
+    label: string
+    value: string
+  }>
 
-export const contaAzulScheduleRows = [
-  {
-    key: 'paymentStatusPolling',
-    label: 'Status do pagamento',
-    description: 'Recebíveis e parcelas em aberto.',
-  },
-  {
-    key: 'payables',
-    label: 'Contas a pagar',
-    description: 'Obrigações e parcelas de fornecedores.',
-  },
-  {
-    key: 'fiscalDocuments',
-    label: 'Documentos fiscais',
-    description: 'Notas e documentos remotos vinculados.',
-  },
-  {
-    key: 'protocols',
-    label: 'Protocolos fiscais',
-    description: 'Andamento de protocolos consultáveis.',
-  },
-  {
-    key: 'driftChecks',
-    label: 'Verificação de divergências',
-    description: 'Mudanças remotas em registros vinculados.',
-  },
-] as const
+export const getContaAzulScheduleRows = () =>
+  [
+    {
+      key: 'paymentStatusPolling',
+      label: t`Status do pagamento`,
+      description: t`Recebíveis e parcelas em aberto.`,
+    },
+    {
+      key: 'payables',
+      label: t`Contas a pagar`,
+      description: t`Obrigações e parcelas de fornecedores.`,
+    },
+    {
+      key: 'fiscalDocuments',
+      label: t`Documentos fiscais`,
+      description: t`Notas e documentos remotos vinculados.`,
+    },
+    {
+      key: 'protocols',
+      label: t`Protocolos fiscais`,
+      description: t`Andamento de protocolos consultáveis.`,
+    },
+    {
+      key: 'driftChecks',
+      label: t`Verificação de divergências`,
+      description: t`Mudanças remotas em registros vinculados.`,
+    },
+  ] as const

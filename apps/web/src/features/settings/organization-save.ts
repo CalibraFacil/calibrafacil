@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 import {
   buildOrganizationIdentityPayload,
   buildOrganizationIsoPayload,
@@ -73,7 +75,7 @@ export async function saveOrganizationChanges({
 function reason(error: unknown): string {
   return error instanceof Error && error.message
     ? error.message
-    : 'Falha ao atualizar organização'
+    : t`Falha ao atualizar organização`
 }
 
 /**
@@ -87,6 +89,6 @@ export function describeOrganizationSaveFailure(
   if (outcome.status === 'saved') return null
   if (outcome.failed === 'identity') return outcome.message
   return outcome.saved.includes('identity')
-    ? `O nome e o slug foram salvos, mas os dados do laboratório não: ${outcome.message}`
+    ? t`O nome e o slug foram salvos, mas os dados do laboratório não: ${{ message: outcome.message }}`
     : outcome.message
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Field, FieldDescription, FieldLabel } from '@calibra-facil/ui/field'
 import { Input } from '@calibra-facil/ui/input'
 import {
@@ -77,11 +78,11 @@ export function ContaAzulCatalogSelect({
     value == null ? null : items.find((item) => item.id === value)
   const selectedLabel =
     value == null
-      ? 'Não configurado'
+      ? t`Não configurado`
       : selectedItem
         ? formatCatalogItemLabel(selectedItem)
         : isLoading
-          ? 'Carregando…'
+          ? t`Carregando…`
           : value
 
   return (
@@ -99,7 +100,7 @@ export function ContaAzulCatalogSelect({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="not_configured">
-            {isLoading ? 'Carregando…' : 'Não configurado'}
+            {isLoading ? t`Carregando…` : t`Não configurado`}
           </SelectItem>
           {items.map((item) => (
             <SelectItem key={item.id} value={item.id}>

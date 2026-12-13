@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { format, isValid, parse } from 'date-fns'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Building2Icon, CloudUploadIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import { labAuthClient } from '@calibra-facil/auth/client'
 import { authClientErrorMessage } from '@calibra-facil/auth/error-messages'
@@ -76,18 +77,22 @@ function dateToDraft(date: Date | undefined): string {
   return date && isValid(date) ? format(date, 'yyyy-MM-dd') : ''
 }
 
-const ACCREDITATION_STATUS: Record<
+const ACCREDITATION_STATUS = (): Record<
   ReturnType<typeof getAccreditationPreviewStatus>,
   { label: string; tone: SignalTone }
-> = {
-  active: { label: 'Selo ativo', tone: 'ok' },
-  inactive: { label: 'Selo desativado', tone: 'neutral' },
-  incomplete: { label: 'Falta o número', tone: 'warning' },
-  expired: { label: 'Vigência expirada', tone: 'critical' },
-}
+> => ({
+  active: { label: t`Selo ativo`, tone: 'ok' },
+  inactive: { label: t`Selo desativado`, tone: 'neutral' },
+  incomplete: { label: t`Falta o número`, tone: 'warning' },
+  expired: { label: t`Vigência expirada`, tone: 'critical' },
+})
 
 function pluralUnits(count: number) {
-  return `${count} ${count === 1 ? 'unidade' : 'unidades'}`
+  return plural(count, {
+    0: '# unidades',
+    one: '# unidade',
+    other: '# unidades',
+  })
 }
 
 export function OrganizationProfileSection({
@@ -130,8 +135,8 @@ function ScopeSection({
 
   return (
     <SettingsSection
-      title="Seu escopo"
-      description="Onde você opera hoje e o que consegue governar. Muda com a unidade escolhida no topo da barra lateral."
+      title={t`Seu escopo`}
+      description={t`Onde você opera hoje e o que consegue governar. Muda com a unidade escolhida no topo da barra lateral.`}
     >
       {unitContextQuery.isPending ? (
         <div className="space-y-3" aria-busy="true">
@@ -141,38 +146,38 @@ function ScopeSection({
         </div>
       ) : (
         <>
-          <PropertiesList title="Seu escopo" hideTitle>
-            <Property label="Escopo ativo">
-              {summary?.label ?? 'Escopo ativo'}
+          <PropertiesList title={t`Seu escopo`} hideTitle>
+            <Property label={t`Escopo ativo`}>
+              {summary?.label ?? t`Escopo ativo`}
             </Property>
-            <Property label="Seu papel">
-              {summary?.effectiveRoleLabel ?? 'Sem papel operacional'}
+            <Property label={t`Seu papel`}>
+              {summary?.effectiveRoleLabel ?? t`Sem papel operacional`}
             </Property>
-            <Property label="Unidades acessíveis">
+            <Property label={t`Unidades acessíveis`}>
               <span className="tabular-nums">
                 {summary?.accessibleUnitsCount ?? 0}
               </span>
             </Property>
-            <Property label="Sob sua gestão">
+            <Property label={t`Sob sua gestão`}>
               <span className="tabular-nums">{pluralUnits(managedUnits)}</span>
             </Property>
-            <Property label="Visão consolidada">
+            <Property label={t`Visão consolidada`}>
               {governanceViewer?.canAccessConsolidatedView ? (
-                <StatusBadge tone="ok">Disponível</StatusBadge>
+                <StatusBadge tone="ok">{t`Disponível`}</StatusBadge>
               ) : (
-                <StatusBadge tone="neutral">Só administradores</StatusBadge>
+                <StatusBadge tone="neutral">{t`Só administradores`}</StatusBadge>
               )}
             </Property>
           </PropertiesList>
           <p className="text-pretty text-muted-foreground text-sm">
             {governanceViewer?.isGlobalManager
-              ? 'Você opera como administrador global da organização.'
+              ? t`Você opera como administrador global da organização.`
               : governanceViewer?.canManageAssignments
-                ? 'Você governa apenas as unidades sob sua responsabilidade.'
-                : 'Você está em um escopo operacional sem poderes de governança.'}{' '}
+                ? t`Você governa apenas as unidades sob sua responsabilidade.`
+                : t`Você está em um escopo operacional sem poderes de governança.`}{' '}
             {unitContextQuery.data?.selectedUnitScope === 'all'
-              ? 'Listas e métricas estão em visão consolidada.'
-              : 'Listas e aprovações respeitam apenas a unidade ativa.'}
+              ? t`Listas e métricas estão em visão consolidada.`
+              : t`Listas e aprovações respeitam apenas a unidade ativa.`}
           </p>
         </>
       )}
@@ -249,12 +254,12 @@ function OrganizationForms({
       calibraApi.organizationMedia.uploadLogo(file, { fileName: file.name }),
     onSuccess: async (data) => {
       setOrganizationLogo(data.logoUrl)
-      toast.success('Logo da organização atualizado')
+      toast.success(t`Logo da organização atualizado`)
       await queryClient.invalidateQueries()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao enviar logo',
+        error instanceof Error ? error.message : t`Falha ao enviar logo`,
       )
     },
   })
@@ -264,12 +269,12 @@ function OrganizationForms({
     onSuccess: async () => {
       setOrganizationLogo(null)
       setConfirmLogoRemoval(false)
-      toast.success('Logo da organização removido')
+      toast.success(t`Logo da organização removido`)
       await queryClient.invalidateQueries()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao remover logo',
+        error instanceof Error ? error.message : t`Falha ao remover logo`,
       )
     },
   })
@@ -295,7 +300,7 @@ function OrganizationForms({
     setNameError(null)
 
     if (identityDirty && !name.trim()) {
-      setNameError('Nome é obrigatório')
+      setNameError(t`Nome é obrigatório`)
       return
     }
 
@@ -311,7 +316,7 @@ function OrganizationForms({
           result = await labAuthClient.organization.update({ data })
         } catch (err) {
           throw new Error(
-            authClientErrorMessage(err, 'Falha ao atualizar organização'),
+            authClientErrorMessage(err, t`Falha ao atualizar organização`),
             { cause: err },
           )
         }
@@ -319,7 +324,7 @@ function OrganizationForms({
           throw new Error(
             authClientErrorMessage(
               result.error,
-              'Falha ao atualizar organização',
+              t`Falha ao atualizar organização`,
             ),
           )
         }
@@ -347,7 +352,7 @@ function OrganizationForms({
     const failure = describeOrganizationSaveFailure(outcome)
     if (outcome.status === 'saved' || failure === null) {
       markSaved()
-      toast.success('Organização atualizada')
+      toast.success(t`Organização atualizada`)
     } else {
       if (outcome.failed === 'identity') setNameError(failure)
       toast.error(failure)
@@ -363,7 +368,7 @@ function OrganizationForms({
   }
 
   const sealStatus = getAccreditationPreviewStatus(iso)
-  const sealBadge = ACCREDITATION_STATUS[sealStatus]
+  const sealBadge = ACCREDITATION_STATUS()[sealStatus]
   const cnpjInvalid =
     normalizeCnpj(iso.cnpj).length === 14 && !isValidCnpj(iso.cnpj)
 
@@ -372,27 +377,27 @@ function OrganizationForms({
       <form onSubmit={handleSubmit} className="flex flex-col">
         <SettingsSection
           id="identificacao"
-          title="Identificação"
-          description="O nome aparece no cabeçalho dos certificados, no portal e nos emails."
+          title={t`Identificação`}
+          description={t`O nome aparece no cabeçalho dos certificados, no portal e nos emails.`}
         >
-          <Field label="Nome" error={nameError}>
+          <Field label={t`Nome`} error={nameError}>
             <Input
               value={name}
               onChange={(e) => {
                 setName(e.target.value)
                 setNameError(null)
               }}
-              placeholder="Nome da organização"
+              placeholder={t`Nome da organização`}
             />
           </Field>
           <Field
-            label="Slug"
-            description="Identificador curto usado em endereços da organização."
+            label={t`Slug`}
+            description={t`Identificador curto usado em endereços da organização.`}
           >
             <Input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="slug-da-organizacao"
+              placeholder={t`slug-da-organizacao`}
               className="font-mono"
             />
           </Field>
@@ -400,15 +405,15 @@ function OrganizationForms({
 
         <SettingsSection
           id="logotipo"
-          title="Logotipo"
-          description="Aparece no laboratório, no portal e nos certificados. PNG, JPG ou WebP, até 2 MB."
+          title={t`Logotipo`}
+          description={t`Aparece no laboratório, no portal e nos certificados. PNG, JPG ou WebP, até 2 MB.`}
         >
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/32">
               {organizationLogo ? (
                 <img
                   src={organizationLogo}
-                  alt={`Logo de ${activeOrg.name}`}
+                  alt={t`Logo de ${{ name: activeOrg.name }}`}
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
@@ -424,7 +429,7 @@ function OrganizationForms({
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 className="hidden"
-                aria-label="Arquivo do logotipo"
+                aria-label={t`Arquivo do logotipo`}
                 onChange={handleLogoFileChange}
               />
               <Button
@@ -439,7 +444,7 @@ function OrganizationForms({
                 onClick={() => logoInputRef.current?.click()}
               >
                 <CloudUploadIcon />
-                {organizationLogo ? 'Trocar logo' : 'Enviar logo'}
+                {organizationLogo ? t`Trocar logo` : t`Enviar logo`}
               </Button>
               <Button
                 type="button"
@@ -447,7 +452,7 @@ function OrganizationForms({
                 disabled={!organizationLogo || logoBusy || isSaving}
                 onClick={() => setConfirmLogoRemoval(true)}
               >
-                Remover
+                {t`Remover`}
               </Button>
             </div>
           </div>
@@ -455,16 +460,16 @@ function OrganizationForms({
 
         <SettingsSection
           id="dados-fiscais"
-          title="Dados fiscais"
-          description="CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato."
+          title={t`Dados fiscais`}
+          description={t`CNPJ do laboratório. Ao informar um CNPJ válido preenchemos os campos em branco do endereço e do contato.`}
         >
           <Field
             label="CNPJ"
             description={
               cnpjLookup.status === 'loading'
-                ? 'Buscando os dados do CNPJ.'
+                ? t`Buscando os dados do CNPJ.`
                 : cnpjLookup.status === 'success'
-                  ? 'Preenchemos os campos que estavam em branco. Confira antes de salvar.'
+                  ? t`Preenchemos os campos que estavam em branco. Confira antes de salvar.`
                   : undefined
             }
           >
@@ -481,15 +486,15 @@ function OrganizationForms({
           </Field>
           {cnpjInvalid ? (
             <p className="-mt-3 text-sm text-warning-foreground">
-              CNPJ inválido. Verifique os dígitos. Você ainda pode salvar.
+              {t`CNPJ inválido. Verifique os dígitos. Você ainda pode salvar.`}
             </p>
           ) : null}
         </SettingsSection>
 
         <SettingsSection
           id="acreditacao"
-          title="Acreditação"
-          description="Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo."
+          title={t`Acreditação`}
+          description={t`Dados do selo RBC/Inmetro. Fora da vigência, os certificados saem sem o selo.`}
         >
           <div className="flex flex-col gap-6 @xl:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-5">
@@ -505,7 +510,7 @@ function OrganizationForms({
                       setField('accreditationActive', checked)
                     }
                   />
-                  Acreditação ativa
+                  {t`Acreditação ativa`}
                 </label>
                 <StatusBadge tone={sealBadge.tone}>
                   {sealBadge.label}
@@ -513,8 +518,8 @@ function OrganizationForms({
               </div>
               <SettingsFormRow>
                 <Field
-                  label="Número de acreditação"
-                  description="Só o número; o prefixo CAL é fixo no selo."
+                  label={t`Número de acreditação`}
+                  description={t`Só o número; o prefixo CAL é fixo no selo.`}
                 >
                   <InputGroup>
                     <InputGroupAddon>
@@ -536,18 +541,18 @@ function OrganizationForms({
                     />
                   </InputGroup>
                 </Field>
-                <Field label="Órgão acreditador">
+                <Field label={t`Órgão acreditador`}>
                   <Input
                     value={iso.accreditationBody}
                     onChange={(e) =>
                       setField('accreditationBody', e.target.value)
                     }
-                    placeholder="CGCRE/Inmetro"
+                    placeholder={t`CGCRE/Inmetro`}
                   />
                 </Field>
               </SettingsFormRow>
               <SettingsFormRow>
-                <Field label="Início da vigência">
+                <Field label={t`Início da vigência`}>
                   <DateInput
                     value={draftToDate(iso.accreditationValidFrom)}
                     onChange={(date) =>
@@ -556,8 +561,8 @@ function OrganizationForms({
                   />
                 </Field>
                 <Field
-                  label="Fim da vigência"
-                  description="Vazio = sem controle de vigência."
+                  label={t`Fim da vigência`}
+                  description={t`Vazio = sem controle de vigência.`}
                 >
                   <DateInput
                     value={draftToDate(iso.accreditationValidUntil)}
@@ -577,11 +582,11 @@ function OrganizationForms({
 
         <SettingsSection
           id="autorizacao-de-reparo"
-          title="Autorização de reparo"
-          description="Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo."
+          title={t`Autorização de reparo`}
+          description={t`Oficina permissionária do RBMLQ-I (Port. Inmetro 65/2015), para metrologia legal. Distinta da acreditação RBC; aparece nos documentos de reparo.`}
         >
           <div className="grid gap-5 @lg:grid-cols-[1fr_6rem]">
-            <Field label="Nº de autorização">
+            <Field label={t`Nº de autorização`}>
               <Input
                 className="font-mono"
                 value={iso.permissionariaAuthorizationNumber}
@@ -612,18 +617,18 @@ function OrganizationForms({
 
         <SettingsSection
           id="endereco"
-          title="Endereço"
-          description="Sai no cabeçalho dos certificados."
+          title={t`Endereço`}
+          description={t`Sai no cabeçalho dos certificados.`}
         >
           <div className="grid gap-5 @lg:grid-cols-3">
-            <Field label="Rua" className="@lg:col-span-2">
+            <Field label={t`Rua`} className="@lg:col-span-2">
               <Input
                 value={iso.street}
                 onChange={(e) => setField('street', e.target.value)}
-                placeholder="Rua das Calibrações"
+                placeholder={t`Rua das Calibrações`}
               />
             </Field>
-            <Field label="Número">
+            <Field label={t`Número`}>
               <Input
                 value={iso.number}
                 onChange={(e) => setField('number', e.target.value)}
@@ -632,27 +637,27 @@ function OrganizationForms({
             </Field>
           </div>
           <SettingsFormRow>
-            <Field label="Complemento">
+            <Field label={t`Complemento`}>
               <Input
                 value={iso.complement}
                 onChange={(e) => setField('complement', e.target.value)}
-                placeholder="Sala 101"
+                placeholder={t`Sala 101`}
               />
             </Field>
-            <Field label="Bairro">
+            <Field label={t`Bairro`}>
               <Input
                 value={iso.neighbourhood}
                 onChange={(e) => setField('neighbourhood', e.target.value)}
-                placeholder="Centro"
+                placeholder={t`Centro`}
               />
             </Field>
           </SettingsFormRow>
           <div className="grid gap-5 @lg:grid-cols-[1fr_5rem_9rem]">
-            <Field label="Cidade">
+            <Field label={t`Cidade`}>
               <Input
                 value={iso.city}
                 onChange={(e) => setField('city', e.target.value)}
-                placeholder="São Paulo"
+                placeholder={t`São Paulo`}
               />
             </Field>
             <Field label="UF">
@@ -677,11 +682,11 @@ function OrganizationForms({
 
         <SettingsSection
           id="contato"
-          title="Contato"
-          description="Como o cliente fala com o laboratório."
+          title={t`Contato`}
+          description={t`Como o cliente fala com o laboratório.`}
         >
           <SettingsFormRow>
-            <Field label="Telefone">
+            <Field label={t`Telefone`}>
               <MaskedInput
                 type="tel"
                 inputMode="tel"
@@ -692,46 +697,46 @@ function OrganizationForms({
                 className="tabular-nums"
               />
             </Field>
-            <Field label="Email">
+            <Field label={t`Email`}>
               <Input
                 type="email"
                 value={iso.email}
                 onChange={(e) => setField('email', e.target.value)}
-                placeholder="contato@lab.com.br"
+                placeholder={t`contato@lab.com.br`}
               />
             </Field>
           </SettingsFormRow>
-          <Field label="Website">
+          <Field label={t`Website`}>
             <Input
               value={iso.website}
               onChange={(e) => setField('website', e.target.value)}
-              placeholder="https://lab.com.br"
+              placeholder={t`https://lab.com.br`}
             />
           </Field>
         </SettingsSection>
 
         <SettingsSection
           id="responsavel-tecnico"
-          title="Responsável técnico"
-          description="Nome e cargo que aparecem nos certificados de calibração."
+          title={t`Responsável técnico`}
+          description={t`Nome e cargo que aparecem nos certificados de calibração.`}
         >
           <SettingsFormRow>
-            <Field label="Nome">
+            <Field label={t`Nome`}>
               <Input
                 value={iso.technicalManagerName}
                 onChange={(e) =>
                   setField('technicalManagerName', e.target.value)
                 }
-                placeholder="Dr. João Silva"
+                placeholder={t`Dr. João Silva`}
               />
             </Field>
-            <Field label="Cargo ou título">
+            <Field label={t`Cargo ou título`}>
               <Input
                 value={iso.technicalManagerTitle}
                 onChange={(e) =>
                   setField('technicalManagerTitle', e.target.value)
                 }
-                placeholder="Responsável Técnico"
+                placeholder={t`Responsável Técnico`}
               />
             </Field>
           </SettingsFormRow>
@@ -740,7 +745,7 @@ function OrganizationForms({
         <SettingsFormActions
           dirty={dirty}
           pending={isSaving}
-          submitLabel="Salvar alterações"
+          submitLabel={t`Salvar alterações`}
           savedAt={savedAt}
           onDiscard={discard}
         />
@@ -749,15 +754,19 @@ function OrganizationForms({
       <SettingsLeaveGuard
         Gate={UnsavedChangesGate}
         dirty={dirty}
-        what="da organização"
+        what={t({
+          message: 'da organização',
+          comment:
+            'Completes "As alterações ___ ainda não foram salvas" (unsaved changes)',
+        })}
       />
 
       <ConfirmActionDialog
         open={confirmLogoRemoval}
         onOpenChange={setConfirmLogoRemoval}
-        title="Remover o logotipo?"
-        description="Os certificados emitidos a partir de agora e o portal deixam de mostrar o logotipo. Certificados já emitidos não mudam. Você pode enviar outro logo depois."
-        confirmLabel="Remover logo"
+        title={t`Remover o logotipo?`}
+        description={t`Os certificados emitidos a partir de agora e o portal deixam de mostrar o logotipo. Certificados já emitidos não mudam. Você pode enviar outro logo depois.`}
+        confirmLabel={t`Remover logo`}
         finalFocus={uploadButtonRef}
         destructive
         pending={logoDeleteMutation.isPending}

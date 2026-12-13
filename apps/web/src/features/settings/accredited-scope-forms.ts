@@ -6,6 +6,7 @@ import { parseMeasurementInput } from '@calibra-facil/shared/calibration-format'
  * validated against `AccreditedScopeLineSchema` before it leaves the client.
  */
 import { format } from 'date-fns'
+import { t } from '@lingui/core/macro'
 import { AccreditedScopeLineSchema } from '@calibra-facil/schemas'
 import type {
   AccreditedScopeLine,
@@ -18,6 +19,7 @@ import {
 } from '@calibra-facil/shared'
 import { dateInputToIso } from '@/features/settings/organization-model'
 import { formatLocalDay } from '@calibra-facil/shared/format'
+import { translateUiText } from '@calibra-facil/shared/ui-text'
 
 export interface ScopeLineFormState {
   quantityKind: QuantityKind
@@ -101,7 +103,7 @@ export function buildScopeLinePayload(
     cmcA === null ||
     (form.cmcType === 'linear' && cmcB === null)
   ) {
-    return { ok: false, error: 'Preencha faixa e CMC com valores numéricos' }
+    return { ok: false, error: t`Preencha faixa e CMC com valores numéricos` }
   }
 
   const candidate = {
@@ -127,8 +129,9 @@ export function buildScopeLinePayload(
   if (!parsed.success) {
     return {
       ok: false,
-      error:
-        parsed.error.issues[0]?.message ?? 'Dados inválidos na linha de escopo',
+      error: parsed.error.issues[0]?.message
+        ? translateUiText(parsed.error.issues[0].message)
+        : t`Dados inválidos na linha de escopo`,
     }
   }
   return { ok: true, payload: parsed.data }
@@ -168,7 +171,18 @@ export function formatVigencia(line: AccreditedScopeLine): string | null {
   const until = boundToPickerDate(line.validUntil)
   if (!from && !until) return null
   const fmt = (d: Date) => formatLocalDay(d)
-  if (from && until) return `${fmt(from)} a ${fmt(until)}`
-  if (from) return `a partir de ${fmt(from)}`
-  return until ? `até ${fmt(until)}` : null
+  if (from && until) {
+    const fromText = fmt(from)
+    const untilText = fmt(until)
+    return t`${fromText} a ${untilText}`
+  }
+  if (from) {
+    const fromText = fmt(from)
+    return t`a partir de ${fromText}`
+  }
+  if (until) {
+    const untilText = fmt(until)
+    return t`até ${untilText}`
+  }
+  return null
 }

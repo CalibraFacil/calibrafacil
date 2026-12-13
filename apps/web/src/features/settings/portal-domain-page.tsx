@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -5,6 +6,7 @@ import { toast } from '@calibra-facil/ui/toast-facade'
 import type { PortalDomainResponse } from '@calibra-facil/client-runtime'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
 import { CircleAlertIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
+import { msg, t } from '@lingui/core/macro'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 
 import { calibraApi } from '@/utils/api'
@@ -31,27 +33,26 @@ import {
 
 type Status = PortalDomainResponse['statusSummary']['status']
 
-const STATUS: Record<Status, { label: string; tone: SignalTone }> = {
-  not_configured: { label: 'Não configurado', tone: 'neutral' },
-  waiting_dns: { label: 'Aguardando DNS', tone: 'warning' },
-  token_mismatch: { label: 'TXT divergente', tone: 'critical' },
-  ready_to_verify: { label: 'Pronto para verificar', tone: 'info' },
-  verified: { label: 'Verificado, falta ativar', tone: 'info' },
-  active: { label: 'Ativo', tone: 'ok' },
-}
+const STATUS = (): Record<Status, { label: string; tone: SignalTone }> => ({
+  not_configured: { label: t`Não configurado`, tone: 'neutral' },
+  waiting_dns: { label: t`Aguardando DNS`, tone: 'warning' },
+  token_mismatch: { label: t`TXT divergente`, tone: 'critical' },
+  ready_to_verify: { label: t`Pronto para verificar`, tone: 'info' },
+  verified: { label: t`Verificado, falta ativar`, tone: 'info' },
+  active: { label: t`Ativo`, tone: 'ok' },
+})
 
-const READINESS: Record<
+const READINESS = (): Record<
   PortalDomainResponse['statusSummary']['readiness'],
   { label: string; tone: SignalTone }
-> = {
-  active: { label: 'Em produção', tone: 'ok' },
-  ready: { label: 'Pronto', tone: 'info' },
-  not_ready: { label: 'Não pronto', tone: 'neutral' },
-}
+> => ({
+  active: { label: t`Em produção`, tone: 'ok' },
+  ready: { label: t`Pronto`, tone: 'info' },
+  not_ready: { label: t`Não pronto`, tone: 'neutral' },
+})
 
-const PAGE_TITLE = 'Domínio do portal'
-const PAGE_DESCRIPTION =
-  'O endereço em que os seus clientes acessam o portal, com a identidade do laboratório. O sistema do laboratório continua no domínio principal.'
+const PAGE_TITLE = msg`Domínio do portal`
+const PAGE_DESCRIPTION = msg`O endereço em que os seus clientes acessam o portal, com a identidade do laboratório. O sistema do laboratório continua no domínio principal.`
 
 function setupSteps(status: Status): ReadonlyArray<SetupStep> {
   const reached: Record<Status, number> = {
@@ -68,27 +69,26 @@ function setupSteps(status: Status): ReadonlyArray<SetupStep> {
   return [
     {
       id: 'hostname',
-      title: 'Informe o endereço do portal',
-      description: 'Só o hostname, como portal.suaempresa.com.br.',
+      title: t`Informe o endereço do portal`,
+      description: t`Só o hostname, como portal.suaempresa.com.br.`,
       state: state(0),
     },
     {
       id: 'txt',
-      title: 'Publique o registro TXT no seu DNS',
-      description:
-        'Copie o nome e o valor abaixo. A propagação leva de alguns minutos a algumas horas.',
+      title: t`Publique o registro TXT no seu DNS`,
+      description: t`Copie o nome e o valor abaixo. A propagação leva de alguns minutos a algumas horas.`,
       state: state(1),
     },
     {
       id: 'verify',
-      title: 'Verifique o DNS',
-      description: 'Confirmamos que o TXT publicado é o esperado.',
+      title: t`Verifique o DNS`,
+      description: t`Confirmamos que o TXT publicado é o esperado.`,
       state: state(2),
     },
     {
       id: 'activate',
-      title: 'Ative o domínio',
-      description: 'O portal passa a responder no seu endereço.',
+      title: t`Ative o domínio`,
+      description: t`O portal passa a responder no seu endereço.`,
       state: state(3),
     },
   ]
@@ -113,12 +113,12 @@ export function PortalDomainSettingsPage() {
     },
     onSuccess: async () => {
       setHostname('')
-      toast.success('Domínio salvo. Publique o registro TXT e verifique.')
+      toast.success(t`Domínio salvo. Publique o registro TXT e verifique.`)
       await refresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao salvar domínio',
+        error instanceof Error ? error.message : t`Falha ao salvar domínio`,
       )
     },
   })
@@ -128,11 +128,11 @@ export function PortalDomainSettingsPage() {
       return calibraApi.portalDomains.verify()
     },
     onSuccess: () => {
-      toast.success('Domínio verificado')
+      toast.success(t`Domínio verificado`)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao verificar domínio',
+        error instanceof Error ? error.message : t`Falha ao verificar domínio`,
       )
     },
     // A refused check is the one that changes the diagnostics ("TXT
@@ -146,12 +146,12 @@ export function PortalDomainSettingsPage() {
     },
     onSuccess: async () => {
       setActivateOpen(false)
-      toast.success('Domínio ativado')
+      toast.success(t`Domínio ativado`)
       await refresh()
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Falha ao ativar domínio',
+        error instanceof Error ? error.message : t`Falha ao ativar domínio`,
       )
     },
   })
@@ -163,11 +163,11 @@ export function PortalDomainSettingsPage() {
     onSuccess: async () => {
       setHostname('')
       setRemoveOpen(false)
-      toast.success('Domínio removido')
+      toast.success(t`Domínio removido`)
       await refresh()
     },
     onError: () => {
-      toast.error('Falha ao remover domínio')
+      toast.error(t`Falha ao remover domínio`)
     },
   })
 
@@ -177,10 +177,13 @@ export function PortalDomainSettingsPage() {
 
   if (domainQuery.isError) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsLoadError
           error={domainQuery.error}
-          what="o domínio do portal"
+          what={t`o domínio do portal`}
           onRetry={() => void domainQuery.refetch()}
           retrying={domainQuery.isRefetching}
         />
@@ -196,19 +199,20 @@ export function PortalDomainSettingsPage() {
   const domain = payload.domain
   const status = payload.statusSummary.status
   const diagnostics = payload.statusSummary.diagnostics
-  const readiness = READINESS[payload.statusSummary.readiness]
+  const readiness = READINESS()[payload.statusSummary.readiness]
   const orgName = activeOrg?.name ?? 'CalibraFácil'
+  const domainName = domain?.hostname ?? t`o domínio`
   const orgLogo = activeOrg?.logo ?? null
   const canActivate = payload.statusSummary.canActivate
 
   return (
     <SettingsPage
-      title={PAGE_TITLE}
-      description={PAGE_DESCRIPTION}
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
       titleAdornment={
         <>
-          <StatusBadge tone={STATUS[status].tone}>
-            {STATUS[status].label}
+          <StatusBadge tone={STATUS()[status].tone}>
+            {STATUS()[status].label}
           </StatusBadge>
           <StatusBadge tone={readiness.tone}>{readiness.label}</StatusBadge>
         </>
@@ -219,7 +223,7 @@ export function PortalDomainSettingsPage() {
             onClick={() => setActivateOpen(true)}
             loading={activateMutation.isPending}
           >
-            Ativar domínio
+            {t`Ativar domínio`}
           </Button>
         ) : undefined
       }
@@ -227,7 +231,7 @@ export function PortalDomainSettingsPage() {
         domain
           ? [
               {
-                label: 'Verificar DNS',
+                label: t`Verificar DNS`,
                 icon: RefreshCwIcon,
                 onClick: () => verifyMutation.mutate(),
                 disabled: verifyMutation.isPending,
@@ -239,7 +243,7 @@ export function PortalDomainSettingsPage() {
         domain
           ? [
               {
-                label: 'Remover domínio',
+                label: t`Remover domínio`,
                 icon: Trash2Icon,
                 destructive: true,
                 onClick: () => setRemoveOpen(true),
@@ -252,25 +256,24 @@ export function PortalDomainSettingsPage() {
       {status === 'token_mismatch' ? (
         <Alert variant="error">
           <CircleAlertIcon aria-hidden />
-          <AlertTitle>O TXT publicado não é o esperado</AlertTitle>
+          <AlertTitle>{t`O TXT publicado não é o esperado`}</AlertTitle>
           <AlertDescription>
-            Encontramos um valor diferente no DNS. Corrija o registro abaixo e
-            verifique de novo.
+            {t`Encontramos um valor diferente no DNS. Corrija o registro abaixo e verifique de novo.`}
           </AlertDescription>
         </Alert>
       ) : null}
 
       <div className="flex flex-col">
         <SettingsSection
-          title="Passo a passo"
+          title={t`Passo a passo`}
           description={payload.statusSummary.message}
         >
           <SetupSteps steps={setupSteps(status)} />
         </SettingsSection>
 
         <SettingsSection
-          title="Endereço do portal"
-          description="O hostname em que o portal responde. Trocar o hostname gera um novo token de verificação."
+          title={t`Endereço do portal`}
+          description={t`O hostname em que o portal responde. Trocar o hostname gera um novo token de verificação.`}
         >
           <form
             className="flex flex-col gap-5"
@@ -280,18 +283,18 @@ export function PortalDomainSettingsPage() {
             }}
           >
             <Field
-              label="Hostname"
+              label={t`Hostname`}
               description={
                 domain
-                  ? `Atual: ${domain.hostname}`
-                  : 'Use só o hostname, por exemplo portal.suaempresa.com.br.'
+                  ? t`Atual: ${{ hostname: domain.hostname }}`
+                  : t`Use só o hostname, por exemplo portal.suaempresa.com.br.`
               }
             >
               <Input
                 className="font-mono"
                 value={hostname}
                 onChange={(event) => setHostname(event.target.value)}
-                placeholder={domain?.hostname ?? 'portal.suaempresa.com.br'}
+                placeholder={domain?.hostname ?? t`portal.suaempresa.com.br`}
                 autoComplete="off"
                 spellCheck={false}
                 disabled={createMutation.isPending}
@@ -303,7 +306,7 @@ export function PortalDomainSettingsPage() {
                 loading={createMutation.isPending}
                 disabled={!hostname.trim()}
               >
-                {domain ? 'Atualizar domínio' : 'Salvar domínio'}
+                {domain ? t`Atualizar domínio` : t`Salvar domínio`}
               </Button>
             </div>
           </form>
@@ -311,11 +314,11 @@ export function PortalDomainSettingsPage() {
 
         {domain ? (
           <SettingsSection
-            title="Registro DNS"
-            description="Publique este TXT no DNS do domínio para liberar a verificação."
+            title={t`Registro DNS`}
+            description={t`Publique este TXT no DNS do domínio para liberar a verificação.`}
           >
             <DnsRecordList
-              aria-label="Registro TXT do portal"
+              aria-label={t`Registro TXT do portal`}
               records={[
                 {
                   type: 'TXT',
@@ -326,12 +329,14 @@ export function PortalDomainSettingsPage() {
             />
             <div className="flex flex-col gap-2">
               <p className="font-medium text-sm">
-                TXT encontrados na última verificação
+                {t`TXT encontrados na última verificação`}
               </p>
               {diagnostics.observedValues.length > 0 ? (
                 <ul className="flex flex-col gap-2">
                   {diagnostics.observedValues.map((value, index) => {
                     const matches = value === diagnostics.expectedValue
+                    const position = index + 1
+                    const total = diagnostics.observedValues.length
                     return (
                       <li
                         key={value}
@@ -341,11 +346,11 @@ export function PortalDomainSettingsPage() {
                           {value}
                         </span>
                         <StatusBadge tone={matches ? 'ok' : 'warning'}>
-                          {matches ? 'Confere' : 'Diferente'}
+                          {matches ? t`Confere` : t`Diferente`}
                         </StatusBadge>
                         <CopyButton
                           value={value}
-                          subject={`o TXT encontrado ${index + 1} de ${diagnostics.observedValues.length}`}
+                          subject={t`o TXT encontrado ${position} de ${total}`}
                         />
                       </li>
                     )
@@ -353,8 +358,7 @@ export function PortalDomainSettingsPage() {
                 </ul>
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  Nenhum TXT encontrado até o momento. Depois de publicar, use
-                  “Verificar DNS”.
+                  {t`Nenhum TXT encontrado até o momento. Depois de publicar, use “Verificar DNS”.`}
                 </p>
               )}
             </div>
@@ -362,25 +366,25 @@ export function PortalDomainSettingsPage() {
         ) : null}
 
         <SettingsSection
-          title="Como o cliente vê"
-          description="A identidade do portal vem do logotipo e do nome da organização."
+          title={t`Como o cliente vê`}
+          description={t`A identidade do portal vem do logotipo e do nome da organização.`}
         >
           <div className="rounded-xl border bg-muted/32 p-6">
             <div className="mx-auto flex max-w-xs flex-col items-center gap-2 text-center">
               <PortalBrandPreviewMark logo={orgLogo} name={orgName} />
               <p className="font-semibold text-lg tracking-tight">{orgName}</p>
-              <p className="text-muted-foreground text-sm">Portal do cliente</p>
+              <p className="text-muted-foreground text-sm">{t`Portal do cliente`}</p>
             </div>
           </div>
           {!orgLogo ? (
             <Alert variant="info">
               <AlertDescription>
-                Envie o logotipo da organização para personalizar o portal.{' '}
+                {t`Envie o logotipo da organização para personalizar o portal.`}{' '}
                 <Link
                   to="/dashboard/settings/organization"
                   className="font-medium underline"
                 >
-                  Configurar identidade
+                  {t`Configurar identidade`}
                 </Link>
               </AlertDescription>
             </Alert>
@@ -388,28 +392,28 @@ export function PortalDomainSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
-          title="Situação"
-          description="O endereço em uso e o estado da verificação."
+          title={t`Situação`}
+          description={t`O endereço em uso e o estado da verificação.`}
         >
           <DetailsList>
-            <DetailsItem label="URL atual do portal" mono>
+            <DetailsItem label={t`URL atual do portal`} mono>
               {payload.portalBaseUrl}
             </DetailsItem>
-            <DetailsItem label="Domínio configurado" mono>
+            <DetailsItem label={t`Domínio configurado`} mono>
               {domain?.hostname}
             </DetailsItem>
-            <DetailsItem label="Última verificação">
+            <DetailsItem label={t`Última verificação`}>
               {formatInstant(domain?.lastVerifiedAt ?? null, 'date-time')}
             </DetailsItem>
-            <DetailsItem label="Verificado em">
+            <DetailsItem label={t`Verificado em`}>
               {formatInstant(domain?.verifiedAt ?? null, 'date-time')}
             </DetailsItem>
-            <DetailsItem label="Ativado em">
+            <DetailsItem label={t`Ativado em`}>
               {formatInstant(domain?.activatedAt ?? null, 'date-time')}
             </DetailsItem>
-            <DetailsItem label="Pode ativar">
+            <DetailsItem label={t`Pode ativar`}>
               <StatusBadge tone={canActivate ? 'ok' : 'neutral'}>
-                {canActivate ? 'Sim' : 'Ainda não'}
+                {canActivate ? t`Sim` : t`Ainda não`}
               </StatusBadge>
             </DetailsItem>
           </DetailsList>
@@ -420,9 +424,9 @@ export function PortalDomainSettingsPage() {
         open={activateOpen}
         onOpenChange={setActivateOpen}
         pending={activateMutation.isPending}
-        title={`Ativar ${domain?.hostname ?? 'o domínio'} como endereço do portal?`}
-        description="Os links do portal enviados aos clientes passam a usar este endereço. O endereço anterior do portal continua funcionando."
-        confirmLabel="Ativar domínio"
+        title={t`Ativar ${domainName} como endereço do portal?`}
+        description={t`Os links do portal enviados aos clientes passam a usar este endereço. O endereço anterior do portal continua funcionando.`}
+        confirmLabel={t`Ativar domínio`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => activateMutation.mutate()}
       />
@@ -432,9 +436,9 @@ export function PortalDomainSettingsPage() {
         onOpenChange={setRemoveOpen}
         destructive
         pending={deleteMutation.isPending}
-        title={`Remover ${domain?.hostname ?? 'o domínio'}?`}
-        description="O portal deixa de responder neste endereço e volta ao endereço padrão da plataforma. O registro TXT continua no seu DNS e pode ser apagado por lá."
-        confirmLabel="Remover domínio"
+        title={t`Remover ${domainName}?`}
+        description={t`O portal deixa de responder neste endereço e volta ao endereço padrão da plataforma. O registro TXT continua no seu DNS e pode ser apagado por lá.`}
+        confirmLabel={t`Remover domínio`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => deleteMutation.mutate()}
       />
@@ -466,7 +470,10 @@ function PortalBrandPreviewMark({
 
 function PortalDomainSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-32 w-full max-w-2xl rounded-xl" />
         <Skeleton className="h-10 w-full max-w-2xl" />

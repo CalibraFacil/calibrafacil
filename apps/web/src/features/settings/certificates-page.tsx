@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core'
 import { useRef, useState } from 'react'
 import type { ActivationStepId } from '@calibra-facil/client-runtime'
 import { OnboardingStepHint } from '@/features/onboarding/step-hint'
@@ -11,6 +12,7 @@ import {
   StarIcon,
   Trash2Icon,
 } from 'lucide-react'
+import { msg, plural, t } from '@lingui/core/macro'
 import { DigitalSignatureIcon } from '@calibra-facil/ui/metrology-icons'
 import type { SignalTone } from '@calibra-facil/shared/status-vocabulary'
 import type { SigningCertificate } from '@calibra-facil/client-runtime'
@@ -84,19 +86,18 @@ import {
 
 type Certificate = SigningCertificate
 
-const PAGE_TITLE = 'Certificados ICP-Brasil'
-const PAGE_DESCRIPTION =
-  'Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração.'
+const PAGE_TITLE = msg`Certificados ICP-Brasil`
+const PAGE_DESCRIPTION = msg`Cada unidade mantém a sua carteira de certificados A1 (.p12/.pfx) e escolhe o padrão que assina os certificados de calibração.`
 
-const STATUS: Record<
+const STATUS = (): Record<
   Certificate['status'],
   { label: string; tone: SignalTone }
-> = {
-  valid: { label: 'Válido', tone: 'ok' },
-  expired: { label: 'Expirado', tone: 'critical' },
-  not_yet_valid: { label: 'Ainda não válido', tone: 'warning' },
-  revoked: { label: 'Revogado', tone: 'neutral' },
-}
+> => ({
+  valid: { label: t`Válido`, tone: 'ok' },
+  expired: { label: t`Expirado`, tone: 'critical' },
+  not_yet_valid: { label: t`Ainda não válido`, tone: 'warning' },
+  revoked: { label: t`Revogado`, tone: 'neutral' },
+})
 
 /** Whole days from now until `date` (a live read: the countdown stays true). */
 function daysUntil(date: Date) {
@@ -105,7 +106,7 @@ function daysUntil(date: Date) {
 }
 
 function pluralDays(days: number) {
-  return `${days} ${Math.abs(days) === 1 ? 'dia' : 'dias'}`
+  return plural(days, { 0: '# dias', one: '# dia', other: '# dias' })
 }
 
 export function CertificatesSettingsPage({
@@ -130,6 +131,7 @@ export function CertificatesSettingsPage({
   const [uploadPending, setUploadPending] = useState(false)
 
   const { isCheckingAccess, isConsolidated, selectedUnit } = useDashboardUnits()
+  const unitName = selectedUnit?.name ?? ''
 
   const { data, isLoading, error, refetch } = useSigningCertificatesData({
     unitId: typeof selectedUnit?.id === 'number' ? selectedUnit.id : null,
@@ -145,7 +147,7 @@ export function CertificatesSettingsPage({
       queryClient.invalidateQueries({
         queryKey: settingsKeys.signingCertificates(selectedUnit?.id),
       })
-      toast.success('Certificado definido como padrão')
+      toast.success(t`Certificado definido como padrão`)
       // The star that was pressed is not shown on the default row.
       focusSettingsHeadingAfterRender()
     },
@@ -166,8 +168,8 @@ export function CertificatesSettingsPage({
       setConfirmOptionalOpen(false)
       toast.success(
         result.requireSignature
-          ? 'Assinatura digital agora é obrigatória nesta unidade'
-          : 'Assinatura digital agora é opcional nesta unidade',
+          ? t`Assinatura digital agora é obrigatória nesta unidade`
+          : t`Assinatura digital agora é opcional nesta unidade`,
       )
     },
     onError: (error) => {
@@ -186,8 +188,8 @@ export function CertificatesSettingsPage({
       setUnsignedReasonDraft(null)
       toast.success(
         result.unsignedIssuance.enabled
-          ? 'Esta unidade agora emite sem assinatura digital'
-          : 'A assinatura digital voltou a ser exigida nesta unidade',
+          ? t`Esta unidade agora emite sem assinatura digital`
+          : t`A assinatura digital voltou a ser exigida nesta unidade`,
       )
     },
     onError: (error) => {
@@ -212,7 +214,7 @@ export function CertificatesSettingsPage({
         queryKey: settingsKeys.signingCertificates(selectedUnit?.id),
       })
       setCertToRevoke(null)
-      toast.success('Certificado revogado')
+      toast.success(t`Certificado revogado`)
     },
     onError: (error) => {
       toast.error(error.message)
@@ -225,10 +227,13 @@ export function CertificatesSettingsPage({
 
   if (error) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsLoadError
           error={error}
-          what="os certificados desta unidade"
+          what={t`os certificados desta unidade`}
           onRetry={() => void refetch()}
         />
       </SettingsPage>
@@ -237,7 +242,10 @@ export function CertificatesSettingsPage({
 
   if (isConsolidated || !selectedUnit) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <OnboardingStepHint
           step={onboardingStep}
           expected="signingCertificate"
@@ -246,13 +254,13 @@ export function CertificatesSettingsPage({
           icon={DigitalSignatureIcon}
           title={
             isConsolidated
-              ? 'Escolha uma unidade'
-              : 'Nenhuma unidade ativa encontrada'
+              ? t`Escolha uma unidade`
+              : t`Nenhuma unidade ativa encontrada`
           }
           description={
             isConsolidated
-              ? 'A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para revisar, enviar ou trocar o certificado padrão.'
-              : 'Esta organização ainda não tem uma unidade ativa para configurar.'
+              ? t`A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para revisar, enviar ou trocar o certificado padrão.`
+              : t`Esta organização ainda não tem uma unidade ativa para configurar.`
           }
         />
       </SettingsPage>
@@ -262,6 +270,9 @@ export function CertificatesSettingsPage({
   const defaultCert = certificates.find(
     (cert) => cert.isDefault && cert.status !== 'revoked',
   )
+  const defaultValidUntil = defaultCert
+    ? formatInstant(defaultCert.validUntil, 'date')
+    : ''
   const defaultDays = defaultCert
     ? daysUntil(new Date(defaultCert.validUntil))
     : null
@@ -283,6 +294,8 @@ export function CertificatesSettingsPage({
   const defaultCandidates = hasUsableDefault
     ? []
     : certificates.filter((cert) => isUsable(cert) && cert !== defaultCert)
+  const candidateName = defaultCandidates[0]?.name ?? ''
+  const candidateCount = defaultCandidates.length
   const otherValidCount = (excluded: Certificate | null) =>
     certificates.filter((cert) => isUsable(cert) && cert.id !== excluded?.id)
       .length
@@ -298,29 +311,32 @@ export function CertificatesSettingsPage({
 
   return (
     <SettingsPage
-      title={PAGE_TITLE}
+      title={i18n._(PAGE_TITLE)}
       titleAdornment={<Badge variant="outline">{selectedUnit.name}</Badge>}
-      description={PAGE_DESCRIPTION}
+      description={i18n._(PAGE_DESCRIPTION)}
       primaryAction={
         <Button
           data-tour="signing-certificate-add"
           onClick={() => setIsUploadOpen(true)}
         >
           <PlusIcon />
-          Adicionar certificado
+          {t`Adicionar certificado`}
         </Button>
       }
     >
       <OnboardingStepHint step={onboardingStep} expected="signingCertificate" />
 
-      <StatStrip columns={3} aria-label="Situação da assinatura nesta unidade">
+      <StatStrip
+        columns={3}
+        aria-label={t`Situação da assinatura nesta unidade`}
+      >
         <SignalTile
-          label="Certificado padrão"
+          label={t`Certificado padrão`}
           icon={DigitalSignatureIcon}
           tone={defaultCert ? 'neutral' : 'warning'}
           value={
             <span className="block truncate font-sans text-base">
-              {defaultCert ? defaultCert.name : 'Nenhum'}
+              {defaultCert ? defaultCert.name : t`Nenhum`}
             </span>
           }
           hint={
@@ -330,13 +346,13 @@ export function CertificatesSettingsPage({
           }
         />
         <SignalTile
-          label="Validade do padrão"
+          label={t`Validade do padrão`}
           tone={expiryTone}
           value={
             defaultCert && defaultDays !== null ? (
               defaultDays < 0 ? (
                 // A word, not a number: the sans face, like its neighbours.
-                <span className="font-sans">Expirado</span>
+                <span className="font-sans">{t`Expirado`}</span>
               ) : (
                 pluralDays(defaultDays)
               )
@@ -346,12 +362,12 @@ export function CertificatesSettingsPage({
           }
           hint={
             defaultCert
-              ? `até ${formatInstant(defaultCert.validUntil, 'date')}`
+              ? t`até ${defaultValidUntil}`
               : noDefaultValidityHint(defaultCandidates.length)
           }
         />
         <SignalTile
-          label="Assinatura"
+          label={t`Assinatura`}
           tone={signing.tone}
           value={<span className="font-sans text-base">{signing.value}</span>}
           hint={signing.hint}
@@ -362,18 +378,18 @@ export function CertificatesSettingsPage({
         <Alert variant="warning" data-testid="set-default-guidance">
           <AlertTitle>
             {defaultCert
-              ? 'O certificado padrão não pode assinar'
-              : 'Nenhum certificado é o padrão'}
+              ? t`O certificado padrão não pode assinar`
+              : t`Nenhum certificado é o padrão`}
           </AlertTitle>
           <AlertDescription>
             {defaultCandidates.length === 1
-              ? `“${defaultCandidates[0].name}” está válido, mas só o certificado padrão assina. `
-              : `Há ${defaultCandidates.length} certificados válidos, mas só o padrão assina. `}
+              ? t`“${candidateName}” está válido, mas só o certificado padrão assina.`
+              : t`Há ${candidateCount} certificados válidos, mas só o padrão assina.`}{' '}
             {signing.outcome === 'unsigned'
-              ? 'Enquanto isso, os certificados de calibração saem sem assinatura.'
-              : 'Enquanto isso, a emissão fica bloqueada.'}
+              ? t`Enquanto isso, os certificados de calibração saem sem assinatura.`
+              : t`Enquanto isso, a emissão fica bloqueada.`}
             {defaultCandidates.length > 1
-              ? ' Escolha um na carteira (ícone de estrela).'
+              ? ` ${t`Escolha um na carteira (ícone de estrela).`}`
               : ''}
           </AlertDescription>
           {defaultCandidates.length === 1 ? (
@@ -386,7 +402,7 @@ export function CertificatesSettingsPage({
                   setDefaultMutation.mutate(defaultCandidates[0].id)
                 }
               >
-                Definir como padrão
+                {t`Definir como padrão`}
               </Button>
             </AlertAction>
           ) : null}
@@ -396,22 +412,22 @@ export function CertificatesSettingsPage({
       <div className="flex flex-col">
         <SettingsSection
           id="carteira"
-          title="Carteira"
-          description="Certificados A1 desta unidade. O padrão assina os certificados de calibração."
+          title={t`Carteira`}
+          description={t`Certificados A1 desta unidade. O padrão assina os certificados de calibração.`}
         >
           {certificates.length === 0 ? (
             <SettingsEmpty
               icon={DigitalSignatureIcon}
-              title="Nenhum certificado cadastrado"
-              description="Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade."
+              title={t`Nenhum certificado cadastrado`}
+              description={t`Adicione um certificado ICP-Brasil A1 para assinar digitalmente os certificados de calibração desta unidade.`}
               actions={
                 <Button variant="outline" onClick={() => setIsUploadOpen(true)}>
-                  Adicionar certificado
+                  {t`Adicionar certificado`}
                 </Button>
               }
             />
           ) : (
-            <RowList aria-label="Carteira de certificados">
+            <RowList aria-label={t`Carteira de certificados`}>
               {certificates.map((cert) => (
                 <CertificateRow
                   key={cert.id}
@@ -428,8 +444,8 @@ export function CertificatesSettingsPage({
 
         <SettingsSection
           id="politica-de-assinatura"
-          title="Política de assinatura"
-          description="O que acontece na emissão quando a unidade não tem certificado ativo."
+          title={t`Política de assinatura`}
+          description={t`O que acontece na emissão quando a unidade não tem certificado ativo.`}
         >
           <div className="divide-y rounded-xl border bg-card">
             <div className="flex items-start justify-between gap-4 px-4 py-3.5">
@@ -441,16 +457,13 @@ export function CertificatesSettingsPage({
                   id="require-signature-name"
                   className="block font-medium text-sm"
                 >
-                  Assinatura obrigatória
+                  {t`Assinatura obrigatória`}
                 </span>
                 <span
                   id="require-signature-help"
                   className="block text-muted-foreground text-sm"
                 >
-                  A emissão é bloqueada se não houver certificado digital ativo:
-                  a emissão falha com o motivo registrado em vez de sair sem
-                  assinatura. Falhas de assinatura com certificado configurado
-                  sempre bloqueiam a emissão.
+                  {t`A emissão é bloqueada se não houver certificado digital ativo: a emissão falha com o motivo registrado em vez de sair sem assinatura. Falhas de assinatura com certificado configurado sempre bloqueiam a emissão.`}
                 </span>
               </label>
               <Switch
@@ -478,25 +491,20 @@ export function CertificatesSettingsPage({
                   id="unsigned-issuance-name"
                   className="block font-medium text-sm"
                 >
-                  Emitir sem assinatura digital
+                  {t`Emitir sem assinatura digital`}
                 </span>
                 <span
                   id="unsigned-issuance-help"
                   className="block text-muted-foreground text-sm"
                 >
-                  Uma unidade que já teve certificado de assinatura não emite
-                  sem assinatura quando o certificado expira ou é revogado: a
-                  emissão fica bloqueada até um novo certificado. Ative só se o
-                  laboratório decidiu, de forma deliberada, deixar de assinar. A
-                  decisão exige justificativa, fica na trilha de auditoria e
-                  aparece em cada certificado emitido sem assinatura.
+                  {t`Uma unidade que já teve certificado de assinatura não emite sem assinatura quando o certificado expira ou é revogado: a emissão fica bloqueada até um novo certificado. Ative só se o laboratório decidiu, de forma deliberada, deixar de assinar. A decisão exige justificativa, fica na trilha de auditoria e aparece em cada certificado emitido sem assinatura.`}
                 </span>
                 {unsignedIssuance?.enabled ? (
                   <span
                     className="block pt-1 text-sm"
                     data-testid="unsigned-reason"
                   >
-                    <span className="font-medium">Justificativa:</span>{' '}
+                    <span className="font-medium">{t`Justificativa:`}</span>{' '}
                     {unsignedIssuance.reason}
                     {unsignedIssuance.setByName
                       ? ` (${unsignedIssuance.setByName}${
@@ -583,12 +591,12 @@ export function CertificatesSettingsPage({
         onOpenChange={setConfirmOptionalOpen}
         destructive
         pending={policyMutation.isPending}
-        title="Tornar a assinatura opcional nesta unidade?"
+        title={t`Tornar a assinatura opcional nesta unidade?`}
         description={optionalSignatureConsequence(
           selectedUnit.name,
           certificates.length > 0,
         )}
-        confirmLabel="Tornar opcional"
+        confirmLabel={t`Tornar opcional`}
         onConfirm={() => policyMutation.mutate(false)}
       />
 
@@ -612,16 +620,14 @@ export function CertificatesSettingsPage({
             }}
           >
             <DialogHeader>
-              <DialogTitle>Emitir sem assinatura digital?</DialogTitle>
+              <DialogTitle>{t`Emitir sem assinatura digital?`}</DialogTitle>
               <DialogDescription>
-                {selectedUnit.name} passa a emitir certificados de calibração
-                sem assinatura digital. A justificativa fica na trilha de
-                auditoria e aparece em cada certificado emitido assim.
+                {t`${unitName} passa a emitir certificados de calibração sem assinatura digital. A justificativa fica na trilha de auditoria e aparece em cada certificado emitido assim.`}
               </DialogDescription>
             </DialogHeader>
             <div>
               <Field
-                label="Justificativa"
+                label={t`Justificativa`}
                 error={
                   (unsignedReasonDraft ?? '').length > 0 &&
                   unsignedPayload?.ok === false
@@ -646,7 +652,7 @@ export function CertificatesSettingsPage({
                 disabled={unsignedIssuanceMutation.isPending}
                 onClick={() => setUnsignedReasonDraft(null)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 type="submit"
@@ -654,7 +660,7 @@ export function CertificatesSettingsPage({
                 loading={unsignedIssuanceMutation.isPending}
                 disabled={!unsignedPayload?.ok}
               >
-                Confirmar emissão sem assinatura
+                {t`Confirmar emissão sem assinatura`}
               </Button>
             </DialogFooter>
           </form>
@@ -677,10 +683,13 @@ function CertificateRow({
   onRevoke: () => void
   isSettingDefault: boolean
 }) {
-  const status = STATUS[certificate.status]
+  const status = STATUS()[certificate.status]
   const validUntil = new Date(certificate.validUntil)
   const daysUntilExpiry = daysUntil(validUntil)
   const expiringSoon = certificate.status === 'valid' && daysUntilExpiry <= 30
+  const validUntilLabel = formatInstant(validUntil, 'date')
+  const certificateName = certificate.name
+  const expiresIn = pluralDays(daysUntilExpiry)
 
   return (
     <SettingsRow
@@ -697,7 +706,7 @@ function CertificateRow({
           {certificate.isDefault ? (
             <Badge variant="outline" className="gap-1">
               <StarIcon aria-hidden className="size-3" />
-              Padrão
+              {t`Padrão`}
             </Badge>
           ) : null}
         </>
@@ -712,10 +721,10 @@ function CertificateRow({
             </span>
             <span className="inline-flex items-center gap-1">
               <CalendarDaysIcon aria-hidden className="size-3" />
-              Válido até {formatInstant(validUntil, 'date')}
+              {t`Válido até ${validUntilLabel}`}
               {expiringSoon ? (
                 <span className="font-medium text-warning-foreground">
-                  (vence em {pluralDays(daysUntilExpiry)})
+                  {t`(vence em ${expiresIn})`}
                 </span>
               ) : null}
             </span>
@@ -727,7 +736,7 @@ function CertificateRow({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Visualizar ${certificate.name}`}
+            aria-label={t`Visualizar ${certificateName}`}
             onClick={onView}
           >
             <EyeIcon />
@@ -736,7 +745,7 @@ function CertificateRow({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`Definir ${certificate.name} como padrão`}
+              aria-label={t`Definir ${certificateName} como padrão`}
               onClick={onSetDefault}
               disabled={isSettingDefault}
             >
@@ -750,7 +759,7 @@ function CertificateRow({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`Revogar ${certificate.name}`}
+              aria-label={t`Revogar ${{ name: certificate.name }}`}
               onClick={onRevoke}
             >
               <Trash2Icon className="text-destructive-foreground" />
@@ -799,9 +808,9 @@ function UploadCertificateForm({
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error('Selecione um arquivo')
-      if (!name.trim()) throw new Error('Informe um nome para o certificado')
-      if (!password) throw new Error('Informe a senha do certificado')
+      if (!file) throw new Error(t`Selecione um arquivo`)
+      if (!name.trim()) throw new Error(t`Informe um nome para o certificado`)
+      if (!password) throw new Error(t`Informe a senha do certificado`)
 
       const base64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()
@@ -825,7 +834,7 @@ function UploadCertificateForm({
     },
     onMutate: () => onPendingChange(true),
     onSuccess: () => {
-      toast.success('Certificado adicionado com sucesso!')
+      toast.success(t`Certificado adicionado com sucesso!`)
       onSuccess()
     },
     onError: (err) => {
@@ -838,10 +847,9 @@ function UploadCertificateForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Adicionar certificado ICP-Brasil</DialogTitle>
+        <DialogTitle>{t`Adicionar certificado ICP-Brasil`}</DialogTitle>
         <DialogDescription>
-          Envie um certificado digital A1 (arquivo .p12 ou .pfx) para assinar
-          seus certificados de calibração.
+          {t`Envie um certificado digital A1 (arquivo .p12 ou .pfx) para assinar seus certificados de calibração.`}
         </DialogDescription>
       </DialogHeader>
 
@@ -855,21 +863,21 @@ function UploadCertificateForm({
       >
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="cert-name">Nome do certificado</FieldLabel>
+            <FieldLabel htmlFor="cert-name">{t`Nome do certificado`}</FieldLabel>
             <Input
               id="cert-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Certificado Principal"
+              placeholder={t`Ex: Certificado Principal`}
               disabled={uploadMutation.isPending}
             />
             <FieldDescription>
-              Um nome para identificar este certificado
+              {t`Um nome para identificar este certificado`}
             </FieldDescription>
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="cert-file">Arquivo do certificado</FieldLabel>
+            <FieldLabel htmlFor="cert-file">{t`Arquivo do certificado`}</FieldLabel>
             <Input
               id="cert-file"
               type="file"
@@ -878,19 +886,19 @@ function UploadCertificateForm({
               disabled={uploadMutation.isPending}
               className="cursor-pointer"
             />
-            <FieldDescription>Arquivo PKCS#12 (.p12 ou .pfx)</FieldDescription>
+            <FieldDescription>{t`Arquivo PKCS#12 (.p12 ou .pfx)`}</FieldDescription>
           </Field>
 
           <Field>
             <FieldLabel htmlFor="cert-password">
-              Senha do certificado
+              {t`Senha do certificado`}
             </FieldLabel>
             <Input
               id="cert-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Digite a senha"
+              placeholder={t`Digite a senha`}
               disabled={uploadMutation.isPending}
             />
           </Field>
@@ -904,7 +912,7 @@ function UploadCertificateForm({
                 disabled={uploadMutation.isPending}
               />
               <FieldLabel htmlFor="set-default" className="cursor-pointer">
-                Definir como certificado padrão
+                {t`Definir como certificado padrão`}
               </FieldLabel>
             </div>
           </Field>
@@ -918,10 +926,10 @@ function UploadCertificateForm({
               <Button variant="outline" disabled={uploadMutation.isPending} />
             }
           >
-            Cancelar
+            {t`Cancelar`}
           </DialogClose>
           <Button type="submit" disabled={uploadMutation.isPending}>
-            {uploadMutation.isPending ? 'Enviando...' : 'Adicionar'}
+            {uploadMutation.isPending ? t`Enviando...` : t`Adicionar`}
           </Button>
         </DialogFooter>
       </form>
@@ -934,45 +942,45 @@ function CertificateDetailDialog({
 }: {
   certificate: Certificate
 }) {
-  const status = STATUS[certificate.status]
+  const status = STATUS()[certificate.status]
   return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Detalhes do certificado</DialogTitle>
+        <DialogTitle>{t`Detalhes do certificado`}</DialogTitle>
         <DialogDescription>{certificate.name}</DialogDescription>
       </DialogHeader>
 
       <div>
         <DetailsList>
-          <DetailsItem label="Situação">
+          <DetailsItem label={t`Situação`}>
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </DetailsItem>
-          <DetailsItem label="Titular">{certificate.subjectCn}</DetailsItem>
+          <DetailsItem label={t`Titular`}>{certificate.subjectCn}</DetailsItem>
           <DetailsItem label="CPF/CNPJ" mono>
-            {certificate.subjectCpfCnpj || 'Não informado'}
+            {certificate.subjectCpfCnpj || t`Não informado`}
           </DetailsItem>
-          <DetailsItem label="Emissor">{certificate.issuerCn}</DetailsItem>
-          <DetailsItem label="Número de série" mono>
+          <DetailsItem label={t`Emissor`}>{certificate.issuerCn}</DetailsItem>
+          <DetailsItem label={t`Número de série`} mono>
             <span className="break-all">{certificate.serialNumber}</span>
           </DetailsItem>
-          <DetailsItem label="Válido desde">
+          <DetailsItem label={t`Válido desde`}>
             {formatInstant(certificate.validFrom, 'date')}
           </DetailsItem>
-          <DetailsItem label="Válido até">
+          <DetailsItem label={t`Válido até`}>
             {formatInstant(certificate.validUntil, 'date')}
           </DetailsItem>
-          <DetailsItem label="Adicionado em">
+          <DetailsItem label={t`Adicionado em`}>
             {formatInstant(certificate.createdAt, 'date')}
           </DetailsItem>
-          <DetailsItem label="Adicionado por">
+          <DetailsItem label={t`Adicionado por`}>
             {certificate.createdByName || '-'}
           </DetailsItem>
           {certificate.revokedAt ? (
             <>
-              <DetailsItem label="Revogado em">
+              <DetailsItem label={t`Revogado em`}>
                 {formatInstant(certificate.revokedAt, 'date')}
               </DetailsItem>
-              <DetailsItem label="Motivo da revogação">
+              <DetailsItem label={t`Motivo da revogação`}>
                 {certificate.revokedReason || '-'}
               </DetailsItem>
             </>
@@ -981,7 +989,9 @@ function CertificateDetailDialog({
       </div>
 
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" />}>Fechar</DialogClose>
+        <DialogClose
+          render={<Button variant="outline" />}
+        >{t`Fechar`}</DialogClose>
       </DialogFooter>
     </DialogContent>
   )
@@ -1013,6 +1023,7 @@ function RevokeDialog({
     text: '',
   })
   const reason = draft.id === (shown?.id ?? null) ? draft.text : ''
+  const shownName = shown?.name ?? ''
   const setReason = (text: string) => setDraft({ id: shown?.id ?? null, text })
   // True from the confirm click until the dialog is dismissed instead: the
   // revoked row's button is gone, so focus has to be handed on.
@@ -1034,21 +1045,19 @@ function RevokeDialog({
         finalFocus={() => (confirmed.current ? settingsFocusTarget() : true)}
       >
         <AlertDialogHeader>
-          <AlertDialogTitle>Revogar {shown?.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t`Revogar ${shownName}?`}</AlertDialogTitle>
           <AlertDialogDescription>
-            O certificado deixa de poder assinar certificados de calibração e a
-            revogação não pode ser desfeita. Certificados já assinados com ele
-            continuam válidos.
+            {t`O certificado deixa de poder assinar certificados de calibração e a revogação não pode ser desfeita. Certificados já assinados com ele continuam válidos.`}
             {shown?.isDefault ? defaultConsequence : ''}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <div>
-          <Field label="Motivo da revogação">
+          <Field label={t`Motivo da revogação`}>
             <Textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Ex.: certificado expirado ou comprometido"
+              placeholder={t`Ex.: certificado expirado ou comprometido`}
               rows={3}
               readOnly={isLoading}
             />
@@ -1056,7 +1065,9 @@ function RevokeDialog({
         </div>
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLoading}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel
+            disabled={isLoading}
+          >{t`Cancelar`}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               confirmed.current = true
@@ -1066,7 +1077,7 @@ function RevokeDialog({
             disabled={!reason.trim()}
             variant="destructive"
           >
-            Revogar certificado
+            {t`Revogar certificado`}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -1076,7 +1087,10 @@ function RevokeDialog({
 
 function CertificatesSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-24 w-full rounded-xl" />
         <Skeleton className="h-20 w-full rounded-xl" />

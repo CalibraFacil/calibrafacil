@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Trash2Icon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { signOut } from '@calibra-facil/auth/client'
 import { calibraApi } from '@/utils/api'
@@ -42,6 +44,7 @@ export function DeleteOrganizationCard({
   organizationName: string
 }) {
   const queryClient = useQueryClient()
+  const minReasonLength = SOFT_DELETE_REASON_MIN_LENGTH
   const [open, setOpen] = useState(false)
   const [confirmName, setConfirmName] = useState('')
   const [reason, setReason] = useState('')
@@ -73,13 +76,13 @@ export function DeleteOrganizationCard({
       await calibraApi.organizationLifecycle.softDelete({ body: parsed.value })
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : 'Falha ao excluir a organização',
+        err instanceof Error ? err.message : t`Falha ao excluir a organização`,
       )
       setIsDeleting(false)
       return
     }
 
-    toast.success('Organização excluída. Os registros foram mantidos.')
+    toast.success(t`Organização excluída. Os registros foram mantidos.`)
     // The laboratory is locked from now on: end this session and leave.
     await signOut().catch(() => undefined)
     // Nothing cached may outlive the organization it belonged to.
@@ -89,26 +92,23 @@ export function DeleteOrganizationCard({
 
   return (
     <DangerRow
-      title="Excluir organização"
-      description="A organização é bloqueada e deixa de aparecer para os membros. Só o proprietário pode excluir. Os registros regulados continuam guardados durante o período de retenção."
+      title={t`Excluir organização`}
+      description={t`A organização é bloqueada e deixa de aparecer para os membros. Só o proprietário pode excluir. Os registros regulados continuam guardados durante o período de retenção.`}
       action={
         <AlertDialog open={open} onOpenChange={handleOpenChange}>
           <AlertDialogTrigger
             render={
               <Button variant="destructive-outline">
                 <Trash2Icon />
-                Excluir organização
+                {t`Excluir organização`}
               </Button>
             }
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Excluir {organizationName}?</AlertDialogTitle>
+              <AlertDialogTitle>{t`Excluir ${organizationName}?`}</AlertDialogTitle>
               <AlertDialogDescription>
-                Os registros regulados são mantidos durante o período de
-                retenção (10 anos por padrão, nunca menos de 5) e só podem ser
-                removidos depois dele. A organização será bloqueada e esta
-                sessão será encerrada.
+                {t`Os registros regulados são mantidos durante o período de retenção (10 anos por padrão, nunca menos de 5) e só podem ser removidos depois dele. A organização será bloqueada e esta sessão será encerrada.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
             {/* Every line below is what `softDeleteLabOrganization`
@@ -126,19 +126,18 @@ export function DeleteOrganizationCard({
                 organization, which this does not touch. */}
             <div className="grid gap-3 text-sm sm:grid-cols-2">
               <div className="rounded-lg border border-destructive/32 bg-destructive/4 p-3">
-                <p className="font-medium">O que muda agora</p>
+                <p className="font-medium">{t`O que muda agora`}</p>
                 <ul className="mt-1.5 list-disc space-y-1 ps-4 text-muted-foreground">
-                  <li>Ninguém da equipe consegue entrar</li>
-                  <li>As chaves de API são revogadas</li>
+                  <li>{t`Ninguém da equipe consegue entrar`}</li>
+                  <li>{t`As chaves de API são revogadas`}</li>
                 </ul>
               </div>
               <div className="rounded-lg border bg-muted/32 p-3">
-                <p className="font-medium">O que é mantido</p>
+                <p className="font-medium">{t`O que é mantido`}</p>
                 <ul className="mt-1.5 list-disc space-y-1 ps-4 text-muted-foreground">
-                  <li>Calibrações, certificados e trilhas de auditoria</li>
+                  <li>{t`Calibrações, certificados e trilhas de auditoria`}</li>
                   <li>
-                    Certificados emitidos continuam verificáveis na página
-                    pública de verificação
+                    {t`Certificados emitidos continuam verificáveis na página pública de verificação`}
                   </li>
                 </ul>
               </div>
@@ -146,23 +145,25 @@ export function DeleteOrganizationCard({
             <FieldGroup className="py-2">
               <Field>
                 <FieldLabel htmlFor="delete-reason">
-                  Motivo da exclusão
+                  {t`Motivo da exclusão`}
                 </FieldLabel>
                 <Textarea
                   id="delete-reason"
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
-                  placeholder="Ex.: encerramento das atividades do laboratório"
+                  placeholder={t`Ex.: encerramento das atividades do laboratório`}
                   disabled={isDeleting}
                   aria-describedby="delete-reason-hint"
                 />
                 <FieldDescription id="delete-reason-hint">
-                  Mínimo de {SOFT_DELETE_REASON_MIN_LENGTH} caracteres.
+                  {t`Mínimo de ${minReasonLength} caracteres.`}
                 </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="delete-confirm-name">
-                  Digite <strong>{organizationName}</strong> para confirmar
+                  <Trans>
+                    Digite <strong>{organizationName}</strong> para confirmar
+                  </Trans>
                 </FieldLabel>
                 <Input
                   id="delete-confirm-name"
@@ -175,14 +176,14 @@ export function DeleteOrganizationCard({
             </FieldGroup>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isDeleting}>
-                Cancelar
+                {t`Cancelar`}
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDelete}
                 disabled={isDeleting || !parsed.ok}
                 variant="destructive"
               >
-                {isDeleting ? 'Excluindo...' : 'Excluir e bloquear'}
+                {isDeleting ? t`Excluindo...` : t`Excluir e bloquear`}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

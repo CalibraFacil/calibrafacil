@@ -8,6 +8,7 @@ import {
   PlusIcon,
   UsersIcon,
 } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 
 import { calibraApi } from '@/utils/api'
 import { isLabManagerRole } from '@/hooks/use-current-role'
@@ -158,11 +159,11 @@ export function OrganizationUnitsSection({
       await invalidateQueryKeys(
         organizationUnitGovernanceQueryKeys(activeOrg.id),
       )
-      toast.success('Unidade criada com sucesso')
+      toast.success(t`Unidade criada com sucesso`)
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao criar unidade',
+        error instanceof Error ? error.message : t`Erro ao criar unidade`,
       )
     },
   })
@@ -186,12 +187,12 @@ export function OrganizationUnitsSection({
       await invalidateQueryKeys(
         organizationUnitGovernanceQueryKeys(activeOrg.id),
       )
-      toast.success('Unidade atualizada com sucesso')
+      toast.success(t`Unidade atualizada com sucesso`)
     },
     onError: (error) => {
       setUpdatingUnitId(null)
       toast.error(
-        error instanceof Error ? error.message : 'Erro ao atualizar unidade',
+        error instanceof Error ? error.message : t`Erro ao atualizar unidade`,
       )
     },
   })
@@ -211,14 +212,14 @@ export function OrganizationUnitsSection({
     onSuccess: async () => {
       setSavingAssignmentsFor(null)
       await invalidateQueryKeys(organizationAssignmentQueryKeys(activeOrg.id))
-      toast.success('Atribuições atualizadas com sucesso')
+      toast.success(t`Atribuições atualizadas com sucesso`)
     },
     onError: (error) => {
       setSavingAssignmentsFor(null)
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Erro ao atualizar atribuições',
+          : t`Erro ao atualizar atribuições`,
       )
     },
   })
@@ -304,22 +305,29 @@ export function OrganizationUnitsSection({
   const unitDialogPending =
     createUnitMutation.isPending || updateUnitMutation.isPending
   const activeCount = units.filter((unit) => unit.status === 'ACTIVE').length
+  const activeLabel = plural(activeCount, {
+    0: '# ativas',
+    one: '# ativa',
+    other: '# ativas',
+  })
+  const unitTotal = units.length
+  const archiveName = archiveTarget?.name ?? t`a unidade`
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4" aria-label="Unidades">
+      <section className="flex flex-col gap-4" aria-label={t`Unidades`}>
         <BlockTitle
-          title="Unidades"
+          title={t`Unidades`}
           description={
             unitsLoading || unitsError
-              ? 'Estruture a operação do laboratório por unidade operacional.'
-              : `${activeCount} ${activeCount === 1 ? 'ativa' : 'ativas'} de ${units.length}. Cada unidade tem seus próprios registros e equipe.`
+              ? t`Estruture a operação do laboratório por unidade operacional.`
+              : t`${activeLabel} de ${unitTotal}. Cada unidade tem seus próprios registros e equipe.`
           }
           action={
             canManageOrganizationUnits ? (
               <Button onClick={openCreate}>
                 <PlusIcon />
-                Nova unidade
+                {t`Nova unidade`}
               </Button>
             ) : null
           }
@@ -327,9 +335,7 @@ export function OrganizationUnitsSection({
         {!canManageOrganizationUnits ? (
           <Alert variant="info">
             <AlertDescription>
-              Você pode consultar as unidades e gerenciar atribuições dentro do
-              seu escopo. Criar, renomear e arquivar unidades é com
-              administradores globais.
+              {t`Você pode consultar as unidades e gerenciar atribuições dentro do seu escopo. Criar, renomear e arquivar unidades é com administradores globais.`}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -349,24 +355,24 @@ export function OrganizationUnitsSection({
         ) : unitsError ? (
           <SettingsLoadError
             error={unitsError}
-            what="as unidades"
+            what={t`as unidades`}
             onRetry={onRetryUnits}
           />
         ) : units.length === 0 ? (
           <SettingsEmpty
             icon={NetworkIcon}
-            title="Nenhuma unidade ainda"
-            description="Crie a primeira unidade para separar a operação do laboratório por local."
+            title={t`Nenhuma unidade ainda`}
+            description={t`Crie a primeira unidade para separar a operação do laboratório por local.`}
             actions={
               canManageOrganizationUnits ? (
                 <Button variant="outline" onClick={openCreate}>
-                  Nova unidade
+                  {t`Nova unidade`}
                 </Button>
               ) : undefined
             }
           />
         ) : (
-          <RowList aria-label="Unidades do laboratório">
+          <RowList aria-label={t`Unidades do laboratório`}>
             {units.map((unit) => {
               const busy =
                 updatingUnitId === unit.id || updateUnitMutation.isPending
@@ -377,12 +383,12 @@ export function OrganizationUnitsSection({
                   badges={
                     <>
                       {unit.isDefault ? (
-                        <Badge variant="outline">Padrão</Badge>
+                        <Badge variant="outline">{t`Padrão`}</Badge>
                       ) : null}
                       <StatusBadge
                         tone={unit.status === 'ACTIVE' ? 'ok' : 'neutral'}
                       >
-                        {unit.status === 'ACTIVE' ? 'Ativa' : 'Arquivada'}
+                        {unit.status === 'ACTIVE' ? t`Ativa` : t`Arquivada`}
                       </StatusBadge>
                     </>
                   }
@@ -398,7 +404,7 @@ export function OrganizationUnitsSection({
                           onClick={() => openRename(unit)}
                         >
                           <PencilLineIcon />
-                          Renomear
+                          {t`Renomear`}
                         </Button>
                         {unit.isDefault ? null : (
                           <Button
@@ -415,10 +421,10 @@ export function OrganizationUnitsSection({
                             {unit.status === 'ACTIVE' ? (
                               <>
                                 <ArchiveIcon />
-                                Arquivar
+                                {t`Arquivar`}
                               </>
                             ) : (
-                              'Reativar'
+                              t`Reativar`
                             )}
                           </Button>
                         )}
@@ -435,11 +441,11 @@ export function OrganizationUnitsSection({
       {canViewGovernance ? (
         <section
           className="flex flex-col gap-4"
-          aria-label="Governança por unidade"
+          aria-label={t`Governança por unidade`}
         >
           <BlockTitle
-            title="Governança por unidade"
-            description="Quem atua em cada unidade e com qual papel. Administradores e proprietários têm acesso global e não dependem de atribuição."
+            title={t`Governança por unidade`}
+            description={t`Quem atua em cada unidade e com qual papel. Administradores e proprietários têm acesso global e não dependem de atribuição.`}
           />
           {governanceMembersLoading ? (
             <div className="divide-y overflow-hidden rounded-xl border bg-card">
@@ -457,15 +463,21 @@ export function OrganizationUnitsSection({
             <SettingsEmpty
               size="sm"
               icon={UsersIcon}
-              title="Nenhum membro no seu escopo"
-              description="Quando houver membros nas unidades que você governa, as atribuições aparecem aqui."
+              title={t`Nenhum membro no seu escopo`}
+              description={t`Quando houver membros nas unidades que você governa, as atribuições aparecem aqui.`}
             />
           ) : (
-            <RowList aria-label="Atribuições por membro">
+            <RowList aria-label={t`Atribuições por membro`}>
               {governanceMembers.map((member) => {
                 const isGlobalManagerMember = isLabManagerRole(member.role)
                 const draft = getDraftAssignmentsForMember(member.id)
                 const changed = hasAssignmentChanges(member, draft)
+                const currentAssignments = member.assignments
+                  .map(
+                    (assignment) =>
+                      `${assignment.unitName} (${getUnitAssignmentRoleLabel(assignment.role)})`,
+                  )
+                  .join(', ')
                 const saving = savingAssignmentsFor === member.id
                 return (
                   <SettingsRow
@@ -479,14 +491,13 @@ export function OrganizationUnitsSection({
                     }
                     actions={
                       isGlobalManagerMember ? (
-                        <StatusBadge tone="info">Acesso global</StatusBadge>
+                        <StatusBadge tone="info">{t`Acesso global`}</StatusBadge>
                       ) : null
                     }
                   >
                     {isGlobalManagerMember ? (
                       <p className="mt-2 text-muted-foreground text-sm">
-                        As atribuições por unidade não restringem proprietário
-                        nem administrador.
+                        {t`As atribuições por unidade não restringem proprietário nem administrador.`}
                       </p>
                     ) : (
                       <div className="mt-3 flex flex-col gap-3">
@@ -519,7 +530,7 @@ export function OrganizationUnitsSection({
                                   disabled={!canManageAssignments || saving}
                                 >
                                   <SelectTrigger
-                                    aria-label={`Papel de ${member.name} em ${unit.name}`}
+                                    aria-label={t`Papel de ${{ member: member.name }} em ${{ unit: unit.name }}`}
                                   >
                                     <SelectValue>
                                       {getUnitAssignmentRoleLabel(current)}
@@ -548,14 +559,9 @@ export function OrganizationUnitsSection({
                             {changed ? (
                               <SaveStatus dirty savedAt={null} />
                             ) : member.assignments.length > 0 ? (
-                              `Atual: ${member.assignments
-                                .map(
-                                  (assignment) =>
-                                    `${assignment.unitName} (${getUnitAssignmentRoleLabel(assignment.role)})`,
-                                )
-                                .join(', ')}`
+                              t`Atual: ${currentAssignments}`
                             ) : (
-                              'Sem atribuições ativas neste escopo.'
+                              t`Sem atribuições ativas neste escopo.`
                             )}
                           </p>
                           <Button
@@ -565,7 +571,7 @@ export function OrganizationUnitsSection({
                             disabled={!canManageAssignments || !changed}
                             onClick={() => handleSaveAssignments(member)}
                           >
-                            Salvar atribuições
+                            {t`Salvar atribuições`}
                           </Button>
                         </div>
                       </div>
@@ -581,11 +587,11 @@ export function OrganizationUnitsSection({
       {canViewGovernance ? (
         <section
           className="flex flex-col gap-4"
-          aria-label="Atividade de governança"
+          aria-label={t`Atividade de governança`}
         >
           <BlockTitle
-            title="Atividade de governança"
-            description="Mudanças recentes em unidades, papéis e atribuições dentro do seu escopo."
+            title={t`Atividade de governança`}
+            description={t`Mudanças recentes em unidades, papéis e atribuições dentro do seu escopo.`}
           />
           {governanceActivityQuery.isPending ? (
             <div className="space-y-3">
@@ -594,21 +600,21 @@ export function OrganizationUnitsSection({
               ))}
             </div>
           ) : governanceActivityQuery.data?.data.length ? (
-            <RowList aria-label="Atividade de governança">
+            <RowList aria-label={t`Atividade de governança`}>
               {governanceActivityQuery.data.data.map((event) => (
                 <SettingsRow
                   key={event.id}
                   title={getGovernanceActivityLabel(event)}
                   badges={
                     <Badge variant="outline">
-                      {event.unit ? event.unit.name : 'Escopo global'}
+                      {event.unit ? event.unit.name : t`Escopo global`}
                     </Badge>
                   }
                   subtitle={getGovernanceActivityDescription(event)}
                   actions={
                     <div className="text-end text-muted-foreground text-xs tabular-nums">
                       <p>{formatGovernanceActivityTime(event.createdAt)}</p>
-                      <p>{event.actorUser?.name ?? 'Sistema'}</p>
+                      <p>{event.actorUser?.name ?? t`Sistema`}</p>
                     </div>
                   }
                 />
@@ -616,7 +622,7 @@ export function OrganizationUnitsSection({
             </RowList>
           ) : (
             <p className="rounded-xl border border-dashed p-4 text-muted-foreground text-sm">
-              Ainda não há atividade recente de governança no seu escopo.
+              {t`Ainda não há atividade recente de governança no seu escopo.`}
             </p>
           )}
         </section>
@@ -640,22 +646,22 @@ export function OrganizationUnitsSection({
             <DialogHeader>
               <DialogTitle>
                 {unitDialog?.kind === 'rename'
-                  ? `Renomear ${unitDialog.unit.name}`
-                  : 'Nova unidade'}
+                  ? t`Renomear ${{ unit: unitDialog.unit.name }}`
+                  : t`Nova unidade`}
               </DialogTitle>
               <DialogDescription>
                 {unitDialog?.kind === 'rename'
-                  ? 'O nome muda em todo o sistema. O identificador (slug) continua o mesmo.'
-                  : 'Dê um nome ao local ou setor. Depois você atribui os membros a ela.'}
+                  ? t`O nome muda em todo o sistema. O identificador (slug) continua o mesmo.`
+                  : t`Dê um nome ao local ou setor. Depois você atribui os membros a ela.`}
               </DialogDescription>
             </DialogHeader>
             <div>
-              <Field label="Nome da unidade">
+              <Field label={t`Nome da unidade`}>
                 <Input
                   autoFocus
                   value={unitNameInput}
                   onChange={(event) => setUnitNameInput(event.target.value)}
-                  placeholder="Ex.: Laboratório de massa"
+                  placeholder={t`Ex.: Laboratório de massa`}
                   disabled={unitDialogPending}
                 />
               </Field>
@@ -667,7 +673,7 @@ export function OrganizationUnitsSection({
                 disabled={unitDialogPending}
                 onClick={() => setUnitDialogOpen(false)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 type="submit"
@@ -675,8 +681,8 @@ export function OrganizationUnitsSection({
                 disabled={!unitNameInput.trim()}
               >
                 {unitDialog?.kind === 'rename'
-                  ? 'Salvar nome'
-                  : 'Criar unidade'}
+                  ? t`Salvar nome`
+                  : t`Criar unidade`}
               </Button>
             </DialogFooter>
           </form>
@@ -688,9 +694,9 @@ export function OrganizationUnitsSection({
         onOpenChange={setArchiveOpen}
         destructive
         pending={updateUnitMutation.isPending}
-        title={`Arquivar ${archiveTarget?.name ?? 'a unidade'}?`}
-        description="A unidade passa a constar como arquivada. Os registros que já pertencem a ela são mantidos e você pode reativá-la quando quiser."
-        confirmLabel="Arquivar unidade"
+        title={t`Arquivar ${archiveName}?`}
+        description={t`A unidade passa a constar como arquivada. Os registros que já pertencem a ela são mantidos e você pode reativá-la quando quiser.`}
+        confirmLabel={t`Arquivar unidade`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (!archiveTarget) return

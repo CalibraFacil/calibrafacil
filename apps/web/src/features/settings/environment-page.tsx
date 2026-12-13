@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core'
 import { useId, useState } from 'react'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -11,6 +12,7 @@ import {
   Trash2Icon,
   type LucideIcon,
 } from 'lucide-react'
+import { msg, t } from '@lingui/core/macro'
 import { EnvironmentalConditionsIcon } from '@calibra-facil/ui/metrology-icons'
 import { formatNumber } from '@calibra-facil/shared/format'
 
@@ -61,9 +63,8 @@ import {
   keepFocusWhenDisabled,
 } from './settings-page'
 
-const PAGE_TITLE = 'Condições ambientais'
-const PAGE_DESCRIPTION =
-  'Faixas aceitáveis de temperatura, umidade e pressão na hora de calibrar. Fora da faixa, a execução sinaliza.'
+const PAGE_TITLE = msg`Condições ambientais`
+const PAGE_DESCRIPTION = msg`Faixas aceitáveis de temperatura, umidade e pressão na hora de calibrar. Fora da faixa, a execução sinaliza.`
 
 type DeleteTarget = { id: number; name: string } | null
 
@@ -75,11 +76,16 @@ function formatRange(
 ): string | null {
   if (min == null && max == null) return null
   if (min != null && max != null) {
-    return `${formatNumber(min)} a ${formatNumber(max)} ${unit}`
+    const minText = formatNumber(min)
+    const maxText = formatNumber(max)
+    return t`${minText} a ${maxText} ${unit}`
   }
-  return min != null
-    ? `a partir de ${formatNumber(min)} ${unit}`
-    : `até ${formatNumber(max ?? 0)} ${unit}`
+  if (min != null) {
+    const minText = formatNumber(min)
+    return t`a partir de ${minText} ${unit}`
+  }
+  const maxText = formatNumber(max ?? 0)
+  return t`até ${maxText} ${unit}`
 }
 
 export function EnvironmentSettingsPage() {
@@ -135,13 +141,13 @@ export function EnvironmentSettingsPage() {
       queryClient.invalidateQueries({
         queryKey: environmentalLimitKeys.all,
       })
-      toast.success('Limites ambientais salvos')
+      toast.success(t`Limites ambientais salvos`)
       setDialogOpen(false)
       setForm(emptyLimitForm)
       setEditingId(null)
     },
     onError: () => {
-      toast.error('Erro ao salvar limites')
+      toast.error(t`Erro ao salvar limites`)
     },
   })
 
@@ -154,10 +160,10 @@ export function EnvironmentSettingsPage() {
         queryKey: environmentalLimitKeys.all,
       })
       setDeleteOpen(false)
-      toast.success('Limites removidos')
+      toast.success(t`Limites removidos`)
     },
     onError: () => {
-      toast.error('Erro ao remover limites')
+      toast.error(t`Erro ao remover limites`)
     },
   })
 
@@ -210,16 +216,19 @@ export function EnvironmentSettingsPage() {
     availableAssetTypes.length > 0
       ? null
       : assetTypesFailed
-        ? 'Não foi possível carregar os tipos de instrumento.'
+        ? t`Não foi possível carregar os tipos de instrumento.`
         : assetTypesData === undefined
-          ? 'Carregando os tipos de instrumento…'
+          ? t`Carregando os tipos de instrumento…`
           : assetTypes.length === 0
-            ? 'Cadastre um tipo de instrumento para criar uma exceção.'
-            : 'Todos os tipos de instrumento já têm exceção.'
+            ? t`Cadastre um tipo de instrumento para criar uma exceção.`
+            : t`Todos os tipos de instrumento já têm exceção.`
 
   if (isCheckingAccess) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-40 w-full rounded-xl" />
@@ -235,18 +244,21 @@ export function EnvironmentSettingsPage() {
 
   if (isConsolidated || !selectedUnit) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsEmpty
           icon={EnvironmentalConditionsIcon}
           title={
             isConsolidated
-              ? 'Escolha uma unidade'
-              : 'Nenhuma unidade ativa encontrada'
+              ? t`Escolha uma unidade`
+              : t`Nenhuma unidade ativa encontrada`
           }
           description={
             isConsolidated
-              ? 'A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para revisar ou editar os limites ambientais dela.'
-              : 'Esta organização ainda não tem uma unidade ativa para configurar.'
+              ? t`A visão consolidada está ativa. Selecione uma unidade no seletor da barra lateral para revisar ou editar os limites ambientais dela.`
+              : t`Esta organização ainda não tem uma unidade ativa para configurar.`
           }
         />
       </SettingsPage>
@@ -258,13 +270,13 @@ export function EnvironmentSettingsPage() {
   if (limitsError && !limitsData) {
     return (
       <SettingsPage
-        title={PAGE_TITLE}
+        title={i18n._(PAGE_TITLE)}
         titleAdornment={unitBadge}
-        description={PAGE_DESCRIPTION}
+        description={i18n._(PAGE_DESCRIPTION)}
       >
         <SettingsLoadError
           error={limitsError}
-          what="os limites ambientais"
+          what={t`os limites ambientais`}
           onRetry={() => void refetchLimits()}
           retrying={isRefetchingLimits}
         />
@@ -277,46 +289,47 @@ export function EnvironmentSettingsPage() {
   const { temperature: tempError, humidity: humidityError } = limitForm.errors
   const pressureError = limitForm.errors.pressure
 
+  const deleteTargetName = deleteTarget?.name ?? t`este tipo`
   const dialogTitle = editingId
-    ? 'Editar limites ambientais'
+    ? t`Editar limites ambientais`
     : dialogMode === 'override'
-      ? 'Nova exceção por tipo de instrumento'
-      : 'Limites padrão da unidade'
+      ? t`Nova exceção por tipo de instrumento`
+      : t`Limites padrão da unidade`
 
   return (
     <SettingsPage
-      title={PAGE_TITLE}
+      title={i18n._(PAGE_TITLE)}
       titleAdornment={unitBadge}
-      description={PAGE_DESCRIPTION}
+      description={i18n._(PAGE_DESCRIPTION)}
     >
       <div className="flex flex-col">
         <SettingsSection
           id="limites-padrao"
-          title="Limites padrão"
-          description="Valem para todas as calibrações da unidade, exceto os tipos de instrumento com exceção."
+          title={t`Limites padrão`}
+          description={t`Valem para todas as calibrações da unidade, exceto os tipos de instrumento com exceção.`}
         >
           {isLoading ? (
             <Skeleton className="h-24 w-full rounded-xl" />
           ) : unitDefault ? (
             <>
-              <StatStrip columns={3} aria-label="Limites padrão da unidade">
+              <StatStrip columns={3} aria-label={t`Limites padrão da unidade`}>
                 <LimitTile
                   icon={ThermometerIcon}
-                  label="Temperatura"
+                  label={t`Temperatura`}
                   min={unitDefault.temperatureMin}
                   max={unitDefault.temperatureMax}
                   unit="°C"
                 />
                 <LimitTile
                   icon={DropletIcon}
-                  label="Umidade"
+                  label={t`Umidade`}
                   min={unitDefault.humidityMin}
                   max={unitDefault.humidityMax}
                   unit="%UR"
                 />
                 <LimitTile
                   icon={CompassIcon}
-                  label="Pressão"
+                  label={t`Pressão`}
                   min={unitDefault.pressureMin}
                   max={unitDefault.pressureMax}
                   unit="hPa"
@@ -325,18 +338,18 @@ export function EnvironmentSettingsPage() {
               <div>
                 <Button variant="outline" onClick={openDefaultDialog}>
                   <PencilLineIcon />
-                  Editar limites padrão
+                  {t`Editar limites padrão`}
                 </Button>
               </div>
             </>
           ) : (
             <SettingsEmpty
               icon={EnvironmentalConditionsIcon}
-              title="Sem limites padrão"
-              description="Sem limites, as calibrações desta unidade são feitas sem verificar as condições ambientais."
+              title={t`Sem limites padrão`}
+              description={t`Sem limites, as calibrações desta unidade são feitas sem verificar as condições ambientais.`}
               actions={
                 <Button onClick={openDefaultDialog}>
-                  Configurar limites padrão
+                  {t`Configurar limites padrão`}
                 </Button>
               }
             />
@@ -345,8 +358,8 @@ export function EnvironmentSettingsPage() {
 
         <SettingsSection
           id="excecoes"
-          title="Exceções por tipo"
-          description="Um tipo de instrumento que precisa de uma faixa própria substitui o padrão da unidade."
+          title={t`Exceções por tipo`}
+          description={t`Um tipo de instrumento que precisa de uma faixa própria substitui o padrão da unidade.`}
         >
           {isLoading ? (
             <div className="space-y-3">
@@ -356,8 +369,8 @@ export function EnvironmentSettingsPage() {
           ) : overrides.length === 0 ? (
             <SettingsEmpty
               icon={ThermometerIcon}
-              title="Nenhuma exceção"
-              description="Todos os tipos de instrumento seguem os limites padrão da unidade."
+              title={t`Nenhuma exceção`}
+              description={t`Todos os tipos de instrumento seguem os limites padrão da unidade.`}
               actions={
                 <AddOverrideButton
                   onClick={openNewOverrideDialog}
@@ -367,12 +380,12 @@ export function EnvironmentSettingsPage() {
             />
           ) : (
             <>
-              <RowList aria-label="Exceções por tipo de instrumento">
+              <RowList aria-label={t`Exceções por tipo de instrumento`}>
                 {overrides.map((override) => (
                   <SettingsRow
                     key={override.id}
                     title={override.assetTypeName}
-                    badges={<Badge variant="outline">Exceção</Badge>}
+                    badges={<Badge variant="outline">{t`Exceção`}</Badge>}
                     subtitle={
                       <span className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono">
                         {[
@@ -405,16 +418,16 @@ export function EnvironmentSettingsPage() {
                           size="sm"
                           onClick={() => openEditDialog(override)}
                         >
-                          Editar
+                          {t`Editar`}
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Remover exceção de ${override.assetTypeName}`}
+                          aria-label={t`Remover exceção de ${{ assetTypeName: override.assetTypeName ?? '' }}`}
                           onClick={() => {
                             setDeleteTarget({
                               id: override.id,
-                              name: override.assetTypeName ?? 'este tipo',
+                              name: override.assetTypeName ?? t`este tipo`,
                             })
                             setDeleteOpen(true)
                           }}
@@ -455,18 +468,17 @@ export function EnvironmentSettingsPage() {
             <DialogHeader>
               <DialogTitle>{dialogTitle}</DialogTitle>
               <DialogDescription>
-                Defina o mínimo e o máximo aceitáveis durante a calibração.
-                Campos em branco não são verificados.
+                {t`Defina o mínimo e o máximo aceitáveis durante a calibração. Campos em branco não são verificados.`}
               </DialogDescription>
             </DialogHeader>
 
             <div className="flex flex-col gap-5">
               {isNewOverride && (
                 <Field
-                  label="Tipo de instrumento"
+                  label={t`Tipo de instrumento`}
                   description={
                     form.assetTypeId == null
-                      ? 'Escolha o tipo para poder salvar.'
+                      ? t`Escolha o tipo para poder salvar.`
                       : undefined
                   }
                 >
@@ -482,11 +494,11 @@ export function EnvironmentSettingsPage() {
                     <SelectTrigger>
                       {form.assetTypeId == null ? (
                         <span className="text-muted-foreground">
-                          Escolha o tipo
+                          {t`Escolha o tipo`}
                         </span>
                       ) : (
                         (assetTypes.find((at) => at.id === form.assetTypeId)
-                          ?.name ?? 'Escolha o tipo')
+                          ?.name ?? t`Escolha o tipo`)
                       )}
                     </SelectTrigger>
                     <SelectContent>
@@ -502,11 +514,11 @@ export function EnvironmentSettingsPage() {
 
               <LimitField
                 icon={ThermometerIcon}
-                label="Temperatura (°C)"
+                label={t`Temperatura (°C)`}
                 minValue={form.temperatureMin}
                 maxValue={form.temperatureMax}
-                minPlaceholder="Ex.: 18"
-                maxPlaceholder="Ex.: 25"
+                minPlaceholder={t`Ex.: 18`}
+                maxPlaceholder={t`Ex.: 25`}
                 error={tempError}
                 onMin={(value) =>
                   setForm((f) => ({ ...f, temperatureMin: value }))
@@ -517,11 +529,11 @@ export function EnvironmentSettingsPage() {
               />
               <LimitField
                 icon={DropletIcon}
-                label="Umidade relativa (%UR)"
+                label={t`Umidade relativa (%UR)`}
                 minValue={form.humidityMin}
                 maxValue={form.humidityMax}
-                minPlaceholder="Ex.: 30"
-                maxPlaceholder="Ex.: 70"
+                minPlaceholder={t`Ex.: 30`}
+                maxPlaceholder={t`Ex.: 70`}
                 error={humidityError}
                 onMin={(value) =>
                   setForm((f) => ({ ...f, humidityMin: value }))
@@ -532,11 +544,11 @@ export function EnvironmentSettingsPage() {
               />
               <LimitField
                 icon={CompassIcon}
-                label="Pressão atmosférica (hPa)"
+                label={t`Pressão atmosférica (hPa)`}
                 minValue={form.pressureMin}
                 maxValue={form.pressureMax}
-                minPlaceholder="Ex.: 960"
-                maxPlaceholder="Ex.: 1060"
+                minPlaceholder={t`Ex.: 960`}
+                maxPlaceholder={t`Ex.: 1060`}
                 error={pressureError}
                 onMin={(value) =>
                   setForm((f) => ({ ...f, pressureMin: value }))
@@ -552,17 +564,14 @@ export function EnvironmentSettingsPage() {
                 role="status"
                 className="rounded-lg border bg-muted/48 px-3 py-2 text-muted-foreground text-sm"
               >
-                Sem nenhum limite, as calibrações desta unidade ficam sem
-                verificação ambiental
                 {overrides.length > 0
-                  ? ' (exceto os tipos com exceção própria).'
-                  : '.'}
+                  ? t`Sem nenhum limite, as calibrações desta unidade ficam sem verificação ambiental (exceto os tipos com exceção própria).`
+                  : t`Sem nenhum limite, as calibrações desta unidade ficam sem verificação ambiental.`}
               </p>
             ) : null}
             {emptyOverride ? (
               <p className="text-muted-foreground text-sm">
-                Informe ao menos um limite. Para voltar ao padrão da unidade,
-                remova a exceção.
+                {t`Informe ao menos um limite. Para voltar ao padrão da unidade, remova a exceção.`}
               </p>
             ) : null}
 
@@ -573,14 +582,14 @@ export function EnvironmentSettingsPage() {
                 disabled={upsertMutation.isPending}
                 onClick={() => setDialogOpen(false)}
               >
-                Cancelar
+                {t`Cancelar`}
               </Button>
               <Button
                 type="submit"
                 loading={upsertMutation.isPending}
                 disabled={blocked}
               >
-                Salvar limites
+                {t`Salvar limites`}
               </Button>
             </DialogFooter>
           </form>
@@ -592,9 +601,9 @@ export function EnvironmentSettingsPage() {
         onOpenChange={setDeleteOpen}
         destructive
         pending={deleteMutation.isPending}
-        title={`Remover a exceção de ${deleteTarget?.name ?? 'este tipo'}?`}
-        description="A partir da próxima execução, esse tipo de instrumento volta a usar os limites padrão da unidade. Calibrações já feitas não mudam."
-        confirmLabel="Remover exceção"
+        title={t`Remover a exceção de ${deleteTargetName}?`}
+        description={t`A partir da próxima execução, esse tipo de instrumento volta a usar os limites padrão da unidade. Calibrações já feitas não mudam.`}
+        confirmLabel={t`Remover exceção`}
         finalFocus={settingsFocusTarget}
         onConfirm={() => {
           if (deleteTarget) deleteMutation.mutate(deleteTarget.id)
@@ -625,7 +634,7 @@ function AddOverrideButton({
         aria-describedby={blockedReason ? reasonId : undefined}
       >
         <PlusIcon />
-        Adicionar exceção
+        {t`Adicionar exceção`}
       </Button>
       {blockedReason ? (
         <p id={reasonId} className="text-muted-foreground text-xs">
@@ -659,7 +668,7 @@ function LimitTile({
           <span className="text-base sm:text-lg">{range}</span>
         ) : (
           <span className="font-normal text-base text-muted-foreground">
-            Sem limite
+            {t`Sem limite`}
           </span>
         )
       }
@@ -695,7 +704,7 @@ function LimitField({
         {label}
       </legend>
       <FormRow>
-        <Field label="Mínimo" error={error}>
+        <Field label={t`Mínimo`} error={error}>
           <Input
             type="number"
             step="0.1"
@@ -706,7 +715,7 @@ function LimitField({
             onChange={(e) => onMin(e.target.value)}
           />
         </Field>
-        <Field label="Máximo">
+        <Field label={t`Máximo`}>
           <Input
             type="number"
             step="0.1"

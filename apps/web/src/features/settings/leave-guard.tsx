@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,21 +43,23 @@ export function SettingsLeaveGuard({
         >
           <AlertDialogPopup>
             <AlertDialogHeader>
-              <AlertDialogTitle>Sair sem salvar?</AlertDialogTitle>
+              <AlertDialogTitle>{t`Sair sem salvar?`}</AlertDialogTitle>
               <AlertDialogDescription>
-                As alterações {what} ainda não foram salvas e serão perdidas se
-                você sair agora.
+                <Trans>
+                  As alterações {what} ainda não foram salvas e serão perdidas
+                  se você sair agora.
+                </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Continuar editando</AlertDialogCancel>
+              <AlertDialogCancel>{t`Continuar editando`}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => {
                   if (blocker.status === 'blocked') blocker.proceed()
                 }}
               >
-                Sair sem salvar
+                {t`Sair sem salvar`}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogPopup>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { useQuery } from '@tanstack/react-query'
 
 import { contaAzulCatalogQueryOptions } from '@/features/settings/queries'
@@ -90,7 +91,8 @@ export function formatCatalogItemLabel(item: ContaAzulCatalogItem) {
   // Conta Azul's own kind of item travels in `metadata.type`.
   const type =
     typeof item.metadata?.type === 'string' ? item.metadata.type : null
-  const suffix = item.active === false ? ' · inativo' : type ? ` · ${type}` : ''
+  const suffix =
+    item.active === false ? ` · ${t`inativo`}` : type ? ` · ${type}` : ''
 
   return `${code}${item.name}${suffix}`
 }

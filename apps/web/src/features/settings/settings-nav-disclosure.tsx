@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { ChevronDownIcon } from 'lucide-react'
 import { useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -47,7 +48,7 @@ export function SettingsNavDisclosure() {
               {current.label}
             </>
           ) : (
-            'Configurações'
+            t`Configurações`
           )}
         </span>
         <ChevronDownIcon

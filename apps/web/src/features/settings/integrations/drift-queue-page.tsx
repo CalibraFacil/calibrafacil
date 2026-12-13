@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from '@calibra-facil/ui/alert'
 import { Skeleton } from '@calibra-facil/ui/skeleton'
 import { StatusBadge } from '@calibra-facil/ui/status-badge'
 import { CircleCheckIcon } from 'lucide-react'
+import { plural, t } from '@lingui/core/macro'
 import {
   Dialog,
   DialogContent,
@@ -55,21 +56,21 @@ function AcknowledgeDialog({ open, linkId, onClose }: AcknowledgeDialogProps) {
 
   const mutation = useMutation({
     mutationFn: () => {
-      if (linkId === null) throw new Error('Drift inválido')
+      if (linkId === null) throw new Error(t`Drift inválido`)
       return calibraApi.integrations.acknowledgeDrift({
         params: { linkId },
         body: { reason: trimmed },
       })
     },
     onSuccess: () => {
-      toast.success('Divergência marcada como resolvida')
+      toast.success(t`Divergência marcada como resolvida`)
       queryClient.invalidateQueries({ queryKey: integrationKeys.drift })
       setReason('')
       onClose()
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : 'Falha ao marcar como resolvido',
+        err instanceof Error ? err.message : t`Falha ao marcar como resolvido`,
       )
     },
   })
@@ -87,21 +88,19 @@ function AcknowledgeDialog({ open, linkId, onClose }: AcknowledgeDialogProps) {
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Marcar divergência como resolvida</DialogTitle>
+          <DialogTitle>{t`Marcar divergência como resolvida`}</DialogTitle>
           <DialogDescription>
-            Use quando a divergência foi tratada fora do CalibraFácil e não deve
-            mais aparecer na fila. O registro local e o remoto não são
-            alterados; o motivo fica na trilha de auditoria.
+            {t`Use quando a divergência foi tratada fora do CalibraFácil e não deve mais aparecer na fila. O registro local e o remoto não são alterados; o motivo fica na trilha de auditoria.`}
           </DialogDescription>
         </DialogHeader>
         <div>
-          <Field label="Motivo (obrigatório)">
+          <Field label={t`Motivo (obrigatório)`}>
             <Textarea
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               rows={4}
               disabled={mutation.isPending}
-              placeholder="Ex.: cliente migrou para outro CNPJ — registro remoto será descartado"
+              placeholder={t`Ex.: cliente migrou para outro CNPJ — registro remoto será descartado`}
               data-testid="drift-ack-reason"
             />
           </Field>
@@ -115,7 +114,7 @@ function AcknowledgeDialog({ open, linkId, onClose }: AcknowledgeDialogProps) {
             }}
             disabled={mutation.isPending}
           >
-            Cancelar
+            {t`Cancelar`}
           </Button>
           <Button
             variant="default"
@@ -124,7 +123,7 @@ function AcknowledgeDialog({ open, linkId, onClose }: AcknowledgeDialogProps) {
             disabled={disabled}
             data-testid="drift-ack-submit"
           >
-            Marcar resolvido
+            {t`Marcar resolvido`}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -140,10 +139,10 @@ export function IntegrationDriftQueuePage() {
 
   return (
     <SettingsPage
-      title="Divergências da integração financeira"
-      description="Registros locais sem correspondente remoto: o objeto local, o provedor onde o remoto deveria existir e a última verificação. Marque como resolvido quando a divergência tiver sido tratada fora do sistema."
+      title={t`Divergências da integração financeira`}
+      description={t`Registros locais sem correspondente remoto: o objeto local, o provedor onde o remoto deveria existir e a última verificação. Marque como resolvido quando a divergência tiver sido tratada fora do sistema.`}
       back={{
-        label: 'Integrações',
+        label: t`Integrações`,
         render: <Link to="/dashboard/settings/integrations" />,
       }}
       meta={
@@ -153,8 +152,14 @@ export function IntegrationDriftQueuePage() {
                 tone: rows.length > 0 ? 'warning' : 'ok',
                 label:
                   rows.length === 0
-                    ? 'Nenhuma pendente'
-                    : `${rows.length} ${rows.length === 1 ? 'pendente' : 'pendentes'}`,
+                    ? t`Nenhuma pendente`
+                    : plural(
+                        { pendingCount: rows.length },
+                        {
+                          one: '# pendente',
+                          other: '# pendentes',
+                        },
+                      ),
               },
             ]
           : undefined
@@ -170,9 +175,9 @@ export function IntegrationDriftQueuePage() {
       {error && (
         <Alert variant="error">
           <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-            Não foi possível carregar a fila de divergências.
+            {t`Não foi possível carregar a fila de divergências.`}
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {t`Tentar novamente`}
             </Button>
           </AlertDescription>
         </Alert>
@@ -181,16 +186,19 @@ export function IntegrationDriftQueuePage() {
       {!isLoading && !error && rows.length === 0 && (
         <SettingsEmpty
           icon={CircleCheckIcon}
-          title="Tudo em ordem"
-          description="Nenhuma divergência pendente."
+          title={t`Tudo em ordem`}
+          description={t`Nenhuma divergência pendente.`}
         />
       )}
 
       {rows.length > 0 && (
-        <RowList aria-label="Divergências pendentes">
+        <RowList aria-label={t`Divergências pendentes`}>
           {rows.map((row) => {
             const checkedAt = formatInstant(row.driftCheckedAt, 'date-time')
             const lastSyncedAt = formatInstant(row.lastSyncedAt, 'date-time')
+            const providerLabel = row.providerLabel
+            const checkedLabel = checkedAt ?? t`sem registro`
+            const syncedLabel = lastSyncedAt ?? t`sem registro`
             return (
               <SettingsRow
                 key={row.linkId}
@@ -199,14 +207,12 @@ export function IntegrationDriftQueuePage() {
                 badges={
                   <>
                     <Badge variant="outline">{row.targetLabel}</Badge>
-                    <StatusBadge tone="critical">Remoto ausente</StatusBadge>
+                    <StatusBadge tone="critical">{t`Remoto ausente`}</StatusBadge>
                   </>
                 }
                 subtitle={
                   <>
-                    {row.providerLabel} · última verificação{' '}
-                    {checkedAt ?? 'sem registro'} · última sincronização{' '}
-                    {lastSyncedAt ?? 'sem registro'}
+                    {t`${providerLabel} · última verificação ${checkedLabel} · última sincronização ${syncedLabel}`}
                   </>
                 }
                 actions={
@@ -215,7 +221,7 @@ export function IntegrationDriftQueuePage() {
                     size="sm"
                     onClick={() => setAckLinkId(row.linkId)}
                   >
-                    Marcar resolvido
+                    {t`Marcar resolvido`}
                   </Button>
                 }
               />

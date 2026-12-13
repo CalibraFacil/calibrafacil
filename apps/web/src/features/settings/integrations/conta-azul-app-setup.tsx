@@ -8,6 +8,8 @@ import {
 import { useMutation } from '@tanstack/react-query'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { ExternalLinkIcon, KeyRoundIcon, Trash2Icon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import { calibraApi } from '@/utils/api'
 import {
@@ -66,20 +68,18 @@ export function ContaAzulAppSetup({
           id="conta-azul-app-setup-title"
           className="text-sm font-semibold text-balance"
         >
-          Antes de conectar, cadastre o aplicativo do laboratório
+          {t`Antes de conectar, cadastre o aplicativo do laboratório`}
         </h3>
         <p className="max-w-prose text-sm text-pretty text-muted-foreground">
-          O Conta Azul só autoriza aplicativos registrados no Portal do
-          Desenvolvedor. O do laboratório leva uns 10 minutos para criar e fica
-          pronto na hora, sem aprovação.
+          {t`O Conta Azul só autoriza aplicativos registrados no Portal do Desenvolvedor. O do laboratório leva uns 10 minutos para criar e fica pronto na hora, sem aprovação.`}
         </p>
       </div>
 
       <ol className="space-y-5">
         <SetupStep
           number={1}
-          title="Entre no Portal do Desenvolvedor do Conta Azul"
-          description="Crie uma conta se ainda não tiver uma."
+          title={t`Entre no Portal do Desenvolvedor do Conta Azul`}
+          description={t`Crie uma conta se ainda não tiver uma.`}
         >
           <a
             href={CONTA_AZUL_DEVELOPER_PORTAL_URL}
@@ -88,20 +88,23 @@ export function ContaAzulAppSetup({
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             <ExternalLinkIcon />
-            Abrir o portal
+            {t`Abrir o portal`}
           </a>
         </SetupStep>
         <SetupStep
           number={2}
-          title="Crie um aplicativo de Produção"
-          description="Dê um nome que identifique o laboratório, informe o CNPJ e, em URL de redirecionamento, cole exatamente este endereço:"
+          title={t`Crie um aplicativo de Produção`}
+          description={t`Dê um nome que identifique o laboratório, informe o CNPJ e, em URL de redirecionamento, cole exatamente este endereço:`}
         >
-          <CopyField label="URL de redirecionamento" value={app.redirectUri} />
+          <CopyField
+            label={t`URL de redirecionamento`}
+            value={app.redirectUri}
+          />
         </SetupStep>
         <SetupStep
           number={3}
-          title="Cole aqui o Client ID e o Client Secret"
-          description="O portal mostra os dois assim que o aplicativo é criado. O CalibraFácil confere o par com o Conta Azul antes de salvar."
+          title={t`Cole aqui o Client ID e o Client Secret`}
+          description={t`O portal mostra os dois assim que o aplicativo é criado. O CalibraFácil confere o par com o Conta Azul antes de salvar.`}
         >
           <ContaAzulAppForm onSaved={onChanged} />
         </SetupStep>
@@ -119,26 +122,32 @@ export function ContaAzulAppStatus({
   onChanged: () => Promise<void>
 }) {
   const [dialogOpen, setDialogOpen] = useState(false)
+  const clientId = app.clientId
+  const clientSecretLast4 = app.clientSecretLast4
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
       <KeyRoundIcon className="size-3.5" />
       {app.source === 'organization' ? (
         <span>
-          Aplicativo do laboratório ·{' '}
-          <span className="font-mono text-foreground">{app.clientId}</span>
-          {app.clientSecretLast4 ? (
+          <Trans>
+            Aplicativo do laboratório ·{' '}
+            <span className="font-mono text-foreground">{clientId}</span>
+          </Trans>
+          {clientSecretLast4 ? (
             <>
               {' '}
-              · Secret terminado em{' '}
-              <span className="font-mono text-foreground">
-                {app.clientSecretLast4}
-              </span>
+              <Trans>
+                · Secret terminado em{' '}
+                <span className="font-mono text-foreground">
+                  {clientSecretLast4}
+                </span>
+              </Trans>
             </>
           ) : null}
         </span>
       ) : (
-        <span>Aplicativo fornecido por este servidor</span>
+        <span>{t`Aplicativo fornecido por este servidor`}</span>
       )}
       <Button
         variant="link"
@@ -147,8 +156,8 @@ export function ContaAzulAppStatus({
         onClick={() => setDialogOpen(true)}
       >
         {app.source === 'organization'
-          ? 'Trocar'
-          : 'Usar um aplicativo próprio'}
+          ? t`Trocar`
+          : t`Usar um aplicativo próprio`}
       </Button>
       <ContaAzulAppDialog
         app={app}
@@ -184,15 +193,15 @@ export function ContaAzulAppDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Aplicativo Conta Azul</DialogTitle>
+          <DialogTitle>{t`Aplicativo Conta Azul`}</DialogTitle>
           <DialogDescription className="text-pretty">
             {app?.source === 'organization'
-              ? `O laboratório conecta pelo aplicativo ${app.clientId ?? ''}.`
+              ? t`O laboratório conecta pelo aplicativo ${{ clientId: app.clientId ?? '' }}.`
               : app?.source === 'server'
-                ? 'O laboratório conecta pelo aplicativo deste servidor. Cadastre um próprio para usá-lo no lugar.'
-                : 'Cadastre o aplicativo que o laboratório criou no Portal do Desenvolvedor do Conta Azul.'}
+                ? t`O laboratório conecta pelo aplicativo deste servidor. Cadastre um próprio para usá-lo no lugar.`
+                : t`Cadastre o aplicativo que o laboratório criou no Portal do Desenvolvedor do Conta Azul.`}
             {connected
-              ? ' Um novo Client Secret do mesmo aplicativo mantém a conexão; outro Client ID exige conectar de novo.'
+              ? ` ${t`Um novo Client Secret do mesmo aplicativo mantém a conexão; outro Client ID exige conectar de novo.`}`
               : null}
           </DialogDescription>
         </DialogHeader>
@@ -200,14 +209,13 @@ export function ContaAzulAppDialog({
         {app ? (
           <div className="space-y-5">
             <Field>
-              <FieldLabel>URL de redirecionamento</FieldLabel>
+              <FieldLabel>{t`URL de redirecionamento`}</FieldLabel>
               <CopyField
-                label="URL de redirecionamento"
+                label={t`URL de redirecionamento`}
                 value={app.redirectUri}
               />
               <FieldDescription>
-                Deve ser exatamente a cadastrada no aplicativo, no Portal do
-                Desenvolvedor.
+                {t`Deve ser exatamente a cadastrada no aplicativo, no Portal do Desenvolvedor.`}
               </FieldDescription>
             </Field>
             <ContaAzulAppForm onSaved={afterChange} />
@@ -271,7 +279,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <CopyButton
         value={value}
         subject={label.toLowerCase()}
-        text={{ idle: 'Copiar', done: 'Copiada' }}
+        text={{ idle: t`Copiar`, done: t`Copiada` }}
         selectOnFailure={valueRef}
       />
     </div>
@@ -340,7 +348,7 @@ function ContaAzulAppForm({ onSaved }: { onSaved: () => Promise<void> }) {
       className="grid max-w-xl gap-4 sm:grid-cols-2"
     >
       <Field data-invalid={Boolean(errors.clientId)}>
-        <FieldLabel htmlFor="conta-azul-client-id">Client ID</FieldLabel>
+        <FieldLabel htmlFor="conta-azul-client-id">{t`Client ID`}</FieldLabel>
         <Input
           id="conta-azul-client-id"
           value={draft.clientId}
@@ -353,7 +361,7 @@ function ContaAzulAppForm({ onSaved }: { onSaved: () => Promise<void> }) {
       </Field>
       <Field data-invalid={Boolean(errors.clientSecret)}>
         <FieldLabel htmlFor="conta-azul-client-secret">
-          Client Secret
+          {t`Client Secret`}
         </FieldLabel>
         <Input
           id="conta-azul-client-secret"
@@ -368,10 +376,10 @@ function ContaAzulAppForm({ onSaved }: { onSaved: () => Promise<void> }) {
       </Field>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Verificando…' : 'Salvar e verificar'}
+          {save.isPending ? t`Verificando…` : t`Salvar e verificar`}
         </Button>
         <span className="text-xs text-muted-foreground">
-          O Client Secret fica criptografado e não é exibido de novo.
+          {t`O Client Secret fica criptografado e não é exibido de novo.`}
         </span>
       </div>
       {save.isError ? (
@@ -381,7 +389,7 @@ function ContaAzulAppForm({ onSaved }: { onSaved: () => Promise<void> }) {
         >
           {save.error instanceof Error
             ? save.error.message
-            : 'Falha ao salvar o aplicativo Conta Azul.'}
+            : t`Falha ao salvar o aplicativo Conta Azul.`}
         </p>
       ) : null}
     </form>
@@ -399,7 +407,7 @@ function RemoveContaAzulApp({
   const remove = useMutation({
     mutationFn: () => calibraApi.integrations.removeContaAzulApp(),
     onSuccess: async () => {
-      toast.success('Aplicativo Conta Azul removido.')
+      toast.success(t`Aplicativo Conta Azul removido.`)
       setConfirmOpen(false)
       await onRemoved()
     },
@@ -407,7 +415,7 @@ function RemoveContaAzulApp({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao remover o aplicativo Conta Azul.',
+          : t`Falha ao remover o aplicativo Conta Azul.`,
       )
     },
   })
@@ -421,25 +429,25 @@ function RemoveContaAzulApp({
         onClick={() => setConfirmOpen(true)}
       >
         <Trash2Icon />
-        Remover aplicativo
+        {t`Remover aplicativo`}
       </Button>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remover o aplicativo Conta Azul?</AlertDialogTitle>
+          <AlertDialogTitle>{t`Remover o aplicativo Conta Azul?`}</AlertDialogTitle>
           <AlertDialogDescription className="text-pretty">
             {connected
-              ? 'A conta conectada deixa de sincronizar até o laboratório cadastrar um aplicativo e conectar de novo.'
-              : 'Para conectar depois, será preciso cadastrar um aplicativo de novo.'}
+              ? t`A conta conectada deixa de sincronizar até o laboratório cadastrar um aplicativo e conectar de novo.`
+              : t`Para conectar depois, será preciso cadastrar um aplicativo de novo.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel>{t`Cancelar`}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={remove.isPending}
             onClick={() => remove.mutate()}
           >
-            Remover
+            {t`Remover`}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

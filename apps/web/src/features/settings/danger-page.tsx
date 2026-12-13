@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LogOutIcon } from 'lucide-react'
+import { t } from '@lingui/core/macro'
 import { toast } from '@calibra-facil/ui/toast-facade'
 import { Button } from '@calibra-facil/ui/button'
 import { useActiveOrganization } from '@calibra-facil/auth/client'
@@ -32,7 +33,7 @@ export function DangerSettingsPage() {
       toast.error(
         err instanceof Error
           ? err.message
-          : 'Falha ao sair de todos os dispositivos',
+          : t`Falha ao sair de todos os dispositivos`,
       )
       setIsSigningOut(false)
     }
@@ -40,17 +41,17 @@ export function DangerSettingsPage() {
 
   return (
     <SettingsPage
-      title="Zona de perigo"
+      title={t`Zona de perigo`}
       description={
         isOwner
-          ? 'Ações que encerram acessos ou bloqueiam o laboratório. Cada uma pede confirmação e diz o que muda.'
-          : 'Ações que encerram o seu acesso. Cada uma pede confirmação e diz o que muda. Bloquear o laboratório é decisão do proprietário.'
+          ? t`Ações que encerram acessos ou bloqueiam o laboratório. Cada uma pede confirmação e diz o que muda.`
+          : t`Ações que encerram o seu acesso. Cada uma pede confirmação e diz o que muda. Bloquear o laboratório é decisão do proprietário.`
       }
     >
       <DangerZone>
         <DangerRow
-          title="Sair de todos os dispositivos"
-          description="Encerra todas as suas sessões ativas, inclusive esta. Você entra de novo com email e código ou com uma passkey. Nada do laboratório é apagado."
+          title={t`Sair de todos os dispositivos`}
+          description={t`Encerra todas as suas sessões ativas, inclusive esta. Você entra de novo com email e código ou com uma passkey. Nada do laboratório é apagado.`}
           action={
             <Button
               variant="destructive-outline"
@@ -58,7 +59,7 @@ export function DangerSettingsPage() {
               onClick={() => setSignOutDialogOpen(true)}
             >
               <LogOutIcon />
-              Sair de todos os dispositivos
+              {t`Sair de todos os dispositivos`}
             </Button>
           }
         />
@@ -74,9 +75,9 @@ export function DangerSettingsPage() {
         // Another settings write in flight (`isUpdating`) holds the confirmation
         // too: ending every session under it would race that request.
         pending={isSigningOut || isUpdating}
-        title="Sair de todos os dispositivos?"
-        description="Todas as suas sessões ativas serão encerradas, incluindo esta, e você precisará entrar novamente. Os dados do laboratório continuam como estão."
-        confirmLabel="Sair de todos"
+        title={t`Sair de todos os dispositivos?`}
+        description={t`Todas as suas sessões ativas serão encerradas, incluindo esta, e você precisará entrar novamente. Os dados do laboratório continuam como estão.`}
+        confirmLabel={t`Sair de todos`}
         onConfirm={() => void handleSignOutEverywhere()}
       />
     </SettingsPage>

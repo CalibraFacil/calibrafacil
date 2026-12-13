@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro'
+
 import {
   accreditationBoundDay,
   accreditationDayToInstant,
@@ -28,15 +30,16 @@ export type GlobalMemberRole = (typeof GLOBAL_MEMBER_ROLES)[number]
 
 const GLOBAL_MEMBER_ROLE_SET = new Set<string>(GLOBAL_MEMBER_ROLES)
 
-export const ORGANIZATION_AVAILABLE_ROLES = [
-  { value: 'member', label: 'Membro' },
-  { value: 'operator', label: 'Operador' },
-  { value: 'technician', label: 'Técnico' },
-  { value: 'admin', label: 'Administrador' },
-] as const satisfies ReadonlyArray<{
-  value: GlobalMemberRole
-  label: string
-}>
+export const getOrganizationAvailableRoles = () =>
+  [
+    { value: 'member', label: t`Membro` },
+    { value: 'operator', label: t`Operador` },
+    { value: 'technician', label: t`Técnico` },
+    { value: 'admin', label: t`Administrador` },
+  ] as const satisfies ReadonlyArray<{
+    value: GlobalMemberRole
+    label: string
+  }>
 
 export const EDITABLE_UNIT_ASSIGNMENT_ROLES = [
   'none',
@@ -127,12 +130,12 @@ export function isEditableUnitAssignmentRole(
 
 export function getOrganizationRoleLabel(role: string) {
   const labels: Record<string, string> = {
-    owner: 'Proprietário',
-    admin: 'Administrador',
-    member: 'Membro',
-    operator: 'Operador',
-    technician: 'Técnico',
-    client_user: 'Cliente',
+    owner: t`Proprietário`,
+    admin: t`Administrador`,
+    member: t`Membro`,
+    operator: t`Operador`,
+    technician: t`Técnico`,
+    client_user: t`Cliente`,
   }
   return labels[role] || role
 }
@@ -155,18 +158,20 @@ export function describeRoleChange(
   from: string,
   to: GlobalMemberRole,
 ): string {
+  const toLabel = getOrganizationRoleLabel(to)
   if (to === 'admin') {
-    return `${name} passa a ser ${getOrganizationRoleLabel(to)} e poderá alterar as configurações, as unidades e as funções de todo o laboratório.`
+    return t`${name} passa a ser ${toLabel} e poderá alterar as configurações, as unidades e as funções de todo o laboratório.`
   }
-  return `${name} deixa de ser ${getOrganizationRoleLabel(from)}: perde o acesso administrativo ao laboratório e passa a ${getOrganizationRoleLabel(to)}.`
+  const fromLabel = getOrganizationRoleLabel(from)
+  return t`${name} deixa de ser ${fromLabel}: perde o acesso administrativo ao laboratório e passa a ${toLabel}.`
 }
 
 export function getUnitAssignmentRoleLabel(role: EditableUnitAssignmentRole) {
   const labels: Record<EditableUnitAssignmentRole, string> = {
-    none: 'Sem acesso',
-    member: 'Membro',
-    technician: 'Técnico',
-    unit_admin: 'Admin. da unidade',
+    none: t`Sem acesso`,
+    member: t`Membro`,
+    technician: t`Técnico`,
+    unit_admin: t`Admin. da unidade`,
   }
   return labels[role] || role
 }
@@ -391,12 +396,12 @@ export function organizationMembersQueryKey(organizationId: string) {
 
 export function getGovernanceActivityLabel(event: GovernanceActivityEntry) {
   const labels: Record<string, string> = {
-    'unit.created': 'Unidade criada',
-    'unit.updated': 'Perfil de unidade atualizado',
-    'unit.archived': 'Unidade arquivada',
-    'unit.reactivated': 'Unidade reativada',
-    'unit.assignments.updated': 'Atribuições por unidade atualizadas',
-    'member.role.updated': 'Papel global atualizado',
+    'unit.created': t`Unidade criada`,
+    'unit.updated': t`Perfil de unidade atualizado`,
+    'unit.archived': t`Unidade arquivada`,
+    'unit.reactivated': t`Unidade reativada`,
+    'unit.assignments.updated': t`Atribuições por unidade atualizadas`,
+    'member.role.updated': t`Papel global atualizado`,
   }
 
   return labels[event.action] || event.action
@@ -418,16 +423,19 @@ export function getGovernanceActivityDescription(
       : []
 
     if (after.length === 0) {
-      return 'As atribuições operacionais foram removidas neste escopo.'
+      return t`As atribuições operacionais foram removidas neste escopo.`
     }
 
     const unitCount = scopedUnitIds.length || after.length
-    const assignments =
-      after.length === 1
-        ? '1 atribuição ativa'
-        : `${after.length} atribuições ativas`
-    const units = unitCount === 1 ? '1 unidade' : `${unitCount} unidades`
-    return `${assignments} em ${units}.`
+    const assignments = plural(
+      { assignmentCount: after.length },
+      {
+        one: '# atribuição ativa',
+        other: '# atribuições ativas',
+      },
+    )
+    const units = plural(unitCount, { one: '# unidade', other: '# unidades' })
+    return t`${assignments} em ${units}.`
   }
 
   if (event.action === 'member.role.updated') {
@@ -435,16 +443,18 @@ export function getGovernanceActivityDescription(
     const nextRole =
       typeof afterDetails?.role === 'string' ? afterDetails.role : null
 
+    const nextRoleLabel = nextRole ? getOrganizationRoleLabel(nextRole) : ''
     return nextRole
-      ? `Papel global definido como ${getOrganizationRoleLabel(nextRole)}.`
-      : 'O papel global do membro foi ajustado.'
+      ? t`Papel global definido como ${nextRoleLabel}.`
+      : t`O papel global do membro foi ajustado.`
   }
 
-  if (event.unit?.name) {
-    return `Escopo afetado: ${event.unit.name}.`
+  const unitName = event.unit?.name
+  if (unitName) {
+    return t`Escopo afetado: ${unitName}.`
   }
 
-  return 'Alteração registrada na governança multiunidade.'
+  return t`Alteração registrada na governança multiunidade.`
 }
 
 export function formatGovernanceActivityTime(value: string) {
@@ -524,14 +534,30 @@ export function hasAssignmentChanges(
  * pendente (1 enviado)": real singular and plural for both numbers.
  */
 export function describeInvitationCounts(pending: number, total: number) {
-  const sent = `${total} ${total === 1 ? 'convite enviado' : 'convites enviados'}`
+  const sent = plural(total, {
+    0: '# convites enviados',
+    one: '# convite enviado',
+    other: '# convites enviados',
+  })
   if (pending === 0) {
-    return `Nenhum convite pendente (${total === 1 ? '1 enviado' : `${total} enviados`})`
+    const sentShort = plural(total, {
+      0: '# enviados',
+      one: '# enviado',
+      other: '# enviados',
+    })
+    return t`Nenhum convite pendente (${sentShort})`
   }
   if (pending === total) {
-    return `${pending} ${pending === 1 ? 'convite pendente' : 'convites pendentes'}`
+    return plural(pending, {
+      one: '# convite pendente',
+      other: '# convites pendentes',
+    })
   }
-  return `${pending} ${pending === 1 ? 'pendente' : 'pendentes'} de ${sent}`
+  const pendingShort = plural(pending, {
+    one: '# pendente',
+    other: '# pendentes',
+  })
+  return t`${pendingShort} de ${sent}`
 }
 
 export function formatInvitationTimeRemaining(
@@ -540,19 +566,19 @@ export function formatInvitationTimeRemaining(
 ) {
   const diff = expiresAt.getTime() - now.getTime()
 
-  if (diff <= 0) return 'expirado'
+  if (diff <= 0) return t`expirado`
 
   const hours = Math.floor(diff / (1000 * 60 * 60))
   const days = Math.floor(hours / 24)
 
   if (days > 0) {
-    return `${days} dia${days > 1 ? 's' : ''}`
+    return plural(days, { one: '# dia', other: '# dias' })
   }
   if (hours > 0) {
-    return `${hours} hora${hours > 1 ? 's' : ''}`
+    return plural(hours, { one: '# hora', other: '# horas' })
   }
   const minutes = Math.floor(diff / (1000 * 60))
-  return `${minutes} minuto${minutes > 1 ? 's' : ''}`
+  return plural(minutes, { one: '# minuto', other: '# minutos' })
 }
 
 export function getInviterName(

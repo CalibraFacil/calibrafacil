@@ -12,6 +12,8 @@ import {
   PlugIcon,
   RefreshCwIcon,
 } from 'lucide-react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 import {
   INTEGRATION_STATUS,
@@ -58,7 +60,7 @@ import { useContaAzulCatalogs } from './conta-azul-catalogs'
 import { useContaAzulMutations } from './conta-azul-mutations'
 import { useConnectorMutations } from './mutations'
 import {
-  contaAzulCapabilities,
+  getContaAzulCapabilities,
   getContaAzulCapabilityChips,
 } from './conta-azul-constants'
 import {
@@ -122,10 +124,9 @@ function ContaAzulCardBody({
         <div className="flex items-center gap-3">
           <ContaAzulLogo />
           <div className="space-y-1">
-            <p className="font-semibold text-sm">Conta Azul</p>
+            <p className="font-semibold text-sm">{t`Conta Azul`}</p>
             <p className="max-w-md text-pretty text-muted-foreground text-xs">
-              A conexão OAuth perdeu a configuração nativa. Reconecte a conta
-              para restaurar pessoas, financeiro e fiscal.
+              {t`A conexão OAuth perdeu a configuração nativa. Reconecte a conta para restaurar pessoas, financeiro e fiscal.`}
             </p>
           </div>
         </div>
@@ -165,7 +166,7 @@ function ContaAzulConnect({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Falha ao iniciar conexão Conta Azul',
+          : t`Falha ao iniciar conexão Conta Azul`,
       )
     },
   })
@@ -176,7 +177,7 @@ function ContaAzulConnect({
       loading={oauthMutation.isPending}
     >
       <ExternalLinkIcon />
-      Conectar Conta Azul
+      {t`Conectar Conta Azul`}
     </Button>
   )
 
@@ -191,20 +192,19 @@ function ContaAzulConnect({
           <ContaAzulLogo />
           <div className="space-y-1">
             <h2 className="font-semibold text-base tracking-tight">
-              Conta Azul
+              {t`Conta Azul`}
             </h2>
             <p className="max-w-md text-pretty text-muted-foreground text-sm">
-              Conexão OAuth para pessoas, catálogo, comercial, financeiro,
-              fiscal, documentos e reconciliação, sem middleware HTTP.
+              {t`Conexão OAuth para pessoas, catálogo, comercial, financeiro, fiscal, documentos e reconciliação, sem middleware HTTP.`}
             </p>
           </div>
         </div>
-        <StatusBadge tone="neutral">Não conectada</StatusBadge>
+        <StatusBadge tone="neutral">{t`Não conectada`}</StatusBadge>
       </div>
 
       <div className="space-y-5 px-5 py-5">
         <div className="grid grid-cols-2 gap-2.5 @lg:grid-cols-3">
-          {contaAzulCapabilities.map((capability) => (
+          {getContaAzulCapabilities().map((capability) => (
             <div
               key={capability.label}
               className="flex items-start gap-2.5 rounded-lg bg-muted/40 p-3 ring-1 ring-inset ring-border/60"
@@ -235,7 +235,7 @@ function ContaAzulConnect({
               {connectButton}
               <span className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
                 <BadgeCheckIcon aria-hidden className="size-3.5" />
-                OAuth 2.0 oficial
+                {t`OAuth 2.0 oficial`}
               </span>
             </div>
             {appQuery.data ? (
@@ -314,6 +314,7 @@ function ContaAzulPanel({
   )
   const companyName =
     config.connectedCompanyName ?? integration.name ?? 'Conta Azul'
+  const tokenExpiresAt = formatIntegrationDateTime(config.accessTokenExpiresAt)
 
   return (
     <Collapsible defaultOpen>
@@ -325,7 +326,7 @@ function ContaAzulPanel({
                 <button
                   type="button"
                   className="group/ca flex items-center gap-3.5 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  aria-label="Mostrar ou ocultar detalhes da Conta Azul"
+                  aria-label={t`Mostrar ou ocultar detalhes da Conta Azul`}
                 />
               }
             >
@@ -335,10 +336,10 @@ function ContaAzulPanel({
                   {companyName}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  Token válido até{' '}
-                  <span className="tabular-nums">
-                    {formatIntegrationDateTime(config.accessTokenExpiresAt)}
-                  </span>
+                  <Trans>
+                    Token válido até{' '}
+                    <span className="tabular-nums">{tokenExpiresAt}</span>
+                  </Trans>
                 </span>
               </div>
             </CollapsibleTrigger>
@@ -346,17 +347,17 @@ function ContaAzulPanel({
             <div className="flex flex-wrap items-center justify-end gap-2">
               <span className="inline-flex items-center gap-2 font-medium text-success-foreground text-xs">
                 <LiveDot active />
-                Conectada
+                {t`Conectada`}
               </span>
               <StatusBadge tone={INTEGRATION_STATUS.tone(integration.status)}>
                 {INTEGRATION_STATUS.label(integration.status)}
               </StatusBadge>
               <Badge variant={integrationReadinessBadgeVariant(readiness)}>
                 {readiness === 'READY'
-                  ? 'Pronta'
+                  ? t`Pronta`
                   : readiness === 'DEGRADED'
-                    ? 'Com dependências'
-                    : 'Não pronta'}
+                    ? t`Com dependências`
+                    : t`Não pronta`}
               </Badge>
               <Menu>
                 <MenuTrigger
@@ -365,7 +366,7 @@ function ContaAzulPanel({
                       variant="outline"
                       size="icon"
                       className="size-8 active:scale-[0.96]"
-                      aria-label="Ações da Conta Azul"
+                      aria-label={t`Ações da Conta Azul`}
                     />
                   }
                 >
@@ -377,7 +378,7 @@ function ContaAzulPanel({
                     disabled={disabled}
                   >
                     <BadgeCheckIcon />
-                    Validar conexão
+                    {t`Validar conexão`}
                   </MenuItem>
                   <MenuItem
                     onClick={() =>
@@ -390,7 +391,7 @@ function ContaAzulPanel({
                     }
                   >
                     <PlugIcon />
-                    {integration.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
+                    {integration.status === 'ACTIVE' ? t`Desativar` : t`Ativar`}
                   </MenuItem>
                   <MenuSeparator />
                   <MenuItem
@@ -398,18 +399,18 @@ function ContaAzulPanel({
                     disabled={disabled}
                   >
                     <RefreshCwIcon />
-                    Renovar token
+                    {t`Renovar token`}
                   </MenuItem>
                   <MenuItem
                     onClick={() => refreshCatalogs()}
                     disabled={disabled}
                   >
                     <CloudDownloadIcon />
-                    Recarregar catálogos
+                    {t`Recarregar catálogos`}
                   </MenuItem>
                   <MenuItem onClick={() => setAppDialogOpen(true)}>
                     <KeyRoundIcon />
-                    Aplicativo Conta Azul
+                    {t`Aplicativo Conta Azul`}
                   </MenuItem>
                   <MenuSeparator />
                   <MenuItem
@@ -418,7 +419,7 @@ function ContaAzulPanel({
                     disabled={disabled}
                   >
                     <LogOutIcon />
-                    Desconectar
+                    {t`Desconectar`}
                   </MenuItem>
                 </MenuPopup>
               </Menu>
@@ -434,7 +435,7 @@ function ContaAzulPanel({
                   <button
                     type="button"
                     className="group/cachev inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.96]"
-                    aria-label="Mostrar ou ocultar detalhes da Conta Azul"
+                    aria-label={t`Mostrar ou ocultar detalhes da Conta Azul`}
                   />
                 }
               >
@@ -489,10 +490,10 @@ function ContaAzulPanel({
 
             <Tabs defaultValue="overview" className="gap-5">
               <TabsList className="w-full justify-start overflow-x-auto">
-                <TabsTrigger value="overview">Visão geral</TabsTrigger>
-                <TabsTrigger value="sync">Sincronização</TabsTrigger>
-                <TabsTrigger value="defaults">Padrões</TabsTrigger>
-                <TabsTrigger value="activity">Atividade</TabsTrigger>
+                <TabsTrigger value="overview">{t`Visão geral`}</TabsTrigger>
+                <TabsTrigger value="sync">{t`Sincronização`}</TabsTrigger>
+                <TabsTrigger value="defaults">{t`Padrões`}</TabsTrigger>
+                <TabsTrigger value="activity">{t`Atividade`}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview">

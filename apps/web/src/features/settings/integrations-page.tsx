@@ -1,7 +1,9 @@
+import { i18n } from '@lingui/core'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDownIcon, LockIcon, ServerIcon, UnlinkIcon } from 'lucide-react'
+import { msg, plural, t } from '@lingui/core/macro'
 
 import { useActiveOrganization, useSession } from '@calibra-facil/auth/client'
 import {
@@ -22,9 +24,8 @@ import { SectionTitle } from './integrations/shared'
 import { integrationKeys } from '@/features/settings/keys'
 import { SettingsEmpty, SettingsLoadError, SettingsPage } from './settings-page'
 
-const PAGE_TITLE = 'Integrações'
-const PAGE_DESCRIPTION =
-  'Conecte o CalibraFácil ao ERP financeiro para sincronizar pessoas, catálogo, faturamento e fiscal.'
+const PAGE_TITLE = msg`Integrações`
+const PAGE_DESCRIPTION = msg`Conecte o CalibraFácil ao ERP financeiro para sincronizar pessoas, catálogo, faturamento e fiscal.`
 
 export function IntegrationsSettingsPage({
   contaAzulOAuthError = null,
@@ -58,11 +59,14 @@ export function IntegrationsSettingsPage({
 
   if (!canManage) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsEmpty
           icon={LockIcon}
-          title="Só administradores globais gerenciam integrações"
-          description="Apenas administradores globais podem gerenciar integrações."
+          title={t`Só administradores globais gerenciam integrações`}
+          description={t`Apenas administradores globais podem gerenciar integrações.`}
         />
       </SettingsPage>
     )
@@ -70,10 +74,13 @@ export function IntegrationsSettingsPage({
 
   if (integrationsQuery.isError) {
     return (
-      <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <SettingsPage
+        title={i18n._(PAGE_TITLE)}
+        description={i18n._(PAGE_DESCRIPTION)}
+      >
         <SettingsLoadError
           error={integrationsQuery.error}
-          what="as integrações"
+          what={t`as integrações`}
           onRetry={() => void integrationsQuery.refetch()}
           retrying={integrationsQuery.isRefetching}
         />
@@ -94,22 +101,29 @@ export function IntegrationsSettingsPage({
 
   return (
     <SettingsPage
-      title={PAGE_TITLE}
-      description={PAGE_DESCRIPTION}
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
       meta={[
         {
           tone: contaAzulIntegration?.status === 'ACTIVE' ? 'ok' : 'neutral',
           label: contaAzulIntegration
-            ? 'Conta Azul conectada'
-            : 'Conta Azul não conectada',
+            ? t`Conta Azul conectada`
+            : t`Conta Azul não conectada`,
         },
         {
-          label: `${genericIntegrations.length} ${genericIntegrations.length === 1 ? 'conector HTTP' : 'conectores HTTP'}`,
+          label: plural(
+            { connectors: genericIntegrations.length },
+            {
+              0: '# conectores HTTP',
+              one: '# conector HTTP',
+              other: '# conectores HTTP',
+            },
+          ),
         },
       ]}
       actions={[
         {
-          label: 'Divergências',
+          label: t`Divergências`,
           icon: UnlinkIcon,
           render: <Link to="/dashboard/settings/integrations/drift" />,
         },
@@ -157,13 +171,19 @@ function GenericConnectorsSection({
             </span>
             <span className="space-y-0.5">
               <span className="block font-semibold text-sm">
-                Conector HTTP genérico
+                {t`Conector HTTP genérico`}
               </span>
               <span className="block text-muted-foreground text-xs">
-                Para ERPs com middleware HTTP próprio.{' '}
+                {t`Para ERPs com middleware HTTP próprio.`}{' '}
                 {integrations.length > 0
-                  ? `${integrations.length} ${integrations.length === 1 ? 'conector configurado' : 'conectores configurados'}.`
-                  : 'Nenhum configurado.'}
+                  ? plural(
+                      { connectors: integrations.length },
+                      {
+                        one: '# conector configurado.',
+                        other: '# conectores configurados.',
+                      },
+                    )
+                  : t`Nenhum configurado.`}
               </span>
             </span>
           </span>
@@ -176,8 +196,8 @@ function GenericConnectorsSection({
           <div className="space-y-6 border-t px-5 py-5">
             <section className="space-y-3">
               <SectionTitle
-                title="Novo conector"
-                description="Configure o endpoint HTTP que receberá os payloads normalizados."
+                title={t`Novo conector`}
+                description={t`Configure o endpoint HTTP que receberá os payloads normalizados.`}
               />
               <NewGenericConnectorForm onRefresh={onRefresh} />
             </section>
@@ -198,7 +218,10 @@ function GenericConnectorsSection({
 
 function IntegrationsSkeleton() {
   return (
-    <SettingsPage title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+    <SettingsPage
+      title={i18n._(PAGE_TITLE)}
+      description={i18n._(PAGE_DESCRIPTION)}
+    >
       <div className="space-y-4" aria-busy="true">
         <Skeleton className="h-72 w-full rounded-xl" />
         <Skeleton className="h-16 w-full rounded-xl" />
